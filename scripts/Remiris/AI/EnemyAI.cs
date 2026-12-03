@@ -982,6 +982,8 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         Vector3 Free(Vector3 dv)
         {
             var from = GlobalPosition + Vector3.Up * 0.45f;
+            // v9 world chemistry (OPTION): thinking foes step round fire and live water; Thralls are mindless and walk in
+            if (!Def.IsThrall && Remiris.World.ElementWorld.Hazard(GlobalPosition + dv * (Def.Radius + 0.9f))) return Vector3.Zero;
             var q = PhysicsRayQueryParameters3D.Create(from, from + dv * (Def.Radius + 1.3f)); q.Exclude = ex;
             return space.IntersectRay(q).Count == 0 ? dv : Vector3.Zero;
         }

@@ -1,0 +1,44 @@
+using Remiris.Tuning;
+
+namespace Remiris.World;
+
+/// <summary>World chemistry numbers. Every value is PROTOTYPE (a guess until playtested) and reads live F3 tuning under
+/// "elem.*". Kept out of Constants.cs on purpose: the combat thread edits the end of that file at the same time.</summary>
+public static class ElementTuning
+{
+    static float G(string k, float d) => LiveTuning.Get("elem." + k, d);
+
+    public const float Cell = 1f;                                   // PROTOTYPE metres per grid cell
+    public const float StepSeconds = 0.1f;                          // PROTOTYPE grid tick
+    public static float FuelGrass => G("fuel_grass", 4f);           // PROTOTYPE seconds a grass cell burns
+    public static float FuelBrush => G("fuel_brush", 6f);           // PROTOTYPE
+    public static float FuelPlanks => G("fuel_planks", 14f);        // PROTOTYPE
+    public static float FuelCloth => G("fuel_cloth", 3f);           // PROTOTYPE
+    public static float SpreadHeat => G("spread_heat", 0.4f);      // PROTOTYPE heat per second a burning cell gives each neighbour (x catch)
+    public static float DiagonalShare => G("spread_diag", 0.6f);    // PROTOTYPE diagonal neighbours get this share
+    public static float CoolPerSec => G("cool", 0.08f);             // PROTOTYPE heat lost per second when nothing burns nearby
+    public static float WetSeconds => G("wet_s", 20f);              // PROTOTYPE a doused cell stays wet this long
+    public static float DryPerSecNearFire => G("dry_near_fire", 4f);// PROTOTYPE extra drying per second next to fire
+    public static float IceSeconds => G("ice_s", 45f);              // PROTOTYPE frozen water stays ice this long
+    public static float ChargeSeconds => G("charge_s", 1.6f);       // PROTOTYPE electrified water / metal stays live
+    public static int ChargeMaxCells => (int)G("charge_cells", 600f);   // PROTOTYPE cap on one flood fill
+    public static float SteamSeconds => G("steam_s", 6f);           // PROTOTYPE
+    public static float RegrowSeconds => G("regrow_s", 180f);       // PROTOTYPE ash grows back to grass
+    public static float RainDouse => G("rain_douse", 0.35f);        // PROTOTYPE rain burns fuel down this much slower and stops spread into dry cells
+    public static float ShockIgnite => G("shock_ignite", 0.8f);     // PROTOTYPE a shock this strong lights dry fuel (lightning)
+    public static float HostTick => G("host_tick", 0.5f);           // PROTOTYPE how often the ground acts on bodies standing in it
+    public static float IceAccelMult => G("ice_accel", 0.18f);      // PROTOTYPE ground grip on ice
+    public static float UpdraftAccel => G("updraft", 22f);          // PROTOTYPE m/s^2 upward above a fire (for glides)
+    public static float UpdraftHeight => G("updraft_h", 12f);       // PROTOTYPE
+
+    // Structures
+    public static float TimberBurnDps => G("timber_burn_dps", 9f);  // PROTOTYPE structure HP lost per second while burning
+    public static float RopeBurnSeconds => G("rope_burn_s", 1.5f);  // PROTOTYPE
+    public static float CrystalBlastRadius => G("crystal_blast_r", 4f);   // PROTOTYPE
+    public static float CrystalBlastDamage => G("crystal_blast_dmg", 45f);  // PROTOTYPE to living bodies
+    public static float CrystalChainDelay => G("crystal_chain_s", 0.25f);   // PROTOTYPE
+    public static float BrittleSeconds => G("brittle_s", 8f);       // PROTOTYPE cold metal stays brittle
+    public static int DebrisCap => (int)G("debris_cap", 48f);       // PROTOTYPE live falling chunks
+    public static float DebrisLife => G("debris_life", 14f);        // PROTOTYPE
+    public static float StructureSpreadReach => G("struct_reach", 1.6f);   // PROTOTYPE burning structures light things this close
+}

@@ -1,0 +1,254 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using Remiris.Characters;
+using Remiris.Shared;
+
+namespace Remiris.World;
+
+/// <summary>v9 world chemistry (OPTION, 12/03): the one door into the element sandbox. Powers, weapons, weather, enemies
+/// and level scripts all call in here; nothing outside switches on a power's name.
+///
+/// For the combat thread: <see cref="ApplyElementAt(Vector3, Polarity, float, float, Node, Vector3)"/> puts a power's
+/// stimuli into the world at a point (an imbued weapon strike, a sync strike, an enemy caster), and
+/// <see cref="Strike"/> sends a weapon hit into a breakable structure. Both are safe to call anywhere: unpainted ground
+/// and plain props ignore them.
+///
+/// Three layers, each with one table: the ground (<see cref="ElementGrid"/>), structures (<see cref="Breakable"/>), and
+/// bodies (StatusHost, through the existing <see cref="StatusRules"/>). The ground acts on bodies standing in it every
+/// half second: fire burns them, live water shocks them, water soaks them; a burning body lights the grass it runs through.</summary>
+public static class ElementWorld
+{
+    public static readonly ElementGrid Grid = new();
+    /// <summary>The autoload steps the world every physics frame. Tests turn this off and call <see cref="Step"/>.</summary>
+    public static bool AutoStep = true;
+    /// <summary>Rain on the ground and on outdoor structures: set by hand (the sandbox, tests) or by the weather (WeatherHooks).</summary>
+    public static bool Raining { get => Grid.Raining; set { _manualRain = value; Grid.Raining = value || Remiris.Field.WeatherHooks.Raining; } }
+    static bool _manualRain;
+    public static event Action<ElementEvent> Reacted;
+    public static int Events { get; private set; }
+    public static readonly List<ElementEvent> Recent = new();
+    static float _hostT;
+    static bool _wired;
+
+    static void Wire()
+    {
+        if (_wired) return;
+        _wired = true;
+        Grid.Reacted += Emit;
+        HookSky();
+    }
+
+    /// <summary>Lightning (weather, or a Volt call from the sky) is shock plus heat at one spot: it lights dry fuel and
+    /// electrifies the water and metal it hits. Re-hooked on every reset because WeatherHooks.Reset drops handlers.</summary>
+    static void HookSky()
+    {
+        Remiris.Field.WeatherHooks.SkyStrike -= OnSky;
+        Remiris.Field.WeatherHooks.SkyStrike += OnSky;
+    }
+
+    static void OnSky(Vector3 at, float power)
+    {
+        ApplyStimulusAt(at, Stimulus.Shock, 1.5f, 2f);
+        ApplyStimulusAt(at, Stimulus.Heat, 1.2f, 1f);
+    }
+
+    public static void Emit(ElementEvent e)
+    {
+        Events++;
+        Recent.Add(e);
+        if (Recent.Count > 64) Recent.RemoveAt(0);
+        Reacted?.Invoke(e);
+    }
+
+    /// <summary>Clear the ground (a new scene). Structures register themselves and leave with their scene.</summary>
+    public static void Reset()
+    {
+        Wire();
+        HookSky();
+        Grid.Clear();
+        _manualRain = false;
+        Grid.Raining = false;
+        Recent.Clear();
+        _hostT = 0f;
+        ElementView.Instance?.Clear();
+    }
+
+    /// <summary>Paint ground. Level code and <see cref="ElementSurface"/> call this.</summary>
+    public static int Paint(Vector3 center, Vector2 size, Surface s, bool outdoors = true) { Wire(); return Grid.Paint(center, size, s, outdoors); }
+
+    // ------------------------------------------------------------------ input
+    /// <summary>Put a power's stimuli into the world at a point. Strength: about 0.6 for a quick cast, 1.5 fully charged.
+    /// Radius below 0 picks one from the strength. Dir is the direction of travel (Thrum pushes and fans fire that way).</summary>
+    public static int ApplyElementAt(Vector3 pos, Polarity element, float strength, float radius = -1f, Node source = null, Vector3 dir = default)
+    {
+        int n = 0;
+        foreach (var s in Stimuli.Of(element)) n += ApplyStimulusAt(pos, s, strength, radius, source, dir);
+        return n;
+    }
+
+    /// <summary>One stimulus into the ground and every structure in reach. Bodies are not touched here (the power that
+    /// hit them already wrote their status), except by Blast. Returns how many cells and structures reacted.</summary>
+    public static int ApplyStimulusAt(Vector3 pos, Stimulus s, float strength, float radius = -1f, Node source = null, Vector3 dir = default)
+    {
+        Wire();
+        if (radius < 0f) radius = 0.8f + 1.0f * Mathf.Clamp(strength, 0f, 2f);
+        if (s == Stimulus.Blast) return Blast(pos, radius, strength, source);
+        int n = Grid.Apply(pos, s, strength, radius, dir, source);
+        foreach (var b in Breakable.All.ToArray())
+        {
+            if (b.Broken || !b.IsInsideTree()) continue;
+            float d = b.DistanceTo(pos);
+            if (d > radius) continue;
+            b.Receive(s, strength * (d <= 0.6f ? 1f : Mathf.Lerp(1f, 0.6f, d / Mathf.Max(0.1f, radius))), source, dir);
+            n++;
+        }
+        return n;
+    }
+
+    /// <summary>A weapon (or thrown body) hits <paramref name="collider"/>. If it belongs to a breakable structure, the
+    /// structure takes the hit by its material. Returns false when the collider is not a breakable.</summary>
+    public static bool Strike(Node collider, float damage, bool heavy, Node source = null)
+    {
+        var b = FindBreakable(collider);
+        if (b == null || b.Broken) return false;
+        b.Strike(damage, heavy, source);
+        return true;
+    }
+
+    public static Breakable FindBreakable(Node n)
+    {
+        for (var at = n; at != null; at = at.GetParent())
+        {
+            foreach (var c in at.GetChildren()) if (c is Breakable b) return b;
+            if (at is Breakable self) return self;
+        }
+        return null;
+    }
+
+    /// <summary>An explosion: throws bodies out, hurts the living, breaks brittle things, puts out small fires, shatters
+    /// ice and sets off crystals in reach (which chain).</summary>
+    public static int Blast(Vector3 at, float radius, float strength, Node source = null)
+    {
+        Wire();
+        int n = Grid.Apply(at, Stimulus.Blast, strength, radius, default, source);
+        foreach (var b in Breakable.All.ToArray())
+        {
+            if (b.Broken || !b.IsInsideTree()) continue;
+            float d = b.DistanceTo(at);
+            if (d > radius) continue;
+            b.Receive(Stimulus.Blast, strength * (1f - 0.6f * d / radius), source);
+            n++;
+        }
+        foreach (var h in StatusHost.All.ToArray())
+        {
+            if (!GodotObject.IsInstanceValid(h) || h.Body == null || !h.Body.IsInsideTree()) continue;
+            var off = h.Body.GlobalPosition + Vector3.Up * 0.8f - at;
+            float d = off.Length();
+            if (d > radius) continue;
+            float fall = 1f - d / radius;
+            if (h.Has(StatusIds.Burn)) FieldChemistry.Douse(h);
+            HealthComponent.FindOn(h.Body)?.Damage(ElementTuning.CrystalBlastDamage * strength * fall, source, DamageKind.Force);
+            var push = (off with { Y = Mathf.Max(off.Y, 0.4f) }).Normalized() * 9f * strength * fall;
+            if (h.Body is IKnockbackable kb) kb.ApplyKnockback(push);
+            else if (h.Body is RigidBody3D rb) rb.ApplyCentralImpulse(push * rb.Mass);
+            n++;
+        }
+        ElementView.Instance?.Flash(at, radius);
+        return n;
+    }
+
+    /// <summary>Live metal touches bodies and ground: everything inside the box is charged.</summary>
+    internal static void ShockTouching(Aabb box, float strength, Node source)
+    {
+        var c = box.GetCenter();
+        Grid.Apply(new Vector3(c.X, box.Position.Y, c.Z), Stimulus.Shock, strength, Mathf.Max(box.Size.X, box.Size.Z) * 0.5f, default, source);
+        foreach (var h in StatusHost.All.ToArray())
+        {
+            if (!GodotObject.IsInstanceValid(h) || h.Body == null || !h.Body.IsInsideTree() || h.IsAlly) continue;
+            if (!box.Grow(0.4f).HasPoint(h.Body.GlobalPosition + Vector3.Up * 0.5f)) continue;
+            ShockBody(h, strength, source);
+        }
+    }
+
+    static void ShockBody(StatusHost h, float strength, Node source)
+    {
+        StatusRules.Apply(h, StatusIds.Charged, 1);
+        if (h.Living) h.EnsureStun(0.6f);
+        HealthComponent.FindOn(h.Body)?.Damage(6f * Mathf.Max(0.5f, strength), source, DamageKind.Shock);
+    }
+
+    // ------------------------------------------------------------------ time
+    public static void Step(float dt)
+    {
+        Wire();
+        Grid.Raining = _manualRain || Remiris.Field.WeatherHooks.Raining;
+        Grid.Step(dt);
+        foreach (var b in Breakable.All.ToArray())
+            if (GodotObject.IsInstanceValid(b) && b.IsInsideTree()) b.Tick(dt, Grid);
+        _hostT += dt;
+        if (_hostT >= ElementTuning.HostTick) { _hostT = 0f; Bodies(); }
+    }
+
+    /// <summary>The ground acts on every body standing in it, and burning bodies act on the ground.</summary>
+    public static void Bodies()
+    {
+        if (Grid.Count == 0) return;
+        foreach (var h in StatusHost.All.ToArray())
+        {
+            if (!GodotObject.IsInstanceValid(h) || h.Body == null || !h.Body.IsInsideTree()) continue;
+            var c = Grid.At(h.Body.GlobalPosition);
+            if (c == null) continue;
+            if (c.Burning && !h.IsAlly) h.Apply(StatusIds.HeatWrite, 1);
+            if (c.Charge > 0f && (c.Now is Surface.Water or Surface.Metal || c.Wet > 0f) && !h.IsAlly) ShockBody(h, 1f, null);
+            if (c.Now == Surface.Water)
+            {
+                if (h.Has(StatusIds.Burn)) FieldChemistry.Douse(h);
+                else if (!h.Has(StatusIds.Wet)) h.SetTimed(StatusIds.Wet, 1, ElementTuning.WetSeconds);
+            }
+            // a burning body (a Thrall on fire, a doused guard who isn't) lights dry fuel it walks through
+            if (h.Has(StatusIds.Burn) && Stimuli.Flammable(c.Now) && !c.Burning && !c.IsWet) Grid.Ignite(c, h.Body);
+        }
+    }
+
+    // ------------------------------------------------------------------ queries (AI, movement, stealth, audio)
+    public static ElementCell CellAt(Vector3 feet) => Grid.At(feet);
+    public static bool Burning(Vector3 p) => Grid.At(p) is { Burning: true };
+    public static bool Electrified(Vector3 p) => Grid.At(p) is { Charge: > 0f } c && (c.Now is Surface.Water or Surface.Metal || c.Wet > 0f);
+    public static bool Slippery(Vector3 p) => Grid.At(p) is { Now: Surface.Ice };
+    public static bool InSteam(Vector3 p) => Grid.At(p) is { Steam: > 0f };
+    /// <summary>Somewhere a thinking enemy would not step: fire or live water. Thralls are mindless and walk in anyway.</summary>
+    public static bool Hazard(Vector3 p) => Burning(p) || Electrified(p);
+    /// <summary>Ground grip multiplier: ice is slick.</summary>
+    public static float GripAt(Vector3 feet) => Slippery(feet) ? ElementTuning.IceAccelMult : 1f;
+
+    /// <summary>Upward acceleration from fire below (a glide can ride it). 0 when no fire is under the point.</summary>
+    public static float UpdraftAt(Vector3 p)
+    {
+        if (Grid.BurningCount <= 0) return 0f;
+        float best = 0f;
+        for (float down = 0f; down <= ElementTuning.UpdraftHeight; down += 1.5f)
+        {
+            var c = Grid.At(p - Vector3.Up * down);
+            if (c is { Burning: true }) { best = ElementTuning.UpdraftAccel * (1f - down / (ElementTuning.UpdraftHeight + 1f)); break; }
+        }
+        return best;
+    }
+
+    /// <summary>The King's Restoration: the ground and every structure whole again.</summary>
+    public static void RestoreAll()
+    {
+        Grid.RestoreAll();
+        foreach (var b in Breakable.All.ToArray()) if (GodotObject.IsInstanceValid(b)) b.Restore();
+        ElementView.Instance?.ClearDebris();
+    }
+
+    // ------------------------------------------------------------------ debris
+    public static void SpawnDebris(Breakable b, Aabb box, bool burning)
+    {
+        var parent = (b.GetParent() as Node3D)?.GetParent();
+        if (parent == null || !parent.IsInsideTree()) return;
+        ElementView.Instance?.Debris(parent, box, b.Mat, burning);
+    }
+}

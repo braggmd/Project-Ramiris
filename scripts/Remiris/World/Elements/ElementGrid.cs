@@ -1,0 +1,392 @@
+using System;
+using System.Collections.Generic;
+using Godot;
+
+namespace Remiris.World;
+
+/// <summary>One square metre of painted ground.</summary>
+public sealed class ElementCell
+{
+    public int X, Z, Level;
+    public float Top;                 // world height of the surface
+    public Surface Base;              // what was painted
+    public Surface Now;               // what it is right now (water may be ice, grass may be ash, snow may be mud)
+    public bool Outdoors = true;      // rain reaches it
+    public float Fuel;                // seconds of burning left
+    public float Heat;                // 0..1, ignites at 1
+    public bool Burning;
+    public float Wet, Charge, Steam, IceLeft, Regrow;
+    public Vector2 Push; public float PushT;   // a Force that fans this cell's fire one way
+    public Vector3 Center => new((X + 0.5f) * ElementTuning.Cell, Top, (Z + 0.5f) * ElementTuning.Cell);
+    public bool IsWet => Wet > 0f || Now == Surface.Water;
+    internal bool Idle => !Burning && Heat <= 0f && Wet <= 0f && Charge <= 0f && Steam <= 0f && IceLeft <= 0f && Regrow <= 0f && PushT <= 0f;
+}
+
+public enum ElementEventKind { Ignite, BurnOut, Douse, Steam, Freeze, Thaw, Shatter, Electrify, Condense, Regrow, Fan, StructureIgnite, StructureBreak, Detonate, GlyphGlow, Brittle, Overcharge }
+
+public readonly record struct ElementEvent(ElementEventKind Kind, Vector3 At, int Cells = 1, Node Source = null, object Subject = null);
+
+/// <summary>v9 world chemistry (OPTION, 12/03): the ground layer. A sparse grid of 1 m cells that level code paints with
+/// surfaces (grass, brush, planks, water, metal ...). Stimuli change cells (heat lights grass, cold freezes water into a
+/// walkable sheet, shock electrifies a whole connected pool), cells change each other (fire spreads to fuel, dries wet
+/// fuel first, melts ice beside it) and only cells with something going on are ticked. Pure C#: no nodes, so the tests
+/// drive it with <see cref="Step"/>. Bodies and structures are handled by <see cref="ElementWorld"/>.</summary>
+public sealed class ElementGrid
+{
+    const float LevelHeight = 2.5f;
+    readonly Dictionary<long, ElementCell> _cells = new();
+    readonly HashSet<ElementCell> _active = new();
+    readonly List<ElementCell> _scratch = new();
+    float _acc;
+
+    public bool Raining;
+    /// <summary>Set when a grass or water cell changed look (the view rebuilds its static layers).</summary>
+    public bool Dirty = true;
+    public int Count => _cells.Count;
+    public IEnumerable<ElementCell> All => _cells.Values;
+    public IReadOnlyCollection<ElementCell> Active => _active;
+    public event Action<ElementEvent> Reacted;
+    public int BurningCount { get; private set; }
+
+    static long Key(int x, int z, int level) => ((long)(x & 0xFFFFF) << 40) | ((long)(z & 0xFFFFF) << 20) | (long)(level & 0xFFFFF);
+    static int LevelOf(float y) => Mathf.FloorToInt(y / LevelHeight);
+    static int Cx(float x) => Mathf.FloorToInt(x / ElementTuning.Cell);
+
+    public void Clear() { _cells.Clear(); _active.Clear(); _acc = 0f; Dirty = true; BurningCount = 0; }
+
+    /// <summary>Paint a rectangle of surface centred on <paramref name="center"/> (its Y is the surface height).
+    /// Painting over a cell replaces it.</summary>
+    public int Paint(Vector3 center, Vector2 size, Surface s, bool outdoors = true)
+    {
+        int n = 0;
+        int x0 = Cx(center.X - size.X * 0.5f + 0.01f), x1 = Cx(center.X + size.X * 0.5f - 0.01f);
+        int z0 = Cx(center.Z - size.Y * 0.5f + 0.01f), z1 = Cx(center.Z + size.Y * 0.5f - 0.01f);
+        for (int x = x0; x <= x1; x++)
+            for (int z = z0; z <= z1; z++)
+            {
+                var c = new ElementCell { X = x, Z = z, Level = LevelOf(center.Y + 0.05f), Top = center.Y, Base = s, Now = s, Outdoors = outdoors, Fuel = Stimuli.Fuel(s) };
+                if (_cells.TryGetValue(Key(x, z, c.Level), out var old)) { if (old.Burning) BurningCount--; _active.Remove(old); }
+                _cells[Key(x, z, c.Level)] = c;
+                n++;
+            }
+        Dirty = true;
+        return n;
+    }
+
+    ElementCell Get(int x, int z, int level) => _cells.TryGetValue(Key(x, z, level), out var c) ? c : null;
+
+    /// <summary>The cell a body standing at <paramref name="feet"/> is on (or wading in). Null = unpainted ground.</summary>
+    public ElementCell At(Vector3 feet)
+    {
+        int x = Cx(feet.X), z = Cx(feet.Z), l = LevelOf(feet.Y);
+        ElementCell best = null;
+        float bestD = float.MaxValue;
+        for (int dl = -1; dl <= 1; dl++)
+        {
+            var c = Get(x, z, l + dl);
+            if (c == null) continue;
+            float d = c.Top - feet.Y;              // + = surface above the feet (wading)
+            if (d < -0.7f || d > (c.Base == Surface.Water ? 1.4f : 0.5f)) continue;
+            if (Mathf.Abs(d) < bestD) { bestD = Mathf.Abs(d); best = c; }
+        }
+        return best;
+    }
+
+    /// <summary>Every cell whose centre is within <paramref name="radius"/> of the point (flat distance) and within 2 m up or down.</summary>
+    public List<ElementCell> In(Vector3 p, float radius)
+    {
+        var list = new List<ElementCell>();
+        int r = Mathf.CeilToInt(radius / ElementTuning.Cell);
+        int cx = Cx(p.X), cz = Cx(p.Z), l = LevelOf(p.Y);
+        for (int x = cx - r; x <= cx + r; x++)
+            for (int z = cz - r; z <= cz + r; z++)
+                for (int dl = -1; dl <= 1; dl++)
+                {
+                    var c = Get(x, z, l + dl);
+                    if (c == null || Mathf.Abs(c.Top - p.Y) > 2f) continue;
+                    var d = c.Center - p; d.Y = 0f;
+                    if (d.Length() <= radius + 0.5f * ElementTuning.Cell) list.Add(c);
+                }
+        return list;
+    }
+
+    /// <summary>Neighbours on the same surface sheet: same level, or a level up or down within 0.8 m (slopes and steps).</summary>
+    IEnumerable<(ElementCell c, bool diag, int dx, int dz)> Around(ElementCell c, bool diagonals = true)
+    {
+        for (int dx = -1; dx <= 1; dx++)
+            for (int dz = -1; dz <= 1; dz++)
+            {
+                if (dx == 0 && dz == 0) continue;
+                bool diag = dx != 0 && dz != 0;
+                if (diag && !diagonals) continue;
+                for (int dl = -1; dl <= 1; dl++)
+                {
+                    var n = Get(c.X + dx, c.Z + dz, c.Level + dl);
+                    if (n != null && Mathf.Abs(n.Top - c.Top) <= 0.8f) { yield return (n, diag, dx, dz); break; }
+                }
+            }
+    }
+
+    void Wake(ElementCell c) => _active.Add(c);
+    void Emit(ElementEventKind k, ElementCell c, int n = 1, Node src = null) => Reacted?.Invoke(new ElementEvent(k, c.Center, n, src, c));
+
+    bool RainOn(ElementCell c) => Raining && c.Outdoors;
+
+    public bool Ignite(ElementCell c, Node src = null)
+    {
+        if (c == null || c.Burning || !Stimuli.Flammable(c.Now) || c.IsWet || RainOn(c) && c.Now != Surface.Planks) return false;
+        c.Burning = true;
+        c.Heat = 1f;
+        if (c.Fuel <= 0f) c.Fuel = Stimuli.Fuel(c.Now);
+        BurningCount++;
+        Wake(c);
+        Emit(ElementEventKind.Ignite, c, 1, src);
+        return true;
+    }
+
+    void Extinguish(ElementCell c, bool wet)
+    {
+        if (c.Burning) BurningCount--;
+        c.Burning = false; c.Heat = 0f;
+        if (wet) c.Wet = Mathf.Max(c.Wet, ElementTuning.WetSeconds);
+        Wake(c);
+    }
+
+    void Freeze(ElementCell c, float seconds)
+    {
+        if (c.Burning) Extinguish(c, false);
+        c.Now = Surface.Ice; c.IceLeft = Mathf.Max(c.IceLeft, seconds); c.Steam = 0f; c.Charge = 0f;
+        Wake(c); Dirty = true;
+    }
+
+    void Thaw(ElementCell c)
+    {
+        if (c.Now != Surface.Ice) return;
+        c.Now = c.Base == Surface.Ice ? Surface.Water : c.Base;
+        if (c.Base != Surface.Water && c.Base != Surface.Ice) c.Wet = Mathf.Max(c.Wet, ElementTuning.WetSeconds * 0.5f);
+        c.IceLeft = 0f;
+        Wake(c); Dirty = true;
+    }
+
+    // ------------------------------------------------------------------ stimuli
+    /// <summary>A stimulus lands on the ground. Strength is about 0.5 for a light cast and 1 to 1.5 for a charged one.
+    /// Returns how many cells changed.</summary>
+    public int Apply(Vector3 at, Stimulus s, float strength, float radius, Vector3 dir = default, Node src = null)
+    {
+        var cells = In(at, radius);
+        int changed = 0;
+        switch (s)
+        {
+            case Stimulus.Heat:
+                foreach (var c in cells)
+                {
+                    if (c.Now == Surface.Ice) { Thaw(c); c.Steam = ElementTuning.SteamSeconds * 0.5f; Emit(ElementEventKind.Thaw, c, 1, src); changed++; continue; }
+                    if (c.Now == Surface.Water) { c.Steam = ElementTuning.SteamSeconds; Wake(c); Emit(ElementEventKind.Steam, c, 1, src); changed++; continue; }
+                    if (c.Now == Surface.Snow) { c.Now = Surface.Mud; c.Regrow = ElementTuning.RegrowSeconds; Wake(c); Dirty = true; changed++; continue; }
+                    if (c.Steam > 0f) c.Steam += 2f;
+                    if (Stimuli.Flammable(c.Now) && !c.Burning)
+                    {
+                        if (c.Wet > 0f) { c.Wet = Mathf.Max(0f, c.Wet - 12f * strength); c.Steam = Mathf.Max(c.Steam, 2f); Wake(c); changed++; continue; }
+                        c.Heat += strength * 2f * Stimuli.Catch(c.Now);
+                        Wake(c);
+                        if (c.Heat >= 1f && Ignite(c, src)) changed++;
+                    }
+                    else if (!c.Burning) { c.Heat = Mathf.Min(1f, c.Heat + strength * 0.5f); Wake(c); }
+                }
+                break;
+
+            case Stimulus.Cold:
+                foreach (var c in cells)
+                {
+                    if (c.Burning)
+                    {
+                        if (strength >= 0.5f) { Extinguish(c, false); Emit(ElementEventKind.Douse, c, 1, src); changed++; }
+                        else c.Fuel *= 0.5f;
+                        continue;
+                    }
+                    if (c.Steam > 0f) { c.Steam = 0f; c.Wet = Mathf.Max(c.Wet, ElementTuning.WetSeconds * 0.5f); Wake(c); Emit(ElementEventKind.Condense, c, 1, src); changed++; continue; }
+                    if (c.Now == Surface.Water) { Freeze(c, ElementTuning.IceSeconds * (0.6f + 0.4f * Mathf.Min(1.5f, strength))); changed++; continue; }
+                    if (c.Now == Surface.Ice) { c.IceLeft = Mathf.Max(c.IceLeft, ElementTuning.IceSeconds); continue; }
+                    // wet ground and mud take a thin skin of ice: slick, and it cannot burn until it thaws
+                    if (c.Wet > 0f || c.Now == Surface.Mud) { Freeze(c, ElementTuning.IceSeconds * 0.3f); changed++; continue; }
+                    c.Heat = 0f;
+                }
+                if (changed > 0) Reacted?.Invoke(new ElementEvent(ElementEventKind.Freeze, at, changed, src));
+                break;
+
+            case Stimulus.Wet:
+                foreach (var c in cells)
+                {
+                    if (c.Burning) { Extinguish(c, true); Emit(ElementEventKind.Douse, c, 1, src); changed++; continue; }
+                    if (c.Now is Surface.Water or Surface.Ice) continue;
+                    c.Wet = Mathf.Max(c.Wet, ElementTuning.WetSeconds); c.Heat = 0f;
+                    Wake(c); changed++;
+                }
+                break;
+
+            case Stimulus.Shock:
+                changed = Electrify(cells, at, strength, src);
+                break;
+
+            case Stimulus.Force:
+            {
+                var flat = new Vector2(dir.X, dir.Z);
+                if (flat.LengthSquared() < 0.01f) flat = Vector2.Zero; else flat = flat.Normalized();
+                foreach (var c in In(at, radius + 1.5f))
+                {
+                    if (c.Steam > 0f) { c.Steam = 0f; Wake(c); changed++; }   // the push clears steam and mist
+                    if (c.Burning && flat != Vector2.Zero)
+                    {
+                        c.Push = flat; c.PushT = 3f * Mathf.Max(0.5f, strength);
+                        // the fire leans and jumps one or two cells downwind at once
+                        for (int k = 1; k <= 2; k++)
+                        {
+                            var n = Get(c.X + Mathf.RoundToInt(flat.X * k), c.Z + Mathf.RoundToInt(flat.Y * k), c.Level);
+                            if (n == null || !Stimuli.Flammable(n.Now) || n.Burning || n.IsWet) continue;
+                            n.Heat += 0.6f * strength * Stimuli.Catch(n.Now);
+                            Wake(n);
+                            if (n.Heat >= 1f) Ignite(n, src);
+                        }
+                        changed++;
+                    }
+                }
+                if (changed > 0) Reacted?.Invoke(new ElementEvent(ElementEventKind.Fan, at, changed, src));
+                break;
+            }
+
+            case Stimulus.Blast:
+                foreach (var c in cells)
+                {
+                    if (c.Burning && c.Now != Surface.Planks) { Extinguish(c, false); changed++; }
+                    if (c.Steam > 0f) { c.Steam = 0f; changed++; }
+                    if (c.Now == Surface.Ice) { Thaw(c); Emit(ElementEventKind.Shatter, c, 1, src); changed++; }
+                }
+                break;
+
+            case Stimulus.Sound:
+                if (strength < 0.8f) break;
+                foreach (var c in cells)
+                    if (c.Now == Surface.Ice && c.Base != Surface.Water) { Thaw(c); Emit(ElementEventKind.Shatter, c, 1, src); changed++; }   // thin skins ring apart; a frozen pond holds
+                break;
+
+            case Stimulus.Light:
+                break;   // light changes bodies (dazzle, reveal) and Inheritance glyphs, not the ground
+        }
+        return changed;
+    }
+
+    /// <summary>Shock: every conductive cell touched starts a flood through the water body or metal run it belongs to.
+    /// Wet ground carries it too, but only within 8 m of the hit. Ice does not conduct (a frozen pond is safe to cross).
+    /// A strong shock on dry fuel lights it (lightning).</summary>
+    int Electrify(List<ElementCell> seeds, Vector3 at, float strength, Node src)
+    {
+        var seen = new HashSet<ElementCell>();
+        var q = new Queue<ElementCell>();
+        bool Conductive(ElementCell c) => c.Now is Surface.Water or Surface.Metal || (c.Now != Surface.Ice && (c.Wet > 0f || RainOn(c)));
+        foreach (var c in seeds)
+        {
+            if (Conductive(c)) { seen.Add(c); q.Enqueue(c); }
+            else if (strength >= ElementTuning.ShockIgnite && Stimuli.Flammable(c.Now) && !c.IsWet && !RainOn(c)) Ignite(c, src);
+        }
+        int cap = ElementTuning.ChargeMaxCells;
+        while (q.Count > 0 && seen.Count < cap)
+        {
+            var c = q.Dequeue();
+            c.Charge = ElementTuning.ChargeSeconds * Mathf.Max(0.6f, strength);
+            Wake(c);
+            foreach (var (n, _, _, _) in Around(c, false))
+            {
+                if (seen.Contains(n) || !Conductive(n)) continue;
+                bool body = n.Now is Surface.Water or Surface.Metal;
+                if (!body && (n.Center - at).Length() > 8f) continue;
+                seen.Add(n); q.Enqueue(n);
+            }
+        }
+        if (seen.Count > 0)
+        {
+            var first = System.Linq.Enumerable.First(seen);
+            Reacted?.Invoke(new ElementEvent(ElementEventKind.Electrify, first.Center, seen.Count, src, first));
+        }
+        return seen.Count;
+    }
+
+    // ------------------------------------------------------------------ time
+    /// <summary>Advance the ground by <paramref name="dt"/> seconds (fixed 0.1 s ticks inside).</summary>
+    public void Step(float dt)
+    {
+        _acc += dt;
+        int guard = 0;
+        while (_acc >= ElementTuning.StepSeconds && guard++ < 20)
+        {
+            _acc -= ElementTuning.StepSeconds;
+            Tick(ElementTuning.StepSeconds);
+        }
+    }
+
+    void Tick(float h)
+    {
+        _scratch.Clear();
+        _scratch.AddRange(_active);
+        foreach (var c in _scratch)
+        {
+            if (c.Burning) TickFire(c, h);
+            else if (c.Heat > 0f) c.Heat = Mathf.Max(0f, c.Heat - ElementTuning.CoolPerSec * h);
+
+            if (c.Wet > 0f && !RainOn(c)) c.Wet = Mathf.Max(0f, c.Wet - h);
+            if (c.Charge > 0f) c.Charge = Mathf.Max(0f, c.Charge - h);
+            if (c.Steam > 0f) c.Steam = Mathf.Max(0f, c.Steam - h * (RainOn(c) ? 2f : 1f));
+            if (c.PushT > 0f) c.PushT = Mathf.Max(0f, c.PushT - h);
+            if (c.IceLeft > 0f)
+            {
+                c.IceLeft -= h;
+                if (c.IceLeft <= 0f) { Thaw(c); Emit(ElementEventKind.Thaw, c); }
+            }
+            if (c.Regrow > 0f && !c.Burning)
+            {
+                c.Regrow -= h;
+                if (c.Regrow <= 0f) { c.Regrow = 0f; c.Now = c.Base; c.Fuel = Stimuli.Fuel(c.Base); Dirty = true; Emit(ElementEventKind.Regrow, c); }
+            }
+            if (c.Idle) _active.Remove(c);
+        }
+    }
+
+    void TickFire(ElementCell c, float h)
+    {
+        bool rain = RainOn(c);
+        c.Fuel -= h * (rain ? 1f / Mathf.Max(0.05f, ElementTuning.RainDouse) : 1f);
+        foreach (var (n, diag, dx, dz) in Around(c))
+        {
+            if (n.Now == Surface.Ice) { n.IceLeft -= h * 3f; Wake(n); continue; }   // fire melts ice beside it
+            if (!Stimuli.Flammable(n.Now) || n.Burning) continue;
+            float share = diag ? ElementTuning.DiagonalShare : 1f;
+            if (c.PushT > 0f)
+            {
+                float along = new Vector2(dx, dz).Normalized().Dot(c.Push);
+                share *= along > 0.3f ? 2.5f : along < -0.3f ? 0.3f : 1f;
+            }
+            if (n.Wet > 0f) { n.Wet = Mathf.Max(0f, n.Wet - ElementTuning.DryPerSecNearFire * share * h); Wake(n); continue; }
+            if (RainOn(n)) continue;
+            n.Heat += ElementTuning.SpreadHeat * Stimuli.Catch(n.Now) * share * h;
+            Wake(n);
+            if (n.Heat >= 1f) Ignite(n);
+        }
+        if (c.Fuel <= 0f)
+        {
+            c.Burning = false; BurningCount--;
+            c.Fuel = 0f; c.Heat = 0.4f;
+            c.Now = Surface.Ash; c.Regrow = c.Base == Surface.Planks ? 0f : ElementTuning.RegrowSeconds;   // burnt planks stay ash until restored
+            Dirty = true;
+            Emit(ElementEventKind.BurnOut, c);
+        }
+    }
+
+    /// <summary>King's Restoration for the ground: every cell back to what was painted.</summary>
+    public void RestoreAll()
+    {
+        foreach (var c in _cells.Values)
+        {
+            c.Now = c.Base; c.Fuel = Stimuli.Fuel(c.Base); c.Heat = 0; c.Burning = false; c.Wet = c.Charge = c.Steam = c.IceLeft = c.Regrow = c.PushT = 0f;
+        }
+        _active.Clear(); BurningCount = 0; Dirty = true;
+    }
+}

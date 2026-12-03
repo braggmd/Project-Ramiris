@@ -1,0 +1,254 @@
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using Godot;
+using Remiris.Player;
+using Remiris.Shared;
+using Remiris.World;
+
+namespace Remiris.Debugging;
+
+/// <summary>v9 world chemistry (OPTION, 12/03): a play space for the element sandbox. `-- --elements` (or run
+/// res://scenes/elements_sandbox.tscn). Every power reaches the world through the caster hook, so plain play works:
+/// light the meadow and push the fire with Thrum, freeze the pond and walk across, shock the pond with dummies in it,
+/// burn the rope over the crate, freeze the iron gate and hit it, shock the fence into the crystal lamp until it blows,
+/// melt the ice wall, crack the stone wall with a crystal blast, and try the Inheritance pillar with Dawnlight.
+/// F9 = King's Restoration (everything whole), F10 = rain on or off.
+/// Pictures: `--elements-demo` plays a scripted run of reactions; `--elements-shot=file.png` saves one frame after
+/// `--elements-wait=seconds` from `--elements-cam=x,y,z` looking at `--elements-look=x,y,z`.</summary>
+public partial class ElementsSandbox : Node3D
+{
+    public const string ScenePath = "res://scenes/elements_sandbox.tscn";
+    public PlayerController Player { get; private set; }
+    public readonly Dictionary<string, Breakable> Parts = new();
+    Label _help;
+    float _t;
+    bool _f9, _f10;
+    string _shot;
+    float _wait = 3f;
+    readonly List<(float at, System.Action act)> _demo = new();
+
+    static readonly StandardMaterial3D Ground = new() { AlbedoColor = new Color(0.42f, 0.38f, 0.32f), Roughness = 1f };
+
+    public override void _Ready()
+    {
+        var sky = new ProceduralSkyMaterial { SkyTopColor = new Color(0.22f, 0.26f, 0.44f), SkyHorizonColor = new Color(0.84f, 0.6f, 0.46f), GroundHorizonColor = new Color(0.4f, 0.34f, 0.3f) };
+        AddChild(new WorldEnvironment
+        {
+            Name = "WorldEnvironment",
+            Environment = new Environment { BackgroundMode = Environment.BGMode.Sky, Sky = new Sky { SkyMaterial = sky }, AmbientLightSource = Environment.AmbientSource.Sky, AmbientLightEnergy = 0.7f, TonemapMode = Environment.ToneMapper.Filmic, GlowEnabled = true },
+        });
+        AddChild(new DirectionalLight3D { Name = "DuskSun", LightEnergy = 0.85f, LightColor = new Color("#F0A070"), ShadowEnabled = true, RotationDegrees = new Vector3(-38f, 150f, 0f) });
+        BuildGround();
+        BuildMeadow();
+        BuildPond();
+        BuildWorks();
+        BuildWalls();
+
+        var args = OS.GetCmdlineUserArgs();
+        _shot = args.FirstOrDefault(a => a.StartsWith("--elements-shot="))?["--elements-shot=".Length..];
+        if (args.FirstOrDefault(a => a.StartsWith("--elements-wait=")) is { } w) _wait = float.Parse(w["--elements-wait=".Length..], CultureInfo.InvariantCulture);
+        if (_shot == null || args.Contains("--elements-player"))
+        {
+            Player = GD.Load<PackedScene>("res://scenes/player.tscn").Instantiate<PlayerController>();
+            Player.Name = "Player";
+            Player.Position = new Vector3(0f, 0.1f, 14f);
+            AddChild(Player);
+        }
+        if (_shot != null)
+        {
+            var cam = new Camera3D { Name = "ShotCam", Current = true, Fov = 55f };
+            AddChild(cam);
+            cam.GlobalPosition = Vec(args, "--elements-cam=", new Vector3(2f, 24f, 22f));
+            cam.LookAt(Vec(args, "--elements-look=", new Vector3(0f, 0f, -4f)), Vector3.Up);
+        }
+        if (args.Contains("--elements-demo")) Demo();
+        if (args.Contains("--rain")) ElementWorld.Raining = true;
+
+        var layer = new CanvasLayer { Name = "SandboxHelp" };
+        _help = new Label { Position = new Vector2(16, 12), Text = "" };
+        _help.AddThemeFontSizeOverride("font_size", 18);
+        _help.AddThemeColorOverride("font_outline_color", Colors.Black);
+        _help.AddThemeConstantOverride("outline_size", 6);
+        layer.AddChild(_help);
+        AddChild(layer);
+    }
+
+    static Vector3 Vec(string[] args, string key, Vector3 or)
+    {
+        var a = args.FirstOrDefault(x => x.StartsWith(key));
+        if (a == null) return or;
+        var p = a[key.Length..].Split(',').Select(v => float.Parse(v, CultureInfo.InvariantCulture)).ToArray();
+        return new Vector3(p[0], p[1], p[2]);
+    }
+
+    // ------------------------------------------------------------------ building
+    StaticBody3D Block(string name, Vector3 size, Vector3 center, Color col, Node parent = null)
+    {
+        var body = new StaticBody3D { Name = name };
+        body.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = size } });
+        body.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = size }, MaterialOverride = new StandardMaterial3D { AlbedoColor = col, Roughness = 0.9f } });
+        (parent ?? this).AddChild(body);
+        body.GlobalPosition = center;
+        return body;
+    }
+
+    public Breakable Part(string name, StructMat mat, Vector3 size, Vector3 center, Color col, bool cracked = false)
+    {
+        var body = Block(name, size, center, col);
+        var b = new Breakable { Name = "Breakable", Mat = mat, Cracked = cracked };
+        body.AddChild(b);
+        Parts[name] = b;
+        return b;
+    }
+
+    void Surf(Surface s, Vector3 at, Vector2 size) => AddChild(new ElementSurface { Name = $"Surf{s}{at.X:0}_{at.Z:0}", Kind = s, Size = size, Position = at });
+
+    void BuildGround()
+    {
+        // 90 x 90 floor with a pond hole at x 6..16, z -10..-2 (pond bed 0.8 m down)
+        void Floor(float x0, float x1, float z0, float z1, float top = 0f) =>
+            Block($"Floor{x0}_{z0}", new Vector3(x1 - x0, 1f, z1 - z0), new Vector3((x0 + x1) / 2f, top - 0.5f, (z0 + z1) / 2f), new Color(0.36f, 0.33f, 0.27f));
+        Floor(-45, 6, -45, 45); Floor(16, 45, -45, 45); Floor(6, 16, -45, -10); Floor(6, 16, -2, 45);
+        Floor(6, 16, -10, -2, -0.8f);
+    }
+
+    void BuildMeadow()
+    {
+        Surf(Surface.Grass, new Vector3(-10f, 0f, -3f), new Vector2(18f, 14f));
+        Surf(Surface.Brush, new Vector3(-21f, 0f, -3f), new Vector2(4f, 14f));
+        Surf(Surface.Grass, new Vector3(-6f, 0f, 6.5f), new Vector2(6f, 7f));
+        Surf(Surface.Snow, new Vector3(-22f, 0f, 12f), new Vector2(6f, 6f));
+        // the fire pit: a stone ring round an ever-burning log, two metres from the grass. Push it with Thrum.
+        Surf(Surface.Planks, new Vector3(-6f, 0f, 11f), new Vector2(1f, 1f));
+        var pit = ElementWorld.CellAt(new Vector3(-5.5f, 0.05f, 11.5f));
+        if (pit != null) { pit.Fuel = 1e9f; ElementWorld.Grid.Ignite(pit); }
+        for (int i = 0; i < 8; i++)
+        {
+            float a = i * Mathf.Tau / 8f;
+            Block($"PitStone{i}", new Vector3(0.4f, 0.3f, 0.4f), new Vector3(-5.5f + Mathf.Cos(a) * 0.9f, 0.15f, 11.5f + Mathf.Sin(a) * 0.9f), new Color(0.45f, 0.43f, 0.4f));
+        }
+        // timber hut: four walls and a door, each its own breakable
+        var wood = new Color(0.52f, 0.36f, 0.22f);
+        Part("HutBack", StructMat.Timber, new Vector3(5f, 3f, 0.3f), new Vector3(-13f, 1.5f, -10f), wood);
+        Part("HutLeft", StructMat.Timber, new Vector3(0.3f, 3f, 4f), new Vector3(-15.35f, 1.5f, -8f), wood);
+        Part("HutRight", StructMat.Timber, new Vector3(0.3f, 3f, 4f), new Vector3(-10.65f, 1.5f, -8f), wood);
+        Part("HutFrontL", StructMat.Timber, new Vector3(1.6f, 3f, 0.3f), new Vector3(-14.4f, 1.5f, -6f), wood);
+        Part("HutFrontR", StructMat.Timber, new Vector3(1.6f, 3f, 0.3f), new Vector3(-11.6f, 1.5f, -6f), wood);
+        Part("HutDoor", StructMat.Timber, new Vector3(1.8f, 2.4f, 0.2f), new Vector3(-13f, 1.2f, -6f), wood.Darkened(0.2f));
+        var roof = Part("HutRoof", StructMat.Timber, new Vector3(5.4f, 0.3f, 4.6f), new Vector3(-13f, 3.15f, -8f), wood.Darkened(0.3f));
+        foreach (var w in new[] { "HutBack", "HutLeft", "HutRight", "HutFrontL", "HutFrontR" }) roof.SupportedBy.Add(Parts[w]);
+        // a market awning: cloth on two posts
+        var p1 = Part("AwningPostA", StructMat.Timber, new Vector3(0.2f, 2.6f, 0.2f), new Vector3(-6f, 1.3f, -1f), wood);
+        var p2 = Part("AwningPostB", StructMat.Timber, new Vector3(0.2f, 2.6f, 0.2f), new Vector3(-2f, 1.3f, -1f), wood);
+        var cloth = Part("Awning", StructMat.Cloth, new Vector3(4.4f, 0.08f, 2.2f), new Vector3(-4f, 2.65f, -1.9f), new Color(0.75f, 0.25f, 0.2f));
+        cloth.SupportedBy.Add(p1); cloth.SupportedBy.Add(p2);
+        for (int i = 0; i < 3; i++) Part($"HayBale{i}", StructMat.Timber, new Vector3(1.2f, 0.8f, 0.9f), new Vector3(-8f + i * 1.4f, 0.4f, -7.5f), new Color(0.82f, 0.7f, 0.36f));
+        Dummy("MeadowDummy", new Vector3(-9f, 0f, -2f));
+    }
+
+    void BuildPond()
+    {
+        Surf(Surface.Water, new Vector3(11f, 0f, -6f), new Vector2(10f, 8f));
+        Block("PondFarBank", new Vector3(10f, 0.4f, 3f), new Vector3(11f, 0.2f, -12f), new Color(0.5f, 0.47f, 0.4f));
+        Dummy("PondDummyA", new Vector3(9f, -0.8f, -6f));
+        Dummy("PondDummyB", new Vector3(13f, -0.8f, -4.5f));
+        // iron floor plate beside the pond (shock it with someone standing on it)
+        Surf(Surface.Metal, new Vector3(20f, 0f, 6f), new Vector2(4f, 4f));
+        Dummy("PlateDummy", new Vector3(20f, 0f, 6f));
+    }
+
+    void BuildWorks()
+    {
+        // a rope holding a crate over the path: burn or cut the rope and the crate drops
+        var wood = new Color(0.52f, 0.36f, 0.22f);
+        Block("GallowsPostA", new Vector3(0.3f, 5f, 0.3f), new Vector3(1.5f, 2.5f, 2f), wood);
+        Block("GallowsPostB", new Vector3(0.3f, 5f, 0.3f), new Vector3(4.5f, 2.5f, 2f), wood);
+        Block("GallowsBeam", new Vector3(3.3f, 0.3f, 0.3f), new Vector3(3f, 5.1f, 2f), wood);
+        var crate = new RigidBody3D { Name = "HangingCrate", Mass = 80f, Freeze = true, FreezeMode = RigidBody3D.FreezeModeEnum.Static };
+        crate.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = Vector3.One * 1.1f } });
+        crate.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = Vector3.One * 1.1f }, MaterialOverride = new StandardMaterial3D { AlbedoColor = wood.Lightened(0.15f) } });
+        AddChild(crate);
+        crate.GlobalPosition = new Vector3(3f, 2.6f, 2f);
+        var rope = Part("Rope", StructMat.Rope, new Vector3(0.07f, 1.75f, 0.07f), new Vector3(3f, 4.05f, 2f), new Color(0.8f, 0.7f, 0.45f));
+        rope.Holds = crate;
+        // an iron fence along the pond's east bank, touching end to end, into a crystal lamp
+        for (int i = 0; i < 6; i++) Part($"Fence{i}", StructMat.Metal, new Vector3(0.12f, 1.3f, 2.05f), new Vector3(18f, 0.65f, 1f - i * 2f), new Color(0.35f, 0.36f, 0.4f));
+        Part("CrystalLamp", StructMat.Crystal, new Vector3(0.6f, 1.6f, 0.6f), new Vector3(18f, 0.8f, -10.3f), new Color(0.35f, 0.8f, 0.9f));
+        Part("CrystalCrateA", StructMat.Crystal, new Vector3(0.8f, 0.8f, 0.8f), new Vector3(19.2f, 0.4f, -12.5f), new Color(0.35f, 0.8f, 0.9f));
+        Part("CrystalCrateB", StructMat.Crystal, new Vector3(0.8f, 0.8f, 0.8f), new Vector3(20.6f, 0.4f, -13.6f), new Color(0.35f, 0.8f, 0.9f));
+    }
+
+    void BuildWalls()
+    {
+        var stone = new Color(0.58f, 0.55f, 0.5f);
+        // the north line: Rebuilt stone, a cracked stretch by the crystals, an ice wall, an iron gate, an Inheritance pillar
+        Part("StoneWall", StructMat.Stone, new Vector3(6f, 3.5f, 0.8f), new Vector3(0f, 1.75f, -18f), stone);
+        Part("CrackedWall", StructMat.Stone, new Vector3(4f, 3.5f, 0.8f), new Vector3(22f, 1.75f, -15.5f), stone.Darkened(0.15f), cracked: true);
+        Part("IceWall", StructMat.Ice, new Vector3(4f, 3.5f, 0.8f), new Vector3(-6f, 1.75f, -18f), new Color(0.75f, 0.9f, 1f));
+        Part("IronGate", StructMat.Metal, new Vector3(4f, 3.2f, 0.25f), new Vector3(6f, 1.6f, -18f), new Color(0.3f, 0.31f, 0.34f));
+        Part("AncientPillar", StructMat.Ancient, new Vector3(1.4f, 5f, 1.4f), new Vector3(10f, 2.5f, -18f), new Color(0.9f, 0.86f, 0.74f));
+        Part("Window", StructMat.Glass, new Vector3(2f, 1.6f, 0.08f), new Vector3(-12f, 2.6f, -18f), new Color(0.75f, 0.88f, 0.95f, 0.6f));
+        Block("WindowFrameL", new Vector3(0.3f, 3.5f, 0.8f), new Vector3(-13.15f, 1.75f, -18f), stone);
+        Block("WindowFrameR", new Vector3(0.3f, 3.5f, 0.8f), new Vector3(-10.85f, 1.75f, -18f), stone);
+        Block("WindowSill", new Vector3(2f, 1.8f, 0.8f), new Vector3(-12f, 0.9f, -18f), stone);
+    }
+
+    void Dummy(string name, Vector3 at)
+    {
+        var d = GD.Load<PackedScene>("res://scenes/dummy.tscn").Instantiate<TrainingDummy>();
+        d.Name = name;
+        d.Position = at;
+        d.RespawnDelay = 2f;
+        AddChild(d);
+    }
+
+    // ------------------------------------------------------------------ scripted demo (pictures and clips)
+    void Demo()
+    {
+        Node src = this;
+        void At(float t, System.Action a) => _demo.Add((t, a));
+        At(0.5f, () => ElementWorld.ApplyElementAt(new Vector3(-17f, 0.1f, -3f), Polarity.Thermal, 1.5f, 1.5f, src));
+        At(0.8f, () => ElementWorld.ApplyElementAt(new Vector3(-13f, 1.2f, -10f), Polarity.Thermal, 1.5f, 1.2f, src));
+        At(1.0f, () => ElementWorld.ApplyElementAt(new Vector3(3f, 4.1f, 2f), Polarity.Thermal, 1f, 0.6f, src));
+        At(1.2f, () => ElementWorld.ApplyElementAt(new Vector3(8.5f, 0f, -7.5f), Polarity.Kinetic, 1.5f, 2.6f, src));
+        At(1.5f, () => ElementWorld.ApplyElementAt(new Vector3(14f, 0f, -4f), Polarity.Electrostatic, 1f, 1f, src));
+        At(1.6f, () => ElementWorld.ApplyElementAt(new Vector3(18f, 0.8f, 1.5f), Polarity.Electrostatic, 1.5f, 0.5f, src));
+        At(2.6f, () => ElementWorld.ApplyElementAt(new Vector3(18f, 0.8f, 1.5f), Polarity.Electrostatic, 1.5f, 0.5f, src));
+        At(1.8f, () => ElementWorld.ApplyElementAt(new Vector3(6f, 1.6f, -17.5f), Polarity.Kinetic, 1.5f, 1.2f, src));
+        At(2.4f, () => ElementWorld.ApplyElementAt(new Vector3(6f, 1.6f, -17.5f), Polarity.Resonant, 1.2f, 1.2f, src, Vector3.Forward));
+        At(2.0f, () => ElementWorld.ApplyElementAt(new Vector3(-6f, 1.5f, -17.5f), Polarity.Thermal, 1.5f, 1.2f, src));
+        At(2.2f, () => ElementWorld.ApplyElementAt(new Vector3(10f, 2f, -17f), Polarity.Luminous, 1f, 1.5f, src));
+        At(3.0f, () => ElementWorld.ApplyElementAt(new Vector3(-5.5f, 0.2f, 11.5f), Polarity.Resonant, 1.2f, 1.5f, src, new Vector3(0, 0, -1)));
+        At(4.0f, () => ElementWorld.ApplyElementAt(new Vector3(-6f, 1.5f, -17.5f), Polarity.Thermal, 1.5f, 1.2f, src));
+        At(4.5f, () => ElementWorld.ApplyElementAt(new Vector3(-12f, 2.6f, -17.8f), Polarity.Resonant, 1f, 1f, src, Vector3.Forward));
+        _demo.Sort((a, b) => a.at.CompareTo(b.at));
+    }
+
+    public override void _Process(double delta)
+    {
+        _t += (float)delta;
+        while (_demo.Count > 0 && _demo[0].at <= _t) { var a = _demo[0].act; _demo.RemoveAt(0); a(); }
+        bool f9 = Input.IsKeyPressed(Key.F9), f10 = Input.IsKeyPressed(Key.F10);
+        if (f9 && !_f9) ElementWorld.RestoreAll();
+        if (f10 && !_f10) ElementWorld.Raining = !ElementWorld.Raining;
+        _f9 = f9; _f10 = f10;
+        if (_help != null)
+            _help.Text = $"ELEMENT SANDBOX (OPTION)   F9 King's Restoration   F10 rain: {(ElementWorld.Raining ? "ON" : "off")}\n" +
+                         $"burning cells {ElementWorld.Grid.BurningCount}   broken {Parts.Values.Count(b => b.Broken)}/{Parts.Count}   last: {(ElementWorld.Recent.Count > 0 ? ElementWorld.Recent[^1].Kind.ToString() : "-")}";
+        if (_shot != null && _t >= _wait)
+        {
+            var path = _shot; _shot = null;
+            if (_help != null) _help.Visible = !OS.GetCmdlineUserArgs().Contains("--elements-nohelp");
+            CallDeferred(MethodName.Save, path);
+        }
+    }
+
+    async void Save(string path)
+    {
+        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        GetViewport().GetTexture().GetImage().SavePng(path);
+        GD.Print($"elements shot saved {path}");
+        GetTree().Quit();
+    }
+}

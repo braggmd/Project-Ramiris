@@ -422,11 +422,15 @@ public partial class ParkourMovement : Node
                 : stopping ? LiveTuning.Get("move.ground_decel", Constants.GroundDecel)
                 : LiveTuning.Get("move.ground_accel", Constants.GroundAccel);
         }
+        if (onFloor) accel *= Remiris.World.ElementWorld.GripAt(_body.GlobalPosition);   // v9 world chemistry (OPTION): ice is slick
         if ((onFloor || wish.LengthSquared() > 0.01f) && (onFloor || _controlLock <= 0f))
             horiz = horiz.MoveToward(wish * speed, accel * d);
         vel.X = horiz.X; vel.Z = horiz.Z;
         if (!onFloor) vel.Y -= FallGravity(vel.Y, jumpGravity) * d;
         if (!onFloor && vel.Y < -LiveTuning.JumpFallSpeedCap) vel.Y = -LiveTuning.JumpFallSpeedCap;
+        // v9 world chemistry (OPTION): hold Jump in the air over a fire and its hot air carries you up (capped)
+        if (!onFloor && input.JumpHeld && Remiris.World.ElementWorld.UpdraftAt(_body.GlobalPosition) is > 0f and var lift && vel.Y < 7f)
+            vel.Y = Mathf.Min(7f, vel.Y + (lift + Constants.Gravity * GravityMultiplier) * d);
 
         bool jumpEdge = input.JumpPressed;
         bool fromBuffer = _jumpBuffer > 0f && onFloor && !jumpEdge;

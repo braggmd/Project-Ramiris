@@ -47,6 +47,7 @@ public partial class CoreLoopTest
         if (TagOn("combat2")) await CombatDeepTests();   // v9 combat pass
         if (TagOn("foecast")) await FoeCastTests();
         if (TagOn("m1")) await M1Tests();
+        if (TagOn("chem")) await WorldChemistryTests();
         if (TagOn("stamp")) await StampTests();
         await ActorContractTests();
         await Tier1Tests();

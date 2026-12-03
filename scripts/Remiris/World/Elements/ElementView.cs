@@ -1,0 +1,294 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+
+namespace Remiris.World;
+
+/// <summary>v9 world chemistry (OPTION): draws the ground layer and owns the walkable ice. Placeholder look in the
+/// toon palette: flame cards on burning cells with a few lights, black ash, white ice plates (solid underfoot over
+/// water), steam puffs, sparks on live water and metal, a dark sheen on wet ground, and grass tufts that brown and burn.
+/// Static layers rebuild only when the grid says something changed; the live layers redraw each grid tick.</summary>
+public partial class ElementView : Node3D
+{
+    public static ElementView Instance { get; private set; }
+    MultiMeshInstance3D _tufts, _ash, _ice, _mud, _flames, _steam, _sparks, _wet;
+    StaticBody3D _iceBody;
+    readonly Dictionary<ElementCell, CollisionShape3D> _iceShapes = new();
+    readonly List<OmniLight3D> _lights = new();
+    readonly List<RigidBody3D> _debris = new();
+    readonly List<float> _debrisAge = new();
+    float _t, _redraw;
+    static readonly BoxShape3D IceBox = new() { Size = new Vector3(1f, 0.3f, 1f) };
+
+    public override void _EnterTree() => Instance = this;
+    public override void _ExitTree() { if (Instance == this) Instance = null; }
+
+    static GradientTexture2D _soft;
+    /// <summary>A soft round blob (white middle, clear edge) for flames and steam.</summary>
+    static GradientTexture2D Soft => _soft ??= new GradientTexture2D
+    {
+        Width = 64, Height = 64, Fill = GradientTexture2D.FillEnum.Radial, FillFrom = new Vector2(0.5f, 0.62f), FillTo = new Vector2(0.5f, 0.02f),
+        Gradient = new Gradient { Offsets = new[] { 0f, 0.45f, 1f }, Colors = new[] { new Color(1, 1, 1, 1), new Color(1, 1, 1, 0.75f), new Color(1, 1, 1, 0) } },
+    };
+
+    static StandardMaterial3D Mat(Color c, bool unshaded = false, bool billboard = false, float emission = 0f, bool soft = false)
+    {
+        var m = new StandardMaterial3D { VertexColorUseAsAlbedo = true, AlbedoColor = Colors.White, Roughness = 0.9f };
+        if (soft) { m.AlbedoTexture = Soft; m.Transparency = BaseMaterial3D.TransparencyEnum.Alpha; m.DepthDrawMode = BaseMaterial3D.DepthDrawModeEnum.Disabled; }
+        if (c.A < 1f) m.Transparency = BaseMaterial3D.TransparencyEnum.Alpha;
+        if (unshaded) m.ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded;
+        if (billboard) { m.BillboardMode = BaseMaterial3D.BillboardModeEnum.FixedY; m.CullMode = BaseMaterial3D.CullModeEnum.Disabled; }
+        if (emission > 0f) { m.EmissionEnabled = true; m.Emission = c; m.EmissionEnergyMultiplier = emission; }
+        return m;
+    }
+
+    MultiMeshInstance3D Layer(string name, Mesh mesh, Color c, bool unshaded = false, bool billboard = false, float emission = 0f, bool soft = false)
+    {
+        mesh.SurfaceSetMaterial(0, Mat(c, unshaded, billboard, emission, soft));
+        var mm = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = mesh };
+        var mi = new MultiMeshInstance3D { Name = name, Multimesh = mm, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+        AddChild(mi);
+        return mi;
+    }
+
+    public override void _Ready()
+    {
+        _tufts = Layer("Tufts", new PrismMesh { Size = new Vector3(0.16f, 0.42f, 0.16f) }, Colors.White);
+        _ash = Layer("Ash", new BoxMesh { Size = new Vector3(1f, 0.04f, 1f) }, Colors.White);
+        _mud = Layer("Mud", new BoxMesh { Size = new Vector3(1f, 0.04f, 1f) }, Colors.White);
+        _ice = Layer("Ice", new BoxMesh { Size = new Vector3(1.02f, 0.3f, 1.02f) }, new Color(1, 1, 1, 0.92f));
+        _wet = Layer("Wet", new BoxMesh { Size = new Vector3(1f, 0.02f, 1f) }, new Color(1, 1, 1, 0.5f), true);
+        _flames = Layer("Flames", new QuadMesh { Size = new Vector2(1.1f, 1.6f), CenterOffset = new Vector3(0, 0.7f, 0) }, new Color(1, 0.55f, 0.15f, 0.95f), true, true, 2.5f, true);
+        _steam = Layer("Steam", new QuadMesh { Size = new Vector2(1.4f, 1.4f) }, new Color(1, 1, 1, 0.45f), true, true, 0f, true);
+        _sparks = Layer("Sparks", new BoxMesh { Size = new Vector3(0.08f, 0.08f, 0.5f) }, new Color(0.6f, 0.95f, 1f), true, false, 3f);
+        _iceBody = new StaticBody3D { Name = "IceSheets" };
+        AddChild(_iceBody);
+        for (int i = 0; i < 6; i++)
+        {
+            var l = new OmniLight3D { LightColor = new Color(1f, 0.55f, 0.2f), LightEnergy = 0f, OmniRange = 7f, ShadowEnabled = false, Visible = false };
+            AddChild(l); _lights.Add(l);
+        }
+    }
+
+    public void Clear()
+    {
+        foreach (var s in _iceShapes.Values) if (IsInstanceValid(s)) s.QueueFree();
+        _iceShapes.Clear();
+        ClearDebris();
+        foreach (var mi in new[] { _tufts, _ash, _mud, _ice, _wet, _flames, _steam, _sparks }) if (mi != null) mi.Multimesh.InstanceCount = 0;
+        foreach (var l in _lights) l.Visible = false;
+    }
+
+    public void ClearDebris()
+    {
+        foreach (var d in _debris) if (IsInstanceValid(d)) d.QueueFree();
+        _debris.Clear(); _debrisAge.Clear();
+    }
+
+    public override void _PhysicsProcess(double delta)
+    {
+        float dt = (float)delta;
+        _t += dt;
+        AgeDebris(dt);
+        var g = ElementWorld.Grid;
+        _redraw -= dt;
+        if (g.Dirty) { g.Dirty = false; DrawStatic(g); }
+        if (_redraw <= 0f) { _redraw = ElementTuning.StepSeconds; DrawLive(g); }
+    }
+
+    static Transform3D At(Vector3 p, float sy = 1f, float rot = 0f, float s = 1f) =>
+        new(new Basis(Vector3.Up, rot).Scaled(new Vector3(s, sy * s, s)), p);
+
+    static void Fill(MultiMeshInstance3D mi, List<(Transform3D t, Color c)> items)
+    {
+        var mm = mi.Multimesh;
+        mm.InstanceCount = items.Count;
+        for (int i = 0; i < items.Count; i++) { mm.SetInstanceTransform(i, items[i].t); mm.SetInstanceColor(i, items[i].c); }
+    }
+
+    void DrawStatic(ElementGrid g)
+    {
+        var tufts = new List<(Transform3D, Color)>();
+        var ash = new List<(Transform3D, Color)>();
+        var mud = new List<(Transform3D, Color)>();
+        var ice = new List<(Transform3D, Color)>();
+        var keepIce = new HashSet<ElementCell>();
+        foreach (var c in g.All)
+        {
+            var p = c.Center;
+            int seed = c.X * 73856093 ^ c.Z * 19349663;
+            switch (c.Now)
+            {
+                case Surface.Grass or Surface.Brush:
+                    var col = c.Now == Surface.Brush ? new Color(0.72f, 0.6f, 0.32f) : new Color(0.36f, 0.58f, 0.24f);
+                    for (int k = 0; k < 3; k++)
+                    {
+                        float ox = ((seed >> (k * 4)) & 15) / 15f - 0.5f, oz = ((seed >> (k * 4 + 12)) & 15) / 15f - 0.5f;
+                        tufts.Add((At(p + new Vector3(ox * 0.8f, 0.2f, oz * 0.8f), 1f + 0.4f * ((seed >> k) & 3) / 3f, ox * 3f), col.Darkened(0.1f * k)));
+                    }
+                    break;
+                case Surface.Ash:
+                    ash.Add((At(p + Vector3.Up * 0.03f), new Color(0.09f, 0.08f, 0.08f)));
+                    break;
+                case Surface.Mud:
+                    if (c.Base != Surface.Mud) mud.Add((At(p + Vector3.Up * 0.03f), new Color(0.32f, 0.24f, 0.17f)));
+                    break;
+                case Surface.Ice:
+                    bool sheet = c.Base == Surface.Water;
+                    ice.Add((At(p + Vector3.Up * (sheet ? -0.12f : 0.02f), sheet ? 1f : 0.15f), sheet ? new Color(0.82f, 0.93f, 1f, 0.92f) : new Color(0.88f, 0.96f, 1f, 0.75f)));
+                    if (sheet)
+                    {
+                        keepIce.Add(c);
+                        if (!_iceShapes.ContainsKey(c))
+                        {
+                            var s = new CollisionShape3D { Shape = IceBox, Position = p + Vector3.Up * -0.12f };
+                            _iceBody.AddChild(s);
+                            _iceShapes[c] = s;
+                        }
+                    }
+                    break;
+            }
+        }
+        foreach (var c in _iceShapes.Keys.Where(k => !keepIce.Contains(k)).ToList()) { _iceShapes[c].QueueFree(); _iceShapes.Remove(c); }
+        Fill(_tufts, tufts); Fill(_ash, ash); Fill(_mud, mud); Fill(_ice, ice);
+    }
+
+    /// <summary>True when walkable ice stands at this cell (tests read it).</summary>
+    public bool IceSolidAt(ElementCell c) => c != null && _iceShapes.ContainsKey(c);
+    public int IceShapes => _iceShapes.Count;
+
+    void DrawLive(ElementGrid g)
+    {
+        var flames = new List<(Transform3D, Color)>();
+        var steam = new List<(Transform3D, Color)>();
+        var sparks = new List<(Transform3D, Color)>();
+        var wet = new List<(Transform3D, Color)>();
+        var fires = new List<Vector3>();
+        foreach (var c in g.Active)
+        {
+            var p = c.Center;
+            int seed = c.X * 92821 ^ c.Z * 68917;
+            if (c.Burning)
+            {
+                float f = Mathf.Clamp(c.Fuel / Mathf.Max(0.1f, Stimuli.Fuel(c.Base)), 0.35f, 1f);
+                for (int k = 0; k < 2; k++)
+                {
+                    float wob = 0.8f + 0.35f * Mathf.Sin(_t * 9f + seed * 0.37f + k * 2.1f);
+                    var lean = c.PushT > 0f ? new Vector3(c.Push.X, 0, c.Push.Y) * 0.25f : Vector3.Zero;
+                    flames.Add((At(p + lean + new Vector3((k - 0.5f) * 0.35f, 0, ((seed >> 3) & 7) / 14f - 0.25f), wob * (c.Base == Surface.Planks ? 1.5f : 1f), 0f, f),
+                        k == 0 ? new Color(1f, 0.38f, 0.08f, 0.9f) : new Color(1f, 0.78f, 0.3f, 0.8f)));
+                }
+                if (fires.All(o => o.DistanceTo(p) > 4f)) fires.Add(p);
+            }
+            if (c.Steam > 0f)
+            {
+                float a = Mathf.Clamp(c.Steam / ElementTuning.SteamSeconds, 0.15f, 0.6f);
+                float rise = 0.4f + Mathf.PosMod(_t * 0.6f + seed * 0.01f, 1.4f);
+                steam.Add((At(p + Vector3.Up * rise, 1f, 0f, 0.8f + rise * 0.5f), new Color(1, 1, 1, a)));
+            }
+            if (c.Charge > 0f && ((int)(_t * 20f) + seed) % 3 != 0)
+            {
+                float rot = ((seed + (int)(_t * 30f)) % 628) / 100f;
+                sparks.Add((At(p + new Vector3(((seed >> 5) & 7) / 10f - 0.35f, 0.08f, ((seed >> 9) & 7) / 10f - 0.35f), 1f, rot), new Color(0.65f, 0.95f, 1f)));
+            }
+            if (c.Wet > 0f && c.Now != Surface.Water && c.Now != Surface.Ice)
+                wet.Add((At(p + Vector3.Up * 0.025f), new Color(0.05f, 0.1f, 0.18f, 0.45f)));
+        }
+        Fill(_flames, flames); Fill(_steam, steam); Fill(_sparks, sparks); Fill(_wet, wet);
+        for (int i = 0; i < _lights.Count; i++)
+        {
+            bool on = i < fires.Count;
+            _lights[i].Visible = on;
+            if (on) { _lights[i].GlobalPosition = fires[i] + Vector3.Up * 1.2f; _lights[i].LightEnergy = 2.2f + 0.5f * Mathf.Sin(_t * 11f + i); }
+        }
+    }
+
+    // ------------------------------------------------------------------ one-shot effects
+    public void Flash(Vector3 at, float radius)
+    {
+        var l = new OmniLight3D { LightColor = new Color(0.6f, 0.95f, 1f), LightEnergy = 8f, OmniRange = radius * 2.5f };
+        AddChild(l);
+        l.GlobalPosition = at + Vector3.Up;
+        var ball = new MeshInstance3D { Mesh = new SphereMesh { Radius = radius * 0.5f, Height = radius }, MaterialOverride = Mat(new Color(0.75f, 0.97f, 1f, 0.55f), true, false, 3f) };
+        ((StandardMaterial3D)ball.MaterialOverride).AlbedoColor = new Color(0.75f, 0.97f, 1f, 0.55f);
+        AddChild(ball);
+        ball.GlobalPosition = at;
+        var tw = CreateTween();
+        tw.TweenProperty(ball, "scale", Vector3.One * 2.2f, 0.35f);
+        tw.Parallel().TweenProperty(l, "light_energy", 0f, 0.45f);
+        tw.TweenCallback(Callable.From(() => { ball.QueueFree(); l.QueueFree(); }));
+    }
+
+    /// <summary>Flames rising off a burning structure (its own emitter, sized to the structure).</summary>
+    public static CpuParticles3D FireBurst(Node3D parent, Vector3 size)
+    {
+        var p = new CpuParticles3D
+        {
+            Name = "StructureFire", Amount = 48, Lifetime = 0.9f, EmissionShape = CpuParticles3D.EmissionShapeEnum.Box,
+            EmissionBoxExtents = new Vector3(Mathf.Max(0.3f, size.X * 0.45f), Mathf.Max(0.2f, size.Y * 0.35f), Mathf.Max(0.3f, size.Z * 0.45f)),
+            Direction = Vector3.Up, Spread = 15f, Gravity = new Vector3(0, 3f, 0), InitialVelocityMin = 0.6f, InitialVelocityMax = 1.6f,
+            ScaleAmountMin = 0.25f, ScaleAmountMax = 0.6f, Color = new Color(1f, 0.55f, 0.15f), Emitting = false,
+        };
+        var quad = new QuadMesh { Size = new Vector2(0.6f, 0.6f) };
+        quad.SurfaceSetMaterial(0, Mat(new Color(1f, 0.55f, 0.15f, 0.9f), true, true, 2.5f, true));
+        p.Mesh = quad;
+        parent.AddChild(p);
+        var light = new OmniLight3D { LightColor = new Color(1f, 0.55f, 0.2f), LightEnergy = 2f, OmniRange = 6f };
+        p.AddChild(light);
+        return p;
+    }
+
+    /// <summary>Chunks of a broken structure, coloured by material, thrown out and frozen once settled.</summary>
+    public void Debris(Node parent, Aabb box, StructMat mat, bool burning)
+    {
+        var col = mat switch
+        {
+            StructMat.Timber or StructMat.Rope => new Color(0.45f, 0.3f, 0.18f),
+            StructMat.Cloth => new Color(0.7f, 0.25f, 0.2f),
+            StructMat.Stone => new Color(0.55f, 0.52f, 0.48f),
+            StructMat.Metal => new Color(0.45f, 0.47f, 0.5f),
+            StructMat.Ice => new Color(0.8f, 0.93f, 1f),
+            StructMat.Crystal => new Color(0.45f, 0.95f, 1f),
+            StructMat.Glass => new Color(0.8f, 0.9f, 0.95f),
+            _ => new Color(0.5f, 0.5f, 0.5f),
+        };
+        if (burning) col = col.Darkened(0.6f);
+        float vol = box.Size.X * box.Size.Y * box.Size.Z;
+        int n = mat == StructMat.Rope ? 2 : Mathf.Clamp(Mathf.RoundToInt(vol * 1.5f), 3, 10);
+        var c = box.GetCenter();
+        var rng = new RandomNumberGenerator { Seed = (ulong)(Mathf.Abs(c.X * 1000f) + Mathf.Abs(c.Z * 7f)) };
+        float piece = Mathf.Clamp(Mathf.Pow(vol / n, 1f / 3f), 0.18f, 0.9f);
+        var mat3 = new StandardMaterial3D { AlbedoColor = col, Roughness = 0.9f };
+        if (mat == StructMat.Crystal) { mat3.EmissionEnabled = true; mat3.Emission = col; }
+        for (int i = 0; i < n; i++)
+        {
+            while (_debris.Count >= ElementTuning.DebrisCap) { if (IsInstanceValid(_debris[0])) _debris[0].QueueFree(); _debris.RemoveAt(0); _debrisAge.RemoveAt(0); }
+            var size = new Vector3(piece * rng.RandfRange(0.6f, 1.3f), piece * rng.RandfRange(0.4f, 1f), piece * rng.RandfRange(0.6f, 1.3f));
+            if (mat == StructMat.Rope) size = new Vector3(0.08f, 0.5f, 0.08f);
+            var rb = new RigidBody3D { Name = "Debris", Mass = Mathf.Max(0.5f, size.X * size.Y * size.Z * 600f) };
+            rb.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = size } });
+            rb.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = size }, MaterialOverride = mat3 });
+            parent.AddChild(rb);
+            var at = new Vector3(rng.RandfRange(box.Position.X, box.End.X), rng.RandfRange(box.Position.Y, box.End.Y), rng.RandfRange(box.Position.Z, box.End.Z));
+            rb.GlobalPosition = at;
+            var outward = (at - c) with { Y = 0.5f };
+            rb.LinearVelocity = outward.Normalized() * rng.RandfRange(1.5f, 4f);
+            rb.AngularVelocity = new Vector3(rng.RandfRange(-4, 4), rng.RandfRange(-4, 4), rng.RandfRange(-4, 4));
+            _debris.Add(rb); _debrisAge.Add(0f);
+        }
+    }
+
+    public int LiveDebris => _debris.Count(d => IsInstanceValid(d));
+
+    void AgeDebris(float dt)
+    {
+        for (int i = _debris.Count - 1; i >= 0; i--)
+        {
+            _debrisAge[i] += dt;
+            var d = _debris[i];
+            if (!IsInstanceValid(d)) { _debris.RemoveAt(i); _debrisAge.RemoveAt(i); continue; }
+            if (_debrisAge[i] > 4f && !d.Freeze && d.LinearVelocity.Length() < 0.2f) { d.FreezeMode = RigidBody3D.FreezeModeEnum.Static; d.Freeze = true; }
+            if (_debrisAge[i] > ElementTuning.DebrisLife) { d.QueueFree(); _debris.RemoveAt(i); _debrisAge.RemoveAt(i); }
+        }
+    }
+}

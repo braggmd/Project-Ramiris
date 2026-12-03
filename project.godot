@@ -14,6 +14,7 @@ config/features=PackedStringArray("4.7", "C#", "Forward Plus")
 SceneSwitcher="*res://scripts/Remiris/Core/SceneSwitcher.cs"
 Playtest="*res://scripts/Remiris/Playtest/PlaytestLog.cs"
 Systems="*res://scripts/Remiris/Systems/SystemsBoot.cs"
+Elements="*res://scripts/Remiris/World/Elements/ElementWorldNode.cs"
 
 [display]
 
