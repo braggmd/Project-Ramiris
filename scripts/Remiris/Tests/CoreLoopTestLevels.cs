@@ -23,6 +23,16 @@ public partial class CoreLoopTest
 
     async Task LevelTests()
     {
+        var dressRoot = new Node3D { Name = "AwningCheck" };
+        AddChild(dressRoot);
+        var dressing = FestivalDressing.Build(dressRoot);
+        int boards = dressing.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>()
+            .Count(m => m.Mesh is BoxMesh box && box.Size.X > 6.3f && box.Size.Y < 0.1f
+                && m.MaterialOverride is StandardMaterial3D mat && mat.AlbedoColor.IsEqualApprox(new Color("#4A4038")));
+        dressRoot.QueueFree();
+        Check(!FestivalDressing.ClothAwnings && FestivalTuning.Shopfronts.Length == 7 && boards == 7,
+            "festival dressing (option) puts one wood-toned board on each of the seven shopfronts",
+            $"cloth={FestivalDressing.ClothAwnings} shops={FestivalTuning.Shopfronts.Length} boards={boards}", "levels");
         // ---- 1. data
         var hoarData = BlockoutData.Load("hoarfrost");
         var pyreData = BlockoutData.Load("pyre");

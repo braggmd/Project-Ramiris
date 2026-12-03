@@ -9,6 +9,8 @@ namespace Remiris.AI;
 /// Built once per plaza load; stays for the run (the attack happens in the same streets).</summary>
 public static class FestivalDressing
 {
+    /// <summary>OPTION. False paints every shop board the frontage wood tone. True restores the seven coloured cloth awnings.</summary>
+    public const bool ClothAwnings = false;
     public static readonly List<string> Signs = new();
     static Vector3 P(float r, float deg) { float a = Mathf.DegToRad(deg); return new Vector3(r * Mathf.Cos(a), 0, -r * Mathf.Sin(a)); }
     static float YawToCenter(Vector3 at) => Mathf.Atan2(at.X, at.Z);   // local -Z faces the plaza centre
@@ -48,7 +50,7 @@ public static class FestivalDressing
             Box(f, new Vector3(1.3f, 2.3f, 0.12f), new Vector3(0, 1.15f, -0.18f), "#1A1410");                 // door
             Box(f, new Vector3(1.4f, 1.1f, 0.1f), new Vector3(-2.0f, 1.7f, -0.18f), "#F2C26B", 0.9f);        // lit windows
             Box(f, new Vector3(1.4f, 1.1f, 0.1f), new Vector3(2.0f, 1.7f, -0.18f), "#F2C26B", 0.9f);
-            Box(f, new Vector3(6.4f, 0.08f, 1.4f), new Vector3(0, 2.95f, -0.75f), awnings[i % awnings.Length], 0f, new Vector3(-14f, 0, 0));   // awning
+            Box(f, new Vector3(6.4f, 0.08f, 1.4f), new Vector3(0, 2.95f, -0.75f), ClothAwnings ? awnings[i % awnings.Length] : "#4A4038", 0f, new Vector3(-14f, 0, 0));   // OPTION board (wood tone) or cloth
             Box(f, new Vector3(4.2f, 0.7f, 0.1f), new Vector3(0, 3.75f, -0.2f), "#2A2018");                   // sign board
             Sign(f, name, new Vector3(0, 3.75f, -0.27f)).RotationDegrees = new Vector3(0, 180f, 0);
             i++;
