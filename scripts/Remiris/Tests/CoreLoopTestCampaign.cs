@@ -308,7 +308,7 @@ public partial class CoreLoopTest
         if (IsInstanceValid(c)) c.Shutdown();
         await Frames(3);
         StoryFlags.ClearPrefix("campaign."); StoryFlags.ClearPrefix("household."); StoryFlags.ClearPrefix("lockdown.");
-        P.SetChildMode(false); P.CutsceneLock = false; P.DeathOverride = null;
+        P.SetChildMode(false); P.CutsceneLock = false; P.DeathOverride = null; P.HelpVisible = true;
         P.RespawnAt(home, 0f);
         await Frames(5);
     }

@@ -79,7 +79,11 @@ public partial class Campaign : Node3D
         if (Instance == this) { Instance = null; Labyrinths.Gating = false; Remiris.World.Weather.Reset(); EnemyWard.Enabled = false; EnemyWard.Holds = _ => true; EnemyWard.Favoured = () => null; }
         _gen++;
         if (SliceLevel != null && IsInstanceValid(SliceLevel)) SliceLevel.QueueFree();
-        if (QuestRoute.Length > 0) { Remiris.UI.RemirisHud.HideStamina = false; Remiris.UI.RemirisHud.HideVitals = false; Remiris.Systems.WorldTime.Enabled = false; }
+        if (FestivalLevel != null && IsInstanceValid(FestivalLevel)) FestivalLevel.QueueFree();
+        if (Level != null && IsInstanceValid(Level)) Level.QueueFree();
+        Remiris.UI.RemirisHud.HideStamina = false;
+        Remiris.UI.RemirisHud.HideVitals = false;
+        if (QuestRoute.Length > 0) Remiris.Systems.WorldTime.Enabled = false;
         if (_kid != null && IsInstanceValid(_kid)) { _kid.DeathOverride = null; _kid.CutsceneLock = false; }
     }
 
