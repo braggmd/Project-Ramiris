@@ -169,6 +169,8 @@ public partial class ParkourMovement : Node
     CollisionShape3D _shapeNode;
     CapsuleShape3D _capsule;
     Node3D _visual;
+    /// <summary>v9 feel: ease the first step from a standstill (Constants.MoveStartEase).</summary>
+    public bool SoftStart = true;
     float _coyote, _wallRunCooldown, _mantleT;
     Vector3 _carry;
     Vector3 _wallNormal, _lastWallNormal, _mantleFrom, _mantleTo;
@@ -421,6 +423,9 @@ public partial class ParkourMovement : Node
             accel = turning ? LiveTuning.TurnAccel
                 : stopping ? LiveTuning.Get("move.ground_decel", Constants.GroundDecel)
                 : LiveTuning.Get("move.ground_accel", Constants.GroundAccel);
+            // v9 feel: a soft start from a standstill (full accel by MoveStartEaseSpeed), so the first step builds up
+            if (SoftStart && !turning && !stopping)
+                accel *= Mathf.Lerp(Constants.MoveStartEase, 1f, Mathf.Clamp(horiz.Length() / Constants.MoveStartEaseSpeed, 0f, 1f));
         }
         if (onFloor) accel *= Remiris.World.ElementWorld.GripAt(_body.GlobalPosition);   // v9 world chemistry (OPTION): ice is slick
         if ((onFloor || wish.LengthSquared() > 0.01f) && (onFloor || _controlLock <= 0f))

@@ -950,6 +950,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
                 DebugUi?.ToggleGodmode();
         }
 
+        FacingTick(d);   // v9 feel: the model's own facing (free look / follow look)
         if (GlobalPosition.Y < -30f && !DebugSettings.Noclip) Respawn();
     }
 

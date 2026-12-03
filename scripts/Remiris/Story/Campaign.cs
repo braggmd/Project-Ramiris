@@ -1784,6 +1784,7 @@ public partial class Campaign : Node3D
         Bosses.Clear();
         foreach (var e in Enemies) if (IsInstanceValid(e)) e.QueueFree();
         Enemies.Clear();
+        if (YardKnight != null && IsInstanceValid(YardKnight)) YardKnight.QueueFree();   // a yard cut short leaves no sparring knight behind
     }
 
     Node3D Marker(Vector3 at, Color c, string label, float radius = 0.7f)

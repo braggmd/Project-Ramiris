@@ -1205,4 +1205,16 @@ public static class Constants
     public const float ArenaPropDamage = 0.06f;       // PROTOTYPE [GUESS]: Celestial health share a thrown stopped prop takes
     public const float ArenaPropPosture = 0.3f;       // PROTOTYPE [GUESS]
     public const float ArenaFlockScatter = 6f;        // PROTOTYPE: s the Shepherd's flock runs from a lit bale
+
+    // ---- v9 movement feel (Oriid 12/03: free look out of combat, follow look in combat; less stiff starts)
+    public const float FacingFreeRate = 11f;          // PROTOTYPE: rad/s the model turns toward its movement out of combat
+    public const float FacingSprintMult = 0.75f;      // PROTOTYPE: sprinting turns a little wider
+    public const float FacingCombatRate = 14f;        // PROTOTYPE: rad/s the model follows the camera heading in combat
+    public const float FacingSnapRate = 30f;          // PROTOTYPE: rad/s for swings, guards, aims and climbs (near instant)
+    public const float FacingSmooth = 14f;            // PROTOTYPE: 1/s exponential finish of a turn (no hard stop)
+    public const float FacingMoveMin = 0.6f;          // PROTOTYPE: m/s before the model turns to its movement
+    public const float CombatCamSwing = 0.4f;         // PROTOTYPE: s the camera takes to swing in behind on entering combat
+    public const float CombatCamSwingMinGap = 0.35f;  // PROTOTYPE: rad; a smaller gap is left to the follow turn
+    public const float MoveStartEase = 0.4f;          // PROTOTYPE: ground accel share from a standstill, rising to full by MoveStartEaseSpeed
+    public const float MoveStartEaseSpeed = 3f;       // PROTOTYPE: m/s
 }

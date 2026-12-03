@@ -103,6 +103,16 @@ public static class CombatAnim
         return Clips.Keys.FirstOrDefault(k => k.StartsWith($"PL_{s}_{n}_"));
     }
 
+    /// <summary>v9 (Oriid 12/03 "animations for the left and right handed"): the hand's own version of a player clip,
+    /// named &lt;clip&gt;_L or &lt;clip&gt;_R in clips.json; falls back to the clip itself until that hand's set lands.</summary>
+    public static string Handed(string clip, bool left)
+    {
+        Ensure();
+        if (clip == null) return null;
+        string h = clip + (left ? "_L" : "_R");
+        return Clips.ContainsKey(h) ? h : clip;
+    }
+
     /// <summary>Speed that puts the clip's hit on our hit time.</summary>
     public static float SpeedFor(Clip c, float ourHit) => c == null || c.Hit <= 0f || ourHit <= 0.01f ? 1f : c.Hit / ourHit;
 
@@ -184,8 +194,13 @@ public partial class CombatAnimDriver : Node
         return d;
     }
 
+    /// <summary>The hand the player's move uses: the swinging hand when dual wielding, else the weapon's hand.</summary>
+    public bool PlayerLeft => _pl != null && (_pl.DualWielding ? _pl.LastSwingHand == Remiris.Field.Hand.Left
+        : _pl.Inventory?.WeaponHand == Remiris.Inventory.EquipSlot.LeftHand);
+
     void Play(string clip, float speed)
     {
+        if (_pl != null && clip != null && clip.StartsWith("PL_")) clip = CombatAnim.Handed(clip, PlayerLeft);
         if (Anim == null || clip == null || !Anim.HasAnimation(clip)) return;
         Playing = clip; Speed = speed;
         Anim.Play(clip, 0.05, speed);

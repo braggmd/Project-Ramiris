@@ -284,7 +284,7 @@ public partial class HumanRig : Node3D
         Clip = "";
         var mv = _p.Movement;
         var vel = _p.Velocity;
-        var local = _p.GlobalBasis.Inverse() * new Vector3(vel.X, 0f, vel.Z);
+        var local = _visual.GlobalBasis.Orthonormalized().Inverse() * new Vector3(vel.X, 0f, vel.Z);   // v9 feel: gait reads against the model's own facing
         float hs = local.Length();
         float fwd = -local.Z, side = local.X;
         float walk = Constants.WalkSpeed * (_p.ChildMode ? 0.7f : 1f);
