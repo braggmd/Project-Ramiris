@@ -16,6 +16,9 @@ public partial class BlockoutScene : Node3D
         OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--level="))?.Substring("--level=".Length) ?? (OS.GetCmdlineUserArgs().Contains("--rebirth") || Slice ? "festival" : "hoarfrost");
     /// <summary>`--slice`: the vertical slice's levels in order, each going on to the next when it ends.</summary>
     public static bool Slice => OS.GetCmdlineUserArgs().Contains("--slice");
+    /// <summary>Where the next level of the slice puts the player (a named spawn point), by the level left.</summary>
+    public static readonly Dictionary<string, string> SliceSpawn = new() { ["festival"] = "shelter_cots" };
+    string _spawn = "";
     public static readonly Dictionary<string, string> SliceNext = new() { ["festival"] = "slice_spaces", ["slice_spaces"] = "pyre" };
     public Blockout Level { get; private set; }
     public PlayerController Player { get; private set; }
@@ -79,7 +82,7 @@ public partial class BlockoutScene : Node3D
     /// <summary>The slice's next level after this one.</summary>
     void Next()
     {
-        if (SliceNext.TryGetValue(Level.Data.Name, out var next)) Swap(next);
+        if (SliceNext.TryGetValue(Level.Data.Name, out var next)) { _spawn = SliceSpawn.GetValueOrDefault(Level.Data.Name, ""); Swap(next); }
     }
 
     void Swap(string level)
@@ -96,9 +99,16 @@ public partial class BlockoutScene : Node3D
         Level = Blockout.Build(this, _next != "" ? _next : Requested, Vector3.Up * 80f, Player,   // high: the player resets below y -30, and Hoarfrost goes 42 m down
             !OS.GetCmdlineUserArgs().Contains("--level-nofoes"));
         Player.TeleportTo(Level.Start, Level.Course != null ? Level.Course.StartYaw : Mathf.Pi);
+        if (_spawn != "" && Level.SpawnAt(_spawn, out var sAt, out var sYaw)) Player.TeleportTo(sAt, sYaw);
+        _spawn = "";
         foreach (var e in Level.Data.Errors) GD.PushWarning("[blockout] " + e);
         if (Level.Kit is RingTowerKit tower) tower.ToMoon += () => CallDeferred(MethodName.ToMoon);
-        if (Level.Kit is RegionKit world) world.ToLevel += lvl => CallDeferred(MethodName.Swap, lvl);
+        if (Level.Kit is RegionKit world)
+        {
+            world.ToLevel += lvl => CallDeferred(MethodName.Swap, lvl);
+            // the open world's sun: two shadow cascades over 150 m (four cascades drew every caster four times; the Deck budget)
+            if (GetNodeOrNull<DirectionalLight3D>("DuskSun") is { } sun) { sun.DirectionalShadowMode = DirectionalLight3D.ShadowMode.Parallel2Splits; sun.DirectionalShadowMaxDistance = 150f; }
+        }
         if (Level.Kit is SliceKit slice) slice.ToPyre += () => CallDeferred(MethodName.Next);
         if (Slice && Level.Course != null) Level.Course.Completed += () => CallDeferred(MethodName.Next);
         if (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--level-aerial=")) is { } shot) Aerial(shot["--level-aerial=".Length..]);
@@ -114,6 +124,11 @@ public partial class BlockoutScene : Node3D
             ("groves_village", -600, -2470), ("reach_two_wells", 2120, -1560), ("veil_canopy", 1650, 1000), ("crowns_quarry", -2450, 220), ("saltmouth", 150, 2080), ("thrum_door", 2570, 660) };
         var rows = new Godot.Collections.Array();
         await ToSignal(GetTree().CreateTimer(2.0), SceneTreeTimer.SignalName.Timeout);
+        // census: what geometry the whole scene holds, by kind and name prefix (where the draw calls come from)
+        var census = new System.Collections.Generic.Dictionary<string, int>();
+        var st = new System.Collections.Generic.Stack<Node>(); st.Push(GetTree().Root);
+        while (st.Count > 0) { var n = st.Pop(); foreach (var c in n.GetChildren()) st.Push(c); if (n is GeometryInstance3D g && g.IsVisibleInTree()) { string key = g.GetType().Name + ":" + n.Name.ToString().Split('_')[0] + (g.VisibilityRangeEnd > 0 ? "(ranged)" : ""); census[key] = census.GetValueOrDefault(key) + 1; } }
+        var cen = new Godot.Collections.Dictionary(); foreach (var kv in census.OrderByDescending(x => x.Value).Take(30)) cen[kv.Key] = kv.Value;
         foreach (var (id, x, z) in spots)
         {
             Player.TeleportTo(Level.ToGlobal(new Vector3(x, 0, z)) + Vector3.Up * 2f, 0f);
@@ -151,6 +166,10 @@ public partial class BlockoutScene : Node3D
             ["homes"] = k.Homes.Count,
             ["nodes"] = k.Nodes.Count,
             ["cult_sites"] = k.CultSites.Count,
+            ["batched_boxes"] = k.Batched,
+            ["batches"] = k.Batches,
+            ["far_culled"] = k.FarCulled,
+            ["census"] = cen,
             ["cells_total"] = k.TotalCells,
             ["trees"] = k.Trees,
             ["rows"] = rows

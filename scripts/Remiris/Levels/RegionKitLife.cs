@@ -151,8 +151,9 @@ public partial class RegionKit
                 AddHome(def.Id, place, at, false);
             }
         if (life.TryGetProperty("worldHomes", out var wh))
-            foreach (var def in Property.Defs.Values.Where(d => d.World).ToList())
+            foreach (var def in Property.Defs.Values.Where(d => d.World && d.Id != RabbitFolk.Burrow).ToList())   // the burrow is in the Rabbit Folk valley
                 if (wh.TryGetProperty(def.Places[0], out var p)) AddHome(def.Id, def.Places[0], P2(p), true);
+                else if (Settlements.FirstOrDefault(st => st.Id == def.Places[0]) is { } st) AddHome(def.Id, st.Id, st.At + Level.GlobalBasis * new Vector3(14f, 0, 14f), true);   // the Reach's homes sit at their village
         if (life.TryGetProperty("shelter", out var sh))
         {
             var at = Places.TryGetValue("warrenrow|shelter", out var s0) ? s0 : P2(sh.GetProperty("at"));
@@ -176,7 +177,11 @@ public partial class RegionKit
                 Block("Lair_" + id, at + Vector3.Up * 4f, new Vector3(14f, 8f, 14f), Mat("#4A3A2A"), true);
                 Sign("Lair: " + name, at + Vector3.Up * 30f, 0.8f);
             }
-        // the Keepers over the labyrinth doors
+    }
+
+    /// <summary>Each labyrinth door gets its Keeper's name and a light that goes out once the Keeper falls (every region kit).</summary>
+    void BuildKeepers()
+    {
         foreach (var dr in Doors)
         {
             var kf = DirAccess.GetFilesAt(BossData.Folder).FirstOrDefault(f => f.StartsWith("keeper_") && ReadJson(BossData.Folder + f).TryGetValue("onWin", out var w) && w.ToString().Contains($"labyrinth.{dr.Level}.keeper"));
@@ -284,7 +289,6 @@ public partial class RegionKit
 
     void TickLife(float d, Vector3 me)
     {
-        foreach (var (lvl, (light, flag)) in Keepers) light.Visible = !StoryFlags.Has(flag);
         _lifeT -= d;
         if (_lifeT <= 0f) { _lifeT = 0.25f; LifeStep(me, 0.25f); }
         _ecoT -= d;
@@ -315,7 +319,7 @@ public partial class RegionKit
         {
             if (out_.Contains(n) && n.Body == null)
             {
-                n.Body = new MeshInstance3D { Name = "Npc_" + n.Id, Mesh = NpcMesh, MaterialOverride = NpcMat };
+                n.Body = new MeshInstance3D { Name = "Npc_" + n.Id, Mesh = NpcMesh, MaterialOverride = NpcMat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
                 AddChild(n.Body);
                 n.Body.GlobalPosition = n.Pos + Vector3.Up * 0.9f;
             }

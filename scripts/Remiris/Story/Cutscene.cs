@@ -45,6 +45,14 @@ public partial class Cutscene : Node3D
     }
 
     public static Cutscene Instance { get; private set; }
+    /// <summary>Stage frames a level registers (v9.0 slice, OPTION): a cutscene whose anchor is "stage:&lt;id&gt;", or whose id is
+    /// mapped in StageOf, plays its file positions through that frame instead of the plaza centre. The Festival course registers
+    /// its Dais so festival_speech and cs_p_cascade land on the course's dais (see FestivalStages.cs).</summary>
+    public static readonly Dictionary<string, Transform3D> Stages = new();
+    /// <summary>Cutscene id to stage id, while a level that holds that stage is loaded.</summary>
+    public static readonly Dictionary<string, string> StageOf = new();
+    /// <summary>The frame this run plays in (file positions times this).</summary>
+    public Transform3D Frame { get; private set; } = Transform3D.Identity;
     /// <summary>--cutscene=id: play this one as soon as the plaza is up.</summary>
     public static string Pending;
     /// <summary>--cutscene-hold=N: jump to shot N (1-based) and freeze half way through it, for staging and screenshots. 0 = off.</summary>
@@ -104,7 +112,7 @@ public partial class Cutscene : Node3D
             var s = new Script { Id = Str(r, "id", id), Title = Str(r, "title", id), Anchor = Str(r, "anchor", "plaza_center") };
             if (r.TryGetProperty("draft", out var dr) && dr.ValueKind == JsonValueKind.False) s.Draft = false;
             if (s.Id != id) errors.Add($"{id}: \"id\" says \"{s.Id}\" but the file is named {id}.json");
-            if (s.Anchor is not ("plaza_center" or "player" or "world")) errors.Add($"{id}: anchor \"{s.Anchor}\" is not plaza_center, player or world");
+            if (s.Anchor is not ("plaza_center" or "player" or "world") && !s.Anchor.StartsWith("stage:")) errors.Add($"{id}: anchor \"{s.Anchor}\" is not plaza_center, player, world or stage:<id>");
             if (r.TryGetProperty("actors", out var acts) && acts.ValueKind == JsonValueKind.Array)
                 foreach (var a in acts.EnumerateArray())
                 {
@@ -203,6 +211,8 @@ public partial class Cutscene : Node3D
             "player" when _player != null => _player.GlobalPosition,
             _ => Vector3.Zero,
         };
+        string stage = Data.Anchor.StartsWith("stage:") ? Data.Anchor["stage:".Length..] : StageOf.TryGetValue(Data.Id, out var so) ? so : "";
+        Frame = stage != "" && Stages.TryGetValue(stage, out var sf) ? sf : new Transform3D(Basis.Identity, _anchor);
         BuildActors();
         BuildUi();
         _prev = GetViewport().GetCamera3D();
@@ -230,9 +240,9 @@ public partial class Cutscene : Node3D
                 t += dt; total += dt;
                 if (HoldShot > 0) t = Mathf.Min(t, s.Seconds * 0.5f);   // frozen for staging: still shows the line, still skippable
                 float k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp(t / s.Seconds, 0f, 1f));
-                var from = _anchor + (s.HasTo ? s.From.Lerp(s.To, k) : s.From);
+                var from = Frame * (s.HasTo ? s.From.Lerp(s.To, k) : s.From);
                 var look = s.LookActor.Length > 0 && _actors.TryGetValue(s.LookActor, out var la) && la.Count > 0
-                    ? la[0].GlobalPosition + Vector3.Up * 1.5f : _anchor + s.Look;
+                    ? la[0].GlobalPosition + Vector3.Up * 1.5f : Frame * s.Look;
                 _cam.GlobalPosition = from;
                 if ((look - from).LengthSquared() > 0.01f) _cam.LookAt(look, Vector3.Up);
                 _cam.Fov = s.Fov;
@@ -287,8 +297,12 @@ public partial class Cutscene : Node3D
             {
                 var node = new Node3D { Name = a.Id + (a.Count > 1 ? "_" + n : "") };
                 AddChild(node);
-                node.GlobalPosition = _anchor + a.Pos + a.Step * n;
-                node.RotationDegrees = new Vector3(0, a.Yaw, 0);
+                node.GlobalPosition = Frame * (a.Pos + a.Step * n);
+                {   // the yaw through the frame (a stage frame may be mirrored, so turn the facing, not the angle)
+                    float yr = Mathf.DegToRad(a.Yaw);
+                    var fw = Frame.Basis * new Vector3(-Mathf.Sin(yr), 0f, -Mathf.Cos(yr));
+                    node.Rotation = new Vector3(0, Mathf.Atan2(-fw.X, -fw.Z), 0);
+                }
                 if (a.Kind == "thrall") BuildThrall(node);
                 else
                 {

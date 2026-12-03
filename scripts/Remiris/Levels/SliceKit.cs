@@ -56,6 +56,9 @@ public partial class SliceKit : ActKit
                         for (int i = 0; i < steps; i++) Block($"Step_{o.Id}_{i}", at + Level.GlobalBasis * new Vector3(0, 0, i * 0.4f), new Vector3(3f, (i + 1) * 0.25f, 0.42f), Mat("#9A8A74"));
                         Block($"Post_{o.Id}", at + Level.GlobalBasis * new Vector3(0, 0, steps * 0.4f + 1.5f), new Vector3(3f, rise, 3f), Mat("#9A8A74"));
                         break;
+                    case "spawn_point":
+                        Level.Spawns[o.Id] = (at, Mathf.DegToRad(o.Num("yaw", 180f)) + Level.GlobalRotation.Y);
+                        break;
                     case "obstacle":
                         Block("Obstacle_" + o.Id, at, o.Size ?? new Vector3(2, 1, 2), Bark);
                         break;

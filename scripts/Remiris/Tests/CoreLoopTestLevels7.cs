@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
@@ -231,6 +232,8 @@ public partial class CoreLoopTest
 
         await WorldTests(origin);
         await WorldLifeTests(origin);
+        await ValleyTests(origin);
+        await FestivalStageTests(origin);
     }
 
     async Task WorldTests(Vector3 origin)
@@ -244,10 +247,10 @@ public partial class CoreLoopTest
         bool built = lv.Data.Errors.Count == 0 && lv.OpenGround.Size.X >= 10000f && k.Settlements.Count == 6 && k.Camps.Count == 4 && k.Gates.Count == 5 && k.Rivers.Count == 2;
         // the seven labyrinth entrances at their map v3 sites, each a door to its block-out
         var want = new System.Collections.Generic.Dictionary<string, Vector2> { ["pyre"] = new(-2620, -300), ["hoarfrost"] = new(-1930, 1110), ["volt"] = new(2170, -2520), ["aqua"] = new(450, 2370), ["thrum"] = new(2570, 590), ["dawnlight"] = new(-1780, -2120), ["draw"] = new(3660, 2370) };
-        bool labs = want.All(w => k.Doors.Any(d => d.Level == w.Key && lv.ToLocal(d.At) is var p && new Vector2(p.X, p.Z).DistanceTo(w.Value) < 5f && Godot.FileAccess.FileExists(BlockoutData.Folder + w.Key + "_blockout.json")))
+        bool labs = want.All(w => k.Doors.Any(d => d.Level == (w.Key == "draw" ? "rabbit_valley" : w.Key) && lv.ToLocal(d.At) is var p && new Vector2(p.X, p.Z).DistanceTo(w.Value) < 5f && Godot.FileAccess.FileExists(BlockoutData.Folder + (w.Key == "draw" ? "rabbit_valley" : w.Key) + "_blockout.json")))
             && k.Doors.Any(d => d.Level == "ring_tower");
         bool pyreWest = k.Doors.First(d => d.Level == "pyre") is var pd && lv.ToLocal(pd.At).X < -2000f && EdgeStorm.At(-2620, -300).band == EdgeStorm.Band.None;
-        bool insideStorm = k.Doors.Where(d => d.Level != "draw").All(d => lv.ToLocal(d.At) is var p && EdgeStorm.At(p.X, p.Z).band is EdgeStorm.Band.None);
+        bool insideStorm = k.Doors.Where(d => d.Level != "rabbit_valley").All(d => lv.ToLocal(d.At) is var p && EdgeStorm.At(p.X, p.Z).band is EdgeStorm.Band.None);
         string level = ""; k.ToLevel += l => level = l;
         k.Feet = k.Doors.First(d => d.Level == "thrum").At + Vector3.Up * 0.5f; k.Step(0.1f);
         bool door = level == "thrum";
@@ -316,7 +319,7 @@ public partial class CoreLoopTest
         bool shopUse = opened == shop0.District + "/" + shop0.Kind;
         // homes: every district-sold home and business has a door; every world home sits at its settlement; Act 1 shuts the city's
         bool homes = Property.Defs.Values.Where(dd => !dd.World).All(dd => dd.Places.Where(k.DistrictAt.ContainsKey).All(pl => k.Homes.Any(h => h.Id == dd.Id && h.Place == pl)))
-            && Property.Defs.Values.Where(dd => dd.World).All(dd => k.Homes.Any(h => h.Id == dd.Id && h.World));
+            && Property.Defs.Values.Where(dd => dd.World && dd.Id != RabbitFolk.Burrow).All(dd => k.Homes.Any(h => h.Id == dd.Id && h.World));
         var room = k.Homes.First(h => !h.World && Property.Get(h.Id).RentWeek > 0);
         bool shut = Property.Block(room.Id, room.Place).Contains("Act");
         WorldState.Set("act", 2); Purse.Earn(5000, "test");
@@ -349,7 +352,7 @@ public partial class CoreLoopTest
         k.Feet = null;
         // Cult sites per wild region; the Keepers' lights over the seven doors go out once the Keeper falls
         bool cult = k.CultSites.Count == 8 && k.CultSites.All(c => k.RegionAreas.ContainsKey(c.Region));
-        bool keepers = k.Keepers.Count == 7 && k.Keepers["pyre"].light.Visible;
+        bool keepers = k.Keepers.Count == 6 && !k.Keepers.ContainsKey("draw") && k.Keepers["pyre"].light.Visible;   // Draw's Keeper is named at the valley's mouth
         StoryFlags.Set("labyrinth.pyre.keeper");
         k.Feet = L(-2620, -280); k.Step(0.1f);
         keepers &= !k.Keepers["pyre"].light.Visible && k.Keepers["volt"].light.Visible;
@@ -357,7 +360,183 @@ public partial class CoreLoopTest
         lv.QueueFree(); await Frames(2);
         StoryFlags.ClearPrefix("home."); StoryFlags.ClearPrefix("labyrinth."); CityClock.Reset();
         Check(people && sched && cap && director && shops && shopUse && homes && shut && bought && shelter && nodes && eco && gone && cult && keepers,
-            "levels (world life): every district's regulars and the Reach's people walk their job's schedule by part of day (home at night), only the nearest 16 out of doors within 120 m get a body, the director can ask who is near; the bakery, stall, tavern and forge doors open their shops; every home and business sold in a district has a door and every world home sits at its settlement (city homes shut until Act 2, then Use twice rents); the Warrenrow shelter door loads the shelter rooms; gathering nodes sit in ecology.json's regions and come back after their days; the ecology spawner fills the Reach 90-160 m behind the player off the waystones and drops them once far and unseen; a Cult site in each wild region; the Keepers' lights over the seven doors go out when they fall",
+            "levels (world life): every district's regulars and the Reach's people walk their job's schedule by part of day (home at night), only the nearest 16 out of doors within 120 m get a body, the director can ask who is near; the bakery, stall, tavern and forge doors open their shops; every home and business sold in a district has a door and every world home sits at its settlement (city homes shut until Act 2, then Use twice rents); the Warrenrow shelter door loads the shelter rooms; gathering nodes sit in ecology.json's regions and come back after their days; the ecology spawner fills the Reach 90-160 m behind the player off the waystones and drops them once far and unseen; a Cult site in each wild region; the Keepers' lights over the six doors go out when they fall (Draw's is at the Rabbit Folk valley's mouth)",
             $"people={people} ({k.Npcs.Count}) sched={sched} cap={cap} ({bodies}) director={director} shops={shops} ({k.Shops.Count}) use={shopUse} homes={homes} ({k.Homes.Count}) shut={shut} bought={bought} shelter={shelter} ({level}) nodes={nodes} ({k.Nodes.Count} {took}/{back}) eco={eco} ({got?.creature}x{got?.count}, {spawned}) gone={gone} cult={cult} keepers={keepers} ({k.Keepers.Count})", "levels");
+    }
+
+    async Task ValleyTests(Vector3 origin)
+    {
+        // ---- 30. the Rabbit Folk valley: three ways to the burrow mouth (gate, Nim's run, the outer runs), forcing, the burrow, the reckoning
+        void Reset()
+        {
+            StoryFlags.ClearPrefix("rf."); StoryFlags.ClearPrefix(WorldState.ValuePrefix + "rf."); StoryFlags.ClearPrefix("home.");
+            StoryFlags.ClearPrefix(Labyrinths.Prefix + "rabbit_way"); StoryFlags.ClearPrefix("quest.rq_rf_8"); StoryFlags.ClearPrefix("scene.rf_");
+            StoryFlags.ClearPrefix(WorldState.ValuePrefix + Purse.MoneyKey + "="); StoryFlags.ClearPrefix(WorldState.ValuePrefix + "place=");
+        }
+        HeartBands.Hook();
+        void Band(string b) => WorldState.Set(HeartBands.BandKey, b);
+        async Task<(Blockout lv, WarrenKit k)> Open()
+        {
+            var lv = Blockout.Build(this, "rabbit_valley", origin, null, spawnFoes: false);
+            await Frames(3);
+            return (lv, (WarrenKit)lv.Kit);
+        }
+        void Drain(WarrenKit k) { for (int i = 0; i < 12 && k.Talk.Running; i++) { k.Talk.Through(); k.Step(0.05f); } }
+        Vector3 L(Blockout lv, float x, float z) => lv.ToGlobal(new Vector3(x, 0, z));
+        string level = "";
+
+        // 1. a good heart: the read plays at the gate and it opens; the mouth's door then lets them into Draw
+        Reset(); Band("good");
+        var (v1, k1) = await Open();
+        bool built = v1.Data.Errors.Count == 0 && k1.Posts.Count == 3 && !k1.GateOpen && k1.Doors.Any(d => d.Level == "draw") && k1.Keepers.ContainsKey("draw");
+        k1.ToLevel += l => level = l;
+        k1.Feet = L(v1, 0, 10); k1.Step(0.1f);
+        bool read = k1.Talk.Running;
+        Drain(k1); k1.Step(0.1f);
+        bool front = k1.GateOpen && StoryFlags.Has(Labyrinths.Prefix + "rabbit_way") && k1.Route == "";
+        k1.Feet = L(v1, 0, -470); k1.Step(0.1f); k1.Step(0.1f);
+        bool mouth = level == "draw" && WorldState.Get("place") == "draw_gate" && StoryFlags.Has("rf.in_draw");
+        k1.Feet = null; v1.QueueFree(); await Frames(2);
+        // back out of Draw by the front door: nothing waits
+        var (v1b, k1b) = await Open(); k1b.Feet = L(v1b, 0, -400); k1b.Step(0.1f);
+        bool cleanBack = k1b.LastReckoning == "" && !StoryFlags.Has("rf.in_draw") && k1b.GateOpen;
+        k1b.Feet = null; v1b.QueueFree(); await Frames(2);
+
+        // the shut mouth: without a way in, the round door stays shut
+        Reset(); Band("absolute_evil");
+        var (v2, k2) = await Open(); level = ""; k2.ToLevel += l => level = l;
+        k2.Feet = L(v2, 0, -470); k2.Step(0.1f); k2.Step(0.1f);
+        bool shutMouth = level == "";
+        // refused at the gate
+        k2.Feet = L(v2, 0, 10); k2.Step(0.1f); Drain(k2); k2.Step(0.1f);
+        bool refused = !k2.GateOpen && !StoryFlags.Has(Labyrinths.Prefix + "rabbit_way");
+        // 2. Nim's run: the crack is just rock until she is paid; paid, it comes out by the mouth
+        k2.Feet = k2.NimTunnel; k2.Step(0.1f, true); k2.Step(0.1f, false);
+        bool crackShut = k2.Route == "";
+        Purse.Earn(400, "test");
+        k2.Feet = L(v2, -190, 230); k2.Step(0.1f);
+        bool nimTalk = k2.Talk.Running;
+        Drain(k2); k2.Step(0.1f);
+        bool paid = k2.Route == "smuggler" && Purse.Marks == 100 && StoryFlags.Has(Labyrinths.Prefix + "rabbit_way");
+        k2.Feet = k2.NimTunnel; k2.Step(0.1f, true); k2.Step(0.1f, false);
+        bool through = k2.Feet is { } f2 && (f2 with { Y = 0 }).DistanceTo(k2.NimExit with { Y = 0 }) < 1f;
+        k2.Step(3.1f);   // the mouth's door was tried a moment ago (its 3 s cooldown)
+        k2.Feet = L(v2, 0, -470); k2.Step(0.1f); k2.Step(0.1f);
+        bool nimDraw = level == "draw";
+        k2.Feet = null; v2.QueueFree(); await Frames(2);
+        // back out of Draw after Nim's run: the reckoning plays
+        var (v2b, k2b) = await Open(); k2b.Feet = L(v2b, 0, -400); k2b.Step(0.1f);
+        bool reckon = k2b.LastReckoning.StartsWith("rf_reckoning") && k2b.Talk.Running;
+        Drain(k2b);
+        k2b.Feet = null; v2b.QueueFree(); await Frames(2);
+
+        // 3. the outer runs: walking under a gust is never heard; running outside one is
+        Reset(); Band("absolute_evil");
+        var (v3, k3) = await Open();
+        k3.SetGustClock(10f);   // inside a gust (the last 4 s of each 12)
+        for (float z = 40; z >= -70; z -= 2f) { k3.Feet = L(v3, 200, z); k3.Step(0.02f); }   // running hard, but inside the gust
+        bool quiet = !k3.Heard && k3.Route == "sneak" && StoryFlags.Has(Labyrinths.Prefix + "rabbit_way") && RabbitFolk.Reckoning() == "";
+        k3.Feet = null; v3.QueueFree(); await Frames(2);
+        Reset(); Band("absolute_evil");
+        var (v4, k4) = await Open();
+        k4.SetGustClock(0f);
+        for (float z = 40; z >= -70; z -= 2f) { k4.Feet = L(v4, 200, z); k4.Step(0.2f); if (k4.Talk.Running) Drain(k4); }
+        bool heard = k4.Heard && StoryFlags.Has("rf.sneak.seen") && k4.Route == "sneak";
+        k4.Feet = null; v4.QueueFree(); await Frames(2);
+
+        // forcing the shut gate: hold Use; the Warren stays hostile
+        Reset(); Band("absolute_evil");
+        var (v5, k5) = await Open();
+        k5.Feet = L(v5, 0, 10); k5.Step(0.1f); Drain(k5); k5.Step(0.1f);
+        k5.Feet = L(v5, 0, 3);
+        for (int i = 0; i < 30; i++) k5.Step(0.1f, true);
+        bool forced = k5.GateOpen && k5.Route == "force" && RabbitFolk.Read() == RabbitFolk.Pass.Hostile;
+        k5.Feet = null; v5.QueueFree(); await Frames(2);
+
+        // the burrow: a good heart after the Warren's road is offered it and takes it
+        Reset(); Band("good"); StoryFlags.Set("quest.rq_rf_8.done");
+        var (v6, k6) = await Open();
+        k6.Feet = k6.BurrowAt; k6.Step(0.1f, true); k6.Step(0.1f, false);
+        bool offered = StoryFlags.Has("home." + RabbitFolk.Burrow + ".offered");
+        Drain(k6);
+        k6.Step(0.1f, true); k6.Step(0.1f, false);
+        bool burrow = offered && Property.Owns(RabbitFolk.Burrow, RabbitFolk.BurrowPlace);
+        k6.Feet = null; v6.QueueFree(); await Frames(2);
+
+        Reset();
+        Check(built && read && front && mouth && cleanBack && shutMouth && refused && crackShut && nimTalk && paid && through && nimDraw && reckon && quiet && heard && forced && burrow,
+            "levels (Rabbit Folk valley): past the warren gap, three ways reach the Draw mouth: the Warrenkin gate opens on the Heart read, Nim's run opens once she is paid and comes out by the mouth, and the outer runs let you past the Listeners if you move under the gusts (running outside one is heard); forcing the shut gate leaves the Warren hostile; the mouth stays shut with no way in; Nim's way back out of Draw plays the reckoning, the front door's does not; a good heart after the Warren's road gets the burrow",
+            $"built={built} read={read} front={front} mouth={mouth} ({level}) back={cleanBack} shutMouth={shutMouth} refused={refused} crack={crackShut} nim={nimTalk}/{paid}/{through}/{nimDraw} reckon={reckon} quiet={quiet} heard={heard} forced={forced} burrow={burrow}", "levels");
+    }
+
+    async Task FestivalStageTests(Vector3 origin)
+    {
+        // ---- 31. the Festival course in the slice run: origin starts, the Prologue stages with camera marks, the course events, the gate room
+        StoryFlags.ClearPrefix("fest."); StoryFlags.ClearPrefix("course.fest");
+        var starts = new List<Vector3>();
+        bool facing = true;
+        foreach (var o in FestivalCourse.Origins)
+        {
+            WorldState.Set("origin", o);
+            var l = Blockout.Build(this, "festival", origin, null, spawnFoes: false);
+            await Frames(1);
+            var cc = l.Course;
+            starts.Add(cc.Frame(cc.Start) is var s ? new Vector3(s.X, 0, s.Y) : default);
+            // each start faces the door at (60, 6): the facing vector points south-ish
+            var fwd = new Vector3(-Mathf.Sin(cc.StartYaw), 0, -Mathf.Cos(cc.StartYaw));
+            var toDoor = (cc.W(60f, 6f) - cc.Start) with { Y = 0 };
+            facing &= fwd.Dot(toDoor.Normalized()) > 0.9f && l.Spawns.ContainsKey("fest_start_" + o) && l.SpawnAt("after_stair", out _, out _);
+            l.QueueFree(); await Frames(1);
+        }
+        WorldState.Set("origin", "family");
+        bool distinct = starts.Distinct().Count() == 3;
+        var lv = Blockout.Build(this, "festival", origin, null, spawnFoes: false);
+        await Frames(2);
+        var c = lv.Course;
+        c.PlayTalks = false;
+        var cues = new List<string>(); c.StageCue += (st, n) => cues.Add(st + ":" + n);
+        var spots = new List<string>(); c.TalkSpot += id => spots.Add(id);
+        bool marks = c.Stages["speech"].Shots.Count == 11 && c.Stages["cascade"].Shots.Count == 7 && c.Stages.ContainsKey("spare_lift") && c.Stages.ContainsKey("spare_take")
+            && GetTree().GetNodesInGroup("stage_mark").Count > 30
+            && c.Stages["speech"].Shots.Where(s => s.Node != "g").All(s => s.From.Z > 12f && s.From.Z < 12.6f && s.From.Y >= 0.55f && s.From.Y <= 0.8f);
+        // the Cutscene files land on the course's dais through the stage frames
+        var speechCassius = Cutscene.Stages["festival_dais"] * new Vector3(0f, 1.5f, 4.6f);
+        var cascadeThralls = Cutscene.Stages["festival_dais_cascade"] * new Vector3(12f, 0f, -2f);
+        var sf = c.Frame(speechCassius); var cf = c.Frame(cascadeThralls);
+        bool frames = Mathf.Abs(sf.X) < 0.1f && sf.Y > 12f && sf.Y < 14f && Mathf.Abs(cf.X - 12f) < 0.1f && Mathf.Abs(cf.Y - 5.4f) < 0.1f
+            && Cutscene.StageOf["cs_p_cascade"] == "festival_dais_cascade";
+        // walk the calm beats, then into the crawl gap: the speech stage plays from the gap, the Cascade follows
+        foreach (var b in c.Beats.TakeWhile(b => b.Data.Id != "crawl_gap")) c.Step(c.W(b.At.X, b.At.Y, 0.1f), 0.05f, false);
+        c.Step(c.W(0f, 13f, 0.1f), 0.05f, false);
+        bool speech = c.StagePlaying?.Id == "speech" && c.StageCam.Current && spots.Contains("pro_speech") && StoryFlags.Has("course.fest.crawl_gap");
+        for (int i = 0; i < 900 && c.StagePlaying != null; i++) c.StageStep(0.1f);
+        bool cascade = c.StagesPlayed.SequenceEqual(new[] { "speech", "cascade" }) && cues.Count(x => x.StartsWith("speech:")) == 11 && cues.Count(x => x.StartsWith("cascade:")) == 7
+            && StoryFlags.Has("fest.heard_speech") && c.Events.Contains("course.fest.cascade.control");
+        for (int i = 0; i < 10; i++) c.Step(c.W(0f, 10.5f, 0.1f), 0.5f, false);
+        bool handoff = c.Events.Contains("course.fest.cascade.crowd") && c.Events.Contains("course.fest.cascade.east");
+        // the rest of the route, with the spare taken by hand
+        foreach (var b in c.Beats.SkipWhile(b => b.Data.Id != "hooded_alley").TakeWhile(b => b.Data.Id != "spine_street")) c.Step(c.W(b.At.X, b.At.Y, 0.1f), 0.05f, false);
+        bool windows = c.WindowsLit == 2 && cues.Contains("spare:assist");
+        var satchel = c.Pieces["spare_satchel"].GlobalPosition;
+        c.Step(satchel, 0.05f, false); c.Step(satchel, 0.05f, true);
+        bool took = c.Spare == "take" && StoryFlags.Has("fest.took_satchel") && c.StagePlaying?.Id == "spare_take";
+        for (int i = 0; i < 40 && c.StagePlaying != null; i++) c.StageStep(0.1f);
+        foreach (var b in c.Beats.SkipWhile(b => b.Data.Id != "spine_street")) c.Step(c.W(b.At.X, b.At.Y, 0.1f), 0.05f, false);
+        c.Step(c.W(228f, -75f, 2.2f), 0.05f, false);
+        bool open = !c.Done;
+        c.Step(c.SpawnPoint("after_stair"), 0.05f, false);
+        bool gate = open && c.Done && spots.Contains("pro_lockdown_gate") && spots.Contains("pro_stair");
+        var order = FestivalCourse.EventIds.Where(c.Events.Contains).ToList();
+        bool events = FestivalCourse.EventIds.Length == 32 && c.Events.Where(e => e.StartsWith("course.fest.") && !e.EndsWith("assist_off")).All(FestivalCourse.EventIds.Contains) && order.Count >= 16;
+        lv.QueueFree(); await Frames(2);
+        // the slice's shelter has the landing spot the run ends on
+        var sl = Blockout.Build(this, "slice_spaces", origin, null, spawnFoes: false);
+        await Frames(2);
+        bool cots = sl.SpawnAt("shelter_cots", out var cotAt, out _) && cotAt.DistanceTo(sl.Entry("sl_shelter")) < 30f && BlockoutScene.SliceSpawn["festival"] == "shelter_cots";
+        sl.QueueFree(); await Frames(1);
+        StoryFlags.ClearPrefix("fest."); StoryFlags.ClearPrefix("course.fest"); StoryFlags.ClearPrefix("item.fest");
+        Check(distinct && facing && marks && frames && speech && cascade && handoff && windows && took && gate && events && cots,
+            "levels (Festival in the slice run): three origin starts face the door; the speech stage plays eleven finals shots from the crawl gap (lens 0.55-0.8 m), then the Cascade's seven, then hands off at the gap mouth with the crowd barks; the cutscene files land on the course dais; the spare lights two windows and plays in control; the stair top leads to the Lockdown gate room, whose talk ends the run; the shelter has the shelter_cots spawn",
+            $"starts={distinct}/{facing} marks={marks} frames={frames} speech={speech} cascade={cascade} ({string.Join(",", c.StagesPlayed)}, {cues.Count} cues) handoff={handoff} windows={windows} took={took} gate={gate} events={events} ({order.Count}) cots={cots}", "levels");
     }
 }

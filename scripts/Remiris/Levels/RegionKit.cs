@@ -101,7 +101,60 @@ public partial class RegionKit : SliceKit
                 }
             }
         ReadRegion();
+        BuildKeepers();
+        Batch();
         FarCull();
+    }
+
+    /// <summary>The Deck pass: every plain box the world built (houses, roads, doors, stalls, walls) that nothing
+    /// changes later becomes one instance in a MultiMesh per 400 m cell and material, with its collision kept as a box
+    /// shape, so a busy view draws a handful of batches instead of hundreds of boxes. Landmarks, waystones, Cult
+    /// sites, the Reach's houses (their state shows) and anything over 60 m stay as they are. Returns the boxes batched.</summary>
+    public int Batched { get; private set; }
+    public int Batches { get; private set; }
+    static readonly BoxMesh UnitBox = new() { Size = Vector3.One };
+    void Batch()
+    {
+        var keep = new HashSet<Node>(Landmarks.Values);
+        foreach (var w in Waystones) if (w.Body != null) keep.Add(w.Body);
+        foreach (var c in CultSites) if (c.Body != null) keep.Add(c.Body);
+        foreach (var st in Settlements) foreach (var h in st.Houses) keep.Add(h);
+        var groups = new Dictionary<(Vector2I cell, string mat), List<CsgBox3D>>();
+        float cell = CellSize > 0f ? CellSize : 400f;
+        foreach (var n in GetChildren())
+        {
+            if (n is not CsgBox3D b || keep.Contains(b) || b.Operation != CsgShape3D.OperationEnum.Union || b.GetChildCount() > 0 || b.Material == null) continue;
+            if (Mathf.Max(b.Size.X, Mathf.Max(b.Size.Y, b.Size.Z)) > 60f) continue;
+            var l = Level.ToLocal(b.GlobalPosition);
+            string look = b.Material is StandardMaterial3D sm ? $"{sm.AlbedoColor.ToHtml()}|{(sm.EmissionEnabled ? sm.EmissionEnergyMultiplier : 0f)}|{sm.Transparency}" : b.Material.GetInstanceId().ToString();
+            var key = (new Vector2I(Mathf.FloorToInt(l.X / cell), Mathf.FloorToInt(l.Z / cell)), look);
+            if (!groups.TryGetValue(key, out var list)) groups[key] = list = new();
+            list.Add(b);
+        }
+        foreach (var ((c, _), list) in groups)
+        {
+            var mat = list[0].Material;
+            if (list.Count < 3) continue;
+            var mm = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = UnitBox, InstanceCount = list.Count };
+            var inst = new MultiMeshInstance3D { Name = $"Batch_{c.X}_{c.Y}_{Batches}", Multimesh = mm, MaterialOverride = mat };
+            AddChild(inst);
+            inst.GlobalTransform = Transform3D.Identity;
+            StaticBody3D body = null;
+            for (int i = 0; i < list.Count; i++)
+            {
+                var b = list[i];
+                var t = b.GlobalTransform;
+                mm.SetInstanceTransform(i, new Transform3D(t.Basis * Basis.FromScale(b.Size), t.Origin));
+                if (b.UseCollision)
+                {
+                    if (body == null) { body = new StaticBody3D { Name = $"BatchBody_{c.X}_{c.Y}_{Batches}" }; AddChild(body); body.GlobalTransform = Transform3D.Identity; }
+                    var cs = new CollisionShape3D { Shape = new BoxShape3D { Size = b.Size } };
+                    body.AddChild(cs); cs.GlobalTransform = t;
+                }
+                RemoveChild(b); b.QueueFree();
+            }
+            Batched += list.Count; Batches++;
+        }
     }
 
     /// <summary>The perf sweep's fix: every small piece of the world fades out past a range by its size (a house at
@@ -125,6 +178,16 @@ public partial class RegionKit : SliceKit
                 Label3D => 60f,
                 _ => 0f,
             };
+            string nm = n.Name.ToString();
+            // small and flat things cast no shadow (a shadow pass is a second draw)
+            if (nm.StartsWith("Road_") || nm.StartsWith("Door_") || nm.StartsWith("HomeDoor_") || nm.StartsWith("Shop_") || nm.StartsWith("Speaker") || nm.StartsWith("Waystone_") || nm.StartsWith("ShelterDoor"))
+                g.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
+            if (g is Label3D)
+            {   // room names read only up close; region and district signs carry
+                float range = nm.StartsWith("RoomName") ? 400f : g.GlobalPosition.Y - Level.GlobalPosition.Y > 100f ? 3000f : 900f;
+                g.VisibilityRangeEnd = range; g.VisibilityRangeEndMargin = 20f; FarCulled++;
+                continue;
+            }
             if (size <= 0f || size > 1500f) continue;
             g.VisibilityRangeEnd = Mathf.Clamp(size * 25f, 180f, 3000f);
             g.VisibilityRangeEndMargin = 20f;
@@ -328,10 +391,11 @@ public partial class RegionKit : SliceKit
         bool storm = real && _storms.Any(x => (x.at with { Y = 0 }).DistanceTo(me with { Y = 0 }) < x.r);
         if (storm != ChimeStorm) { ChimeStorm = storm; if (storm) Say("The trees start to ring. A Chime Storm: every voice in the grove sounds like someone you lost."); }
         if (_lifeOn && real) TickLife(d, me);
+        if (real) { foreach (var (_, (light, flag)) in Keepers) light.Visible = !StoryFlags.Has(flag); TickPlace(d, me); }
         if (!real || Talk.Running) return;
         if (UsePressed && UseLife()) return;
         foreach (var dr in Doors)
-            if (_doorCooldown <= 0f && Near(dr.At, dr.Reach)) { _doorCooldown = 3f; Say(dr.Name + "."); ToLevel?.Invoke(dr.Level); return; }
+            if (_doorCooldown <= 0f && Near(dr.At, dr.Reach)) { _doorCooldown = 3f; if (!DoorAllowed(dr)) return; Say(dr.Name + "."); GoingThrough(dr); ToLevel?.Invoke(dr.Level); return; }
         if (!UsePressed) return;
         var ws = Waystones.FirstOrDefault(w => Near(w.At, 3f));
         if (ws == null) return;
@@ -342,6 +406,12 @@ public partial class RegionKit : SliceKit
         var to = Waystones.Skip(i + 1).Concat(Waystones.Take(i)).First(w => w.Lit);
         TravelTo(to.Id, ws);
     }
+
+    /// <summary>Hooks for a place built on the region kit (the Rabbit Folk valley): a door may refuse, going through
+    /// may leave a mark, and the place gets its own tick (before talks and doors).</summary>
+    protected virtual bool DoorAllowed(LevelDoor dr) => true;
+    protected virtual void GoingThrough(LevelDoor dr) { }
+    protected virtual void TickPlace(float d, Vector3 me) { }
 
     /// <summary>Light a waystone (its flag; the stone glows).</summary>
     public void Light(Waystone ws)

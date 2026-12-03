@@ -419,7 +419,7 @@ public partial class CoreLoopTest
         var lv = Blockout.Build(this, "festival", origin, null, spawnFoes: true);
         await Frames(4);
         var c = lv.Course;
-        bool built = c != null && c.Beats.Count == 14 && lv.Data.Errors.Count == 0 && lv.Start.DistanceTo(c.W(60f, 10.5f, 0.1f)) < 0.01f;
+        bool built = c != null && c.Beats.Count == 14 && lv.Data.Errors.Count == 0 && lv.Start.DistanceTo(c.StartFor("family")) < 0.01f;
         float? flat = FloorY(c.W(60f, 9f, 2f)), roof = FloorY(c.W(-5f, -22f, 3f)), street = FloorY(c.W(70f, 0f, 3f)), alley = FloorY(c.W(95f, -20f, 3f));
         bool floors = flat is { } fl && Mathf.Abs(fl - origin.Y) < 0.3f && roof is { } ro && Mathf.Abs(ro - (origin.Y + 1.1f)) < 0.2f
                       && street is { } st && Mathf.Abs(st - origin.Y) < 0.3f && alley is { } al && Mathf.Abs(al - origin.Y) < 0.3f;
@@ -435,7 +435,7 @@ public partial class CoreLoopTest
         // the plaza bell: a rock landing on it rings it, and the guard turns to look
         var bell = c.Pieces["plaza_bell"];
         WorldNoise.Emit(GetTree(), bell.GlobalPosition + Vector3.Down * 0.2f, 1f, "rock");
-        bool rang = c.BellRings == 1 && c.GuardLooked && StoryFlags.Has("fest.bell.rung");
+        bool rang = c.BellRings == 1 && c.GuardLooked && StoryFlags.Has("fest.bell_rung");
         // walk every beat in file order
         foreach (var b in c.Beats) c.Step(c.W(b.At.X, b.At.Y, 0.1f), 0.05f, false);
         bool all = c.Beats.All(b => b.Reached) && order.Split(',', System.StringSplitOptions.RemoveEmptyEntries).Length == 14 && talks.Contains("pro_hooded") && talks.Contains("grab_corner") && c.Pulled;
@@ -443,12 +443,15 @@ public partial class CoreLoopTest
         for (int i = 0; i < 30; i++) c.Step(c.W(150f, -40f, 0.1f), 0.5f, false);
         bool dark = c.LampsOut == 10 && c.LightAt(c.W(62f, -3.5f, 0.1f)) == 0f && c.LightAt(c.W(42.7f, 4f, 0.1f)) == 1f && c.LightAt(c.W(0f, 5f, 0.1f)) == 1f;
         // the spare was walked past (the beat walk went on to x > 128 without lifting or taking)
-        bool past = c.Spare == "past" && WorldState.Get("heart.major.01") == "past";
+        bool past = c.Spare == "past" && StoryFlags.Has("fest.mercy.left") && StoryFlags.Has("course.fest.spare.walk");
         // the hidden ways: the cart is a hide spot, the barrel too
         bool hides = HideSpot.At(c.W(35f, -20f, 0f)) != null && HideSpot.At(c.W(160f, -43f, 0f)) != null;
         // the Citadel stair top ends the run
         c.Step(c.W(228f, -75f, 2.2f), 0.05f, false);
-        bool won = c.Done && StoryFlags.Has("fest.escape.done");
+        bool notYet = !c.Done;   // the stair top leads into the Lockdown gate room; the run ends when its talk ends
+        c.Step(c.W(236f, -75f, 2.2f), 0.05f, false);
+        if (c.Talk.Running) c.Talk.Through();
+        bool won = notYet && c.Done && StoryFlags.Has("fest.escape.done");
         int foes = c.Foes.Count, lampsOut = c.LampsOut;
         lv.QueueFree();
         await Frames(2);
@@ -460,7 +463,7 @@ public partial class CoreLoopTest
         foreach (var b in c2.Beats.TakeWhile(b => b.Data.Id != "spine_street")) c2.Step(c2.W(b.At.X, b.At.Y, 0.1f), 0.05f, false);
         var nearFrame = c2.Pieces["spare_frame"].GlobalPosition + Vector3.Back * 0.5f;
         for (int i = 0; i < 5; i++) c2.Step(nearFrame, 0.5f, true);
-        bool lift = c2.Spare == "lift" && StoryFlags.Has("fest.spare.lift");
+        bool lift = c2.Spare == "lift" && StoryFlags.Has("fest.mercy.public");
         lv2.QueueFree();
         await Frames(2);
         StoryFlags.ClearPrefix("fest."); WorldState.Set("heart.major.01", "");

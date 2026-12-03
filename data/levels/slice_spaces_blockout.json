@@ -13,6 +13,7 @@
         { "id": "sl_door_pell", "kind": "talk_spot", "pos": [9, 0, 8], "talk": "a1_door_pell" },
         { "id": "sl_door_rook", "kind": "talk_spot", "pos": [-9, 0, 20], "talk": "a1_door_rook" },
         { "id": "sl_door_tovik", "kind": "talk_spot", "pos": [9, 0, 20], "talk": "a1_door_tovik", "when": "night" },
+        { "id": "shelter_cots", "kind": "spawn_point", "pos": [2, 0, 11], "yaw": 180, "note": "Where the Festival run lands after the Lockdown gate (the cot by the stove)." },
         { "id": "sl_cots", "kind": "cot_row", "pos": [0, 0, 14], "count": 8, "note": "Use a cot: sleep to morning (the clock skips to 07:00)." }
       ],
       "foes": [], "echo": { "appears": false }, "minutes": 3

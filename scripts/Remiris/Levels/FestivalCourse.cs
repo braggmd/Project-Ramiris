@@ -102,8 +102,9 @@ public partial class FestivalCourse : Node3D
     public string Origin { get; private set; } = "family";
     public static readonly string[] Origins = { "family", "orphan", "escaped" };
     public int TallyMarks { get; private set; }
-    public Vector3 Start => W(60f, 10.5f, 0.1f);
-    public float StartYaw => Mathf.Pi;   // facing south (+Z local), toward the door
+    /// <summary>Where the run starts: the origin's own start mark (OriginStarts), facing the door.</summary>
+    public Vector3 Start => StartFor(Origin);
+    public float StartYaw => YawFor(Origin);
 
     readonly List<OmniLight3D> _southLamps = new(), _northLamps = new();
     readonly List<(Node3D body, string id)> _bells = new();
@@ -244,6 +245,8 @@ public partial class FestivalCourse : Node3D
         BuildBellAlley(geo);
         BuildSpare(geo);
         BuildSpine(geo);
+        BuildStages(geo);
+        BuildEvents(geo);
         foreach (var b in Beats)
         {
             var mark = Piece("beat_" + b.Data.Id, "beat", F(b.At.X, b.At.Y, 0.02f), b.Data.Id);
@@ -433,10 +436,14 @@ public partial class FestivalCourse : Node3D
         if (SpawnFoes) CallDeferred(MethodName.SpawnAll);
         if (IsInstanceValid(P)) P.SetChildMode(true);
         WorldNoise.Emitted += OnNoise;
+        Dialogue.Ended += OnDialogueEnded;
+        RegisterInTree();
     }
 
     public override void _ExitTree()
     {
+        UnregisterStages();
+        Dialogue.Ended -= OnDialogueEnded;
         WorldNoise.Emitted -= OnNoise;
         if (_oldLight != null && Perception.LightLevelAt == LightAt) Perception.LightLevelAt = _oldLight;
     }
@@ -471,8 +478,10 @@ public partial class FestivalCourse : Node3D
     void OnNoise(WorldNoise.NoiseEvent e)
     {
         if (e.Kind != "rock") return;
+        bool rang = false;
         foreach (var (body, id) in _bells)
-            if (IsInstanceValid(body) && body.GlobalPosition.DistanceTo(e.At) <= FestivalTuningLevels.BellHitReach) Ring(id);
+            if (IsInstanceValid(body) && body.GlobalPosition.DistanceTo(e.At) <= FestivalTuningLevels.BellHitReach) { Ring(id); rang = true; }
+        RockLanded(e.At, rang);
     }
 
     /// <summary>A rock (or a test) rings a bell: the noise carries, the plaza guard looks, Thralls come to look.</summary>
@@ -481,18 +490,21 @@ public partial class FestivalCourse : Node3D
         var bell = _bells.FirstOrDefault(b => b.id == id).body;
         if (bell == null) return;
         BellRings++; LastBell = id;
+        if (id == "alley_bell") Raise("course.fest.bell_alley.lured");
         WorldNoise.Emit(GetTree(), bell.GlobalPosition with { Y = GlobalPosition.Y }, FestivalTuningLevels.BellNoiseRadius, "bell");
         if (id == "plaza_bell")
         {
             if (_guard != null) { var d = bell.GlobalPosition - _guard.GlobalPosition; _guard.Rotation = new Vector3(0, Mathf.Atan2(d.X, d.Z), 0); GuardLooked = true; }
-            StoryFlags.Set("fest.bell.rung");
+            StoryFlags.Set("fest.bell_rung");
+            Raise("course.fest.bell_game.hit", "pro_bell_game", "bark", "ring");
             P?.Post("Ding! The stall-keeper tosses you a sweet.");
         }
     }
 
     public override void _PhysicsProcess(double delta)
     {
-        if (P == null || !IsInstanceValid(P)) return;
+        if (StagePlaying != null) StageStep((float)delta);
+        if (P == null || !IsInstanceValid(P)) { Talk?.Tick(); return; }
         Step(P.GlobalPosition, (float)delta, InputMap.HasAction(InputActions.Use) && Input.IsActionPressed(InputActions.Use));
     }
 
@@ -530,11 +542,6 @@ public partial class FestivalCourse : Node3D
             var dir = (to - _friend.GlobalPosition) with { Y = 0 };
             if (dir.Length() > 0.3f) _friend.GlobalPosition += dir.Normalized() * Mathf.Min(dir.Length(), FestivalTuningLevels.FriendSpeed * d);
         }
-        // the wick: Use near it lights it
-        if (usePressed && !WickLit && Pieces.TryGetValue("wick", out var wick) && feet.DistanceTo(wick.GlobalPosition) <= FestivalTuningLevels.UseReach + 1f)
-        {
-            WickLit = true; _wickLight.Visible = true; StoryFlags.Set("fest.wick.lit"); P?.Post("The wick catches. Your first flame.");
-        }
         // the crawl gap: moving in it during the speech breaks the stillness
         if (Beats.FirstOrDefault(b => b.Data.Id == "crawl_gap") is { Reached: true } && Mathf.Abs(f.X) < 1.5f && f.Y > 11.9f && f.Y < 14.1f)
         {
@@ -557,10 +564,10 @@ public partial class FestivalCourse : Node3D
             }
             else LiftHeld = 0f;
             if (Spare == "" && usePressed && _satchel != null && feet.DistanceTo(_satchel.GlobalPosition) <= FestivalTuningLevels.UseReach) Choose("take");
-            if (Spare == "" && f.X > 128f) Choose("past");
+            if (Spare == "" && f.X > 120f && f.DistanceTo(new Vector2(120f, -30f)) > 12f) Choose("past");
         }
         // the top of the Citadel stair
-        if (!Done && f.X >= 226f && Mathf.Abs(f.Y + 75f) < 4f && ToLocal(feet).Y > 1.5f) { Done = true; StoryFlags.Set("fest.escape.done"); Completed?.Invoke(); }
+        StepEvents(feet, f, d, usePressed);
         _lastFeet = feet;
     }
 
@@ -570,20 +577,21 @@ public partial class FestivalCourse : Node3D
         {
             case "origin_family": break;
             case "ring_entry":
-                _friendT = 0f; P?.Post("\"Race you to the lamps!\""); DoorTalk?.Invoke("pro_origin_" + Origin);
+                _friendT = 0f; DoorTalk?.Invoke("pro_origin_" + Origin); Raise("course.fest.ring_entry.enter", "pro_ring_friend", "card");
                 break;
-            case "crawl_gap": CrawlEntered?.Invoke("sc_p_03"); CutsceneCue?.Invoke("sc_p_03"); break;
+            case "crawl_gap": CrawlEntered?.Invoke("sc_p_03"); CutsceneCue?.Invoke("sc_p_03"); Raise("course.fest.crawl_gap.enter", "pro_speech", "stage"); if (AutoStages) PlayStage("speech"); break;
             case "hooded_alley":
-                Pulled = true; HoodedPull?.Invoke("pro_hooded");
+                Pulled = true; HoodedPull?.Invoke("pro_hooded"); Raise("course.fest.hooded_alley.pull", "pro_hooded", "stage");
                 P?.TeleportTo(W(35f, -20f, 0.05f), P.Rotation.Y);
                 if (SpawnFoes && !_pullThrallOut) { _pullThrallOut = true; Foe("thrall", "hooded_walker", 29f, -21.15f, 90f, new(29f, -21.15f), new(42f, -21.15f)); }
                 break;
-            case "lamp_row": _rowStarted = true; break;
+            case "lamp_row": _rowStarted = true; Raise("course.fest.lamp_row.enter", "pro_lamp_row", "bark"); break;
+            case "stall_tag": Raise("course.fest.stall_tag.enter", "pro_stall_tag", "card"); break;
             case "grab_corner":
-                Grabbed = true; ScriptedGrab?.Invoke("grab_corner");
+                Grabbed = true; ScriptedGrab?.Invoke("grab_corner"); Raise("course.fest.grab_corner.grab");
                 if (_cornerThrall != null && IsInstanceValid(_cornerThrall)) _cornerThrall.GlobalPosition = W(96.5f, -28.6f, 0.05f);
                 break;
-            case "citadel_stair": CutsceneCue?.Invoke("cs_p_citadel_stair"); break;
+            case "citadel_stair": CutsceneCue?.Invoke("cs_p_citadel_stair"); if (Raise("course.fest.citadel_stair.bitten", "", "cutscene")) PlayTalk("pro_stair"); break;
         }
     }
 
@@ -591,8 +599,14 @@ public partial class FestivalCourse : Node3D
     {
         if (Spare != "") return;
         Spare = choice;
-        WorldState.Set("heart.major.01", choice);
-        StoryFlags.Set("fest.spare." + choice);
+        // the talk's own flags (story ruling 12/03): the game records major choice 1 from them
+        StoryFlags.Set(choice switch { "lift" => "fest.mercy.public", "take" => "fest.took_satchel", _ => "fest.mercy.left" });
+        switch (choice)
+        {
+            case "lift": Raise("course.fest.spare.lift", "pro_spare", "bark", "helped"); if (_frame != null) _frame.Position += Vector3.Up * 0.4f; if (AutoStages) PlayStage("spare_lift"); break;
+            case "take": Raise("course.fest.spare.take", "pro_spare", "bark", "took"); StoryFlags.Set("item.fest_bread_stamp"); if (AutoStages) PlayStage("spare_take"); break;
+            default: Raise("course.fest.spare.walk"); _walkT = 0f; break;
+        }
         SpareChosen?.Invoke(choice);
         if (choice == "lift" && _frame != null) _frame.RotationDegrees = new Vector3(0, 0, 70f);
         if (choice == "take" && _satchel != null) _satchel.Visible = false;

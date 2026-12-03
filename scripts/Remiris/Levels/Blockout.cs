@@ -41,6 +41,16 @@ public partial class Blockout : Node3D
     public readonly HashSet<string> Entered = new(), Cleared = new();
     public readonly Dictionary<string, Node3D> Markers = new();
     public readonly Dictionary<string, Door> Doors = new();
+    /// <summary>Named spawn points (v9.0 slice): the Festival course's starts and after_stair, a slice file's spawn_point objects.</summary>
+    public readonly Dictionary<string, (Vector3 at, float yaw)> Spawns = new();
+    /// <summary>A named spawn point, else a room's entry by that id; false when neither exists.</summary>
+    public bool SpawnAt(string id, out Vector3 at, out float yaw)
+    {
+        if (Spawns.TryGetValue(id, out var s)) { at = s.at; yaw = s.yaw; return true; }
+        yaw = Mathf.Pi; at = GlobalPosition;
+        if (Data.RoomById(id) == null) return false;
+        at = Entry(id); return true;
+    }
     public readonly Dictionary<string, List<EnemyAI>> FoesByRoom = new();
     /// <summary>States puzzle code sets ("r1_sconce_l.lit"); door conditions read them beside story flags.</summary>
     public readonly HashSet<string> States = new();
@@ -172,6 +182,7 @@ public partial class Blockout : Node3D
         ["slice_spaces"] = b => SiteKit.Attach<SliceKit>(b),
         ["act2_spaces"] = b => SiteKit.Attach<SliceKit>(b),
         ["world"] = b => SiteKit.Attach<RegionKit>(b),
+        ["rabbit_valley"] = b => SiteKit.Attach<WarrenKit>(b),
     };
     public Node Kit { get; private set; }
     /// <summary>The Keeper arena's pieces and hooks (null when the file has no Keeper).</summary>
