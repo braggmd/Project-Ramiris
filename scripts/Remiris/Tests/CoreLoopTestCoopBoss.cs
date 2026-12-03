@@ -1,0 +1,68 @@
+using System.Linq;
+using System.Threading.Tasks;
+using Godot;
+using Remiris.AI;
+using Remiris.Coop;
+using Remiris.Items;
+using Remiris.Story;
+using Remiris.World;
+
+namespace Remiris.Tests;
+
+/// <summary>v9 co-op round 2 (OPTION) B2: a Keeper fights both players. Tag: coop2.</summary>
+public partial class CoreLoopTest
+{
+    async Task CoopKeeperTests()
+    {
+        if (P == null) return;
+        ReleaseAll();
+        ElementWorld.Reset();
+        var home = new Vector3(30f, 0.05f, -55f);
+        await Place(home + new Vector3(0f, 0f, 3f), 0f, 10);
+        var session = CoopSession.Make(P);
+        session.GuestSavePath = "user://test_coop/guest_keeper.json";
+        AddChild(session);
+        session.JoinNow();
+        await Frames(5);
+        var p2 = session.P2;
+        p2.TeleportTo(home + new Vector3(0f, 0f, 12f), 0f);
+        await Frames(3);
+
+        var bride = BossData.Load("keeper_rime_bride", new System.Collections.Generic.List<string>());
+        var body = EnemyAI.Spawn(_main, bride.Body, home, 0f);
+        await Frames(3);
+        body.Freeze_(true);
+        var run = BossRunner.Attach(body, bride, P, _ => true);
+        var mv = run.Moves;
+        await Frames(70);
+        bool keepsNear = mv.Target == P && mv.Switches == 0;
+        // player 1 walks off, player 2 comes close (player 1 goes first: a teleport of player 1 brings player 2 along)
+        P.TeleportTo(home + new Vector3(0f, 0f, 16f), 0f); await Frames(3);
+        p2.TeleportTo(home + new Vector3(0f, 0f, 15f), 0f); await Frames(2);
+        for (int i = 0; i < 80 && mv.Now != BossMoves.Step.Idle; i++) await Frame();
+        await Frames(70);
+        bool marginHolds = mv.Target == P;   // only 1 m nearer: no turn
+        p2.TeleportTo(home + new Vector3(0f, 0f, 3f), 0f); await Frames(2);
+        for (int i = 0; i < 150 && mv.Target != p2; i++) await Frame();
+        bool turned = mv.Target == p2 && mv.Switches == 1;
+        // the Bride's echo now watches player 2's strings
+        for (int i = 0; i < 300 && mv.Now != BossMoves.Step.Idle; i++) await Frame();
+        body.Freeze_(true);
+        EquipAs(p2, ItemDatabase.StreetCleaver);
+        p2.AimAt(body.GlobalPosition + Vector3.Up);
+        await RunStringAs(p2, 3);
+        await Frames(90);
+        int reps = mv.Repeats();
+        // player 2 leaves while it faces them: it turns back to player 1
+        session.RequestLeave();
+        for (int i = 0; i < 90 && mv.Target != P; i++) await Frame();
+        bool back = mv.Target == P && !session.Joined;
+        run.QueueFree(); body.QueueFree();
+        session.QueueFree();
+        await Frames(5);
+        P.TeleportTo(home + new Vector3(0f, 0f, 3f), 0f);
+        Check(keepsNear && marginHolds && turned && reps >= 1 && back,
+            "coop2 a Keeper fights both players: it keeps the nearer one, does not turn for a small difference, turns between moves when the other player is clearly nearer, its echo then watches that player's strings, and when player 2 leaves it turns back to player 1",
+            $"near={keepsNear} margin={marginHolds} turned={turned} (switches {mv.Switches}) echo={reps} back={back}", "coop2");
+    }
+}

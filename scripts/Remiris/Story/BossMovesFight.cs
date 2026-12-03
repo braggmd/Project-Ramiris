@@ -189,11 +189,16 @@ public partial class BossMoves
     public System.Action MendHook;
     bool _castHooked;
 
+    readonly HashSet<Remiris.Field.PolarityCaster> _castersSeen = new();
     void HookCasts()
     {
-        if (_castHooked || _p?.Caster == null) return;
-        _castHooked = true;
-        _p.Caster.OnCast += (pol, _, _, _, _) => { if (IsInstanceValid(this)) { SeeCast(pol); EclipseCast(pol); } };
+        if (_castHooked && !Remiris.Coop.CoopWorld.TwoIn(GetTree())) return;
+        foreach (var s in Remiris.Coop.CoopWorld.Seats(GetTree(), _p))   // v9 co-op: she keeps either player's cast
+        {
+            if (s?.Caster == null || !_castersSeen.Add(s.Caster)) continue;
+            s.Caster.OnCast += (pol, _, _, _, _) => { if (IsInstanceValid(this)) { SeeCast(pol); EclipseCast(pol); } };
+        }
+        _castHooked = _castersSeen.Count > 0;
     }
 
     /// <summary>Watches the player's strings, for the Rime Bride's echo.</summary>
