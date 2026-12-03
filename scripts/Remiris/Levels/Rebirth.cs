@@ -47,6 +47,8 @@ public static class Rebirth
         public int Marks;
         public Body Body = new();
         public string LastEnding = "";
+        /// <summary>window, city or seal when the last run ended in the Unmaking (the wake's cause card reads it).</summary>
+        public string UnmakingCause = "";
     }
 
     public static readonly string[] BodyBuilds = { "slight", "average", "broad", "tall_lean", "short_stocky" };
@@ -77,13 +79,15 @@ public static class Rebirth
         {
             Run = (last?.Run ?? WorldState.GetInt("ngplus.run")) + 1,
             SoulXp = SoulProgress.Xp,
-            LastEnding = endingId ?? "",
+            LastEnding = string.IsNullOrEmpty(endingId) ? Remiris.Story.EndingRun.Cycle : endingId,
             Body = body?.Copy() ?? last?.Body?.Copy() ?? CurrentBody(),
             Marks = Mathf.Min(MarksCap, WorldState.GetInt(Remiris.Systems.Purse.MoneyKey)),
         };
         foreach (var (id, st) in SkillBook.State) { c.SkillXp[id] = st.Xp; if (st.Learned) c.Learned.Add(id); }
         c.StoryUnlocked.AddRange(SkillBook.StoryUnlocked);
         foreach (var a in Enum.GetValues<Attr>()) { c.AttrBase[a.ToString()] = SkillBook.Attrs.Base[a]; c.AttrPermanent[a.ToString()] = SkillBook.Attrs.Permanent[a]; }
+        if (c.LastEnding == "the_unmaking") c.UnmakingCause = WorldState.Get(Remiris.Story.EndingRun.CauseKey, "window");
+        endingId = c.LastEnding;
         var powers = EndingPowers();
         c.Powers.AddRange(StoryFlags.All.Where(f => f.StartsWith("carried.")).Select(f => f["carried.".Length..]));
         c.Seen.AddRange(StoryFlags.All.Where(f => f.StartsWith("ngplus.seen.")).Select(f => f["ngplus.seen.".Length..]));
@@ -150,6 +154,7 @@ public static class Rebirth
         foreach (var s in c.Seen) StoryFlags.Set("ngplus.seen." + s);
         foreach (var (k, v) in c.Memory) WorldState.Set("ngplus.memory." + k, v);
         WorldState.Set("ngplus.run", c.Run);
+        WakeFlags(c);
         WorldState.Set(Remiris.Systems.Purse.MoneyKey, c.Marks);
         WorldState.Set("body.build", c.Body.Build);
         WorldState.Set("body.face", c.Body.Face);
@@ -158,6 +163,13 @@ public static class Rebirth
         Applied?.Invoke(c);
     }
     public static event Action<Carry> Applied;
+
+    /// <summary>What the next wake reads about the last run: its ending, and the Unmaking's cause.</summary>
+    public static void WakeFlags(Carry c)
+    {
+        if (c.LastEnding.Length > 0) WorldState.Set("ngplus.last", c.LastEnding);
+        if (c.LastEnding == "the_unmaking") StoryFlags.Set("ngplus.unmaking." + (c.UnmakingCause.Length > 0 ? c.UnmakingCause : "window"));
+    }
 }
 
 /// <summary>The rebirth screen at the start of a New Game+: keep the old body, or change the whole look (build, face,

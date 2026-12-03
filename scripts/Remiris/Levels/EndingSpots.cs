@@ -113,6 +113,7 @@ public partial class EndingSpots : SiteKit
         var ending = p == null ? null : EndingPlaces.Act(p.Id, group, vessel);
         if (ending == null) { Say(EndingPlaces.LastRefusal); return; }
         Committed = place;
+        EndingRun.Commit();
         Level.SetState($"{place}.committed");
         Commit?.Invoke(ending);
     }
@@ -137,6 +138,18 @@ public partial class EndingSpots : SiteKit
         WorldState.Set($"ending.gave_up.{GivenUp.Count}", power);
         Say(GivenUp.Count == 1 ? $"You give {power} to the light." : $"And {power}. That is the cost.");
         if (GivenUp.Count == 2) Do("stair_of_seven");
+    }
+
+    /// <summary>Saiya's Ascension: with all seven sockets lit, the player gives Saiya the First King's lamp at the foot of
+    /// the stair and lets go (ending_places.json companionVersion). She climbs; the player keeps all seven powers.</summary>
+    public bool GiveSaiyaTheLamp()
+    {
+        if (Committed != "" || !Answers("stair_of_seven") || SocketsLit < Sockets.Count) return false;
+        if (EndingRun.SaiyaClimbs() == null) { Say("She shakes her head. Not her climb. Not this time."); return false; }
+        Committed = "stair_of_seven";
+        Level.SetState("stair_of_seven.committed");
+        Commit?.Invoke(EndingPlaces.Chosen);
+        return true;
     }
 
     // ---- the seal stone and the tether anchor: held

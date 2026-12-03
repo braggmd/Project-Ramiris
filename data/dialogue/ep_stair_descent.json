@@ -23,6 +23,6 @@
     }
   ],
   "need": [
-    "ws.ending=ascension"
+    "ws.ending.cycle=ascension"
   ]
 }

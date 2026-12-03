@@ -34,6 +34,18 @@ public static class Dialogue
         public string Id = "", Start = "";
         public bool Draft = true;
         public readonly Dictionary<string, Node_> Nodes = new();
+        /// <summary>File-level checks (story thread, 12/03): all must hold for the talk to play. Each is a QuestCheck
+        /// (flag, !flag, a|b, ws.key=value).</summary>
+        public readonly List<string> Need = new();
+        public bool Ready => Need.All(QuestCheck.Holds);
+    }
+
+    /// <summary>Does talk <paramref name="id"/> exist, load clean, and have its file-level need met now?</summary>
+    public static bool Playable(string id)
+    {
+        var errs = new List<string>();
+        var d = Load(id, errs);
+        return d != null && errs.Count == 0 && d.Ready;
     }
 
     /// <summary>Things that happen when a conversation ends, by its id (v9: systems hooks such as the Overtime loss).</summary>
@@ -82,6 +94,14 @@ public static class Dialogue
             var s = new Script { Id = Str(r, "id"), Start = Str(r, "start") };
             if (r.TryGetProperty("draft", out var dr) && dr.ValueKind == JsonValueKind.False) s.Draft = false;
             if (s.Id != id) errors.Add($"{id}: \"id\" says \"{s.Id}\" but the file is named {id}.json");
+            if (r.TryGetProperty("need", out var nd) && nd.ValueKind == JsonValueKind.Array)
+                foreach (var c in nd.EnumerateArray())
+                    if (c.ValueKind == JsonValueKind.String)
+                    {
+                        string check = c.GetString();
+                        if (QuestCheck.Problem(check) is string why) errors.Add($"{id}: need \"{check}\": {why}");
+                        else s.Need.Add(check);
+                    }
             if (!r.TryGetProperty("nodes", out var nodes) || nodes.ValueKind != JsonValueKind.Array || nodes.GetArrayLength() == 0)
             { errors.Add($"{id}: needs a non-empty \"nodes\" list"); return s; }
             foreach (var n in nodes.EnumerateArray())

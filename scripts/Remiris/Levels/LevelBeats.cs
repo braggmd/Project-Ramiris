@@ -45,7 +45,7 @@ public partial class LevelBeats : Node
         if (Seen(id) || !Has(id)) return false;
         var errs = new List<string>();
         var data = Dialogue.Load(id, errs);
-        if (data == null || errs.Count > 0) return false;
+        if (data == null || errs.Count > 0 || !data.Ready) return false;
         StoryFlags.Set("scene." + id);
         Played.Add(id);
         Remiris.Playtest.PlaytestLog.Ev("beat", ("id", id));

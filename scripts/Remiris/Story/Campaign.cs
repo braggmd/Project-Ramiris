@@ -790,6 +790,7 @@ public partial class Campaign : Node3D
         await Card(g, "5.intro");
         // what the last scenes read: an evil run is more than half of the tagged choices; the best ending needs all seven labyrinths
         if (Heart.Tagged > 0 && Heart.Evil * 2 > Heart.Tagged) StoryFlags.Set("heart.evil_run");
+        if (WorldState.GetInt("seal_break.priests_alive", -1) < 0) WorldState.Set("seal_break.priests_alive", PriestCount - PriestsDown());
         if (EndingFor(PriestsDown(), TrialsDone(), GrammarPct()) == "best" && Labyrinths.BestReady) StoryFlags.Set("ending.best_ready");
         await Scene(g, "a5_accounts", HouseholdParent());
         StoryFlags.Set(Labyrinths.Prefix + "tomb_open");
@@ -811,7 +812,9 @@ public partial class Campaign : Node3D
         var errs = new List<string>();
         if (!EndingPlaces.Loaded) EndingPlaces.Load(errs);
         if (!EndingPlaces.Loaded || EndingPlaces.Chosen.Length > 0) return;
-        await Scene(g, "a5_moon", "Companion");
+        // the Unmaking's two arrival triggers: every Ring district lost, or four priests alive at the seal break with Overtime lost
+        if (EndingRun.UnmakingCause() is { Length: > 0 } early) { EndingRun.Unmaking(early); return; }
+        await Scene(g, Remiris.Systems.Virtues.SevenSeen() && StoryFlags.Has("ending.best_ready") ? "a5_final_king" : "a5_moon", "Companion");
         ClearMarkers();
         var home = _kid.GlobalPosition;
         var spots = new List<(EndingPlaces.Place place, Vector3 at)>();
@@ -823,8 +826,13 @@ public partial class Campaign : Node3D
             Marker(at, new Color("#F2E9C8"), EndingPlaces.All[i].Id.Replace('_', ' '));
         }
         Objective = "Five places answer to what you have become. Walk to one and act.";
+        bool anyAnswers = EndingPlaces.All.Any(EndingPlaces.Answers);
+        float waited = 0f;
         while (Alive(g) && EndingPlaces.Chosen.Length == 0)
         {
+            // the third trigger: nothing answers, and the player has tried a place or waited two minutes
+            waited += (float)GetProcessDeltaTime();
+            if (!anyAnswers && (EndingRefusals > 0 || waited >= UnmakingWait)) { EndingRun.Unmaking("window"); break; }
             (EndingPlaces.Place place, Vector3 at)? near = null;
             foreach (var s in spots) if (Flat(s.at - _kid.GlobalPosition) <= 2.5f) near = s;
             if (DebugEndingPlace.Length > 0) { near = spots.FirstOrDefault(s => s.place.Id == DebugEndingPlace); }
@@ -841,7 +849,7 @@ public partial class Campaign : Node3D
                     if (EndingPlaces.RefusalIsTalk(place)) await Converse(g, place.Refusal, "");
                     else Ui.Subtitle(EndingPlaces.LastRefusal);
                 }
-                else foreach (var t in place.Talk) await Scene(g, t, "");
+                else EndingRun.Commit();
             }
             await Frame();
         }
@@ -855,11 +863,32 @@ public partial class Campaign : Node3D
         if (!Alive(g)) return;
         Ending = EndingPlaces.Chosen.Length > 0 ? EndingPlaces.Chosen : EndingFor(PriestsDown(), TrialsDone(), GrammarPct());
         StoryFlags.Set(FlagEnding + Ending);
+        // no place used (the matrix fallback): name the cycle ending from the matrix, so the Epilogue files still read it
+        if (EndingRun.Cycle.Length == 0)
+        {
+            if (Ending == "bad") EndingRun.Unmaking(EndingRun.UnmakingCause(noPlaceAnswered: true));
+            else { WorldState.Set("ending", Ending); EndingRun.Commit(); }
+        }
+        string cycle = EndingRun.Cycle;
+        StoryFlags.Set(FlagEnding + cycle);
         var tally = $"\n\nCult leaders down {PriestsDown()}/{PriestCount}   King's Trials {TrialsDone()}/7   Field Grammar {GrammarPct()}%";
         await Card(g, "end." + Ending, tally);
-        if (Ending != "bad") { await Card(g, "epilogue"); await Scene(g, "ep_afterlight", "Lamp-tender"); await Scene(g, "ep_evening", "Evening"); }
-        await Card(g, "credits");
+        bool epilogue = false;
+        foreach (var id in EndingRun.Sequence(cycle))
+        {
+            if (id.StartsWith("cs_")) { EndingFiles.Add(id); PlayEndingCutscene?.Invoke(id); continue; }
+            if (!epilogue && id.StartsWith("ep_")) { epilogue = true; await Card(g, "epilogue"); }
+            int before = StoryScenesPlayed;
+            await Scene(g, id, id.StartsWith("ep_afterlight") ? "Lamp-tender" : id == "ep_evening" ? "Evening" : "");
+            if (StoryScenesPlayed > before || StoryFlags.Has("scene." + id)) EndingFiles.Add(id);
+        }
+        if (EndingRun.Credits(cycle)) await Card(g, "credits");
     }
+    /// <summary>The ending files this run reached, in order (talks played and cutscenes started).</summary>
+    public readonly List<string> EndingFiles = new();
+    /// <summary>The cutscene player's hook (the cutscene thread's runner); null in tests and the slice.</summary>
+    public static System.Action<string> PlayEndingCutscene;
+    public static float UnmakingWait = 120f;
 
     /// <summary>The LOCKED ending matrix (canon §9, offload §2.4). Cassius always falls at the Act 5 door.
     /// Best: Trials 100% and Grammar 100%. Good: Cult destroyed and (Trials 80%+ or Grammar 60%+). Temp: 1-3 leaders alive and
@@ -1144,6 +1173,7 @@ public partial class Campaign : Node3D
     {
         _dialogueIds ??= new HashSet<string>(Dialogue.Ids());
         if (!Alive(g) || !_dialogueIds.Contains(id) || StoryFlags.Has("scene." + id)) return;
+        if (!Dialogue.Playable(id)) return;   // file-level need unmet (or the file fails its check)
         StoryFlags.Set("scene." + id);
         StoryScenesPlayed++; LastStoryScene = id;
         Remiris.Playtest.PlaytestLog.BeatStart(id);

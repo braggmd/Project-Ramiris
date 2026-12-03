@@ -1,0 +1,149 @@
+using System.Collections.Generic;
+using System.Linq;
+using Remiris.Core;
+
+namespace Remiris.Story;
+
+/// <summary>v9 (OPTION, continuity pass 12/03): what happens after an ending is chosen. It names the cycle ending
+/// (ending_places.json "cycle": ws.ending keeps best/good/temp/iron_seal/damnation/redemption, ws.ending.cycle names one of
+/// the nine), fires the Unmaking with its cause, picks Ramiris's shape, and lists the files that play in order, from the
+/// place's own talk through the cutscene and the Epilogue (story thread's Endings_read_through_v1). Each listed talk is
+/// still gated by its own file-level need when it plays.</summary>
+public static class EndingRun
+{
+    public const string CycleKey = "ending.cycle", ShapeKey = "ramiris.shape", CauseKey = "ending.unmaking.cause";
+    public static readonly string[] Nine =
+        { "ascension", "saiyas_ascension", "the_watch", "the_parting", "redemption", "iron_seal", "damnation", "the_unmaking", "the_final_king" };
+    public static readonly string[] Companions = { "saiya", "rhen", "kaelin", "lirael" };
+
+    public static string Cycle => WorldState.Get(CycleKey);
+
+    /// <summary>Name the cycle ending from what the place set. Call once, right after EndingPlaces.Act commits.</summary>
+    public static string Commit()
+    {
+        string ws = WorldState.Get("ending");
+        string vessel = WorldState.Get("seal.vessel");
+        string cycle = ws switch
+        {
+            "best" when Remiris.Systems.Virtues.SevenSeen() => "the_final_king",
+            "best" when StoryFlags.Has("ending.ascender=saiya") => "saiyas_ascension",
+            "best" => "ascension",
+            "good" or "temp" => vessel is "" or "player" ? "the_watch" : "the_parting",
+            "iron_seal" => "iron_seal",
+            "damnation" => "damnation",
+            "redemption" => "redemption",
+            "unmaking" => "the_unmaking",
+            "final_king" => "the_final_king",
+            _ => "",
+        };
+        if (cycle == "the_final_king") WorldState.Set("ending", "final_king");
+        if (cycle.Length > 0) { WorldState.Set(CycleKey, cycle); StoryFlags.Set("ending.cycle." + cycle); }
+        if (ws == "best") RamirisShape();
+        return cycle;
+    }
+
+    /// <summary>Saiya climbs instead of the player (ending_places.json companionVersion). The caller has the stair answer.</summary>
+    public static string SaiyaClimbs()
+    {
+        if (EndingPlaces.Chosen.Length > 0) return null;
+        if (!(StoryFlags.Has("companion.saiya.oath") && StoryFlags.Has("saiya.mastered"))) return null;
+        WorldState.Set("ending", "best");
+        StoryFlags.Set("ending.ascender.saiya"); StoryFlags.Set("ending.ascender=saiya");
+        StoryFlags.Set("ending.chosen");
+        return Commit();
+    }
+
+    /// <summary>Which of the three Unmaking triggers holds now, or "" (ending_places.json "unmaking.fires").</summary>
+    public static string UnmakingCause(bool noPlaceAnswered = false)
+    {
+        var districts = StoryFlags.All.Where(f => f.StartsWith("ws.district.") && f.Contains(".state=")).ToList();
+        if (districts.Count > 0 && districts.All(f => f.EndsWith("=lost"))) return "city";
+        int alive = WorldState.GetInt("seal_break.priests_alive", -1);
+        if (alive < 0) alive = Campaign.PriestCount - Campaign.PriestsDown();
+        if (alive >= 4 && WorldState.GetInt(Remiris.Systems.DistrictPrice.OvertimeLostKey) > 0) return "seal";
+        if (noPlaceAnswered) return "window";
+        return "";
+    }
+
+    /// <summary>The Celestial stops playing. Sets the run's ending and the cause the next run's wake will name.</summary>
+    public static void Unmaking(string cause)
+    {
+        WorldState.Set("ending", "unmaking");
+        WorldState.Set(CycleKey, "the_unmaking");
+        StoryFlags.Set("ending.cycle.the_unmaking");
+        StoryFlags.Set("ending.chosen");
+        WorldState.Set(CauseKey, cause is "city" or "seal" ? cause : "window");
+    }
+
+    /// <summary>Ramiris takes the shape of the one the player loves ([Oriid Direct - 16:43 - 12/02/2026]).</summary>
+    public static string RamirisShape()
+    {
+        string shape = "default";
+        foreach (var id in new[] { "saiya", "kaelin", "lirael" }) if (StoryFlags.Has("romance." + id)) shape = id;
+        if (shape == "default" && WorldState.Get("body.sex") == "female" && StoryFlags.All.Any(f => f.StartsWith("romance.") && f.Count(c => c == '.') == 1)) shape = "player";
+        WorldState.Set(ShapeKey, shape);
+        return shape;
+    }
+
+    /// <summary>The files that play after the commit, in order (talk ids, and cutscene ids starting cs_). Talks whose
+    /// file-level need fails are skipped when played. Empty for an unknown cycle.</summary>
+    public static List<string> Sequence(string cycle)
+    {
+        string vessel = WorldState.Get("seal.vessel");
+        var s = new List<string>();
+        void Epilogue(string opening, string evening, params string[] after)
+        {
+            s.Add(opening); s.Add("ep_afterlight_unlit");
+            s.Add("ep_crown_council"); s.Add("ec_crown_redemption");
+            s.Add("ep_wade_home"); s.Add("ec_wade_home_romance");
+            s.Add(evening);
+            foreach (var c in Companions) s.Add($"ec_evening_{c}_romance");
+            s.Add("ec_evening_kaelin_romance_glass");
+            s.AddRange(after);
+        }
+        switch (cycle)
+        {
+            case "ascension":
+                s.AddRange(new[] { "a5_echo_ready", "a5_ramiris_" + WorldState.Get(ShapeKey, "default"), "a5_stair_climb", "cs_end_ascension", "ep_stair_descent" });
+                Epilogue("ep_afterlight", "ep_evening", "ep_charter", "ep_nomad");
+                break;
+            case "saiyas_ascension":
+                s.AddRange(new[] { "a5_echo_ready", "a5_ramiris_" + WorldState.Get(ShapeKey, "default"), "a5_stair_saiya", "cs_end_saiya" });
+                Epilogue("ep_afterlight", "ep_evening", "ep_saiya_visit");
+                break;
+            case "the_watch":
+                s.AddRange(new[] { "a5_vessel_player", "cs_end_watch" });
+                Epilogue("ep_afterlight", "ep_evening", "ep_vessel_player", "ep_vessel_dusk_player");
+                break;
+            case "the_parting":
+                s.AddRange(new[] { "a5_vessel_" + vessel, "cs_end_parting" });
+                Epilogue("ep_afterlight", "ep_evening", "ep_vessel_" + vessel, "ep_vessel_dusk_companion");
+                break;
+            case "redemption":
+                s.AddRange(new[] { "a5_black_seam", "cs_end_redemption", "ep_afterlight_late", "ep_crown_council", "ec_crown_redemption" });
+                break;
+            case "iron_seal":
+                s.AddRange(new[] { "a5_iron_ring", "cs_end_iron", "ep_afterlight_cold", "ep_crown_council", "ep_evening_iron" });
+                break;
+            case "damnation":
+                s.AddRange(new[] { "a5_tether_line", "cs_end_damnation" });
+                break;
+            case "the_unmaking":
+                s.AddRange(new[] { "a5_unmaking", "cs_end_unmaking" });
+                break;
+            case "the_final_king":
+                s.AddRange(new[] { "a5_final_king", "a5_echo_ready", "a5_ramiris_" + WorldState.Get(ShapeKey, "default"), "cs_end_final_king" });
+                Epilogue("ep_afterlight", "ep_evening", "ep_final_king");
+                break;
+        }
+        return s;
+    }
+
+    /// <summary>Credits roll after every ending but the Unmaking, which goes straight to the next wake.</summary>
+    public static bool Credits(string cycle) => cycle != "the_unmaking";
+    /// <summary>New Game+ follows every ending but the Final King.</summary>
+    public static bool Rebirths(string cycle) => cycle != "the_final_king";
+
+    /// <summary>The next run's wake: ng_wake, then the Unmaking's cause card when the last run ended in it.</summary>
+    public static List<string> Wake() => new() { "ng_wake", "ec_unmaking_why_window", "ec_unmaking_why_city", "ec_unmaking_why_seal" };
+}
