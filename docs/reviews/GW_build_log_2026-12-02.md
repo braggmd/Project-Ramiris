@@ -128,3 +128,9 @@ CR-3 stays skipped. `FirePairCombo` stays an unused OPTION, no edit. Glyph v2 wa
 ### Citadel stair collision
 
 DONE. `WalkableCitadelStair` defaults to false. The six collision steps are not built. The beat at the foot still raises `cs_p_citadel_stair`, and the run still finishes at the Lockdown gate. Set the flag true to bring the steps back. `bash scripts/dev/test.sh --tag levels`: `pass=38 fail=0`, exit 0. Build: 5 warnings, 0 errors.
+
+### Frames
+
+Replaced `docs/reviews/shots/festival-stair.png`. It is the cutscene `cs_p_citadel_stair`, first shot, line "A Pack Hunter comes over the rail." There is no stair mesh in that frame: the collision steps are gone. md5 `cb017db443e7aa8868621144db90b585`.
+
+Added `docs/reviews/shots/festival-shop-boards.png`, the Weapon Shop frontage. The board is the same dark wood tone as the wall (`#4A4038`), not a coloured cloth. The seven boards stand around the plaza ring, so one frame shows one shop. md5 `cc2c08065b6b19c1a45d7cc94f4d4ec4`. Rendered with xvfb and OpenGL.

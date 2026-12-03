@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
+using Remiris.AI;
 using Remiris.Levels;
 using Remiris.Player;
 using Remiris.Story;
@@ -30,11 +31,25 @@ public partial class ScreenshotDirector
         player.AimAt(fest.Course.W(40f, 8f, 1.5f));
         await Frames(20);
         await SaveSliceShot("festival-street.png");
-        var stair = fest.Course.W(224f, -74f, 1.2f);
-        player.TeleportTo(stair, Mathf.Pi / 2f);
-        player.AimAt(fest.Course.W(230f, -75f, 2.2f));
-        await Frames(15);
+        player.TeleportTo(fest.Course.W(225f, -75f, 0.2f), 0f);
+        var stairPlay = Cutscene.Play(this, player, "cs_p_citadel_stair");
+        await Frames(20);
         await SaveSliceShot("festival-stair.png");
+        Cutscene.Instance?.DebugSkip();
+        await stairPlay;
+
+        var dress = new Node3D { Name = "ShopBoards" };
+        AddChild(dress);
+        FestivalDressing.Build(dress);
+        var shopCam = new Camera3D { Current = true, Fov = 35f };
+        AddChild(shopCam);
+        float shopA = Mathf.DegToRad(45f);
+        var shop = new Vector3(46.75f * Mathf.Cos(shopA), 0f, -46.75f * Mathf.Sin(shopA));
+        shopCam.GlobalPosition = shop.Normalized() * (shop.Length() - 11f) + Vector3.Up * 2.6f;
+        shopCam.LookAt(shop + Vector3.Up * 2.7f, Vector3.Up);
+        await Frames(8);
+        await SaveSliceShot("festival-shop-boards.png");
+        shopCam.QueueFree();
 
         var ui = new StoryUi();
         AddChild(ui);
