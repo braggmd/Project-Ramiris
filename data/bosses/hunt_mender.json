@@ -56,5 +56,139 @@
   "healthPerPriestDown": 150,
   "hand": "cassius",
   "rewardMarks": 250,
-  "balanceNote": "One of Cassius's five fingers [story thread 12/02]. Hunted in any order: each priest already down adds 150 health (2200 to 2800), since the survivors draw more of the rite"
+  "balanceNote": "One of Cassius's five fingers [story thread 12/02]. Hunted in any order: each priest already down adds 150 health (2200 to 2800), since the survivors draw more of the rite",
+  "fight": {
+    "rules": "The priest's Stand (story thread, Priest hunts v1 and big fight scripts). Phases follow the ward. The edge power's weave arts land as big posture blows. At withdrawAt health the priest withdraws and the chase starts (story wiring).",
+    "postureBreaksWard": true,
+    "moves": [
+      {
+        "id": "scalpel_cut",
+        "name": "Scalpel cut",
+        "kind": "melee",
+        "windup": 0.5,
+        "active": 0.2,
+        "recover": 0.5,
+        "damage": 11,
+        "range": 2.4,
+        "cooldown": 2,
+        "fromStage": 0,
+        "tell": {
+          "sight": "a thin blade flashes",
+          "sound": "a hiss"
+        },
+        "does": "Quick cuts",
+        "defend": "parry them"
+      },
+      {
+        "id": "skirler_flock",
+        "name": "Skirler flock",
+        "kind": "summon",
+        "windup": 1.0,
+        "active": 0.3,
+        "recover": 0.8,
+        "damage": 0,
+        "range": 30,
+        "cooldown": 14,
+        "fromStage": 0,
+        "tell": {
+          "sight": "he opens a cage",
+          "sound": "wings"
+        },
+        "does": "A flock of Skirlers",
+        "defend": "Aqua or Pyre on the flock",
+        "summon": "skirler",
+        "count": 3
+      },
+      {
+        "id": "regrow_warden",
+        "name": "Regrow the Warden",
+        "kind": "summon",
+        "windup": 1.3,
+        "active": 0.3,
+        "recover": 0.8,
+        "damage": 0,
+        "range": 30,
+        "cooldown": 35,
+        "fromStage": 1,
+        "tell": {
+          "sight": "sludge gathers into a shape",
+          "sound": "a wet tearing"
+        },
+        "does": "A Warden grows out of the sludge",
+        "defend": "clean the sludge first",
+        "summon": "thrall_warden",
+        "count": 1
+      },
+      {
+        "id": "sludge_spray",
+        "name": "Sludge spray",
+        "kind": "spray",
+        "windup": 0.9,
+        "active": 0.3,
+        "recover": 0.8,
+        "damage": 14,
+        "range": 10,
+        "cooldown": 8,
+        "fromStage": 2,
+        "tell": {
+          "sight": "he lifts a flask",
+          "sound": "a gurgle"
+        },
+        "does": "A spray of sludge where the player stood",
+        "defend": "step off it; Aqua cleans it"
+      },
+      {
+        "id": "stitch",
+        "name": "Stitch",
+        "kind": "heal",
+        "windup": 1.4,
+        "active": 0.4,
+        "recover": 0.8,
+        "damage": 0,
+        "range": 30,
+        "cooldown": 12,
+        "fromStage": 3,
+        "tell": {
+          "sight": "he sews at his own side",
+          "sound": "thread drawn tight"
+        },
+        "does": "Mends his ward and wounds",
+        "defend": "hit him in the stitch; Aqua stops it for good"
+      }
+    ],
+    "phases": [
+      {
+        "stage": 0,
+        "trigger": "start",
+        "ward": "Thermal",
+        "addMove": "skirler_flock"
+      },
+      {
+        "stage": 1,
+        "trigger": "ward_break_1",
+        "ward": "reform_rule",
+        "addMove": "regrow_warden"
+      },
+      {
+        "stage": 2,
+        "trigger": "ward_break_2",
+        "ward": "reform_rule",
+        "addMove": "sludge_spray"
+      },
+      {
+        "stage": 3,
+        "trigger": "ward_break_3",
+        "ward": "none",
+        "addMove": "stitch"
+      }
+    ],
+    "ai": {
+      "preferredRange": [
+        2,
+        7
+      ],
+      "aggression": 0.5,
+      "attackTokens": 1
+    }
+  }
 }

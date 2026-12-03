@@ -56,5 +56,136 @@
   "healthPerPriestDown": 150,
   "hand": "cassius",
   "rewardMarks": 250,
-  "balanceNote": "One of Cassius's five fingers [story thread 12/02]. Hunted in any order: each priest already down adds 150 health (2200 to 2800), since the survivors draw more of the rite"
+  "balanceNote": "One of Cassius's five fingers [story thread 12/02]. Hunted in any order: each priest already down adds 150 health (2200 to 2800), since the survivors draw more of the rite",
+  "fight": {
+    "rules": "The priest's Stand (story thread, Priest hunts v1 and big fight scripts). Phases follow the ward. The edge power's weave arts land as big posture blows. At withdrawAt health the priest withdraws and the chase starts (story wiring).",
+    "postureBreaksWard": true,
+    "moves": [
+      {
+        "id": "page_cut",
+        "name": "Page cut",
+        "kind": "melee",
+        "windup": 0.5,
+        "active": 0.2,
+        "recover": 0.6,
+        "damage": 11,
+        "range": 2.4,
+        "cooldown": 2,
+        "fromStage": 0,
+        "tell": {
+          "sight": "a page cut sharp as a blade",
+          "sound": "paper"
+        },
+        "does": "A paper-edged blade",
+        "defend": "parry it"
+      },
+      {
+        "id": "read_clause",
+        "name": "Read the clause",
+        "kind": "copy",
+        "windup": 0.9,
+        "active": 0.3,
+        "recover": 0.8,
+        "damage": 14,
+        "range": 12,
+        "cooldown": 8,
+        "fromStage": 0,
+        "tell": {
+          "sight": "he reads from the stolen clause",
+          "sound": "your cast, in his voice"
+        },
+        "does": "Casts your most used power back",
+        "defend": "answer with a different power"
+      },
+      {
+        "id": "copy_power",
+        "name": "Copy power",
+        "kind": "copy",
+        "windup": 0.9,
+        "active": 0.3,
+        "recover": 0.8,
+        "damage": 16,
+        "range": 12,
+        "cooldown": 10,
+        "fromStage": 1,
+        "tell": {
+          "sight": "he turns a page to your colour",
+          "sound": "pages flipping"
+        },
+        "does": "Takes one of your powers for a while",
+        "defend": "answer with another"
+      },
+      {
+        "id": "seal_word",
+        "name": "Seal word",
+        "kind": "crown",
+        "windup": 1.2,
+        "active": 0.3,
+        "recover": 0.9,
+        "damage": 20,
+        "range": 14,
+        "cooldown": 10,
+        "fromStage": 2,
+        "tell": {
+          "sight": "a written ring under your feet",
+          "sound": "a word spoken slowly"
+        },
+        "does": "Seals the ground where you stood",
+        "defend": "leave the ring",
+        "unblockable": true
+      },
+      {
+        "id": "unwrite",
+        "name": "Unwrite",
+        "kind": "area",
+        "windup": 1.4,
+        "active": 0.4,
+        "recover": 1.0,
+        "damage": 22,
+        "range": 6,
+        "cooldown": 14,
+        "fromStage": 3,
+        "tell": {
+          "sight": "ink runs off the walls",
+          "sound": "pages tearing"
+        },
+        "does": "Rubs out everything round him",
+        "defend": "get out of reach"
+      }
+    ],
+    "phases": [
+      {
+        "stage": 0,
+        "trigger": "start",
+        "ward": "Aqua",
+        "addMove": "read_clause"
+      },
+      {
+        "stage": 1,
+        "trigger": "ward_break_1",
+        "ward": "reform_rule",
+        "addMove": "copy_power"
+      },
+      {
+        "stage": 2,
+        "trigger": "ward_break_2",
+        "ward": "reform_rule",
+        "addMove": "seal_word"
+      },
+      {
+        "stage": 3,
+        "trigger": "ward_break_3",
+        "ward": "none",
+        "addMove": "unwrite"
+      }
+    ],
+    "ai": {
+      "preferredRange": [
+        2,
+        7
+      ],
+      "aggression": 0.5,
+      "attackTokens": 1
+    }
+  }
 }

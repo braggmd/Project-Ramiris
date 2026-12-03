@@ -1155,4 +1155,10 @@ public static class Constants
     public const float CoopReviveHealth = 0.4f;       // PROTOTYPE [GUESS]. A revived player gets up with this share of their health.
     public const float CoopRetargetEvery = 1.5f;      // PROTOTYPE [GUESS]. With two players in, a chasing foe re-checks who is nearest this often.
     public const float CoopRetargetMargin = 4f;       // PROTOTYPE [GUESS]. ...and switches only when the other player is this much closer.
+    // v9 combat round 5: the priests' Stands (Story/BossMovesFight.cs)
+    public const float PriestSummonRing = 4f;        // PROTOTYPE [GUESS]: m from the priest its summons appear
+    public const float PriestSprayRadius = 2.5f;     // PROTOTYPE [GUESS]
+    public const float PriestStitchWard = 0.25f;     // PROTOTYPE [GUESS]: ward share the Mender's stitch mends
+    public const float PriestStitchHealth = 0.05f;   // PROTOTYPE [GUESS]
+    public const float PriestEdgePosture = 0.35f;    // PROTOTYPE [GUESS]: break bar share an edge-power weave art fills
 }

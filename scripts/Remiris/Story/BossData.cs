@@ -47,6 +47,10 @@ public sealed class BossData
     /// ("mantleReel"); how fast his guard refills ("guardRegen").</summary>
     public int ParryReelCount; public float ParryReelSeconds, MantleReel, GuardRegen = 1f;
     public readonly HashSet<string> ParryReelMoves = new();
+    /// <summary>v9 combat round 4, the priests: the power their Stand bends to ("edgePower"), the health share where they
+    /// withdraw ("withdrawAt"), and what each summoning move calls (move keys "summon" and "count").</summary>
+    public Polarity? EdgePower; public float WithdrawAt;
+    public readonly Dictionary<string, (string Foe, int Count)> Summons = new();
     /// <summary>v9 combat round 3: a fight move's peril ("peril": thrust / sweep / grab), answered like a foe's (EnemyMoves.cs);
     /// the Linesman's posts and water channels belong to the level's arena (Levels/LinesmanFight.cs).</summary>
     public readonly Dictionary<string, Remiris.AI.Peril> Perils = new();
@@ -102,6 +106,8 @@ public sealed class BossData
                     if (a.TryGetProperty("piece", out var pc) && pc.GetString() == "brazier" && a.TryGetProperty("count", out var n)) b.Braziers = n.GetInt32();
             if (r.TryGetProperty("onWin", out var win) && win.ValueKind == JsonValueKind.Array)
                 foreach (var w in win.EnumerateArray()) if (w.ValueKind == JsonValueKind.String) b.OnWin.Add(w.GetString());
+            if (S("edgePower") is { Length: > 0 } ep && Power(ep, out var epp)) b.EdgePower = epp;
+            b.WithdrawAt = F("withdrawAt", 0f);
             b.RewardMarks = (int)F("rewardMarks", 0f); b.HealthPerPriestDown = F("healthPerPriestDown", 0f);
             if (r.TryGetProperty("fight", out var fight) && fight.ValueKind == JsonValueKind.Object) ParseFight(b, fight, errors);
         }
@@ -119,6 +125,8 @@ public sealed class BossData
         b.WalksFire = f.TryGetProperty("walksFire", out var wf) && wf.ValueKind == JsonValueKind.True;
         if (f.TryGetProperty("parryReel", out var prl) && prl.ValueKind == JsonValueKind.Object) { b.ParryReelCount = (int)F(prl, "count"); b.ParryReelSeconds = F(prl, "seconds"); }
         if (f.TryGetProperty("parryReelMoves", out var prm) && prm.ValueKind == JsonValueKind.Array) foreach (var x in prm.EnumerateArray()) b.ParryReelMoves.Add(x.GetString());
+        foreach (var m in f.TryGetProperty("moves", out var sm) && sm.ValueKind == JsonValueKind.Array ? sm.EnumerateArray() : default)
+            if (S(m, "summon") is { Length: > 0 } foe) b.Summons[S(m, "id")] = (foe, System.Math.Max(1, (int)F(m, "count", 1f)));
         b.MantleReel = F(f, "mantleReel"); b.GuardRegen = F(f, "guardRegen", 1f);
         b.Stationary = f.TryGetProperty("ai", out var ai) && ai.ValueKind == JsonValueKind.Object && ai.TryGetProperty("stationary", out var st) && st.ValueKind == JsonValueKind.True;
         if (f.TryGetProperty("hooks", out var hooks) && hooks.ValueKind == JsonValueKind.Array)

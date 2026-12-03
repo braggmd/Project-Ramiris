@@ -31,7 +31,7 @@ public partial class BossMoves
     {
         if (Current == null || _p == null) return;
         Body.BossPeril = Data.PerilOf(Current.Id);
-        if (Current.Kind is not ("rush" or "gap_close" or "lance" or "copy_cast" or "copy" or "crown" or "pattern")) return;
+        if (Current.Kind is not ("rush" or "gap_close" or "lance" or "copy_cast" or "copy" or "crown" or "pattern" or "spray")) return;
         if (_t > Constants.BossRushLockSeconds) _rushAim = _p.GlobalPosition;
     }
 
@@ -44,6 +44,7 @@ public partial class BossMoves
         ArenaTick();
         KeeperTick((float)GetPhysicsProcessDeltaTime());
         DuelTick((float)GetPhysicsProcessDeltaTime());
+        PriestTick();
         var key = CombatBarks.KeeperOf(Body);
         if (key == null) return;
         if (Stage > _stageSaid && Stage <= 2) { _stageSaid = Stage; CombatBarks.Keeper(key, Stage == 1 ? "phase_2" : "phase_3", Body); }
@@ -146,8 +147,12 @@ public partial class BossMoves
             case "teleport": return ArcJump();
             case "mend": return Mend();
             case "surge": return Surge();
+            case "heal": Stitch(); return false;
+            case "spray":
+                ElementWorld.Paint(_rushAim, new Vector2(Constants.PriestSprayRadius * 2f, Constants.PriestSprayRadius * 2f), Surface.Sludge, false);
+                return _p.GlobalPosition.DistanceTo(_rushAim) > Constants.PriestSprayRadius;
             case "guard": GuardLeft = Constants.WadeGuardSeconds; _followCleave = true; LastTell = "iron guard"; return false;
-            case "summon": RaiseRows(); return false;
+            case "summon": if (Data.Summons.ContainsKey(Current.Id)) Summon(); else RaiseRows(); return false;
             case "well": case "seal": return false;   // the pull runs through the active time (PullTick)
             case "pattern": return PriestCraft(me);
             case "buff": MantleOn = true; Body.ReelOverride = Data.MantleReel > 0f ? Data.MantleReel : Body.ReelOverride; LastTell = "the mantle opens"; return false;
@@ -511,6 +516,7 @@ public partial class BossMoves
 
     void DuelExit()
     {
+        if (_edgeHooked && _p != null && IsInstanceValid(_p) && _p.Combat != null) _p.Combat.OnHitDetail -= OnEdgeHit;
         if (_duelHooked && _p != null && IsInstanceValid(_p) && _p.Combat != null) _p.Combat.OnHitDetail -= OnDuelHit;
     }
 
@@ -644,6 +650,74 @@ public partial class BossMoves
         }
     }
     public int RowCount => _rows.Count(IsInstanceValid);
+
+    // ------------------------------------------------------------------ the priests' Stands (v9 combat round 4)
+    public readonly List<EnemyAI> Summoned = new();
+    public bool Withdrawn { get; private set; }
+    public int EdgeHits { get; private set; }
+    public int Stitches { get; private set; }
+    /// <summary>The story's chase takes over when a priest withdraws (big fight scripts: beat 5).</summary>
+    public event System.Action OnWithdraw;
+
+    void Summon()
+    {
+        if (!Data.Summons.TryGetValue(Current.Id, out var s) || !Body.IsInsideTree()) return;
+        var root = Body.GetParent();
+        for (int i = 0; i < s.Count; i++)
+        {
+            float a = Mathf.Tau * i / s.Count + Started;
+            var at = Body.GlobalPosition + new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * Constants.PriestSummonRing;
+            var e = EnemyAI.Spawn(root, s.Foe, at, a, tag: "summoned");
+            e.Target = _p;
+            Summoned.Add(e);
+        }
+        LastTell = $"{s.Count} {s.Foe.Replace('_', ' ')}";
+    }
+
+    /// <summary>The Mender's stitch: mends his ward and some health, unless his regrowth was washed away (Aqua edge).</summary>
+    void Stitch()
+    {
+        if (_edgeSpent) { LastTell = "the stitch will not hold"; return; }
+        Stitches++;
+        Ward?.Feed(Constants.PriestStitchWard);
+        Body.Health.Heal(Body.Health.MaxHealth * Constants.PriestStitchHealth);
+    }
+    bool _edgeSpent, _edgeHooked;
+
+    void PriestTick()
+    {
+        if (Data.WithdrawAt > 0f && !Withdrawn && Body.Health.Current <= Body.Health.MaxHealth * Data.WithdrawAt)
+        {
+            Withdrawn = true;
+            CalmLeft = 9999f;
+            Body.Health.GodMode = true;
+            LastTell = "withdraws";
+            Remiris.Core.StoryFlags.Set($"hunt.{Data.Id.Replace("hunt_", "")}.withdrew");
+            OnWithdraw?.Invoke();
+        }
+        if (!_edgeHooked && Data.EdgePower != null && _p?.Combat != null)
+        {
+            _edgeHooked = true;
+            _p.Combat.OnHitDetail += OnEdgeHit;
+        }
+    }
+
+    /// <summary>Their Stand bends to one power (the labyrinth edge): a weave art of it lands as a big posture blow; for the
+    /// Mender, the first one washes his regrowth away for the rest of the fight.</summary>
+    void OnEdgeHit(Node target, float dmg, Vector3 point, Vector3 dir)
+    {
+        if (!IsInstanceValid(this) || Body == null || !IsInstanceValid(Body) || _p.Combat.CurrentWeave != Data.EdgePower) return;
+        bool mine = false; for (var n = target; n != null; n = n.GetParent()) if (n == Body) { mine = true; break; }
+        if (mine) EdgeHit();
+    }
+
+    public void EdgeHit()
+    {
+        EdgeHits++;
+        Body.AddPosture(Body.PostureMax * Constants.PriestEdgePosture, _p);
+        if (Data.Id == "hunt_mender") _edgeSpent = true;
+        LastTell = "the edge bites";
+    }
 
     /// <summary>Tests: start a named move now, whatever the range and cooldown.</summary>
     public void DebugStart(string id)
