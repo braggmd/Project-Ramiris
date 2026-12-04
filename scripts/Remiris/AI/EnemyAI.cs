@@ -627,6 +627,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         if (Kind == ThrallKind.Hulk)
         {
             if (ChainedTo != null && !Leashed) Unleash();
+            if (Unleashed) WorldRamTick(d);   // v9 world chemistry (OPTION): a rampaging Hulk smashes the structures it charges into
             if (Unleashed && RampageTick(d, sf)) { UpdateLook(); return; }
         }
         if (State is not (AiState.Stunned or AiState.Staggered) && NoiseTick(d, sf)) { UpdateLook(); return; }   // v5.5 rock noise
@@ -770,6 +771,19 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
 
     /// <summary>Rampage: charge the nearest target, friend or foe. The kid (if sensed-able: not hidden, not blind) goes through the
     /// normal chase/lunge (instant game over); another Thrall or handler gets rammed. Returns true when it handled the frame.</summary>
+    float _worldRamCd;
+    /// <summary>v9 world chemistry (OPTION, 12/04): while it rampages, a Hulk moving at speed rams the structures in front
+    /// of it twice a second (ElementWorld.Ram: timber splinters, stone cracks then gives). Guarded: Hulks only.</summary>
+    void WorldRamTick(float d)
+    {
+        if (Kind != ThrallKind.Hulk || State is AiState.Dead or AiState.Stunned) return;
+        if ((_worldRamCd -= d) > 0f) return;
+        var v = LinearVelocity with { Y = 0f };
+        if (v.Length() < 1.5f) return;
+        _worldRamCd = 0.5f;
+        Remiris.World.ElementWorld.Ram(GlobalPosition, v, StealthTuning.HulkRampageDamage, this);
+    }
+
     bool RampageTick(float d, float sf)
     {
         if (State is AiState.Dead or AiState.Stunned or AiState.Staggered or AiState.Windup or AiState.Strike or AiState.Recover) return false;
