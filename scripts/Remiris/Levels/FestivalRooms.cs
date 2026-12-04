@@ -1,3 +1,4 @@
+using System.Linq;
 using Godot;
 using Remiris.Art;
 
@@ -146,6 +147,8 @@ public partial class FestivalCourse
             Unseen(geo.GetNodeOrNull<GeometryInstance3D>($"StallCounter{i}"));
         }
 
+        DressPlazaProps(geo);
+
         // the Lockdown gate room on the Spine landing
         WallArt(geo, "GateWallN", "basalt");
         WallArt(geo, "GateWallS", "basalt");
@@ -153,5 +156,38 @@ public partial class FestivalCourse
         if (geo.GetNodeOrNull<CsgBox3D>("GateFloor") is { } gf) gf.Material = ToonKit.Make(new Color("#7e776c"));
         Over(geo, "LockdownGate", "FE_gate_lockdown", 242.875f, -75f, 2.1f, east, new Vector3(1f, 1f, 0.8f));
         if (Over(geo, "GateBrazier", "PY_brazier_room", 240.3f, -71.3f, 2.1f, 0f) is { } br) ProxyProps.SetState(br, "lit");
+    }
+
+    /// <summary>The plaza's last grey props (v10, 12/04 later): the three bells and their posts, the bell game's pebble bowl,
+    /// the speech galleries (deck, balustrade with a festival cloth, posts). Boxes and the bells' bodies stay for collision and
+    /// the bell logic.</summary>
+    void DressPlazaProps(Node geo)
+    {
+        foreach (var (bp, _) in _bells)
+            if (bp.GetNodeOrNull<Node3D>("Bell") is { } body && Art(body, "FE_bell_small", Vector3.Zero) != null)
+                foreach (var m in body.GetChildren().OfType<MeshInstance3D>()) if (!m.HasMeta(ProxyArt.ProxyMeta)) Unseen(m);
+        float south = FaceYaw(0f, -1f);
+        Over(geo, "BellPost", "FE_bell_post", 12f, -12f, 0f, south);
+        Over(geo, "SpineBellPost", "FE_bell_post", 190f, -57.5f, 0f, south);
+        Over(geo, null, "FE_bell_post", 103f, -2.6f, 0f, south);
+        WallArt(geo, "BellNiche", "sinter");   // the lamp row bell had no post: it hung in the air by its niche
+        Over(geo, "PebbleBowl", "FE_pebble_bowl", 6f, -12f, 0f, 0f);
+        foreach (var side in new[] { "W", "E" })
+        {
+            // the plaza is toward the pillar: a gallery's cloth hangs on that side
+            float toPlaza = FaceYaw(side == "W" ? 1f : -1f, 0f) - Mathf.Pi * 0.5f;
+            if (geo.GetNodeOrNull<CsgBox3D>("Balcony" + side) is { } deck)
+            {
+                var s = deck.Size;
+                if (Art(deck, "FE_balcony_deck", Vector3.Down * s.Y * 0.5f, 0f, new Vector3(s.X / 3f, s.Y / 0.2f, s.Z / 12f)) != null) Unseen(deck);
+            }
+            if (geo.GetNodeOrNull<CsgBox3D>("BalconyRail" + side) is { } rail)
+            {
+                var s = rail.Size;
+                if (Art(rail, "FE_balcony_rail", Vector3.Down * s.Y * 0.5f, toPlaza, new Vector3(1f, s.Y, s.Z / 12f)) != null) Unseen(rail);
+            }
+            for (int k = 0; k < 2; k++)
+                if (geo.GetNodeOrNull<CsgBox3D>($"BalconyPost{side}{k}") is { } post && Art(post, "FE_balcony_post", Vector3.Down * post.Size.Y * 0.5f, 0f, new Vector3(1f, post.Size.Y / 3.8f, 1f)) != null) Unseen(post);
+        }
     }
 }
