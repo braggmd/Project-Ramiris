@@ -1,0 +1,76 @@
+{
+  // [DRAFT - Claude] All four stacks of the Warren's winter hay have burned. Elder Irena at the burrow mouth, the Warren out behind her. Plays once, the next visit after the last stack goes.
+  "id": "rf_hay_gone",
+  "draft": true,
+  "start": "ash",
+  "nodes": [
+    {
+      "id": "ash",
+      "who": "Narration",
+      "line": "All four stacks are ash. The whole Warren is out at the burrow mouth, and nobody speaks.",
+      "next": "winter"
+    },
+    {
+      "id": "winter",
+      "who": "Elder Irena Havel",
+      "line": "Four stacks. That was the winter.",
+      "next": "cull"
+    },
+    {
+      "id": "cull",
+      "who": "Elder Irena Havel",
+      "line": "When the feed runs out, the old ones stop eating first. I will be first. Then we choose among the kits.",
+      "next": "smell"
+    },
+    {
+      "id": "smell",
+      "who": "Elder Irena Havel",
+      "line": "Remember the smell of it. We will.",
+      "options": [
+        {
+          "text": "I'll bring feed. All of it, before the snow.",
+          "goto": "own",
+          "set": [
+            "rf.hay.gone.told",
+            "ws.rf.hay.owed=4"
+          ],
+          "heart": "good"
+        },
+        {
+          "text": "It wasn't me.",
+          "goto": "deny",
+          "set": [
+            "rf.hay.gone.told"
+          ]
+        },
+        {
+          "text": "Say nothing.",
+          "goto": "silent",
+          "set": [
+            "rf.hay.gone.told",
+            "rf.hay.scorned"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "own",
+      "who": "Elder Irena Havel",
+      "line": "Then go now. Every day you stand here talking, someone here eats less."
+    },
+    {
+      "id": "deny",
+      "who": "Elder Irena Havel",
+      "line": "The fire doesn't care who. Neither will the snow."
+    },
+    {
+      "id": "silent",
+      "who": "Narration",
+      "line": "She waits. Then she turns her back on you, and the Warren turns with her."
+    }
+  ],
+  "need": [
+    "ws.rf.hay.burned=4",
+    "!rf.hay.gone.told"
+  ]
+}

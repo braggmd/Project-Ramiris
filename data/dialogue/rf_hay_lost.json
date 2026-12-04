@@ -1,0 +1,71 @@
+{
+  // [DRAFT - Claude] Some of the Warren's winter hay has burned (1 to 3 stacks). Tobin at the burrow mouth. Plays once, the next visit after the fire.
+  "id": "rf_hay_lost",
+  "draft": true,
+  "start": "ash",
+  "nodes": [
+    {
+      "id": "ash",
+      "who": "Narration",
+      "line": "A black patch by the burrow mouth where a stack of hay stood. Two kits rake the ash for anything that didn't burn.",
+      "next": "count"
+    },
+    {
+      "id": "count",
+      "who": "Tobin Havel",
+      "line": "That was a month of feed. We counted it twice. We count everything twice.",
+      "next": "smoke"
+    },
+    {
+      "id": "smoke",
+      "who": "Tobin Havel",
+      "line": "Smoke carries in the runs. Every Listener heard it go up.",
+      "options": [
+        {
+          "text": "That fire was mine. I'll make it right.",
+          "goto": "own",
+          "set": [
+            "rf.hay.lost.told",
+            "ws.rf.hay.owed=1"
+          ],
+          "heart": "good"
+        },
+        {
+          "text": "It wasn't me.",
+          "goto": "deny",
+          "set": [
+            "rf.hay.lost.told"
+          ]
+        },
+        {
+          "text": "It's only hay.",
+          "goto": "scorn",
+          "set": [
+            "rf.hay.lost.told",
+            "rf.hay.scorned"
+          ],
+          "heart": "evil"
+        }
+      ]
+    },
+    {
+      "id": "own",
+      "who": "Tobin Havel",
+      "line": "Then bring feed up the valley before the snow does. Sorry doesn't fill a belly."
+    },
+    {
+      "id": "deny",
+      "who": "Tobin Havel",
+      "line": "Maybe it wasn't. The hay's still ash."
+    },
+    {
+      "id": "scorn",
+      "who": "Tobin Havel",
+      "line": "Only hay. Say that to a kit in the second month of snow."
+    }
+  ],
+  "need": [
+    "ws.rf.hay.burned=1|ws.rf.hay.burned=2|ws.rf.hay.burned=3",
+    "!rf.hay.lost.told"
+  ]
+}
