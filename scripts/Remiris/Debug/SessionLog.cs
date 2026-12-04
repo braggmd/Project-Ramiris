@@ -80,7 +80,7 @@ public static class SessionLog
         _t0 = Time.GetTicksMsec();
         _baseName = "session_" + Stamp() + "_" + Git("sha") + ".jsonl";
         OpenPart();
-        ShowBadge(true);
+        ShowBadge(Remiris.Core.DevFlag.On);   // v10: the log still records; only a developer sees the badge
         Opened?.Invoke();
     }
 

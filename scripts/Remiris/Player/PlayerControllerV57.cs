@@ -512,7 +512,7 @@ public partial class PlayerController
         var i = HeldIn(h);
         if (i == null) return HandShowsPower(h) ? $"{Elements.Label(Caster.SelectedFor(h))}\nhold = charge, release = cast" : "(empty)";
         if (i.Def.Usable) return $"{i.Def.Name} x{i.Count}\nhold = aim, release = throw ({Prompt(InputActions.Stealth)} cancels)";
-        return $"{i.Def.Name}{(Inventory.TwoHandedEquipped ? " (2H)" : "")}  eff x{WeaponEfficiency.For(i.Def, CurrentGrip, DualWielding):0.00}\n{HandActionText(h)}";
+        return $"{i.Def.Name}{(Inventory.TwoHandedEquipped ? " (2H)" : "")}{(Remiris.Core.DevFlag.On ? $"  eff x{WeaponEfficiency.For(i.Def, CurrentGrip, DualWielding):0.00}" : "")}\n{HandActionText(h)}";
     }
     public string HandActionText(Hand h)
     {

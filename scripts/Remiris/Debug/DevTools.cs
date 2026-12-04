@@ -16,6 +16,8 @@ namespace Remiris.Debugging;
 ///   --shot-after=SECONDS   wait this long first (default Constants.DevShotAfterSeconds)
 ///   --dump-state=PATH      write the game state as JSON, then quit (works headless)
 ///   --dump-after=SECONDS   wait this long first (default Constants.DevDumpAfterSeconds)
+///   --dev                  show the developer-only bits in normal play (Remiris.Core.DevFlag; also REMIRIS_DEV=1)
+///   --new-game             start as NEW GAME does (the Festival opening), for pictures of the first minutes
 ///   --campaign-bot         finish every campaign objective and pick the first option on every card
 ///   --bot-hold-cards       with --campaign-bot: leave the first card or talk up (pictures)
 ///   --cutscene=ID          play data/cutscenes/ID.json in the plaza

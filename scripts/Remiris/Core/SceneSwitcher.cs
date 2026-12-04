@@ -60,6 +60,12 @@ public partial class SceneSwitcher : Node
                 Remiris.Story.LockdownDay1.Pending = true;
                 CallDeferred(MethodName.Load, PlazaPath);
             }
+            if (a == "--new-game")
+            {   // dev: what NEW GAME does, straight from launch (pictures of the opening; scripts/dev/shot.sh)
+                Remiris.AI.PrologueDirector.PendingStart = true;
+                Remiris.AI.PrologueDirector.PendingFestival = true;
+                CallDeferred(MethodName.Load, PlazaPath);
+            }
             if (a == "--coop-yard") CallDeferred(MethodName.Load, CoopYardPath);   // v9 co-op prototype (OPTION)
             if (a == "--festival-spare")
             {

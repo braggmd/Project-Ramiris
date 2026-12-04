@@ -42,6 +42,8 @@ public partial class StoryUi : CanvasLayer
     Control _panel;
     VBoxContainer _col;
     Label _title, _body, _tag, _objective, _prompt, _subtitle, _bossName, _hint;
+    /// <summary>v10: the draft tag row shows (dev flag only).</summary>
+    public bool TagShown => _tag?.Visible ?? false;
     ProgressBar _bossBar;
     float _subT, _fadeT;
     public string SubtitleText => _subtitle.Text;
@@ -79,6 +81,7 @@ public partial class StoryUi : CanvasLayer
         _body.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _tag = L(12, new Color(0.75f, 0.58f, 0.3f, 0.8f), 3);
         _tag.Text = StoryDraft.Tag;
+        _tag.Visible = Remiris.Core.DevFlag.On;   // v10 clean-up: draft and placeholder tags are for the writers, not the player
         _col.AddChild(_cardIcon); _col.AddChild(_title); _col.AddChild(_body); _col.AddChild(_tag);
 
         _opts = new Control { Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore };

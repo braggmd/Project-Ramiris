@@ -267,6 +267,7 @@ public partial class LockdownDay1 : Node3D
         _body.CustomMinimumSize = new Vector2(600, 0);
         _tag = Line(13, new Color(0.75f, 0.58f, 0.3f));
         _tag.Text = Tag;
+        _tag.Visible = Remiris.Core.DevFlag.On;   // v10 clean-up: placeholder tags are for the writers
         _buttons = new VBoxContainer();
         _buttons.AddThemeConstantOverride("separation", 6);
         col.AddChild(_title); col.AddChild(_body); col.AddChild(_tag); col.AddChild(_buttons);

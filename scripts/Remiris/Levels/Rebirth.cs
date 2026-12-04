@@ -239,7 +239,7 @@ public partial class RebirthScreen : CanvasLayer
         var keep = new Button { Text = "Keep this body" }; keep.Pressed += () => Confirm(false); buttons.AddChild(keep);
         var reborn = new Button { Text = "Be reborn" }; reborn.Pressed += () => Confirm(true); buttons.AddChild(reborn);
         box.AddChild(buttons);
-        box.AddChild(Text(StoryDraft.Tag, 14, "#B08A3A"));
+        if (Remiris.Core.DevFlag.On) box.AddChild(Text(StoryDraft.Tag, 14, "#B08A3A"));   // v10: writers only
         Show();
     }
 

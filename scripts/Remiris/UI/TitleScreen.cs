@@ -58,12 +58,13 @@ public partial class TitleScreen : Control
         Continue.AddChild(ContinueLine);
         Load = Add(vb, "LOAD", () => Slots.Open(SaveSlotsScreen.Mode.Load));
         TestGrounds = Add(vb, "TEST GROUNDS", () => { LastRequest = "testgrounds"; SceneSwitcher.GoTestGrounds(GetTree()); });   // v6.2.1 (Oriid t97u)
+        TestGrounds.Visible = Remiris.Core.DevFlag.On;   // v10 clean-up: a developer's door, not a player's
         Settings = Add(vb, "SETTINGS", () => SettingsUi.Open());
         Quit = Add(vb, "QUIT", () => { LastRequest = "quit"; if (!DryRun) GetTree().Quit(); });
-        Footer = UiKit.Text($"alpha build {GameTitle.Build}  ·  Festival Prologue  ·  working title, not final", 20, UiKit.Muted);
+        Footer = UiKit.Text(Remiris.Core.DevFlag.On ? $"alpha build {GameTitle.Build}  ·  Festival Prologue  ·  working title, not final" : $"alpha build {GameTitle.Build}", 20, UiKit.Muted);
         Footer.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomLeft); Footer.OffsetLeft = 40; Footer.OffsetTop = -50; Footer.OffsetBottom = -16; Footer.OffsetRight = 900;
         AddChild(Footer);
-        var hint = UiKit.Text("↑ ↓ choose  ·  E / A / Enter select  ·  F6 test room (dev)", 18, UiKit.GoldDim);
+        var hint = UiKit.Text("↑ ↓ choose  ·  E / A / Enter select" + (Remiris.Core.DevFlag.On ? "  ·  F6 test room (dev)" : ""), 18, UiKit.GoldDim);
         hint.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomRight); hint.OffsetLeft = -720; hint.OffsetRight = -30; hint.OffsetTop = -46; hint.OffsetBottom = -16;
         hint.HorizontalAlignment = HorizontalAlignment.Right;
         AddChild(hint);

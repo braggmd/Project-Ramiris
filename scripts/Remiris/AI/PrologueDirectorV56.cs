@@ -132,6 +132,9 @@ public partial class PrologueDirector
     /// <summary>The plaza's training dummies (dev props by the dais) are out of the Festival.</summary>
     void SetDummies(bool on)
     {
+        // v10 clean-up: the plaza's floating district names (the Signs, still used as positions) stay off in the Festival too
+        if (!on && Remiris.Art.ProxyArt.On && GetParent()?.GetNodeOrNull<Node3D>("Signs") is { } signs)
+            foreach (var c in signs.GetChildren()) if (c is Label3D l) l.Visible = false;
         if (GetParent()?.GetNodeOrNull<Node3D>("Dummies") is not { } d) return;
         d.Visible = on; d.ProcessMode = on ? ProcessModeEnum.Inherit : ProcessModeEnum.Disabled;
     }
