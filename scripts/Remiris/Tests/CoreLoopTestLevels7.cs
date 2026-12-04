@@ -241,6 +241,7 @@ public partial class CoreLoopTest
         await FrontEndTests(origin);
         await BountyTests(origin);
         await LabyrinthPlanTests(origin);
+        await RunStatsTests(origin);
         await WorldLifeTests(origin);
         await ValleyTests(origin);
         await FestivalStageTests(origin);
@@ -531,6 +532,55 @@ public partial class CoreLoopTest
         Check(errs.Count == 0 && seven && unknown && lesson && shut && cleared && began && warded && once && paid && practice && mastered,
             "labyrinths: the plan joins all seven (six rooms in the pattern, a room whose fight teaches a ward the power breaks), the Proving stone in the Keeper hall is dark until cleared, runs three waves with wards, pays once then runs as practice, and the map state follows the flags",
             $"errs=[{string.Join("; ", errs)}] seven={seven} unknown={unknown} lesson={lesson} shut={shut} cleared={cleared} began={began} warded={warded} once={once} paid={paid} practice={practice} mastered={mastered} marks0={m0}", "levels");
+    }
+
+    async Task RunStatsTests(Vector3 origin)
+    {
+        // ---- 12/04 the fight record, completion and the feats (RECORD and FEATS notebook tabs)
+        RunStats.Install();
+        var flags0 = StoryFlags.All.ToList();
+        StoryFlags.ClearPrefix(WorldState.ValuePrefix + RunStats.Prefix);
+        StoryFlags.ClearPrefix("achievement."); StoryFlags.ClearPrefix("ngplus.seen."); StoryFlags.ClearPrefix("campaign.ending.");
+        for (int i = 0; i < RunStats.ParryFeat - 1; i++) Achievements.Note("deflect");
+        bool notYet = RunStats.Get("deflects") == RunStats.ParryFeat - 1 && !StoryFlags.Has("achievement.parry_100");
+        Achievements.Note("deflect"); Achievements.Note("finisher_landed"); Achievements.Note("weave.volt");
+        bool parries = StoryFlags.Has("achievement.parry_100") && RunStats.Get("finishers") == 1 && RunStats.Get("weaves") == 1;
+        // a real death: a shielded Hulk
+        var hulk = Remiris.AI.EnemyAI.Spawn(this, "thrall_hulk", origin + new Vector3(0, 1, 60), 0f);
+        hulk.SetMeta("hulk_hand", "shield");
+        await Frames(1);
+        hulk.Health.Damage(999999f);
+        await Frames(2);
+        bool shield = RunStats.Get("hulk.shield") == 1 && RunStats.Get("hulks_down") == 1 && RunStats.Get("foes_down") == 1 && StoryFlags.Has("achievement.hulk.shield");
+        RunStats.Note("thrall_hulk", "empty"); RunStats.Note("thrall_hulk", "claw"); RunStats.Note("thrall_warden");
+        var hands = Remiris.Platform.StoreAchievements.Get("cb_hulk_hands");
+        bool allHands = hands != null && Remiris.Platform.StoreAchievements.Holds(hands.Rule, new Remiris.Platform.StoreAchievements.Facts()) && RunStats.Get("wardens_down") == 1;
+        // a captain duel
+        Encounters.Report("enc_3_10", "won");
+        bool duel = RunStats.Get("duels_won") == 1 && StoryFlags.Has("achievement.duel_won");
+        // endings and lives
+        StoryFlags.Set("ngplus.seen.road_a"); StoryFlags.Set("campaign.ending.road_b");
+        bool two = !StoryFlags.Has("achievement.endings_three");
+        StoryFlags.Set("ngplus.seen.road_c");
+        bool three = two && StoryFlags.Has("achievement.endings_three");
+        WorldState.Set(DifficultyRows.RunKey, 2);
+        bool lives = StoryFlags.Has("achievement.ng_third_life");
+        // completion and the notebook
+        var parts = RunStats.Completion();
+        int overall = RunStats.Overall(parts);
+        bool completion = parts.Count == 7 && parts.All(p => p.Total > 0 && p.Got <= p.Total) && overall is >= 0 and <= 100;
+        var (rc, rb) = Remiris.UI.FieldBookPage.Record();
+        var (fc, fb) = Remiris.UI.FieldBookPage.Feats();
+        var hiddenLocked = Remiris.Platform.StoreAchievements.All.Where(d => d.Hidden && !Remiris.Platform.PlatformHub.Backend.IsUnlocked(d.Api)).ToList();
+        bool spoilerFree = rc.EndsWith("% complete") && rb.Contains("Blows deflected: 100") && rb.Contains("shielded: 1")
+                           && hiddenLocked.Count > 0 && hiddenLocked.All(d => !fb.Contains(d.Name)) && fc.Contains("of " + Remiris.Platform.StoreAchievements.All.Count)
+                           && !rb.Contains("Ascension") && !rb.Contains("Final King");
+        bool tabs = Remiris.UI.FieldBookPage.TabNames.SequenceEqual(new[] { "FIELD GRAMMAR", "FOES", "PEOPLE", "RECORD", "FEATS", "ROADS", "MOVES" });
+        var errs = Remiris.Platform.StoreAchievements.Validate();
+        StoryFlags.Load(flags0); Encounters.Load(new List<string>());
+        Check(notYet && parries && shield && allHands && duel && three && lives && completion && spoilerFree && tabs && errs.Count == 0,
+            "fight record: deflects, finishers and weaves count, a Hulk's death counts under its hand, a captain duel won counts, the hundredth deflect, every Hulk hand, three endings and a third life set their feats; the RECORD tab shows completion by part and the record, FEATS hides every locked hidden feat, ROADS stays last",
+            $"notYet={notYet} parries={parries} shield={shield} allHands={allHands} duel={duel} three={three} lives={lives} completion={completion} ({overall}%) spoilerFree={spoilerFree} tabs={tabs} errs=[{string.Join("; ", errs)}]", "levels");
     }
 
     async Task MenusV9Tests()

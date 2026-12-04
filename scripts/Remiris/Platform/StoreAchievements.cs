@@ -7,7 +7,7 @@ using Remiris.Core;
 namespace Remiris.Platform;
 
 /// <summary>
-/// The 98 achievements (data/platform/achievements.json, built by tools/gen_achievements.py from the story thread's list) and their
+/// The achievements (98 from the story list plus the 12/04 run-record, Proving and NG+ feats; data/platform/achievements.json, built by tools/gen_achievements.py from the story thread's list) and their
 /// rules. A rule is {"any": [...]} or {"all": [...]} of terms, or {"achievements": [...]} (other unlocks; the store keeps
 /// those across New Game+). A term is a flag, a flag with one "*" standing for one id part ("labyrinth.*.trial"),
 /// "talk:&lt;id&gt;" (a talk that ended), or a nested rule. Value flags match as "key=value". No rule names a virtue or the
@@ -135,7 +135,7 @@ public static class StoreAchievements
         var errs = new List<string>();
         Reload();
         if (!Godot.FileAccess.FileExists(FilePath)) return errs;
-        if (All.Count != 98) errs.Add($"store achievements: {All.Count} rows, the story's list has 98");
+        if (All.Count < 98) errs.Add($"store achievements: {All.Count} rows, the story's list alone has 98");   // 12/04: + the run-record, Proving and NG+ feats
         foreach (var g in All.GroupBy(d => d.Id).Where(g => g.Count() > 1)) errs.Add("store achievements: id twice: " + g.Key);
         foreach (var g in All.GroupBy(d => d.Api).Where(g => g.Count() > 1)) errs.Add("store achievements: Steam API name twice: " + g.Key);
         foreach (var d in All)

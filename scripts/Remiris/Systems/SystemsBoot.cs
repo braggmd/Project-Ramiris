@@ -20,5 +20,6 @@ public partial class SystemsBoot : Node
         Remiris.Coop.GuestSaves.Seat2Marks = () => Remiris.Coop.CoopPurse.Marks(1);   // quests 0012 glue: seat 2 purse in saves
         Remiris.Coop.GuestSaves.SetSeat2Marks = m => { if (Remiris.Coop.CoopPurse.Guest != null) Remiris.Coop.CoopPurse.Guest.Marks = m; else Remiris.Coop.CoopPurse.SetLoose(m); };
         LabyrinthPlan.Install();   // 12/04: the labyrinth Provings pay on their first win
+        RunStats.Install();   // 12/04: the fight record (ws.stats.*) and its feats
     }
 }

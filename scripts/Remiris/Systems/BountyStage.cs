@@ -53,6 +53,7 @@ public partial class BountyStage : Node
                 var feet = At + new Vector3(Mathf.Cos(a) * r, 0.5f, Mathf.Sin(a) * r);
                 var e = EnemyAI.Spawn(GetParent(), DefFor(f.Kind), feet, a + Mathf.Pi, tag: "bounty");
                 if (e == null) continue;
+                if (f.Kind.StartsWith("thrall_hulk_")) e.SetMeta("hulk_hand", f.Kind["thrall_hulk_".Length..]);   // the fight record reads the left hand
                 if (f.WardPower.Length > 0 && Remiris.Shared.Elements.TryParse(f.WardPower, out var pol)) EnemyWard.Attach(e, pol, 2);
                 Live.Add(e);
             }

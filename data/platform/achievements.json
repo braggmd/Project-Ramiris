@@ -3,7 +3,7 @@
  "status": "DRAFT",
  "source": "tools/gen_achievements.py from story Claude/scripts/text/achievements.json",
  "note": "Steam API names ACH_<ID>; icons are placeholders (256x256 jpg, locked = grey), uploaded in Steamworks, never committed",
- "count": 98,
+ "count": 108,
  "achievements": [
   {
    "id": "st_equinox",
@@ -1691,6 +1691,188 @@
    },
    "icon": "achievements/wd_thunderhoof.jpg",
    "iconLocked": "achievements/wd_thunderhoof_locked.jpg"
+  },
+  {
+   "id": "cb_parry_hundred",
+   "api": "ACH_CB_PARRY_HUNDRED",
+   "group": "Combat",
+   "name": "A Hundred Turned Aside",
+   "desc": "Deflect a hundred blows in one life.",
+   "hidden": false,
+   "when": "stats.deflects >= 100",
+   "rule": {
+    "any": [
+     "achievement.parry_100"
+    ]
+   },
+   "icon": "achievements/cb_parry_hundred.jpg",
+   "iconLocked": "achievements/cb_parry_hundred_locked.jpg"
+  },
+  {
+   "id": "cb_finisher_fifty",
+   "api": "ACH_CB_FINISHER_FIFTY",
+   "group": "Combat",
+   "name": "Closing Words",
+   "desc": "Land fifty finishers in one life.",
+   "hidden": false,
+   "when": "stats.finishers >= 50",
+   "rule": {
+    "any": [
+     "achievement.finisher_50"
+    ]
+   },
+   "icon": "achievements/cb_finisher_fifty.jpg",
+   "iconLocked": "achievements/cb_finisher_fifty_locked.jpg"
+  },
+  {
+   "id": "cb_duel",
+   "api": "ACH_CB_DUEL",
+   "group": "Combat",
+   "name": "Honour Answered",
+   "desc": "Win a duel against a Warden captain.",
+   "hidden": false,
+   "when": "a captain duel won",
+   "rule": {
+    "any": [
+     "achievement.duel_won"
+    ]
+   },
+   "icon": "achievements/cb_duel.jpg",
+   "iconLocked": "achievements/cb_duel_locked.jpg"
+  },
+  {
+   "id": "cb_hulk_hands",
+   "api": "ACH_CB_HULK_HANDS",
+   "group": "Combat",
+   "name": "Every Hand Read",
+   "desc": "Bring down a bare-handed, a clawed and a shielded Hulk.",
+   "hidden": false,
+   "when": "each Hulk hand down",
+   "rule": {
+    "all": [
+     "achievement.hulk.empty",
+     "achievement.hulk.claw",
+     "achievement.hulk.shield"
+    ]
+   },
+   "progress": [
+    "achievement.hulk.empty",
+    "achievement.hulk.claw",
+    "achievement.hulk.shield"
+   ],
+   "icon": "achievements/cb_hulk_hands.jpg",
+   "iconLocked": "achievements/cb_hulk_hands_locked.jpg"
+  },
+  {
+   "id": "cb_bounty",
+   "api": "ACH_CB_BOUNTY",
+   "group": "Combat",
+   "name": "Paid Work",
+   "desc": "Collect a bounty from the work board.",
+   "hidden": false,
+   "when": "work.first_paid",
+   "rule": {
+    "any": [
+     "work.first_paid"
+    ]
+   },
+   "icon": "achievements/cb_bounty.jpg",
+   "iconLocked": "achievements/cb_bounty_locked.jpg"
+  },
+  {
+   "id": "lb_proving",
+   "api": "ACH_LB_PROVING",
+   "group": "Labyrinths",
+   "name": "Proven",
+   "desc": "Win a Proving in a cleared labyrinth.",
+   "hidden": false,
+   "when": "labyrinth.*.proving",
+   "rule": {
+    "any": [
+     "labyrinth.*.proving"
+    ]
+   },
+   "icon": "achievements/lb_proving.jpg",
+   "iconLocked": "achievements/lb_proving_locked.jpg"
+  },
+  {
+   "id": "lb_proving_all",
+   "api": "ACH_LB_PROVING_ALL",
+   "group": "Labyrinths",
+   "name": "Seven Times Proven",
+   "desc": "Win the Proving in all seven labyrinths.",
+   "hidden": true,
+   "when": "every labyrinth.<id>.proving",
+   "rule": {
+    "all": [
+     "labyrinth.pyre.proving",
+     "labyrinth.hoarfrost.proving",
+     "labyrinth.volt.proving",
+     "labyrinth.aqua.proving",
+     "labyrinth.thrum.proving",
+     "labyrinth.draw.proving",
+     "labyrinth.dawnlight.proving"
+    ]
+   },
+   "progress": [
+    "labyrinth.pyre.proving",
+    "labyrinth.hoarfrost.proving",
+    "labyrinth.volt.proving",
+    "labyrinth.aqua.proving",
+    "labyrinth.thrum.proving",
+    "labyrinth.draw.proving",
+    "labyrinth.dawnlight.proving"
+   ],
+   "icon": "achievements/lb_proving_all.jpg",
+   "iconLocked": "achievements/lb_proving_all_locked.jpg"
+  },
+  {
+   "id": "en_three",
+   "api": "ACH_EN_THREE",
+   "group": "Endings",
+   "name": "Three Roads",
+   "desc": "See three different endings.",
+   "hidden": true,
+   "when": "three endings seen",
+   "rule": {
+    "any": [
+     "achievement.endings_three"
+    ]
+   },
+   "icon": "achievements/en_three.jpg",
+   "iconLocked": "achievements/en_three_locked.jpg"
+  },
+  {
+   "id": "ng_carry",
+   "api": "ACH_NG_CARRY",
+   "group": "Endings",
+   "name": "What the Body Remembers",
+   "desc": "Begin a new life carrying a power from the last.",
+   "hidden": true,
+   "when": "carried.* after a rebirth",
+   "rule": {
+    "any": [
+     "carried.*"
+    ]
+   },
+   "icon": "achievements/ng_carry.jpg",
+   "iconLocked": "achievements/ng_carry_locked.jpg"
+  },
+  {
+   "id": "ng_third",
+   "api": "ACH_NG_THIRD",
+   "group": "Endings",
+   "name": "Third Life",
+   "desc": "Begin a third life (New Game+ twice).",
+   "hidden": true,
+   "when": "ngplus.run >= 2",
+   "rule": {
+    "any": [
+     "achievement.ng_third_life"
+    ]
+   },
+   "icon": "achievements/ng_third.jpg",
+   "iconLocked": "achievements/ng_third_locked.jpg"
   }
  ]
 }

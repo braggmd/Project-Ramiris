@@ -13,7 +13,7 @@ namespace Remiris.UI;
 /// off the list until found. Read-only; it changes no flag.</summary>
 public partial class FieldBookPage : Control
 {
-    public static readonly string[] TabNames = { "FIELD GRAMMAR", "FOES", "PEOPLE", "ROADS", "MOVES" };
+    public static readonly string[] TabNames = { "FIELD GRAMMAR", "FOES", "PEOPLE", "RECORD", "FEATS", "ROADS", "MOVES" };
     public event System.Action Back;
     public int TabIndex { get; private set; }
     public string Body => _body?.Text ?? "";
@@ -60,7 +60,7 @@ public partial class FieldBookPage : Control
     {
         TabIndex = Mathf.PosMod(i, TabNames.Length);
         for (int k = 0; k < _tabs.Count; k++) _tabs[k].Modulate = k == TabIndex ? Colors.White : new Color(1, 1, 1, 0.6f);
-        var (count, body) = TabIndex switch { 0 => Grammar(), 1 => Foes(), 2 => People(), 3 => EndingTracker.Roads(), _ => MoveList.Page() };
+        var (count, body) = TabIndex switch { 0 => Grammar(), 1 => Foes(), 2 => People(), 3 => Record(), 4 => Feats(), 5 => EndingTracker.Roads(), _ => MoveList.Page() };
         if (_count != null) _count.Text = count;
         if (_body != null) { _body.Text = body; _body.ScrollToLine(0); }
     }
@@ -108,6 +108,49 @@ public partial class FieldBookPage : Control
             sb.Append('\n');
         }
         return ($"{seen} foes recorded", sb.ToString());
+    }
+
+    /// <summary>12/04 RECORD tab: how far this life has come (completion by part, then overall) and the fight record.
+    /// Counts only: it names no ending, no hidden place and no hidden foe.</summary>
+    public static (string count, string body) Record()
+    {
+        var parts = RunStats.Completion();
+        int overall = RunStats.Overall(parts);
+        var sb = new System.Text.StringBuilder();
+        sb.Append("[b][color=#c9a24a]How far this life has come[/color][/b]\n");
+        foreach (var p in parts) sb.Append(Esc(p.Label)).Append(": ").Append(p.Got).Append(" of ").Append(p.Total).Append("  (").Append(p.Percent).Append("%)\n");
+        sb.Append("\n[b][color=#c9a24a]The fight record[/color][/b]\n");
+        foreach (var (key, label) in RunStats.Rows)
+        {
+            int n = RunStats.Get(key);
+            if (key.StartsWith("hulk.") && RunStats.Get("hulks_down") == 0) continue;
+            sb.Append(Esc(label)).Append(": ").Append(n.ToString("N0")).Append('\n');
+        }
+        return ($"{overall}% complete", sb.ToString());
+    }
+
+    /// <summary>12/04 FEATS tab: every achievement, unlocked first. A hidden one shows only "A hidden feat" until it is
+    /// earned, so the list spoils nothing (the ROADS tab keeps the endings).</summary>
+    public static (string count, string body) Feats()
+    {
+        var all = Remiris.Platform.StoreAchievements.All;
+        bool Has(Remiris.Platform.StoreAchievements.Def d) => Remiris.Platform.PlatformHub.Backend.IsUnlocked(d.Api);
+        var sb = new System.Text.StringBuilder();
+        int got = 0;
+        foreach (var g in all.GroupBy(d => d.Group))
+        {
+            sb.Append("[b][color=#c9a24a]").Append(Esc(g.Key)).Append("[/color][/b]\n");
+            foreach (var d in g.OrderBy(d => Has(d) ? 0 : 1))
+            {
+                bool on = Has(d);
+                if (on) got++;
+                var (name, desc) = Remiris.Platform.StoreAchievements.Shown(d, on);
+                if (on) sb.Append("[b]").Append(Esc(name)).Append("[/b]  ").Append(Esc(desc)).Append('\n');
+                else sb.Append("[color=#777066]").Append(Esc(name)).Append("  ").Append(Esc(desc)).Append("[/color]\n");
+            }
+            sb.Append('\n');
+        }
+        return ($"{got} of {all.Count} feats", sb.ToString());
     }
 
     /// <summary>The People tab: everyone met, with each stage line reached.</summary>
