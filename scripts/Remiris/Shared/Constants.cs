@@ -1244,4 +1244,12 @@ public static class Constants
     public const float BruteChargeAccel = 45f;       // PROTOTYPE: m/s^2 the charge launches with
     public const float BruteChargeDamage = 40f, BruteChargeKnock = 14f;   // PROTOTYPE
     public const float BruteWindedSeconds = 1.8f;    // PROTOTYPE: back exposed after a charge
+    public const float BruteSwingArc = 110f;         // PROTOTYPE: deg half-arc of the glove swing (Oriid: wide brutish swings)
+    // ---- Oriid 12/03-04: Wardens as proud leaders (EnemyAIElite.cs)
+    public const float WardenEliteDamage = 16f;      // PROTOTYPE: its blow against the grown player
+    public const float WardenRageAt = 0.5f;          // PROTOTYPE: health share that sets off the rage (once)
+    public const float WardenRageSpeedMult = 1.3f, WardenRageWindupMult = 0.75f, WardenRageDamageMult = 1.35f;   // PROTOTYPE
+    public const float WardenDuelSeconds = 12f;      // PROTOTYPE: the pack waits this long while it duels
+    public const float WardenContemptGap = 10f;      // PROTOTYPE
+    public const float WardenRushWindup = 0.8f, WardenRushSeconds = 0.9f, WardenRushSpeed = 10f, WardenRushAccel = 40f, WardenRushDamage = 24f;   // PROTOTYPE
 }

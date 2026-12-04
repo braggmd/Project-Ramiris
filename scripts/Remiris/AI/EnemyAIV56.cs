@@ -51,6 +51,7 @@ public partial class EnemyAI
     bool TakeAttackToken()
     {
         if (!Def.IsThrall) return true;
+        if (HeldByDuel) { TokenWaits++; return false; }   // its Warden is dueling: the pack waits
         if (BiteExempt) { AttackToken.NoteBite(); return true; }
         if (AttackToken.TryTake(this)) return true;
         TokenWaits++;

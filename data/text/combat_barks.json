@@ -9,7 +9,12 @@
   "foe_broken": "This foe's bar fills and it reels for 2.2 s.",
   "crushing_blow": "A finisher or charged heavy lands on a broken foe (x2.5) and ends the break.",
   "foe_deflect": "PLANNED: the foe deflects the player's swing (enemy parry is not built yet).",
-  "foe_finishes_string": "The foe lands a full string on the player."
+  "foe_finishes_string": "The foe lands a full string on the player.",
+  "challenge": "NEW, Warden: it first sees the player, or squares up after a lull.",
+  "contempt": "NEW, Warden: the player is knocked down or below a quarter health.",
+  "respect": "NEW, Warden: the player parries it twice in a row or breaks its guard (plays in place of foe_broken half the time).",
+  "rally": "NEW, Warden: two or more of its pack are near, or it slips its Hulk's chain.",
+  "wounded_rage": "NEW, Warden: it drops below half health (once per fight)."
  },
  "foes": {
   "cult_soldier": {
@@ -58,6 +63,59 @@
     ],
     "foe_finishes_string": [
      "Kneel. Everyone does in the end."
+    ]
+   }
+  },
+  "thrall_warden": {
+   "label": "Warden (wolf hybrid, pack leader)",
+   "lines": {
+    "challenge": [
+     "Face me, little city-thing.",
+     "Stand. Let me see what the King left behind.",
+     "One of you? Good. Come and be measured.",
+     "Draw, human. I'll grant you that much."
+    ],
+    "contempt": [
+     "Soft. All of you are soft.",
+     "Your kind breaks like dry bread.",
+     "Kneel there. It suits you.",
+     "Humans. So loud when they fall."
+    ],
+    "player_parry": [
+     "Hah! The pup has teeth.",
+     "Again. Show me that again.",
+     "Who taught you that?"
+    ],
+    "respect": [
+     "You fight like one of us.",
+     "Well struck. I'll remember your face.",
+     "There's honour in you. A pity."
+    ],
+    "foe_broken": [
+     "My guard... No matter. Again!",
+     "Hold. HOLD."
+    ],
+    "rally": [
+     "Pack! Close on it!",
+     "Hunters, flank it. Bring it to me.",
+     "Loose the chain. Let the beast eat."
+    ],
+    "wounded_rage": [
+     "You marked me. Now I stop playing.",
+     "Enough! No more lessons.",
+     "That was a mistake, human."
+    ],
+    "crushing_blow": [
+     "Well... fought.",
+     "Tell your King a wolf fell standing."
+    ],
+    "foe_deflect": [
+     "Too slow.",
+     "You swing like a farmhand."
+    ],
+    "foe_finishes_string": [
+     "Stay down. You've earned the rest.",
+     "Down, and stay there."
     ]
    }
   },
@@ -169,8 +227,10 @@
   }
  },
  "sounds_only": {
-  "thrall": "No words ever. Parried: a dry exhale. Broken: knees buckle without a cry. Crushing blow: cloth and a long breath out. They never call for help and never flee.",
-  "beast": "Pack Hunters, Binders and wildlife: snarl on parry, a high yelp on break, silence on the crushing blow."
+  "thrall": "Every thrall but the Warden. No words ever. Parried: a dry exhale. Broken: knees buckle without a cry. Crushing blow: cloth and a long breath out. They never call for help and never flee.",
+  "beast": "Pack Hunters and wildlife: snarl on parry, a high yelp on break, silence on the crushing blow.",
+  "binder": "Mostly wasp (Oriid 12/04). A low drone that rises to a whine in the windup, a dry click of mandibles on a parry, a buzz that cuts off dead on the crushing blow.",
+  "hulk": "A heavy brute. Plates grinding on every step, a bellow on the charge, a grunt and a stamp on a parry, a long ground-shaking fall on the crushing blow."
  },
  "companions": {
   "saiya": {

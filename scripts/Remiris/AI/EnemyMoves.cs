@@ -168,7 +168,7 @@ public partial class EnemyAI
 
     float StrikeTimeNow => CurMove is { Strike: > 0f } m ? m.Strike : Def.StrikeTime;
     float RecoverTimeNow => CurMove is { Recover: > 0f } m ? m.Recover : Def.RecoverTime;
-    float WindupTimeNow => (CurMove is { Windup: > 0f } m ? m.Windup : Def.WindupTime) * Remiris.Core.CombatAssists.LeadMult;
+    float WindupTimeNow => (CurMove is { Windup: > 0f } m ? m.Windup : Def.WindupTime) * Remiris.Core.CombatAssists.LeadMult * (Raging ? Remiris.Shared.Constants.WardenRageWindupMult : 1f);
     float ReachNow => Def.AttackReach + (CurMove?.ReachAdd ?? 0f) + (CurMove?.Lunge ?? 0f) * 0.6f;
 
     /// <summary>On entering Strike: a lunging move drives the body forward through the strike.</summary>

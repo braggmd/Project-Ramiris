@@ -556,7 +556,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
 
     /// <summary>Campaign boss phases raise this (1 = normal).</summary>
     public float BossSpeed = 1f;
-    float SpeedFactor => BossSpeed * (Host.Has(StatusIds.Chilled) ? 0.7f : 1f) * Host.SlowMultiplier * Remiris.World.Ground.EnemySpeedAt(GlobalPosition);   // v6 mud / Black Ice
+    float SpeedFactor => BossSpeed * (Raging ? Constants.WardenRageSpeedMult : 1f) * (Host.Has(StatusIds.Chilled) ? 0.7f : 1f) * Host.SlowMultiplier * Remiris.World.Ground.EnemySpeedAt(GlobalPosition);   // v6 mud / Black Ice
 
     // ------------------------------------------------------------------ brain
     public override void _PhysicsProcess(double delta)
@@ -629,6 +629,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         }
         if (State is not (AiState.Stunned or AiState.Staggered) && NoiseTick(d, sf)) { UpdateLook(); return; }   // v5.5 rock noise
         if (IsHandler && State != AiState.Stunned && State != AiState.Staggered) { HandlerTick(d); UpdateLook(); return; }
+        if (EliteTick(d, sf)) { UpdateLook(); return; }   // Oriid 12/03-04: Wardens as proud leaders (EnemyAIElite.cs)
         if (BruteTick(d, sf)) { UpdateLook(); return; }   // Oriid 12/03: the Hulk as an armoured brute (EnemyAIBrute.cs)
         if (WildTick(d, sf)) { UpdateLook(); return; }   // v9 round 6: wildlife tempers (EnemyAIWild.cs)
         if (FleeTick(d, sf)) { UpdateLook(); return; }
@@ -815,7 +816,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
             if (LastAttackKind == ThrallAttack.BiteHold) Bites++;
             if (pull) { PullOuts++; Sense.SawHide = null; Target.DragOut(GlobalPosition); }   // v5.5: dragged out of the hide spot
             OnAttackLanded?.Invoke(this, LastAttackKind);
-            if (OnAttackLanded == null) { Target.TakeHit(0f, to.Normalized() * Def.AttackKnockback + Vector3.Up * 2f, this); OnCaught?.Invoke(this); }
+            if (OnAttackLanded == null) { Target.TakeHit(EliteStrikeDamage, to.Normalized() * Def.AttackKnockback + Vector3.Up * 2f, this); OnCaught?.Invoke(this); }
             return;
         }
         float ang = Mathf.RadToDeg(Forward.AngleTo(to));

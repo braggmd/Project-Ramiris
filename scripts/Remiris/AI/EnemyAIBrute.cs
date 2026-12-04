@@ -160,7 +160,7 @@ public partial class EnemyAI
         var tb = Target?.Body;
         if (tb == null || !IsInstanceValid(tb)) return;
         var to = Flat(tb.GlobalPosition - GlobalPosition);
-        if (to.Length() > Constants.BruteSmashRange + 0.4f || Forward.AngleTo(to) > Mathf.DegToRad(70f)) return;
+        if (to.Length() > Constants.BruteSmashRange + 0.4f || Forward.AngleTo(to) > Mathf.DegToRad(Constants.BruteSwingArc)) return;
         BruteHits++;
         Target.TakeHit(Constants.BruteSmashDamage, to.Normalized() * Constants.BruteSmashKnock + Vector3.Up * 2f, this);
     }

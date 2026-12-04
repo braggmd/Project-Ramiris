@@ -77,7 +77,9 @@ public static class CombatBarks
     /// <summary>Which bark set a foe speaks from, or null (beasts, thralls).</summary>
     public static string FoeVoice(EnemyAI e)
     {
-        if (e == null || e.Def == null || e.Def.IsThrall || e.Def.Id != "cultist") return null;
+        if (e == null || e.Def == null) return null;
+        if (e.Kind == EnemyAI.ThrallKind.Warden) return e.EliteOn ? "thrall_warden" : null;   // card 12/04: Wardens keep a mind (the thralls they lead do not); the Prologue Warden stays silent
+        if (e.Def.IsThrall || e.Def.Id != "cultist") return null;
         string tag = e.Tag ?? "";
         if (tag.Contains("raider")) return "raider";
         if (tag.Contains("guard")) return "city_guard";
