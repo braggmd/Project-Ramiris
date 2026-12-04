@@ -26,7 +26,7 @@ public static class SoulSave
 
     /// <summary>Flag families the soul keeps: skills and their grades, upgrades (skill evolutions), affinity points, the
     /// New Game+ record itself, and the body slots (so "keep the old body" is the default).</summary>
-    public static readonly string[] KeepPrefixes = { "skill.", "upgrade.", "ngplus.", WorldState.ValuePrefix + "aff.", WorldState.ValuePrefix + "player.body." };
+    public static readonly string[] KeepPrefixes = { "skill.", "ngplus.", WorldState.ValuePrefix + "aff.", WorldState.ValuePrefix + "player.body." };
 
     /// <summary>Each real ending keeps one power (ending_cycle.json, [Oriid via card - 16:35 - 12/02/2026]).</summary>
     public static readonly Dictionary<string, string> EndingPower = new()

@@ -116,7 +116,7 @@ public partial class Campaign : Node3D
         Remiris.Systems.GrammarNotebook.Filled -= NotebookToast; Remiris.Systems.GrammarNotebook.Filled += NotebookToast;
         Journal = new StoryJournal { Owner = this };
         AddChild(Journal);
-        if (_kid != null) { _kid.DeathOverride = OnKidDied; Upgrades.Apply(_kid); Remiris.Systems.Growth.Apply(_kid); }
+        if (_kid != null) { _kid.DeathOverride = OnKidDied; Remiris.Systems.Growth.Apply(_kid); }
     }
 
     bool OnKidDied()
@@ -637,8 +637,6 @@ public partial class Campaign : Node3D
         if (Law.Enabled && Law.Current == null) Law.Attach(this, _kid).Notice += line => Ui?.Subtitle(line);
         Remiris.City.CityLife.AttachIfEnabled(_root, _kid, Center, "lumen_ring", () => Fighting || Talking);   // v9.0 M4 city life, --city-life
         Remiris.Systems.CityWorks.LookAll(_root);   // integration glue: the funded works stand in the city at their stage
-        if (Remiris.Audio.MusicDirector.Enabled && Remiris.Audio.MusicDirector.Current == null)
-            Remiris.Audio.MusicDirector.Attach(this, _kid, () => Fighting, () => Talking);
         Remiris.Audio.SoundManager.AttachWorld(_root, _kid, () => Fighting, () => Talking);   // v9 audio runtime
         if (!StoryFlags.Has("campaign.board.seen"))
         {
@@ -730,7 +728,7 @@ public partial class Campaign : Node3D
                     _kid.Post($"Field Grammar {GrammarPct()}%");
                     Remiris.Audio.AudioHooks.Play("pickup");
                     if (GrammarPct() == 10) await Card(g, "3.grammar");
-                    if (GrammarPct() % 30 == 0) await PickUpgrade(g);
+                    if (GrammarPct() % 30 == 0) await FeedAffinity(g);
                     break;
                 case "trial":
                     bool had = StoryFlags.Has(FlagTrial + hit.idx);
@@ -738,7 +736,7 @@ public partial class Campaign : Node3D
                     if (!had && StoryFlags.Has(FlagTrial + hit.idx))
                     {
                         await PowerCard(g, hit.idx);
-                        await PickUpgrade(g);
+                        await FeedAffinity(g);
                         if (!StoryFlags.Has(Labyrinths.Prefix + "rabbit_way") && Labyrinths.All.Where(d => d.How == Labyrinths.Found.MapAfterSecond).All(d => Labyrinths.Cleared(d.Id)))
                         {   // placeholder until the Rabbit Folk exist in the build: word of the hidden one reaches the player
                             StoryFlags.Set(Labyrinths.Prefix + "rabbit_way");
@@ -1497,7 +1495,7 @@ public partial class Campaign : Node3D
 
     /// <summary>v9 M2: the upgrade pick is gone (Oriid card 12/02/2026). A crown, or a run of Field Grammar pages, feeds
     /// the power the player leans on most. Old saves keep the upgrade ranks they already hold.</summary>
-    async Task PickUpgrade(int g)
+    async Task FeedAffinity(int g)
     {
         var (fed, rankUp) = Affinity.Crown(_kid);
         if (fed.Length == 0) return;

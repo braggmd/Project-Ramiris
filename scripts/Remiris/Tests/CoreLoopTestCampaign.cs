@@ -69,17 +69,8 @@ public partial class CoreLoopTest
 
         string journal = StoryJournal.Build("2.1");
         bool jr = journal.Contains("Cassius Thorne") && journal.Contains("Radomir Kessel") && journal.Contains("Six Faces") && journal.Contains("Pens on the Crane Line") && journal.Contains("King's Trials");
-        StoryFlags.ClearPrefix(Upgrades.Prefix);
-        float hp0 = P.Health.MaxHealth;
-        Upgrades.Apply(P);
-        Upgrades.Take("heart", P); Upgrades.Take("heart", P); Upgrades.Take("heart", P); Upgrades.Take("heart", P);
-        bool ups = Upgrades.Rank("heart") == 3 && Mathf.IsEqualApprox(P.Health.MaxHealth, hp0 + 3 * Remiris.Shared.Constants.UpgradeHealth)
-                   && Upgrades.Offer().All(o => o.Id != "heart") && Upgrades.Offer().Length == 2;
-        StoryFlags.ClearPrefix(Upgrades.Prefix);
-        Upgrades.Apply(P);
-        bool reset = Mathf.IsEqualApprox(P.Health.MaxHealth, hp0);
-        Check(jr && ups && reset, "campaign the J journal lists chapters and the six-priest board; upgrades stack to rank 3, leave the offer when maxed, and come off cleanly",
-            $"journal={jr} upgrades={ups} reset={reset} hp {hp0}->{P.Health.MaxHealth}", "campaign");
+        Check(jr, "campaign the J journal lists chapters and the six-priest board",
+            $"journal={jr}", "campaign");
 
         Campaign.WardsInCampaign = true;
         var c2 = Campaign.Begin(root, P, "5");

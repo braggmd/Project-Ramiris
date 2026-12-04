@@ -127,8 +127,6 @@ public partial class StoryJournal : CanvasLayer
         sb.Append($"\n[b]Field Grammar[/b]  {Campaign.GrammarPct()}%\n");
         var aff = Affinity.Lines().ToList();
         if (aff.Count > 0) sb.Append("\n[b]Affinity[/b]  (grows as you cast and land sync strikes)\n" + string.Join("\n", aff.Select(a => "  " + a)) + "\n");
-        var ups = Upgrades.Owned().ToList();
-        if (ups.Count > 0) sb.Append("\n[b]Upgrades[/b]\n" + string.Join("\n", ups.Select(u => "  " + u.Name + " - " + u.Text)) + "\n");
         return sb.ToString();
     }
 

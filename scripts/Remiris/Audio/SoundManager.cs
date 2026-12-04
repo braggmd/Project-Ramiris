@@ -47,13 +47,12 @@ public partial class SoundManager : Node
     static readonly Dictionary<string, float> _classUntil = new();
     static float _now;
 
-    /// <summary>The world and the campaign call this: the sound bed and the layered score, when <see cref="AutoOn"/>.
-    /// The legacy --music director keeps the score if it is running.</summary>
+    /// <summary>The world and the campaign call this: the sound bed and the layered score, when <see cref="AutoOn"/>.</summary>
     public static void AttachWorld(Node root, Remiris.Player.PlayerController p, Func<bool> fighting = null, Func<bool> held = null)
     {
         if (!AutoOn || root == null) return;
         Attach(root, p);
-        if (!MusicDirector.Enabled) MusicLayers.Attach(root, p, fighting, held);
+        MusicLayers.Attach(root, p, fighting, held);
     }
 
     public static SoundManager Attach(Node root, Node3D listener)

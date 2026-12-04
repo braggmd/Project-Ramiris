@@ -137,7 +137,6 @@ public static class StoryDraft
         ["end.redemption"] = new("The Black Seam", "You walk in with empty hands. The seam closes behind you, and the lamps of the Ring burn a little steadier that night."),
         ["epilogue"] = new("Epilogue", "The houses argue for a month over who should hold the city. In the end they ask you to choose a council. The Ring rebuilds its bunks with real roofs."),
         ["affinity.crown"] = new("Something Settles", "What you practised most has worn a groove in you. The power you lean on leans back."),
-        ["upgrade.pick"] = new("Something Settles", "What you learned stays with you. Choose what it becomes."),
         ["retry.down"] = new("You Went Down", "Someone drags you clear and pours water on your face. Get up and try again."),
         ["credits"] = new("Project Ramiris", "Thank you for playing this draft build. Story text marked [DRAFT - Claude] is a stand-in for Oriid and Luna's writing."),
     };

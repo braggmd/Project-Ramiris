@@ -9,7 +9,7 @@ using Remiris.AI;
 
 namespace Remiris.Audio;
 
-static class MusicDirectorGlue
+static class MusicLayersGlue
 {
     [ModuleInitializer]
     internal static void Wire()

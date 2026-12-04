@@ -73,7 +73,6 @@ public static class DevTools
             if (a == "--quest-demo") Campaign.QuestDemoPace = Constants.QuestDemoCardSeconds;
             if (a.StartsWith("--quest-demo=") && float.TryParse(a["--quest-demo=".Length..], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var qd)) Campaign.QuestDemoPace = qd;
             if (a.StartsWith("--quest-campaign=")) Campaign.QuestRoute = a["--quest-campaign=".Length..];
-            if (a == "--music") Remiris.Audio.MusicDirector.Enabled = true;
             if (a == "--wards") Remiris.AI.EnemyWard.Enabled = true;
             if (a.StartsWith("--clock=") && float.TryParse(a.Substring(8), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float hr)) Remiris.World.CityClock.StartOverride = (int)(hr * 60f);
             if (a.StartsWith("--weather=") && System.Enum.TryParse<Remiris.World.WeatherKind>(a.Substring(10), true, out var wk)) Remiris.World.Weather.Forced = wk;

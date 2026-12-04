@@ -11,8 +11,8 @@ using Remiris.World;
 
 namespace Remiris.Audio;
 
-/// <summary>v9 audio runtime (DRAFT, 12/04, weather thread): the layered score. Replaces the three-mood MusicDirector
-/// when attached (that one stays for --music and its tests; this stays silent while it runs).
+/// <summary>v9 audio runtime (DRAFT, 12/04, weather thread): the layered score. It replaced the first three-mood music
+/// director (removed in the v10 clean-up).
 ///  * Every stem of the region's theme (music.json themes, story thread's cue sheet v2) plays in sync the whole time,
 ///    four bars looping; the layers only move volumes, and changes land on the beat.
 ///  * The step (MusicRules 0-6) comes from what the game reads (MusicRules.Target) and, when the AI thread's encounter
@@ -154,7 +154,6 @@ public partial class MusicLayers : Node
 
     public void Tick(float d)
     {
-        if (MusicDirector.Current != null) { foreach (var a in _p.Values) a.VolumeDb = -80f; _doubled.VolumeDb = -80f; return; }
         // theme: the region's (the city's theme in Lucendra)
         var sm = SoundManager.Current;
         string region = sm?.Region ?? "city";

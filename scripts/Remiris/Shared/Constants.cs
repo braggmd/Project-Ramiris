@@ -645,7 +645,6 @@ public static class Constants
     // No approved Pyre direct-hit number exists in git or the branch archive. These two are prototypes so the hit is separate from the 5/s burn.
     public const float PyreImpactMin = 8f;          // PROTOTYPE. Not recovered approval. Not burn damage.
     public const float PyreImpactMax = 16f;         // PROTOTYPE.
-    public const float PyreBurstRadius = 4.5f;      // m. Dual-light fireball burst. Nov 8.
     public const float DrawPullRadius = 7f;         // m. Dual-light pull. Nov 8.
     public const float DrawBlastRadius = 9f;        // m. Dual-light outward blast. Nov 8.
     public const float DrawLightObjectMass = 8f;    // kg. The yard light crate. Not a new mass ruling.
@@ -868,10 +867,6 @@ public static class Constants
     public const float TalkFadeSeconds = 0.18f;         // PROTOTYPE [GUESS]. A talk line fades in over this.
     public const float TalkReach = 2.6f;                // PROTOTYPE [GUESS]. R1 / E starts a talk within this.
     // Campaign upgrades [DRAFT - Claude] (one pick per King's Trial crown and per 3 Field Grammar fragments; rank 3 max)
-    public const float UpgradeHealth = 25f;             // PROTOTYPE [GUESS]. Max health per Steady Heart rank.
-    public const float UpgradeStamina = 25f;            // PROTOTYPE [GUESS]. Max stamina per Long Breath rank.
-    public const float UpgradeDamage = 0.12f;           // PROTOTYPE [GUESS]. Weapon damage per Keen Edge rank.
-    public const float UpgradeArmor = 0.1f;             // PROTOTYPE [GUESS]. Damage taken cut per Iron Skin rank.
     // Cutscenes and dev tools (v9 M0)
     public const float CutsceneSkipHold = 0.6f;         // PROTOTYPE [GUESS] s. Hold Jump this long to skip a cutscene.
     public const float CutsceneMaxShotSeconds = 20f;    // PROTOTYPE [GUESS] s. Longest single shot a cutscene file may ask for.
@@ -958,10 +953,6 @@ public static class Constants
     public const float BossMoveKnockback = 4f;           // PROTOTYPE [GUESS] push from a fight-block hit
     public const float BossMoveLift = 2f;                // PROTOTYPE [GUESS] upward part of that push
     public const float BossUnblockableStagger = 0.3f;    // PROTOTYPE [GUESS] seconds staggered by an unblockable hit
-    public const float MusicBeatSeconds = 0.6f;          // PROTOTYPE [GUESS] 100 beats a minute; state changes land on a beat
-    public const float MusicDropHold = 4.8f;             // PROTOTYPE [GUESS] about two bars before the music drops one step
-    public const float MusicFadeUp = 0.6f;               // PROTOTYPE [GUESS] seconds for a stem to come in
-    public const float MusicFadeDown = 2.4f;             // PROTOTYPE [GUESS] seconds for a stem to leave
     public const float MusicHearRange = 30f;             // PROTOTYPE [GUESS] foes farther than this do not move the music
     // v9 audio runtime (weather thread 12/04, DRAFT): sound regions and combat music layers
     public const float SoundCityRadius = 600f;           // PROTOTYPE [GUESS] the city bed inside this (Lucendra r 550 plus the walls)

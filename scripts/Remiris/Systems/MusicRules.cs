@@ -9,7 +9,7 @@ namespace Remiris.Systems;
 /// <summary>
 /// Adaptive music and mix rules (systems thread 12/02, DRAFT; data/audio/music.json from Audio and music v1; Oriid 12/02:
 /// warm retro orchestra + sparse ambience, adaptive, a clearly more energetic combat layer, MGS2 as the baseline).
-/// Pure: the game's MusicDirector (Audio/MusicDirector.cs, Calm/Caution/Combat) can ask it for the energy step and mood.
+/// Pure: the layered score (Audio/MusicLayers.cs) asks it for the energy step and mood.
 ///  * <see cref="Target"/>: what the moment asks for, steps 0 (silence) to 6 (big fight);
 ///  * <see cref="Smoother"/>: rises at once, jumps to combat when a fight starts, waits 2 bars then drops a step every
 ///    4 bars, an 8 s aftermath floor of step 2 after a fight; a story scene takes the music over;

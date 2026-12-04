@@ -69,7 +69,6 @@ public static partial class LiveTuning
         Add("pyre.explosion_damage_max", "Pyre", "Explosion damage (full)", "", Constants.ExplosionDamageMax, 0f, 150f, 1f);
         Add("pyre.impact_min", "Pyre", "Direct hit (tap)", "", Constants.PyreImpactMin, 0f, 80f, 1f, "PROTOTYPE. No approved magnitude was recovered. Separate from burn damage/s.");
         Add("pyre.impact_max", "Pyre", "Direct hit (full)", "", Constants.PyreImpactMax, 0f, 120f, 1f, "PROTOTYPE. Not the burn tick.");
-        Add("pyre.burst_radius", "Pyre", "Retired burst radius", "m", Constants.PyreBurstRadius, 1f, 12f, 0.1f, "Replaced by the heat wave.");
         Add("pyre.fireball_speed", "Pyre", "Fireball speed", "m/s", Constants.PyreFireballSpeed, 10f, 160f, 1f, "PROTOTYPE.");
         Add("pyre.splash_charge", "Pyre", "Splash above", "", Constants.PyreSplashCharge, 0.5f, 0.99f, 0.01f, "PROTOTYPE. Charge fraction.");
         Add("pyre.splash_radius", "Pyre", "Splash radius", "m", Constants.PyreSplashRadius, 0.5f, 6f, 0.1f, "PROTOTYPE.");
