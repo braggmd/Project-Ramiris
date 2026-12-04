@@ -26,6 +26,12 @@ public partial class HumanRig
     {
         public string Name = "", Unit = "time", Note = "";
         public bool Loop;
+        /// <summary>Emotes: upper body only (the legs keep the rig's own pose).</summary>
+        public bool Upper;
+        /// <summary>Emotes: once past the end, loop from here to the end (an intro, then a held loop). -1 = none.</summary>
+        public float LoopFrom = -1f;
+        /// <summary>Emotes: body height offset per key (m), or null.</summary>
+        public float[] RootY;
         public float Length = 1f;
         public float[] U = System.Array.Empty<float>();
         public float[][] V = System.Array.Empty<float[]>();
@@ -67,8 +73,10 @@ public partial class HumanRig
                     Unit = c.TryGetProperty("unit", out var u) ? u.GetString() : "time",
                     Loop = c.TryGetProperty("loop", out var l) && l.GetBoolean(),
                     Note = c.TryGetProperty("note", out var n) ? n.GetString() : "",
+                    Upper = c.TryGetProperty("upper", out var up) && up.GetBoolean(),
+                    LoopFrom = c.TryGetProperty("loop_from", out var lf) ? lf.GetSingle() : -1f,
                 };
-                var us = new List<float>(); var vs = new List<float[]>();
+                var us = new List<float>(); var vs = new List<float[]>(); var ry = new List<float>();
                 foreach (var k in c.GetProperty("keys").EnumerateArray())
                 {
                     var v = new float[Joint.Count];
@@ -79,7 +87,9 @@ public partial class HumanRig
                         if (i >= 0) v[i] = p.Value.GetSingle();
                     }
                     us.Add(k.GetProperty("u").GetSingle()); vs.Add(v);
+                    if (k.TryGetProperty("root_y", out var r)) ry.Add(r.GetSingle());
                 }
+                if (ry.Count == us.Count && ry.Count > 0) clip.RootY = ry.ToArray();
                 // a channel keyed somewhere is keyed everywhere (holds its last value, then its first)
                 for (int ch = 0; ch < Joint.Count; ch++)
                 {
@@ -159,6 +169,45 @@ public partial class HumanRig
         float u = c.Unit == "phase" ? _forcedT / 0.6f : c.Unit == "cycle" ? _forcedT : _forcedT;
         if (!c.Loop && u >= c.End) { _forced = ""; return false; }
         return Blend(c.Name, u);
+    }
+
+    // ---- co-op Signals emotes (art thread 12/04): HR_EM_<id>, played by CoopInteract.ClipPlayer ----
+    /// <summary>The clip time for <paramref name="t"/> seconds into an emote: a loop clip wraps, a loop_from clip plays its
+    /// intro once then loops its tail, any other clip holds its last key.</summary>
+    public static float EmoteU(RigClip c, float t)
+    {
+        float end = c.End;
+        if (c.LoopFrom >= 0f && t > end && end > c.LoopFrom) return c.LoopFrom + Mathf.PosMod(t - c.LoopFrom, end - c.LoopFrom);
+        return t;
+    }
+
+    /// <summary>Body height (m) of an emote clip at clip time <paramref name="u"/> (0 when it keys none).</summary>
+    public static float RootYAt(RigClip c, float u)
+    {
+        if (c.RootY == null || c.U.Length == 0) return 0f;
+        if (u <= c.U[0]) return c.RootY[0];
+        for (int i = 0; i < c.U.Length - 1; i++)
+            if (u <= c.U[i + 1])
+            {
+                float k = c.U[i + 1] > c.U[i] ? (u - c.U[i]) / (c.U[i + 1] - c.U[i]) : 1f;
+                return Mathf.Lerp(c.RootY[i], c.RootY[i + 1], k * k * (3f - 2f * k));
+            }
+        return c.RootY[^1];
+    }
+
+    /// <summary>Tests and pose sheets: where the body's root is heading (the emote clips' root_y lands here).</summary>
+    public Vector3 RootPosTarget => _rootPosT;
+
+    /// <summary>Pose the body from emote clip <paramref name="name"/> at <paramref name="t"/> seconds (the co-op wheel's
+    /// pose layer calls this after the rig's own pose; root rotation stays as the caller set it, the body's height comes
+    /// from the clip's root_y). False when clips are off or there is no such clip, so the caller's code pose plays.</summary>
+    public bool PlayEmote(string name, float t)
+    {
+        if (!UseClips || !Clips.TryGetValue(name ?? "", out var c)) return false;
+        float u = EmoteU(c, t);
+        Blend(c.Name, u, 1f, c.Upper ? 0f : 1f);
+        if (c.RootY != null) _rootPosT = new Vector3(0f, RootYAt(c, u), 0f);
+        return true;
     }
 
     // ---- locomotion ----

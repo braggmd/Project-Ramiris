@@ -247,6 +247,7 @@ public partial class HumanRig : Node3D
             Array.Clear(_target, 0, _target.Length);
             Sample(pc, PreviewU, _s0);
             for (int i = 0; i < Joint.Count; i++) if (!float.IsNaN(_s0[i])) _target[i] = _s0[i];
+            if (pc.RootY != null) _rootPosT = new Vector3(0f, RootYAt(pc, PreviewU), 0f);   // emote clips: sitting, the cheer hop
             Apply(1f);
             return;
         }
