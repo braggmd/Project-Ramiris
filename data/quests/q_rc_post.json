@@ -37,6 +37,14 @@
       ]
     },
     {
+      "id": "fight_sq_rc_post",
+      "goal": "Get the courier through the pass.",
+      "done": [
+        "fight:enc_sq_rc_post"
+      ],
+      "where": "ic_courier_pass"
+    },
+    {
       "id": "s3",
       "goal": "Ice Range chain: The Snow Courier, step 3.",
       "done": [

@@ -17,6 +17,14 @@
   ],
   "steps": [
     {
+      "id": "fight_sq_rq_peaks_runner",
+      "goal": "Keep the Warrenkin youth safe on the road.",
+      "done": [
+        "fight:enc_sq_rq_peaks_runner"
+      ],
+      "where": "rc_road"
+    },
+    {
       "id": "do",
       "goal": "A Warrenkin youth wants to see the city. Take him and keep him hidden (good), leave him (neither), or show him in the Daymarket for coin (evil).",
       "done": [

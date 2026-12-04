@@ -25,6 +25,13 @@
       "done": [
         "scene:gate_windborne_reckoning"
       ]
+    },
+    {
+      "id": "fight_sq_gate_windborne_reckoning",
+      "goal": "Ride out past the riders.",
+      "done": [
+        "fight:enc_sq_gate_windborne_reckoning|ws.gate.windborne=sentenced|ws.gate.windborne=paid_off"
+      ]
     }
   ],
   "done_sets": [

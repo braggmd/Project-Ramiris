@@ -55,6 +55,14 @@
       ]
     },
     {
+      "id": "fight_sq_region_reach",
+      "goal": "Find what scattered the caravan.",
+      "done": [
+        "fight:enc_sq_region_reach"
+      ],
+      "where": "er_wrecked_caravan"
+    },
+    {
       "id": "s6",
       "goal": "Climb the Crown in a storm. The whole Reach fills the map, and the pylon ring of Stormheart's gate shows below",
       "done": [

@@ -15,6 +15,14 @@
   ],
   "steps": [
     {
+      "id": "fight_sq_rq_reach_deserter",
+      "goal": "Turn the bounty men away from the farm.",
+      "done": [
+        "fight:enc_sq_rq_reach_deserter"
+      ],
+      "where": "w_hollin_farm"
+    },
+    {
       "id": "do",
       "goal": "A city Guard deserter living with a Clan family. He asks the player not to say.",
       "done": [

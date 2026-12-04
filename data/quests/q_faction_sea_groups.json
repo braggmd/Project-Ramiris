@@ -46,6 +46,14 @@
       "where": "w_saltmouth"
     },
     {
+      "id": "fight_sq_faction_sea_groups",
+      "goal": "Clear the sludge-fed things from the sunken vault.",
+      "done": [
+        "fight:enc_sq_faction_sea_groups"
+      ],
+      "where": "az_sunken_vault"
+    },
+    {
       "id": "turn",
       "goal": "The sea route to the tomb (Factions note: an Act 5 option route). With a truce, all three sail; with one group, one ship",
       "done": [

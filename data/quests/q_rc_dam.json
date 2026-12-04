@@ -38,6 +38,14 @@
       ]
     },
     {
+      "id": "fight_sq_rc_dam",
+      "goal": "Hold the dam while the keepers close it.",
+      "done": [
+        "fight:enc_sq_rc_dam"
+      ],
+      "where": "rc_dam"
+    },
+    {
       "id": "s3",
       "goal": "Groves chain: The Dam Keepers, step 3.",
       "done": [

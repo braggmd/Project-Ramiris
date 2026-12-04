@@ -15,6 +15,14 @@
   ],
   "steps": [
     {
+      "id": "fight_sq_rq_crowns_quarry",
+      "goal": "Reach the trapped man.",
+      "done": [
+        "fight:enc_sq_rq_crowns_quarry"
+      ],
+      "where": "rc_obs"
+    },
+    {
       "id": "do",
       "goal": "A quarry crew's foreman lost a man in a rockfall. He is alive under it.",
       "done": [

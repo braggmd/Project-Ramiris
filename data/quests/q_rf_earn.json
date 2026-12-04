@@ -26,6 +26,14 @@
       ]
     },
     {
+      "id": "fight_sq_rf_earn",
+      "goal": "Do the Warren's errand.",
+      "done": [
+        "fight:enc_sq_rf_earn"
+      ],
+      "where": "w_warren_falls"
+    },
+    {
       "id": "done",
       "goal": "Finish it.",
       "done": [

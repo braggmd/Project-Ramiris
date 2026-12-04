@@ -38,6 +38,14 @@
       ]
     },
     {
+      "id": "fight_sq_rc_appr",
+      "goal": "Clear the pools for the apprentice.",
+      "done": [
+        "fight:enc_sq_rc_appr"
+      ],
+      "where": "gr_pools"
+    },
+    {
       "id": "s3",
       "goal": "Groves chain: The Warden's Apprentice, step 3.",
       "done": [

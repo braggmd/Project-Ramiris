@@ -15,6 +15,14 @@
   ],
   "steps": [
     {
+      "id": "fight_sq_rq_reach_birds",
+      "goal": "Keep the Skirlers off the nest.",
+      "done": [
+        "fight:enc_sq_rq_reach_birds"
+      ],
+      "where": "er_lightning_tree"
+    },
+    {
       "id": "do",
       "goal": "A Thunderbird nest on a lightning tree. Keep the Skirlers off it through one storm.",
       "done": [

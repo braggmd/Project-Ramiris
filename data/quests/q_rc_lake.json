@@ -37,6 +37,14 @@
       ]
     },
     {
+      "id": "fight_sq_rc_lake",
+      "goal": "Get to the lake under the lake.",
+      "done": [
+        "fight:enc_sq_rc_lake"
+      ],
+      "where": "ic_under_lake"
+    },
+    {
       "id": "s3",
       "goal": "Ice Range chain: The Lake Under the Lake, step 3.",
       "done": [

@@ -17,6 +17,14 @@
   ],
   "steps": [
     {
+      "id": "fight_sq_rq_peaks_anchor",
+      "goal": "Hold the anchor stone while it is mended.",
+      "done": [
+        "fight:enc_sq_rq_peaks_anchor"
+      ],
+      "where": "fp_anchor_stone"
+    },
+    {
       "id": "do",
       "goal": "An anchor stone of the edge storm, cracked. The Warrenkin keep it sealed with an old song.",
       "done": [

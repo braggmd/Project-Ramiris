@@ -45,6 +45,14 @@
       "where": "citadel_spine"
     },
     {
+      "id": "fight_sq_faction_windborne",
+      "goal": "Drive the Pack Hunters off the herd.",
+      "done": [
+        "fight:enc_sq_faction_windborne"
+      ],
+      "where": "er_scattered_herd"
+    },
+    {
       "id": "turn",
       "goal": "During Overtime, the outskirts run. Khaness has time to save the Clan camps or the city's outer farms, and only one of them.",
       "done": [

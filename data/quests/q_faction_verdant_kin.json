@@ -46,6 +46,14 @@
       "where": "w_lab_thrum"
     },
     {
+      "id": "fight_sq_faction_verdant_kin",
+      "goal": "Get the seed and medicine to the village.",
+      "done": [
+        "fight:enc_sq_faction_verdant_kin"
+      ],
+      "where": "vv_band_village"
+    },
+    {
       "id": "turn",
       "goal": "The core's infection reaches the Veil. Hold the Veil's edge while the Kin move their sick (no Heart tag: the choice is in row 12)",
       "done": [

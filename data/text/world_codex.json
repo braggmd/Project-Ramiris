@@ -873,7 +873,7 @@
     "rumour": "map.az_sunken_vault=heard",
     "codex": "map.az_sunken_vault>=visited"
    },
-   "draft": "quests thread 12/04; the story thread owns the wording"
+   "draft": "quests thread 12/04; wording checked by the story thread 12/04"
   },
   {
    "id": "vv_band_village",
@@ -886,7 +886,7 @@
     "rumour": "map.vv_band_village=heard",
     "codex": "map.vv_band_village>=visited"
    },
-   "draft": "quests thread 12/04; the story thread owns the wording"
+   "draft": "quests thread 12/04; wording checked by the story thread 12/04"
   },
   {
    "id": "er_scattered_herd",
@@ -899,7 +899,7 @@
     "rumour": "map.er_scattered_herd=heard",
     "codex": "map.er_scattered_herd>=visited"
    },
-   "draft": "quests thread 12/04; the story thread owns the wording"
+   "draft": "quests thread 12/04; wording checked by the story thread 12/04"
   },
   {
    "id": "gr_pools",
@@ -912,7 +912,7 @@
     "rumour": "map.gr_pools=heard",
     "codex": "map.gr_pools>=visited"
    },
-   "draft": "quests thread 12/04; the story thread owns the wording"
+   "draft": "quests thread 12/04; wording checked by the story thread 12/04"
   },
   {
    "id": "ic_under_lake",
@@ -925,7 +925,7 @@
     "rumour": "map.ic_under_lake=heard",
     "codex": "map.ic_under_lake>=visited"
    },
-   "draft": "quests thread 12/04; the story thread owns the wording"
+   "draft": "quests thread 12/04; wording checked by the story thread 12/04"
   },
   {
    "id": "ic_courier_pass",
@@ -938,7 +938,7 @@
     "rumour": "map.ic_courier_pass=heard",
     "codex": "map.ic_courier_pass>=visited"
    },
-   "draft": "quests thread 12/04; the story thread owns the wording"
+   "draft": "quests thread 12/04; wording checked by the story thread 12/04"
   },
   {
    "id": "er_wrecked_caravan",
@@ -951,7 +951,7 @@
     "rumour": "map.er_wrecked_caravan=heard",
     "codex": "map.er_wrecked_caravan>=visited"
    },
-   "draft": "quests thread 12/04; the story thread owns the wording"
+   "draft": "quests thread 12/04; wording checked by the story thread 12/04"
   },
   {
    "id": "vv_kin_camp",
@@ -964,7 +964,7 @@
     "rumour": "map.vv_kin_camp=heard",
     "codex": "map.vv_kin_camp>=visited"
    },
-   "draft": "quests thread 12/04; the story thread owns the wording"
+   "draft": "quests thread 12/04; wording checked by the story thread 12/04"
   },
   {
    "id": "cr_dome_path",
@@ -977,7 +977,7 @@
     "rumour": "map.cr_dome_path=heard",
     "codex": "map.cr_dome_path>=visited"
    },
-   "draft": "quests thread 12/04; the story thread owns the wording"
+   "draft": "quests thread 12/04; wording checked by the story thread 12/04"
   },
   {
    "id": "fp_anchor_stone",
@@ -990,7 +990,7 @@
     "rumour": "map.fp_anchor_stone=heard",
     "codex": "map.fp_anchor_stone>=visited"
    },
-   "draft": "quests thread 12/04; the story thread owns the wording"
+   "draft": "quests thread 12/04; wording checked by the story thread 12/04"
   },
   {
    "id": "er_lightning_tree",
@@ -1003,7 +1003,7 @@
     "rumour": "map.er_lightning_tree=heard",
     "codex": "map.er_lightning_tree>=visited"
    },
-   "draft": "quests thread 12/04; the story thread owns the wording"
+   "draft": "quests thread 12/04; wording checked by the story thread 12/04"
   }
  ],
  "waystones": [

@@ -47,6 +47,14 @@
       ]
     },
     {
+      "id": "fight_sq_region_veil",
+      "goal": "Clear the swarm from the Kin's camp.",
+      "done": [
+        "fight:enc_sq_region_veil"
+      ],
+      "where": "vv_kin_camp"
+    },
+    {
       "id": "s5",
       "goal": "The Wound stops growing for a while. Lirael's test (Major choices row 12) is here if she is with the player",
       "done": [

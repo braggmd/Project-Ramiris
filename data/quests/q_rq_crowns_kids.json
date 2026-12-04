@@ -15,6 +15,14 @@
   ],
   "steps": [
     {
+      "id": "fight_sq_rq_crowns_kids",
+      "goal": "Get the children down past the wolves.",
+      "done": [
+        "fight:enc_sq_rq_crowns_kids"
+      ],
+      "where": "cr_dome_path"
+    },
+    {
       "id": "do",
       "goal": "Scholar children have climbed to the observatory to see the moon close up and cannot get down. Bring them down one at a time, or show them the long path.",
       "done": [
