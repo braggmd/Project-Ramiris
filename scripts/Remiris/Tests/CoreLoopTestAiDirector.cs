@@ -181,6 +181,7 @@ public partial class CoreLoopTest
 
         // ---- the living world: townsfolk run from fire and go indoors shaken; wildlife fears the Corrupted, bolts from a fight, grazes by day
         CityClock.Reset(); CityClock.Advance(5 * 60);   // mid-morning
+        Remiris.Art.LivingBodies.Immediate = true;   // these checks need townsfolk bodies on the first life step (0013 makes them over a few steps in play)
         var lv = Blockout.Build(this, "world", new Vector3(-60000f, 0f, -60000f), null, spawnFoes: false);
         await Frames(3);
         var k = (RegionKit)lv.Kit;
@@ -242,6 +243,7 @@ public partial class CoreLoopTest
         string wildWhy = $"(moved={grazer.Body.GlobalPosition.DistanceTo(g0):0.00} fromHome={grazer.Body.GlobalPosition.DistanceTo(grazer.Home):0.00} n={lc.Grazing} part={CityClock.Part} mode={lc.ModeOf(grazer.Body)} bolt={lc.Bolting(grazer.Body)})";
         puppet.QueueFree();
         lv.QueueFree(); await Frames(2);
+        Remiris.Art.LivingBodies.Immediate = false;
         CityClock.Reset(); EncounterDirector.Reset(); Squads.Reset();
         Check(townOk && fears && hears && grazes,
             "aidir the living world: a townsperson runs from a fire crying out (story thread lines), then goes indoors shaken; in a storm people go indoors; a bison bolts from a Corrupted thrall and from a fight it hears, and grazes round its home by day",

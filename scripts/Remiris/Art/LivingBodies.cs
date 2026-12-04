@@ -72,9 +72,13 @@ public static class LivingBodies
     /// <summary>True when this person's model can be made now without a load or an instancing on the main thread (or
     /// there is nothing to load: art off, no row, no imported file). False starts that work in the background; ask
     /// again next step. Cheap: the loader is asked about a file at most once a life step.</summary>
+    /// <summary>Tests and teleports that need the bodies this step: loads on the main thread and ignores the life step's
+    /// body budget (the pre-0013 behaviour). Leave it off in play.</summary>
+    public static bool Immediate;
+
     public static bool FolkReady(string job, string district, int seed)
     {
-        if (!ProxyArt.On) return true;
+        if (!ProxyArt.On || Immediate) return true;
         var file = FolkFile(job, district, seed);
         if (file == null) return true;
         var path = FolkFolder + file;

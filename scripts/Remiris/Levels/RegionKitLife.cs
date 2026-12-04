@@ -368,7 +368,7 @@ public partial class RegionKit
             // r9 perf: a few new bodies a step, not a district's worth at once. v10 clean-up: and only while the step's
             // body budget lasts (one model costs ~4 ms), with the model already loaded on a worker thread
             if (out_.Contains(n) && n.Body == null && made < BodiesPerStep
-                && (made == 0 || System.Diagnostics.Stopwatch.GetElapsedTime(madeFrom).TotalMilliseconds < Constants.LifeBodyBudgetMs)
+                && (made == 0 || LivingBodies.Immediate || System.Diagnostics.Stopwatch.GetElapsedTime(madeFrom).TotalMilliseconds < Constants.LifeBodyBudgetMs)
                 && LivingBodies.FolkReady(n.Job, n.District, Hash(n.Id)))
             {
                 made++;

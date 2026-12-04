@@ -97,6 +97,7 @@ public partial class CoreLoopTest
 
         // ---- the town and the wild: off a fire close by, and never run into one
         CityClock.Reset(); CityClock.Advance(5 * 60);
+        Remiris.Art.LivingBodies.Immediate = true;   // these checks need townsfolk bodies on the first life step (0013 makes them over a few steps in play)
         var lv = Blockout.Build(this, "world", new Vector3(-62000f, 0f, -62000f), null, spawnFoes: false);
         await Frames(3);
         var k = (RegionKit)lv.Kit;
@@ -143,6 +144,7 @@ public partial class CoreLoopTest
         for (int i = 0; i < 40 && lc.HazardBolts == hb0; i++) await Frame();
         bool animal = lc.HazardBolts > hb0;
         lv.QueueFree(); await Frames(2);
+        Remiris.Art.LivingBodies.Immediate = false;
         ElementWorld.Reset();
         ElementWorld.AutoStep = keepAuto; ElementWorld.ClimateOn = keepClimate;
         CityClock.Reset(); EncounterDirector.Reset(); Squads.Reset();
@@ -159,6 +161,7 @@ public partial class CoreLoopTest
     async Task AiDirectorTradeTests()
     {
         WorldStimuli.Reset();
+        Remiris.Art.LivingBodies.Immediate = true;   // these checks need townsfolk bodies on the first life step (0013 makes them over a few steps in play)
         var lv = Blockout.Build(this, "world", new Vector3(-64000f, 0f, -64000f), null, spawnFoes: false);
         await Frames(3);
         var k = (RegionKit)lv.Kit;
@@ -218,6 +221,7 @@ public partial class CoreLoopTest
         string why = $"poses={poses} ({calm}/{scared} animal {animalCalm}/{animalRun}) traders={k.Traders.Count} yard={yard?.Id}@{yard?.Place} verge={verge.Count} tables={tables} opens={opens} rows={rows} supply={supplyShown} refused={refused} " +
                      (verge.Count > 0 ? string.Join(",", RegionKit.Goods.Select(g => g + ":" + RegionKit.SupplyAt(verge[0], g))) : "");
         lv.QueueFree(); await Frames(2);
+        Remiris.Art.LivingBodies.Immediate = false;
         WorldStimuli.Reset();
         Check(tables && yardOk && vergeOk && opens && rows && supplyShown && refused && poses,
             "aidir r4 trade runs have people: a yard keeper at the Lumen Ring market and a Verge trader at every outer settlement and village not burned, each with a supply table (short or scarce goods in the Verge); the trade page opens with it, and a trader in trouble will not trade; people and animals report a pose word for the art thread's clips (run when frightened)",
