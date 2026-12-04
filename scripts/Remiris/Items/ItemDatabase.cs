@@ -96,7 +96,7 @@ public static class ItemDatabase
             Size = new(2, 3),
             Weight = 6.5f,
             Damage = 32f,
-            SwingTimeMult = 1.4f,
+            SwingTimeMult = 1.25f,   // feel pass 12/04: was 1.4 (a 3.5 s string)
             ReachMult = 1.05f,
             TwoHanded = true,
             Magnetic = true

@@ -38,9 +38,9 @@ public static class WeaponMovesets
         },
         [WeaponClass.Blunt] = new MoveStep[]
         {
-            new("Bash",     1.00f, 0f,  1.00f, 1.00f, 16f, 2f, 0f,   false),
-            new("Backhand", 1.10f, 90f, 1.00f, 1.10f, 18f, 2f, 0.2f, false),
-            new("Overhead", 1.90f, 50f, 1.05f, 1.50f, 40f, 7f, 0.4f, true),
+            new("Bash",     1.00f, 0f,  1.00f, 1.00f, 20f, 2f, 0f,   false),   // feel pass 12/04: posture 16 -> 20, so blunt breaks fastest per second
+            new("Backhand", 1.10f, 90f, 1.00f, 1.00f, 22f, 2f, 0.2f, false),   // feel pass 12/04: was time x1.10
+            new("Overhead", 1.90f, 50f, 1.05f, 1.30f, 40f, 7f, 0.4f, true),    // feel pass 12/04: was x1.50 (the maul string ran 3.9 s)
         },
         [WeaponClass.None] = new MoveStep[]
         {
