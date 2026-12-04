@@ -136,7 +136,7 @@ public static class ProxyProps
         // story's arena props (12/04)
         "swung", "kicked", "drain", "flood", "pulled", "cut", "grey", "cancel", "dropped", "slick",
         // the Verge (12/04)
-        "fire", "raised", "fixed", "grown", "scaffold" };
+        "fire", "raised", "fixed", "grown", "scaffold", "s1", "s2", "s3" };
 
     /// <summary>Boss id -> assembled arena piece (pieces/AR_*.glb, about 32 x 32 m, boss at the centre, the way in at -Z).</summary>
     public static readonly Dictionary<string, string> Arenas = new()
@@ -249,6 +249,39 @@ public static class ProxyProps
     }
 
     /// <summary>Hides every alternate-state node under <paramref name="root"/> (and the Cassius priest lights): the start state.</summary>
+    /// <summary>The city works (art 12/04, the gold sink): work id (city_works.json) -> its piece pieces/CW_&lt;id&gt;.glb, about 16 x 16 m,
+    /// street side +Z. Children: ruined (stage 0), s1..s3 (each stage adds to the ones before), scaffold (while a stage builds).</summary>
+    public static readonly string[] Works = { "lamps", "wells", "market", "harbour", "roads", "mending", "walls", "archive" };
+
+    /// <summary>Puts (or updates) a funded work's look under <paramref name="parent"/>: stage 0 shows it ruined, stage n shows stages
+    /// 1..n, and word "scaffold" (or "building") adds the scaffold while the next stage goes up. Same signature as the quests
+    /// thread's CityWorks.Look, so <c>CityWorks.Look = ProxyProps.Work</c> (or a lambda round it) wires it. Look only, no collision.
+    /// Returns the look, or null when the proxy set is off or the work has no piece.</summary>
+    public static Node3D Work(Node parent, string workId, int stage, string word = null)
+    {
+        if (parent == null || !ProxyArt.On || string.IsNullOrEmpty(workId) || !ProxyArt.Has($"pieces/CW_{workId}.glb")) return null;
+        string name = "Work_" + workId;
+        var look = parent.GetNodeOrNull<Node3D>(name);
+        if (look == null)
+        {
+            look = ProxyArt.Make($"pieces/CW_{workId}.glb");
+            if (look == null) return null;
+            look.Name = name; ProxyArt.Mark(look); parent.AddChild(look); Rest(look);
+        }
+        WorkStage(look, stage, word is "scaffold" or "building");
+        return look;
+    }
+
+    /// <summary>Shows a work look's stage: ruined at 0, s1..s<paramref name="stage"/> after, scaffold while building.</summary>
+    public static void WorkStage(Node3D look, int stage, bool building)
+    {
+        if (look == null) return;
+        void Show(string n, bool on) { if (look.FindChild(n, true, false) is Node3D x) x.Visible = on; }
+        Show("ruined", stage <= 0);
+        for (int k = 1; k <= 3; k++) Show($"s{k}", stage >= k);
+        Show("scaffold", building);
+    }
+
     public static void Rest(Node root)
     {
         if (root == null) return;
