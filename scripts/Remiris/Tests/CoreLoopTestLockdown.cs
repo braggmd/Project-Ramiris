@@ -28,7 +28,7 @@ public partial class CoreLoopTest
             $"wake={wake} notice={notice} morning={morning} phase={ld.Phase}", "lockdown");
 
         ld.Interact("brin");
-        bool noOfferMorning = ld.CardOpen && !ld.CardOptions.Any(o => o.StartsWith("Accept")) && ld.CardBody.Contains("fest.brin");
+        bool noOfferMorning = ld.CardOpen && !ld.CardOptions.Any(o => o.StartsWith("Accept")) && ld.CardBody.Contains("remember you from the Festival");
         ld.ChooseLabel("Spend"); await Frames(2);
         bool spent = ld.Phase == DayPhase.Midday && StoryFlags.Has(LockdownDay1.VisitPrefix + "brin.morning");
         ld.AdvanceWindow();

@@ -539,7 +539,7 @@ public partial class PrologueDirector : Node3D
         foreach (var b in AllEnemies)
             if (IsInstanceValid(b)) { b.SetDormant(false); b.GravityScale = 1f; b.Freeze_(false); b.ForceAllFours = false; b.ResetToLoop(); }
         Grace();
-        if (card) Card("RUN. HIDE.", $"Reach {GoalLabel} - the Citadel Spine stair gap. Crouch (C, or double tap RB) to move quietly, and crouch inside a green ring to hide. Stay still when a Thrall checks your spot.\nE picks up rocks - hold the rock hand's trigger to aim, release to throw. You can take {StealthTuning.ChildMaxHits} hits ({StealthTuning.Mode}).", StealthTuning.FleeCard);
+        if (card) Card("RUN. HIDE.", $"Reach {GoalLabel} - the Citadel Spine stair gap. Crouch (C, or double tap RB) to move quietly, and crouch inside a green ring to hide. Stay still when a Thrall checks your spot.\nE picks up rocks - hold the rock hand's trigger to aim, release to throw. You can take {StealthTuning.ChildMaxHits} hits.", StealthTuning.FleeCard);
         else CardT = 0f;
         V56FleeStart(fromCutscene);
         StoryFlags.SeeFestivalAttack();
@@ -847,8 +847,8 @@ public partial class PrologueDirector : Node3D
         Phase = RunPhase.Complete;
         ReleaseGrab();
         foreach (var b in AllEnemies) if (IsInstanceValid(b)) { b.Blind = true; b.Sense.Reset(); b.Freeze_(true); }
-        Card(WinCardTitle, $"You survived and reached safety through the stair gap ({GoalLabel}).\nTime {RunTime:0}s   hits taken {HitsTaken}   game overs {Fails}   escapes {Escapes}\nF8: stop  /  F8 again: replay\nE: continue the story (Lockdown, Day 1)", 8f);
-        Child.Post("Festival run won - safe at the Citadel Spine");
+        Card(WinCardTitle, "You squeeze through the stair gap. Behind you, the Guard drops the bar across the gate.\nE: go on", 8f);
+        Child.Post("Safe at the Citadel Spine.");
         RunCompleted?.Invoke(this);
     }
 

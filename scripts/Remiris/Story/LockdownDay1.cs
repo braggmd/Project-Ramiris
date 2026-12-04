@@ -36,32 +36,32 @@ public partial class LockdownDay1 : Node3D
 
     public static readonly Parent[] Parents =
     {
-        new("brin", "Watch-Sergeant Brin Calder", "the Calder household (City Guard)", "Sign_Citadel", "fest.brin", "household.brin", DayPhase.Afternoon,
+        new("brin", "Watch-Sergeant Brin Calder", "the Calder household", "Sign_Citadel", "fest.brin", "household.brin", DayPhase.Afternoon,
             new()
             {
-                [DayPhase.Morning] = "Lumen Ring: she is still on the dais wreck. Offers water, not a speech.",
-                [DayPhase.Midday] = "Citadel Spine: the muster landing. One leftover cult fighter in a stair.",
-                [DayPhase.Afternoon] = "Spine to Ring: walk her home. Adoption offer: a name on a Guard roll.",
-                [DayPhase.Sundown] = "Spine gate: if you have not said yes, she goes back on watch.",
+                [DayPhase.Morning] = "Brin Calder is still on the wreck of the Dais, counting the boards that held. She hands you a cup of water and says nothing about last night.",
+                [DayPhase.Midday] = "The muster landing on the Citadel Spine. A cultist is still hiding in a stairwell, and Brin keeps you behind her while her people go in.",
+                [DayPhase.Afternoon] = "Brin walks you back down to the Ring. At the shelter door she stops. \"There's room on the Guard roll for one more name. Yours, if you want it.\"",
+                [DayPhase.Sundown] = "Brin is back on watch at the Spine gate. She nods to you once and keeps her eyes on the street.",
             }),
-        new("pell", "Lady Esen Pell", "House Pell (minor noble, under Thalor)", "Sign_Crown", "fest.pell", "household.pell", DayPhase.Sundown,
+        new("pell", "Lady Esen Pell", "House Pell", "Sign_Crown", "fest.pell", "household.pell", DayPhase.Sundown,
             new()
             {
-                [DayPhase.Morning] = "Ring / Terrace lift: a clerk with her seal, or she is buying water for the bunks.",
-                [DayPhase.Midday] = "Crown Terraces: a small table, real food. Credit as a tool.",
-                [DayPhase.Afternoon] = "Inkward annex: a cousin copies Festival lists. Truth, lie or silence.",
-                [DayPhase.Sundown] = "Pell stack: adoption offer as a guest-child, not an heir.",
+                [DayPhase.Morning] = "By the Terrace lift, a clerk with House Pell's seal on his sleeve is buying water for the bunks. He asks if you can carry two jugs.",
+                [DayPhase.Midday] = "Lady Pell eats at a small table on the Crown Terraces, and there is a second plate. \"Eat. A good meal is a loan, and I always collect.\"",
+                [DayPhase.Afternoon] = "In the Inkward annex, Lady Pell's cousin is copying the Festival lists of the dead and the missing. He looks up and asks which list your name belongs on.",
+                [DayPhase.Sundown] = "Lady Pell meets you at the door of the Pell stack. \"You may stay with us as a guest of the House. You won't inherit a thing. You'll eat every day.\"",
             }),
-        new("rook", "Rook Vane", "the Vein Court (Dustveil)", "Sign_Dustveil", "fest.rook", "household.rook", DayPhase.Sundown,
+        new("rook", "Rook Vane", "the Vein Court", "Sign_Dustveil", "fest.rook", "household.rook", DayPhase.Sundown,
             new()
             {
-                [DayPhase.Morning] = "Dustveil stair: a runner knows your face, or you follow a stolen lantern down.",
-                [DayPhase.Midday] = "Dustveil: a dry cistern office. A debt chip with no number yet.",
-                [DayPhase.Afternoon] = "Veinworks underside: a crew wants a stall shaken. Do it, refuse, or warn them.",
-                [DayPhase.Sundown] = "Vein Court: adoption offer as a ward of the Court.",
+                [DayPhase.Morning] = "A runner on the Dustveil stair knows your face from last night. She jerks her head toward the steps going down.",
+                [DayPhase.Midday] = "Rook Vane works out of a dry cistern under Dustveil. He slides a debt chip across the desk. \"No number on it yet. Want one?\"",
+                [DayPhase.Afternoon] = "Under the Veinworks, Rook's crew is about to shake down a stall keeper. Rook is watching you instead of the stall. \"Well? What would you do?\"",
+                [DayPhase.Sundown] = "In the Vein Court, Rook leans in the doorway. \"Ward of the Court. Nobody owns you, and everybody knows whose you are. Want it?\"",
             }),
-        new("tovik", "Tovik Reed", "no household: the way out", "Sign_Veinworks", "fest.tovik", FlagNomad, DayPhase.Night,
-            new() { [DayPhase.Night] = "Veinworks crane: a whistle, twice. He asks if anyone will notice an empty bunk." },
+        new("tovik", "Tovik Reed", "Tovik Reed's road", "Sign_Veinworks", "fest.tovik", FlagNomad, DayPhase.Night,
+            new() { [DayPhase.Night] = "A low whistle from under the Veinworks crane, twice. Tovik Reed is crouched in the dark there. \"Would anyone notice an empty bunk?\"" },
             NightOnly: true),
     };
 
@@ -308,7 +308,7 @@ public partial class LockdownDay1 : Node3D
             if (Shelter != null) _kid.TeleportTo(Shelter.GlobalPosition + new Vector3(-1.2f, 0.05f, 0f), 0f);
         }
         SetPhase(DayPhase.Wake);
-        OpenCard(Title, "Wake in a Ring infirmary / overflow bunk. Morning.", ("Get up", () => Next()));
+        OpenCard(Title, "You wake on an overflow bunk in a Ring infirmary. Morning light comes through the shutters, and somebody two beds down is crying.", ("Get up", () => Next()));
     }
 
     void Next()
@@ -318,12 +318,12 @@ public partial class LockdownDay1 : Node3D
             case DayPhase.Wake:
                 SetPhase(DayPhase.Notice);
                 Remiris.Audio.AudioHooks.Play("lockdown_horn");
-                OpenCard("The lockdown horn", "Citadel notice: no leaving the seven cells. Equinox rites suspended.", ("Go out", () => Next()));
+                OpenCard("The lockdown horn", "A Citadel notice is nailed to every door. Nobody leaves the seven cells, and the Equinox rites are suspended.", ("Go out", () => Next()));
                 break;
             case DayPhase.Notice:
                 CloseCard();
                 SetPhase(DayPhase.Morning);
-                _kid?.Post("Free roam. Knock on a door, or rest at the cot to end the day.");
+                _kid?.Post("Knock on a door, or rest at the cot to end the day.");
                 break;
             default:
                 CloseCard();
@@ -449,21 +449,21 @@ public partial class LockdownDay1 : Node3D
         {
             if (Phase != DayPhase.Night || _kid?.Movement?.IsCrouching != true) return;
             bool warm = Parents.Any(x => !x.NightOnly && StoryFlags.Has(x.WarmFlag));
-            OpenCard(p.Name, p.Beats[DayPhase.Night] + (warm ? "\nYou have a warm city door: he tells you to use that roof." : "\nNo city door is warm: the wall gap is open."),
+            OpenCard(p.Name, p.Beats[DayPhase.Night] + (warm ? "\n\"Somebody in the city would open a door for you. Go to that one.\"" : "\nNobody in the city is waiting for you. The gap in the wall is open tonight."),
                 ("Leave the cells with him", () => Commit(p)),
                 ("Not tonight", () => CloseCard()));
             return;
         }
-        string warmth = StoryFlags.Has(p.WarmFlag) ? $"Warm: the Festival remembers you ({p.WarmFlag})." : "Cold: no Festival flag for this door. You can still knock.";
-        string mercy = StoryFlags.Has(PublicSpareBeat.FlagPublic) ? "  Public spare on record." : StoryFlags.Has(PublicSpareBeat.FlagDenied) ? "  Public kill on record." : "";
+        string warmth = StoryFlags.Has(p.WarmFlag) ? "They remember you from the Festival night." : "They don't know you yet. You can still knock.";
+        string mercy = StoryFlags.Has(PublicSpareBeat.FlagPublic) ? " People saw you help the cult runner." : StoryFlags.Has(PublicSpareBeat.FlagDenied) ? " People saw what you did to the cult runner." : "";
         if (!p.Beats.TryGetValue(Phase, out var beat))
         {
-            OpenCard(p.Name, "Nobody answers in this window.", ("Back", () => CloseCard()));
+            OpenCard(p.Name, "Nobody answers. Try again later in the day.", ("Back", () => CloseCard()));
             return;
         }
         var opts = new List<(string, System.Action)>();
         if (Phase == p.Offer) opts.Add(($"Accept the roof: {p.Household}", () => Commit(p)));
-        opts.Add(("Spend this window here", () => { StoryFlags.Set(VisitPrefix + p.Id + "." + Phase.ToString().ToLowerInvariant()); CloseCard(); AdvanceWindow(); }));
+        opts.Add(("Spend the time here", () => { StoryFlags.Set(VisitPrefix + p.Id + "." + Phase.ToString().ToLowerInvariant()); CloseCard(); AdvanceWindow(); }));
         opts.Add(("Leave", () => CloseCard()));
         OpenCard($"{p.Name}  ·  {PhaseName(Phase)}", beat + "\n" + warmth + mercy, opts.ToArray());
     }
@@ -471,17 +471,17 @@ public partial class LockdownDay1 : Node3D
     void ShelterCard()
     {
         if (Phase == DayPhase.Night)
-            OpenCard("Ring shelter", "Refuse every door and sleep in a Lumen Ring shelter. Every door is colder tomorrow.",
-                ("Sleep here (no household)", () => EndDay(FlagNone, "No household: you slept in the Ring shelter.")),
+            OpenCard("Ring shelter", "You could turn down every door and sleep here in the Ring shelter. Every door will be colder tomorrow.",
+                ("Sleep here alone", () => EndDay(FlagNone, "You slept in the Ring shelter, with no household to go back to.")),
                 ("Not yet", () => CloseCard()));
         else
-            OpenCard("Ring infirmary cot", "End the day here. The sun goes down; the city goes quiet.",
+            OpenCard("Ring infirmary cot", "Lie down and let the day go. The sun sets and the city goes quiet.",
                 ("Rest until night", () => { CloseCard(); SetPhase(DayPhase.Night); _kid?.Post("Night. The Ring goes quiet."); }
             ),
                 ("Not yet", () => CloseCard()));
     }
 
-    void Commit(Parent p) => EndDay(p.Flag, p.NightOnly ? "You left the seven cells with Tovik Reed. The hidden start." : $"You took the roof of {p.Household}.");
+    void Commit(Parent p) => EndDay(p.Flag, p.NightOnly ? "You slip out of the seven cells behind Tovik Reed." : $"You took the roof of {p.Household}.");
 
     void EndDay(string flag, string line)
     {
@@ -491,7 +491,7 @@ public partial class LockdownDay1 : Node3D
         StoryFlags.Set(FlagEnded);
         Outcome = flag;
         SetPhase(DayPhase.Ended);
-        OpenCard("The lockdown period ends", line, ("Continue to Act 1", () =>
+        OpenCard("The lockdown period ends", line, ("Continue", () =>
         {
             CloseCard();
             if (!CampaignOwned && _kid != null && IsInstanceValid(_kid)) { Campaign.Begin(GetParent(), _kid, "1.1"); QueueFree(); }
@@ -507,7 +507,7 @@ public partial class LockdownDay1 : Node3D
     {
         CloseCard();
         var p = Parents.FirstOrDefault(x => x.Flag == flag);
-        if (p != null) Commit(p); else EndDay(FlagNone, "No household: you slept in the Ring shelter.");
+        if (p != null) Commit(p); else EndDay(FlagNone, "You slept in the Ring shelter, with no household to go back to.");
         CloseCard();
     }
 
