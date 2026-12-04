@@ -49,6 +49,11 @@ public sealed class Perception
     /// <summary>v5.6 light level 0 (dark) .. 1 (lit) at a point (LightSystem.LevelAt in the plaza; 1.0 elsewhere). Dark = sight
     /// range x StealthTuning.DarknessSightRangeMult on that target.</summary>
     public static System.Func<Vector3, float> LightLevelAt = _ => 1f;
+    /// <summary>v9 living world r7: the open world's light and dark on one target (StealthWorld.WorldSight: Shroud, lamps and
+    /// fires at night, spotters). Null = 1.</summary>
+    public static System.Func<Node3D, Vector3, Remiris.World.StatusHost, float> WorldSight;
+    /// <summary>v9 living world r7: how much faster sight builds for this foe (StealthWorld: a wary or searching place).</summary>
+    public static System.Func<Node3D, float> AwareMult;
     public float LastSightMult { get; private set; } = 1f;
     /// <summary>v5.6: the sight-range multiplier used in the last sight check (0.5 = target in the dark).</summary>
     public float LastRangeMult { get; private set; } = 1f;
@@ -64,6 +69,7 @@ public sealed class Perception
         dist = to.Length();
         // v5.6 light & shadow: a kid outside every lit area (or in a shadow pool) is seen from half as far
         LastRangeMult = (StealthTuning.DarknessAffectsSight && LightLevelAt(t.Body.GlobalPosition) < 0.5f ? StealthTuning.DarknessSightRangeMult : 1f) * t.Visibility * Remiris.World.Weather.SightMultAt(t.Body.GlobalPosition);   // v9 weather: weather and night outdoors
+        if (WorldSight != null) LastRangeMult *= WorldSight(self, t.Body.GlobalPosition, t.Body.GetNodeOrNull<Remiris.World.StatusHost>("StatusHost"));   // v9 living world r7 (StealthWorld)
         // (a hide spot is a shadow pool: a kid who just crawled in reads as "hidden", not "dark", so a Thrall that saw it remembers the spot)
         if (dist > def.SightRange * LastRangeMult) { Blocked = t.Hidden && dist <= def.SightRange ? "hidden" : t.Visibility < 1f ? "prone" : LastRangeMult < 1f ? "dark" : "range"; return false; }
         var flatTo = new Vector3(to.X, 0, to.Z); var flatF = new Vector3(fwd.X, 0, fwd.Z);
@@ -108,7 +114,7 @@ public sealed class Perception
         if (Sees)
         {
             LastSightMult = Mathf.Lerp(StealthTuning.DarknessSightMult, 1f, Mathf.Clamp(LightLevelAt(t.SensePoint), 0f, 1f));   // = 1.0 (hook)
-            Awareness += d * Mathf.Lerp(def.SightRateNear, def.SightRateFar, Mathf.Clamp(dist / def.SightRange, 0f, 1f)) * LastSightMult;
+            Awareness += d * Mathf.Lerp(def.SightRateNear, def.SightRateFar, Mathf.Clamp(dist / def.SightRange, 0f, 1f)) * LastSightMult * (AwareMult?.Invoke(self) ?? 1f);   // r7: wary or searching places see faster
             LastKnown = t.Body.GlobalPosition; HasLastKnown = true; SinceSeen = 0f; LastSeen = LastKnown;
         }
         else

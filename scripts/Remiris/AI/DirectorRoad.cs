@@ -66,7 +66,8 @@ public static class DirectorRoad
         string why = !EncounterDirector.Enabled ? ""
             : EncounterDirector.Now is EncounterDirector.Phase.Build or EncounterDirector.Phase.Peak or EncounterDirector.Phase.Lull ? "fight on"
             : EncounterDirector.HoldHostiles ? "breather"
-            : NowS < _quietUntil ? "quiet after the last" : "";
+            : NowS < _quietUntil ? "quiet after the last"
+            : LeadAt?.Invoke() is { } lead && StealthWorld.AlarmNear(lead) ? "alarm up" : "";   // r7: the road waits while a camp hunts the player
         LastHoldWhy = why;
         if (why.Length > 0) Held++;
         return why.Length > 0;
@@ -123,6 +124,9 @@ public static class DirectorRoad
         if (e.HasMeta("creature")) return e.GetMeta("creature").AsString() switch { "gray_wolf" => "wl_grey_wolf", "brown_bear" => "wl_bear", var c => "wl_" + c };
         return e.Def?.Id ?? "";
     }
+
+    /// <summary>r7: where the lead player stands (null = unknown).</summary>
+    public static Func<Vector3?> LeadAt = () => Remiris.Coop.PlayableRoster.All.FirstOrDefault(a => a?.Body != null && GodotObject.IsInstanceValid(a.Body))?.Body.GlobalPosition;
 
     /// <summary>The region the players are in (tests set it).</summary>
     public static Func<string> RegionHere = DefaultRegion;

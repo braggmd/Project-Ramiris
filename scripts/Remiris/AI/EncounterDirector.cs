@@ -63,6 +63,7 @@ public static class EncounterDirector
 
     public static void Tick(SceneTree tree, List<EnemyAI> foes, float d)
     {
+        StealthWorld.Frame(foes, d);   // r7: spotters, alarms, searching and wary places (StealthWorld.cs)
         if (!Enabled) { Now = Phase.Calm; return; }
         DirectorRoad.Frame(foes);   // r5: foes that got away become work at dawn (DirectorRoad.cs)
         float hp = 1f, maxHp = 100f;
@@ -102,7 +103,7 @@ public static class EncounterDirector
             _fireNearCache = Remiris.World.ElementSense.Fires().Any(f => (f.Growing || f.Cells >= 6) && Flat(f.Centre - lead.GlobalPosition).Length() <= Constants.AiFireTensionReach);
         }
         FireNear = lead != null && _fireNearCache;
-        Tension = Mathf.Clamp(_engagedW * 0.12f + _recentDmg / Mathf.Max(1f, maxHp) * 1.5f + (1f - hp) * 0.5f + sky + (FireNear ? Constants.AiFireTension : 0f), 0f, 1f);
+        Tension = Mathf.Clamp(_engagedW * 0.12f + _recentDmg / Mathf.Max(1f, maxHp) * 1.5f + (1f - hp) * 0.5f + sky + (FireNear ? Constants.AiFireTension : 0f) + StealthWorld.Tension(lead?.GlobalPosition), 0f, 1f);   // r7: an alarm up near the players
         if (_mercyCd > 0f) _mercyCd -= d;
         _phaseT -= d;
 

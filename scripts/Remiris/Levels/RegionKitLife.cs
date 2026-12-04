@@ -448,6 +448,7 @@ public partial class RegionKit
                 w.Body = w.Foe;
                 Mark(w.Foe, p.Creature, plain: false);
                 CultLife.OnSpawn(w.Foe, region, PlayerAt);   // AI r6: while the Cult hunts the player here, a new patrol comes looking
+                if (i == 0 && p.Count >= 3 && Factions.Of(w.Foe) == WorldSide.Cult) w.Foe.SetMeta("spotter", true);   // AI r7: a band of three or more keeps a lookout (StealthWorld)
             }
             else
             {

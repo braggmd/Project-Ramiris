@@ -80,7 +80,7 @@ public partial class RegionKit : SliceKit
                         var ws = new Waystone { Id = o.Id, Region = o.Str("region"), Flag = o.Str("flag") is { Length: > 0 } f ? f : "travel." + o.Id.Replace('_', '.'), At = at };
                         ws.Body = Block("Waystone_" + o.Id, at + Vector3.Up * 1.6f, new Vector3(1.4f, 3.2f, 1.4f), Mat("#8A8F9A"), true);
                         ws.Light = new OmniLight3D { Name = "WaystoneLight_" + o.Id, LightColor = new Color("#9AD0FF"), OmniRange = 14f, LightEnergy = 2f };
-                        AddChild(ws.Light); ws.Light.GlobalPosition = at + Vector3.Up * 3.6f; ws.Light.Visible = ws.Lit;
+                        AddChild(ws.Light); ws.Light.GlobalPosition = at + Vector3.Up * 3.6f; ws.Light.Visible = ws.Lit; ws.Light.AddToGroup(Remiris.AI.StealthWorld.LightGroup);   // r7: a lit waystone lights whoever stands by it
                         Waystones.Add(ws);
                         break;
                     case "chime_storm":
@@ -655,7 +655,7 @@ public partial class RegionKit : SliceKit
             if (!burned) Remiris.Art.ProxyCity.Building(h, "timber", null, i);   // v9 art swap (DRAFT)
             if (!burned && Block($"Roof_{id}_{i}", hAt + Vector3.Up * 6.5f, new Vector3(9f, 1f, 8f), rebuilding && i % 2 == 0 ? ScaffoldMat : RoofMat, false) is { } roof
                 && !(rebuilding && i % 2 == 0)) Remiris.Art.ProxyCity.RoofBlock(roof, "thatch");
-            if (raided && i % 3 == 0) { var f = new OmniLight3D { Name = $"Fire_{id}_{i}", LightColor = new Color("#FF7A30"), OmniRange = 18f, LightEnergy = 3f }; AddChild(f); f.GlobalPosition = hAt + Vector3.Up * 7f; }
+            if (raided && i % 3 == 0) { var f = new OmniLight3D { Name = $"Fire_{id}_{i}", LightColor = new Color("#FF7A30"), OmniRange = 18f, LightEnergy = 3f }; AddChild(f); f.GlobalPosition = hAt + Vector3.Up * 7f; f.AddToGroup(Remiris.AI.StealthWorld.LightGroup); }
         }
         if (s.State is "safe" or "growing") Block($"Bonfire_{id}", at + Vector3.Up * 0.5f, new Vector3(2f, 1f, 2f), Mat("#FFB060", 1.5f), false);
         if (s.State == "growing") Block($"TraderStall_{id}", at + Level.GlobalBasis * new Vector3(8f, 1.2f, 0), new Vector3(4f, 2.4f, 2f), Mat("#8E3A2E"), true);

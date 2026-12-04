@@ -33,6 +33,7 @@ public partial class SystemsBoot : Node
         Remiris.AI.DirectorRoad.Install();   // AI r5: the director seeds bounties from trouble and paces the road (RoadEvents.Hold)
         Remiris.Levels.RegionKit.FaunaSeen = (c, p) => Fauna.Seen(c, p as Remiris.Player.PlayerController);   // AI sea glue: the director's sky whale tells the quests thread
         Remiris.AI.CultLife.Install(); EcologySpawner.CultWeight = Remiris.AI.CultLife.Weight;   // AI r6: the Cult's living-world layer
+        Remiris.AI.StealthWorld.Install();   // AI r7: the open world's stealth layer (Shroud, lamps and fires at night, spotters, alarms)
         GateStage.Stage = (root, gate, at, p) => Remiris.Story.GateFights.Stage(root, gate, at, p as Remiris.Player.PlayerController);   // combat: the gate guards (reckoning or the Back Way forcing fight)
         Remiris.Coop.GuestSaves.Seat2Marks = () => Remiris.Coop.CoopPurse.Marks(1);   // quests 0012 glue: seat 2 purse in saves
         Remiris.Coop.GuestSaves.SetSeat2Marks = m => { if (Remiris.Coop.CoopPurse.Guest != null) Remiris.Coop.CoopPurse.Guest.Marks = m; else Remiris.Coop.CoopPurse.SetLoose(m); };

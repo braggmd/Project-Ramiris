@@ -28,7 +28,7 @@ public static class CompanionField
             foreach (var c in cs.EnumerateObject())
             {
                 var set = new Dictionary<string, string[]>();
-                foreach (var kind in new[] { "region", "weather" })
+                foreach (var kind in new[] { "region", "weather", "place", "kind" })   // r7: place.<id> and kind.<place kind> lines (CompanionLife)
                     if (c.Value.TryGetProperty(kind, out var ls) && ls.ValueKind == JsonValueKind.Object)
                         foreach (var l in ls.EnumerateObject())
                             if (l.Value.ValueKind == JsonValueKind.String)
@@ -40,6 +40,14 @@ public static class CompanionField
                 _lines[c.Name] = set;
             }
         });
+    }
+
+    /// <summary>Tests: add a line.</summary>
+    public static void AddLine(string who, string key, string text)
+    {
+        Ensure();
+        if (!_lines.TryGetValue(who, out var set)) _lines[who] = set = new();
+        set[key] = new[] { text };
     }
 
     public static bool Has(string who, string key) { Ensure(); return _lines.TryGetValue(who, out var s) && s.ContainsKey(key); }

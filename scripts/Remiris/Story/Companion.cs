@@ -92,17 +92,18 @@ public partial class Companion : CompanionActor
         if (GlobalPosition.DistanceTo(_p.GlobalPosition) > Constants.CompanionLeash) GlobalPosition = _p.GlobalPosition + _p.GlobalBasis * new Vector3(1.6f, 0f, 1.2f);
         if (Combat != null && Combat.Drive(d)) { Foe = Combat.Target; return; }   // v9 combat round 4: role-based fighting
         Foe = Combat != null ? null : NearestFoe();   // v9 AI: with a combat head, nothing to fight means follow (never the duel's Warden)
-        Vector3 goal; float stop;
+        Vector3 goal; float stop, pace = 1f;
         if (Foe != null) { goal = Foe.GlobalPosition; stop = Constants.CompanionReach; }
-        else if (Combat != null) { goal = Combat.FollowSlot(); stop = 0.3f; }
+        else if (Combat != null) { goal = Combat.LifeGoal(d, out pace); stop = 0.3f; }   // v9 living world r7: sneak, fires, shelter, towns, idle (CompanionLife.cs)
         else { goal = _p.GlobalPosition; stop = Constants.CompanionFollow; }
         var to = Flat(goal - GlobalPosition);
         if (to.Length() > stop)
         {
-            var step = to.Normalized() * Mathf.Min(to.Length() - stop, Constants.CompanionSpeed * d);
+            var step = to.Normalized() * Mathf.Min(to.Length() - stop, Constants.CompanionSpeed * pace * d);
             GlobalPosition = new Vector3(GlobalPosition.X + step.X, Mathf.Lerp(GlobalPosition.Y, goal.Y, Mathf.Min(1f, d * 6f)), GlobalPosition.Z + step.Z);
         }
-        if (to.LengthSquared() > 0.01f) LookAt(GlobalPosition + to.Normalized(), Vector3.Up);
+        if (Foe == null && to.Length() <= stop + 0.05f && Combat?.FaceAt is { } face && Flat(face - GlobalPosition).LengthSquared() > 0.01f) LookAt(GlobalPosition + Flat(face - GlobalPosition).Normalized(), Vector3.Up);
+        else if (to.LengthSquared() > 0.01f) LookAt(GlobalPosition + to.Normalized(), Vector3.Up);
         _swingT -= d;
         if (Foe != null && to.Length() <= Constants.CompanionReach + 0.4f && _swingT <= 0f)
         {
