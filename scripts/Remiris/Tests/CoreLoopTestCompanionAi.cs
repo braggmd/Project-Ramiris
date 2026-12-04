@@ -150,11 +150,21 @@ public partial class CoreLoopTest
             P.Energy.DebugRefill();
             for (int i = 0; i < 60 * 16 && CompanionCombat.MarkOf(locked) == ""; i++) await Frame();
             bool onLock = CompanionCombat.MarkOf(locked) == "rattled" && CompanionCombat.MarkOf(near) == "";
-            bool canWeave = CompanionCombat.PlayerCanWeave(P);
+            // "tandem ready" waits for the player's weave window: nothing while idle, once when a string opens it
+            int calls0 = cc.TandemCalls;
+            await Frames(10);
+            bool quietIdle = !P.Combat.WeaveOpen && cc.TandemCalls == calls0;
+            bool opened = false;
+            P.Combat.TryAttack();
+            for (int i = 0; i < 40 && cc.TandemCalls == calls0; i++) { opened |= P.Combat.WeaveOpen; await Frame(); }
+            bool calledOnce = cc.TandemCalls == calls0 + 1;
+            await Frames(30);
+            calledOnce &= cc.TandemCalls == calls0 + 1;
             P.Lock.Targets.Clear();
-            Check(onLock && canWeave,
-                "compai Kaelin's Thrum rattles the player's lock target (not merely the nearest foe), setting up the player's weave art",
-                $"onLock={onLock} near={CompanionCombat.MarkOf(near)} canWeave={canWeave}", "compai");
+            ReleaseAll();
+            Check(onLock && quietIdle && calledOnce,
+                "compai Kaelin's Thrum rattles the player's lock target (not merely the nearest foe), and calls \"tandem ready\" once, only when the player's string opens the weave window",
+                $"onLock={onLock} near={CompanionCombat.MarkOf(near)} quietIdle={quietIdle} opened={opened} calls={cc.TandemCalls - calls0}", "compai");
             await Clear();
         }
         finally

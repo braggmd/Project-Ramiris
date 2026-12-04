@@ -214,7 +214,10 @@ public partial class CompanionCombat
 
     // ------------------------------------------------------------------ tandem
     /// <summary>The player has the energy for a weave art (the tandem's other half).</summary>
-    public static bool PlayerCanWeave(PlayerController p) => p?.Energy != null && p.PowersAllowed && p.Energy.Energy >= p.Energy.PoolCost(Constants.WeaveEnergyCost);
+    /// <summary>The player can weave right now: the weave window in their string is open (StanceCombat.WeaveOpen, combat 0034)
+    /// and they have the energy for it.</summary>
+    public static bool PlayerCanWeave(PlayerController p) => p?.Energy != null && p.PowersAllowed && p.Combat != null && p.Combat.WeaveOpen
+                                                            && p.Energy.Energy >= p.Energy.PoolCost(Constants.WeaveEnergyCost);
 
     /// <summary>The player's lock target when it is a live foe in the fight, else the given one.</summary>
     EnemyAI PlayerFocusOr(PlayerController p, EnemyAI fallback)

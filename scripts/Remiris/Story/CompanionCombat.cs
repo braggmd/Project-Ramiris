@@ -134,6 +134,7 @@ public partial class CompanionCombat : Node
         _wasFighting = true;
         Watch(p);
         WatchV2(p, d);   // callouts v2 (CompanionCombatCallouts.cs)
+        TandemCallTick();
         if (StepInTick(p, d)) return true;
         var me = Me.GlobalPosition;
         var t = Target;
@@ -282,7 +283,23 @@ public partial class CompanionCombat : Node
         bool had = MarkOf(e).Length > 0;
         Marks[e] = new MarkInfo { Kind = R.Mark, Until = Now + R.MarkSeconds, By = Who };
         MarksSet++;
-        if (!had && PlayerCanWeave(Player)) Say("tandem_ready");   // v9 AI: only when the player can weave
+        if (!had) _tandemCall = e;   // v9 AI: "tandem ready" waits for the player's weave window (TandemCallTick)
+        TandemCallTick();
+    }
+
+    EnemyAI _tandemCall;
+    public int TandemCalls { get; private set; }
+
+    /// <summary>v9 AI: call "tandem ready" once per new mark, at the moment the player could weave into it: their string's
+    /// weave window is open (combat's StanceCombat.WeaveOpen) and they have the energy. A mark that runs out uncalled is dropped.</summary>
+    void TandemCallTick()
+    {
+        if (_tandemCall == null) return;
+        if (!Live(_tandemCall) || MarkOf(_tandemCall).Length == 0) { _tandemCall = null; return; }
+        if (!PlayerCanWeave(Player)) return;
+        _tandemCall = null;
+        TandemCalls++;
+        Say("tandem_ready");
     }
 
     static void PruneMarks()
