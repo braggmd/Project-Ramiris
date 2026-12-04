@@ -1,0 +1,51 @@
+// [DRAFT - Claude] story road meeting as a talk (quests thread 12/04). Built by tools/gen_road_talks.py from data/world/world_content.json; edit the meeting there.
+{
+  "id": "rd_any_refugees",
+  "draft": true,
+  "start": "l0",
+  "nodes": [
+    {
+      "id": "l0",
+      "who": "Narration",
+      "line": "A family walks the road with a handcart, coming from a settlement that isn't there any more.",
+      "next": "l1"
+    },
+    {
+      "id": "l1",
+      "who": "Burned-out family",
+      "line": "Is the relief hall still giving bread?",
+      "next": "ask"
+    },
+    {
+      "id": "ask",
+      "who": "Narration",
+      "line": "What do you do?",
+      "options": [
+        {
+          "text": "Give them your food and tell them where the hall is.",
+          "goto": "r0",
+          "set": [
+            "roadmeet.rd_any_refugees.0"
+          ]
+        },
+        {
+          "text": "Tell them where the hall is.",
+          "goto": "r1",
+          "set": [
+            "roadmeet.rd_any_refugees.1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r0",
+      "who": "Narration",
+      "line": "They walk on a little faster."
+    },
+    {
+      "id": "r1",
+      "who": "Narration",
+      "line": "They thank you and walk on."
+    }
+  ]
+}

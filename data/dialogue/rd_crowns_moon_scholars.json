@@ -1,0 +1,51 @@
+// [DRAFT - Claude] story road meeting as a talk (quests thread 12/04). Built by tools/gen_road_talks.py from data/world/world_content.json; edit the meeting there.
+{
+  "id": "rd_crowns_moon_scholars",
+  "draft": true,
+  "start": "l0",
+  "nodes": [
+    {
+      "id": "l0",
+      "who": "Narration",
+      "line": "Three Scholars on the Observatory road with a brass glass pointed at the split moon.",
+      "next": "l1"
+    },
+    {
+      "id": "l1",
+      "who": "Observatory Scholars",
+      "line": "The seam's wider than last week. Or it isn't, and we're tired.",
+      "next": "ask"
+    },
+    {
+      "id": "ask",
+      "who": "Narration",
+      "line": "What do you do?",
+      "options": [
+        {
+          "text": "Look through the glass.",
+          "goto": "r0",
+          "set": [
+            "roadmeet.rd_crowns_moon_scholars.0"
+          ]
+        },
+        {
+          "text": "Leave them to it.",
+          "goto": "r1",
+          "set": [
+            "roadmeet.rd_crowns_moon_scholars.1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r0",
+      "who": "Narration",
+      "line": "It's wider. They write that down very carefully."
+    },
+    {
+      "id": "r1",
+      "who": "Narration",
+      "line": "They're still arguing when you're out of earshot."
+    }
+  ]
+}

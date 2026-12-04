@@ -102,6 +102,7 @@ public partial class RegionKit : SliceKit
             }
         ReadRegion();
         BuildKeepers();
+        PlaceTalkSpots();   // 12/04 v10: speakers for the quest talks and the city works people (RegionKitTalkSpots)
         FarCull();
         // v9 regional art (DRAFT): climate-zone dress and the ground look of the weather
         if (Remiris.Art.ProxyArt.On) AddChild(Dress = new Remiris.Art.ClimateDress { Kit = this });

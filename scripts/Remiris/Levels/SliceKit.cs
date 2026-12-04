@@ -19,7 +19,13 @@ namespace Remiris.Levels;
 /// The campaign can drop the player at any room's entry (Blockout.Entry) and listen to these events.</summary>
 public partial class SliceKit : ActKit
 {
-    public sealed class Spot { public string Id = "", Talk = "", Need = "", When = "", Speaker = ""; public Vector3 At; public Node3D Body; public bool Done; }
+    public sealed class Spot
+    {
+        public string Id = "", Talk = "", Need = "", When = "", Speaker = ""; public Vector3 At; public Node3D Body; public bool Done;
+        /// <summary>12/04 (v10 silent content): an extra check (Systems/TalkSpots.Ready) and a talk picked when walked up to
+        /// ("" = nothing to say now; the city works people). A spot with TalkNow is never done: it speaks while it has a talk.</summary>
+        public Func<bool> Open; public Func<string> TalkNow;
+    }
     public readonly List<Spot> Spots = new();
     public Vector3 CotsAt { get; private set; }
     public Vector3 StoneAt { get; private set; }
@@ -73,15 +79,30 @@ public partial class SliceKit : ActKit
             }
     }
 
-    bool Ready(Spot s) => !s.Done && (s.Need == "" || Dialogue.Session.Met(s.Need)) && (s.When != "night" || IsNight());
+    bool Ready(Spot s) => !s.Done && (s.Need == "" || Dialogue.Session.Met(s.Need)) && (s.When != "night" || IsNight()) && (s.Open == null || s.Open());
+    string TalkOf(Spot s) => s.TalkNow != null ? s.TalkNow() : s.Talk;
+    float _showT;
+    /// <summary>Speakers further than this stay hidden (and their talk files unread).</summary>
+    public static float SpeakerShowReach = 150f;
+    /// <summary>12/04: spots with a check show their speaker only while they have something to say (checked twice a second).</summary>
+    void ShowSpeakers(float d)
+    {
+        if ((_showT -= d) > 0f) return;
+        _showT = 0.5f;
+        var shown = new HashSet<Node3D>();
+        foreach (var s in Spots.Where(s => (s.Open != null || s.TalkNow != null) && s.Body != null))
+            if (!shown.Contains(s.Body) && Near(s.At, SpeakerShowReach) && Ready(s) && TalkOf(s).Length > 0) shown.Add(s.Body);
+        foreach (var s in Spots.Where(s => (s.Open != null || s.TalkNow != null) && s.Body != null)) s.Body.Visible = shown.Contains(s.Body);
+    }
 
     protected override void Tick(float d)
     {
         Talk.Tick();
-        foreach (var s in Spots.Where(s => s.When == "night")) s.Body.Visible = IsNight() && !s.Done;
+        foreach (var s in Spots.Where(s => s.When == "night" && s.Open == null)) s.Body.Visible = IsNight() && !s.Done;
+        ShowSpeakers(d);
         if (Talk.Running) return;
         foreach (var s in Spots)
-            if (Ready(s) && Near(s.At, LevelTuning.TalkReach)) { Talk.Start(s.Talk, s.Speaker); _spot = s; return; }
+            if (Near(s.At, LevelTuning.TalkReach) && Ready(s) && TalkOf(s) is { Length: > 0 } talk) { Talk.Start(talk, s.Speaker); _spot = s; return; }
         if (UsePressed && CotsAt != Vector3.Zero && Near(CotsAt, 7f)) Sleep();
         if (UsePressed && StoneAt != Vector3.Zero && Near(StoneAt, 2.5f) && !StoryFlags.Has("labyrinth.pyre.known")) { _spot = null; Talk.Start("a1_awaken"); }
         if (!_toPyre && OvenDoorAt != Vector3.Zero && Level.Doors.TryGetValue("sl_oven_door", out var door) && door.Open
@@ -106,7 +127,7 @@ public partial class SliceKit : ActKit
 
     protected override void OnTalkEnded(string id)
     {
-        if (_spot != null && _spot.Talk == id) _spot.Done = true;
+        if (_spot != null && _spot.TalkNow == null && _spot.Talk == id) _spot.Done = true;
         if (id == "a1_awaken") Level.SetState("awakened");   // the oven door opens on labyrinth.pyre.known
         Talked?.Invoke(id);
     }

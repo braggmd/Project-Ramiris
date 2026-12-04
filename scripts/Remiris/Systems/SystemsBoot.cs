@@ -65,6 +65,7 @@ public partial class SystemsBoot : Node
         Completion.Install();
         QuestRemix.Install();   // 12/04: NG+ side quest remixes (ambush, early, richer)   // 12/04: warns before an act turning closes unfinished quests   // 12/04: the city's works, the big gold sink (Oriid's card)
         CompanionTalks.Install();   // 12/04 companion pass: camp talks, personal quests, romance, pair conversations
+        TalkSpots.Install();        // 12/04 v10: a story road meeting's choice goes to WorldContent.Choose when its talk ends
         AddChild(new PlaceWatch { Name = "PlaceWatch" });
     }
 }

@@ -1,0 +1,51 @@
+// [DRAFT - Claude] story road meeting as a talk (quests thread 12/04). Built by tools/gen_road_talks.py from data/world/world_content.json; edit the meeting there.
+{
+  "id": "rd_farms_moon_watch",
+  "draft": true,
+  "start": "l0",
+  "nodes": [
+    {
+      "id": "l0",
+      "who": "Narration",
+      "line": "A whole farm is out in the low field, sitting on blankets, looking up at the split moon.",
+      "next": "l1"
+    },
+    {
+      "id": "l1",
+      "who": "Narration",
+      "line": "Nobody is talking.",
+      "next": "ask"
+    },
+    {
+      "id": "ask",
+      "who": "Narration",
+      "line": "What do you do?",
+      "options": [
+        {
+          "text": "Sit with them.",
+          "goto": "r0",
+          "set": [
+            "roadmeet.rd_farms_moon_watch.0"
+          ]
+        },
+        {
+          "text": "Ride on.",
+          "goto": "r1",
+          "set": [
+            "roadmeet.rd_farms_moon_watch.1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r0",
+      "who": "Narration",
+      "line": "After a while a child falls asleep against you."
+    },
+    {
+      "id": "r1",
+      "who": "Narration",
+      "line": "Behind you, someone starts to sing."
+    }
+  ]
+}

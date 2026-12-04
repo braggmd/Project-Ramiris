@@ -1,0 +1,51 @@
+// [DRAFT - Claude] story road meeting as a talk (quests thread 12/04). Built by tools/gen_road_talks.py from data/world/world_content.json; edit the meeting there.
+{
+  "id": "rd_ice_lost_sled",
+  "draft": true,
+  "start": "l0",
+  "nodes": [
+    {
+      "id": "l0",
+      "who": "Narration",
+      "line": "Out of the white, a sled with no driver, the dogs whining.",
+      "next": "l1"
+    },
+    {
+      "id": "l1",
+      "who": "Narration",
+      "line": "Twenty paces on, a man sitting in the snow, very calm, which is the bad kind of calm.",
+      "next": "ask"
+    },
+    {
+      "id": "ask",
+      "who": "Narration",
+      "line": "What do you do?",
+      "options": [
+        {
+          "text": "Get him on the sled and take him to the cutting pond.",
+          "goto": "r0",
+          "set": [
+            "roadmeet.rd_ice_lost_sled.0"
+          ]
+        },
+        {
+          "text": "Light a fire here and wait out the storm with him.",
+          "goto": "r1",
+          "set": [
+            "roadmeet.rd_ice_lost_sled.1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r0",
+      "who": "Narration",
+      "line": "He wakes up in the hut and asks who you are, twice."
+    },
+    {
+      "id": "r1",
+      "who": "Narration",
+      "line": "A long night. He tells you where the old hermit hid his tools."
+    }
+  ]
+}

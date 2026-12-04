@@ -1,0 +1,51 @@
+// [DRAFT - Claude] story road meeting as a talk (quests thread 12/04). Built by tools/gen_road_talks.py from data/world/world_content.json; edit the meeting there.
+{
+  "id": "rd_outskirts_deserter",
+  "draft": true,
+  "start": "l0",
+  "nodes": [
+    {
+      "id": "l0",
+      "who": "Narration",
+      "line": "A man in a Guard coat with the badge torn off, standing in the rain at the outskirts gate.",
+      "next": "l1"
+    },
+    {
+      "id": "l1",
+      "who": "Guard deserter",
+      "line": "I'm not going back in. I just need to know if my sister's on the relief list.",
+      "next": "ask"
+    },
+    {
+      "id": "ask",
+      "who": "Narration",
+      "line": "What do you do?",
+      "options": [
+        {
+          "text": "Find out for him.",
+          "goto": "r0",
+          "set": [
+            "roadmeet.rd_outskirts_deserter.0"
+          ]
+        },
+        {
+          "text": "Tell him to ask at the gate himself.",
+          "goto": "r1",
+          "set": [
+            "roadmeet.rd_outskirts_deserter.1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r0",
+      "who": "Narration",
+      "line": "She is. He goes in after all."
+    },
+    {
+      "id": "r1",
+      "who": "Narration",
+      "line": "He stands there a while longer."
+    }
+  ]
+}

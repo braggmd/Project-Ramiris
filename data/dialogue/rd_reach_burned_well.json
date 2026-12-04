@@ -1,0 +1,51 @@
+// [DRAFT - Claude] story road meeting as a talk (quests thread 12/04). Built by tools/gen_road_talks.py from data/world/world_content.json; edit the meeting there.
+{
+  "id": "rd_reach_burned_well",
+  "draft": true,
+  "start": "l0",
+  "nodes": [
+    {
+      "id": "l0",
+      "who": "Narration",
+      "line": "Where a settlement stood, one woman is drawing water from the only thing left: the well.",
+      "next": "l1"
+    },
+    {
+      "id": "l1",
+      "who": "Settlement reeve",
+      "line": "We'll build again. Ask me how.",
+      "next": "ask"
+    },
+    {
+      "id": "ask",
+      "who": "Narration",
+      "line": "What do you do?",
+      "options": [
+        {
+          "text": "Help her haul.",
+          "goto": "r0",
+          "set": [
+            "roadmeet.rd_reach_burned_well.0"
+          ]
+        },
+        {
+          "text": "Ask her how.",
+          "goto": "r1",
+          "set": [
+            "roadmeet.rd_reach_burned_well.1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r0",
+      "who": "Narration",
+      "line": "The trough is full by noon. She writes your name on a post."
+    },
+    {
+      "id": "r1",
+      "who": "Narration",
+      "line": "She tells you. It takes a long time. She seems glad of it."
+    }
+  ]
+}

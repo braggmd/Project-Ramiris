@@ -7,6 +7,12 @@
  "rules": "Flags are true or false. Anything with more than two states, a count or a number is a ws.<key>=<value> value. Every flag set or read must be listed here or covered by a prefix.",
  "prefixes": [
   {
+   "prefix": "roadmeet.",
+   "type": "flag",
+   "setBy": "data/dialogue/rd_* (tools/gen_road_talks.py) and Systems/TalkSpots.cs",
+   "note": "12/04 v10: a story road meeting's choice (roadmeet.<id>.<n>, cleared once applied) and roadmeet.<id>.met"
+  },
+  {
    "prefix": "campaign.chapter.",
    "type": "flag",
    "setBy": "Story/Campaign.cs (FlagChapter)",

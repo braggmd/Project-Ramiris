@@ -1,0 +1,51 @@
+// [DRAFT - Claude] story road meeting as a talk (quests thread 12/04). Built by tools/gen_road_talks.py from data/world/world_content.json; edit the meeting there.
+{
+  "id": "rd_lake_fog_jetty",
+  "draft": true,
+  "start": "l0",
+  "nodes": [
+    {
+      "id": "l0",
+      "who": "Old fisher",
+      "line": "Wait. Hear that? Long legs in the reeds.",
+      "next": "l1"
+    },
+    {
+      "id": "l1",
+      "who": "Narration",
+      "line": "A Stiltwing's head rises out of the fog, very slowly, and turns.",
+      "next": "ask"
+    },
+    {
+      "id": "ask",
+      "who": "Narration",
+      "line": "What do you do?",
+      "options": [
+        {
+          "text": "Wait with her until it walks on.",
+          "goto": "r0",
+          "set": [
+            "roadmeet.rd_lake_fog_jetty.0"
+          ]
+        },
+        {
+          "text": "Go round by the shore path.",
+          "goto": "r1",
+          "set": [
+            "roadmeet.rd_lake_fog_jetty.1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r0",
+      "who": "Narration",
+      "line": "Ten quiet minutes. She gives you the morning's best fish."
+    },
+    {
+      "id": "r1",
+      "who": "Narration",
+      "line": "Longer, and colder."
+    }
+  ]
+}

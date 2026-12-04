@@ -1,0 +1,45 @@
+// [DRAFT - Claude] story road meeting as a talk (quests thread 12/04). Built by tools/gen_road_talks.py from data/world/world_content.json; edit the meeting there.
+{
+  "id": "rd_reach_herd_crossing",
+  "draft": true,
+  "start": "l0",
+  "nodes": [
+    {
+      "id": "l0",
+      "who": "Narration",
+      "line": "The herd crosses the road, and keeps crossing. The ground hums.",
+      "next": "ask"
+    },
+    {
+      "id": "ask",
+      "who": "Narration",
+      "line": "What do you do?",
+      "options": [
+        {
+          "text": "Wait for the last one.",
+          "goto": "r0",
+          "set": [
+            "roadmeet.rd_reach_herd_crossing.0"
+          ]
+        },
+        {
+          "text": "Ride round the long way.",
+          "goto": "r1",
+          "set": [
+            "roadmeet.rd_reach_herd_crossing.1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r0",
+      "who": "Narration",
+      "line": "Six minutes. A calf stops to look at you."
+    },
+    {
+      "id": "r1",
+      "who": "Narration",
+      "line": "The long way is very long."
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+// [DRAFT - Claude] story road meeting as a talk (quests thread 12/04). Built by tools/gen_road_talks.py from data/world/world_content.json; edit the meeting there.
+{
+  "id": "rd_reach_lame_mare",
+  "draft": true,
+  "start": "l0",
+  "nodes": [
+    {
+      "id": "l0",
+      "who": "Narration",
+      "line": "She's walking beside her mare instead of riding it. The left fore is swollen.",
+      "next": "l1"
+    },
+    {
+      "id": "l1",
+      "who": "Windborne rider",
+      "line": "Camp's past the second ridge. I'll make it by moonrise. Probably.",
+      "next": "ask"
+    },
+    {
+      "id": "ask",
+      "who": "Narration",
+      "line": "What do you do?",
+      "options": [
+        {
+          "text": "Walk her to camp.",
+          "goto": "r0",
+          "set": [
+            "roadmeet.rd_reach_lame_mare.0"
+          ]
+        },
+        {
+          "text": "Point her the short way and ride on.",
+          "goto": "r1",
+          "set": [
+            "roadmeet.rd_reach_lame_mare.1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r0",
+      "who": "Narration",
+      "line": "An hour's walk. The Clans hear of it by morning."
+    },
+    {
+      "id": "r1",
+      "who": "Narration",
+      "line": "She nods. She'll make it."
+    }
+  ]
+}

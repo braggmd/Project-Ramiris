@@ -1,0 +1,51 @@
+// [DRAFT - Claude] story road meeting as a talk (quests thread 12/04). Built by tools/gen_road_talks.py from data/world/world_content.json; edit the meeting there.
+{
+  "id": "rd_groves_pilgrims",
+  "draft": true,
+  "start": "l0",
+  "nodes": [
+    {
+      "id": "l0",
+      "who": "Narration",
+      "line": "Two old women with walking sticks, soaked through, arguing over a map.",
+      "next": "l1"
+    },
+    {
+      "id": "l1",
+      "who": "Pilgrims",
+      "line": "They say the Matron heals. They say a lot. Which way is the chime ring?",
+      "next": "ask"
+    },
+    {
+      "id": "ask",
+      "who": "Narration",
+      "line": "What do you do?",
+      "options": [
+        {
+          "text": "Walk them there.",
+          "goto": "r0",
+          "set": [
+            "roadmeet.rd_groves_pilgrims.0"
+          ]
+        },
+        {
+          "text": "Point the way.",
+          "goto": "r1",
+          "set": [
+            "roadmeet.rd_groves_pilgrims.1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r0",
+      "who": "Narration",
+      "line": "They argue the whole way. They also share their cake."
+    },
+    {
+      "id": "r1",
+      "who": "Narration",
+      "line": "They go the other way first, on principle."
+    }
+  ]
+}

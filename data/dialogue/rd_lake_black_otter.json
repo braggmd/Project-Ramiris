@@ -1,0 +1,45 @@
+// [DRAFT - Claude] story road meeting as a talk (quests thread 12/04). Built by tools/gen_road_talks.py from data/world/world_content.json; edit the meeting there.
+{
+  "id": "rd_lake_black_otter",
+  "draft": true,
+  "start": "l0",
+  "nodes": [
+    {
+      "id": "l0",
+      "who": "Narration",
+      "line": "An otter on the jetty, black to the shoulders with sludge, trying to clean itself and making it worse.",
+      "next": "ask"
+    },
+    {
+      "id": "ask",
+      "who": "Narration",
+      "line": "What do you do?",
+      "options": [
+        {
+          "text": "Wash it in clean water.",
+          "goto": "r0",
+          "set": [
+            "roadmeet.rd_lake_black_otter.0"
+          ]
+        },
+        {
+          "text": "Leave it be.",
+          "goto": "r1",
+          "set": [
+            "roadmeet.rd_lake_black_otter.1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r0",
+      "who": "Narration",
+      "line": "It bites you once, then lets you finish."
+    },
+    {
+      "id": "r1",
+      "who": "Narration",
+      "line": "It slides back into the reeds."
+    }
+  ]
+}

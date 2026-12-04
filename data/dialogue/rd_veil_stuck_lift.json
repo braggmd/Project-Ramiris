@@ -1,0 +1,51 @@
+// [DRAFT - Claude] story road meeting as a talk (quests thread 12/04). Built by tools/gen_road_talks.py from data/world/world_content.json; edit the meeting there.
+{
+  "id": "rd_veil_stuck_lift",
+  "draft": true,
+  "start": "l0",
+  "nodes": [
+    {
+      "id": "l0",
+      "who": "Narration",
+      "line": "The canopy lift has stopped halfway up. A Kin child sits in the basket, swinging her legs.",
+      "next": "l1"
+    },
+    {
+      "id": "l1",
+      "who": "Verdant Kin child",
+      "line": "It does this. You can fix it, or you can shout. Shouting takes longer.",
+      "next": "ask"
+    },
+    {
+      "id": "ask",
+      "who": "Narration",
+      "line": "What do you do?",
+      "options": [
+        {
+          "text": "Fix the lift.",
+          "goto": "r0",
+          "set": [
+            "roadmeet.rd_veil_stuck_lift.0"
+          ]
+        },
+        {
+          "text": "Shout for the Kin.",
+          "goto": "r1",
+          "set": [
+            "roadmeet.rd_veil_stuck_lift.1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r0",
+      "who": "Narration",
+      "line": "It jerks, then climbs. She waves without looking down."
+    },
+    {
+      "id": "r1",
+      "who": "Narration",
+      "line": "Three of them come down the bark like squirrels. It does take longer."
+    }
+  ]
+}

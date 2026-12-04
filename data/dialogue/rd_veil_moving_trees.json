@@ -1,0 +1,51 @@
+// [DRAFT - Claude] story road meeting as a talk (quests thread 12/04). Built by tools/gen_road_talks.py from data/world/world_content.json; edit the meeting there.
+{
+  "id": "rd_veil_moving_trees",
+  "draft": true,
+  "start": "l0",
+  "nodes": [
+    {
+      "id": "l0",
+      "who": "Narration",
+      "line": "The trees lean together and the path is gone.",
+      "next": "l1"
+    },
+    {
+      "id": "l1",
+      "who": "Narration",
+      "line": "A guide steps out of the bark. \"I'll take you through. Tell me a story while we walk. A true one.\"",
+      "next": "ask"
+    },
+    {
+      "id": "ask",
+      "who": "Narration",
+      "line": "What do you do?",
+      "options": [
+        {
+          "text": "Tell her the truth about the night of the Festival.",
+          "goto": "r0",
+          "set": [
+            "roadmeet.rd_veil_moving_trees.0"
+          ]
+        },
+        {
+          "text": "Find your own way through.",
+          "goto": "r1",
+          "set": [
+            "roadmeet.rd_veil_moving_trees.1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r0",
+      "who": "Narration",
+      "line": "She listens all the way through. Standing with the Kin goes up."
+    },
+    {
+      "id": "r1",
+      "who": "Narration",
+      "line": "It takes a while. The trees seem amused."
+    }
+  ]
+}

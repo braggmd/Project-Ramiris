@@ -1,0 +1,45 @@
+// [DRAFT - Claude] story road meeting as a talk (quests thread 12/04). Built by tools/gen_road_talks.py from data/world/world_content.json; edit the meeting there.
+{
+  "id": "rd_veil_binder",
+  "draft": true,
+  "start": "l0",
+  "nodes": [
+    {
+      "id": "l0",
+      "who": "Narration",
+      "line": "Ahead on the moss bridge, a Binder drags something that used to be a deer and is still walking.",
+      "next": "ask"
+    },
+    {
+      "id": "ask",
+      "who": "Narration",
+      "line": "What do you do?",
+      "options": [
+        {
+          "text": "Fight it on the bridge.",
+          "goto": "r0",
+          "set": [
+            "roadmeet.rd_veil_binder.0"
+          ]
+        },
+        {
+          "text": "Wait in the dark until it passes.",
+          "goto": "r1",
+          "set": [
+            "roadmeet.rd_veil_binder.1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r0",
+      "who": "Narration",
+      "line": "The bridge holds. The deer finally lies still."
+    },
+    {
+      "id": "r1",
+      "who": "Narration",
+      "line": "It passes close enough to touch."
+    }
+  ]
+}

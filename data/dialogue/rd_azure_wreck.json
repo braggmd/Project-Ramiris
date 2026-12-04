@@ -1,0 +1,63 @@
+// [DRAFT - Claude] story road meeting as a talk (quests thread 12/04). Built by tools/gen_road_talks.py from data/world/world_content.json; edit the meeting there.
+{
+  "id": "rd_azure_wreck",
+  "draft": true,
+  "start": "l0",
+  "nodes": [
+    {
+      "id": "l0",
+      "who": "Narration",
+      "line": "A Stormcaller skiff on the rocks, two sailors clinging to it. Pirates, by the flag.",
+      "next": "l1"
+    },
+    {
+      "id": "l1",
+      "who": "Narration",
+      "line": "The cargo is floating free.",
+      "next": "ask"
+    },
+    {
+      "id": "ask",
+      "who": "Narration",
+      "line": "What do you do?",
+      "options": [
+        {
+          "text": "Pull them out.",
+          "goto": "r0",
+          "set": [
+            "roadmeet.rd_azure_wreck.0"
+          ]
+        },
+        {
+          "text": "Leave them and take the cargo.",
+          "goto": "r1",
+          "set": [
+            "roadmeet.rd_azure_wreck.1"
+          ]
+        },
+        {
+          "text": "Pull them out and hand them to the harbour master.",
+          "goto": "r2",
+          "set": [
+            "roadmeet.rd_azure_wreck.2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r0",
+      "who": "Narration",
+      "line": "They're pirates. They're also grateful, for now."
+    },
+    {
+      "id": "r1",
+      "who": "Narration",
+      "line": "Good salvage. You don't look back."
+    },
+    {
+      "id": "r2",
+      "who": "Narration",
+      "line": "The harbour master pays for them."
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+// [DRAFT - Claude] story road meeting as a talk (quests thread 12/04). Built by tools/gen_road_talks.py from data/world/world_content.json; edit the meeting there.
+{
+  "id": "rd_reach_storm_pylon",
+  "draft": true,
+  "start": "l0",
+  "nodes": [
+    {
+      "id": "l0",
+      "who": "Narration",
+      "line": "Lightning walks across the grass toward an old pylon. A herder is sheltering under it.",
+      "next": "l1"
+    },
+    {
+      "id": "l1",
+      "who": "Narration",
+      "line": "He thinks the iron makes it safe.",
+      "next": "ask"
+    },
+    {
+      "id": "ask",
+      "who": "Narration",
+      "line": "What do you do?",
+      "options": [
+        {
+          "text": "Run and pull him out.",
+          "goto": "r0",
+          "set": [
+            "roadmeet.rd_reach_storm_pylon.0"
+          ]
+        },
+        {
+          "text": "Shout a warning from where you are.",
+          "goto": "r1",
+          "set": [
+            "roadmeet.rd_reach_storm_pylon.1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r0",
+      "who": "Narration",
+      "line": "The bolt hits the pylon behind you both. It hums, charged."
+    },
+    {
+      "id": "r1",
+      "who": "Narration",
+      "line": "He hears you, just. He runs the wrong way, then the right one."
+    }
+  ]
+}

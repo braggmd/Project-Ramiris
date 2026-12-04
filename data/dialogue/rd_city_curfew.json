@@ -1,0 +1,51 @@
+// [DRAFT - Claude] story road meeting as a talk (quests thread 12/04). Built by tools/gen_road_talks.py from data/world/world_content.json; edit the meeting there.
+{
+  "id": "rd_city_curfew",
+  "draft": true,
+  "start": "l0",
+  "nodes": [
+    {
+      "id": "l0",
+      "who": "Narration",
+      "line": "Two Guards at the corner, lanterns up. The curfew bell rang an hour ago.",
+      "next": "l1"
+    },
+    {
+      "id": "l1",
+      "who": "Guard patrol",
+      "line": "Name, or a reason.",
+      "next": "ask"
+    },
+    {
+      "id": "ask",
+      "who": "Narration",
+      "line": "What do you do?",
+      "options": [
+        {
+          "text": "Give them your name.",
+          "goto": "r0",
+          "set": [
+            "roadmeet.rd_city_curfew.0"
+          ]
+        },
+        {
+          "text": "Walk the other way.",
+          "goto": "r1",
+          "set": [
+            "roadmeet.rd_city_curfew.1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r0",
+      "who": "Narration",
+      "line": "They know it. They let you by, and watch you all the way."
+    },
+    {
+      "id": "r1",
+      "who": "Narration",
+      "line": "They don't follow. This time."
+    }
+  ]
+}

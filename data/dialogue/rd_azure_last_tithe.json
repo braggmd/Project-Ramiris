@@ -1,0 +1,63 @@
+// [DRAFT - Claude] story road meeting as a talk (quests thread 12/04). Built by tools/gen_road_talks.py from data/world/world_content.json; edit the meeting there.
+{
+  "id": "rd_azure_last_tithe",
+  "draft": true,
+  "start": "l0",
+  "nodes": [
+    {
+      "id": "l0",
+      "who": "Narration",
+      "line": "A boat with a sheaf on its sail ties up at the reef gate buoy. Men in grey walk the jetty with sacks.",
+      "next": "l1"
+    },
+    {
+      "id": "l1",
+      "who": "The Last Tithe",
+      "line": "Bread tithe. For the hungry. You'll want to give.",
+      "next": "ask"
+    },
+    {
+      "id": "ask",
+      "who": "Narration",
+      "line": "What do you do?",
+      "options": [
+        {
+          "text": "Stand on the jetty with the divers.",
+          "goto": "r0",
+          "set": [
+            "roadmeet.rd_azure_last_tithe.0"
+          ]
+        },
+        {
+          "text": "Pay their tithe for them.",
+          "goto": "r1",
+          "set": [
+            "roadmeet.rd_azure_last_tithe.1"
+          ]
+        },
+        {
+          "text": "Watch from the dunes.",
+          "goto": "r2",
+          "set": [
+            "roadmeet.rd_azure_last_tithe.2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r0",
+      "who": "Narration",
+      "line": "They count you, then cast off. They'll be back with more."
+    },
+    {
+      "id": "r1",
+      "who": "Narration",
+      "line": "The divers keep their bread. The sheaf boat takes your coin and smiles."
+    },
+    {
+      "id": "r2",
+      "who": "Narration",
+      "line": "Every house gives something. Nobody looks up."
+    }
+  ]
+}

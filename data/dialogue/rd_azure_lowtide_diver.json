@@ -1,0 +1,51 @@
+// [DRAFT - Claude] story road meeting as a talk (quests thread 12/04). Built by tools/gen_road_talks.py from data/world/world_content.json; edit the meeting there.
+{
+  "id": "rd_azure_lowtide_diver",
+  "draft": true,
+  "start": "l0",
+  "nodes": [
+    {
+      "id": "l0",
+      "who": "Narration",
+      "line": "The tide is out further than it should be. A diver is stuck in a Shallows cave mouth, her net caught on the rock.",
+      "next": "l1"
+    },
+    {
+      "id": "l1",
+      "who": "Reefborn diver",
+      "line": "Don't cut the net. It's my whole week.",
+      "next": "ask"
+    },
+    {
+      "id": "ask",
+      "who": "Narration",
+      "line": "What do you do?",
+      "options": [
+        {
+          "text": "Free the net without cutting it.",
+          "goto": "r0",
+          "set": [
+            "roadmeet.rd_azure_lowtide_diver.0"
+          ]
+        },
+        {
+          "text": "Cut it and get her out.",
+          "goto": "r1",
+          "set": [
+            "roadmeet.rd_azure_lowtide_diver.1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r0",
+      "who": "Narration",
+      "line": "Slow work. She shares the catch."
+    },
+    {
+      "id": "r1",
+      "who": "Narration",
+      "line": "She's out. She's also short a week."
+    }
+  ]
+}

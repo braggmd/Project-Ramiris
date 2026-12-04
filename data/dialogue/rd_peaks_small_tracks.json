@@ -1,0 +1,51 @@
+// [DRAFT - Claude] story road meeting as a talk (quests thread 12/04). Built by tools/gen_road_talks.py from data/world/world_content.json; edit the meeting there.
+{
+  "id": "rd_peaks_small_tracks",
+  "draft": true,
+  "start": "l0",
+  "nodes": [
+    {
+      "id": "l0",
+      "who": "Narration",
+      "line": "Tracks in the snow, too small for deer and too neat for anything else.",
+      "next": "l1"
+    },
+    {
+      "id": "l1",
+      "who": "Narration",
+      "line": "They stop at a sheer face of rock.",
+      "next": "ask"
+    },
+    {
+      "id": "ask",
+      "who": "Narration",
+      "line": "What do you do?",
+      "options": [
+        {
+          "text": "Knock on the rock.",
+          "goto": "r0",
+          "set": [
+            "roadmeet.rd_peaks_small_tracks.0"
+          ]
+        },
+        {
+          "text": "Follow them back the way they came.",
+          "goto": "r1",
+          "set": [
+            "roadmeet.rd_peaks_small_tracks.1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r0",
+      "who": "Narration",
+      "line": "Nothing. Then, far inside, two knocks back."
+    },
+    {
+      "id": "r1",
+      "who": "Narration",
+      "line": "They lead to a fishing hole, cut clean and still warm."
+    }
+  ]
+}

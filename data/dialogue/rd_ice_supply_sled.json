@@ -1,0 +1,63 @@
+// [DRAFT - Claude] story road meeting as a talk (quests thread 12/04). Built by tools/gen_road_talks.py from data/world/world_content.json; edit the meeting there.
+{
+  "id": "rd_ice_supply_sled",
+  "draft": true,
+  "start": "l0",
+  "nodes": [
+    {
+      "id": "l0",
+      "who": "Narration",
+      "line": "A Guard supply sled on its side in the drift, crates of crystal spilled in the snow.",
+      "next": "l1"
+    },
+    {
+      "id": "l1",
+      "who": "Guard sled driver",
+      "line": "Help me right it. I'll not ask what's in your pockets after.",
+      "next": "ask"
+    },
+    {
+      "id": "ask",
+      "who": "Narration",
+      "line": "What do you do?",
+      "options": [
+        {
+          "text": "Right the sled and load every crate.",
+          "goto": "r0",
+          "set": [
+            "roadmeet.rd_ice_supply_sled.0"
+          ]
+        },
+        {
+          "text": "Right it and pocket a crate.",
+          "goto": "r1",
+          "set": [
+            "roadmeet.rd_ice_supply_sled.1"
+          ]
+        },
+        {
+          "text": "Point him to the cutting pond.",
+          "goto": "r2",
+          "set": [
+            "roadmeet.rd_ice_supply_sled.2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r0",
+      "who": "Narration",
+      "line": "An hour in the cold. He counts them twice and grins."
+    },
+    {
+      "id": "r1",
+      "who": "Narration",
+      "line": "He doesn't count. Not tonight."
+    },
+    {
+      "id": "r2",
+      "who": "Narration",
+      "line": "He sets off on foot, swearing at the dogs."
+    }
+  ]
+}

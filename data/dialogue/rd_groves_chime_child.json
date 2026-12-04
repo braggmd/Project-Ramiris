@@ -1,0 +1,51 @@
+// [DRAFT - Claude] story road meeting as a talk (quests thread 12/04). Built by tools/gen_road_talks.py from data/world/world_content.json; edit the meeting there.
+{
+  "id": "rd_groves_chime_child",
+  "draft": true,
+  "start": "l0",
+  "nodes": [
+    {
+      "id": "l0",
+      "who": "Narration",
+      "line": "In the Chime Storm the Thralls go quiet, and so does everything else.",
+      "next": "l1"
+    },
+    {
+      "id": "l1",
+      "who": "Narration",
+      "line": "A child is walking toward the loudest chimes with her hands over her ears, smiling.",
+      "next": "ask"
+    },
+    {
+      "id": "ask",
+      "who": "Narration",
+      "line": "What do you do?",
+      "options": [
+        {
+          "text": "Take her hand and walk her out.",
+          "goto": "r0",
+          "set": [
+            "roadmeet.rd_groves_chime_child.0"
+          ]
+        },
+        {
+          "text": "Follow her in.",
+          "goto": "r1",
+          "set": [
+            "roadmeet.rd_groves_chime_child.1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r0",
+      "who": "Narration",
+      "line": "Her name is Wren. She lives two hollows over and wants to tell you about every chime."
+    },
+    {
+      "id": "r1",
+      "who": "Narration",
+      "line": "She knows the way to the chime ring better than you. There's a Whisper Shard Lead in it."
+    }
+  ]
+}

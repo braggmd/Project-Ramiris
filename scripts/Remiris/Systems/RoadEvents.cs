@@ -393,8 +393,16 @@ public partial class RoadWatch : Node
         _t = 0;
         if (WorldMap.PlayerAt?.Invoke() is not { } at) return;
         string region = WorldMap.RegionAt(at.x, at.z)?.Id ?? "";
-        if (region is "" or "lucendra" or "old_castle") return;
+        if (region is "" or "old_castle") return;
         if (!RoadEvents.Roll(_rng)) return;
+        // 12/04 v10: a story road meeting (world_content.json, now a talk) comes first when one fits; it shares the gap
+        if (TalkSpots.RoadMeeting(region, RoadEvents.SinceLast, TalkSpots.SecondsFromSite(at.x, at.z)) is { Length: > 0 } meet)
+        {
+            RoadEvents.SinceLast = 0f;
+            CompanionTalks.Hand(meet);
+            return;
+        }
+        if (region == "lucendra") return;   // road events are for the wild; the city has its meeting (curfew) only
         int act = Bounties.Act;
         var ev = RoadEvents.Pick(region, act, WorldTime.PartWord(CityClock.Part), WorldTime.WeatherWord(Weather.Now), CityClock.Day, _rng);
         if (ev == null) return;

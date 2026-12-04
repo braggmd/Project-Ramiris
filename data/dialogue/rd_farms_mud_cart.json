@@ -1,0 +1,45 @@
+// [DRAFT - Claude] story road meeting as a talk (quests thread 12/04). Built by tools/gen_road_talks.py from data/world/world_content.json; edit the meeting there.
+{
+  "id": "rd_farms_mud_cart",
+  "draft": true,
+  "start": "l0",
+  "nodes": [
+    {
+      "id": "l0",
+      "who": "Narration",
+      "line": "A cart is axle-deep in mud and the farmer is pushing it alone, swearing mildly.",
+      "next": "ask"
+    },
+    {
+      "id": "ask",
+      "who": "Narration",
+      "line": "What do you do?",
+      "options": [
+        {
+          "text": "Lift it out with Draw.",
+          "goto": "r0",
+          "set": [
+            "roadmeet.rd_farms_mud_cart.0"
+          ]
+        },
+        {
+          "text": "Put your shoulder to it.",
+          "goto": "r1",
+          "set": [
+            "roadmeet.rd_farms_mud_cart.1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r0",
+      "who": "Narration",
+      "line": "It rises like it weighs nothing. He looks at you for a long moment."
+    },
+    {
+      "id": "r1",
+      "who": "Narration",
+      "line": "Both of you are mud to the knee. He shares his flask."
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+// [DRAFT - Claude] story road meeting as a talk (quests thread 12/04). Built by tools/gen_road_talks.py from data/world/world_content.json; edit the meeting there.
+{
+  "id": "rd_crowns_fog_cart",
+  "draft": true,
+  "start": "l0",
+  "nodes": [
+    {
+      "id": "l0",
+      "who": "Narration",
+      "line": "A cart creaks out of the fog with one lantern. Something pads along behind it, keeping pace.",
+      "next": "l1"
+    },
+    {
+      "id": "l1",
+      "who": "Quarry carter",
+      "line": "Don't look at them. They go when the road bends.",
+      "next": "ask"
+    },
+    {
+      "id": "ask",
+      "who": "Narration",
+      "line": "What do you do?",
+      "options": [
+        {
+          "text": "Walk beside the cart to the bend.",
+          "goto": "r0",
+          "set": [
+            "roadmeet.rd_crowns_fog_cart.0"
+          ]
+        },
+        {
+          "text": "Turn and face the wolves.",
+          "goto": "r1",
+          "set": [
+            "roadmeet.rd_crowns_fog_cart.1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r0",
+      "who": "Narration",
+      "line": "The wolves peel off at the bend, the way he said."
+    },
+    {
+      "id": "r1",
+      "who": "Narration",
+      "line": "Three of them. The carter doesn't stop to watch."
+    }
+  ]
+}

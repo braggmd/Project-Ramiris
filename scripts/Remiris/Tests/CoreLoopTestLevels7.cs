@@ -254,6 +254,7 @@ public partial class CoreLoopTest
         CompletionTests();
         QuestRemixTests();
         QuestSaveTests();
+        await SilentContentTests();
         await WorldLifeTests(origin);
         await ValleyTests(origin);
         await FestivalStageTests(origin);
@@ -865,6 +866,66 @@ public partial class CoreLoopTest
             $"errs=[{string.Join("; ", errs)}] devalued={devalued} (near {near}/{offerNear}, far {far}/{offerFar}) posts={posts} bounty={bounty} rabbit={rabbit} ({rf.Count}) lines={lines}", "levels");
     }
 
+    async Task SilentContentTests()
+    {
+        // ---- 12/04 v10: the written-but-silent content plays: 73 quest talks at speaker spots, the city works people, 27 road meetings
+        var flags0 = StoryFlags.All.ToList(); var hour0 = TalkSpots.Hour;
+        var errs = TalkSpots.Validate();
+        var all = TalkSpots.Entries();
+        bool data = all.Count == 73 && all.Select(e => e.Group).Distinct().Count() == 31 && all.All(e => Dialogue.Playable(e.Talk) || Dialogue.Load(e.Talk, new List<string>()) != null);
+        // a talk is ready once its own need holds, at its time of day, until played
+        var work = all.First(e => e.Talk == "qd_sq_lumen_hours_work"); var turn = all.First(e => e.Talk == "qd_sq_lumen_hours_turn");
+        StoryFlags.Clear("sq.lumen_hours.on"); StoryFlags.Clear("scene." + work.Talk);
+        bool r0 = TalkSpots.Ready(work);
+        StoryFlags.Set("sq.lumen_hours.on");
+        bool r1 = TalkSpots.Ready(work);
+        StoryFlags.Set("quest.sq_lumen_hours.do"); StoryFlags.Clear("scene." + turn.Talk);
+        TalkSpots.Hour = () => 12f; bool noon = TalkSpots.Ready(turn);
+        TalkSpots.Hour = () => 19f; bool dusk = TalkSpots.Ready(turn);
+        bool ready = !r0 && r1 && work.At == "lumen_ring" && work.Group == turn.Group && turn.When == "dusk" && !noon && dusk;
+        // in the overworld: a speaker per group, shown while a talk is ready; walking up plays it; the works people stand in the city
+        var lv = Blockout.Build(this, "world", new Vector3(-64000f, 0f, -64000f), null, spawnFoes: false);
+        await Frames(3);
+        var k = (RegionKit)lv.Kit;
+        k.FreezeFoes = true;
+        bool placed = false, shown = false, hidden = false, played = false, works = false;
+        string playedId = "", worksTalk = "", next0 = "";
+        try
+        {
+            placed = k.TalkGroups.Count == 31 && k.WorksPeople.Count == 9 && CityWorks.WalkUp && k.TalkGroups.ContainsKey(work.Group);
+            var spot = k.TalkGroups[work.Group];
+            var far = k.TalkGroups.First(g => g.Key.StartsWith("fac_guard")).Value;
+            k.Feet = spot.At + new Vector3(30f, 0f, 0f); await Frames(40);
+            shown = spot.Body.Visible; hidden = !far.Body.Visible;
+            k.Feet = spot.At; await Frames(3);
+            playedId = k.Talk.Running ? k.Talk.Id : "";
+            if (k.Talk.Running) k.Talk.Through();
+            await Frames(2);
+            string next = next0 = k.Talk.Running ? k.Talk.Id : "";   // the same speaker's other ready talk follows
+            if (k.Talk.Running) k.Talk.Through();
+            k.Feet = new Vector3(1e6f, 0, 1e6f); await Frames(2);
+            played = playedId == turn.Talk && next == work.Talk && k.Spots.First(s => s.Talk == work.Talk).Done && !k.Talk.Running;
+            // the clerk at the hall says her intro before any gift
+            StoryFlags.Clear("works.given"); StoryFlags.Clear("scene.cw_clerk_intro"); WorldState.Set("act", 2);
+            var clerk = k.WorksPeople["clerk"];
+            k.Feet = clerk.At; await Frames(3);
+            worksTalk = k.Talk.Running ? k.Talk.Id : "";
+            if (k.Talk.Running) k.Talk.Through();
+            works = worksTalk == "cw_clerk_intro" && CityWorks.OnArrive("civic_heart") == "";
+        }
+        finally { lv.QueueFree(); await Frames(2); }
+        bool walkOff = !CityWorks.WalkUp;
+        // road meetings: each is a talk; its choice goes to WorldContent.Choose when it ends; the gap holds
+        bool road = Dialogue.Playable("rd_reach_lame_mare") && TalkSpots.RoadMeeting("endless_reach", 5f, 999f) == "";
+        StoryFlags.Set("roadmeet.rd_reach_lame_mare.0");
+        int ch = TalkSpots.RoadEnded("rd_reach_lame_mare");
+        road &= ch == 0 && !StoryFlags.Has("roadmeet.rd_reach_lame_mare.0") && StoryFlags.Has("roadmeet.rd_reach_lame_mare.met") && TalkSpots.RoadEnded("a1_awaken") == -1;
+        TalkSpots.Hour = hour0; StoryFlags.Load(flags0);
+        Check(errs.Count == 0 && data && ready && placed && shown && hidden && played && works && walkOff && road,
+            "v10 silent content: 73 quest talks on 31 speakers that show while a talk is ready and play on walking up; the works clerk and petitioners stand in the city; 27 road meetings play as talks and their choices count",
+            $"errs=[{string.Join("; ", errs.Take(6))}] data={data} ready={ready} (r0={r0} r1={r1} noon={noon} dusk={dusk}) placed={placed} shown={shown} hidden={hidden} played={played} ({playedId}, {next0}) works={works} ({worksTalk}) walkOff={walkOff} road={road} ch={ch}", "levels");
+    }
+
     void QuestSaveTests()
     {
         // ---- 12/04 quest state through a save: mid-quest, owed talks, city works, NG+ remixes, co-op split, an old save
@@ -1017,6 +1078,9 @@ public partial class CoreLoopTest
         var looks = new List<string>();
         CityWorks.Look = (_, id, st, word) => looks.Add($"{id}:{st}:{word}");
         var parent = new Node(); AddChild(parent); CityWorks.LookAll(parent); looks.Clear();
+        // the talks the works hand to the game (the clerk's thanks play at once, at the hall, on the first gift)
+        var handed = new List<string>(); var play0 = CompanionTalks.Play; var say0 = CityWorks.Say; bool walk0 = CityWorks.WalkUp;
+        CompanionTalks.Play = id => { handed.Add(id); StoryFlags.Set("scene." + id); return true; }; CityWorks.WalkUp = false;
         int g1 = CityWorks.Fund("lamps", 1000, out _), g2 = CityWorks.Fund("lamps", 99999, out _);
         bool fund = g1 == 1000 && g2 == 500 && CityWorks.Building("lamps") && StoryFlags.Has("works.lamps.building") && Purse.Marks == 28500
                     && looks.Contains("lamps:0:scaffold");
@@ -1037,22 +1101,22 @@ public partial class CoreLoopTest
         // patronage is standing: what was given counts toward the purse tiers
         effects &= CityWorks.Given == 1500 + 2500 + 6500 + 2500 && Wealth.NetWorth() >= Purse.Marks + CityWorks.Given;
         // the people: the clerk at the hall, a petitioner per work, their thanks as stages stand, a companion's first sight
-        var handed = new List<string>(); var play0 = CompanionTalks.Play; var say0 = CityWorks.Say;
-        CompanionTalks.Play = id => { handed.Add(id); StoryFlags.Set("scene." + id); return true; };
         string said = ""; CityWorks.Say = (c, l) => said = c + ": " + l;
         var spots = CityWorks.Spots().ToList();
-        string hall = CityWorks.OnArrive("civic_heart");   // first gift already made: the clerk's thanks first
-        string hall2 = CityWorks.OnArrive("civic_heart");  // then the market's stall-keeper thanks you for stage 1
+        string hall = CityWorks.OnArrive("civic_heart");   // the clerk thanked you at the first gift: the market's stall-keeper thanks you for stage 1
+        string hall2 = CityWorks.OnArrive("civic_heart");  // then nobody at the hall has anything new
         string ring = CityWorks.OnArrive("lumen_ring");
         string wells = CityWorks.OnArrive("veinworks");
-        bool people = spots.Count == 9 && spots[0].Work == "clerk" && hall == "cw_clerk_first_gift" && hall2 == "cw_done_market_1" && ring == "cw_done_lamps_1"
+        bool people = spots.Count == 9 && spots[0].Work == "clerk" && handed.FirstOrDefault() == "cw_clerk_first_gift" && hall == "cw_done_market_1" && hall2 == "" && ring == "cw_done_lamps_1"
                       && wells == "cw_ask_wells" && CityWorks.TalkOf("wells") == "" && CityWorks.Plaque("lamps").StartsWith("THE LAMP ROWS");
         StoryFlags.ClearPrefix("works.mending");
         CityWorks.Install(); StoryFlags.Set("companion.rhen.recruited"); CompanionRules.Join("rhen", 2);
         WorldState.Set("works.mending.paid", 1500); WorldState.Set("works.mending.build", 1); CityWorks.Dawn();
         people &= said.StartsWith("rhen: ") && StoryFlags.Has("works.mending.seen");
         CompanionRules.Leave("rhen");
-        CompanionTalks.Play = play0; CityWorks.Say = say0; CompanionTalks.Pending.Clear();
+        // with the people standing in a level, talks wait for the player to walk up (no hand-off on arrival)
+        CityWorks.WalkUp = true; people &= CityWorks.OnArrive("veinworks") == "" && CityWorks.TalkOf("clerk") == "";
+        CompanionTalks.Play = play0; CityWorks.Say = say0; CityWorks.WalkUp = walk0; CompanionTalks.Pending.Clear();
         // the ledger page at the hall
         var page = new Remiris.UI.WorksPage(); AddChild(page); await Frames(1);
         page.Open(null);

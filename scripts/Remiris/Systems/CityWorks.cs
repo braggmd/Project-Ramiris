@@ -47,6 +47,9 @@ public static class CityWorks
     public static bool GivenCountsAsWorth = true;
     /// <summary>True when the player stands at the Council Hall (Pause > CITY WORKS shows then).</summary>
     public static Func<bool> AtHall = DefaultAtHall;
+    /// <summary>12/04 v10: true while a level has the clerk and petitioners standing in it (Levels/RegionKitTalkSpots);
+    /// their talks then play when the player walks up to them, and <see cref="OnArrive"/> hands nothing.</summary>
+    public static bool WalkUp;
     /// <summary>Art hook: (parent, work id, stage standing, word ruined / scaffold / restored). Called by <see cref="LookAll"/>
     /// and whenever a work changes. Art's ProxyProps.Work plugs in here.</summary>
     public static Action<Node, string, int, string> Look;
@@ -152,17 +155,21 @@ public static class CityWorks
         Ensure();
         if (ActNow() < OpensAct) return "";
         if (who == "clerk")
-            foreach (var t in new[] { "cw_clerk_patron", "cw_clerk_first_gift", "cw_clerk_intro" }) if (Fresh(t)) return t;
+        {   // the intro is for before the first gift; once given, the clerk's thanks have already played at the hall (Fund)
+            foreach (var t in new[] { "cw_clerk_patron", "cw_clerk_first_gift" }) if (Fresh(t)) return t;
+            return !StoryFlags.Has("works.given") && Fresh("cw_clerk_intro") ? "cw_clerk_intro" : "";
+        }
         var w = Get(who);
         if (w == null) return "";
         for (int n = StageOf(w.Id); n >= 1; n--) { var t = $"cw_done_{w.Id}_{n}"; if (Fresh(t)) return t; }
-        return Fresh("cw_ask_" + w.Id) ? "cw_ask_" + w.Id : "";
+        return Paid(w.Id) == 0 && Fresh("cw_ask_" + w.Id) ? "cw_ask_" + w.Id : "";   // the ask is for a work nobody has given to yet
     }
 
     /// <summary>The player reaches a district: the clerk (at the hall) or a petitioner there hands over their talk, one a visit.</summary>
     public static string OnArrive(string place)
     {
         Ensure();
+        if (WalkUp) return "";
         var who = new List<string>();
         if (place == Hall) who.Add("clerk");
         who.AddRange(Works.Where(w => w.District == place).Select(w => w.Id));

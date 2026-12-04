@@ -1,0 +1,51 @@
+// [DRAFT - Claude] story road meeting as a talk (quests thread 12/04). Built by tools/gen_road_talks.py from data/world/world_content.json; edit the meeting there.
+{
+  "id": "rd_peaks_snowblind",
+  "draft": true,
+  "start": "l0",
+  "nodes": [
+    {
+      "id": "l0",
+      "who": "Narration",
+      "line": "A trapper sits in the lee of a rock with a rag tied over his eyes.",
+      "next": "l1"
+    },
+    {
+      "id": "l1",
+      "who": "Snow-blind trapper",
+      "line": "Snow-blind. Two days. I can hear you're not a bear.",
+      "next": "ask"
+    },
+    {
+      "id": "ask",
+      "who": "Narration",
+      "line": "What do you do?",
+      "options": [
+        {
+          "text": "Lead him down to the ice cutters.",
+          "goto": "r0",
+          "set": [
+            "roadmeet.rd_peaks_snowblind.0"
+          ]
+        },
+        {
+          "text": "Leave him food and the way down.",
+          "goto": "r1",
+          "set": [
+            "roadmeet.rd_peaks_snowblind.1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r0",
+      "who": "Narration",
+      "line": "A slow half day. He talks the whole way, mostly about tracks."
+    },
+    {
+      "id": "r1",
+      "who": "Narration",
+      "line": "He thanks the air a little to your left."
+    }
+  ]
+}
