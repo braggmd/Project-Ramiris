@@ -16,12 +16,14 @@ public static class StaticBatcher
 {
     public sealed class Report
     {
-        public int Shapes, Batches, Skipped, Triangles;
-        public override string ToString() => $"{Shapes} shapes -> {Batches} batches ({Skipped} skipped, {Triangles} triangles)";
+        public int Shapes, Batches, Skipped, Triangles, ArtMeshes;
+        public override string ToString() => $"{Shapes} shapes + {ArtMeshes} art meshes -> {Batches} batches ({Skipped} skipped, {Triangles} triangles)";
     }
 
     /// <summary>CSG shapes whose drawing now lives in a batch.</summary>
     public const string BakedGroup = "batched_csg";
+    /// <summary>Nodes whose still art pieces (MeshInstance3D children) merge into the batches too.</summary>
+    public const string ArtGroup = "batch_art";
     public static Report Last { get; private set; }
 
     public static Report Bake(Node3D root, float cell = Constants.BatchCellSize)
@@ -56,6 +58,38 @@ public static class StaticBatcher
             csg.AddToGroup(BakedGroup);
             rep.Shapes++;
         }
+        // v10 art (12/04): still art pieces under nodes in the ArtGroup (the dressed plaza) merge the same way, per
+        // material and cell, so the Ring's thousand kit pieces cost a few draw calls instead of a thousand.
+        // keyed by vertex format too: a SurfaceTool takes its format from the first mesh it appends, so mixing a piece
+        // with vertex colours (awning stripes) and one without would drop the colours
+        var art = new Dictionary<(Material mat, GeometryInstance3D.ShadowCastingSetting shadow, Vector2I cell, long format), SurfaceTool>();
+        foreach (var host in root.GetTree()?.GetNodesInGroup(ArtGroup) ?? new Godot.Collections.Array<Node>())
+        {
+            if (host is not Node3D h3 || !root.IsAncestorOf(h3)) continue;
+            foreach (var node in h3.FindChildren("*", "MeshInstance3D", true, false))
+            {
+                if (node is not MeshInstance3D mi || mi.Mesh == null || !mi.IsVisibleInTree() || mi.Layers == 0) continue;
+                var xf = inv * mi.GlobalTransform;
+                var c = mi.GlobalPosition;
+                var key2 = new Vector2I(Mathf.FloorToInt(c.X / cell), Mathf.FloorToInt(c.Z / cell));
+                for (int s = 0; s < mi.Mesh.GetSurfaceCount(); s++)
+                {
+                    var mat = mi.MaterialOverride ?? mi.GetActiveMaterial(s) ?? Fallback;
+                    long format = mi.Mesh is ArrayMesh fm ? (long)fm.SurfaceGetFormat(s) & 0xFF : 0;
+                    var key = (mat, mi.CastShadow, key2, format);
+                    if (!art.TryGetValue(key, out var st))
+                    {
+                        st = new SurfaceTool();
+                        st.Begin(Mesh.PrimitiveType.Triangles);
+                        art[key] = st;
+                    }
+                    st.AppendFrom(mi.Mesh, s, xf);
+                    if (mi.Mesh is ArrayMesh am) rep.Triangles += am.SurfaceGetArrayLen(s) / 3;
+                }
+                mi.Visible = false;
+                rep.ArtMeshes++;
+            }
+        }
         var holder = new Node3D { Name = "StaticBatches" };
         root.AddChild(holder);
         int i = 0;
@@ -69,6 +103,12 @@ public static class StaticBatcher
                 Mesh = merged,
                 CastShadow = shadow,
             });
+            rep.Batches++;
+        }
+        foreach (var ((mat, shadow, cellKey, _), st) in art)
+        {
+            st.SetMaterial(mat);
+            holder.AddChild(new MeshInstance3D { Name = $"Art{i++}_{cellKey.X}_{cellKey.Y}", Mesh = st.Commit(), CastShadow = shadow });
             rep.Batches++;
         }
         Last = rep;

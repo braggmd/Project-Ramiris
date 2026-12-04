@@ -10,6 +10,7 @@ public partial class BatchedScene : Node3D
     public StaticBatcher.Report Batch { get; private set; }
     public override void _Ready()
     {
+        Remiris.Art.PlazaDress.Apply(this);   // v10 art: the Ring in the title's look (before the batch, which skips dressed boxes)
         if (Constants.BatchCity) CallDeferred(MethodName.BakeNow);
     }
     void BakeNow()

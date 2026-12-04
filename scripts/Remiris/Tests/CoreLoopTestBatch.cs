@@ -30,6 +30,7 @@ public partial class CoreLoopTest
         AddChild(plaza);
         await Frames(3);
         var rep = (plaza as BatchedScene)?.Batch;
+        var dress = Remiris.Art.PlazaDress.Last;
         int after = Drawables(plaza);
         // Collision stays on the hidden shapes: a ray straight down onto one still lands on it.
         var hidden = plaza.GetTree().GetNodesInGroup(StaticBatcher.BakedGroup).OfType<CsgBox3D>()
@@ -50,6 +51,9 @@ public partial class CoreLoopTest
         Check(fewer && solid,
             "coop speed track: the plaza's still CSG bakes into merged meshes per material and ground cell, cutting drawable instances to under a third, and the hidden shapes still collide",
             $"report={rep} drawables {before} -> {after} solid={solid} (probe {probe})", "coop");
+        bool dressed = !Remiris.Art.ProxyArt.On || (dress.Terraces == 47 && dress.Arches == 47 && dress.Guilds == 5 && dress.Stalls == 9 && rep != null && rep.ArtMeshes > 500);
+        Check(dressed, "v10 art: the Lumen Ring plaza wears the title's kit (terrace houses with arcade bays, guild rooms, market stalls) and the still pieces merge into the batches",
+            $"{dress}; {rep}", "coop");
     }
 
     static void StripPlayers(Node3D plaza)
