@@ -8,7 +8,7 @@
   "quest": "q_main_sc_2_11",
   "order": "before",
   "goal": "Win the fight: Who You House.",
-  "win": "boss_down",
+  "win": "all_down",
   "teaches": "Patience: bait the swing and hit the open side.",
   "ends_on": "Both shield Hulks fall. Korrund walks out.",
   "waves": [
@@ -29,7 +29,6 @@
         {
           "kind": "thrall_hulk_shield",
           "count": 2,
-          "boss": true,
           "chained_to": "korrund"
         }
       ]

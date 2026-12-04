@@ -54,8 +54,7 @@
         },
         {
           "kind": "thrall_hulk",
-          "count": 1,
-          "boss": true
+          "count": 1
         },
         {
           "kind": "paviser",

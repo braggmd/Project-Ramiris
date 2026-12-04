@@ -1664,7 +1664,8 @@ public partial class Campaign : Node3D
             {
                 if (_kid == null || !IsInstanceValid(_kid)) return;
                 var to = _kid.GlobalPosition - en.GlobalPosition; to.Y = 0f;
-                float dmg = en.Kind == EnemyAI.ThrallKind.Hulk ? Constants.CampaignHulkHit : Constants.CampaignThrallHit;
+                float dmg = (en.Kind == EnemyAI.ThrallKind.Hulk ? Constants.CampaignHulkHit : Constants.CampaignThrallHit)
+                            * Remiris.Systems.DifficultyRows.FoeDamageMult(!_kid.ChildMode);   // 12/04 balance sim: thrall blows follow the mode and NG+ like every other foe
                 _kid.TakeHit(dmg, to.Normalized() * 6f + Vector3.Up * 2f, en);
             };
         if (_kid != null) Callable.From(() => { if (IsInstanceValid(e) && IsInstanceValid(_kid)) e.DebugGoTo(_kid.GlobalPosition); }).CallDeferred();
