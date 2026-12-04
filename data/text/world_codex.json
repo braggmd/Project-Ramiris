@@ -808,7 +808,7 @@
     "rumour": "map.w_riders_camp=heard",
     "codex": "map.w_riders_camp>=visited"
    },
-   "draft": "quests thread 12/04; the story thread owns the wording"
+   "draft": "quests thread 12/04; wording checked by the story thread 12/04"
   },
   {
    "id": "w_menders_lab",
@@ -821,7 +821,7 @@
     "rumour": "map.w_menders_lab=heard",
     "codex": "map.w_menders_lab>=visited"
    },
-   "draft": "quests thread 12/04; the story thread owns the wording"
+   "draft": "quests thread 12/04; wording checked by the story thread 12/04"
   },
   {
    "id": "cr_first_lamp",
@@ -834,7 +834,7 @@
     "rumour": "map.cr_first_lamp=heard",
     "codex": "map.cr_first_lamp>=visited"
    },
-   "draft": "quests thread 12/04; the story thread owns the wording"
+   "draft": "quests thread 12/04; wording checked by the story thread 12/04"
   },
   {
    "id": "gr_wolf_track",
@@ -847,20 +847,20 @@
     "rumour": "map.gr_wolf_track=heard",
     "codex": "map.gr_wolf_track>=visited"
    },
-   "draft": "quests thread 12/04; the story thread owns the wording"
+   "draft": "quests thread 12/04; wording checked by the story thread 12/04"
   },
   {
    "id": "ic_toll_house",
    "name": "The empty toll house",
    "kind": "site",
    "region": "ice_range",
-   "codex": "A stone toll house on the road up into the range. The fire is cold, the tools are on their hooks, and nobody is home.",
+   "codex": "A stone toll house on the road up into the range. The fire is cold and the tools hang on their hooks. Nobody is home.",
    "rumour": null,
    "gates": {
     "rumour": "map.ic_toll_house=heard",
     "codex": "map.ic_toll_house>=visited"
    },
-   "draft": "quests thread 12/04; the story thread owns the wording"
+   "draft": "quests thread 12/04; wording checked by the story thread 12/04"
   }
  ],
  "waystones": [

@@ -47,6 +47,14 @@
       ]
     },
     {
+      "id": "fight_sq_region_crowns",
+      "goal": "Walk the survey line to the first lamp.",
+      "done": [
+        "fight:enc_sq_region_crowns"
+      ],
+      "where": "cr_first_lamp"
+    },
+    {
       "id": "s5",
       "goal": "The quarry ledgers show pitch bought under a false name. The name leads to the Chandler's hunt board (priest hunts)",
       "done": [

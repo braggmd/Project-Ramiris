@@ -49,6 +49,14 @@
       ]
     },
     {
+      "id": "fight_sq_region_groves",
+      "goal": "Follow the chime past the wolves.",
+      "done": [
+        "fight:enc_sq_region_groves"
+      ],
+      "where": "gr_wolf_track"
+    },
+    {
       "id": "s5",
       "goal": "Bring the found Shards to the Matron. This step is the Grove Wardens' Errand and opens their Test (faction line)",
       "done": [

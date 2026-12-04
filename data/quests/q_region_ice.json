@@ -47,6 +47,14 @@
       ]
     },
     {
+      "id": "fight_sq_region_ice",
+      "goal": "Find who emptied the toll house.",
+      "done": [
+        "fight:enc_sq_region_ice"
+      ],
+      "where": "ic_toll_house"
+    },
+    {
       "id": "s5",
       "goal": "The old debt. Pay Brannoch's toll from your own goods (good), let the cutters argue it out (neither), or take the cutters' ice and sell it in the city (evil)",
       "done": [
