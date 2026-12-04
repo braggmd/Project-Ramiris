@@ -5,7 +5,9 @@ using Remiris.Tuning;
 
 namespace Remiris.Combat;
 
-/// <summary>S6b local hit-stop. It does not change Engine.time_scale and it does not shake the camera.</summary>
+/// <summary>The one combat hit-stop (v10 clean-up): local, it holds the player's blade, step and camera and leaves the world running.
+/// Melee contact frames come from <see cref="Remiris.Feedback.CombatJuice.ContactFrames"/>; block and parry use BeginKind.
+/// Engine.time_scale is only touched by <see cref="Remiris.Feedback.WorldFreeze"/> for big shared moments.</summary>
 public static class HitStop
 {
     public static float Left { get; private set; }

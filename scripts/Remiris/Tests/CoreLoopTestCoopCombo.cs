@@ -22,15 +22,15 @@ public partial class CoreLoopTest
         var near = EnemyAI.Spawn(_main, "thrall", spot + Vector3.Right * 1.5f, 0f);
         var far = EnemyAI.Spawn(_main, "thrall", spot + Vector3.Right * 9f, 0f);
         await Frames(3); near.Freeze_(true); far.Freeze_(true);
-        int f0 = ComboFeedback.Fired, stops0 = Hitstop.Count, rocked0 = ComboFeedback.FoesRocked;
+        int f0 = ComboFeedback.Fired, stops0 = WorldFreeze.Count, rocked0 = ComboFeedback.FoesRocked;
         float pNear = near.Posture, pFar = far.Posture;
         ComboFeedback.CalledSpot = spot; ComboFeedback.CalledAt = Time.GetTicksMsec() / 1000.0;
         ComboFeedback.Fire("Live water", Polarity.Aqua, Polarity.Electrostatic, spot, P, P);
         await Frames(10);
-        bool fed = ComboFeedback.Fired == f0 + 1 && Hitstop.Count > stops0 && ComboFeedback.FoesRocked == rocked0 + 1
+        bool fed = ComboFeedback.Fired == f0 + 1 && WorldFreeze.Count > stops0 && ComboFeedback.FoesRocked == rocked0 + 1
             && near.Posture > pNear && Mathf.IsEqualApprox(far.Posture, pFar) && ComboFeedback.Answered >= 1;
         Check(fed, "coopcombo A co-op combo lands like a finisher: hit-stop, the SYNC name, and a break-bar blow to foes caught in it; a called spot counts as answered",
-            $"fired={ComboFeedback.Fired - f0} stops={Hitstop.Count - stops0} rocked={ComboFeedback.FoesRocked - rocked0} posture={pNear:0}->{near.Posture:0} far={pFar:0}->{far.Posture:0} answered={ComboFeedback.Answered}", "coopcombo");
+            $"fired={ComboFeedback.Fired - f0} stops={WorldFreeze.Count - stops0} rocked={ComboFeedback.FoesRocked - rocked0} posture={pNear:0}->{near.Posture:0} far={pFar:0}->{far.Posture:0} answered={ComboFeedback.Answered}", "coopcombo");
         near.QueueFree(); far.QueueFree();
 
         // a boss Hulk in co-op: the boss share survives the second player leaving

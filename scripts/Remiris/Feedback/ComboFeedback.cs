@@ -28,7 +28,7 @@ public static class ComboFeedback
         if (tree == null) return;
         Fired++; LastName = name;
         var world = tree.CurrentScene ?? tree.Root;
-        Hitstop.Trigger(tree, Constants.ComboStop);
+        WorldFreeze.Trigger(tree, Constants.ComboStop);
         HitFx.PolarityImpact(world, at, Vector3.Up, setup, false, 1f);
         HitFx.PolarityImpact(world, at + Vector3.Up * 0.4f, Vector3.Up, finish, false, 1f);
         bool answered = CalledSpot is Vector3 c && c.DistanceTo(at) <= Constants.ComboReach && Time.GetTicksMsec() / 1000.0 - CalledAt <= 10.0;

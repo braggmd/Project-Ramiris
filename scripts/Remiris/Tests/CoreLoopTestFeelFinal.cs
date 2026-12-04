@@ -43,17 +43,16 @@ public partial class CoreLoopTest
             await Frames(30);
             int steps = WeaponMovesets.For(P.Combat.Weapon).Length;
             var landed = new HashSet<int>(); double t = 0, first = -1, stop = 0; float hp0 = foe.Health.Current, post = 0f;
-            int hs0 = Remiris.Feedback.Hitstop.Count;
             void OnHit(Node target, float dmg, Vector3 point, Vector3 dir) { if (first < 0) first = t; landed.Add(P.Combat.ComboStep); post += P.Combat.LastHitPosture; }
             P.Combat.OnHitDetail += OnHit;
             int started = 0, lastSw = P.Combat.SwingsStarted;
             for (int f = 0; f < 60 * 4; f++)
             {
                 if (started < steps && P.Combat.TryAttack()) started++;
-                int hc = Remiris.Feedback.Hitstop.Count;
+                int hc = P.Feedback.ContactStops;
                 await Frame();
                 t += 1.0 / 60.0;
-                if (Remiris.Feedback.Hitstop.Count != hc) stop += Remiris.Feedback.Hitstop.LastDuration;
+                if (P.Feedback.ContactStops != hc) stop += Remiris.Feedback.CombatJuice.LastStop;
                 if (foe.PostureBroken) foe.AddPosture(-9999f, null);
                 if (started >= steps && P.Combat.Phase == CombatPhase.Idle) break;
             }

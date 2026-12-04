@@ -94,7 +94,7 @@ public static class CombatAssists
         if (!SlowOnPerilous || from == null || !from.IsInsideTree() || Engine.TimeScale < 0.99) return;
         Slows++;
         // rides the hit-stop clock (real time, ignores the time scale), so the player's time-scale guard leaves it be
-        Remiris.Feedback.Hitstop.Trigger(from.GetTree(), Constants.AssistPerilSlowSeconds, Constants.AssistPerilSlow);
+        Remiris.Feedback.WorldFreeze.Trigger(from.GetTree(), Constants.AssistPerilSlowSeconds, Constants.AssistPerilSlow);
     }
 
     public static void ResetDefaults()

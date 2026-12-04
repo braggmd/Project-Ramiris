@@ -26,11 +26,7 @@ public static class FeedbackCatalog
     public const float HeavyHitDamage = 28f;
     // v9 feel pass (art thread's Player Moves Kit: 2 to 3 frames of hit-stop per contact): heavy hits stop 3 frames,
     // a big blunt blow up to 4; light contacts get the local 2-frame stop (Combat/CombatFeel.cs HitStop) and no time-scale stop.
-    public const float HitstopBase = 3f / 60f;     // s of near-freeze at the threshold (v5.7: 0.06)
-    public const float HitstopPerDamage = 0.0005f; // extra s per point above the threshold (v5.7: 0.0015)
-    public const float HitstopMax = 4f / 60f;      // (v5.7: 0.10)
-    public const float HitstopBluntBonus = 1f / 60f;
-    public const float HitstopTimeScale = 0.05f;
+    public const float WorldFreezeTimeScale = 0.05f;
 
     /// <summary>Cast trauma: base + charge term, per polarity weight.</summary>
     public const float CastTraumaBase = 0.05f, CastTraumaCharge = 0.15f;
@@ -81,10 +77,4 @@ public static class FeedbackCatalog
     public static float MeleeTraumaFor(WeaponClass c, float damage) =>
         Mathf.Min(1f, MeleeTrauma[c] * damage / ReferenceDamage);
 
-    public static float HitstopFor(WeaponClass c, float damage)
-    {
-        if (damage < HeavyHitDamage) return 0f;
-        float t = HitstopBase + HitstopPerDamage * (damage - HeavyHitDamage) + (c == WeaponClass.Blunt ? HitstopBluntBonus : 0f);
-        return Mathf.Min(HitstopMax, t);
-    }
 }

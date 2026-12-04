@@ -1563,12 +1563,12 @@ public partial class CoreLoopTest : Node
         await Place(new Vector3(0, 0.05f, -1.55f), 0f, 15);
         await Frames(25);
         P.Stamina.Refill();
-        int hs0 = Hitstop.Count, n0 = DamageNumber.Spawned, fx0 = HitFx.Count;
+        int hs0 = P.Feedback.ContactStops, n0 = DamageNumber.Spawned, fx0 = HitFx.Count;
         float hp0 = dummy.Health.Current;
         await Tap(InputActions.Attack);
         float trauma = 0f; bool stop = false;
-        for (int i = 0; i < 90; i++) { await Frames(1); trauma = Mathf.Max(trauma, P.Cam.LastTraumaAdded); stop |= Hitstop.Active || Engine.TimeScale < 0.99; }
-        return (hp0 - dummy.Health.Current, P.Cam.LastTraumaAdded, HitFx.Count > fx0 ? HitFx.LastKind : "", Hitstop.Count > hs0 || stop, DamageNumber.Spawned - n0);
+        for (int i = 0; i < 90; i++) { await Frames(1); trauma = Mathf.Max(trauma, P.Cam.LastTraumaAdded); stop |= Remiris.Combat.HitStop.Left > 0f; }
+        return (hp0 - dummy.Health.Current, P.Cam.LastTraumaAdded, HitFx.Count > fx0 ? HitFx.LastKind : "", P.Feedback.ContactStops > hs0 && stop, DamageNumber.Spawned - n0);
     }
 
     async Task FeedbackTests()
@@ -1593,9 +1593,9 @@ public partial class CoreLoopTest : Node
         int blunt0 = AudioHooks.Count("hit_blunt"), heavy0 = AudioHooks.Count("hit_heavy"), swing0 = AudioHooks.Count("swing"), flash0 = dummy.FlashCount;
         var maul = await SwingAt(dummy, ItemDatabase.IronMaul, true);   // v5.7 Tight light: 32 x 1.0 = 32
         Check(maul.kind == "blunt" && maul.stop && Near(maul.dmg, 32f, 0.01f) && maul.nums == 1 && DamageNumber.LastText == "32" && DamageNumber.LastHeavy
-              && dummy.FlashCount == flash0 + 1 && Near(Hitstop.LastDuration, FeedbackCatalog.HitstopFor(WeaponClass.Blunt, 32f), 0.001f) && Mathf.Abs(Engine.TimeScale - 1.0) < 1e-6,
-            "Heavy maul hit: blunt dust sparks, hitstop (then time scale back to 1), heavy damage number '32' (Tight maul light), dummy hit flash",
-            $"kind={maul.kind} dmg={maul.dmg} hitstop={Hitstop.LastDuration:0.000}s number='{DamageNumber.LastText}' heavy={DamageNumber.LastHeavy} flashes+{dummy.FlashCount - flash0} timeScale={Engine.TimeScale}");
+              && dummy.FlashCount == flash0 + 1 && Near(CombatJuice.LastStop, CombatJuice.ContactFrames(WeaponClass.Blunt, true, false, null) / 60f, 0.001f) && Mathf.Abs(Engine.TimeScale - 1.0) < 1e-6,
+            "Heavy maul hit: blunt dust sparks, a local contact stop (time scale stays 1), heavy damage number '32' (Tight maul light), dummy hit flash",
+            $"kind={maul.kind} dmg={maul.dmg} stop={CombatJuice.LastStop * 60f:0} frames number='{DamageNumber.LastText}' heavy={DamageNumber.LastHeavy} flashes+{dummy.FlashCount - flash0} timeScale={Engine.TimeScale}");
         Check(AudioHooks.Count("hit_blunt") == blunt0 + 1 && AudioHooks.Count("hit_heavy") == heavy0 + 1 && AudioHooks.Count("swing") == swing0 + 1,
             "Audio hooks fire for swing, hit_blunt and the heavy layer", $"swing+{AudioHooks.Count("swing") - swing0} blunt+{AudioHooks.Count("hit_blunt") - blunt0} heavy+{AudioHooks.Count("hit_heavy") - heavy0}");
 
@@ -1671,7 +1671,7 @@ public partial class CoreLoopTest : Node
 
         P.Inventory.LoadDebugKit();
         P.Caster.Select(Polarity.Kinetic);
-        Hitstop.Reset();
+        WorldFreeze.Reset();
 
         await V52YardTests();
         await PlazaTests();

@@ -132,7 +132,7 @@ public partial class SceneSwitcher : Node
     {
         LastRequested = path;
         GetTree().Paused = false;
-        Remiris.Feedback.Hitstop.Reset();
+        Remiris.Feedback.WorldFreeze.Reset();
         Remiris.Debugging.SessionLog.Scene(path);
         if (DryRun) return;
         GetTree().ChangeSceneToFile(path);

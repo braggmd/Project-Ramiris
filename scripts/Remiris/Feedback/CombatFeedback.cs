@@ -8,7 +8,7 @@ namespace Remiris.Feedback;
 
 /// <summary>
 /// Wires gameplay events to feedback: hit sparks per weapon class, polarity impact sparks, camera trauma scaled to hit
-/// weight / cast, hitstop on heavy hits, audio hooks. Damage numbers + hit flash live on the dummy (any damage source).
+/// weight / cast, a local contact stop on every hit (CombatJuice), audio hooks. Damage numbers + hit flash live on the dummy (any damage source).
 /// The overload vignette is drawn by the HUD (UI/OverloadVignette). Numbers in FeedbackCatalog (PROTOTYPE).
 /// </summary>
 public partial class CombatFeedback : Node
@@ -45,8 +45,6 @@ public partial class CombatFeedback : Node
         _p.Cam.AddTrauma(FeedbackCatalog.MeleeTraumaFor(cls, dmg));
         AudioHooks.Play(AudioCatalog.HitId(cls), point);
         if (heavy) AudioHooks.Play("hit_heavy");
-        LastHitstop = FeedbackCatalog.HitstopFor(cls, dmg);
-        if (_p.Combat.LastHitWasFinisher) LastHitstop = Mathf.Max(LastHitstop, FeedbackCatalog.HitstopBase);
         bool fin = _p.Combat.LastHitWasFinisher;
         if (_p.Combat.CurrentWeave is Polarity wp)
         {   // feel polish: the weave's element at the blade, hotter (fire) or brighter (Volt) the further into the string
@@ -55,8 +53,8 @@ public partial class CombatFeedback : Node
             CombatJuice.WeaveImpact(World, point, dir, wp, t);
             CombatJuice.Rumble(_p, "weave");
         }
-        if (LastHitstop > 0f) Hitstop.Trigger(GetTree(), LastHitstop);
-        CombatJuice.Contact(GetTree(), cls, heavy, fin, _p.Combat.CurrentWeave);   // feel polish: contact stop per weapon class and weave element
+        CombatJuice.Contact(GetTree(), cls, heavy, fin, _p.Combat.CurrentWeave);   // the one hit-stop for melee: a local contact stop per weapon class, weight and weave (v10 clean-up: no world freeze on top)
+        LastHitstop = CombatJuice.LastStop;
         CombatJuice.Rumble(_p, fin ? "finisher" : heavy ? "heavy" : "hit_" + cls.ToString().ToLowerInvariant());
         if (fin) _p.Cam.FinisherPunch();
         if ((target as Remiris.AI.EnemyAI ?? target?.GetParentOrNull<Remiris.AI.EnemyAI>()) is { PostureBroken: true } broke && broke.GetInstanceId() != _lastBroken)

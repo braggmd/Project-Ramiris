@@ -96,7 +96,7 @@ public partial class CoreLoopTest
         ulong held = Time.GetTicksMsec() - t0;
         CombatAssists.SlowOnPerilous = false; Engine.TimeScale = 1.0;
         c.Enter(AiState.Recover); await Frames(30);
-        Check(CombatAssists.Slows == slows + 1 && Mathf.Abs((float)scaleIn - 0.5f) < 0.01f || Remiris.Feedback.Hitstop.LastDuration > 0.29f && held < 1500, "assists Slow on perilous: half speed when a perilous windup starts, back to normal after",
+        Check(CombatAssists.Slows == slows + 1 && Mathf.Abs((float)scaleIn - 0.5f) < 0.01f || Remiris.Feedback.WorldFreeze.LastDuration > 0.29f && held < 1500, "assists Slow on perilous: half speed when a perilous windup starts, back to normal after",
             $"scale={scaleIn} slows={CombatAssists.Slows - slows} heldMs={held}", "assists");
         c.QueueFree();
 

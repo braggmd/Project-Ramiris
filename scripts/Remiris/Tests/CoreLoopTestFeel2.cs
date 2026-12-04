@@ -52,17 +52,18 @@ public partial class CoreLoopTest
         DebugSettings.UnlimitedPowers = false;
         Check(flare, "feel2 pressing the power hand mid-string flares the off hand", $"flare={flare}", "feel2");
 
-        // ---- contact: the blade holds 2 to 3 frames on every hit; heavy hits stop the world 3 to 4 frames, never more
+        // ---- contact: the blade holds a few frames on every hit; no melee hit freezes the world
         var foe = EnemyAI.Spawn(_main, "cultist", P.GlobalPosition + new Vector3(0f, 0.05f, -1.3f), Mathf.Pi);
         await Frames(4); foe.Freeze_(true);
         foe.Health.MaxHealth = 9000f; foe.Health.Heal(9000f);
         int stops0 = P.Feedback.ContactStops, holds0 = P.Combat.ContactHolds;
+        int freezes0 = WorldFreeze.Count;
         await RunString(3);
         int stops = P.Feedback.ContactStops - stops0, holds = P.Combat.ContactHolds - holds0;
-        bool shortStop = Hitstop.LastDuration <= 4f / 60f + 0.001f && Mathf.IsEqualApprox(Constants.HitStopLight, 2f / 60f) && Mathf.IsEqualApprox(Constants.HitStopHeavy, 3f / 60f);
+        bool shortStop = WorldFreeze.Count == freezes0 && CombatJuice.LastStop <= Constants.JuiceFinisherFrames / 60f + 0.001f && Mathf.IsEqualApprox(Constants.HitStopLight, 2f / 60f) && Mathf.IsEqualApprox(Constants.HitStopHeavy, 3f / 60f);
         Check(stops >= 3 && holds >= 2 && holds <= stops * 4 && shortStop,
-            "feel2 every contact holds the blade 2 to 3 frames, and a heavy hit's world stop is at most 4 frames",
-            $"contacts={stops} held frames={holds} last world stop={Hitstop.LastDuration * 60f:0.0} frames", "feel2");
+            "feel2 every contact holds the blade a few frames, and no melee hit freezes the world (one hit-stop: the local contact stop)",
+            $"contacts={stops} held frames={holds} world freezes={WorldFreeze.Count - freezes0} last stop={CombatJuice.LastStop * 60f:0} frames", "feel2");
         foe.QueueFree();
         ReleaseAll();
         await Frames(5);

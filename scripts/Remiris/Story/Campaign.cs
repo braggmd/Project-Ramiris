@@ -1772,7 +1772,7 @@ public partial class Campaign : Node3D
             b.Enemy.BossSpeed = Mathf.Pow(Constants.BossPhaseSpeed, want);
             if (want == 2 && StoryDraft.PriestPowers.TryGetValue(b.Key, out var pw2)) EnemyCaster.Attach(b.Enemy, pw2.Hurt);
             Remiris.Audio.AudioHooks.Play("boss_phase");
-            Remiris.Feedback.Hitstop.Trigger(GetTree(), 0.18f);
+            Remiris.Feedback.WorldFreeze.Trigger(GetTree(), 0.18f);
             _kid?.Cam?.AddTrauma(0.5f);
             if (StoryDraft.HasBark(b.Key)) { var bark = StoryDraft.Bark(b.Key); Ui.Subtitle(want == 1 ? bark.Item1 : bark.Item2); }
             var at = b.Enemy.GlobalPosition;
