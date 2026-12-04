@@ -1184,6 +1184,7 @@ public static class Constants
     public const float BrinejawShockStun = 1.6f;          // PROTOTYPE s Volt drops it
     public const float CultistParryReel = 1.6f;           // PROTOTYPE x stagger on a parried Cultist
     public const float TellArtFit = 1.12f;   // PROTOTYPE the ring texture's ring sits a little inside its square: the plane is this much wider than the reach
+    public const float SmithPoisonDps = 4f, SmithPoisonSeconds = 5f;   // PROTOTYPE smith work poison_on_hit: a slow poison on an unwarded foe
     public const float EncounterBossHealthHeavy = 1.5f;   // PROTOTYPE a heavy body (Hulk, Warden) standing as a fight's boss (quests balance sim 12/04)
     public const float EncounterBossHealth = 2.5f, EncounterBossSize = 1.35f;   // PROTOTYPE a plain body standing as a fight's boss (bounty nest mothers)
     public const float SkirlerRoofCheck = 8f;             // PROTOTYPE m a roof this close overhead stops the rake and dive

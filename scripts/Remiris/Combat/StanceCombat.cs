@@ -30,7 +30,7 @@ public partial class StanceCombat : Node
         if (w != Weapon) { CancelMaulCharge(); _maulBuffered = false; _lastMaulWasLight = false; _sinceMaulStrike = 99f; }
         Weapon = w;
         if (w == null) { BaseDamage = Constants.UnarmedDamage; SwingTimeMult = 0.8f; ReachMult = 0.6f; WeaponName = "Unarmed (PROTOTYPE stats)"; return; }
-        BaseDamage = w.Damage * Remiris.Systems.Smith.DamageMult(w.Id); SwingTimeMult = w.SwingTimeMult; ReachMult = w.ReachMult;   // the smith's grade (Oriid card 12/03)
+        BaseDamage = w.Damage * Remiris.Systems.Smith.DamageMult(w.Id); SwingTimeMult = w.SwingTimeMult * (1f - SmithHooks.Of(w, "swing"));   // smith work: a lighter balance ReachMult = w.ReachMult;   // the smith's grade (Oriid card 12/03)
         WeaponName = $"{w.Name} ({w.Class}, PROTOTYPE stats)";
     }
 
@@ -269,18 +269,23 @@ public partial class StanceCombat : Node
             bool back = IsBackstab(n);
             float broken = Remiris.AI.EnemyAI.BrokenDamageMult(n, CurrentStep.Finisher || CurrentMaulSwing == MaulSwing.Heavy);
             float dmg = BaseDamage * _swingProfile.DamageMult * _swingDmgMult * Efficiency * (ExtraDamageMult?.Invoke() ?? 1f) * (back ? WeaponMovesets.BackstabMult : 1f) * broken
-                * (CurrentWeave == Polarity.Thermal ? (Remiris.World.StatusHost.FindOn(n)?.FireDamageScale ?? 1f) : 1f);   // a Flame arc does half on a wet or steaming foe (elements thread)
+                * (CurrentWeave == Polarity.Thermal ? (Remiris.World.StatusHost.FindOn(n)?.FireDamageScale ?? 1f) : 1f)   // a Flame arc does half on a wet or steaming foe (elements thread)
+                * SmithMult(n);   // smith works: wet_bonus, finisher
             if (CurrentMaulSwing != MaulSwing.None) LastMaulHitDamage = dmg;
             float applied = hp.Damage(dmg, _owner);
             LastHitBackstab = back; if (back) Backstabs++;
             LastHitWasFinisher = CurrentStep.Finisher || CurrentMaulSwing == MaulSwing.Heavy;
             if (CurrentStep.Finisher) { FinishersLanded++; if (_owner is Remiris.Player.PlayerController) { Remiris.Audio.MusicLayers.Cue("finisher"); Remiris.Systems.Achievements.Note("finisher_landed"); } }   // v9 audio: downbeat slam; 12/04 fight record (RunStats)
             if (broken > 1f) BrokenHits++;
-            LastHitPosture = SwingPosture() * (back ? WeaponMovesets.BackstabMult : 1f);
+            LastHitPosture = SwingPosture() * (back ? WeaponMovesets.BackstabMult : 1f) * (1f + SmithHooks.Of(Weapon, "posture"));
+            float poison = SmithHooks.Of(Weapon, "poison_on_hit");
+            if (poison > 0f && !hp.IsDead && GD.Randf() < poison && SmithHooks.Poison(n, _owner)) SmithPoisons++;
             Remiris.AI.EnemyAI.TakePosture(n, LastHitPosture, _owner, LastHitWasFinisher, fwd * _stepPush);
             if (CurrentWeave is Polarity woven)
             {
                 WeaveHits++; float heal = WeaveArts.Apply(woven, n, _owner); if (heal > 0f) WeaveHeal?.Invoke(heal);
+                if (woven == Polarity.Thermal && SmithHooks.Of(Weapon, "pyre_long") is var pl && pl > 0f && Remiris.World.StatusHost.FindOn(n) is { } sh
+                    && sh.Active.TryGetValue(Remiris.World.StatusIds.Burn, out var burn) && !burn.Permanent) burn.Remaining *= 1f + pl;   // smith work: the burn lasts longer
                 if (_owner is Remiris.Player.PlayerController)   // v9 round 5: achievement.weave.<power>, achievement.finisher_weave
                 {
                     Remiris.Systems.Achievements.Note("weave." + Elements.Table[woven].DisplayName.ToLowerInvariant());
@@ -296,6 +301,17 @@ public partial class StanceCombat : Node
             var tgt = n is Node3D n3 ? n3.GlobalPosition + Vector3.Up * 1.1f : center;
             OnHitDetail?.Invoke(n, applied, tgt - fwd * 0.3f, fwd);
         }
+    }
+
+    public int SmithPoisons { get; private set; }
+    public float DebugSmithMult(Node n) => SmithMult(n);
+    float SmithMult(Node n)
+    {
+        if (Weapon == null) return 1f;
+        float m = 1f;
+        if (CurrentStep.Finisher) m *= 1f + SmithHooks.Of(Weapon, "finisher");
+        if (Remiris.World.StatusHost.FindOn(n)?.Has(Remiris.World.StatusIds.Wet) == true) m *= 1f + SmithHooks.Of(Weapon, "wet_bonus");
+        return m;
     }
 
     void PoseWeapon(float arc, bool swinging)

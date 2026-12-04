@@ -53,7 +53,7 @@ public partial class PlayerAfflictions : Node
     {
         if (_p == null || _p.Health.IsDead) return;
         VenomStacks = Mathf.Min(Constants.BinderVenomMaxStacks, VenomStacks + stacks);
-        VenomT = Constants.BinderVenomSeconds;
+        VenomT = Constants.BinderVenomSeconds * (1f - Remiris.Combat.SmithHooks.WornOf(_p, "venom_short"));
         Landed++; Last = "Venom";
         _p.Post(VenomStacks >= Constants.BinderVenomMaxStacks ? "VENOM x3: slowed" : $"VENOM x{VenomStacks}");
         Apply();
@@ -90,6 +90,7 @@ public partial class PlayerAfflictions : Node
         var away = _p.GlobalPosition - from; away.Y = 0f;
         away = away.LengthSquared() < 0.01f ? Vector3.Back : away.Normalized();
         float guard = _p.IsBlocking ? Constants.FoeCastGuardMult : 1f;   // a raised guard shortens every mark
+        strength *= 1f - Remiris.Combat.SmithHooks.WornOf(_p, "cast_guard");   // smith work: armour against casts
         Landed++; Last = Elements.Name(power);
         switch (power)
         {
@@ -101,7 +102,7 @@ public partial class PlayerAfflictions : Node
                 break;
             case Polarity.Kinetic:
                 _p.TakeHit(Constants.FoeFrostDamage * strength, away * 1.5f, source);
-                ChillT = Constants.FoeChillTime * guard * (Wet ? Constants.FoeWetChillMult : 1f);
+                ChillT = Constants.FoeChillTime * guard * (Wet ? Constants.FoeWetChillMult : 1f) * (1f - Remiris.Combat.SmithHooks.WornOf(_p, "chill_resist"));
                 BurnT = 0f;
                 _p.Post(Wet ? "FROZEN STIFF: you were wet" : "CHILLED: you are slowed");
                 break;
@@ -178,7 +179,7 @@ public partial class PlayerController
     /// when something says so: today a foe's Thrum cast, later enemy posture attacks.</summary>
     public void BreakGuard(float seconds = -1f)
     {
-        GuardBrokenT = Mathf.Max(GuardBrokenT, seconds > 0f ? seconds : LiveTuning.Get("combat.guard_break_stun", Constants.GuardBreakStun));
+        GuardBrokenT = Mathf.Max(GuardBrokenT, (seconds > 0f ? seconds : LiveTuning.Get("combat.guard_break_stun", Constants.GuardBreakStun)) * (1f - Remiris.Combat.SmithHooks.WornOf(this, "guard_break_resist")));
         IsBlocking = false; GuardBreaks++;
         Remiris.Story.CombatBarks.Companion("player_broken");   // v9 combat voice
         Post("GUARD BROKEN");
