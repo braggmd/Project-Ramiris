@@ -86,19 +86,19 @@ public partial class CoreLoopTest
 
         // 5. the Azure Expanse's charged fauna (art 12/04): koi, reef warden, drake, sky whale, siren and behemoth have their own
         // bodies with every pose word, and their own moves: the warden's Aqua calm and slam, the drake's dive, the siren's song, the behemoth's maw and lures
-        var sea = new[] { "luminous_koi", "reef_warden", "azure_drake", "sky_whale", "abyssal_siren", "trench_behemoth" };
+        var sea = new[] { "luminous_koi", "reef_warden", "azure_drake", "sky_whale", "abyssal_siren", "trench_behemoth", "veil_phantom", "barnacle_hulk" };
         var sbad = new List<string>();
         foreach (var id in sea)
         {
             if (LivingBodies.WildRow(id) is not { } row) { sbad.Add(id + ": no row"); continue; }
             foreach (var w in new[] { "idle", "walk", "graze", "run", "fly", "lie", "hunker", "stun", "slip", "swim", "hurt", "fall" })
-                if (!(w == "fly" && id == "reef_warden") && (!row.TryGetProperty(w, out var cl) || CombatAnim.Get(cl.GetString()) == null)) sbad.Add($"{id}.{w}");   // the warden walks the reef: no fly
+                if (!(w == "fly" && id is "reef_warden" or "barnacle_hulk") && (!row.TryGetProperty(w, out var cl) || CombatAnim.Get(cl.GetString()) == null)) sbad.Add($"{id}.{w}");   // the warden walks the reef: no fly
         }
-        foreach (var (id, w) in new[] { ("reef_warden", "calm"), ("reef_warden", "slam"), ("azure_drake", "attack"), ("abyssal_siren", "sing"), ("abyssal_siren", "attack"), ("trench_behemoth", "attack"), ("trench_behemoth", "lure") })
+        foreach (var (id, w) in new[] { ("reef_warden", "calm"), ("reef_warden", "slam"), ("azure_drake", "attack"), ("abyssal_siren", "sing"), ("abyssal_siren", "attack"), ("trench_behemoth", "attack"), ("trench_behemoth", "lure"), ("veil_phantom", "attack"), ("veil_phantom", "ward"), ("barnacle_hulk", "dormant"), ("barnacle_hulk", "wake"), ("barnacle_hulk", "guard"), ("barnacle_hulk", "attack") })
             if (LivingBodies.WildRow(id) is not { } r2 || !r2.TryGetProperty(w, out var c2) || CombatAnim.Get(c2.GetString()) == null) sbad.Add($"{id}.{w}");
         var dl = ProxyArt.FoeLook("wl_bison", "eco:azure_drake");
         bool dive = CombatAnim.Get("WL_azure_drake_attack") is { } dv && dv.Hit > 1f && dv.GlintStart > 0f;
-        Check(sbad.Count == 0 && dl?.file == "wl_azure_drake_anims.glb" && dive, "livingbodies the Azure Expanse's charged fauna (koi, reef warden, azure drake, sky whale, abyssal siren, trench behemoth) have their own bodies with every pose word, and their own moves: the warden's calm and slam, the drake's dive, the siren's song, the behemoth's maw and lures",
+        Check(sbad.Count == 0 && dl?.file == "wl_azure_drake_anims.glb" && dive, "livingbodies all eight of the Azure Expanse's charged fauna (koi, reef warden, azure drake, sky whale, abyssal siren, trench behemoth, veil phantom, barnacle hulk) have their own bodies with every pose word, and their own moves: the warden's calm and slam, the drake's dive, the siren's song, the behemoth's maw and lures, the phantom's wrap and ward, the hulk's rock sleep, waking and guard",
             $"bad=[{string.Join("; ", sbad.Take(8))}] drake={dl?.file} dive={dive}", tag);
         ReleaseAll();
     }

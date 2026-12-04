@@ -6970,6 +6970,345 @@
      "note": "The three lures pulse; the body goes still."
     }
    ]
+  },
+  "wl_veil_phantom": {
+   "file": "anim/wl_veil_phantom_anims.glb",
+   "kind": "wildlife",
+   "tris": 1076,
+   "bytes": 168864,
+   "materials": [
+    "toon_cc8c4b8",
+    "toon_ca8aca8",
+    "toon_ce0dccc",
+    "toon_cffe296_glow",
+    "toon_c0e0c10",
+    "toon_cb8b8b0",
+    "toon_c9aa0a0"
+   ],
+   "clips": [
+    {
+     "clip": "WL_veil_phantom_idle",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Hanging in the water (or sky), fins sculling."
+    },
+    {
+     "clip": "WL_veil_phantom_swim",
+     "seconds": 1.2,
+     "frames": 72,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Cruising; drive the root from the speed."
+    },
+    {
+     "clip": "WL_veil_phantom_run",
+     "seconds": 0.5,
+     "frames": 30,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Bolting away (flee)."
+    },
+    {
+     "clip": "WL_veil_phantom_graze",
+     "seconds": 2.6,
+     "frames": 156,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Nosing at the bottom (or the clouds), mouth working."
+    },
+    {
+     "clip": "WL_veil_phantom_lie",
+     "seconds": 4.0,
+     "frames": 240,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Resting still at night, fins folded."
+    },
+    {
+     "clip": "WL_veil_phantom_hunker",
+     "seconds": 2.0,
+     "frames": 120,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Curled and tucked against a storm."
+    },
+    {
+     "clip": "WL_veil_phantom_stun",
+     "seconds": 0.18,
+     "frames": 11,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Shocked: fins flared, the body shuddering."
+    },
+    {
+     "clip": "WL_veil_phantom_hurt",
+     "seconds": 0.6,
+     "frames": 36,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_veil_phantom_fall",
+     "seconds": 2.0,
+     "frames": 120,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "down",
+       0.8
+      ]
+     ],
+     "note": "Rolls belly-up and sinks (or drifts down). No blood."
+    },
+    {
+     "clip": "WL_veil_phantom_attack",
+     "seconds": 2.4,
+     "frames": 144,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "glint_start",
+       0.6
+      ],
+      [
+       "hit",
+       1.0
+      ]
+     ],
+     "note": "Spreads its wings, then drops on you and wraps them shut (a perilous grab: dodge out)."
+    },
+    {
+     "clip": "WL_veil_phantom_ward",
+     "seconds": 2.0,
+     "frames": 120,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [
+      [
+       "ward_pulse",
+       1.0
+      ]
+     ],
+     "note": "The Dawnlight core pulses; its ward never changes."
+    }
+   ]
+  },
+  "wl_barnacle_hulk": {
+   "file": "anim/wl_barnacle_hulk_anims.glb",
+   "kind": "wildlife",
+   "tris": 1676,
+   "bytes": 238164,
+   "materials": [
+    "toon_c6a3a38",
+    "toon_c4a2a2a",
+    "toon_c5a5650",
+    "toon_c4a4642",
+    "toon_cc8c0b0",
+    "toon_c7a4a48",
+    "toon_cd8c060_glow",
+    "toon_c5e5248",
+    "toon_c3a3230"
+   ],
+   "clips": [
+    {
+     "clip": "WL_barnacle_hulk_idle",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_barnacle_hulk_graze",
+     "seconds": 3.2,
+     "frames": 192,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_barnacle_hulk_walk",
+     "seconds": 0.9,
+     "frames": 54,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "One stride 0.9 s; drive the root from the walk speed."
+    },
+    {
+     "clip": "WL_barnacle_hulk_run",
+     "seconds": 0.4,
+     "frames": 24,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Gallop cycle 0.4 s."
+    },
+    {
+     "clip": "WL_barnacle_hulk_hurt",
+     "seconds": 0.6,
+     "frames": 36,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_barnacle_hulk_stun",
+     "seconds": 0.18,
+     "frames": 11,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Shocked: legs locked stiff, shaking."
+    },
+    {
+     "clip": "WL_barnacle_hulk_slip",
+     "seconds": 1.0,
+     "frames": 60,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Legs splayed on ice, scrambling."
+    },
+    {
+     "clip": "WL_barnacle_hulk_swim",
+     "seconds": 0.8,
+     "frames": 48,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Paddling with the head up (the body sits in the water; Flounder)."
+    },
+    {
+     "clip": "WL_barnacle_hulk_fall",
+     "seconds": 1.5,
+     "frames": 90,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "down",
+       0.5
+      ]
+     ],
+     "note": "Falls on its side. Calcification (fresh, calcifying, stone) is a material swap after this; no blood."
+    },
+    {
+     "clip": "WL_barnacle_hulk_dormant",
+     "seconds": 4.0,
+     "frames": 240,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "A rock: legs, claws and stalks drawn in. Lie and hunker play this."
+    },
+    {
+     "clip": "WL_barnacle_hulk_lie",
+     "seconds": 4.0,
+     "frames": 240,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_barnacle_hulk_hunker",
+     "seconds": 4.0,
+     "frames": 240,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_barnacle_hulk_wake",
+     "seconds": 1.2,
+     "frames": 72,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "woke",
+       0.25
+      ]
+     ],
+     "note": "Struck, it heaves up out of the rock and spreads its claws."
+    },
+    {
+     "clip": "WL_barnacle_hulk_attack",
+     "seconds": 1.5,
+     "frames": 90,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "glint_start",
+       0.45
+      ],
+      [
+       "hit",
+       0.8
+      ]
+     ],
+     "note": "Raises both claws and hammers them down (an ordinary tell)."
+    },
+    {
+     "clip": "WL_barnacle_hulk_guard",
+     "seconds": 1.5,
+     "frames": 90,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "shell_up",
+       0.2
+      ]
+     ],
+     "note": "Claws over its face, shell to you: blades glance off. Go round, or turn it over."
+    }
+   ]
   }
  },
  "rules": "Same as clips.json. Marks: CP_<id>_mark clips carry mark_<name> events (opened_up, charged, rattled, wet, held); tandem cues open a 0.8 s window. Puppet threads stay vertical (rotation tracks on thread_<Bone>); a cut thread scales to nothing."
