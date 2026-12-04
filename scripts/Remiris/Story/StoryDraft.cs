@@ -155,6 +155,36 @@ public static class StoryDraft
         "\"Every light you carry was taken from someone.\"",
     };
 
+    /// <summary>[DRAFT - Claude] A cultist who spots the player (or finds a body) shouts it to the others (AI/Squads.cs).
+    /// Short, practical, a little afraid.</summary>
+    public static readonly string[] CultCallouts =
+    {
+        "\"There! Here!\"",
+        "\"Lamp-bearer! On me!\"",
+        "\"Brothers, it's here!\"",
+        "\"Over here, quick!\"",
+        "\"One of ours is down!\"",
+    };
+
+    /// <summary>[DRAFT - Claude] A Warden's call to its pack when it finds prey: a howl, then a word. Wardens despise
+    /// humans and say little (Warden_rivals_v1).</summary>
+    public static readonly string[] WardenCallouts =
+    {
+        "(a long howl) \"Prey.\"",
+        "(a howl) \"To me. Face it.\"",
+        "(a low call) \"Soft thing. There.\"",
+    };
+
+    /// <summary>[DRAFT - Claude] What frightened townsfolk cry as they run (Levels/RegionKitPanic.cs).</summary>
+    public static readonly string[] PanicCries =
+    {
+        "\"Fire! Fire!\"",
+        "\"Run! They're here!\"",
+        "\"Get inside!\"",
+        "\"Lamps keep us!\"",
+        "\"Someone call the Guard!\"",
+    };
+
     /// <summary>[DRAFT - Claude] Hint ladder step 2, the companion line: a voice near the stuck player. {goal} is the
     /// goal's own label. During the Festival the child has no companion, so these are voices from the crowd.</summary>
     public static readonly string[] HintVoices =

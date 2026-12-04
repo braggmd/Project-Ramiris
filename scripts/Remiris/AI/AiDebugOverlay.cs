@@ -50,6 +50,7 @@ public partial class AiDebugOverlay : CanvasLayer
         var sb = new System.Text.StringBuilder();
         sb.Append("AI debug\n");
         sb.Append($"agents {AiRegistry.All.Count}\nclaims {AiClaims.Open.Count}\nsquads {AiSquads.All.Count}");
+        sb.Append($"\nfield squads {Squads.All.Count} routs {Squads.Routs} escaped {Squads.Escaped}\n{EncounterDirector.Readout}");   // v9 AI director
         Node focus = null;
         if (DebugSettings.AiFocusId != 0)
         {
@@ -68,6 +69,8 @@ public partial class AiDebugOverlay : CanvasLayer
             sb.Append($"\nband {LiveBrain.TagOf(e)}");
             sb.Append($"\norder {LiveBrain.OrderOf(e)}");
             sb.Append("\n").Append(Morale.Of(e).Readout);
+            var sq = Squads.Of(e);
+            sb.Append($"\nside {Factions.Of(e)} squad {(sq == null ? "none" : sq.Id + (sq.Leader == e ? " (leads)" : ""))} slot {Squads.SlotOf(e)?.ToString("0.0") ?? "-"}{(Squads.IsFeral(e) ? " FERAL" : "")}{(Squads.IsRouted(e) ? " ROUTED" : "")}");
         }
         else if (focus != null)
             sb.Append($"\nSELECTED {focus.Name}");

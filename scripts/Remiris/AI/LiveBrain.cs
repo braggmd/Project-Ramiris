@@ -109,7 +109,7 @@ public static class LiveBrain
         if (!Enabled || body == null) return false;
         var b = Bind(body);
         string next = ControlLapse.Phase(b.Type, 99f);
-        if (next is not ("stall" or "scatter" or "rampage")) return false;
+        if (next is not ("stall" or "scatter" or "rampage" or "feral")) return false;
         if (next != b.Lapse) Remiris.Audio.AiSfx.Play(b.Type, "lapse");
         b.Lapse = next;
         b.WasLapse = next;
@@ -189,7 +189,7 @@ public static class LiveBrain
         NoteController(b);
         if (b.ControllerGone && b.Type is "pack" or "hulk") b.LostFor += dt;
         b.Lapse = ControlLapse.Phase(b.Type, b.LostFor);
-        if (b.Lapse != b.WasLapse && b.Lapse is "stall" or "scatter" or "rampage")
+        if (b.Lapse != b.WasLapse && b.Lapse is "stall" or "scatter" or "rampage" or "feral")
             Remiris.Audio.AiSfx.Play(b.Type, "lapse");
         b.WasLapse = b.Lapse;
         if (b.ScareSet)
@@ -412,6 +412,7 @@ public static class LiveBrain
         else if (b.Order == "flank") text = "FLANK";
         else if (b.Lapse == "scatter") text = "SCATTER";
         else if (b.Lapse == "rampage") text = "RAMPAGE";
+        else if (b.Lapse == "feral") text = "FERAL";
         else if (b.Order is "rally" or "encircle" or "focus" or "regroup") text = b.Order.ToUpperInvariant();
         bool focus = b.Body != null && Remiris.Shared.DebugSettings.AiFocusId == (ulong)b.Body.GetInstanceId();
         bool shown = AiDebugOverlay.IsShown;

@@ -1,8 +1,24 @@
 {
   "route": "AiSfx.Play calls AudioHooks.Placeholder. Nothing is played.",
   "pattern": "ai.sfx.<archetype>.<event>",
-  "archetypes": ["guard", "thrall", "warden", "pack", "hulk"],
-  "events_per_archetype": ["alert", "morale", "yield", "lapse", "tell", "flank", "retreat", "hurt", "death"],
+  "archetypes": [
+    "guard",
+    "thrall",
+    "warden",
+    "pack",
+    "hulk"
+  ],
+  "events_per_archetype": [
+    "alert",
+    "morale",
+    "yield",
+    "lapse",
+    "tell",
+    "flank",
+    "retreat",
+    "hurt",
+    "death"
+  ],
   "note": "Handlers and yard guards use archetype guard. These ids have no audio files. Map a sound onto an id later; do not add a tone here. The lamp shatter stays the existing lamp_shatter hook.",
   "events": [
     "ai.sfx.guard.alert",
@@ -16,25 +32,20 @@
     "ai.sfx.guard.death",
     "ai.sfx.thrall.alert",
     "ai.sfx.thrall.morale",
-    "ai.sfx.thrall.yield",
     "ai.sfx.thrall.lapse",
     "ai.sfx.thrall.tell",
     "ai.sfx.thrall.flank",
-    "ai.sfx.thrall.retreat",
     "ai.sfx.thrall.hurt",
     "ai.sfx.thrall.death",
     "ai.sfx.warden.alert",
     "ai.sfx.warden.morale",
-    "ai.sfx.warden.yield",
     "ai.sfx.warden.lapse",
     "ai.sfx.warden.tell",
     "ai.sfx.warden.flank",
-    "ai.sfx.warden.retreat",
     "ai.sfx.warden.hurt",
     "ai.sfx.warden.death",
     "ai.sfx.pack.alert",
     "ai.sfx.pack.morale",
-    "ai.sfx.pack.yield",
     "ai.sfx.pack.lapse",
     "ai.sfx.pack.tell",
     "ai.sfx.pack.flank",
@@ -43,12 +54,15 @@
     "ai.sfx.pack.death",
     "ai.sfx.hulk.alert",
     "ai.sfx.hulk.morale",
-    "ai.sfx.hulk.yield",
     "ai.sfx.hulk.lapse",
     "ai.sfx.hulk.tell",
     "ai.sfx.hulk.flank",
-    "ai.sfx.hulk.retreat",
     "ai.sfx.hulk.hurt",
-    "ai.sfx.hulk.death"
-  ]
+    "ai.sfx.hulk.death",
+    "ai.sfx.pack.panic",
+    "ai.sfx.hulk.berserk",
+    "ai.sfx.warden.falls"
+  ],
+  "never": "Oriid 12/04: Wardens, Hulks and thralls never yield or retreat; Pack Hunters never yield (pack.retreat is the leaderless rout). AiSfx.Never refuses these.",
+  "note2": "v9 AI 12/04: pack.panic (a Warden's Pack Hunters lose their strings), pack.retreat (two or fewer run; the despawn is silent), hulk.berserk (chain snaps, berserk roar), warden.falls (the music's sting_pack_breaks)."
 }

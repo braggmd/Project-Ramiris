@@ -224,6 +224,25 @@ public static class Constants
     public const float AiLiveBrain = 1f;             // PROTOTYPE. 1 runs the live brain. 0 is the legacy enemy tick.
     public const float AiLapseStall = 0.6f;            // PROTOTYPE s. Named stall, not Frost freeze.
     public const float AiLapseLost = 3f;               // PROTOTYPE s without a controller before the stall starts.
+    // v9 AI director and living world (AI/Squads.cs, AI/AttackTickets.cs, AI/EncounterDirector.cs, AI/WorldStimuli.cs)
+    public const float AiTicketBudget = 2f;            // PROTOTYPE. Attack weight that may come at one target at once (cultist 1, Hulk 2, Skirler 0.5).
+    public const float AiTicketBudgetEasier = 1.5f;    // PROTOTYPE. The same on Easier.
+    public const float AiSlackSeconds = 2f;            // PROTOTYPE. Oriid card 12/04: a pack whose Warden dies stands slack this long, then fights feral.
+    public const float AiPackPanicSeconds = 1.2f;      // PROTOTYPE [GUESS] s. Oriid 12/04 (Halo Grunts): leaderless Pack Hunters panic this long, then break away.
+    public const int AiPackRoutAtOrBelow = 2;          // PROTOTYPE [GUESS]. Leaderless Pack Hunters this few (or fewer) together run for it.
+    public const float AiFleeDespawn = 32f;            // PROTOTYPE [GUESS] m. A running Pack Hunter this far from every seat got away: it despawns.
+    public const float AiSquadRadius = 14f;            // PROTOTYPE [GUESS] m. Awake foes of one side this close form a squad.
+    public const float AiCalloutRadius = 20f;          // PROTOTYPE [GUESS] m. A spotter's shout reaches squad mates and idle kin this far.
+    public const float AiCalloutDelay = 0.7f;          // PROTOTYPE [GUESS] s. Kill or stun the spotter before this and nobody hears.
+    public const float AiCorpseSight = 12f;            // PROTOTYPE [GUESS] m. A patrolling foe notices a fallen kin this close (in its cone).
+    public const float AiCorpseSeconds = 90f;          // PROTOTYPE [GUESS] s. A body stays news this long.
+    public const float AiDirectorPeakBonus = 0.5f;     // PROTOTYPE [GUESS]. Ticket weight added in the director's Peak.
+    public const float AiDirectorMercyHp = 0.3f;       // PROTOTYPE [GUESS]. Below this share of health the director gives a breather.
+    public const float AiDirectorMercySeconds = 6f;    // PROTOTYPE [GUESS] s. Breather length (one ticket less, floor one attacker).
+    public const float AiDirectorRelaxSeconds = 45f;   // PROTOTYPE [GUESS] s. After a fight, no new hostile spawns this long.
+    public const float LifePanicSeconds = 6f;          // PROTOTYPE [GUESS] s. A frightened townsperson runs this long, then goes on shaken.
+    public const float LifePanicSpeed = 4.2f;          // PROTOTYPE [GUESS] m/s.
+    public const float LifeScreamReach = 10f;          // PROTOTYPE [GUESS] m. A running, screaming person frightens others this close.
     public const float AiWitnessSeconds = 8f;          // PROTOTYPE s. Witnessed-threat buffer.
     public const float GrabAssistZone = 30f;           // PROTOTYPE deg. Added to the escape zone only while the assist is on.
     public const bool GrabAssistOnHarsh = false;      // PROTOTYPE. One-line flip. Off on Harsh.

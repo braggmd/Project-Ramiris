@@ -81,10 +81,10 @@ public partial class CoreLoopTest
         var human = HumanYield.Offer(true, false, "guard", YieldChoice.Spare);
         var kidYield = HumanYield.Offer(true, true, "guard", YieldChoice.Spare);
         var wardenYield = HumanYield.Offer(false, false, "warden", YieldChoice.Kill);
-        bool g5 = squad.Members.Count == 3 && pack == "scatter" && hulk == "rampage" && warden == "fighting"
+        bool g5 = squad.Members.Count == 3 && pack == "feral" && hulk == "rampage" && warden == "fighting"
                   && human.Yielded && human.SafeFromNpcs && !human.FakeSurrender && !kidYield.Allowed && !wardenYield.Allowed;
         AiSquads.Reset();
-        Check(g5, "v4.1 G5 A leader's squad breaks by type: Pack Hunters scatter, Hulks rampage, Wardens keep fighting, and only a human can yield",
+        Check(g5, "v4.1 G5 A leader's squad breaks by type: Pack Hunters go feral (Oriid 12/04), Hulks rampage, Wardens keep fighting, and only a human can yield",
             $"pack={pack} hulk={hulk} warden={warden} human={human.Yielded} kid={kidYield.Allowed}", "ai");
 
         bool joined = AiSquads.TryRally(AiSquads.Author("solo", 9), 10, 3f, 0.2f) == false;

@@ -10,7 +10,7 @@ namespace Remiris.AI;
 
 public enum AiFaction { GymA, GymB, GymWild }
 public enum AiStanding { Ally, Friend, Neutral, Fear, Enemy, AllHostile }
-public enum LapseKind { None, Scatter, Rampage }
+public enum LapseKind { None, Scatter, Rampage, Feral }
 public enum MoraleBand { Reckless, Steady, Defensive, Broken }
 public enum YieldChoice { Spare, Disarm, Kill }
 
@@ -23,7 +23,7 @@ public static class AiArchetypes
     {
         new("kid", 1f, 1, 8f, LapseKind.None, 1f, false),
         new("guard", 2f, 1, 12f, LapseKind.None, 2f, true),
-        new("pack", 2f, 1, 14f, LapseKind.Scatter, 2f, false),
+        new("pack", 2f, 1, 14f, LapseKind.Feral, 2f, false),
         new("warden", 3f, 1, 14f, LapseKind.None, 3f, false),
         new("hulk", 6f, 1, 12f, LapseKind.Rampage, 6f, false),
     };
@@ -337,12 +337,13 @@ public static class HumanYield
     }
 }
 
-/// <summary>Instinct only. Pack Hunters scatter, Hulks rampage, Wardens never lapse.</summary>
+/// <summary>Instinct only. Pack Hunters go feral (Oriid 12/04: they break away, and run if few; AI/Squads.cs runs the rout),
+/// Hulks rampage, Wardens never lapse.</summary>
 public static class ControlLapse
 {
     public static LapseKind KindFor(string type) => type switch
     {
-        "pack" => LapseKind.Scatter,
+        "pack" => LapseKind.Feral,
         "hulk" => LapseKind.Rampage,
         _ => LapseKind.None,
     };
@@ -350,6 +351,7 @@ public static class ControlLapse
     public static string Phase(string type, float lostFor)
     {
         if (KindFor(type) == LapseKind.None) return "fighting";
+        if (KindFor(type) == LapseKind.Feral) return lostFor <= 0f ? "controlled" : "feral";
         float stall = LiveTuning.Get("ai.lapse_stall", Constants.AiLapseStall);
         float gate = LiveTuning.Get("ai.lapse_lost", Constants.AiLapseLost);
         if (lostFor < gate) return "controlled";

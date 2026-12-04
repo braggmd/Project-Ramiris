@@ -48,7 +48,7 @@ public partial class CoreLoopTest
                       && !AiDecisionLog.TryRecord() && !AiDecisionLog.TryScrub(0);
         var hunter = menu.SpawnEnemy("thrall_pack");
         await Frames(2);
-        bool lapse = menu.ForceLapse() && LiveBrain.LapseOf(hunter) == "scatter";
+        bool lapse = menu.ForceLapse() && LiveBrain.LapseOf(hunter) == "feral";
         var warden = menu.SpawnEnemy("thrall_warden");
         await Frames(1);
         bool noWarden = !menu.ForceLapse() && LiveBrain.LapseOf(warden) != "scatter";

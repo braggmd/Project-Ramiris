@@ -160,6 +160,7 @@ public partial class LevelChemistry
         }
 
         BeastTick(k, d);
+        LifeTick(k, d);   // v9 living world: the AI's news, fear of the Corrupted, a day of grazing (LevelChemistryLife.cs)
 
         // running: on foot, the way they bolted; a stunned or frozen animal stands still
         foreach (var (body, r) in _bolting.ToList())

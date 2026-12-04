@@ -26,7 +26,7 @@ public partial class EnemyAI
         int busy = 0;
         foreach (var n in GetTree().GetNodesInGroup("enemy"))
             if (n is EnemyAI e && e != this && IsInstanceValid(e) && e.Target == Target && e.Attacking) busy++;
-        if (busy >= Constants.CultFightAttackers)
+        if (!AttackTickets.TryTake(this))   // v9 AI 12/04: weighted tickets per target (AI/AttackTickets.cs)
         {
             TurnWaits++;
             _cooldown = _rng.RandfRange(Constants.CultFightWaitMin, Constants.CultFightWaitMax);

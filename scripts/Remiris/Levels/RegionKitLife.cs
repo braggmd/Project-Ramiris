@@ -5,6 +5,7 @@ using System.Text.Json;
 using Godot;
 using Remiris.AI;
 using Remiris.Core;
+using Remiris.Shared;
 using Remiris.Story;
 using Remiris.Systems;
 using Remiris.World;
@@ -299,15 +300,18 @@ public partial class RegionKit
     public void LifeStep(Vector3 me, float d)
     {
         var mood = WorldTime.Street();
+        PanicStep(d);   // v9 living world: frightened people run, then go indoors (RegionKitPanic.cs)
         foreach (var n in Npcs)
         {
             n.Word = WordFor(n, _schedules[n.Id]);
-            var target = Target(n);
+            if (Panicking(n)) n.Word = "fleeing";
+            else if (Shaken(n)) n.Word = "home";
+            var target = PanicTarget(n) ?? Target(n);
             if (n.Body == null) n.Pos = target;
             else
             {
                 var to = target - n.Pos; to.Y = 0;
-                float step = 1.4f * d;
+                float step = (Panicking(n) ? Constants.LifePanicSpeed : 1.4f) * d;
                 n.Pos = to.Length() <= step ? target : n.Pos + to.Normalized() * step;
                 n.Body.GlobalPosition = n.Pos + Vector3.Up * 0.9f;
             }
@@ -349,6 +353,7 @@ public partial class RegionKit
         var tags = Waters.Any(x => (x.at with { Y = 0 }).DistanceTo(me with { Y = 0 }) < Mathf.Max(150f, x.r + 150f)) || Rivers.Any(r => NearLine(r, new Vector2(local.X, local.Z), 150f)) ? new[] { "water" } : Array.Empty<string>();
         bool raid = CityClock.Part == DayPart.Night && WorldTime.RaidsTonight.Any(s => Settlements.Any(x => x.Id == s && (x.At with { Y = 0 }).DistanceTo(me with { Y = 0 }) < RaidCycle.LiveRadius));
         bool cult = CultSites.Any(c => c.Region == region && !c.Cleared);
+        raid |= EncounterDirector.HoldHostiles && !FreezeFoes;   // v9 AI director: a breather after a fight pauses the hostile rows, as a raid does
         var pick = EcologySpawner.Pick(WorldTime.Ecology(region, alive, 1, tags, raid, cult), _rng);
         if (pick is not { } p) return null;
         var spot = SpawnSpot(me);

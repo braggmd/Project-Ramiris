@@ -564,6 +564,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
     public override void _PhysicsProcess(double delta)
     {
         Morale.Of(this).Pump((float)delta);
+        Squads.Frame(this, (float)delta);   // v9 AI 12/04: squads, shouts, fallen kin, the director (AI/Squads.cs)
         CoopRetarget((float)delta);
         if (Remiris.Shared.DebugSettings.AiOff)
         {
@@ -601,7 +602,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         // reactions first
         if (_forcedStunT > 0f) _forcedStunT -= d;
         bool stunned = Host.IsStunned || Host.Has(StatusIds.Frozen) || _forcedStunT > 0f;
-        if (stunned && State != AiState.Stunned) { React(_forcedStunT > 0f ? "escape stun" : Host.IsStunned ? "stun" : "frozen", 0f); Enter(AiState.Stunned); }
+        if (stunned && State != AiState.Stunned) { React(_forcedStunT > 0f ? (SlackT > 0f ? "slack" : "escape stun") : Host.IsStunned ? "stun" : "frozen", 0f); Enter(AiState.Stunned); }
         var field = FieldZone.Active.FirstOrDefault(z => IsInstanceValid(z) && z.IsGravity && z.Contains(GlobalPosition + Vector3.Up * 0.5f));
         if (field != null)
         {   // Draw well = "pulled", Thrum hill = "repelled": no footing inside either (staggered while it lasts)
@@ -964,8 +965,11 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         var m = Morale.Of(this);
         // Thralls are mindless corpse puppets ([Oriid Direct - 12:13 - 11/25/2026], kept by Oriid's card 12/03/2026): no morale, never flee.
         // Only cultists (and a Skirler flock's short scatter, a flock move, not fear) can run.
-        bool mindless = Kind != ThrallKind.None && !(EnemyRole.Of(this) is { ScatterT: > 0f });
-        bool can = m.Fleeing && !mindless && !Blind
+        // v9 AI 12/04: the hybrid lines (Skirler, Binder, plated beast) are mindless too; a leaderless Pack Hunter that routs
+        // is the one exception (Oriid 12/04, Halo's Grunts: few left without their Warden, they run; AI/Squads.cs)
+        bool routed = Squads.IsRouted(this);
+        bool mindless = (Kind != ThrallKind.None || !Factions.MayFlee(this)) && !(EnemyRole.Of(this) is { ScatterT: > 0f }) && !routed;
+        bool can = (m.Fleeing || routed) && !mindless && !Blind
                    && State is AiState.Chase or AiState.Circle or AiState.Approach or AiState.Search or AiState.Suspicious or AiState.Recover
                    && Target?.Body != null && IsInstanceValid(Target.Body);
         if (!can)

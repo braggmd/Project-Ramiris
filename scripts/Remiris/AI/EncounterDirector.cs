@@ -1,0 +1,105 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using Remiris.Shared;
+using Remiris.Tuning;
+
+namespace Remiris.AI;
+
+/// <summary>v9 AI director (12/04, DRAFT): paces fights the way a drummer paces a song. It never touches health, damage
+/// or how many foes exist; it only moves how many may come at a target at once (the ticket budget) and when the world may
+/// send new trouble. The Ring's street moments stay with StreetDirector.
+///   Calm     nobody is fighting. After a fight it stays Relax for <see cref="Constants.AiDirectorRelaxSeconds"/>: the
+///            open world sends no new hostile spawns (<see cref="HoldHostiles"/>).
+///   Build    a fight is on. Budget as tuned.
+///   Peak     the player has been on top of a fight a while (8 s, healthy, little damage taken): one more half-ticket of
+///            pressure for up to 10 s, then a 5 s Lull at half a ticket less.
+///   Breather the player is under <see cref="Constants.AiDirectorMercyHp"/> health: one ticket less (never under one
+///            attacker) for <see cref="Constants.AiDirectorMercySeconds"/>, at most once every 20 s.
+/// Tension (0..1) mixes foes engaged, recent damage and missing health; the debug overlay and the music can read it.
+/// Off with ai.director = 0.</summary>
+public static class EncounterDirector
+{
+    public enum Phase { Calm, Build, Peak, Lull, Breather, Relax }
+    public static bool Enabled => LiveTuning.Get("ai.director", 1f) >= 0.5f;
+    public static Phase Now { get; private set; } = Phase.Calm;
+    public static float Tension { get; private set; }
+    public static float TicketDelta => !Enabled ? 0f : Now switch
+    {
+        Phase.Peak => Constants.AiDirectorPeakBonus,
+        Phase.Lull => -0.5f,
+        Phase.Breather => -1f,
+        _ => 0f,
+    };
+    /// <summary>The open world should send no new hostile spawns now (after a fight, or while the player catches breath).</summary>
+    public static bool HoldHostiles => Enabled && Now is Phase.Relax or Phase.Breather;
+    public static int Peaks { get; private set; }
+    public static int Breathers { get; private set; }
+    public static int Fights { get; private set; }
+    public static string Why { get; private set; } = "calm";
+
+    static float _phaseT, _fightT, _calmT, _mercyCd, _recentDmg, _engagedW;
+    static readonly HashSet<HealthComponentRef> _watched = new();
+    sealed record HealthComponentRef(Remiris.Characters.HealthComponent H);
+
+    public static void Reset()
+    {
+        Now = Phase.Calm; Tension = 0f; _phaseT = _fightT = _calmT = _mercyCd = _recentDmg = 0f;
+        Peaks = Breathers = Fights = 0; Why = "calm"; _watched.Clear();
+    }
+
+    /// <summary>Tests: force a phase.</summary>
+    public static void Force(Phase p, float seconds = 5f) { Now = p; _phaseT = seconds; Why = "forced"; }
+
+    public static void Tick(SceneTree tree, List<EnemyAI> foes, float d)
+    {
+        if (!Enabled) { Now = Phase.Calm; return; }
+        float hp = 1f, maxHp = 100f;
+        foreach (var a in Remiris.Coop.PlayableRoster.All)
+        {
+            if (a?.Body is not Remiris.Player.PlayerController p || !GodotObject.IsInstanceValid(p) || p.Health == null) continue;
+            Watch(p.Health);
+            if (p.Health.MaxHealth > 0f) { float f = p.Health.Current / p.Health.MaxHealth; if (f < hp) { hp = f; maxHp = p.Health.MaxHealth; } }
+        }
+        _engagedW = 0f;
+        foreach (var e in foes)
+            if (e.State is AiState.Circle or AiState.Approach or AiState.Windup or AiState.Strike or AiState.Recover or AiState.Chase
+                && e.Health != null && !e.Health.IsDead && e.Target?.Body is Remiris.Player.PlayerController)
+                _engagedW += AttackTickets.Weight(e);
+        _recentDmg = Mathf.Max(0f, _recentDmg - d * maxHp * 0.04f);   // forget about 4% of max health a second
+        Tension = Mathf.Clamp(_engagedW * 0.12f + _recentDmg / Mathf.Max(1f, maxHp) * 1.5f + (1f - hp) * 0.5f, 0f, 1f);
+        if (_mercyCd > 0f) _mercyCd -= d;
+        _phaseT -= d;
+
+        bool fighting = _engagedW > 0f;
+        if (fighting) { _fightT += d; _calmT = 0f; } else { _calmT += d; }
+
+        var was = Now;
+        if (fighting && hp < Constants.AiDirectorMercyHp && _mercyCd <= 0f && Now != Phase.Breather)
+        { Set(Phase.Breather, Constants.AiDirectorMercySeconds, "low health"); _mercyCd = 20f; Breathers++; }
+        else if (Now == Phase.Breather && _phaseT > 0f) { }
+        else if (!fighting)
+        {
+            if (Now is Phase.Build or Phase.Peak or Phase.Lull or Phase.Breather)
+            { Set(Phase.Relax, Constants.AiDirectorRelaxSeconds, "fight over"); _fightT = 0f; }
+            else if (Now == Phase.Relax && _phaseT <= 0f) Set(Phase.Calm, 0f, "calm");
+        }
+        else if (Now is Phase.Calm or Phase.Relax) { Set(Phase.Build, 0f, "fight on"); Fights++; }
+        else if (Now == Phase.Build && _fightT > 8f && hp > 0.6f && _recentDmg < maxHp * 0.1f)
+        { Set(Phase.Peak, 10f, "player on top"); Peaks++; }
+        else if (Now == Phase.Peak && (_phaseT <= 0f || _recentDmg > maxHp * 0.2f)) Set(Phase.Lull, 5f, "after the peak");
+        else if (Now is Phase.Lull or Phase.Breather && _phaseT <= 0f) { Set(Phase.Build, 0f, "back to it"); _fightT = 0f; }
+        if (Now != was) AiDecisionLog.Note("director", Now + " (" + Why + ")");
+    }
+
+    static void Set(Phase p, float seconds, string why) { Now = p; _phaseT = seconds; Why = why; }
+
+    static void Watch(Remiris.Characters.HealthComponent h)
+    {
+        var key = new HealthComponentRef(h);
+        if (!_watched.Add(key)) return;
+        h.OnDamaged += (amt, _) => { if (amt > 0f) _recentDmg += amt; };
+    }
+
+    public static string Readout => $"director {Now} tension {Tension:0.00} tickets {TicketDelta:+0.0;-0.0;0} ({Why})";
+}

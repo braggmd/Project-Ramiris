@@ -58,10 +58,11 @@ public sealed class GymMind
         LostFor += dt;
         string was = Lapse;
         Lapse = ControlLapse.Phase(Type, LostFor);
-        if (Lapse != was && Lapse is "stall" or "scatter" or "rampage")
+        if (Lapse != was && Lapse is "stall" or "scatter" or "rampage" or "feral")
             Remiris.Audio.AiSfx.Play(Type, "lapse");
         if (Lapse == "stall") { Attacking = false; Posture = 0.2f; }
         else if (Lapse == "scatter") { Attacking = false; Posture = 0.45f; Position += Vector3.Forward * dt * 2f; }
+        else if (Lapse == "feral") { Attacking = true; Posture = 0.3f; }   // Oriid 12/04: off the leash, no plan, still fighting
         else if (Lapse == "rampage") { Attacking = true; Posture = 0.25f; Position += Vector3.Back * dt * 2f; }
         else { Attacking = true; if (Posture < 0.2f) Posture = 0f; }
     }

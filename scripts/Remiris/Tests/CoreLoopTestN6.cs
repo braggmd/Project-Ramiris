@@ -56,12 +56,16 @@ public partial class CoreLoopTest
         LiveBrain.DropController(hulk);
         var packAt = pack.GlobalPosition;
         await Frames(300);
-        bool lapse = LiveBrain.LapseOf(pack) == "scatter" && pack.GlobalPosition.DistanceTo(packAt) > 1f
+        // v9 AI 12/04 (Oriid, Halo's Grunts): a lone leaderless Pack Hunter goes feral, runs, and despawns once clear
+        bool packGone = !IsInstanceValid(pack) || pack.IsQueuedForDeletion();
+        string packLapse = packGone ? "escaped" : LiveBrain.LapseOf(pack);
+        float packMoved = packGone ? 99f : pack.GlobalPosition.DistanceTo(packAt);
+        bool lapse = (packGone ? Squads.Escaped > 0 : packLapse == "feral" && Squads.IsRouted(pack) && packMoved > 1f)
                      && LiveBrain.LapseOf(hulk) == "rampage" && hulk.Unleashed
                      && LiveBrain.LapseOf(hold) == "fighting" && hold.State != AiState.Dead;
         Check(lapse,
-            "v7.5 N6 Live Pack Hunters scatter, Hulks rampage, and Wardens hold",
-            $"pack={LiveBrain.LapseOf(pack)} moved={pack.GlobalPosition.DistanceTo(packAt):0.00} hulk={LiveBrain.LapseOf(hulk)} unleashed={hulk.Unleashed} warden={LiveBrain.LapseOf(hold)}", "ai");
+            "v7.5 N6 Live Pack Hunters go feral and a lone one runs (Oriid 12/04), Hulks rampage, and Wardens hold",
+            $"pack={packLapse} moved={packMoved:0.00} hulk={LiveBrain.LapseOf(hulk)} unleashed={hulk.Unleashed} warden={LiveBrain.LapseOf(hold)}", "ai");
 
         var tell = EnemyAI.Spawn(_main, "handler", P.GlobalPosition + new Vector3(-24f, 0.05f, 20f), 0f);
         LiveBrain.Command(tell, "duel");

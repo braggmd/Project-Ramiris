@@ -40,7 +40,7 @@ public partial class CoreLoopTest
                      && killed.Dead && !killed.Attacking
                      && !kid.Yielded && kid.Attacking && !kid.FakeSurrender
                      && !warden.Yielded;
-        bool lapse = pack.Lapse == "scatter" && pack.Position.Length() > 0.2f && !pack.Attacking
+        bool lapse = pack.Lapse == "feral" && pack.Attacking
                      && hulk.Lapse == "rampage" && hulk.Attacking
                      && warden.Lapse == "fighting" && warden.Attacking;
         GymMind.Clear();

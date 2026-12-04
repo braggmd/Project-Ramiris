@@ -199,6 +199,7 @@ public partial class EnemyAI
     /// Returns the tangent sign to walk toward this foe's slot (0 = in its slot, hold).</summary>
     float FlankTangent(Vector3 targetPos)
     {
+        if (Squads.TangentFor(this, targetPos, out float squadSign)) return squadSign;   // v9 AI 12/04: a led squad's slot first
         if (Def.IsThrall || !IsInsideTree()) return _circleDir;
         var ring = GetTree().GetNodesInGroup("enemy").OfType<EnemyAI>()
             .Where(e => IsInstanceValid(e) && !e.Def.IsThrall && e.Target == Target && e.State is AiState.Circle or AiState.Approach or AiState.Windup or AiState.Strike or AiState.Recover)
