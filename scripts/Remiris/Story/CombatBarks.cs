@@ -190,13 +190,30 @@ public static partial class CombatBarks
         string line = pool[_rng.RandiRange(0, pool.Length - 1)];
         _lastBySpeaker[speaker] = now; _lastLine[speaker] = line; _busyUntil = now + Constants.BarkShowSeconds;
         Played++; LastSpeaker = speaker; LastLine = line; LastEvent = ev; LastSpokeAt = now;
-        if (over != null && GodotObject.IsInstanceValid(over) && over.IsInsideTree()) Bubble(over, line);
+        bool boss = speaker.StartsWith("boss:") || speaker.StartsWith("keeper");
+        if (over != null && GodotObject.IsInstanceValid(over) && over.IsInsideTree()) Bubble(over, line, boss);
         if (subtitle && Campaign.Instance is { } c && GodotObject.IsInstanceValid(c) && c.Ui != null) c.Ui.Subtitle(line);
+        else if (subtitle && over != null && GodotObject.IsInstanceValid(over) && over.IsInsideTree()) Fallback(over.GetTree())?.Subtitle(line);   // playtest r5: boss lines always reach the subtitle bar
         return true;
     }
 
+    /// <summary>The subtitle bar when no campaign is running (a lone fight, a test arena, a clip).</summary>
+    static StoryUi _fallback;
+    public static int FallbackSubtitles { get; private set; }
+    static StoryUi Fallback(SceneTree tree)
+    {
+        if (tree == null) return null;
+        if (_fallback == null || !GodotObject.IsInstanceValid(_fallback) || !_fallback.IsInsideTree())
+        {
+            _fallback = new StoryUi { Name = "BarkSubtitleUi" };
+            (tree.CurrentScene ?? tree.Root).AddChild(_fallback);
+        }
+        FallbackSubtitles++;
+        return _fallback;
+    }
+
     public static void Bubble_(Node3D over, string line) => Bubble(over, line);
-    static void Bubble(Node3D over, string line)
+    static void Bubble(Node3D over, string line, bool boss = false)
     {
         over.GetNodeOrNull<Label3D>("Bark")?.QueueFree();
         var l = new Label3D
@@ -205,6 +222,7 @@ public static partial class CombatBarks
             Position = new Vector3(0f, Mathf.Max(2.55f, (Remiris.World.StatusHost.FindOn(over) is { LabelLines: > 0 } sh ? sh.LabelTop + 0.3f : 0f)), 0f),   // playtest r4: above the status words
             Modulate = new Color(1f, 0.96f, 0.88f), NoDepthTest = true,
         };
+        if (boss) { l.FixedSize = true; l.PixelSize = Constants.BossBarkPixel; }   // playtest r5: a boss line keeps a readable size at fight distance
         over.AddChild(l);
         var tw = l.CreateTween();
         tw.TweenInterval(Constants.BarkShowSeconds - 0.5f);

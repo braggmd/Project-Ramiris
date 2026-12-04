@@ -243,15 +243,59 @@ public partial class CelestialGames : Node
             case "lure":
                 LureReal = at + across * 8f; LureFalse = at - across * 8f;
                 Player.Post("A voice you know calls from two places at once.");
+                Remiris.Audio.AudioHooks.Play("cel_voice_real", LureReal);
+                Remiris.Audio.AudioHooks.Play("cel_voice_false", LureFalse);
+                break;
+        }
+        ShowGame(g, me, at, side);
+    }
+
+    // ---- playtest r5: each game shows on the floor (it showed nothing before)
+    readonly List<Node3D> _marks = new();
+    public int MarksShown => _marks.Count(m => IsInstanceValid(m) && m.Visible);
+    Node3D _sweepBand; Vector3 _sweepFrom, _sweepTo;
+    Node3D Mark(string name, Mesh mesh, Color c, Vector3 at, float emit = 1.2f)
+    {
+        var m = new MeshInstance3D { Name = name, Mesh = mesh, MaterialOverride = new StandardMaterial3D { AlbedoColor = c, EmissionEnabled = true, Emission = c,
+            EmissionEnergyMultiplier = emit, Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded } };
+        (GetTree().CurrentScene ?? GetParent()).AddChild(m);
+        m.GlobalPosition = at;
+        _marks.Add(m);
+        return m;
+    }
+    Mesh Disc(float r) => new CylinderMesh { TopRadius = r, BottomRadius = r, Height = 0.04f };
+    void ShowGame(string g, Vector3 me, Vector3 at, Vector3 side)
+    {
+        ClearMarks();
+        float y = at.Y + 0.03f;
+        var gold = new Color(1f, 0.85f, 0.45f, 0.55f);
+        switch (g)
+        {
+            case "sweep":
+                Mark("SweepGap", Disc(Gap), gold, GapAt with { Y = y });
+                _sweepFrom = me with { Y = y }; _sweepTo = (at + side * 6f) with { Y = y };
+                _sweepBand = Mark("SweepLine", new BoxMesh { Size = new Vector3(30f, 0.05f, 0.8f) }, new Color(0.08f, 0.03f, 0.1f, 0.85f), _sweepFrom, 0.2f);
+                _sweepBand.LookAt(_sweepBand.GlobalPosition + side, Vector3.Up);
+                break;
+            case "lull": Mark("LullField", Disc(Constants.CelLullRadius), new Color(0.6f, 0.75f, 1f, 0.28f), LullAt with { Y = y }, 0.6f); break;
+            case "gather": Mark("GatherRing", new TorusMesh { InnerRadius = 2.8f, OuterRadius = 3.2f }, new Color(0.9f, 0.75f, 0.2f, 0.6f), me with { Y = y }); break;
+            case "lure":
+                Mark("LureVoice", new SphereMesh { Radius = 0.3f, Height = 0.6f }, new Color(1f, 0.95f, 0.8f, 0.9f), LureReal + Vector3.Up * 1.6f, 2f);
+                Mark("LureVoice", new SphereMesh { Radius = 0.3f, Height = 0.6f }, new Color(1f, 0.95f, 0.8f, 0.9f), LureFalse + Vector3.Up * 1.6f, 2f);   // two alike: listen
+                break;
+            case "mirror":
+                if (_mirrored is Polarity mp) Mark("MirrorNot", new TorusMesh { InnerRadius = 0.9f, OuterRadius = 1.1f }, PolarityVisuals.Color(mp) with { A = 0.7f }, at with { Y = y });
                 break;
         }
     }
+    void ClearMarks() { foreach (var m in _marks) if (IsInstanceValid(m)) m.QueueFree(); _marks.Clear(); _sweepBand = null; }
 
     float Gap => Constants.CelSweepGap + (Puppet.Caught >= 4 ? 1f : 0f);
 
     void Run(float d)
     {
         var me = Puppet.Body.GlobalPosition; var at = Player.GlobalPosition;
+        if (_sweepBand != null && IsInstanceValid(_sweepBand) && _len > 0f) _sweepBand.GlobalPosition = _sweepFrom.Lerp(_sweepTo, Mathf.Clamp(_t / _len, 0f, 1f));
         switch (Current)
         {
             case "lull":   // half speed inside the 6 m circle: dash out
@@ -301,6 +345,7 @@ public partial class CelestialGames : Node
         if (caught) { CaughtBy++; Puppet.CelCatch(); }
         else Escaped++;
         Clean();
+        ClearMarks();
         Current = "";
         _rest = Constants.CelGameRest;
     }

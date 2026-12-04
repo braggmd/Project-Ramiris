@@ -162,6 +162,7 @@ public partial class CoreLoopTest
         if (TagOn("worksart")) await WorksArtTests();   // v9 art: the city works stages, the 12/04 gold sink (art thread 12/04)
         if (TagOn("lefthand")) await LeftHandTests();   // v9 art: hand-made left-hand player clips (art thread 12/04)
         if (TagOn("frontart")) await FrontArtTests();   // v9 art: front-end art - floating menus, the live dusk title (art thread 12/04)
+        if (TagOn("pt5")) await Playtest5Tests();   // playtest round 5 combat fixes
         FeatureFlags.OverloadSeal = true; Remiris.Skills.Skills.Reset(); SaveFlags.Reset(); Ground.Reset(); WeatherHooks.Reset();
     }
 

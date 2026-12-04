@@ -1473,4 +1473,5 @@ public static class Constants
     public const float WardShellAlpha = 0.12f;        // PROTOTYPE alpha through the middle of the shell
     public const float WardShellRim = 0.75f;          // PROTOTYPE alpha added at the shell's edge
     public const float WardShellGlow = 0.35f;         // PROTOTYPE edge brightening
+    public const float BossBarkPixel = 0.0012f;       // PROTOTYPE playtest r5: a boss's bark bubble at a fixed screen size (about 30 px at 540p)
 }

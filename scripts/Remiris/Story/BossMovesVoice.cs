@@ -51,7 +51,7 @@ public partial class BossMoves
         if (_p != null && IsInstanceValid(_p))
         {
             if (_p.Parries > _bvParries) { if (runner != null) runner.Parries += _p.Parries - _bvParries; _bvParries = _p.Parries; }
-            bool down = _p.Health.IsDead || _p.Stunned || _p.Grabbed || _p.StaggerT >= Constants.CompanionStepInStagger;
+            bool down = _p.Health.IsDead || _p.Stunned || _p.Grabbed;   // playtest r5: a real knock-down only, not every heavy stagger
             if (down && !_bvDown) { if (runner != null) runner.PlayerDowns++; CombatBarks.Boss(id, "player_down", Body, runner); }
             _bvDown = down;
             float hp = _p.Health.Current;
