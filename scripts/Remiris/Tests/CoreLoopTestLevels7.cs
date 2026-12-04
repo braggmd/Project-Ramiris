@@ -169,7 +169,7 @@ public partial class CoreLoopTest
             var lv = Blockout.Build(this, "festival", origin, null, spawnFoes: false);
             await Frames(3);
             var c = lv.Course;
-            var houses = c.FindChildren("*House*", "", true, false).OfType<CsgBox3D>().Where(h => h.UseCollision && h.Size.Y >= 6f).ToList();
+            var houses = c.FindChildren("*House*", "", true, false).OfType<CsgBox3D>().Where(h => (h.UseCollision || h.GetNodeOrNull<StaticBody3D>("Solid") != null) && h.Size.Y >= 6f).ToList();   // perf 0012: houses collide through a box body
             string hit = "";
             foreach (var b in c.Beats)
                 foreach (var h in houses)
