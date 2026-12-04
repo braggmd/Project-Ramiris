@@ -58,7 +58,7 @@ public partial class TitleScreen : Control
         Continue.AddChild(ContinueLine);
         Load = Add(vb, "LOAD", () => Slots.Open(SaveSlotsScreen.Mode.Load));
         TestGrounds = Add(vb, "TEST GROUNDS", () => { LastRequest = "testgrounds"; SceneSwitcher.GoTestGrounds(GetTree()); });   // v6.2.1 (Oriid t97u)
-        TestGrounds.Visible = Remiris.Core.DevFlag.On;   // v10 clean-up: a developer's door, not a player's
+        // TEST GROUNDS stays on the title in every launch: Oriid asked for it (t97u). Only the F6 hint is dev-only.
         Settings = Add(vb, "SETTINGS", () => SettingsUi.Open());
         Quit = Add(vb, "QUIT", () => { LastRequest = "quit"; if (!DryRun) GetTree().Quit(); });
         Footer = UiKit.Text(Remiris.Core.DevFlag.On ? $"alpha build {GameTitle.Build}  ·  Festival Prologue  ·  working title, not final" : $"alpha build {GameTitle.Build}", 20, UiKit.Muted);

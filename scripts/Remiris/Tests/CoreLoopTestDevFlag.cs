@@ -7,7 +7,7 @@ namespace Remiris.Tests;
 
 public partial class CoreLoopTest
 {
-    /// <summary>v10 clean-up: with the dev flag off (a player's launch) the title has no TEST GROUNDS or dev key hint, story
+    /// <summary>v10 clean-up: with the dev flag off (a player's launch) the title keeps TEST GROUNDS (Oriid) but has no dev key hint, story
     /// cards carry no draft tag, the weapon slot shows no efficiency number and the session-log badge stays away.
     /// The test scene itself runs with the flag on.</summary>
     async Task DevFlagTests()
@@ -17,7 +17,7 @@ public partial class CoreLoopTest
         UI.TitleScreen.DryRun = true; SceneSwitcher.DryRun = true;
         var title = GD.Load<PackedScene>(SceneSwitcher.TitlePath).Instantiate<UI.TitleScreen>();
         AddChild(title); await Frames(3);
-        bool noGrounds = title.TestGrounds != null && !title.TestGrounds.Visible && title.NewGame.Visible;
+        bool noGrounds = title.TestGrounds != null && title.TestGrounds.Visible && title.NewGame.Visible;
         bool noHint = !title.FindChildren("*", "Label", true, false).OfType<Label>().Any(l => l.Text.Contains("(dev)") || l.Text.Contains("working title"));
         title.QueueFree();
         var ui = new Remiris.Story.StoryUi(); AddChild(ui); await Frames(2);
@@ -30,7 +30,7 @@ public partial class CoreLoopTest
         await Frames(2);
         UI.TitleScreen.DryRun = false; SceneSwitcher.DryRun = false;
         Check(testOn && noGrounds && noHint && noTag && noEff,
-            "devflag a player's launch hides the dev bits: no TEST GROUNDS or dev key hint on the title, no draft tag on cards, no efficiency number on the weapon slot (the test scene keeps the flag on)",
+            "devflag a player's launch hides the dev bits: TEST GROUNDS stays (Oriid), no dev key hint on the title, no draft tag on cards, no efficiency number on the weapon slot (the test scene keeps the flag on)",
             $"testOn={testOn} grounds={noGrounds} hint={noHint} tag={noTag} eff={noEff} slot='{slot.Replace("\n", " | ")}'", "devflag");
     }
 }
