@@ -137,6 +137,12 @@ public partial class CoreLoopTest
         ReleaseAll();
         StealthWorld.Install();
         StealthWorld.Reset();
+        if (StealthWorld.Paused)
+        {   // an earlier test left a child body or its own light behind: say which, then clear it so this layer is the one tested
+            GD.Print($"[stealth] paused on entry: prologue={PrologueDirector.Instance != null} light={Perception.LightLevelAt?.Method.DeclaringType?.FullName} child={P.ChildMode}");
+            if (P.ChildMode) P.SetChildMode(false);
+            if (PrologueDirector.Instance == null || !IsInstanceValid(PrologueDirector.Instance)) Perception.ResetLight();
+        }
         var home = new Vector3(-60f, 0.05f, -55f);
         await Place(home, 0f, 10);
         P.DebugIFrames(600f);

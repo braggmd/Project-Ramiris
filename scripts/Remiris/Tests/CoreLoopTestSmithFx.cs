@@ -19,7 +19,7 @@ public partial class CoreLoopTest
         ElementWorld.Reset();
         var home = new Vector3(30f, 0.05f, -55f);
         await Place(home, 0f, 8);
-        var keepV = SmithHooks.Value; var keepW = SmithHooks.Worn;
+        var keepV = SmithHooks.Value; var keepW = SmithHooks.Worn; var keepWeapon = P.Combat.Weapon;
         var fx = new Dictionary<string, float>();
         var worn = new Dictionary<string, float>();
         SmithHooks.Value = (id, e) => fx.TryGetValue(e, out var v) ? v : 0f;
@@ -88,6 +88,7 @@ public partial class CoreLoopTest
             $"plain={plain:0.000} worked={worked:0.000}", "smithfx");
         wf.QueueFree();
         SmithHooks.Value = keepV; SmithHooks.Worn = keepW;
+        P.Combat.ApplyWeapon(keepWeapon);   // the stats were cached with the test's works on: read them again without
         P.Combat.ApplyWeapon(null);
         await Frames(Mathf.CeilToInt(guard1 * 60f) + 5);
     }
