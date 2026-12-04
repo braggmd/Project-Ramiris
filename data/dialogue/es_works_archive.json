@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Ending slide, group works: archive.
+  "id": "es_works_archive",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The Archive's doors stay open. At noon a copyist reads in the square, and the crowd grows."
+    }
+  ],
+  "need": [
+    "works.archive.2"
+  ]
+}

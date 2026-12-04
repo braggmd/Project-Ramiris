@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] Arno, lamp-trimmer once stage 1 of lamps stands.
+  "id": "cw_done_lamps_1",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Arno, lamp-trimmer",
+      "line": "Lanes lit dusk to dawn. I walked my whole round tonight and never once tripped."
+    }
+  ],
+  "need": [
+    "works.lamps.1",
+    "!works.lamps.2"
+  ]
+}

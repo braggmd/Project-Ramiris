@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Scholar Imre Toft once stage 2 of archive stands.
+  "id": "cw_done_archive_2",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Scholar Imre Toft",
+      "line": "The copyists read in the square at noon. Yesterday a crowd stayed for the whole of a dull tax ledger."
+    }
+  ],
+  "need": [
+    "works.archive.2"
+  ]
+}

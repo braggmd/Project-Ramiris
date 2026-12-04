@@ -1,0 +1,43 @@
+{
+  // [DRAFT - Claude] Arno, lamp-trimmer asks for lamps (the petitioner; places the work in the player's mind).
+  "id": "cw_ask_lamps",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Arno, lamp-trimmer",
+      "line": "Half these posts have been dark since my father trimmed them. The crystals cost money. Money goes elsewhere.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Arno, lamp-trimmer",
+      "line": "A lit lane is a lane where children walk home. That's all I'm asking for. Lamps.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Arno, lamp-trimmer",
+      "line": "The clerk at the Council Hall keeps a ledger. Somebody with a full purse could put a word in it.",
+      "options": [
+        {
+          "text": "I'll see what I can give.",
+          "goto": "z"
+        },
+        {
+          "text": "Not today.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Arno, lamp-trimmer",
+      "line": "Thank you for listening, at least."
+    }
+  ],
+  "need": [
+    "!works.lamps.1"
+  ]
+}

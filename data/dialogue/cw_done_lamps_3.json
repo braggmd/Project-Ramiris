@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Arno, lamp-trimmer once stage 3 of lamps stands.
+  "id": "cw_done_lamps_3",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Arno, lamp-trimmer",
+      "line": "Every street in the city. I stood on the Spine steps and looked down, and I nearly wept. Don't tell anyone."
+    }
+  ],
+  "need": [
+    "works.lamps.3"
+  ]
+}

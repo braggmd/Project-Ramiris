@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Sergeant Wenn Hardy, of the Guard once stage 3 of walls stands.
+  "id": "cw_done_walls_3",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Sergeant Wenn Hardy, of the Guard",
+      "line": "A man's height higher. When it comes, and it will, this wall holds longer than it has any right to."
+    }
+  ],
+  "need": [
+    "works.walls.3"
+  ]
+}

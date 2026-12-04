@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Ending slide, group works: lamps.
+  "id": "es_works_lamps",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Every street in the city is lit, dusk to dawn. Children walk home in the light."
+    }
+  ],
+  "need": [
+    "works.lamps.3"
+  ]
+}

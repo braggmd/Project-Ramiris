@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Ending slide, group works: patron.
+  "id": "es_works_patron",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Every work you paid for stands. The lamps, the wells, the House of Mending and the walls all carry a plaque, and nobody knows whose gift it was."
+    }
+  ],
+  "need": [
+    "works.patron"
+  ]
+}

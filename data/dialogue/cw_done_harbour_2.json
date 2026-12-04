@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] Harbourmaster Quint once stage 2 of harbour stands.
+  "id": "cw_done_harbour_2",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Harbourmaster Quint",
+      "line": "The cranes can empty a hold before lunch. The porters complain they have nothing to complain about."
+    }
+  ],
+  "need": [
+    "works.harbour.2",
+    "!works.harbour.3"
+  ]
+}

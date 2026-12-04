@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Ending slide, group works: mending.
+  "id": "es_works_mending",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The House of Mending stands in Parkside. In the worst of it, people had somewhere to go, and they went."
+    }
+  ],
+  "need": [
+    "works.mending.3"
+  ]
+}

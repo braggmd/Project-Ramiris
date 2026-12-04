@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] Haddon Ruck, carter once stage 2 of roads stands.
+  "id": "cw_done_roads_2",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Haddon Ruck, carter",
+      "line": "The builders' crews ride out to burned villages now. They were back up in a week. A week!"
+    }
+  ],
+  "need": [
+    "works.roads.2",
+    "!works.roads.3"
+  ]
+}

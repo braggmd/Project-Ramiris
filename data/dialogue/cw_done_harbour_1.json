@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] Harbourmaster Quint once stage 1 of harbour stands.
+  "id": "cw_done_harbour_1",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Harbourmaster Quint",
+      "line": "Dredged and deep. Three ships tied up at once this morning. Three!"
+    }
+  ],
+  "need": [
+    "works.harbour.1",
+    "!works.harbour.2"
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  // [DRAFT - Claude] Haddon Ruck, carter asks for roads (the petitioner; places the work in the player's mind).
+  "id": "cw_ask_roads",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Haddon Ruck, carter",
+      "line": "Every rut on the farm road has my name in it. The rail's dear and the carriages are older than me.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Haddon Ruck, carter",
+      "line": "Pave the roads and put wayhouses on them, and the farms and the Verge posts come a day closer.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Haddon Ruck, carter",
+      "line": "The clerk at the Council Hall takes gifts for the works. Mine bounced.",
+      "options": [
+        {
+          "text": "I'll see what I can give.",
+          "goto": "z"
+        },
+        {
+          "text": "Not today.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Haddon Ruck, carter",
+      "line": "Thank you for listening, at least."
+    }
+  ],
+  "need": [
+    "!works.roads.1"
+  ]
+}

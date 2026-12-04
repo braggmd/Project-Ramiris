@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Harbourmaster Quint once stage 3 of harbour stands.
+  "id": "cw_done_harbour_3",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Harbourmaster Quint",
+      "line": "The sea wall held through a storm last night. Every ship in the harbour rode it out."
+    }
+  ],
+  "need": [
+    "works.harbour.3"
+  ]
+}

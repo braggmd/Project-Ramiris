@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] Ending slide, group works: patron_iron.
+  "id": "es_works_patron_iron",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Every work you paid for stands, under a plaque nobody reads. The lamps burn very brightly. People keep to them anyway."
+    }
+  ],
+  "need": [
+    "works.patron",
+    "ws.ending.cycle=iron_seal"
+  ]
+}

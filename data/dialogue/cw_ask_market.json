@@ -1,0 +1,43 @@
+{
+  // [DRAFT - Claude] Tilda Brack, stall-keeper asks for market (the petitioner; places the work in the player's mind).
+  "id": "cw_ask_market",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Tilda Brack, stall-keeper",
+      "line": "Rain gets in the flour, the flour gets in the dye, and the weights get lighter every time it rains.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Tilda Brack, stall-keeper",
+      "line": "A roofed hall with honest weights. Every road would come to sell. Prices would fall on their own.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Tilda Brack, stall-keeper",
+      "line": "Go and see the works clerk. You look like someone who has more marks than sense.",
+      "options": [
+        {
+          "text": "I'll see what I can give.",
+          "goto": "z"
+        },
+        {
+          "text": "Not today.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Tilda Brack, stall-keeper",
+      "line": "Thank you for listening, at least."
+    }
+  ],
+  "need": [
+    "!works.market.1"
+  ]
+}

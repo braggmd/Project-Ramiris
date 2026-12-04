@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] Sergeant Wenn Hardy, of the Guard once stage 1 of walls stands.
+  "id": "cw_done_walls_1",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Sergeant Wenn Hardy, of the Guard",
+      "line": "The breaches are mended. Nothing walks through my wall without knocking now."
+    }
+  ],
+  "need": [
+    "works.walls.1",
+    "!works.walls.2"
+  ]
+}

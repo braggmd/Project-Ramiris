@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Ending slide, group works: harbour.
+  "id": "es_works_harbour",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The sea wall stands. Ships come in any weather, and the whole city eats better for it."
+    }
+  ],
+  "need": [
+    "works.harbour.3"
+  ]
+}

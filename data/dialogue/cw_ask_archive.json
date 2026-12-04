@@ -1,0 +1,37 @@
+{
+  // [DRAFT - Claude] Scholar Imre Toft asks for archive (the petitioner; places the work in the player's mind).
+  "id": "cw_ask_archive",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Scholar Imre Toft",
+      "line": "The stacks hold every record the city ever kept. Behind a door. With a lock. And a fee.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Scholar Imre Toft",
+      "line": "Open the doors. Pay copyists to read aloud for those who never learned. That's all.",
+      "options": [
+        {
+          "text": "I'll see what I can give.",
+          "goto": "z"
+        },
+        {
+          "text": "Not today.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Scholar Imre Toft",
+      "line": "Thank you for listening, at least."
+    }
+  ],
+  "need": [
+    "!works.archive.1"
+  ]
+}

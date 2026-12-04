@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Ending slide, group works: walls.
+  "id": "es_works_walls",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The raised walls held through the worst night of the siege. The bells rang in time."
+    }
+  ],
+  "need": [
+    "works.walls.3"
+  ]
+}

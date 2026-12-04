@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] Mender Corra Lisk once stage 1 of mending stands.
+  "id": "cw_done_mending_1",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Mender Corra Lisk",
+      "line": "A free ward. I turned nobody away today. I'd forgotten what that feels like."
+    }
+  ],
+  "need": [
+    "works.mending.1",
+    "!works.mending.2"
+  ]
+}

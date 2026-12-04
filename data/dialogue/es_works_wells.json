@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Ending slide, group works: wells.
+  "id": "es_works_wells",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The city's fire brigade has never lost a street. Its bell is the loudest in the Ring."
+    }
+  ],
+  "need": [
+    "works.wells.3"
+  ]
+}

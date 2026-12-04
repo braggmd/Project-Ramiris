@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] Ending slide, group works: given_iron.
+  "id": "es_works_given_iron",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Some of what you paid for still stands. People have stopped saying whose gift it was."
+    }
+  ],
+  "need": [
+    "works.given",
+    "ws.ending.cycle=iron_seal"
+  ]
+}

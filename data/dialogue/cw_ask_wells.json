@@ -1,0 +1,43 @@
+{
+  // [DRAFT - Claude] Mother Senna, well-digger asks for wells (the petitioner; places the work in the player's mind).
+  "id": "cw_ask_wells",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Mother Senna, well-digger",
+      "line": "This pump has coughed up mud for a year. The Veinworks drink last and burn first.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Mother Senna, well-digger",
+      "line": "Wells and cisterns with buckets on the corners. It isn't grand. It's what keeps a street standing when a fire starts.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Mother Senna, well-digger",
+      "line": "The Council Hall has a works ledger. Tell them Senna sent you. They'll pretend not to know me.",
+      "options": [
+        {
+          "text": "I'll see what I can give.",
+          "goto": "z"
+        },
+        {
+          "text": "Not today.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Mother Senna, well-digger",
+      "line": "Thank you for listening, at least."
+    }
+  ],
+  "need": [
+    "!works.wells.1"
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  // [DRAFT - Claude] Sergeant Wenn Hardy, of the Guard asks for walls (the petitioner; places the work in the player's mind).
+  "id": "cw_ask_walls",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Sergeant Wenn Hardy, of the Guard",
+      "line": "You can walk through that gap without ducking. So can anything else.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Sergeant Wenn Hardy, of the Guard",
+      "line": "Mend the wall, raise bells along it, and the city hears what's coming in time to do something.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Sergeant Wenn Hardy, of the Guard",
+      "line": "The Guard's budget went on boots. Boots are lovely. Try the works ledger at the Council Hall.",
+      "options": [
+        {
+          "text": "I'll see what I can give.",
+          "goto": "z"
+        },
+        {
+          "text": "Not today.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Sergeant Wenn Hardy, of the Guard",
+      "line": "Thank you for listening, at least."
+    }
+  ],
+  "need": [
+    "!works.walls.1"
+  ]
+}

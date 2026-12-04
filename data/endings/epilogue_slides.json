@@ -5,6 +5,7 @@
   "ascension": [
    "open",
    "city",
+   "works",
    "rabbit",
    "cult",
    "wardens",
@@ -19,6 +20,7 @@
   "saiyas_ascension": [
    "open",
    "city",
+   "works",
    "rabbit",
    "cult",
    "wardens",
@@ -33,6 +35,7 @@
   "the_watch": [
    "open",
    "city",
+   "works",
    "rabbit",
    "cult",
    "wardens",
@@ -47,6 +50,7 @@
   "the_parting": [
    "open",
    "city",
+   "works",
    "rabbit",
    "cult",
    "wardens",
@@ -61,6 +65,7 @@
   "redemption": [
    "open",
    "city",
+   "works",
    "rabbit",
    "cult",
    "wardens",
@@ -75,6 +80,7 @@
   "iron_seal": [
    "open",
    "city",
+   "works",
    "rabbit",
    "cult",
    "wardens",
@@ -97,6 +103,7 @@
   "the_final_king": [
    "open",
    "city",
+   "works",
    "rabbit",
    "cult",
    "wardens",
@@ -128,6 +135,20 @@
    "es_city_crown",
    "es_city_council",
    "es_city_lit"
+  ],
+  "works": [
+   "es_works_patron_iron",
+   "es_works_patron",
+   "es_works_given_iron",
+   "es_works_mending",
+   "es_works_lamps",
+   "es_works_walls",
+   "es_works_wells",
+   "es_works_market",
+   "es_works_harbour",
+   "es_works_roads",
+   "es_works_archive",
+   "es_works_given"
   ],
   "rabbit": [
    "es_rabbit_iron",

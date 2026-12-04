@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] Haddon Ruck, carter once stage 1 of roads stands.
+  "id": "cw_done_roads_1",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Haddon Ruck, carter",
+      "line": "New carriages on the rail. Cheaper fares. I took a ride just to sit down."
+    }
+  ],
+  "need": [
+    "works.roads.1",
+    "!works.roads.2"
+  ]
+}

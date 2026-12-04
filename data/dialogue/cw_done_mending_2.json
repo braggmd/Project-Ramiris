@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] Mender Corra Lisk once stage 2 of mending stands.
+  "id": "cw_done_mending_2",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Mender Corra Lisk",
+      "line": "Clean beds and menders who know what they're doing. Fewer funerals this month. Many fewer."
+    }
+  ],
+  "need": [
+    "works.mending.2",
+    "!works.mending.3"
+  ]
+}

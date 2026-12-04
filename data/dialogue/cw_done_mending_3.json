@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Mender Corra Lisk once stage 3 of mending stands.
+  "id": "cw_done_mending_3",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Mender Corra Lisk",
+      "line": "The House stands. Whatever comes, the city has somewhere to carry its hurt."
+    }
+  ],
+  "need": [
+    "works.mending.3"
+  ]
+}

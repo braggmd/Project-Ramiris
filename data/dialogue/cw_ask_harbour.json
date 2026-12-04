@@ -1,0 +1,43 @@
+{
+  // [DRAFT - Claude] Harbourmaster Quint asks for harbour (the petitioner; places the work in the player's mind).
+  "id": "cw_ask_harbour",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Harbourmaster Quint",
+      "line": "The berths are silting up. Big ships see the shallows and sail on to somewhere that cares.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Harbourmaster Quint",
+      "line": "Dredge the berths, give me cranes and a sea wall, and the whole city eats better.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Harbourmaster Quint",
+      "line": "The works ledger is in the Council Hall. I've written to it four times. Perhaps it prefers money.",
+      "options": [
+        {
+          "text": "I'll see what I can give.",
+          "goto": "z"
+        },
+        {
+          "text": "Not today.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Harbourmaster Quint",
+      "line": "Thank you for listening, at least."
+    }
+  ],
+  "need": [
+    "!works.harbour.1"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Haddon Ruck, carter once stage 3 of roads stands.
+  "id": "cw_done_roads_3",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Haddon Ruck, carter",
+      "line": "Paved roads and a warm wayhouse every few hours. I slept in a bed on a delivery. A bed."
+    }
+  ],
+  "need": [
+    "works.roads.3"
+  ]
+}

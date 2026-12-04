@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Ending slide, group works: roads.
+  "id": "es_works_roads",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Paved roads run out to the farms. Burned villages are standing again within a week."
+    }
+  ],
+  "need": [
+    "works.roads.3"
+  ]
+}

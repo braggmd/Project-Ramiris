@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] Mother Senna, well-digger once stage 2 of wells stands.
+  "id": "cw_done_wells_2",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Mother Senna, well-digger",
+      "line": "The cisterns are full. A month of rain under our feet. I've never felt so rich."
+    }
+  ],
+  "need": [
+    "works.wells.2",
+    "!works.wells.3"
+  ]
+}

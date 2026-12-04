@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] Tilda Brack, stall-keeper once stage 1 of market stands.
+  "id": "cw_done_market_1",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Tilda Brack, stall-keeper",
+      "line": "A roof! I sold dry flour in the rain today and laughed at the sky."
+    }
+  ],
+  "need": [
+    "works.market.1",
+    "!works.market.2"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] Every work stands (works.patron).
+  "id": "cw_clerk_patron",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Odile Pask",
+      "line": "Every page closed. I've kept this ledger nineteen years and I've never closed a page.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Odile Pask",
+      "line": "The Council voted you a title. Patron of the City. It comes with a chair nobody sits in and a very good hat.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Odile Pask",
+      "line": "Thank you. I mean it. Now please go away so I can cry in private."
+    }
+  ],
+  "need": [
+    "works.patron"
+  ]
+}

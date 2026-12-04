@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Mother Senna, well-digger once stage 3 of wells stands.
+  "id": "cw_done_wells_3",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Mother Senna, well-digger",
+      "line": "A brigade with pumps on wheels. A fire started on the docks today. It lasted as long as a song."
+    }
+  ],
+  "need": [
+    "works.wells.3"
+  ]
+}

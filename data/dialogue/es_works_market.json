@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Ending slide, group works: market.
+  "id": "es_works_market",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The Market Hall fills every morning with traders from roads you've never walked."
+    }
+  ],
+  "need": [
+    "works.market.3"
+  ]
+}

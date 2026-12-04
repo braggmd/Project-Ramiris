@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] Sergeant Wenn Hardy, of the Guard once stage 2 of walls stands.
+  "id": "cw_done_walls_2",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Sergeant Wenn Hardy, of the Guard",
+      "line": "Bells on the towers. We rang them all at once for practice. Half the Ring came out in their nightclothes."
+    }
+  ],
+  "need": [
+    "works.walls.2",
+    "!works.walls.3"
+  ]
+}

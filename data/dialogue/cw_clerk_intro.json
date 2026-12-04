@@ -1,0 +1,43 @@
+{
+  // [DRAFT - Claude] The works clerk explains the ledger (first time the player opens CITY WORKS, or speaks to her).
+  "id": "cw_clerk_intro",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Odile Pask",
+      "line": "Odile Pask, clerk of works. You've found the ledger. Most people walk straight past it.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Odile Pask",
+      "line": "Every lamp and well and wall in this city was paid for by someone. Lately that someone is nobody.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Odile Pask",
+      "line": "Give what you like. I write it down, the crews start in the morning, and nobody is allowed to steal it. I check.",
+      "options": [
+        {
+          "text": "Who decides what gets built?",
+          "goto": "z"
+        },
+        {
+          "text": "I'll look at the ledger.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Odile Pask",
+      "line": "The ledger's open whenever the Hall is."
+    }
+  ],
+  "need": [
+    "!works.given"
+  ]
+}

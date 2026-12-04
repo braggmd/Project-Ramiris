@@ -1,0 +1,43 @@
+{
+  // [DRAFT - Claude] Mender Corra Lisk asks for mending (the petitioner; places the work in the player's mind).
+  "id": "cw_ask_mending",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Mender Corra Lisk",
+      "line": "Thirty sick and eleven beds. The rest wait on the step. Some of them are still waiting.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Mender Corra Lisk",
+      "line": "A House of Mending, paid by the city, so nobody has to choose between the mender and supper.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Mender Corra Lisk",
+      "line": "Odile at the Council Hall keeps the works ledger. She'll write your gift in ink. She always does.",
+      "options": [
+        {
+          "text": "I'll see what I can give.",
+          "goto": "z"
+        },
+        {
+          "text": "Not today.",
+          "goto": "z"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Mender Corra Lisk",
+      "line": "Thank you for listening, at least."
+    }
+  ],
+  "need": [
+    "!works.mending.1"
+  ]
+}

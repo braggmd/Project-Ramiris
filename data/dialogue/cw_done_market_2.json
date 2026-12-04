@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] Tilda Brack, stall-keeper once stage 2 of market stands.
+  "id": "cw_done_market_2",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Tilda Brack, stall-keeper",
+      "line": "Honest weights, stamped by the city. The cheats have moved to the Verge."
+    }
+  ],
+  "need": [
+    "works.market.2",
+    "!works.market.3"
+  ]
+}

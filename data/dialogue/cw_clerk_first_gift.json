@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] The clerk after the first gift (works.given).
+  "id": "cw_clerk_first_gift",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Odile Pask",
+      "line": "Your name's in the book. In ink. The Council will pretend it was their idea by Thursday.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Odile Pask",
+      "line": "Come and see it when it stands. People like to thank someone, and they never know who."
+    }
+  ],
+  "need": [
+    "works.given"
+  ]
+}

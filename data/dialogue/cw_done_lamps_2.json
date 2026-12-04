@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] Arno, lamp-trimmer once stage 2 of lamps stands.
+  "id": "cw_done_lamps_2",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Arno, lamp-trimmer",
+      "line": "Warrenrow's alleys are lit. The cutpurses have taken up honest work. Mostly."
+    }
+  ],
+  "need": [
+    "works.lamps.2",
+    "!works.lamps.3"
+  ]
+}

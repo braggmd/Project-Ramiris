@@ -1,0 +1,201 @@
+{
+ "draft": true,
+ "about": "City works lines [DRAFT - Claude story thread 2026-12-04] for the quests thread's city works (patch 0025). says: replaces each stage's says line. plaque: the bronze plaque a stage's art shows, with foot under every plaque. comp: the party companion's line the first time any stage of a work stands near them (patron: when works.patron is set). slides: the ending slide text (es_works_*). Talks: cw_clerk_* at the Council Hall ledger, cw_ask_<id> the petitioner, cw_done_<id>_<n> the petitioner's thanks. Wade's lines are gestures.",
+ "clerk": "Odile Pask",
+ "petitioners": {
+  "lamps": {
+   "who": "Arno, lamp-trimmer",
+   "where": "on a ladder in the Lumen Ring at dusk"
+  },
+  "wells": {
+   "who": "Mother Senna, well-digger",
+   "where": "at a dry pump in the Veinworks"
+  },
+  "market": {
+   "who": "Tilda Brack, stall-keeper",
+   "where": "under a leaking awning in the Civic Heart"
+  },
+  "harbour": {
+   "who": "Harbourmaster Quint",
+   "where": "on the silted quay in the Crown Terraces"
+  },
+  "roads": {
+   "who": "Haddon Ruck, carter",
+   "where": "beside a broken cart on the Ring's rail road"
+  },
+  "mending": {
+   "who": "Mender Corra Lisk",
+   "where": "outside a crowded sickroom in Parkside"
+  },
+  "walls": {
+   "who": "Sergeant Wenn Hardy, of the Guard",
+   "where": "at a breach in the old wall on the Citadel Spine"
+  },
+  "archive": {
+   "who": "Scholar Imre Toft",
+   "where": "at the locked Archive door in Inkward"
+  }
+ },
+ "says": {
+  "lamps": [
+   "The Ring's lanes are lit from dusk to dawn.",
+   "Lamps run out along Warrenrow and Dustveil. The alleys hold fewer cutpurses.",
+   "Every street in the city is lit. Night is a little less frightening."
+  ],
+  "wells": [
+   "New wells in the Veinworks. Water runs clean in the poor streets.",
+   "Cisterns under the Ring hold a month of rain.",
+   "A fire brigade with pumps on wheels. Fires in the city die fast."
+  ],
+  "market": [
+   "Stalls under a roof. Prices ease a little.",
+   "The hall stands with honest weights. Sellers stop padding the price.",
+   "The hall draws caravans from the far roads. City goods are cheaper."
+  ],
+  "harbour": [
+   "The berths are dredged. More ships put in.",
+   "Cranes on the quay. Trade moves faster, and so does your share.",
+   "The sea wall stands. Ships come in any weather."
+  ],
+  "roads": [
+   "The rail gets new carriages. Fares come down.",
+   "Builders' crews ride out to burned villages. They rebuild sooner.",
+   "Paved roads and wayhouses all the way to the farms."
+  ],
+  "mending": [
+   "A free ward opens in Parkside.",
+   "Trained menders and clean beds. Fewer die of their wounds.",
+   "The House stands. In the worst of it, people have somewhere to go."
+  ],
+  "walls": [
+   "The broken stretches of wall are mended.",
+   "Bell towers rise on the wall. The city will hear what comes.",
+   "The walls stand a man's height higher. They will hold longer."
+  ],
+  "archive": [
+   "The Archive's doors open to everyone.",
+   "Copyists read aloud in the square at noon."
+  ]
+ },
+ "plaque": {
+  "lamps": [
+   "THE LAMP ROWS. So the Ring walks home in the light.",
+   "THE LAMP ROWS OF WARRENROW AND DUSTVEIL. No lane left dark.",
+   "THE LAMP ROWS. Every street, every night. Given freely."
+  ],
+  "wells": [
+   "THE VEINWORKS WELLS. Drink first, for once.",
+   "THE RING CISTERNS. A month of rain, kept.",
+   "THE CITY BRIGADE. Ring the bell and we come running."
+  ],
+  "market": [
+   "THE MARKET HALL. Dry flour, fair price.",
+   "THE MARKET HALL. Weights checked by the city. Cheat elsewhere.",
+   "THE MARKET HALL. Open to every road."
+  ],
+  "harbour": [
+   "THE HARBOUR BERTHS. Deep enough for anyone.",
+   "THE QUAY CRANES. Lift with care.",
+   "THE SEA WALL. Built against the worst weather, and the worst years."
+  ],
+  "roads": [
+   "THE RAIL CARRIAGES. Mind the step.",
+   "THE BUILDERS' YARD. Burned is not the end.",
+   "THE WAYHOUSE. A bed and a fire, a day's walk from the last."
+  ],
+  "mending": [
+   "THE FREE WARD. Nobody pays to be mended here.",
+   "THE HOUSE OF MENDING. Clean beds, steady hands.",
+   "THE HOUSE OF MENDING. Whatever comes, come here."
+  ],
+  "walls": [
+   "THE MENDED WALL. Knock first.",
+   "THE BELL TOWERS. When they ring, wake.",
+   "THE RAISED WALL. A man's height closer to safe."
+  ],
+  "archive": [
+   "THE OPEN ARCHIVE. Every record, every reader.",
+   "THE NOON READINGS. Listen. It's yours too."
+  ]
+ },
+ "foot": "Raised with a gift from one who walked these streets.",
+ "comp": {
+  "lamps": {
+   "saiya": "Lit streets are bad for business. Mine, I mean. ...Fine. It's nice.",
+   "rhen": "Lights all the way down. You can see the whole Ring from the Spine roof now.",
+   "kaelin": "It's so bright. I keep looking up for the stars and finding lamps.",
+   "lirael": "Children walking home in the light. That's worth more than a tree.",
+   "wade": "He stops under a new lamp and looks up at it a long while."
+  },
+  "wells": {
+   "saiya": "Clean water in the Veinworks. Somebody tell the Veinworks to stop looking so suspicious.",
+   "rhen": "A town that can put out its own fires. The Clans would call that wealth.",
+   "kaelin": "I tasted it. It tastes of nothing. Clean is nothing. I didn't know.",
+   "lirael": "Fewer coughing children by spring. You'll see. Water does that.",
+   "wade": "He drinks from the new pump and nods once."
+  },
+  "market": {
+   "saiya": "Fair weights. Honestly. What is this city coming to.",
+   "rhen": "Traders from the far roads under one roof. The Clans would trade here. Maybe.",
+   "kaelin": "So many voices in one place. It sounds like a Shard storm, but happy.",
+   "lirael": "Dry bread for everyone. Small things carry people.",
+   "wade": "He pays full price at the first stall he passes and doesn't wait for change."
+  },
+  "harbour": {
+   "saiya": "More ships means more customers. You've done me a good turn and you don't even know it.",
+   "rhen": "I never trusted the sea. That wall I'd trust.",
+   "kaelin": "The cranes sing when they turn. Did you hear? Like a tune with no words.",
+   "lirael": "Ships come in any weather now. The sea's still the sea, but it's kinder at our door.",
+   "wade": "He watches a ship come in through the rain and stays until it's tied up."
+  },
+  "roads": {
+   "saiya": "Paved roads. My cart will finally stop shaking my teeth out.",
+   "rhen": "Wayhouses on the road. Riders used to sleep under their horses.",
+   "kaelin": "A village burned, and a week later it had roofs again. A week.",
+   "lirael": "People going back to burned places. That's the hardest thing there is.",
+   "wade": "He helps a builder lift a beam into place without being asked."
+  },
+  "mending": {
+   "saiya": "Free menders. I could have used one, once. Somebody else gets one now.",
+   "rhen": "A bed for anyone hurt. That's how a tribe should treat its people.",
+   "kaelin": "Nobody has to choose between a mender and supper. That's the whole of it.",
+   "lirael": "Thank you. I mean it more than I can say. Thank you.",
+   "wade": "He leaves his spare coin on a cot in the free ward and walks out quickly."
+  },
+  "walls": {
+   "saiya": "Walls won't stop the worst of it. But they'll make it knock.",
+   "rhen": "Bells on the walls. Good. Every camp needs a horn.",
+   "kaelin": "Higher walls. I feel safer and smaller at the same time.",
+   "lirael": "A wall's only as good as the people behind it. These ones are good.",
+   "wade": "He runs his hand along the new stones and tests a joint with his thumb."
+  },
+  "archive": {
+   "saiya": "Records open to everyone. Somewhere in there is the book with my number in it. Let them read it.",
+   "rhen": "The Clans keep their stories in songs. Your city keeps them in rooms. Both work.",
+   "kaelin": "Every record, read aloud. My mother would have loved that.",
+   "lirael": "People who can't read hearing the city's own words. That's a seed.",
+   "wade": "He stands at the back of the noon reading with his helm off."
+  },
+  "patron": {
+   "saiya": "Patron of the City. Can I sell that hat? I could get a good price for that hat.",
+   "rhen": "The whole city's yours, in a way. Don't let it go to your head. Too late.",
+   "kaelin": "Everything you paid for is standing. I keep walking past things and thinking, you did that.",
+   "lirael": "You fed a city's roots. It'll grow for a long time after us.",
+   "wade": "He takes your hand and shakes it once. Hard. The way soldiers do."
+  }
+ },
+ "slides": {
+  "patron": "Every work you paid for stands. The lamps, the wells, the House of Mending and the walls all carry a plaque, and nobody knows whose gift it was.",
+  "patron_iron": "Every work you paid for stands, under a plaque nobody reads. The lamps burn very brightly. People keep to them anyway.",
+  "mending": "The House of Mending stands in Parkside. In the worst of it, people had somewhere to go, and they went.",
+  "lamps": "Every street in the city is lit, dusk to dawn. Children walk home in the light.",
+  "walls": "The raised walls held through the worst night of the siege. The bells rang in time.",
+  "wells": "The city's fire brigade has never lost a street. Its bell is the loudest in the Ring.",
+  "market": "The Market Hall fills every morning with traders from roads you've never walked.",
+  "harbour": "The sea wall stands. Ships come in any weather, and the whole city eats better for it.",
+  "roads": "Paved roads run out to the farms. Burned villages are standing again within a week.",
+  "archive": "The Archive's doors stay open. At noon a copyist reads in the square, and the crowd grows.",
+  "given": "Some of what you paid for still stands, with a small plaque. People thank someone every time they pass.",
+  "given_iron": "Some of what you paid for still stands. People have stopped saying whose gift it was."
+ }
+}

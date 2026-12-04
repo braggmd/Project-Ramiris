@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] Scholar Imre Toft once stage 1 of archive stands.
+  "id": "cw_done_archive_1",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Scholar Imre Toft",
+      "line": "The doors stand open. A dock porter spent the whole afternoon reading about ships."
+    }
+  ],
+  "need": [
+    "works.archive.1",
+    "!works.archive.2"
+  ]
+}

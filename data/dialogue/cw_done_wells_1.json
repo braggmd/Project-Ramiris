@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] Mother Senna, well-digger once stage 1 of wells stands.
+  "id": "cw_done_wells_1",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Mother Senna, well-digger",
+      "line": "Clean water from a Veinworks pump. The children keep drinking it to make sure."
+    }
+  ],
+  "need": [
+    "works.wells.1",
+    "!works.wells.2"
+  ]
+}

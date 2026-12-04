@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Tilda Brack, stall-keeper once stage 3 of market stands.
+  "id": "cw_done_market_3",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Tilda Brack, stall-keeper",
+      "line": "Caravans from the far roads, unloading in our hall. I've met people from places I can't pronounce."
+    }
+  ],
+  "need": [
+    "works.market.3"
+  ]
+}

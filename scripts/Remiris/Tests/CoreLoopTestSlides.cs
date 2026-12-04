@@ -46,24 +46,24 @@ public partial class CoreLoopTest
         {
             StoryFlags.Set("ending.best_ready"); StoryFlags.Set("romance.saiya"); StoryFlags.Set("companion.rhen.dead");
             StoryFlags.Set("pq.kaelin.faced"); StoryFlags.Set("companion.lirael.left"); WorldState.Set("wade_branch", "good");
-            StoryFlags.Set("pq.wade.stair"); StoryFlags.Set("warden.ysgar.worthy"); StoryFlags.Set("warden.ysgar.met"); WorldState.Set("leader", "council");
+            StoryFlags.Set("pq.wade.stair"); StoryFlags.Set("warden.ysgar.worthy"); StoryFlags.Set("works.given"); StoryFlags.Set("works.patron"); StoryFlags.Set("warden.ysgar.met"); WorldState.Set("leader", "council");
         }, () => Act("stair_of_seven"),
-            new[] { "es_open_ascension", "es_city_council", "es_rabbit_answer", "es_cult_stone", "es_wardens_cloth_light", "es_comp_saiya_love", "es_comp_rhen_dead",
+            new[] { "es_open_ascension", "es_city_council", "es_works_patron", "es_rabbit_answer", "es_cult_stone", "es_wardens_cloth_light", "es_comp_saiya_love", "es_comp_rhen_dead",
                     "es_comp_kaelin_pq_faced", "es_comp_lirael_left", "es_wade_stair", "es_player_ascension", "es_turn_ascension" },
             new[] { "es_comp_saiya_plain", "es_wade_home", "es_city_lit" });
         Run("saiya", () => { StoryFlags.Set("ending.best_ready"); StoryFlags.Set("companion.saiya.oath"); StoryFlags.Set("saiya.mastered"); }, EndingRun.SaiyaClimbs,
             new[] { "es_open_saiyas_ascension", "es_comp_saiya_ascender", "es_comp_rhen_plain", "es_player_saiya", "es_turn_saiyas_ascension" });
-        Run("parting", () => { PriestsDown(); StoryFlags.Set("companion.kaelin.oath"); StoryFlags.Set("pq.rhen.pole"); }, () => Act("seal_stone", "", "kaelin"),
-            new[] { "es_open_the_parting", "es_comp_kaelin_vessel", "es_comp_rhen_pq_pole", "es_cult_hoods", "es_player_parting" });
-        Run("iron", () => { StoryFlags.Set("heart.evil_run"); WorldState.Set("wade_branch", "good"); StoryFlags.Set("romance.lirael"); }, () => Act("iron_ring", "companions"),
-            new[] { "es_open_iron_seal", "es_city_iron", "es_rabbit_iron", "es_cult_iron", "es_comp_saiya_iron_token", "es_comp_lirael_iron_token", "es_wade_iron_token", "es_player_iron", "es_turn_iron_seal" },
+        Run("parting", () => { PriestsDown(); StoryFlags.Set("companion.kaelin.oath"); StoryFlags.Set("pq.rhen.pole"); StoryFlags.Set("works.given"); StoryFlags.Set("works.mending.3"); }, () => Act("seal_stone", "", "kaelin"),
+            new[] { "es_open_the_parting", "es_comp_kaelin_vessel", "es_comp_rhen_pq_pole", "es_works_mending", "es_cult_hoods", "es_player_parting" });
+        Run("iron", () => { StoryFlags.Set("heart.evil_run"); WorldState.Set("wade_branch", "good"); StoryFlags.Set("romance.lirael"); StoryFlags.Set("works.given"); }, () => Act("iron_ring", "companions"),
+            new[] { "es_open_iron_seal", "es_city_iron", "es_works_given_iron", "es_rabbit_iron", "es_cult_iron", "es_comp_saiya_iron_token", "es_comp_lirael_iron_token", "es_wade_iron_token", "es_player_iron", "es_turn_iron_seal" },
             new[] { "es_comp_lirael_love_iron" });
         Run("damnation", () => StoryFlags.Set("heart.evil_run"), () => Act("tether_line"), new[] { "es_open_damnation", "es_turn_damnation" }, new[] { "es_city_lit", "es_comp_saiya_plain" });
         int damn = shown["damnation"].Count;
 
         StoryFlags.Load(keep); EndingPlaces.Reset();
         await Frames(1);
-        Check(bad.Count == 0 && files >= 90 && damn == 2 && errs.Count == 0,
+        Check(bad.Count == 0 && files >= 100 && damn == 2 && errs.Count == 0,
             "slides: every ending slide loads clean, and each ending shows the first slide per group whose need holds (companion fates, the Wardens' record, the ruler), after its Epilogue",
             $"files={files} bad={bad.Count} {string.Join(" | ", bad.Take(8))} damn={damn} asc={string.Join(",", shown.GetValueOrDefault("ascension") ?? new())} errs={string.Join(";", errs)}", "slides");
     }
