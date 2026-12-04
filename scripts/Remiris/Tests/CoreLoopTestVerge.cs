@@ -5,6 +5,7 @@ using Godot;
 using Remiris.Core;
 using Remiris.Levels;
 using Remiris.Story;
+using Remiris.Systems;
 using Remiris.World;
 
 namespace Remiris.Tests;
@@ -21,6 +22,19 @@ public partial class CoreLoopTest
         WorldState.Set("settle.hollin_farm.state", "raided");
         WorldState.Set("settle.two_wells.state", "burned");
         WorldState.Set("settle.hollin_farm.doused", "");
+        // ---- the raid cycle reads the doused mark: rebuilding a day short instead of burned; no mark, burned
+        {
+            WorldState.Set("settle.hollin_farm.state", "raided"); WorldState.Set("settle.hollin_farm.doused", 3);
+            RaidCycle.RaidNight("hollin_farm", live: false, defended: false);
+            bool saved = RaidCycle.StateOf("hollin_farm") == "rebuilding" && WorldState.GetInt("settle.hollin_farm.days") == RaidCycle.RebuildDays - 1 && WorldState.Get("settle.hollin_farm.doused").Length == 0;
+            WorldState.Set("settle.hollin_farm.state", "raided");
+            RaidCycle.RaidNight("hollin_farm", live: false, defended: false);
+            bool burnt = RaidCycle.StateOf("hollin_farm") == "burned";
+            Check(saved && burnt,
+                "verge chemistry the raid cycle reads a doused raid: a settlement whose fires were all put out skips burned and starts rebuilding a day short; without it, it burns",
+                $"saved={saved} burnt={burnt}", "chem");
+        }
+        WorldState.Set("settle.hollin_farm.state", "raided");
         ElementWorld.Reset();
         Blockout lv = null, rv = null;
         try
@@ -133,6 +147,22 @@ public partial class CoreLoopTest
                 "verge chemistry the Rabbit Folk valley: the Listener posts are straw-thatched, the outer runs carry dry grass, the Warren's winter hay stands by the mouth; a fire by a post gives a sneak away, and burnt hay is written down",
                 $"thatch={vc.Thatch.Count}/{wk.Posts.Count} hay={vc.Hay.Count} runs={runsDry} quiet={quiet} heard={heard} hayLost={hay}", "chem");
             while (wk.Talk.Running) { wk.Talk.Through(); wk.Step(0.05f); }
+            // the Warren on burnt hay (story's rf_hay_lost / rf_hay_gone): one talk on the next arrival at the mouth
+            if (Dialogue.Ids().Contains("rf_hay_lost"))
+            {
+                StoryFlags.Clear("rf.hay.lost.told"); StoryFlags.Clear("rf.hay.gone.told");
+                wk.Feet = rv.ToGlobal(new Vector3(0f, 0f, wk.MouthZ + 10f));
+                wk.Step(0.1f);
+                string said = wk.Talk.Id;
+                bool lost = wk.Talk.Running && said == "rf_hay_lost";
+                while (wk.Talk.Running) wk.Talk.Through();
+                wk.Step(3f);
+                bool once = !wk.Talk.Running;
+                Check(lost && once,
+                    "verge chemistry burnt winter hay: the next arrival at the burrow mouth plays the Warren's rf_hay_lost once",
+                    $"said={said} once={once}", "chem");
+                StoryFlags.Clear("rf.hay.lost.told"); StoryFlags.ClearPrefix(WorldState.ValuePrefix + "rf.hay.owed="); StoryFlags.Clear("rf.hay.scorned");
+            }
         }
         finally
         {
@@ -140,7 +170,7 @@ public partial class CoreLoopTest
             if (lv != null && IsInstanceValid(lv)) lv.QueueFree();
             if (rv != null && IsInstanceValid(rv)) rv.QueueFree();
             WorldState.Set("settle.hollin_farm.state", raided0); WorldState.Set("settle.two_wells.state", burned0);
-            WorldState.Set("settle.hollin_farm.doused", ""); WorldState.Set("rf.hay.burned", "");
+            WorldState.Set("settle.hollin_farm.doused", ""); WorldState.Set("rf.hay.burned", ""); StoryFlags.Clear("settle.hollin_farm.doused_once");
             ElementWorld.Reset(); Remiris.Field.WeatherHooks.Raining = wasRain;
             await Frames(2);
         }

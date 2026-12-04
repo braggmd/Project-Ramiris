@@ -58,6 +58,7 @@ public partial class WarrenKit : RegionKit
     float _forceT;
     Vector3 _last;
     bool _haveLast, _arrived;
+    float _hayT;
 
     protected override void Build()
     {
@@ -130,6 +131,11 @@ public partial class WarrenKit : RegionKit
             return;
         }
         if (local.Z <= MouthZ + 8f) WorldState.Set("place", "draw_gate");
+        // elements 12/04: the Warren on burnt winter hay (story 0006: rf_hay_gone when all four stacks are lost, else
+        // rf_hay_lost); each sets its own told flag, so it plays once, on the next arrival at the mouth after a fire
+        if (local.Z <= MouthZ + 20f && !Talk.Running && WorldState.GetInt("rf.hay.burned") > 0 && (_hayT -= d) <= 0f && (_hayT = 2f) > 0f)
+            foreach (var hay in new[] { "rf_hay_gone", "rf_hay_lost" })
+                if (Dialogue.Ids().Contains(hay) && Dialogue.Playable(hay)) { Talk.Start(hay); break; }
         // 3. the outer runs
         OnRuns = local.X >= _runsX0 && local.X <= _runsX1 && Mathf.Abs(local.Z) < 80f;
         if (OnRuns && !Heard && step > RunSpeed && !Gust && Posts.Any(p => (p with { Y = 0 }).DistanceTo(me with { Y = 0 }) <= Hear))

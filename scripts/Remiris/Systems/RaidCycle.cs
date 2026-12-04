@@ -131,7 +131,8 @@ public static class RaidCycle
     }
 
     /// <summary>The raid night resolves. Live and defended (half the raiders down or the leader wounded): the settlement
-    /// skips burned and goes back to thriving, Kindness +1. Anything else: burned.</summary>
+    /// skips burned and goes back to thriving, Kindness +1. Its fires all doused (ws.settle.&lt;id&gt;.doused, elements 12/04):
+    /// rebuilding a day short, Kindness +1 once. Anything else: burned.</summary>
     public static void RaidNight(string settlement, bool live, bool defended)
     {
         Ensure();
@@ -143,7 +144,16 @@ public static class RaidCycle
             if (party != null) NextTarget(party, settlement);
             Virtues.Act("aqua", 1f, "raid defended " + settlement);   // Kindness +1 (Aqua's virtue)
         }
+        else if (WorldState.Get("settle." + settlement + ".doused").Length > 0)
+        {   // elements 12/04 (LevelChemistryVerge): the raid's house fires were all put out before they burned down. A lesser
+            // save than defended: no burned days, straight to rebuilding a day short; Kindness +1 once per settlement
+            WorldState.Set("settle." + settlement + ".doused", "");
+            SetState(settlement, "rebuilding", Math.Max(0, RebuildDays - 1));
+            string once = "settle." + settlement + ".doused_once";
+            if (!StoryFlags.Has(once)) { StoryFlags.Set(once); Virtues.Act("aqua", 1f, once); }
+        }
         else SetState(settlement, "burned", BurnedDays);
+        WorldState.Set("settle." + settlement + ".doused", "");
     }
 
     /// <summary>The live raid: how many raiders and in how many waves (at most 6 live at once; the leader stays back).</summary>
