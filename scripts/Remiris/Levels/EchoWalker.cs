@@ -69,12 +69,30 @@ public partial class EchoWalker : Node3D
         for (int i = 0; i < (two ? 2 : 1); i++)
         {
             var f = new Node3D { Name = "Figure" + i, Visible = false };
-            var body = new MeshInstance3D { Mesh = new CapsuleMesh { Radius = 0.28f, Height = 1.8f }, MaterialOverride = Glow };
-            f.AddChild(body);
-            body.Position = Vector3.Up * 0.9f;
+            if (Remiris.Art.ProxyArt.On) EchoBody(f, i);
+            else
+            {
+                var body = new MeshInstance3D { Mesh = new CapsuleMesh { Radius = 0.28f, Height = 1.8f }, MaterialOverride = Glow };
+                f.AddChild(body);
+                body.Position = Vector3.Up * 0.9f;
+            }
             f.AddChild(new OmniLight3D { Name = "EchoLight", LightColor = new Color("#BFD8FF"), LightEnergy = 2.2f, OmniRange = 12f, Position = Vector3.Up * 1.6f });
             AddChild(f);
             Figures.Add(f);
+        }
+    }
+
+    /// <summary>v10 art: the echo is a person, not a capsule: the game's own human figure (it walks by its own speed),
+    /// every part in the pale echo glow. The figure faces +Z along its path; the rig faces -Z, so it turns under a holder.</summary>
+    static void EchoBody(Node3D f, int i)
+    {
+        var hold = new Node3D { Name = "EchoBody", Rotation = new Vector3(0f, Mathf.Pi, 0f) };
+        f.AddChild(hold);
+        var rig = Remiris.Characters.HumanRig.MakeNpc(hold, i == 0 ? 1.8f : 1.68f, new Remiris.Characters.HumanRig.Look { Skirt = i == 1 ? new Color("#DDEBFF") : null });
+        foreach (var m in rig.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>())
+        {
+            m.MaterialOverride = Glow;
+            m.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
         }
     }
 

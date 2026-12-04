@@ -71,5 +71,37 @@ public partial class ScreenshotDirector
             await Frames(4);
         }
         Remiris.Story.WorldState.Set("origin", was);
+        // Act 1 people: the Pyre echo figure, and cutscene Thralls beside it
+        var pyre = Blockout.Build(this, "pyre", new Vector3(4000f, 80f, 0f), player, false);
+        await Frames(10);
+        var echo = pyre.Echoes.FirstOrDefault(e => e.Room.Id == "pyre_r6") ?? pyre.Echoes.FirstOrDefault();
+        if (echo != null)
+        {
+            echo.Begin(); echo.Step(1.2f);
+            var fig = echo.Figures[0];
+            player.TeleportTo(fig.GlobalPosition + new Vector3(30f, 0f, 30f), 0f);
+            var fwd = fig.GlobalBasis.Z; fwd.Y = 0f; fwd = fwd.Normalized();
+            var side = fwd.Cross(Vector3.Up);
+            cam.MakeCurrent();
+            cam.GlobalPosition = fig.GlobalPosition + fwd * 3.2f + side * 1.2f + Vector3.Up * 1.6f;
+            cam.LookAt(fig.GlobalPosition + Vector3.Up * 1f, Vector3.Up);
+            await Frames(12);
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            GetViewport().GetTexture().GetImage().SavePng($"{dir}/{label}_a1_pyre_echo.png");
+            foreach (var f in echo.Figures) f.Visible = false;
+            for (int i = 0; i < 3; i++)
+            {
+                var t = new Node3D { Name = "ThrallShot" + i };
+                pyre.AddChild(t);
+                t.GlobalPosition = fig.GlobalPosition + side * (i - 1) * 1.3f - fwd * (i == 1 ? 0.6f : 0f);
+                t.LookAt(cam.GlobalPosition with { Y = t.GlobalPosition.Y }, Vector3.Up);
+                Remiris.Story.Cutscene.BuildThrall(t, false);
+            }
+            await Frames(12);
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            GetViewport().GetTexture().GetImage().SavePng($"{dir}/{label}_a1_cutscene_thralls.png");
+            GD.Print($"[festart] {dir}/{label}_a1_*.png");
+        }
+        pyre.QueueFree();
     }
 }

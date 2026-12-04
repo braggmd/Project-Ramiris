@@ -329,8 +329,16 @@ public partial class Cutscene : Node3D
     }
 
     /// <summary>A crouched placeholder Thrall: dark hunched body, pale eyes. Stand-in until the cutscene can pose real ones.</summary>
-    static void BuildThrall(Node3D node, bool silhouette)
+    internal static void BuildThrall(Node3D node, bool silhouette)
     {
+        if (!silhouette && Remiris.Art.ProxyArt.On && Remiris.Combat.CombatAnim.LoadModel("cult_thrall_anims.glb") is { } model)
+        {   // v10 art: the fighting Thrall's own body (cult_thrall), hunched on its idle loop; the model faces +Z, the actor -Z
+            Remiris.Art.ProxyArt.Toon(model); Remiris.Art.ProxyArt.Mark(model);
+            model.Name = Remiris.Art.ProxyArt.LookName;
+            node.AddChild(model); model.Rotation = new Vector3(0f, Mathf.Pi, 0f);
+            Remiris.Art.ProxyArt.LoopIdle(model);
+            return;
+        }
         var dark = new StandardMaterial3D { AlbedoColor = new Color("#1E1A1C"), Roughness = 0.9f };
         node.AddChild(new MeshInstance3D { Mesh = new CapsuleMesh { Radius = 0.32f, Height = 1.1f }, MaterialOverride = dark, Position = new Vector3(0, 0.55f, 0), RotationDegrees = new Vector3(55, 0, 0) });
         node.AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius = 0.2f, Height = 0.4f }, MaterialOverride = dark, Position = new Vector3(0, 0.8f, -0.45f) });

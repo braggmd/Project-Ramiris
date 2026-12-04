@@ -1747,7 +1747,9 @@ public partial class Campaign : Node3D
         foreach (var c in e.GetChildren())
             if (c is Node3D n && n is not (Label3D or Light3D or CollisionShape3D) && !n.Name.ToString().StartsWith("Feel")) n.Scale *= sc;
         StandardMaterial3D M(string hex, float emit = 0f) => new() { AlbedoColor = new Color(hex), EmissionEnabled = emit > 0f, Emission = new Color(hex), EmissionEnergyMultiplier = emit };
-        void Add(Mesh mesh, Material mat, Vector3 pos, Vector3 rot = default) => e.AddChild(new MeshInstance3D { Mesh = mesh, MaterialOverride = mat, Position = pos, Rotation = rot });
+        // v10 art: a boss wearing its own model needs no primitive hood, crown or mantle over it (the light stays)
+        bool art = Remiris.Art.ProxyArt.On && (Remiris.Art.ProxyArt.FoeLook(e.Def.Id, e.Tag) != null || Remiris.Art.ProxyArt.Bosses.ContainsKey(key));
+        void Add(Mesh mesh, Material mat, Vector3 pos, Vector3 rot = default) { if (!art) e.AddChild(new MeshInstance3D { Mesh = mesh, MaterialOverride = mat, Position = pos, Rotation = rot }); }
         float top = h * sc;
         switch (key)
         {

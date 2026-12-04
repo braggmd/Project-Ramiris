@@ -53,5 +53,23 @@ public partial class CoreLoopTest
         WorldState.Set("origin", was);
         Check(ok, "festart the Festival's start rooms (flat, shelter yard, hiding room), the six plaza stalls and the gate room wear art; every box keeps its collision and name, the stall roofs stay 1.1 m ledges, the tally still shows; every person wears a body over a hidden cylinder that still collides",
             why.ToString(), tag);
+        await Act1PeopleTests(tag);
+    }
+
+    /// <summary>v10 Act 1 people: a cutscene Thrall wears the Thrall model, the Pyre echo is a glowing human figure,
+    /// and a boss in its own model gets no primitive hood or crown.</summary>
+    async Task Act1PeopleTests(string tag)
+    {
+        var holder = new Node3D { Name = "ThrallProbe" }; AddChild(holder);
+        Remiris.Story.Cutscene.BuildThrall(holder, false);
+        bool thrall = holder.GetNodeOrNull<Node3D>(Remiris.Art.ProxyArt.LookName) is { } tl && tl.HasMeta(Remiris.Art.ProxyArt.ProxyMeta) && !holder.GetChildren().OfType<MeshInstance3D>().Any();
+        holder.QueueFree();
+        var lv = Blockout.Build(this, "pyre", new Vector3(-46000f, 40f, 46000f), null, spawnFoes: false);
+        await Frames(2);
+        var figs = lv.Echoes.SelectMany(e => e.Figures).ToList();
+        bool echo = figs.Count > 0 && figs.All(f => f.GetNodeOrNull("EchoBody") is Node eb && eb.GetChildren().OfType<Remiris.Characters.HumanRig>().Count() == 1 && !f.GetChildren().OfType<MeshInstance3D>().Any());
+        lv.QueueFree(); await Frames(2);
+        Check(thrall && echo, "festart Act 1 people: cutscene Thralls wear the Thrall model, the Pyre echoes are glowing human figures (no capsules)",
+            $"thrall={thrall} echo={echo} ({figs.Count} figures)", tag);
     }
 }
