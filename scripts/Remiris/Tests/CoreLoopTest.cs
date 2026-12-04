@@ -1535,7 +1535,7 @@ public partial class CoreLoopTest : Node
         await Frames(90);
         var offP = Remiris.Combat.StanceProfiles.Get(Guard.Offense);
         float effL = Remiris.Combat.WeaponEfficiency.For(ItemDatabase.Get(ItemDatabase.IronMaul), Grip.Loose, false);
-        Check(!panel.IsOpen && Near(d0 - dummy.Health.Current, 32f * effL, 0.01f) && Near(P.Combat.LastSwingDuration, offP.SwingDuration * 1.4f * Remiris.Combat.WeaponEfficiency.TimeMult(effL), 0.01f),
+        Check(!panel.IsOpen && Near(d0 - dummy.Health.Current, 32f * effL, 0.01f) && Near(P.Combat.LastSwingDuration, offP.SwingDuration * ItemDatabase.Get(ItemDatabase.IronMaul).SwingTimeMult * Remiris.Combat.WeaponEfficiency.TimeMult(effL), 0.01f),
             "Panel closed: maul swing hits for its own damage and swing time (v5.7: held one-handed = Loose, poor efficiency)", $"dmg={d0 - dummy.Health.Current:0.0} (32 x {effL:0.00}) swing={P.Combat.LastSwingDuration:0.00}s (cleaver {offP.SwingDuration:0.00}s)");
 
         // restore the default kit for anything after this
