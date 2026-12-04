@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Godot;
 using Remiris.Core;
+using Remiris.Shared;
 
 namespace Remiris.World;
 
@@ -19,7 +20,21 @@ public static class ElementPalette
     public static int? ModeOverride;
     public static int Mode => ModeOverride ?? AccessOptions.ColourMode;
     public static Color VoltQuick => VoltQuickBase;
+    /// <summary>Ground cover: dry brush burns faster than grass, so the two must read apart. Under a red-green filter the
+    /// authored straw and green collapse (delta E 7), so brush turns a paler straw there.</summary>
+    public static readonly Color GrassBase = new(0.36f, 0.58f, 0.24f), BrushBase = new(0.72f, 0.6f, 0.32f), BrushRedGreen = new(0.86f, 0.76f, 0.46f);
+    public static Color Grass => GrassBase;
+    public static Color Brush => Mode is 1 or 2 ? BrushRedGreen : BrushBase;
     public static Color VoltCharged => Mode is 1 or 2 or 3 ? VoltChargedRedGreen : VoltChargedBase;   // cyan reads as ice (red-green) or as the quick arc (blue-yellow)
+
+    static bool _hooked;
+    /// <summary>When the colour filter changes, the ground redraws in the new colours (ElementView reads Grass and Brush).</summary>
+    public static void Hook()
+    {
+        if (_hooked) return;
+        _hooked = true;
+        AccessOptions.Changed += () => { ElementWorld.Grid.DirtyAll = true; ElementWorld.Grid.Dirty = true; };
+    }
 
     /// <summary>The pairs that carry a rule: (name, a, b). Built for the set in force.</summary>
     public static List<(string Name, Color A, Color B)> Pairs()
@@ -39,7 +54,32 @@ public static class ElementPalette
             ("embers vs grass", Stimuli.FireTint(0.35f), new Color(0.36f, 0.58f, 0.24f)),
             ("fire vs volt", Stimuli.FireTint(0.75f), Stimuli.VoltTint(0.5f)),
             ("blue-white fire vs ice", Stimuli.FireTint(1.7f), ice),
+            ("grass vs dry brush", Grass, Brush),
+            // foe marks (the HUD and the body tint): the ones a player acts on
+            ("frozen vs chilled mark", Mark("frozen"), Mark("chilled")),
+            ("stunned vs chilled mark", Mark("stunned"), Mark("chilled")),
+            ("stunned vs dazzled mark", Mark("stunned"), Mark("dazzled")),
+            ("wet vs charged mark", Mark("wet"), Mark("charged")),
+            ("burn vs charged mark", Mark("burn"), Mark("charged")),
+            ("pitch vs shrouded mark", Mark("oil"), Mark("shrouded")),
+            ("steam vs stunned mark", Mark("steam"), Mark("stunned")),
         };
+    }
+
+    static Color Mark(string id) => Remiris.Shared.PolarityVisuals.Status(id);
+
+    /// <summary>The seven powers' world and HUD colours (wards wear their power's colour; the wheel and slots the HUD's).</summary>
+    public static List<(string Name, Color A, Color B)> PowerPairs()
+    {
+        var list = new List<(string, Color, Color)>();
+        var all = System.Enum.GetValues<Polarity>();
+        for (int i = 0; i < all.Length; i++)
+            for (int j = i + 1; j < all.Length; j++)
+            {
+                list.Add(($"{all[i]} vs {all[j]} power", Remiris.Shared.PolarityVisuals.Color(all[i]), Remiris.Shared.PolarityVisuals.Color(all[j])));
+                list.Add(($"{all[i]} vs {all[j]} HUD", Remiris.Shared.PolarityVisuals.Hud(all[i]), Remiris.Shared.PolarityVisuals.Hud(all[j])));
+            }
+        return list;
     }
 
     static readonly float[][][] Cvd =
@@ -73,16 +113,17 @@ public static class ElementPalette
     /// <summary>Every pair under every set, worst first: (set, pair, delta E). The set in force is used to build each pair.</summary>
     public static List<(int Mode, string Name, float Delta)> Audit()
     {
-        var keep = ModeOverride; var list = new List<(int, string, float)>();
+        var keep = ModeOverride; int keepAccess = AccessOptions.ColourMode; var list = new List<(int, string, float)>();
         try
         {
             for (int m = 0; m < 4; m++)
             {
-                ModeOverride = m;
+                ModeOverride = m; AccessOptions.ColourMode = m;   // foe marks read the setting itself
                 foreach (var (n, a, b) in Pairs()) list.Add((m, n, Delta(a, b, m)));
+                foreach (var (n, a, b) in PowerPairs()) list.Add((m, n, Delta(a, b, m)));
             }
         }
-        finally { ModeOverride = keep; }
+        finally { ModeOverride = keep; AccessOptions.ColourMode = keepAccess; }
         list.Sort((x, y) => x.Item3.CompareTo(y.Item3));
         return list;
     }

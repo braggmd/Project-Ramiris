@@ -47,8 +47,32 @@ public partial class CoreLoopTest
         string Worst() => string.Join("; ", audit.Take(4).Select(x => $"{ElementPalette_Name(x.Mode)} {x.Name} {x.Delta:0.0}"));
         float waterOff = ElementPalette.Delta(Stimuli.VoltTint(0.5f), new Color(0.25f, 0.62f, 0.95f));
         Check(weak.Count == 0 && waterOff > 20f,
-            "element readability the element colours that carry a rule (live water, ice, arc levels, fire heat, fire on grass) read apart in every colour set, and live water no longer matches clear water",
+            "element readability the colours that carry a rule (live water, ice, arc levels, fire heat, fire on grass, grass vs brush, foe marks, the seven powers) read apart in every colour set, and live water no longer matches clear water",
             $"weak={weak.Count} worst={Worst()} liveWater={waterOff:0.0}", "chem");
+
+        // the filter reaches the ground, foe marks and the powers: brush and the stunned mark change with it, the powers'
+        // colours already hold apart, and the ground redraws when the setting changes
+        int modeWas = Remiris.Core.AccessOptions.ColourMode;
+        try
+        {
+            Remiris.Core.AccessOptions.ColourMode = 0;
+            Color brush0 = ElementPalette.Brush, stun0 = Remiris.Shared.PolarityVisuals.Status("stunned");
+            ElementWorld.Grid.DirtyAll = false;
+            Remiris.Core.AccessOptions.ColourMode = 2; Remiris.Core.AccessOptions.NotifyChanged();
+            bool redraw = ElementWorld.Grid.DirtyAll;
+            bool shifted = ElementPalette.Brush != brush0 && Remiris.Shared.PolarityVisuals.Status("stunned") != stun0;
+            Remiris.Core.AccessOptions.ColourMode = 3;
+            bool trit = Remiris.Shared.PolarityVisuals.Status("stunned") != stun0 && ElementPalette.Brush == brush0;
+            bool powers = audit.Where(x => x.Name.EndsWith(" power") || x.Name.EndsWith(" HUD")).All(x => x.Delta >= ElementPalette.MinDelta);
+            bool marks = audit.Where(x => x.Name.EndsWith(" mark")).All(x => x.Delta >= ElementPalette.MinDelta);
+            Check(redraw && shifted && trit && powers && marks,
+                "element readability the colour filter reaches the ground (dry brush paler than grass), foe marks (stunned, steam, shrouded shift where they collapse) and the seven powers' world and HUD colours, which ward shields and icons wear; the ground redraws on a change",
+                $"redraw={redraw} shifted={shifted} trit={trit} powers={powers} marks={marks}", "chem");
+        }
+        finally
+        {
+            Remiris.Core.AccessOptions.ColourMode = modeWas; Remiris.Core.AccessOptions.NotifyChanged();
+        }
         await Frames(1);
     }
 

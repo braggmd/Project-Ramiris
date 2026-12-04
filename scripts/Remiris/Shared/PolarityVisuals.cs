@@ -122,7 +122,20 @@ public static class PolarityVisuals
     /// <summary>States whose tint also emits light (glow); the rest are matte surface tints.</summary>
     public static readonly HashSet<string> GlowingStates = new() { "heated", "smolder", "burn", "scorch", "charged", "bound", "revealed", "dazzled", "stunned" };
 
-    public static Color Status(string id) => StatusColors.TryGetValue(id, out var c) ? c : Colors.White;
+    public static Color Status(string id) =>
+        Remiris.Core.AccessOptions.ColourMode is >= 1 and <= 3 && StatusBySet[Remiris.Core.AccessOptions.ColourMode - 1].TryGetValue(id, out var f) ? f
+        : StatusColors.TryGetValue(id, out var c) ? c : Colors.White;
+
+    /// <summary>Readability pass (elements thread, 12/04): foe marks that collapse under a colour filter (Access > Colour
+    /// filter), checked by simulation (World/Elements/ElementPalette.Audit). Red-weak and green-weak: stunned turns electric
+    /// yellow (it matched the chilled frost rim) and steam a greyer white. Blue-weak: stunned turns magenta (it matched
+    /// dazzled) and shrouded a lighter violet-black (it matched pitch). Every other mark keeps its sheet colour.</summary>
+    static readonly Dictionary<string, Color>[] StatusBySet =
+    {
+        new() { { "stunned", H("#FFFF32") }, { "steam", H("#B8C0C4") } },
+        new() { { "stunned", H("#FFFF32") }, { "steam", H("#B8C0C4") } },
+        new() { { "stunned", H("#FF60FF") }, { "shrouded", H("#4A3A6A") } },
+    };
 
     /// <summary>Conduit: bound = resonant teal, ringing (unbound, dangerous) = overload critical red.</summary>
     public static readonly Color ConduitBound = H("#3FE0B0");

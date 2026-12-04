@@ -234,7 +234,7 @@ public partial class ElementView : Node3D
             switch (c.Now)
             {
                 case Surface.Grass or Surface.Brush when !c.FromRegion:
-                    var col = c.Now == Surface.Brush ? new Color(0.72f, 0.6f, 0.32f) : new Color(0.36f, 0.58f, 0.24f);
+                    var col = c.Now == Surface.Brush ? ElementPalette.Brush : ElementPalette.Grass;   // readability pass 12/04: brush paler under a red-green filter
                     for (int k = 0; k < 3; k++)
                     {
                         float ox = ((seed >> (k * 4)) & 15) / 15f - 0.5f, oz = ((seed >> (k * 4 + 12)) & 15) / 15f - 0.5f;

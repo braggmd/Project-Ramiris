@@ -19,7 +19,8 @@ public partial class ElementWorldNode : Node
         AddChild(new ElementHints { Name = "ElementHints" });   // first-time hints for the world rules (OPTION 12/04)
         GetTree().NodeAdded += OnNodeAdded;
         ElementLedger.Hook();
-        ElementStealth.Install();   // smoke veils, dark pools, fire light and Thrum lures feed the stealth layer (OPTION 12/04)
+        ElementStealth.Install();
+        ElementPalette.Hook();      // the ground redraws when the colour filter changes   // smoke veils, dark pools, fire light and Thrum lures feed the stealth layer (OPTION 12/04)
         ElementWorld.Reset();
     }
 
