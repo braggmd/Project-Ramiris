@@ -77,7 +77,7 @@ public partial class FieldBookPage : Control
         var sb = new System.Text.StringBuilder();
         foreach (var g in GrammarNotebook.Pages.GroupBy(p => p.Chapter))
         {
-            if (g.Key.Length > 0) sb.Append("[b][color=#c9a24a]").Append(Esc(g.Key)).Append("[/color][/b]\n");
+            if (g.Key.Length > 0) sb.Append("[b][color=#c9a24a]").Append(Esc(char.ToUpperInvariant(g.Key[0]) + g.Key[1..])).Append("[/color][/b]\n");
             foreach (var p in g)
             {
                 if (GrammarNotebook.Has(p.Id)) sb.Append("[b]").Append(Esc(p.Title)).Append("[/b]  ").Append(Esc(p.Note)).Append('\n');

@@ -170,6 +170,10 @@ public static class UiKit
     /// part of the world, not a computer interface). The chosen word gets a warm glow behind it and a brass diamond at its
     /// left. Off = Framer's boxed buttons.</summary>
     public static bool Floating = true;
+    /// <summary>v10 polish: open menus register a check here; the story card steps back while any is open, so a card's
+    /// words never print over the pause list, a page or the inventory (Oriid 12/02: readable, nothing fills the screen twice).</summary>
+    public static readonly System.Collections.Generic.List<System.Func<bool>> MenuChecks = new();
+    public static bool AnyMenuOpen { get { for (int i = MenuChecks.Count - 1; i >= 0; i--) if (MenuChecks[i]()) return true; return false; } }
     static StyleBoxTexture _glow;
     /// <summary>The warm glow behind the chosen menu word: a soft horizontal ellipse, no edges.</summary>
     public static StyleBoxTexture Glow()
@@ -183,6 +187,22 @@ public static class UiKit
         _glow = new StyleBoxTexture { Texture = t };
         _glow.SetContentMarginAll(8);
         return _glow;
+    }
+
+    static StyleBoxTexture _feather;
+    /// <summary>v10 polish: a soft dark feather behind HUD readouts in place of a hard black box (Oriid 12/02: floaty, not a
+    /// computer interface). The edges fade out; the middle is dark enough to keep the numbers readable.</summary>
+    public static StyleBoxTexture Feather()
+    {
+        if (_feather != null) return _feather;
+        var g = new Gradient();
+        g.SetColor(0, new Color(0.035f, 0.03f, 0.06f, 0.62f));
+        g.SetColor(1, new Color(0.035f, 0.03f, 0.06f, 0f));
+        g.AddPoint(0.55f, new Color(0.035f, 0.03f, 0.06f, 0.45f));
+        var t = new GradientTexture2D { Gradient = g, Width = 256, Height = 128, Fill = GradientTexture2D.FillEnum.Radial, FillFrom = new Vector2(0.5f, 0.5f), FillTo = new Vector2(1.02f, 0.5f) };
+        _feather = new StyleBoxTexture { Texture = t };
+        _feather.SetContentMarginAll(14);
+        return _feather;
     }
 
     /// <summary>A menu button: floating words (Floating on) or a Framer button (normal / hover / disabled art).</summary>

@@ -289,6 +289,7 @@ public partial class RemirisHud : CanvasLayer
     static PanelContainer Panel(Vector2 pos)
     {
         var pc = new PanelContainer { Position = pos };
+        if (UiKit.Floating) { pc.AddThemeStyleboxOverride("panel", UiKit.Feather()); return pc; }   // v10 polish: a feather, not a box
         var sb = new StyleBoxFlat { BgColor = new Color(0, 0, 0, 0.5f) };
         sb.SetContentMarginAll(10);
         pc.AddThemeStyleboxOverride("panel", sb);

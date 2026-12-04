@@ -115,6 +115,10 @@ public partial class InventoryPanel : Control
         Refresh();
     }
 
+    System.Func<bool> _menuCheck;
+    public override void _EnterTree() { _menuCheck ??= () => IsInstanceValid(this) && IsVisibleInTree(); if (!UiKit.MenuChecks.Contains(_menuCheck)) UiKit.MenuChecks.Add(_menuCheck); }
+    public override void _ExitTree() => UiKit.MenuChecks.Remove(_menuCheck);
+
     public void Open()
     {
         Visible = true; Refresh();
@@ -280,6 +284,7 @@ public partial class InventoryPanel : Control
         else if (d.Category == ItemCategory.Magazine) s += $"\n{Elements.Label(d.MagazinePolarity)} crystal, {d.MagazineCapacity:0} charge";
         if (d.TwoHanded) s += "\nHeavy: poor one-handed, better dual wielded, best two-handed (hold B / Q + trigger).";
         if (d.Category == ItemCategory.Consumable) s += d.Effect == ConsumableEffect.RestoreEnergy ? $"\nUse: +{d.EffectAmount:0} energy" : $"\nUse: +{d.EffectAmount:0} HP, +{d.EffectAmount2:0} stamina";
+        if (!Remiris.Core.DevFlag.On) s = s.Replace(" (PROTOTYPE)", "").Replace("PROTOTYPE stand-in. ", "").Replace("PROTOTYPE ceiling. ", "");   // v10: tuning notes are for developers
         _info.Text = s;
     }
 

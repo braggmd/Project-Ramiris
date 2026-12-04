@@ -17,6 +17,7 @@ namespace Remiris.Debugging;
 ///   --dump-state=PATH      write the game state as JSON, then quit (works headless)
 ///   --dump-after=SECONDS   wait this long first (default Constants.DevDumpAfterSeconds)
 ///   --dev                  show the developer-only bits in normal play (Remiris.Core.DevFlag; also REMIRIS_DEV=1)
+///   --open-ui=SCREEN       with --shot: open pause, pack, map, skills, notebook or inventory a second before the picture
 ///   --new-game             start as NEW GAME does (the Festival opening), for pictures of the first minutes
 ///   --campaign-bot         finish every campaign objective and pick the first option on every card
 ///   --bot-hold-cards       with --campaign-bot: leave the first card or talk up (pictures)
@@ -42,6 +43,9 @@ public static class DevTools
     static float _toonT;
     static bool _toonDusk;
     public static bool Bot, Stay, OverlayOn;
+    /// <summary>--open-ui=pause|pack|map|skills|notebook|inventory: open that screen a second before --shot (pictures of menus in play).</summary>
+    public static string OpenUi = "";
+    static bool _uiOpened;
     /// <summary>--bot-hold-cards: with --campaign-bot, walk on but leave the first talk or card up (for pictures of it).</summary>
     public static bool HoldCards;
     public static int BotSteps { get; private set; }
@@ -60,6 +64,7 @@ public static class DevTools
             if (a.StartsWith("--dump-state=")) DumpPath = a.Substring(13);
             if (a.StartsWith("--dump-after=") && float.TryParse(a.Substring(13), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var d)) DumpAfter = d;
             if (a == "--campaign-bot") Bot = true;
+            if (a.StartsWith("--open-ui=")) OpenUi = a["--open-ui=".Length..];
             if (a == "--bot-hold-cards") HoldCards = true;
             if (a == "--stay") Stay = true;
             if (a == "--validate-data") _validate = true;
@@ -122,6 +127,20 @@ public static class DevTools
     public static void Tick(SceneTree tree, float dt)
     {
         _t += dt;
+        if (OpenUi != "" && !_uiOpened && _t >= ShotAfter - 1.2f && FindPlayer(tree) is { } up)
+        {
+            _uiOpened = true;
+            var pm = up.PauseUi;
+            switch (OpenUi)
+            {
+                case "pause": pm?.Open(); break;
+                case "pack": pm?.Open(); pm?.OpenPack(); break;
+                case "map": pm?.Open(); pm?.MapUi?.Open(); break;
+                case "skills": pm?.Open(); pm?.SkillsUi?.Open(); break;
+                case "notebook": pm?.Open(); pm?.NotebookUi?.Open(); break;
+                case "inventory": up.Hud?.Inventory?.Open(); break;
+            }
+        }
         if (Cutscene.Pending != null && tree.CurrentScene?.GetNodeOrNull("Signs") != null && PrologueDirector.Instance != null)
         {
             var id = Cutscene.Pending; Cutscene.Pending = null;

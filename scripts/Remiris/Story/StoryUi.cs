@@ -229,7 +229,23 @@ public partial class StoryUi : CanvasLayer
     }
 
     public void Close() { if (_panel.Visible) _open = System.Math.Max(0, _open - 1); _panel.Visible = false; _opts.Visible = false; _shade.Visible = false; Anchor = null; }
-    public override void _ExitTree() { if (_panel != null && _panel.Visible) _open = System.Math.Max(0, _open - 1); }
+    public override void _ExitTree()
+    {
+        if (_panel != null && _panel.Visible) _open = System.Math.Max(0, _open - 1);
+        if (_stepHooked && GetTree() is { } t) { t.ProcessFrame -= StepBack; _stepHooked = false; }
+    }
+
+    // v10 polish: the card steps back while a menu (pause, its pages, the inventory) is open, so its words never print
+    // over the menu. SceneTree.ProcessFrame fires while the game is paused too.
+    bool _stepHooked, _menuHid;
+    public override void _EnterTree() { if (!_stepHooked) { GetTree().ProcessFrame += StepBack; _stepHooked = true; } }
+    void StepBack()
+    {
+        if (!IsInstanceValid(this)) return;
+        bool menu = Remiris.UI.UiKit.AnyMenuOpen;
+        if (menu && Visible) { Visible = false; _menuHid = true; }
+        else if (!menu && _menuHid) { Visible = true; _menuHid = false; }
+    }
 
     void Mark()
     {

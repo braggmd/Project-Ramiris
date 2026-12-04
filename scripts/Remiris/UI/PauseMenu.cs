@@ -34,6 +34,18 @@ public partial class PauseMenu : CanvasLayer
     public string SaveRefusal => _saveWhy?.Text ?? "";
     public event System.Action Resumed;
 
+    System.Func<bool> _menuCheck;
+    public override void _EnterTree() { _menuCheck ??= () => IsInstanceValid(this) && (IsOpen || (PackUi?.IsOpen ?? false)); if (!UiKit.MenuChecks.Contains(_menuCheck)) UiKit.MenuChecks.Add(_menuCheck); }
+    public override void _ExitTree() => UiKit.MenuChecks.Remove(_menuCheck);
+
+    /// <summary>v10 polish: a page opened from the list (save slots, skills, notebook, map, settings) stands alone; the
+    /// PAUSED list behind it steps back instead of showing through.</summary>
+    public bool SubOpen => (Slots?.Visible ?? false) || (SkillsUi?.Visible ?? false) || (NotebookUi?.Visible ?? false) || (MapUi?.Visible ?? false) || (SettingsUi?.IsOpen ?? false);
+    public override void _Process(double delta)
+    {
+        if (_main != null && IsOpen) { bool show = !SubOpen; if (_main.Visible != show) _main.Visible = show; }
+    }
+
     public override void _Ready()
     {
         Layer = 35;
@@ -59,6 +71,7 @@ public partial class PauseMenu : CanvasLayer
         MerchantButton = Add("TRADE", OpenMerchant);   // 12/04: the district's merchant, in a district only
         WorksButton = Add("CITY WORKS", OpenWorks);   // 12/04: fund the city's works, at the Council Hall only
         TestGrounds = Add("TEST GROUNDS", () => { _root.Visible = false; GetTree().Paused = false; SceneSwitcher.GoTestGrounds(GetTree()); });   // v6.2.1 (Oriid t97u)
+        // TEST GROUNDS stays in every launch: Oriid asked for it (t97u)
         Settings = Add("SETTINGS", () => SettingsUi?.Open());
         QuitToTitle = Add("QUIT SESSION", () => OpenQuit());
         _foot = UiKit.Text("", 20, UiKit.GoldDim, false, HorizontalAlignment.Center);
@@ -178,7 +191,7 @@ public partial class PauseMenu : CanvasLayer
         LoadGame.Disabled = !SaveSystem.AnyExists;
         var last = SaveSystem.Read(SaveSystem.Checkpoint);
         string ago = last == null ? "no checkpoint yet" : $"last checkpoint {Mathf.Max(0, (int)((System.DateTimeOffset.UtcNow.ToUnixTimeSeconds() - last.SavedUnix) / 60))} min ago";
-        _foot.Text = prologue ? $"{pd.LocationLine}  ·  {ago}" : Remiris.Levels.WorldSaves.Instance is { } wsv ? $"{wsv.LocationLine()}  ·  {ago}" : $"Core-loop test  ·  {ago}";
+        _foot.Text = prologue ? $"{pd.LocationLine}  ·  {ago}" : Remiris.Levels.WorldSaves.Instance is { } wsv ? $"{wsv.LocationLine()}  ·  {ago}" : Remiris.Story.Campaign.Instance != null && IsInstanceValid(Remiris.Story.Campaign.Instance) ? $"The Lumen Ring  ·  {ago}" : Remiris.Core.DevFlag.On ? $"Core-loop test  ·  {ago}" : ago;   // v10: no test wording for a player
     }
 
     void OpenSlots(SaveSlotsScreen.Mode m) => Slots.Open(m);

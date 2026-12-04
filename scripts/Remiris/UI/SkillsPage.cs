@@ -83,7 +83,7 @@ public partial class SkillsPage : Control
             box.AddChild(tr); box.AddChild(lb); combos.AddChild(box);
             ComboIcons[cd.Id] = tr; ComboNames[cd.Id] = lb;
         }
-        v.AddChild(UiKit.Text("Blacked out = more than 20 points short · gray = within 20 (attribute marks shown) · full = within 5 · door = story-locked (a quest line or teacher opens it). Grades and glyphs are placeholders.", 16, UiKit.Muted));
+        v.AddChild(UiKit.Text("Blacked out = more than 20 points short · gray = within 20 (attribute marks shown) · full = within 5 · door = story-locked (a quest line or teacher opens it)." + (Remiris.Core.DevFlag.On ? " Grades and glyphs are placeholders." : ""), 16, UiKit.Muted));
         var back = UiKit.MenuButton("BACK", new Vector2(240, 60), 22); back.Pressed += Close; v.AddChild(back);
     }
 
@@ -130,7 +130,7 @@ public partial class SkillsPage : Control
         {
             if (!ComboNames.TryGetValue(cd.Id, out var lb)) continue;
             bool on = Remiris.Skills.ComboGlyphs.IsUnlocked(cd);
-            lb.Text = $"{cd.Name}\n{string.Join(" + ", cd.Parts)}{(cd.Kind == Remiris.Skills.ComboKind.SkillCombo ? (on ? " · placeholder" : " · locked (placeholder)") : cd.Kind == Remiris.Skills.ComboKind.Sync ? " · sync" : " · reaction")}";
+            lb.Text = $"{cd.Name}\n{string.Join(" + ", cd.Parts)}{(cd.Kind == Remiris.Skills.ComboKind.SkillCombo ? (on ? (Remiris.Core.DevFlag.On ? " · placeholder" : "") : (Remiris.Core.DevFlag.On ? " · locked (placeholder)" : " · locked")) : cd.Kind == Remiris.Skills.ComboKind.Sync ? " · sync" : " · reaction")}";
             ComboIcons[cd.Id].Modulate = on ? Colors.White : new Color(0.35f, 0.35f, 0.35f);
         }
         var at = Remiris.Skills.Skills.Attrs;
