@@ -60,7 +60,7 @@ public partial class CoreLoopTest
         int freezes0 = WorldFreeze.Count;
         await RunString(3);
         int stops = P.Feedback.ContactStops - stops0, holds = P.Combat.ContactHolds - holds0;
-        bool shortStop = WorldFreeze.Count == freezes0 && CombatJuice.LastStop <= Constants.JuiceFinisherFrames / 60f + 0.001f && Mathf.IsEqualApprox(Constants.HitStopLight, 2f / 60f) && Mathf.IsEqualApprox(Constants.HitStopHeavy, 3f / 60f);
+        bool shortStop = WorldFreeze.Count == freezes0 && CombatJuice.LastStop <= Constants.JuiceFinisherFrames / 60f + 0.001f && Mathf.IsEqualApprox(Constants.HitStopBlock, 2f / 60f);
         Check(stops >= 3 && holds >= 2 && holds <= stops * 4 && shortStop,
             "feel2 every contact holds the blade a few frames, and no melee hit freezes the world (one hit-stop: the local contact stop)",
             $"contacts={stops} held frames={holds} world freezes={WorldFreeze.Count - freezes0} last stop={CombatJuice.LastStop * 60f:0} frames", "feel2");

@@ -178,8 +178,7 @@ public static partial class LiveTuning
         Add("combat.parry_window", "Combat", "Parry window (Harsh)", "s", Remiris.AI.StealthTuning.HarshParryWindow, 0.05f, 0.40f, 0.01f, "READ-ONLY owner ruling. Harsh 0.2, Easier 0.3.", "Fighting");
         Add("combat.windup_cancel_frac", "Combat", "Windup cancel fraction", "", Constants.WindupCancelFrac, 0.1f, 0.9f, 0.05f, "PROTOTYPE. Defence only. No stamina refund.");
         Add("combat.input_buffer", "Combat", "Input buffer", "s", Constants.CombatInputBuffer, 0f, 0.4f, 0.01f, "PROTOTYPE. Attack and dodge. Never parry.");
-        Add("combat.hitstop_light", "Combat", "Hit-stop light", "s", Constants.HitStopLight, 0f, 0.3f, 0.01f, "PROTOTYPE. Local. Not time scale.");
-        Add("combat.hitstop_heavy", "Combat", "Hit-stop heavy", "s", Constants.HitStopHeavy, 0f, 0.3f, 0.01f, "PROTOTYPE.");
+        Add("combat.hitstop_block", "Combat", "Hit-stop block", "s", Constants.HitStopBlock, 0f, 0.3f, 0.01f, "PROTOTYPE. Local. Not time scale.");
         Add("combat.hitstop_parry", "Combat", "Hit-stop parry", "s", Constants.HitStopParry, 0f, 0.3f, 0.01f, "PROTOTYPE.");
         Add("combat.parry_spam_shrink", "Combat", "Parry shrink per whiff", "s", Constants.ParrySpamShrink, 0f, 0.1f, 0.005f, "PROTOTYPE.");
         Add("combat.parry_spam_floor_frac", "Combat", "Parry floor", "", Constants.ParrySpamFloor, 0.3f, 1f, 0.05f, "PROTOTYPE fraction of the base window.");

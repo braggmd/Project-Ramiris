@@ -1548,7 +1548,7 @@ public partial class CoreLoopTest : Node
     /// <summary>Trigger of the hand holding this weapon (v5.7: each hand slot has its own trigger).</summary>
     string ActionOfWeapon(string id) => P.Inventory.HandWith(id) == Remiris.Inventory.EquipSlot.RightHand ? InputActions.HandRight : InputActions.HandLeft;
 
-    async Task<(float dmg, float trauma, string kind, bool stop, int nums)> SwingAt(TrainingDummy dummy, string weaponId, bool tight = false)
+    async Task<(float dmg, float trauma, string kind, float stop, int nums)> SwingAt(TrainingDummy dummy, string weaponId, bool tight = false)
     {
         var inv = P.Inventory;
         if (inv.TwoHandedEquipped) inv.TwoHand(inv.TwoHandFrom.Value);
@@ -1566,9 +1566,9 @@ public partial class CoreLoopTest : Node
         int hs0 = P.Feedback.ContactStops, n0 = DamageNumber.Spawned, fx0 = HitFx.Count;
         float hp0 = dummy.Health.Current;
         await Tap(InputActions.Attack);
-        float trauma = 0f; bool stop = false;
-        for (int i = 0; i < 90; i++) { await Frames(1); trauma = Mathf.Max(trauma, P.Cam.LastTraumaAdded); stop |= Remiris.Combat.HitStop.Left > 0f; }
-        return (hp0 - dummy.Health.Current, P.Cam.LastTraumaAdded, HitFx.Count > fx0 ? HitFx.LastKind : "", P.Feedback.ContactStops > hs0 && stop, DamageNumber.Spawned - n0);
+        float trauma = 0f;
+        for (int i = 0; i < 90; i++) { await Frames(1); trauma = Mathf.Max(trauma, P.Cam.LastTraumaAdded); }
+        return (hp0 - dummy.Health.Current, P.Cam.LastTraumaAdded, HitFx.Count > fx0 ? HitFx.LastKind : "", P.Feedback.ContactStops > hs0 ? CombatJuice.LastStop : 0f, DamageNumber.Spawned - n0);
     }
 
     async Task FeedbackTests()
@@ -1592,20 +1592,20 @@ public partial class CoreLoopTest : Node
         // --- heavy blunt hit: dust particles, hitstop, big trauma, heavy number, flash, audio
         int blunt0 = AudioHooks.Count("hit_blunt"), heavy0 = AudioHooks.Count("hit_heavy"), swing0 = AudioHooks.Count("swing"), flash0 = dummy.FlashCount;
         var maul = await SwingAt(dummy, ItemDatabase.IronMaul, true);   // v5.7 Tight light: 32 x 1.0 = 32
-        Check(maul.kind == "blunt" && maul.stop && Near(maul.dmg, 32f, 0.01f) && maul.nums == 1 && DamageNumber.LastText == "32" && DamageNumber.LastHeavy
+        Check(maul.kind == "blunt" && maul.stop > 0f && Near(maul.dmg, 32f, 0.01f) && maul.nums == 1 && DamageNumber.LastText == "32" && DamageNumber.LastHeavy
               && dummy.FlashCount == flash0 + 1 && Near(CombatJuice.LastStop, CombatJuice.ContactFrames(WeaponClass.Blunt, true, false, null) / 60f, 0.001f) && Mathf.Abs(Engine.TimeScale - 1.0) < 1e-6,
             "Heavy maul hit: blunt dust sparks, a local contact stop (time scale stays 1), heavy damage number '32' (Tight maul light), dummy hit flash",
             $"kind={maul.kind} dmg={maul.dmg} stop={CombatJuice.LastStop * 60f:0} frames number='{DamageNumber.LastText}' heavy={DamageNumber.LastHeavy} flashes+{dummy.FlashCount - flash0} timeScale={Engine.TimeScale}");
         Check(AudioHooks.Count("hit_blunt") == blunt0 + 1 && AudioHooks.Count("hit_heavy") == heavy0 + 1 && AudioHooks.Count("swing") == swing0 + 1,
             "Audio hooks fire for swing, hit_blunt and the heavy layer", $"swing+{AudioHooks.Count("swing") - swing0} blunt+{AudioHooks.Count("hit_blunt") - blunt0} heavy+{AudioHooks.Count("hit_heavy") - heavy0}");
 
-        // --- light jab: small puff, no hitstop, much less shake
+        // --- light jab: small puff, a far shorter stop, much less shake (v10: every hit has the one local stop, scaled by weight)
         var needle = await SwingAt(dummy, ItemDatabase.ShadowNeedle);   // Loose: 12 x 0.75 = 9
-        Check(needle.kind == "jab" && !needle.stop && needle.trauma < maul.trauma * 0.25f && !DamageNumber.LastHeavy,
-            "Light needle jab: jab puff, no hitstop, shake scaled down by hit weight", $"needle trauma {needle.trauma:0.000} vs maul {maul.trauma:0.000}, dmg {needle.dmg}");
+        Check(needle.kind == "jab" && needle.stop > 0f && needle.stop < maul.stop * 0.5f && needle.trauma < maul.trauma * 0.25f && !DamageNumber.LastHeavy,
+            "Light needle jab: jab puff, a stop under half the maul's, shake scaled down by hit weight", $"needle stop {needle.stop * 60f:0} vs maul {maul.stop * 60f:0} frames, trauma {needle.trauma:0.000} vs {maul.trauma:0.000}, dmg {needle.dmg}");
         var slash = await SwingAt(dummy, ItemDatabase.StreetCleaver);
         var pierce = await SwingAt(dummy, ItemDatabase.GuardFlechette);
-        Check(slash.kind == "slash" && pierce.kind == "pierce" && !slash.stop && !pierce.stop,
+        Check(slash.kind == "slash" && pierce.kind == "pierce" && slash.stop < maul.stop && pierce.stop < maul.stop,
             "Each weapon class has its own hit particles (slash fan / pierce cone)", $"cleaver={slash.kind} flechette={pierce.kind}");
 
         // --- shake on: camera offset moves; F7 turns it off (saved), offset stays zero on a heavy hit
@@ -1619,7 +1619,7 @@ public partial class CoreLoopTest : Node
         float offWhileDisabled = 0f;
         P.Cam.AddTrauma(0.8f);
         for (int i = 0; i < 8; i++) { await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); offWhileDisabled = Mathf.Max(offWhileDisabled, P.Cam.ShakeOffset); }
-        Check(maxOff > 0.02f && offNow && saved && P.Cam.Trauma == 0f && offWhileDisabled == 0f && maulOff.stop,
+        Check(maxOff > 0.02f && offNow && saved && P.Cam.Trauma == 0f && offWhileDisabled == 0f && maulOff.stop > 0f,
             "Accessibility: F7 turns camera shake off (saved to user://); heavy hits then move the camera 0 m (hitstop still on)",
             $"shake on max offset {maxOff:0.000} m; off={offNow} saved={saved} offset while off={offWhileDisabled:0.000}");
         await SendAction(InputActions.ToggleShake, true); await SendAction(InputActions.ToggleShake, false);

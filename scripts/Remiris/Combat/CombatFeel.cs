@@ -14,9 +14,8 @@ public static class HitStop
     public static void Begin(float seconds) { Left = Mathf.Max(Left, seconds); }
     public static void BeginKind(string kind)
     {
-        string key = kind switch { "heavy" => "combat.hitstop_heavy", "parry" => "combat.hitstop_parry", _ => "combat.hitstop_light" };
-        float fallback = kind switch { "heavy" => Constants.HitStopHeavy, "parry" => 0.10f, _ => Constants.HitStopLight };
-        Begin(LiveTuning.Get(key, fallback));
+        bool parry = kind == "parry";   // the two kinds: "block" and "parry" (melee contact uses CombatJuice's frames)
+        Begin(LiveTuning.Get(parry ? "combat.hitstop_parry" : "combat.hitstop_block", parry ? Constants.HitStopParry : Constants.HitStopBlock));
     }
     public static void Tick(float d) { if (Left > 0f) Left = Mathf.Max(0f, Left - d); }
 }
