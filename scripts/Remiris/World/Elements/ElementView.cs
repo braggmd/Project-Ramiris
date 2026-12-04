@@ -88,7 +88,7 @@ public partial class ElementView : Node3D
         _mud = Layer("Mud", new BoxMesh { Size = new Vector3(1f, 0.04f, 1f) }, Colors.White);
         _ice = Layer("Ice", new BoxMesh { Size = new Vector3(1.02f, 0.3f, 1.02f) }, new Color(1, 1, 1, 0.92f));
         _wet = Layer("Wet", new BoxMesh { Size = new Vector3(1f, 0.02f, 1f) }, new Color(1, 1, 1, 0.5f), true);
-        _flames = Layer("Flames", new QuadMesh { Size = new Vector2(1.1f, 1.6f), CenterOffset = new Vector3(0, 0.7f, 0) }, new Color(1, 0.55f, 0.15f, 0.95f), true, true, 2.5f, true);
+        _flames = Layer("Flames", new QuadMesh { Size = new Vector2(1.1f, 1.6f), CenterOffset = new Vector3(0, 0.7f, 0) }, new Color(1, 0.55f, 0.15f, 0.95f), true, true, 0.6f, true);   // fire refinement: low glow so the flame colours (and the red of dying embers) read, not white
         _steam = Layer("Steam", new QuadMesh { Size = new Vector2(1.4f, 1.4f) }, new Color(1, 1, 1, 0.45f), true, true, 0f, true);
         _sparks = Layer("Sparks", new BoxMesh { Size = new Vector3(0.08f, 0.08f, 0.5f) }, new Color(0.6f, 0.95f, 1f), true, false, 3f);
         _iceBody = new StaticBody3D { Name = "IceSheets" };
@@ -203,13 +203,13 @@ public partial class ElementView : Node3D
             int seed = c.X * 92821 ^ c.Z * 68917;
             if (c.Burning)
             {
-                float f = Mathf.Clamp(c.Fuel / Mathf.Max(0.1f, Stimuli.Fuel(c.Base)), 0.35f, 1f);
+                var (f, hot, tip) = FlameShape(c.Fuel / Mathf.Max(0.1f, Stimuli.Fuel(c.Base)));
                 for (int k = 0; k < 2; k++)
                 {
                     float wob = 0.8f + 0.35f * Mathf.Sin(_t * 9f + seed * 0.37f + k * 2.1f);
                     var lean = c.PushT > 0f ? new Vector3(c.Push.X, 0, c.Push.Y) * 0.25f : Vector3.Zero;
                     flames.Add((At(p + lean + new Vector3((k - 0.5f) * 0.35f, 0, ((seed >> 3) & 7) / 14f - 0.25f), wob * (c.Base == Surface.Planks ? 1.5f : 1f), 0f, f),
-                        k == 0 ? new Color(1f, 0.38f, 0.08f, 0.9f) : new Color(1f, 0.78f, 0.3f, 0.8f)));
+                        k == 0 ? hot : tip));
                 }
                 // one fire per 4 m: the first burning cell starts it, the rest add to its size
                 int fi = fires.FindIndex(o => o.at.DistanceTo(p) <= 4f);
@@ -240,6 +240,26 @@ public partial class ElementView : Node3D
         Effects(fires, steamAt, liveWater, liveMetal);
     }
 
+    /// <summary>Fire refinement (OPTION, 12/04): a burning cell's flame over its life, from the fuel left (1 = just caught):
+    /// it catches small, roars at full height through the middle of its life, then sinks to a low red glow of embers.
+    /// Returns the height scale and the two flame colours (body, tip).</summary>
+    public static (float height, Color body, Color tip) FlameShape(float fuelLeft)
+    {
+        float life = 1f - Mathf.Clamp(fuelLeft, 0f, 1f);
+        float h = life < 0.2f ? Mathf.Lerp(0.45f, 1f, life / 0.2f)
+                : life < 0.7f ? 1f
+                : Mathf.Lerp(1f, 0.3f, (life - 0.7f) / 0.3f);
+        float ember = life < 0.7f ? 0f : (life - 0.7f) / 0.3f;   // 0 = flame, 1 = embers
+        var body = new Color(1f, 0.38f, 0.08f, 0.9f).Lerp(new Color(0.75f, 0.12f, 0.04f, 0.85f), ember);
+        var tip = new Color(1f, 0.78f, 0.3f, 0.8f).Lerp(new Color(0.95f, 0.3f, 0.08f, 0.5f), ember);
+        return (h, body, tip);
+    }
+
+    /// <summary>A ground fire's size class from the burning cells in its 4 m cluster: small, medium, or a blaze (20+ cells)
+    /// that gets the big roaring fire and a thick smoke column.</summary>
+    public static string FireTier(int cells, bool sludge) => sludge ? "fx_sludge_burn" : cells >= BlazeCells ? "fx_fire_l" : cells >= 6 ? "fx_fire_m" : "fx_fire_s";
+    public const int BlazeCells = 20;
+
     /// <summary>The spec's effects over the ground and the burning structures (VFX build spec v1): small and medium fire,
     /// sludge fire, smoke and embers, steam, live water and metal arcs, building fires. Every fire asks for a fire light;
     /// the director lights the nearest 6 and keeps every pool and the particle total inside the caps.</summary>
@@ -248,20 +268,26 @@ public partial class ElementView : Node3D
         var fx = Remiris.Vfx.VfxDirector.Instance;
         if (fx == null) return;
         var small = new List<Vector3>(); var medium = new List<Vector3>(); var sludge = new List<Vector3>(); var smoke = new List<Vector3>();
+        var bAt = new List<Vector3>(); var bExt = new List<Vector3>();
         foreach (var f in fires)
         {
-            string id = f.sludge ? "fx_sludge_burn" : f.cells >= 6 ? "fx_fire_m" : "fx_fire_s";
-            (f.sludge ? sludge : f.cells >= 6 ? medium : small).Add(f.at);
+            string id = FireTier(f.cells, f.sludge);
+            if (id == "fx_fire_l")
+            {   // a blaze: the big fire spread over the cluster, and a second, higher puff of smoke
+                float r = Mathf.Clamp(Mathf.Sqrt(f.cells) * 0.5f, 1.5f, 4f);
+                bAt.Add(f.at + Vector3.Up * 0.6f); bExt.Add(new Vector3(r, 1.2f, r));
+                smoke.Add(f.at + Vector3.Up * 4f);
+            }
+            else (f.sludge ? sludge : f.cells >= 6 ? medium : small).Add(f.at);
             if (f.sludge || f.cells >= 6) smoke.Add(f.at + Vector3.Up * 1.5f);
             fx.FireLight($"g{f.key.X},{f.key.Z},{f.key.Level}", f.at, Remiris.Vfx.VfxSpec.Get(id), 0.35f);
         }
-        // burning structures: one building fire each, sized to the piece, and one light per building
-        var bAt = new List<Vector3>(); var bExt = new List<Vector3>();
+        // burning structures: one building fire each, growing over the piece as it burns, and one light per building
         foreach (var b in Breakable.All)
         {
             if (!b.Burning || b.Broken || !IsInstanceValid(b) || !b.IsInsideTree()) continue;
             var box = b.Bounds();
-            bAt.Add(box.GetCenter()); bExt.Add(box.Size * 0.45f);
+            bAt.Add(box.GetCenter()); bExt.Add(box.Size * Mathf.Lerp(0.25f, 0.5f, b.BurnProgress));
             smoke.Add(box.GetCenter() + Vector3.Up * (box.Size.Y * 0.5f + 1f));
             fx.FireLight("b" + b.GetInstanceId(), box.GetCenter(), Remiris.Vfx.VfxSpec.Get("fx_fire_l"), 0.35f);
         }

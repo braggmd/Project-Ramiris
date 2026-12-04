@@ -148,6 +148,9 @@ public partial class ElementAudio : Node
         Place(_live, nearLive, live, "el_live_water_loop");
     }
 
+    /// <summary>The fire loop's pitch: 1.15 for a few cells (crackle), falling to 0.75 at 150+ (a roar).</summary>
+    public static float FirePitch(int cells) => Mathf.Lerp(1.15f, 0.75f, Mathf.Clamp(Mathf.Log(Mathf.Max(1, cells)) / Mathf.Log(150f), 0f, 1f));
+
     void Place(AudioStreamPlayer3D p, ElementCell near, int cells, string id)
     {
         if (p == null) return;
@@ -156,6 +159,8 @@ public partial class ElementAudio : Node
         p.GlobalPosition = near.Center + Vector3.Up * 0.5f;
         // one cell sits 12 dB under the catalog level; a big blaze (100+ cells) reaches it
         p.VolumeDb = AudioCatalog.Tones[id].VolumeDb - 12f + 6f * Mathf.Log(Mathf.Min(cells, 100)) / Mathf.Log(10f);
+        // fire refinement: a big blaze roars lower than a crackling patch
+        if (id == "el_fire_loop") p.PitchScale = FirePitch(cells);
         if (!p.Playing) p.Play();
     }
 }

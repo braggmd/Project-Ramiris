@@ -381,11 +381,22 @@ public partial class Breakable : Node
     // ------------------------------------------------------------------ look
     /// <summary>States read in the world, never as icons: orange glow while burning, dark sheen when wet, white frost when
     /// brittle, red when hot, cyan as a crystal fills toward its limit, gold glyph light on Inheritance stone.</summary>
+    /// <summary>How far through its HP a piece has burnt (0 just caught, 1 about to fall).</summary>
+    public float BurnProgress => MaxHp <= 0f || float.IsInfinity(MaxHp) ? 0f : Mathf.Clamp(1f - Hp / MaxHp, 0f, 1f);
+
+    /// <summary>Fire refinement (OPTION, 12/04): burning wood glows orange when it catches and chars black as it burns, the
+    /// glow sinking into the cracks.</summary>
+    public static Color BurnTint(float progress)
+    {
+        progress = Mathf.Clamp(progress, 0f, 1f);
+        return new Color(1f, 0.45f, 0.1f, 0.45f).Lerp(new Color(0.28f, 0.08f, 0.02f, 0.8f), progress);
+    }
+
     void Refresh()
     {
         if (_overlay == null || Broken) return;
         Color c = new(1, 1, 1, 0);
-        if (Burning) c = new Color(1f, 0.45f, 0.1f, 0.45f);
+        if (Burning) c = BurnTint(BurnProgress);
         else if (Mat == StructMat.Crystal && Overcharge > 0.05f) c = new Color(0.4f, 0.95f, 1f, Mathf.Clamp(Overcharge, 0.15f, 0.85f));
         else if (Glow > 0f) c = new Color(0.45f, 0.95f, 1f, 0.55f * Mathf.Clamp(Glow, 0f, 1f));   // Inheritance seams glow cyan (art kit)
         else if (Charged > 0f) c = new Color(0.55f, 0.85f, 1f, 0.5f);

@@ -64,6 +64,19 @@ public partial class CoreLoopTest
                 "elements fire runs uphill faster than it crosses flat ground",
                 $"8 m uphill={upT:0.0}s 8 m flat={flatT:0.0}s", "chem");
 
+            // ---- the look and sound over a fire's life
+            var (h0, b0, _) = ElementView.FlameShape(1f);
+            var (h1, b1, _) = ElementView.FlameShape(0.5f);
+            var (h2, b2, _) = ElementView.FlameShape(0.05f);
+            bool life = h0 < h1 && h2 < h1 && b2.G < b1.G && b2.R < b1.R;
+            bool tiers = ElementView.FireTier(3, false) == "fx_fire_s" && ElementView.FireTier(8, false) == "fx_fire_m" && ElementView.FireTier(40, false) == "fx_fire_l" && ElementView.FireTier(40, true) == "fx_sludge_burn";
+            var t0 = Breakable.BurnTint(0f); var t1 = Breakable.BurnTint(1f);
+            bool chars = t1.R + t1.G + t1.B < (t0.R + t0.G + t0.B) * 0.5f && t1.A > t0.A;
+            bool roar = ElementAudio.FirePitch(2) > 1f && ElementAudio.FirePitch(200) < 0.8f;
+            Check(life && tiers && chars && roar,
+                "elements fire looks and sounds its age and size: a cell's flame catches small, roars tall, then sinks to red embers; 20+ cells make a blaze with a big fire and a smoke column; burning wood chars black; a blaze roars lower than a crackle",
+                $"flame h={h0:0.00}/{h1:0.00}/{h2:0.00} tiers={tiers} chars={chars} pitch={ElementAudio.FirePitch(2):0.00}/{ElementAudio.FirePitch(200):0.00}", "chem");
+
             // ---- a fire dries, warms and thaws whoever stands beside it
             ElementWorld.Reset();
             ElementWorld.Grid.Wind = Vector2.Zero;
