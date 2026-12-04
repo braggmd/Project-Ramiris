@@ -10,7 +10,7 @@ namespace Remiris.Art;
 /// the static batch so their pieces show. No layout, route or number changes.</summary>
 public static class PlazaDress
 {
-    public sealed class Report { public int Terraces, Arches, Guilds, Stalls, Pieces; public override string ToString() => $"{Terraces} terraces, {Arches} arches, {Guilds} guild rooms, {Stalls} stalls, {Pieces} pieces"; }
+    public sealed class Report { public int Terraces, Arches, Guilds, Stalls, Props, Pieces; public override string ToString() => $"{Terraces} terraces, {Arches} arches, {Guilds} guild rooms, {Stalls} stalls, {Props} props, {Pieces} pieces"; }
     public static Report Last { get; private set; }
 
     /// <summary>Dress the plaza under <paramref name="root"/> (its Level node). Call before the static batch bakes.</summary>
@@ -49,6 +49,32 @@ public static class PlazaDress
                 }
             }
         }
+        // v10 sweep 2 (12/04): the speakers' brass crane, and the Ring's crates and barrels (Theme)
+        if (level.GetNodeOrNull<CsgBox3D>("SpeakersCranePost") is { } post
+            && Put(level, "LU_speakers_crane", post.Position with { Y = post.Position.Y - post.Size.Y * 0.5f }, 0f, Vector3.One) != null)
+        {
+            foreach (var n in new[] { "SpeakersCranePost", "SpeakersCraneArm", "SpeakersCraneHook" })
+                if (level.GetNodeOrNull<CsgBox3D>(n) is { } g) Hide(g);
+            rep.Props++; rep.Pieces++;
+        }
+        if (root.GetNodeOrNull<Node3D>("Theme") is { } theme)
+            foreach (var c in theme.GetChildren())
+            {
+                string n = c.Name;
+                if (c is CsgBox3D crate && n.StartsWith("ThemeCrate"))
+                {
+                    if (Put(theme, "PY_crate", crate.Position with { Y = crate.Position.Y - crate.Size.Y * 0.5f }, crate.Rotation.Y, crate.Size / 0.9f) != null) { Hide(crate); rep.Props++; rep.Pieces++; }
+                }
+                else if (c is CsgCylinder3D barrel && n.StartsWith("Barrel") && !n.EndsWith("Hoop"))
+                {
+                    if (Put(theme, "LU_barrel", barrel.Position with { Y = barrel.Position.Y - barrel.Height * 0.5f }, 0f, new Vector3(barrel.Radius / 0.3f, barrel.Height / 0.9f, barrel.Radius / 0.3f)) != null)
+                    {
+                        Hide(barrel);
+                        if (theme.GetNodeOrNull<GeometryInstance3D>(n + "Hoop") is { } hoop) Hide(hoop);
+                        rep.Props++; rep.Pieces++;
+                    }
+                }
+            }
         GD.Print($"[plaza-dress] {rep}");
         return rep;
     }
@@ -70,7 +96,7 @@ public static class PlazaDress
     /// <summary>A dressed box: its own drawing is off (ProxyCity did that); keep it out of the batch so its pieces draw.</summary>
     static void Keep(CsgBox3D b) { b.AddToGroup("no_batch"); b.AddToGroup(Remiris.World.StaticBatcher.ArtGroup); }
 
-    static void Hide(CsgBox3D b)
+    static void Hide(GeometryInstance3D b)
     {
         b.Layers = 0;
         b.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;

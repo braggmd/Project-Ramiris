@@ -199,9 +199,13 @@ public partial class CoreLoopTest
                 return !w.GetChildren().OfType<Node3D>().Where(c => c.HasMeta(Remiris.Art.ProxyArt.ProxyMeta))
                     .Any(c => Mathf.Abs((w.Size.X >= w.Size.Z ? c.Position.X : c.Position.Z) - (w.Size.X >= w.Size.Z ? h.Position.X : h.Position.Z)) < 0.2f && c.Position.Y > h.Position.Y - h.Size.Y * 0.5f - 0.05f && c.Position.Y < h.Position.Y + h.Size.Y * 0.5f - 0.05f);
             });
-            Check(dressed >= 20 && holed >= 6 && doorOpen,
-                "levels (Act 1 rooms): the city rooms wear timber walls and brick floors; end walls are dressed round their doors and the doorways stay open",
-                $"{dressed} walls dressed, {holed} with a door, doorways open {doorOpen}", "levels");
+            var kit = lv.FindChildren("*", "", true, false).OfType<SliceKit>().FirstOrDefault();
+            int cots = kit?.FindChildren("Cot_*", "", true, false).OfType<CsgBox3D>().Count(c => c.Layers == 0 && c.UseCollision) ?? 0;
+            int ceilings = kit?.FindChildren("Ceiling_*", "", false, false).Count ?? 0;
+            bool posted = kit?.FindChildren("Post_*", "", true, false).OfType<CsgBox3D>().All(c => c.Layers == 0) ?? false;
+            Check(dressed >= 20 && holed >= 6 && doorOpen && cots >= 8 && ceilings == lv.Data.Rooms.Count && posted,
+                "levels (Act 1 rooms): the city rooms wear timber walls, brick floors and timber ceilings; end walls are dressed round their doors and the doorways stay open; the cots and the Muster post are models (blocks keep their collision)",
+                $"{dressed} walls dressed, {holed} with a door, doorways open {doorOpen}, {cots} cots, {ceilings} ceilings, post {posted}", "levels");
             lv.QueueFree(); await Frames(2);
         }
     }

@@ -40,6 +40,7 @@ public partial class SliceKit : ActKit
     protected override void Build()
     {
         MakeTalk();
+        Ceilings();
         foreach (var r in Level.Data.Rooms)
             foreach (var o in r.Objects)
             {
@@ -54,13 +55,13 @@ public partial class SliceKit : ActKit
                     case "cot_row":
                         CotsAt = at;
                         int n = (int)o.Num("count", 8f);
-                        for (int i = 0; i < n; i++) Block($"Cot_{i}", at + Level.GlobalBasis * new Vector3(-6f + i % 4 * 4f, 0, i / 4 * 3f - 1.5f), new Vector3(1f, 0.5f, 2.2f), Bark);
+                        for (int i = 0; i < n; i++) DressAs(Block($"Cot_{i}", at + Level.GlobalBasis * new Vector3(-6f + i % 4 * 4f, 0, i / 4 * 3f - 1.5f), new Vector3(1f, 0.5f, 2.2f), Bark), "LU_cot", new Vector3(1f, 0.5f, 2.2f));   // v10 art
                         break;
                     case "stair_steps":
                         float rise = o.Num("rise", 4f);
                         int steps = Mathf.CeilToInt(rise / 0.25f);
                         for (int i = 0; i < steps; i++) Block($"Step_{o.Id}_{i}", at + Level.GlobalBasis * new Vector3(0, 0, i * 0.4f), new Vector3(3f, (i + 1) * 0.25f, 0.42f), Mat("#9A8A74"));
-                        Block($"Post_{o.Id}", at + Level.GlobalBasis * new Vector3(0, 0, steps * 0.4f + 1.5f), new Vector3(3f, rise, 3f), Mat("#9A8A74"));
+                        DressAs(Block($"Post_{o.Id}", at + Level.GlobalBasis * new Vector3(0, 0, steps * 0.4f + 1.5f), new Vector3(3f, rise, 3f), Mat("#9A8A74")), "LU_muster_post", new Vector3(3f, 4f, 3f));   // v10 art: the guard post
                         break;
                     case "spawn_point":
                         Level.Spawns[o.Id] = (at, Mathf.DegToRad(o.Num("yaw", 180f)) + Level.GlobalRotation.Y);
@@ -79,6 +80,38 @@ public partial class SliceKit : ActKit
                         break;
                 }
             }
+    }
+
+    /// <summary>v10 art (12/04): a kit piece over a block, scaled to it (the block keeps its collision and stops drawing).</summary>
+    static void DressAs(CsgBox3D block, string id, Vector3 unit)
+    {
+        if (block == null || !Remiris.Art.ProxyArt.Has($"pieces/{id}.glb") || Remiris.Art.ProxyArt.Make($"pieces/{id}.glb") is not { } p) return;
+        Remiris.Art.ProxyArt.Mark(p);
+        block.AddChild(p);
+        p.Position = Vector3.Down * block.Size.Y * 0.5f;
+        p.Scale = new Vector3(block.Size.X / unit.X, block.Size.Y / unit.Y, block.Size.Z / unit.Z);
+        block.Layers = 0; block.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
+    }
+
+    /// <summary>v10 art (12/04): the city rooms get ceilings: timber boards on cross beams at the room's height. They do
+    /// not collide and cast no shadow, so the rooms keep their light and nothing in play changes.</summary>
+    void Ceilings()
+    {
+        if (!Remiris.Art.ProxyArt.On) return;
+        var boards = Mat("#4A3626"); var beams = Mat("#2E2118");
+        foreach (var r in Level.Data.Rooms)
+        {
+            var node = new Node3D { Name = "Ceiling_" + r.Id };
+            AddChild(node);
+            node.GlobalTransform = new Transform3D(Level.GlobalBasis, Level.World(r, new Vector3(0f, r.H, r.L * 0.5f)));
+            void Add(Vector3 at, Vector3 size, Material m)
+            {
+                var b = new CsgBox3D { Size = size, Material = m, UseCollision = false, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Position = at };
+                node.AddChild(b);
+            }
+            Add(new Vector3(0f, 0.2f, 0f), new Vector3(r.W + 1f, 0.3f, r.L + 1f), boards);
+            for (float z = -r.L * 0.5f + 1.5f; z < r.L * 0.5f; z += 3f) Add(new Vector3(0f, -0.15f, z), new Vector3(r.W, 0.4f, 0.35f), beams);
+        }
     }
 
     /// <summary>v10 art (12/04): the relief hall's table block becomes two of the kit's relief trestles end to end (the
