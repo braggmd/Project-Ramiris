@@ -160,7 +160,7 @@ public partial class CoreLoopTest
         if (TagOn("aidir")) await AiDirectorTests(); if (TagOn("aidir")) await AiDirectorRound3Tests(); if (TagOn("aidir")) await AiDirectorTradeTests(); if (TagOn("sea")) await SeaLifeTests();   // v9 AI director and living world
         if (TagOn("vergeart")) await VergeArtTests();   // v9 art: the Verge, the Rabbit Folk warren and the road-event scenes (art thread 12/04)
         if (TagOn("worksart")) await WorksArtTests();   // v9 art: the city works stages, the 12/04 gold sink (art thread 12/04)
-        if (TagOn("lefthand")) await LeftHandTests();   // v9 art: hand-made left-hand player clips (art thread 12/04)
+        if (TagOn("lefthand")) await LeftHandTests();   // left-hand twins: the hand-made _L clips win, the runtime mirror covers the rest (art 12/04, combat 0008/0014)
         if (TagOn("frontart")) await FrontArtTests();   // v9 art: front-end art - floating menus, the live dusk title (art thread 12/04)
         if (TagOn("pt5")) await Playtest5Tests();   // playtest round 5 combat fixes
         if (TagOn("roster")) await RosterTests();   // enemy roster combat pass

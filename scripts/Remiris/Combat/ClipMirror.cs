@@ -206,7 +206,10 @@ public static class ClipMirror
     }
 
     /// <summary>Tests: model-space position of a joint at a time in a clip (rest positions where the clip has none).</summary>
-    public static Vector3 BoneAt(Animation a, Rig rig, string bone, double time)
+    public static Vector3 BoneAt(Animation a, Rig rig, string bone, double time) => BoneXf(a, rig, bone, time).Origin;
+
+    /// <summary>The bone's model-space transform at a time (rest pose where the clip has no track).</summary>
+    public static Transform3D BoneXf(Animation a, Rig rig, string bone, double time)
     {
         var rot = new Dictionary<int, int>(); var pos = new Dictionary<int, int>();
         for (int t = 0; t < a.GetTrackCount(); t++)
@@ -224,6 +227,6 @@ public static class ClipMirror
             var qq = rot.TryGetValue(i, out var rt) ? a.RotationTrackInterpolate(rt, time) : rig.RestQ[i];
             xf = xf * new Transform3D(new Basis(qq), o);
         }
-        return xf.Origin;
+        return xf;
     }
 }
