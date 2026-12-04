@@ -57,6 +57,10 @@ public partial class ClimateDress : Node3D
         ["Groves"] = new("#6E7A5C", new Item[] {   // the Whispering Groves (a region look inside NorthLakes): pale bark, chimes, the grey ring
             new("RG_groves_pale_tree", 26, 0.8f, 1.3f, true), new("RG_groves_chime_tree", 4, 0.9f, 1.2f, true), new("RG_groves_dead_tree", 4, 0.8f, 1.3f, true),
             new("RG_groves_fern", 30, 0.8f, 1.6f), new("RG_groves_road_stone", 0.6f, 1f, 1.2f) }),
+        ["Tomb"] = new("#C8CCC4", new Item[] {   // the First King's tomb (a region look inside the ice range): the temple grounds, the pilgrim road
+            new("RG_tomb_yew", 10, 0.8f, 1.3f, true), new("RG_ice_fir_snow", 6, 0.8f, 1.2f, true), new("RG_tomb_hand_stone", 3, 0.9f, 1.1f),
+            new("RG_tomb_votive_lamp", 5, 1f, 1.2f), new("RG_tomb_old_column", 2, 0.9f, 1.3f), new("RG_tomb_path_slabs", 6, 1f, 1.4f),
+            new("RG_tomb_offering_cairn", 3, 0.9f, 1.2f), new("RG_ice_drift", 6, 1f, 2f) }),
         ["Farms"] = new("#667A3C", new Item[] {   // the farms outside the gate (a region look over the Heartland and Reach edge)
             new("RG_farms_orchard_tree", 14, 0.8f, 1.2f, true), new("RG_farms_crop_rows", 14, 1f, 1.6f), new("RG_farms_stone_wall", 10, 1f, 1.4f),
             new("RG_farms_aqueduct", 0.3f, 1f, 1f), new("RG_farms_scarecrow", 1.5f, 1f, 1.1f), new("RG_farms_ditch", 4, 1f, 1.5f), new("RG_reach_haystack", 1, 1f, 1.2f) }),
@@ -68,7 +72,7 @@ public partial class ClimateDress : Node3D
     public static readonly (string look, Vector2 at, float r)[] RegionLooks =
     {
         ("", new Vector2(50f, -1500f), 650f),          // twin_mirrors: keep the lake and mire dress
-        ("", new Vector2(-1700f, -2100f), 300f),       // kings_tomb: keep the zone's dress round the temple
+        ("Tomb", new Vector2(-1700f, -2100f), 300f),   // kings_tomb: the temple grounds inside the ice range
         ("Groves", new Vector2(-300f, -2600f), 1100f), // whispering_groves
         ("Farms", new Vector2(1300f, 200f), 600f),     // east_farms
     };

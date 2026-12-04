@@ -12,7 +12,7 @@ public partial class CoreLoopTest
     void RegionArtTests()
     {
         // every outdoor zone has a dress with a tree (v2: the Canopy wears the Veil), and the two region looks do too
-        var zones = System.Enum.GetValues<ClimateZone>().Where(z => z is not ClimateZone.Indoors).Select(z => z.ToString()).Concat(new[] { "Groves", "Farms" }).ToList();
+        var zones = System.Enum.GetValues<ClimateZone>().Where(z => z is not ClimateZone.Indoors).Select(z => z.ToString()).Concat(new[] { "Groves", "Farms", "Tomb" }).ToList();
         var missing = zones.Where(z => !ClimateDress.Zones.TryGetValue(z, out var l) || !l.Items.Any(i => i.Tree)).ToList();
         Check(missing.Count == 0, "region art every outdoor zone has a dress with a tree", $"missing=[{string.Join(",", missing)}]", "regionart");
         // the dress reads the weather thread's zones
@@ -41,7 +41,7 @@ public partial class CoreLoopTest
         }
         // v2 region looks: the Whispering Groves and the farms take their own dress; the Twin Mirrors keep the lake dress
         bool looks = ClimateDress.LookOf(-300f, -2600f) == "Groves" && ClimateDress.LookOf(1300f, 200f) == "Farms" && ClimateDress.LookOf(50f, -1500f) == "NorthLakes"
-                     && ClimateDress.LookOf(2400f, 800f) == "Canopy" && ClimateDress.LookOf(-2550f, 0f) == "Crowns" && ClimateDress.Zones["Crowns"].Items.Any(i => i.Piece == "RG_crowns_wrong_lamp");
+                     && ClimateDress.LookOf(2400f, 800f) == "Canopy" && ClimateDress.LookOf(-2550f, 0f) == "Crowns" && ClimateDress.LookOf(-1700f, -2100f) == "Tomb" && ClimateDress.Zones["Crowns"].Items.Any(i => i.Piece == "RG_crowns_wrong_lamp");
         Check(looks, "region art v2: the Groves, the farms, the Veil and the Crowns wear their own dress; the Twin Mirrors keep the lakes'",
             $"groves={ClimateDress.LookOf(-300f, -2600f)} farms={ClimateDress.LookOf(1300f, 200f)} mirrors={ClimateDress.LookOf(50f, -1500f)} veil={ClimateDress.LookOf(2400f, 800f)} crowns={ClimateDress.LookOf(-2550f, 0f)}", "regionart");
         // Frostshatter dresses its peaks: some items stand on the hill slopes
