@@ -20,6 +20,8 @@ public partial class EnemyAI
     bool _feelWired, _tellPlayed;
     public int TellsShown { get; private set; }
     public int HurtFlashes { get; private set; }
+    /// <summary>Tests: the brightest hurt flash so far.</summary>
+    public float HurtFlashPeak { get; set; }
     public bool PerilTellShown { get; private set; }
     /// <summary>Tests: the ring colour of the tell now showing.</summary>
     public Color TellColourNow { get; private set; }
@@ -70,7 +72,11 @@ public partial class EnemyAI
         if (_hurtT > 0f)
         {
             _hurtT -= d;
-            if (_hurtFlash != null) _hurtFlash.LightEnergy = Mathf.Max(0f, _hurtT / Constants.EnemyHurtFlash) * 4f;
+            // Reduce flashes: a softer glow that fades the whole way instead of a bright pop
+            if (_hurtFlash != null) _hurtFlash.LightEnergy = Remiris.Core.GameOptions.ReduceFlashes
+                ? Mathf.Sqrt(Mathf.Max(0f, _hurtT / Constants.EnemyHurtFlash)) * 4f * Constants.ReduceFlashesScale
+                : Mathf.Max(0f, _hurtT / Constants.EnemyHurtFlash) * 4f;
+            HurtFlashPeak = Mathf.Max(HurtFlashPeak, _hurtFlash?.LightEnergy ?? 0f);
         }
     }
 

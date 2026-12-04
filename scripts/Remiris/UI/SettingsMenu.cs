@@ -280,6 +280,17 @@ public partial class SettingsMenu : CanvasLayer
             Choice(p, id, t.label, t.desc, t.values, get, set);
         }
         string step(int n) => (Shared.Constants.AssistTimingStep * n).ToString("0.00");
+        // the Fights rows follow the chosen difficulty (read-only here; the assists below add to them)
+        Header(p, "FIGHTS");
+        void Info(string key, string label, string value)
+        {
+            var t = T(key, label);
+            p.AddChild(UiKit.Text($"{t.label}: {value}", 18, UiKit.Ink));
+            if (t.desc != "") p.AddChild(UiKit.Text(t.desc, 16, UiKit.Muted));
+        }
+        Info("parry_window", "Parry window", $"{AI.StealthTuning.HarshParryWindow:0.00} s on Harsh, {AI.StealthTuning.EasierParryWindow:0.00} s on Easier");
+        Info("break_time", "Break time", $"{Shared.Constants.PostureBreakTime:0.0} s on both");
+        Info("same_tells", "Tells", "the same on both");
         Header(p, "COMBAT ASSISTS");
         C("cb_timing_window", "timing_window", "Timing window", new[] { "Normal", $"Wider (+{step(1)} s)", $"Widest (+{step(2)} s)" }, () => CombatAssists.TimingWindow, v => CombatAssists.TimingWindow = v);
         C("cb_tell_lead", "tell_lead", "Tell lead time", new[] { "Normal", "Longer", "Longest" }, () => CombatAssists.TellLead, v => CombatAssists.TellLead = v);
@@ -291,6 +302,11 @@ public partial class SettingsMenu : CanvasLayer
         C("cb_tell_size", "tell_size", "Tell size", new[] { "Normal", "Large", "Largest" }, () => CombatAssists.TellSize, v => CombatAssists.TellSize = v);
         C("cb_offscreen_tells", "offscreen_tells", "Off-screen tells", new[] { "Off", "Perilous only", "All" }, () => CombatAssists.OffscreenTells, v => CombatAssists.OffscreenTells = v);
         C("cb_tell_rumble", "tell_rumble", "Tell rumble", new[] { "Off", "On" }, () => CombatAssists.TellRumble ? 1 : 0, v => CombatAssists.TellRumble = v == 1);
+        { var t = T("tell_sounds", "Tell sounds"); Slider(p, "cb_tell_sounds", t.label, t.desc, 0f, 1.5f, 0.05f, () => CombatAssists.TellSounds, v => CombatAssists.TellSounds = v, v => $"{v * 100f:0}"); }
+        C("cb_reduce_flashes", "reduce_flashes", "Reduce flashes", new[] { "Off", "On" }, () => GameOptions.ReduceFlashes ? 1 : 0, v => GameOptions.ReduceFlashes = v == 1);
+        Header(p, "CAMERA AND TALK");
+        C("cb_camera_follow", "camera_follow", "Camera follow", new[] { "Off", "Gentle", "Strong" }, () => CombatAssists.CameraFollow, v => CombatAssists.CameraFollow = v);
+        C("cb_fight_chatter", "fight_chatter", "Talk in fights", new[] { "All", "Fewer", "Story only" }, () => CombatAssists.FightChatter, v => CombatAssists.FightChatter = v);
         Header(p, "HOLD OR TOGGLE");
         string[] ht = { "Hold", "Toggle" };
         C("cb_guard", "guard", "Guard", ht, () => GameOptions.HoldBlock ? 0 : 1, v => GameOptions.HoldBlock = v == 0);
@@ -493,6 +509,39 @@ public partial class SettingsMenu : CanvasLayer
 public static class CombatOptionText
 {
     public const string Path = "res://data/text/options_combat.json";
+    /// <summary>The options_combat.json rows the COMBAT tab shows (its logic is built).</summary>
+    public static readonly string[] Shown =
+    {
+        "parry_window", "break_time", "same_tells", "timing_window", "tell_lead", "slow_on_perilous", "input_buffer", "repeat_string",
+        "tell_colours", "tell_size", "offscreen_tells", "tell_rumble", "tell_sounds", "reduce_flashes", "guard", "heavy_charge", "embody",
+        "lock_on", "camera_follow", "fight_chatter",
+    };
+    /// <summary>Rows the COMBAT tab leaves out: built on another tab (one setting, one place), or not built yet (with whose it is).</summary>
+    public static readonly Dictionary<string, string> Elsewhere = new()
+    {
+        ["slow_on_perfect_parry"] = "ACCESS tab", ["aim_help"] = "ACCESS tab", ["high_contrast_tells"] = "ACCESS tab",
+        ["sprint"] = "ACCESS tab", ["aim"] = "ACCESS tab", ["crouch"] = "ACCESS tab", ["text_size"] = "ACCESS tab",
+        ["caption_background"] = "ACCESS tab", ["speaker_names"] = "ACCESS tab", ["sound_captions"] = "ACCESS tab",
+        ["one_hand_layout"] = "ACCESS tab", ["power_wheel"] = "CAMERA tab (hold to open wheels)", ["subtitles"] = "CAMERA tab",
+        ["grab_escape"] = "CAMERA tab (grab-escape assist)", ["rebind"] = "CONTROLS tab", ["restore_controls"] = "CONTROLS tab",
+        ["floating_talk"] = "not built: subtitles and floating talk", ["name_tints"] = "not built: subtitles and floating talk",
+        ["speaker_arrows"] = "not built: subtitles and floating talk", ["reading_time"] = "not built: subtitles and floating talk",
+        ["distance_fade"] = "not built: subtitles and floating talk", ["swap_sticks"] = "not built: controls",
+        ["stick_deadzone"] = "not built: controls", ["trigger_point"] = "not built: controls",
+    };
+    /// <summary>Every row key in options_combat.json, in file order.</summary>
+    public static List<string> AllKeys()
+    {
+        var res = new List<string>();
+        if (!Godot.FileAccess.FileExists(Path)) return res;
+        string text = string.Join("\n", Godot.FileAccess.GetFileAsString(Path).Split('\n').Where(l => !l.TrimStart().StartsWith("//")));
+        var root = Json.ParseString(text);
+        if (root.VariantType != Variant.Type.Dictionary || !root.AsGodotDictionary().ContainsKey("sections")) return res;
+        foreach (var sec in root.AsGodotDictionary()["sections"].AsGodotArray())
+            foreach (var o in sec.AsGodotDictionary()["options"].AsGodotArray())
+                res.Add(o.AsGodotDictionary()["key"].AsString());
+        return res;
+    }
     public static Dictionary<string, (string label, string desc, string[] values)> Load()
     {
         var res = new Dictionary<string, (string, string, string[])>();

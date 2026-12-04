@@ -23,6 +23,15 @@ public static class CombatAssists
     public const string Section = "combat_assists";
     public static int TimingWindow, TellLead, InputBuffer = 1, ColourSet, TellSize, OffscreenTells = 1;
     public static bool SlowOnPerilous, TellRumble, RepeatString;
+    /// <summary>Tell sounds volume, 0 to 1.5 (the enemy_tell and perilous warning tones only).</summary>
+    public static float TellSounds = 1f;
+    /// <summary>Talk in fights: 0 All (today's game), 1 Fewer (foe and companion barks spaced 2.5x), 2 Story only (Keeper lines).</summary>
+    public static int FightChatter;
+    /// <summary>Camera follow: 0 Off, 1 Gentle, 2 Strong. In a fight without lock-on, the view turns toward the nearest foe
+    /// that has gone out of view (the look stick still adds on top).</summary>
+    public static int CameraFollow;
+    public static readonly string[] TellSoundIds = { "enemy_tell", "perilous_horn" };
+    public static float ChatterGapMult => FightChatter == 1 ? 2.5f : 1f;
     public static readonly string[] ColourSets = { "Default", "Red-green", "Blue-yellow", "Single shade" };
     /// <summary>Inputs with a hold-or-toggle choice; true = toggle. Guard reads GameOptions.HoldBlock.</summary>
     public static readonly Dictionary<string, bool> Toggles = new()
@@ -78,6 +87,7 @@ public static class CombatAssists
     {
         TimingWindow = TellLead = ColourSet = TellSize = 0; InputBuffer = 1; OffscreenTells = 1;
         SlowOnPerilous = TellRumble = RepeatString = false;
+        TellSounds = 1f; FightChatter = 0; CameraFollow = 0;
         Toggles["heavy_charge"] = false; Toggles["embodiment"] = true; Toggles["lock_on"] = true;
     }
 
@@ -86,7 +96,7 @@ public static class CombatAssists
         void S(string k, Variant v) => cfg.SetValue(Section, k, v);
         S("timing_window", TimingWindow); S("tell_lead", TellLead); S("input_buffer", InputBuffer); S("colour_set", ColourSet);
         S("tell_size", TellSize); S("offscreen_tells", OffscreenTells); S("slow_on_perilous", SlowOnPerilous); S("tell_rumble", TellRumble);
-        S("repeat_string", RepeatString);
+        S("repeat_string", RepeatString); S("tell_sounds", TellSounds); S("fight_chatter", FightChatter); S("camera_follow", CameraFollow);
         foreach (var kv in Toggles) S("toggle_" + kv.Key, kv.Value);
     }
 
@@ -97,6 +107,8 @@ public static class CombatAssists
         TimingWindow = I("timing_window", 0, 2); TellLead = I("tell_lead", 0, 2); InputBuffer = I("input_buffer", 1, 2);
         ColourSet = I("colour_set", 0, 3); TellSize = I("tell_size", 0, 2); OffscreenTells = I("offscreen_tells", 1, 2);
         SlowOnPerilous = B("slow_on_perilous", false); TellRumble = B("tell_rumble", false); RepeatString = B("repeat_string", false);
+        TellSounds = cfg.HasSectionKey(Section, "tell_sounds") ? Math.Clamp((float)cfg.GetValue(Section, "tell_sounds").AsDouble(), 0f, 1.5f) : 1f;
+        FightChatter = I("fight_chatter", 0, 2); CameraFollow = I("camera_follow", 0, 2);
         foreach (var k in new List<string>(Toggles.Keys)) Toggles[k] = B("toggle_" + k, Toggles[k]);
     }
 }

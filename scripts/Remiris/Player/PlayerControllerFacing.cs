@@ -44,6 +44,37 @@ public partial class PlayerController
         return Movement.State is MoveState.Mantle or MoveState.WallCatch or MoveState.WallStick;
     }
 
+    Node3D _followFoe;
+    float _followPickT;
+    public int CameraFollowTurns { get; private set; }
+    /// <summary>Camera follow (combat options, off by default): in a fight without lock-on, the view turns toward the nearest
+    /// foe once it is out of view, gently or strongly. The look stick still adds on top.</summary>
+    void CameraFollowTick(float d, bool combat)
+    {
+        int mode = Remiris.Core.CombatAssists.CameraFollow;
+        if (mode == 0 || !combat || Lock.Locked || CoopYaw != null || _camSwingT > 0f) { _followFoe = null; return; }
+        _followPickT -= d;
+        if (_followPickT <= 0f || _followFoe == null || !IsInstanceValid(_followFoe))
+        {
+            _followPickT = 0.25f; _followFoe = null;
+            float best = Constants.CameraFollowRange * Constants.CameraFollowRange;
+            foreach (var n in GetTree().GetNodesInGroup("enemy"))
+                if (n is Remiris.AI.EnemyAI e && IsInstanceValid(e) && !e.Health.IsDead && e.GlobalPosition.DistanceSquaredTo(GlobalPosition) is float d2 && d2 < best)
+                { best = d2; _followFoe = e; }
+        }
+        if (_followFoe == null) return;
+        var to = _followFoe.GlobalPosition - GlobalPosition; to.Y = 0f;
+        if (to.LengthSquared() < 0.25f) return;
+        float wantYaw = Mathf.Atan2(-to.X, -to.Z);   // the body's -Z looks along the view
+        float gap = Mathf.Wrap(wantYaw - Rotation.Y, -Mathf.Pi, Mathf.Pi);
+        float free = Constants.CameraFollowFreeAngle;
+        if (Mathf.Abs(gap) <= free) return;
+        float rate = mode == 2 ? Constants.CameraFollowStrongRate : Constants.CameraFollowGentleRate;
+        float step = Mathf.Min(rate * d, Mathf.Abs(gap) - free) * Mathf.Sign(gap);
+        RotateY(step);
+        CameraFollowTurns++;
+    }
+
     void FacingTick(float d)
     {
         _facingVis ??= GetNodeOrNull<Node3D>("Visual");
@@ -68,6 +99,8 @@ public partial class PlayerController
             float now = Ease(1f - _camSwingT / Constants.CombatCamSwing);
             RotateY((_camSwingTo - _camSwingFrom) * (now - prev));
         }
+
+        CameraFollowTick(d, combat);
 
         float want = FacingYaw, rate;
         var flat = new Vector2(Velocity.X, Velocity.Z);

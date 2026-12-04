@@ -107,8 +107,9 @@ public static class CombatBarks
             string kev = ev switch { "player_parry" => "parried", "foe_broken" => "broken", "crushing_blow" => "finished", _ => ev };
             return Keeper(k, kev, e);
         }
+        if (Remiris.Core.CombatAssists.FightChatter == 2) return false;   // Talk in fights: Story only (Keeper lines still play)
         var voice = FoeVoice(e);
-        return voice != null && _foes.TryGetValue(voice, out var set) && Say("foe:" + e.GetInstanceId(), set, ev, e, Constants.BarkSpeakerGap, false);
+        return voice != null && _foes.TryGetValue(voice, out var set) && Say("foe:" + e.GetInstanceId(), set, ev, e, Constants.BarkSpeakerGap * Remiris.Core.CombatAssists.ChatterGapMult, false);
     }
 
     public static bool Keeper(string keeper, string ev, Node3D body)
@@ -123,7 +124,8 @@ public static class CombatBarks
         Ensure();
         var c = Remiris.Story.Companion.Instance;
         if (c == null || !GodotObject.IsInstanceValid(c) || !c.IsInsideTree()) return false;
-        return _companions.TryGetValue(Remiris.Story.Companion.Id, out var set) && Say("comp:" + Remiris.Story.Companion.Id, set, ev, c, Constants.BarkSpeakerGap, false);
+        if (Remiris.Core.CombatAssists.FightChatter == 2) return false;
+        return _companions.TryGetValue(Remiris.Story.Companion.Id, out var set) && Say("comp:" + Remiris.Story.Companion.Id, set, ev, c, Constants.BarkSpeakerGap * Remiris.Core.CombatAssists.ChatterGapMult, false);
     }
 
     // ------------------------------------------------------------------ companion callouts (v9 combat round 4)
@@ -153,7 +155,8 @@ public static class CombatBarks
         if (!_callouts.TryGetValue(who, out var lines)) return false;
         if (who == "wade" && lines.TryGetValue(ev, out var g) && g.Length > 0 && !g[0].StartsWith("["))
             lines[ev] = g.Select(x => "[" + x + "]").ToArray();
-        return Say("call:" + who, lines, ev, over, Constants.CompanionCalloutGap, false);
+        if (Remiris.Core.CombatAssists.FightChatter == 2) return false;   // Talk in fights: Story only
+        return Say("call:" + who, lines, ev, over, Constants.CompanionCalloutGap * Remiris.Core.CombatAssists.ChatterGapMult, false);
     }
 
     static bool Say(string speaker, Dictionary<string, string[]> set, string ev, Node3D over, float gap, bool subtitle)

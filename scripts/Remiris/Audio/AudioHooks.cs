@@ -48,6 +48,8 @@ public partial class AudioHooks : Node
         Played?.Invoke(id);
     }
 
+    /// <summary>Tests: the volume (dB) of the last sound played.</summary>
+    public static float LastVolumeDb { get; private set; }
     public static void Play(string id, Vector3? at = null)
     {
         if (!AudioCatalog.Tones.TryGetValue(id, out var spec)) { Missing++; GD.PushWarning($"AudioHooks: no catalog entry '{id}'"); return; }
@@ -55,15 +57,22 @@ public partial class AudioHooks : Node
         Played?.Invoke(id);
         if (!IsInstanceValid(_inst) || !_inst.IsInsideTree()) return;
         var stream = Stream(id);
+        float vol = spec.VolumeDb;
+        if (System.Array.IndexOf(Remiris.Core.CombatAssists.TellSoundIds, id) >= 0)
+        {   // Tell sounds (combat options): the warning tones have their own volume, apart from the rest of the effects
+            if (Remiris.Core.CombatAssists.TellSounds <= 0.001f) return;
+            vol += Mathf.LinearToDb(Remiris.Core.CombatAssists.TellSounds);
+        }
+        LastVolumeDb = vol;
         if (spec.Positional && at.HasValue)
         {
             var pl = _inst._p3[_inst._n3++ % _inst._p3.Count];
-            pl.Stream = stream; pl.VolumeDb = spec.VolumeDb; pl.Bus = BusFor(spec); pl.GlobalPosition = at.Value; pl.Play();
+            pl.Stream = stream; pl.VolumeDb = vol; pl.Bus = BusFor(spec); pl.GlobalPosition = at.Value; pl.Play();
         }
         else
         {
             var pl = _inst._p2[_inst._n2++ % _inst._p2.Count];
-            pl.Stream = stream; pl.VolumeDb = spec.VolumeDb; pl.Bus = BusFor(spec); pl.Play();
+            pl.Stream = stream; pl.VolumeDb = vol; pl.Bus = BusFor(spec); pl.Play();
         }
     }
 

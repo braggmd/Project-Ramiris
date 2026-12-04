@@ -1023,6 +1023,12 @@ public static class Constants
     public const float StringComboWindow = 0.45f;      // PROTOTYPE [GUESS]: s after a swing ends that the next press still continues the string
     public const float PostureRegenDelay = 1.4f;       // PROTOTYPE [GUESS]: s without a posture hit before the meter drains
     public const float PostureRegenPerSec = 0.18f;     // PROTOTYPE [GUESS]: share of max posture drained per second
+    // combat options: camera follow (Off / Gentle / Strong), off by default
+    public const float CameraFollowRange = 14f;          // PROTOTYPE m: the nearest foe within this is followed
+    public const float CameraFollowFreeAngle = 0.6f;     // PROTOTYPE rad: no turn while the foe is within this of the view
+    public const float CameraFollowGentleRate = 1.2f;    // PROTOTYPE rad/s
+    public const float CameraFollowStrongRate = 3.0f;    // PROTOTYPE rad/s
+    public const float ReduceFlashesScale = 0.3f;        // PROTOTYPE: hurt flashes at this strength with Reduce flashes on
     public const float PostureBreakTime = 2.2f;        // PROTOTYPE [GUESS]: s a broken foe reels (open, takes more weapon damage)
     public const float PostureBrokenDamageMult = 1.5f; // PROTOTYPE [GUESS]: weapon damage on a broken foe
     public const float PostureCrushMult = 2.5f;        // PROTOTYPE [GUESS]: a finisher or heavy on a broken foe (ends the break)
