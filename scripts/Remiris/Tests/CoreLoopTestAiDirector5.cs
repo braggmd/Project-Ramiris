@@ -25,7 +25,7 @@ public partial class CoreLoopTest
             // ---- the road's pace: quiet in a fight and a breather, open when calm, quiet a while after each event
             EncounterDirector.Force(EncounterDirector.Phase.Build, 30f); bool fight = RoadEvents.Hold() && DirectorRoad.LastHoldWhy == "fight on";
             EncounterDirector.Force(EncounterDirector.Phase.Relax, 30f); bool breather = RoadEvents.Hold();
-            EncounterDirector.Force(EncounterDirector.Phase.Calm, 30f); bool open = !RoadEvents.Hold();
+            EncounterDirector.Force(EncounterDirector.Phase.Calm, 30f); bool open = !RoadEvents.Hold(); string openWhy = Remiris.AI.DirectorRoad.LastHoldWhy;
             var calm = RoadEvents.All.Values.First(e => !e.Fight);
             RoadEvents.Start(calm.Id, this, Vector3.Zero, null, 2, 1);
             RoadEvents.Finish("helped");
@@ -82,7 +82,7 @@ public partial class CoreLoopTest
 
             Check(fight && breather && open && quiet && noRoll,
                 "aidir the road keeps quiet while a fight is on and in a breather, opens when calm, and stays quiet a while after each roadside event",
-                $"fight={fight} breather={breather} open={open} quiet={quiet} noRoll={noRoll}", "aidir");
+                $"fight={fight} breather={breather} open={open} ({openWhy}) quiet={quiet} noRoll={noRoll}", "aidir");
             Check(roadTrouble && escaped && hand && paced && posted,
                 "aidir trouble left behind becomes work at dawn: a road fight walked past, foes that got away (not the slain), each hulk hand its own bounty; two seeds a dawn at normal pressure, newest first, posted on the board",
                 $"road={roadTrouble} ({fe.Id}: {string.Join(",", tr.Select(t => t.template))}) escaped={escaped} ({escapes}) hand={hand} paced={paced} ({string.Join(",", seeds.Select(s => s.template))}) posted={posted}", "aidir");

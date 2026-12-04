@@ -111,7 +111,7 @@ public partial class CoreLoopTest
             bool follows = (c.GlobalPosition - slot).Length() < 1f && (c.GlobalPosition - P.GlobalPosition).Normalized().Dot(fwd) < 0f;
             Check(!inCone && offFire && follows,
                 "compai the companion keeps out of the player's swing cone and off burning ground, and out of a fight walks a slot beside and behind the player",
-                $"inCone={inCone} offFire={offFire} at={c.GlobalPosition - home} haz={ElementSense.HazardsAt(c.GlobalPosition)} follows={follows} (toSlot={(c.GlobalPosition - slot).Length():0.0})", "compai");
+                $"inCone={inCone} offFire={offFire} at={c.GlobalPosition - home} haz={ElementSense.HazardsAt(c.GlobalPosition)} near={ElementSense.Nearest(c.GlobalPosition, 2f)?.dist:0.0} follows={follows} (toSlot={(c.GlobalPosition - slot).Length():0.0})", "compai");
 
             // ---- set-ups: Rhen shocks a pack standing in water (never with the player in it); Saiya calls a set-up she can't spring
             c.Who = "rhen";

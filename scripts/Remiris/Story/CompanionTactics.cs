@@ -116,19 +116,16 @@ public partial class CompanionCombat
         return Clean(goal);
     }
 
-    /// <summary>The nearest spot to <paramref name="goal"/> that is not on fire, live water or steam.</summary>
+    /// <summary>The nearest spot to <paramref name="goal"/> with a little room from fire, live water and steam. r10: a goal
+    /// clean by its own cell let her stop a hand short of it, on the burning cell next door.</summary>
     static Vector3 Clean(Vector3 goal)
     {
-        if ((ElementSense.HazardsAt(goal) & ElementSense.Harmful) == 0) return goal;
-        var away = ElementSense.AwayFrom(goal, 4f);
-        if (away == Vector3.Zero) away = Vector3.Back;
-        for (int r = 1; r <= 4; r++)
-        {
-            var at = goal + away * (1.5f * r);
-            if ((ElementSense.HazardsAt(at) & ElementSense.Harmful) == 0) return at;
-        }
+        if (ElementSense.Nearest(goal, HazardRoom) is not { } hz) return goal;
+        var away = Flat(goal - hz.at); away = away.LengthSquared() > 0.01f ? away.Normalized() : Vector3.Back;
+        for (int r = 1; r <= 4; r++) { var at = goal + away * (1.5f * r); if (ElementSense.Nearest(at, HazardRoom) == null) return at; }
         return goal;
     }
+    const float HazardRoom = 1.2f;   // from a hazard cell's centre: about half a metre clear of its edge
 
     /// <summary>Out of a fight: a slot beside and a little behind the player (Wade on the right, the rest on the left).</summary>
     public int SlotYields { get; private set; }

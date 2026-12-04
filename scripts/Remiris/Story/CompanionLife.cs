@@ -135,7 +135,7 @@ public partial class CompanionCombat
             return spot;
         }
         Set("follow", foul ? "hunch" : "walk");
-        return FollowSlot();
+        return Clean(FollowSlot());
     }
 
     void Set(string mode, string pose)

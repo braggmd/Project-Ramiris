@@ -65,7 +65,7 @@ public static class CoopAi
     /// <summary>r9 perf: the co-op session, looked up at most once a second (a whole-tree search is not for every foe's tick).</summary>
     static Remiris.Coop.CoopSession Session(SceneTree tree)
     {
-        if (_session != null && GodotObject.IsInstanceValid(_session) && _session.IsInsideTree()) return _session;
+        if (_session != null && GodotObject.IsInstanceValid(_session) && _session.IsInsideTree() && !_session.IsQueuedForDeletion()) return _session;
         _session = null;
         ulong now = Time.GetTicksMsec();
         if (now < _sessionLook) return null;
@@ -121,17 +121,20 @@ public static class CoopAi
     static PlayerController Anchor(Node3D companion)
     {
         ulong f = Engine.GetProcessFrames();
-        if (f == _anchorFrame && _anchorFor == companion) return _anchor;
+        if (f == _anchorFrame && _anchorFor == companion && (_anchor == null || Usable(_anchor))) return _anchor;
         _anchorFrame = f; _anchorFor = companion;
-        return _anchor = AnchorNow(companion);
+        _anchor = AnchorNow(companion);
+        return _anchor != null && Usable(_anchor) ? _anchor : _anchor = null;   // r10: never a freed or out-of-tree player (null = her own)
     }
     static ulong _anchorFrame = ulong.MaxValue; static Node3D _anchorFor; static PlayerController _anchor;
+
+    static bool Usable(PlayerController p) => GodotObject.IsInstanceValid(p) && p.IsInsideTree() && !p.IsQueuedForDeletion();
 
     static PlayerController AnchorNow(Node3D companion)
     {
         var tree = companion?.GetTree();
         if (tree == null) return null;
-        var players = Remiris.Coop.PlayableRoster.All.Select(a => a?.Body as PlayerController).Where(p => p != null && GodotObject.IsInstanceValid(p)).ToList();
+        var players = Remiris.Coop.PlayableRoster.All.Select(a => a?.Body as PlayerController).Where(p => p != null && Usable(p)).ToList();
         if (players.Count < 2) return null;   // solo: her own player
         var down = DownedNow(tree);
         if (down != null) return down;

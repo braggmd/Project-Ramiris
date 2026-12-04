@@ -103,7 +103,7 @@ public partial class CoreLoopTest : Node
     /// <summary>v6 (Debug Room plan §6): -- --tag &lt;name&gt; keeps only checks with that tag (combat, stealth, powers, ai,
     /// inventory, saves, hud, festival, skills, input, debug).</summary>
     static string TagFilter { get { var a = OS.GetCmdlineUserArgs(); int i = System.Array.IndexOf(a, "--tag"); return i >= 0 && i + 1 < a.Length ? a[i + 1] : null; } }
-    static bool TagOn(string tag) => TagFilter == null || tag == TagFilter;
+    static bool TagOn(string tag) => TagFilter == null || tag == TagFilter || System.Array.IndexOf(TagFilter.Split(','), tag) >= 0;   // AI r10: several tags, comma-separated (bisecting test leaks)
     void Check(bool ok, string name, string detail, string tag)
     {
         if (!TagOn(tag)) return;

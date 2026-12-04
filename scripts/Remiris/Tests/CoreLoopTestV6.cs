@@ -171,10 +171,10 @@ public partial class CoreLoopTest
         if (TagOn("eco")) await EcologyTests();   // v9 living world r6: predators and prey, wildfire, beast tribe territories
         if (TagOn("complife")) await CompanionLifeTests();   // v9 living world r7: the companion out of combat
         if (TagOn("stealth")) { await StealthWorldTests(); await StealthGateTests(); }   // v9 living world r7: Shroud, light at night, spotters and alarms
-        if (TagOn("coopai")) await CoopAiTests();   // (r8)
-        if (TagOn("bossai")) await BossAddsTests();   // (r9)
+        if (TagOn("coopai")) await CoopAiTests();   // v9 living world r8: AI for two players
+        if (TagOn("bossai")) await BossAddsTests();   // v9 AI r9: boss and captain adds keep the group rules and the Warden canon
         if (TagOn("aitune")) await AiTuningTests();   // v9 AI r10: the AI tuning file
-        if (TagOn("aiperf")) await AiPerfTests();   // v9 AI r9: the AI's frame cost and stuck foes   // v9 AI r9: boss and captain adds keep the group rules and the Warden canon   // v9 living world r8: AI for two players
+        if (TagOn("aiperf")) await AiPerfTests();   // v9 AI r9: the AI's frame cost, stuck foes, navigation, night crowds
         FeatureFlags.OverloadSeal = true; Remiris.Skills.Skills.Reset(); SaveFlags.Reset(); Ground.Reset(); WeatherHooks.Reset();
     }
 
