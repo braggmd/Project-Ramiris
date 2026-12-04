@@ -73,7 +73,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
             if (ChildMode && Movement.State == MoveState.Mantle) n = StealthTuning.ChildClimbNoise;
             if (n > 0f && Remiris.World.StatusHost.FindOn(this) is { } wet && wet.Has(Remiris.World.StatusIds.Wet))
                 n *= Remiris.Tuning.LiveTuning.Get("status.wet_noise", 1.2f);
-            return n;
+            return n * (1f - Remiris.Combat.SmithHooks.WornOf(this, "stealth"));   // smith: rag-wrapped armour
         }
     }
     /// <summary>v5.3: stunned by a Thrall lunge (no input) - the only time a Thrall can grab.</summary>

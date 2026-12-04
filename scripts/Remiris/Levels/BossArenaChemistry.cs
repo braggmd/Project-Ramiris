@@ -44,7 +44,7 @@ public partial class BossArenaChemistry : Node3D
     readonly HashSet<int> _litStretch = new();
     public bool RegrowLost { get; private set; }
 
-    public sealed class Prop { public string Kind; public Polarity Element; public Polarity? Extra; public float Strength = 2f; public Vector3 At; public bool Spent; }
+    public sealed class Prop { public string Kind; public Polarity Element; public Polarity? Extra; public float Strength = 2f; public Vector3 At; public bool Spent; public Node3D Look; }
     /// <summary>A lamp-like light the arena keeps: Cassius's five priest braziers (Id = the priest) and the window room's
     /// seven tether lamps (Id = "lamp0".."lamp6"). Lit ones count as light for <see cref="LitAt"/>.</summary>
     public sealed class Flame { public string Id; public Vector3 At; public bool Lit; }
@@ -150,6 +150,10 @@ public partial class BossArenaChemistry : Node3D
     public static System.Action<Node, string> Dress;
     public static System.Action<Node, string, bool> PriestLight;
     public static System.Action<Node, string> SetState;
+    /// <summary>Art: ProxyProps.SkyProp(arena, kind, at, index) dresses a stopped-sky prop and returns its look (or null).</summary>
+    public static System.Func<Node3D, string, Vector3, int, Node3D> SkyProp;
+    /// <summary>Art: ProxyProps.DressMote(mesh) hides a sin mote's sphere and adds the crowned orb.</summary>
+    public static System.Action<MeshInstance3D> DressMote;
 
     /// <summary>The door landing (28 m round, moon stone; the door's arc is Inheritance stone). Two runnels weep from the
     /// door: Aqua widens them, Volt in them shocks whoever stands there (him too), and Hoarfrost freezes them into ice that
@@ -363,6 +367,7 @@ public partial class BossArenaChemistry : Node3D
         // combat 12/04: four perches (stopped birds and a cloud) the horizon fold can't crush. At ground height until the
         // flight prototype lands; then lift them to the flight band.
         for (int i = 0; i < 4; i++) { float a = (i + 0.5f) / 4f * Mathf.Tau; Props.Add(new Prop { Kind = "perch", At = W(Mathf.Cos(a) * 12f, Mathf.Sin(a) * 12f, 0f) }); }
+        for (int i = 0; i < Props.Count; i++) Props[i].Look = SkyProp?.Invoke(this, Props[i].Kind, Props[i].At, i);   // art: ProxyProps.SkyProp
         ElementWorld.StopTime();
     }
 
@@ -377,7 +382,7 @@ public partial class BossArenaChemistry : Node3D
         Disc(12f, Surface.Ash, true);
         foreach (var (x, z) in new[] { (-6f, 4f), (5f, -5f), (8f, 6f) }) Floor(x, z, 3f, 3f, Surface.Water, true);
         var t = Piece("Watchtower", 14f, -10f, new Vector3(3f, 9f, 3f), StructMat.Stone, 200f, cracked: true);
-        t.Broke += _ => Note("tower_fell");
+        t.Broke += _ => { Note("tower_fell"); SetState?.Invoke(t, "fell"); };
         Watchtower.Add(t);
         var rider = new CsgBox3D { Name = "FrozenRider", Size = new Vector3(1f, 2.6f, 2.4f), UseCollision = true };
         AddChild(rider);
@@ -544,6 +549,7 @@ public partial class BossArenaChemistry : Node3D
     {
         if (p == null || p.Spent) return 0;
         p.Spent = true;
+        if (p.Look != null && IsInstanceValid(p.Look)) SetState?.Invoke(p.Look, "thrown");
         Note("prop_" + p.Kind);
         int n = ElementWorld.ApplyElementAt(at, p.Element, p.Strength, 3f, by);
         if (p.Extra is { } x) n += ElementWorld.ApplyElementAt(at, x, p.Strength, 3f, by);

@@ -8,8 +8,10 @@ namespace Remiris.Combat;
 /// effect reads 0 and nothing changes. Weapon effects: swing (swing time x(1-v)), posture (x(1+v)), finisher (x(1+v)),
 /// poison_on_hit (chance a hit poisons an unwarded foe), wet_bonus (x(1+v) on a Wet foe), pyre_long (Pyre burn x(1+v) when
 /// woven). Worn effects: venom_short (venom on you x(1-v)), chill_resist (chill x(1-v)), guard_break_resist (a broken
-/// guard's stun x(1-v)), cast_guard (cast damage x(1-v)). heavy_stamina and scream_resist have nothing to act on yet
-/// (block stamina is gone, Oriid 11/30; the Skirler's scream doesn't stagger), so they read but change nothing.</summary>
+/// guard's stun x(1-v)), cast_guard (cast damage x(1-v)), shock_resist (Volt on you x(1-v)), stealth (your noise radius
+/// x(1-v)); ward_wear (ward wear from your blows x(1+v)). Data-only for now, nothing to act on: heavy_stamina (no heavy
+/// stamina cost since Oriid 11/30), scream_resist (the Skirler's scream doesn't stagger), interrupt (a hit always breaks
+/// the siren's song), reveal (no hidden-foe outline yet).</summary>
 public static class SmithHooks
 {
     public static System.Func<string, string, float> Value = (_, _) => 0f;

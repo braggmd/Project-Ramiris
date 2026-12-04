@@ -288,7 +288,10 @@ public partial class BossMoves
         if (m == null) return;
         m.Cancelled = true; m.Done = true; MotesCancelled++;
         SinsAnswered.Add(m.Sin.Id);
-        if (m.Look != null && IsInstanceValid(m.Look)) m.Look.Visible = false;
+        if (m.Look != null && IsInstanceValid(m.Look))
+        {
+            if (Remiris.Levels.BossArenaChemistry.SetState is { } st) st(m.Look, "cancel"); else m.Look.Visible = false;
+        }
     }
 
     /// <summary>Tier 1: a game caught the player. Thrown 6 m back, nothing lost; the level undoes the step.</summary>
@@ -321,6 +324,7 @@ public partial class BossMoves
         var mat = new StandardMaterial3D { AlbedoColor = PolarityVisuals.Color(s.Pol), EmissionEnabled = true, Emission = PolarityVisuals.Color(s.Pol), EmissionEnergyMultiplier = 2f, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
         var m = new MeshInstance3D { Name = "SinMote_" + s.Id, Mesh = new SphereMesh { Radius = 0.35f, Height = 0.7f, Material = mat } };
         (GetTree().CurrentScene ?? GetParent()).AddChild(m);
+        Remiris.Levels.BossArenaChemistry.DressMote?.Invoke(m);   // art: the crowned orb
         m.GlobalPosition = Body.GlobalPosition + Vector3.Up * 2f;
         return m;
     }

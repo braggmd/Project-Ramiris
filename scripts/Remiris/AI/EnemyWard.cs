@@ -131,10 +131,11 @@ public partial class EnemyWard : Node
         Raise();
         var prev = _e.Health.IncomingMultiplier;
         _e.Health.IncomingMultiplier = () => (prev?.Invoke() ?? 1f) * (Up ? Constants.WardDamageMult : 1f);
-        _e.Health.OnDamaged += (amt, _) =>
-        {   // whatever gets through still wears it
+        _e.Health.OnDamaged += (amt, src) =>
+        {   // whatever gets through still wears it (smith ward_wear: the wielder's blade wears it faster)
             if (!Up || amt <= 0f) return;
-            Integrity -= amt / Constants.WardWearDamage;
+            float wear = src is Remiris.Player.PlayerController pc ? 1f + Remiris.Combat.SmithHooks.Of(pc.Combat?.Weapon, "ward_wear") : 1f;
+            Integrity -= amt * wear / Constants.WardWearDamage;
             if (Integrity <= 0f) Break("worn down");
         };
         _e.Host.OnStatusChanged += (_, id, added) =>

@@ -73,6 +73,20 @@ public partial class CoreLoopTest
             $"venom={venom0:0.0}->{venom1:0.0} chill={chill0:0.0}->{chill1:0.0} cast={cast0:0.0}->{cast1:0.0} guard={guard0:0.0}->{guard1:0.0}", "smithfx");
         af.Clear();
         P.Health.SetCurrent(P.Health.MaxHealth);
+
+        // ward_wear: blows from a blade with it wear a ward faster
+        P.Combat.ApplyWeapon(wd);
+        var wf = EnemyAI.Spawn(_main, "thrall", P.GlobalPosition + fwd * 9f, Mathf.Pi);
+        await Frames(3); wf.Freeze_(true);
+        wf.Health.MaxHealth = 5000f; wf.Health.Heal(5000f);
+        var ward = EnemyWard.Attach(wf, Polarity.Aqua, 2);
+        await Frames(2);
+        float i0 = ward.Integrity; wf.Health.Damage(40f, P); float plain = i0 - ward.Integrity;
+        fx["ward_wear"] = 0.5f;
+        i0 = ward.Integrity; wf.Health.Damage(40f, P); float worked = i0 - ward.Integrity;
+        Check(plain > 0f && worked > plain * 1.4f, "smithfx ward_wear: the same blow wears a ward further with the smith's work",
+            $"plain={plain:0.000} worked={worked:0.000}", "smithfx");
+        wf.QueueFree();
         SmithHooks.Value = keepV; SmithHooks.Worn = keepW;
         P.Combat.ApplyWeapon(null);
         await Frames(Mathf.CeilToInt(guard1 * 60f) + 5);
