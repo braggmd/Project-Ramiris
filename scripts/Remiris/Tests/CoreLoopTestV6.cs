@@ -78,6 +78,7 @@ public partial class CoreLoopTest
         if (TagOn("cbopts")) await CombatOptionTests();   // build thread 12/04: every combat option has a place; tell sounds, reduce flashes, camera follow, talk in fights
         if (TagOn("ranks")) await RankTests();   // story fight passes: the Paviser and the Herald
         if (TagOn("stepin")) await StepInTests();   // trust 30: the companion steps in when the player is down
+        if (TagOn("stage")) await StageTests();   // quest thread: staging the enc_*.json encounters
         if (TagOn("ach")) await AchTests();   // v9 combat round 5: combat achievement flags
         if (TagOn("anim")) await AnimTests();   // v9 combat round 5: animation clips mapped to combat timings
         if (TagOn("barks")) await BarkTests();   // v9 combat voice

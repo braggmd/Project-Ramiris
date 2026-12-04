@@ -1105,6 +1105,14 @@ public static class Constants
     public const float CompanionStepInStagger = 0.8f;    // PROTOTYPE s: a stagger this long counts as down
     public const float CompanionStepInStaggerFoe = 0.9f; // PROTOTYPE s: the foe's swing is broken for this long
     public const float CompanionStepInPosture = 0.35f;   // PROTOTYPE: share of the foe's break bar the step-in blow fills
+    // quest encounters (EncounterStage)
+    public const float EncounterSpawnRadius = 11f;       // PROTOTYPE m: waves come in on a ring this far from the centre
+    public const int EncounterNextWaveAt = 2;            // PROTOTYPE: the next wave comes when the field is down to this many
+    public const float EncounterSurviveSeconds = 90f;    // PROTOTYPE s: survive's clock
+    public const float EncounterCaptainTalk = 2.5f;      // PROTOTYPE s: a dueling captain talks this long first
+    public const float EncounterSparLoseAt = 0.15f;      // PROTOTYPE: a spar is lost under this share of health (no death)
+    public const float EncounterSparWinAt = 0.4f;        // PROTOTYPE: a sparring partner yields under this share (or its guard broken)
+    public const float EncounterReachRadius = 3f;        // PROTOTYPE m
     public const float PostureBreakTime = 2.2f;        // PROTOTYPE [GUESS]: s a broken foe reels (open, takes more weapon damage)
     public const float PostureBrokenDamageMult = 1.5f; // PROTOTYPE [GUESS]: weapon damage on a broken foe
     public const float PostureCrushMult = 2.5f;        // PROTOTYPE [GUESS]: a finisher or heavy on a broken foe (ends the break)

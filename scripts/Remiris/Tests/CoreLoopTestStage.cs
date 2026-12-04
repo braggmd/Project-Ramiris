@@ -1,0 +1,152 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Godot;
+using Remiris.AI;
+using Remiris.Core;
+using Remiris.Shared;
+using Remiris.Story;
+
+namespace Remiris.Tests;
+
+/// <summary>Staging the quest thread's encounters (data/encounters): bodies for every kind, waves, cues, chains,
+/// captains and the win rules. Tag: stage.</summary>
+public partial class CoreLoopTest
+{
+    async Task StageTests()
+    {
+        ReleaseAll();
+        var home = new Vector3(30f, 0.05f, -55f);
+        await Place(home, 0f, 8);
+        P.Health.SetCurrent(P.Health.MaxHealth);
+        P.Health.GodMode = true;
+        Encounters.Reset();
+        var talks = new List<string>();
+        EncounterStage.PlayTalk = id => talks.Add(id);
+        EncounterStage st = null;
+        async Task Done()
+        {
+            if (st != null) { foreach (var e in st.Spawned) if (IsInstanceValid(e)) e.QueueFree(); st.QueueFree(); st = null; }
+            await Frames(3); await Place(home, 0f, 3);
+            P.Health.SetCurrent(P.Health.MaxHealth);
+        }
+        void Hold() { foreach (var e in st.Spawned) if (IsInstanceValid(e) && !e.Health.IsDead) e.Freeze_(true); }
+        void Kill(IEnumerable<EnemyAI> list) { foreach (var e in list.ToList()) if (IsInstanceValid(e) && !e.Health.IsDead) e.Health.Damage(99999f, P); }
+        Encounters.Def Synth(string id, string json)
+        {
+            var errs = new List<string>();
+            var d = Encounters.Parse(id, json, errs);
+            Encounters.All[id] = d;
+            return d;
+        }
+
+        // ---- every kind the quest data names has a body
+        foreach (var id in Encounters.Ids().ToList()) Encounters.Get(id);
+        var missing = Encounters.All.Values.SelectMany(d => d.Waves.Concat(d.Variants.SelectMany(v => v.Waves)))
+            .SelectMany(w => w.Foes).Select(f => f.Kind).Distinct()
+            .Where(k => !EnemyDefs.Table.ContainsKey(EncounterStage.BodyFor(k).def)).ToList();
+        Check(Encounters.All.Count > 40 && missing.Count == 0, "stage Every foe kind in the quest encounters maps onto a body",
+            $"encounters={Encounters.All.Count} missing={string.Join(",", missing)}", "stage");
+
+        // ---- enc_2_06: a Herald's wave rides its horn; the boss Hulk comes when the field thins, chained to the Herald
+        st = EncounterStage.Begin(_main, "enc_2_06", home + new Vector3(0f, 0f, -4f), P);
+        await Frames(3); Hold();
+        var herald = st.Spawned.FirstOrDefault(e => e.Rank == WardenRank.Herald);
+        int first = st.Spawned.Count;
+        bool riding = herald != null && herald.WaveCaller != null && herald.WavesLeft == 1;
+        int called = herald?.WaveCaller?.Invoke(herald, 1).Count() ?? 0;
+        Kill(st.Spawned.Where(e => e.Def.Id == "thrall_pack"));
+        for (int i = 0; i < 20 && st.Bosses.Count == 0; i++) await Frame();
+        Hold();
+        var hulk = st.Bosses.FirstOrDefault();
+        bool chained = hulk != null && hulk.ChainedTo == herald;
+        bool notYet = !st.Ended;
+        Kill(st.Bosses);
+        for (int i = 0; i < 10 && !st.Ended; i++) await Frame();
+        Check(first == 5 && riding && called == 4 && chained && notYet && st.Outcome == "won" && Encounters.Won("enc_2_06"),
+            "stage enc_2_06: the Herald's wave rides its horn, the boss Hulk comes chained to it when the field thins; the Hulk down wins",
+            $"first={first} riding={riding} called={called} chained={chained} notYet={notYet} outcome={st.Outcome} won={Encounters.Won("enc_2_06")}", "stage");
+        await Done();
+
+        // ---- all_down with mixed kinds and a cue wave
+        var mix = Synth("enc_test_mix", """
+            { "id": "enc_test_mix", "title": "t", "act": "1", "win": "all_down", "waves": [
+              { "foes": [ { "kind": "thrall_pack", "count": 2 }, { "kind": "beast_brinejaw", "count": 1 }, { "kind": "wl_grey_wolf", "count": 1 },
+                          { "kind": "cult_adept", "count": 1 }, { "kind": "paviser", "count": 1 } ] },
+              { "foes": [ { "kind": "thrall", "count": 2 } ], "when": "mains_out" } ] }
+            """);
+        st = EncounterStage.Begin(_main, mix, home + new Vector3(0f, 0f, -4f), P);
+        await Frames(3); Hold();
+        var defs = st.Spawned.Select(e => e.Def.Id).OrderBy(x => x).ToList();
+        bool bodies = string.Join(",", defs) == "beast,cultist,thrall_pack,thrall_pack,thrall_paviser,wl_wolf"
+            && st.Spawned.Any(e => e.Tag == "eco:beast_brinejaw") && st.Spawned.Any(e => e.Tag == "adept");
+        Kill(st.Spawned);
+        await Frames(10);
+        bool waits = !st.Ended && st.WavesSpawned == 1;
+        st.Cue("mains_out");
+        await Frames(3); Hold();
+        bool second = st.WavesSpawned == 2 && st.Spawned.Count(e => e.Def.Id == "thrall" && !e.Health.IsDead) == 2;
+        Kill(st.Spawned);
+        for (int i = 0; i < 10 && !st.Ended; i++) await Frame();
+        Check(bodies && waits && second && st.Outcome == "won",
+            "stage all_down: each kind gets its body; a cue wave waits for its cue; the field cleared wins",
+            $"defs={string.Join(",", defs)} waits={waits} second={second} outcome={st.Outcome}", "stage");
+        await Done();
+
+        // ---- spar (enc_1_09): break the partner's guard or wear it down; under 15% the player yields, unhurt beyond that
+        st = EncounterStage.Begin(_main, "enc_1_09", home + new Vector3(0f, 0f, -3f), P);
+        await Frames(3); Hold();
+        var partner = st.Spawned.FirstOrDefault(e => e.Tag == "spar");
+        partner?.Health.SetCurrent(partner.Health.MaxHealth * 0.3f);
+        for (int i = 0; i < 10 && !st.Ended; i++) await Frame();
+        bool sparWon = partner != null && st.Outcome == "won" && Encounters.Won("enc_1_09") && !partner.Health.IsDead;
+        await Done();
+        Encounters.Reset();
+        st = EncounterStage.Begin(_main, "enc_1_09", home + new Vector3(0f, 0f, -3f), P);
+        await Frames(3); Hold();
+        P.Health.SetCurrent(P.Health.MaxHealth * 0.1f);
+        for (int i = 0; i < 10 && !st.Ended; i++) await Frame();
+        bool sparLost = st.Outcome == "lost" && !P.Health.IsDead && P.Health.Current >= P.Health.MaxHealth * Constants.EncounterSparLoseAt - 0.5f;
+        Check(sparWon && sparLost, "stage spar: the partner worn under 40% yields (won); the player under 15% yields (lost, no death)",
+            $"won={sparWon} lost={sparLost} hp={P.Health.Current:0}", "stage");
+        await Done();
+
+        // ---- a dueling captain: it is on the field with its name; its spare ends the fight as spared
+        StoryFlags.ClearPrefix("warden.test_cap.");
+        var duel = Synth("enc_test_duel", """
+            { "id": "enc_test_duel", "title": "t", "act": "2", "win": "boss_down", "waves": [ { "foes": [ { "kind": "thrall_pack", "count": 2 } ] } ],
+              "captain": { "warden_id": "test_cap", "role": "duel" } }
+            """);
+        st = EncounterStage.Begin(_main, duel, home + new Vector3(0f, 0f, -4f), P);
+        await Frames(3); Hold();
+        bool cap = st.Captain != null && st.Captain.WardenId == "test_cap" && st.Captain.Kind == EnemyAI.ThrallKind.Warden;
+        StoryFlags.Set("warden.test_cap.spared_player");
+        for (int i = 0; i < 10 && !st.Ended; i++) await Frame();
+        Check(cap && st.Outcome == "spared" && Encounters.Spared("enc_test_duel"),
+            "stage A dueling captain takes the field by name; when it spares the player the encounter ends spared",
+            $"cap={cap} outcome={st.Outcome}", "stage");
+        await Done();
+
+        // ---- NG+ wards (quests thread's Encounters.Remix marks foes Ward n): 1 = one fixed shell, more = an adapting ward
+        var wd = new Encounters.Def { Id = "enc_test_ward", Title = "t", Act = "2", Win = "all_down" };
+        wd.Waves.Add(new Encounters.Wave(new List<Encounters.Foe> {
+            new("thrall", 1, false, "", "", 1), new("thrall_warden", 1, false, "", "", 3), new("thrall_hulk", 1, true, "", "", 2), new("thrall_pack", 1, false, "", "") }, "", ""));
+        Encounters.All[wd.Id] = wd;
+        bool wardsWere = EnemyWard.Enabled; EnemyWard.Enabled = true;
+        st = EncounterStage.Begin(_main, wd, home + new Vector3(0f, 0f, -4f), P);
+        await Frames(3); Hold();
+        EnemyWard W(string def) => EnemyWard.Of(st.Spawned.First(e => e.Def.Id == def));
+        var one = W("thrall"); var three = W("thrall_warden");
+        bool wards = one != null && !one.Adaptive && three != null && three.Adaptive && three.ReformMax == 2 && W("thrall_hulk") == null && W("thrall_pack") == null;
+        Check(wards, "stage NG+ wards: Ward 1 is one shell, Ward 3 an adapting ward that re-forms twice; bosses and unmarked foes get none",
+            $"one={(one == null ? "none" : one.Tier.ToString())} three={(three == null ? "none" : $"{three.Tier}/{three.ReformMax}")} boss={W("thrall_hulk") != null} pack={W("thrall_pack") != null}", "stage");
+        EnemyWard.Enabled = wardsWere;
+        await Done();
+
+        Encounters.All.Remove("enc_test_ward"); Encounters.All.Remove("enc_test_mix"); Encounters.All.Remove("enc_test_duel");
+        StoryFlags.ClearPrefix("warden.test_cap.");
+        Encounters.Reset();
+        EncounterStage.PlayTalk = null;
+        P.Health.GodMode = false;
+    }
+}

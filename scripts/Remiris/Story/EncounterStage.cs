@@ -1,0 +1,263 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using Remiris.AI;
+using Remiris.Characters;
+using Remiris.Field;
+using Remiris.Core;
+using Remiris.Player;
+using Remiris.Shared;
+
+namespace Remiris.Story;
+
+/// <summary>
+/// Stages a quest encounter (data/encounters/enc_*.json, quest structure thread) [DRAFT - Claude, PROTOTYPE numbers]:
+/// spawns its waves round a centre, runs its win rule and reports the end through <see cref="Encounters.Report"/>
+/// (flags encounter.&lt;id&gt;.won / lost / spared).
+///   Kinds    the fight-pass names map onto bodies: herald / paviser are the Warden ranks, cult_adept / raider /
+///            sparring_partner are cultists (tagged), beast_&lt;tribe&gt; is the beast body in that tribe's look,
+///            wl_&lt;animal&gt; is that wild animal, roused.
+///   Waves    the first comes at once; each later one when the earlier ones are down to EncounterNextWaveAt foes.
+///            "herald_alive": the wave rides a Herald's horn (no Herald left, no wave). Other plain-word cues
+///            (hive_struck, mains_out) wait for <see cref="Cue"/>.
+///   Chains   chained_to herald / paviser / warden, or a captain's id: that Hulk is chained to that body.
+///   Captain  role duel: the named Warden fights (it talks first, then an honour duel); its spare ends the fight
+///            as "spared". Role watch: it is not on the field (captains watch and leave in Act 2).
+///   Win      all_down, boss_down (every foe marked boss, else the dueling captain), survive (SurviveSeconds),
+///            protect (<see cref="Protect"/> must live; the foes all down), spar (break a sparring partner's guard or
+///            take it under 40%; the player going under 15% loses, no death), reach (the player gets to <see cref="Goal"/>).
+///   Lost     the player dies, or the protected one does.
+///   Ward     NG+ marks some foes Ward n (Encounters.Remix): 1 = one shell, more = an adapting ward that re-forms n-1 times.
+///   Talk     qd_&lt;enc&gt;_in as the fight starts, qd_&lt;enc&gt;_after on won / spared (story thread), when the file exists
+///            and its need holds; handed to <see cref="PlayTalk"/> (short, never blocks the fight).
+/// </summary>
+public partial class EncounterStage : Node
+{
+    public Encounters.Def Def { get; private set; }
+    public string Id => Def?.Id ?? "";
+    PlayerController _p;
+    Vector3 _centre;
+    public readonly List<EnemyAI> Spawned = new();
+    public readonly List<EnemyAI> Bosses = new();
+    readonly List<(Encounters.Wave wave, bool done)> _pending = new();
+    readonly HashSet<string> _cues = new();
+    public EnemyAI Captain { get; private set; }
+    public int WavesSpawned { get; private set; }
+    public string Outcome { get; private set; } = "";
+    public bool Ended => Outcome.Length > 0;
+    /// <summary>protect: the health that must hold (a civilian, a cart). Null = the rule falls back to all_down.</summary>
+    public HealthComponent Protect;
+    /// <summary>reach: where the player must get to.</summary>
+    public Vector3? Goal;
+    public float SurviveSeconds = Constants.EncounterSurviveSeconds;
+    float _t;
+    /// <summary>Plays a short quest line by its dialogue id (the scene owner sets it; null = only logged in <see cref="Talks"/>).</summary>
+    public static Action<string> PlayTalk;
+    public readonly List<string> Talks = new();
+    void Talk(string suffix)
+    {
+        var id = $"qd_{Id}_{suffix}";
+        if (!Dialogue.Ids().Contains(id) || !Dialogue.Playable(id)) return;
+        Talks.Add(id);
+        PlayTalk?.Invoke(id);
+    }
+
+    /// <summary>The fight-pass kind → (EnemyDef id, spawn tag).</summary>
+    public static (string def, string tag) BodyFor(string kind) => kind switch
+    {
+        "herald" => ("thrall_herald", ""),
+        "paviser" => ("thrall_paviser", ""),
+        "cult_adept" => ("cultist", "adept"),
+        "raider" => ("cultist", "raider"),
+        "sparring_partner" => ("cultist", "spar"),
+        "retainer" => ("cultist", "retainer"),   // a house's sworn guard: the human body until it has its own
+        "wl_grey_wolf" => ("wl_wolf", "eco:gray_wolf"),
+        "wl_bear" => ("wl_bear", "eco:brown_bear"),
+        _ when kind.StartsWith("beast_") => ("beast", "eco:" + kind),
+        _ when kind.StartsWith("wl_") => (kind, "eco:" + kind[3..]),
+        _ => (kind, ""),
+    };
+
+    public static EncounterStage Begin(Node root, string id, Vector3 centre, PlayerController p)
+    {
+        var d = Encounters.Get(id);
+        return d == null ? null : Begin(root, d, centre, p);
+    }
+
+    public static EncounterStage Begin(Node root, Encounters.Def d, Vector3 centre, PlayerController p)
+    {
+        var s = new EncounterStage { Name = "Encounter_" + d.Id, Def = d, _p = p, _centre = centre };
+        root.AddChild(s);
+        var waves = Encounters.Plan(d.Id);
+        foreach (var w in waves) s._pending.Add((w, false));
+        if (Encounters.CaptainPresent(d) && d.CaptainRole == "duel") s.SpawnCaptain();
+        s.SpawnNext(force: true);
+        s.Talk("in");
+        return s;
+    }
+
+    /// <summary>A plain-word stage cue from the scene (hive_struck, mains_out).</summary>
+    public void Cue(string cue) => _cues.Add(cue);
+
+    void SpawnCaptain()
+    {
+        var c = EnemyAI.Spawn(GetParent(), "thrall_warden", Ring(0f, Constants.EncounterSpawnRadius * 0.6f), 0f, null, "captain");
+        c.WardenId = Def.CaptainWarden;
+        Captain = c; Engage(c);
+        c.BeginTalk(Constants.EncounterCaptainTalk);
+        Spawned.Add(c);
+    }
+
+    Vector3 Ring(float k, float r)
+    {
+        float a = k * Mathf.Tau;
+        return _centre + new Vector3(Mathf.Sin(a) * r, 0.05f, -Mathf.Cos(a) * r);
+    }
+
+    void Engage(EnemyAI e)
+    {
+        e.Target = _p;
+        e.Sense.Awareness = 1f; e.Sense.LastKnown = _p.GlobalPosition; e.Sense.HasLastKnown = true; e.Sense.SinceSeen = 0f;
+        if (e.Temper != WildTemper.None) e.Provoke();
+        else e.Enter(AiState.Chase);
+    }
+
+    IEnumerable<EnemyAI> Live(IEnumerable<EnemyAI> list) => list.Where(e => e != null && IsInstanceValid(e) && !e.Health.IsDead);
+
+    /// <summary>Spawns the next waves that are due. A wave with a cue waits for it; herald_alive rides the Heralds' horns.</summary>
+    void SpawnNext(bool force = false)
+    {
+        for (int i = 0; i < _pending.Count; i++)
+        {
+            var (w, done) = _pending[i];
+            if (done) continue;
+            if (w.When == "herald_alive")
+            {   // the Heralds' horns call it: the first Herald alive that has not been given a wave carries it
+                var herald = Live(Spawned).FirstOrDefault(e => e.Rank == WardenRank.Herald && e.WaveCaller == null);
+                if (herald == null) { if (!Live(Spawned).Any(e => e.Rank == WardenRank.Herald) && WavesSpawned > 0) _pending[i] = (w, true); continue; }
+                var wave = w;
+                herald.WavesLeft = 1;
+                herald.WaveCaller = (h, n) => SpawnWave(wave, h.GlobalPosition);
+                _pending[i] = (w, true);
+                continue;
+            }
+            if (w.When.Length > 0 && Encounters.IsCue(w.When) && !_cues.Contains(w.When)) continue;
+            int live = Live(Spawned).Count(e => e.Rank != WardenRank.Herald || e.WaveCaller == null);
+            if (!force && live > Constants.EncounterNextWaveAt) return;
+            SpawnWave(w, null);
+            _pending[i] = (w, true);
+            force = false;
+            if (i == 0) continue;   // the first wave and any cue-free follow-up wait for the fight to thin
+            return;
+        }
+    }
+
+    List<EnemyAI> SpawnWave(Encounters.Wave w, Vector3? near)
+    {
+        WavesSpawned++;
+        var made = new List<EnemyAI>();
+        int total = Math.Max(1, w.Foes.Sum(f => f.Count));
+        int n = 0;
+        foreach (var f in w.Foes)
+            for (int k = 0; k < f.Count; k++)
+            {
+                var (def, tag) = BodyFor(f.Kind);
+                if (!EnemyDefs.Table.ContainsKey(def)) { GD.PushWarning($"[encounter] {Id}: no body for {f.Kind}"); continue; }
+                var at = near is Vector3 h ? h + new Vector3(Mathf.Sin(n * 2.4f) * 2.5f, 0.05f, Mathf.Cos(n * 2.4f) * 2.5f)
+                    : Ring((WavesSpawned * 0.37f + (float)n / total) % 1f, Constants.EncounterSpawnRadius);
+                n++;
+                var e = EnemyAI.Spawn(GetParent(), def, at, 0f, null, tag);
+                Spawned.Add(e); made.Add(e);
+                if (f.Boss) Bosses.Add(e);
+                if (f.ChainedTo.Length > 0) Chain(e, f.ChainedTo);
+                if (f.Ward > 0 && !f.Boss) GiveWard(e, f.Ward, n);
+                Engage(e);
+            }
+        // a wave's Warden ranks lead its plain thralls (the pack link; thralls never flee)
+        var lead = made.FirstOrDefault(e => e.Kind == EnemyAI.ThrallKind.Warden);
+        if (lead != null) foreach (var e in made.Where(e => e != lead && e.Kind == EnemyAI.ThrallKind.PackHunter)) Morale.Link(e, lead);
+        return made;
+    }
+
+    /// <summary>NG+ (quests thread, Encounters.Remix): Ward 1 = one fixed shell; more = an adapting ward that re-forms
+    /// Ward - 1 times. Only a ward the player can answer with a power they hold; none held, no ward.</summary>
+    static void GiveWard(EnemyAI e, int ward, int n)
+    {
+        if (!EnemyWard.Enabled) return;
+        var all = EnemyWard.Answers.Keys.ToArray();
+        if (EnemyWard.Answerable(all[n % all.Length], Labyrinths.Holds) is not Polarity power) return;
+        var w = EnemyWard.Attach(e, power, ward > 1 ? 3 : 2);
+        if (ward > 1) w.ReformMax = ward - 1;
+    }
+
+    void Chain(EnemyAI e, string to)
+    {
+        var lead = to switch
+        {
+            "herald" => Live(Spawned).FirstOrDefault(x => x.Rank == WardenRank.Herald),
+            "paviser" => Live(Spawned).FirstOrDefault(x => x.Rank == WardenRank.Paviser),
+            "warden" => Live(Spawned).FirstOrDefault(x => x.Kind == EnemyAI.ThrallKind.Warden && x.Rank == WardenRank.Warden),
+            _ => Live(Spawned).FirstOrDefault(x => x.WardenId == to),
+        };
+        if (lead != null) { e.ChainedTo = lead; e.Lead = lead; }
+    }
+
+    public override void _PhysicsProcess(double delta)
+    {
+        if (Ended || _p == null || !IsInstanceValid(_p)) return;
+        float d = (float)delta;
+        _t += d;
+        SpawnNext();
+        if (_p.Health.IsDead) { End("lost"); return; }
+        if (Captain != null && !string.IsNullOrEmpty(Def.CaptainWarden) && StoryFlags.Has($"warden.{Def.CaptainWarden}.spared_player")) { End("spared"); return; }
+        bool wavesLeft = _pending.Any(p => !p.done) || Live(Spawned).Any(e => e.WaveCaller != null && e.WavesLeft != 0);
+        bool allDown = !wavesLeft && !Live(Spawned).Any();
+        switch (Def.Win)
+        {
+            case "boss_down":
+            {
+                var bosses = Bosses.Count > 0 ? Bosses : Captain != null ? new List<EnemyAI> { Captain } : null;
+                if (bosses == null ? allDown : bosses.All(b => !IsInstanceValid(b) || b.Health.IsDead)) End("won");
+                break;
+            }
+            case "survive": if (_t >= SurviveSeconds || allDown) End("won"); break;
+            case "protect":
+                if (Protect != null && (Protect.IsDead || !IsInstanceValid(Protect))) { End("lost"); break; }
+                if (allDown) End("won");
+                break;
+            case "spar":
+            {
+                if (_p.Health.Current < _p.Health.MaxHealth * Constants.EncounterSparLoseAt)
+                {   // a spar never kills: the player yields, and is set back on their feet
+                    _p.Health.SetCurrent(_p.Health.MaxHealth * Constants.EncounterSparLoseAt);
+                    End("lost"); break;
+                }
+                var partners = Live(Spawned).Where(e => e.Tag == "spar").ToList();
+                if (Spawned.Any(e => e.Tag == "spar") && (partners.Count == 0 || partners.All(e => e.PostureBroken || e.Health.Current < e.Health.MaxHealth * Constants.EncounterSparWinAt)))
+                {
+                    foreach (var e in partners) { e.Freeze_(true); e.Enter(AiState.Idle); }   // it yields
+                    End("won");
+                }
+                break;
+            }
+            case "reach":
+                if (Goal is Vector3 g && new Vector2(_p.GlobalPosition.X - g.X, _p.GlobalPosition.Z - g.Z).Length() <= Constants.EncounterReachRadius) End("won");
+                else if (Goal == null && allDown) End("won");
+                break;
+            default: if (allDown) End("won"); break;
+        }
+    }
+
+    void End(string outcome)
+    {
+        if (Ended) return;
+        Outcome = outcome;
+        if (!(outcome != "lost" && Encounters.Over(Id))) Encounters.Report(Id, outcome);
+        if (outcome != "lost") Talk("after");
+        OnEnded?.Invoke(this, outcome);
+    }
+
+    /// <summary>The stage ended: (stage, outcome).</summary>
+    public static event Action<EncounterStage, string> OnEnded;
+}
