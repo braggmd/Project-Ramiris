@@ -15,5 +15,6 @@ public partial class SystemsBoot : Node
         NgPlus.Install();   // v9 NG+: encounter remix and the gear and map carry
         Wealth.Install();
         Remiris.UI.AccessOverlay.Install(this);   // 12/04: sound captions, the beat ring, text size   // v9 money scale: rich 20,000, the king 100,000; the Verge mark
+        GateStage.Stage = (root, gate, at, p) => Remiris.Story.GateFights.Stage(root, gate, at, p as Remiris.Player.PlayerController);   // combat: the gate guards (reckoning or the Back Way forcing fight)
     }
 }
