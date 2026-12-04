@@ -62,9 +62,10 @@ public partial class CoreLoopTest
 
         // hand-made twins: at the hit the weapon hand is where the mirror puts it (the same reach and side), and the blade
         // is the mirror image of the right-hand one: its length and its edge point where the mirrored right-hand blade points.
-        // The weapon sits the same way in either hand (GameGrip: blade along the hand's +Z, the cleaver's edge on its -X),
-        // so a plain rig mirror turns the edge to the back; the hand-made set re-solves the grip.
-        float reachErr = 0f; string reachBad = ""; var edgeBad = new List<string>(); int mirrorFlipped = 0, bladeTurned = 0;
+        // The PL_ clips are authored with the weapon straight on the grip socket (blade along +Y, the cleaver's deep side on +X,
+        // ProxyFoe's mount); EquipmentVisuals.ClipMount hangs the player's weapon that way while a PL_ clip plays. A plain rig
+        // mirror turns the edge to the back; the hand-made set flips only the blade's thickness.
+        float reachErr = 0f; string reachBad = ""; var edgeBad = new List<string>(); int mirrorFlipped = 0;
         foreach (var c in handMade)
         {
             var a = ap.GetAnimation(c); var b = ap.GetAnimation(c + "_L"); var m = ClipMirror.Mirror(a, rig);
@@ -75,14 +76,16 @@ public partial class CoreLoopTest
             var br = ClipMirror.BoneXf(a, rig, "RightHand", hit).Basis; var bl = ClipMirror.BoneXf(b, rig, "LeftHand", hit).Basis;
             var bm = ClipMirror.BoneXf(m, rig, "LeftHand", hit).Basis;
             Vector3 Mir(Vector3 v) => new(-v.X, v.Y, v.Z);
-            float edge = (bl * Vector3.Left).Normalized().Dot(Mir(br * Vector3.Left).Normalized());
-            float blade = (bl * Vector3.Back).Normalized().Dot(Mir(br * Vector3.Back).Normalized());
-            if ((bm * Vector3.Left).Normalized().Dot(Mir(br * Vector3.Left).Normalized()) < 0f) mirrorFlipped++;
-            if (edge < 0.7f) edgeBad.Add($"{c}(edge {edge:0.00})");
-            if (blade < 0f) bladeTurned++;   // reported to the art thread 12/04: the blade's length is not the mirrored one (see the note)
+            float edge = (bl * Vector3.Right).Normalized().Dot(Mir(br * Vector3.Right).Normalized());
+            float blade = (bl * Vector3.Up).Normalized().Dot(Mir(br * Vector3.Up).Normalized());
+            if ((bm * Vector3.Right).Normalized().Dot(Mir(br * Vector3.Right).Normalized()) < 0f) mirrorFlipped++;
+            if (edge < 0.7f || blade < 0.7f) edgeBad.Add($"{c}(edge {edge:0.00}, blade {blade:0.00})");
         }
-        Check(reachErr < 0.15f && edgeBad.Count == 0, "lefthand Hand-made twins strike where the right-hand move strikes, mirrored (within 15 cm), with the edge mirrored (a plain rig mirror turns it back)",
-            $"reach worst={reachErr:0.000} m at {reachBad}; off=[{string.Join(", ", edgeBad)}]; a plain mirror would turn the edge back on {mirrorFlipped}/{handMade.Count}; blade length opposite to the mirrored one on {bladeTurned}/{handMade.Count} (art to check)", "lefthand");
+        // the player's weapon mount under a PL_ clip: GameGrip's half turn, the clip mount, then the pivot's Rx(-90) = the bare socket
+        var mount = new Basis(Vector3.Up, Mathf.Pi) * Remiris.Player.EquipmentVisuals.ClipMount.Basis * new Basis(Vector3.Right, -Mathf.Pi / 2f);
+        bool socketed = (mount * Vector3.Up).IsEqualApprox(Vector3.Up) && (mount * Vector3.Right).IsEqualApprox(Vector3.Right);
+        Check(reachErr < 0.15f && edgeBad.Count == 0 && socketed, "lefthand Hand-made twins strike where the right-hand move strikes, mirrored (within 15 cm), with the blade and its edge mirrored, on the mount the clips were drawn for",
+            $"reach worst={reachErr:0.000} m at {reachBad}; off=[{string.Join(", ", edgeBad)}]; a plain mirror would turn the edge back on {mirrorFlipped}/{handMade.Count}; mount={socketed}", "lefthand");
         // a second model shares the library: nothing is built twice, and a real _L clip is never replaced
         int again = ClipMirror.CoverLeft(ap, skel);
         Check(again == 0, "lefthand A model whose left-hand set is already there gets nothing built over it", $"again={again}", "lefthand");

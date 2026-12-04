@@ -109,13 +109,18 @@ public partial class EquipmentVisuals : Node3D
         if (Stowed) foreach (var o in _orbs) if (o != null) o.Visible = false;
     }
 
+    /// <summary>Combat 12/04 (art thread): while a PL_ clip drives the hand, the weapon hangs as the clips were authored, blade
+    /// along the grip socket's +Y like ProxyFoe's bosses. GameGrip's half turn and the pivot's Rx(-90) cancel out under it.</summary>
+    public System.Func<bool> GripOnClip;
+    public static readonly Transform3D ClipMount = new(new Basis(Vector3.Up, Mathf.Pi) * new Basis(Vector3.Right, Mathf.Pi / 2f), Vector3.Zero);
+
     /// <summary>The weapon rides in its hand and each power orb sits just in front of its palm.</summary>
     void FollowHands()
     {
         if (HandAnchor == null || _inv == null) return;
         var wh = _inv.WeaponHand == EquipSlot.RightHand && !_inv.TwoHandedEquipped ? Remiris.Field.Hand.Right : Remiris.Field.Hand.Left;
         var a = HandAnchor(wh);
-        if (_hand != null && a != null && GodotObject.IsInstanceValid(a)) _hand.GlobalTransform = a.GlobalTransform;
+        if (_hand != null && a != null && GodotObject.IsInstanceValid(a)) _hand.GlobalTransform = GripOnClip?.Invoke() == true ? a.GlobalTransform * ClipMount : a.GlobalTransform;
         for (int i = 0; i < 2; i++)
         {
             var h = HandAnchor((Remiris.Field.Hand)i);
