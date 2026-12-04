@@ -29,12 +29,13 @@ public static class ProxyProps
         // the Azure Expanse coast (12/04): world_blockout landmarks and the sea quests' props
         ("w_light", "AZ_lighthouse"), ("w_reef_rocks", "AZ_reef_arch"), ("waystone_azure", "AZ_waystone"), ("koi", "AZ_koi_buoy"), ("skiff", "AZ_skiff"),
         ("coral_head", "AZ_coral_head"), ("dive_platform", "AZ_dive_platform"), ("wreck", "AZ_wreck"), ("net_rack", "AZ_net_rack"), ("cargo", "AZ_cargo"),
+        ("reef_break", "AZ_reef_break"), ("dumper_boat", "AZ_dumper_boat"), ("sludge_boat", "AZ_dumper_boat"), ("drowned_hull", "AZ_drowned_hull"), ("trench", "AZ_trench_ledge"), ("windwatch", "AZ_windwatch_post"),
     };
 
     /// <summary>Whole coast places (pieces/AZ_*.glb, sea at +Z): a world site or village id -> its assembled place.</summary>
     public static readonly Dictionary<string, string> Places = new()
     {
-        ["w_saltmouth"] = "AZ_saltmouth", ["reefborn_village"] = "AZ_reefborn_village", ["cliff_cove"] = "AZ_cliff_cove",
+        ["w_saltmouth"] = "AZ_saltmouth", ["reefborn_village"] = "AZ_reefborn_village", ["cliff_cove"] = "AZ_cliff_cove", ["drowned_fleet"] = "AZ_drowned_fleet",
     };
 
     /// <summary>Places a coast place under <paramref name="parent"/> (at its origin; the caller sets the site centre and the
@@ -76,7 +77,7 @@ public static class ProxyProps
         // boss arenas (art 12/04): alternate phase states
         "overturned", "found", "lifted", "torn", "broken", "loosed", "cleansed", "smashed", "run", "surge", "dim", "floodline", "rising", "open", "rubble",
         // story's arena props (12/04)
-        "swung", "kicked", "drain", "flood", "pulled", "cut", "grey", "cancel", "dropped" };
+        "swung", "kicked", "drain", "flood", "pulled", "cut", "grey", "cancel", "dropped", "slick" };
 
     /// <summary>Boss id -> assembled arena piece (pieces/AR_*.glb, about 32 x 32 m, boss at the centre, the way in at -Z).</summary>
     public static readonly Dictionary<string, string> Arenas = new()
@@ -283,7 +284,8 @@ public static class ProxyProps
             case "cancel" or "cancelled": Show("cancel", true); break;
             case "fell": Show("tower", false); Show("leaf", false); Show("broken", true); break;
             case "tied" or "lost": Show("glow", true); break;
-            case "bloom" or "touched" or "koi_run": Show("glow", true); break;   // coast: dusk blooms, the waystone, the Koi channel
+            case "bloom" or "touched" or "koi_run" or "singing" or "lures": Show("glow", true); break;
+            case "slick": Show("slick", true); break;   // the reef break while the sludge-dumpers live ("clean" or "idle" clears it)   // coast: dusk blooms, the waystone, the Koi channel
             case "socket_lit" or "set" or "held_down": Show("glow", true); break;
             case "parted": Show("membrane", false); Show("open", true); break;
             case "dimmed": Show("dim", true); break;

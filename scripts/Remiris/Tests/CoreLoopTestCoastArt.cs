@@ -25,9 +25,13 @@ public partial class CoreLoopTest
             var coral = Put("AZ_coral_head"); bool closed = !Vis(coral, "glow"); ProxyProps.SetState(coral, "bloom"); bool bloom = closed && Vis(coral, "glow");
             var light = Put("AZ_lighthouse"); ProxyProps.SetState(light, "unlit"); bool dark = !Vis(light, "flame"); ProxyProps.SetState(light, "lit"); bool lit = dark && Vis(light, "flame");
             var wh = Put("AZ_warehouse"); ProxyProps.SetState(wh, "open"); bool open = Vis(wh, "open") && !Vis(wh, "leaf");
-            ok = places && bloom && lit && open; s = $"places={places} blooms={bloom} lightDarkThenLit={lit} warehouseOpens={open}";
+            var rb = Put("AZ_reef_break"); ProxyProps.SetState(rb, "slick"); bool sl = Vis(rb, "slick"); ProxyProps.SetState(rb, "clean"); bool clean = sl && !Vis(rb, "slick");
+            var hull = Put("AZ_drowned_hull"); ProxyProps.SetState(hull, "singing"); bool sing = Vis(hull, "glow");
+            bool fleet = ProxyProps.Place(root, "drowned_fleet") != null && ProxyProps.For("enc_az_reef_sludge_dumper_boat") == "AZ_dumper_boat";
+            s = $"places={places} blooms={bloom} lightDarkThenLit={lit} warehouseOpens={open}";
+            ok = places && bloom && lit && open && clean && sing && fleet; s += $" slickThenClean={clean} fleetSinging={sing} fleet={fleet}";
             root.QueueFree(); await Frames(1);
         }
-        Check(ok, "coastart the coast places build, the reef blooms at dusk, Saltmouth's light goes out and relights, a warehouse opens (when unpacked)", s, tag);
+        Check(ok, "coastart the coast places build, the reef blooms at dusk, Saltmouth's light goes out and relights, a warehouse opens; the reef break slicks and clears, the drowned fleet sings (when unpacked)", s, tag);
     }
 }
