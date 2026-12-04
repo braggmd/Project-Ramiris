@@ -6128,6 +6128,848 @@
      "note": "Shocked: wings half out, twitching."
     }
    ]
+  },
+  "wl_luminous_koi": {
+   "file": "anim/wl_luminous_koi_anims.glb",
+   "kind": "wildlife",
+   "tris": 892,
+   "bytes": 143112,
+   "materials": [
+    "toon_cf4efe6",
+    "toon_cfbf7ee",
+    "toon_cffd27a_glow",
+    "toon_cffe296_glow",
+    "toon_cf8f0e0",
+    "toon_c14100e"
+   ],
+   "clips": [
+    {
+     "clip": "WL_luminous_koi_idle",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Hanging in the water (or sky), fins sculling."
+    },
+    {
+     "clip": "WL_luminous_koi_swim",
+     "seconds": 1.2,
+     "frames": 72,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Cruising; drive the root from the speed."
+    },
+    {
+     "clip": "WL_luminous_koi_run",
+     "seconds": 0.5,
+     "frames": 30,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Bolting away (flee)."
+    },
+    {
+     "clip": "WL_luminous_koi_graze",
+     "seconds": 2.6,
+     "frames": 156,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Nosing at the bottom (or the clouds), mouth working."
+    },
+    {
+     "clip": "WL_luminous_koi_lie",
+     "seconds": 4.0,
+     "frames": 240,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Resting still at night, fins folded."
+    },
+    {
+     "clip": "WL_luminous_koi_hunker",
+     "seconds": 2.0,
+     "frames": 120,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Curled and tucked against a storm."
+    },
+    {
+     "clip": "WL_luminous_koi_stun",
+     "seconds": 0.18,
+     "frames": 11,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Shocked: fins flared, the body shuddering."
+    },
+    {
+     "clip": "WL_luminous_koi_hurt",
+     "seconds": 0.6,
+     "frames": 36,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_luminous_koi_fall",
+     "seconds": 2.0,
+     "frames": 120,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "down",
+       0.8
+      ]
+     ],
+     "note": "Rolls belly-up and sinks (or drifts down). No blood."
+    }
+   ]
+  },
+  "wl_reef_warden": {
+   "file": "anim/wl_reef_warden_anims.glb",
+   "kind": "wildlife",
+   "tris": 1048,
+   "bytes": 179120,
+   "materials": [
+    "toon_c6a8a7a",
+    "toon_cc8c0a0",
+    "toon_c5a4a3a",
+    "toon_cd8b8f0",
+    "toon_ce8806a",
+    "toon_c5ae0d0_glow",
+    "toon_c14100e",
+    "toon_c4a5a50"
+   ],
+   "clips": [
+    {
+     "clip": "WL_reef_warden_idle",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_reef_warden_graze",
+     "seconds": 3.2,
+     "frames": 192,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_reef_warden_walk",
+     "seconds": 0.9,
+     "frames": 54,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "One stride 0.9 s; drive the root from the walk speed."
+    },
+    {
+     "clip": "WL_reef_warden_run",
+     "seconds": 0.4,
+     "frames": 24,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Gallop cycle 0.4 s."
+    },
+    {
+     "clip": "WL_reef_warden_attack",
+     "seconds": 1.1,
+     "frames": 66,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "glint_start",
+       0.25
+      ],
+      [
+       "hit",
+       0.5
+      ]
+     ],
+     "note": "Snap, gore or swipe by animal; 0.6 m lunge."
+    },
+    {
+     "clip": "WL_reef_warden_hurt",
+     "seconds": 0.6,
+     "frames": 36,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_reef_warden_lie",
+     "seconds": 4.0,
+     "frames": 240,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Lying with the legs folded under (night)."
+    },
+    {
+     "clip": "WL_reef_warden_hunker",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Folded down, head low and tucked, tail in: sheltering from a storm."
+    },
+    {
+     "clip": "WL_reef_warden_stun",
+     "seconds": 0.18,
+     "frames": 11,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Shocked: legs locked stiff, shaking."
+    },
+    {
+     "clip": "WL_reef_warden_slip",
+     "seconds": 1.0,
+     "frames": 60,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Legs splayed on ice, scrambling."
+    },
+    {
+     "clip": "WL_reef_warden_swim",
+     "seconds": 0.8,
+     "frames": 48,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Paddling with the head up (the body sits in the water; Flounder)."
+    },
+    {
+     "clip": "WL_reef_warden_fall",
+     "seconds": 1.5,
+     "frames": 90,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "down",
+       0.5
+      ]
+     ],
+     "note": "Falls on its side. Calcification (fresh, calcifying, stone) is a material swap after this; no blood."
+    },
+    {
+     "clip": "WL_reef_warden_calm",
+     "seconds": 4.0,
+     "frames": 240,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [],
+     "note": "Aqua answers it: head and flippers draw in and it settles on the reef."
+    },
+    {
+     "clip": "WL_reef_warden_slam",
+     "seconds": 1.8,
+     "frames": 108,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "glint_start",
+       0.6
+      ],
+      [
+       "hit",
+       0.95
+      ]
+     ],
+     "note": "Rears and drops its whole front on the water: a wave and a heavy hit (an ordinary tell)."
+    }
+   ]
+  },
+  "wl_azure_drake": {
+   "file": "anim/wl_azure_drake_anims.glb",
+   "kind": "wildlife",
+   "tris": 608,
+   "bytes": 135620,
+   "materials": [
+    "toon_c245cdc",
+    "toon_c9ae8ff_glow",
+    "toon_ce8e0d0",
+    "toon_c9ab8f0",
+    "toon_c5a86e0",
+    "toon_c1a2a5a"
+   ],
+   "clips": [
+    {
+     "clip": "WL_azure_drake_perch",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_azure_drake_glide",
+     "seconds": 2.0,
+     "frames": 120,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_azure_drake_flap",
+     "seconds": 0.5,
+     "frames": 30,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Also its fly and run."
+    },
+    {
+     "clip": "WL_azure_drake_walk",
+     "seconds": 0.3,
+     "frames": 18,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "A hop."
+    },
+    {
+     "clip": "WL_azure_drake_graze",
+     "seconds": 1.2,
+     "frames": 72,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Pecks at the ground."
+    },
+    {
+     "clip": "WL_azure_drake_lie",
+     "seconds": 4.0,
+     "frames": 240,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Settled on the ground at night."
+    },
+    {
+     "clip": "WL_azure_drake_hunker",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Fluffed and tucked against a storm."
+    },
+    {
+     "clip": "WL_azure_drake_stun",
+     "seconds": 0.24,
+     "frames": 14,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Shocked: wings half out, twitching."
+    },
+    {
+     "clip": "WL_azure_drake_attack",
+     "seconds": 1.8,
+     "frames": 108,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "glint_start",
+       0.6
+      ],
+      [
+       "hit",
+       1.3
+      ]
+     ],
+     "note": "The dive: rears and screams, folds its wings, drops 2 m along 3 m, then climbs (the opening)."
+    },
+    {
+     "clip": "WL_azure_drake_hurt",
+     "seconds": 0.6,
+     "frames": 36,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_azure_drake_fall",
+     "seconds": 1.6,
+     "frames": 96,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "down",
+       0.8
+      ]
+     ],
+     "note": "Spins down and lies on one wing. No blood."
+    }
+   ]
+  },
+  "wl_sky_whale": {
+   "file": "anim/wl_sky_whale_anims.glb",
+   "kind": "wildlife",
+   "tris": 896,
+   "bytes": 142544,
+   "materials": [
+    "toon_c7a8aa8",
+    "toon_ce8eef4",
+    "toon_cd8dce4",
+    "toon_c9ae8ff_glow",
+    "toon_cc8d0dc",
+    "toon_c14100e",
+    "toon_c8a9ab8"
+   ],
+   "clips": [
+    {
+     "clip": "WL_sky_whale_idle",
+     "seconds": 12.0,
+     "frames": 720,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Hanging in the water (or sky), fins sculling."
+    },
+    {
+     "clip": "WL_sky_whale_swim",
+     "seconds": 4.8,
+     "frames": 288,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Cruising; drive the root from the speed."
+    },
+    {
+     "clip": "WL_sky_whale_run",
+     "seconds": 2.0,
+     "frames": 120,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Bolting away (flee)."
+    },
+    {
+     "clip": "WL_sky_whale_graze",
+     "seconds": 10.4,
+     "frames": 624,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Nosing at the bottom (or the clouds), mouth working."
+    },
+    {
+     "clip": "WL_sky_whale_lie",
+     "seconds": 16.0,
+     "frames": 960,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Resting still at night, fins folded."
+    },
+    {
+     "clip": "WL_sky_whale_hunker",
+     "seconds": 8.0,
+     "frames": 480,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Head down, riding out the weather."
+    },
+    {
+     "clip": "WL_sky_whale_stun",
+     "seconds": 0.18,
+     "frames": 11,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Shocked: fins flared, the body shuddering."
+    },
+    {
+     "clip": "WL_sky_whale_hurt",
+     "seconds": 1.2,
+     "frames": 72,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_sky_whale_fall",
+     "seconds": 8.0,
+     "frames": 480,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "down",
+       3.2
+      ]
+     ],
+     "note": "Rolls belly-up and sinks (or drifts down). No blood."
+    }
+   ]
+  },
+  "wl_abyssal_siren": {
+   "file": "anim/wl_abyssal_siren_anims.glb",
+   "kind": "wildlife",
+   "tris": 1040,
+   "bytes": 166624,
+   "materials": [
+    "toon_c7a8a86",
+    "toon_ca8b4ae",
+    "toon_c3a4a52",
+    "toon_c7fe8ff_glow",
+    "toon_ce8e4da"
+   ],
+   "clips": [
+    {
+     "clip": "WL_abyssal_siren_idle",
+     "seconds": 4.0,
+     "frames": 240,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Risen from the water, swaying, the lure bobbing."
+    },
+    {
+     "clip": "WL_abyssal_siren_walk",
+     "seconds": 1.2,
+     "frames": 72,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "The tail drives it through the water."
+    },
+    {
+     "clip": "WL_abyssal_siren_swim",
+     "seconds": 1.2,
+     "frames": 72,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "The tail drives it through the water."
+    },
+    {
+     "clip": "WL_abyssal_siren_run",
+     "seconds": 0.6,
+     "frames": 36,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "The tail drives it through the water."
+    },
+    {
+     "clip": "WL_abyssal_siren_sing",
+     "seconds": 4.0,
+     "frames": 240,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [
+      [
+       "song_start",
+       0.8
+      ],
+      [
+       "song_end",
+       3.2
+      ]
+     ],
+     "note": "The song: head back, jaw wide, arms open; the pull toward it runs while it sings."
+    },
+    {
+     "clip": "WL_abyssal_siren_attack",
+     "seconds": 1.3,
+     "frames": 78,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "glint_start",
+       0.35
+      ],
+      [
+       "hit",
+       0.65
+      ]
+     ],
+     "note": "Rears back, then lunges 1.4 m and rakes with both claws."
+    },
+    {
+     "clip": "WL_abyssal_siren_hurt",
+     "seconds": 0.6,
+     "frames": 36,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_abyssal_siren_stun",
+     "seconds": 0.18,
+     "frames": 11,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Shocked: arms flung out, twitching."
+    },
+    {
+     "clip": "WL_abyssal_siren_lie",
+     "seconds": 4.0,
+     "frames": 240,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Sunk low with only the lure showing."
+    },
+    {
+     "clip": "WL_abyssal_siren_hunker",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_abyssal_siren_fall",
+     "seconds": 1.6,
+     "frames": 96,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "down",
+       0.7
+      ]
+     ],
+     "note": "Falls forward into the water; the lure goes dark. No blood."
+    }
+   ]
+  },
+  "wl_trench_behemoth": {
+   "file": "anim/wl_trench_behemoth_anims.glb",
+   "kind": "wildlife",
+   "tris": 1292,
+   "bytes": 181852,
+   "materials": [
+    "toon_c2e3848",
+    "toon_c4a4252",
+    "toon_c3fe0b0_glow",
+    "toon_c2a2a34",
+    "toon_cc8e8f0",
+    "toon_ce8e4da",
+    "toon_c343a4a"
+   ],
+   "clips": [
+    {
+     "clip": "WL_trench_behemoth_idle",
+     "seconds": 12.0,
+     "frames": 720,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Hanging in the water (or sky), fins sculling."
+    },
+    {
+     "clip": "WL_trench_behemoth_swim",
+     "seconds": 4.8,
+     "frames": 288,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Cruising; drive the root from the speed."
+    },
+    {
+     "clip": "WL_trench_behemoth_run",
+     "seconds": 2.0,
+     "frames": 120,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Bolting away (flee)."
+    },
+    {
+     "clip": "WL_trench_behemoth_graze",
+     "seconds": 10.4,
+     "frames": 624,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Nosing at the bottom (or the clouds), mouth working."
+    },
+    {
+     "clip": "WL_trench_behemoth_lie",
+     "seconds": 16.0,
+     "frames": 960,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Resting still at night, fins folded."
+    },
+    {
+     "clip": "WL_trench_behemoth_hunker",
+     "seconds": 8.0,
+     "frames": 480,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Curled and tucked against a storm."
+    },
+    {
+     "clip": "WL_trench_behemoth_stun",
+     "seconds": 0.18,
+     "frames": 11,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Shocked: fins flared, the body shuddering."
+    },
+    {
+     "clip": "WL_trench_behemoth_hurt",
+     "seconds": 1.2,
+     "frames": 72,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_trench_behemoth_fall",
+     "seconds": 8.0,
+     "frames": 480,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "down",
+       3.2
+      ]
+     ],
+     "note": "Rolls belly-up and sinks (or drifts down). No blood."
+    },
+    {
+     "clip": "WL_trench_behemoth_attack",
+     "seconds": 4.0,
+     "frames": 240,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "glint_start",
+       1.8
+      ],
+      [
+       "hit",
+       2.4
+      ]
+     ],
+     "note": "The maw: a long gape (the rhythm to learn) and a 6 m lunge."
+    },
+    {
+     "clip": "WL_trench_behemoth_lure",
+     "seconds": 4.0,
+     "frames": 240,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [
+      [
+       "lure_pulse",
+       1.0
+      ],
+      [
+       "lure_pulse",
+       3.0
+      ]
+     ],
+     "note": "The three lures pulse; the body goes still."
+    }
+   ]
   }
  },
  "rules": "Same as clips.json. Marks: CP_<id>_mark clips carry mark_<name> events (opened_up, charged, rattled, wet, held); tandem cues open a 0.8 s window. Puppet threads stay vertical (rotation tracks on thread_<Bone>); a cut thread scales to nothing."
