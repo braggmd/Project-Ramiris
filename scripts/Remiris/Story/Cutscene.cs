@@ -66,6 +66,11 @@ public partial class Cutscene : Node3D
     public int AnswersShown { get; private set; }
     public string LineShown => _line?.Text ?? "";
     public int ActorBodies => _actors.Values.Sum(l => l.Count);
+    /// <summary>Art staging (12/04): the actors by id, and how far through the current shot we are (0..1).</summary>
+    public IReadOnlyDictionary<string, List<Node3D>> Actors => _actors;
+    public float ShotFraction { get; private set; }
+    /// <summary>The art thread's staging for this cutscene (set, light, bodies, beats), or null when it has none.</summary>
+    public Remiris.Art.CutsceneStage Stage { get; private set; }
     /// <summary>Tests: end the cutscene on the next frame, as the held button would.</summary>
     public void DebugSkip() => _skipNow = true;
 
@@ -214,6 +219,7 @@ public partial class Cutscene : Node3D
         string stage = Data.Anchor.StartsWith("stage:") ? Data.Anchor["stage:".Length..] : StageOf.TryGetValue(Data.Id, out var so) ? so : "";
         Frame = stage != "" && Stages.TryGetValue(stage, out var sf) ? sf : new Transform3D(Basis.Identity, _anchor);
         BuildActors();
+        Stage = Remiris.Art.CutsceneStage.Begin(this);   // art staging (12/04): set, light, bodies; may re-block the shots
         BuildUi();
         _prev = GetViewport().GetCamera3D();
         _cam = new Camera3D { Name = "CutsceneCam" };
@@ -239,6 +245,7 @@ public partial class Cutscene : Node3D
                 float dt = (float)GetProcessDeltaTime();
                 t += dt; total += dt;
                 if (HoldShot > 0) t = Mathf.Min(t, s.Seconds * 0.5f);   // frozen for staging: still shows the line, still skippable
+                ShotFraction = Mathf.Clamp(t / s.Seconds, 0f, 1f);
                 float k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp(t / s.Seconds, 0f, 1f));
                 var from = Frame * (s.HasTo ? s.From.Lerp(s.To, k) : s.From);
                 var look = s.LookActor.Length > 0 && _actors.TryGetValue(s.LookActor, out var la) && la.Count > 0

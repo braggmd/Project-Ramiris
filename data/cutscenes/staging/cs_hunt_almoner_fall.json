@@ -1,0 +1,59 @@
+// [DRAFT - art thread 12/04] staging for cs_hunt_almoner_fall (stage_cutscenes.py in the vault). Words stay in ../cs_hunt_almoner_fall.json.
+{
+ "id": "cs_hunt_almoner_fall",
+ "light": "relief_hall",
+ "set": [
+  {
+   "piece": "AR_almoner_arena",
+   "at": [
+    0,
+    0,
+    4
+   ]
+  },
+  {
+   "piece": "AR_alm_ledger",
+   "at": [
+    0.7,
+    0,
+    3.4
+   ],
+   "yaw": 20
+  }
+ ],
+ "lamps": [
+  {
+   "at": [
+    0,
+    6,
+    7
+   ],
+   "color": "#ffcf8a",
+   "energy": 3,
+   "range": 10
+  }
+ ],
+ "cast": {
+  "priest": {
+   "model": "priest_almoner",
+   "clip": "BS_almoner_kneel"
+  },
+  "adult": {
+   "clip": "HR_ST_stand_still"
+  }
+ },
+ "beats": [
+  {
+   "shot": 1,
+   "at": 0,
+   "actor": "priest",
+   "clip": "BS_almoner_broken"
+  },
+  {
+   "shot": 1,
+   "at": 0.45,
+   "actor": "priest",
+   "clip": "BS_almoner_kneel"
+  }
+ ]
+}

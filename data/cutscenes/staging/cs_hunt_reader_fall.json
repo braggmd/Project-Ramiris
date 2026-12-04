@@ -1,0 +1,59 @@
+// [DRAFT - art thread 12/04] staging for cs_hunt_reader_fall (stage_cutscenes.py in the vault). Words stay in ../cs_hunt_reader_fall.json.
+{
+ "id": "cs_hunt_reader_fall",
+ "light": "stacks_dim",
+ "set": [
+  {
+   "piece": "AR_reader_arena",
+   "at": [
+    0,
+    0,
+    4
+   ]
+  },
+  {
+   "piece": "AR_rdr_book_open",
+   "at": [
+    0.7,
+    0,
+    3.4
+   ],
+   "yaw": 20
+  }
+ ],
+ "lamps": [
+  {
+   "at": [
+    1.2,
+    1.4,
+    4.8
+   ],
+   "color": "#ffb060",
+   "energy": 2.5,
+   "range": 6
+  }
+ ],
+ "cast": {
+  "priest": {
+   "model": "priest_reader",
+   "clip": "BS_reader_kneel"
+  },
+  "adult": {
+   "clip": "HR_ST_stand_still"
+  }
+ },
+ "beats": [
+  {
+   "shot": 1,
+   "at": 0,
+   "actor": "priest",
+   "clip": "BS_reader_broken"
+  },
+  {
+   "shot": 1,
+   "at": 0.45,
+   "actor": "priest",
+   "clip": "BS_reader_kneel"
+  }
+ ]
+}

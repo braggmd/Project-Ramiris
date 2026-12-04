@@ -1,0 +1,421 @@
+// [DRAFT - art thread 12/04] staging for cs_3_six_faces (stage_cutscenes.py in the vault). Words stay in ../cs_3_six_faces.json.
+{
+ "id": "cs_3_six_faces",
+ "light": "hall_morning",
+ "set": [
+  {
+   "piece": "AR_alm_floor",
+   "at": [
+    -8,
+    0,
+    -8
+   ]
+  },
+  {
+   "piece": "AR_alm_floor",
+   "at": [
+    -8,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "AR_alm_floor",
+   "at": [
+    -8,
+    0,
+    8
+   ]
+  },
+  {
+   "piece": "AR_alm_floor",
+   "at": [
+    0,
+    0,
+    -8
+   ]
+  },
+  {
+   "piece": "AR_alm_floor",
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "AR_alm_floor",
+   "at": [
+    0,
+    0,
+    8
+   ]
+  },
+  {
+   "piece": "AR_alm_floor",
+   "at": [
+    8,
+    0,
+    -8
+   ]
+  },
+  {
+   "piece": "AR_alm_floor",
+   "at": [
+    8,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "AR_alm_floor",
+   "at": [
+    8,
+    0,
+    8
+   ]
+  },
+  {
+   "piece": "LU_old_wall_window",
+   "at": [
+    -7.5,
+    0,
+    5.4
+   ],
+   "yaw": 180
+  },
+  {
+   "piece": "LU_old_wall_window",
+   "at": [
+    -7.5,
+    3.5,
+    5.4
+   ],
+   "yaw": 180
+  },
+  {
+   "piece": "LU_old_wall_window",
+   "at": [
+    -4.5,
+    0,
+    5.4
+   ],
+   "yaw": 180
+  },
+  {
+   "piece": "LU_old_wall_window",
+   "at": [
+    -4.5,
+    3.5,
+    5.4
+   ],
+   "yaw": 180
+  },
+  {
+   "piece": "LU_old_wall_window",
+   "at": [
+    4.5,
+    0,
+    5.4
+   ],
+   "yaw": 180
+  },
+  {
+   "piece": "LU_old_wall_window",
+   "at": [
+    4.5,
+    3.5,
+    5.4
+   ],
+   "yaw": 180
+  },
+  {
+   "piece": "LU_old_wall_window",
+   "at": [
+    7.5,
+    0,
+    5.4
+   ],
+   "yaw": 180
+  },
+  {
+   "piece": "LU_old_wall_window",
+   "at": [
+    7.5,
+    3.5,
+    5.4
+   ],
+   "yaw": 180
+  },
+  {
+   "piece": "LU_old_wall_plain",
+   "at": [
+    -1.5,
+    0,
+    5.4
+   ],
+   "yaw": 180
+  },
+  {
+   "piece": "LU_old_wall_plain",
+   "at": [
+    -1.5,
+    3.5,
+    5.4
+   ],
+   "yaw": 180
+  },
+  {
+   "piece": "LU_old_wall_plain",
+   "at": [
+    1.5,
+    0,
+    5.4
+   ],
+   "yaw": 180
+  },
+  {
+   "piece": "LU_old_wall_plain",
+   "at": [
+    1.5,
+    3.5,
+    5.4
+   ],
+   "yaw": 180
+  },
+  {
+   "piece": "LU_old_wall_window",
+   "at": [
+    -9.2,
+    0,
+    -6
+   ],
+   "yaw": 90
+  },
+  {
+   "piece": "LU_old_wall_window",
+   "at": [
+    -9.2,
+    3.5,
+    -6
+   ],
+   "yaw": 90
+  },
+  {
+   "piece": "LU_old_wall_window",
+   "at": [
+    -9.2,
+    0,
+    -3
+   ],
+   "yaw": 90
+  },
+  {
+   "piece": "LU_old_wall_window",
+   "at": [
+    -9.2,
+    3.5,
+    -3
+   ],
+   "yaw": 90
+  },
+  {
+   "piece": "LU_old_wall_window",
+   "at": [
+    -9.2,
+    0,
+    0
+   ],
+   "yaw": 90
+  },
+  {
+   "piece": "LU_old_wall_window",
+   "at": [
+    -9.2,
+    3.5,
+    0
+   ],
+   "yaw": 90
+  },
+  {
+   "piece": "LU_old_wall_window",
+   "at": [
+    -9.2,
+    0,
+    3
+   ],
+   "yaw": 90
+  },
+  {
+   "piece": "LU_old_wall_window",
+   "at": [
+    -9.2,
+    3.5,
+    3
+   ],
+   "yaw": 90
+  },
+  {
+   "piece": "LU_old_wall_window",
+   "at": [
+    9.2,
+    0,
+    -6
+   ],
+   "yaw": -90
+  },
+  {
+   "piece": "LU_old_wall_window",
+   "at": [
+    9.2,
+    3.5,
+    -6
+   ],
+   "yaw": -90
+  },
+  {
+   "piece": "LU_old_wall_window",
+   "at": [
+    9.2,
+    0,
+    -3
+   ],
+   "yaw": -90
+  },
+  {
+   "piece": "LU_old_wall_window",
+   "at": [
+    9.2,
+    3.5,
+    -3
+   ],
+   "yaw": -90
+  },
+  {
+   "piece": "LU_old_wall_window",
+   "at": [
+    9.2,
+    0,
+    0
+   ],
+   "yaw": -90
+  },
+  {
+   "piece": "LU_old_wall_window",
+   "at": [
+    9.2,
+    3.5,
+    0
+   ],
+   "yaw": -90
+  },
+  {
+   "piece": "LU_old_wall_window",
+   "at": [
+    9.2,
+    0,
+    3
+   ],
+   "yaw": -90
+  },
+  {
+   "piece": "LU_old_wall_window",
+   "at": [
+    9.2,
+    3.5,
+    3
+   ],
+   "yaw": -90
+  },
+  {
+   "piece": "VL_board_order",
+   "at": [
+    0,
+    0,
+    4.9
+   ],
+   "yaw": 180,
+   "scale": 1.3
+  },
+  {
+   "piece": "VG_notice_post",
+   "at": [
+    -2.2,
+    0,
+    4.9
+   ],
+   "yaw": 180
+  },
+  {
+   "piece": "VG_notice_post",
+   "at": [
+    2.2,
+    0,
+    4.9
+   ],
+   "yaw": 180
+  }
+ ],
+ "lamps": [
+  {
+   "at": [
+    0,
+    3.2,
+    3.6
+   ],
+   "color": "#ffe0b0",
+   "energy": 1.2,
+   "range": 6
+  }
+ ],
+ "cast": {
+  "adult": {
+   "clip": "HR_ST_look_up"
+  },
+  "aldric": {
+   "clip": "HR_ST_stand_still"
+  },
+  "crowd": {
+   "clip": "HR_ST_wait_queue",
+   "pos": [
+    -6,
+    0,
+    -1
+   ],
+   "yaw": 30
+  }
+ },
+ "beats": [
+  {
+   "shot": 3,
+   "at": 0,
+   "actor": "aldric",
+   "clip": "HR_ST_address"
+  },
+  {
+   "shot": 4,
+   "at": 0,
+   "actor": "adult",
+   "clip": "HR_ST_stand_still"
+  }
+ ],
+ "shots": {
+  "1": {
+   "from": [
+    0,
+    3.2,
+    -7
+   ],
+   "to": [
+    0,
+    2.6,
+    -4.5
+   ],
+   "look": [
+    0,
+    1.8,
+    4.9
+   ]
+  }
+ }
+}

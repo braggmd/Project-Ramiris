@@ -1,0 +1,159 @@
+// [DRAFT - art thread 12/04] staging for cs_5_cassius_falls (stage_cutscenes.py in the vault). Words stay in ../cs_5_cassius_falls.json.
+{
+ "id": "cs_5_cassius_falls",
+ "light": "moon_landing",
+ "set": [
+  {
+   "piece": "AR_cassius_landing",
+   "at": [
+    0,
+    0,
+    12
+   ]
+  },
+  {
+   "piece": "AR_cas_priest_light",
+   "at": [
+    0.9,
+    0,
+    9.4
+   ],
+   "state": "lit",
+   "name": "candle"
+  },
+  {
+   "piece": "AR_cas_coat",
+   "at": [
+    -1.6,
+    0,
+    11.2
+   ],
+   "yaw": 15
+  },
+  {
+   "piece": "CT_wall_curtain",
+   "at": [
+    0,
+    0,
+    200
+   ],
+   "scale": 3.2
+  },
+  {
+   "piece": "MH_floor_pale",
+   "at": [
+    0,
+    0,
+    6
+   ]
+  }
+ ],
+ "lamps": [
+  {
+   "at": [
+    0.9,
+    1.3,
+    9.0
+   ],
+   "color": "#ffd090",
+   "energy": 1.6,
+   "range": 4
+  }
+ ],
+ "cast": {
+  "cassius": {
+   "model": "cassius",
+   "clip": "BS_cassius_broken",
+   "weapon": "knights_sword",
+   "pos": [
+    0,
+    0,
+    10
+   ],
+   "yaw": 0
+  },
+  "adult": {
+   "clip": "HR_ST_stand_still",
+   "pos": [
+    0,
+    0,
+    6
+   ],
+   "yaw": 180
+  },
+  "warden": {
+   "model": "cult_warden",
+   "clip": "EN_warden_idle",
+   "pos": [
+    0,
+    28.5,
+    200
+   ],
+   "yaw": 0
+  }
+ },
+ "beats": [
+  {
+   "shot": 1,
+   "at": 0.7,
+   "actor": "cassius",
+   "clip": "BS_cassius_kneel"
+  },
+  {
+   "shot": 2,
+   "at": 0.5,
+   "piece": "candle",
+   "state": "doused"
+  },
+  {
+   "shot": 3,
+   "at": 0.55,
+   "actor": "warden",
+   "clip": "EN_warden_broken"
+  }
+ ],
+ "shots": {
+  "1": {
+   "from": [
+    2.4,
+    1.3,
+    7.6
+   ],
+   "look_actor": "cassius"
+  },
+  "2": {
+   "from": [
+    0.4,
+    0.8,
+    8.2
+   ],
+   "look": [
+    0.9,
+    0.7,
+    9.4
+   ],
+   "fov": 32
+  },
+  "3": {
+   "from": [
+    6,
+    30.5,
+    192
+   ],
+   "look": [
+    0,
+    29.6,
+    200
+   ],
+   "fov": 50
+  },
+  "4": {
+   "from": [
+    1.4,
+    1.6,
+    3.6
+   ],
+   "look_actor": "adult"
+  }
+ }
+}

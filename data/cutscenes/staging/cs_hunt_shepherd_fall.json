@@ -1,0 +1,48 @@
+// [DRAFT - art thread 12/04] staging for cs_hunt_shepherd_fall (stage_cutscenes.py in the vault). Words stay in ../cs_hunt_shepherd_fall.json.
+{
+ "id": "cs_hunt_shepherd_fall",
+ "light": "pens_dusk",
+ "set": [
+  {
+   "piece": "AR_shepherd_arena",
+   "at": [
+    0,
+    0,
+    4
+   ]
+  },
+  {
+   "piece": "AR_shp_crook_rack",
+   "at": [
+    0.7,
+    0,
+    3.4
+   ],
+   "yaw": 20
+  }
+ ],
+ "lamps": [],
+ "cast": {
+  "priest": {
+   "model": "priest_shepherd",
+   "clip": "BS_shepherd_kneel"
+  },
+  "adult": {
+   "clip": "HR_ST_stand_still"
+  }
+ },
+ "beats": [
+  {
+   "shot": 1,
+   "at": 0,
+   "actor": "priest",
+   "clip": "BS_shepherd_broken"
+  },
+  {
+   "shot": 1,
+   "at": 0.45,
+   "actor": "priest",
+   "clip": "BS_shepherd_kneel"
+  }
+ ]
+}

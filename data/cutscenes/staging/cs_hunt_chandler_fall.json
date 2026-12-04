@@ -1,0 +1,59 @@
+// [DRAFT - art thread 12/04] staging for cs_hunt_chandler_fall (stage_cutscenes.py in the vault). Words stay in ../cs_hunt_chandler_fall.json.
+{
+ "id": "cs_hunt_chandler_fall",
+ "light": "substation_dark",
+ "set": [
+  {
+   "piece": "AR_chandler_arena",
+   "at": [
+    0,
+    0,
+    4
+   ]
+  },
+  {
+   "piece": "AR_chd_ledger",
+   "at": [
+    0.7,
+    0,
+    3.4
+   ],
+   "yaw": 20
+  }
+ ],
+ "lamps": [
+  {
+   "at": [
+    -1.5,
+    3.5,
+    5
+   ],
+   "color": "#ffd27a",
+   "energy": 2.4,
+   "range": 7
+  }
+ ],
+ "cast": {
+  "priest": {
+   "model": "priest_chandler",
+   "clip": "BS_chandler_kneel"
+  },
+  "adult": {
+   "clip": "HR_ST_stand_still"
+  }
+ },
+ "beats": [
+  {
+   "shot": 1,
+   "at": 0,
+   "actor": "priest",
+   "clip": "BS_chandler_broken"
+  },
+  {
+   "shot": 1,
+   "at": 0.45,
+   "actor": "priest",
+   "clip": "BS_chandler_kneel"
+  }
+ ]
+}

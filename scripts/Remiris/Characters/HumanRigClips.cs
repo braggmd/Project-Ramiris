@@ -32,6 +32,9 @@ public partial class HumanRig
         public float LoopFrom = -1f;
         /// <summary>Emotes: body height offset per key (m), or null.</summary>
         public float[] RootY;
+        /// <summary>Story and idle clips (art 12/04): body tilt per key (radians, x = pitch, z = roll about the feet), or null.
+        /// Lying down (sleeping, a fallen body) rolls the whole figure onto the ground.</summary>
+        public Vector3[] RootRot;
         public float Length = 1f;
         public float[] U = System.Array.Empty<float>();
         public float[][] V = System.Array.Empty<float[]>();
@@ -76,7 +79,7 @@ public partial class HumanRig
                     Upper = c.TryGetProperty("upper", out var up) && up.GetBoolean(),
                     LoopFrom = c.TryGetProperty("loop_from", out var lf) ? lf.GetSingle() : -1f,
                 };
-                var us = new List<float>(); var vs = new List<float[]>(); var ry = new List<float>();
+                var us = new List<float>(); var vs = new List<float[]>(); var ry = new List<float>(); var rr = new List<Vector3>(); bool anyRot = false;
                 foreach (var k in c.GetProperty("keys").EnumerateArray())
                 {
                     var v = new float[Joint.Count];
@@ -88,8 +91,11 @@ public partial class HumanRig
                     }
                     us.Add(k.GetProperty("u").GetSingle()); vs.Add(v);
                     if (k.TryGetProperty("root_y", out var r)) ry.Add(r.GetSingle());
+                    float rx = k.TryGetProperty("root_rx", out var rxe) ? rxe.GetSingle() : 0f, rz = k.TryGetProperty("root_rz", out var rze) ? rze.GetSingle() : 0f;
+                    anyRot |= rx != 0f || rz != 0f; rr.Add(new Vector3(rx, 0f, rz));
                 }
                 if (ry.Count == us.Count && ry.Count > 0) clip.RootY = ry.ToArray();
+                if (anyRot) clip.RootRot = rr.ToArray();
                 // a channel keyed somewhere is keyed everywhere (holds its last value, then its first)
                 for (int ch = 0; ch < Joint.Count; ch++)
                 {
@@ -182,6 +188,20 @@ public partial class HumanRig
     }
 
     /// <summary>Body height (m) of an emote clip at clip time <paramref name="u"/> (0 when it keys none).</summary>
+    /// <summary>The body tilt at u (story and idle clips that lie down); zero for clips without one.</summary>
+    public static Vector3 RootRotAt(RigClip c, float u)
+    {
+        if (c.RootRot == null || c.U.Length == 0) return Vector3.Zero;
+        if (u <= c.U[0]) return c.RootRot[0];
+        for (int i = 0; i < c.U.Length - 1; i++)
+            if (u <= c.U[i + 1])
+            {
+                float k = c.U[i + 1] > c.U[i] ? (u - c.U[i]) / (c.U[i + 1] - c.U[i]) : 1f;
+                return c.RootRot[i].Lerp(c.RootRot[i + 1], k * k * (3f - 2f * k));
+            }
+        return c.RootRot[^1];
+    }
+
     public static float RootYAt(RigClip c, float u)
     {
         if (c.RootY == null || c.U.Length == 0) return 0f;
@@ -207,6 +227,7 @@ public partial class HumanRig
         float u = EmoteU(c, t);
         Blend(c.Name, u, 1f, c.Upper ? 0f : 1f);
         if (c.RootY != null) _rootPosT = new Vector3(0f, RootYAt(c, u), 0f);
+        if (c.RootRot != null) _rootRotT = RootRotAt(c, u);
         return true;
     }
 

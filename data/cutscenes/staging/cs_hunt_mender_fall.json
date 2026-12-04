@@ -1,0 +1,59 @@
+// [DRAFT - art thread 12/04] staging for cs_hunt_mender_fall (stage_cutscenes.py in the vault). Words stay in ../cs_hunt_mender_fall.json.
+{
+ "id": "cs_hunt_mender_fall",
+ "light": "lab_lamp",
+ "set": [
+  {
+   "piece": "AR_mender_arena",
+   "at": [
+    0,
+    0,
+    4
+   ]
+  },
+  {
+   "piece": "AR_mnd_apron",
+   "at": [
+    0.7,
+    0,
+    3.4
+   ],
+   "yaw": 20
+  }
+ ],
+ "lamps": [
+  {
+   "at": [
+    0.5,
+    2.6,
+    4.6
+   ],
+   "color": "#d8e09a",
+   "energy": 3.5,
+   "range": 7
+  }
+ ],
+ "cast": {
+  "priest": {
+   "model": "priest_mender",
+   "clip": "BS_mender_kneel"
+  },
+  "adult": {
+   "clip": "HR_ST_stand_still"
+  }
+ },
+ "beats": [
+  {
+   "shot": 1,
+   "at": 0,
+   "actor": "priest",
+   "clip": "BS_mender_broken"
+  },
+  {
+   "shot": 1,
+   "at": 0.45,
+   "actor": "priest",
+   "clip": "BS_mender_kneel"
+  }
+ ]
+}
