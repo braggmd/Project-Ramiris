@@ -291,6 +291,16 @@ public static class EnemyDefs
             14f, 45f, 2.0f, 2.2f, 0.45f, 1.0f, 0.9f, 0.3f, 0.3f, 2.0f, 6f,
             1.6f, 3.0f, 5.4f, 16f,
             0f, 0f, 0f, 2.1f, 0f, 6.5f, 0.6f, 0.18f, 0.8f, 0f, 0f),
+        // story fight passes: the Warden ranks (Warden variants; EnemyAIRanks.cs). Paviser: heavier, slower, holds a post behind
+        // a pavise; Herald: lighter, carries a bone horn and hangs back
+        ["thrall_paviser"] = new("thrall_paviser", "Thrall Paviser", true, 320f, 180f, 0.6f, 1.35f, "#1F1B27", Remiris.Shared.MaterialKind.Sludge, true,
+            14f, 45f, 2.0f, 2.2f, 0.45f, 1.0f, 0.9f, 0.3f, 0.3f, 2.0f, 6f,
+            1.4f, 2.6f, 4.4f, 14f,
+            0f, 0f, 0f, 2.1f, 0f, 7.5f, 0.6f, 0.18f, 0.8f, 0f, 0f),
+        ["thrall_herald"] = new("thrall_herald", "Thrall Herald", true, 220f, 120f, 0.5f, 1.3f, "#1F1B27", Remiris.Shared.MaterialKind.Sludge, true,
+            14f, 45f, 2.0f, 2.2f, 0.45f, 1.0f, 0.9f, 0.3f, 0.3f, 2.0f, 6f,
+            1.6f, 3.0f, 5.4f, 16f,
+            0f, 0f, 0f, 2.1f, 0f, 6.0f, 0.6f, 0.18f, 0.8f, 0f, 0f),
         ["thrall_pack"] = new("thrall_pack", "Thrall Pack Hunter", true, 140f, 80f, 0.45f, 1.15f, "#2D2636", Remiris.Shared.MaterialKind.Sludge, true,
             13f, 50f, 2.0f, 2.2f, 0.45f, 1.1f, 1.0f, 0.3f, 0.3f, 2.0f, 6f,
             3.0f, 4.2f, StealthTuning.PackHunterChaseSpeed, 22f,

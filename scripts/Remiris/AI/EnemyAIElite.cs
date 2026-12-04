@@ -135,7 +135,7 @@ public partial class EnemyAI
             if (HonourDuel && _duelT > 0f && src is Remiris.Story.Companion) { HonourDuel = false; EndDuel(); Rally(); }   // the player brought help
             if (_duelT > 0f && src is EnemyAI) return;
             if (_duelT > 0f && src != null && src != Target?.Body) EndDuel();   // a second fighter breaks the duel
-            if (!Raging && Health.Current < Health.MaxHealth * Constants.WardenRageAt) Rage();
+            if (!Raging && Health.Current > 0f && !Health.IsDead && Health.Current < Health.MaxHealth * Constants.WardenRageAt) Rage();   // a killing blow is no rage: its death unchains the Hulk
         };
     }
 
@@ -239,7 +239,7 @@ public partial class EnemyAI
             if (_rushT <= 0f) { AccelOverride = 0f; BossPeril = Peril.None; BossUnblockable = false; _desired = Vector3.Zero; }
             return true;
         }
-        return false;
+        return RankTick(d, sf);   // the Paviser's post and orders, the Herald's horn (EnemyAIRanks.cs)
     }
 
     /// <summary>A pack member walking off with its Warden.</summary>

@@ -31,6 +31,18 @@ public partial class EnemyAI
     float _handCd, _clackAt;
     /// <summary>Tests: hold off the left hand's move.</summary>
     public void DebugHandCooldown(float s) => _handCd = s;
+    public void DebugChargeCooldown(float s) => _bruteChargeCd = s;
+    /// <summary>A Paviser's order: charge now, if it is free to (advancing, in charge range). True when it goes.</summary>
+    public bool OrderCharge()
+    {
+        if (!BruteOn || Brute != BrutePhase.Advance || Target?.Body == null) return false;
+        float dist = Flat(Target.Body.GlobalPosition - GlobalPosition).Length();
+        if (dist < Constants.BruteChargeMin || dist > Constants.BruteChargeMax * 1.5f) return false;
+        Brute = BrutePhase.ChargeWind; _bruteT = Constants.BruteChargeWindup; BruteCharges++; OrderedCharges++;
+        Remiris.Audio.AudioHooks.Play("hulk_scrape", GlobalPosition);
+        return true;
+    }
+    public int OrderedCharges { get; private set; }
     public BrutePhase Brute { get; private set; }
     public int BruteSmashes { get; private set; }
     public int BruteCharges { get; private set; }

@@ -214,6 +214,7 @@ public static class ProxyArt
         ["thrall"] = ("thrall", "cult_thrall"),
         ["thrall_pack"] = ("hunter", "cult_pack_hunter"),
         ["thrall_warden"] = ("warden", "cult_warden"),
+        ["thrall_paviser"] = ("warden", "cult_warden"), ["thrall_herald"] = ("warden", "cult_warden"),   // the ranks wear the Warden body until art adds the pavise and horn
         ["thrall_hulk"] = ("hulk", "cult_hulk"),
         ["skirler"] = ("skirler", "cult_skirler"),
         ["binder"] = ("binder", "cult_binder"),

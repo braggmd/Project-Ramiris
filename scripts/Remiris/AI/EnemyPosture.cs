@@ -71,7 +71,8 @@ public partial class EnemyAI
         if (push.LengthSquared() > 0.01f && !HeavyBody) ApplyCentralImpulse(push * Mass / 75f);
         if (PostureBroken) return;
         float mult = Kind == ThrallKind.Warden && Stance == WardenStance.Defense ? 0.7f : 1f;   // a braced Warden soaks some
-        mult *= BrutePostureMult(source);   // a Hulk's armoured front shrugs it off; its back and a winded Hulk take more
+        mult *= BrutePostureMult(source);
+        mult *= RankPostureMult(source);   // a Paviser's pavise keeps its break bar from the front   // a Hulk's armoured front shrugs it off; its back and a winded Hulk take more
         Posture = Mathf.Min(PostureMax, Posture + amount * mult);
         if (Posture >= PostureMax)
         {

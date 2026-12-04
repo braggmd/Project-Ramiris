@@ -76,6 +76,7 @@ public partial class CoreLoopTest
         if (TagOn("celestial")) await CelestialTests();   // v9 combat round 5: the Celestial's puppet and its body on the land
         if (TagOn("assists")) await AssistTests();   // v9 combat round 5: combat difficulty and accessibility
         if (TagOn("cbopts")) await CombatOptionTests();   // build thread 12/04: every combat option has a place; tell sounds, reduce flashes, camera follow, talk in fights
+        if (TagOn("ranks")) await RankTests();   // story fight passes: the Paviser and the Herald
         if (TagOn("ach")) await AchTests();   // v9 combat round 5: combat achievement flags
         if (TagOn("anim")) await AnimTests();   // v9 combat round 5: animation clips mapped to combat timings
         if (TagOn("barks")) await BarkTests();   // v9 combat voice

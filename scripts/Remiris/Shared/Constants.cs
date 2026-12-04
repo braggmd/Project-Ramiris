@@ -1082,6 +1082,18 @@ public static class Constants
     public const float CameraFollowStrongRate = 3.0f;    // PROTOTYPE rad/s
     public const float ReduceFlashesScale = 0.3f;
     public const float WardLabelPixel = 0.0011f;          // PROTOTYPE: ward label pixel size at a fixed screen size (about 22 px text at 540p)        // PROTOTYPE: hurt flashes at this strength with Reduce flashes on
+    // the Warden ranks (story fight passes): Paviser and Herald
+    public const float PaviseFrontMult = 0.15f;          // PROTOTYPE: damage a Paviser takes from the front, through the pavise
+    public const float PaviseFrontPosture = 0.25f;       // PROTOTYPE: its break bar from the front
+    public const float PaviserHoldRadius = 4f;           // PROTOTYPE m: it never strays further than this from its post
+    public const float PaviserOrderFirst = 1.5f;           // PROTOTYPE s: its first order to a chained Hulk
+    public const float PaviserOrderGap = 8f;             // PROTOTYPE s: between orders
+    public const float HeraldCallFirst = 4f;             // PROTOTYPE s: its first horn call after it engages
+    public const float HeraldCallGap = 14f;              // PROTOTYPE s: between calls
+    public const float HeraldHornWindup = 1.6f;          // PROTOTYPE s: the horn's long windup (hit it to choke the call)
+    public const float HeraldChokeDamage = 1f;           // PROTOTYPE: damage taken during the windup that chokes the call (any real hit)
+    public const float HeraldKeepAway = 5f;              // PROTOTYPE m: it backs off a player closer than this
+    public const float HeraldBackOff = 0.8f;             // PROTOTYPE: its back-off speed, a share of its chase speed
     public const float PostureBreakTime = 2.2f;        // PROTOTYPE [GUESS]: s a broken foe reels (open, takes more weapon damage)
     public const float PostureBrokenDamageMult = 1.5f; // PROTOTYPE [GUESS]: weapon damage on a broken foe
     public const float PostureCrushMult = 2.5f;        // PROTOTYPE [GUESS]: a finisher or heavy on a broken foe (ends the break)

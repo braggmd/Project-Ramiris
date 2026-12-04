@@ -33,7 +33,7 @@ public static class CombatAnim
     public static readonly Dictionary<string, string> Families = new()
     {
         ["cultist"] = "cultist", ["handler"] = "handler", ["skirler"] = "skirler", ["binder"] = "binder",
-        ["thrall"] = "thrall", ["thrall_warden"] = "warden", ["thrall_pack"] = "hunter", ["thrall_hulk"] = "hulk", ["adept"] = "adept",
+        ["thrall"] = "thrall", ["thrall_warden"] = "warden", ["thrall_paviser"] = "warden", ["thrall_herald"] = "warden", ["thrall_pack"] = "hunter", ["thrall_hulk"] = "hulk", ["adept"] = "adept",
         ["thrall_hulk_claw"] = "hulk_claw", ["thrall_hulk_shield"] = "hulk_shield",   // Oriid 12/04 left-hand variants (art: cult_hulk_claw, cult_hulk_shield)
     };
     /// <summary>The model file of each family (the pack hunter's file keeps its long name).</summary>
@@ -177,7 +177,7 @@ public partial class CombatAnimDriver : Node
     {
         family ??= CombatAnim.Families.TryGetValue(e.Def.Id, out var f) ? f : null;
         if (family == null || model == null) return null;
-        e.AddChild(model);
+        if (model.GetParent() == null) e.AddChild(model);   // the visuals swap may have parented it already
         var d = new CombatAnimDriver { Name = "CombatAnim", _foe = e, _family = family, Anim = CombatAnim.FindPlayer(model) };
         e.AddChild(d);
         d._crushes = e.Crushes;
