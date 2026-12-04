@@ -251,7 +251,7 @@ public partial class DynamicSplitCamera : Node
         var space = GetViewport()?.World3D?.DirectSpaceState;
         if (space != null)
         {
-            var q = PhysicsRayQueryParameters3D.Create(look, pose.Origin, 1u);
+            using var q = PhysicsRayQueryParameters3D.Create(look, pose.Origin, 1u);
             var ex = new Godot.Collections.Array<Rid>();
             if (A is CollisionObject3D ca) ex.Add(ca.GetRid());
             if (B is CollisionObject3D cb) ex.Add(cb.GetRid());
