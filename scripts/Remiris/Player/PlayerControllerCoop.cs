@@ -58,4 +58,24 @@ public partial class PlayerController
         Rotation = new Vector3(Rotation.X, CoopYaw(), Rotation.Z);
         return true;
     }
+
+    // ---- v9 co-op interaction wheel (OPTION). CoopInteract opens it while this seat holds the co-op HUD button.
+    /// <summary>True while this seat's interaction wheel is open: the look stick (or the mouse) points at a wedge
+    /// instead of turning the view, and the attack, dodge and power buttons rest.</summary>
+    public bool CoopWheelOpen;
+    /// <summary>Where this seat points on its wheel (length 0..1, screen sense: +X right, +Y down).</summary>
+    public Vector2 CoopWheelAim;
+    /// <summary>True when the wheel is pointed with the move stick (keyboard seat 2, or a stick-only pad): the body stands still.</summary>
+    public bool CoopWheelOnMove { get; private set; }
+
+    void CoopWheelStick(Vector2 look)
+    {
+        var move = Input.GetVector(A(Remiris.Core.InputActions.MoveLeft), A(Remiris.Core.InputActions.MoveRight), A(Remiris.Core.InputActions.MoveForward), A(Remiris.Core.InputActions.MoveBack));
+        if (look.LengthSquared() > 0.09f) { CoopWheelAim = look.LimitLength(1f); CoopWheelOnMove = false; }
+        else if (move.LengthSquared() > 0.09f) { CoopWheelAim = move.LimitLength(1f); CoopWheelOnMove = true; }
+        else CoopWheelOnMove = false;
+    }
+
+    void CoopWheelMouse(Vector2 rel) => CoopWheelAim = (CoopWheelAim + rel / Remiris.Coop.CoopTuning.WheelMousePx).LimitLength(1f);
 }
+

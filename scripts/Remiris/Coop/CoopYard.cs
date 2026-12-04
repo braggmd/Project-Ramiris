@@ -148,6 +148,7 @@ public partial class CoopYard : Node3D
         }
         foreach (var arg in OS.GetCmdlineUserArgs())
             if (arg.StartsWith("--coop-shots=")) Shots(arg.Substring("--coop-shots=".Length));
+            else if (arg.StartsWith("--coop-emote-shots=")) EmoteShots(arg.Substring("--coop-emote-shots=".Length));
     }
 
     /// <summary>`-- --coop-yard --coop-shots=DIR`: four stills for the design doc (shared, shared wide, split, forced).</summary>
@@ -181,6 +182,70 @@ public partial class CoopYard : Node3D
         ScriptedHudB = true;
         await Shot("8_hud_held_both_roof", Roof + new Vector3(0f, 0.1f, 0f), Roof + new Vector3(5f, -5.9f, 3f), 0f);
         ScriptedHudA = ScriptedHudB = false;
+        tree.Quit();
+    }
+
+    /// <summary>`-- --coop-yard --coop-emote-shots=DIR`: stills of the interaction wheel and every emote (Oriid 12/03).</summary>
+    async void EmoteShots(string dir)
+    {
+        DirAccess.MakeDirRecursiveAbsolute(dir);
+        var tree = GetTree();
+        async System.Threading.Tasks.Task F(int n) { for (int i = 0; i < n; i++) await ToSignal(tree, SceneTree.SignalName.ProcessFrame); }
+        await F(30);
+        var ci = Session?.Interact;
+        if (ci == null) { GD.PrintErr("emote shots: no co-op session"); tree.Quit(1); return; }
+        Rig.ShowStatus = false;
+        void Place(float apart)
+        {
+            P1.GlobalPosition = Spawn + new Vector3(-apart / 2f, 0f, 0f); P2.GlobalPosition = Spawn + new Vector3(apart / 2f, 0f, 0f);
+            P1.Velocity = P2.Velocity = Vector3.Zero;
+        }
+        async System.Threading.Tasks.Task Shot(string name, int frames)
+        {
+            await F(frames);
+            GetViewport().GetTexture().GetImage().SavePng(dir.PathJoin(name + ".png"));
+            GD.Print($"emote shot {name}: pose1={Real1.Rig?.Pose} pose2={Real2.Rig?.Pose}");
+        }
+        Rig.YawA = Rig.YawB = 0f;
+        float toCam = Mathf.Pi;   // the view looks along -Z; a body at yaw pi faces +Z, toward it
+        ci.ShotFace[0] = ci.ShotFace[1] = toCam;
+        Place(2.4f); await F(20);
+        // the wheel, both players, one pointing at a wedge
+        ci.ScriptedHold[0] = ci.ScriptedHold[1] = true;
+        await F(20);
+        Real1.CoopWheelAim = new Vector2(0.7f, -0.7f); Real2.CoopWheelAim = new Vector2(0f, 1f);
+        await Shot("01_wheels", 6);
+        Real1.CoopWheelAim = new Vector2(-0.7f, -0.7f);   // dwell on "Emotes >": the emote ring swaps in
+        await F(30);
+        Real1.CoopWheelAim = new Vector2(0.75f, -0.65f);
+        await Shot("02_emote_ring", 4);
+        ci.ScriptedHold[0] = ci.ScriptedHold[1] = false;
+        await F(4);
+        var pairs = new[] { ("wave", "salute"), ("cheer", "laugh"), ("bow", "shrug"), ("sit", "point") };
+        int k = 3;
+        foreach (var (a, b) in pairs)
+        {
+            Place(2.4f); await F(4);
+            ci.Choose(0, a); ci.Choose(1, b);
+            await Shot($"{k++:00}_{a}_{b}", 40);
+        }
+        Place(2.4f); await F(4);
+        ci.Choose(0, "come_here"); ci.Choose(1, "ping");
+        await Shot($"{k++:00}_calls", 30);
+        // side view: sit and bow, to check the legs and the bend
+        ci.ShotFace[0] = ci.ShotFace[1] = Mathf.Pi / 2f;
+        Place(2.4f); await F(4);
+        ci.Choose(0, "sit"); ci.Choose(1, "bow");
+        await Shot($"{k++:00}_side_sit_bow", 40);
+        ci.ShotFace[0] = ci.ShotFace[1] = null;
+        foreach (var pair in new[] { "high_five", "arm_clasp", "embrace", "back_to_back", "toast" })
+        {
+            Place(2.2f); await F(60);
+            ci.Choose(0, pair);
+            if (pair == "high_five") await Shot($"{k++:00}_{pair}_ask", 30); else await F(20);
+            ci.Choose(1, pair);
+            await Shot($"{k++:00}_{pair}", pair == "high_five" ? 22 : pair == "toast" ? 70 : 45);
+        }
         tree.Quit();
     }
 

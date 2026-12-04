@@ -18,6 +18,7 @@ public partial class CoopSession : Node
     public PlayerController P1 { get; private set; }
     public PlayerController P2 { get; private set; }
     public DynamicSplitCamera Rig { get; private set; }
+    public CoopInteract Interact { get; private set; }
     public CoopSeatHud SeatHud { get; private set; }
     public GuestSession Guest { get; private set; }
     public CoopAssists Assists { get; private set; }
@@ -211,6 +212,8 @@ public partial class CoopSession : Node
         Rig.HudHeldA = () => (ScriptedHudA?.Invoke() ?? false) || P1.CoopHudHeld;
         Rig.HudHeldB = () => (ScriptedHudB?.Invoke() ?? false) || (Joined && P2.CoopHudHeld);
         SeatHud = CoopSeatHud.Attach(this, P1, P2, Rig);
+        Interact = CoopInteract.Attach(this, P1, P2, Rig);   // Oriid 12/03: the co-op interaction wheel and emotes
+        Interact.Downed = Downed;
         Guest = new GuestSession(P2, GuestProfile.Read(GuestSavePath) ?? new GuestProfile { ProfileId = "local-guest" }, Remiris.AI.StealthTuning.Mode.ToString());
         Assists = new CoopAssists { Name = "CoopAssists", Guest = Guest };
         Assists.Seats[0] = P1; Assists.Seats[1] = P2;
@@ -234,6 +237,7 @@ public partial class CoopSession : Node
         CoopFoes.Disable();
         Assists?.QueueFree(); Assists = null;
         SeatHud?.QueueFree(); SeatHud = null;
+        Interact?.QueueFree(); Interact = null;
         Remiris.World.ElementView.LightAnchors = null; Remiris.World.ElementView.LightCap = CoopTuning.FireLightsShared; Remiris.World.ElementView.ParticleRatio = 1f;
         if (Rig != null) { if (CoopViews.Rig == Rig) CoopViews.Rig = null; Rig.CamA.Current = false; Rig.QueueFree(); Rig = null; }
         P1.CoopYaw = null;

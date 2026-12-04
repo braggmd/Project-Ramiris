@@ -1,0 +1,283 @@
+{
+ "schemaVersion": 1,
+ "status": "DRAFT",
+ "source": "Claude/scripts/coop_wheel.py",
+ "wheel": {
+  "name": "Signals",
+  "hint": "Hold to open. Let go on a choice.",
+  "pages": {
+   "calls": "Calls",
+   "replies": "Replies",
+   "emotes": "Emotes"
+  },
+  "blocked_talk": "Not while someone is talking.",
+  "blocked_fight": "Emotes wait until the fight is over.",
+  "partner_far": "Too far away. Get closer.",
+  "solo": "Signals need a partner."
+ },
+ "calls": [
+  {
+   "id": "ping",
+   "label": "Mark",
+   "captions": {
+    "foe": [
+     "There!",
+     "Foe there."
+    ],
+    "item": [
+     "Something here.",
+     "Look at this."
+    ],
+    "place": [
+     "Look there.",
+     "There."
+    ]
+   },
+   "note": "Places a mark on what the caller is looking at. The caption depends on what was marked. The mark lasts 10 s."
+  },
+  {
+   "id": "follow_me",
+   "label": "Follow me",
+   "captions": {
+    "any": [
+     "Follow me.",
+     "With me.",
+     "This way."
+    ]
+   },
+   "note": "Shows a trail to the caller on the partner's screen for 8 s."
+  },
+  {
+   "id": "come_here",
+   "label": "Come here",
+   "captions": {
+    "any": [
+     "Over here.",
+     "To me.",
+     "Come here."
+    ]
+   },
+   "note": "A beacon on the caller until the partner arrives."
+  },
+  {
+   "id": "wait",
+   "label": "Wait",
+   "captions": {
+    "any": [
+     "Hold here.",
+     "Wait.",
+     "Hold up."
+    ]
+   },
+   "note": "No mechanic. Just the caption and a hand raised."
+  },
+  {
+   "id": "revive",
+   "label": "Revive me",
+   "captions": {
+    "any": [
+     "Help me up!",
+     "I'm down!",
+     "Get me up!"
+    ]
+   },
+   "note": "Only while the caller is down. Points the partner's way."
+  },
+  {
+   "id": "tandem_now",
+   "label": "Tandem now",
+   "captions": {
+    "any": [
+     "Now! With me!",
+     "Together, now!",
+     "On my strike!"
+    ]
+   },
+   "note": "Lights the partner's art ring for 3 s so the two arts meet. This is the co-op 'combo now'."
+  },
+  {
+   "id": "cover_me",
+   "label": "Cover me",
+   "captions": {
+    "any": [
+     "Cover me.",
+     "Watch my back.",
+     "I need a moment."
+    ]
+   },
+   "note": "Marks the caller's attackers for the partner."
+  },
+  {
+   "id": "trade",
+   "label": "Trade",
+   "captions": {
+    "any": [
+     "Want to trade?",
+     "Swap with me?"
+    ]
+   },
+   "note": "Opens a trade offer on the partner's screen. Out of combat only."
+  }
+ ],
+ "replies": [
+  {
+   "id": "yes",
+   "label": "Yes",
+   "captions": [
+    "Yes.",
+    "Right.",
+    "On it."
+   ]
+  },
+  {
+   "id": "no",
+   "label": "No",
+   "captions": [
+    "No.",
+    "Not that.",
+    "Leave it."
+   ]
+  },
+  {
+   "id": "thanks",
+   "label": "Thanks",
+   "captions": [
+    "Thanks.",
+    "Owe you one."
+   ]
+  },
+  {
+   "id": "sorry",
+   "label": "Sorry",
+   "captions": [
+    "Sorry.",
+    "My mistake."
+   ]
+  },
+  {
+   "id": "well_done",
+   "label": "Well done",
+   "captions": [
+    "Well done.",
+    "Nice work."
+   ]
+  },
+  {
+   "id": "go_on",
+   "label": "You first",
+   "captions": [
+    "You first.",
+    "After you."
+   ]
+  }
+ ],
+ "emotes": [
+  {
+   "id": "wave",
+   "label": "Wave",
+   "body": "A raised hand, side to side.",
+   "caption": "Hey!"
+  },
+  {
+   "id": "bow",
+   "label": "Bow",
+   "body": "A short bow from the waist.",
+   "caption": null
+  },
+  {
+   "id": "cheer",
+   "label": "Cheer",
+   "body": "Both fists up.",
+   "caption": "Ha!"
+  },
+  {
+   "id": "laugh",
+   "label": "Laugh",
+   "body": "Head back, laughing.",
+   "caption": null
+  },
+  {
+   "id": "shrug",
+   "label": "Shrug",
+   "body": "Shoulders up, palms out.",
+   "caption": "Who knows?"
+  },
+  {
+   "id": "point",
+   "label": "Point",
+   "body": "Points where the camera faces.",
+   "caption": null
+  },
+  {
+   "id": "sit",
+   "label": "Sit",
+   "body": "Sits on the ground. Moving stands up.",
+   "caption": null
+  },
+  {
+   "id": "salute",
+   "label": "Salute",
+   "body": "A fist to the chest, the Guard's salute.",
+   "caption": null
+  }
+ ],
+ "paired": [
+  {
+   "id": "high_five",
+   "label": "High five",
+   "ask": "Up high!",
+   "prompt": "Join in: High five",
+   "body": "They slap hands overhead.",
+   "leftHanging": [
+    "...Fine.",
+    "Left hanging, then."
+   ]
+  },
+  {
+   "id": "arm_clasp",
+   "label": "Arm clasp",
+   "ask": "Good to have you.",
+   "prompt": "Join in: Arm clasp",
+   "body": "They grip forearms, the old soldiers' greeting.",
+   "leftHanging": [
+    "Another time."
+   ]
+  },
+  {
+   "id": "embrace",
+   "label": "Embrace",
+   "ask": "Come here, you.",
+   "prompt": "Join in: Embrace",
+   "body": "A quick hug and two thumps on the back.",
+   "leftHanging": [
+    "Suit yourself."
+   ]
+  },
+  {
+   "id": "back_to_back",
+   "label": "Back to back",
+   "ask": "Back to back!",
+   "prompt": "Join in: Back to back",
+   "body": "They stand back to back with weapons out, ready for anything.",
+   "leftHanging": [
+    "Guess I'll watch both ways."
+   ]
+  },
+  {
+   "id": "toast",
+   "label": "Toast",
+   "ask": "To us.",
+   "prompt": "Join in: Toast",
+   "body": "They knock flasks together and drink.",
+   "leftHanging": [
+    "More for me."
+   ]
+  }
+ ],
+ "pairUi": {
+  "asked": "{name} wants to {emote}.",
+  "join": "Join in",
+  "timeout_s": 6,
+  "radius_m": 3
+ }
+}
