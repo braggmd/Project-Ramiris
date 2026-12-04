@@ -19,7 +19,7 @@ public partial class CoreLoopTest
         var errs = new List<string>();
         GrammarNotebook.Load(errs);
         StoryFlags.ClearPrefix(GrammarNotebook.Prefix);
-        bool pages = GrammarNotebook.Total == 39;
+        bool pages = GrammarNotebook.Total == 45;
         string freeze = GrammarNotebook.PageFor(new ElementEvent(ElementEventKind.Freeze, Vector3.Zero));
         string douse = GrammarNotebook.PageFor(new ElementEvent(ElementEventKind.Douse, Vector3.Zero));
         bool filled = GrammarNotebook.Fill("water_hoarfrost") && !GrammarNotebook.Fill("water_hoarfrost") && !GrammarNotebook.Fill("no_such_page")
@@ -41,7 +41,7 @@ public partial class CoreLoopTest
         bool names = Remiris.Systems.Items.Get("shadow_needle")?.Name == "Dusk Needle" && Remiris.Systems.Items.Get("menders_poultice")?.Name == "Relief Poultice";
         StoryFlags.Load(keep);
         Check(errs.Count == 0 && pages && freeze == "water_hoarfrost" && douse == "burning_aqua" && filled && carried && gated && norepeat && hidden && names,
-            "notebook and spoilers: 39 Field Grammar pages fill once from world reactions and carry into the next life; loading tips follow the act and never repeat back to back; hidden achievements read Hidden; items take the story's names (Dusk Needle, Relief Poultice)",
+            "notebook and spoilers: 45 Field Grammar pages fill once from world reactions and carry into the next life; loading tips follow the act and never repeat back to back; hidden achievements read Hidden; items take the story's names (Dusk Needle, Relief Poultice)",
             $"errs={string.Join(";", errs)} pages={GrammarNotebook.Total} freeze={freeze} douse={douse} filled={filled} carried={carried} gated={gated} norepeat={norepeat} hidden={hidden} names={names} ({Remiris.Systems.Items.Get("shadow_needle")?.Name})", "smith");
     }
 }

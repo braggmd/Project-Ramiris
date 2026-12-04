@@ -16,6 +16,7 @@ public partial class ElementWorldNode : Node
         AddChild(new Remiris.Vfx.VfxDirector { Name = "Vfx" });
         AddChild(new ElementAudio { Name = "ElementAudio" });
         AddChild(new ElementProgress { Name = "ElementProgress" });
+        AddChild(new ElementHints { Name = "ElementHints" });   // first-time hints for the world rules (OPTION 12/04)
         GetTree().NodeAdded += OnNodeAdded;
         ElementLedger.Hook();
         ElementWorld.Reset();

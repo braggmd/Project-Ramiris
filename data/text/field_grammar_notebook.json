@@ -445,6 +445,72 @@
    "note": "The ring drives the water forward like a breaking sea.",
    "hint": "The ring and water, cast together.",
    "find": "the Thrum and Aqua cross reaction fires (PolarityCaster) with the player as either caster"
+  },
+  {
+   "id": "wet_dries",
+   "kind": "world",
+   "chapter": "pyre",
+   "title": "Dries first",
+   "grammar": "Wet + Pyre → Dries",
+   "note": "The soaked grass only steamed. Wet things dry before they burn, so strike twice or wait for the sun.",
+   "hint": "Fire on something soaked.",
+   "find": "Pyre lands on wet fuel that only dries",
+   "added": "[DRAFT - Claude] elements thread 2026-12-04"
+  },
+  {
+   "id": "salt_volt",
+   "kind": "world",
+   "chapter": "volt",
+   "title": "Salt swallows",
+   "grammar": "Sea + Volt → Short reach",
+   "note": "The sea drank the spark. Out past the shallows it barely went anywhere.",
+   "hint": "A spark on salt water.",
+   "find": "Volt lands on the sea",
+   "added": "[DRAFT - Claude] elements thread 2026-12-04"
+  },
+  {
+   "id": "smoke_hides",
+   "kind": "world",
+   "chapter": "draw",
+   "title": "Hidden in smoke",
+   "grammar": "Smoke → Hidden",
+   "note": "In the smoke they looked right through me. It works both ways.",
+   "hint": "Stand in thick smoke.",
+   "find": "A player stands in thick smoke or steam",
+   "added": "[DRAFT - Claude] elements thread 2026-12-04"
+  },
+  {
+   "id": "rain_douses",
+   "kind": "world",
+   "chapter": "aqua",
+   "title": "Rain",
+   "grammar": "Rain + Fire → Out",
+   "note": "The rain put the fire out for me. Anything burning under open sky doesn't last.",
+   "hint": "A fire in the open when the rain comes.",
+   "find": "Rain while something burns near a player",
+   "added": "[DRAFT - Claude] elements thread 2026-12-04"
+  },
+  {
+   "id": "wind_fire",
+   "kind": "world",
+   "chapter": "pyre",
+   "title": "Wind-borne",
+   "grammar": "Wind + Fire → Embers",
+   "note": "The wind picked up a spark and dropped it twenty steps away. Never stand downwind of a fire.",
+   "hint": "A fire in a strong wind.",
+   "find": "An ember carried by the wind near a player",
+   "added": "[DRAFT - Claude] elements thread 2026-12-04"
+  },
+  {
+   "id": "drought",
+   "kind": "world",
+   "chapter": "materials",
+   "title": "Dry days",
+   "grammar": "Dry spell → Tinder",
+   "note": "Three days without rain and everything catches at a look.",
+   "hint": "A long dry spell.",
+   "find": "The third day of a dry spell",
+   "added": "[DRAFT - Claude] elements thread 2026-12-04"
   }
  ],
  "materials": [
@@ -454,7 +520,10 @@
    "note": "Burns fast and far. Wet grass doesn't.",
    "unlock": "first grass_pyre, or first fire on grass",
    "pages": [
-    "grass_pyre"
+    "grass_pyre",
+    "wet_dries",
+    "wind_fire",
+    "drought"
    ]
   },
   {
@@ -465,7 +534,8 @@
    "pages": [
     "water_volt",
     "water_hoarfrost",
-    "burning_aqua"
+    "burning_aqua",
+    "salt_volt"
    ]
   },
   {
@@ -558,7 +628,8 @@
    "unlock": "first steam made",
    "pages": [
     "steam_hoarfrost",
-    "steam_veil"
+    "steam_veil",
+    "smoke_hides"
    ]
   },
   {
@@ -567,7 +638,8 @@
    "note": "Soaks everyone. Open ground carries a spark further.",
    "unlock": "first rain",
    "pages": [
-    "rain_volt"
+    "rain_volt",
+    "rain_douses"
    ]
   }
  ],

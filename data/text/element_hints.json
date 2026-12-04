@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "draft": true,
+  "state": "[DRAFT - Claude] elements thread 2026-12-04; wording is the story thread's to change",
+  "about": "First-time hints for the world rules (World/Elements/ElementHints.cs). Each shows once per save (story flag hint.elem.<id>) on the prompt card line, the first time a player meets the rule. 'when' says what fires it (for people; the code holds the rule). 'page' is the Field Grammar page it pairs with, if any. Player text never names a key.",
+  "hints": [
+    { "id": "wet_dries_first", "when": "a player's Pyre lands on wet fuel and only dries it", "page": "wet_dries", "text": "Wet things dry before they burn. Strike again, or let the sun do it." },
+    { "id": "salt_volt", "when": "a player's Volt lands on the sea", "page": "salt_volt", "text": "Salt water swallows a spark. Out at sea it carries less far, and in deep water hardly at all." },
+    { "id": "smoke_hides", "when": "a player stands in thick smoke or steam", "page": "smoke_hides", "text": "Smoke hides you as well as them. Inside it, eyes slide off you." },
+    { "id": "water_carries", "when": "a pool, a puddle or metal near a player is electrified", "page": "water_volt", "text": "Water and metal carry a shock to everyone touching them. Mind your own feet." },
+    { "id": "ice_holds", "when": "a player freezes water", "page": "water_hoarfrost", "text": "Frozen water holds your weight, for a while. Fire undoes it." },
+    { "id": "rain_douses", "when": "rain falls while something burns near a player", "page": "rain_douses", "text": "Rain puts out what burns in the open, and soaks everyone under it." },
+    { "id": "wind_carries_fire", "when": "wind throws an ember from a fire near a player", "page": "wind_fire", "text": "Wind carries fire. Downwind of a blaze is the wrong side to stand." },
+    { "id": "drawn_blade_storm", "when": "a storm overhead while a player's blade is drawn in the open", "page": "", "text": "In a storm, a drawn blade calls the lightning. Sheathe it, or pick your ground." },
+    { "id": "drought", "when": "the third day of a dry spell", "page": "drought", "text": "Days without rain. Everything catches faster now." },
+    { "id": "mud_stops_fire", "when": "a player's Pyre fizzles on mud or bare stone", "page": "mud_pyre", "text": "Fire dies on mud and bare stone. Save the flame for something that burns." },
+    { "id": "dark_needs_light", "when": "a boss arena goes dark around a player", "page": "", "text": "In the dark, fire and Dawnlight make a place to stand." },
+    { "id": "sea_tide", "when": "the tide floods the strand near a player", "page": "", "text": "The tide comes in over the strand. It puts out beach fires and lifts anything light." }
+  ]
+}

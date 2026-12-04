@@ -48,6 +48,7 @@ public partial class CoreLoopTest : Node
     {
         DebugSettings.Reset();
         Remiris.Audio.SoundManager.AutoOn = false;   // v9 audio runtime: AudioRuntimeTests attach their own
+        Remiris.World.ElementHints.Enabled = false;   // element hints: no cards over the older checks; ElementHintTests turns them on
         Remiris.World.Weather.WorldOn = false;   // v9 weather: older checks keep clear skies in the open world; WeatherTests turns it on
         Remiris.World.ElementLedger.Enabled = false;   // v9: world chemistry saves are off here; ElementLedgerTests turns them on
         PrologueDirector.SpeechLeadIn = false;   // v9 M1: the speech has its own check (tag m1); older Festival checks keep their timing

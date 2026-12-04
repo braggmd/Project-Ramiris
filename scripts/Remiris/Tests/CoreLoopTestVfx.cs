@@ -199,7 +199,7 @@ public partial class CoreLoopTest
         try
         {
             ElementProgress.Load(); Remiris.Systems.GrammarNotebook.Load();
-            bool loaded = Remiris.Systems.GrammarNotebook.Total == 39 && ElementProgress.PowerPageByName.Count == 18 && ElementProgress.MaterialOf["water_volt"] == "mat_water";
+            bool loaded = Remiris.Systems.GrammarNotebook.Total == 45 && ElementProgress.PowerPageByName.Count == 18 && ElementProgress.MaterialOf["water_volt"] == "mat_water";
 
             // the whole pool: three foes in water the player shocks
             ElementWorld.Paint(at + new Vector3(0, 0.02f, 0), new Vector2(10, 10), Surface.Water, outdoors: false);

@@ -47,6 +47,7 @@ public partial class ScenarioRunner : Node
     public override async void _Ready()
     {
         Remiris.Audio.SoundManager.AutoOn = false;
+        Remiris.World.ElementHints.Enabled = false;
         Remiris.World.Weather.WorldOn = false;   // v9 weather: scenarios keep clear skies in the open world
         var args = OS.GetCmdlineUserArgs();
         string one = PendingInGame; _interactive = one != null; PendingInGame = null;
