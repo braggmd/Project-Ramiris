@@ -169,7 +169,7 @@ public partial class CoreLoopTest
             var lv = Blockout.Build(this, "festival", origin, null, spawnFoes: false);
             await Frames(3);
             var c = lv.Course;
-            var houses = c.FindChildren("*House*", "CsgBox3D", true, false).OfType<CsgBox3D>().Where(h => h.UseCollision && h.Size.Y >= 6f).ToList();
+            var houses = c.FindChildren("*House*", "", true, false).OfType<CsgBox3D>().Where(h => h.UseCollision && h.Size.Y >= 6f).ToList();
             string hit = "";
             foreach (var b in c.Beats)
                 foreach (var h in houses)
@@ -179,9 +179,29 @@ public partial class CoreLoopTest
                     if (Mathf.Abs(l.X) < half.X && Mathf.Abs(l.Y) < half.Y && Mathf.Abs(l.Z) < half.Z) hit += $"{b.Data.Id} in {h.Name}; ";
                 }
             bool dressed = !Remiris.Art.ProxyArt.On || c.HousePieces > 0;
-            Check(c.Houses >= 30 && hit == "" && dressed,
+            Check(c.Houses >= 30 && houses.Count >= c.Houses && hit == "" && dressed,
                 "levels (festival streets): houses line the escape's streets and the plaza edge, clear of every beat spot; with the art set on they wear the Ring's kit",
                 $"{c.Houses} houses, {c.HousePieces} pieces, on beats: {(hit == "" ? "none" : hit)}", "levels");
+            lv.QueueFree(); await Frames(2);
+        }
+
+        // v10 art (12/04): Act 1's city rooms wear a kit; walls with a door cut are dressed round the opening
+        if (Remiris.Art.ProxyArt.On)
+        {
+            var lv = Blockout.Build(this, "slice_spaces", origin, null, spawnFoes: false);
+            await Frames(3);
+            var walls = lv.FindChildren("Wall*", "", true, false).OfType<CsgBox3D>().ToList();
+            int dressed = walls.Count(w => w.Layers == 0 && w.GetChildren().Any(c => c.HasMeta(Remiris.Art.ProxyArt.ProxyMeta)));
+            int holed = walls.Count(w => w.GetNodeOrNull("DoorHole") != null && w.Layers == 0);
+            bool doorOpen = walls.Where(w => w.GetNodeOrNull("DoorHole") is CsgBox3D).All(w =>
+            {
+                var h = w.GetNode<CsgBox3D>("DoorHole");
+                return !w.GetChildren().OfType<Node3D>().Where(c => c.HasMeta(Remiris.Art.ProxyArt.ProxyMeta))
+                    .Any(c => Mathf.Abs((w.Size.X >= w.Size.Z ? c.Position.X : c.Position.Z) - (w.Size.X >= w.Size.Z ? h.Position.X : h.Position.Z)) < 0.2f && c.Position.Y > h.Position.Y - h.Size.Y * 0.5f - 0.05f && c.Position.Y < h.Position.Y + h.Size.Y * 0.5f - 0.05f);
+            });
+            Check(dressed >= 20 && holed >= 6 && doorOpen,
+                "levels (Act 1 rooms): the city rooms wear timber walls and brick floors; end walls are dressed round their doors and the doorways stay open",
+                $"{dressed} walls dressed, {holed} with a door, doorways open {doorOpen}", "levels");
             lv.QueueFree(); await Frames(2);
         }
     }

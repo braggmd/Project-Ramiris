@@ -20,7 +20,7 @@ public static class ProxyLevel
         int n = 0;
         var boxes = new List<CsgBox3D>();
         foreach (var c in geo.FindChildren("*", "", true, false))
-            if (c is CsgBox3D b && b.GetParent() is not CsgShape3D && b.GetChildCount() == 0) boxes.Add(b);
+            if (c is CsgBox3D b && b.GetParent() is not CsgShape3D && (b.GetChildCount() == 0 || Hole(b) != null)) boxes.Add(b);
         foreach (var b in boxes)
         {
             var kind = kindOf(b);
@@ -32,7 +32,8 @@ public static class ProxyLevel
             // a flat box of wall stone is a ledge or a slab: floor it
             bool flat = s.Y < 0.5f * Mathf.Min(s.X, s.Z) || s.Y < 1.0f;
             if (kind == "wall" && flat) { id = kit.floor; if (id == null || !ProxyArt.PieceSize.TryGetValue(id, out unit)) continue; }
-            int placed = kind == "wall" && !flat ? Wall(b, id, unit) : Floor(b, id, unit);
+            if (Hole(b) != null && (kind != "wall" || flat)) continue;   // a floor with a cut stays greybox
+            int placed = kind == "wall" && !flat ? (Hole(b) is { } hole ? HoledWall(b, id, unit, hole) : Wall(b, id, unit)) : Floor(b, id, unit);
             if (placed > 0)
             {
                 b.Layers = 0;
@@ -72,6 +73,65 @@ public static class ProxyLevel
                 p.Rotation = alongX ? Vector3.Zero : new Vector3(0f, Mathf.Pi * 0.5f, 0f);
                 p.Scale = new Vector3(w / unit.X, h / unit.Y, thick / unit.Z);
                 n++;
+                // v10 (12/04): the city's facade modules (LU_) have one face; a room wall is seen from both sides, so a
+                // second piece turned round backs onto the first
+                if (id.StartsWith("LU_") && Piece(b, id) is { } back)
+                {
+                    back.Position = p.Position; back.Rotation = p.Rotation + new Vector3(0f, Mathf.Pi, 0f); back.Scale = p.Scale;
+                    n++;
+                }
+            }
+        return n;
+    }
+
+    /// <summary>v10 (12/04): the one subtraction box cut through a wall (a door hole or a window), or null.</summary>
+    static CsgBox3D Hole(CsgBox3D b) =>
+        b.GetChildCount() == 1 && b.GetChild(0) is CsgBox3D h && h.Operation == CsgShape3D.OperationEnum.Subtraction && h.GetChildCount() == 0 && h.Rotation == Vector3.Zero ? h : null;
+
+    /// <summary>v10 (12/04): a wall with a door or window cut: wall pieces on the spans left and right of the hole, full
+    /// height, and over (and under) it, so the opening stays open and the rest is kit wall.</summary>
+    static int HoledWall(CsgBox3D b, string id, Vector3 unit, CsgBox3D hole)
+    {
+        var s = b.Size;
+        bool alongX = s.X >= s.Z;
+        float len = alongX ? s.X : s.Z, thick = alongX ? s.Z : s.X;
+        float hc = alongX ? hole.Position.X : hole.Position.Z, hw = alongX ? hole.Size.X : hole.Size.Z;
+        float u0 = Mathf.Max(-len * 0.5f, hc - hw * 0.5f), u1 = Mathf.Min(len * 0.5f, hc + hw * 0.5f);
+        float y0 = Mathf.Max(-s.Y * 0.5f, hole.Position.Y - hole.Size.Y * 0.5f), y1 = Mathf.Min(s.Y * 0.5f, hole.Position.Y + hole.Size.Y * 0.5f);
+        int n = 0;
+        n += Span(b, id, unit, alongX, thick, -len * 0.5f, u0, -s.Y * 0.5f, s.Y * 0.5f);
+        n += Span(b, id, unit, alongX, thick, u1, len * 0.5f, -s.Y * 0.5f, s.Y * 0.5f);
+        n += Span(b, id, unit, alongX, thick, u0, u1, y1, s.Y * 0.5f);
+        n += Span(b, id, unit, alongX, thick, u0, u1, -s.Y * 0.5f, y0);
+        return n;
+    }
+
+    /// <summary>Wall pieces over one rectangle of a wall's face (u along the wall, y up, both box-local).</summary>
+    static int Span(CsgBox3D b, string id, Vector3 unit, bool alongX, float thick, float u0, float u1, float y0, float y1)
+    {
+        float len = u1 - u0, ht = y1 - y0;
+        if (len < 0.2f || ht < 0.2f) return 0;
+        int nx = Mathf.Max(1, Mathf.RoundToInt(len / unit.X)), ny = Mathf.Max(1, Mathf.RoundToInt(ht / unit.Y));
+        while (nx * ny > MaxTiles) { nx = Mathf.Max(1, nx / 2); ny = Mathf.Max(1, ny / 2); }
+        float w = len / nx, h = ht / ny;
+        int n = 0;
+        for (int i = 0; i < nx; i++)
+            for (int j = 0; j < ny; j++)
+            {
+                var p = Piece(b, id);
+                if (p == null) return n;
+                float u = u0 + (i + 0.5f) * w, y = y0 + j * h;
+                p.Position = alongX ? new Vector3(u, y, 0f) : new Vector3(0f, y, u);
+                p.Rotation = alongX ? Vector3.Zero : new Vector3(0f, Mathf.Pi * 0.5f, 0f);
+                p.Scale = new Vector3(w / unit.X, h / unit.Y, thick / unit.Z);
+                n++;
+                // v10 (12/04): the city's facade modules (LU_) have one face; a room wall is seen from both sides, so a
+                // second piece turned round backs onto the first
+                if (id.StartsWith("LU_") && Piece(b, id) is { } back)
+                {
+                    back.Position = p.Position; back.Rotation = p.Rotation + new Vector3(0f, Mathf.Pi, 0f); back.Scale = p.Scale;
+                    n++;
+                }
             }
         return n;
     }

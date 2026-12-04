@@ -66,7 +66,9 @@ public partial class SliceKit : ActKit
                         Level.Spawns[o.Id] = (at, Mathf.DegToRad(o.Num("yaw", 180f)) + Level.GlobalRotation.Y);
                         break;
                     case "obstacle":
-                        Block("Obstacle_" + o.Id, at, o.Size ?? new Vector3(2, 1, 2), Bark);
+                        var ob = Block("Obstacle_" + o.Id, at, o.Size ?? new Vector3(2, 1, 2), Bark);
+                        if (o.Id == "sl_hall_tables" && DressTables(ob) && Level.Markers.TryGetValue(o.Id, out var mk) && mk.GetNodeOrNull<GeometryInstance3D>("Shape") is { } marker)
+                            marker.Layers = 0;   // v10 art: the relief hall's long tables (and the block-out's marker box goes too)
                         break;
                     case "awaken_stone":
                         StoneAt = at;
@@ -77,6 +79,30 @@ public partial class SliceKit : ActKit
                         break;
                 }
             }
+    }
+
+    /// <summary>v10 art (12/04): the relief hall's table block becomes two of the kit's relief trestles end to end (the
+    /// block keeps its collision).</summary>
+    static bool DressTables(CsgBox3D block)
+    {
+        if (block == null || !Remiris.Art.ProxyArt.Has("pieces/AR_alm_table.glb")) return false;
+        var s = block.Size;
+        bool alongX = s.X >= s.Z;
+        float len = alongX ? s.X : s.Z;
+        int n = Mathf.Max(1, Mathf.RoundToInt(len / 5f));
+        for (int i = 0; i < n; i++)
+        {
+            var t = Remiris.Art.ProxyArt.Make("pieces/AR_alm_table.glb");
+            if (t == null) return false;
+            Remiris.Art.ProxyArt.Mark(t);
+            block.AddChild(t);
+            float u = -len * 0.5f + (i + 0.5f) * len / n;
+            t.Position = (alongX ? new Vector3(u, 0f, 0f) : new Vector3(0f, 0f, u)) + Vector3.Down * s.Y * 0.5f;
+            t.Rotation = alongX ? Vector3.Zero : new Vector3(0f, Mathf.Pi * 0.5f, 0f);
+            Remiris.Art.ProxyProps.SetState(t, "set");
+        }
+        block.Layers = 0; block.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
+        return true;
     }
 
     bool Ready(Spot s) => !s.Done && (s.Need == "" || Dialogue.Session.Met(s.Need)) && (s.When != "night" || IsNight()) && (s.Open == null || s.Open());
