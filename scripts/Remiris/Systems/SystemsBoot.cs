@@ -18,7 +18,6 @@ public partial class SystemsBoot : Node
         Bounties.Install();   // 12/04: the work board's bounties (dawn postings, raid-watch seeds, pay on the fight's end)
         Bounties.Stage = (root, enc, at, p) => Remiris.Story.EncounterStage.Begin(root, enc, at, p as Remiris.Player.PlayerController);   // combat 0034 glue
         Remiris.Story.EncounterStage.WardOf = f => f.WardPower.Length > 0 && Remiris.Shared.Elements.TryParse(f.WardPower, out var pol) ? pol : null;   // combat 0034 glue
-        RoadEvents.Hold = () => Remiris.AI.EncounterDirector.HoldHostiles;   // quests 0022 glue: the director keeps the road quiet
         RoadEvents.Stage = (root, enc, at, p) => Remiris.Story.EncounterStage.Begin(root, enc, at, p as Remiris.Player.PlayerController);   // quests 0022 glue: road fights on the combat stage
         RoadEvents.Scene = (parent, id, at, yaw) => Remiris.Art.ProxyProps.RoadScene(parent, id, at, yaw);   // verge art glue: the road event's scene
         RoadEvents.Look = (scene, word) => { if (scene is Node3D n) Remiris.Art.ProxyProps.SetAll(n, word); };   // verge art glue: doused, burnt, fixed ...
@@ -30,6 +29,8 @@ public partial class SystemsBoot : Node
         CityWorks.Say = (who, line) => (GetTree()?.GetFirstNodeInGroup("player") as Remiris.Player.PlayerController)?.Post((who.Length > 0 ? char.ToUpperInvariant(who[0]) + who[1..] : who) + ": " + line);   // a companion's first-sight bark
         Growth.Dress = (body, id) => { if (string.IsNullOrEmpty(id)) Remiris.Art.ArmourLook.Strip(body); else Remiris.Art.ArmourLook.Wear(body, id); };   // loot art glue (quests 0018)
         ItemArt.Icon = (id, size, grade) => Remiris.UI.UiKit.IconRect("item:" + id, size, grade);   // loot art glue (quests 0018)
+        Remiris.AI.DirectorRoad.Install();   // AI r5: the director seeds bounties from trouble and paces the road (RoadEvents.Hold)
+        Remiris.Levels.RegionKit.FaunaSeen = (c, p) => Fauna.Seen(c, p as Remiris.Player.PlayerController);   // AI sea glue: the director's sky whale tells the quests thread
         GateStage.Stage = (root, gate, at, p) => Remiris.Story.GateFights.Stage(root, gate, at, p as Remiris.Player.PlayerController);   // combat: the gate guards (reckoning or the Back Way forcing fight)
         Remiris.Coop.GuestSaves.Seat2Marks = () => Remiris.Coop.CoopPurse.Marks(1);   // quests 0012 glue: seat 2 purse in saves
         Remiris.Coop.GuestSaves.SetSeat2Marks = m => { if (Remiris.Coop.CoopPurse.Guest != null) Remiris.Coop.CoopPurse.Guest.Marks = m; else Remiris.Coop.CoopPurse.SetLoose(m); };

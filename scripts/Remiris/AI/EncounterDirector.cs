@@ -64,6 +64,7 @@ public static class EncounterDirector
     public static void Tick(SceneTree tree, List<EnemyAI> foes, float d)
     {
         if (!Enabled) { Now = Phase.Calm; return; }
+        DirectorRoad.Frame(foes);   // r5: foes that got away become work at dawn (DirectorRoad.cs)
         float hp = 1f, maxHp = 100f;
         foreach (var a in Remiris.Coop.PlayableRoster.All)
         {
