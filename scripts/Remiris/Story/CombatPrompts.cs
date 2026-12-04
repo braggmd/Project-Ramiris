@@ -21,6 +21,8 @@ public static class CombatPrompts
     static Dictionary<string, string> _text;
     public static int Shown { get; private set; }
     public static string LastId { get; private set; } = "";
+    /// <summary>Clip recorders: no tutorial cards over their own captions (the card is still marked seen).</summary>
+    public static bool Muted;
 
     public static IReadOnlyDictionary<string, string> Text { get { Ensure(); return _text; } }
 
@@ -47,7 +49,7 @@ public static class CombatPrompts
         Ensure();
         if (p == null || Seen(id) || !_text.TryGetValue(id, out var line)) return false;
         StoryFlags.Set("prompt." + id);
-        p.GetNodeOrNull<CombatPromptWatch>("CombatPromptWatch")?.Display(line);
+        if (!Muted) p.GetNodeOrNull<CombatPromptWatch>("CombatPromptWatch")?.Display(line);
         Shown++; LastId = id;
         return true;
     }

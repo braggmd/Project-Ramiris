@@ -17,7 +17,8 @@ public partial class EnemyAI
     public float TellEdgeScaleNow => _feelEdge?.Scale.X ?? 0f;
     OmniLight3D _hurtFlash;
     float _hurtT;
-    bool _feelWired, _tellPlayed;
+    bool _feelWired, _tellPlayed, _bossDriven;
+    int _bossDrivenCheck;
     public int TellsShown { get; private set; }
     public int HurtFlashes { get; private set; }
     /// <summary>Tests: the brightest hurt flash so far.</summary>
@@ -32,7 +33,11 @@ public partial class EnemyAI
     {
         if (!_feelWired) WireFeel();
         bool bossTell = BossTellLeft > 0f && BossTellTotal > 0f;   // playtest r2: a boss's fight move shows on the body's ring too
-        bool tell = State == AiState.Windup || bossTell;   // v9 playtest 12/03: the Hulk shows its tell too (its hit is the worst one to miss)
+        // playtest r3: a boss-driven body (its BossRunner drives BossTell*) can sit in a stale Windup state from
+        // its own brain; only the boss move's tell shows then, so the ordinary "!" ring never covers the Cinder rush's crimson one
+        if (!_bossDriven && --_bossDrivenCheck <= 0) { _bossDrivenCheck = 30; _bossDriven = GetNodeOrNull("BossRunner") != null; }
+        bool bossDriven = _bossDriven && _frozenByDirector;   // mid boss move (between moves its own strikes still show)
+        bool tell = State == AiState.Windup && !bossDriven || bossTell;   // v9 playtest 12/03: the Hulk shows its tell too (its hit is the worst one to miss)
         if (_feelRing != null)
         {
             _feelRing.Visible = tell;

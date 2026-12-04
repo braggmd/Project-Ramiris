@@ -1050,7 +1050,8 @@ public static class Constants
     public const float CameraFollowFreeAngle = 0.6f;     // PROTOTYPE rad: no turn while the foe is within this of the view
     public const float CameraFollowGentleRate = 1.2f;    // PROTOTYPE rad/s
     public const float CameraFollowStrongRate = 3.0f;    // PROTOTYPE rad/s
-    public const float ReduceFlashesScale = 0.3f;        // PROTOTYPE: hurt flashes at this strength with Reduce flashes on
+    public const float ReduceFlashesScale = 0.3f;
+    public const float WardLabelPixel = 0.0011f;          // PROTOTYPE: ward label pixel size at a fixed screen size (about 22 px text at 540p)        // PROTOTYPE: hurt flashes at this strength with Reduce flashes on
     public const float PostureBreakTime = 2.2f;        // PROTOTYPE [GUESS]: s a broken foe reels (open, takes more weapon damage)
     public const float PostureBrokenDamageMult = 1.5f; // PROTOTYPE [GUESS]: weapon damage on a broken foe
     public const float PostureCrushMult = 2.5f;        // PROTOTYPE [GUESS]: a finisher or heavy on a broken foe (ends the break)
@@ -1205,8 +1206,8 @@ public static class Constants
     public const float AssistDropOnStagger = 0.5f;    // PROTOTYPE [GUESS]: a stagger this long counts as a knockdown for toggles
     public const float TellRimOrdinary = 1.10f;       // PROTOTYPE: rim disc scale (thin; was 1.06, too faint over yellow floors in playtest r2)
     public const float TellRimOrdinaryAlpha = 0.95f;  // PROTOTYPE: the ordinary white rim (was 0.6)
-    public const float TellEdgeScale = 1.06f;         // PROTOTYPE: the dark band outside the rim
-    public const float TellEdgeAlpha = 0.75f;         // PROTOTYPE
+    public const float TellEdgeScale = 1.12f;         // PROTOTYPE: the dark band outside the rim (playtest r3: was 1.06, still lost on the yellow pad)
+    public const float TellEdgeAlpha = 0.9f;          // PROTOTYPE (playtest r3: was 0.75)
     public const float TellRimPerilous = 1.14f;       // PROTOTYPE: rim disc scale (thick)
     public const int AchDeflectsInFight = 10;         // achievement.deflect_ten: deflects in one fight without being hit (story text)
     // v9 combat round 6: wildlife tempers and the great beasts (AI/EnemyAIWild.cs, data/bosses/hunt_thunderhoof.json)

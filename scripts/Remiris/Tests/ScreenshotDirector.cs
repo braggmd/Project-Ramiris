@@ -27,6 +27,7 @@ public partial class ScreenshotDirector : Node
         DebugSettings.Reset();
         var args = OS.GetCmdlineUserArgs();
         NoCaptions = System.Array.IndexOf(args, "--no-captions") >= 0;
+        Remiris.Story.CombatPrompts.Muted = System.Array.IndexOf(args, "--prompts") < 0;   // playtest r3: the tutorial cards stay off recorder captions unless asked for
         if (System.Array.IndexOf(args, "--gate-walk") >= 0) { await GateWalkShots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--slice-review") >= 0 || System.Array.IndexOf(args, "--slice-three") >= 0 || System.Array.IndexOf(args, "--slice-two") >= 0) { await SliceReviewShots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--v70") >= 0) { await V70CircleShots(); GetTree().Quit(); return; }

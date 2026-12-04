@@ -62,6 +62,14 @@ public partial class CoreLoopTest
         await Frames(6);
         bool perilTell = wm.Current?.Unblockable == true && wb.PerilTellShown && wb.TellColourNow == CombatAssists.Perilous;
         for (int i = 0; i < 300 && wm.Now != Remiris.Story.BossMoves.Step.Idle; i++) await Frame();
+        // playtest r3: the boss body's own brain can sit in a stale Windup; while a boss move holds it, no ordinary "!" ring shows
+        int staleT0 = wb.TellsShown;
+        wb.Freeze_(true);   // as during a boss move
+        wb.Enter(AiState.Windup);
+        await Frames(4);
+        bool noStale = wb.TellsShown == staleT0;
+        Check(noStale, "labels A boss-driven body shows only its boss move's tell, never a stale ordinary ring while a move holds it",
+            $"tells={wb.TellsShown - staleT0} state={wb.State} frozen={wb.FrozenByDirector} tot={wb.BossTellTotal:0.00} left={wb.BossTellLeft:0.00} now={wm.Now}", "labels");
         var o = EnemyAI.Spawn(_main, "cultist", home + new Vector3(3f, 0f, -5f), 0f);
         await Frames(3);
         o.Freeze_(true);

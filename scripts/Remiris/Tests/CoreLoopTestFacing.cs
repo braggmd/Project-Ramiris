@@ -12,8 +12,11 @@ public partial class CoreLoopTest
     async Task FacingTests()
     {
         ReleaseAll();
+        // full-suite hygiene: an earlier test can leave the player held, staggered, locked or in a forced fight
+        P.Steadied(); P.CutsceneLock = false; P.CombatOverride = null; P.Lock.Release("facing test");
+        P.Movement.SoftStart = true;
         var home = new Vector3(-40f, 0.05f, 60f);
-        await Place(home, 0f, 10);
+        await Place(home, 0f, 20);
         P.FaceCameraNow();
         static float Gap(float a, float b) => Mathf.Abs(Mathf.Wrap(a - b, -Mathf.Pi, Mathf.Pi));
 
@@ -21,12 +24,12 @@ public partial class CoreLoopTest
         Input.ActionPress(InputActions.MoveBack);
         await Frames(10);
         float midTurn = Gap(P.FacingYaw, Mathf.Pi);
-        await Frames(30);
+        for (int i = 0; i < 60 && Gap(P.FacingYaw, Mathf.Pi) >= 0.1f; i++) await Frame();
         Input.ActionRelease(InputActions.MoveBack);
         bool faced = Gap(P.FacingYaw, Mathf.Pi) < 0.1f && Gap(P.Rotation.Y, 0f) < 0.01f;
         bool eased = midTurn > 0.05f;   // the turn takes a few frames, it is not a snap
         Check(faced && eased && !P.FollowLook, "facing Out of combat the model turns smoothly to face where it walks, and the camera heading stays where the player put it",
-            $"facing={P.FacingYaw:0.00} body={P.Rotation.Y:0.00} midTurnGap={midTurn:0.00} follow={P.FollowLook}", "facing");
+            $"facing={P.FacingYaw:0.00} body={P.Rotation.Y:0.00} midTurnGap={midTurn:0.00} follow={P.FollowLook} state={P.Movement.State} stun={P.Stunned} grabbed={P.Grabbed}", "facing");
 
         // ---- standing still the camera orbits freely: the model keeps its world facing
         await Frames(20);

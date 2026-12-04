@@ -109,8 +109,8 @@ public partial class ScreenshotDirector
         var b = Foe("binder", new Vector3(0f, 0f, -1.9f));
         focus = b;
         await Frames(4);
-        caption.Text = "A binder's Bind (a thrown coil) is a grab: no block stops it, and it holds you";
-        await Run(10); await Attack(b, "bind", true, false);
+        caption.Text = "The Binder whines, then dives: a perilous grab. No block stops it: dodge";
+        await Run(10); await Attack(b, "dive", true, false);
         b.QueueFree();
         await Run(10);
 
