@@ -187,7 +187,7 @@ public partial class DistrictLife : Node3D
     {
         float k = Data.Passers(PartName);
         var w = Weather.Active ? Weather.Now : WeatherKind.Clear;
-        string wk = w switch { WeatherKind.Rain => "rain", WeatherKind.Storm => "storm", WeatherKind.Fog => "fog", _ => "" };
+        string wk = w == WeatherKind.Clear ? "" : Weather.Word(w);
         if (wk != "" && CityData.CrowdRules.WeatherDensity.TryGetValue(wk, out var wd)) k *= wd;
         k *= CityCalendar.CrowdMult(DistrictId, act);
         k *= CrowdAlarm.DensityAt(Alarm?.Level ?? 0);

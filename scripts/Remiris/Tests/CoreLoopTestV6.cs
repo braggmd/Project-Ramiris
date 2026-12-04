@@ -89,6 +89,7 @@ public partial class CoreLoopTest
         if (TagOn("chem")) { await WorldChemistryTests(); await ElementAudioTests(); await ElementProgressTests(); await BossArenaTests(); await ElementLedgerTests(); await ElementPerfTests(); await FireRefineTests(); await ElementSenseTests(); }
         if (TagOn("vfx")) { await VfxTests(); await VfxPrewarmTests(); }   // v9 VFX build spec (OPTION)
         if (TagOn("stamp")) await StampTests();
+        if (TagOn("weather")) await WeatherTests();   // v9 weather and day-night (DRAFT)
         await ActorContractTests();
         await Tier1Tests();
         await MoraleTests();

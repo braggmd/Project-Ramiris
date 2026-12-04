@@ -59,7 +59,7 @@ public static class WorldTime
     public static string[] RaidsTonight => WorldState.Get("time.raids_tonight").Split(',', StringSplitOptions.RemoveEmptyEntries);
 
     public static string PartWord(DayPart p) => p switch { DayPart.Dawn => "dawn", DayPart.Day => "day", DayPart.Dusk => "dusk", _ => "night" };
-    public static string WeatherWord(WeatherKind w) => w switch { WeatherKind.Rain => "rain", WeatherKind.Fog => "fog", WeatherKind.Storm => "storm", _ => "clear" };
+    public static string WeatherWord(WeatherKind w) => Weather.Word(w);
     public static string Ending => StoryFlags.All.Where(f => f.StartsWith(Campaign.FlagEnding)).Select(f => f[Campaign.FlagEnding.Length..]).FirstOrDefault() ?? "";
 
     /// <summary>The ecology spawner's view of now; the world fills region, alive, players, near tags and nearby raids.</summary>
@@ -85,8 +85,8 @@ public static class WorldTime
     public static Mood Street(DayPart part, WeatherKind weather, int wanted, bool raidLive)
     {
         float crowd = part switch { DayPart.Night => 0.25f, DayPart.Dawn => 0.5f, DayPart.Dusk => 0.8f, _ => 1f }
-            * weather switch { WeatherKind.Rain => 0.6f, WeatherKind.Fog => 0.8f, WeatherKind.Storm => 0.3f, _ => 1f };
-        string why = wanted > 0 ? "wanted" : weather == WeatherKind.Storm ? "storm" : part == DayPart.Night ? "deep night" : raidLive ? "a raid is on" : "";
+            * weather switch { WeatherKind.Rain => 0.6f, WeatherKind.Fog => 0.8f, WeatherKind.Storm => 0.3f, WeatherKind.Snow => 0.7f, WeatherKind.Blizzard => 0.2f, WeatherKind.Heat => 0.7f, _ => 1f };
+        string why = wanted > 0 ? "wanted" : weather is WeatherKind.Storm or WeatherKind.Blizzard ? WeatherWord(weather) : part == DayPart.Night ? "deep night" : raidLive ? "a raid is on" : "";
         return new Mood(PartWord(part), WeatherWord(weather), crowd, why.Length == 0, why.Length == 0 ? "open" : why);
     }
 

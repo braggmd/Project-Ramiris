@@ -99,6 +99,15 @@ public partial class LevelChemistry : Node
     void World(RegionKit k)
     {
         OpenWorldGround(k);
+        // v9 weather (DRAFT, 12/04): the open world is on the map, so weather follows the climate zones; the clock and
+        // the weather run here (Weather.WorldOn; the test runners turn it off so older checks keep clear skies)
+        Remiris.World.Climate.MapNode = Level;
+        if (Remiris.World.Weather.WorldOn && !Remiris.World.Weather.Active && Level.Player != null)
+        {
+            Remiris.World.Weather.Active = true;
+            Remiris.World.Weather.Lead = Level.Player;
+            Remiris.World.SkyDriver.Attach(Level, Level.Player, drive: true).OwnsWeather = true;
+        }
         // grass fields: the kit draws them as "Grass_<id>" flat blocks; the beach is sand
         foreach (var g in k.FindChildren("Grass_*", "", true, false).OfType<Node3D>())
         {

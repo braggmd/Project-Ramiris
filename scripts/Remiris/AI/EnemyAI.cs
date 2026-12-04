@@ -558,7 +558,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
 
     /// <summary>Campaign boss phases raise this (1 = normal).</summary>
     public float BossSpeed = 1f;
-    float SpeedFactor => BossSpeed * (Raging ? Constants.WardenRageSpeedMult : 1f) * (Host.Has(StatusIds.Chilled) ? 0.7f : 1f) * Host.SlowMultiplier * Remiris.World.Ground.EnemySpeedAt(GlobalPosition);   // v6 mud / Black Ice
+    float SpeedFactor => BossSpeed * (Raging ? Constants.WardenRageSpeedMult : 1f) * (Host.Has(StatusIds.Chilled) ? 0.7f : 1f) * Host.SlowMultiplier * Remiris.World.Ground.EnemySpeedAt(GlobalPosition) * Remiris.World.Weather.FoeSpeed(Def.Id, GlobalPosition);   // v6 mud / Black Ice; v9 weather (Binders in rain and cold)
 
     // ------------------------------------------------------------------ brain
     public override void _PhysicsProcess(double delta)

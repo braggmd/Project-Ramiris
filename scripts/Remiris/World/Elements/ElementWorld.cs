@@ -256,14 +256,15 @@ public static class ElementWorld
     static void Climate()
     {
         if (!ClimateOn) return;   // tests and tools set the grid's climate by hand
-        if (!Weather.Active) { Grid.CatchScale = Grid.DryScale = Grid.IceScale = 1f; Grid.Wind = Vector2.Zero; return; }
-        var now = Weather.Now;
-        (Grid.CatchScale, Grid.DryScale, Grid.IceScale) = ClimateFor(CityClock.Part, now);
-        Grid.Wind = WindAt(CityClock.Day, CityClock.Hour, now);
+        if (!Weather.Active) { Grid.CatchScale = Grid.DryScale = Grid.IceScale = 1f; Grid.Wind = Vector2.Zero; Grid.ColdEverywhere = false; return; }
+        var now = Weather.Now; float k = Weather.Intensity;
+        (Grid.CatchScale, Grid.DryScale, Grid.IceScale) = ClimateFor(CityClock.Part, now, k);
+        Grid.Wind = WindAt(CityClock.Day, CityClock.Hour, now) * (now == WeatherKind.Clear ? 1f : Mathf.Lerp(0.5f, 1f, k));
+        Grid.ColdEverywhere = Remiris.World.Climate.IsSnow(now) && k > 0.2f;   // v9 weather: snow makes every outdoor cell cold country
     }
 
     /// <summary>(catch, dry, ice) for a part of the day and a weather.</summary>
-    public static (float catchScale, float dry, float ice) ClimateFor(DayPart part, WeatherKind w)
+    public static (float catchScale, float dry, float ice) ClimateFor(DayPart part, WeatherKind w, float intensity = 1f)
     {
         var r = part switch
         {
@@ -273,6 +274,11 @@ public static class ElementWorld
             _ => (1f, 1f, 1f),
         };
         if (w == WeatherKind.Fog) { r.Item1 *= 0.8f; r.Item2 *= 0.5f; }
+        // v9 weather (12/04, PROTOTYPE): snow damps fuel and keeps ice; a blizzard more so; heat dries and kindles
+        float k = Mathf.Clamp(intensity, 0f, 1f);
+        if (w == WeatherKind.Snow) { r.Item1 *= Mathf.Lerp(1f, 0.6f, k); r.Item2 *= Mathf.Lerp(1f, 0.4f, k); r.Item3 *= Mathf.Lerp(1f, 1.5f, k); }
+        if (w == WeatherKind.Blizzard) { r.Item1 *= Mathf.Lerp(1f, 0.45f, k); r.Item2 *= Mathf.Lerp(1f, 0.25f, k); r.Item3 *= Mathf.Lerp(1f, 2f, k); }
+        if (w == WeatherKind.Heat) { r.Item1 *= Mathf.Lerp(1f, 1.4f, k); r.Item2 *= Mathf.Lerp(1f, 1.6f, k); r.Item3 *= Mathf.Lerp(1f, 0.6f, k); }
         return r;
     }
 
@@ -283,7 +289,7 @@ public static class ElementWorld
         uint h = (uint)(day * 4099 + block * 92821 + 777);
         h ^= h >> 13; h *= 0x5bd1e995; h ^= h >> 15;
         float ang = h % 360 * Mathf.Pi / 180f;
-        float strength = w switch { WeatherKind.Storm => 1f, WeatherKind.Rain => 0.5f, WeatherKind.Fog => 0.1f, _ => 0.3f };
+        float strength = w switch { WeatherKind.Storm or WeatherKind.Blizzard => 1f, WeatherKind.Rain => 0.5f, WeatherKind.Snow => 0.35f, WeatherKind.Heat => 0.45f, WeatherKind.Fog => 0.1f, _ => 0.3f };
         return new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * strength;
     }
 

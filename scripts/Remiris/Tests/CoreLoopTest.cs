@@ -47,6 +47,7 @@ public partial class CoreLoopTest : Node
     public override async void _Ready()
     {
         DebugSettings.Reset();
+        Remiris.World.Weather.WorldOn = false;   // v9 weather: older checks keep clear skies in the open world; WeatherTests turns it on
         Remiris.World.ElementLedger.Enabled = false;   // v9: world chemistry saves are off here; ElementLedgerTests turns them on
         PrologueDirector.SpeechLeadIn = false;   // v9 M1: the speech has its own check (tag m1); older Festival checks keep their timing
         Remiris.Shared.FeatureFlags.OverloadSeal = true;   // v6: the seal ships OFF; the legacy v5.x checks exercise it ON (V6 checks it OFF)

@@ -61,7 +61,7 @@ public sealed class Perception
         var to = at - eye;
         dist = to.Length();
         // v5.6 light & shadow: a kid outside every lit area (or in a shadow pool) is seen from half as far
-        LastRangeMult = (StealthTuning.DarknessAffectsSight && LightLevelAt(t.Body.GlobalPosition) < 0.5f ? StealthTuning.DarknessSightRangeMult : 1f) * t.Visibility * Remiris.World.Weather.SightMult;
+        LastRangeMult = (StealthTuning.DarknessAffectsSight && LightLevelAt(t.Body.GlobalPosition) < 0.5f ? StealthTuning.DarknessSightRangeMult : 1f) * t.Visibility * Remiris.World.Weather.SightMultAt(t.Body.GlobalPosition);   // v9 weather: weather and night outdoors
         // (a hide spot is a shadow pool: a kid who just crawled in reads as "hidden", not "dark", so a Thrall that saw it remembers the spot)
         if (dist > def.SightRange * LastRangeMult) { Blocked = t.Hidden && dist <= def.SightRange ? "hidden" : t.Visibility < 1f ? "prone" : LastRangeMult < 1f ? "dark" : "range"; return false; }
         var flatTo = new Vector3(to.X, 0, to.Z); var flatF = new Vector3(fwd.X, 0, fwd.Z);
@@ -95,7 +95,7 @@ public sealed class Perception
         }
         else SawHideAge += d;
         if (SawHide != null && (SawHideAge > StealthTuning.SawHideMemory || !t.Hidden || HideSpot.At(t.Body.GlobalPosition) != SawHide)) SawHide = null;
-        Hears = t != null && !Sees && t.NoiseRadius > 0f && dist <= t.NoiseRadius * def.HearingMult;
+        Hears = t != null && !Sees && t.NoiseRadius > 0f && dist <= t.NoiseRadius * def.HearingMult * Remiris.World.Weather.HearMultAt(t.Body.GlobalPosition);   // v9 weather: rain and wind hide footsteps
         if (Sees)
         {
             LastSightMult = Mathf.Lerp(StealthTuning.DarknessSightMult, 1f, Mathf.Clamp(LightLevelAt(t.SensePoint), 0f, 1f));   // = 1.0 (hook)

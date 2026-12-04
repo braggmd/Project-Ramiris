@@ -68,7 +68,7 @@ public sealed class ElementGrid
     static int LevelOf(float y) => Mathf.FloorToInt(y / LevelHeight);
     static int Cx(float x) => Mathf.FloorToInt(x / ElementTuning.Cell);
 
-    public void Clear() { TimeStopped = false; _held.Clear(); _sleepQ.Clear(); _rainSleep.Clear(); _now = 0; _wasRaining = false; _cells.Clear(); _active.Clear(); _regions.Clear(); _acc = 0f; Dirty = true; BurningCount = 0; CatchScale = DryScale = IceScale = 1f; Wind = Vector2.Zero; ColdAt = null; }
+    public void Clear() { TimeStopped = false; _held.Clear(); _sleepQ.Clear(); _rainSleep.Clear(); _now = 0; _wasRaining = false; _cells.Clear(); _active.Clear(); _regions.Clear(); _acc = 0f; Dirty = true; BurningCount = 0; CatchScale = DryScale = IceScale = 1f; Wind = Vector2.Zero; ColdAt = null; ColdEverywhere = false; }
 
     /// <summary>A painted area too big to store cell by cell (open-world fields and lakes): its cells are made the first
     /// time anything touches them. Later regions win over earlier ones where they overlap.</summary>
@@ -85,7 +85,9 @@ public sealed class ElementGrid
     public Vector2 Wind;
     /// <summary>Cold country (snowy foothills): ice lasts longer and fuel is slow to catch. Null = nowhere.</summary>
     public Func<float, float, bool> ColdAt;
-    bool Cold(ElementCell c) => ColdAt != null && ColdAt(c.Center.X, c.Center.Z);
+    /// <summary>v9 weather: snow or a blizzard makes all outdoor ground cold country.</summary>
+    public bool ColdEverywhere;
+    bool Cold(ElementCell c) => ColdEverywhere && c.Outdoors || ColdAt != null && ColdAt(c.Center.X, c.Center.Z);
 
     public void PaintRegion(Rect2 xz, float top, Surface s, bool outdoors = true) => _regions.Add((xz.Abs(), top, s, outdoors));
 

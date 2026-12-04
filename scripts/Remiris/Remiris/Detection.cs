@@ -52,6 +52,7 @@ public static class WeatherHooks
     public static void RequestSkyStrike(Vector3 at, float charge)
     {
         SkyStrikeRequests++;
+        Remiris.World.Weather.RaiseLightning(at);   // v9 weather: the AI director and the sky hear every strike
         if (SkyStrike != null) SkyStrike(at, charge);
         else GD.Print($"[WeatherHooks] sky strike requested at {at} (charge {charge:0.00}) - no weather system yet");
     }

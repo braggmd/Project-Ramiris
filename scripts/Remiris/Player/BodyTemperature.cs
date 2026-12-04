@@ -17,6 +17,8 @@ public partial class BodyTemperature : Node
     public float Value { get; private set; } = Constants.BodyTempNeutral;
     public TemperatureZone Zone { get; private set; }
     public bool Cold => Value <= Constants.BodyTempColdAt;
+    /// <summary>v9 weather: the open air (snow, cold country, heat) is moving the temperature right now.</summary>
+    public bool Outside { get; private set; }
     public bool Hot => Value >= Constants.BodyTempHotAt;
     public float SpeedMult => Cold ? Constants.ColdSlowMult : 1f;
     public bool Warming { get; private set; }
@@ -40,6 +42,9 @@ public partial class BodyTemperature : Node
         foreach (var z in TemperatureZone.All) if (z.IsInsideTree() && z.Contains(_body.GlobalPosition)) { Zone = z; break; }
         float target = Zone?.Target ?? Constants.BodyTempNeutral;
         float rate = Zone != null ? Constants.BodyTempZoneRate : Constants.BodyTempDriftRate;
+        // v9 weather: out of any zone, snow, cold country and heat pull slowly (a blizzard faster)
+        if (Zone == null && Remiris.World.Weather.BodyPull(_body.GlobalPosition) is (float wt, float wr)) { target = wt; rate = wr; }
+        Outside = Zone == null && target != Constants.BodyTempNeutral;
         Value = Mathf.MoveToward(Value, target, rate * d);
         if (FrostMist.Containing(_body.GlobalPosition) != null)
             Value = Mathf.MoveToward(Value, Constants.BodyTempMin, Constants.BodyTempZoneRate * d);

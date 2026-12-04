@@ -53,13 +53,7 @@ public partial class EventDealer : Node
         if (TryDeal() == null) SinceDeal = NextGap - 5f;   // look again in a few seconds
     }
 
-    public static string WeatherName => (Weather.Active ? Weather.Now : WeatherKind.Clear) switch
-    {
-        WeatherKind.Rain => "rain",
-        WeatherKind.Storm => "storm",
-        WeatherKind.Fog => "fog",
-        _ => "clear",
-    };
+    public static string WeatherName => Weather.Word(Weather.Active ? Weather.Now : WeatherKind.Clear);
 
     /// <summary>Why an event cannot be dealt here and now, or null when it can.</summary>
     public string Refuse(CityData.StreetEvent e, string place, int act)
