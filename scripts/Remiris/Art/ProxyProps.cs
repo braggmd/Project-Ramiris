@@ -30,13 +30,70 @@ public static class ProxyProps
         ("w_light", "AZ_lighthouse"), ("w_reef_rocks", "AZ_reef_arch"), ("waystone_azure", "AZ_waystone"), ("koi", "AZ_koi_buoy"), ("skiff", "AZ_skiff"),
         ("coral_head", "AZ_coral_head"), ("dive_platform", "AZ_dive_platform"), ("wreck", "AZ_wreck"), ("net_rack", "AZ_net_rack"), ("cargo", "AZ_cargo"),
         ("reef_break", "AZ_reef_break"), ("dumper_boat", "AZ_dumper_boat"), ("sludge_boat", "AZ_dumper_boat"), ("drowned_hull", "AZ_drowned_hull"), ("trench", "AZ_trench_ledge"), ("windwatch", "AZ_windwatch_post"),
+        // the Verge (12/04): trade posts outside the wall, the Rabbit Folk warren, the Cult on the roads
+        ("toll_bar", "VG_toll_bar"), ("trade_post", "VG_trade_post"), ("traderstall", "VG_trade_post"), ("burrow", "VG_rf_burrow"), ("prisoner_cart", "VG_prisoner_cart"),
+        ("cult_banner", "VG_cult_banner"), ("roadblock", "VG_cult_roadblock"), ("hay_wagon", "VG_hay_wagon"), ("milestone", "VG_milestone"),
     };
 
     /// <summary>Whole coast places (pieces/AZ_*.glb, sea at +Z): a world site or village id -> its assembled place.</summary>
     public static readonly Dictionary<string, string> Places = new()
     {
         ["w_saltmouth"] = "AZ_saltmouth", ["reefborn_village"] = "AZ_reefborn_village", ["cliff_cove"] = "AZ_cliff_cove", ["drowned_fleet"] = "AZ_drowned_fleet",
+        // the Verge (12/04): road along X, +Z the near verge
+        ["verge_trade_post"] = "VG_verge_trade_post", ["rabbit_warren"] = "VG_rabbit_warren", ["warren"] = "VG_rabbit_warren", ["farm_settlement"] = "VG_farm_settlement",
+        ["refugee_camp"] = "VG_refugee_camp",
     };
+
+    /// <summary>The quests thread's roadside events (data/world/road_events.json) -> the scene set down where the event starts
+    /// (pieces/VG_*.glb). Events with no scene (migrations in the open, fog, the Warden's hunt) are left out.</summary>
+    public static readonly Dictionary<string, string> RoadScenes = new()
+    {
+        ["caravan_hollowhorns"] = "VG_caravan_ambush", ["caravan_tithe"] = "VG_cult_checkpoint", ["caravan_thrall_night"] = "VG_caravan_camp", ["caravan_towpath"] = "VG_towpath",
+        ["caravan_axle"] = "VG_cart_axle", ["migration_rimebacks"] = "VG_herders_camp", ["migration_bear_wake"] = "VG_woodcutters", ["cult_patrol"] = "VG_patrol_gear",
+        ["cult_prisoners"] = "VG_prisoner_cart", ["cult_heralds"] = "VG_herald_bell", ["storm_fire"] = "VG_storm_hay", ["dry_grassfire"] = "VG_drovers_camp",
+        ["flooded_ford"] = "VG_ford_crossing", ["fog_lost"] = "VG_milestone", ["snow_stranded"] = "VG_sledge_over", ["refugees_hunted"] = "VG_refugee_column",
+    };
+
+    /// <summary>Sets a road event's scene down under <paramref name="parent"/> at <paramref name="at"/> (global; the road runs along
+    /// the scene's X, so turn it with <paramref name="yawDeg"/> to the road). Look only, no collision. Null when the event has no scene
+    /// or the proxy set is off. A burning event (storm_fire, dry_grassfire) starts with its wagons alight; call
+    /// <c>SetAll(scene, "doused")</c> or <c>"burnt"</c> as it ends.</summary>
+    public static Node3D RoadScene(Node parent, string eventId, Vector3 at, float yawDeg = 0f)
+    {
+        if (parent == null || !RoadScenes.TryGetValue(eventId ?? "", out var id) || !ProxyArt.On || !ProxyArt.Has($"pieces/{id}.glb")) return null;
+        var p = ProxyArt.Make($"pieces/{id}.glb");
+        if (p == null) return null;
+        p.Name = "RoadScene_" + eventId; ProxyArt.Mark(p); parent.AddChild(p); Rest(p);
+        p.GlobalPosition = at; p.RotationDegrees = new Vector3(0f, yawDeg, 0f);
+        if (eventId == "storm_fire") SetAll(p, "burning");
+        if (eventId == "flooded_ford") SetAll(p, "flooding");
+        return p;
+    }
+
+    /// <summary>Calls <see cref="SetState"/> on every piece in an assembled place or scene (its direct children). Returns how many.</summary>
+    public static int SetAll(Node3D place, string state)
+    {
+        if (place == null) return 0;
+        var root = place.GetChildCount() == 1 && place.GetChild(0) is Node3D only && only.GetChildCount() > 0 ? only : place;
+        int n = 0;
+        foreach (var c in root.GetChildren()) if (c is Node3D x && SetState(x, state)) n++;
+        return n;
+    }
+
+    /// <summary>A raid-cycle settlement's look (settle.&lt;id&gt;.state): thriving, watched, safe and growing stand whole; raided burns
+    /// every other house and smoulders the rest; burned leaves charred shells and ash; rebuilding puts scaffold on the shells.</summary>
+    public static void SettleLook(Node3D place, string state)
+    {
+        if (place == null) return;
+        var root = place.GetChildCount() == 1 && place.GetChild(0) is Node3D only && only.GetChildCount() > 0 ? only : place;
+        int i = 0;
+        foreach (var c in root.GetChildren())
+        {
+            if (c is not Node3D x) continue;
+            string w = state switch { "raided" => i++ % 2 == 0 ? "burning" : "smouldering", "burned" => "burnt", "rebuilding" => "rebuilding", _ => "idle" };
+            SetState(x, w);
+        }
+    }
 
     /// <summary>Places a coast place under <paramref name="parent"/> (at its origin; the caller sets the site centre and the
     /// turn so +Z faces the sea). Returns it, or null when the id has no place or the proxy set is off.</summary>
@@ -77,7 +134,9 @@ public static class ProxyProps
         // boss arenas (art 12/04): alternate phase states
         "overturned", "found", "lifted", "torn", "broken", "loosed", "cleansed", "smashed", "run", "surge", "dim", "floodline", "rising", "open", "rubble",
         // story's arena props (12/04)
-        "swung", "kicked", "drain", "flood", "pulled", "cut", "grey", "cancel", "dropped", "slick" };
+        "swung", "kicked", "drain", "flood", "pulled", "cut", "grey", "cancel", "dropped", "slick",
+        // the Verge (12/04)
+        "fire", "raised", "fixed", "grown", "scaffold" };
 
     /// <summary>Boss id -> assembled arena piece (pieces/AR_*.glb, about 32 x 32 m, boss at the centre, the way in at -Z).</summary>
     public static readonly Dictionary<string, string> Arenas = new()
@@ -230,11 +289,11 @@ public static class ProxyProps
         foreach (var a in Alt) if (!(dawnLit && a is "lit" or "dark")) Show(a, false);
         if (dawnLit) { Show("lit", s is "lit" or "idle"); Show("dark", s == "dark"); }
         bool gone = s is "burnt" or "ash" or "charred" or "gone";
-        foreach (var main in new[] { "roots", "column", "web", "cloth", "bale", "moss", "wick", "crate", "strand_a", "strand_b" }) Show(main, !gone && s != "collapsed");
+        foreach (var main in new[] { "roots", "column", "web", "cloth", "bale", "moss", "wick", "crate", "strand_a", "strand_b", "whole" }) Show(main, !gone && s != "collapsed" && s != "rebuilding");
         switch (s)
         {
             case "unlit" or "dead" or "dormant": Show("flame", false); break;
-            case "lit" or "relit" or "burning": Show("flame", true); if (N("sigil") != null) Show("sigil", true); break;
+            case "lit" or "relit" or "burning": Show("flame", true); if (s == "burning") { Show("fire", true); Show("smoke", true); } if (N("sigil") != null) Show("sigil", true); break;
             case "doused": Show("flame", false); Show("smoke", true); break;
             case "smouldering": Show("smoke", true); break;
             case "burnt" or "ash" or "charred" or "gone": Show("flame", false); Show("ash", true); Show("charred", true); Show("burnt", true); break;
@@ -247,14 +306,14 @@ public static class ProxyProps
             case "cracked" or "dropped": Show("crack", true); Show("dropped", true); break;
             case "built": Show("heap", false); Show("stair", true); break;
             case "open" or "opening": Show("leaf", false); Show("swung", true); if (N("closed") == null) Show("open", true); if (s == "opening") Show("glow", true); break;
-            case "shut" or "idle": Show("leaf", true); Show("heap", true); Show("set", true); Show("figure", true); Show("coil", true); Show("chain", true); Show("bar", true); foreach (var m in new[] { "stand", "lever", "line", "sludge", "stack", "held", "membrane", "tower" }) Show(m, true); break;
+            case "shut" or "idle": Show("whole", true); Show("bare", true); Show("leaf", true); Show("heap", true); Show("set", true); Show("figure", true); Show("coil", true); Show("chain", true); Show("bar", true); foreach (var m in new[] { "stand", "lever", "line", "sludge", "stack", "held", "membrane", "tower" }) Show(m, true); break;
             // boss arenas (art 12/04)
             case "found": Show("found", true); Show("book", false); break;
-            case "freed": Show("figure", false); Show("coil", false); break;
+            case "freed": Show("figure", false); Show("coil", false); Show("chain", false); if (N("chain") != null) { Show("leaf", false); Show("open", true); } break;
             case "overturned": Show("set", false); Show("overturned", true); break;
             case "lifted": Show("lifted", true); break;
             case "torn": Show("cloth", false); Show("torn", true); break;
-            case "unbarred" or "released": Show("bar", false); Show("leaf", false); break;
+            case "unbarred" or "released" or "raised": Show("bar", false); Show("leaf", false); Show("raised", true); break;
             case "loosed": Show("chain", false); Show("loosed", true); break;
             case "cleansed": Show("sludge", false); Show("cleansed", true); break;
             case "smashed": Show("rack", false); Show("smashed", true); break;
@@ -289,6 +348,10 @@ public static class ProxyProps
             case "socket_lit" or "set" or "held_down": Show("glow", true); break;
             case "parted": Show("membrane", false); Show("open", true); break;
             case "dimmed": Show("dim", true); break;
+            // the Verge (12/04)
+            case "rebuilding": Show("burnt", true); Show("scaffold", true); break;
+            case "fixed" or "mended": Show("set", false); Show("fixed", true); break;
+            case "grown" or "gifted": Show("bare", false); Show("grown", true); break;
         }
         return true;
     }

@@ -3664,7 +3664,7 @@
    "file": "anim/captain_ysgar_anims.glb",
    "rig": "foes/captain_ysgar.glb",
    "tris": 1962,
-   "bytes": 238772,
+   "bytes": 245604,
    "materials": [
     "toon_ys_fur",
     "toon_ys_iron_dk",
@@ -3884,6 +3884,31 @@
      ],
      "loop": false,
      "note": "\"Tell your King a wolf fell standing.\" Down on one knee, never further; holds out a strip of cloth (warden.ysgar.worthy). Holds on the last frame."
+    },
+    {
+     "clip": "EN_captain_ysgar_hook",
+     "family": "captain_ysgar",
+     "model": "captain_ysgar",
+     "state": "hook",
+     "seconds": 1.5,
+     "frames": 90,
+     "fps": 60,
+     "events": [
+      [
+       "hook_wind",
+       0.2
+      ],
+      [
+       "hook_sweep",
+       0.62
+      ],
+      [
+       "hook_pull",
+       1.05
+      ]
+     ],
+     "loop": false,
+     "note": "The crook sweep: draws the crook-halberd back low, sweeps it at the ankles (hit on hook_sweep) and hauls it back in (a caught player is pulled in on hook_pull)."
     }
    ]
   },
