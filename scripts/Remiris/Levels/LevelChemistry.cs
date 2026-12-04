@@ -135,6 +135,7 @@ public partial class LevelChemistry : Node
         foreach (var s in k.FindChildren("Stockade_*", "", true, false).OfType<Node3D>()) { Add(s, StructMat.Timber, owned: false); }
         OpenWorld(k);
         Lucendra(k);
+        Remiris.World.WorldBatcher.Attach(Level);   // v9 draw-call pass: merge the static scenery per chunk, HLOD per district (--no-batch turns it off)
     }
 
     void Pyre(PyreKit k)

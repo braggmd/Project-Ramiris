@@ -40,7 +40,9 @@ public partial class PlaytestLog : Node
     {
         if (FrameBench.Wanted()) AddChild(new FrameBench { Name = "FrameBench" });
         if (WorstCaseBench.Wanted()) AddChild(new WorstCaseBench { Name = "WorstCaseBench" });   // v9 perf pass: -- --level=world --bench-worst
-        PerfOverlay.Ensure(this);   // v9 perf pass: F12 (or -- --perf-overlay) shows frame, GPU, draw-call, memory and per-system costs
+        if (DrawCensus.Wanted()) AddChild(new DrawCensus { Name = "DrawCensus" });   // v9 draw-call pass: what the scene draws
+        PerfOverlay.Ensure(this);
+        Remiris.World.ShadowLod.Ensure(this);   // v9 draw-call pass: far foes cast one simple shadow (--no-shadow-lod)   // v9 perf pass: F12 (or -- --perf-overlay) shows frame, GPU, draw-call, memory and per-system costs
     }
 
     static bool Wanted()

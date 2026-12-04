@@ -39,7 +39,7 @@ public partial class WorstCaseBench : Node
     {
         public int I;
         public double FrameMs, ProcessMs, PhysicsMs, GpuA, CpuA, GpuB, CpuB, VideoMb, GcMs, SystemsMs;
-        public long DrawA, DrawB, Objects;
+        public long DrawA, DrawB, Objects, DrawsTotal;
         public int Burning;
     }
 
@@ -157,6 +157,7 @@ public partial class WorstCaseBench : Node
                 DrawA = RenderingServer.ViewportGetRenderInfo(rootRid, RenderingServer.ViewportRenderInfoType.Visible, RenderingServer.ViewportRenderInfo.DrawCallsInFrame),
                 VideoMb = Performance.GetMonitor(Performance.Monitor.RenderVideoMemUsed) / 1048576.0,
                 Objects = (long)Performance.GetMonitor(Performance.Monitor.RenderTotalObjectsInFrame),
+                DrawsTotal = (long)Performance.GetMonitor(Performance.Monitor.RenderTotalDrawCallsInFrame),   // all views and passes; the per-view counters can stall on the compatibility renderer
                 GcMs = (gcNow - gcAt).TotalMilliseconds, SystemsMs = sysMs, Burning = ElementWorld.Grid.BurningCount,
             };
             gcAt = gcNow;
@@ -186,7 +187,7 @@ public partial class WorstCaseBench : Node
         var frame = _rows.Select(r => r.FrameMs).OrderBy(x => x).ToList();
         var gpu = _rows.Select(r => r.GpuA + r.GpuB).OrderBy(x => x).ToList();
         var cpuMain = _rows.Select(r => r.ProcessMs).OrderBy(x => x).ToList();
-        var draws = _rows.Select(r => (double)(r.DrawA + r.DrawB)).OrderBy(x => x).ToList();
+        var draws = _rows.Select(r => (double)r.DrawsTotal).OrderBy(x => x).ToList();
         int n = Math.Max(1, _rows.Count);
         double fps = _rows.Count / Math.Max(0.001, _rows.Sum(r => r.FrameMs) / 1000.0);
         double over = _rows.Count(r => r.FrameMs > targetMs) * 100.0 / n;
@@ -207,7 +208,8 @@ public partial class WorstCaseBench : Node
             ["frames_over_target_pct"] = Math.Round(over, 1),
             ["gpu_ms_p50"] = Math.Round(Pct(gpu, 0.5), 2), ["gpu_ms_p95"] = Math.Round(Pct(gpu, 0.95), 2),
             ["main_process_ms_p50"] = Math.Round(Pct(cpuMain, 0.5), 2), ["main_process_ms_p95"] = Math.Round(Pct(cpuMain, 0.95), 2),
-            ["draw_calls_p50"] = Pct(draws, 0.5), ["draw_calls_p95"] = Pct(draws, 0.95),
+            ["draw_calls_p50"] = Pct(draws, 0.5), ["draw_calls_p95"] = Pct(draws, 0.95), ["draw_calls_per_view_p50"] = Pct(draws, 0.5) / (split ? 2 : 1),
+            ["draw_budget_per_view"] = target == "deck" ? 400 : 600,
             ["video_mb_max"] = _rows.Count == 0 ? 0 : Math.Round(_rows.Max(r => r.VideoMb), 0),
             ["gc_pause_ms_total"] = Math.Round(_rows.Sum(r => r.GcMs), 2), ["gc_pause_ms_max"] = _rows.Count == 0 ? 0 : Math.Round(_rows.Max(r => r.GcMs), 2),
             ["systems_ms_total"] = Math.Round(sysTotal, 3), ["systems_budget_ms"] = 5.0,
@@ -218,9 +220,9 @@ public partial class WorstCaseBench : Node
         d["systems_ms"] = sd;
         ResultPath = $"{dir}/worst_{stamp}.json";
         using (var f = FileAccess.Open(ResultPath, FileAccess.ModeFlags.Write)) f?.StoreString(Json.Stringify(d, "  "));
-        var csv = new StringBuilder("i,frame_ms,process_ms,physics_ms,gpu_a_ms,cpu_a_ms,draws_a,gpu_b_ms,cpu_b_ms,draws_b,objects,video_mb,gc_ms,systems_ms,burning\n");
+        var csv = new StringBuilder("i,frame_ms,process_ms,physics_ms,gpu_a_ms,cpu_a_ms,draws_a,gpu_b_ms,cpu_b_ms,draws_b,draws_total,objects,video_mb,gc_ms,systems_ms,burning\n");
         foreach (var r in _rows)
-            csv.Append(string.Join(",", r.I, F(r.FrameMs), F(r.ProcessMs), F(r.PhysicsMs), F(r.GpuA), F(r.CpuA), r.DrawA, F(r.GpuB), F(r.CpuB), r.DrawB, r.Objects, F(r.VideoMb), F(r.GcMs), F(r.SystemsMs), r.Burning)).Append('\n');
+            csv.Append(string.Join(",", r.I, F(r.FrameMs), F(r.ProcessMs), F(r.PhysicsMs), F(r.GpuA), F(r.CpuA), r.DrawA, F(r.GpuB), F(r.CpuB), r.DrawB, r.DrawsTotal, r.Objects, F(r.VideoMb), F(r.GcMs), F(r.SystemsMs), r.Burning)).Append('\n');
         using (var f = FileAccess.Open($"{dir}/worst_{stamp}_frames.csv", FileAccess.ModeFlags.Write)) f?.StoreString(csv.ToString());
         GD.Print($"[bench-worst] {verdict} on {target} ({targetMs:0.0} ms): {fps:0} fps, frame p50 {Pct(frame, 0.5):0.0} / p95 {Pct(frame, 0.95):0.0} ms, gpu p50 {Pct(gpu, 0.5):0.0} ms, draws p50 {Pct(draws, 0.5):0}, systems {sysTotal:0.00} ms, split={split}, foes {alive}/{Pack.Length}");
         GD.Print($"[bench-worst] wrote {ProjectSettings.GlobalizePath(ResultPath)}");

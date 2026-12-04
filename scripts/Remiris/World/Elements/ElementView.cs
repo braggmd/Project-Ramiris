@@ -152,6 +152,7 @@ public partial class ElementView : Node3D
         if (mm.InstanceCount != cap) mm.InstanceCount = cap;
         if (n > 0 || mm.VisibleInstanceCount != 0) mm.Buffer = b;
         mm.VisibleInstanceCount = n;
+        mi.Visible = n > 0;   // an empty layer is not drawn at all (no draw call, no shadow pass)
     }
 
     /// <summary>How many instances a layer shows (the buffer is padded; tests and overlays read this).</summary>
@@ -164,7 +165,7 @@ public partial class ElementView : Node3D
     readonly List<Vector3> _lSteamAt = new(), _lLiveWater = new(), _lLiveMetal = new();
 
 
-    // v9 perf pass (12/04): the ground's static look is drawn per 32-cell chunk, each with its own four layers, and only
+    // v9 perf pass (12/04): the ground's static look is drawn per 64-cell square (see DrawKey), each with its own four layers, and only
     // the chunks the grid marked as changed are redrawn, a few thousand cells a frame at most. A burning field used to
     // rebuild every cell of the whole field (23 ms for 160 x 160 m) each time one cell turned to ash.
     sealed class ChunkLook { public MultiMeshInstance3D Tufts, Ash, Mud, Ice; }
@@ -191,10 +192,10 @@ public partial class ElementView : Node3D
         if (g.DirtyAll)
         {
             g.DirtyAll = false;
-            foreach (var k in g.Chunks) Queue(k);
+            foreach (var k in g.Chunks) Queue(DrawKey(k));
             foreach (var k in _chunks.Keys) Queue(k);   // chunks with no cells left are taken down
         }
-        foreach (var k in g.DirtyChunks) Queue(k);
+        foreach (var k in g.DirtyChunks) Queue(DrawKey(k));
         g.DirtyChunks.Clear();
         int cellsDone = 0;
         while (_todo.Count > 0 && (cellsDone == 0 || cellsDone < StaticCellsPerFrame))
@@ -205,9 +206,22 @@ public partial class ElementView : Node3D
         if (_todo.Count > 0) g.Dirty = true;   // the rest next frame
     }
 
+    /// <summary>The ground is drawn in 64-cell squares (2 x 2 of the grid's 32-cell chunks): a quarter of the draw calls,
+    /// and still only the squares the grid marked as changed are redrawn.</summary>
+    public static long DrawKey(long gridChunk)
+    {
+        int cx = (int)(gridChunk >> 32), cz = (int)(uint)gridChunk;
+        return ((long)(cx >> 1) << 32) ^ (uint)(cz >> 1);
+    }
+    static long DrawKeyOf(ElementCell c) => DrawKey(ElementGrid.ChunkKey(c.X, c.Z));
+    readonly List<ElementCell> _drawCells = new();
+
     int DrawChunk(ElementGrid g, long chunk)
     {
-        var cells = g.CellsInChunk(chunk);
+        var cells = _drawCells; cells.Clear();
+        int dx0 = (int)(chunk >> 32) * 2, dz0 = (int)(uint)chunk * 2;
+        for (int a = 0; a < 2; a++) for (int b = 0; b < 2; b++)
+            cells.AddRange(g.CellsInChunk(((long)(dx0 + a) << 32) ^ (uint)(dz0 + b)));
         var tufts = _lTufts; tufts.Clear();
         var ash = _lAsh; ash.Clear();
         var mud = _lMud; mud.Clear();
@@ -256,7 +270,7 @@ public partial class ElementView : Node3D
             }
         }
         _dropIce.Clear();
-        foreach (var k in _iceShapes.Keys) if (ElementGrid.ChunkKey(k.X, k.Z) == chunk && !keepIce.Contains(k)) _dropIce.Add(k);
+        foreach (var k in _iceShapes.Keys) if (DrawKeyOf(k) == chunk && !keepIce.Contains(k)) _dropIce.Add(k);
         foreach (var c in _dropIce) { _iceShapes[c].QueueFree(); _iceShapes.Remove(c); }
         if (cells.Count == 0 || tufts.Count + ash.Count + mud.Count + ice.Count == 0)
         {

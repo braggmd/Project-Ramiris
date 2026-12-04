@@ -97,11 +97,12 @@ public partial class StatusHost : Node
         body.AddChild(_label);
         _aura = PolarityFx.Light(Colors.White, 0f, 3f);
         _aura.Position = new Vector3(0, LabelHeight * 0.5f, 0);
+        _aura.Visible = false;
         body.AddChild(_aura);
         _fire = PolarityFx.Particles(PolarityVisuals.Status(StatusIds.Burn), 40, 0.9f, 1.5f, Vector3.Up * 2f, 0.35f, false, 0f, 0.22f, 25f);
         _sparks = PolarityFx.Particles(PolarityVisuals.Status(StatusIds.Charged), 24, 0.35f, 3f, Vector3.Zero, 0.4f, false, 0f, 0.08f);
         _steam = PolarityFx.Particles(PolarityVisuals.Status(StatusIds.Steam), 30, 1.2f, 1f, Vector3.Up * 1.5f, 0.4f, false, 0f, 0.3f, 30f);
-        foreach (var p in new[] { _fire, _sparks, _steam }) { p.Emitting = false; p.Position = new Vector3(0, LabelHeight * 0.4f, 0); body.AddChild(p); }
+        foreach (var p in new[] { _fire, _sparks, _steam }) { p.Emitting = false; p.Visible = false; p.Position = new Vector3(0, LabelHeight * 0.4f, 0); body.AddChild(p); }
 
         _overlayMat = PolarityFx.Glow(Colors.White, 1.5f, 0.35f);
         _rimMat = PolarityFx.Glow(PolarityVisuals.SealGold, 1.2f, PolarityVisuals.ShroudRim.A);
@@ -358,11 +359,12 @@ public partial class StatusHost : Node
             _aura.LightEnergy = !PolarityVisuals.GlowingStates.Contains(dom) ? 0f : dom == StatusIds.Burn ? 3f : 1.5f;
         }
         else _aura.LightEnergy = 0f;
-        _fire.Emitting = Has(StatusIds.Burn) || Has(StatusIds.Smolder);
+        Emit(_fire, Has(StatusIds.Burn) || Has(StatusIds.Smolder));
         _fire.AmountRatio = Has(StatusIds.Burn) ? 1f : 0.3f;
-        _sparks.Emitting = Has(StatusIds.Charged) || Has(StatusIds.Stunned);
+        Emit(_sparks, Has(StatusIds.Charged) || Has(StatusIds.Stunned));
         _sparks.AmountRatio = Has(StatusIds.Stunned) ? 1f : 0.6f;
-        _steam.Emitting = Has(StatusIds.Steam);
+        Emit(_steam, Has(StatusIds.Steam));
+        _aura.Visible = _aura.LightEnergy > 0f;   // v9 draw-call pass: a dark light still costs every lit piece a pass on the compatibility renderer
 
         // Surface tint (art sheet v2: "tint the surface, not the object"): the highest-priority state colors a shell.
         string overlay = ids.Count > 0 ? Dominant(ids) : null;
@@ -381,6 +383,20 @@ public partial class StatusHost : Node
         foreach (var r in _rims) r.Visible = overlay == StatusIds.Shrouded;
         foreach (var o in _overlays) o.Visible = overlay != null;
     }
+
+    /// <summary>v9 draw-call pass: an idle emitter is hidden (each one is a draw call even with nothing alive), and shown
+    /// again before it emits; a stopped one stays up for its particles' lifetime so they fade out as before.</summary>
+    void Emit(GpuParticles3D p, bool on)
+    {
+        if (p == null) return;
+        if (on) { p.Visible = true; p.Emitting = true; return; }
+        if (!p.Emitting) { if (p.Visible && !_hiding.Contains(p)) p.Visible = false; return; }
+        p.Emitting = false;
+        if (!IsInsideTree()) { p.Visible = false; return; }
+        _hiding.Add(p);
+        GetTree().CreateTimer(p.Lifetime + 0.1).Timeout += () => { _hiding.Remove(p); if (IsInstanceValid(p) && !p.Emitting) p.Visible = false; };
+    }
+    readonly HashSet<GpuParticles3D> _hiding = new();
 
     static readonly string[] Priority =
     {

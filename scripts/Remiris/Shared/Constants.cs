@@ -1071,6 +1071,11 @@ public static class Constants
     public const int SpellWetShift = 18;               // PROTOTYPE [GUESS]. A wet spell leans every weather roll this far toward wet (of 100).
     public const int SpellDryShift = 25;               // PROTOTYPE [GUESS]. A dry spell leans it this far toward clear.
     public const float SpellDryCatch = 1.25f;          // PROTOTYPE [GUESS]. Fuel catches this much faster in a dry spell.
+    public const int ShadowLodFull = 3;                // PROTOTYPE. v9 draw-call pass: this many foes nearest a player cast their full shadow.
+    public const float ShadowSmallPart = 0.3f;        // PROTOTYPE. Body pieces smaller than this (m) cast no shadow.
+    public const float SmallPartRange = 25f;          // PROTOTYPE. A foe's small pieces are drawn only this close to the camera.
+    public const float ShadowLodRange = 30f;          // PROTOTYPE. ...and only within this many metres; the rest cast one capsule shadow.
+    public const float WorldSunShadowDistance = 90f;   // PROTOTYPE. v9 draw-call pass: open-world sun shadows reach 90 m in two cascades.
     public const float WhiteoutIntensity = 0.9f;       // PROTOTYPE [GUESS]. A blizzard this strong is a whiteout.
     public const float WhiteoutSight = 0.25f;          // PROTOTYPE [GUESS]. Foes' sight share in a whiteout.
     public const float SurgeSlow = 0.75f;              // PROTOTYPE [GUESS]. Foes wade the storm surge at this speed.
