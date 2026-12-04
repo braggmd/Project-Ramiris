@@ -253,11 +253,17 @@ public partial class EncounterStage : Node
         }
     }
 
+    /// <summary>A gate's guards (GateFights): a win or a spare sets gate.&lt;GateId&gt;.forced.</summary>
+    public string GateId = "";
+    /// <summary>Stage the fight without reporting it as its encounter (the Back Way forcing a gate uses the reckoning's guards).</summary>
+    public bool Quiet;
+
     void End(string outcome)
     {
         if (Ended) return;
         Outcome = outcome;
-        if (!(outcome != "lost" && Encounters.Over(Id))) Encounters.Report(Id, outcome);
+        if (!Quiet && !(outcome != "lost" && Encounters.Over(Id))) Encounters.Report(Id, outcome);
+        if (outcome != "lost" && GateId.Length > 0) StoryFlags.Set($"gate.{GateId}.forced");
         if (outcome != "lost") Talk("after");
         OnEnded?.Invoke(this, outcome);
     }

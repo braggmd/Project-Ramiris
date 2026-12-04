@@ -174,6 +174,25 @@ public partial class CoreLoopTest
             $"errs={errs2.Count} none={none} run4={run4} run6={run6} keeperWard={kw} missing={string.Join(",", remixKinds)}", "stage");
         await Frames(2);
 
+        // ---- the gate guards: the Back Way's forcing fight (quiet) and the reckoning (reported) both set gate.<x>.forced
+        WorldState.Set("gate.flame", "refused"); StoryFlags.ClearPrefix("gate.flame.");
+        st = GateFights.Stage(_main, "flame", home + new Vector3(0f, 0f, -4f), P);
+        await Frames(3); Hold();
+        bool backQuiet = st != null && st.Quiet;
+        for (int i = 0; i < 6 && st != null && !st.Ended; i++) { Kill(st.Spawned); await Frames(3); }
+        bool backForced = GateFights.Forced("flame") && !Encounters.Won(GateFights.EncounterOf("flame"));
+        await Done();
+        bool noAgain = GateFights.Stage(_main, "flame", home, P) == null;
+        WorldState.Set("gate.flame", "hostile"); StoryFlags.ClearPrefix("gate.flame.");
+        st = GateFights.Stage(_main, "flame", home + new Vector3(0f, 0f, -4f), P);
+        await Frames(3); Hold();
+        for (int i = 0; i < 6 && st != null && !st.Ended; i++) { Kill(st.Spawned); await Frames(3); }
+        bool reck = st != null && !st.Quiet && GateFights.Forced("flame") && Encounters.Won(GateFights.EncounterOf("flame")) && !GateFights.ReckoningDue("flame");
+        await Done();
+        WorldState.Set("gate.flame", ""); StoryFlags.ClearPrefix("gate.flame.");
+        Check(backQuiet && backForced && noAgain && reck, "stage Gate guards: forcing a refused gate or winning the reckoning (cue ws.gate.<x>=hostile) sets gate.<x>.forced",
+            $"backQuiet={backQuiet} backForced={backForced} noAgain={noAgain} reckoning={reck}", "stage");
+
         Encounters.All.Remove("enc_test_ward"); Encounters.All.Remove("enc_test_mix"); Encounters.All.Remove("enc_test_duel");
         StoryFlags.ClearPrefix("warden.test_cap.");
         Encounters.Reset();
