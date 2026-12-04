@@ -25,7 +25,7 @@ public partial class CoreLoopTest
 
     async Task AiPerfTests()
     {
-        if (OS.GetCmdlineUserArgs().Contains("--pocket")) { await StuckPocketTest(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--pocket")) { await StuckPocketTest(); await NavPocketTest(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--crowd")) { await CrowdCostTest(); return; }
         ReleaseAll();
         ElementWorld.Reset();
@@ -77,6 +77,7 @@ public partial class CoreLoopTest
             await Frames(3);
         }
         await StuckPocketTest();
+        await NavPocketTest();
         await CrowdCostTest();
     }
 
@@ -117,6 +118,54 @@ public partial class CoreLoopTest
             }
             Check(outOf && EnemyAI.StuckEscalations > e0, "aiperf a foe chasing into a dead-end pocket gives up its failing sidesteps, backs away and round, and gets out",
                 $"at={e.GlobalPosition - home} state={e.State} out={outOf} after={frames / 60f:0.0}s sidesteps={e.StuckRecoveries - s0} escalations={EnemyAI.StuckEscalations - e0}", "aiperf");
+        }
+        finally
+        {
+            foreach (var n in made) if (IsInstanceValid(n)) n.QueueFree();
+            await Frames(3);
+        }
+    }
+
+    /// <summary>The same dead-end pocket with a navigation mesh baked over it: the foe walks the path round the wall
+    /// to the player instead of pushing into the pocket at all.</summary>
+    async Task NavPocketTest()
+    {
+        ReleaseAll();
+        var home = new Vector3(-80f, 0.05f, 140f);
+        await Place(home + new Vector3(0f, 0f, -8f), 0f, 10);
+        P.DebugIFrames(900f);
+        var made = new List<Node>();
+        var geo = new Node3D { Name = "NavTestGeometry" }; _main.AddChild(geo); made.Add(geo);
+        void Box(Vector3 at, Vector3 size)
+        {
+            var b = new StaticBody3D();
+            b.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = size } });
+            geo.AddChild(b); b.GlobalPosition = at;
+        }
+        try
+        {
+            Box(new Vector3(home.X, -0.5f, home.Z), new Vector3(40f, 1f, 40f));
+            Box(home + new Vector3(0f, 1.5f, -2f), new Vector3(6f, 3f, 0.6f));
+            Box(home + new Vector3(-1.6f, 1.5f, 1f), new Vector3(0.5f, 3f, 6f));
+            Box(home + new Vector3(1.6f, 1.5f, 1f), new Vector3(0.5f, 3f, 6f));
+            var region = AiNav.Bake(geo, geo);
+            await Frames(3);
+            bool ready = AiNav.Ready(_main.GetWorld3D());
+            var e = EnemyAI.Spawn(_main, "cultist", home + new Vector3(0f, 0f, 0.5f), Mathf.Pi);
+            made.Add(e);
+            await Frames(3);
+            int s0 = e.StuckRecoveries;
+            e.Target = P; e.Sense.Awareness = 1f; e.Sense.LastKnown = P.GlobalPosition; e.Sense.HasLastKnown = true; e.Enter(AiState.Chase);
+            bool reached = false; int frames = 0;
+            for (; frames < 600 && !reached; frames++)
+            {
+                P.Health.SetCurrent(P.Health.MaxHealth);
+                e.Sense.LastKnown = P.GlobalPosition; e.Sense.Awareness = 1f;
+                await Frame();
+                reached = e.GlobalPosition.DistanceTo(P.GlobalPosition) < 3f;
+            }
+            Check(ready && reached && e.NavRepaths > 0, "aiperf with a navigation mesh baked, a foe in a dead-end pocket walks the path round the wall to the player",
+                $"ready={ready} reached={reached} after={frames / 60f:0.0}s repaths={e.NavRepaths} sidesteps={e.StuckRecoveries - s0} at={e.GlobalPosition - home}", "aiperf");
         }
         finally
         {

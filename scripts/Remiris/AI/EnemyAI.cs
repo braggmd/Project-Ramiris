@@ -1074,6 +1074,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
             if (Flat(_outGoal - GlobalPosition).Length() < 1f) _outT = 0f;
             else p = _outGoal;
         }
+        else if (AiNav.Ready(GetWorld3D())) p = NavCorner(p, dt);   // r10: walk the baked mesh's path when there is one
         var to = Flat(p - GlobalPosition);
         if (to.LengthSquared() < 0.04f) return;
         _stuckT += dt; _sinceStuck += dt;
@@ -1142,6 +1143,22 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
     }
 
     PhysicsRayQueryParameters3D _feel; CollisionObject3D _feelFor;
+
+    // ---- v9 AI r10: navigation mesh paths (AiNav)
+    Vector3[] _navPath = System.Array.Empty<Vector3>(); int _navI; Vector3 _navGoal; float _navT;
+    public int NavRepaths { get; private set; }
+    Vector3 NavCorner(Vector3 goal, float dt)
+    {
+        if ((_navT -= dt) <= 0f || Flat(goal - _navGoal).Length() > 1.5f || _navI >= _navPath.Length)
+        {
+            _navT = AiNav.Repath; _navGoal = goal;
+            _navPath = AiNav.PathOf(GetWorld3D(), GlobalPosition, goal); _navI = 1; NavRepaths++;
+        }
+        while (_navI < _navPath.Length - 1 && Flat(_navPath[_navI] - GlobalPosition).Length() < AiNav.CornerReach) _navI++;
+        if (_navPath.Length < 2 || _navI >= _navPath.Length) return goal;
+        // the last corner is the mesh's nearest point to the goal: go for the goal itself from there
+        return _navI == _navPath.Length - 1 ? goal : _navPath[_navI] with { Y = GlobalPosition.Y };
+    }
     static readonly float[] FeelerAngles = { 35f, 70f, 110f, -35f, -70f, -110f };
     Vector3 Free(PhysicsDirectSpaceState3D space, Vector3 dv)
     {
