@@ -147,6 +147,7 @@ public partial class CoreLoopTest
         if (TagOn("regionart")) RegionArtTests();   // v9 art thread: climate dress and ground weather
         if (TagOn("labart")) await LabArtTests();   // v9 art: labyrinth interior pieces and prop states (art thread 12/04)
         if (TagOn("arenaart")) await ArenaArtTests();   // v9 art: boss arenas and phase states (art thread 12/04)
+        if (TagOn("captainart")) await CaptainArtTests();   // v9 art: the Warden captains and their duel arenas (art thread 12/04)
         FeatureFlags.OverloadSeal = true; Remiris.Skills.Skills.Reset(); SaveFlags.Reset(); Ground.Reset(); WeatherHooks.Reset();
     }
 

@@ -24,7 +24,7 @@ public partial class ProxyFoe : Node3D
     public static ProxyFoe Dress(EnemyAI e)
     {
         if (e == null || !ProxyArt.On || ProxyArt.FoeLook(e.Def.Id, e.Tag) is not { } look) return null;
-        string file = look.file;
+        string file = CaptainFile(e) ?? look.file;   // a named captain wears its own body on the Warden clips
         var model = CombatAnim.LoadModel(file);
         if (model == null) return null;
         if (e.Tag == "yard" && Reskin(model, "cast/yard_knight.glb", "knights_sword")) file = "cast/yard_knight.glb";
@@ -42,6 +42,43 @@ public partial class ProxyFoe : Node3D
         if (b.weapon != null && model.FindChild("RightHandGrip", true, false) is Node3D grip && ProxyArt.Make($"weapons/{b.weapon}.glb") is Node3D w)
             grip.AddChild(ProxyArt.Mark(w));   // the boss clips were posed with the blade along the grip's +Y
         return Put(e, model, $"anim/{b.file}_anims.glb", boss: true);
+    }
+
+    /// <summary>The three Warden captains (art 12/04): their anim files hold the six EN_warden_* clips under the Warden names, so the
+    /// Warden driver plays them unchanged, plus duel moves EN_captain_&lt;id&gt;_&lt;move&gt; (<see cref="PlayCaptain"/>).</summary>
+    public static readonly string[] Captains = { "ysgar", "hessa", "korrund" };
+
+    /// <summary>The captain's anim file for a named Warden (WardenId ysgar / hessa / korrund), or null.</summary>
+    public static string CaptainFile(EnemyAI e)
+    {
+        if (e == null || System.Array.IndexOf(Captains, e.WardenId ?? "") < 0) return null;
+        var f = $"captain_{e.WardenId}_anims.glb";
+        return ProxyArt.Has($"anim/{f}") ? f : null;
+    }
+
+    /// <summary>Re-dresses a Warden once its WardenId names a captain (the id is set after the spawn has dressed it as a plain
+    /// Warden). Call it right after setting WardenId. Null when the foe is not a captain or the swap is off.</summary>
+    public static ProxyFoe DressCaptain(EnemyAI e)
+    {
+        if (!ProxyArt.On || CaptainFile(e) is not { } file) return null;
+        if (e.GetNodeOrNull<ProxyFoe>(ProxyArt.LookName) is { } had && had.File == file) return had;
+        var model = CombatAnim.LoadModel(file);
+        if (model == null) return null;
+        foreach (var n in e.GetChildren())   // retire the plain Warden body and its driver
+            if (n is ProxyFoe || n is CombatAnimDriver) { e.RemoveChild(n); n.QueueFree(); }
+        return Put(e, model, file);
+    }
+
+    /// <summary>Plays a captain's duel move on its body: challenge, spare (the one mercy), last_stand, and Hessa's horn / drop_horn,
+    /// Korrund's brace. Returns false when the foe is not a dressed captain or has no such clip.</summary>
+    public static bool PlayCaptain(EnemyAI e, string move)
+    {
+        if (e?.GetNodeOrNull<ProxyFoe>(ProxyArt.LookName) is not { } p || !p.File.StartsWith("captain_")) return false;
+        var ap = CombatAnim.FindPlayer(p.Model);
+        var clip = $"EN_captain_{e.WardenId}_{move}";
+        if (ap == null || !ap.HasAnimation(clip)) return false;
+        ap.Play(clip);
+        return true;
     }
 
     static ProxyFoe Put(EnemyAI e, Node3D model, string file, bool boss = false)

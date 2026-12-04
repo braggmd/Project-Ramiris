@@ -3659,6 +3659,730 @@
      "note": "Receiving the player finisher: a jolt on impact, then down to the knees. No gore; the light-line flash is VFX."
     }
    ]
+  },
+  "captain_ysgar": {
+   "file": "anim/captain_ysgar_anims.glb",
+   "rig": "foes/captain_ysgar.glb",
+   "tris": 1962,
+   "bytes": 238772,
+   "materials": [
+    "toon_ys_fur",
+    "toon_ys_iron_dk",
+    "toon_warden_trim",
+    "toon_warden_cloth",
+    "toon_horn",
+    "toon_honour_cord",
+    "toon_honour_cloth_a",
+    "toon_honour_cloth_b",
+    "toon_honour_cloth_c",
+    "toon_honour_cloth_d",
+    "toon_goo",
+    "toon_ys_iron",
+    "toon_frost_tag",
+    "toon_ys_scar",
+    "toon_eye_dull",
+    "toon_warden_crest",
+    "toon_warden_eye",
+    "toon_ys_muzzle",
+    "toon_strings",
+    "toon_sinew",
+    "toon_halberd_wood",
+    "toon_steel",
+    "toon_dark"
+   ],
+   "name": "Ysgar, the First Fang",
+   "note": "Old grey wolf in scarred pale plate, one ear torn away, grey muzzle; crook-halberd wrapped in honour cloths (one per worthy foe); a belt of knotted honour cords. Holds the six EN_warden_* clips (drop-in for cult_warden_anims.glb) plus its duel clips.",
+   "clips": [
+    {
+     "clip": "EN_warden_idle",
+     "family": "warden",
+     "model": "captain_ysgar",
+     "state": "idle",
+     "seconds": 1.4,
+     "frames": 84,
+     "fps": 60,
+     "events": [],
+     "loop": true,
+     "note": "Breathing loop. Puppets hang forward with the head lolled."
+    },
+    {
+     "clip": "EN_warden_windup",
+     "family": "warden",
+     "model": "captain_ysgar",
+     "state": "windup",
+     "seconds": 1.472,
+     "frames": 88,
+     "fps": 60,
+     "events": [
+      [
+       "glint_start",
+       0.5
+      ],
+      [
+       "tell_ordinary",
+       0
+      ],
+      [
+       "hit",
+       0.6
+      ],
+      [
+       "recover",
+       0.672
+      ]
+     ],
+     "loop": false,
+     "note": "Idle to the windup pose over 0.49 s, the swing through (0.18 s), recover (0.80 s). Glint on the weapon socket for the last 6 frames of the windup."
+    },
+    {
+     "clip": "EN_warden_perilous",
+     "family": "warden",
+     "model": "captain_ysgar",
+     "state": "perilous",
+     "seconds": 1.73,
+     "frames": 104,
+     "fps": 60,
+     "events": [
+      [
+       "glint_start",
+       0.758
+      ],
+      [
+       "tell_perilous",
+       0
+      ],
+      [
+       "hit",
+       0.858
+      ],
+      [
+       "recover",
+       0.93
+      ]
+     ],
+     "loop": false,
+     "note": "Idle to the perilous pose over 0.75 s, the swing through (0.18 s), recover (0.80 s). Glint on the weapon socket for the last 6 frames of the windup."
+    },
+    {
+     "clip": "EN_warden_strike",
+     "family": "warden",
+     "model": "captain_ysgar",
+     "state": "strike",
+     "seconds": 0.98,
+     "frames": 59,
+     "fps": 60,
+     "events": [
+      [
+       "hit",
+       0.108
+      ]
+     ],
+     "loop": false,
+     "note": "From a held windup straight into the swing; use after a delayed windup."
+    },
+    {
+     "clip": "EN_warden_broken",
+     "family": "warden",
+     "model": "captain_ysgar",
+     "state": "broken",
+     "seconds": 2.2,
+     "frames": 132,
+     "fps": 60,
+     "events": [
+      [
+       "broken_open",
+       0.2
+      ],
+      [
+       "broken_close",
+       2.2
+      ]
+     ],
+     "loop": false,
+     "note": "Broken posture: 2.2 s finisher window, weapon arm low. Puppets drop like cut strings."
+    },
+    {
+     "clip": "EN_warden_finisher",
+     "family": "warden",
+     "model": "captain_ysgar",
+     "state": "finisher",
+     "seconds": 1.4,
+     "frames": 84,
+     "fps": 60,
+     "events": [
+      [
+       "impact",
+       0.18
+      ],
+      [
+       "collapsed",
+       0.5
+      ]
+     ],
+     "loop": false,
+     "note": "Receiving the player finisher: a jolt on impact, then down to the knees. No gore; the light-line flash is VFX."
+    },
+    {
+     "clip": "EN_captain_ysgar_challenge",
+     "family": "captain_ysgar",
+     "model": "captain_ysgar",
+     "state": "challenge",
+     "seconds": 2.3,
+     "frames": 138,
+     "fps": 60,
+     "events": [
+      [
+       "challenge_called",
+       0.45
+      ],
+      [
+       "pack_stand_off",
+       0.9
+      ]
+     ],
+     "loop": false,
+     "note": "Levels the weapon at the player and calls the challenge. The pack stands off on pack_stand_off."
+    },
+    {
+     "clip": "EN_captain_ysgar_spare",
+     "family": "captain_ysgar",
+     "model": "captain_ysgar",
+     "state": "spare",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "events": [
+      [
+       "mercy",
+       0.5
+      ],
+      [
+       "turn_away",
+       2.4
+      ]
+     ],
+     "loop": false,
+     "note": "The Law's one mercy: weapon lowered over the beaten player, head bowed, then it turns away."
+    },
+    {
+     "clip": "EN_captain_ysgar_last_stand",
+     "family": "captain_ysgar",
+     "model": "captain_ysgar",
+     "state": "last_stand",
+     "seconds": 4.0,
+     "frames": 240,
+     "fps": 60,
+     "events": [
+      [
+       "knee_down",
+       0.6
+      ],
+      [
+       "cloth_out",
+       1.4
+      ]
+     ],
+     "loop": false,
+     "note": "\"Tell your King a wolf fell standing.\" Down on one knee, never further; holds out a strip of cloth (warden.ysgar.worthy). Holds on the last frame."
+    }
+   ]
+  },
+  "captain_hessa": {
+   "file": "anim/captain_hessa_anims.glb",
+   "rig": "foes/captain_hessa.glb",
+   "tris": 1802,
+   "bytes": 235240,
+   "materials": [
+    "toon_he_fur",
+    "toon_he_iron_dk",
+    "toon_warden_trim",
+    "toon_warden_cloth",
+    "toon_horn",
+    "toon_guard_tabard",
+    "toon_guard_tabard_dk",
+    "toon_goo",
+    "toon_he_iron",
+    "toon_frost_tag",
+    "toon_he_goo",
+    "toon_harness",
+    "toon_honour_cord",
+    "toon_eye_dull",
+    "toon_warden_eye",
+    "toon_strings",
+    "toon_sinew",
+    "toon_halberd_wood",
+    "toon_steel"
+   ],
+   "name": "Hessa, the Widow",
+   "note": "Lean black she-wolf in goo-dulled plate with shaved pauldrons; a Herald's bone horn at the hip; torn Guardsmen tabards as trophies; honour cords braided from tabard strips; a long curved war-glaive. Holds the six EN_warden_* clips (drop-in for cult_warden_anims.glb) plus its duel clips.",
+   "clips": [
+    {
+     "clip": "EN_warden_idle",
+     "family": "warden",
+     "model": "captain_hessa",
+     "state": "idle",
+     "seconds": 1.4,
+     "frames": 84,
+     "fps": 60,
+     "events": [],
+     "loop": true,
+     "note": "Breathing loop. Puppets hang forward with the head lolled."
+    },
+    {
+     "clip": "EN_warden_windup",
+     "family": "warden",
+     "model": "captain_hessa",
+     "state": "windup",
+     "seconds": 1.472,
+     "frames": 88,
+     "fps": 60,
+     "events": [
+      [
+       "glint_start",
+       0.5
+      ],
+      [
+       "tell_ordinary",
+       0
+      ],
+      [
+       "hit",
+       0.6
+      ],
+      [
+       "recover",
+       0.672
+      ]
+     ],
+     "loop": false,
+     "note": "Idle to the windup pose over 0.49 s, the swing through (0.18 s), recover (0.80 s). Glint on the weapon socket for the last 6 frames of the windup."
+    },
+    {
+     "clip": "EN_warden_perilous",
+     "family": "warden",
+     "model": "captain_hessa",
+     "state": "perilous",
+     "seconds": 1.73,
+     "frames": 104,
+     "fps": 60,
+     "events": [
+      [
+       "glint_start",
+       0.758
+      ],
+      [
+       "tell_perilous",
+       0
+      ],
+      [
+       "hit",
+       0.858
+      ],
+      [
+       "recover",
+       0.93
+      ]
+     ],
+     "loop": false,
+     "note": "Idle to the perilous pose over 0.75 s, the swing through (0.18 s), recover (0.80 s). Glint on the weapon socket for the last 6 frames of the windup."
+    },
+    {
+     "clip": "EN_warden_strike",
+     "family": "warden",
+     "model": "captain_hessa",
+     "state": "strike",
+     "seconds": 0.98,
+     "frames": 59,
+     "fps": 60,
+     "events": [
+      [
+       "hit",
+       0.108
+      ]
+     ],
+     "loop": false,
+     "note": "From a held windup straight into the swing; use after a delayed windup."
+    },
+    {
+     "clip": "EN_warden_broken",
+     "family": "warden",
+     "model": "captain_hessa",
+     "state": "broken",
+     "seconds": 2.2,
+     "frames": 132,
+     "fps": 60,
+     "events": [
+      [
+       "broken_open",
+       0.2
+      ],
+      [
+       "broken_close",
+       2.2
+      ]
+     ],
+     "loop": false,
+     "note": "Broken posture: 2.2 s finisher window, weapon arm low. Puppets drop like cut strings."
+    },
+    {
+     "clip": "EN_warden_finisher",
+     "family": "warden",
+     "model": "captain_hessa",
+     "state": "finisher",
+     "seconds": 1.4,
+     "frames": 84,
+     "fps": 60,
+     "events": [
+      [
+       "impact",
+       0.18
+      ],
+      [
+       "collapsed",
+       0.5
+      ]
+     ],
+     "loop": false,
+     "note": "Receiving the player finisher: a jolt on impact, then down to the knees. No gore; the light-line flash is VFX."
+    },
+    {
+     "clip": "EN_captain_hessa_challenge",
+     "family": "captain_hessa",
+     "model": "captain_hessa",
+     "state": "challenge",
+     "seconds": 2.3,
+     "frames": 138,
+     "fps": 60,
+     "events": [
+      [
+       "challenge_called",
+       0.45
+      ],
+      [
+       "pack_stand_off",
+       0.9
+      ]
+     ],
+     "loop": false,
+     "note": "Levels the weapon at the player and calls the challenge. The pack stands off on pack_stand_off."
+    },
+    {
+     "clip": "EN_captain_hessa_spare",
+     "family": "captain_hessa",
+     "model": "captain_hessa",
+     "state": "spare",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "events": [
+      [
+       "mercy",
+       0.5
+      ],
+      [
+       "turn_away",
+       2.4
+      ]
+     ],
+     "loop": false,
+     "note": "The Law's one mercy: weapon lowered over the beaten player, head bowed, then it turns away."
+    },
+    {
+     "clip": "EN_captain_hessa_horn",
+     "family": "captain_hessa",
+     "model": "captain_hessa",
+     "state": "horn",
+     "seconds": 2.0,
+     "frames": 120,
+     "fps": 60,
+     "events": [
+      [
+       "horn_up",
+       0.4
+      ],
+      [
+       "horn_call",
+       0.55
+      ]
+     ],
+     "loop": false,
+     "note": "Blows the Herald's horn: a pack wave comes on horn_call."
+    },
+    {
+     "clip": "EN_captain_hessa_drop_horn",
+     "family": "captain_hessa",
+     "model": "captain_hessa",
+     "state": "drop_horn",
+     "seconds": 1.2,
+     "frames": 72,
+     "fps": 60,
+     "events": [
+      [
+       "horn_dropped",
+       0.3
+      ]
+     ],
+     "loop": false,
+     "note": "Drops the horn and fights alone (her last duel's final wave)."
+    },
+    {
+     "clip": "EN_captain_hessa_last_stand",
+     "family": "captain_hessa",
+     "model": "captain_hessa",
+     "state": "last_stand",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "events": [
+      [
+       "knee_down",
+       0.5
+      ]
+     ],
+     "loop": false,
+     "note": "\"As I said. Your kind.\" Sinks but holds her head up. Holds on the last frame."
+    }
+   ]
+  },
+  "captain_korrund": {
+   "file": "anim/captain_korrund_anims.glb",
+   "rig": "foes/captain_korrund.glb",
+   "tris": 2168,
+   "bytes": 254164,
+   "materials": [
+    "toon_ko_fur",
+    "toon_ko_iron_dk",
+    "toon_warden_trim",
+    "toon_warden_cloth",
+    "toon_horn",
+    "toon_goo",
+    "toon_ko_iron",
+    "toon_frost_tag",
+    "toon_rivet",
+    "toon_eye_dull",
+    "toon_warden_crest",
+    "toon_warden_eye",
+    "toon_strings",
+    "toon_sinew",
+    "toon_honour_cord",
+    "toon_honour_cloth_b",
+    "toon_chain",
+    "toon_halberd_wood",
+    "toon_steel"
+   ],
+   "name": "Korrund, the Wall",
+   "note": "Broad grey-brown Paviser in heavy riveted plate; a riveted tower shield with honour cords knotted through its rim; a broad war-pick; two Hulk chains. Holds the six EN_warden_* clips (drop-in for cult_warden_anims.glb) plus its duel clips.",
+   "clips": [
+    {
+     "clip": "EN_warden_idle",
+     "family": "warden",
+     "model": "captain_korrund",
+     "state": "idle",
+     "seconds": 1.4,
+     "frames": 84,
+     "fps": 60,
+     "events": [],
+     "loop": true,
+     "note": "Breathing loop. Puppets hang forward with the head lolled."
+    },
+    {
+     "clip": "EN_warden_windup",
+     "family": "warden",
+     "model": "captain_korrund",
+     "state": "windup",
+     "seconds": 1.472,
+     "frames": 88,
+     "fps": 60,
+     "events": [
+      [
+       "glint_start",
+       0.5
+      ],
+      [
+       "tell_ordinary",
+       0
+      ],
+      [
+       "hit",
+       0.6
+      ],
+      [
+       "recover",
+       0.672
+      ]
+     ],
+     "loop": false,
+     "note": "Idle to the windup pose over 0.49 s, the swing through (0.18 s), recover (0.80 s). Glint on the weapon socket for the last 6 frames of the windup."
+    },
+    {
+     "clip": "EN_warden_perilous",
+     "family": "warden",
+     "model": "captain_korrund",
+     "state": "perilous",
+     "seconds": 1.73,
+     "frames": 104,
+     "fps": 60,
+     "events": [
+      [
+       "glint_start",
+       0.758
+      ],
+      [
+       "tell_perilous",
+       0
+      ],
+      [
+       "hit",
+       0.858
+      ],
+      [
+       "recover",
+       0.93
+      ]
+     ],
+     "loop": false,
+     "note": "Idle to the perilous pose over 0.75 s, the swing through (0.18 s), recover (0.80 s). Glint on the weapon socket for the last 6 frames of the windup."
+    },
+    {
+     "clip": "EN_warden_strike",
+     "family": "warden",
+     "model": "captain_korrund",
+     "state": "strike",
+     "seconds": 0.98,
+     "frames": 59,
+     "fps": 60,
+     "events": [
+      [
+       "hit",
+       0.108
+      ]
+     ],
+     "loop": false,
+     "note": "From a held windup straight into the swing; use after a delayed windup."
+    },
+    {
+     "clip": "EN_warden_broken",
+     "family": "warden",
+     "model": "captain_korrund",
+     "state": "broken",
+     "seconds": 2.2,
+     "frames": 132,
+     "fps": 60,
+     "events": [
+      [
+       "broken_open",
+       0.2
+      ],
+      [
+       "broken_close",
+       2.2
+      ]
+     ],
+     "loop": false,
+     "note": "Broken posture: 2.2 s finisher window, weapon arm low. Puppets drop like cut strings."
+    },
+    {
+     "clip": "EN_warden_finisher",
+     "family": "warden",
+     "model": "captain_korrund",
+     "state": "finisher",
+     "seconds": 1.4,
+     "frames": 84,
+     "fps": 60,
+     "events": [
+      [
+       "impact",
+       0.18
+      ],
+      [
+       "collapsed",
+       0.5
+      ]
+     ],
+     "loop": false,
+     "note": "Receiving the player finisher: a jolt on impact, then down to the knees. No gore; the light-line flash is VFX."
+    },
+    {
+     "clip": "EN_captain_korrund_challenge",
+     "family": "captain_korrund",
+     "model": "captain_korrund",
+     "state": "challenge",
+     "seconds": 2.3,
+     "frames": 138,
+     "fps": 60,
+     "events": [
+      [
+       "challenge_called",
+       0.45
+      ],
+      [
+       "pack_stand_off",
+       0.9
+      ]
+     ],
+     "loop": false,
+     "note": "Levels the weapon at the player and calls the challenge. The pack stands off on pack_stand_off."
+    },
+    {
+     "clip": "EN_captain_korrund_spare",
+     "family": "captain_korrund",
+     "model": "captain_korrund",
+     "state": "spare",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "events": [
+      [
+       "mercy",
+       0.5
+      ],
+      [
+       "turn_away",
+       2.4
+      ]
+     ],
+     "loop": false,
+     "note": "The Law's one mercy: weapon lowered over the beaten player, head bowed, then it turns away."
+    },
+    {
+     "clip": "EN_captain_korrund_brace",
+     "family": "captain_korrund",
+     "model": "captain_korrund",
+     "state": "brace",
+     "seconds": 2.4,
+     "frames": 144,
+     "fps": 60,
+     "events": [
+      [
+       "braced",
+       0.35
+      ],
+      [
+       "unbrace",
+       2.0
+      ]
+     ],
+     "loop": false,
+     "note": "Plants the tower shield and leans in: frontal hits glance off while braced."
+    },
+    {
+     "clip": "EN_captain_korrund_last_stand",
+     "family": "captain_korrund",
+     "model": "captain_korrund",
+     "state": "last_stand",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "events": [
+      [
+       "knee_down",
+       0.6
+      ]
+     ],
+     "loop": false,
+     "note": "\"Something... got through.\" Dies braced behind the shield. Holds on the last frame."
+    }
+   ]
   }
  },
  "rules": "Clips are node animations on the proxy bone nodes (rotation per bone, translation on Hips and Root). Rest pose is identity, so a clip plays on any rig with the same node names; Hips height and Root travel are per rig, rebake for other heights. Root translation is root motion (dodge -1.0 m, lunge 2.2 m, cleave 0.2 m). Times in seconds; events list hit, tell and window times for the combat code."

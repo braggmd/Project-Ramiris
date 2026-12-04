@@ -23,6 +23,9 @@ public static class ProxyProps
         ("ironbark", "TH_ironbark_trunk"), ("bell", "TH_bell_iron"), ("asking", "TH_door_living"),
         ("moss", "DW_moss_patch"), ("great_stone", "DW_stone_great"), ("rubble_stair", "DW_rubble_stair"), ("stone", "DW_stone_loose"),
         ("gravity", "DW_gravity_face"), ("light_offering", "DN_light_offering"), ("offering", "DN_light_offering"), ("dark_gap", "DN_dark_gap"),
+        // Keeper chamber daises (combat's Keeper fights, 12/04)
+        ("dais_pyre", "KC_dais_pyre"), ("dais_hoarfrost", "KC_dais_hoarfrost"), ("dais_volt", "KC_dais_volt"), ("dais_aqua", "KC_dais_aqua"),
+        ("dais_thrum", "KC_dais_thrum"), ("dais_draw", "KC_dais_draw"), ("dais_dawn", "KC_dais_dawn"),
     };
 
     /// <summary>The piece for a prop id or kind, or null.</summary>
@@ -53,7 +56,7 @@ public static class ProxyProps
         // boss arenas (art 12/04): alternate phase states
         "overturned", "found", "lifted", "torn", "broken", "loosed", "cleansed", "smashed", "run", "surge", "dim", "floodline", "rising", "open", "rubble",
         // story's arena props (12/04)
-        "swung", "kicked", "drain", "flood", "pulled", "cut", "grey", "cancel" };
+        "swung", "kicked", "drain", "flood", "pulled", "cut", "grey", "cancel", "dropped" };
 
     /// <summary>Boss id -> assembled arena piece (pieces/AR_*.glb, about 32 x 32 m, boss at the centre, the way in at -Z).</summary>
     public static readonly Dictionary<string, string> Arenas = new()
@@ -62,6 +65,8 @@ public static class ProxyProps
         ["hunt_reader"] = "AR_reader_arena", ["hunt_chandler"] = "AR_chandler_arena", ["archon_cassius"] = "AR_cassius_landing", ["archon_cassius_overtime"] = "AR_cassius_overtime",
         // the Celestial's three tiers (art 12/04): "celestial_" + combat's Part
         ["celestial_tier1"] = "CE_window_room", ["celestial_tier2"] = "CE_sky_arena", ["celestial_tier3"] = "CE_crater_arena",
+        // the Warden captains' last duels (art 12/04)
+        ["duel_ysgar"] = "AR_duel_ysgar", ["duel_hessa"] = "AR_duel_hessa", ["duel_korrund"] = "AR_duel_korrund",
     };
 
     /// <summary>Places a boss's assembled arena under <paramref name="parent"/> at its start state (every alternate-state node
@@ -218,7 +223,7 @@ public static class ProxyProps
             case "live" or "charged": Show("arc", true); break;
             case "ringing": Show("rings", true); break;
             case "glowing": Show("glow", true); break;
-            case "cracked" or "dropped": Show("crack", true); break;
+            case "cracked" or "dropped": Show("crack", true); Show("dropped", true); break;
             case "built": Show("heap", false); Show("stair", true); break;
             case "open" or "opening": Show("leaf", false); Show("swung", true); if (s == "opening") Show("glow", true); break;
             case "shut" or "idle": Show("leaf", true); Show("heap", true); Show("set", true); Show("figure", true); Show("coil", true); Show("chain", true); Show("bar", true); foreach (var m in new[] { "stand", "lever", "line", "sludge", "stack", "held", "membrane", "tower" }) Show(m, true); break;
@@ -256,7 +261,8 @@ public static class ProxyProps
             // the Celestial (12/04)
             case "thrown" or "spent": Show("held", false); break;
             case "cancel" or "cancelled": Show("cancel", true); break;
-            case "fell": Show("tower", false); Show("broken", true); break;
+            case "fell": Show("tower", false); Show("leaf", false); Show("broken", true); break;
+            case "tied" or "lost": Show("glow", true); break;
             case "socket_lit" or "set" or "held_down": Show("glow", true); break;
             case "parted": Show("membrane", false); Show("open", true); break;
             case "dimmed": Show("dim", true); break;
