@@ -21,7 +21,7 @@
           "major_choice": 5
         },
         {
-          "text": "Drag him into the street and break him where people can watch.",
+          "text": "Drag him out and break him where people can watch.",
           "goto": "public",
           "set": [
             "road.gift2.iron",

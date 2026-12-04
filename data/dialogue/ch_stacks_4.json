@@ -10,7 +10,7 @@
       "line": "So. Who's been in my stacks?",
       "options": [
         {
-          "text": "A student who needed money. Let me pay her debt and she'll stop.",
+          "text": "A student in debt. Let me pay it and she'll stop.",
           "goto": "pay",
           "set": [
             "chain.stacks.end=paid"

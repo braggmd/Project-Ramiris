@@ -28,7 +28,7 @@
           "road": "lantern"
         },
         {
-          "text": "Take the copies to the Council Hall and let the hearing sort it out.",
+          "text": "Take the copies to the Council. Let the hearing sort it.",
           "goto": "council",
           "set": [
             "chain.lender.end=council"

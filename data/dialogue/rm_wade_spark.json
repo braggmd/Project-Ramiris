@@ -13,7 +13,7 @@
     {
       "id": "n1",
       "who": "Narration",
-      "line": "It's warm from his hand. He doesn't say anything. He doesn't need to.",
+      "line": "It's warm from his hand. He goes back to the other one.",
       "options": [
         {
           "text": "Stay a while.",
@@ -31,12 +31,12 @@
     {
       "id": "stay",
       "who": "Narration",
-      "line": "The fire burns down. Neither of you moves to fix it."
+      "line": "The fire burns down. His gauntlet comes off slowly and lies between you."
     },
     {
       "id": "bye",
       "who": "Narration",
-      "line": "He nods. Neither of you treats it as the end of anything."
+      "line": "He nods once, lower than usual. Then he keeps watch at the edge of the light."
     }
   ]
 }

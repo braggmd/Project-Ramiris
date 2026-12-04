@@ -10,7 +10,7 @@
       "line": "Well? Do we pack?",
       "options": [
         {
-          "text": "Corran's band will work the Ford's fields for a share. No more burning.",
+          "text": "Corran's band farms the Ford for a share. No more fires.",
           "goto": "r0",
           "set": [
             "rc.ford.end=peace",

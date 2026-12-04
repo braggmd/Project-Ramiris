@@ -10,7 +10,7 @@
       "line": "You're not a prisoner. I don't talk to you.",
       "options": [
         {
-          "text": "Then I'll talk. Open the cells. Let them fight for their streets.",
+          "text": "I'll talk. Open the cells. Let them fight for their streets.",
           "goto": "b",
           "set": [
             "king_finger.hesk.jail_opened"

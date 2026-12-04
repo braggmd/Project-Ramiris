@@ -28,7 +28,7 @@
       "line": "The bridge melts if you let go of them on the way back.",
       "options": [
         {
-          "text": "Carry them back across, in step, and let them go at the other side.",
+          "text": "Carry them across in step, and let them go on the far side.",
           "goto": "v",
           "set": [
             "labyrinth.hoarfrost.own_step=virtue"

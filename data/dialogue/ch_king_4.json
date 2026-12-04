@@ -10,7 +10,7 @@
       "line": "Well? Did he read it? What did he say?",
       "options": [
         {
-          "text": "I read it to him myself. He held your village's name in his hand. Then I asked the Guard to ride out.",
+          "text": "I read it to him myself. Then I asked the Guard to ride out.",
           "goto": "read",
           "need": [
             "chain.king.petition"
@@ -22,7 +22,7 @@
           "road": "lantern"
         },
         {
-          "text": "The King is too old to help. Take it to the Council Hall, and I'll come with you.",
+          "text": "Take it to the Council Hall. I'll come with you.",
           "goto": "council",
           "set": [
             "chain.king.end=council"
@@ -30,7 +30,7 @@
           "road": "iron"
         },
         {
-          "text": "He said yes. Pay me for the seal and I'll fetch his answer in writing.",
+          "text": "He said yes. Pay for the seal and I'll fetch it in writing.",
           "goto": "forge",
           "set": [
             "chain.king.end=forged"
