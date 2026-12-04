@@ -474,7 +474,7 @@ public partial class ParkourMovement : Node
     {
         for (int i = 0; i < _body.GetSlideCollisionCount(); i++)
         {
-            var col = _body.GetSlideCollision(i);
+            using var col = _body.GetSlideCollision(i);
             if (col.GetNormal().Y < 0.55f) continue;
             if (col.GetCollider() is not Node node || !WallRunSurface.Has(node, WallRunSurface.NoLanding)) continue;
             var away = _body.GlobalPosition;
@@ -628,7 +628,7 @@ public partial class ParkourMovement : Node
         var down = Ray(probe, new Vector3(probe.X, feet.Y + 0.25f, probe.Z));
         if (down.Count == 0 || ((Vector3)down["normal"]).Y < 0.7f) return false;
         top = (Vector3)down["position"];
-        var q = new PhysicsShapeQueryParameters3D
+        using var q = new PhysicsShapeQueryParameters3D
         {
             Shape = new CapsuleShape3D { Radius = CapRadius * 0.9f, Height = CapHeight * 0.95f },
             Transform = new Transform3D(Basis.Identity, top + Vector3.Up * (CapHeight * 0.5f + 0.05f)),
@@ -725,7 +725,7 @@ public partial class ParkourMovement : Node
         var down = Ray(probe, new Vector3(probe.X, feet.Y + 0.25f, probe.Z));
         if (down.Count == 0 || ((Vector3)down["normal"]).Y < 0.7f) return false;   // a ray starting inside a taller wall finds nothing
         top = (Vector3)down["position"];
-        var q = new PhysicsShapeQueryParameters3D
+        using var q = new PhysicsShapeQueryParameters3D
         {
             Shape = new CapsuleShape3D { Radius = CapRadius * 0.9f, Height = CapHeight * 0.95f },
             Transform = new Transform3D(Basis.Identity, top + Vector3.Up * (CapHeight * 0.5f + 0.05f)),
@@ -902,7 +902,7 @@ public partial class ParkourMovement : Node
             if (top.Y > _floorY + apex + MantleReach + 0.02f) return false;
         }
         // clearance for the standing capsule on the ledge
-        var q = new PhysicsShapeQueryParameters3D
+        using var q = new PhysicsShapeQueryParameters3D
         {
             Shape = new CapsuleShape3D { Radius = CapRadius * 0.9f, Height = CapHeight * 0.95f },
             Transform = new Transform3D(Basis.Identity, top + Vector3.Up * (CapHeight * 0.5f + 0.05f)),
@@ -970,7 +970,7 @@ public partial class ParkourMovement : Node
 
     Godot.Collections.Dictionary Ray(Vector3 from, Vector3 to)
     {
-        var q = PhysicsRayQueryParameters3D.Create(from, to);
+        using var q = PhysicsRayQueryParameters3D.Create(from, to);
         q.Exclude = new Godot.Collections.Array<Rid> { _body.GetRid() };
         q.CollideWithAreas = false;
         // world geometry only: ignore rigid props/dummies for parkour surfaces? keep them — crates are climbable.

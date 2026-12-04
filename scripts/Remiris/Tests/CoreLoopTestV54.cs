@@ -341,7 +341,7 @@ public partial class CoreLoopTest
         int blocked = 0; var hitNames = new List<string>();
         for (int i = 0; i < main.Count - 1; i++)
         {
-            var q = PhysicsRayQueryParameters3D.Create(main[i] + Vector3.Up * 2.0f, main[i + 1] + Vector3.Up * 2.0f);
+            using var q = PhysicsRayQueryParameters3D.Create(main[i] + Vector3.Up * 2.0f, main[i + 1] + Vector3.Up * 2.0f);
             q.Exclude = new Godot.Collections.Array<Rid> { P.GetRid() };
             var hit = space.IntersectRay(q);
             if (hit.Count > 0) { blocked++; hitNames.Add($"leg{i}:{((Node)(GodotObject)hit["collider"]).Name}@{(Vector3)hit["position"]}"); }

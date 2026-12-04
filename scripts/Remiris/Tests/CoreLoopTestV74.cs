@@ -1762,7 +1762,7 @@ public partial class CoreLoopTest
         _main.AddChild(wall);
         await Frames(3);
         var space = P.GetWorld3D().DirectSpaceState;
-        var probe = PhysicsRayQueryParameters3D.Create(muzzle, target);
+        using var probe = PhysicsRayQueryParameters3D.Create(muzzle, target);
         probe.Exclude = new Godot.Collections.Array<Rid> { P.GetRid() };
         var probed = space.IntersectRay(probe);
         string probeName = probed.Count > 0 && probed["collider"].AsGodotObject() is Node pn ? pn.Name.ToString() : "none";

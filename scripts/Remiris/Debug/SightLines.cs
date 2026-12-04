@@ -134,7 +134,7 @@ public partial class SightLines : MeshInstance3D
     {
         var space = _p.GetWorld3D()?.DirectSpaceState;
         if (space == null) return to;
-        var q = PhysicsRayQueryParameters3D.Create(from, to);
+        using var q = PhysicsRayQueryParameters3D.Create(from, to);
         q.Exclude = new Godot.Collections.Array<Rid> { _p.GetRid() };
         var hit = space.IntersectRay(q);
         return hit.Count > 0 ? (Vector3)hit["position"] : to.LengthSquared() > 0f ? to : fallback;

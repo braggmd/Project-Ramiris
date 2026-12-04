@@ -1603,7 +1603,7 @@ public partial class Campaign : Node3D
         var space = GetWorld3D()?.DirectSpaceState;
         if (space == null) return p;
         var shape = new SphereShape3D { Radius = 0.7f };
-        var q = new PhysicsShapeQueryParameters3D { Shape = shape, CollideWithAreas = false };
+        using var q = new PhysicsShapeQueryParameters3D { Shape = shape, CollideWithAreas = false };
         if (_kid != null) q.Exclude = new Godot.Collections.Array<Rid> { _kid.GetRid() };
         var outward = Flat(p - Center) > 0.1f ? new Vector3(p.X - Center.X, 0, p.Z - Center.Z).Normalized() : Vector3.Forward;
         for (int k = 0; k < 8; k++)

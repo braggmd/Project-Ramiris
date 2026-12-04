@@ -138,7 +138,7 @@ public partial class CoreLoopTest
         foreach (float t in new[] { -0.35f, 0f, 0.35f })
         {
             var p = new Vector3(at.X, floorY + height * 0.5f + 0.04f, at.Z) + flat * t;
-            var q = new PhysicsShapeQueryParameters3D { Shape = shape, Transform = new Transform3D(Basis.Identity, p) };
+            using var q = new PhysicsShapeQueryParameters3D { Shape = shape, Transform = new Transform3D(Basis.Identity, p) };
             foreach (var hit in space.IntersectShape(q, 6))
             {
                 var n = hit["collider"].As<Node>();

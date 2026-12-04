@@ -1209,7 +1209,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
     {
         for (int i = 0; i < GetSlideCollisionCount(); i++)
         {
-            var col = GetSlideCollision(i);
+            using var col = GetSlideCollision(i);
             if (col.GetCollider() is not RigidBody3D rb || rb.Freeze) continue;
             var n = -col.GetNormal(); n.Y = 0f;
             if (n.LengthSquared() < 0.01f) continue;
@@ -1224,7 +1224,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
     void Barge()
     {
         var fwd = -GlobalBasis.Z; fwd.Y = 0f; fwd = fwd.Normalized();
-        var q = new PhysicsShapeQueryParameters3D
+        using var q = new PhysicsShapeQueryParameters3D
         {
             Shape = new SphereShape3D { Radius = LiveTuning.SprintBargeRadius },
             Transform = new Transform3D(Basis.Identity, GlobalPosition + Vector3.Up + fwd * 0.6f),

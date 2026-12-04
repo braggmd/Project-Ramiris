@@ -181,7 +181,7 @@ public partial class PlayerController
         {
             var hide = HideSpot.At(GlobalPosition);
             float need = hide != null ? hide.Radius + 0.4f - new Vector3(GlobalPosition.X - hide.GlobalPosition.X, 0, GlobalPosition.Z - hide.GlobalPosition.Z).Length() : 0.6f;
-            var q = PhysicsRayQueryParameters3D.Create(GlobalPosition + Vector3.Up * 0.5f, GlobalPosition + Vector3.Up * 0.5f + to / len * Mathf.Clamp(need, 0.4f, Mathf.Max(0.4f, len - 0.6f)));
+            using var q = PhysicsRayQueryParameters3D.Create(GlobalPosition + Vector3.Up * 0.5f, GlobalPosition + Vector3.Up * 0.5f + to / len * Mathf.Clamp(need, 0.4f, Mathf.Max(0.4f, len - 0.6f)));
             q.Exclude = new Godot.Collections.Array<Rid> { GetRid() };
             var hit = GetWorld3D().DirectSpaceState.IntersectRay(q);
             var dest = hit.Count > 0 ? (Vector3)hit["position"] - to / len * 0.35f : (Vector3)q.To;

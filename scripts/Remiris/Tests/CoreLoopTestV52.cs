@@ -274,7 +274,7 @@ public partial class CoreLoopTest
         foreach (var l in pd.Loops.Values)
             for (int i = 0; i < l.Count; i++)
             {
-                var q = PhysicsRayQueryParameters3D.Create(l[i] + Vector3.Up * 0.5f, l[(i + 1) % l.Count] + Vector3.Up * 0.5f);
+                using var q = PhysicsRayQueryParameters3D.Create(l[i] + Vector3.Up * 0.5f, l[(i + 1) % l.Count] + Vector3.Up * 0.5f);
                 q.CollideWithAreas = false;
                 var hit = space.IntersectRay(q);
                 if (hit.Count > 0 && hit["collider"].AsGodotObject() is StaticBody3D or CsgShape3D) blockedWp++;

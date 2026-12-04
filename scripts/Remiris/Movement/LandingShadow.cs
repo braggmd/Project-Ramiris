@@ -53,7 +53,7 @@ public partial class LandingShadow : Node3D
         var to = from + Vector3.Down * 80f;
         var space = _body.GetWorld3D()?.DirectSpaceState;
         if (space == null) { HideBlob(); return; }
-        var q = PhysicsRayQueryParameters3D.Create(from, to);
+        using var q = PhysicsRayQueryParameters3D.Create(from, to);
         q.Exclude = new Godot.Collections.Array<Rid> { _body.GetRid() };
         q.CollideWithAreas = false;
         var hit = space.IntersectRay(q);

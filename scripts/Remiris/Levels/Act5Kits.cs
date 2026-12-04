@@ -234,7 +234,8 @@ public partial class RingTowerKit : ActKit
     /// <summary>The ramp's walking height at a point (the nearest segment's top), for tests.</summary>
     public float? StairY(Vector3 world)
     {
-        var hit = GetWorld3D().DirectSpaceState.IntersectRay(PhysicsRayQueryParameters3D.Create(world + Vector3.Up * 1.5f, world + Vector3.Down * 3f));
+        using var q = PhysicsRayQueryParameters3D.Create(world + Vector3.Up * 1.5f, world + Vector3.Down * 3f);
+        var hit = GetWorld3D().DirectSpaceState.IntersectRay(q);
         return hit.Count > 0 ? ((Vector3)hit["position"]).Y : null;
     }
 
@@ -432,7 +433,7 @@ public partial class OvertimeKit : ActKit
         var to = from + fwd * Speed * d;
         if (IsInsideTree() && Speed > 0.1f)
         {
-            var q = PhysicsRayQueryParameters3D.Create(from + Vector3.Up * 0.3f, to + Vector3.Up * 0.3f + fwd * 1.2f);
+            using var q = PhysicsRayQueryParameters3D.Create(from + Vector3.Up * 0.3f, to + Vector3.Up * 0.3f + fwd * 1.2f);
             if (P != null && IsInstanceValid(P)) q.Exclude = new Godot.Collections.Array<Rid> { P.GetRid() };
             var hit = GetWorld3D().DirectSpaceState.IntersectRay(q);
             if (hit.Count > 0)

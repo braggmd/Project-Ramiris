@@ -699,10 +699,10 @@ public partial class CoreLoopTest
         await Frames(2);
         var space = P.GetWorld3D().DirectSpaceState;
         var skip = new Godot.Collections.Array<Rid> { P.GetRid() };
-        var up = PhysicsRayQueryParameters3D.Create(new Vector3(120f, 20f, 120f), new Vector3(120f, 420f, 120f));
+        using var up = PhysicsRayQueryParameters3D.Create(new Vector3(120f, 20f, 120f), new Vector3(120f, 420f, 120f));
         up.Exclude = skip;
         var upHit = space.IntersectRay(up);
-        var east = PhysicsRayQueryParameters3D.Create(new Vector3(120f, 2f, 120f), new Vector3(420f, 2f, 120f));
+        using var east = PhysicsRayQueryParameters3D.Create(new Vector3(120f, 2f, 120f), new Vector3(420f, 2f, 120f));
         east.Exclude = skip;
         var eastHit = space.IntersectRay(east);
         bool shell = upHit.Count > 0 && ((Vector3)upHit["position"]).Y > 290f && ((Vector3)upHit["position"]).Y < 310f
