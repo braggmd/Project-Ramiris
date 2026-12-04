@@ -29,6 +29,7 @@ public partial class CoreLoopTest
         P.DebugIFrames(600f); p2.DebugIFrames(600f);
         var reviverWas = CoopAi.Reviver; var downedWas = CoopAi.DownedNow;
         var made = new List<Node>();
+        var floor = PerfFloor(home, 60f);   // r10: part of this spot had no ground
         EnemyAI Foe(string def, Vector3 at) { var e = EnemyAI.Spawn(_main, def, at, 0f); e.Freeze_(true); made.Add(e); return e; }
         try
         {
@@ -118,6 +119,7 @@ public partial class CoreLoopTest
             CoopAi.Reviver = reviverWas; CoopAi.DownedNow = downedWas;
             foreach (var n in made) if (IsInstanceValid(n)) n.QueueFree();
             session.RequestLeave(); await Frames(3); session.QueueFree();
+            floor.QueueFree();
             await Frames(3);
         }
     }

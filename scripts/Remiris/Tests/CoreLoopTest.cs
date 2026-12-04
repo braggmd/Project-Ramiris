@@ -84,6 +84,7 @@ public partial class CoreLoopTest : Node
         ReleaseAll();
         GameSettings.ResetDefaults(); GameSettings.Save();   // leave the shared user settings at the defaults
         string summary = $"CORE LOOP TEST: {_pass} passed, {_fail} failed";
+        if (Remiris.AI.EnemyAI.FellOut > 0) GD.Print($"[robustness] foes that fell out of the world in this run: {Remiris.AI.EnemyAI.FellOut}");
         Log(summary);
         using (var f = FileAccess.Open(v55Only ? "res://tests/last_v55_results.txt" : OS.GetCmdlineUserArgs().Contains("--v57-only") ? "res://tests/last_v57_results.txt" : (TagFilter != null || OS.GetCmdlineUserArgs().Contains("--v6-only")) ? "res://tests/last_v6_results.txt" : "res://tests/last_test_results.txt", FileAccess.ModeFlags.Write))
             f?.StoreString(string.Join("\n", _lines) + "\n");

@@ -66,6 +66,27 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
     public int StuckRecoveries { get; private set; }
     /// <summary>v9 AI r9: times a foe pinned in one spot gave up on sidesteps and backed away round (all foes).</summary>
     public static int StuckEscalations { get; private set; }
+    /// <summary>v9 AI r10: foes that dropped out of the world (no ground under them) and were put back where they last
+    /// stood (all foes). A test that sees this go up is running its foes over a hole.</summary>
+    public static int FellOut { get; private set; }
+    public static float FallDepth = 25f;
+    Vector3 _safeAt; bool _hasSafe; float _safeT; int _falls;
+    void FallGuard(float d)
+    {
+        if (Freeze || State == AiState.Dead || GravityScale == 0f) return;
+        var p = GlobalPosition;
+        if (_hasSafe && p.Y < _safeAt.Y - FallDepth)
+        {
+            FellOut++; _falls++;
+            AiDecisionLog.Note("stuck", $"{Name} fell out of the world at {p}; put back at {_safeAt}");
+            GlobalPosition = _safeAt + Vector3.Up * 0.3f; LinearVelocity = Vector3.Zero;
+            if (_falls >= 3) GravityScale = 0f;   // a hole where it stood: hold it there rather than fall for ever (logged)
+            return;
+        }
+        if ((_safeT -= d) > 0f) return;
+        _safeT = 0.5f;
+        if (Mathf.Abs(LinearVelocity.Y) < 0.5f) { _safeAt = p; _hasSafe = true; }
+    }
     public static float StuckPocket = 2f, StuckRunGap = 6f; public static int StuckEscalateAfter = 2;
     public static float StuckOutBack = 5f, StuckOutSide = 4f;
     int _stuckRun; Vector3 _stuckAnchor, _outGoal; float _sinceStuck = 99f, _outT;
@@ -594,6 +615,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
     public override void _PhysicsProcess(double delta) { long fc = Remiris.Playtest.FrameCost.Begin(); Timed_PhysicsProcess(delta); Remiris.Playtest.FrameCost.End(Remiris.Playtest.FrameCost.Ai, fc); }   // v9 perf pass: per-system meter
     void Timed_PhysicsProcess(double delta)
     {
+        FallGuard((float)delta);
         Morale.Of(this).Pump((float)delta);
         DotNumbers_((float)delta);
         Squads.Frame(this, (float)delta);   // v9 AI 12/04: squads, shouts, fallen kin, the director (AI/Squads.cs)

@@ -20,7 +20,8 @@ public partial class CoreLoopTest
         await Place(home + new Vector3(0f, 0f, 3f), 0f, 10);
         P.DebugIFrames(900f);
         P.CombatOverride = () => true;
-        var made = new List<Node>();
+        var made = new List<Node> { PerfFloor(home, 90f) };   // r10: part of this spot had no ground (foes fell out)
+        int fell0 = EnemyAI.FellOut;
         bool wardenFled = false;
         void Watch(IEnumerable<EnemyAI> foes) { foreach (var e in foes) if (IsInstanceValid(e) && Factions.IsWarden(e) && !e.Health.IsDead && (e.FleeingNow || e.Leaving || LiveBrain.Yielded(e))) wardenFled = true; }
         try
@@ -101,6 +102,7 @@ public partial class CoreLoopTest
                 "boss adds the Shepherd's released Warden leads the Hulk from the pens, not the priest: they ignore him, his shout moves neither, the Warden never yields, and its fall unchains the Hulk",
                 $"led={led} apart={apart} deaf={deaf} noYield={noYield} unchained={unchained} wardenFled={wardenFled}", "bossai");
             foreach (var e in mv.Summoned) if (IsInstanceValid(e)) e.QueueFree();
+            Check(EnemyAI.FellOut == fell0, "boss adds every foe in these fights stood on ground (none fell out of the world)", $"fell={EnemyAI.FellOut - fell0}", "bossai");
         }
         finally
         {
