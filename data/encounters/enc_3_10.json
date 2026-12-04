@@ -4,6 +4,7 @@
   "draft": true,
   "title": "Hessa's reprisal",
   "act": "3",
+  "quest": "q_faction_hessa_reprisal",
   "order": "before",
   "goal": "Get the captives back from Hessa's packs.",
   "win": "boss_down",
@@ -37,5 +38,5 @@
     "role": "duel"
   },
   "protect": "captives",
-  "opens": "after the first Stand is cleared (any q_hunt_* done)"
+  "opens": "after the first Stand is cleared (any priest Stand won)"
 }
