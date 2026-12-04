@@ -39,6 +39,8 @@ public partial class PlaytestLog : Node
     public override void _Ready()
     {
         if (FrameBench.Wanted()) AddChild(new FrameBench { Name = "FrameBench" });
+        if (WorstCaseBench.Wanted()) AddChild(new WorstCaseBench { Name = "WorstCaseBench" });   // v9 perf pass: -- --level=world --bench-worst
+        PerfOverlay.Ensure(this);   // v9 perf pass: F12 (or -- --perf-overlay) shows frame, GPU, draw-call, memory and per-system costs
     }
 
     static bool Wanted()

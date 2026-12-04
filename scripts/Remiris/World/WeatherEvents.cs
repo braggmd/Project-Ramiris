@@ -32,7 +32,7 @@ public static class WeatherEvents
     public static event Action<WeatherEvent> Ended;
     public static readonly List<WeatherEvent> Active = new();
     public static int Count(WeatherEventKind k) => Active.Count(e => e.Kind == k);
-    public static WeatherEvent Find(WeatherEventKind k) => Active.FirstOrDefault(e => e.Kind == k);
+    public static WeatherEvent Find(WeatherEventKind k) { foreach (var e in Active) if (e.Kind == k) return e; return null; }   // a loop: foes ask every frame
     public static int StartedTotal { get; private set; }
     public static int Bridges { get; private set; }
     public static int Fires { get; private set; }

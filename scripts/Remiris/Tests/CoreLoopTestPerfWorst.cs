@@ -20,12 +20,7 @@ namespace Remiris.Tests;
 /// FrameBench. Explicit tag only (`-- --tag perfworst`): it takes about a minute and the numbers depend on the machine.</summary>
 public partial class CoreLoopTest
 {
-    public static readonly string[] WorstPack =
-    {
-        "thrall_warden", "thrall_pack", "thrall_pack", "thrall_pack", "thrall_pack", "thrall_pack", "thrall_pack",
-        "thrall_hulk", "thrall_hulk", "thrall", "thrall", "thrall", "thrall", "thrall", "thrall", "binder", "binder",
-        "cultist", "cultist", "cultist",
-    };
+    public static string[] WorstPack => WorstCaseBench.Pack;   // one pack for the headless bench and the real-hardware bench
 
     async Task PerfWorstBench()
     {
@@ -140,6 +135,15 @@ public partial class CoreLoopTest
             Check(over.Count == 0, "perf worst case: every system stays inside its frame budget (FrameCost.Budget)",
                 (over.Count == 0 ? "" : "OVER: " + string.Join(", ", over) + " | ") + string.Join(" | ", report), T);
             Check(total <= 5.0, "perf worst case: the metered systems together stay under the budget doc's 5 ms of logic and audio", $"{total:0.00} ms", T);
+
+            // the built-in overlay (F12) reads the same scene: frame, GPU per view, draw calls, memory, GC and systems
+            var ov = PerfOverlay.Ensure(GetTree().Root);
+            ov.Show(true);
+            await Frames(75);
+            string txt = ov.Text;
+            ov.Show(false);
+            Check(txt.Contains("fps") && txt.Contains("draws") && txt.Contains("vram") && txt.Contains("systems") && txt.Contains("ai "),
+                "perf overlay: F12 shows fps, frame time, GPU per view, draw calls, memory, GC and each system against its budget", txt.Replace("\n", " | "), T);
         }
         finally
         {

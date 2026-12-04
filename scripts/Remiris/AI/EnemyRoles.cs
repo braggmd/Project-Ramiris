@@ -49,7 +49,8 @@ public partial class EnemyRole : Node
     readonly List<(Node3D n, float y)> _hoverParts = new();
     static readonly RandomNumberGenerator Rng = new();
 
-    public static EnemyRole Of(EnemyAI e) => e?.GetNodeOrNull<EnemyRole>("EnemyRole");
+    static readonly NodePath RolePath = "EnemyRole";   // cached: a string path makes a new NodePath on every call
+    public static EnemyRole Of(EnemyAI e) => e?.GetNodeOrNull<EnemyRole>(RolePath);
 
     /// <summary>Called for every foe as it is set up; only the hybrid lines get a role.</summary>
     public static EnemyRole AttachFor(EnemyAI e)

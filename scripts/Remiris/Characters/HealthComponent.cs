@@ -110,10 +110,11 @@ public partial class HealthComponent : Node
     }
 
     /// <summary>Find a HealthComponent on a body (direct child named HealthComponent, else first child of that type).</summary>
+    static readonly NodePath FindPath = "HealthComponent";   // v9 perf pass: cached, a string path makes a new NodePath each call
     public static HealthComponent FindOn(Node n)
     {
         if (n == null) return null;
-        var h = n.GetNodeOrNull<HealthComponent>("HealthComponent");
+        var h = n.GetNodeOrNull<HealthComponent>(FindPath);
         if (h != null) return h;
         foreach (var c in n.GetChildren())
             if (c is HealthComponent hc) return hc;

@@ -49,7 +49,7 @@ public partial class AquaField : Node3D
         var l = p - GlobalPosition;
         return Kind == AquaFieldKind.BlackIce ? new Vector2(l.X, l.Z).Length() <= Radius && Mathf.Abs(l.Y) < 1.5f : l.Length() <= Radius;
     }
-    public static bool OnBlackIce(Vector3 feet) => Active.Any(f => IsInstanceValid(f) && f.IsInsideTree() && f.Kind == AquaFieldKind.BlackIce && f.Contains(feet));
+    public static bool OnBlackIce(Vector3 feet) { foreach (var f in Active) if (IsInstanceValid(f) && f.IsInsideTree() && f.Kind == AquaFieldKind.BlackIce && f.Contains(feet)) return true; return false; }   // a loop: every foe asks every frame
 
     IEnumerable<StatusHost> FoesInside() => StatusHost.All.ToArray().Where(h => h.IsInsideTree() && h.Body != null && h.Body != Owner3D && !h.IsAlly && Contains(h.Body.GlobalPosition + Vector3.Up * 0.3f));
 

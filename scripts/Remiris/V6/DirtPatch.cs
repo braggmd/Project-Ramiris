@@ -93,7 +93,7 @@ public partial class DirtPatch : Node3D
 
     public static int SoakAt(Vector3 p, float r) { int n = 0; foreach (var d in All.ToArray()) if (IsInstanceValid(d) && d.IsInsideTree() && d.Touches(p, r)) { d.Soak(); n++; } return n; }
     public static int DryAt(Vector3 p, float r) { int n = 0; foreach (var d in All.ToArray()) if (IsInstanceValid(d) && d.IsInsideTree() && d.Touches(p, r) && d.Wetness > 0f) { d.Dry(); n++; } return n; }
-    public static bool MudAt(Vector3 p) => All.Any(d => IsInstanceValid(d) && d.IsInsideTree() && d.IsMud && d.Contains(p));
+    public static bool MudAt(Vector3 p) { foreach (var d in All) if (IsInstanceValid(d) && d.IsInsideTree() && d.IsMud && d.Contains(p)) return true; return false; }   // a loop: every foe asks every frame
 }
 
 /// <summary>v6: ground effects that change movement (mud, Black Ice) and the ambient temperature mud dries by.</summary>

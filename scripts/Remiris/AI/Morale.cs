@@ -31,9 +31,8 @@ public sealed class Morale
     public static Morale Of(EnemyAI e)
     {
         if (e == null) return null;
-        var m = All.FirstOrDefault(x => x.Owner == e);
-        if (m != null) return m;
-        m = new Morale { Owner = e, Value = Base(e) };
+        foreach (var x in All) if (x.Owner == e) return x;   // a loop: every foe asks every frame (v9 perf pass)
+        var m = new Morale { Owner = e, Value = Base(e) };
         All.Add(m);
         return m;
     }

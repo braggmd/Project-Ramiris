@@ -43,6 +43,17 @@ public static class FrameCost
         _bytes[key] = _bytes.GetValueOrDefault(key) + System.GC.GetAllocatedBytesForCurrentThread() - _allocAtBegin;
     }
 
+    [System.ThreadStatic] static long _probeAt;
+    /// <summary>Allocation hunting: charge the bytes allocated since the previous Probe to <paramref name="key"/>
+    /// (a probe with key null just sets the start). Sprinkle temporarily, read with <see cref="TakeBytes"/>.</summary>
+    public static void Probe(string key)
+    {
+        if (!On) return;
+        long now = System.GC.GetAllocatedBytesForCurrentThread();
+        if (key != null) _bytes[key] = _bytes.GetValueOrDefault(key) + now - _probeAt;   // no string building here, so the probe adds no garbage of its own
+        _probeAt = System.GC.GetAllocatedBytesForCurrentThread();
+    }
+
     /// <summary>Bytes each system allocated since the last <see cref="TakeBytes"/> (the garbage that makes GC pauses).</summary>
     public static Dictionary<string, long> TakeBytes() { var o = new Dictionary<string, long>(_bytes); _bytes.Clear(); return o; }
 

@@ -604,7 +604,8 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         if (_forcedStunT > 0f) _forcedStunT -= d;
         bool stunned = Host.IsStunned || Host.Has(StatusIds.Frozen) || _forcedStunT > 0f;
         if (stunned && State != AiState.Stunned) { React(_forcedStunT > 0f ? (SlackT > 0f ? "slack" : "escape stun") : Host.IsStunned ? "stun" : "frozen", 0f); Enter(AiState.Stunned); }
-        var field = FieldZone.Active.FirstOrDefault(z => IsInstanceValid(z) && z.IsGravity && z.Contains(GlobalPosition + Vector3.Up * 0.5f));
+        FieldZone field = null; var gp5 = GlobalPosition + Vector3.Up * 0.5f;   // a loop, not a LINQ closure each frame (v9 perf pass)
+        foreach (var z in FieldZone.Active) if (IsInstanceValid(z) && z.IsGravity && z.Contains(gp5)) { field = z; break; }
         if (field != null)
         {   // Draw well = "pulled", Thrum hill = "repelled": no footing inside either (staggered while it lasts)
             if (State != AiState.Stunned && (State != AiState.Staggered || _staggerT < 0.2f)) React(field.Kind == FieldZoneKind.GravityHill ? "repelled" : "pulled", 0.25f);
@@ -1040,23 +1041,23 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
                 dir = slid.LengthSquared() > 0.01f ? slid.Normalized() : n.Rotated(Vector3.Up, Mathf.Pi * 0.5f * _avoidSide);
             }
         }
+        // v9 perf pass (12/04): one feeler query per foe, its exclude list rebuilt only when the target changes (was a new
+        // query, exclude list and closure on every feeler of every move)
         var space = GetWorld3D().DirectSpaceState;
-        var ex = new Godot.Collections.Array<Rid> { GetRid() };
-        if (Target?.Body is CollisionObject3D tb) ex.Add(tb.GetRid());
-        Vector3 Free(Vector3 dv)
+        var tbody = Target?.Body as CollisionObject3D;
+        if (_feel == null || _feelFor != tbody)
         {
-            var from = GlobalPosition + Vector3.Up * 0.45f;
-            // v9 world chemistry (OPTION): thinking foes step round fire and live water; Thralls are mindless and walk in
-            if (!Def.IsThrall && Remiris.World.ElementWorld.Hazard(GlobalPosition + dv * (Def.Radius + 0.9f))) return Vector3.Zero;
-            using var q = PhysicsRayQueryParameters3D.Create(from, from + dv * (Def.Radius + 1.3f)); q.Exclude = ex;
-            return space.IntersectRay(q).Count == 0 ? dv : Vector3.Zero;
+            var ex = new Godot.Collections.Array<Rid> { GetRid() };
+            if (tbody != null) ex.Add(tbody.GetRid());
+            _feel ??= new PhysicsRayQueryParameters3D();
+            _feel.Exclude = ex; _feelFor = tbody;
         }
-        var pick = Free(dir);
+        var pick = Free(space, dir);
         if (pick == Vector3.Zero)
         {   // v5.3: sticky avoidance side - keep sliding the same way round an obstacle until the direct line is clear
-            foreach (float a in new[] { 35f, 70f, 110f, -35f, -70f, -110f })
+            foreach (float a in FeelerAngles)
             {
-                pick = Free(dir.Rotated(Vector3.Up, Mathf.DegToRad(a * _avoidSide)));
+                pick = Free(space, dir.Rotated(Vector3.Up, Mathf.DegToRad(a * _avoidSide)));
                 if (pick != Vector3.Zero) { if (a < 0f) _avoidSide = -_avoidSide; break; }
             }
         }
@@ -1064,6 +1065,17 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         _desired = pick * speed;
         float want = Mathf.Atan2(-pick.X, -pick.Z);
         _yaw += Mathf.Clamp(Mathf.Wrap(want - _yaw, -Mathf.Pi, Mathf.Pi), -0.15f, 0.15f);
+    }
+
+    PhysicsRayQueryParameters3D _feel; CollisionObject3D _feelFor;
+    static readonly float[] FeelerAngles = { 35f, 70f, 110f, -35f, -70f, -110f };
+    Vector3 Free(PhysicsDirectSpaceState3D space, Vector3 dv)
+    {
+        var from = GlobalPosition + Vector3.Up * 0.45f;
+        // v9 world chemistry (OPTION): thinking foes step round fire and live water; Thralls are mindless and walk in
+        if (!Def.IsThrall && Remiris.World.ElementWorld.Hazard(GlobalPosition + dv * (Def.Radius + 0.9f))) return Vector3.Zero;
+        _feel.From = from; _feel.To = from + dv * (Def.Radius + 1.3f);
+        return space.IntersectRay(_feel).Count == 0 ? dv : Vector3.Zero;
     }
 
     public override void _IntegrateForces(PhysicsDirectBodyState3D state)

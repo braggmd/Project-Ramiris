@@ -31,11 +31,25 @@ public static class WorldState
 
     public static bool Has(string flag) => StoryFlags.Has(flag);
 
+    // v9 perf pass (12/04): the clock and weather read world-state values many times a frame per foe, and each read sorted
+    // every story flag into a new list. Found values are cached per key until the flag set changes (StoryFlags.Version).
+    static readonly Dictionary<string, string> _cache = new();
+    static int _cacheVersion = -1;
+
     public static string Get(string key, string fallback = "")
+    {
+        if (_cacheVersion != StoryFlags.Version) { _cache.Clear(); _cacheVersion = StoryFlags.Version; }
+        if (key != null && _cache.TryGetValue(key, out var hit)) return hit ?? fallback;
+        var v = Scan(key);
+        if (key != null) _cache[key] = v;
+        return v ?? fallback;
+    }
+
+    static string Scan(string key)
     {
         string head = ValuePrefix + key + "=";
         foreach (var f in StoryFlags.All) if (f.StartsWith(head)) return f[head.Length..];
-        return fallback;
+        return null;
     }
 
     public static int GetInt(string key, int fallback = 0)

@@ -56,6 +56,20 @@ public partial class StatusHost : Node
 
     float _tick;
     readonly List<KeyValuePair<string, Entry>> _scratch = new();
+
+    /// <summary>v9 perf pass: at most this many hosts run their damage tick (burn, scorch, frost) on one physics frame.
+    /// A whole chilled pack used to tick on the same frame (about 3 ms once a second). The rest wait a frame or two,
+    /// keeping their clocks, so a lone host ticks exactly on time and twenty spread over five frames (83 ms at worst).</summary>
+    public const int TicksPerFrame = 4;
+    static ulong _slotFrame; static int _slotsUsed;
+    static bool TakeTickSlot()
+    {
+        ulong f = Engine.GetPhysicsFrames();
+        if (f != _slotFrame) { _slotFrame = f; _slotsUsed = 0; }
+        if (_slotsUsed >= TicksPerFrame) return false;
+        _slotsUsed++;
+        return true;
+    }
     Label3D _label;
     OmniLight3D _aura;
     GpuParticles3D _fire, _sparks, _steam;
@@ -258,7 +272,7 @@ public partial class StatusHost : Node
             changed = true;
         }
         _tick += d;
-        if (_tick >= LiveTuning.StatusTickInterval)
+        if (_tick >= LiveTuning.StatusTickInterval && TakeTickSlot())
         {
             _tick = 0f;
             if (Has(StatusIds.Burn)) BurnTick();
@@ -375,10 +389,11 @@ public partial class StatusHost : Node
     };
     static string Dominant(List<string> ids) => Priority.FirstOrDefault(ids.Contains) ?? ids[0];
 
+    static readonly NodePath FindPath = "StatusHost";   // v9 perf pass: cached, a string path makes a new NodePath each call
     public static StatusHost FindOn(Node n)
     {
         if (n == null) return null;
-        var h = n.GetNodeOrNull<StatusHost>("StatusHost");
+        var h = n.GetNodeOrNull<StatusHost>(FindPath);
         if (h != null) return h;
         foreach (var c in n.GetChildren()) if (c is StatusHost sh) return sh;
         return null;
