@@ -168,6 +168,7 @@ public partial class CoreLoopTest
         if (TagOn("access")) await AccessTests();   // combat accessibility 12/04
         if (TagOn("compkit")) await CompKitTests();   // companion kits review 12/04
         if (TagOn("feelfinal")) await FeelFinalTests();   // final combat feel pass 12/04
+        if (TagOn("eco")) await EcologyTests();   // v9 living world r6: predators and prey, wildfire, beast tribe territories
         FeatureFlags.OverloadSeal = true; Remiris.Skills.Skills.Reset(); SaveFlags.Reset(); Ground.Reset(); WeatherHooks.Reset();
     }
 

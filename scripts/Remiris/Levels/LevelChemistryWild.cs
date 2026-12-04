@@ -163,6 +163,7 @@ public partial class LevelChemistry
 
         SeaTick(k, d);   // the Azure Expanse's sea creatures (LevelChemistrySea.cs)
         BeastTick(k, d);
+        EcologyTick(k, d);   // v9 living world r6: predators and prey, wildfire, beast tribe territories (LevelChemistryEcology.cs)
         LifeTick(k, d);   // v9 living world: the AI's news, fear of the Corrupted, a day of grazing (LevelChemistryLife.cs)
 
         // running: on foot, the way they bolted; a stunned or frozen animal stands still

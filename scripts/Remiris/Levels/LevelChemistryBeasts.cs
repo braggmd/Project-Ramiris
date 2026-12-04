@@ -67,6 +67,7 @@ public partial class LevelChemistry
             if (SeaHold(w, d)) { b.Mode = BeastMode.Calm; continue; }   // a calmed warden, a sleeping hulk
             _waterBound = WaterBound(w.Creature);
             if (_bolting.ContainsKey(body)) { b.Mode = BeastMode.Calm; continue; }   // running from a fire it is on, a strike
+            if (_chases.ContainsKey(body)) { b.Mode = BeastMode.Calm; continue; }   // v9 living world r6: running down its prey (LevelChemistryEcology)
             var host = body.GetNodeOrNull<StatusHost>("StatusHost");
             var feet = body.GlobalPosition;
             b.SlipCd -= d;
