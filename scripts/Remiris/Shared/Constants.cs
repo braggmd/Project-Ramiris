@@ -1174,6 +1174,7 @@ public static class Constants
     public const float RimebackRattleAfter = 2.0f;        // PROTOTYPE s behind it before the spine rattle comes
     public const float RimebackMeltSeconds = 8f;          // PROTOTYPE s the frost stays melted after fire
     public const float BrinejawDrySeconds = 12f;          // PROTOTYPE s out of water until bone dry
+    public const float BrinejawDryClipAt = 0.7f;          // PROTOTYPE Brinejaw: past this dryness it plays its bone-dry idle once (art 12/04)
     public const float BrinejawWetSpeed = 1.2f, BrinejawDrySpeed = 0.55f, BrinejawDryRecover = 1.8f;   // PROTOTYPE
     public const float BrinejawShockStun = 1.6f;          // PROTOTYPE s Volt drops it
     public const float CultistParryReel = 1.6f;           // PROTOTYPE x stagger on a parried Cultist

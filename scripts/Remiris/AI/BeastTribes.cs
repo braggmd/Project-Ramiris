@@ -205,7 +205,7 @@ public partial class BeastTribe : Node
         if (Tribe == Tribe.Rimeback && added && (id == StatusIds.Chilled || id == StatusIds.Frozen)) { CallDeferred(MethodName.Strip, id); return; }   // the frost is its own
         if (!added) return;
         if (Tribe == Tribe.Stiltwing && id == StatusIds.Detuned)
-        { Buckles++; Popup("BUCKLES", Polarity.Resonant); _e.StunFor(Constants.StiltwingBuckleStun); }
+        { Buckles++; Clip("buckle"); Popup("BUCKLES", Polarity.Resonant); _e.StunFor(Constants.StiltwingBuckleStun); }
         else if (Tribe == Tribe.Rimeback && (id == StatusIds.Heated || id == StatusIds.Burn || id == StatusIds.Smolder))
         { if (MeltedT <= 0f) { Melts++; Popup("FROST MELTS", Polarity.Thermal); } MeltedT = Constants.RimebackMeltSeconds; }
         else if (Tribe == Tribe.Brinejaw && id == StatusIds.Charged)
@@ -227,6 +227,10 @@ public partial class BeastTribe : Node
         float d = (float)delta;
         if (_e == null || !IsInstanceValid(_e) || _e.State == AiState.Dead) return;
         var s = _e.State; string mv = _e.CurMove?.Id ?? "";
+        var look = Look;
+        if (look != _initLook) { _initLook = look; if (look != null) Remiris.Art.BeastLook.Init(look); _shownMelt = false; _dryShown = false; }
+        if (s == AiState.Windup && _was != AiState.Windup && mv is "knee_kick" or "spine_rattle" or "tail_lash")
+            Clip(mv switch { "knee_kick" => "kick", "spine_rattle" => "rattle", _ => "tail_lash" });   // the body's own move over the generic windup
         if (s == AiState.Windup && _was != AiState.Windup && TellSounds.TryGetValue(mv, out var cue))
             Remiris.Audio.AudioHooks.Play(cue, _e.GlobalPosition);   // each tribe's own tell under the perilous horn
         switch (Tribe)
@@ -235,12 +239,13 @@ public partial class BeastTribe : Node
                 if (s == AiState.Strike && _was == AiState.Windup && mv == "drag_charge")
                 {
                     _chargeHit = false;
-                    if (_e.Host.Has(StatusIds.Chilled) || _e.Host.Has(StatusIds.Frozen)) { Trips++; Popup("TRIPS", Polarity.Kinetic); _e.StunFor(Constants.HollowhornTripStun); }
+                    if (_e.Host.Has(StatusIds.Chilled) || _e.Host.Has(StatusIds.Frozen)) { Trips++; Clip("trip"); Popup("TRIPS", Polarity.Kinetic); _e.StunFor(Constants.HollowhornTripStun); }
                 }
-                if (s == AiState.Recover && _was == AiState.Strike && _wasMove == "drag_charge" && !_chargeHit) { Stuck++; Popup("HORNS STUCK", Polarity.Kinetic); }
+                if (s == AiState.Recover && _was == AiState.Strike && _wasMove == "drag_charge" && !_chargeHit) { Stuck++; Clip("stuck"); Popup("HORNS STUCK", Polarity.Kinetic); }
                 break;
             case Tribe.Rimeback:
                 if (MeltedT > 0f) MeltedT -= d;
+                if (look != null && (MeltedT > 0f) != _shownMelt) { _shownMelt = MeltedT > 0f; Remiris.Art.BeastLook.Melt(look, _shownMelt); }
                 bool behind = _e.Target?.Body is Node3D tb && IsInstanceValid(tb) && SideOf(tb) == -1 && Dist() <= 4f;
                 BehindT = behind ? BehindT + d : Mathf.Max(0f, BehindT - d * 2f);
                 if (s == AiState.Windup && _was != AiState.Windup && mv == "spine_rattle") Rattles++;
@@ -249,9 +254,30 @@ public partial class BeastTribe : Node
             case Tribe.Brinejaw:
                 if (_e.Host.Has(StatusIds.Wet)) DryT = 0f; else DryT += d;
                 _e.TribeSpeed = Mathf.Lerp(Constants.BrinejawWetSpeed, Constants.BrinejawDrySpeed, Dryness);
+                if (look != null) Remiris.Art.BeastLook.SetDry(look, Dryness);
+                bool dry = Dryness >= Constants.BrinejawDryClipAt;
+                if (dry && !_dryShown && s is AiState.Idle or AiState.Patrol or AiState.Circle or AiState.Search) Clip("dry");
+                if (dry != _dryShown && (!dry || s is AiState.Idle or AiState.Patrol or AiState.Circle or AiState.Search)) _dryShown = dry;
                 break;
         }
         _was = s; _wasMove = mv;
+    }
+
+    /// <summary>The body the visuals swap hangs under the foe (CombatAnim.Hook names it Look); null on the stand-in.</summary>
+    public Node3D Look => _e.GetNodeOrNull<Node3D>("Look");
+    Node3D _initLook; bool _shownMelt, _dryShown;
+    /// <summary>Clips sent to the body (tests); the last one by name.</summary>
+    public int ClipsSent { get; private set; }
+    public string LastClip { get; private set; } = "";
+
+    /// <summary>Plays one of the art thread's extra tribe clips (Art/BeastLook) after the generic driver has had its say this frame.</summary>
+    void Clip(string move, float speed = 1f)
+    {
+        ClipsSent++; LastClip = move;
+        var look = Look;
+        if (look == null) return;
+        string fam = "beast_" + Tribe.ToString().ToLowerInvariant();
+        Callable.From(() => { if (IsInstanceValid(look)) Remiris.Art.BeastLook.Play(look, fam, move, speed); }).CallDeferred();
     }
 
     /// <summary>Tests: set how long the Brinejaw has been out of water.</summary>

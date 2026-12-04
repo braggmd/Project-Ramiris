@@ -130,6 +130,28 @@ public partial class CoreLoopTest
         bj.QueueFree();
         await Frames(2);
 
+        // ---- the v2 bodies (art 12/04): the kit drives the body's own clips, salt crust and frost
+        var bjb = await Beast("brinejaw", 6f);
+        bt = BeastTribe.Of(bjb);
+        bjb.Freeze_(false);
+        bjb.Host.Remove(StatusIds.Wet);
+        bt.DebugDry(Constants.BrinejawDrySeconds);
+        await Frames(3);
+        var look = bt.Look;
+        int crust = look == null ? 0 : look.FindChildren("dry_crust_*", "", true, false).OfType<Node3D>().Count(n => n.Visible);
+        bool dryClip = bt.LastClip == "dry";
+        bjb.QueueFree();
+        var swb = await Beast("stiltwing", 6f);
+        var bts = BeastTribe.Of(swb);
+        swb.Host.SetTimed(StatusIds.Detuned, 1, Constants.RattledDuration);
+        await Frames(2);
+        bool buckleClip = bts.LastClip == "buckle";
+        bool bodyOk = look == null || crust >= 3;
+        Check(dryClip && buckleClip && bodyOk, "tribes The v2 bodies follow the kit: a dried Brinejaw shows its salt crust and dry idle, a Thrum buckle plays the buckle",
+            $"dry={dryClip} buckle={buckleClip} look={(look != null)} crust={crust}", "tribes");
+        swb.QueueFree();
+        await Frames(2);
+
         // ---- Skirler under a roof; the Cultist's parry reel
         var sk = EnemyAI.Spawn(_main, "skirler", P.GlobalPosition + fwd * 2.5f, Mathf.Pi);
         await Frames(3); sk.Freeze_(true);
