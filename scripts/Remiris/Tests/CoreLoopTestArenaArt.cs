@@ -74,6 +74,24 @@ public partial class CoreLoopTest
             r2.QueueFree(); await Frames(1);
         }
         Check(story, "arenaart the story beats' props: the written door opens, the lectern is kicked over, the mains are pulled, a tank drains, the Overtime yard greys", ss, tag);
+        // the Celestial (12/04): three tiers, the stopped sky's perches and held things, the sin motes, the crater's tower and rider
+        bool cel = new[] { "celestial_tier1", "celestial_tier2", "celestial_tier3" }.All(ProxyProps.Arenas.ContainsKey) && ProxyProps.SkyPiece("perch", 1) == "CE_perch_cloud"; string cs = $"tiers={cel}";
+        if (ProxyArt.On && ProxyArt.Has("pieces/CE_sin_mote_fold.glb"))
+        {
+            var r3 = new Node3D(); _main.AddChild(r3);
+            bool tiers = new[] { "tier1", "tier2", "tier3" }.All(t => ProxyProps.Arena(r3, "celestial_" + t) != null);
+            var perch = ProxyProps.SkyProp(r3, "perch", new Vector3(12, 0, 0), 0); var bolt = ProxyProps.SkyProp(r3, "bolt", new Vector3(0, 14, 18), 0);
+            ProxyProps.SetState(bolt, "thrown"); bool thrown = bolt.FindChild("held", true, false) is Node3D h && !h.Visible;
+            var mote = new MeshInstance3D { Name = "SinMote_fold", Mesh = new SphereMesh() }; r3.AddChild(mote);
+            var ml = ProxyProps.DressMote(mote); ProxyProps.SetState(mote, "cancel");
+            bool motes = ml != null && mote.Layers == 0 && ml.FindChild("cancel", true, false) is Node3D c && c.Visible;
+            var tw = new CsgBox3D { Name = "Watchtower", Size = new Vector3(3, 9, 3) }; tw.AddChild(new Node { Name = "Breakable" }); r3.AddChild(tw);
+            var tl = ProxyProps.SwapBox(tw, "celestial"); ProxyProps.SetState(tw, "fell");
+            bool tower = tl != null && tl.FindChild("broken", true, false) is Node3D bk && bk.Visible && tl.FindChild("tower", true, false) is Node3D tt && !tt.Visible;
+            cel = cel && tiers && perch != null && thrown && motes && tower; cs = $"tiers={tiers} perch={perch != null} boltThrown={thrown} moteCancel={motes} crackedTowerFell={tower}";
+            r3.QueueFree(); await Frames(1);
+        }
+        Check(cel, "arenaart the Celestial: three tier places, the stopped sky's perches and held bolt, a sin mote dressed and cancelled, the Reach tower falls", cs, tag);
         Check(built, "arenaart each arena builds at rest, every alternate phase state hidden (when the proxy set is unpacked)", bs, tag);
         Check(phases, "arenaart arena pieces show the fight's phases: a hostage freed, the seal door pulling, the almoner's brazier lit, the mains surging (when unpacked)", ps, tag);
     }

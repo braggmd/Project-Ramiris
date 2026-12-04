@@ -53,13 +53,15 @@ public static class ProxyProps
         // boss arenas (art 12/04): alternate phase states
         "overturned", "found", "lifted", "torn", "broken", "loosed", "cleansed", "smashed", "run", "surge", "dim", "floodline", "rising", "open", "rubble",
         // story's arena props (12/04)
-        "swung", "kicked", "drain", "flood", "pulled", "cut", "grey" };
+        "swung", "kicked", "drain", "flood", "pulled", "cut", "grey", "cancel" };
 
     /// <summary>Boss id -> assembled arena piece (pieces/AR_*.glb, about 32 x 32 m, boss at the centre, the way in at -Z).</summary>
     public static readonly Dictionary<string, string> Arenas = new()
     {
         ["hunt_almoner"] = "AR_almoner_arena", ["hunt_shepherd"] = "AR_shepherd_arena", ["hunt_mender"] = "AR_mender_arena",
         ["hunt_reader"] = "AR_reader_arena", ["hunt_chandler"] = "AR_chandler_arena", ["archon_cassius"] = "AR_cassius_landing", ["archon_cassius_overtime"] = "AR_cassius_overtime",
+        // the Celestial's three tiers (art 12/04): "celestial_" + combat's Part
+        ["celestial_tier1"] = "CE_window_room", ["celestial_tier2"] = "CE_sky_arena", ["celestial_tier3"] = "CE_crater_arena",
     };
 
     /// <summary>Places a boss's assembled arena under <paramref name="parent"/> at its start state (every alternate-state node
@@ -78,7 +80,7 @@ public static class ProxyProps
     {
         ["Pillar"] = "AR_alm_pillar", ["ReliefTable"] = "AR_alm_table", ["Cauldron"] = "AR_alm_cauldron", ["Awning"] = "AR_shp_awning",
         ["Bale"] = "AR_shp_bale", ["Watchtower"] = "AR_shp_watchtower", ["ShieldRow"] = "AR_wade_shield_row", ["SludgeTank"] = "AR_mnd_vat",
-        ["Shelf"] = "AR_rdr_shelf", ["CrystalMain"] = "AR_chd_mains_lamp",
+        ["Shelf"] = "AR_rdr_shelf", ["CrystalMain"] = "AR_chd_mains_lamp", ["FrozenRider"] = "CE_frozen_rider",
     };
 
     /// <summary>Dresses one of combat's named CsgBox3D stand-ins with its arena piece: the box keeps its collision and its Breakable,
@@ -87,6 +89,7 @@ public static class ProxyProps
     {
         if (box == null || !Boxes.TryGetValue(box.Name, out var id)) return null;
         if (id == "AR_alm_pillar" && bossId == "archon_cassius") id = "AR_cas_pillar";
+        if (id == "AR_shp_watchtower" && bossId == "celestial") id = "CE_reach_watchtower";   // the cracked Reach tower in the crater
         if (box.GetNodeOrNull<Node3D>("PropLook") is { } had) return had;
         if (!ProxyArt.On || !ProxyArt.Has($"pieces/{id}.glb")) return null;
         var look = ProxyArt.Make($"pieces/{id}.glb");
@@ -99,6 +102,42 @@ public static class ProxyProps
         look.Basis = (turn ? new Basis(Vector3.Up, Mathf.Pi / 2f) : Basis.Identity) * Basis.FromScale(turn ? new Vector3(k.Z, k.Y, k.X) : k);
         look.Position = new Vector3(0, -size.Y * 0.5f - bb.Position.Y * k.Y, 0);   // the box is centred, the piece stands on its floor
         box.MaterialOverride = null; box.Visible = true; box.Layers = 0;   // collision stays, the grey render goes
+        return look;
+    }
+
+    /// <summary>The Celestial's stopped sky (tier 2): the piece for one of combat's arena props by kind. Perches alternate a stopped
+    /// flock and a stopped cloud; bolt, wave and flame are the held things the player throws (SetState "thrown" empties them).</summary>
+    public static string SkyPiece(string kind, int index = 0) => kind switch
+    {
+        "perch" => index % 2 == 0 ? "CE_perch_birds" : "CE_perch_cloud",
+        "bolt" => "CE_held_bolt", "wave" => "CE_held_wave", "flame" => "CE_held_flame", _ => null,
+    };
+
+    /// <summary>Places a sky prop's piece under <paramref name="parent"/> at <paramref name="at"/> (global). Returns it, or null.</summary>
+    public static Node3D SkyProp(Node3D parent, string kind, Vector3 at, int index = 0)
+    {
+        var id = SkyPiece(kind, index);
+        if (parent == null || id == null || !ProxyArt.On || !ProxyArt.Has($"pieces/{id}.glb")) return null;
+        var look = ProxyArt.Make($"pieces/{id}.glb");
+        if (look == null) return null;
+        look.Name = $"Sky_{kind}_{index}"; ProxyArt.Mark(look); parent.AddChild(look); Rest(look);
+        if (look.IsInsideTree()) look.GlobalPosition = at; else look.Position = at;
+        return look;
+    }
+
+    /// <summary>Dresses one of combat's sin motes (a MeshInstance3D named SinMote_&lt;sin id&gt;) with its crowned orb: the sphere's
+    /// render goes, the piece rides along as child "PropLook". SetState(mote, "cancel") shows the virtue's burst.</summary>
+    public static Node3D DressMote(MeshInstance3D mote)
+    {
+        if (mote == null || !mote.Name.ToString().StartsWith("SinMote_")) return null;
+        if (mote.GetNodeOrNull<Node3D>("PropLook") is { } had) return had;
+        var id = "CE_sin_mote_" + mote.Name.ToString().Substring(8);
+        if (!ProxyArt.On || !ProxyArt.Has($"pieces/{id}.glb")) return null;
+        var look = ProxyArt.Make($"pieces/{id}.glb");
+        if (look == null) return null;
+        look.Name = "PropLook"; ProxyArt.Mark(look); mote.AddChild(look); Rest(look);
+        look.Position = new Vector3(0, -0.35f, 0);   // the orb's centre on the mote's
+        mote.Layers = 0;
         return look;
     }
 
@@ -182,7 +221,7 @@ public static class ProxyProps
             case "cracked" or "dropped": Show("crack", true); break;
             case "built": Show("heap", false); Show("stair", true); break;
             case "open" or "opening": Show("leaf", false); Show("swung", true); if (s == "opening") Show("glow", true); break;
-            case "shut" or "idle": Show("leaf", true); Show("heap", true); Show("set", true); Show("figure", true); Show("coil", true); Show("chain", true); Show("bar", true); foreach (var m in new[] { "stand", "lever", "line", "sludge", "stack" }) Show(m, true); break;
+            case "shut" or "idle": Show("leaf", true); Show("heap", true); Show("set", true); Show("figure", true); Show("coil", true); Show("chain", true); Show("bar", true); foreach (var m in new[] { "stand", "lever", "line", "sludge", "stack", "held", "membrane", "tower" }) Show(m, true); break;
             // boss arenas (art 12/04)
             case "found": Show("found", true); Show("book", false); break;
             case "freed": Show("figure", false); Show("coil", false); break;
@@ -214,6 +253,13 @@ public static class ProxyProps
             case "pulled": Show("lever", false); Show("pulled", true); break;
             case "cut": Show("line", false); Show("cut", true); break;
             case "greying": Show("grey", true); break;
+            // the Celestial (12/04)
+            case "thrown" or "spent": Show("held", false); break;
+            case "cancel" or "cancelled": Show("cancel", true); break;
+            case "fell": Show("tower", false); Show("broken", true); break;
+            case "socket_lit" or "set" or "held_down": Show("glow", true); break;
+            case "parted": Show("membrane", false); Show("open", true); break;
+            case "dimmed": Show("dim", true); break;
         }
         return true;
     }
