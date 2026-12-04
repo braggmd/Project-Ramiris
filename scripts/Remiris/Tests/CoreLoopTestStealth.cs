@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
+using Remiris.Characters;
 using Remiris.AI;
 using Remiris.Core;
 using Remiris.Field;
@@ -55,11 +56,15 @@ public partial class CoreLoopTest
             // ---- a campfire: she sits on the far side of it, facing it
             var fire = new Node3D { Name = "TestCampfire" }; _main.AddChild(fire); made.Add(fire);
             fire.GlobalPosition = home + new Vector3(4f, 0f, 0f); fire.AddToGroup("campfire");
-            await Still(4f);
+            float warmWas = CompanionCombat.WarmFirst; CompanionCombat.WarmFirst = 1f;
+            var clipsSeen = new HashSet<string>();
+            for (float t = 0; t < 6f; t += 1f / 60f) { await Frame(); if (cc.IdleClipNow != "") clipsSeen.Add(cc.IdleClipNow); }
+            CompanionCombat.WarmFirst = warmWas;
+            bool clips = !HumanRig.HasClip("HR_ID_sit_fire") || clipsSeen.Contains("HR_ID_warm_hands") && clipsSeen.Contains("HR_ID_sit_fire");
             float ring = Flat(c.GlobalPosition - fire.GlobalPosition).Length();
             bool atFire = cc.Mode == "fire" && cc.Pose == "sit" && Mathf.Abs(ring - CompanionCombat.FireRing) < 0.5f && cc.FaceAt is { } fa && Flat(fa - fire.GlobalPosition).Length() < 0.5f;
-            Check(atFire, "companion life near a campfire she sits by it, facing the flames",
-                $"mode={cc.Mode} pose={cc.Pose} ring={ring:0.0} sits={cc.FireSits}", "complife");
+            Check(atFire && clips, "companion life near a campfire she sits by it, facing the flames (the art thread's idles: she warms her hands, then sits)",
+                $"mode={cc.Mode} pose={cc.Pose} ring={ring:0.0} sits={cc.FireSits} clips={string.Join(",", clipsSeen)} hasClips={HumanRig.HasClip("HR_ID_sit_fire")}", "complife");
             fire.QueueFree(); made.Remove(fire);
             await Still(0.2f);
 

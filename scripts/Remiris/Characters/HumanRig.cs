@@ -259,6 +259,7 @@ public partial class HumanRig : Node3D
             if (d <= 0f) return;
             _t += d;
             NpcAnimate(d);
+            _overlaid = PoseOverlay != null && PoseOverlay(this, d);   // v9 AI (12/04): companions' camp and town idles (CompanionLife.IdleClip)
             Apply(1f - Mathf.Exp(-Constants.HumanPoseBlend * d));
             return;
         }

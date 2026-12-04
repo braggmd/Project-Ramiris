@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using Remiris.AI;
+using Remiris.Characters;
 using Remiris.Core;
 using Remiris.Shared;
 using Remiris.Player;
@@ -30,7 +31,7 @@ namespace Remiris.Story;
 /// sit, sleep, hunch, look, sit_ground, browse. All numbers PROTOTYPE.</summary>
 public partial class CompanionCombat
 {
-    public static float IdleAfter = 4f, RestAfter = 25f, SleepAfter = 30f, SneakBack = 3.5f, FireRing = 1.8f, FireLook = 12f,
+    public static float IdleAfter = 4f, RestAfter = 25f, SleepAfter = 30f, SneakBack = 3.5f, FireRing = 1.2f,   /* the art thread: sit_fire wants ~1.2 m */ FireLook = 12f,
         ShelterLook = 14f, TownFollow = 1.2f, IdleOff = 2.5f, PlaceReach = 40f, SettlementReach = 90f, CampReach = 45f;
 
     public string Mode { get; private set; } = "follow";
@@ -140,7 +141,40 @@ public partial class CompanionCombat
     void Set(string mode, string pose)
     {
         Mode = mode; Pose = pose;
-        if (Me != null && IsInstanceValid(Me)) Me.SetMeta("pose", pose);
+        if (Me != null && IsInstanceValid(Me)) { Me.SetMeta("pose", pose); IdleClip(); }
+    }
+
+    // ------------------------------------------------------------------ the art thread's camp and town idles (12/04)
+    /// <summary>Pose word to the art thread's looping idle clip (data/anim/rig_clips.json HR_ID_*). A clip plays only
+    /// while she stands still; walking, or a missing clip, leaves the rig's own pose.</summary>
+    public static readonly Dictionary<string, string> IdleClips = new()
+    {
+        ["sit"] = "HR_ID_sit_fire", ["sleep"] = "HR_ID_sleep", ["hunch"] = "HR_ID_shelter", ["browse"] = "HR_ID_browse",
+        ["sit_ground"] = "HR_ID_sit_fire", ["look"] = "HR_ID_lean_wait", ["warm"] = "HR_ID_warm_hands",
+    };
+    public static float WarmFirst = 5f;   // at a fire she warms her hands a while before she sits
+    public string IdleClipNow { get; private set; } = "";
+    HumanRig _rig; System.Func<HumanRig, float, bool> _overlay; float _clipT, _atFireT; Vector3 _lastAt;
+
+    void IdleClip()
+    {
+        _rig ??= Me.GetNodeOrNull<HumanRig>("Human");
+        if (_rig == null) return;
+        _atFireT = Pose == "sit" ? _atFireT : 0f;
+        _overlay ??= (r, d) =>
+        {
+            if (Me == null || !IsInstanceValid(Me)) return false;
+            var at = Me.GlobalPosition; float moved = Flat(at - _lastAt).Length(); _lastAt = at;
+            string word = Pose == "sit" && _atFireT < WarmFirst ? "warm" : Pose;
+            if (Pose == "sit") _atFireT += d;
+            if (moved > 0.02f || !IdleClips.TryGetValue(word, out var clip) || !HumanRig.HasClip(clip)) { IdleClipNow = ""; return false; }
+            if (clip != IdleClipNow) { IdleClipNow = clip; _clipT = 0f; }
+            _clipT += d;
+            return r.PlayEmote(clip, _clipT);
+        };
+        bool wants = IdleClips.ContainsKey(Pose);
+        if (wants && _rig.PoseOverlay == null) _rig.PoseOverlay = _overlay;
+        else if (!wants && _rig.PoseOverlay == _overlay) { _rig.PoseOverlay = null; IdleClipNow = ""; }
     }
 
     public static bool Sneaking(PlayerController p) => p != null && (p.Movement.IsCrouching || ((IStealthTarget)p).Hidden
