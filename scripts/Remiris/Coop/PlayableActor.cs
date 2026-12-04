@@ -61,9 +61,15 @@ public static class PlayableRoster
     /// <summary>Seat 1, the story player: the Prologue child, the debug readouts, the session log. Null when none.</summary>
     public static Remiris.Player.PlayerController Seat1(SceneTree tree)
     {
-        Remiris.Player.PlayerController first = null;
         if (tree == null) return null;
-        foreach (var n in tree.GetNodesInGroup("player"))
+        return Seat1Walk(tree);
+    }
+    static readonly StringName PlayerGroup = "player";   // v10 clean-up: no new StringName per call
+
+    static Remiris.Player.PlayerController Seat1Walk(SceneTree tree)
+    {
+        Remiris.Player.PlayerController first = null;
+        foreach (var n in tree.GetNodesInGroup(PlayerGroup))
             if (n is Remiris.Player.PlayerController p && GodotObject.IsInstanceValid(p))
             {
                 if (p.Seat == 0) return p;

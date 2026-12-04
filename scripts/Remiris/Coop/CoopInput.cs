@@ -63,6 +63,18 @@ public static class CoopInput
         return n;
     }
 
+    // v10 clean-up (12/04): Input.IsActionPressed(string) makes a new StringName on every call, and each one is a tracked
+    // disposable. The player asks dozens a frame, which was a third of the idle garbage behind the 0.5-1 s idle GC stalls.
+    static readonly System.Collections.Generic.Dictionary<string, StringName>[] _names = { new(), new() };
+    /// <summary>The seat's action as a cached StringName (same name as Act).</summary>
+    public static StringName ActName(int seat, string action)
+    {
+        if (action == null) return null;
+        var d = _names[seat <= 0 ? 0 : 1];
+        if (!d.TryGetValue(action, out var n)) d[action] = n = new StringName(Act(seat, action));
+        return n;
+    }
+
     /// <summary>True when this raw event belongs to the seat. Off co-op, everything belongs to seat 1.</summary>
     public static bool EventFor(int seat, InputEvent e)
     {

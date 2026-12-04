@@ -33,12 +33,13 @@ public partial class PlayerController
     public System.Func<bool> CombatOverride;
     public bool InCombat => (Lock != null && Lock.Locked) || EnemyPursuing || (CombatOverride?.Invoke() ?? false);
     static readonly HashSet<AiState> PursueStates = new() { AiState.Chase, AiState.Circle, AiState.Approach, AiState.Windup, AiState.Strike, AiState.Recover };
+    static readonly StringName EnemyGroup = "enemy";   // v10 clean-up: no new StringName per read
     public bool EnemyPursuing
     {
         get
         {
             if (!IsInsideTree()) return false;
-            foreach (var n in GetTree().GetNodesInGroup("enemy"))
+            foreach (var n in GetTree().GetNodesInGroup(EnemyGroup))
                 if (n is EnemyAI e && IsInstanceValid(e) && !e.Dormant && e.Target == (IStealthTarget)this && PursueStates.Contains(e.State)) return true;
             return false;
         }

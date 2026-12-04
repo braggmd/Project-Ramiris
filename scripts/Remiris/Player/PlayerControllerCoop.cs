@@ -39,7 +39,7 @@ public partial class PlayerController
     public void BeginRespawn() { Post("You went down - respawning"); _respawnTimer = 2f; }
 
     /// <summary>The InputMap action this seat reads.</summary>
-    string A(string action) => CoopInput.Act(Seat, action);
+    StringName A(string action) => CoopInput.ActName(Seat, action);   // cached: no new StringName per input read
 
     /// <summary>Hold-to-show co-op HUD for this seat (Oriid 12/02 14:18 ET).</summary>
     public bool CoopHudHeld => InputMap.HasAction(A(Remiris.Shared.Constants.CoopHudAction)) && Input.IsActionPressed(A(Remiris.Shared.Constants.CoopHudAction));

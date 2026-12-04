@@ -34,7 +34,15 @@ public static class Labyrinths
 
     public static Def Of(Polarity p) => All.First(d => d.Power == p);
     public static bool Cleared(string id) => StoryFlags.Has(Prefix + id + ".cleared");
-    public static int ClearedCount => All.Count(d => Cleared(d.Id));
+    public static int ClearedCount
+    {   // v10 clean-up (12/04): read every frame by the HUD; counted again only when a flag changes
+        get
+        {
+            if (_clearedVersion != StoryFlags.Version) { _cleared = All.Count(d => Cleared(d.Id)); _clearedVersion = StoryFlags.Version; }
+            return _cleared;
+        }
+    }
+    static int _cleared, _clearedVersion = -1;
 
     // Second pass (Oriid 12/02: the Best ending needs every labyrinth done on the first pass and the second pass).
     // labyrinth.<id>.trial = the scored King's Trial; labyrinth.<id>.own_step = the personal step behind the tier 5 gate.

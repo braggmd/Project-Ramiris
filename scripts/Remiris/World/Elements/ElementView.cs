@@ -136,7 +136,7 @@ public partial class ElementView : Node3D
         var mm = mi.Multimesh;
         int n = items.Count, cap = (n + Grow - 1) / Grow * Grow;
         _buf.TryGetValue(mi, out var b);
-        int need = cap * Stride;
+        int need = System.Math.Max(cap, Grow) * Stride;   // v10 clean-up: an empty layer used to fall under the shrink test and get a new buffer every frame
         if (b == null || need > b.Length || need < b.Length / 4) { b = new float[System.Math.Max(need, Grow * Stride)]; _buf[mi] = b; }
         cap = b.Length / Stride;
         for (int i = 0; i < n; i++)

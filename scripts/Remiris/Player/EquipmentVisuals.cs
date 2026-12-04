@@ -129,6 +129,22 @@ public partial class EquipmentVisuals : Node3D
         }
     }
 
+    // v10 clean-up (12/04): the casters up the parent chain, found once (the walk built a NodePath per ancestor per frame)
+    readonly List<Remiris.Field.PolarityCaster> _casters = new();
+    static readonly NodePath CasterPath = "PolarityCaster";
+    bool _castersFound;
+    int _casterAge;
+    List<Remiris.Field.PolarityCaster> Casters()
+    {
+        if (_castersFound && ++_casterAge < 30 && _casters.TrueForAll(c => IsInstanceValid(c) && c.IsInsideTree())) return _casters;   // looked for again twice a second, so a caster added later is found
+        _casterAge = 0;
+        _casters.Clear();
+        for (Node n = this; n != null; n = n.GetParent())
+            if (n.GetNodeOrNull<Remiris.Field.PolarityCaster>(CasterPath) is { } c) _casters.Add(c);
+        _castersFound = true;
+        return _casters;
+    }
+
     void UpdateOrbs()
     {
         if (_inv == null) return;
@@ -137,11 +153,10 @@ public partial class EquipmentVisuals : Node3D
             var h = (Remiris.Field.Hand)i;
             bool on = HandPower?.Invoke(h) ?? false;
             bool dial = false;
-            for (Node n = this; n != null && !dial; n = n.GetParent())
+            foreach (var caster in Casters())
             {
-                var caster = n.GetNodeOrNull<Remiris.Field.PolarityCaster>("PolarityCaster");
-                var seal = caster?.SealOf(h);
-                dial = seal != null && seal.Visible;
+                var seal = caster.SealOf(h);
+                if (seal != null && seal.Visible) { dial = true; break; }
             }
             _orbs[i].Visible = on && !dial;
             if (!on) continue;

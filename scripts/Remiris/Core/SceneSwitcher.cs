@@ -32,6 +32,7 @@ public partial class SceneSwitcher : Node
         InputBindings.ClearPhysicalKey(InputActions.LoadPlaza, Key.F5);
         GameSettings.Load();   // v5.1 sprint / Embodiment modes, primary hand (v5.6: + GameOptions)
         ProcessMode = ProcessModeEnum.Always;
+        if (!GcPacer.Off) AddChild(new GcPacer { Name = "GcPacer" });   // v10 clean-up: short, frequent GC pauses instead of rare long ones
         GameOptions.Apply(GetTree());
         GetTree().NodeAdded += n => { if (n is WorldEnvironment) Callable.From(() => GameOptions.ApplyBrightness(GetTree().Root)).CallDeferred(); };
         foreach (var a in OS.GetCmdlineUserArgs())

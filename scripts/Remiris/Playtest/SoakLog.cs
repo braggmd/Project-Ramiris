@@ -33,11 +33,11 @@ public partial class SoakLog : Node
         Directory.CreateDirectory(dir);
         _path = Path.Combine(dir, "soak_" + Time.GetDatetimeStringFromSystem().Replace(":", "-").Replace("T", "_"));
         _w = new StreamWriter(_path + ".csv") { AutoFlush = true };
-        _w.WriteLine("t,scene,chapter,fps,worst_ms,hitches,static_mb,video_mb,heap_mb,objects,nodes,orphans,resources,draws,gc_ms");
+        _w.WriteLine("t,scene,chapter,fps,worst_ms,hitches,static_mb,video_mb,heap_mb,objects,nodes,orphans,resources,draws,gc_ms,gc0,gc1,gc2");
         _minutes = double.TryParse(PlaytestLog.Arg("--soak-minutes=") ?? "", System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var m) ? m : 0;
         _gc0 = (long)System.GC.GetTotalPauseDuration().TotalMilliseconds;
         _lastTicks = _clock.ElapsedTicks;
-        GD.Print($"[soak] logging to {_path}.csv");
+        GD.Print($"[soak] logging to {_path}.csv; gc " + string.Join(" ", System.GC.GetConfigurationVariables().Select(kv => kv.Key + "=" + kv.Value)) + "; appctx GCgen0size=" + System.AppContext.GetData("GCgen0size"));
     }
 
     public override void _Process(double delta)
@@ -80,7 +80,7 @@ public partial class SoakLog : Node
         long gc = (long)System.GC.GetTotalPauseDuration().TotalMilliseconds - _gc0;
         var w = Where().Split('|');
         _w.WriteLine(string.Join(",", $"{_t:0.0}", w[0], w.Length > 1 ? w[1].Replace(",", ";") : "", $"{Engine.GetFramesPerSecond():0}", $"{_worst:0.0}", _hitch,
-            $"{stat:0.0}", $"{vid:0.0}", $"{heap:0.0}", obj, nodes, orph, res, draws, gc));
+            $"{stat:0.0}", $"{vid:0.0}", $"{heap:0.0}", obj, nodes, orph, res, draws, gc, System.GC.CollectionCount(0), System.GC.CollectionCount(1), System.GC.CollectionCount(2)));
         _rows++;
         if (_rows == 20) { _memStart = stat; _objStart = obj; _nodesStart = nodes; }   // after load
         _memMax = System.Math.Max(_memMax, stat); _objMax = System.Math.Max(_objMax, obj); _nodesMax = System.Math.Max(_nodesMax, nodes); _heapMax = System.Math.Max(_heapMax, heap);
