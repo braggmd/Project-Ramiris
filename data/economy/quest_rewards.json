@@ -10,6 +10,8 @@
   "marksByKindDefault": { "district": "S", "faction": "M", "companion": "", "priest_hunt": "L", "street_event": "S", "work_order": "M", "skill": "", "labyrinth": "", "main": "" },
   // a fight in the quest (any fight: step) adds this share on top of the marks, so fight quests pay better than errands
   "fightBonus": 0.25,
+  // quest marks shrink late, when work orders already pay well (progression thread 12/04, tools/gen_progression.py keeps the bank small)
+  "payScaleByAct": [1.0, 1.0, 0.6, 0.45, 0.25],
   // trust a companion quest's own companion gains on each of the two tracks when the file names none
   "companionTrustDefault": { "lantern": 8, "iron": 8 }
 }

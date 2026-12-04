@@ -538,6 +538,24 @@
    "type": "value",
    "setBy": "Systems/QuestTracker.cs",
    "note": "the quest the player tracks (quest structure thread 12/04)"
+  },
+  {
+   "prefix": "ws.gear.",
+   "type": "value",
+   "setBy": "Systems/Growth.cs",
+   "note": "gear.quality.<item> (a reforged weapon's quality), gear.worn.body (the body armour worn) (progression thread 12/04)"
+  },
+  {
+   "prefix": "ws.soul.",
+   "type": "value",
+   "setBy": "Systems/Growth.cs",
+   "note": "soul.respec.act<n>: the shrine respec was used this act (progression thread 12/04)"
+  },
+  {
+   "prefix": "ws.smith.",
+   "type": "value",
+   "setBy": "Systems/Smith.cs",
+   "note": "smith.grade.<item> (the smith's grade for that item kind), smith.free_grades (grades owed free, from a companion's keepsake)"
   }
  ],
  "renames": [

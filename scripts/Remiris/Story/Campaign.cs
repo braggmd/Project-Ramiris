@@ -116,7 +116,7 @@ public partial class Campaign : Node3D
         Remiris.Systems.GrammarNotebook.Filled -= NotebookToast; Remiris.Systems.GrammarNotebook.Filled += NotebookToast;
         Journal = new StoryJournal { Owner = this };
         AddChild(Journal);
-        if (_kid != null) { _kid.DeathOverride = OnKidDied; Upgrades.Apply(_kid); }
+        if (_kid != null) { _kid.DeathOverride = OnKidDied; Upgrades.Apply(_kid); Remiris.Systems.Growth.Apply(_kid); }
     }
 
     bool OnKidDied()

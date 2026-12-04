@@ -10,7 +10,11 @@ namespace Remiris.Skills;
 public static class SoulProgress
 {
     public static float Xp { get; private set; }
-    public static int Level => System.Math.Clamp(1 + (int)(Xp / Constants.SoulXpPerLevel), 1, 99);
+    public static int Level => System.Math.Clamp(LevelFor?.Invoke(Xp) ?? 1 + (int)(Xp / Constants.SoulXpPerLevel), 1, 99);
+    /// <summary>v9 progression: the level table (Systems/Growth, data/progression/growth.json). Null = the flat prototype formula.</summary>
+    public static System.Func<float, int> LevelFor;
+    /// <summary>v9 progression: the share of skill-use XP that also feeds the soul (use XP is large; quests stay about 40%).</summary>
+    public static float UseShare = 1f;
     static readonly HashSet<string> _fromFlags = new();
 
     /// <summary>Flag id to soul XP. Not quest XP. Each flag pays once.</summary>

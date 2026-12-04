@@ -14,12 +14,12 @@ public partial class CoreLoopTest
         int oldFormula = Remiris.Skills.Skills.Attrs.SoulLevel;
         bool learned = Remiris.Skills.Skills.Learn(Remiris.Skills.Skills.LooseGrip);
         float use = Remiris.Skills.Skills.Award(Remiris.Skills.Skills.LooseGrip, XpSource.Dummy, Hand.Right);
-        bool fromUse = learned && use > 0f && SoulProgress.Xp == use && Remiris.Skills.Skills.Attrs.SoulLevel == oldFormula;
+        bool fromUse = learned && use > 0f && SoulProgress.Xp == use * SoulProgress.UseShare && Remiris.Skills.Skills.Attrs.SoulLevel == oldFormula;
         StoryFlags.Set("katrina_saw_wade");
         float afterFlag = SoulProgress.Xp;
         StoryFlags.Clear();
         StoryFlags.Set("katrina_saw_wade");
-        bool once = afterFlag == use + SoulProgress.Milestones["katrina_saw_wade"] && SoulProgress.Xp == afterFlag;
+        bool once = afterFlag == use * SoulProgress.UseShare + SoulProgress.Milestones["katrina_saw_wade"] && SoulProgress.Xp == afterFlag;
         bool noDip = SoulProgress.GrantQuest("katrina_saw_wade", 40f) == 0f && SoulProgress.Xp == afterFlag;
         bool hud = P.Hud != null;
         Check(fromUse && once && noDip,

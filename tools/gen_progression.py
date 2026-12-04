@@ -1,0 +1,228 @@
+#!/usr/bin/env python3
+"""[DRAFT - Claude] progression and loot thread 12/04. Models one median run and writes data/progression/growth.json.
+
+What it tunes together:
+  * the Soul Level curve: how much Soul XP each level needs, fitted so a median run reaches the act targets
+    (Progression_gear_law_v1: L10 end of Act 1, L20 Act 2, L32 Act 3, L45 end of Act 5)
+  * the share of use XP that feeds the soul (use XP is large; quests should still be about 40% of a level-up)
+  * money: what a median run earns per act against what the smith, reforge, respec and homes cost, so the bank
+    stays small (Act 4 used to glut, tools/balance_sim.py)
+
+Every model number below is a GUESS until Oriid's first playtest; edit them here, run, and commit the json.
+Run: python3 tools/gen_progression.py [--report]
+"""
+import glob, json, math, os, re, sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, "data/progression/growth.json")
+
+
+def load(p):
+    t = open(p, encoding="utf-8").read()
+    return json.loads(re.sub(r"^\s*//.*$", "", t, flags=re.M))
+
+
+QR = load(os.path.join(ROOT, "data/economy/quest_rewards.json"))
+WORK = load(os.path.join(ROOT, "data/economy/work_orders.json"))
+SMITH = load(os.path.join(ROOT, "data/economy/smith.json"))
+
+# ---------------------------------------------------------------- model (GUESS)
+ACTS = ["1", "2", "3", "4", "5"]
+HOURS = [3.6, 5.2, 4.8, 3.6, 1.4]          # median hours per act incl. side work (prologue folded into Act 1)
+HITS_PER_HOUR = 540                        # landed hits and power uses on foes per played hour (45% of time fighting)
+XP_PER_USE, HAND = 10.0, 1.15              # Constants.XpPerUse; dominant-hand share
+STAT_BONUS, STAT_CAP = 0.02, 2.0           # Constants.XpStatBonusPerPoint / XpStatBonusCap
+MAIN_SHARE = 0.5                           # a median build puts half its points into its main stat
+LEVEL_TARGET = {0: 1, 1: 10, 2: 20, 3: 32, 4: 40, 5: 45}   # act -> Soul Level at its end (0 = the start)
+QUEST_SHARE_WANTED = 0.40                  # quests should be about 40% of the soul's XP
+
+# attributes (0-100 scale, start 10)
+POINTS_PER_LEVEL = 2
+ATTR_START, ATTR_SOFT, ATTR_CAP = 10, 75, 90   # above 75 a point costs 2
+
+# money
+WORK_BY_ACT = WORK["expectedTotalByAct"]
+SALVAGE = WORK["salvagePerCultFight"]
+FIGHTS = [8, 15, 20, 15, 4]
+DAYS = [5, 8, 10, 7, 2]
+LIVING, LIVING_HOME = 16, 6
+HOMES = {2: ("flat", 800), 3: ("townhouse", 3000)}
+RESPEC_FEE = [60, 120, 200, 300, 300]
+REFORGE = [  # quality step: marks, act it is first offered
+    {"from": "common", "to": "fine", "act": 3, "marks": 450, "materials": {"ore_fine": 1}},
+    {"from": "fine", "to": "master", "act": 4, "marks": 1400, "materials": {"ore_fine": 2, "veilshard": 1}},
+]
+QUALITY_CAP = {"common": 3, "fine": 4, "master": 5, "relic": 5}   # highest smith grade (0 Plain .. 5 Storied)
+
+
+def quest_income():
+    """Quest XP and marks by act, from the quest files and quest_rewards.json (the same rules QuestRewards.cs uses)."""
+    xp_size = QR["xp"]; mk = QR["marksByKindDefault"]; fb = QR["fightBonus"]; pay = WORK["payByAct"]
+    key = {"S": "small", "M": "medium", "L": "large"}
+    xp = [0.0] * 5; marks = [0.0] * 5
+    for f in glob.glob(os.path.join(ROOT, "data/quests/*.json")):
+        q = load(f)
+        acts = q.get("acts") or ["1"]
+        a = {"prologue": 0, "epilogue": 4}.get(acts[-1], None)
+        a = a if a is not None else max(0, min(4, int(acts[-1]) - 1)) if acts[-1].isdigit() else 0
+        r = q.get("reward", {})
+        x = r.get("xp", "")
+        xp[a] += xp_size.get(x, 0) if isinstance(x, str) else x
+        m = r.get("marks", mk.get(q.get("kind"), ""))
+        v = m if isinstance(m, (int, float)) else pay[key[m]][a] if m in key else 0
+        fight = any(any(p.strip().startswith("fight:") for c in s.get("done", []) for p in c.split("|")) for s in q.get("steps", []))
+        v *= QR.get("payScaleByAct", [1] * 5)[a]
+        marks[a] += round(v * (1 + fb)) if v and fight else v
+    return xp, marks
+
+
+def use_xp_per_hour(level):
+    pts = (level - 1) * POINTS_PER_LEVEL * MAIN_SHARE
+    stat = min(STAT_CAP, 1 + STAT_BONUS * pts)
+    return HITS_PER_HOUR * XP_PER_USE * HAND * stat
+
+
+def fit_curve(q_xp):
+    """Pick the use share so quests are ~40% of the soul, then place the act targets on the cumulative XP."""
+    best = None
+    for share in [x / 1000 for x in range(5, 80)]:
+        cum, lvl_at, total_use = 0.0, [], 0.0
+        level = 1
+        for a in range(5):
+            for _ in range(int(HOURS[a] * 10)):
+                u = use_xp_per_hour(level) * share / 10
+                cum += u; total_use += u
+                level = LEVEL_TARGET[a] + (LEVEL_TARGET[a + 1] - LEVEL_TARGET[a]) * _ / (HOURS[a] * 10)
+            cum += q_xp[a]; lvl_at.append(cum)
+        qs = sum(q_xp) / cum
+        if best is None or abs(qs - QUEST_SHARE_WANTED) < abs(best[1] - QUEST_SHARE_WANTED): best = (share, qs, lvl_at)
+    share = best[0]
+    # second pass with the level-driven stat bonus, using the anchors from the first pass
+    anchors = {1: 0.0}
+    for a in range(5): anchors[LEVEL_TARGET[a + 1]] = best[2][a] * 0.96   # a little under, so the median run lands on the target
+    table = levels_from_anchors(anchors)
+    cum, level, at_end, use_total = 0.0, 1, [], 0.0
+    for a in range(5):
+        for _ in range(int(HOURS[a] * 10)):
+            u = use_xp_per_hour(level) * share / 10; cum += u; use_total += u
+            level = level_for(table, cum)
+        cum += q_xp[a]; level = level_for(table, cum); at_end.append((cum, level))
+    return round(share, 3), table, at_end, sum(q_xp) / cum
+
+
+def levels_from_anchors(anchors):
+    """Cumulative XP to reach each level 1..60. Between anchors the per-level cost rises evenly; past 45 by 6% a level."""
+    pts = sorted(anchors.items())
+    table = [0.0] * 61
+    for (l0, x0), (l1, x1) in zip(pts, pts[1:]):
+        n = l1 - l0
+        # cost per level grows linearly across the span: c, c+d, ..., summing to x1 - x0, with the last 1.5x the first
+        c = 2 * (x1 - x0) / (n * 2.5); d = (0.5 * c) / max(1, n - 1)
+        x = x0
+        for i in range(n):
+            x += c + d * i; table[l0 + i + 1] = x
+    table[45] = anchors[45]
+    step = table[45] - table[44]
+    for l in range(46, 61): step *= 1.06; table[l] = table[l - 1] + step
+    return [int(round(v)) for v in table[1:]]   # index 0 = level 1
+
+
+def level_for(table, xp):
+    l = 1
+    for i, need in enumerate(table): l = i + 1 if xp >= need else l
+    return l
+
+
+def smith_costs():
+    return [s["marks"] for s in SMITH["weapon"]["steps"]], [s["marks"] for s in SMITH["armor"]["steps"]]
+
+
+def money(q_marks):
+    """A greedy median spender: smith the main weapon and body armour to the cap their quality allows, reforge in
+    Acts 3 and 4, buy the homes, respec once, live. Returns per-act rows."""
+    wcost, acost = smith_costs()
+    w2, w2q = 0, "common"   # a second weapon (the other hand, or a second class), smithed from Act 3 to grade 3
+    bank, wg, ag, quality, home, rows = 50.0, 0, 0, "common", None, []
+    cap_by_act = ["common", "common", "fine", "master", "master"]
+    for a in range(5):
+        lo, hi = SALVAGE[min(a, len(SALVAGE) - 1)]
+        income = WORK_BY_ACT[a] + FIGHTS[a] * (lo + hi) / 2 + q_marks[a]
+        bank += income
+        spend = DAYS[a] * (LIVING_HOME if home else LIVING)
+        if a + 1 in HOMES and bank - spend > HOMES[a + 1][1] + 300: home = HOMES[a + 1][0]; spend += HOMES[a + 1][1]
+        if a in (1, 3): spend += RESPEC_FEE[a]
+        bank -= spend
+        # reforge first when the act offers the next quality and the weapon is at its cap
+        for r in REFORGE:
+            if quality == r["from"] and cap_by_act[a] != "common" and ["common", "fine", "master"].index(cap_by_act[a]) > ["common", "fine", "master"].index(quality) and bank >= r["marks"] + 100:
+                bank -= r["marks"]; spend += r["marks"]; quality = r["to"]
+        while wg < QUALITY_CAP[quality] and bank >= wcost[wg] + 50: bank -= wcost[wg]; spend += wcost[wg]; wg += 1
+        while ag < min(5, a + 1) and bank >= acost[ag] + 50: bank -= acost[ag]; spend += acost[ag]; ag += 1
+        if a == 3 and w2q == "common" and bank >= REFORGE[0]["marks"] + 100: bank -= REFORGE[0]["marks"]; spend += REFORGE[0]["marks"]; w2q = "fine"
+        while a >= 2 and w2 < min(QUALITY_CAP[w2q], a + 1) and bank >= wcost[w2] + 50: bank -= wcost[w2]; spend += wcost[w2]; w2 += 1
+        rows.append({"act": ACTS[a], "income": int(income), "spent": int(spend), "bank": int(bank), "weaponGrade": wg, "quality": quality, "armorGrade": ag, "secondWeaponGrade": w2, "home": home or "rented room"})
+    return rows
+
+
+def main():
+    q_xp, q_marks = quest_income()
+    share, table, at_end, qshare = fit_curve(q_xp)
+    rows = money(q_marks)
+    out = {
+        "_comment": "[DRAFT - Claude] generated by tools/gen_progression.py (progression and loot thread 12/04). Edit the model there, not here.",
+        "schemaVersion": 1,
+        "status": "DRAFT",
+        "soul": {
+            "useShare": share,
+            "levels": table,
+            "pointsPerLevel": POINTS_PER_LEVEL,
+            "attrStart": ATTR_START, "attrSoftCap": ATTR_SOFT, "attrCap": ATTR_CAP,
+            "respecFeeByAct": RESPEC_FEE,
+            "respecsPerAct": 1,
+        },
+        # Oriid's card (12/04) sets damagePerPoint: "a little" 0.007 (about +30% at L45, half the points in the weapon's stat), "barely" 0, "a lot" 0.018.
+        "attributes": {
+            "damagePerPoint": 0.007,
+            "weaponStat": {"Slash": "Might", "Blunt": "Might", "Pierce": "Precision", "Jab": "Agility", "None": "Might"},
+            "presenceDiscountPerPoint": 0.002, "presenceDiscountCap": 0.15,
+        },
+        "strings": {"extraHitAtGrade": 2, "finisherLinkAtGrade": 4, "extraHitDamage": 0.9, "linkDamage": 1.15},
+        "quality": {
+            "caps": QUALITY_CAP,
+            "default": "common",
+            "weapons": {
+                "street_cleaver": "common", "quarterstaff": "common", "masons_mallet": "common", "knuckle_spikes": "common",
+                "hunters_javelin": "common", "rondel_dagger": "common", "guard_pike": "common",
+                "knights_sword": "fine", "guard_flechette": "fine", "iron_maul": "fine", "lamplighters_hookblade": "fine",
+                "clan_sickle_sword": "fine", "thalor_boarding_spear": "fine", "shadow_needle": "fine", "twin_stilettos": "fine",
+                "solari_sunsabre": "master", "shock_baton": "master", "veyra_ore_hammer": "master",
+            },
+            "reforge": REFORGE,
+        },
+        "armor": {"slot": "body", "baseGuard": {"plate_vest": 0.10, "warden_hide_coat": 0.12}, "guardCap": 0.5},
+        "trust": {
+            "thresholds": [30, 60, 85],
+            "payoffs": {
+                "30": {"perk": "assist", "text": "Steps in when you are down: one free stagger on the foe that dropped you, once a fight."},
+                "60": {"perk": "oath_weave", "text": "Sworn: a tandem weave with you (the 0.8 s window stays the same)."},
+                "85": {"perk": "keepsake", "text": "Gives you their keepsake (vanity), and the smith raises one grade for free."},
+            },
+            # keepsake item per companion: the story thread names them (canon); until then the payoff sets companion.<id>.keepsake
+            "gifts": {},
+        },
+        "model": {
+            "hoursByAct": HOURS, "hitsPerHour": HITS_PER_HOUR, "questXpByAct": [round(x) for x in q_xp],
+            "questMarksByAct": [round(x) for x in q_marks], "soulAtActEnd": [{"xp": int(x), "level": l} for x, l in at_end],
+            "questShareOfSoul": round(qshare, 2), "money": rows,
+        },
+    }
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    with open(OUT, "w", encoding="utf-8") as f: json.dump(out, f, indent=2); f.write("\n")
+    if "--report" in sys.argv or True:
+        print(f"use share {share}  quest share of soul {qshare:.0%}")
+        for a, (x, l) in enumerate(at_end): print(f"  act {ACTS[a]}: soul xp {int(x):6d}  level {l:2d} (target {LEVEL_TARGET[a + 1]})")
+        for r in rows: print("  ", r)
+
+
+if __name__ == "__main__":
+    main()

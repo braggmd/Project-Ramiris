@@ -188,10 +188,14 @@ public static class CompanionRules
         int start = d == null ? 20 : track == "iron" ? d.StartIron : d.StartLantern;
         return WorldState.GetInt("companion." + id + "." + track, start);
     }
+    /// <summary>v9 progression: (companion, track, before, after) after a track moved; Systems/Growth pays trust payoffs.</summary>
+    public static event Action<string, string, int, int> TrackChanged;
     public static int AddTrack(string id, string track, int by)
     {
-        int v = Math.Clamp(Track(id, track) + by, 0, TrackCap);
+        int before = Track(id, track);
+        int v = Math.Clamp(before + by, 0, TrackCap);
         WorldState.Set("companion." + id + "." + track, v);
+        if (v != before) TrackChanged?.Invoke(id, track, before, v);
         if (track == "lantern") CheckLeave(id);
         return v;
     }

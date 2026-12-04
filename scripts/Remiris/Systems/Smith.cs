@@ -73,19 +73,31 @@ public static class Smith
     public static Line LineOf(Remiris.Items.ItemDefinition d) => d.Category == Remiris.Items.ItemCategory.Apparel ? Line.Armor : Line.Weapon;
     public static bool Upgradable(Remiris.Items.ItemDefinition d) => d != null && (d.Category == Remiris.Items.ItemCategory.Weapon || d.Category == Remiris.Items.ItemCategory.Apparel);
 
-    /// <summary>The price of the next grade, or null when the item is at the top grade.</summary>
+    /// <summary>v9 progression (Systems/Growth): the highest grade this item's quality allows; null = every grade.</summary>
+    public static Func<string, Line, int> GradeCap;
+    /// <summary>v9 progression: price multiplier on marks (Presence discount); null = 1.</summary>
+    public static Func<float> PriceMult;
+    public const string FreeKey = "smith.free_grades";
+    /// <summary>Grades the smith owes for free (a companion's keepsake at trust 85): the next grade costs no marks.</summary>
+    public static int FreeGrades => WorldState.GetInt(FreeKey);
+    public static int Cap(string itemId, Line line) { Ensure(); return Math.Min(_steps[line].Count, GradeCap?.Invoke(itemId, line) ?? int.MaxValue); }
+
+    /// <summary>The price of the next grade, or null when the item is at the top grade (or the top its quality allows).</summary>
     public static Step Next(string itemId, Line line)
     {
         Ensure();
         int g = Grade(itemId);
-        return g < _steps[line].Count ? _steps[line][g] : null;
+        if (g >= Cap(itemId, line)) return null;
+        var st = _steps[line][g];
+        int marks = FreeGrades > 0 ? 0 : (int)Math.Round(st.Marks * (PriceMult?.Invoke() ?? 1f));
+        return marks == st.Marks ? st : new Step(marks, st.Materials);
     }
 
     /// <summary>What is missing for the next grade, in words ("" = nothing; the player can pay).</summary>
     public static string Missing(string itemId, Line line)
     {
         var st = Next(itemId, line);
-        if (st == null) return "It can't go any higher.";
+        if (st == null) return Grade(itemId) < MaxGrade(line) ? "Its make holds it here. A reforge would let it go higher." : "It can't go any higher.";
         var need = new List<string>();
         if (!Purse.CanPay(st.Marks)) need.Add($"{st.Marks - Purse.Marks} more marks");
         foreach (var (id, n) in st.Materials)
@@ -104,6 +116,7 @@ public static class Smith
         var st = Next(itemId, line);
         if (!Purse.Pay(st.Marks, "smith." + itemId)) { why = "Not enough marks."; return false; }
         foreach (var (id, n) in st.Materials) Items.Take(id, n);
+        if (st.Marks == 0 && FreeGrades > 0) WorldState.Add(FreeKey, -1);
         int g = Grade(itemId) + 1;
         WorldState.Set(GradeKey + itemId, g);
         Remiris.Playtest.PlaytestLog.Ev("smith.upgrade", ("item", itemId), ("grade", g));

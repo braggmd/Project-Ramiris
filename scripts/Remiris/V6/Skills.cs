@@ -133,7 +133,7 @@ public static class Skills
         if (d == null || !s.Learned) { LastAward = 0f; return 0f; }
         int before = s.Level;
         float xp = Constants.XpPerUse * uses * SourceMult(src) * StatMult(d.MainStat) * HandMult(hand);
-        s.Xp += xp; LastAward = xp; SoulProgress.NoteUse(xp);
+        s.Xp += xp; LastAward = xp; SoulProgress.NoteUse(xp * SoulProgress.UseShare);
         if (s.Level != before) { SyncHooks(); LevelUp?.Invoke(id, s.Level); }
         return xp;
     }

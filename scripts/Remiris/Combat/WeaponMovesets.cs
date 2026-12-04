@@ -50,7 +50,12 @@ public static class WeaponMovesets
         },
     };
 
-    public static MoveStep[] For(ItemDefinition w) => Strings.TryGetValue(w?.Class ?? WeaponClass.None, out var s) ? s : Strings[WeaponClass.Slash];
+    /// <summary>v9 progression (combat thread's hook, 12/04): growth may append steps to a weapon's string (the smith's grade
+    /// adds a hit before the finisher, then a finisher link). It may add damage and steps only: posture per step, timing windows,
+    /// tells and the weave window stay combat's. Null = today's strings.</summary>
+    public static System.Func<ItemDefinition, MoveStep[], MoveStep[]> Extend;
+    static MoveStep[] Base(ItemDefinition w) => Strings.TryGetValue(w?.Class ?? WeaponClass.None, out var s) ? s : Strings[WeaponClass.Slash];
+    public static MoveStep[] For(ItemDefinition w) { var s = Base(w); return Extend == null || w == null ? s : Extend(w, s) ?? s; }
     public static MoveStep Step(ItemDefinition w, int i) { var s = For(w); return s[((i % s.Length) + s.Length) % s.Length]; }
 
     /// <summary>Jab weapons hit a foe's back for this much more damage and posture.</summary>
