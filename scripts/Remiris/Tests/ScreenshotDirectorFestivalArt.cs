@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 using Remiris.Levels;
@@ -35,8 +36,15 @@ public partial class ScreenshotDirector
                 ("2_family_flat_door", new(60.8f, -2.5f, 1.4f), new(60f, 8f, 2.6f)),
                 ("3_plaza_stalls", new(5f, -16.5f, 2.1f), new(-4.5f, -23f, 0.8f)),
                 ("4_gate_room", new(231f, -77f, 4.4f), new(243f, -74f, 3.6f)),
+                ("p1_parent", new(62.5f, 10.5f, 1.7f), new(59f, 7.2f, 1.1f)),
+                ("p2_bell_game", new(9f, -6.5f, 1.7f), new(13f, -13f, 1.1f)),
+                ("p3_lamp_tender", new(17f, 19.5f, 1.6f), new(21f, 25f, 1.2f)),
+                ("p4_tag_children", new(-6f, -14.5f, 1.9f), new(-3.5f, -22f, 0.9f)),
+                ("p5_speech_balcony", new(-12f, 7f, 3.2f), new(-22.5f, 3f, 4.8f)),
+                ("p6_spare_runner", new(123.5f, -27f, 1.5f), new(120.2f, -30.6f, 0.3f)),
+                ("p7_gate_katrina", new(232.5f, -73f, 3.9f), new(237f, -77.5f, 3.1f)),
             }),
-            ("orphan", new (string, Vector3, Vector3)[] { ("5_orphan_yard", new(55f, 7f, 3.6f), new(63f, 11.5f, 0.6f)), ("6_orphan_names", new(60f, 11.5f, 1.8f), new(57.4f, 6f, 1.1f)) }),
+            ("orphan", new (string, Vector3, Vector3)[] { ("5_orphan_yard", new(55f, 7f, 3.6f), new(63f, 11.5f, 0.6f)), ("6_orphan_names", new(60f, 11.5f, 1.8f), new(57.4f, 6f, 1.1f)), ("p8_shelter_kid", new(59.5f, 11.5f, 1.4f), new(61f, 8f, 0.8f)) }),
             ("escaped", new (string, Vector3, Vector3)[] { ("7_escaped_room", new(62.2f, 11.2f, 2.0f), new(59f, 6f, 0.7f)), ("8_escaped_tally", new(60.5f, 9f, 1.5f), new(61.6f, 6f, 1.15f)) }),
         };
         foreach (var (origin, views) in plan)
@@ -54,7 +62,7 @@ public partial class ScreenshotDirector
                 await Frames(12);
                 await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
                 GetViewport().GetTexture().GetImage().SavePng($"{dir}/{label}_{name}.png");
-                GD.Print($"[festart] {dir}/{label}_{name}.png pieces={fest.Course.RoomPieces}");
+                GD.Print($"[festart] {dir}/{label}_{name}.png ");
             }
             fest.QueueFree();
             await Frames(4);

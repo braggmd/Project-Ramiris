@@ -104,6 +104,7 @@ public partial class WorldBatcher : Node3D
     bool Static(GeometryInstance3D g)
     {
         if (g.IsInGroup("no_batch") || !g.IsVisibleInTree()) return false;
+        if (g.Layers == 0) { Why("hidden (layers 0)"); return false; }   // v10 art: a greybox box hidden under its art keeps its collision only; merging it would draw it again
         if (g is CsgShape3D c && (c.GetParent() is CsgShape3D || !c.IsRootShape())) return false;
         if (g is MeshInstance3D mi && (mi.Mesh == null || mi.Skin != null || mi.GetNodeOrNull<Skeleton3D>(mi.Skeleton) != null)) return false;
         if (g is not (CsgShape3D or MeshInstance3D)) { Why(g.GetClass()); return false; }

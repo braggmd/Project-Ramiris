@@ -42,13 +42,16 @@ public partial class CoreLoopTest
             bool gate = geo.GetNodeOrNull<CsgBox3D>("LockdownGate") is { Layers: 0, UseCollision: true } && geo.GetNodeOrNull<GeometryInstance3D>("GateWallN") is { Layers: 0 };
             var mark = geo.GetNodeOrNull<GeometryInstance3D>("Tally_14");
             bool tally = o != "escaped" || c.TallyMarks == 15 && mark != null && !geo.GetNode<Node>("HideWallS_R").GetChildren().Any(k => k is Node3D w && w.HasMeta(Remiris.Art.ProxyArt.ProxyMeta) && w.Scale.Z > 0.6f);   // the walls are as thin as the boxes, so the marks are not covered
-            bool one = dressed && hasArt && stalls && gate && tally && c.RoomPieces > 40;
-            why.Append($"{o}={one}(dressed {dressed}, walls {hasArt}, stalls {stalls}, gate {gate}, tally {tally}, pieces {c.RoomPieces}) ");
+            // the people: every Person has a body (Look) and its cylinder hidden but still colliding; nobody is merged as scenery
+            var people = c.Pieces.Values.Where(p => p.HasMeta("kind") && (string)p.GetMeta("kind") == "npc").ToList();
+            bool bodies = people.Count >= 10 && people.All(p => p.GetNodeOrNull<Node3D>("Look") != null && p.IsInGroup("no_batch") && p.GetNodeOrNull<CsgCylinder3D>("Body") is { Layers: 0, UseCollision: true });
+            bool one = dressed && hasArt && stalls && gate && tally && bodies && c.RoomPieces > 40;
+            why.Append($"{o}={one}(dressed {dressed}, walls {hasArt}, stalls {stalls}, gate {gate}, tally {tally}, people {people.Count}/{bodies} ({c.PeopleDressed} with actors), pieces {c.RoomPieces}) ");
             ok &= one;
             lv.QueueFree(); await Frames(2);
         }
         WorldState.Set("origin", was);
-        Check(ok, "festart the Festival's start rooms (flat, shelter yard, hiding room), the six plaza stalls and the gate room wear art; every box keeps its collision and name, the stall roofs stay 1.1 m ledges, the tally still shows",
+        Check(ok, "festart the Festival's start rooms (flat, shelter yard, hiding room), the six plaza stalls and the gate room wear art; every box keeps its collision and name, the stall roofs stay 1.1 m ledges, the tally still shows; every person wears a body over a hidden cylinder that still collides",
             why.ToString(), tag);
     }
 }

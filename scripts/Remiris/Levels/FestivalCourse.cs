@@ -176,6 +176,7 @@ public partial class FestivalCourse : Node3D
         var c = new CsgCylinder3D { Name = "Body", Radius = h * 0.17f, Height = h, Sides = 10, Material = mat, UseCollision = true };
         n.AddChild(c);
         c.Position = Vector3.Up * h * 0.5f;
+        DressPerson(n, id, h);   // v10 art: a body in place of the cylinder (FestivalPeople.cs)
         return n;
     }
     OmniLight3D Lamp(Node parent, string name, float x, float z, string hex = "#FFB866")

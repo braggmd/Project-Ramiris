@@ -214,6 +214,7 @@ public partial class FestivalCourse
         body.AddChild(c);
         c.Position = Vector3.Up * h * 0.5f;
         st.Actors[id] = body;
+        DressActor(body, id, h);   // v10 art: a body in place of the stand (FestivalPeople.cs)
         return body;
     }
 
