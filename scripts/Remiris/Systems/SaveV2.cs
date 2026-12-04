@@ -24,6 +24,11 @@ public static class SaveV2
     public const int Current = 3;
     public const string VersionFlag = "save.v";
 
+    /// <summary>12/04: a save's flags are loaded (world load). Systems that keep derived state resync here: element tree
+    /// tiers, owed companion talks, the party flags.</summary>
+    public static event Action FlagsLoaded;
+    public static void NoteLoaded() => FlagsLoaded?.Invoke();
+
     /// <summary>What the last <see cref="AfterRead"/> did, for the debug overlay and tests.</summary>
     public static string LastReport { get; private set; } = "";
 

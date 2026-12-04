@@ -1,0 +1,34 @@
+// [DRAFT - Claude] NG+ quest remix fight (quests thread 12/04). Built by tools/gen_quest_remix.py; edit there.
+{
+  "id": "enc_ngp_sq_vein_shift",
+  "draft": true,
+  "title": "Waiting for you",
+  "act": "2",
+  "quest": "q_sq_vein_shift",
+  "order": "before",
+  "goal": "Word of you got there first. Someone wants this to fail, and they are waiting.",
+  "win": "all_down",
+  "ends_on": "Word of you got there first. Someone wants this to fail, and they are waiting.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "cultist",
+          "count": 2
+        },
+        {
+          "kind": "handler",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "foes": [
+        {
+          "kind": "cultist",
+          "count": 2
+        }
+      ]
+    }
+  ]
+}

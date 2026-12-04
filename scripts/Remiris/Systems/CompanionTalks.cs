@@ -88,9 +88,32 @@ public static class CompanionTalks
     {
         if (string.IsNullOrEmpty(id)) return false;
         Handed.Add(id);
+        Owed(id, true);   // 12/04 saves: owed until it ends, so a save between hand and end keeps it
         if (Play != null && Play(id)) return true;
         if (!Pending.Contains(id)) Pending.Add(id);
         return true;
+    }
+
+    /// <summary>12/04 save robustness: talks handed but not yet ended ride in the save (ws talks.owed). Some come from
+    /// one-off triggers (after a fight, on arrival), so a save or quit between the hand and the end would lose them for
+    /// good and stall a personal quest. <see cref="RestoreOwed"/> puts them back as pending after a load.</summary>
+    public const string OwedKey = "talks.owed";
+    public static List<string> OwedNow() => WorldState.Get(OwedKey).Split(',', StringSplitOptions.RemoveEmptyEntries).ToList();
+    static void Owed(string id, bool add)
+    {
+        var l = OwedNow();
+        if (add ? l.Contains(id) : !l.Remove(id)) return;
+        if (add) l.Add(id);
+        WorldState.Set(OwedKey, string.Join(",", l));
+    }
+
+    /// <summary>After a load: every owed talk not yet heard goes back to pending (the game plays them when free).</summary>
+    public static List<string> RestoreOwed()
+    {
+        Pending.Clear();
+        foreach (var id in OwedNow())
+            if (!StoryFlags.Has("scene." + id) && Dialogue.Playable(id)) Pending.Add(id); else Owed(id, false);
+        return Pending.ToList();
     }
 
     /// <summary>A rest: the queued reactions and farewells (all of them, they are short), then at most one rule talk.</summary>
@@ -123,7 +146,7 @@ public static class CompanionTalks
     public static string OnWalk() { SyncFlags(); var t = Pick("walk"); if (t != null) Hand(t); return t; }
 
     /// <summary>The game took a pending talk (or it ended).</summary>
-    public static void Took(string id) => Pending.Remove(id);
+    public static void Took(string id) { Pending.Remove(id); Owed(id, false); }
 
     public static void Install()
     {
@@ -142,6 +165,7 @@ public static class CompanionTalks
             OnAfter(id);
         };
         PlaceWatch.Arrived += p => OnPlace(p);
+        SaveV2.FlagsLoaded += () => { RestoreOwed(); SyncFlags(); };
     }
 
     static bool DefaultInFight()

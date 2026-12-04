@@ -252,6 +252,8 @@ public partial class CoreLoopTest
         await CityWorksTests();
         QuestFlowTests();
         CompletionTests();
+        QuestRemixTests();
+        QuestSaveTests();
         await WorldLifeTests(origin);
         await ValleyTests(origin);
         await FestivalStageTests(origin);
@@ -861,6 +863,71 @@ public partial class CoreLoopTest
         Check(errs.Count == 0 && devalued && posts && bounty && rabbit && lines,
             "the Verge: a city mark buys less the farther from the wall (both ways, and the counter says so), eight trade posts that shut when their village burns or the Warren doesn't know you, Verge bounties that pay partly in goods, five Rabbit Folk side quests (three with a fight), and the story thread's road and sea lines",
             $"errs=[{string.Join("; ", errs)}] devalued={devalued} (near {near}/{offerNear}, far {far}/{offerFar}) posts={posts} bounty={bounty} rabbit={rabbit} ({rf.Count}) lines={lines}", "levels");
+    }
+
+    void QuestSaveTests()
+    {
+        // ---- 12/04 quest state through a save: mid-quest, owed talks, city works, NG+ remixes, co-op split, an old save
+        var flags0 = StoryFlags.All.ToList(); var run0 = QuestRemix.RunNow; var play0 = CompanionTalks.Play;
+        CompanionTalks.Install(); ElementTrees.Install(); QuestRemix.Install();
+        // a life 2 world mid-quest: a side quest at its second step, a work under scaffold, a talk handed but never ended
+        QuestRemix.RunNow = () => WorldState.GetInt("ngplus.run", 1);
+        WorldState.Set("ngplus.run", 2); QuestLog.Load(new List<string>());
+        var remix0 = QuestRemix.Entries.Select(e => WorldState.Get("remix." + e.Quest)).ToList();
+        var sq = QuestLog.All["q_rf_sq_snares"];
+        WorldState.Set(QuestLog.Key(sq.Id), "active"); StoryFlags.Set($"quest.{sq.Id}.step.{sq.Steps[0].Id}");
+        string step0 = QuestLog.Current(sq.Id)?.Id ?? "";
+        WorldState.Set("act", 2); WorldState.Set("works.wells.paid", 2000); WorldState.Set("works.wells.build", 2);
+        CompanionTalks.Play = _ => true; CompanionTalks.Hand("pq_rhen_3");   // the game started it; the save came before it ended
+        Remiris.Skills.Skills.Of("douse").Xp = Remiris.Shared.Constants.SkillLevelXp[6]; ElementTrees.Sync();
+        SaveV2.BeforeWrite();
+        var save = new SaveData { Flags = StoryFlags.All.Where(f => !f.StartsWith("tree.")).ToList() };   // as if written before the tiers existed
+        // co-op: the world keeps quest state, the guest's deeds go to the guest
+        save.Flags.Add("guest.deed.helped_caravan");
+        var bundle = Remiris.Coop.SaveSchema.Migrate(save);
+        bool coop = bundle.World.Flags.Contains(QuestLog.Key(sq.Id) is var k ? WorldState.ValuePrefix + k + "=active" : "") && bundle.World.Flags.Any(f => f.Contains("works.wells.build"))
+                    && !bundle.World.Flags.Any(f => f.StartsWith("guest."));
+        save.Flags.Remove("guest.deed.helped_caravan");
+        // quit, then load
+        StoryFlags.Clear(); CompanionTalks.Pending.Clear(); QuestLog.Load(new List<string>());
+        SaveV2.AfterRead(save); StoryFlags.Load(save.Flags); SaveV2.NoteLoaded();
+        bool mid = QuestLog.State(sq.Id) == "active" && step0.Length > 0 && (QuestLog.Current(sq.Id)?.Id ?? "") == step0;
+        bool works = CityWorks.Building("wells") && CityWorks.BuildDays("wells") == 2 && CityWorks.Paid("wells") == 2000;
+        bool owed = CompanionTalks.Pending.Contains("pq_rhen_3");
+        bool trees = StoryFlags.Has("tree.aqua.tier5") && StoryFlags.Has("tree.aqua.tier6");
+        var remix1 = QuestRemix.Entries.Select(e => WorldState.Get("remix." + e.Quest)).ToList();
+        bool remix = remix1.SequenceEqual(remix0) && remix1.Any(x => x.Length > 0);
+        // an old save (v1, before 12/04): loads, keeps its quests, and the new systems start empty
+        var old = new SaveData { Flags = new List<string> { WorldState.ValuePrefix + QuestLog.Key("q_rf_sq_forgets") + "=active", "labyrinth.rabbit_way", WorldState.ValuePrefix + "act=3" } };
+        StoryFlags.Clear(); SaveV2.AfterRead(old); StoryFlags.Load(old.Flags); SaveV2.NoteLoaded();
+        bool oldSave = QuestLog.State("q_rf_sq_forgets") == "active" && StoryFlags.Has(SaveV2.VersionFlag + "=" + SaveV2.Current)
+                       && CityWorks.StageOf("wells") == 0 && CompanionTalks.Pending.Count == 0 && Completion.Parts().All(p => p.Got <= p.Total);
+        Remiris.Skills.Skills.Of("douse").Xp = 0; CompanionTalks.Play = play0; CompanionTalks.Pending.Clear(); QuestRemix.RunNow = run0;
+        StoryFlags.Load(flags0); QuestLog.Load(new List<string>());
+        Check(coop && mid && works && owed && trees && remix && oldSave,
+            "quest saves: a mid-quest save comes back on the same step with its city works, NG+ remixes and owed companion talks (a talk handed before the save plays after the load), tree tiers fill in for saves made before them, co-op saves keep quest state with the world, and an old save loads with the new systems empty",
+            $"coop={coop} mid={mid} ({step0}) works={works} owed={owed} trees={trees} remix={remix} old={oldSave}", "levels");
+    }
+
+    void QuestRemixTests()
+    {
+        // ---- 12/04 NG+ quest remixes: a different set each life, the same set on a reload, none in the first life
+        var flags0 = StoryFlags.All.ToList(); var run0 = QuestRemix.RunNow;
+        var errs = QuestRemix.Validate();
+        QuestRemix.Install();
+        Dictionary<string, string> At(int run) { QuestRemix.RunNow = () => run; QuestLog.Load(new List<string>()); return QuestRemix.Entries.Where(e => WorldState.Get("remix." + e.Quest).Length > 0).ToDictionary(e => e.Quest, e => WorldState.Get("remix." + e.Quest)); }
+        var r1 = At(1); var r2 = At(2);
+        var amb = r2.FirstOrDefault(kv => kv.Value == "ambush").Key ?? "";
+        bool ambush = amb.Length > 0 && QuestLog.All[amb].Steps[^2].Done[0] == "fight:enc_ngp_" + amb[2..] && QuestLog.All[amb].Steps[^2].Id == QuestRemix.AmbushStep;
+        var early = r2.FirstOrDefault(kv => kv.Value == "early").Key ?? "";
+        bool earlier = early.Length > 0 && QuestLog.All[early].Acts.Length == QuestData.Load(early, new List<string>(), new HashSet<string>(Dialogue.Ids())).Acts.Length + 1;
+        var r2again = At(2); var r3 = At(3);
+        bool lives = r1.Count == 0 && r2.Count >= QuestRemix.Entries.Count / 4 && r2.Count <= QuestRemix.Entries.Count * 3 / 4
+                     && r2again.OrderBy(k => k.Key).SequenceEqual(r2.OrderBy(k => k.Key)) && !r3.Keys.ToHashSet().SetEquals(r2.Keys);
+        QuestRemix.RunNow = run0; StoryFlags.Load(flags0); QuestLog.Load(new List<string>());
+        Check(errs.Count == 0 && ambush && earlier && lives,
+            "NG+ quest remixes: from the second life about half the side quests change (an ambush before the hand-in, opening an act early, or richer pay); a reload keeps the same set, the next life picks another, the first life none, and story quests never remix",
+            $"errs=[{string.Join("; ", errs)}] ambush={ambush} ({amb}) early={earlier} ({early}) lives={lives} (r1={r1.Count} r2={r2.Count} r3={r3.Count} of {QuestRemix.Entries.Count})", "levels");
     }
 
     void CompletionTests()

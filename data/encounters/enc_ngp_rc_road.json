@@ -1,0 +1,30 @@
+// [DRAFT - Claude] NG+ quest remix fight (quests thread 12/04). Built by tools/gen_quest_remix.py; edit there.
+{
+  "id": "enc_ngp_rc_road",
+  "draft": true,
+  "title": "Waiting for you",
+  "act": "3",
+  "quest": "q_rc_road",
+  "order": "before",
+  "goal": "Something out here caught your scent before you came. Drive it off.",
+  "win": "all_down",
+  "ends_on": "Something out here caught your scent before you came. Drive it off.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "thrall_pack",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "foes": [
+        {
+          "kind": "thrall_pack",
+          "count": 2
+        }
+      ]
+    }
+  ]
+}

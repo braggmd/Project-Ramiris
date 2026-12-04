@@ -580,6 +580,60 @@
    "type": "value",
    "setBy": "Systems/Wealth.cs",
    "note": "trade.cart (pack/mule/cart/caravan) and trade.cargo.<id> loads carried for Verge trade runs (12/04)"
+  },
+  {
+   "prefix": "works.",
+   "type": "flag",
+   "setBy": "Systems/CityWorks.cs (quests thread 12/04)",
+   "note": "city works stages, building, given, patron, seen"
+  },
+  {
+   "prefix": "ws.works.",
+   "type": "value",
+   "setBy": "Systems/CityWorks.cs (quests thread 12/04)",
+   "note": "paid, stage, build days"
+  },
+  {
+   "prefix": "ever.",
+   "type": "flag",
+   "setBy": "Systems/Completion.cs (quests thread 12/04)",
+   "note": "the life ledger: what earlier lives finished"
+  },
+  {
+   "prefix": "missable.warned.",
+   "type": "flag",
+   "setBy": "Systems/Completion.cs (quests thread 12/04)",
+   "note": "the act's missable warning was shown"
+  },
+  {
+   "prefix": "tree.",
+   "type": "flag",
+   "setBy": "Systems/ElementTrees.cs (quests thread 12/04)",
+   "note": "element tree tiers (tree.<power>.tier<n>)"
+  },
+  {
+   "prefix": "ws.remix.",
+   "type": "value",
+   "setBy": "Systems/QuestRemix.cs (quests thread 12/04)",
+   "note": "the NG+ remix a side quest took this life"
+  },
+  {
+   "prefix": "ws.talks.owed",
+   "type": "value",
+   "setBy": "Systems/CompanionTalks.cs (quests thread 12/04)",
+   "note": "companion talks handed but not yet ended"
+  },
+  {
+   "prefix": "party.with.",
+   "type": "flag",
+   "setBy": "Systems/CompanionTalks.cs (quests thread 12/04)",
+   "note": "companion in the party now"
+  },
+  {
+   "prefix": "ws.place",
+   "type": "value",
+   "setBy": "Systems/CompanionTalks.cs (PlaceWatch) (quests thread 12/04)",
+   "note": "the map place the player is at"
   }
  ],
  "renames": [

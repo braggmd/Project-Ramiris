@@ -42,7 +42,8 @@ public partial class SystemsBoot : Node
         AddChild(new RoadWatch { Name = "RoadWatch" });
         ElementTrees.Install();   // 12/04 audit: tree.<power>.tier<n> from the power's skill (the own steps open at tier 5)
         CityWorks.Install();
-        Completion.Install();   // 12/04: warns before an act turning closes unfinished quests   // 12/04: the city's works, the big gold sink (Oriid's card)
+        Completion.Install();
+        QuestRemix.Install();   // 12/04: NG+ side quest remixes (ambush, early, richer)   // 12/04: warns before an act turning closes unfinished quests   // 12/04: the city's works, the big gold sink (Oriid's card)
         CompanionTalks.Install();   // 12/04 companion pass: camp talks, personal quests, romance, pair conversations
         AddChild(new PlaceWatch { Name = "PlaceWatch" });
     }

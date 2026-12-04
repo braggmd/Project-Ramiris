@@ -52,6 +52,7 @@ public static class ElementTrees
         _installed = true;
         Remiris.Skills.Skills.LevelUp += (skill, level) => Note(PowerOfSkill(skill), level);
         StoryFlags.FlagSet += f => { if (f.StartsWith("carried.")) Note(f[8..], OwnStepTier); };
+        SaveV2.FlagsLoaded += Sync;   // a save from before 12/04 gets its tiers from its skills
         Sync();
     }
 }

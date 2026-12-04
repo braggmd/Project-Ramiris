@@ -221,7 +221,10 @@ public static class QuestLog
         var talks = new HashSet<string>(Dialogue.Ids());
         foreach (var id in QuestData.Ids()) { var q = QuestData.Load(id, errors, talks); if (q != null) All[id] = q; }
         Loaded = true;
+        AfterLoad?.Invoke();
     }
+    /// <summary>12/04: after the quests load (NG+ quest remixes reshape them here, Systems/QuestRemix).</summary>
+    public static event Action AfterLoad;
 
     public static string Key(string id) => "quest." + id;
     public static string State(string id) => WorldState.Get(Key(id));

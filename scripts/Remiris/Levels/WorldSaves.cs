@@ -213,6 +213,7 @@ public partial class WorldSaves : Node
         PlaythroughSeed.Restore(s.SeedHex, PlaythroughSeed.ParseMap(s.SeedResolved), (s.SeedOverrides ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries), s.SeedSource);
         PlayTime = s.PlayTime;
         Remiris.Coop.GuestSaves.Restore(s.SlotRecords);
+        Remiris.Systems.SaveV2.NoteLoaded();   // 12/04: derived quest state resyncs (owed talks, tree tiers, party flags)
         Loads++;
         return s.Checkpoint;
     }
