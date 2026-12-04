@@ -61,6 +61,21 @@ public partial class CoreLoopTest
         var missing = new[] { "hulk_scrape", "hulk_fingers_crack", "hulk_claw_clack", "hulk_shield_scrape", "binder_whine", "perilous_sweep", "combo_land", "cel_voice_real", "cel_voice_false" }
             .Where(id => !Remiris.Audio.AudioCatalog.Tones.ContainsKey(id)).ToList();
         Check(missing.Count == 0, "pt5 The Hulk, Binder, Ysgar, combo and lure sounds all have catalogue entries", string.Join(",", missing), "pt5");
+
+        // the story thread's endgame lines: keepers by event, captains by record (falling back down the record list)
+        CombatBarks.ResetTimers();
+        int s0 = EndgameLines.Spoken;
+        bool wake = EndgameLines.Keeper("pyre", "wake");
+        Remiris.Core.StoryFlags.ClearPrefix("warden.korrund");
+        string clean = EndgameLines.Record("korrund");
+        Remiris.Core.StoryFlags.Set("warden.korrund.struck_first"); Remiris.Core.StoryFlags.Set("warden.korrund.spared_player");
+        string spared = EndgameLines.Record("korrund");
+        CombatBarks.ResetTimers();
+        bool fall = EndgameLines.Captain("korrund", "fall", null) && EndgameLines.Last.StartsWith("Something... got through.");
+        Remiris.Core.StoryFlags.ClearPrefix("warden.korrund");
+        Check(wake && clean == "clean" && spared == "spared" && fall && EndgameLines.Spoken == s0 + 2,
+            "pt5 The story's endgame lines play: a Keeper's dais wakes with its line, and a captain's line follows the player's record",
+            $"wake={wake} clean={clean} spared={spared} fall={fall} last={EndgameLines.Last}", "pt5");
         P.Health.SetCurrent(P.Health.MaxHealth);
         await Frames(3);
     }

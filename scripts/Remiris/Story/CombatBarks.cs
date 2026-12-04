@@ -193,7 +193,7 @@ public static partial class CombatBarks
         bool boss = speaker.StartsWith("boss:") || speaker.StartsWith("keeper");
         if (over != null && GodotObject.IsInstanceValid(over) && over.IsInsideTree()) Bubble(over, line, boss);
         if (subtitle && Campaign.Instance is { } c && GodotObject.IsInstanceValid(c) && c.Ui != null) c.Ui.Subtitle(line);
-        else if (subtitle && over != null && GodotObject.IsInstanceValid(over) && over.IsInsideTree()) Fallback(over.GetTree())?.Subtitle(line);   // playtest r5: boss lines always reach the subtitle bar
+        else if (subtitle) Fallback(over != null && GodotObject.IsInstanceValid(over) && over.IsInsideTree() ? over.GetTree() : Engine.GetMainLoop() as SceneTree)?.Subtitle(line);   // playtest r5: boss lines always reach the subtitle bar
         return true;
     }
 

@@ -310,8 +310,8 @@ public partial class KeeperArena : SiteKit
         if (Dais != null && IsInstanceValid(Dais)) Dais.QueueFree();
         Dais = KeeperDais.Place(this, Which, KeeperDais.Behind(keeper, player), keeper);
     }
-    public void Wake() => KeeperDais.Set(Dais, true);
-    public void Fell() => KeeperDais.Set(Dais, false);
+    public void Wake() { bool was = KeeperDais.Lit(Dais); KeeperDais.Set(Dais, true); if (!was && Which != "draw") Remiris.Story.EndgameLines.Keeper(Which, "wake"); }
+    public void Fell() { bool was = KeeperDais.Lit(Dais); KeeperDais.Set(Dais, false); if (was && Which != "draw") Remiris.Story.EndgameLines.Keeper(Which, "fall"); }
 
     // ------------------------------------------------------------------ draw: the room's pull (boss file "pull")
     /// <summary>How far the room has drawn the seated player off the stool (m). Holding Use holds the stool and climbs back.</summary>
@@ -321,7 +321,9 @@ public partial class KeeperArena : SiteKit
     public static bool HoldToggle;
     public System.Func<bool> HeldOverride;
     public int LinesShown => _linesShown;
-    public int Chapter => Mathf.Min(4, _linesShown / Constants.ListenerChapterLines);
+    /// <summary>The story's chapter (story file: lab_draw_listener node to chapter 1-3), from 0; by line count if unmapped.</summary>
+    public int Chapter => Story?.Current != null && Remiris.Story.EndgameLines.ChapterOf(Story.Current.Id) is int c && c > 0 ? c - 1 : Mathf.Min(4, _linesShown / Constants.ListenerChapterLines);
+    int _chapterSaid;
     bool _sliding;
     void PullTick(float d)
     {
@@ -329,8 +331,9 @@ public partial class KeeperArena : SiteKit
         if (!Sitting || Story == null || Story.Done || seat == null) { Slide = 0f; _sliding = false; return; }
         bool held = HeldOverride?.Invoke() ?? (UseHeld || HoldToggle);
         float speed = Constants.ListenerPull + Constants.ListenerPullPerChapter * Chapter;
+        if (Chapter > _chapterSaid) { _chapterSaid = Chapter; Remiris.Story.EndgameLines.Listener("chapter_" + (Chapter + 1)); }
         if (held) Slide = Mathf.Max(0f, Slide - speed * 2f * d);
-        else { if (!_sliding) LetGoes++; Slide += speed * d; }
+        else { if (!_sliding) { LetGoes++; if (LetGoes == 1) Remiris.Story.EndgameLines.Listener("pull_narr"); } Slide += speed * d; }
         _sliding = !held;
         if (P != null && IsInstanceValid(P))
         {

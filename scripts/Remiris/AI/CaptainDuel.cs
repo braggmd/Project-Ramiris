@@ -75,6 +75,7 @@ public partial class CaptainDuel : Node
         if (id == "hessa") { body.WavesLeft = Constants.HessaWaves; body.WaveCaller = (h, n) => c.CallWave(h, n); }
         if (id == "korrund") body.Post = body.GlobalPosition;
         body.Health.OnDeath += _ => c.Fell();
+        c._firstMeet = !StoryFlags.Has($"warden.{id}.met");
         StoryFlags.Set($"warden.{id}.met");
         return c;
     }
@@ -92,6 +93,17 @@ public partial class CaptainDuel : Node
     public float Talk;
 
     void Say(string line) { LastLine = line; if (Body != null && IsInstanceValid(Body)) Remiris.Story.CombatBarks.Bubble_(Body, line); }
+    /// <summary>The story thread's line for an event (EndgameLines, by the record); the built-in line if the file has none.
+    /// Key moments clear the one-speaker gap first.</summary>
+    bool Line(string ev, string fallback = null, bool key = false, string record = null)
+    {
+        if (key) Remiris.Story.CombatBarks.ResetTimers();
+        if (Remiris.Story.EndgameLines.Captain(Id, ev, Body, _firstMeet, Last, record)) { LastLine = Remiris.Story.EndgameLines.Last; return true; }
+        if (fallback != null) { Say(fallback); return true; }
+        return false;
+    }
+    bool _firstMeet;
+    int _orders, _clockSaid;
     void Anim(string what) { Played.Add(what); if (Body != null && IsInstanceValid(Body)) Play?.Invoke(Body, what); }
 
     public override void _PhysicsProcess(double delta) => Step((float)delta);
@@ -100,8 +112,8 @@ public partial class CaptainDuel : Node
     {
         if (_dead || Body == null || !IsInstanceValid(Body) || Body.Health.IsDead) return;
         if (!_opened && Body.Target != null) Open();
-        if (Body.Spares > _spares) { _spares = Body.Spares; Anim("spare"); }
-        if (!_lastStand && Body.Health.Current < Body.Health.MaxHealth * 0.25f) { _lastStand = true; Anim("last_stand"); }
+        if (Body.Spares > _spares) { _spares = Body.Spares; Anim("spare"); Line("spare", key: true); }
+        if (!_lastStand && Body.Health.Current < Body.Health.MaxHealth * 0.25f) { _lastStand = true; Anim("last_stand"); Line("last_stand", key: true); }
         switch (Id)
         {
             case "ysgar": HookTick(d); break;
@@ -126,7 +138,7 @@ public partial class CaptainDuel : Node
             ("korrund", _, _) => Last ? "I hold. That's what I am." : "Your walls. My wall. We'll see.",
             _ => "",
         };
-        if (OpenLine.Length > 0) Say(OpenLine);
+        if (Line("open", OpenLine.Length > 0 ? OpenLine : null, key: true)) OpenLine = LastLine;
     }
 
     // ---- Ysgar: the crook
@@ -148,7 +160,9 @@ public partial class CaptainDuel : Node
                 ClearTell();
                 _hookArmed = false;
                 bool inSweep = dist >= Constants.YsgarHookMin * 0.5f && dist <= Constants.YsgarHookReach + 0.5f && Body.Forward.Dot(to.Normalized()) > 0.3f;
-                if (inSweep && !p.Invulnerable && !p.Movement.IsDodging && !Remiris.AI.EnemyAI.PlayerDown(Body.Target))
+                bool caught = inSweep && !p.Invulnerable && !p.Movement.IsDodging && !Remiris.AI.EnemyAI.PlayerDown(Body.Target);
+                if (!caught) Line("hook_dodged");
+                if (caught)
                 {
                     HookPulls++;
                     var at = Body.GlobalPosition + to.Normalized() * Constants.YsgarHookPullTo;
@@ -165,6 +179,7 @@ public partial class CaptainDuel : Node
         {
             _hookWind = Constants.YsgarHookWindup; _hookArmed = true; Hooks++;
             Anim("hook");
+            Line("hook");
             Remiris.Audio.AudioHooks.Play("perilous_sweep", Body.GlobalPosition);
         }
     }
@@ -176,6 +191,7 @@ public partial class CaptainDuel : Node
     IEnumerable<EnemyAI> CallWave(EnemyAI h, int n)
     {
         Anim("horn");
+        Remiris.Story.EndgameLines.CaptainIndexed("hessa", "wave", n - 1, h);
         if (Waves != null) return Waves(h, n);
         var list = new List<EnemyAI>();
         for (int i = 0; i < 2; i++)
@@ -193,7 +209,7 @@ public partial class CaptainDuel : Node
         Body.RankOverride = WardenRank.Warden;   // no more hanging back: she closes and fights
         Body.BossSpeed *= Constants.HessaAloneSpeed;
         Anim("drop_horn");
-        Say("Enough horns. Alone, then.");
+        Line("horn_drop", "Enough horns. Alone, then.", key: true);
     }
 
     // ---- Korrund: the wall
@@ -203,12 +219,15 @@ public partial class CaptainDuel : Node
         if (Body.PaviseBlocks > _blocks)
         {
             _blocks = Body.PaviseBlocks;
-            if (_braceCd <= 0f) { _braceCd = 3f; Braces++; Anim("brace"); }
+            if (_braceCd <= 0f) { _braceCd = 3f; Braces++; Anim("brace"); Line("brace"); }
         }
+        if (Body.Orders > _orders) { _orders = Body.Orders; Line("order_charge"); }
         if (HoldSeconds > 0f && !Held)
         {
             Clock += d;
-            if (Clock >= HoldSeconds) { Held = true; StoryFlags.Set("warden.korrund.held"); Say("The wall holds."); OnHeld?.Invoke(); }
+            if (_clockSaid == 0 && Clock >= HoldSeconds * 0.5f) { _clockSaid = 1; Line("clock_half", key: true); }
+            if (_clockSaid == 1 && Clock >= HoldSeconds * 0.85f) { _clockSaid = 2; Line("clock_last", key: true); }
+            if (Clock >= HoldSeconds) { Held = true; StoryFlags.Set("warden.korrund.held"); Line("held", "The wall holds.", key: true); OnHeld?.Invoke(); }
         }
     }
 
@@ -225,16 +244,27 @@ public partial class CaptainDuel : Node
                 {
                     StoryFlags.Set("warden.ysgar.worthy");
                     if (Remiris.Systems.Items.Known("ysgar_cloth")) Remiris.Systems.Items.Give("ysgar_cloth", 1);
-                    Say("Wear it. Tell your King a wolf fell standing.");
+                    Line("fall", "Wear it. Tell your King a wolf fell standing.", key: true);
+                    string fallLine = LastLine;
+                    Line("cloth_narr", key: true);
+                    LastLine = fallLine;
                 }
-                else Say("Tell your King a wolf fell standing.");
+                else Line("fall", "Tell your King a wolf fell standing.", key: true, record: clean ? "spared" : null);   // clean but no duel yet: no cloth
                 break;
             case "hessa":
-                if (clean) { StoryFlags.Set("warden.hessa.proved_wrong"); Say("Your kind is soft. You were... less soft."); }
-                else Say("As I said. Your kind.");
+                if (clean) StoryFlags.Set("warden.hessa.proved_wrong");
+                Line("fall", clean ? "Your kind is soft. You were... less soft." : "As I said. Your kind.", key: true);
                 break;
-            case "korrund": Say("Something... got through."); break;
+            case "korrund":
+            {
+                Line("fall", "Something... got through.", key: true);
+                string fallLine = LastLine;
+                Line("hulks_freed", key: true);
+                LastLine = fallLine;
+                break;
+            }
         }
+        Remiris.Story.EndgameLines.CompanionOnFall(Id);
         if (Body != null && IsInstanceValid(Body) && Body.GetParent() is Node par)
             Remiris.Feedback.DamageNumber.SpawnText(par, Body.GlobalPosition + Vector3.Up * 2.6f, LastLine, new Color("#E8D9C0"));
     }

@@ -125,8 +125,12 @@ public partial class PyreFight : Node
         {
             var b = Runner.Braziers[i];
             if (!IsInstanceValid(b)) continue;
-            if (b.Lit != _was[i]) { if (b.Lit) Arena.Relight(i); else Arena.PutOut(i); Synced++; }
-            else if (Arena.Burning[i] != b.Lit) { b.Set(Arena.Burning[i]); Synced++; }
+            if (b.Lit != _was[i])
+            {
+                if (b.Lit) Arena.Relight(i); else { Arena.PutOut(i); Remiris.Story.EndgameLines.Keeper("pyre", Arena.LitCount == 0 ? "all_dark" : "brazier_out", Runner.Body); }
+                Synced++;
+            }
+            else if (Arena.Burning[i] != b.Lit) { b.Set(Arena.Burning[i]); Synced++; if (b.Lit) Remiris.Story.EndgameLines.Keeper("pyre", "brazier_fed", Runner.Body); }
             _was[i] = b.Lit;
         }
     }
@@ -142,6 +146,7 @@ public partial class RimeFight : Node
     public System.Func<bool> Lantern;
     public int Shown { get; private set; }
     public string LastShown { get; private set; } = "";
+    bool _noLanternSaid;
     BossData.Move _seen;
 
     public static RimeFight Attach(KeeperArena arena, BossRunner runner)
@@ -160,8 +165,10 @@ public partial class RimeFight : Node
         var body = Runner?.Body;
         if (mv == null || body == null || !IsInstanceValid(body)) return;
         var cur = mv.Now == BossMoves.Step.Windup ? mv.Current : null;
+        if (cur != null && !ReferenceEquals(cur, _seen) && !(Lantern?.Invoke() ?? false) && !_noLanternSaid) _noLanternSaid = Remiris.Story.EndgameLines.Keeper("hoarfrost", "no_lantern", body);
         if (cur != null && !ReferenceEquals(cur, _seen) && (Lantern?.Invoke() ?? false))
         {
+            if (Shown == 0) Remiris.Story.EndgameLines.Keeper("hoarfrost", "lantern_first", body); else Remiris.Story.EndgameLines.Keeper("hoarfrost", "lantern_named", body);
             Shown++;
             LastShown = cur.Name;
             Remiris.Feedback.DamageNumber.SpawnText(body.GetTree().CurrentScene ?? body.GetParent(), body.GlobalPosition + Vector3.Up * 3.2f,

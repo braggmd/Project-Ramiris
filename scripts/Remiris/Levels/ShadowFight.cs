@@ -16,6 +16,7 @@ public partial class ShadowFight : Node
     bool _wardWasUp = true;
     int _parries0 = -1;
     float _darkWait, _t;
+    bool _shaftSaid;
 
     public static ShadowFight Attach(KeeperArena arena, BossRunner runner)
     {
@@ -38,7 +39,12 @@ public partial class ShadowFight : Node
         var ward = Runner.Ward;
         if (ward != null)
         {
-            if (_wardWasUp && !ward.Up) Beats.Play(Arena.InLight(body.GlobalPosition) ? "ft_shadow_light" : "ft_shadow_dark");
+            if (_wardWasUp && !ward.Up)
+            {
+                bool lit = Arena.InLight(body.GlobalPosition);
+                Beats.Play(lit ? "ft_shadow_light" : "ft_shadow_dark");
+                Remiris.Story.EndgameLines.Keeper("dawnlight", lit ? "break_in_light" : "struck_in_dark", body);
+            }
             _wardWasUp = ward.Up;
         }
         var mv = Runner.Moves;
@@ -52,6 +58,7 @@ public partial class ShadowFight : Node
                 else if (p.Parries > _parries0) Beats.Play("ft_shadow_parry");
             }
         }
+        if (p != null && IsInstanceValid(p) && !_shaftSaid && (Arena.ShaftAt with { Y = 0 }).DistanceTo(p.GlobalPosition with { Y = 0 }) <= 3f) _shaftSaid = Remiris.Story.EndgameLines.Keeper("dawnlight", "shaft_near", body);
         // holding back in the dark while the light comes round
         if (p != null && IsInstanceValid(p) && !Arena.InLight(p.GlobalPosition) && p.Velocity.LengthSquared() < 0.25f) { if ((_darkWait += d) > 3f) Beats.Play("ft_shadow_wait", "The King's Shadow"); }
         else _darkWait = 0f;

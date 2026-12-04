@@ -89,6 +89,7 @@ public partial class LinesmanFight : Node
         if (!on) { foreach (var m in _railTell) if (IsInstanceValid(m)) m.QueueFree(); _railTell.Clear(); return; }
         if (_railTell.Count == 0)
         {
+            Remiris.Story.EndgameLines.Keeper("volt", "ring_surge", Runner?.Body);
             _railMat ??= new StandardMaterial3D { AlbedoColor = PerilCrimson, EmissionEnabled = true, Emission = PerilCrimson, EmissionEnergyMultiplier = 1.6f,
                 Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
             var posts = mv.Posts?.Invoke() ?? new List<(Vector3 at, bool live)>();
@@ -131,6 +132,7 @@ public partial class LinesmanFight : Node
             StatusHost.FindOn(Body)?.SetTimed(StatusIds.Stunned, 1, DarkStun);
             Arena.OpenFinisher();
             Beats.Play("sv_keeper_dark");
+            Remiris.Story.EndgameLines.Keeper("volt", "all_cut", Body);
             StoryFlags.Set("achievement.linesman");
         }
         else if (live > 0 && FinisherOpen) { FinisherOpen = false; Arena.Stunned = false; }
@@ -154,6 +156,7 @@ public partial class LinesmanFight : Node
                 Arena.BossClose(i);
                 Mends++;
                 Beats.Play("sv_keeper_mend");
+                Remiris.Story.EndgameLines.Keeper("volt", "mend", Body);
                 if (otherLive && Mends > 1) Beats.Play("sv_keeper_half");
                 if (Mends == 1 && (StoryFlags.Has("comp.saiya.state=party") || StoryFlags.Has("companion.saiya.recruited"))) Beats.Play("sv_keeper_saiya", "Saiya");
                 _mendCool = MendEvery;
@@ -224,7 +227,7 @@ public partial class LinesmanFight : Node
             WetHits++;
             any = true;
         }
-        if (any) Beats.Play("sv_keeper_wet");
+        if (any) { Beats.Play("sv_keeper_wet"); Remiris.Story.EndgameLines.Keeper("volt", "wet_channel", Body); }
         return any;
     }
 }

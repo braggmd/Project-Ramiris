@@ -17,6 +17,7 @@ public partial class MercyFight : Node
     public BossRunner Runner;
     int _basins;
     public int Calms { get; private set; }
+    int _sores;
     public bool Rested { get; private set; }
 
     public static MercyFight Attach(Node parent, AquaKit kit, BossRunner runner)
@@ -40,9 +41,12 @@ public partial class MercyFight : Node
             Runner.Moves?.Calm(Constants.MercyBasinCalm);
             Remiris.Feedback.DamageNumber.SpawnText(body.GetTree().CurrentScene ?? body.GetParent(), body.GlobalPosition + Vector3.Up * 3f, "she stills", new Color(0.6f, 0.85f, 0.9f));
             Calms++;
+            Remiris.Story.EndgameLines.Keeper("aqua", "basin_cleansed", body);
         }
+        if (Kit.SoresHealed > _sores) { _sores = Kit.SoresHealed; if (_sores < 5) Remiris.Story.EndgameLines.Keeper("aqua", "sore_healed", body); }
         if (Kit.SoresHealed >= 5 || StoryFlags.Has("labyrinth.aqua.mercy_cleansed"))
         {
+            Remiris.Story.EndgameLines.Keeper("aqua", "sores_five", body); Remiris.Story.CombatBarks.ResetTimers(); Remiris.Story.EndgameLines.Keeper("aqua", "sores_five_narr");
             Rested = true;
             StoryFlags.Set("keeper.drowned_mercy.rested");
             body.Health.Damage(body.Health.Current + 1f, null);
@@ -90,6 +94,7 @@ public partial class BellFight : Node
     {
         if (!Alive) return;
         Stuns++;
+        Remiris.Story.EndgameLines.Keeper("thrum", "beat_answered", Runner?.Body);
         _held = Mathf.Max(_held, Constants.BellStaggerSeconds);
         StatusHost.FindOn(Runner.Body)?.SetTimed(StatusIds.Stunned, 1, Constants.BellStaggerSeconds);
     }
@@ -98,6 +103,7 @@ public partial class BellFight : Node
     {
         if (!Alive) return;
         Opens++;
+        Remiris.Story.EndgameLines.Keeper("thrum", "beat_run", Runner?.Body);
         _held = Mathf.Max(_held, Constants.BellFinisherSeconds);
         if (Runner.Ward is { Up: true } w) w.Break("every bell answered", Polarity.Resonant);
         StatusHost.FindOn(Runner.Body)?.SetTimed(StatusIds.Stunned, 1, Constants.BellFinisherSeconds);
@@ -108,6 +114,7 @@ public partial class BellFight : Node
     {
         if (!Alive) return;
         Misses++;
+        Remiris.Story.EndgameLines.Keeper("thrum", "beat_missed", Runner?.Body);
         var p = Arena.Level?.Player ?? GetTree()?.GetFirstNodeInGroup("player") as Remiris.Player.PlayerController;
         if (p == null || !IsInstanceValid(p) || p.Invulnerable) return;
         var dmg = (Runner.Data.Moves.FirstOrDefault(m => m.Kind == "toll")?.Damage ?? 12f) * 0.5f * Remiris.Systems.DifficultyRows.FoeDamageMult(!p.ChildMode);
