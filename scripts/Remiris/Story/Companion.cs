@@ -88,9 +88,10 @@ public partial class Companion : CompanionActor
         // the player was moved a long way (an arena, a respawn): step out beside them
         if (GlobalPosition.DistanceTo(_p.GlobalPosition) > Constants.CompanionLeash) GlobalPosition = _p.GlobalPosition + _p.GlobalBasis * new Vector3(1.6f, 0f, 1.2f);
         if (Combat != null && Combat.Drive(d)) { Foe = Combat.Target; return; }   // v9 combat round 4: role-based fighting
-        Foe = NearestFoe();
+        Foe = Combat != null ? null : NearestFoe();   // v9 AI: with a combat head, nothing to fight means follow (never the duel's Warden)
         Vector3 goal; float stop;
         if (Foe != null) { goal = Foe.GlobalPosition; stop = Constants.CompanionReach; }
+        else if (Combat != null) { goal = Combat.FollowSlot(); stop = 0.3f; }
         else { goal = _p.GlobalPosition; stop = Constants.CompanionFollow; }
         var to = Flat(goal - GlobalPosition);
         if (to.Length() > stop)

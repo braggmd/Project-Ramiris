@@ -1,0 +1,223 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using Remiris.AI;
+using Remiris.Player;
+using Remiris.Shared;
+using Remiris.World;
+
+namespace Remiris.Story;
+
+/// <summary>v9 AI (12/04, DRAFT - Claude): the companion's head, on top of the combat thread's roles (CompanionCombat).
+///  * Honour: while a Warden talks or duels the player in an honour duel, the companion never touches it or its pack
+///    (a companion blow ends the duel and rallies the pack, EnemyAIElite). It stands off on the player's side of the
+///    ring and says so once. A spared Warden walking off (Leaving) and routed Pack Hunters are let go.
+///  * Targets: the role's pick (CompanionCombat.RolePick), held for a moment so it does not flicker; a foe winding up on
+///    the player close by comes first (Wade parries those already).
+///  * Place: out of the fight, a slot beside and a little behind the player; in it, never in the player's swing cone
+///    (Wade excepted: he is the wall), never on fire, live water or steam, never more than CompanionSight from the player.
+///  * Set-ups (magic thread's ElementSense.Exploits): Rhen's Volt springs a wet pack or a pool foes stand in (never with
+///    the player in the same water); Kaelin's Thrum drops a cracked span on foes or shoves one on ice. Saiya and Wade
+///    (no powers) call the player's set-up instead: dry brush or oil for Pyre, water for Volt.
+///  * Tandem: marks go on the player's lock target when there is one, and "tandem ready" is only called when the player
+///    has the energy for a weave art.
+/// Lines: data/text/companion_combat.json, plus data/text/companion_tactics.json for the new calls (Wade's are gestures).</summary>
+public partial class CompanionCombat
+{
+    public int StandOffs { get; private set; }
+    public int SetupsSprung { get; private set; }
+    public int SetupCalls { get; private set; }
+    public int TargetSwitches { get; private set; }
+    public string LastSetup { get; private set; } = "";
+    public bool StandingOff { get; private set; }
+    float _holdT, _setupCd = 2f, _callCd, _scanCd;
+    bool _standSaid;
+
+    // ------------------------------------------------------------------ honour and who may be struck
+    /// <summary>A Warden in an honour duel (or its talk) with the player near: it and its pack are not ours to strike.</summary>
+    public static EnemyAI DuelNear(Node3D at)
+    {
+        if (at == null || !at.IsInsideTree()) return null;
+        foreach (var n in at.GetTree().GetNodesInGroup("enemy"))
+            if (n is EnemyAI w && IsInstanceValid(w) && w.Kind == EnemyAI.ThrallKind.Warden && w.HonourDuel && (w.Dueling || w.Talking)
+                && !w.Health.IsDead && Flat(w.GlobalPosition - at.GlobalPosition).Length() <= Constants.CompanionSight * 1.5f)
+                return w;
+        return null;
+    }
+
+    /// <summary>Foes the companion leaves alone: the duel's Warden and pack, a spared Warden leaving with its pack, routed hunters.</summary>
+    public bool Excluded(EnemyAI e)
+    {
+        if (Squads.IsRouted(e)) return true;
+        var w = e.Kind == EnemyAI.ThrallKind.Warden ? e : e.Lead as EnemyAI ?? Morale.Of(e).Warden;
+        if (w == null || !IsInstanceValid(w) || w.Kind != EnemyAI.ThrallKind.Warden) return false;
+        if (w.Leaving) return true;
+        return w.HonourDuel && (w.Dueling || w.Talking);
+    }
+
+    /// <summary>No target and a duel on: stand off on the player's side of the ring, facing it. True while standing off.</summary>
+    bool StandOffTick(PlayerController p, float d)
+    {
+        var w = DuelNear(p);
+        StandingOff = w != null;
+        if (w == null) { _standSaid = false; return false; }
+        if (!_standSaid) { _standSaid = true; StandOffs++; Say("duel_stand_off"); }
+        var mid = (p.GlobalPosition + w.GlobalPosition) * 0.5f;
+        var side = Flat(p.GlobalPosition - w.GlobalPosition);
+        if (side.LengthSquared() < 0.01f) side = Vector3.Back;
+        side = side.Normalized();
+        var goal = mid + side * Constants.CompanionStandOff + side.Cross(Vector3.Up) * 2f;
+        MoveToward(Clean(goal), d, 1f);
+        Face(mid);
+        return true;
+    }
+
+    // ------------------------------------------------------------------ targets
+    /// <summary>The role's pick, held CompanionTargetHold seconds; a foe winding up on the player close by comes first.</summary>
+    EnemyAI ChooseTarget(PlayerController p, float d)
+    {
+        var foes = Foes().ToList();
+        if (foes.Count == 0) return null;
+        if (Who != "wade")
+            foreach (var e in foes)
+                if (e.State == AiState.Windup && e.Target?.Body == p && Flat(e.GlobalPosition - Me.GlobalPosition).Length() <= Constants.CompanionThreatReach)
+                    return Switch(e);
+        _holdT -= d;
+        if (Target != null && Live(Target) && foes.Contains(Target) && _holdT > 0f) return Target;
+        _holdT = Constants.CompanionTargetHold;
+        return Switch(RolePick(foes));
+    }
+
+    EnemyAI Switch(EnemyAI e) { if (e != Target && Target != null) TargetSwitches++; return e; }
+
+    // ------------------------------------------------------------------ place
+    /// <summary>Where to stand, bent by the rules: out of the player's swing cone, off hazards, inside the leash.</summary>
+    Vector3 PlaceGoal(Vector3 goal, PlayerController p)
+    {
+        var pp = p.GlobalPosition;
+        var rel = Flat(goal - pp);
+        if (Who != "wade" && rel.Length() < Constants.CompanionSwingClear)
+        {
+            var fwd = p.FacingForward;
+            if (rel.LengthSquared() < 0.01f) rel = -fwd;
+            if (rel.Normalized().Dot(fwd) > 0.5f)
+            {   // in front of the player, inside their swing: step out to their side
+                var sideways = fwd.Cross(Vector3.Up) * (Flat(Me.GlobalPosition - pp).Dot(fwd.Cross(Vector3.Up)) >= 0f ? 1f : -1f);
+                goal = pp + sideways * Constants.CompanionSwingClear + fwd * 0.5f;
+                rel = Flat(goal - pp);
+            }
+        }
+        if (rel.Length() > Constants.CompanionSight) goal = pp + rel.Normalized() * Constants.CompanionSight;
+        return Clean(goal);
+    }
+
+    /// <summary>The nearest spot to <paramref name="goal"/> that is not on fire, live water or steam.</summary>
+    static Vector3 Clean(Vector3 goal)
+    {
+        if ((ElementSense.HazardsAt(goal) & ElementSense.Harmful) == 0) return goal;
+        var away = ElementSense.AwayFrom(goal, 4f);
+        if (away == Vector3.Zero) away = Vector3.Back;
+        for (int r = 1; r <= 4; r++)
+        {
+            var at = goal + away * (1.5f * r);
+            if ((ElementSense.HazardsAt(at) & ElementSense.Harmful) == 0) return at;
+        }
+        return goal;
+    }
+
+    /// <summary>Out of a fight: a slot beside and a little behind the player (Wade on the right, the rest on the left).</summary>
+    public Vector3 FollowSlot()
+    {
+        var p = Player;
+        if (p == null || !IsInstanceValid(p)) return Me.GlobalPosition;
+        var fwd = p.FacingForward; var right = -fwd.Cross(Vector3.Up);
+        float side = Who == "wade" ? 1f : -1f;
+        return Clean(p.GlobalPosition + right * side * 1.6f - fwd * 1.1f);
+    }
+
+    void MoveToward(Vector3 goal, float d, float speedMult)
+    {
+        var me = Me.GlobalPosition;
+        var to = Flat(goal - me);
+        if (to.Length() <= 0.15f) return;
+        var step = to.Normalized() * Mathf.Min(to.Length(), Constants.CompanionSpeed * speedMult * d);
+        Me.GlobalPosition = new Vector3(me.X + step.X, Mathf.Lerp(me.Y, goal.Y, Mathf.Min(1f, d * 6f)), me.Z + step.Z);
+    }
+
+    void Face(Vector3 at)
+    {
+        var face = Flat(at - Me.GlobalPosition);
+        if (face.LengthSquared() > 0.01f) Me.LookAt(Me.GlobalPosition + face.Normalized(), Vector3.Up);
+    }
+
+    // ------------------------------------------------------------------ set-ups
+    /// <summary>Every CompanionSetupEvery: spring a set-up the world offers (Rhen, Kaelin), or call one for the player.</summary>
+    void SetupTick(PlayerController p, float d)
+    {
+        _setupCd -= d; _callCd -= d; _scanCd -= d;
+        bool spring = _setupCd <= 0f && Who is "rhen" or "kaelin", calls = _callCd <= 0f && Who is "saiya" or "wade";
+        if (!spring && !calls || Target == null || _scanCd > 0f) return;
+        _scanCd = 0.5f;
+        var foes = Foes().ToList();
+        foreach (var t in foes.OrderBy(e => e == Target ? 0 : 1).Take(4))
+        {
+            var host = StatusHost.FindOn(t);
+            foreach (var x in ElementSense.Exploits(t.GlobalPosition, 6f, host))
+            {
+                if (spring && Who == "rhen" && x.Kind == "shock_water" && !PlayerInWater(p, x.At))
+                {
+                    int caught = foes.Count(o => Flat(o.GlobalPosition - x.At).Length() <= Constants.CompanionShockReach);
+                    if (caught < 2 && t != Target) continue;
+                    ElementWorld.ApplyElementAt(x.At, Polarity.Electrostatic, 1f, Constants.CompanionShockReach, Me);
+                    foreach (var o in foes.Where(o => Flat(o.GlobalPosition - x.At).Length() <= Constants.CompanionShockReach))
+                        StatusHost.FindOn(o)?.SetTimed(StatusIds.Stunned, 1, Constants.TandemStunSeconds * 0.5f);
+                    Sprung("shock_water", p); return;
+                }
+                if (spring && Who == "kaelin" && x.Kind is "drop_cracked" or "shove_on_ice")
+                {
+                    ElementWorld.ApplyElementAt(x.At, Polarity.Resonant, 1.2f, 1.5f, Me);
+                    if (x.Kind == "shove_on_ice") { var push = Flat(t.GlobalPosition - Me.GlobalPosition); EnemyAI.TakePosture(t, t.PostureMax * 0.35f, Me, false, push.LengthSquared() > 0.01f ? push.Normalized() * 4f : Vector3.Zero); }
+                    Sprung(x.Kind, p); return;
+                }
+                if (calls)
+                {
+                    string call = x.Kind switch
+                    {
+                        "ignite_fuel" or "ignite_oil" or "drop_burning" when PlayerHas(p, Polarity.Thermal) => "setup_burn",
+                        "shock_water" when PlayerHas(p, Polarity.Electrostatic) && !PlayerInWater(p, x.At) => "setup_shock",
+                        "detonate_crystal" or "drop_cracked" => "setup_drop",
+                        "freeze_wet" when PlayerHas(p, Polarity.Kinetic) => "setup_freeze",
+                        _ => "",
+                    };
+                    if (call == "") continue;
+                    _callCd = Constants.CompanionSetupCallGap; SetupCalls++; LastSetup = call;
+                    Say(call);
+                    return;
+                }
+            }
+        }
+    }
+
+    void Sprung(string kind, PlayerController p)
+    {
+        _setupCd = Constants.CompanionSetupEvery; _power = Mathf.Max(_power, 2f);
+        SetupsSprung++; LastSetup = kind; Powers++;
+        Say("setup_sprung");
+    }
+
+    /// <summary>The player stands in the water a shock would run through (never shock them with the pack).</summary>
+    static bool PlayerInWater(PlayerController p, Vector3 pool)
+        => Flat(p.GlobalPosition - pool).Length() <= Constants.CompanionShockReach + 2f
+           && (ElementSense.HazardsAt(p.GlobalPosition) & (ElementSense.Hazards.Wet | ElementSense.Hazards.LiveWater | ElementSense.Hazards.DeepWater)) != 0;
+
+    public static bool PlayerHas(PlayerController p, Polarity power)
+        => p?.Caster != null && p.PowersAllowed && (p.Caster.CastPower(Remiris.Field.Hand.Left) == power || p.Caster.CastPower(Remiris.Field.Hand.Right) == power);
+
+    // ------------------------------------------------------------------ tandem
+    /// <summary>The player has the energy for a weave art (the tandem's other half).</summary>
+    public static bool PlayerCanWeave(PlayerController p) => p?.Energy != null && p.PowersAllowed && p.Energy.Energy >= p.Energy.PoolCost(Constants.WeaveEnergyCost);
+
+    /// <summary>The player's lock target when it is a live foe in the fight, else the given one.</summary>
+    EnemyAI PlayerFocusOr(PlayerController p, EnemyAI fallback)
+        => p?.Lock?.Target is EnemyAI e && Live(e) && !Excluded(e) && e.Target != null ? e : fallback;
+}
