@@ -5,7 +5,7 @@ namespace Remiris.UI;
 
 /// <summary>[DRAFT - art thread 12/04] The title screen's live backdrop: the Lumen Ring at dusk in the game's own toon
 /// look. A slow camera drifts round the Ring's arcade and lamps; the Citadel stands on its raised hill to the west against
-/// the last of the sunset, the true moon rises in the east and the smaller yellow-gold false moon hangs fixed in the south.
+/// the last of the sunset and the smaller yellow-gold false moon hangs fixed in the south (the true moon has not risen yet).
 /// It renders in its own world (a SubViewport), so nothing in it touches the game's sky, weather or clock. Without the
 /// proxy art set it is not built and the title keeps its painted picture.</summary>
 public partial class TitleDiorama : SubViewportContainer
@@ -108,7 +108,9 @@ public partial class TitleDiorama : SubViewportContainer
         Put("CT_hill_terrace", new Vector3(-190f, -2f, 150f), Mathf.Pi / 2f, new Vector3(1.6f, 2.6f, 1.6f));
         Put("CT_citadel_assembled", new Vector3(-190f, 23f, 150f), Mathf.Pi / 2f, new Vector3(1.6f, 1.6f, 1.6f));
         // the moons: the true moon rising in the east, the smaller gold false moon fixed in the south
-        TrueMoon = Put("SKY_true_moon", new Vector3(40f, 62f, 430f), 0f, Vector3.One * 22f);
+        // v10 (12/04): no true moon on the title. In the east it sits under the menu's haze and read as a flat grey disc behind
+        // the words; at dusk the full moon is still below the eastern rooftops. The false moon alone hangs in the south.
+        TrueMoon = null;
         FalseMoon = Put("SKY_false_moon", new Vector3(-250f, 225f, 440f), 0f, Vector3.One * 15f);
         // each moon gets its own light from the camera's side, so it reads as lit in the sky, not a dark disc against the
         // sunset: the true moon cream, the false moon yellow-gold (canon 12/03)

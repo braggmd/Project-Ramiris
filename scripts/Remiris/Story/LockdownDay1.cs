@@ -115,7 +115,7 @@ public partial class LockdownDay1 : Node3D
         return ld;
     }
 
-    public override void _EnterTree() => Instance = this;
+    public override void _EnterTree() { Instance = this; Campaign.HidePlazaTestProps(GetParent()); }   // v10 art: no test dummies in the story
     public override void _ExitTree()
     {
         if (Instance == this) Instance = null;

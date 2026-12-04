@@ -34,7 +34,7 @@ public partial class CoreLoopTest
             _main.AddChild(title);
             await Frames(4);
             var d = title.Diorama;
-            bool built = d != null && d.Pieces > 80 && d.Lamps >= 10 && d.TrueMoon != null && d.FalseMoon != null && d.View.OwnWorld3D;
+            bool built = d != null && d.Pieces > 80 && d.Lamps >= 10 && d.TrueMoon == null && d.FalseMoon != null && d.View.OwnWorld3D;
             var cam0 = d?.Cam.GlobalPosition ?? Vector3.Zero;
             await Frames(30);
             bool drifts = d != null && d.Cam.GlobalPosition.DistanceTo(cam0) > 0.001f;
@@ -61,5 +61,19 @@ public partial class CoreLoopTest
             pm.Close(); await Frames(2);
         }
         Check(fits, "frontart the pause menu's words fit the screen (the last one no longer runs off the bottom)", ps, tag);
+
+        // v10 first two hours (12/04): the story hides the plaza's test props and the prologue's floor guides
+        var plaza = GD.Load<PackedScene>("res://scenes/lumen_ring_plaza.tscn").Instantiate<Node3D>();
+        var glow = plaza.GetNode("Glow");
+        int guides = glow.GetChildren().Count(c => Remiris.Story.Campaign.IsFloorGuide(c.Name));
+        int conduits = glow.GetChildren().Count(c => c.Name.ToString().StartsWith("Conduit"));
+        Remiris.Story.Campaign.HidePlazaTestProps(plaza);
+        bool guidesOff = glow.GetChildren().OfType<Node3D>().Where(c => Remiris.Story.Campaign.IsFloorGuide(c.Name)).All(c => !c.Visible);
+        bool conduitsOn = glow.GetChildren().OfType<Node3D>().Where(c => c.Name.ToString().StartsWith("Conduit")).All(c => c.Visible);
+        bool dummiesOff = plaza.GetNodeOrNull<Node3D>("Dummies") is { Visible: false };
+        Check(guides > 50 && conduits > 0 && guidesOff && conduitsOn && dummiesOff,
+            "frontart the story's plaza has no test dummies and no prologue floor guides; the Lumen conduits stay",
+            $"{guides} guides hidden, {conduits} conduits kept, dummies hidden {dummiesOff}", tag);
+        plaza.Free();
     }
 }

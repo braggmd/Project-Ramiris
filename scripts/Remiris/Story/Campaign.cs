@@ -57,11 +57,31 @@ public partial class Campaign : Node3D
         if (Instance != null && IsInstanceValid(Instance)) Instance.Shutdown();
         var pd = PrologueDirector.Instance;
         if (pd != null && IsInstanceValid(pd) && pd.Active) pd.Stop(true);
+        HidePlazaTestProps(root);   // after the prologue stops (its clean-up shows the dummies again)
         var c = new Campaign { Name = "Campaign", _kid = kid, _root = root };
         root.AddChild(c);
         c.RunFrom(ChapterId(chapter));
         return c;
     }
+
+    /// <summary>v10 art (12/04): the plaza's training dummies (and their health labels) are test props; the story never
+    /// shows them. The prologue hides them for the Festival; from Lockdown Day 1 and the campaign on they stay hidden.
+    /// The prologue's floor guides (patrol-loop dashes, group rings, route lines, path chevrons, the dais trigger ring)
+    /// belong to the Festival escape and go too; the Lumen conduits stay. With the art set on, the plaza's floating
+    /// district names (the Signs, still used as positions) stop drawing, as on the regions.</summary>
+    public static void HidePlazaTestProps(Node root)
+    {
+        if (root?.GetNodeOrNull<Node>("Glow") is { } glow)
+            foreach (var c in glow.GetChildren())
+                if (c is CsgBox3D g && IsFloorGuide(g.Name)) g.Visible = false;
+        if (Remiris.Art.ProxyArt.On && root?.GetNodeOrNull<Node3D>("Signs") is { } signs)
+            foreach (var c in signs.GetChildren()) if (c is Label3D l) l.Visible = false;
+        if (root?.GetNodeOrNull<Node3D>("Dummies") is not { } d) return;
+        d.Visible = false; d.ProcessMode = ProcessModeEnum.Disabled;
+    }
+    /// <summary>The prologue's floor guide strips under the plaza's Glow node (by the names the scene gives them).</summary>
+    public static bool IsFloorGuide(string name) =>
+        name.StartsWith("Loop") || name.StartsWith("Group") || name.StartsWith("Route") || name.StartsWith("MainPathChevron") || name.StartsWith("DaisTriggerDash");
 
     /// <summary>A chapter id from F2 or --chapter: an id in Order, or an act number that has chapters ("2" is 2.1). Anything
     /// else logs an error and starts at 1.1.</summary>

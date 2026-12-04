@@ -781,5 +781,8 @@ public partial class RegionKit : SliceKit
         var l = new Label3D { Name = "Sign_" + string.Concat(text.Where(char.IsLetterOrDigit)), Text = text, FontSize = 96, PixelSize = 0.25f * size, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, Modulate = new Color(1, 1, 1, 0.85f) };
         AddChild(l);
         l.GlobalPosition = world;
+        // v10 art (12/04): with the art set on, the giant floating names go; the map and the region banner carry them.
+        // The greybox build keeps them as a block-out aid.
+        l.Visible = !Remiris.Art.ProxyArt.On;
     }
 }
