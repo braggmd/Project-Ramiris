@@ -53,6 +53,17 @@ public partial class CoreLoopTest
         AddChild(session);
         session.JoinNow();
         await Frames(5);
+        {
+            // Playtest R4: two dark bodies on a night floor stay apart by seat colour; the status lines stay on screen.
+            var m1 = CoopSeatMark.On(P); var m2 = CoopSeatMark.On(session.P2);
+            bool Lit(CoopSeatMark m, Color c) => m != null && m.Seat == c && m.Light != null && m.Light.LightColor == c && !m.Light.ShadowEnabled
+                && m.Ring?.MaterialOverride is StandardMaterial3D rm && rm.ShadingMode == BaseMaterial3D.ShadingModeEnum.Unshaded;
+            var st = session.Rig.Status; float vw = GetViewport().GetVisibleRect().Size.X;
+            bool fits = st.AutowrapMode != TextServer.AutowrapMode.Off && st.GetGlobalRect().End.X <= vw + 0.5f;
+            Check(Lit(m1, DynamicSplitCamera.ColA) && Lit(m2, DynamicSplitCamera.ColB) && fits,
+                "coopqa each player wears their seat colour (an unshaded ring at the feet and a small tinted light behind the head), and the co-op status lines wrap inside the screen",
+                $"p1={(m1 != null)} p2={(m2 != null)} status_end={st.GetGlobalRect().End.X:0} vw={vw:0} wrap={st.AutowrapMode}", "coopqa");
+        }
 
         var lines = new List<string> { "route\tplay\tsteps\texpect\tresult\tmissing\tnotes" };
         foreach (var r in routes)
@@ -87,6 +98,7 @@ public partial class CoreLoopTest
         if (session.Joined) { session.RequestLeave(); for (int i = 0; i < 300 && session.Joined; i++) await Frame(); }
         session.QueueFree();
         await Frames(5);
+        Check(CoopSeatMark.On(P) == null, "coopqa solo again: player 1's seat colour comes off with the split view", $"mark={(CoopSeatMark.On(P) != null)}", "coopqa");
         DebugSettings.UnlimitedPowers = unlimited;
         P.TeleportTo(home, 0f);
         ReleaseAll();
@@ -570,6 +582,9 @@ public partial class CoreLoopTest
                     if (st.Arg.Length > 0) data = BossData.Load(st.Arg, new List<string>());
                     foreach (var e in mv?.Summoned ?? new List<EnemyAI>()) if (IsInstanceValid(e)) e.QueueFree();
                     if (body != null && IsInstanceValid(body)) { body.QueueFree(); await Frames(3); }
+                    // foes left by earlier tests would join the fight
+                    foreach (var stray in GetTree().GetNodesInGroup("enemy").OfType<EnemyAI>().ToList()) stray.QueueFree();
+                    await Frames(2);
                     body = EnemyAI.Spawn(_main, data.Body, home, 0f);
                     body.Health.MaxHealth = data.Health; body.Health.Heal(data.Health);
                     await Frames(3);
@@ -738,10 +753,20 @@ public partial class CoreLoopTest
                     // the seat keeps casting its own Hoarfrost while the pull lasts (each cast anchors for a moment)
                     mv.DebugStart(seal ? "seal_pull" : "ground_well");
                     bool cast = false; int casts = 0;
-                    for (int i = 0; i < 40 && mv.Now != BossMoves.Step.Idle; i++) { if (await CastAs(who, Polarity.Kinetic, who.GlobalPosition + Vector3.Down * 0.5f + (pullTo - who.GlobalPosition).Normalized() * 2f)) { cast = true; casts++; } }
+                    float oMin = o0, oMax = o0;
+                    for (int i = 0; i < 40 && mv.Now != BossMoves.Step.Idle; i++)
+                    {
+                        if (await CastAs(who, Polarity.Kinetic, who.GlobalPosition + Vector3.Down * 0.5f + (pullTo - who.GlobalPosition).Normalized() * 2f)) { cast = true; casts++; }
+                        float o = other.GlobalPosition.DistanceTo(pullTo); oMin = Mathf.Min(oMin, o); oMax = Mathf.Max(oMax, o);
+                    }
+                    // measured as the pull ends: once it is over the boss may strike again and knock a player about
+                    float oPulled = other.GlobalPosition.DistanceTo(pullTo), mPulled = who.GlobalPosition.DistanceTo(pullTo);
+                    var near = GetTree().GetNodesInGroup("enemy").OfType<EnemyAI>().Where(e => e != body && IsInstanceValid(e)).Select(e => $"{e.Name}@{e.GlobalPosition.DistanceTo(other.GlobalPosition):0}").ToList();
+                    run.Note($"other foes [{string.Join(",", near)}]; other during pull min {oMin:0.0} max {oMax:0.0} at end {oPulled:0.0}; step {mv.Now} other vel {other.Velocity.Length():0.0} hurt {other.Health.Current:0}/{other.Health.MaxHealth:0}");
                     await Rest();
                     run.Note($"anchor casts {casts} anchored {mv.Anchored}");
-                    float m1 = who.GlobalPosition.DistanceTo(pullTo), o1 = other.GlobalPosition.DistanceTo(pullTo);
+                    // the other player is dragged in; reaching the door throws them back (by design), so the nearest point counts
+                    float m1 = mPulled, o1 = oMin;
                     run.Set("anchor_own", cast && m1 > m0 - 1.5f && o1 < o0 - 2f);
                     run.Note($"anchor seat {st.Seat} {m0:0.0}->{m1:0.0}, other {o0:0.0}->{o1:0.0} cast={cast}");
                     if (weapon != null) EquipAs(who, weapon.Id);
