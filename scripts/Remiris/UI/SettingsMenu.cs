@@ -410,13 +410,18 @@ public partial class SettingsMenu : CanvasLayer
         if (e is InputEventKey k && k.Pressed && !k.Echo && k.PhysicalKeycode == Key.Escape) { Rebinding = null; Refresh(); return true; }
         var ev = InputBindings.FromCapture(e);   // keys, mouse, pad buttons, and (systems 12/02) pad triggers and sticks
         if (ev == null) return false;
+        var shared = InputBindings.SharedWith(Rebinding, ev);   // v9 front end: say when the new key is on another action too
         InputBindings.Rebind(Rebinding, ev);
         InputBindings.Save();
         Rebinds++;
         Rebinding = null; Refresh();
+        LastShared = shared.Count == 0 ? "" : $"That is also bound to {string.Join(", ", shared)}. Both will act on it.";
+        if (BindingNotice != null) BindingNotice.Text = LastShared != "" ? LastShared : InputBindings.Notice;
         return true;
     }
     public int Rebinds { get; private set; }
+    /// <summary>The warning after the last rebind ("" when the binding was free).</summary>
+    public string LastShared { get; private set; } = "";
 
     public override void _Process(double delta)
     {

@@ -76,11 +76,14 @@ public partial class CoreLoopTest
         int afterMove = dp?.Selected ?? -1;
         if (dp != null) { while (dp.Selected != 1) dp.Move(dp.Selected < 1 ? 1 : -1); dp.Confirm(); }
         await Frames(2);
+        bool handStep = title.Handed != null && title.Handed.Visible && title.LastRequest == "";   // v9: the weapon hand comes second
+        title.Handed?.Confirm();
+        await Frames(2);
         bool easier = StealthTuning.Mode == Difficulty.Easier && title.LastRequest == "new" && PrologueDirector.PendingFestival;
-        Check(dpOpen && afterMove != 2 && easier,
+        Check(dpOpen && afterMove != 2 && easier && handStep,
             "v5.6 T2. New Game opens the difficulty pick: Harsh (default), Easier, a disabled Reserved slot; picking starts the Festival",
             $"open={dpOpen} selected after 2 moves={afterMove} mode={StealthTuning.Mode} request={title.LastRequest}");
-        StealthTuning.Mode = Difficulty.Harsh; GameSettings.Save();
+        StealthTuning.Mode = Difficulty.Harsh; GameSettings.Handedness = null; GameSettings.PrimaryHand = Remiris.Field.Hand.Right; GameSettings.Save();
         title.QueueFree(); TitleScreen.DryRun = false; PrologueDirector.PendingStart = false;
         await Frames(3);
 

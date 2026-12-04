@@ -69,4 +69,7 @@ public static class InputActions
     public const string Spare = "Spare";
     /// <summary>Festival public spare, on screen as Finish. K.</summary>
     public const string MercyKill = "MercyKill";
+    /// <summary>v9 front end: the map (M) and the journal (J), remappable now (they were fixed keys).</summary>
+    public const string Map = "Map";
+    public const string Journal = "Journal";
 }

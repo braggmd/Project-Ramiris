@@ -103,7 +103,7 @@ public partial class MapPage : Control
     public override void _Input(InputEvent e)
     {
         if (!Visible) return;
-        if (e.IsActionPressed("ui_cancel") || (e is InputEventKey k && k.Pressed && !k.Echo && k.Keycode == Key.M)) { Close(); GetViewport().SetInputAsHandled(); }
+        if (e.IsActionPressed("ui_cancel") || e.IsActionPressed(Remiris.Core.InputActions.Map)) { Close(); GetViewport().SetInputAsHandled(); }   // v9: the remappable map key
     }
 
     /// <summary>The drawn sheet. Map metres to pixels: the marked map (plus a margin) fills the square.</summary>

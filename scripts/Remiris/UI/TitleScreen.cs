@@ -5,16 +5,20 @@ using Remiris.Core;
 namespace Remiris.UI;
 
 /// <summary>v5.6 title screen (the main scene): the Dawn of Romance logo over Framer's festival art; NEW GAME / CONTINUE /
-/// LOAD / SETTINGS / QUIT. New Game -> difficulty pick -> the Lumen Ring plaza, Calm Festival first. Continue = the newest
+/// LOAD / SETTINGS / QUIT. New Game -> difficulty pick -> weapon hand pick (v9) -> the Lumen Ring plaza, Calm Festival first. Continue = the newest
 /// save; Load = the slot screen. F6 still jumps to the test room (dev). F5 does nothing.</summary>
 public partial class TitleScreen : Control
 {
     public static TitleScreen Instance { get; private set; }
     public Button NewGame, Continue, Load, Settings, Quit, TestGrounds;
     public DifficultyPicker Difficulty { get; private set; }
+    /// <summary>v9 front end: New Game's second step (right- or left-handed).</summary>
+    public HandednessPicker Handed { get; private set; }
     public SettingsMenu SettingsUi { get; private set; }
     public SaveSlotsScreen Slots { get; private set; }
     public Label Footer { get; private set; }
+    /// <summary>v9 front end: what Continue will load (place, purse, date), beside the button.</summary>
+    public Label ContinueLine { get; private set; }
     public Control Menu { get; private set; }
     public bool Started { get; private set; }
     /// <summary>Tests: don't change scene on New Game / Continue (records the request instead).</summary>
@@ -39,6 +43,8 @@ public partial class TitleScreen : Control
         AddChild(vb);
         NewGame = Add(vb, "NEW GAME", OnNewGame);
         Continue = Add(vb, "CONTINUE", OnContinue);
+        ContinueLine = UiKit.Text("", 20, UiKit.Muted); ContinueLine.Position = new Vector2(420, 22); ContinueLine.MouseFilter = MouseFilterEnum.Ignore;
+        Continue.AddChild(ContinueLine);
         Load = Add(vb, "LOAD", () => Slots.Open(SaveSlotsScreen.Mode.Load));
         TestGrounds = Add(vb, "TEST GROUNDS", () => { LastRequest = "testgrounds"; SceneSwitcher.GoTestGrounds(GetTree()); });   // v6.2.1 (Oriid t97u)
         Settings = Add(vb, "SETTINGS", () => SettingsUi.Open());
@@ -51,9 +57,13 @@ public partial class TitleScreen : Control
         hint.HorizontalAlignment = HorizontalAlignment.Right;
         AddChild(hint);
         Difficulty = DifficultyPicker.Make();
-        Difficulty.Chosen += _ => StartNewGame();
+        Difficulty.Chosen += _ => Handed.Open();   // v9 front end: difficulty, then the weapon hand, then the run
         Difficulty.Cancelled += () => NewGame.GrabFocus();
         AddChild(Difficulty);
+        Handed = HandednessPicker.Make();
+        Handed.Chosen += _ => StartNewGame();
+        Handed.Cancelled += () => Difficulty.Open();   // back goes one step back
+        AddChild(Handed);
         Slots = SaveSlotsScreen.Make();
         Slots.Back += () => Load.GrabFocus();
         Slots.Loaded += () => { Started = true; LastRequest = "load"; };
@@ -96,7 +106,9 @@ public partial class TitleScreen : Control
 
     public void RefreshButtons()
     {
-        Continue.Disabled = SaveSystem.Latest == null;
+        var latest = SaveSystem.Latest;
+        Continue.Disabled = latest == null;
+        if (ContinueLine != null) ContinueLine.Text = latest == null ? "" : $"{latest.Location}{(latest.PurseMarks > 0 ? $"  ·  {latest.PurseMarks:N0} marks" : "")}  ·  {latest.DateLine}";
         Load.Disabled = !SaveSystem.AnyExists;
     }
 
@@ -123,7 +135,7 @@ public partial class TitleScreen : Control
 
     public override void _Input(InputEvent e)
     {
-        if (Difficulty.Visible || Slots.Visible || SettingsUi.IsOpen) return;
+        if (Difficulty.Visible || Handed.Visible || Slots.Visible || SettingsUi.IsOpen) return;
         if (e is InputEventKey k && k.Pressed && !k.Echo && k.PhysicalKeycode == Key.E && GetViewport().GuiGetFocusOwner() is Button b && !b.Disabled)
         { b.EmitSignal(BaseButton.SignalName.Pressed); GetViewport().SetInputAsHandled(); }
     }

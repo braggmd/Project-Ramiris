@@ -167,7 +167,7 @@ public partial class PauseMenu : CanvasLayer
 
     public override void _Input(InputEvent e)
     {
-        if (!IsOpen && MapUi != null && e is InputEventKey mk && mk.Pressed && !mk.Echo && mk.Keycode == Key.M && Remiris.Systems.WorldMap.PlayerAt?.Invoke() != null)
+        if (!IsOpen && MapUi != null && e.IsActionPressed(InputActions.Map) && !e.IsEcho() && Remiris.Systems.WorldMap.PlayerAt?.Invoke() != null)
         { Open(); MapUi.Open(); GetViewport().SetInputAsHandled(); return; }   // M opens the map straight from play (on the world level)
         if (!IsOpen || Slots.Visible || (SkillsUi != null && SkillsUi.Visible) || (NotebookUi != null && NotebookUi.Visible) || (MapUi != null && MapUi.Visible) || (SettingsUi != null && SettingsUi.IsOpen)) return;
         bool back = e.IsActionPressed(InputActions.Pause) || e is InputEventJoypadButton jb && jb.Pressed && jb.ButtonIndex == PadMap.MenuBack;

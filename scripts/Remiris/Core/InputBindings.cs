@@ -48,6 +48,31 @@ public static class InputBindings
         new(InputActions.Prologue, "Prologue (child) start/stop", "Dev", false),
         new(InputActions.LoadPlaza, "Load plaza (no key)", "Dev", false), new(InputActions.AiDebugView, "AI debug view", "Dev", false), new(InputActions.LoadTestYard, "Load test yard", "Dev", false),
         new(InputActions.Manager, "Test room manager (F10, Select / View)", "Dev"),
+        // v9 front end: the actions the list was missing
+        new(InputActions.Spare, "Spare (when a foe yields)", "Combat", false), new(InputActions.MercyKill, "Finish (when a foe yields)", "Combat", false),
+        new(InputActions.Map, "Map", "Menus", false), new(InputActions.Journal, "Journal", "Menus", false),
+    };
+
+    /// <summary>v9 front end: the other actions a binding is already on (same key, mouse or pad button), for the remap
+    /// screen's warning. Dev actions and the action itself are left out.</summary>
+    public static List<string> SharedWith(string action, InputEvent ev)
+    {
+        var hits = new List<string>();
+        if (ev == null) return hits;
+        foreach (var a in Table)
+        {
+            if (a.Action == action || a.Group == "Dev" || !InputMap.HasAction(a.Action)) continue;
+            if (InputMap.ActionGetEvents(a.Action).Any(e => Same(e, ev))) hits.Add(a.Display);
+        }
+        return hits;
+    }
+    static bool Same(InputEvent a, InputEvent b) => (a, b) switch
+    {
+        (InputEventKey x, InputEventKey y) => (x.PhysicalKeycode != Key.None ? x.PhysicalKeycode : x.Keycode) == (y.PhysicalKeycode != Key.None ? y.PhysicalKeycode : y.Keycode),
+        (InputEventMouseButton x, InputEventMouseButton y) => x.ButtonIndex == y.ButtonIndex,
+        (InputEventJoypadButton x, InputEventJoypadButton y) => x.ButtonIndex == y.ButtonIndex,
+        (InputEventJoypadMotion x, InputEventJoypadMotion y) => x.Axis == y.Axis && Mathf.Sign(x.AxisValue) == Mathf.Sign(y.AxisValue),
+        _ => false,
     };
 
     public static IEnumerable<string> GameplayActions => Table.Where(a => a.NeedsJoypad).Select(a => a.Action);

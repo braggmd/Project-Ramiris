@@ -24,9 +24,25 @@ public static class GuestSaves
         var snap = s.Guest.Snapshot();
         return new List<SlotRecord>
         {
-            new() { Id = "p1", Profile = "host", Xp = (int)Remiris.Skills.SoulProgress.Xp },
-            new() { Id = "p2", Profile = snap.ProfileId, Xp = snap.Xp, RomanceLocked = true },
+            new() { Id = "p1", Profile = "host", Xp = (int)Remiris.Skills.SoulProgress.Xp, Marks = Remiris.Systems.Purse.Marks },
+            new() { Id = "p2", Profile = snap.ProfileId, Xp = snap.Xp, RomanceLocked = true, Marks = Seat2Marks?.Invoke() ?? 0 },
         };
+    }
+
+    /// <summary>v9 front end: seat 2's purse. The co-op trade set (CoopPurse, CharacterSave.Marks) owns the real value; its
+    /// glue sets these two: <c>Seat2Marks = () =&gt; CoopPurse.Marks(1)</c> and <c>SetSeat2Marks = m =&gt; { if (CoopPurse.Guest != null)
+    /// CoopPurse.Guest.Marks = m; else CoopPurse.SetLoose(m); }</c>. Unset, a save records 0 and a load leaves seat 2's purse alone.</summary>
+    public static System.Func<int> Seat2Marks;
+    public static System.Action<int> SetSeat2Marks;
+    /// <summary>Seat 2's marks from the last save loaded with a guest row (null = a solo save). Kept for a guest who joins later.</summary>
+    public static int? LoadedSeat2Marks { get; private set; }
+
+    /// <summary>On a load: hand seat 2's saved purse back (to the live guest, or held until one joins).</summary>
+    public static void Restore(List<SlotRecord> rows)
+    {
+        var p2 = rows?.FirstOrDefault(r => r.Id == "p2");
+        LoadedSeat2Marks = p2?.Marks;
+        if (p2 != null) SetSeat2Marks?.Invoke(p2.Marks);
     }
 
     /// <summary>Called after each host save: refreshes the guest's own file with what they have so far.</summary>

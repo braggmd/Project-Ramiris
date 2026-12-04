@@ -101,7 +101,8 @@ public partial class SaveSlotsScreen : Control
             var slot = SaveSystem.Slots[i];
             var s = SaveSystem.Read(slot);
             _titles[i].Text = i == 0 ? "CHECKPOINT · AUTO    (read only)" : $"SLOT {i}";
-            _lines[i].Text = s == null ? (i == 0 ? "No checkpoint yet" : "EMPTY SLOT") : s.Location;
+            _lines[i].Text = s == null ? (i == 0 ? "No checkpoint yet" : "EMPTY SLOT")
+                : s.Location + (s.PurseMarks > 0 ? $"  ·  {s.PurseMarks:N0} marks" : "") + (s.CoopLine != "" ? "  ·  " + s.CoopLine : "");   // v9: purse and co-op
             _dates[i].Text = s == null ? "" : $"{s.DateLine}  ·  {s.PlayLine}  ·  {s.Difficulty}";
             Thumbs[i].Texture = s == null ? null : SaveSystem.Thumb(slot);
             SlotButtons[i].Disabled = false;
@@ -117,7 +118,7 @@ public partial class SaveSlotsScreen : Control
         {
             if (i == 0) { _status.Text = "Pick slot 1-3"; return; }   // v5.7: the row isn't listed in Save mode; guard only
             Toasts.Show(Toasts.Kind.Saving);
-            var why = SaveSystem.SaveManual(PrologueDirector.Instance, slot, ThumbSource?.Invoke());
+            var why = SaveSystem.SaveHere(slot, ThumbSource?.Invoke());   // v9 front end: the Prologue run, or the level you stand in
             if (why != "") { _status.Text = why; return; }
             Remiris.Audio.AudioHooks.Play("save_done");
             _status.Text = $"Saved to slot {i}";

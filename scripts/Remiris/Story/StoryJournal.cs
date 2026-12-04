@@ -134,7 +134,7 @@ public partial class StoryJournal : CanvasLayer
 
     public override void _UnhandledInput(InputEvent e)
     {
-        if (e is InputEventKey { Pressed: true, Echo: false } k && k.PhysicalKeycode == Key.J && Owner != null && !(Owner.Ui?.CardOpen ?? false))
+        if (e.IsActionPressed(Remiris.Core.InputActions.Journal) && !e.IsEcho() && Owner != null && !(Owner.Ui?.CardOpen ?? false))
         { Toggle(); GetViewport().SetInputAsHandled(); }
         else if (IsOpen && e is InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.Escape }) { Close(); GetViewport().SetInputAsHandled(); }
         else if (IsOpen && e is InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.T })

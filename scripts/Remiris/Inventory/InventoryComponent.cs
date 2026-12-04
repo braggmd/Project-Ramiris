@@ -104,9 +104,11 @@ public partial class InventoryComponent : Node
     }
 
     public ItemInstance Equipped(EquipSlot s) => s switch { EquipSlot.LeftHand => LeftHand, EquipSlot.RightHand => RightHand, _ => EquippedMagazine };
+    /// <summary>v9 front end: the hand a weapon goes to, from the New Game handedness pick (left slot when never picked).</summary>
+    public static EquipSlot WeaponSlot => Remiris.Core.GameSettings.Handedness == Remiris.Field.Hand.Right ? EquipSlot.RightHand : EquipSlot.LeftHand;
     public static EquipSlot? SlotFor(ItemInstance i) => i.Def.Category switch
     {
-        ItemCategory.Weapon => EquipSlot.LeftHand,
+        ItemCategory.Weapon => WeaponSlot,
         ItemCategory.Magazine => EquipSlot.Magazine,
         _ => i.Def.Usable ? EquipSlot.LeftHand : null
     };

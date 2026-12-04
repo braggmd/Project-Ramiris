@@ -27,6 +27,18 @@ public static class GameSettings
     public static ActivationMode SprintMode = ActivationMode.Toggle;
     public static ActivationMode EmbodiedMode = ActivationMode.Toggle;
     public static Hand PrimaryHand = Hand.Right;
+    /// <summary>v9 front end (12/04, quests thread [DRAFT]): the weapon hand the player picked on New Game ("handed", to match
+    /// the HR_R_* / HR_L_* clip sets). Null = never picked: weapons go in the left hand slot as before (the old default, shown as "Left",
+    /// which every older test and save assumes). Picking a hand also makes the other hand the primary (power) hand, so the
+    /// free hand casts, and the maul's opening swing comes from the weapon hand.</summary>
+    public static Hand? Handedness;
+    public static void SetHandedness(Hand h, bool save = true)
+    {
+        Handedness = h;
+        PrimaryHand = h == Hand.Right ? Hand.Left : Hand.Right;
+        if (save) Save();
+        Changed?.Invoke();
+    }
     /// <summary>v5.5 noise ring: 0 = Auto (shown on Easier), 1 = always on, 2 = off.</summary>
     public static int NoiseRingMode = 0;
     public static bool NoiseRingOn => NoiseRingMode == 1 || NoiseRingMode == 0 && Remiris.AI.StealthTuning.Diff.NoiseRingAuto;
@@ -41,6 +53,8 @@ public static class GameSettings
             ModeNames, () => (int)SprintMode, i => SprintMode = (ActivationMode)i),
         new("embodied_mode", "Embodiment", "Toggle: press to embody, press again to end early.  Hold: embodied while held.  Release-slow: embodied while held; on release it lingers 1 s, fading, then ends.",
             ModeNames, () => (int)EmbodiedMode, i => EmbodiedMode = (ActivationMode)i),
+        new("handedness", "Weapon hand", "The hand that holds a one-handed weapon (right- or left-handed swings). The other hand casts and becomes the primary hand. Takes effect on the next weapon you equip.",
+            new[] { "Right", "Left" }, () => Handedness == Hand.Right ? 0 : 1, i => { Handedness = i == 1 ? Hand.Left : Hand.Right; PrimaryHand = i == 1 ? Hand.Right : Hand.Left; }),
         new("primary_hand", "Primary hand", "The primary hand's power picks the pair and the Embodiment aura; the other hand holds the opposite side of that pair. (VR: the dominant controller.)",
             new[] { "Right", "Left" }, () => PrimaryHand == Hand.Right ? 0 : 1, i => PrimaryHand = i == 0 ? Hand.Right : Hand.Left),
         // v5.5
@@ -66,7 +80,7 @@ public static class GameSettings
 
     public static void ResetDefaults()
     {
-        SprintMode = ActivationMode.Toggle; EmbodiedMode = ActivationMode.Toggle; PrimaryHand = Hand.Right;
+        SprintMode = ActivationMode.Toggle; EmbodiedMode = ActivationMode.Toggle; PrimaryHand = Hand.Right; Handedness = null;
         Remiris.AI.StealthTuning.Mode = Remiris.AI.Difficulty.Harsh; NoiseRingMode = 0;
         GameOptions.ResetDefaults();   // v5.6 settings screen values
         Changed?.Invoke();
@@ -75,7 +89,7 @@ public static class GameSettings
     public static void Save()
     {
         var cfg = new ConfigFile();
-        foreach (var d in Defs) cfg.SetValue("settings", d.Id, d.Get());
+        foreach (var d in Defs) if (d.Id != "handedness" || Handedness != null) cfg.SetValue("settings", d.Id, d.Get());   // never picked: not written
         GameOptions.Write(cfg);   // v5.6: camera / audio / display / saves
         cfg.Save(Path);
     }

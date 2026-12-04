@@ -24,7 +24,7 @@ public static class DifficultyRows
     {
         public string Id;
         public float ParryWindow = 0.2f, DamageTakenAdult = 1f, PostureDealt = 1f, DirectorPressure = 1f, WardReformSeconds = 7f, BossStaggerSeconds = 4f, BladeWardWear = 1f, GuestXp = 0.4f, BreakTime = 2.2f;
-        public int AttackTokens = 2, RetryHintAfterDeaths = 2;
+        public int AttackTokens = 1, RetryHintAfterDeaths = 2;
     }
 
     public static readonly Dictionary<string, Row> Rows = new();

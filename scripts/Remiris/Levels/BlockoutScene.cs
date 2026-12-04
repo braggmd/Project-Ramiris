@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Remiris.Core;
 using Remiris.Player;
 
 namespace Remiris.Levels;
@@ -22,6 +23,13 @@ public partial class BlockoutScene : Node3D
     public static readonly Dictionary<string, string> SliceNext = new() { ["festival"] = "slice_spaces", ["slice_spaces"] = "pyre" };
     public Blockout Level { get; private set; }
     public PlayerController Player { get; private set; }
+    public static BlockoutScene Instance { get; private set; }
+    /// <summary>v9 front end: the save keeper (manual saves, checkpoints) while this scene is up.</summary>
+    public WorldSaves Saves { get; private set; }
+    SaveData _loading;
+
+    public override void _EnterTree() => Instance = this;
+    public override void _ExitTree() { if (Instance == this) Instance = null; }
 
     public override void _Ready()
     {
@@ -37,6 +45,17 @@ public partial class BlockoutScene : Node3D
         Player = GD.Load<PackedScene>("res://scenes/player.tscn").Instantiate<PlayerController>();
         Player.Name = "Player";
         AddChild(Player);
+        Saves = new WorldSaves { Name = "WorldSaves", Player = Player, LevelOf = () => Level };
+        AddChild(Saves);
+        // v9 front end: a world save waiting to load (Continue / Load) builds the level it was made in
+        if (SaveSystem.Pending is { Phase: WorldSaves.Phase } pending)
+        {
+            SaveSystem.Pending = null;
+            _loading = pending;
+            _next = WorldSaves.BeginLoad(pending);
+            BuildLevel();
+            return;
+        }
         // --rebirth: a New Game+ start. The rebirth screen first (keep the body or change it), the soul applied, then the level
         if (OS.GetCmdlineUserArgs().Contains("--rebirth"))
         {
@@ -101,6 +120,14 @@ public partial class BlockoutScene : Node3D
         Player.TeleportTo(Level.Start, Level.Course != null ? Level.Course.StartYaw : Mathf.Pi);
         if (_spawn != "" && Level.SpawnAt(_spawn, out var sAt, out var sYaw)) Player.TeleportTo(sAt, sYaw);
         _spawn = "";
+        if (_loading != null)
+        {
+            WorldSaves.ApplyCharacter(Player, _loading.Character);
+            Player.TeleportTo(new Vector3(_loading.X, _loading.Y, _loading.Z) + Vector3.Up * 0.05f, _loading.Yaw);
+            Player.Post($"Loaded {(_loading.Slot == SaveSystem.Checkpoint ? "the checkpoint" : _loading.Slot.Replace("slot", "slot "))} - {_loading.Location}");
+            _loading = null;
+        }
+        else Saves?.CallDeferred(WorldSaves.MethodName.CheckpointDeferred, "level");   // a new level: the checkpoint is written
         foreach (var e in Level.Data.Errors) GD.PushWarning("[blockout] " + e);
         if (Level.Kit is RingTowerKit tower) tower.ToMoon += () => CallDeferred(MethodName.ToMoon);
         if (Level.Kit is RegionKit world)

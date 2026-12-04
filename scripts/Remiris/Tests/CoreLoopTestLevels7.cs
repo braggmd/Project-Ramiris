@@ -238,6 +238,7 @@ public partial class CoreLoopTest
         await WorldMapTests(origin);
         await MenusV9Tests();
         await LooseEndsTests(origin);
+        await FrontEndTests(origin);
         await WorldLifeTests(origin);
         await ValleyTests(origin);
         await FestivalStageTests(origin);
@@ -343,6 +344,92 @@ public partial class CoreLoopTest
         Check(vaults && gates && picked && captions && beat && slow < 1f && aim > 0.2f && text,
             "levels (loose ends 12/04): a vault fight won or spared sets its vault.<id>.cleared; coming within reach of a gate calls the gate stage once per visit; auto pick-up gathers a ready node in reach; captions name a sound with its side and skip uncaptioned ones; the beat ring pulses; puzzle time slows, aim help rises and text size scales the interface",
             $"vaults={vaults} gates={gates} ({string.Join(",", staged)}) picked={picked} captions={captions} beat={beat} slow={slow} aim={aim} text={text}", "levels");
+    }
+
+    async Task FrontEndTests(Vector3 origin)
+    {
+        // ---- 12/04 front end: New Game asks the weapon hand; the world saves, checkpoints and loads; co-op rows carry seat 2's purse
+        var hand0 = GameSettings.Handedness; var prim0 = GameSettings.PrimaryHand;
+        var hp = Remiris.UI.HandednessPicker.Make(); AddChild(hp); await Frames(1);
+        Remiris.Field.Hand? picked = null; hp.Chosen += h => picked = h;
+        hp.Open(); hp.Move(1); hp.Confirm();
+        bool leftPick = picked == Remiris.Field.Hand.Left && GameSettings.Handedness == Remiris.Field.Hand.Left && GameSettings.PrimaryHand == Remiris.Field.Hand.Right
+                        && Remiris.Inventory.InventoryComponent.WeaponSlot == Remiris.Inventory.EquipSlot.LeftHand;
+        hp.Open(); hp.Move(-1); hp.Confirm();
+        var blade = Remiris.Items.ItemDatabase.Create(Remiris.Items.ItemDatabase.All.Values.First(d => d.Category == Remiris.Items.ItemCategory.Weapon && d.Holdable).Id);
+        bool rightPick = GameSettings.Handedness == Remiris.Field.Hand.Right && GameSettings.PrimaryHand == Remiris.Field.Hand.Left
+                         && Remiris.Inventory.InventoryComponent.SlotFor(blade) == Remiris.Inventory.EquipSlot.RightHand && P.Combat.DominantRight();
+        hp.QueueFree();
+        GameSettings.Handedness = null; GameSettings.PrimaryHand = Remiris.Field.Hand.Right;
+        bool legacy = Remiris.Inventory.InventoryComponent.SlotFor(blade) == Remiris.Inventory.EquipSlot.LeftHand;
+        GameSettings.Save();
+        GameSettings.Handedness = hand0; GameSettings.PrimaryHand = prim0;
+        Check(leftPick && rightPick && legacy,
+            "front end: New Game's weapon-hand step sets the hand a blade goes to (right-handed = right hand, powers from the left) and leads the maul; never picked keeps the old left-hand slot",
+            $"left={leftPick} right={rightPick} legacy={legacy}", "levels");
+
+        // ---- world saves: manual save in the overworld, checkpoint on a waystone, Continue picks it, the sheet comes back
+        var flags0 = StoryFlags.All.ToList(); float xp0 = Remiris.Skills.SoulProgress.Xp; var auto0 = GameOptions.AutoSave;
+        GameOptions.AutoSave = true; SaveSystem.DeleteAll();
+        var lv = Blockout.Build(this, "world", origin, null, spawnFoes: false);
+        await Frames(3);
+        var ws = new WorldSaves { Name = "WorldSavesTest", Player = P, LevelOf = () => lv };
+        AddChild(ws); await Frames(1);
+        var k = (RegionKit)lv.Kit;
+        P.TeleportTo(k.DistrictAt["lumen_ring"].at + Vector3.Up * 2f, 0.5f); await Frames(2);
+        Remiris.Systems.Purse.Earn(1234, "test");
+        Remiris.Skills.SoulProgress.Restore(777f);
+        int marks = Remiris.Systems.Purse.Marks;
+        P.Inventory.Clear(); P.Inventory.TryAdd(blade); P.Inventory.Equip(blade);
+        string why = SaveSystem.SaveHere("slot2");
+        var s2 = SaveSystem.Read("slot2");
+        bool manual = why == "" && s2 != null && s2.Phase == WorldSaves.Phase && s2.Checkpoint == "world" && s2.Location == "Lumen Ring"
+                      && s2.PurseMarks == marks && s2.Character.Contains(blade.Def.Id);
+        int cps = WorldSaves.Checkpoints;
+        StoryFlags.Set("travel.test_waystone"); await Frames(2);
+        bool checkpoint = WorldSaves.Checkpoints == cps + 1 && SaveSystem.Read(SaveSystem.Checkpoint)?.Phase == WorldSaves.Phase && WorldSaves.LastWhy == "waystone";
+        GameOptions.AutoSave = false; StoryFlags.Set("travel.test_waystone2"); await Frames(2);
+        bool offStops = WorldSaves.Checkpoints == cps + 1;
+        P.CutsceneLock = true; bool cutRefused = SaveSystem.SaveHere("slot3") == SaveRules.Cutscene; P.CutsceneLock = false;
+        bool checkpointRefused = SaveSystem.SaveHere(SaveSystem.Checkpoint) != "";
+        // co-op: a save with a guest in lists both seats and seat 2's purse; loading hands seat 2's purse back
+        var seat2Get = Remiris.Coop.GuestSaves.Seat2Marks; var seat2Set = Remiris.Coop.GuestSaves.SetSeat2Marks; int seat2 = 0;
+        Remiris.Coop.GuestSaves.Seat2Marks = () => 35; Remiris.Coop.GuestSaves.SetSeat2Marks = m => seat2 = m;
+        var coopSave = ws.Capture("slot1");
+        coopSave.SlotRecords = new List<SlotRecord> { new() { Id = "p1", Profile = "host", Marks = marks }, new() { Id = "p2", Profile = "guest", Marks = Remiris.Coop.GuestSaves.Seat2Marks() } };
+        var back = SaveData.FromDict(coopSave.ToDict());
+        WorldSaves.BeginLoad(back);
+        bool coop = back.CoopLine.Contains("35") && seat2 == 35 && Remiris.Coop.GuestSaves.LoadedSeat2Marks == 35;
+        Remiris.Coop.GuestSaves.Seat2Marks = seat2Get; Remiris.Coop.GuestSaves.SetSeat2Marks = seat2Set;
+        // load: the sheet and the purse come back after the run moved on
+        Remiris.Systems.Purse.Earn(500, "later"); Remiris.Skills.SoulProgress.Restore(5f); P.Inventory.Clear();
+        SaveSystem.DryRunLoad = true;
+        bool loadOk = SaveSystem.Load("slot2", GetTree()) && SaveSystem.Pending?.Phase == WorldSaves.Phase;
+        var pend = SaveSystem.Pending; SaveSystem.Pending = null; SaveSystem.DryRunLoad = false;
+        string lvl = WorldSaves.BeginLoad(pend);
+        bool sheet = WorldSaves.ApplyCharacter(P, pend.Character);
+        bool restored = lvl == "world" && Remiris.Systems.Purse.Marks == marks && Mathf.IsEqualApprox(Remiris.Skills.SoulProgress.Xp, 777f) && sheet && P.Inventory.EquippedWeapon?.Def.Id == blade.Def.Id;
+        // the slot screen shows the purse; Continue picks the newest save
+        var slots = Remiris.UI.SaveSlotsScreen.Make(); AddChild(slots); await Frames(1);
+        slots.Open(Remiris.UI.SaveSlotsScreen.Mode.Load); await Frames(1);
+        bool shown = slots.VisibleRows == 4;
+        slots.QueueFree();
+        bool latest = SaveSystem.Latest?.Phase == WorldSaves.Phase;
+        ws.QueueFree(); lv.QueueFree(); await Frames(2);
+        P.Inventory.Clear(); SaveSystem.DeleteAll();
+        StoryFlags.Load(flags0); Remiris.Skills.SoulProgress.Restore(xp0); GameOptions.AutoSave = auto0;
+        Check(manual && checkpoint && offStops && cutRefused && checkpointRefused && coop && loadOk && restored && shown && latest,
+            "front end: Pause > Save works in the open world (place line, purse, the character sheet), lighting a waystone writes the checkpoint (not with auto save off), cutscenes and the checkpoint slot refuse a manual save, co-op rows keep seat 2's purse, and Load brings the level, the purse, Soul XP and the blade back",
+            $"manual={manual} ({why}; {s2?.Location}) checkpoint={checkpoint} off={offStops} cut={cutRefused} cpSlot={checkpointRefused} coop={coop} load={loadOk} restored={restored} shown={shown} latest={latest}", "levels");
+
+        // ---- controls: the map and journal keys are actions now, and the remap screen warns about a shared key
+        bool actions = InputMap.HasAction(InputActions.Map) && InputMap.HasAction(InputActions.Journal)
+                       && InputBindings.Table.Any(a => a.Action == InputActions.Map) && InputBindings.Table.Any(a => a.Action == InputActions.Spare) && InputBindings.Table.Any(a => a.Action == InputActions.MercyKill);
+        var shared = InputBindings.SharedWith(InputActions.Journal, new InputEventKey { PhysicalKeycode = Key.M });
+        var free = InputBindings.SharedWith(InputActions.Journal, new InputEventKey { PhysicalKeycode = Key.F12 });
+        Check(actions && shared.Contains("Map") && free.Count == 0,
+            "front end: Map and Journal are remappable actions, Spare and Finish are on the remap list, and binding a key another action uses says so",
+            $"actions={actions} shared=[{string.Join(",", shared)}] free={free.Count}", "levels");
     }
 
     async Task MenusV9Tests()

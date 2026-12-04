@@ -50,6 +50,9 @@ public sealed class SaveData
     public string SeedSource = "";
     /// <summary>0 means a save written before the co-op split. <see cref="Remiris.Coop.SaveSchema.Migrate"/> lifts it.</summary>
     public int Schema;
+    /// <summary>v9 front end: seat 1's character in a world save (Soul XP, attributes, skills, the pack and hands) as JSON.
+    /// Empty on Prologue saves (the child has no character sheet). <see cref="Remiris.Levels.WorldSaves"/> writes and reads it.</summary>
+    public string Character = "";
     /// <summary>Per-slot records. Null on a single-player save, so an old file still loads.</summary>
     public List<SlotRecord> SlotRecords;
 
@@ -81,11 +84,12 @@ public sealed class SaveData
             ["seed_overrides"] = SeedOverrides,
             ["seed_source"] = SeedSource,
         };
+        if (!string.IsNullOrEmpty(Character)) d["character"] = Character;
         if (SlotRecords != null && SlotRecords.Count > 0)
         {
             var rows = new Godot.Collections.Array();
             foreach (var r in SlotRecords)
-                rows.Add(new Godot.Collections.Dictionary { ["id"] = r.Id, ["profile"] = r.Profile, ["xp"] = r.Xp, ["romance_locked"] = r.RomanceLocked });
+                rows.Add(new Godot.Collections.Dictionary { ["id"] = r.Id, ["profile"] = r.Profile, ["xp"] = r.Xp, ["romance_locked"] = r.RomanceLocked, ["marks"] = r.Marks });
             d["players"] = rows;
         }
         return d;
@@ -117,6 +121,7 @@ public sealed class SaveData
             SeedResolved = S("seed_resolved"),
             SeedOverrides = S("seed_overrides"),
             SeedSource = S("seed_source"),
+            Character = S("character"),
             Schema = d.ContainsKey("save_schema") ? d["save_schema"].AsInt32() : 0,
         };
         if (d.ContainsKey("flags")) foreach (var f in d["flags"].AsGodotArray()) s.Flags.Add(f.AsString());
@@ -132,11 +137,15 @@ public sealed class SaveData
                     Profile = rd.ContainsKey("profile") ? rd["profile"].AsString() : "",
                     Xp = rd.ContainsKey("xp") ? rd["xp"].AsInt32() : 0,
                     RomanceLocked = rd.ContainsKey("romance_locked") && rd["romance_locked"].AsBool(),
+                    Marks = rd.ContainsKey("marks") ? rd["marks"].AsInt32() : 0,
                 });
             }
         }
         return s;
     }
+    /// <summary>v9 front end: the purse in this save (seat 1, from ws.money), and the co-op line when two played.</summary>
+    public int PurseMarks => Flags.Select(f => f.StartsWith("ws.money=") && int.TryParse(f["ws.money=".Length..], out var m) ? m : -1).FirstOrDefault(m => m >= 0, 0);
+    public string CoopLine => SlotRecords?.FirstOrDefault(r => r.Id == "p2") is { } p2 ? $"Two players  ·  seat 2: {p2.Marks:N0} marks" : "";
     public string DateLine => SavedUnix <= 0 ? "" : DateTimeOffset.FromUnixTimeSeconds(SavedUnix).ToLocalTime().ToString("d MMM yyyy  HH:mm");
     public string PlayLine { get { var t = TimeSpan.FromSeconds(PlayTime); return t.TotalHours >= 1 ? $"{(int)t.TotalHours}h {t.Minutes:00}m" : $"{t.Minutes}m {t.Seconds:00}s"; } }
 }
@@ -148,6 +157,8 @@ public sealed class SlotRecord
     public string Profile = "";
     public int Xp;
     public bool RomanceLocked;
+    /// <summary>v9 front end: this seat's purse when the save was made (seat 1 = ws.money; seat 2 = their own purse).</summary>
+    public int Marks;
 }
 
 /// <summary>v5.6 save slots: 1 checkpoint (auto save, load only) + 3 manual slots, each with a thumbnail.</summary>
@@ -255,6 +266,36 @@ public static class SaveSystem
         return "";
     }
 
+    /// <summary>v9 front end: the block-out levels' save (set by <see cref="Remiris.Levels.WorldSaves"/> while a level is up).</summary>
+    public static Func<string, SaveData> WorldCapture;
+    public static Func<string> WorldRefusal;
+    public static bool InWorld => WorldCapture != null;
+
+    /// <summary>Pause > Save Game: the Prologue run when one is going, else the level the player stands in.</summary>
+    public static string SaveHere(string slot, Image thumb = null)
+    {
+        var pd = PrologueDirector.Instance;
+        if (pd != null && GodotObject.IsInstanceValid(pd) && pd.Active || !InWorld) return SaveManual(pd, slot, thumb);
+        if (slot == Checkpoint || !Slots.Contains(slot)) { Refusals++; return LastRefusal = "The checkpoint slot is written by auto save only"; }
+        var why = WorldRefusal?.Invoke() ?? "";
+        if (why != "") { Refusals++; return LastRefusal = why; }
+        var s = WorldCapture(slot);
+        if (s == null) { Refusals++; return LastRefusal = SaveRules.NoRun; }
+        Write(s, thumb);
+        return "";
+    }
+
+    /// <summary>The world's checkpoint save (WorldSaves calls it; auto save off = nothing).</summary>
+    public static bool AutoSaveWorld(Image thumb = null)
+    {
+        if (!GameOptions.AutoSave || !InWorld) return false;
+        var s = WorldCapture(Checkpoint);
+        if (s == null) return false;
+        Write(s, thumb);
+        AutoSaves++;
+        return true;
+    }
+
     /// <summary>Checkpoint auto save (flee start, every checkpoint). Off when Settings > Saves > auto save is off.</summary>
     public static bool AutoSave(PrologueDirector pd, Image thumb = null)
     {
@@ -344,6 +385,12 @@ public static class SaveSystem
         Pending = s;
         tree.Paused = false;
         if (DryRunLoad) return true;
+        if (s.Phase == Remiris.Levels.WorldSaves.Phase)
+        {   // v9 front end: a world save loads the block-out scene, which builds the saved level and takes Pending
+            if (SceneSwitcher.Instance != null) SceneSwitcher.Instance.Load(Remiris.Levels.BlockoutScene.ScenePath);
+            else tree.ChangeSceneToFile(Remiris.Levels.BlockoutScene.ScenePath);
+            return true;
+        }
         if (SceneSwitcher.Instance != null) SceneSwitcher.Instance.Load(SceneSwitcher.PlazaPath);
         else tree.ChangeSceneToFile(SceneSwitcher.PlazaPath);
         return true;

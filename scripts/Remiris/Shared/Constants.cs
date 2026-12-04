@@ -1378,4 +1378,5 @@ public static class Constants
     public const float HulkShieldFrontMult = 0.05f, HulkShieldFrontPosture = 0.1f;       // PROTOTYPE: the shield is a wall from the front
     public const float WardenLeaveSeconds = 4f;      // PROTOTYPE: s a Warden that spared the player takes to walk off with its pack
     public const float WardenSpareDown = 2.5f;       // PROTOTYPE: s the spared player stays down
+    public const float WorldAutosaveMinutes = 8f;     // PROTOTYPE [GUESS]: v9 front end, the world's timed checkpoint (out of a fight)
 }
