@@ -1324,6 +1324,10 @@ public static class Constants
     public const float CelPuppetReel = 2.2f;          // PROTOTYPE: the slack window (story script)
     public const float CelCaughtKnockback = 6f;       // PROTOTYPE: m thrown back when caught (story script)
     public const float CelThreadSlow = 0.75f;         // PROTOTYPE: a cut thread slows its next game by a quarter (story script)
+    public const float CelGameRest = 4f;            // PROTOTYPE tier 1: the puppet calms this long between games (celestial.json calmsAfterSeconds)
+    public const float CelSweepGap = 1.5f;          // PROTOTYPE tier 1 sweep: half width of the band's gap (+1 m after 4 catches)
+    public const float CelLullRadius = 6f;          // PROTOTYPE tier 1 lull: the half-speed circle
+    public const float CelGatherPull = 2.5f;        // PROTOTYPE tier 1 gather: pull speed toward it
     public const float CelUndoBelow = 0.2f;           // PROTOTYPE tiers 2-3: once a phase, a hit that would take the player below this share is undone
     public const float CelPullDownAt = 0.01f;         // PROTOTYPE tier 2: at this health share it pulls you both down (tier 3)
     public const float CelStepSeconds = 1.5f;         // PROTOTYPE tiers 2-3: a perfect dodge stops the attack this long (step through time)

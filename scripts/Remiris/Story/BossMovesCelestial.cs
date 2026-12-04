@@ -291,6 +291,17 @@ public partial class BossMoves
         if (m.Look != null && IsInstanceValid(m.Look)) m.Look.Visible = false;
     }
 
+    /// <summary>Tier 1: a game caught the player. Thrown 6 m back, nothing lost; the level undoes the step.</summary>
+    public void CelCatch()
+    {
+        var away = _p.GlobalPosition - Body.GlobalPosition; away.Y = 0f;
+        away = away.LengthSquared() > 0.01f ? away.Normalized() : -Body.GlobalBasis.Z;
+        _p.GlobalPosition += away * Constants.CelCaughtKnockback;
+        Caught++;
+        LastTell = "caught";
+        OnCaught?.Invoke();
+    }
+
     /// <summary>Tests: a cast of this power just now.</summary>
     public void DebugCelCast(Polarity pol) => CelCast(pol);
 
