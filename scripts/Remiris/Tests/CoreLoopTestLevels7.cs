@@ -893,6 +893,23 @@ public partial class CoreLoopTest
         bool acts = CityWorks.Paid("walls") == 2500 && w2 == 0 && why2.Contains("ready");
         // patronage is standing: what was given counts toward the purse tiers
         effects &= CityWorks.Given == 1500 + 2500 + 6500 + 2500 && Wealth.NetWorth() >= Purse.Marks + CityWorks.Given;
+        // the people: the clerk at the hall, a petitioner per work, their thanks as stages stand, a companion's first sight
+        var handed = new List<string>(); var play0 = CompanionTalks.Play; var say0 = CityWorks.Say;
+        CompanionTalks.Play = id => { handed.Add(id); StoryFlags.Set("scene." + id); return true; };
+        string said = ""; CityWorks.Say = (c, l) => said = c + ": " + l;
+        var spots = CityWorks.Spots().ToList();
+        string hall = CityWorks.OnArrive("civic_heart");   // first gift already made: the clerk's thanks first
+        string hall2 = CityWorks.OnArrive("civic_heart");  // then the market's stall-keeper thanks you for stage 1
+        string ring = CityWorks.OnArrive("lumen_ring");
+        string wells = CityWorks.OnArrive("veinworks");
+        bool people = spots.Count == 9 && spots[0].Work == "clerk" && hall == "cw_clerk_first_gift" && hall2 == "cw_done_market_1" && ring == "cw_done_lamps_1"
+                      && wells == "cw_ask_wells" && CityWorks.TalkOf("wells") == "" && CityWorks.Plaque("lamps").StartsWith("THE LAMP ROWS");
+        StoryFlags.ClearPrefix("works.mending");
+        CityWorks.Install(); StoryFlags.Set("companion.rhen.recruited"); CompanionRules.Join("rhen", 2);
+        WorldState.Set("works.mending.paid", 1500); WorldState.Set("works.mending.build", 1); CityWorks.Dawn();
+        people &= said.StartsWith("rhen: ") && StoryFlags.Has("works.mending.seen");
+        CompanionRules.Leave("rhen");
+        CompanionTalks.Play = play0; CityWorks.Say = say0; CompanionTalks.Pending.Clear();
         // the ledger page at the hall
         var page = new Remiris.UI.WorksPage(); AddChild(page); await Frames(1);
         page.Open(null);
@@ -903,9 +920,9 @@ public partial class CoreLoopTest
         page.Close(); page.QueueFree(); parent.QueueFree();
         CityWorks.Look = look0; CityWorks.LookParent = null; Wealth.InVerge = verge0;
         StoryFlags.Load(flags0);
-        Check(errs.Count == 0 && gate && fund && effects && acts && ui,
-            "city works: the Council Hall takes money from Act 2 in any amount toward the next stage, a paid stage builds for its dawns and then stands (art swaps ruined, scaffold, restored), the Market Hall eases city prices, the road crews rebuild burned villages sooner, later stages wait for their act, and every mark given counts as standing (100,000 in all)",
-            $"errs=[{string.Join("; ", errs)}] gate={gate} fund={fund} effects={effects} ({before}->{after}) acts={acts} ({why2}) ui={ui} ({page.LastSay}) looks=[{string.Join(",", looks)}]", "levels");
+        Check(errs.Count == 0 && gate && fund && effects && acts && ui && people,
+            "city works: the Council Hall takes money from Act 2 in any amount toward the next stage, a paid stage builds for its dawns and then stands (art swaps ruined, scaffold, restored), the Market Hall eases city prices, the road crews rebuild burned villages sooner, later stages wait for their act, every mark given counts as standing (100,000 in all), the clerk and the eight petitioners hand their talks on arrival and thank you as stages stand, and a companion remarks the first time a work stands",
+            $"errs=[{string.Join("; ", errs)}] gate={gate} fund={fund} effects={effects} ({before}->{after}) acts={acts} ({why2}) ui={ui} ({page.LastSay}) people={people} (spots={spots.Count} {hall}/{hall2}/{ring}/{wells} said={said}) looks=[{string.Join(",", looks)}]", "levels");
     }
 
     void CompanionTalkTests()

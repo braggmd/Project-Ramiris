@@ -10,12 +10,19 @@
   "givenCountsAsWorth": true,
   "total": 100000
  },
+ "clerk": {
+  "who": "Odile Pask",
+  "at": [
+   86,
+   -143
+  ]
+ },
  "works": [
   {
    "id": "lamps",
    "name": "The Lamp Rows",
    "district": "lumen_ring",
-   "about": "Oil lamps on iron posts along the dark streets, and lamplighters paid to keep them burning.",
+   "about": "Crystal lamps on iron posts along the dark streets, and lamp-trimmers paid to keep them lit.",
    "stages": [
     {
      "cost": 1500,
@@ -30,7 +37,7 @@
      "cost": 3500,
      "days": 3,
      "act": 2,
-     "says": "Lamps run out along Warrenrow and Dustveil. The alleys get fewer cutpurses.",
+     "says": "Lamps run out along Warrenrow and Dustveil. The alleys hold fewer cutpurses.",
      "effect": {
       "night_crime": 0.7
      }
@@ -44,7 +51,15 @@
       "night_crime": 0.5
      }
     }
-   ]
+   ],
+   "petitioner": {
+    "who": "Arno, lamp-trimmer",
+    "where": "on a ladder in the Lumen Ring at dusk",
+    "at": [
+     18,
+     12
+    ]
+   }
   },
   {
    "id": "wells",
@@ -56,7 +71,7 @@
      "cost": 2000,
      "days": 2,
      "act": 2,
-     "says": "New wells in the Veinworks. Water runs clean for the poor streets.",
+     "says": "New wells in the Veinworks. Water runs clean in the poor streets.",
      "effect": {
       "fire_douse": 1.25
      }
@@ -74,12 +89,20 @@
      "cost": 7000,
      "days": 4,
      "act": 3,
-     "says": "A fire brigade with pumps and hoses. Fires in the city die fast.",
+     "says": "A fire brigade with pumps on wheels. Fires in the city die fast.",
      "effect": {
       "fire_douse": 2.0
      }
     }
-   ]
+   ],
+   "petitioner": {
+    "who": "Mother Senna, well-digger",
+    "where": "at a dry pump in the Veinworks",
+    "at": [
+     -10,
+     346
+    ]
+   }
   },
   {
    "id": "market",
@@ -114,7 +137,15 @@
       "buy": 0.9
      }
     }
-   ]
+   ],
+   "petitioner": {
+    "who": "Tilda Brack, stall-keeper",
+    "where": "under a leaking awning in the Civic Heart",
+    "at": [
+     94,
+     -129
+    ]
+   }
   },
   {
    "id": "harbour",
@@ -149,7 +180,15 @@
       "income": 1.35
      }
     }
-   ]
+   ],
+   "petitioner": {
+    "who": "Harbourmaster Quint",
+    "where": "on the silted quay in the Crown Terraces",
+    "at": [
+     310,
+     -171
+    ]
+   }
   },
   {
    "id": "roads",
@@ -161,7 +200,7 @@
      "cost": 2000,
      "days": 3,
      "act": 2,
-     "says": "The rail line gets new carriages. Fares come down.",
+     "says": "The rail gets new carriages. Fares come down.",
      "effect": {
       "rail": 0.9
      }
@@ -186,7 +225,15 @@
       "rebuild_days": 2
      }
     }
-   ]
+   ],
+   "petitioner": {
+    "who": "Haddon Ruck, carter",
+    "where": "beside a broken cart on the Ring's rail road",
+    "at": [
+     -22,
+     14
+    ]
+   }
   },
   {
    "id": "mending",
@@ -216,12 +263,20 @@
      "cost": 6500,
      "days": 4,
      "act": 3,
-     "says": "The House stands. In the worst of it, people will have somewhere to go.",
+     "says": "The House stands. In the worst of it, people have somewhere to go.",
      "effect": {
       "death_cost": 0.6
      }
     }
-   ]
+   ],
+   "petitioner": {
+    "who": "Mender Corra Lisk",
+    "where": "outside a crowded sickroom in Parkside",
+    "at": [
+     -88,
+     -187
+    ]
+   }
   },
   {
    "id": "walls",
@@ -251,12 +306,20 @@
      "cost": 6000,
      "days": 5,
      "act": 4,
-     "says": "The walls are raised a man's height. They will hold longer.",
+     "says": "The walls stand a man's height higher. They will hold longer.",
      "effect": {
       "siege_wall": 3
      }
     }
-   ]
+   ],
+   "petitioner": {
+    "who": "Sergeant Wenn Hardy, of the Guard",
+    "where": "at a breach in the old wall on the Citadel Spine",
+    "at": [
+     -240,
+     -70
+    ]
+   }
   },
   {
    "id": "archive",
@@ -268,7 +331,7 @@
      "cost": 1000,
      "days": 2,
      "act": 2,
-     "says": "The Archive's doors open to the public.",
+     "says": "The Archive's doors open to everyone.",
      "effect": {
       "lore": 1
      }
@@ -282,7 +345,15 @@
       "lore": 2
      }
     }
-   ]
+   ],
+   "petitioner": {
+    "who": "Scholar Imre Toft",
+    "where": "at the locked Archive door in Inkward",
+    "at": [
+     296,
+     181
+    ]
+   }
   }
  ]
 }

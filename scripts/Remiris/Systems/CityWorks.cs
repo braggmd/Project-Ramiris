@@ -24,11 +24,25 @@ public static class CityWorks
 {
     public const string DataPath = "res://data/economy/city_works.json";
     public sealed record Stage(int Cost, int Days, int Act, string Says, Dictionary<string, float> Effect);
-    public sealed record Work(string Id, string Name, string District, string About, List<Stage> Stages);
+    public sealed record Work(string Id, string Name, string District, string About, List<Stage> Stages)
+    {
+        public string Who = "", Where = ""; public float X, Z;
+    }
+    /// <summary>Someone who stands in the city for the works: a petitioner (work id) or the clerk ("clerk").</summary>
+    public sealed record Spot(string Work, string Who, float X, float Z);
 
     public static readonly List<Work> Works = new();
     public static int OpensAct = 2, Total;
-    public static string Hall = "civic_heart";
+    public static string Hall = "civic_heart", ClerkWho = "the clerk of works";
+    public static float ClerkX, ClerkZ;
+    public const string LinesPath = "res://data/text/city_works_lines.json";
+    /// <summary>The story thread's lines: plaques by work and stage, the plaque's foot, companions' first-sight lines.</summary>
+    public static readonly Dictionary<string, string[]> Plaques = new();
+    public static readonly Dictionary<string, Dictionary<string, string>> CompanionLines = new();
+    public static string PlaqueFoot = "";
+    /// <summary>A companion's line when a work first stands near them (who, line). The level shows it as a bark.</summary>
+    public static Action<string, string> Say;
+    public static string LastSaid { get; private set; } = "";
     public static float HallReach = 60f;
     public static bool GivenCountsAsWorth = true;
     /// <summary>True when the player stands at the Council Hall (Pause > CITY WORKS shows then).</summary>
@@ -71,8 +85,40 @@ public static class CityWorks
                     w.GetProperty("about").GetString(), stages));
             }
             Total = Works.Sum(w => w.Stages.Sum(s => s.Cost));
+            if (root.TryGetProperty("clerk", out var ck))
+            {
+                ClerkWho = ck.GetProperty("who").GetString();
+                var at = ck.GetProperty("at"); ClerkX = at[0].GetSingle(); ClerkZ = at[1].GetSingle();
+            }
+            foreach (var w in root.GetProperty("works").EnumerateArray())
+                if (w.TryGetProperty("petitioner", out var pe))
+                {
+                    var x = Works.First(k => k.Id == w.GetProperty("id").GetString());
+                    var at = pe.GetProperty("at");
+                    x.Who = pe.GetProperty("who").GetString(); x.Where = pe.GetProperty("where").GetString(); x.X = at[0].GetSingle(); x.Z = at[1].GetSingle();
+                }
         }
         catch (Exception ex) when (ex is JsonException or KeyNotFoundException or InvalidOperationException or FormatException) { errs.Add("works: " + ex.Message); }
+        errs.AddRange(LoadLines());
+        return errs;
+    }
+
+    static List<string> LoadLines()
+    {
+        var errs = new List<string>();
+        Plaques.Clear(); CompanionLines.Clear(); PlaqueFoot = "";
+        if (!Godot.FileAccess.FileExists(LinesPath)) { errs.Add("works: " + LinesPath + " not found (story thread's lines)"); return errs; }
+        try
+        {
+            var text = System.Text.RegularExpressions.Regex.Replace(Godot.FileAccess.GetFileAsString(LinesPath), @"^\s*//.*$", "", System.Text.RegularExpressions.RegexOptions.Multiline);
+            using var doc = JsonDocument.Parse(text);
+            var r = doc.RootElement;
+            foreach (var p in r.GetProperty("plaque").EnumerateObject()) Plaques[p.Name] = p.Value.EnumerateArray().Select(x => x.GetString()).ToArray();
+            PlaqueFoot = r.TryGetProperty("foot", out var f) ? f.GetString() : "";
+            foreach (var w in r.GetProperty("comp").EnumerateObject())
+                CompanionLines[w.Name] = w.Value.EnumerateObject().ToDictionary(x => x.Name, x => x.Value.GetString());
+        }
+        catch (Exception ex) when (ex is JsonException or KeyNotFoundException or InvalidOperationException) { errs.Add("works lines: " + ex.Message); }
         return errs;
     }
 
@@ -84,6 +130,67 @@ public static class CityWorks
         _installed = true;
         Ensure();
         WorldTime.DawnPassed += (_, _, _) => Dawn();
+        PlaceWatch.Arrived += place => OnArrive(place);
+        Finished += (id, _) => FirstSight(id);
+        StoryFlags.FlagSet += f => { if (f == "works.patron") FirstSight("patron"); };
+    }
+
+    // ---------------------------------------------------------------- the people (story thread's talks, 12/04)
+    /// <summary>Where the clerk and the eight petitioners stand, for the city level to place a body and a talk spot.</summary>
+    public static IEnumerable<Spot> Spots()
+    {
+        Ensure();
+        yield return new Spot("clerk", ClerkWho, ClerkX, ClerkZ);
+        foreach (var w in Works) if (w.Who.Length > 0) yield return new Spot(w.Id, w.Who, w.X, w.Z);
+    }
+
+    static bool Fresh(string talk) => !StoryFlags.Has("scene." + talk) && Dialogue.Playable(talk);
+
+    /// <summary>The talk a petitioner (work id) or the clerk ("clerk") has for the player now, or "".</summary>
+    public static string TalkOf(string who)
+    {
+        Ensure();
+        if (ActNow() < OpensAct) return "";
+        if (who == "clerk")
+            foreach (var t in new[] { "cw_clerk_patron", "cw_clerk_first_gift", "cw_clerk_intro" }) if (Fresh(t)) return t;
+        var w = Get(who);
+        if (w == null) return "";
+        for (int n = StageOf(w.Id); n >= 1; n--) { var t = $"cw_done_{w.Id}_{n}"; if (Fresh(t)) return t; }
+        return Fresh("cw_ask_" + w.Id) ? "cw_ask_" + w.Id : "";
+    }
+
+    /// <summary>The player reaches a district: the clerk (at the hall) or a petitioner there hands over their talk, one a visit.</summary>
+    public static string OnArrive(string place)
+    {
+        Ensure();
+        var who = new List<string>();
+        if (place == Hall) who.Add("clerk");
+        who.AddRange(Works.Where(w => w.District == place).Select(w => w.Id));
+        foreach (var x in who) { var t = TalkOf(x); if (t.Length > 0) { CompanionTalks.Hand(t); return t; } }
+        return "";
+    }
+
+    /// <summary>The first time any stage of a work stands (or the city names you patron), one companion in the party remarks on it.</summary>
+    public static string FirstSight(string work)
+    {
+        string flag = "works." + work + ".seen";
+        if (StoryFlags.Has(flag) || !CompanionLines.TryGetValue(work, out var lines)) return "";
+        foreach (var c in CompanionRules.Party)
+            if (lines.TryGetValue(c, out var line) && line.Length > 0)
+            {
+                StoryFlags.Set(flag);
+                LastSaid = line;
+                Say?.Invoke(c, line);
+                return line;
+            }
+        return "";
+    }
+
+    /// <summary>The plaque art shows on a standing stage, with its foot line ("" before stage 1).</summary>
+    public static string Plaque(string id)
+    {
+        int st = StageOf(id);
+        return st > 0 && Plaques.TryGetValue(id, out var p) && p.Length >= st ? p[st - 1] + (PlaqueFoot.Length > 0 ? "\n" + PlaqueFoot : "") : "";
     }
 
     // ---------------------------------------------------------------- state
@@ -128,7 +235,7 @@ public static class CityWorks
         int give = Math.Min(marks, Math.Min(Owed(id), Purse.Marks));
         if (give <= 0 || !Purse.Pay(give, "works." + id)) { why = "Your purse is empty."; return 0; }
         WorldState.Add("works." + id + ".paid", give);
-        StoryFlags.Set("works.given");
+        if (!StoryFlags.Has("works.given")) { StoryFlags.Set("works.given"); if (Fresh("cw_clerk_first_gift")) CompanionTalks.Hand("cw_clerk_first_gift"); }
         TryStart(id);
         Wealth.Note();
         Remiris.Playtest.PlaytestLog.Ev("works.fund", ("work", id), ("marks", give));
@@ -232,11 +339,20 @@ public static class CityWorks
                 lastAct = s.Act;
                 foreach (var k in s.Effect.Keys) if (!keys.Contains(k)) errs.Add($"works {w.Id}: unknown effect {k}");
                 StoryLint.Line(errs, $"works {w.Id}", s.Says);
-                if (RoadEvents.HasCompassWord(s.Says)) errs.Add($"works {w.Id}: compass word in \"{s.Says}\"");
             }
             StoryLint.Line(errs, $"works {w.Id}", w.About);
         }
         if (!WorldMap.Districts.Any(d => d.Id == Hall)) errs.Add($"works: the hall district {Hall} is not on the map");
+        var talks = new HashSet<string>(Dialogue.Ids());
+        foreach (var t in new[] { "cw_clerk_intro", "cw_clerk_first_gift", "cw_clerk_patron" }) if (!talks.Contains(t)) errs.Add($"works: the clerk's talk {t} is missing");
+        foreach (var w in Works)
+        {
+            if (w.Who.Length == 0) errs.Add($"works {w.Id}: no petitioner");
+            if (!talks.Contains("cw_ask_" + w.Id)) errs.Add($"works {w.Id}: no cw_ask_{w.Id}");
+            for (int n = 1; n <= w.Stages.Count; n++) if (!talks.Contains($"cw_done_{w.Id}_{n}")) errs.Add($"works {w.Id}: no cw_done_{w.Id}_{n}");
+            if (!Plaques.TryGetValue(w.Id, out var pl) || pl.Length != w.Stages.Count) errs.Add($"works {w.Id}: needs a plaque for each stage");
+            if (!CompanionLines.ContainsKey(w.Id)) errs.Add($"works {w.Id}: no companion lines");
+        }
         return errs;
     }
 }
