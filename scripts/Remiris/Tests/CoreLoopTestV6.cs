@@ -97,6 +97,7 @@ public partial class CoreLoopTest
         if (TagOn("pt4")) await Playtest4Tests();   // playtest round 4 combat fixes
         if (TagOn("keepers4")) await Keepers4Tests();   // Keeper daises, Pyre braziers, Rime lantern, Listener pull
         if (TagOn("captains")) await CaptainTests();   // Ysgar, Hessa, Korrund as recurring rivals
+        if (TagOn("coopcombo")) await CoopComboTests();   // co-op combo feedback, boss health for two
         if (TagOn("beastart")) await BeastArtTests();   // v9 art: Beast tribe bodies, weak points, frost and dry crust (art thread 12/04)
         if (TagOn("juice")) await JuiceTests();   // feel polish: contact stop, weave colours, rumble, finisher punch-in
         if (TagOn("ach")) await AchTests();   // v9 combat round 5: combat achievement flags

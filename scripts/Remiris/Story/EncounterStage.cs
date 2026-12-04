@@ -204,7 +204,9 @@ public partial class EncounterStage : Node
     {
         if (e.GetNodeOrNull("BossRunner") != null) return;
         bool heavy = e.Kind is Remiris.AI.EnemyAI.ThrallKind.Hulk or Remiris.AI.EnemyAI.ThrallKind.Warden;   // quests balance sim 12/04: a boss Hulk at x2.5 cost a whole health bar on Harsh
-        e.Health.Rescale(e.Health.MaxHealth * (heavy ? Constants.EncounterBossHealthHeavy : Constants.EncounterBossHealth));
+        float mult = heavy ? Constants.EncounterBossHealthHeavy : Constants.EncounterBossHealth;
+        e.Health.Rescale(e.Health.MaxHealth * mult);
+        if (e.HasMeta("coop_base_hp")) e.SetMeta("coop_base_hp", (float)e.GetMeta("coop_base_hp") * mult);   // co-op: leaving keeps the boss share
         if (e.GetNodeOrNull<Node3D>("Look") is { } look) look.Scale *= Constants.EncounterBossSize;
         e.AddToGroup("encounter_boss");
     }

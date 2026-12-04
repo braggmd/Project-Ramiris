@@ -198,9 +198,13 @@ public partial class Brazier : Node3D
     public void Set(bool lit) { Lit = lit; if (_flame != null) { _flame.Visible = lit; _light.Visible = lit; } }
     public override void _Process(double delta)
     {
-        if (!Lit || _p == null || !IsInstanceValid(_p) || !_p.SwingActive) return;
-        var to = _p.GlobalPosition - GlobalPosition; to.Y = 0f;
-        if (to.Length() <= Constants.BrazierReach) { Set(false); Remiris.Audio.AudioHooks.Play("block"); }
+        if (!Lit || _p == null || !IsInstanceValid(_p)) return;
+        foreach (var p in Remiris.Coop.CoopWorld.Seats(GetTree(), _p))   // co-op: either player's swing puts it out
+        {
+            if (p == null || !IsInstanceValid(p) || !p.SwingActive) continue;
+            var to = p.GlobalPosition - GlobalPosition; to.Y = 0f;
+            if (to.Length() <= Constants.BrazierReach) { Set(false); Remiris.Audio.AudioHooks.Play("block"); return; }
+        }
     }
 }
 

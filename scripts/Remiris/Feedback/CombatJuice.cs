@@ -148,6 +148,7 @@ public static class CombatJuice
         "block" => (0.2f, 0.3f, 0.08f),
         "hurt" => (0.4f, 0.55f, 0.16f),
         "break" => (0.45f, 0.75f, 0.18f),
+        "combo" => (0.55f, 0.8f, 0.2f),     // combat 12/04: two players' powers met (ElementCombos)
         "weave" => (0.35f, 0.25f, 0.1f),
         _ => (0f, 0f, 0f),
     };

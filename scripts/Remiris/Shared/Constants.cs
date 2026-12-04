@@ -1464,4 +1464,9 @@ public static class Constants
     public const float YsgarHookStagger = 0.7f;       // PROTOTYPE s
     public const int HessaWaves = 3;                  // PROTOTYPE [GUESS]: horn calls before she drops the horn
     public const float HessaAloneSpeed = 1.2f;        // PROTOTYPE: faster once she fights alone
+    // combat 12/04: co-op combo hit feedback (ComboFeedback)
+    public const float ComboStop = 0.09f;             // PROTOTYPE s of hit-stop when a co-op combo lands
+    public const float ComboTrauma = 0.35f;           // PROTOTYPE camera trauma for seats within 20 m
+    public const float ComboReach = 4f;               // PROTOTYPE m: foes inside flinch
+    public const float ComboPosture = 30f;            // PROTOTYPE break bar from a combo, like a sync string's blow
 }
