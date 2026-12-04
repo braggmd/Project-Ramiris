@@ -96,12 +96,14 @@ public partial class LevelChemistry
         if ((_vergeT += d) >= 1f)
         {
             float step = _vergeT; _vergeT = 0f;
+            long t0 = Remiris.Playtest.FrameCost.Begin();
             SmoulderStep(step);
             foreach (var (id, fires) in RaidFires)
                 if (fires.Count > 0 && fires.All(f => !f.Burning) && fires.Any(f => !f.Broken) && WorldState.Get($"settle.{id}.doused").Length == 0)
                     WorldState.Set($"settle.{id}.doused", CityClock.Day);
             if (k is WarrenKit w) WarrenFire(w);
             RoadEventWorld();
+            Remiris.Playtest.FrameCost.End(Remiris.Playtest.FrameCost.Elements, t0);
         }
         if (!Weather.Active || HazardGap <= 0f || Remiris.Systems.RoadEvents.Live.Length > 0 || (_hazardT -= d) > 0f) return;
         _hazardT = HazardGap * (0.7f + 0.6f * (float)_vergeRng.NextDouble());

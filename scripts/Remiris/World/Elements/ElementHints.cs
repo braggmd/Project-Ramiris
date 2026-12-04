@@ -41,7 +41,19 @@ public partial class ElementHints : Node
         }
     }
 
-    public static bool Seen(string id) => StoryFlags.Has(Prefix + id);
+    static readonly HashSet<string> _seenNow = new();
+    static int _seenVer = -1;
+    /// <summary>Seen this save. Cached against StoryFlags.Version, so the per-event checks in a fire allocate nothing.</summary>
+    public static bool Seen(string id)
+    {
+        if (_seenVer != StoryFlags.Version)
+        {
+            if (!_loaded) Load();
+            _seenVer = StoryFlags.Version; _seenNow.Clear();
+            foreach (var k in All.Keys) if (StoryFlags.Has(Prefix + k)) _seenNow.Add(k);
+        }
+        return _seenNow.Contains(id);
+    }
 
     /// <summary>Teach a rule once. False if unknown, seen, or hints are off.</summary>
     public static bool Show(string id, Node3D seat = null)
@@ -61,6 +73,7 @@ public partial class ElementHints : Node
 
     public override void _EnterTree()
     {
+        if (!_loaded) Load();   // parse now, not in the middle of the first big fire
         ElementWorld.Reacted += OnReacted;
         ElementWorld.Cast += OnCast;
     }
@@ -79,7 +92,16 @@ public partial class ElementHints : Node
         return Remiris.Coop.CoopWorld.Seats(tree).Where(p => GodotObject.IsInstanceValid(p) && p.IsInsideTree()).Cast<Node3D>().ToList();
     }
 
-    static List<Vector3> Seats() => SeatsOverride ?? SeatNodes().Select(n => n.GlobalPosition).ToList();
+    static ulong _seatsFrame = ulong.MaxValue;
+    static List<Vector3> _seats;
+    /// <summary>Seat positions, once per physics frame.</summary>
+    static List<Vector3> Seats()
+    {
+        if (SeatsOverride != null) return SeatsOverride;
+        ulong f = Engine.GetPhysicsFrames();
+        if (f != _seatsFrame || _seats == null) { _seatsFrame = f; _seats = SeatNodes().Select(n => n.GlobalPosition).ToList(); }
+        return _seats;
+    }
 
     static Node3D SeatNear(Vector3 at, float reach)
     {
@@ -92,7 +114,8 @@ public partial class ElementHints : Node
     /// <summary>A power landed: who cast it, and what it landed on.</summary>
     public static void OnCast(Vector3 at, Polarity pol, Node src)
     {
-        if (!Enabled || !GrammarNotebook.ByPlayer(src) && SeatsOverride == null) return;
+        if (!Enabled || Seen("wet_dries_first") && Seen("salt_volt") && Seen("mud_stops_fire")) return;
+        if (!GrammarNotebook.ByPlayer(src) && SeatsOverride == null) return;
         var seat = src as Node3D;
         var cells = ElementWorld.Grid.In(at, 1.2f).ToList();
         switch (pol)
@@ -109,6 +132,9 @@ public partial class ElementHints : Node
     static void OnReacted(ElementEvent e)
     {
         if (!Enabled) return;
+        // fires light cells by the hundred in one tick: a seen rule costs one flag lookup and nothing else
+        string id = e.Kind switch { ElementEventKind.Electrify => "water_carries", ElementEventKind.Freeze => "ice_holds", ElementEventKind.Ember => "wind_carries_fire", ElementEventKind.Douse => "rain_douses", _ => null };
+        if (id == null || Seen(id)) return;
         bool mine = GrammarNotebook.ByPlayer(e.Source);
         if (!mine && !Near(e.At)) return;
         switch (e.Kind)
@@ -131,14 +157,20 @@ public partial class ElementHints : Node
     {
         if (!Enabled || (_tick += d) < 0.5f) return;
         _tick = 0f;
+        long t0 = Remiris.Playtest.FrameCost.Begin();
+        try { Poll(); } finally { Remiris.Playtest.FrameCost.End(Remiris.Playtest.FrameCost.Elements, t0); }
+    }
+
+    void Poll()
+    {
         var seats = Seats();
         if (seats.Count == 0) return;
-        foreach (var s in seats)
+        if (!Seen("smoke_hides")) foreach (var s in seats)
             if (ElementSmoke.DensityAt(s + Vector3.Up * 1.2f) >= 0.5f) { Show("smoke_hides", SeatNear(s, 0.5f)); break; }
-        if (ElementWorld.Raining && seats.Any(s => ElementWorld.Grid.In(s, 20f).Any(c => c.Burning))) Show("rain_douses");
+        if (!Seen("rain_douses") && ElementWorld.Raining && seats.Any(s => ElementWorld.Grid.In(s, 20f).Any(c => c.Burning))) Show("rain_douses");
         if (ElementWorld.Grid.CatchScale >= 1f + ElementTuning.DroughtPerDay * 2f - 0.001f && Weather.Active) Show("drought");
-        if (ElementSea.Flooded && seats.Any(s => ElementWorld.Grid.SeaDepth?.Invoke(s.X, s.Z) is 0 && ElementSea.Coasts.Any(c => c.Flat.HasPoint(new Vector2(s.X, s.Z))))) Show("sea_tide");
-        if (Remiris.Levels.BossArenaChemistry.Active is { Dark: true } a && IsInstanceValid(a) && seats.Any(s => s.DistanceTo(a.Centre) <= a.Radius + 2f)) Show("dark_needs_light");
+        if (!Seen("sea_tide") && ElementSea.Flooded && seats.Any(s => ElementWorld.Grid.SeaDepth?.Invoke(s.X, s.Z) is 0 && ElementSea.Coasts.Any(c => c.Flat.HasPoint(new Vector2(s.X, s.Z))))) Show("sea_tide");
+        if (!Seen("dark_needs_light") && Remiris.Levels.BossArenaChemistry.Active is { Dark: true } a && IsInstanceValid(a) && seats.Any(s => s.DistanceTo(a.Centre) <= a.Radius + 2f)) Show("dark_needs_light");
         if (Remiris.Field.WeatherHooks.Thunderstorm && Weather.Active && !Remiris.Player.StanceMode.Sheathed
             && Weather.Zone != ClimateZone.Indoors) Show("drawn_blade_storm");
     }
