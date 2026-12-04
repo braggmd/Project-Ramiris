@@ -27,6 +27,20 @@ public partial class SystemsBoot : Node
         Remiris.Levels.RegionKit.FaunaSeen = (c, p) => Fauna.Seen(c, p as Remiris.Player.PlayerController);   // AI sea glue
         CityWorks.Look = (p, id, st, word) => Remiris.Art.ProxyProps.Work(p, id, st, word);   // quests 0025 + works art glue
         CityWorks.Say = (who, line) => (GetTree()?.GetFirstNodeInGroup("player") as Remiris.Player.PlayerController)?.Post((who.Length > 0 ? char.ToUpperInvariant(who[0]) + who[1..] : who) + ": " + line);   // a companion's first-sight bark
+        // combat glue (v9-combat/on-eb4c310 README): smith works, boss arena art, captain duels, co-op combo feedback
+        Remiris.Combat.SmithHooks.Value = SmithWork.Value;
+        Remiris.Combat.SmithHooks.Worn = SmithWork.WornValue;
+        Remiris.Levels.BossArenaChemistry.Dress = (n, id) => Remiris.Art.ProxyProps.SwapBoxes(n, id);
+        Remiris.Levels.BossArenaChemistry.PriestLight = (n, id, on) => Remiris.Art.ProxyProps.PriestLight(n, id, on);
+        Remiris.Levels.BossArenaChemistry.SetState = (n, st) => { if (n is Node3D p) Remiris.Art.ProxyProps.SetState(p, st); };
+        Remiris.Levels.BossArenaChemistry.SkyProp = Remiris.Art.ProxyProps.SkyProp;
+        Remiris.Levels.BossArenaChemistry.DressMote = m => Remiris.Art.ProxyProps.DressMote(m);
+        Remiris.AI.CaptainDuel.Dress = e => Remiris.Art.ProxyFoe.DressCaptain(e);
+        Remiris.AI.CaptainDuel.Play = (e, clip) => Remiris.Art.ProxyFoe.PlayCaptain(e, clip);
+        Remiris.AI.CaptainDuel.Arena = (n, id) => n is Node3D p ? Remiris.Art.ProxyProps.Arena(p, id) : null;
+        Remiris.World.ElementCombos.Combo += (r, at, a, b) => Remiris.Feedback.ComboFeedback.Fire(r.Name, r.Setup, r.Finish, at, a, b);
+        // quests 0028 glue: a missable warning reaches the player
+        Completion.Warn = (act, titles) => (GetTree()?.GetFirstNodeInGroup("player") as Remiris.Player.PlayerController)?.Post(Completion.LastWarning);
         Growth.Dress = (body, id) => { if (string.IsNullOrEmpty(id)) Remiris.Art.ArmourLook.Strip(body); else Remiris.Art.ArmourLook.Wear(body, id); };   // loot art glue (quests 0018)
         ItemArt.Icon = (id, size, grade) => Remiris.UI.UiKit.IconRect("item:" + id, size, grade);   // loot art glue (quests 0018)
         Remiris.Levels.RegionKit.HookNews();   // AI r5: the player's deeds become the townsfolk's news
