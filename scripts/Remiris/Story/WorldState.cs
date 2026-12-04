@@ -36,13 +36,33 @@ public static class WorldState
     static readonly Dictionary<string, string> _cache = new();
     static int _cacheVersion = -1;
 
+    // v10 soak (12/04): a cache miss used to sort every flag (StoryFlags.All) and the cache emptied on every flag change, so
+    // QuestLog.Refresh (a State() per quest after each change) went quadratic late in the game: the campaign bot froze for
+    // 3-14 s at Cassius, the Dawnlight own-step and the regions. Now one unsorted pass per flag change indexes every value.
+    static readonly Dictionary<string, string> _index = new();
+
     public static string Get(string key, string fallback = "")
     {
-        if (_cacheVersion != StoryFlags.Version) { _cache.Clear(); _cacheVersion = StoryFlags.Version; }
-        if (key != null && _cache.TryGetValue(key, out var hit)) return hit ?? fallback;
-        var v = Scan(key);
-        if (key != null) _cache[key] = v;
+        if (_cacheVersion != StoryFlags.Version) { _cache.Clear(); _index.Clear(); _cacheVersion = StoryFlags.Version; Index(); }
+        if (key == null) return fallback;
+        if (_cache.TryGetValue(key, out var hit)) return hit ?? fallback;
+        string v = key.Contains('=') ? Scan(key) : _index.TryGetValue(key, out var found) ? found : null;
+        _cache[key] = v;
         return v ?? fallback;
+    }
+
+    /// <summary>Every "ws.key=value" flag by key. Two flags for one key (Set clears the old one, so only hand-made saves) keep
+    /// the value that sorts first, as the old sorted scan did.</summary>
+    static void Index()
+    {
+        foreach (var f in StoryFlags.Unsorted)
+        {
+            if (!f.StartsWith(ValuePrefix, StringComparison.Ordinal)) continue;
+            int eq = f.IndexOf('=', ValuePrefix.Length);
+            if (eq < 0) continue;
+            string k = f[ValuePrefix.Length..eq], v = f[(eq + 1)..];
+            if (!_index.TryGetValue(k, out var had) || string.CompareOrdinal(v, had) < 0) _index[k] = v;
+        }
     }
 
     static string Scan(string key)

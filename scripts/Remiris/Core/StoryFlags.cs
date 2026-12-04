@@ -24,5 +24,7 @@ public static class StoryFlags
     public static void Clear(string f) { if (_set.Remove(f)) Version++; }
     public static void ClearPrefix(string p) { if (_set.RemoveWhere(x => x.StartsWith(p)) > 0) Version++; }
     public static IReadOnlyCollection<string> All => _set.OrderBy(x => x).ToList();
+    /// <summary>v10 soak (12/04): the live set, unsorted and uncopied, for hot readers (WorldState's value index). Do not change flags while walking it.</summary>
+    public static IEnumerable<string> Unsorted => _set;
     public static void Load(IEnumerable<string> flags) { _set.Clear(); foreach (var f in flags) _set.Add(f); Version++; Reloaded?.Invoke(); }
 }
