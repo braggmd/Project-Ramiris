@@ -242,7 +242,7 @@ public static class CityWorks
         int give = Math.Min(marks, Math.Min(Owed(id), Purse.Marks));
         if (give <= 0 || !Purse.Pay(give, "works." + id)) { why = "Your purse is empty."; return 0; }
         WorldState.Add("works." + id + ".paid", give);
-        if (!StoryFlags.Has("works.given")) StoryFlags.Set("works.given");   // the clerk thanks you on your next visit to the hall (OnArrive)
+        if (!StoryFlags.Has("works.given")) { StoryFlags.Set("works.given"); if (Fresh("cw_clerk_first_gift")) CompanionTalks.Hand("cw_clerk_first_gift"); }
         TryStart(id);
         Wealth.Note();
         Remiris.Playtest.PlaytestLog.Ev("works.fund", ("work", id), ("marks", give));
