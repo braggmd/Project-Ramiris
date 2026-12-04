@@ -245,7 +245,7 @@ public partial class CoreLoopTest
         await LootTests(origin);
         await LootArtHookTests();
         await SmithWorkTests();
-        FaunaTests();
+        SeaFaunaQuestTests();
         RoadEventTests();
         await WorldLifeTests(origin);
         await ValleyTests(origin);
@@ -744,7 +744,7 @@ public partial class CoreLoopTest
             $"errs=[{string.Join("; ", errs)}] armour={armour} ({w1}) weapon={weapon} ({w2}) altGrade={altGrade} ({w3}) altReforge={altReforge} ({w4} q={Growth.Quality("street_cleaver")} shards={Remiris.Systems.Items.Count("warden_blade_shard")}) listed={listed} pressed={pressed}", "levels");
     }
 
-    void FaunaTests()
+    void SeaFaunaQuestTests()
     {
         // ---- 12/04 Azure Expanse: sea drops and works, sea bounties, the reef warden calmed, the siren's lure, the whale road
         var flags0 = StoryFlags.All.ToList(); string act0 = QuestLog.Act;

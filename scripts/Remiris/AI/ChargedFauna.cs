@@ -159,7 +159,7 @@ public partial class FaunaFight : Node
         switch (Id)
         {
             case "wl_reef_warden" when id == StatusIds.Wet:   // codex: Aqua calms it
-                Calmed++; Popup("CALMED", Polarity.Aqua); _e.Calm(Constants.WildCalmSeconds); break;
+                Calmed++; Remiris.Systems.Fauna.Calmed(_e.Def.Id); Popup("CALMED", Polarity.Aqua); _e.Calm(Constants.WildCalmSeconds); break;
             case "wl_reef_warden" when id == StatusIds.Charged:
                 Popup("SHOCKED", Polarity.Electrostatic); _e.StunFor(Constants.FaunaWeakStun); break;
             case "wl_abyssal_siren" when id == StatusIds.Detuned:

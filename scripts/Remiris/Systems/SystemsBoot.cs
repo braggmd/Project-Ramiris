@@ -18,6 +18,8 @@ public partial class SystemsBoot : Node
         Bounties.Install();   // 12/04: the work board's bounties (dawn postings, raid-watch seeds, pay on the fight's end)
         Bounties.Stage = (root, enc, at, p) => Remiris.Story.EncounterStage.Begin(root, enc, at, p as Remiris.Player.PlayerController);   // combat 0034 glue
         Remiris.Story.EncounterStage.WardOf = f => f.WardPower.Length > 0 && Remiris.Shared.Elements.TryParse(f.WardPower, out var pol) ? pol : null;   // combat 0034 glue
+        RoadEvents.Hold = () => Remiris.AI.EncounterDirector.HoldHostiles;   // quests 0022 glue: the director keeps the road quiet
+        RoadEvents.Stage = (root, enc, at, p) => Remiris.Story.EncounterStage.Begin(root, enc, at, p as Remiris.Player.PlayerController);   // quests 0022 glue: road fights on the combat stage
         Growth.Dress = (body, id) => { if (string.IsNullOrEmpty(id)) Remiris.Art.ArmourLook.Strip(body); else Remiris.Art.ArmourLook.Wear(body, id); };   // loot art glue (quests 0018)
         ItemArt.Icon = (id, size, grade) => Remiris.UI.UiKit.IconRect("item:" + id, size, grade);   // loot art glue (quests 0018)
         GateStage.Stage = (root, gate, at, p) => Remiris.Story.GateFights.Stage(root, gate, at, p as Remiris.Player.PlayerController);   // combat: the gate guards (reckoning or the Back Way forcing fight)
