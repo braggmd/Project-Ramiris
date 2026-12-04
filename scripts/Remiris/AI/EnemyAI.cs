@@ -476,7 +476,8 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
             if (State is AiState.Idle or AiState.Patrol or AiState.Suspicious or AiState.Search or AiState.GiveUp) { Target ??= ChooseTarget(); Sense.Awareness = 1f; if (Target != null) { Sense.LastKnown = Target.Body.GlobalPosition; Sense.HasLastKnown = true; } Enter(AiState.Chase); }
             float bonus = Remiris.World.FieldChemistry.ShatterFrozen(Host, amt);
             if (bonus > 0f) Health.Damage(bonus, src);
-            DamageNumberSafe(amt);
+            if (src == this || src == null) _dotSum += amt;   // playtest r4: burn and poison ticks add up into one number a second
+            else DamageNumberSafe(amt);
         };
         Host.OnStatusChanged += (h, id, added) =>
         {
@@ -493,6 +494,19 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         if (Loop.Count == 0) Loop.Add(GlobalPosition);
         _wp = 0;
         Enter(Def.IsThrall || Loop.Count > 1 ? AiState.Patrol : AiState.Idle);
+    }
+
+    float _dotSum, _dotT;
+    /// <summary>Damage over time shown so far as one number a second (tests).</summary>
+    public int DotNumbers { get; private set; }
+    void DotNumbers_(float d)
+    {
+        _dotT += d;
+        if (_dotT < Constants.DotNumberEvery) return;
+        _dotT = 0f;
+        if (_dotSum < 0.5f) { _dotSum = 0f; return; }
+        DamageNumberSafe(_dotSum); DotNumbers++;
+        _dotSum = 0f;
     }
 
     void DamageNumberSafe(float amt)
@@ -576,6 +590,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
     void Timed_PhysicsProcess(double delta)
     {
         Morale.Of(this).Pump((float)delta);
+        DotNumbers_((float)delta);
         Squads.Frame(this, (float)delta);   // v9 AI 12/04: squads, shouts, fallen kin, the director (AI/Squads.cs)
         CoopRetarget((float)delta);
         if (Remiris.Shared.DebugSettings.AiOff)

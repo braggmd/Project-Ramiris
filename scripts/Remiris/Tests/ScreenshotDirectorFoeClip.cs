@@ -28,7 +28,7 @@ public partial class ScreenshotDirector
         DirAccess.MakeDirRecursiveAbsolute(dir);
         foreach (var f in DirAccess.GetFilesAt(dir)) DirAccess.RemoveAbsolute($"{dir}/{f}");
         var pad = Remiris.Debugging.TestRoom.SetupPad;
-        P.Movement.Teleport(pad, 0f);
+        P.Movement.Teleport(pad + new Vector3(0f, 0f, 9f), 0f);   // playtest r4: off the yellow setup pad, which read as a giant amber tell
         await Frames(30);
         var cam = new Camera3D { Fov = 50f };
         _main.AddChild(cam); cam.MakeCurrent();
@@ -69,11 +69,13 @@ public partial class ScreenshotDirector
         {
             var e = EnemyAI.Spawn(_main, id, P.GlobalPosition + P.GlobalBasis * offset + Vector3.Up * 0.05f, P.Rotation.Y + Mathf.Pi);
             e.Health.MaxHealth = 3000f; e.Health.Heal(3000f);
+            e.Freeze_(true);   // playtest r4: it only moves when a beat asks, so no move of its own shows under the wrong caption
             return e;
         }
         async Task Attack(EnemyAI e, string move, bool block, bool parry)
         {
             note = "";
+            e.Freeze_(false);
             e.Target = P; e.ForceMoveId = move; e.Enter(AiState.Windup);
             if (block) Input.ActionPress(InputActions.Stealth);
             int n = 0;
@@ -87,6 +89,7 @@ public partial class ScreenshotDirector
             Input.ActionRelease(InputActions.Stealth);
             e.Enter(AiState.Recover);
             await Run(30);
+            e.Freeze_(true);
         }
 
         // 1. cultist: ordinary slash blocked, perilous thrust smashes a block, then deflected by a parry

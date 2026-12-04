@@ -120,7 +120,8 @@ public partial class EnemyWard : Node
         float h = _e.Def.Height;
         _shell = new MeshInstance3D { Name = "WardShell", Mesh = new SphereMesh { Radius = h * 0.62f, Height = h * 1.3f }, MaterialOverride = mat, Position = new Vector3(0, h * 0.55f, 0) };
         _e.AddChild(_shell);
-        _label = new Label3D { Name = "WardLabel", Text = $"{(CelestialNow ? "Celestial" : PowerName(Power))} ward\nbreak with {(BladeOnlyNow ? "the blade or a clean parry" : CelestialNow ? PowerName(Polarity.Luminous) : string.Join(" or ", Answers[Power].Select(PowerName)))}", Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 40, PixelSize = Constants.WardLabelPixel, FixedSize = true, OutlineSize = 12, Position = new Vector3(0, h + 1.5f, 0), Modulate = col, NoDepthTest = true };   // playtest r3: a fixed screen size (was ~6 px tall at fight distance)
+        _label = new Label3D { Name = "WardLabel", Text = $"{(CelestialNow ? "Celestial" : PowerName(Power))} ward\nbreak with {(BladeOnlyNow ? "the blade or a clean parry" : CelestialNow ? PowerName(Polarity.Luminous) : string.Join(" or ", Answers[Power].Select(PowerName)))}", Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 40, PixelSize = Constants.WardLabelPixel, FixedSize = true, OutlineSize = 12, Position = new Vector3(0, h + 1.5f, 0), Modulate = col.Lerp(Colors.White, 0.45f), OutlineModulate = new Color(0.08f, 0.06f, 0.05f, 0.95f), NoDepthTest = true };   // playtest r4: lighter text on a dark outline (blue on grey read poorly)
+        _label.AddToGroup("ward_label");   // playtest r3: a fixed screen size (was ~6 px tall at fight distance)
         _e.AddChild(_label);
         Up = true; Integrity = 1f;
     }
@@ -144,10 +145,27 @@ public partial class EnemyWard : Node
         };
     }
 
+    /// <summary>Playtest r4: a floating word near a warded body dims the ward label for a moment instead of drawing over it.</summary>
+    public static void DuckNear(Node any, Vector3 pos, float seconds = 1.3f)
+    {
+        if (any == null || !any.IsInsideTree()) return;
+        foreach (var n in any.GetTree().GetNodesInGroup("ward_label"))
+            if (n is Label3D l && l.GetParent() is Node3D b && IsInstanceValid(b) && (b.GlobalPosition with { Y = 0f }).DistanceTo(pos with { Y = 0f }) < 1.6f
+                && b.GetNodeOrNull<EnemyWard>("EnemyWard") is { } w) w._duckT = Mathf.Max(w._duckT, seconds);
+    }
+    float _duckT;
+    public bool Ducked => _duckT > 0f;
+
     public override void _Process(double delta) { long fc = Remiris.Playtest.FrameCost.Begin(); Timed_Process(delta); Remiris.Playtest.FrameCost.End(Remiris.Playtest.FrameCost.Ai, fc); }   // v9 perf pass: per-system meter
     void Timed_Process(double delta)
     {
         if (_e == null || !IsInstanceValid(_e) || _e.Health.IsDead) return;
+        if (_label != null && IsInstanceValid(_label))
+        {
+            if (_duckT > 0f) _duckT -= (float)delta;
+            var m = _label.Modulate; float want = _duckT > 0f ? 0.18f : 1f;
+            m.A = Mathf.MoveToward(m.A, want, (float)delta * 6f); _label.Modulate = m;
+        }
         if (!Up)
         {
             if (!Adaptive || Reforms >= ReformMax) return;
@@ -165,7 +183,7 @@ public partial class EnemyWard : Node
             else Power = Adapt(Power, LastBreaker, Favoured(), Holds);
             Raise();
             if (_e.IsInsideTree())
-                Remiris.Feedback.DamageNumber.SpawnText(_e.GetTree().CurrentScene ?? _e.GetParent(), _e.GlobalPosition + Vector3.Up * (_e.Def.Height + 1.4f), $"WARD TURNS: {PowerName(Power).ToUpperInvariant()}", PolarityVisuals.Color(Power));
+                Remiris.Feedback.DamageNumber.SpawnText(_e.GetTree().CurrentScene ?? _e.GetParent(), _e.GlobalPosition + Vector3.Up * (_e.Def.Height + 0.7f), $"WARD TURNS: {PowerName(Power).ToUpperInvariant()}", PolarityVisuals.Color(Power));
             return;
         }
         if (Answered(Polarity.Gravitational) && PowerSync.Gripped(_e.Host)) Break(PowerName(Polarity.Gravitational), Polarity.Gravitational);
@@ -183,7 +201,7 @@ public partial class EnemyWard : Node
         if (_label != null && IsInstanceValid(_label)) { _label.Name = "WardLabelGone"; _label.QueueFree(); }
         if (_e.IsInsideTree() && _e.State != AiState.Dead)
         {
-            Remiris.Feedback.DamageNumber.SpawnText(_e.GetTree().CurrentScene ?? _e.GetParent(), _e.GlobalPosition + Vector3.Up * (_e.Def.Height + 1.4f), "WARD BROKEN", PolarityVisuals.Color(Power));
+            Remiris.Feedback.DamageNumber.SpawnText(_e.GetTree().CurrentScene ?? _e.GetParent(), _e.GlobalPosition + Vector3.Up * (_e.Def.Height + 0.7f), "WARD BROKEN", PolarityVisuals.Color(Power));
             _e.StunFor(BreakStun);
         }
     }

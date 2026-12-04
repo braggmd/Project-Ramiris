@@ -82,6 +82,7 @@ public partial class FaunaFight : Node
     public float CrackedT { get; private set; }
     AiState _was;
 
+
     public static FaunaFight Of(EnemyAI e) => e?.GetNodeOrNull<FaunaFight>("FaunaFight");
 
     public static FaunaFight AttachFor(EnemyAI e)

@@ -77,8 +77,42 @@ public partial class LinesmanFight : Node
 
     public override void _PhysicsProcess(double delta) => Step((float)delta);
 
+    /// <summary>Playtest r4: the ring surge's crimson tell along every live rail while it winds up (unblockable).</summary>
+    static readonly Color PerilCrimson = new("#b0182c");
+    readonly List<MeshInstance3D> _railTell = new();
+    StandardMaterial3D _railMat;
+    public int RailTellsShown => _railTell.Count(m => IsInstanceValid(m) && m.Visible);
+    void RailTell()
+    {
+        var mv = Runner?.Moves;
+        bool on = mv != null && mv.Now is BossMoves.Step.Windup or BossMoves.Step.Active && mv.Current?.Kind == "surge";
+        if (!on) { foreach (var m in _railTell) if (IsInstanceValid(m)) m.QueueFree(); _railTell.Clear(); return; }
+        if (_railTell.Count == 0)
+        {
+            _railMat ??= new StandardMaterial3D { AlbedoColor = PerilCrimson, EmissionEnabled = true, Emission = PerilCrimson, EmissionEnergyMultiplier = 1.6f,
+                Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
+            var posts = mv.Posts?.Invoke() ?? new List<(Vector3 at, bool live)>();
+            for (int i = 0; i < posts.Count; i++)
+            {
+                var a = posts[i]; var b = posts[(i + 1) % posts.Count];
+                if (!a.live || !b.live) continue;
+                var pa = a.at with { Y = Arena.Centre.Y + 0.06f }; var pb = b.at with { Y = Arena.Centre.Y + 0.06f };
+                float len = pa.DistanceTo(pb);
+                if (len < 0.1f) continue;
+                var m = new MeshInstance3D { Name = "SurgeRail", Mesh = new BoxMesh { Size = new Vector3(Constants.LinesmanRailWidth * 2f, 0.03f, len) }, MaterialOverride = _railMat };
+                Arena.AddChild(m);
+                m.GlobalPosition = (pa + pb) * 0.5f;
+                m.LookAt(pb, Vector3.Up);
+                _railTell.Add(m);
+            }
+        }
+        float k = mv.Now == BossMoves.Step.Windup ? 0.45f + 0.35f * Mathf.Abs(Mathf.Sin(Time.GetTicksMsec() / 120f)) : 0.9f;
+        _railMat.AlbedoColor = new Color(PerilCrimson, k);
+    }
+
     public void Step(float d)
     {
+        RailTell();
         if (Arena == null || !Alive) return;
         var ward = Runner.Ward;
         // live posts feed his ward

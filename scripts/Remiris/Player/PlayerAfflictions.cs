@@ -107,6 +107,8 @@ public partial class PlayerAfflictions : Node
                 _p.Post(Wet ? "FROZEN STIFF: you were wet" : "CHILLED: you are slowed");
                 break;
             case Polarity.Electrostatic:
+                strength *= 1f - Remiris.Combat.SmithHooks.WornOf(_p, "shock_resist");   // smith work (sea): Volt hits land softer and jolt less
+                guard *= 1f - Remiris.Combat.SmithHooks.WornOf(_p, "shock_resist");
                 _p.TakeHit(Constants.FoeVoltDamage * strength, away * 1.5f + Vector3.Up, source);
                 _p.Stagger(Constants.FoeVoltStagger * guard * (Wet ? Constants.FoeWetVoltMult : 1f), Vector3.Zero);
                 _p.Energy?.TrySpendEnergy(Mathf.Min(_p.Energy.Energy, Constants.FoeVoltDrain * strength));

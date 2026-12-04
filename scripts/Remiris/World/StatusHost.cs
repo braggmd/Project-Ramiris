@@ -93,7 +93,8 @@ public partial class StatusHost : Node
     {
         var body = Body;
         if (body == null) return;
-        _label = new Label3D { Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 28, OutlineSize = 8, Position = new Vector3(0, LabelHeight, 0), NoDepthTest = false };
+        _label = new Label3D { Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 28, OutlineSize = 8, Position = new Vector3(0, LabelHeight, 0), NoDepthTest = false,
+            VerticalAlignment = VerticalAlignment.Bottom };   // playtest r4: one status a line, growing upward (no words on top of each other)
         body.AddChild(_label);
         _aura = PolarityFx.Light(Colors.White, 0f, 3f);
         _aura.Position = new Vector3(0, LabelHeight * 0.5f, 0);
@@ -345,12 +346,18 @@ public partial class StatusHost : Node
         return id != null && _names.TryGetValue(id, out var n) ? n : id;
     }
 
+    /// <summary>Lines in the status label now, and the label's top above the body's feet (barks sit above it).</summary>
+    public int LabelLines { get; private set; }
+    public float LabelTop => (_label != null ? _label.Position.Y : LabelHeight) + LabelLines * 28 * (_label?.PixelSize ?? 0.005f) * 1.25f;
+
     public void RefreshVisuals()
     {
         if (_label == null) return;
         var ids = _active.Keys.ToList();
-        _label.Text = string.Join("  ", ids.Select(i => _active[i].Stacks > 1 ? $"{DisplayName(i)} \u00d7{_active[i].Stacks}" : DisplayName(i)));
-        if (Mathf.Abs(Heat) > 0.02f) _label.Text = (_label.Text + " " + ThermalText).Trim();
+        var lines = ids.Select(i => _active[i].Stacks > 1 ? $"{DisplayName(i)} \u00d7{_active[i].Stacks}" : DisplayName(i)).ToList();
+        if (Mathf.Abs(Heat) > 0.02f) lines.Add(ThermalText);
+        _label.Text = string.Join("\n", lines.Where(l => l.Length > 0));
+        LabelLines = lines.Count(l => l.Length > 0);
         _label.Modulate = ids.Count > 0 ? PolarityVisuals.Status(Dominant(ids)) : Colors.White;
         if (ids.Count > 0)
         {

@@ -85,7 +85,7 @@ public partial class EnemyAI
                     _feelRing.Visible = _feelRim.Visible = _feelEdge.Visible = _feelBang.Visible = false;
                     _feelArt.Visible = _feelMark.Visible = true;
                     _feelArtMat.AlbedoTexture = peril ? _ringPer : _ringOrd;
-                    _feelArtMat.AlbedoColor = new Color(1f, 1f, 1f, peril ? 0.6f + 0.4f * k : 0.5f + 0.5f * k);
+                    _feelArtMat.AlbedoColor = peril ? new Color(1f, 1f, 1f, 0.6f + 0.4f * k) : new Color(1f, 0.8f, 0.38f, 0.6f + 0.4f * k);   // playtest r4: the ordinary ring read pale; tint it amber
                     _feelArt.Scale = new Vector3(sz, 1f, sz);
                     _feelMark.Texture = peril ? _markPer : _markOrd;
                     _feelMark.Modulate = glint ? new Color(1.25f, 1.2f, 1.05f) : Colors.White;   // the cream glint brightens the mark for the last frames

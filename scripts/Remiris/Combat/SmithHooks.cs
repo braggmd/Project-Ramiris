@@ -39,6 +39,6 @@ public partial class SmithVenom : Node
         float d = (float)delta;
         Left -= d;
         if (GetParent() is not Remiris.AI.EnemyAI e || Left <= 0f || e.Health.IsDead) { QueueFree(); return; }
-        e.Health.Damage(Constants.SmithPoisonDps * d, IsInstanceValid(By) ? By : null);
+        e.Health.Damage(Constants.SmithPoisonDps * d, e);   // a tick: shown as one number a second
     }
 }

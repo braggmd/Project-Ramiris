@@ -195,13 +195,15 @@ public static partial class CombatBarks
         return true;
     }
 
+    public static void Bubble_(Node3D over, string line) => Bubble(over, line);
     static void Bubble(Node3D over, string line)
     {
         over.GetNodeOrNull<Label3D>("Bark")?.QueueFree();
         var l = new Label3D
         {
             Name = "Bark", Text = line, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 30, PixelSize = 0.004f, OutlineSize = 8,
-            Position = new Vector3(0f, 2.55f, 0f), Modulate = new Color(1f, 0.96f, 0.88f), NoDepthTest = true,
+            Position = new Vector3(0f, Mathf.Max(2.55f, (Remiris.World.StatusHost.FindOn(over) is { LabelLines: > 0 } sh ? sh.LabelTop + 0.3f : 0f)), 0f),   // playtest r4: above the status words
+            Modulate = new Color(1f, 0.96f, 0.88f), NoDepthTest = true,
         };
         over.AddChild(l);
         var tw = l.CreateTween();

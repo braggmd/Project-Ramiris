@@ -49,6 +49,7 @@ public partial class DamageNumber : Label3D
         if (same != null) { same._age = 0f; same._start = pos; same.GlobalPosition = pos; Merged++; return same; }
         int over = _texts.Count(t => (t._start with { Y = 0f }).DistanceTo(pos with { Y = 0f }) < TextMerge && t._age < FeedbackCatalog.DamageNumberLife * 0.7f);
         pos += Vector3.Up * TextStack * over;
+        if (world.IsInsideTree()) Remiris.AI.EnemyWard.DuckNear(world, pos);   // playtest r4: the ward label dims while a word floats over it
         var n = new DamageNumber
         {
             Text = text,
