@@ -13,7 +13,7 @@
   "tandem_done": "The player's weave art sets off the companion's mark.",
   "player_low": "The player drops under 25 percent health.",
   "self_low": "The companion drops under 25 percent health.",
-  "self_down": "The companion is knocked out of the fight (wakes after the fight, or per the death rules outside the city).",
+  "self_down": "the companion goes down in a fight and can be helped up (combat 0016)",
   "revived_player": "The companion helps the player up (co-op off, once per fight).",
   "order_follow": "Order: Follow.",
   "order_hold": "Order: Hold.",
@@ -42,7 +42,8 @@
   "setup_shock": "AI companion head: foes in water and someone holds Volt.",
   "setup_drop": "AI companion head: a cracked span or beam over the foes.",
   "setup_freeze": "AI companion head: a soaked foe and the player holds Hoarfrost.",
-  "setup_sprung": "AI companion head: a set-up just went off."
+  "setup_sprung": "AI companion head: a set-up just went off.",
+  "revived": "the companion stands again, helped up or after the fight (combat 0016)"
  },
  "companions": {
   "saiya": {
@@ -99,7 +100,8 @@
      "I'm cut. Not badly. Mostly."
     ],
     "self_down": [
-     "Go on without me. I'll catch up. I always do."
+     "I'm down. Come and get me before somebody robs me.",
+     "Down. Hurry up, I'm losing money lying here."
     ],
     "revived_player": "Up. You can thank me with money.",
     "order_follow": "Right behind you.",
@@ -181,6 +183,10 @@
     "setup_sprung": [
      "Ha. That worked.",
      "Oh, I liked that."
+    ],
+    "revived": [
+     "Up. I'll put it on your account.",
+     "Thanks. Don't tell anyone."
     ]
    }
   },
@@ -238,7 +244,8 @@
      "I'm hit. I've ridden worse."
     ],
     "self_down": [
-     "Down. Don't wait for me. Ride on."
+     "I'm down! Get me up and I'll ride again.",
+     "Thrown. Give me a hand up."
     ],
     "revived_player": "Up. A rider gets back in the saddle.",
     "order_follow": "With you.",
@@ -319,6 +326,10 @@
     "setup_sprung": [
      "The pool's lit. Stay out of it!",
      "Water and lightning. Never fails."
+    ],
+    "revived": [
+     "Back in the saddle. Where were we?",
+     "Up! Ha. Took more than that."
     ]
    }
   },
@@ -376,7 +387,8 @@
      "I'm not built for this part."
     ],
     "self_down": [
-     "I'm down. Keep going. I'll listen from here."
+     "I'm down. Please come back for me.",
+     "I can't get up. I'm here, though. I'm here."
     ],
     "revived_player": "Up. Slowly. There.",
     "order_follow": "With you.",
@@ -457,6 +469,10 @@
     "setup_sprung": [
      "Down it comes!",
      "It worked! It actually worked!"
+    ],
+    "revived": [
+     "Thank you. I'm all right. Mostly.",
+     "Up. I heard you coming."
     ]
    }
   },
@@ -514,7 +530,8 @@
      "I'm hurt. I'll keep."
     ],
     "self_down": [
-     "I'm down. Bring me back to the trees, if it comes to that."
+     "Down. Get me up when you can. Not before.",
+     "My legs have gone. Come here."
     ],
     "revived_player": "There. Up. Gently.",
     "order_follow": "With you.",
@@ -594,6 +611,10 @@
     ],
     "setup_sprung": [
      "There. Now finish it."
+    ],
+    "revived": [
+     "Deep roots. Back to it.",
+     "Up. That one hurt."
     ]
    }
   },
@@ -638,7 +659,7 @@
      "He lowers his sword for a breath, then lifts it again."
     ],
     "self_down": [
-     "He goes to one knee with the sword point down, and stays there."
+     "He goes to one knee with the sword point down and holds out his free hand."
     ],
     "revived_player": "He holds out his gauntlet. When the player takes it, he pulls them up in one move.",
     "order_follow": "He raises two fingers to his helm.",
@@ -716,6 +737,9 @@
     ],
     "setup_sprung": [
      "He nods once."
+    ],
+    "revived": [
+     "He gets up without a word and rolls his shoulder once."
     ]
    }
   }
