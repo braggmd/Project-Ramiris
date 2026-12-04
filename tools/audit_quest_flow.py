@@ -44,6 +44,8 @@ for m in re.finditer(r'(?:StoryFlags\.Set|Flags\.Set|SetFlag|\.Set)\(\s*\$?"([a-
     add_flag(m.group(1))
 for m in re.finditer(r'(?:StoryFlags\.Set|SetFlag)\(\s*"([a-z0-9_.]+)"\s*\+', cs): prefixes.add(m.group(1))
 for m in re.finditer(r'"([a-z0-9_]+\.[a-z0-9_.]*\.)"\s*\+', cs): prefixes.add(m.group(1))   # "quest." + key + ...
+for m in re.finditer(r'\b\w*Prefix\w*\s*=\s*"([a-z0-9_]+(?:\.[a-z0-9_]+)*\.)"', cs): prefixes.add(m.group(1))   # const SeenPrefix = "fauna.seen."
+for m in re.finditer(r'\$"([a-z0-9_]+(?:\.[a-z0-9_]+)*\.)\{', cs): prefixes.add(m.group(1))   # $"tree.{power}.tier{n}"
 exact_nonquest |= exact
 prefixes_code = set(prefixes)
 # runtime-made flags
@@ -53,6 +55,10 @@ encs = {os.path.basename(p)[:-5] for p in glob.glob(f"{ROOT}/data/encounters/*.j
 mp = load(f"{ROOT}/data/world/map.json")
 places = {p["id"] for p in mp["places"]} | {d["id"] for d in mp["districts"]} | {w["id"] for w in mp["waystones"]} | {r["id"] for r in mp["regions"]} | set(mp.get("where", {}).keys())
 pointplaces = {p["id"] for p in mp["places"]} | {d["id"] for d in mp["districts"]} | {w["id"] for w in mp["waystones"]}
+# places the code sets itself (WarrenKit's draw_gate, the guarded places' back ways in AI/StealthGates)
+pointplaces |= set(re.findall(r'WorldState\.Set\("place",\s*"([a-z0-9_]+)"\)', cs))
+sg = f"{ROOT}/scripts/Remiris/AI/StealthGates.cs"
+if os.path.exists(sg): pointplaces |= set(re.findall(r'\["[a-z_]+"\]\s*=\s*"([a-z0-9_]+)"', open(sg, encoding="utf-8").read()))
 # scene.x is set by any dialogue end (QuestCampaign) -> talk must exist
 def set_somewhere(f):
     if f in exact: return True
