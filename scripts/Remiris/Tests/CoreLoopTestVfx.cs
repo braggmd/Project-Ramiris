@@ -130,7 +130,7 @@ public partial class CoreLoopTest
         // every element id has a catalog entry and its file from the audio pack loads
         var ids = ElementAudio.Ids.Values.Concat(new[] { "el_fire_loop", "el_live_water_loop", "el_rain_spark", "sludge_burn" })
             .Concat(new[] { "timber", "stone", "metal", "ice", "glass", "crystal", "rope", "cloth" }.Select(m => "break_" + m)).ToList();
-        var missing = ids.Where(id => !Remiris.Audio.AudioCatalog.Tones.ContainsKey(id) || !ResourceLoader.Exists($"res://audio/sfx/{id}.wav")).ToList();
+        var missing = ids.Where(id => !Remiris.Audio.AudioCatalog.Tones.ContainsKey(id) || !ResourceLoader.Exists($"res://audio/sfx/{id}.wav") && !ElementAudio.ToneOnly.Contains(id)).ToList();
         bool fromFile = Remiris.Audio.AudioHooks.Stream("el_ignite") is { } st && st.ResourcePath == "res://audio/sfx/el_ignite.wav";
         // one sound per 0.15 s per 4 m area
         var at = new Vector3(7000f, 0f, 7000f);

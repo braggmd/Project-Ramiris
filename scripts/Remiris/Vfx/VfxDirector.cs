@@ -354,6 +354,9 @@ public partial class VfxDirector : Node3D
             // structure and lightning refinement: a body-to-body arc, a falling piece landing (dust and stone)
             case Remiris.World.ElementEventKind.Electrify when e.Subject is Remiris.World.StatusHost: Play("fx_volt_arc", e.At, null, 1, Remiris.World.Stimuli.VoltTint(Remiris.World.ElementWorld.ArcLevel)); break;
             case Remiris.World.ElementEventKind.Crush: Play("ds_stone_break", e.At); break;
+            // readability pass (12/04): a power that did nothing shows a small puff of its own kind, so it never reads as a missed button
+            case Remiris.World.ElementEventKind.Fizzle when Remiris.World.ElementReadability.Shows(e) && Remiris.World.ElementReadability.FizzleFx(e.With) is { } fz: Play(fz, e.At + Vector3.Up * 0.2f, new Vector3(0.3f, 0.1f, 0.3f), 0); break;
+            case Remiris.World.ElementEventKind.Hum: Play("fx_volt_arc", e.At + Vector3.Up * 0.3f, null, 0, Remiris.World.ElementPalette.Hum); break;
             case Remiris.World.ElementEventKind.Steam when e.Subject is Remiris.World.StatusHost: Play("fx_steam", e.At + Vector3.Up * 0.8f); break;
             case Remiris.World.ElementEventKind.Detonate:
                 Play("fx_crystal_blow", e.At, null, 2);

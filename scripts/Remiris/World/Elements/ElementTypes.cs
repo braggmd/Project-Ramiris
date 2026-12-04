@@ -68,12 +68,15 @@ public static class Stimuli
         return new Color("#FFF4DC").Lerp(new Color("#A8D4FF"), Mathf.Clamp((temp - 1.35f) / 0.35f, 0f, 1f));
     }
 
-    /// <summary>Volt arc colour by level (the shock's strength): pale blue for a quick cast, cyan-white charged,
+    /// <summary>Volt arc colour by level (the shock's strength): bright cyan for a quick cast, cyan-white charged (white under a colour filter),
     /// violet at full power, white-pink for a sky strike.</summary>
     public static Color VoltTint(float level)
     {
-        if (level < 1f) return new Color("#4FA8FF").Lerp(new Color("#8FF4FF"), Mathf.Clamp((level - 0.5f) / 0.5f, 0f, 1f));
-        if (level < 1.5f) return new Color("#8FF4FF").Lerp(new Color("#9A5CFF"), (level - 1f) / 0.5f);
+        // readability pass (12/04): the quick arc was #4FA8FF, the same blue as clear water (it hid on the water it made
+        // deadly); it is now a bright cyan. The charged arc turns white under every colour filter (cyan reads as ice or as the quick arc there).
+        var quick = ElementPalette.VoltQuick; var charged = ElementPalette.VoltCharged;
+        if (level < 1f) return quick.Lerp(charged, Mathf.Clamp((level - 0.5f) / 0.5f, 0f, 1f));
+        if (level < 1.5f) return charged.Lerp(new Color("#9A5CFF"), (level - 1f) / 0.5f);
         return new Color("#9A5CFF").Lerp(new Color("#FFB0E8"), Mathf.Clamp((level - 1.5f) / 0.7f, 0f, 1f));
     }
 

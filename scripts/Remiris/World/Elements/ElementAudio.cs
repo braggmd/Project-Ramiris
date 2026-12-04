@@ -21,6 +21,7 @@ public partial class ElementAudio : Node
     public bool LiveLoopOn => _live != null && _live.Playing;
     public float FireLoopDb => _fire?.VolumeDb ?? -80f;
     public int Suppressed { get; private set; }
+    public int Played { get; private set; }
 
     public static readonly Dictionary<ElementEventKind, string> Ids = new()
     {
@@ -30,7 +31,12 @@ public partial class ElementAudio : Node
         [ElementEventKind.Regrow] = "el_regrow", [ElementEventKind.Fan] = "el_fan", [ElementEventKind.StructureIgnite] = "el_struct_ignite",
         [ElementEventKind.StructureBreak] = "el_struct_break", [ElementEventKind.Detonate] = "el_detonate", [ElementEventKind.GlyphGlow] = "el_glyph_glow",
         [ElementEventKind.Brittle] = "el_brittle", [ElementEventKind.Overcharge] = "el_overcharge", [ElementEventKind.Cleanse] = "el_cleanse",
+        // readability pass (12/04): no reaction is silent
+        [ElementEventKind.Fizzle] = "el_fizzle", [ElementEventKind.Ember] = "el_ember", [ElementEventKind.Crush] = "el_crush", [ElementEventKind.Hum] = "el_hum",
     };
+
+    /// <summary>Ids with only the generated tone so far (readability pass 12/04): the audio pack has no file for them yet.</summary>
+    public static readonly HashSet<string> ToneOnly = new() { "el_fizzle", "el_ember", "el_crush", "el_hum" };
 
     /// <summary>Catalog entries for the element ids (the files in res://audio/sfx win; these tones are the fallback).</summary>
     public static void Register()
@@ -55,6 +61,10 @@ public partial class ElementAudio : Node
         Add("el_brittle", new(Wave.Square, 3000, 2600, 0.25f, -22f, 0f, 14f, Positional: true));
         Add("el_overcharge", new(Wave.Saw, 400, 1600, 0.8f, -16f, 0.05f, 2f, Positional: true));
         Add("el_cleanse", new(Wave.Noise, 0, 0, 0.6f, -16f, 0.05f, 4f, Positional: true, Note: "a clean pour"));
+        Add("el_fizzle", new(Wave.Noise, 0, 0, 0.25f, -24f, 0f, 12f, Positional: true, Note: "a dull pfft: the power did nothing here"));
+        Add("el_ember", new(Wave.Noise, 0, 0, 0.3f, -18f, 0f, 9f, Positional: true, Note: "a crackle where a blown ember lands"));
+        Add("el_crush", new(Wave.Sine, 70, 40, 0.5f, -8f, 0f, 6f, NoiseMix: 0.7f, Positional: true, Note: "a heavy thud"));
+        Add("el_hum", new(Wave.Saw, 110, 140, 1.2f, -16f, 0.2f, 1.5f, NoiseMix: 0.2f, Positional: true, Note: "a rising electric hum before a strike"));
         Add("el_rain_spark", new(Wave.Square, 2200, 900, 0.6f, -18f, 0f, 6f, NoiseMix: 0.6f, Positional: true));
         Add("el_fire_loop", new(Wave.Noise, 0, 0, 2.0f, -18f, 0.1f, 0.2f, Positional: true, Bus: "Ambience"));
         Add("el_live_water_loop", new(Wave.Square, 120, 120, 2.0f, -20f, 0.1f, 0.2f, NoiseMix: 0.6f, Positional: true, Bus: "Ambience"));
@@ -87,7 +97,7 @@ public partial class ElementAudio : Node
 
     void OnReacted(ElementEvent e)
     {
-        if (!Ids.TryGetValue(e.Kind, out var id)) return;
+        if (!Ids.TryGetValue(e.Kind, out var id) || !ElementReadability.Shows(e)) return;
         if (e.Kind == ElementEventKind.StructureBreak && e.Subject is Breakable b) id = "break_" + b.Mat.ToString().ToLowerInvariant();
         else if (e.Kind == ElementEventKind.Ignite && e.Subject is ElementCell { Base: Surface.Sludge }) id = "sludge_burn";
         Sound(id, e.At);
@@ -115,6 +125,7 @@ public partial class ElementAudio : Node
             foreach (var k in _prune) _last.Remove(k);
         }
         AudioHooks.Play(id, at);
+        Played++;
         return true;
     }
     /// <summary>Element sounds that may start in one 0.1 s window (CPU pass 12/03). PROTOTYPE</summary>
