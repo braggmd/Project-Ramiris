@@ -62,9 +62,24 @@ public static class CoopAi
 
     /// <summary>A player kneeling to revive the other (the co-op session's hold), or null.</summary>
     public static System.Func<SceneTree, PlayerController> Reviver = DefaultReviver;
+    /// <summary>r9 perf: the co-op session, looked up at most once a second (a whole-tree search is not for every foe's tick).</summary>
+    static Remiris.Coop.CoopSession Session(SceneTree tree)
+    {
+        if (_session != null && GodotObject.IsInstanceValid(_session) && _session.IsInsideTree()) return _session;
+        _session = null;
+        ulong now = Time.GetTicksMsec();
+        if (now < _sessionLook) return null;
+        _sessionLook = now + 1000;
+        if (Remiris.Coop.PlayableRoster.All.Count < 2) return null;   // solo: no session to find
+        _session = tree?.Root?.FindChild("CoopSession", true, false) as Remiris.Coop.CoopSession;
+        return _session;
+    }
+    static Remiris.Coop.CoopSession _session;
+    static ulong _sessionLook;
+
     static PlayerController DefaultReviver(SceneTree tree)
     {
-        if (tree?.Root?.FindChild("CoopSession", true, false) is not Remiris.Coop.CoopSession s || !s.Joined) return null;
+        if (Session(tree) is not Remiris.Coop.CoopSession s || !s.Joined) return null;
         if (s.Downed(1) && s.ReviveProgress(1) > 0f) return s.P1;
         if (s.Downed(0) && s.ReviveProgress(0) > 0f) return s.P2;
         return null;
@@ -74,7 +89,7 @@ public static class CoopAi
     public static System.Func<SceneTree, PlayerController> DownedNow = DefaultDowned;
     static PlayerController DefaultDowned(SceneTree tree)
     {
-        if (tree?.Root?.FindChild("CoopSession", true, false) is not Remiris.Coop.CoopSession s || !s.Joined) return null;
+        if (Session(tree) is not Remiris.Coop.CoopSession s || !s.Joined) return null;
         return s.Downed(1) ? s.P2 : s.Downed(0) ? s.P1 : null;
     }
 
@@ -102,7 +117,17 @@ public static class CoopAi
     }
 
     // ------------------------------------------------------------------ the companion's anchor
+    /// <summary>r9 perf: the companion head reads its player many times a frame; the anchor is worked out once a frame.</summary>
     static PlayerController Anchor(Node3D companion)
+    {
+        ulong f = Engine.GetProcessFrames();
+        if (f == _anchorFrame && _anchorFor == companion) return _anchor;
+        _anchorFrame = f; _anchorFor = companion;
+        return _anchor = AnchorNow(companion);
+    }
+    static ulong _anchorFrame = ulong.MaxValue; static Node3D _anchorFor; static PlayerController _anchor;
+
+    static PlayerController AnchorNow(Node3D companion)
     {
         var tree = companion?.GetTree();
         if (tree == null) return null;

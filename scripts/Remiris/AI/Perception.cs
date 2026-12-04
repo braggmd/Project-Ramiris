@@ -59,6 +59,7 @@ public sealed class Perception
     public float LastRangeMult { get; private set; } = 1f;
     public float SawHideAge = 99f;
     public int SawHides;
+    static readonly NodePath HostPath = "StatusHost";   // r9 perf: no new path each look
 
     public void Reset() { Awareness = 0f; Sees = Hears = false; HasLastKnown = false; SinceSeen = 99f; Blocked = ""; SawHide = null; SawHideAge = 99f; }
 
@@ -69,7 +70,7 @@ public sealed class Perception
         dist = to.Length();
         // v5.6 light & shadow: a kid outside every lit area (or in a shadow pool) is seen from half as far
         LastRangeMult = (StealthTuning.DarknessAffectsSight && LightLevelAt(t.Body.GlobalPosition) < 0.5f ? StealthTuning.DarknessSightRangeMult : 1f) * t.Visibility * Remiris.World.Weather.SightMultAt(t.Body.GlobalPosition);   // v9 weather: weather and night outdoors
-        if (WorldSight != null) LastRangeMult *= WorldSight(self, t.Body.GlobalPosition, t.Body.GetNodeOrNull<Remiris.World.StatusHost>("StatusHost"));   // v9 living world r7 (StealthWorld)
+        if (WorldSight != null) LastRangeMult *= WorldSight(self, t.Body.GlobalPosition, t.Body.GetNodeOrNull<Remiris.World.StatusHost>(HostPath));   // v9 living world r7 (StealthWorld)
         // (a hide spot is a shadow pool: a kid who just crawled in reads as "hidden", not "dark", so a Thrall that saw it remembers the spot)
         if (dist > def.SightRange * LastRangeMult) { Blocked = t.Hidden && dist <= def.SightRange ? "hidden" : t.Visibility < 1f ? "prone" : LastRangeMult < 1f ? "dark" : "range"; return false; }
         var flatTo = new Vector3(to.X, 0, to.Z); var flatF = new Vector3(fwd.X, 0, fwd.Z);

@@ -38,6 +38,7 @@ public static class StealthWorld
     static readonly List<Alert> _alerts = new();
     static readonly Dictionary<EnemyAI, float> _horn = new();
     static readonly HashSet<EnemyAI> _hunting = new();
+    static readonly List<EnemyAI> _hornKeys = new();
     static bool _installed;
 
     public static int Alarms { get; private set; }
@@ -156,15 +157,19 @@ public static class StealthWorld
         _pausedNow = Paused;
         if (_pausedNow) { _horn.Clear(); _hunting.Clear(); return; }
         // the places cool: alarm -> searching -> wary -> calm
-        foreach (var a in _alerts.ToList())
+        for (int ai = _alerts.Count - 1; ai >= 0; ai--)   // r9 perf: no copy of the list each frame
         {
-            bool held = a.L == Level.Alarm && foes.Any(e => Live(e) && Factions.Of(e) == a.Side && Hunting(e) && Flat(e.GlobalPosition - a.At).Length() <= AlarmRadius);
+            var a = _alerts[ai];
+            bool held = false;
+            if (a.L == Level.Alarm)
+                foreach (var e in foes)
+                    if (Live(e) && Factions.Of(e) == a.Side && Hunting(e) && Flat(e.GlobalPosition - a.At).Length() <= AlarmRadius) { held = true; break; }
             if (held) { a.T = SearchSeconds; continue; }
             a.T -= d;
             if (a.T > 0f) continue;
             if (a.L == Level.Alarm) { a.L = Level.Searching; a.T = SearchSeconds; }
             else if (a.L == Level.Searching) { a.L = Level.Wary; a.T = WarySeconds; }
-            else _alerts.Remove(a);
+            else _alerts.RemoveAt(ai);
         }
         foreach (var e in foes)
         {
@@ -183,8 +188,11 @@ public static class StealthWorld
             }
             if (!hunting && e.State is AiState.Search && Factions.Minded(e)) Raise(e.GlobalPosition, Level.Wary, WarySeconds, Factions.Of(e));
         }
-        foreach (var (e, t) in _horn.ToList())
+        if (_horn.Count == 0) { _hunting.RemoveWhere(e => !GodotObject.IsInstanceValid(e)); return; }
+        _hornKeys.Clear(); _hornKeys.AddRange(_horn.Keys);
+        foreach (var e in _hornKeys)
         {
+            float t = _horn[e];
             if (!Live(e) || e.State is AiState.Stunned or AiState.Staggered || e.SlackT > 0f) { _horn.Remove(e); AlarmsCut++; continue; }   // cut down mid-horn
             _horn[e] = t - d;
             if (t - d > 0f) continue;

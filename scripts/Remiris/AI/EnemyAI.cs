@@ -64,6 +64,10 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
     public ThrallAttack LastAttackKind { get; private set; }
     public int PullOuts { get; private set; }
     public int StuckRecoveries { get; private set; }
+    /// <summary>v9 AI r9: times a foe pinned in one spot gave up on sidesteps and backed away round (all foes).</summary>
+    public static int StuckEscalations { get; private set; }
+    public static float StuckPocket = 1.5f; public static int StuckEscalateAfter = 3;
+    int _stuckRun; Vector3 _stuckAnchor;
     /// <summary>v5.3: the Thrall is going for the hide spot it saw the child crawl into (ignores "hidden").</summary>
     public bool PullingOut => Def.IsThrall && Target != null && Sense.SawHide != null && Target.Hidden;
     public readonly HashSet<AiState> Visited = new();
@@ -1047,9 +1051,15 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
             if (speed > 1f && Flat(GlobalPosition - _stuckFrom).Length() < 0.2f && _detourT <= 0f)
             {
                 _avoidSide = -_avoidSide; _steerSide = -_steerSide;
-                _detourDir = to.Normalized().Rotated(Vector3.Up, Mathf.DegToRad(90f * _avoidSide));
-                _detourT = 0.9f; StuckRecoveries++;
+                // v9 AI r9 (OPTION): sidesteps that keep failing in the same spot (a pocket, a corner, a wall's inside
+                // angle) escalate: back away and round, longer, so the next straight line starts from somewhere new
+                if (Flat(GlobalPosition - _stuckAnchor).Length() < StuckPocket) _stuckRun++; else { _stuckRun = 1; _stuckAnchor = GlobalPosition; }
+                bool backOff = _stuckRun >= StuckEscalateAfter;
+                _detourDir = to.Normalized().Rotated(Vector3.Up, Mathf.DegToRad((backOff ? 150f : 90f) * _avoidSide));
+                _detourT = backOff ? 1.6f : 0.9f; StuckRecoveries++;
+                if (backOff) { StuckEscalations++; _stuckRun = 0; }
             }
+            else if (Flat(GlobalPosition - _stuckAnchor).Length() >= StuckPocket) _stuckRun = 0;
             _stuckT = 0f; _stuckFrom = GlobalPosition;
         }
         var dir = to.Normalized();

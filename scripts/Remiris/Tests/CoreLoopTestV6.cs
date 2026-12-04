@@ -175,6 +175,8 @@ public partial class CoreLoopTest
         if (TagOn("coopai")) await CoopAiTests();   // v9 living world r8: AI for two players
         if (TagOn("coopai")) await CoopAiTests();   // (r8)
         if (TagOn("bossai")) await BossAddsTests();   // v9 AI r9: boss and captain adds keep the group rules and the Warden canon   // v9 living world r8: AI for two players
+        if (TagOn("bossai")) await BossAddsTests();   // (r9)
+        if (TagOn("aiperf")) await AiPerfTests();   // v9 AI r9: the AI's frame cost and stuck foes   // v9 AI r9: boss and captain adds keep the group rules and the Warden canon   // v9 living world r8: AI for two players
         FeatureFlags.OverloadSeal = true; Remiris.Skills.Skills.Reset(); SaveFlags.Reset(); Ground.Reset(); WeatherHooks.Reset();
     }
 

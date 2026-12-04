@@ -94,10 +94,12 @@ public partial class CoreLoopTest
             var hunter = Foe("cultist", p2.GlobalPosition + new Vector3(4f, 0f, 0f));
             await Frames(2);
             hunter.Target = p2; hunter.Enter(AiState.Chase);
+            await Frame();
             bool toSeat2 = anchor?.Invoke(c) == p2;
             hunter.QueueFree(); made.Remove(hunter);
             await Frames(2);
             CoopAi.DownedNow = _ => P;
+            await Frame();
             bool guards = anchor?.Invoke(c) == P;
             CoopAi.DownedNow = downedWas;
             var fwd = P.FacingForward; var right = -fwd.Cross(Vector3.Up);
