@@ -42,10 +42,10 @@ public partial class CoreLoopTest
             // ---- the power table: every power gives the stimuli the design says, and charge sets strength
             bool table = Stimuli.Of(Polarity.Thermal).SequenceEqual(new[] { Stimulus.Heat }) && Stimuli.Of(Polarity.Kinetic).SequenceEqual(new[] { Stimulus.Cold })
                          && Stimuli.Of(Polarity.Aqua).SequenceEqual(new[] { Stimulus.Wet }) && Stimuli.Of(Polarity.Electrostatic).SequenceEqual(new[] { Stimulus.Shock })
-                         && Stimuli.Of(Polarity.Resonant).SequenceEqual(new[] { Stimulus.Force, Stimulus.Sound }) && Stimuli.Of(Polarity.Gravitational).SequenceEqual(new[] { Stimulus.Force })
+                         && Stimuli.Of(Polarity.Resonant).SequenceEqual(new[] { Stimulus.Force, Stimulus.Sound }) && Stimuli.Of(Polarity.Gravitational).SequenceEqual(new[] { Stimulus.Force, Stimulus.Pull })
                          && Stimuli.Of(Polarity.Luminous).SequenceEqual(new[] { Stimulus.Light });
             bool strength = Near(ElementWorldNode.StrengthOf(0f), 0.6f, 0.01f) && Near(ElementWorldNode.StrengthOf(1f), 1.5f, 0.01f);
-            Check(table && strength, "elements every power puts its stimuli into the world (Pyre heat, Hoarfrost cold, Aqua wet, Volt shock, Thrum force and sound, Draw force, Dawnlight light); a tap is 0.6, a full charge 1.5",
+            Check(table && strength, "elements every power puts its stimuli into the world (Pyre heat, Hoarfrost cold, Aqua wet, Volt shock, Thrum force and sound, Draw force and pull, Dawnlight light); a tap is 0.6, a full charge 1.5",
                 $"table={table} strength={strength}", "chem");
 
             // ---- fire: lights grass, spreads cell to cell, burns out to ash, grows back

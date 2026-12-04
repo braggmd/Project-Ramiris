@@ -1,0 +1,1907 @@
+{
+ "_note": "[DRAFT - Claude] OPTION 12/04. Element setups round the Act 3 to 5 fights (from the fight passes). Built round the encounter's centre when EncounterStage begins (Levels/EncounterChemistry.cs). Offsets in metres: at [x, z], y = height of the block's base. Skipped: enc_3_11 (drills, no powers in the yard), enc_4_07 (Overtime chase).",
+ "encounters": {
+  "enc_3_01": {
+   "note": "Cells: an iron grate floor over a drain channel (Volt the grate when they cross it), a sludge pool by the warden's post (Pyre burns it, Aqua or charged Dawnlight cleans it), a cracked lintel over the cell door with a beam on it (Thrum or Draw drops it on the shield Hulk).",
+   "pieces": [
+    {
+     "k": "surface",
+     "surface": "metal",
+     "at": [
+      0,
+      0
+     ],
+     "size": [
+      4,
+      6
+     ]
+    },
+    {
+     "k": "surface",
+     "surface": "water",
+     "at": [
+      3,
+      0
+     ],
+     "size": [
+      1,
+      8
+     ]
+    },
+    {
+     "k": "surface",
+     "surface": "sludge",
+     "at": [
+      -5,
+      2
+     ],
+     "size": [
+      3,
+      3
+     ]
+    },
+    {
+     "k": "block",
+     "id": "c301_postL",
+     "mat": "stone",
+     "at": [
+      -2,
+      -6
+     ],
+     "size": [
+      0.6,
+      2.6,
+      0.6
+     ]
+    },
+    {
+     "k": "block",
+     "id": "c301_postR",
+     "mat": "stone",
+     "at": [
+      2,
+      -6
+     ],
+     "size": [
+      0.6,
+      2.6,
+      0.6
+     ]
+    },
+    {
+     "k": "block",
+     "id": "c301_lintel",
+     "mat": "stone",
+     "at": [
+      0,
+      -6
+     ],
+     "size": [
+      4.6,
+      0.5,
+      0.7
+     ],
+     "y": 2.6,
+     "cracked": true,
+     "supportedBy": "c301_postL,c301_postR"
+    },
+    {
+     "k": "block",
+     "id": "c301_beam",
+     "mat": "timber",
+     "at": [
+      0,
+      -6
+     ],
+     "size": [
+      3,
+      0.4,
+      0.4
+     ],
+     "y": 3.1,
+     "supportedBy": "c301_lintel"
+    }
+   ]
+  },
+  "enc_3_02a": {
+   "note": "Under the trees: thick brush and grass to the treeline (a fire will run with the wind; dawn dew slows it), a dead trunk propped on a cracked branch (bring it down on the Warden), a stream to fall back across.",
+   "pieces": [
+    {
+     "k": "surface",
+     "surface": "brush",
+     "at": [
+      -4,
+      0
+     ],
+     "size": [
+      6,
+      8
+     ]
+    },
+    {
+     "k": "surface",
+     "surface": "grass",
+     "at": [
+      3,
+      0
+     ],
+     "size": [
+      8,
+      10
+     ]
+    },
+    {
+     "k": "surface",
+     "surface": "water",
+     "at": [
+      8,
+      0
+     ],
+     "size": [
+      1.5,
+      12
+     ]
+    },
+    {
+     "k": "block",
+     "id": "c302a_branch",
+     "mat": "timber",
+     "at": [
+      -2,
+      4
+     ],
+     "size": [
+      0.5,
+      2.4,
+      0.5
+     ],
+     "cracked": true
+    },
+    {
+     "k": "block",
+     "id": "c302a_trunk",
+     "mat": "timber",
+     "at": [
+      -2,
+      4
+     ],
+     "size": [
+      5,
+      0.8,
+      0.8
+     ],
+     "y": 2.4,
+     "supportedBy": "c302a_branch"
+    }
+   ]
+  },
+  "enc_3_02b": {
+   "note": "The Hulk pair: an iron cage gate the claw charges through (heat it red so the charge burns him; douse it to crack it), a water trough (soak the shield Hulk, then Volt), a cracked slab in the claw's lane.",
+   "pieces": [
+    {
+     "k": "block",
+     "id": "c302b_gate",
+     "mat": "metal",
+     "at": [
+      0,
+      -4
+     ],
+     "size": [
+      3,
+      2.5,
+      0.25
+     ]
+    },
+    {
+     "k": "surface",
+     "surface": "water",
+     "at": [
+      -4,
+      2
+     ],
+     "size": [
+      2,
+      1.2
+     ]
+    },
+    {
+     "k": "surface",
+     "surface": "metal",
+     "at": [
+      3,
+      3
+     ],
+     "size": [
+      3,
+      3
+     ]
+    },
+    {
+     "k": "block",
+     "id": "c302b_slabL",
+     "mat": "stone",
+     "at": [
+      4,
+      -1
+     ],
+     "size": [
+      0.6,
+      2.2,
+      0.6
+     ]
+    },
+    {
+     "k": "block",
+     "id": "c302b_slab",
+     "mat": "stone",
+     "at": [
+      4,
+      0
+     ],
+     "size": [
+      0.8,
+      0.5,
+      3
+     ],
+     "y": 2.2,
+     "cracked": true,
+     "supportedBy": "c302b_slabL"
+    }
+   ]
+  },
+  "enc_3_02c": {
+   "note": "The mire: wide pools the Brinejaws swim (Volt the water; freeze it and they are stuck or must climb out), mud flats, reed brush on the banks, and a sludge seep.",
+   "pieces": [
+    {
+     "k": "surface",
+     "surface": "water",
+     "at": [
+      0,
+      0
+     ],
+     "size": [
+      8,
+      6
+     ]
+    },
+    {
+     "k": "surface",
+     "surface": "mud",
+     "at": [
+      -6,
+      0
+     ],
+     "size": [
+      4,
+      8
+     ]
+    },
+    {
+     "k": "surface",
+     "surface": "brush",
+     "at": [
+      6,
+      0
+     ],
+     "size": [
+      3,
+      8
+     ]
+    },
+    {
+     "k": "surface",
+     "surface": "sludge",
+     "at": [
+      0,
+      6
+     ],
+     "size": [
+      4,
+      2
+     ]
+    }
+   ]
+  },
+  "enc_3_03": {
+   "note": "Kaelin reads in a grass ring: fire here is a risk to her (smoke drifts her way in wind); a stream on one side (Aqua or frost a wall of it); a timber screen to hide her behind.",
+   "pieces": [
+    {
+     "k": "surface",
+     "surface": "grass",
+     "at": [
+      0,
+      0
+     ],
+     "size": [
+      10,
+      10
+     ]
+    },
+    {
+     "k": "surface",
+     "surface": "water",
+     "at": [
+      -6,
+      0
+     ],
+     "size": [
+      1.5,
+      10
+     ]
+    },
+    {
+     "k": "block",
+     "id": "c303_screen",
+     "mat": "timber",
+     "at": [
+      2,
+      -2
+     ],
+     "size": [
+      3,
+      1.8,
+      0.3
+     ]
+    }
+   ]
+  },
+  "enc_3_04": {
+   "note": "The Wound, five Binders: dry brush and a cloth tent line. Smoke drives the swarm off its dive (fire the brush upwind); a water trough to fall back to when the field is burning.",
+   "pieces": [
+    {
+     "k": "surface",
+     "surface": "brush",
+     "at": [
+      0,
+      -3
+     ],
+     "size": [
+      10,
+      6
+     ]
+    },
+    {
+     "k": "surface",
+     "surface": "grass",
+     "at": [
+      0,
+      4
+     ],
+     "size": [
+      10,
+      6
+     ]
+    },
+    {
+     "k": "block",
+     "id": "c304_tent",
+     "mat": "cloth",
+     "at": [
+      -4,
+      0
+     ],
+     "size": [
+      3,
+      2.2,
+      3
+     ]
+    },
+    {
+     "k": "surface",
+     "surface": "water",
+     "at": [
+      5,
+      3
+     ],
+     "size": [
+      2,
+      1.5
+     ]
+    }
+   ]
+  },
+  "enc_3_05": {
+   "note": "The monastery holds: a planks hall (indoor: a fire inside fills it with smoke), a bronze bell (Thrum rings it: every guard in earshot comes, so ring it only when ready), timber barricades, a cistern, and a heat brazier at the door.",
+   "pieces": [
+    {
+     "k": "surface",
+     "surface": "planks",
+     "at": [
+      0,
+      0
+     ],
+     "size": [
+      8,
+      6
+     ],
+     "outdoors": false
+    },
+    {
+     "k": "block",
+     "id": "c305_bell",
+     "mat": "metal",
+     "at": [
+      0,
+      -4
+     ],
+     "size": [
+      1.2,
+      1.4,
+      1.2
+     ],
+     "y": 2.6
+    },
+    {
+     "k": "block",
+     "id": "c305_barL",
+     "mat": "timber",
+     "at": [
+      -3,
+      4
+     ],
+     "size": [
+      2.5,
+      1.2,
+      0.4
+     ]
+    },
+    {
+     "k": "block",
+     "id": "c305_barR",
+     "mat": "timber",
+     "at": [
+      3,
+      4
+     ],
+     "size": [
+      2.5,
+      1.2,
+      0.4
+     ]
+    },
+    {
+     "k": "surface",
+     "surface": "water",
+     "at": [
+      -6,
+      -3
+     ],
+     "size": [
+      2,
+      2
+     ]
+    },
+    {
+     "k": "source",
+     "id": "c305_brazier",
+     "stimulus": "heat",
+     "at": [
+      5,
+      4
+     ],
+     "y": 0.05,
+     "every": 5,
+     "strength": 0.5,
+     "radius": 0.4
+    }
+   ]
+  },
+  "enc_3_06": {
+   "note": "Frostshatter: frozen ledges over deep water (heavy Rimebacks crack it; Pyre melts it out under them), snow banks, and an ice cornice on a cracked column.",
+   "pieces": [
+    {
+     "k": "surface",
+     "surface": "water",
+     "at": [
+      0,
+      0
+     ],
+     "size": [
+      10,
+      4
+     ],
+     "frozen": 100000
+    },
+    {
+     "k": "surface",
+     "surface": "snow",
+     "at": [
+      0,
+      -5
+     ],
+     "size": [
+      10,
+      4
+     ]
+    },
+    {
+     "k": "surface",
+     "surface": "snow",
+     "at": [
+      0,
+      5
+     ],
+     "size": [
+      10,
+      4
+     ]
+    },
+    {
+     "k": "block",
+     "id": "c306_col",
+     "mat": "stone",
+     "at": [
+      -4,
+      -6
+     ],
+     "size": [
+      0.7,
+      3,
+      0.7
+     ],
+     "cracked": true
+    },
+    {
+     "k": "block",
+     "id": "c306_cornice",
+     "mat": "ice",
+     "at": [
+      -4,
+      -6
+     ],
+     "size": [
+      3,
+      0.6,
+      1.2
+     ],
+     "y": 3,
+     "supportedBy": "c306_col"
+    }
+   ]
+  },
+  "enc_3_07a": {
+   "note": "The warren entry: snow, an icicle cornice over the mouth (Thrum's ring or a Pyre shot brings it down), a cold draft from the tunnel.",
+   "pieces": [
+    {
+     "k": "surface",
+     "surface": "snow",
+     "at": [
+      0,
+      0
+     ],
+     "size": [
+      8,
+      8
+     ]
+    },
+    {
+     "k": "block",
+     "id": "c307_rock",
+     "mat": "stone",
+     "at": [
+      0,
+      -5
+     ],
+     "size": [
+      0.8,
+      2.6,
+      0.8
+     ],
+     "cracked": true
+    },
+    {
+     "k": "block",
+     "id": "c307_ice",
+     "mat": "ice",
+     "at": [
+      0,
+      -5
+     ],
+     "size": [
+      3,
+      0.7,
+      1
+     ],
+     "y": 2.6,
+     "supportedBy": "c307_rock"
+    },
+    {
+     "k": "source",
+     "id": "c307_draft",
+     "stimulus": "cold",
+     "at": [
+      0,
+      -6
+     ],
+     "y": 0.05,
+     "every": 6,
+     "strength": 0.5,
+     "radius": 1
+    }
+   ]
+  },
+  "enc_3_08_almoner": {
+   "note": "The Almoner's alms yard: cloth stalls and baskets (fuel), a sludge pool the priest stands in (burn it under him or sear it clean), a water barrel line.",
+   "pieces": [
+    {
+     "k": "block",
+     "id": "c308a_stallL",
+     "mat": "cloth",
+     "at": [
+      -4,
+      2
+     ],
+     "size": [
+      2.5,
+      2,
+      2
+     ]
+    },
+    {
+     "k": "block",
+     "id": "c308a_stallR",
+     "mat": "cloth",
+     "at": [
+      4,
+      2
+     ],
+     "size": [
+      2.5,
+      2,
+      2
+     ]
+    },
+    {
+     "k": "surface",
+     "surface": "sludge",
+     "at": [
+      0,
+      -3
+     ],
+     "size": [
+      4,
+      3
+     ]
+    },
+    {
+     "k": "surface",
+     "surface": "water",
+     "at": [
+      0,
+      4
+     ],
+     "size": [
+      4,
+      1
+     ]
+    }
+   ]
+  },
+  "enc_3_08_chandler": {
+   "note": "The Chandler's workshop: candles everywhere (small heat sources), wax-soaked planks indoors (burns hot, smokes the room), and lamps (Shadow snuffs them to hide; Dawnlight relights).",
+   "pieces": [
+    {
+     "k": "surface",
+     "surface": "planks",
+     "at": [
+      0,
+      0
+     ],
+     "size": [
+      8,
+      8
+     ],
+     "outdoors": false
+    },
+    {
+     "k": "source",
+     "id": "c308c_candles1",
+     "stimulus": "heat",
+     "at": [
+      -3,
+      -3
+     ],
+     "y": 0.05,
+     "every": 7,
+     "strength": 0.4,
+     "radius": 0.3
+    },
+    {
+     "k": "source",
+     "id": "c308c_candles2",
+     "stimulus": "heat",
+     "at": [
+      3,
+      3
+     ],
+     "y": 0.05,
+     "every": 7,
+     "strength": 0.4,
+     "radius": 0.3
+    },
+    {
+     "k": "block",
+     "id": "c308c_rack",
+     "mat": "timber",
+     "at": [
+      0,
+      -4
+     ],
+     "size": [
+      4,
+      1.8,
+      0.6
+     ]
+    }
+   ]
+  },
+  "enc_3_08_mender": {
+   "note": "The Mender's black water: a basin of sludge-water (Aqua washes it clean for good, a charged Dawnlight sears it back), clear water around it (Volt it once the Brinejaws are in).",
+   "pieces": [
+    {
+     "k": "surface",
+     "surface": "sludge",
+     "at": [
+      0,
+      0
+     ],
+     "size": [
+      6,
+      6
+     ]
+    },
+    {
+     "k": "surface",
+     "surface": "water",
+     "at": [
+      0,
+      6
+     ],
+     "size": [
+      8,
+      3
+     ]
+    },
+    {
+     "k": "surface",
+     "surface": "water",
+     "at": [
+      0,
+      -6
+     ],
+     "size": [
+      8,
+      3
+     ]
+    }
+   ]
+  },
+  "enc_3_08_reader": {
+   "note": "The Reader's library: planks floor indoors, timber shelves and paper (cloth) that burn fast and smoke the room; a crystal reading lamp (Volt overcharges it into a blast; Thrum detunes it).",
+   "pieces": [
+    {
+     "k": "surface",
+     "surface": "planks",
+     "at": [
+      0,
+      0
+     ],
+     "size": [
+      8,
+      8
+     ],
+     "outdoors": false
+    },
+    {
+     "k": "block",
+     "id": "c308r_shelfL",
+     "mat": "timber",
+     "at": [
+      -3,
+      0
+     ],
+     "size": [
+      0.6,
+      2.4,
+      4
+     ]
+    },
+    {
+     "k": "block",
+     "id": "c308r_shelfR",
+     "mat": "timber",
+     "at": [
+      3,
+      0
+     ],
+     "size": [
+      0.6,
+      2.4,
+      4
+     ]
+    },
+    {
+     "k": "block",
+     "id": "c308r_paper",
+     "mat": "cloth",
+     "at": [
+      0,
+      3
+     ],
+     "size": [
+      2,
+      0.8,
+      1
+     ]
+    },
+    {
+     "k": "block",
+     "id": "c308r_lamp",
+     "mat": "crystal",
+     "at": [
+      0,
+      -3
+     ],
+     "size": [
+      0.6,
+      1.2,
+      0.6
+     ]
+    }
+   ]
+  },
+  "enc_3_08_shepherd": {
+   "note": "The Shepherd's pasture: grass, a timber fence line (the Hollowhorns charge through it), a water trough and a mud wallow.",
+   "pieces": [
+    {
+     "k": "surface",
+     "surface": "grass",
+     "at": [
+      0,
+      0
+     ],
+     "size": [
+      12,
+      10
+     ]
+    },
+    {
+     "k": "block",
+     "id": "c308s_fence",
+     "mat": "timber",
+     "at": [
+      0,
+      -3
+     ],
+     "size": [
+      8,
+      1.2,
+      0.3
+     ]
+    },
+    {
+     "k": "surface",
+     "surface": "water",
+     "at": [
+      -5,
+      3
+     ],
+     "size": [
+      2,
+      1
+     ]
+    },
+    {
+     "k": "surface",
+     "surface": "mud",
+     "at": [
+      5,
+      3
+     ],
+     "size": [
+      3,
+      3
+     ]
+    }
+   ]
+  },
+  "enc_3_09": {
+   "note": "The archive: defend the shelves. Planks floor indoors and timber shelves; any fire here fills the room with smoke and burns the books. Water barrels by the door to put it out.",
+   "pieces": [
+    {
+     "k": "surface",
+     "surface": "planks",
+     "at": [
+      0,
+      0
+     ],
+     "size": [
+      10,
+      8
+     ],
+     "outdoors": false
+    },
+    {
+     "k": "block",
+     "id": "c309_shelf1",
+     "mat": "timber",
+     "at": [
+      -3,
+      -2
+     ],
+     "size": [
+      0.6,
+      2.4,
+      4
+     ]
+    },
+    {
+     "k": "block",
+     "id": "c309_shelf2",
+     "mat": "timber",
+     "at": [
+      3,
+      -2
+     ],
+     "size": [
+      0.6,
+      2.4,
+      4
+     ]
+    },
+    {
+     "k": "surface",
+     "surface": "water",
+     "at": [
+      0,
+      4
+     ],
+     "size": [
+      2,
+      1
+     ],
+     "outdoors": false
+    }
+   ]
+  },
+  "enc_3_10": {
+   "note": "Hessa's reprisal: the street is being fired. Timber house fronts, brush and thatch, and a torch source the Herald's men keep feeding (put it out, then the fires).",
+   "pieces": [
+    {
+     "k": "surface",
+     "surface": "planks",
+     "at": [
+      0,
+      0
+     ],
+     "size": [
+      10,
+      4
+     ]
+    },
+    {
+     "k": "surface",
+     "surface": "brush",
+     "at": [
+      0,
+      4
+     ],
+     "size": [
+      10,
+      2
+     ]
+    },
+    {
+     "k": "block",
+     "id": "c310_houseL",
+     "mat": "timber",
+     "at": [
+      -4,
+      -3
+     ],
+     "size": [
+      3,
+      3,
+      0.4
+     ]
+    },
+    {
+     "k": "block",
+     "id": "c310_houseR",
+     "mat": "timber",
+     "at": [
+      4,
+      -3
+     ],
+     "size": [
+      3,
+      3,
+      0.4
+     ]
+    },
+    {
+     "k": "source",
+     "id": "c310_torch",
+     "stimulus": "heat",
+     "at": [
+      0,
+      -3
+     ],
+     "y": 0.05,
+     "every": 8,
+     "strength": 0.7,
+     "radius": 0.5
+    },
+    {
+     "k": "surface",
+     "surface": "water",
+     "at": [
+      -6,
+      4
+     ],
+     "size": [
+      2,
+      2
+     ]
+    }
+   ]
+  },
+  "enc_3_11b": {
+   "note": "The Reach raider plain: dry grass and brush (the Reach has dry storms: lightning fires are likely), a shallow wash.",
+   "pieces": [
+    {
+     "k": "surface",
+     "surface": "grass",
+     "at": [
+      0,
+      0
+     ],
+     "size": [
+      14,
+      12
+     ]
+    },
+    {
+     "k": "surface",
+     "surface": "brush",
+     "at": [
+      -4,
+      -4
+     ],
+     "size": [
+      6,
+      4
+     ]
+    },
+    {
+     "k": "surface",
+     "surface": "water",
+     "at": [
+      6,
+      0
+     ],
+     "size": [
+      1.5,
+      12
+     ]
+    }
+   ]
+  },
+  "enc_3_12": {
+   "note": "The causeway: a stone road with water both sides (push them off with Thrum, Volt the water they fall in, freeze it to make a second road) and iron chain posts.",
+   "pieces": [
+    {
+     "k": "surface",
+     "surface": "stone",
+     "at": [
+      0,
+      0
+     ],
+     "size": [
+      4,
+      14
+     ]
+    },
+    {
+     "k": "surface",
+     "surface": "water",
+     "at": [
+      -5,
+      0
+     ],
+     "size": [
+      6,
+      14
+     ]
+    },
+    {
+     "k": "surface",
+     "surface": "water",
+     "at": [
+      5,
+      0
+     ],
+     "size": [
+      6,
+      14
+     ]
+    },
+    {
+     "k": "block",
+     "id": "c312_post1",
+     "mat": "metal",
+     "at": [
+      -2.2,
+      -4
+     ],
+     "size": [
+      0.3,
+      1.2,
+      0.3
+     ]
+    },
+    {
+     "k": "block",
+     "id": "c312_post2",
+     "mat": "metal",
+     "at": [
+      2.2,
+      4
+     ],
+     "size": [
+      0.3,
+      1.2,
+      0.3
+     ]
+    }
+   ]
+  },
+  "enc_3_13": {
+   "note": "The bell tower: a great iron bell (Thrum's ring stuns the skirlers' flock and calls guards), timber stairs on a cracked beam, planks loft.",
+   "pieces": [
+    {
+     "k": "surface",
+     "surface": "planks",
+     "at": [
+      0,
+      0
+     ],
+     "size": [
+      8,
+      8
+     ],
+     "outdoors": false
+    },
+    {
+     "k": "block",
+     "id": "c313_bell",
+     "mat": "metal",
+     "at": [
+      0,
+      0
+     ],
+     "size": [
+      1.6,
+      1.8,
+      1.6
+     ],
+     "y": 4
+    },
+    {
+     "k": "block",
+     "id": "c313_beam",
+     "mat": "timber",
+     "at": [
+      3,
+      -3
+     ],
+     "size": [
+      0.5,
+      3,
+      0.5
+     ],
+     "cracked": true
+    },
+    {
+     "k": "block",
+     "id": "c313_stair",
+     "mat": "timber",
+     "at": [
+      3,
+      -1
+     ],
+     "size": [
+      1.2,
+      0.4,
+      4
+     ],
+     "y": 3,
+     "supportedBy": "c313_beam"
+    }
+   ]
+  },
+  "enc_4_01": {
+   "note": "The city bell square: stone plaza, a fountain, cloth awnings over stalls, and the bell (ringing it is the Clock's signal).",
+   "pieces": [
+    {
+     "k": "surface",
+     "surface": "stone",
+     "at": [
+      0,
+      0
+     ],
+     "size": [
+      14,
+      14
+     ]
+    },
+    {
+     "k": "surface",
+     "surface": "water",
+     "at": [
+      0,
+      0
+     ],
+     "size": [
+      3,
+      3
+     ]
+    },
+    {
+     "k": "block",
+     "id": "c401_awnL",
+     "mat": "cloth",
+     "at": [
+      -5,
+      4
+     ],
+     "size": [
+      3,
+      0.2,
+      2
+     ],
+     "y": 2.4
+    },
+    {
+     "k": "block",
+     "id": "c401_awnR",
+     "mat": "cloth",
+     "at": [
+      5,
+      4
+     ],
+     "size": [
+      3,
+      0.2,
+      2
+     ],
+     "y": 2.4
+    },
+    {
+     "k": "block",
+     "id": "c401_bell",
+     "mat": "metal",
+     "at": [
+      0,
+      -6
+     ],
+     "size": [
+      1.2,
+      1.4,
+      1.2
+     ],
+     "y": 3
+    }
+   ]
+  },
+  "enc_4_02_lake": {
+   "note": "Lake gate: plank docks over open water (Volt the water, freeze a bridge to the Stiltwings' perch).",
+   "pieces": [
+    {
+     "k": "surface",
+     "surface": "planks",
+     "at": [
+      0,
+      -2
+     ],
+     "size": [
+      10,
+      3
+     ]
+    },
+    {
+     "k": "surface",
+     "surface": "water",
+     "at": [
+      0,
+      4
+     ],
+     "size": [
+      12,
+      8
+     ]
+    }
+   ]
+  },
+  "enc_4_02_mountains": {
+   "note": "Mountain gate: snow and an icy path, a cracked rock shelf over the pass.",
+   "pieces": [
+    {
+     "k": "surface",
+     "surface": "snow",
+     "at": [
+      0,
+      0
+     ],
+     "size": [
+      10,
+      10
+     ]
+    },
+    {
+     "k": "surface",
+     "surface": "water",
+     "at": [
+      0,
+      -4
+     ],
+     "size": [
+      8,
+      2
+     ],
+     "frozen": 100000
+    },
+    {
+     "k": "block",
+     "id": "c402m_col",
+     "mat": "stone",
+     "at": [
+      4,
+      -6
+     ],
+     "size": [
+      0.8,
+      3,
+      0.8
+     ],
+     "cracked": true
+    },
+    {
+     "k": "block",
+     "id": "c402m_shelf",
+     "mat": "stone",
+     "at": [
+      2,
+      -6
+     ],
+     "size": [
+      4,
+      0.6,
+      1.5
+     ],
+     "y": 3,
+     "supportedBy": "c402m_col"
+    }
+   ]
+  },
+  "enc_4_02_plains": {
+   "note": "Plains gate: grass and brush (fire runs fast in the dry), a timber palisade.",
+   "pieces": [
+    {
+     "k": "surface",
+     "surface": "grass",
+     "at": [
+      0,
+      0
+     ],
+     "size": [
+      12,
+      10
+     ]
+    },
+    {
+     "k": "surface",
+     "surface": "brush",
+     "at": [
+      0,
+      -5
+     ],
+     "size": [
+      12,
+      2
+     ]
+    },
+    {
+     "k": "block",
+     "id": "c402p_pal",
+     "mat": "timber",
+     "at": [
+      0,
+      -7
+     ],
+     "size": [
+      8,
+      2,
+      0.4
+     ]
+    }
+   ]
+  },
+  "enc_4_02_river": {
+   "note": "River gate: a timber bridge on rope stays over the river (Draw a rope and the bridge drops into the water), mud banks.",
+   "pieces": [
+    {
+     "k": "surface",
+     "surface": "water",
+     "at": [
+      0,
+      0
+     ],
+     "size": [
+      4,
+      12
+     ]
+    },
+    {
+     "k": "surface",
+     "surface": "mud",
+     "at": [
+      -4,
+      0
+     ],
+     "size": [
+      4,
+      12
+     ]
+    },
+    {
+     "k": "surface",
+     "surface": "mud",
+     "at": [
+      4,
+      0
+     ],
+     "size": [
+      4,
+      12
+     ]
+    },
+    {
+     "k": "block",
+     "id": "c402r_rope",
+     "mat": "rope",
+     "at": [
+      -2.2,
+      0
+     ],
+     "size": [
+      0.1,
+      2,
+      0.1
+     ],
+     "y": 1
+    },
+    {
+     "k": "block",
+     "id": "c402r_bridge",
+     "mat": "timber",
+     "at": [
+      0,
+      0
+     ],
+     "size": [
+      4.4,
+      0.3,
+      2
+     ],
+     "y": 1.2,
+     "supportedBy": "c402r_rope"
+    }
+   ]
+  },
+  "enc_4_03": {
+   "note": "Near the core: crystal growths (Volt overcharges them into a chain blast; Thrum detunes), iron plates, sludge seams.",
+   "pieces": [
+    {
+     "k": "block",
+     "id": "c403_cry1",
+     "mat": "crystal",
+     "at": [
+      -3,
+      -2
+     ],
+     "size": [
+      0.7,
+      1.4,
+      0.7
+     ]
+    },
+    {
+     "k": "block",
+     "id": "c403_cry2",
+     "mat": "crystal",
+     "at": [
+      3,
+      -2
+     ],
+     "size": [
+      0.7,
+      1.4,
+      0.7
+     ]
+    },
+    {
+     "k": "surface",
+     "surface": "metal",
+     "at": [
+      0,
+      2
+     ],
+     "size": [
+      4,
+      4
+     ]
+    },
+    {
+     "k": "surface",
+     "surface": "sludge",
+     "at": [
+      -5,
+      4
+     ],
+     "size": [
+      3,
+      3
+     ]
+    }
+   ]
+  },
+  "enc_4_04": {
+   "note": "The herd lines: long grass and brush lines (a fire line splits the herd), a water ditch between.",
+   "pieces": [
+    {
+     "k": "surface",
+     "surface": "grass",
+     "at": [
+      0,
+      -4
+     ],
+     "size": [
+      14,
+      4
+     ]
+    },
+    {
+     "k": "surface",
+     "surface": "brush",
+     "at": [
+      0,
+      0
+     ],
+     "size": [
+      14,
+      2
+     ]
+    },
+    {
+     "k": "surface",
+     "surface": "water",
+     "at": [
+      0,
+      3
+     ],
+     "size": [
+      14,
+      1.5
+     ]
+    },
+    {
+     "k": "surface",
+     "surface": "grass",
+     "at": [
+      0,
+      6
+     ],
+     "size": [
+      14,
+      4
+     ]
+    }
+   ]
+  },
+  "enc_4_06": {
+   "note": "The Seal Break, everything: sludge pools, crystal pillars, an iron floor, a water channel, brush, cracked pillars under a lintel.",
+   "pieces": [
+    {
+     "k": "surface",
+     "surface": "metal",
+     "at": [
+      0,
+      0
+     ],
+     "size": [
+      6,
+      6
+     ]
+    },
+    {
+     "k": "surface",
+     "surface": "water",
+     "at": [
+      0,
+      5
+     ],
+     "size": [
+      10,
+      1.5
+     ]
+    },
+    {
+     "k": "surface",
+     "surface": "sludge",
+     "at": [
+      -6,
+      -4
+     ],
+     "size": [
+      3,
+      3
+     ]
+    },
+    {
+     "k": "surface",
+     "surface": "brush",
+     "at": [
+      6,
+      -4
+     ],
+     "size": [
+      3,
+      4
+     ]
+    },
+    {
+     "k": "block",
+     "id": "c406_cry",
+     "mat": "crystal",
+     "at": [
+      -5,
+      3
+     ],
+     "size": [
+      0.7,
+      1.6,
+      0.7
+     ]
+    },
+    {
+     "k": "block",
+     "id": "c406_pL",
+     "mat": "stone",
+     "at": [
+      -2,
+      -7
+     ],
+     "size": [
+      0.7,
+      3,
+      0.7
+     ],
+     "cracked": true
+    },
+    {
+     "k": "block",
+     "id": "c406_pR",
+     "mat": "stone",
+     "at": [
+      2,
+      -7
+     ],
+     "size": [
+      0.7,
+      3,
+      0.7
+     ]
+    },
+    {
+     "k": "block",
+     "id": "c406_lintel",
+     "mat": "stone",
+     "at": [
+      0,
+      -7
+     ],
+     "size": [
+      4.7,
+      0.6,
+      0.8
+     ],
+     "y": 3,
+     "supportedBy": "c406_pL,c406_pR"
+    }
+   ]
+  },
+  "enc_5_01": {
+   "note": "The temple stair: stone steps, braziers burning on both sides (heat sources), cloth war banners, water basins, an iron gate at the top.",
+   "pieces": [
+    {
+     "k": "surface",
+     "surface": "stone",
+     "at": [
+      0,
+      0
+     ],
+     "size": [
+      10,
+      14
+     ]
+    },
+    {
+     "k": "source",
+     "id": "c501_brazL",
+     "stimulus": "heat",
+     "at": [
+      -4,
+      0
+     ],
+     "y": 0.05,
+     "every": 5,
+     "strength": 0.5,
+     "radius": 0.4
+    },
+    {
+     "k": "source",
+     "id": "c501_brazR",
+     "stimulus": "heat",
+     "at": [
+      4,
+      0
+     ],
+     "y": 0.05,
+     "every": 5,
+     "strength": 0.5,
+     "radius": 0.4
+    },
+    {
+     "k": "block",
+     "id": "c501_banL",
+     "mat": "cloth",
+     "at": [
+      -3,
+      -3
+     ],
+     "size": [
+      0.2,
+      2.5,
+      1.5
+     ]
+    },
+    {
+     "k": "block",
+     "id": "c501_banR",
+     "mat": "cloth",
+     "at": [
+      3,
+      -3
+     ],
+     "size": [
+      0.2,
+      2.5,
+      1.5
+     ]
+    },
+    {
+     "k": "surface",
+     "surface": "water",
+     "at": [
+      -4,
+      5
+     ],
+     "size": [
+      1.5,
+      1.5
+     ]
+    },
+    {
+     "k": "surface",
+     "surface": "water",
+     "at": [
+      4,
+      5
+     ],
+     "size": [
+      1.5,
+      1.5
+     ]
+    },
+    {
+     "k": "block",
+     "id": "c501_gate",
+     "mat": "metal",
+     "at": [
+      0,
+      -7
+     ],
+     "size": [
+      4,
+      3,
+      0.3
+     ]
+    }
+   ]
+  },
+  "enc_5_04": {
+   "note": "The Cult's scaffold: timber scaffold on posts (bring a post down and the deck falls), rope lashings, planks, sludge vats.",
+   "pieces": [
+    {
+     "k": "block",
+     "id": "c504_postL",
+     "mat": "timber",
+     "at": [
+      -2,
+      0
+     ],
+     "size": [
+      0.4,
+      3,
+      0.4
+     ]
+    },
+    {
+     "k": "block",
+     "id": "c504_postR",
+     "mat": "rope",
+     "at": [
+      2,
+      0
+     ],
+     "size": [
+      0.15,
+      3,
+      0.15
+     ]
+    },
+    {
+     "k": "block",
+     "id": "c504_deck",
+     "mat": "timber",
+     "at": [
+      0,
+      0
+     ],
+     "size": [
+      4.6,
+      0.3,
+      3
+     ],
+     "y": 3,
+     "supportedBy": "c504_postL,c504_postR"
+    },
+    {
+     "k": "surface",
+     "surface": "planks",
+     "at": [
+      0,
+      4
+     ],
+     "size": [
+      6,
+      3
+     ]
+    },
+    {
+     "k": "surface",
+     "surface": "sludge",
+     "at": [
+      -5,
+      -3
+     ],
+     "size": [
+      3,
+      3
+     ]
+    }
+   ]
+  }
+ }
+}

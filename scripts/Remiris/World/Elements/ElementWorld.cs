@@ -42,6 +42,7 @@ public static class ElementWorld
         HookSky();
         // the combat side's Hulk charge rams structures through this hook (combat patch 0023)
         Remiris.AI.EnemyAI.RamWorld = (at, dir, force, src) => Ram(at, dir, force, src);
+        Remiris.Levels.EncounterChemistry.Hook();   // element setups round the Act 3 to 5 fights
     }
 
     /// <summary>Lightning (weather, or a Volt call from the sky) is shock plus heat at one spot: it lights dry fuel and
@@ -98,6 +99,20 @@ public static class ElementWorld
         return at;
     }
     public static int Warnings { get; private set; }
+
+    /// <summary>Dawnlight relights doused lamps in reach (as Pyre does); Shadow snuffs lit ones (Snuff: new shadows to
+    /// step into). Shattered lamps stay dark.</summary>
+    static int Lamps(Vector3 at, Stimulus s, float reach)
+    {
+        int n = 0;
+        foreach (var l in Remiris.AI.BreakableLamp.All.ToArray())
+        {
+            if (!GodotObject.IsInstanceValid(l) || !l.IsInsideTree() || l.State == Remiris.AI.LampState.Shattered || l.GlobalPosition.DistanceTo(at) > reach) continue;
+            if (s == Stimulus.Light && l.Doused) { l.Relight(0f); n++; }   // light, not flame: no fuse burns down
+            else if (s == Stimulus.Dark && !l.Doused) { l.Douse(); n++; }
+        }
+        return n;
+    }
 
     /// <summary>Raised when a warned strike is coming: (spot, seconds until it lands). The weather thread hooks its fire
     /// pulses and sounds to the spot.</summary>
@@ -176,9 +191,23 @@ public static class ElementWorld
     {
         int n = 0;
         Cast?.Invoke(pos, element, source);
-        foreach (var s in Stimuli.Of(element)) n += ApplyStimulusAt(pos, s, strength, radius, source, dir);
+        // a Shadow wielder's Dawnlight is dark; Draw pulls (its Force carries no push direction, its Pull draws to the well)
+        if (element == Polarity.Luminous && ShadowSide(source)) return ApplyStimulusAt(pos, Stimulus.Dark, strength, radius, source, dir);
+        foreach (var s in Stimuli.Of(element)) n += ApplyStimulusAt(pos, s, strength, radius, source, element == Polarity.Gravitational && s == Stimulus.Force ? Vector3.Zero : dir);
         return n;
     }
+
+    /// <summary>True when this source's Dawnlight is Shadow: the player (or no source) after the sacrifice (story flag
+    /// power.shadow). Foes and companions keep their own light.</summary>
+    public static bool ShadowSide(Node source)
+    {
+        if (!Remiris.Core.StoryFlags.Has("power.shadow")) return false;
+        for (var n = source; n != null && GodotObject.IsInstanceValid(n); n = n.GetParent()) if (n.IsInGroup("player")) return true;
+        return source == null;
+    }
+
+    /// <summary>True when a Shadow's pool of dark covers this point (stealth: Blend works here even in lamplight).</summary>
+    public static bool InDark(Vector3 p) => (Grid.At(p) ?? Grid.At(p + Vector3.Down * 0.3f)) is { Dark: > 0f };
 
     /// <summary>One stimulus into the ground and every structure in reach. Bodies are not touched here (the power that
     /// hit them already wrote their status), except by Blast. Returns how many cells and structures reacted.</summary>
@@ -189,6 +218,8 @@ public static class ElementWorld
         if (s == Stimulus.Blast) return Blast(pos, radius, strength, source);
         int n = Grid.Apply(pos, s, strength, radius, dir, source);
         if (s == Stimulus.Heat) ElementSmoke.HeatOnWater(pos, strength, radius, source);   // a strong blast on water bursts into scalding steam
+        if (s is Stimulus.Force or Stimulus.Pull or Stimulus.Cold or Stimulus.Wet) n += ElementSmoke.Stir(pos, s, strength, radius, dir);
+        if (s is Stimulus.Light or Stimulus.Dark) n += Lamps(pos, s, radius + ElementTuning.LampReach);
         foreach (var b in Breakable.All.ToArray())
         {
             if (b.Broken || !b.IsInsideTree()) continue;

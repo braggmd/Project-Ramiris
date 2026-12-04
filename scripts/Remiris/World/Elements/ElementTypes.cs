@@ -6,7 +6,9 @@ namespace Remiris.World;
 /// <summary>v9 world chemistry (OPTION, 12/03): the eight things a power, a weapon, the weather or a fire can give off.
 /// The world reacts to stimuli, never to a power's name, so a new source is one line in <see cref="Stimuli.Of"/>.
 /// Table: vault Claude/systems/Powers_depth_pass_v1_OPTION.md, "The full reaction table".</summary>
-public enum Stimulus { Heat, Cold, Wet, Shock, Force, Blast, Light, Sound }
+/// v9 (12/04, all seven powers): Pull = Draw's gravity well (gathers clouds, draws flames in, tears cracked and roped pieces
+/// down); Dark = Shadow, Dawnlight's dark twin (snuffs small flames and lamps, leaves a pool of dark to hide in). Appended only.
+public enum Stimulus { Heat, Cold, Wet, Shock, Force, Blast, Light, Sound, Pull, Dark }
 
 /// <summary>What a patch of ground is made of. One cell of <see cref="ElementGrid"/> holds one surface.
 /// None = bare ground that nothing changes (the default everywhere nobody painted).</summary>
@@ -20,7 +22,7 @@ public enum StructMat { Timber, Rope, Cloth, Stone, Ancient, Metal, Ice, Crystal
 public static class Stimuli
 {
     /// <summary>The stimuli each power gives off (its cast lands). Thrum and Draw give Force (push or pull); Thrum's ring is
-    /// also Sound. Dawnlight gives Light only. Shadow (Dawnlight's dark twin) gives nothing to the world yet.</summary>
+    /// also Sound; Draw's is also Pull. Dawnlight gives Light; a Shadow wielder's Dawnlight casts give Dark instead (ElementWorld.ShadowSide).</summary>
     public static Stimulus[] Of(Polarity p) => p switch
     {
         Polarity.Thermal => new[] { Stimulus.Heat },
@@ -28,7 +30,7 @@ public static class Stimuli
         Polarity.Aqua => new[] { Stimulus.Wet },
         Polarity.Electrostatic => new[] { Stimulus.Shock },
         Polarity.Resonant => new[] { Stimulus.Force, Stimulus.Sound },
-        Polarity.Gravitational => new[] { Stimulus.Force },
+        Polarity.Gravitational => new[] { Stimulus.Force, Stimulus.Pull },   // a pull, not a push: ElementWorld drops Force's direction for Draw
         Polarity.Luminous => new[] { Stimulus.Light },
         _ => System.Array.Empty<Stimulus>(),
     };

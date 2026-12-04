@@ -95,6 +95,7 @@ public partial class EncounterStage : Node
         root.AddChild(s);
         var waves = Encounters.Plan(d.Id);
         foreach (var w in waves) s._pending.Add((w, false));
+        OnBegan?.Invoke(s, centre);   // the element setup round the fight (Levels/EncounterChemistry, OPTION 12/04)
         if (Encounters.CaptainPresent(d) && d.CaptainRole == "duel") s.SpawnCaptain();
         s.SpawnNext(force: true);
         s.Talk("in");
@@ -289,4 +290,6 @@ public partial class EncounterStage : Node
 
     /// <summary>The stage ended: (stage, outcome).</summary>
     public static event Action<EncounterStage, string> OnEnded;
+    /// <summary>A fight is starting at this centre (before its first wave).</summary>
+    public static event Action<EncounterStage, Vector3> OnBegan;
 }

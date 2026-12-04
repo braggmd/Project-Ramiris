@@ -84,7 +84,15 @@ public partial class ElementsSandbox : Node3D
             cam.GlobalPosition = new Vector3(32.5f, 8f, -19f);
             cam.LookAt(new Vector3(32.5f, 0.8f, -33f), Vector3.Up);
         }
+        else if (args.Contains("--elements-seven"))
+        {   // the seven powers clip's camera, same corner as the additions clip
+            var cam = new Camera3D { Name = "SevenCam", Current = true, Fov = 62f };
+            AddChild(cam);
+            cam.GlobalPosition = new Vector3(32.5f, 8f, -19f);
+            cam.LookAt(new Vector3(32.5f, 0.8f, -33f), Vector3.Up);
+        }
         if (args.Contains("--elements-more")) DemoMore();
+        if (args.Contains("--elements-seven")) DemoSeven();
         if (args.Contains("--elements-demo")) Demo();
         if (args.Contains("--elements-heat")) DemoHeat();
         if (args.Contains("--elements-demo2")) Demo2();
@@ -96,7 +104,7 @@ public partial class ElementsSandbox : Node3D
         _help.AddThemeColorOverride("font_outline_color", Colors.Black);
         _help.AddThemeConstantOverride("outline_size", 6);
         layer.AddChild(_help);
-        if ((args.Contains("--elements-demo2") || args.Contains("--elements-heat") || args.Contains("--elements-more")) && args.Contains("--elements-nohelp")) _help.Visible = false;
+        if ((args.Contains("--elements-demo2") || args.Contains("--elements-heat") || args.Contains("--elements-more") || args.Contains("--elements-seven")) && args.Contains("--elements-nohelp")) _help.Visible = false;
         AddChild(layer);
     }
 
@@ -349,6 +357,56 @@ public partial class ElementsSandbox : Node3D
         At(3.5f, () => ElementWorld.WarnedStrike(new Vector3(40.5f, 0.05f, -32f), 1f, 1.8f));
         At(9.5f, () => ElementWorld.WarnedStrike(new Vector3(41f, 0.05f, -33f), 1f, 1.8f));
         At(0.05f, () => { foreach (var cl in GetTree().Root.FindChildren("*", "CanvasLayer", true, false).OfType<CanvasLayer>()) cl.Visible = false; });   // a clean clip
+        _demo.Sort((a, b) => a.at.CompareTo(b.at));
+    }
+
+    // Dawnlight, Shadow, Draw and Thrum in the world (OPTION 12/04)
+    void DemoSeven()
+    {
+        void At(float t, System.Action a) => _demo.Add((t, a));
+        void Tag(string text, Vector3 at) => AddChild(new Label3D { Text = text, FontSize = 64, PixelSize = 0.006f, Position = at, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, OutlineSize = 12 });
+        Remiris.AI.BreakableLamp Lamp(string name, Vector3 at, bool lit)
+        {
+            var l = new Remiris.AI.BreakableLamp { Name = name, LampName = name, Position = at };
+            l.Light = new OmniLight3D { Name = "Light", Position = Vector3.Zero };
+            l.AddChild(l.Light);
+            l.AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius = 0.2f, Height = 0.4f }, MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(1f, 0.85f, 0.5f), EmissionEnabled = true, Emission = new Color(1f, 0.7f, 0.3f) } });
+            AddChild(l);
+            l.Setup(Remiris.AI.LampKind.Gas);
+            AddChild(new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 0.06f, BottomRadius = 0.06f, Height = at.Y }, Position = new Vector3(at.X, at.Y / 2f - 0.2f, at.Z) });
+            if (!lit) l.Douse();
+            return l;
+        }
+        var iron = new Color(0.3f, 0.3f, 0.33f); var wood = new Color(0.45f, 0.3f, 0.18f);
+        At(0.05f, () => { foreach (var cl in GetTree().Root.FindChildren("*", "CanvasLayer", true, false).OfType<CanvasLayer>()) cl.Visible = false; });
+        // 1 Dawnlight: a sludge pool and a dark lamp; a charged cast sears the sludge to mud and relights the lamp
+        Surf(Surface.Sludge, new Vector3(23f, 0f, -33f), new Vector2(4f, 4f));
+        Lamp("SevenLampA", new Vector3(23f, 2.4f, -35.5f), false);
+        Tag("Dawnlight", new Vector3(23f, 3.6f, -33f));
+        At(1.5f, () => ElementWorld.ApplyElementAt(new Vector3(23f, 0.05f, -33.5f), Polarity.Luminous, 1.5f, 2.2f, null));
+        // 2 Shadow: a brush fire and a lit lamp; the Shadow cast snuffs both and leaves a pool of dark
+        Surf(Surface.Brush, new Vector3(29.5f, 0f, -33f), new Vector2(3f, 3f));
+        Lamp("SevenLampB", new Vector3(29.5f, 2.4f, -35.5f), true);
+        Tag("Shadow", new Vector3(29.5f, 3.6f, -33f));
+        At(0.3f, () => ElementWorld.ApplyStimulusAt(new Vector3(29.5f, 0.05f, -33f), Stimulus.Heat, 0.6f, 1.3f));
+        At(3.5f, () => { Remiris.Core.StoryFlags.Set("power.shadow"); ElementWorld.ApplyElementAt(new Vector3(29.5f, 0.05f, -33f), Polarity.Luminous, 1.5f, 2.2f, null); Remiris.Core.StoryFlags.Clear("power.shadow"); });
+        // 3 Draw: a smoking hut's cloud gathered into a ball at the well; a rope pulled and the bridge on it drops
+        AddChild(new ElementSurface { Name = "SevenHutFloor", Kind = Surface.Planks, Size = new Vector2(3f, 3f), Position = new Vector3(36f, 0f, -34f), Outdoors = false });
+        Part("SevenHutBack", StructMat.Stone, new Vector3(3.4f, 2.4f, 0.3f), new Vector3(36f, 1.2f, -35.7f), new Color(0.5f, 0.48f, 0.45f));
+        var rope = Part("SevenRope", StructMat.Rope, new Vector3(0.12f, 2f, 0.12f), new Vector3(41.4f, 1f, -28.5f), new Color(0.7f, 0.6f, 0.4f));
+        var deck = Part("SevenDeck", StructMat.Timber, new Vector3(3f, 0.25f, 1.2f), new Vector3(39.8f, 2.1f, -28.5f), wood);
+        deck.SupportedBy.Add(rope);
+        Tag("Draw", new Vector3(36f, 3.8f, -33f));
+        At(0.3f, () => ElementWorld.ApplyStimulusAt(new Vector3(36f, 0.05f, -34f), Stimulus.Heat, 1.5f, 1.4f));
+        At(5.5f, () => ElementWorld.ApplyElementAt(new Vector3(36f, 2.5f, -31f), Polarity.Gravitational, 1.5f, 2f, null));
+        At(7.5f, () => ElementWorld.ApplyElementAt(new Vector3(41.4f, 1.2f, -28.5f), Polarity.Gravitational, 1.5f, 1f, null));
+        // 4 Thrum: a smoke bank blown away by the push, then the iron bell rung
+        Part("SevenBell", StructMat.Metal, new Vector3(1.2f, 1.4f, 1.2f), new Vector3(42.5f, 2.6f, -35f), iron);
+        Part("SevenBellPost", StructMat.Stone, new Vector3(0.3f, 1.9f, 0.3f), new Vector3(42.5f, 0.95f, -35f), new Color(0.5f, 0.48f, 0.45f));
+        At(0.2f, () => ElementSmoke.Clouds.Add(new ElementSmoke.Cloud { At = new Vector3(42f, 1.5f, -32f), Radius = 3f, Density = 1.6f, Indoor = true }));
+        Tag("Thrum", new Vector3(42f, 4.4f, -33f));
+        At(4.5f, () => ElementWorld.ApplyElementAt(new Vector3(40f, 1.2f, -32f), Polarity.Resonant, 1.5f, 2f, null, Vector3.Right));
+        At(8.5f, () => ElementWorld.ApplyElementAt(new Vector3(42.5f, 2.6f, -34.4f), Polarity.Resonant, 1f, 1f, null));
         _demo.Sort((a, b) => a.at.CompareTo(b.at));
     }
 

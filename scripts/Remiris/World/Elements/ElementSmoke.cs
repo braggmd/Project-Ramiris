@@ -118,6 +118,35 @@ public static class ElementSmoke
         }
     }
 
+    /// <summary>What the other powers do to smoke and steam (OPTION, 12/04): Thrum blows clouds away along its push,
+    /// Draw gathers them into a tight ball at the well (pull the smoke out of a room), frost condenses steam out of the
+    /// air, and Aqua's spray knocks smoke down.</summary>
+    public static int Stir(Vector3 at, Stimulus s, float strength, float radius, Vector3 dir)
+    {
+        int n = 0;
+        float reach = radius + 3f;
+        for (int i = Clouds.Count - 1; i >= 0; i--)
+        {
+            var c = Clouds[i];
+            if (c.At.DistanceTo(at) > reach + c.Radius * 0.5f) continue;
+            switch (s)
+            {
+                case Stimulus.Force when dir.LengthSquared() > 0.01f:
+                    var flat = new Vector3(dir.X, 0f, dir.Z).Normalized();
+                    c.At += flat * 6f * Mathf.Max(0.5f, strength); c.Indoor = false; c.Density *= 0.6f; n++; break;
+                case Stimulus.Pull:
+                    c.At = c.At.Lerp(at + Vector3.Up * 1f, 0.85f); c.Radius = Mathf.Max(0.8f, c.Radius * 0.35f); n++; break;
+                case Stimulus.Cold when c.Steam:
+                    Clouds.RemoveAt(i); n++; continue;
+                case Stimulus.Wet when !c.Steam:
+                    c.Density *= 0.4f; n++; break;
+            }
+        }
+        if (n > 0) Stirs++;
+        return n;
+    }
+    public static int Stirs { get; private set; }
+
     /// <summary>A puff of steam (quenched iron, a doused blaze).</summary>
     public static void SteamPuff(Vector3 at, float amount) => Add(at + Vector3.Up * 0.5f, amount, false, steam: true);
 

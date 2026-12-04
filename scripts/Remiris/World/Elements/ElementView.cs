@@ -349,6 +349,8 @@ public partial class ElementView : Node3D
             }
             if (c.Wet > 0f && c.Now != Surface.Water && c.Now != Surface.Ice)
                 wet.Add((At(p + Vector3.Up * 0.025f), new Color(0.05f, 0.1f, 0.18f, 0.45f)));
+            if (c.Dark > 0f)   // a Shadow's pool of dark: a deep violet-black stain that fades in its last seconds
+                wet.Add((At(p + Vector3.Up * 0.03f), new Color(0.03f, 0.01f, 0.06f, 0.85f * Mathf.Clamp(c.Dark / 2f, 0f, 1f))));
         }
         Fill(_flames, flames); Fill(_steam, steam); Fill(_sparks, sparks); Fill(_wet, wet);
         // smoke and steam clouds (OPTION, 12/04): dark and thickening indoors, grey and thinning outdoors, steam white

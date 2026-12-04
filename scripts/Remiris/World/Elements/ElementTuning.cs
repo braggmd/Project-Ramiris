@@ -90,6 +90,12 @@ public static class ElementTuning
     // ---- drought and dew (OPTION, 12/04)
     public static float DroughtPerDay => G("drought_per_day", 0.12f);   // PROTOTYPE each further day of a dry spell, fuel catches this much faster
     public static float DampCatch => G("damp_catch", 0.85f);          // PROTOTYPE fuel catches at this in a wet spell
+    // ---- all seven powers in the world (OPTION, 12/04)
+    public static float LightSear => G("light_sear", 1.2f);           // PROTOTYPE a Dawnlight this strong (charged) sears black sludge to mud for a while
+    public static float SnuffTemp => G("snuff_temp", 1.0f);           // PROTOTYPE Shadow puts out flames cooler than this (orange); a yellow-white blaze shrugs it off
+    public static float DarkSeconds => G("dark_s", 10f);              // PROTOTYPE a Shadow cast's pool of dark lasts this long (a full charge 1.5x)
+    public static float LampReach => G("lamp_reach", 3f);             // PROTOTYPE Dawnlight relights and Shadow snuffs lamps this far beyond the cast's radius
+    public static float RingReach => G("ring_reach", 18f);            // PROTOTYPE guards this close hear iron rung by Thrum
     public static float DewBurn => G("dew_burn", 1.2f);               // PROTOTYPE heat under this only dries the dew off (a quick Pyre); a charged one lights
     public static float DewSlow => G("dew_slow", 0.5f);               // PROTOTYPE full dew slows fire spread into dewy fuel by this share
     public static float DewBack => G("dew_back", 300f);               // PROTOTYPE seconds before dried-off dew settles again

@@ -143,12 +143,12 @@ public partial class LevelChemistry
 
     public Sensor SensorById(string id) => Sensors.FirstOrDefault(s => s.Id == id);
 
-    static Surface ParseSurface(string s) => Enum.TryParse<Surface>(s, true, out var v) ? v : Surface.Stone;
-    static StructMat ParseMat(string s) => Enum.TryParse<StructMat>(s, true, out var v) ? v : StructMat.Stone;
-    static Stimulus ParseStimulus(string s) => Enum.TryParse<Stimulus>(s, true, out var v) ? v : Stimulus.Shock;
+    internal static Surface ParseSurface(string s) => Enum.TryParse<Surface>(s, true, out var v) ? v : Surface.Stone;
+    internal static StructMat ParseMat(string s) => Enum.TryParse<StructMat>(s, true, out var v) ? v : StructMat.Stone;
+    internal static Stimulus ParseStimulus(string s) => Enum.TryParse<Stimulus>(s, true, out var v) ? v : Stimulus.Shock;
 
     static readonly Dictionary<StructMat, StandardMaterial3D> _mats = new();
-    static StandardMaterial3D BlockMat(StructMat m)
+    internal static StandardMaterial3D BlockMat(StructMat m)
     {
         if (_mats.TryGetValue(m, out var x)) return x;
         var col = m switch

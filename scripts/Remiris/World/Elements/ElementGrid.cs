@@ -24,6 +24,8 @@ public sealed class ElementCell
     public float Hum;
     /// <summary>Grid time its dew was last dried off (dew comes back after ElementTuning.DewBack seconds).</summary>
     public double DewOff = -1e9;
+    /// <summary>Seconds left of a Shadow's pool of dark here (hide in it; Dawnlight clears it).</summary>
+    public float Dark;
     /// <summary>Grid time this cell went to sleep (only its regrow or thaw timer was left, or rain keeps it wet); -1 awake.</summary>
     internal double SleptAt = -1;
     public Vector2 Push; public float PushT;   // a Force that fans this cell's fire one way
@@ -40,7 +42,7 @@ public sealed class ElementCell
     /// <summary>How far Aqua has washed this sludge (1 = clean). Cleaned: it was sludge and runs clear now.</summary>
     public float Clean;
     public bool Cleaned;
-    internal bool Idle => !Burning && Heat <= 0f && Wet <= 0f && Charge <= 0f && Steam <= 0f && IceLeft <= 0f && Regrow <= 0f && PushT <= 0f && Hum <= 0f;
+    internal bool Idle => !Burning && Heat <= 0f && Wet <= 0f && Charge <= 0f && Steam <= 0f && IceLeft <= 0f && Regrow <= 0f && PushT <= 0f && Hum <= 0f && Dark <= 0f;
 }
 
 public enum ElementEventKind { Ignite, BurnOut, Douse, Steam, Freeze, Thaw, Shatter, Electrify, Condense, Regrow, Fan, StructureIgnite, StructureBreak, Detonate, GlyphGlow, Brittle, Overcharge, Cleanse, Fizzle, Ember, Crush, Hum }
@@ -530,7 +532,53 @@ public sealed class ElementGrid
                 break;
 
             case Stimulus.Light:
-                break;   // light changes bodies (dazzle, reveal) and Inheritance glyphs, not the ground
+                // light changes bodies (dazzle, reveal) and Inheritance glyphs; on the ground it clears a Shadow's dark and,
+                // strong enough (a charged cast), sears the Cult's black sludge back to dry mud for a while
+                foreach (var c in cells)
+                {
+                    if (c.Dark > 0f) { c.Dark = 0f; changed++; }
+                    if (c.Now == Surface.Sludge && !c.Burning && strength >= ElementTuning.LightSear)
+                    {
+                        c.Now = Surface.Mud; c.Regrow = ElementTuning.RegrowSeconds; Wake(c); Dirty = true;
+                        Emit(ElementEventKind.Cleanse, c, 1, src); changed++;
+                    }
+                }
+                break;
+
+            case Stimulus.Dark:
+                // Shadow: small, ordinary flames go out (a hot blaze shrugs it off; burning sludge, the Cult's own, always
+                // goes out), and the ground keeps a pool of dark for a while
+                foreach (var c in cells)
+                {
+                    if (c.Burning && (c.Temp < ElementTuning.SnuffTemp || c.Base == Surface.Sludge)) { Extinguish(c, false); changed++; }
+                    c.Dark = Mathf.Max(c.Dark, ElementTuning.DarkSeconds * Mathf.Clamp(strength, 0.6f, 1.5f));
+                    Wake(c); changed++;
+                }
+                break;
+
+            case Stimulus.Pull:
+            {
+                // Draw's well: steam is drawn off, flames lean in toward the well and reach one cell further toward it
+                foreach (var c in In(at, radius + 1.5f))
+                {
+                    if (c.Steam > 0f) { c.Steam = 0f; Wake(c); changed++; }
+                    if (!c.Burning) continue;
+                    var to = new Vector2(at.X - c.Center.X, at.Z - c.Center.Z);
+                    if (to.LengthSquared() < 0.25f) continue;
+                    var flat = to.Normalized();
+                    c.Push = flat; c.PushT = 3f * Mathf.Max(0.5f, strength);
+                    var n = Get(c.X + Mathf.RoundToInt(flat.X), c.Z + Mathf.RoundToInt(flat.Y), c.Level);
+                    if (n != null && Stimuli.Flammable(n.Now) && !n.Burning && !n.IsWet)
+                    {
+                        n.Heat += 0.6f * strength * Stimuli.Catch(n.Now);
+                        Wake(n);
+                        if (n.Heat >= 1f) Ignite(n, src, c);
+                    }
+                    changed++;
+                }
+                if (changed > 0) Reacted?.Invoke(new ElementEvent(ElementEventKind.Fan, at, changed, src));
+                break;
+            }
         }
         return changed;
     }
@@ -605,6 +653,7 @@ public sealed class ElementGrid
             if (c.Wet > 0f && !RainOn(c)) c.Wet = Mathf.Max(0f, c.Wet - h * (c.Outdoors ? DryScale : 1f));
             if (c.Charge > 0f) c.Charge = Mathf.Max(0f, c.Charge - h);
             if (c.Hum > 0f) c.Hum = Mathf.Max(0f, c.Hum - h);
+            if (c.Dark > 0f) c.Dark = Mathf.Max(0f, c.Dark - h);
             if (c.Steam > 0f) c.Steam = Mathf.Max(0f, c.Steam - h * (RainOn(c) ? 2f : 1f));
             if (c.PushT > 0f) c.PushT = Mathf.Max(0f, c.PushT - h);
             if (c.FreshIce > 0f) c.FreshIce = Mathf.Max(0f, c.FreshIce - h);

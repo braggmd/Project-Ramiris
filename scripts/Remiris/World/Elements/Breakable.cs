@@ -173,6 +173,7 @@ public partial class Breakable : Node
     {
         if (Broken) return;
         if (source != null) _lastSource = source;
+        if (ReceiveMore(s, strength, source)) { Refresh(); return; }
         switch (Mat)
         {
             case StructMat.Ancient:
@@ -254,6 +255,39 @@ public partial class Breakable : Node
         }
         Refresh();
     }
+
+    /// <summary>All seven powers (OPTION, 12/04): Dawnlight, Shadow, Draw's pull and Thrum's ring on structures.
+    /// Returns true when the stimulus is fully handled here.</summary>
+    bool ReceiveMore(Stimulus s, float strength, Node source)
+    {
+        switch (s)
+        {
+            case Stimulus.Light:
+                if (Mat == StructMat.Crystal) { AddCharge(0.25f * strength, source); Glow = Mathf.Max(Glow, 3f); }   // light wakes a crystal: it glows and gathers a little charge
+                return Mat != StructMat.Ancient;   // Ancient glyphs glow in the material switch
+            case Stimulus.Dark:
+                if (Burning && (Temp < ElementTuning.SnuffTemp || Mat is StructMat.Cloth or StructMat.Rope)) Extinguish();   // a candle-sized fire goes out; a roaring beam doesn't
+                if (Mat == StructMat.Crystal) { Overcharge = Mathf.Max(0f, Overcharge - 0.5f * strength); Glow = 0f; }       // the dark drinks a crystal's light
+                if (Mat == StructMat.Ancient) ElementWorld.Emit(new ElementEvent(ElementEventKind.Fizzle, Center, 0, source, this, Stimulus.Dark));   // the old glyphs never answer the dark
+                return true;
+            case Stimulus.Pull:
+                // Draw tears down what is already giving: a cracked piece, a rope; anything else feels a tug (Force handles damage)
+                if (strength >= 1f && (Cracked || Mat == StructMat.Rope)) { Damage(Hp + 1f, source); Pulls++; }
+                else if (Mat == StructMat.Metal && Brittle > 0f && strength >= 0.5f) { Damage(Hp + 1f, source); Pulls++; }
+                return true;
+            case Stimulus.Sound:
+                if (Mat == StructMat.Metal && strength >= 0.5f)   // iron rings: guards in earshot come to look (a lure)
+                {
+                    Rings++;
+                    ElementSense.Raise(ElementSense.AlertKind.Ring, Center, ElementTuning.RingReach, source);
+                }
+                if (Mat == StructMat.Crystal && strength >= 0.8f) Overcharge = 0f;   // Thrum detunes a crystal: an overcharge bleeds away safely
+                return false;   // the material switch still shatters brittle and cracked things
+        }
+        return false;
+    }
+    public static int Pulls { get; private set; }
+    public static int Rings { get; private set; }
 
     /// <summary>A weapon or body hit. Heavy = a heavy or charged swing. Returns the damage that landed.</summary>
     public float Strike(float damage, bool heavy, Node source = null)

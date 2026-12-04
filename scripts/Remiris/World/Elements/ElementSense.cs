@@ -22,7 +22,7 @@ public static class ElementSense
     public enum Hazards { None = 0, Fire = 1, LiveWater = 2, LiveMetal = 4, Ice = 8, Steam = 16, Sludge = 32, DeepWater = 64, Wet = 128 }
     public const Hazards Harmful = Hazards.Fire | Hazards.LiveWater | Hazards.LiveMetal | Hazards.Steam;
 
-    public enum AlertKind { FireStarted, Blaze, FireNearProperty, FireOut, PoolLive, FreezeSheet, StructureCollapse, Stampede, Flush, AnimalFire, Strike, Weather, SmokeRoom, StrikeWarning }
+    public enum AlertKind { FireStarted, Blaze, FireNearProperty, FireOut, PoolLive, FreezeSheet, StructureCollapse, Stampede, Flush, AnimalFire, Strike, Weather, SmokeRoom, StrikeWarning, Ring }
     public readonly record struct AlertInfo(AlertKind Kind, Vector3 At, float Size, Node Cause, string Detail = "");
     public static event Action<AlertInfo> Alert;
     public static float AlertGap = 6f;
