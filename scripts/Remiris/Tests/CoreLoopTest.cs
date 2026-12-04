@@ -1425,7 +1425,7 @@ public partial class CoreLoopTest : Node
         await Frames(2);
         Check(inv.LeftHand?.Def.Id == ItemDatabase.StreetCleaver && inv.RightHand == null && inv.EquippedMagazine?.Def.Id == ItemDatabase.CrystalKinetic
               && inv.CountOf(ItemDatabase.EchoVial) == 3 && inv.CountOf(ItemDatabase.FestivalSkewers) == 2 && inv.Cols == 8 && inv.Rows == 6
-              && ItemDatabase.All.Count == 15,
+              && ItemDatabase.All.Count >= 15,   // integration: quests 0018 adds the loot weapons' grid twins after the 15 base defs
             "Story start is Claude's pack: cleaver, kinetic crystal, 3 echo vials, 2 skewers; no Remiris focus; 8x6 grid; 15 defs",
             $"L={inv.LeftHand?.Def.Id} mag={inv.EquippedMagazine?.Def.Id} vials={inv.CountOf(ItemDatabase.EchoVial)} skewers={inv.CountOf(ItemDatabase.FestivalSkewers)}");
         Check(P.Gear.ShownWeaponId == ItemDatabase.StreetCleaver && P.Gear.ShownWeaponClass == WeaponClass.Slash && P.Gear.WeaponMeshCount >= 2

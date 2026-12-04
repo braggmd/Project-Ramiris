@@ -235,6 +235,13 @@
    "layer": "celestial_tone",
    "note": "combat thread 12/03: tier 3 as a runnable fight uses the Celestial's cue"
   },
+  "celestial_sky": {
+   "stinger": "sting_celestial",
+   "motif": "celestial_tone",
+   "step": 6,
+   "layer": "celestial_tone",
+   "note": "integration 12/04: combat 0039's tier 2 sky body uses the Celestial's cue"
+  },
   "hunt_almoner": {
    "stinger": "sting_hunt",
    "motif": "hunt_horns",

@@ -32,14 +32,14 @@ public partial class CoreLoopTest
         // ---- data: every fighting temper has a kit with a perilous move; small game has none; the art sets cover every creature
         bool kits = EnemyAI.Wildlife.Values.All(w => EnemyDefs.Table.ContainsKey(w.Def)
             && (w.Temper == WildTemper.Skittish ? FoeMoves.For(EnemyDefs.Get(w.Def)) == null
-                : w.Def == "wl_deer" || FoeMoves.For(EnemyDefs.Get(w.Def))?.Any(m => m.Peril != Peril.None) == true));
+                : w.Def == "wl_deer" || (FoeMoves.For(EnemyDefs.Get(w.Def)) ?? FaunaKits.Table.GetValueOrDefault(w.Def))?.Any(m => m.Peril != Peril.None) == true));   // integration: the charged fauna (combat 0035) carry their kits in FaunaKits
         var noArt = EnemyAI.Wildlife.Keys.Where(c => Remiris.Combat.CombatAnim.Section("wildlife", EnemyAI.WildArtKeyOf(c)) == null).ToList();
         var errs = new List<string>();
         var th = BossData.Load("hunt_thunderhoof", errs);
         bool thData = errs.Count == 0 && th.Moves.Count == 5 && th.MaxStage == 2 && th.EdgePower == Polarity.Electrostatic && th.Body == "wl_thunderhoof"
                       && Remiris.Combat.CombatAnim.Section("bosses", "hunt_thunderhoof") != null;
         Check(kits && noArt.Count == 0 && thData, "wild Every wild creature maps to a body; fighters have a kit with a perilous move; every creature has its clips; the Thunderhoof hunt loads",
-            $"kits={kits} noArt={string.Join(",", noArt)} errs={string.Join(";", errs)} th={th?.Moves.Count}/{th?.MaxStage}/{th?.EdgePower}/{th?.Body}", "wild");
+            $"kits={kits} noKit={string.Join(",", EnemyAI.Wildlife.Where(kv => !(EnemyDefs.Table.ContainsKey(kv.Value.Def) && (kv.Value.Temper == WildTemper.Skittish ? FoeMoves.For(EnemyDefs.Get(kv.Value.Def)) == null : kv.Value.Def == "wl_deer" || (FoeMoves.For(EnemyDefs.Get(kv.Value.Def)) ?? FaunaKits.Table.GetValueOrDefault(kv.Value.Def))?.Any(m => m.Peril != Peril.None) == true))).Select(kv => kv.Key + ":" + kv.Value.Temper))} noArt={string.Join(",", noArt)} errs={string.Join(";", errs)} th={th?.Moves.Count}/{th?.MaxStage}/{th?.EdgePower}/{th?.Body}", "wild");
 
         // ---- skittish: a rabbit bolts when the player comes near and never fights
         var rab = Wild("rabbit", new Vector3(0f, 0f, -6f));
