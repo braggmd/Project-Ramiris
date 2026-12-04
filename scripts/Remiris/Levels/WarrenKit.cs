@@ -42,6 +42,14 @@ public partial class WarrenKit : RegionKit
     /// <summary>Tests set the clock of the gusts.</summary>
     public void SetGustClock(float t) => _gustT = t;
     public bool Heard { get; private set; }
+    /// <summary>Elements 12/04 (LevelChemistryVerge): fire within a Listener post's hearing gives a sneak away, as being heard does.</summary>
+    public void Alarm()
+    {
+        if (Heard) return;
+        Heard = true;
+        Say("Smoke on the runs. Somewhere above, a drum taps twice, then again.");
+        Talk.Start("rf_sneak_heard");
+    }
     public bool OnRuns { get; private set; }
     public string Route => WorldState.Get("rf.route");
     public string LastReckoning { get; private set; } = "";

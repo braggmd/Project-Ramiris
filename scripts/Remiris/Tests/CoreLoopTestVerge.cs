@@ -1,0 +1,128 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Godot;
+using Remiris.Core;
+using Remiris.Levels;
+using Remiris.Story;
+using Remiris.World;
+
+namespace Remiris.Tests;
+
+/// <summary>v9 world chemistry (OPTION, 12/04): the Verge's raid fires and ember beds, the weather's road hazards and the
+/// Rabbit Folk valley's straw and hay (Levels/LevelChemistryVerge.cs). Tag chem.</summary>
+public partial class CoreLoopTest
+{
+    async Task VergeChemTests()
+    {
+        bool wasRain = Remiris.Field.WeatherHooks.Raining;
+        Remiris.Field.WeatherHooks.Raining = false;
+        string raided0 = WorldState.Get("settle.hollin_farm.state"), burned0 = WorldState.Get("settle.two_wells.state");
+        WorldState.Set("settle.hollin_farm.state", "raided");
+        WorldState.Set("settle.two_wells.state", "burned");
+        WorldState.Set("settle.hollin_farm.doused", "");
+        ElementWorld.Reset();
+        Blockout lv = null, rv = null;
+        try
+        {
+            lv = Blockout.Build(this, "world", new Vector3(-48000f, 0f, -40000f), null, spawnFoes: false);
+            await Frames(4);
+            var lc = lv.Chemistry; var k = (RegionKit)lv.Kit;
+
+            // ---- the raid night: every third house burns; Aqua on them all, and the settlement is written down as doused
+            var fires = lc.RaidFires.GetValueOrDefault("hollin_farm");
+            bool burning = fires is { Count: > 0 } && fires.All(f => f.Burning);
+            foreach (var f in fires ?? new()) ElementWorld.ApplyStimulusAt(f.Center, Stimulus.Wet, 2f, 4f, P);
+            await Frames(75);
+            bool doused = fires != null && fires.All(f => !f.Burning) && WorldState.Get("settle.hollin_farm.doused").Length > 0;
+            Check(burning && doused,
+                "verge chemistry a raided settlement has every third house burning when the region opens, and Aqua on them all writes the settlement down as doused",
+                $"fires={fires?.Count} burning={burning} doused={doused}", "chem");
+
+            // ---- a burned settlement smoulders: in a wind an ember bed sparks the grass downwind; wet ground puts it out
+            var beds = lc.Smoulders.Where(s => s.Settle == "two_wells").ToList();
+            bool ash = beds.Count == 3 && ElementWorld.CellAt(beds[0].At) is { Now: Surface.Ash };
+            var bed = beds.FirstOrDefault();
+            bool spark = false, still = false, wetOut = false;
+            if (bed != null)
+            {
+                ElementWorld.Paint(bed.At + new Vector3(8f, 0f, 0f), new Vector2(10f, 6f), Surface.Grass, true);
+                ElementWorld.Grid.Wind = Vector2.Zero;
+                int s0 = lc.SmoulderSparks;
+                lc.SmoulderStep(500f);
+                still = lc.SmoulderSparks == s0;
+                ElementWorld.Grid.Wind = new Vector2(2f, 0f);
+                lc.SmoulderStep(500f);
+                spark = lc.SmoulderSparks > s0 && ElementWorld.Grid.In(bed.At + new Vector3(8f, 0f, 0f), 6f).Any(c => c.Burning);
+                ElementWorld.ApplyStimulusAt(beds[1].At, Stimulus.Wet, 1.5f, 1.5f, P);
+                lc.SmoulderStep(0.1f);
+                wetOut = beds[1].Out && !beds[2].Out;
+                ElementWorld.Grid.Wind = Vector2.Zero;
+            }
+            Check(ash && still && spark && wetOut,
+                "verge chemistry a burned settlement's frames stand on ash with three ember beds: in still air they hold, in a wind one sparks the grass downwind, and wet ground puts a bed out for good",
+                $"beds={beds.Count} ash={ash} still={still} spark={spark} wet={wetOut}", "chem");
+
+            // ---- road hazards: the weather picks one and puts it in the road ahead
+            var road = k.Roads.First(r => r.Count > 1);
+            var mid = (road[0] + road[1]) * 0.5f;
+            var onRoad = LevelChemistry.RoadAhead(k, mid + new Vector3(3f, 0f, 3f), 60f);
+            LevelChemistry.HazardWeatherOverride = "snow";
+            string snowKind = lc.HazardFor();
+            LevelChemistry.HazardWeatherOverride = null;
+            var spots = new[] { "storm", "rain", "snow", "gale", "dry_wind" };
+            var made = spots.Select((w, i) => (w, kind: lc.RoadHazard(w, road[0] + (road[1] - road[0]).Normalized() * (i * 30f + 10f)), at: lc.LastHazardAt)).ToList();
+            await Frames(2);
+            var tree = lv.FindChild("StruckTree", true, false) as Node3D;
+            bool storm = tree != null && ElementWorld.FindBreakable(tree) is { Burning: true };
+            bool ford = ElementWorld.CellAt(made[1].at) is { Now: Surface.Water };
+            bool ice = ElementWorld.Slippery(made[2].at);
+            bool bough = lv.FindChild("FallenBough", true, false) is Node3D fb && ElementWorld.FindBreakable(fb) != null;
+            bool grass = made[4].kind == "grass_fire" && ElementWorld.Grid.In(made[4].at, 20f).Any(c => c.Burning);
+            Check(onRoad != null && snowKind == "snow" && storm && ford && ice && bough && grass && lc.HazardsRun == 5,
+                "verge chemistry road hazards follow the weather: a storm's struck tree burns by the road, rain floods a ford across it, snow ices a stretch, a gale drops a bough across it, and a dry wind runs a grass fire at it",
+                $"road={onRoad != null} pick={snowKind} storm={storm} ford={ford} ice={ice} bough={bough} grass={grass} run={lc.HazardsRun}", "chem");
+
+            // ---- burn risk: dry brush in a drought wind is ready to go; rain makes it nothing
+            var brushAt = made[0].at + lv.GlobalBasis.X * 5f;
+            ElementWorld.Grid.CatchScale = 1.5f; ElementWorld.Grid.Wind = new Vector2(2f, 0f);
+            float dry = LevelChemistry.BurnRisk(brushAt);
+            ElementWorld.Raining = true;
+            float wet = LevelChemistry.BurnRisk(brushAt);
+            ElementWorld.Raining = false; ElementWorld.Grid.CatchScale = 1f; ElementWorld.Grid.Wind = Vector2.Zero;
+            Check(dry > 0.7f && wet == 0f,
+                "verge chemistry burn risk reads the land: brush in a drought wind is near tinder, the same brush in rain won't burn",
+                $"dry={dry:0.00} rain={wet:0.00}", "chem");
+            lv.QueueFree(); lv = null; ElementWorld.Reset(); await Frames(2);
+
+            // ---- the Rabbit Folk valley: straw-thatched posts, dry grass on the runs, winter hay; fire gives a sneak away
+            rv = Blockout.Build(this, "rabbit_valley", new Vector3(-48000f, 0f, -44000f), null, spawnFoes: false);
+            await Frames(4);
+            var vc = rv.Chemistry; var wk = (WarrenKit)rv.Kit;
+            var railW = wk.FindChild("RunsRailW", true, false) as Node3D; var railE = wk.FindChild("RunsRailE", true, false) as Node3D;
+            var runs = railW != null && railE != null ? (railW.GlobalPosition + railE.GlobalPosition) * 0.5f : Vector3.Zero;
+            bool runsDry = ElementWorld.CellAt(runs with { Y = rv.GlobalPosition.Y + 0.02f }) is { Now: Surface.Brush };
+            bool built = vc.Thatch.Count == wk.Posts.Count && wk.Posts.Count > 0 && vc.Hay.Count == 4 && runsDry;
+            bool quiet = !wk.Heard;
+            vc.Thatch[0].Ignite(P);
+            await Frames(75);
+            bool heard = wk.Heard;
+            vc.Hay[0].Break();
+            bool hay = WorldState.GetInt("rf.hay.burned") == 1;
+            Check(built && quiet && heard && hay,
+                "verge chemistry the Rabbit Folk valley: the Listener posts are straw-thatched, the outer runs carry dry grass, the Warren's winter hay stands by the mouth; a fire by a post gives a sneak away, and burnt hay is written down",
+                $"thatch={vc.Thatch.Count}/{wk.Posts.Count} hay={vc.Hay.Count} runs={runsDry} quiet={quiet} heard={heard} hayLost={hay}", "chem");
+            while (wk.Talk.Running) { wk.Talk.Through(); wk.Step(0.05f); }
+        }
+        finally
+        {
+            LevelChemistry.HazardWeatherOverride = null;
+            if (lv != null && IsInstanceValid(lv)) lv.QueueFree();
+            if (rv != null && IsInstanceValid(rv)) rv.QueueFree();
+            WorldState.Set("settle.hollin_farm.state", raided0); WorldState.Set("settle.two_wells.state", burned0);
+            WorldState.Set("settle.hollin_farm.doused", ""); WorldState.Set("rf.hay.burned", "");
+            ElementWorld.Reset(); Remiris.Field.WeatherHooks.Raining = wasRain;
+            await Frames(2);
+        }
+    }
+}

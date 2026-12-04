@@ -132,6 +132,7 @@ public partial class LevelChemistry
     void WorldTick(RegionKit k, float d)
     {
         WildTick(k, d);
+        VergeTick(k, d);
         if ((_fearT += d) >= 0.5f) { _fearT = 0f; FireFear(k); }
         if (Remiris.Field.WeatherHooks.Thunderstorm && Weather.Active && (_stormT -= d) <= 0f)
         {
