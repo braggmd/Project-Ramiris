@@ -44,6 +44,11 @@ public partial class WorldBatcher : Node3D
     readonly HashSet<Vector2I> _dirtyNear = new();
     readonly HashSet<Vector3I> _dirtyFar = new();
     readonly Dictionary<string, Material> _shared = new();
+    // v10 (12/04): toon kit pieces (Workshop art) share one surface per chunk through a 16-colour toon palette, the slot in
+    // UV2.x (BodyMerge.ToonPalette). The Festival street houses had ~20 kit materials per chunk, so +450 draws. --no-batch-palette.
+    readonly Dictionary<Vector3I, List<BodyMerge.ToonPalette>> _pals = new();
+    public static bool NoPalette => OS.GetCmdlineUserArgs().Contains("--no-batch-palette");
+    int _palPoll;
     int _checkAt;
     Node _root;
 
@@ -267,6 +272,11 @@ void fragment() {
         }
         if (_dirtyNear.Count > 0 || _dirtyFar.Count > 0) Flush();
         if (++_tintFrame % 3 == 0) foreach (var t in _tints.Values) t.Sync();
+        if (_pals.Count > 0 && _tintFrame % 5 == 0)
+        {   // a kit colour that changes (a lamp goes dark) reaches its palette: one chunk's palettes every few frames
+            _palPoll = (_palPoll + 1) % _pals.Count;
+            foreach (var t in System.Linq.Enumerable.ElementAt(_pals.Values, _palPoll)) t.Poll();
+        }
     }
 
     // ------------------------------------------------------------------ building the merged meshes
@@ -283,7 +293,9 @@ void fragment() {
         MeshInstance3D old;
         if ((far ? _far.Remove(cell, out old) : _near.Remove(c2, out old)) && IsInstanceValid(old)) old.QueueFree();
         if (!far) _tints.Remove(c2);
+        _pals.Remove(cell);
         Rebuilds++;
+        List<BodyMerge.ToonPalette> pals = null;
         var groups = new Dictionary<string, (SurfaceTool st, Material mat, bool tint)>();
         Tints tints = null;
         foreach (var s in _srcs)
@@ -296,8 +308,18 @@ void fragment() {
                 for (int i = 0; i < mesh.GetSurfaceCount(); i++)
                 {
                     var (key, mat, tint, colour) = Shared(mats[i]);
-                    int ov = 0;
-                    if (!far && s.Overlay != null)
+                    int ov = 0, pal = -1;
+                    if (s.Overlay == null && !tint && !NoPalette && BodyMerge.ToonPalette.Fits(mats[i]))
+                    {
+                        var sm = (ShaderMaterial)mats[i];
+                        pals ??= new();
+                        int pi = pals.FindIndex(t => t.SlotIndex(sm) >= 0);
+                        if (pi < 0) pi = pals.FindIndex(t => !t.Full);
+                        if (pi < 0) { pals.Add(new BodyMerge.ToonPalette()); pi = pals.Count - 1; }
+                        pal = pals[pi].SlotOf(sm);
+                        key = "toonpal|" + pi; mat = pals[pi].Mat;
+                    }
+                    else if (!far && s.Overlay != null)
                     {   // a Breakable: same material, plus the chunk's tint pass, with the piece's tint slot in UV2.x
                         tints ??= new Tints();
                         ov = tints.Slot(s.Overlay);
@@ -310,10 +332,11 @@ void fragment() {
                         g.st.Begin(Mesh.PrimitiveType.Triangles);
                         groups[key] = g;
                     }
-                    Append(g.st, mesh, i, xf, tint ? colour : (Color?)null, ov);
+                    Append(g.st, mesh, i, xf, tint ? colour : (Color?)null, pal >= 0 ? pal : ov, pal >= 0);
                 }
             }
         }
+        if (pals != null) { foreach (var t in pals) t.Finish(); _pals[cell] = pals; }
         if (groups.Count == 0) return;
         var am = new ArrayMesh();
         foreach (var g in groups.Values)
@@ -335,7 +358,7 @@ void fragment() {
     }
 
     /// <summary>Copies one surface into the tool, moved to world space; a shared tint material gets the colour per vertex.</summary>
-    static void Append(SurfaceTool st, Mesh mesh, int surface, Transform3D xf, Color? colour, int slot = 0)
+    static void Append(SurfaceTool st, Mesh mesh, int surface, Transform3D xf, Color? colour, int slot = 0, bool slotAlways = false)
     {
         var a = mesh.SurfaceGetArrays(surface);
         var v = a[(int)Mesh.ArrayType.Vertex].AsVector3Array();
@@ -352,7 +375,7 @@ void fragment() {
             if (uv != null && i < uv.Length) st.SetUV(uv[i]);
             if (colour is Color c) st.SetColor(col != null && i < col.Length ? col[i] * c : c);
             else if (col != null && i < col.Length) st.SetColor(col[i]);
-            if (slot > 0) st.SetUV2(new Vector2(slot, 0f));
+            if (slot > 0 || slotAlways) st.SetUV2(new Vector2(slot, 0f));
             st.AddVertex(xf * v[i]);
         }
     }

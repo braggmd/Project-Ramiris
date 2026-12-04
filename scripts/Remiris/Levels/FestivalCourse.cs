@@ -273,7 +273,7 @@ public partial class FestivalCourse : Node3D
         BuildBellAlley(geo);
         BuildSpare(geo);
         BuildSpine(geo);
-        BuildStreets(geo);   // v10 art: houses along the escape's streets (FestivalStreets.cs)
+        if (!System.Linq.Enumerable.Contains(OS.GetCmdlineUserArgs(), "--no-festival-houses")) BuildStreets(geo);   // v10 art: houses along the escape's streets (FestivalStreets.cs); --no-festival-houses to compare
         BuildStages(geo);
         BuildEvents(geo);
         DressRooms(geo);   // v10 art: the start rooms, the plaza stalls and the gate room (FestivalRooms.cs)

@@ -101,6 +101,13 @@ public partial class FestivalCourse
 
     void Dress(CsgBox3D box, int seed)
     {
+        // v10 perf (12/04): a house collides as a plain box body, not as CSG. CSG collision is a baked trimesh, and the
+        // fight navmesh (AiNav) has to read CSG back from the GPU; a box shape is cheap for both. The CSG stays for the
+        // greybox look (and is hidden when the kit dresses it).
+        box.UseCollision = false;
+        var body = new StaticBody3D { Name = "Solid" };
+        body.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = box.Size } });
+        box.AddChild(body);
         Houses++;
         HousePieces += ProxyCity.Building(box, "sinter", "copper", 7000 + seed);
     }
