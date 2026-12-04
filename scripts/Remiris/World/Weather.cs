@@ -96,9 +96,10 @@ public static class Weather
             if (!first) Changed?.Invoke(was, s);
         }
         var now = Active ? s.Kind : WeatherKind.Clear;
-        Remiris.Field.WeatherHooks.Raining = Active && Climate.IsWet(now) && s.Intensity > 0.2f;
+        Remiris.Field.WeatherHooks.Raining = Active && s.Wet;
         Remiris.Field.WeatherHooks.Thunderstorm = Active && s.Lightning;
-        if (!Active) { _wetT = 0f; _freezeT = 0f; return; }
+        if (!Active) { _wetT = 0f; _freezeT = 0f; WeatherEvents.Tick(dt, s); return; }
+        WeatherEvents.Tick(dt, s);
         // ice on open water: a blizzard, or a snowy night in cold country
         if (now == WeatherKind.Blizzard || Climate.IsSnow(now) && s.IsNight)
         {
@@ -143,12 +144,12 @@ public static class Weather
     }
 
     /// <summary>Foe speed in the weather where it stands.</summary>
-    public static float FoeSpeed(string defId, Vector3 at) => Active ? Climate.FoeSpeed(defId, StateAt(at)) : 1f;
+    public static float FoeSpeed(string defId, Vector3 at) => Active ? Climate.FoeSpeed(defId, StateAt(at)) * (WeatherEvents.InSurge(at) ? Constants.SurgeSlow : 1f) : 1f;
 
     public static void Reset()
     {
         Forced = null; ForcedZone = null; Active = false; Lead = null; _wetT = 0f; _freezeT = 0f; Soaks = 0; Chills = 0; Freezes = 0; Strikes = 0;
-        _seen = false; _seenZone = ClimateZone.Indoors;
+        _seen = false; _seenZone = ClimateZone.Indoors; WeatherEvents.Reset();
         Remiris.Field.WeatherHooks.Raining = false; Remiris.Field.WeatherHooks.Thunderstorm = false;
     }
 }

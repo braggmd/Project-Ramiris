@@ -309,7 +309,7 @@ public partial class SkyDriver : Node3D
         var wind = ElementWorld.Grid.Wind;
         if (_rain != null)
         {
-            _rain.Emitting = Climate.IsWet(w) && inten > 0.1f;
+            _rain.Emitting = Climate.IsWet(w) && inten > 0.1f && !Climate.DryStorm(w, st.Zone);
             _rain.GlobalPosition = at + Vector3.Up * 9f;
             _rain.Gravity = new Vector3(wind.X * 8f, -30f, wind.Y * 8f);
         }

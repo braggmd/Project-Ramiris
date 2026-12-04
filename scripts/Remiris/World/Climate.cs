@@ -9,6 +9,10 @@ namespace Remiris.World;
 /// has not said where it is on the map.</summary>
 public enum ClimateZone { Heartland, IceRange, Crowns, NorthLakes, Reach, Canopy, AzureCoast, Frostshatter, Indoors }
 
+/// <summary>v9 weather (DRAFT, 12/04): the slow climate cycle. Runs of a few days lean wet or dry (no seasons, no snow in
+/// the city): a wet spell brings more rain and fog everywhere, a dry spell clears skies and dries fuel.</summary>
+public enum Spell { Normal, Wet, Dry }
+
 /// <summary>Everything the world, the AI director and the living world read about the sky at one place and time.
 /// SightMult already includes night (moonlight) outdoors; NoiseMask is the share of footstep noise that rain and wind
 /// hide; Shelter says people and lesser beasts should get under cover (Wardens and Cult foes ignore it).</summary>
@@ -17,6 +21,8 @@ public readonly record struct WeatherState(
     bool Wet, bool Cold, bool Hot, bool Lightning, float SightMult, float NoiseMask, bool Shelter)
 {
     public bool IsNight => Part == DayPart.Night;
+    /// <summary>The slow cycle this day sits in (wet, dry or normal).</summary>
+    public Spell Spell => Climate.SpellAt(Day);
     public bool Indoors => Zone == ClimateZone.Indoors;
     public static WeatherState Inside(DayPart part, float hour, int day) =>
         new(WeatherKind.Clear, ClimateZone.Indoors, 0f, part, hour, day, false, false, false, false, 1f, 0f, false);
@@ -96,11 +102,36 @@ public static class Climate
         return h % 100;
     }
 
+    // ------------------------------------------------------------------ the slow cycle
+    /// <summary>Wet and dry spells on (DRAFT; off = the plain v9 tables).</summary>
+    public static bool SpellsOn = true;
+
+    /// <summary>The spell a day sits in: days come in runs of <see cref="Constants.SpellDays"/>, about 3 in 10 runs wet,
+    /// 1 in 4 dry, the rest normal; the same every time. Day 1's run is always normal (the story's opening days).</summary>
+    public static Spell SpellAt(int day)
+    {
+        if (!SpellsOn) return Spell.Normal;
+        int run = Mathf.Max(0, day - 1) / Mathf.Max(1, Constants.SpellDays);
+        if (run == 0) return Spell.Normal;
+        uint h = (uint)(run * 2654435761u + 99991u);
+        h ^= h >> 15; h *= 0x2c1b3c6d; h ^= h >> 12;
+        uint r = h % 100;
+        return r < 30 ? Spell.Wet : r < 55 ? Spell.Dry : Spell.Normal;
+    }
+
+    /// <summary>The roll after the spell leans it: wet spells push toward the wet end of every table, dry toward clear.</summary>
+    public static uint SpellRoll(uint r, int day) => SpellAt(day) switch
+    {
+        Spell.Wet => (uint)Mathf.Min(99, (int)r + Constants.SpellWetShift),
+        Spell.Dry => (uint)Mathf.Max(0, (int)r - Constants.SpellDryShift),
+        _ => r,
+    };
+
     public static WeatherKind At(ClimateZone zone, int day, float hour)
     {
         if (zone == ClimateZone.Indoors) return WeatherKind.Clear;
         float h = hour + FrontLead(zone);
-        uint r = Roll(day, h);
+        uint r = SpellRoll(Roll(day, h), day);
         bool midday = hour >= 10f && hour < 17f, night = hour < 5f || hour >= 21f, dawn = hour >= 5f && hour < 8f;
         // each table runs dry to wet, so one front is wet everywhere it passes
         var k = zone switch
@@ -146,6 +177,8 @@ public static class Climate
 
     // ------------------------------------------------------------------ what it does
     public static bool IsWet(WeatherKind k) => k is WeatherKind.Rain or WeatherKind.Storm;
+    /// <summary>A storm with no rain: the Reach's dry thunder.</summary>
+    public static bool DryStorm(WeatherKind k, ClimateZone z) => k == WeatherKind.Storm && z == ClimateZone.Reach;
     public static bool IsSnow(WeatherKind k) => k is WeatherKind.Snow or WeatherKind.Blizzard;
     public static bool ColdZone(ClimateZone z) => z is ClimateZone.IceRange or ClimateZone.Frostshatter;
 
@@ -184,9 +217,12 @@ public static class Climate
         var part = CityClock.PartAt(hour);
         if (z == ClimateZone.Indoors) return WeatherState.Inside(part, hour, day);
         float sight = Mathf.Lerp(1f, WeatherSight(k), intensity) * NightSight(part, SkyPath.MoonLight(day, hour));
+        if (k == WeatherKind.Blizzard && intensity >= Constants.WhiteoutIntensity) sight = Mathf.Min(sight, Constants.WhiteoutSight);   // a whiteout
         bool cold = IsSnow(k) || ColdZone(z) && part is DayPart.Night or DayPart.Dawn;
         bool shelter = k is WeatherKind.Storm or WeatherKind.Blizzard && intensity > 0.3f || k == WeatherKind.Heat && intensity > 0.6f;
-        return new WeatherState(k, z, intensity, part, hour, day, IsWet(k) && intensity > 0.2f, cold, k == WeatherKind.Heat,
+        // the Reach's storms are dry thunder over the plains (Thunder's Crown): lightning, wind, no rain
+        bool wet = IsWet(k) && intensity > 0.2f && !DryStorm(k, z);
+        return new WeatherState(k, z, intensity, part, hour, day, wet, cold, k == WeatherKind.Heat,
             k == WeatherKind.Storm && intensity > 0.3f, sight, NoiseMaskOf(k) * intensity, shelter);
     }
 
@@ -209,7 +245,7 @@ public static class Climate
     {
         if (s.Indoors) return 1f;
         if (defId == "binder")
-            return IsWet(s.Kind) || IsSnow(s.Kind) || s.Cold ? Mathf.Lerp(1f, Constants.WeatherBinderSlow, Mathf.Max(s.Intensity, s.Cold ? 1f : 0f)) : 1f;
+            return s.Wet || IsSnow(s.Kind) || s.Cold ? Mathf.Lerp(1f, Constants.WeatherBinderSlow, Mathf.Max(s.Intensity, s.Cold ? 1f : 0f)) : 1f;
         if (defId == "thrall" && s.Kind == WeatherKind.Blizzard) return Mathf.Lerp(1f, Constants.WeatherThrallBlizzardSlow, s.Intensity);
         return 1f;
     }

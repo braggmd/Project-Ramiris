@@ -34,6 +34,7 @@ public partial class CoreLoopTest
 
             // ---- the city keeps the v9 table exactly (quests and saves depend on it)
             bool same = true;
+            Climate.SpellsOn = false;   // the plain v9 table (wet and dry spells lean it; checked below)
             for (int d = 1; d <= 30 && same; d++)
                 for (int b = 0; b < 6; b++)
                 {
@@ -41,7 +42,16 @@ public partial class CoreLoopTest
                     var old = r < 55 ? WeatherKind.Clear : r < 78 ? WeatherKind.Rain : r < 91 ? WeatherKind.Fog : WeatherKind.Storm;
                     if (Weather.At(d, b * 4f + 1f) != old) { same = false; break; }
                 }
-            Check(same, "Weather: Lucendra's weather is the same table as before (30 days)", "", T);
+            Climate.SpellsOn = true;
+            Check(same, "Weather: Lucendra's weather is the same table as before (30 days, spells off)", "", T);
+            // ---- wet and dry spells: runs of days lean the tables; the opening days are plain
+            var spells = Enumerable.Range(1, 400).Select(Climate.SpellAt).ToList();
+            int WetBlocks(Spell sp) => Enumerable.Range(1, 400).Where(d => Climate.SpellAt(d) == sp).SelectMany(d => Enumerable.Range(0, 6).Select(b => Climate.At(ClimateZone.Heartland, d, b * 4f + 1f))).Count(k => k != WeatherKind.Clear);
+            int Days(Spell sp) => spells.Count(x => x == sp);
+            float wetShare = WetBlocks(Spell.Wet) / (6f * Days(Spell.Wet)), dryShare = WetBlocks(Spell.Dry) / (6f * Days(Spell.Dry));
+            bool spellOk = Days(Spell.Wet) > 40 && Days(Spell.Dry) > 40 && Enumerable.Range(1, Constants.SpellDays).All(d => Climate.SpellAt(d) == Spell.Normal)
+                && wetShare > dryShare + 0.3f && Climate.SpellAt(57) == Climate.SpellAt(57);
+            Check(spellOk, "Weather: wet and dry spells run a few days each and lean the weather (the opening days are plain)", $"wet {Days(Spell.Wet)} days, {wetShare:P0} cloudy; dry {Days(Spell.Dry)} days, {dryShare:P0}", T);
 
             // ---- regional mixes over 60 days
             System.Collections.Generic.List<(WeatherKind k, float hour)> Mix(ClimateZone z) =>
@@ -189,12 +199,88 @@ public partial class CoreLoopTest
             Check(dusk.energy > 0.25f && dusk.sun.R > dusk.sun.B, "Sky: at 19:00 the light is the warm dusk signature", $"{dusk.sun} x{dusk.energy:0.00}", T);
             Check(moons, "Sky: at night both moons show and the light comes from above (the false moon in the south)", moonInfo, T);
             Check(snowing && raining && flash, "Sky: snow falls in snow, rain in a storm, and lightning flashes the sky", "", T);
+            await WeatherEventChecks(T);
         }
         finally
         {
+            Climate.SpellsOn = true;
             Weather.Reset(); CityClock.Reset(); CityClock.StartOverride = keepStart;
             ElementWorld.AutoStep = keepAuto; ElementWorld.Reset();
             P.Temperature?.Set(Constants.BodyTempNeutral);
+        }
+    }
+
+    async Task WeatherEventChecks(string T)
+    {
+        // the Reach's dry thunder and the whiteout
+        var dry = Climate.State(WeatherKind.Storm, ClimateZone.Reach, 1f, 1, 14f);
+        var white = Climate.State(WeatherKind.Blizzard, ClimateZone.IceRange, 1f, 1, 14f);
+        Check(!dry.Wet && dry.Lightning && Climate.State(WeatherKind.Storm, ClimateZone.Heartland, 1f, 1, 14f).Wet && white.SightMult <= Constants.WhiteoutSight + 0.001f,
+            "Weather: the Reach's storms are dry thunder; a full blizzard is a whiteout", $"whiteout sight {white.SightMult:0.00}", T);
+
+        Weather.Reset(); ElementWorld.Reset(); Climate.MapNode = null;
+        WxAt(3, 23f);
+        Weather.Active = true; Weather.Lead = P;
+        var started = new System.Collections.Generic.List<WeatherEvent>(); var ended = new System.Collections.Generic.List<WeatherEvent>();
+        System.Action<WeatherEvent> onS = started.Add, onE = ended.Add;
+        WeatherEvents.Started += onS; WeatherEvents.Ended += onE;
+        var root = new Node3D { Name = "WeatherEventsTest" };
+        AddChild(root);
+        try
+        {
+            await Place(new Vector3(-40f, 0.05f, 60f), 0f, 4);
+            var p = P.GlobalPosition;
+            // fog ambush at night in the north lakes, then a whiteout in the ice range (the ambush ends)
+            Weather.ForcedZone = ClimateZone.NorthLakes; Weather.Forced = WeatherKind.Fog; Weather.Tick(0.6f);
+            bool fog = WeatherEvents.Find(WeatherEventKind.FogAmbush) is { } fe && fe.Zone == ClimateZone.NorthLakes && started.Count == 1;
+            Weather.ForcedZone = ClimateZone.IceRange; Weather.Forced = WeatherKind.Blizzard; Weather.Tick(0.6f);
+            bool whiteout = WeatherEvents.Find(WeatherEventKind.Whiteout) != null && WeatherEvents.Find(WeatherEventKind.FogAmbush) == null && ended.Any(e => e.Kind == WeatherEventKind.FogAmbush);
+            Check(fog && whiteout, "Weather events: a night fog ambush starts and ends; a whiteout follows in the ice range", string.Join(", ", started.Select(e => e.Id)), T);
+
+            // storm surge on the coast: soaks, douses and slows foes in the shore band
+            var foe = EnemyAI.Spawn(_main, "cultist", p + new Vector3(0f, 0.02f, 6f), 0f);
+            await Frames(3);
+            foe.Freeze_(true);
+            Weather.ForcedZone = ClimateZone.AzureCoast; Weather.Forced = WeatherKind.Storm; Weather.Tick(0.6f); Weather.Tick(1.1f);
+            bool surge = WeatherEvents.Find(WeatherEventKind.StormSurge) != null && WeatherEvents.InSurge(foe.GlobalPosition) && foe.Host.Has(StatusIds.Wet)
+                && Weather.FoeSpeed("cultist", foe.GlobalPosition) < 1f;
+            foe.QueueFree();
+            Check(surge, "Weather events: a coast storm surge soaks and slows foes on the shore", $"foe speed x{Weather.FoeSpeed("cultist", p):0.00}", T);
+
+            // the Reach: dry lightning and a heat-wave brushfire light the grass round the player
+            ElementWorld.Paint(p + new Vector3(0f, 0f, 25f), new Vector2(30f, 12f), Surface.Grass, outdoors: true);
+            Weather.ForcedZone = ClimateZone.Reach; Weather.Forced = WeatherKind.Storm; Weather.Tick(0.6f);
+            int strikes = Weather.Strikes;
+            Weather.Tick(30f);
+            for (int i = 0; i < 10; i++) ElementWorld.Step(0.1f);
+            bool dryFire = WeatherEvents.Find(WeatherEventKind.DryLightning) != null && Weather.Strikes > strikes && !Remiris.Field.WeatherHooks.Raining && ElementWorld.Grid.BurningCount > 0;
+            ElementWorld.Reset();
+            ElementWorld.Paint(p + new Vector3(0f, 0f, 25f), new Vector2(30f, 12f), Surface.Grass, outdoors: true);
+            WxAt(3, 13f);
+            Weather.Forced = WeatherKind.Heat; Weather.Tick(0.6f); Weather.Tick(80f);
+            for (int i = 0; i < 10; i++) ElementWorld.Step(0.1f);
+            bool heatFire = WeatherEvents.Find(WeatherEventKind.Brushfire) != null && ElementWorld.Grid.BurningCount > 0;
+            Check(dryFire && heatFire, "Weather events: the Reach's dry lightning and heat waves start grass fires near the player", $"fires {WeatherEvents.Fires}", T);
+
+            // an ice bridge: a blizzard freezes the Crowns pond (map placed at the world origin here)
+            ElementWorld.Reset();
+            Climate.MapNode = root;
+            var pond = WeatherEvents.Ponds.First(q => q.Id == "crowns_pond");
+            var pondAt = new Vector3(pond.Map.X, p.Y, pond.Map.Y);
+            ElementWorld.Paint(pondAt, new Vector2(20f, 20f), Surface.Water, outdoors: true);
+            Weather.ForcedZone = null; Weather.Forced = WeatherKind.Blizzard; int bridges = WeatherEvents.Bridges;
+            Weather.Tick(0.6f);
+            bool bridge = WeatherEvents.Active.Any(e => e.Kind == WeatherEventKind.IceBridge && e.Id.StartsWith("ice_crowns_pond")) && WeatherEvents.Bridges > bridges
+                && ElementWorld.Grid.At(pondAt) is { Now: Surface.Ice };
+            Weather.Active = false; Weather.Tick(0.1f);
+            bool allEnded = WeatherEvents.Active.Count == 0 && ended.Count >= started.Count;
+            Check(bridge && allEnded, "Weather events: a blizzard freezes a cold pond into an ice bridge; every event ends when weather stops", $"started {started.Count} ended {ended.Count}", T);
+        }
+        finally
+        {
+            WeatherEvents.Started -= onS; WeatherEvents.Ended -= onE;
+            Climate.MapNode = null; root.QueueFree();
+            Weather.Reset(); ElementWorld.Reset();
         }
     }
 }

@@ -1010,6 +1010,17 @@ public static class Constants
     public const float WeatherFreezeReach = 40f;       // PROTOTYPE [GUESS]. Metres of open water round each player it ices.
     public const float WeatherFreezeSeconds = 45f;     // PROTOTYPE [GUESS]. How long that ice lasts before the grid thaws it (cold makes it longer).
     public const float WeatherStormFlashEvery = 14f;   // PROTOTYPE [GUESS]. Seconds between distant sheet lightning in a storm (look only).
+    public const int SpellDays = 4;                    // PROTOTYPE [GUESS]. Wet and dry spells come in runs of this many city days.
+    public const int SpellWetShift = 18;               // PROTOTYPE [GUESS]. A wet spell leans every weather roll this far toward wet (of 100).
+    public const int SpellDryShift = 25;               // PROTOTYPE [GUESS]. A dry spell leans it this far toward clear.
+    public const float SpellDryCatch = 1.25f;          // PROTOTYPE [GUESS]. Fuel catches this much faster in a dry spell.
+    public const float WhiteoutIntensity = 0.9f;       // PROTOTYPE [GUESS]. A blizzard this strong is a whiteout.
+    public const float WhiteoutSight = 0.25f;          // PROTOTYPE [GUESS]. Foes' sight share in a whiteout.
+    public const float SurgeSlow = 0.75f;              // PROTOTYPE [GUESS]. Foes wade the storm surge at this speed.
+    public const float SurgeBand = 70f;                // PROTOTYPE [GUESS]. Metres inland of the coast line the surge floods.
+    public const float DryLightningEvery = 18f;        // PROTOTYPE [GUESS]. Seconds between dry-lightning strikes on brush near a player.
+    public const float BrushfireEvery = 45f;           // PROTOTYPE [GUESS]. Seconds between heat-wave brushfires near a player.
+    public const float IceBridgeSeconds = 240f;        // PROTOTYPE [GUESS]. How long an ice bridge's ice holds without fresh cold.
     public const float WeatherBodyRate = 0.05f;        // PROTOTYPE [GUESS]. deg/s the open air pulls body temperature in snow, heat or cold country.
     public const float WeatherBlizzardBodyRate = 0.15f;// PROTOTYPE [GUESS]. deg/s in a blizzard (a fire or the heat aura is the answer).
     public const float WoundMotePerDamage = 8f;        // PROTOTYPE [GUESS]. One mote of light (or black drop) per this much damage.

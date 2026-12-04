@@ -374,6 +374,7 @@ public static class ElementWorld
         if (!Weather.Active) { Grid.CatchScale = Grid.DryScale = Grid.IceScale = 1f; Grid.Wind = Vector2.Zero; Grid.ColdEverywhere = false; return; }
         var now = Weather.Now; float k = Weather.Intensity;
         (Grid.CatchScale, Grid.DryScale, Grid.IceScale) = ClimateFor(CityClock.Part, now, k);
+        if (Remiris.World.Climate.SpellAt(CityClock.Day) == Spell.Dry) Grid.CatchScale *= Constants.SpellDryCatch;   // v9 weather: a dry spell's tinder
         Grid.Wind = WindAt(CityClock.Day, CityClock.Hour, now) * (now == WeatherKind.Clear ? 1f : Mathf.Lerp(0.5f, 1f, k));
         Grid.ColdEverywhere = Remiris.World.Climate.IsSnow(now) && k > 0.2f;   // v9 weather: snow makes every outdoor cell cold country
     }
