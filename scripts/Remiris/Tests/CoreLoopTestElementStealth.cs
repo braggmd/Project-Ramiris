@@ -65,7 +65,7 @@ public partial class CoreLoopTest
             bool back = !ElementWorld.InDark(P.GlobalPosition) && See();
             Check(pooled && hid && back,
                 "element stealth a Shadow's pool of dark on the ground hides the player like a Shroud; Dawnlight clears it and they are seen again",
-                $"paused={StealthWorld.Paused} light={Perception.LightLevelAt?.Method.DeclaringType?.Name} pooled={pooled} hid={hid} back={back} blocked={eye.Sense.Blocked} cell={ElementWorld.CellAt(P.GlobalPosition)?.Now} feet={P.GlobalPosition}", "chem");
+                $"paused={StealthWorld.Paused} pooled={pooled} hid={hid} back={back} blocked={eye.Sense.Blocked}", "chem");
 
             // ---- at night a burning house lights its yard and a lit field lamp its pool; doused, both go dark
             WorldState.Set("clock.minutes", (CityClock.Day - 1) * 1440 + 23 * 60);
@@ -99,7 +99,7 @@ public partial class CoreLoopTest
             float lampOut = StealthWorld.WorldSight(null, lampAt + new Vector3(0f, 0f, 0.01f), null);
             Check(Mathf.IsEqualApprox(dark, 1f) && burning > 1.1f && Mathf.IsEqualApprox(doused, 1f) && lampLit > 1.1f && lamp.Doused && Mathf.IsEqualApprox(lampOut, 1f),
                 "element stealth at night a burning house lights its yard and a lit lamp its pool (seen as by day); Aqua on the fire or Shadow on the lamp puts the player back in the dark",
-                $"dark={dark:0.00} burning={burning:0.00} doused={doused:0.00} lamp={lampLit:0.00} out={lampOut:0.00} houseBurning={house.Burning} lampDoused={lamp.Doused} lampIn={lamp.IsInsideTree()} lamps={BreakableLamp.All.Count}", "chem");
+                $"dark={dark:0.00} burning={burning:0.00} doused={doused:0.00} lamp={lampLit:0.00} out={lampOut:0.00} houseBurning={house.Burning}", "chem");
             Weather.Active = false; Weather.Forced = forcedWas;
             WorldState.Set("clock.minutes", clockWas);
 

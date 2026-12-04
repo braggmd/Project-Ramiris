@@ -14,18 +14,17 @@ namespace Remiris.World;
 public static class ElementPalette
 {
     public const float MinDelta = 10f;
-    public static readonly Color VoltQuickBase = new("#6FE0FF"), VoltChargedBase = new("#8FF4FF"), VoltChargedRedGreen = new("#FFFFFF");
+    public static readonly Color VoltQuickBase = new("#6FE0FF"), VoltChargedBase = new("#8FF4FF"), VoltChargedFiltered = new("#FFFFFF");
     public static readonly Color Hum = new(0.75f, 0.55f, 1f);
-    /// <summary>The colour set in force (0 off, 1 protanopia, 2 deuteranopia, 3 tritanopia). Tests may pin it.</summary>
-    public static int? ModeOverride;
-    public static int Mode => ModeOverride ?? AccessOptions.ColourMode;
+    /// <summary>The colour set in force (0 off, 1 protanopia, 2 deuteranopia, 3 tritanopia).</summary>
+    public static int Mode => AccessOptions.ColourMode;
     public static Color VoltQuick => VoltQuickBase;
     /// <summary>Ground cover: dry brush burns faster than grass, so the two must read apart. Under a red-green filter the
     /// authored straw and green collapse (delta E 7), so brush turns a paler straw there.</summary>
     public static readonly Color GrassBase = new(0.36f, 0.58f, 0.24f), BrushBase = new(0.72f, 0.6f, 0.32f), BrushRedGreen = new(0.86f, 0.76f, 0.46f);
     public static Color Grass => GrassBase;
     public static Color Brush => Mode is 1 or 2 ? BrushRedGreen : BrushBase;
-    public static Color VoltCharged => Mode is 1 or 2 or 3 ? VoltChargedRedGreen : VoltChargedBase;   // cyan reads as ice (red-green) or as the quick arc (blue-yellow)
+    public static Color VoltCharged => Mode is 1 or 2 or 3 ? VoltChargedFiltered : VoltChargedBase;   // cyan reads as ice (red-green) or as the quick arc (blue-yellow)
 
     static bool _hooked;
     /// <summary>When the colour filter changes, the ground redraws in the new colours (ElementView reads Grass and Brush).</summary>
@@ -113,51 +112,18 @@ public static class ElementPalette
     /// <summary>Every pair under every set, worst first: (set, pair, delta E). The set in force is used to build each pair.</summary>
     public static List<(int Mode, string Name, float Delta)> Audit()
     {
-        var keep = ModeOverride; int keepAccess = AccessOptions.ColourMode; var list = new List<(int, string, float)>();
+        int keep = AccessOptions.ColourMode; var list = new List<(int, string, float)>();
         try
         {
             for (int m = 0; m < 4; m++)
             {
-                ModeOverride = m; AccessOptions.ColourMode = m;   // foe marks read the setting itself
+                AccessOptions.ColourMode = m;
                 foreach (var (n, a, b) in Pairs()) list.Add((m, n, Delta(a, b, m)));
                 foreach (var (n, a, b) in PowerPairs()) list.Add((m, n, Delta(a, b, m)));
             }
         }
-        finally { ModeOverride = keep; AccessOptions.ColourMode = keepAccess; }
+        finally { AccessOptions.ColourMode = keep; }
         list.Sort((x, y) => x.Item3.CompareTo(y.Item3));
         return list;
     }
-}
-
-/// <summary>Readability pass (12/04): what shows and sounds each world reaction. Every ElementEventKind has a sound
-/// (ElementAudio.Ids) and a visual: a one-shot effect (VfxDirector) or a state the world draws (ElementView, Breakable).</summary>
-public static class ElementReadability
-{
-    public static readonly Dictionary<ElementEventKind, string> Visual = new()
-    {
-        [ElementEventKind.Ignite] = "state: flames (ElementView)", [ElementEventKind.BurnOut] = "state: ash ground (ElementView)",
-        [ElementEventKind.Douse] = "state: wet ground darkens, flames gone (ElementView)", [ElementEventKind.Steam] = "state: steam quads (ElementView); fx_steam on a body",
-        [ElementEventKind.Freeze] = "state: ice sheet (ElementView)", [ElementEventKind.Thaw] = "state: ice gone, wet (ElementView)",
-        [ElementEventKind.Shatter] = "fx_ice_shatter", [ElementEventKind.Electrify] = "state: arcs on live cells (ElementView); fx_volt_arc on a body",
-        [ElementEventKind.Condense] = "state: wet ground (ElementView)", [ElementEventKind.Regrow] = "state: grass returns (ElementView)",
-        [ElementEventKind.Fan] = "state: flames spread (ElementView)", [ElementEventKind.StructureIgnite] = "state: burn tint and flames (Breakable, ElementView)",
-        [ElementEventKind.StructureBreak] = "ds_* stage by material", [ElementEventKind.Detonate] = "fx_crystal_blow + fx_ice_shatter",
-        [ElementEventKind.GlyphGlow] = "state: glyph glow (Breakable)", [ElementEventKind.Brittle] = "state: brittle tint (Breakable)",
-        [ElementEventKind.Overcharge] = "state: overcharge glow (Breakable)", [ElementEventKind.Cleanse] = "state: sludge to mud (ElementView)",
-        [ElementEventKind.Fizzle] = "small puff by power (FizzleFx)", [ElementEventKind.Ember] = "fx_embers",
-        [ElementEventKind.Crush] = "ds_stone_break", [ElementEventKind.Hum] = "fx_volt_arc in violet + violet cell sparks",
-    };
-
-    /// <summary>A Fizzle shows and sounds only when a body cast it (a player, a companion, a foe). The world's own steady
-    /// stimuli (a labyrinth lamp warming its hook, a fire pot) fizzle every tick and must stay quiet.</summary>
-    public static bool Shows(ElementEvent e) => e.Kind != ElementEventKind.Fizzle
-        || e.Source is CharacterBody3D || e.Source != null && Remiris.Systems.GrammarNotebook.ByPlayer(e.Source);
-
-    /// <summary>The small puff a power leaves where it did nothing.</summary>
-    public static string FizzleFx(Stimulus? s) => s switch
-    {
-        Stimulus.Heat => "fx_smoke_fire", Stimulus.Cold => "fx_frost_rim", Stimulus.Wet => "fx_steam", Stimulus.Shock => "fx_volt_arc",
-        Stimulus.Light => "fx_dawn_mote", Stimulus.Pull => "fx_draw_pull", Stimulus.Dark => "fx_ash_fall", Stimulus.Force or Stimulus.Sound => "fx_thrum_ring",
-        _ => "fx_smoke_fire",
-    };
 }
