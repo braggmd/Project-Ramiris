@@ -259,7 +259,7 @@ public static class WorldContent
         int paid = WorldState.GetInt("work.paid." + d);
         int pay = PayFor(n, r, Act, paid);
         if (pay < 0 && !Purse.Pay(-pay, "work." + n.Template)) return -1;   // "cover the debt": the player pays, or cannot pick it
-        if (pay > 0) { Purse.Earn(pay, "work." + n.Template); WorldState.Set("work.paid." + d, paid + 1); }
+        if (pay > 0) { Purse.Earn(pay, "work." + n.Template); WorldState.Set("work.paid." + d, paid + 1); StoryFlags.Set(Bounties.FirstPaidFlag); }   // 12/04: any paid notice ends the board quest
         ApplyDeed(r.Deed, "work." + n.Id);
         foreach (var (who, by) in r.Standing)
         {

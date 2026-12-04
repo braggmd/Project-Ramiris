@@ -239,6 +239,7 @@ public partial class CoreLoopTest
         await MenusV9Tests();
         await LooseEndsTests(origin);
         await FrontEndTests(origin);
+        await BountyTests(origin);
         await WorldLifeTests(origin);
         await ValleyTests(origin);
         await FestivalStageTests(origin);
@@ -430,6 +431,61 @@ public partial class CoreLoopTest
         Check(actions && shared.Contains("Map") && free.Count == 0,
             "front end: Map and Journal are remappable actions, Spare and Finish are on the remap list, and binding a key another action uses says so",
             $"actions={actions} shared=[{string.Join(",", shared)}] free={free.Count}", "levels");
+    }
+
+    async Task BountyTests(Vector3 origin)
+    {
+        // ---- 12/04 work board: bounties post at dawn, a taken one stages at its site, the fight's win pays at a board
+        var errs = Bounties.Validate();
+        Bounties.Install();
+        var flags0 = StoryFlags.All.ToList(); string act0 = QuestLog.Act; int m0 = Purse.Marks;
+        var stage0 = Bounties.Stage; var seeder0 = Bounties.Seeder;
+        QuestLog.Act = "3";
+        StoryFlags.ClearPrefix(WorldState.ValuePrefix + "bounty."); StoryFlags.Clear(Bounties.FirstPaidFlag);
+        Bounties.Seeder = day => new[] { ("verdant_veil", "binder_nest", "the director saw a swarm") };
+        Bounties.Dawn(200);
+        bool posted = Bounties.Regions().Count(r => Bounties.BoardIds(r).Count > 0) >= 4 && Bounties.BoardIds("verdant_veil").Contains("binder_nest")
+                      && Bounties.Show("binder_nest.verdant_veil") is { Seeded: true } seeded && seeded.Text.Contains("swarm");
+        string id = "hulk_empty.verdant_veil";
+        if (!Bounties.BoardIds("verdant_veil").Contains("hulk_empty")) Bounties.Seed("verdant_veil", "hulk_empty", "", 200);
+        // the board page takes it
+        var page = new Remiris.UI.WorkBoardPage(); AddChild(page); await Frames(1);
+        page.Open(null, "city"); await Frames(1);
+        bool listed = page.Rows.Any(r => r.Kind == "take" && r.Id == id);
+        bool took = page.Act("take", id) && Bounties.StateOf(id) == "taken" && Encounters.Get(Bounties.EncounterOf(id)) != null;
+        page.Close();
+        // the world stages it near the site
+        var staged = new List<string>();
+        Bounties.Stage = (root, enc, at, pl) => { staged.Add(enc); return null; };
+        var lv = Blockout.Build(this, "world", origin, null, spawnFoes: false);
+        await Frames(3);
+        var k = (RegionKit)lv.Kit;
+        var (sx, sz, sname) = Bounties.SiteOf(id);
+        k.Feet = lv.ToGlobal(new Vector3(sx + 20, 0, sz)); k.Step(0.6f); k.Step(0.6f);
+        bool stagedOnce = staged.Count(e => e == Bounties.EncounterOf(id)) == 1;
+        k.Feet = null; lv.QueueFree(); await Frames(2);
+        Bounties.Stage = null;
+        // the plain stage: spawn, fall, report won; then collect at the board
+        var bs = BountyStage.Run(this, Bounties.EncounterOf(id), origin + new Vector3(0, 1, 40), null);
+        await Frames(2);
+        bool spawned = bs != null && bs.Live.Count >= 2;
+        for (int i = 0; i < 4 && bs != null && IsInstanceValid(bs) && !bs.Ended; i++) { bs.KillAll(); await Frames(3); }
+        bool won = Bounties.StateOf(id) == "done";
+        int pay = Bounties.PayFor(id);
+        page.Open(null, "verdant_veil"); await Frames(1);
+        int before = Purse.Marks;
+        bool collected = page.Rows.Any(r => r.Kind == "collect" && r.Id == id) && page.Act("collect", id) && Purse.Marks == before + pay
+                         && StoryFlags.Has(Bounties.FirstPaidFlag) && !Bounties.BoardIds("verdant_veil").Contains("hulk_empty");
+        page.Close(); page.QueueFree();
+        foreach (var n in GetChildren().OfType<Remiris.AI.EnemyAI>().ToList()) n.QueueFree();
+        // Holm's "I'll take the rats" takes the canal rats
+        QuestLog.Act = "1"; StoryFlags.Set(Bounties.FirstTakenFlag);
+        bool rats = Bounties.StateOf("canal_rats.city") == "taken";
+        Bounties.Stage = stage0; Bounties.Seeder = seeder0; QuestLog.Act = act0;
+        StoryFlags.Load(flags0); Encounters.Load(new List<string>());
+        Check(errs.Count == 0 && posted && listed && took && stagedOnce && spawned && won && collected && rats,
+            "work board: bounties go up at dawn in every region (the director's seed is marked urgent with its reason), the Guard post lists them all, a taken one stages once near its site, the fight's win makes it collectable and the board pays it (work.first_paid), and Holm's first notice takes the canal rats",
+            $"errs=[{string.Join("; ", errs)}] posted={posted} listed={listed} took={took} staged={stagedOnce} ({sname}) spawned={spawned} won={won} collected={collected} ({pay}) rats={rats}", "levels");
     }
 
     async Task MenusV9Tests()

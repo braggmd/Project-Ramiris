@@ -15,7 +15,9 @@ public partial class PauseMenu : CanvasLayer
     public int DesktopQuits { get; private set; }
     public SaveSlotsScreen Slots { get; private set; }
     public SkillsPage SkillsUi { get; private set; }
-    public Button SkillsButton, TestGrounds, NotebookButton, MapButton;
+    public Button SkillsButton, TestGrounds, NotebookButton, MapButton, BoardButton;
+    /// <summary>12/04: the work board (bounties), offered at a board (the Guard post by the Ring or a lit waystone).</summary>
+    public WorkBoardPage BoardUi { get; private set; }
     public MapPage MapUi { get; private set; }
     public FieldBookPage NotebookUi { get; private set; }
     public Label TipLine { get; private set; }
@@ -48,6 +50,7 @@ public partial class PauseMenu : CanvasLayer
         SkillsButton = Add("SKILLS", () => SkillsUi?.Open());   // v6 skills / attributes page
         NotebookButton = Add("NOTEBOOK", () => NotebookUi?.Open());   // v9: Field Grammar, Foe Codex, People
         MapButton = Add("MAP", () => MapUi?.Open());   // v9 world map thread 12/04: the drawn map and travel (M opens it)
+        BoardButton = Add("WORK BOARD", OpenBoard);   // 12/04: bounties, at a board only
         TestGrounds = Add("TEST GROUNDS", () => { _root.Visible = false; GetTree().Paused = false; SceneSwitcher.GoTestGrounds(GetTree()); });   // v6.2.1 (Oriid t97u)
         Settings = Add("SETTINGS", () => SettingsUi?.Open());
         QuitToTitle = Add("QUIT SESSION", () => OpenQuit());
@@ -90,6 +93,8 @@ public partial class PauseMenu : CanvasLayer
         MapUi.Back += () => { if (IsOpen) MapButton.GrabFocus(); };
         MapUi.Traveled += Close;
         _root.AddChild(MapUi);
+        BoardUi = new WorkBoardPage { Name = "WorkBoard" };
+        AddChild(BoardUi);
         var args = OS.GetCmdlineUserArgs();
         if (System.Array.IndexOf(args, "--open-map") >= 0)   // dev and shots: open the map once the world level has hooked it
             GetTree().CreateTimer(1.5, true, false, true).Timeout += () =>
@@ -121,17 +126,26 @@ public partial class PauseMenu : CanvasLayer
         Resume.GrabFocus();
     }
 
+    /// <summary>Close the pause and pin the board up (the board holds the player while it is open).</summary>
+    public void OpenBoard()
+    {
+        Close();
+        BoardUi?.Open(GetParent() as Remiris.Player.PlayerController);
+    }
+
     public void RefreshButtons()
     {
         var pd = PrologueDirector.Instance;
-        var why = SaveRules.Why(pd);
+        bool prologue = pd != null && IsInstanceValid(pd) && pd.Active;
+        var why = !prologue && SaveSystem.InWorld ? SaveSystem.WorldRefusal?.Invoke() ?? "" : SaveRules.Why(pd);   // 12/04: the open world saves too
+        if (BoardButton != null) BoardButton.Visible = Remiris.Systems.Bounties.AtBoard?.Invoke() == true;
         SaveGame.Disabled = why != SaveRules.Ok;
         _saveWhy.Text = why;
         _saveWhy.Visible = why != "";
         LoadGame.Disabled = !SaveSystem.AnyExists;
         var last = SaveSystem.Read(SaveSystem.Checkpoint);
         string ago = last == null ? "no checkpoint yet" : $"last checkpoint {Mathf.Max(0, (int)((System.DateTimeOffset.UtcNow.ToUnixTimeSeconds() - last.SavedUnix) / 60))} min ago";
-        _foot.Text = pd != null && IsInstanceValid(pd) && pd.Active ? $"{pd.LocationLine}  ·  {ago}" : $"Core-loop test  ·  {ago}";
+        _foot.Text = prologue ? $"{pd.LocationLine}  ·  {ago}" : Remiris.Levels.WorldSaves.Instance is { } wsv ? $"{wsv.LocationLine()}  ·  {ago}" : $"Core-loop test  ·  {ago}";
     }
 
     void OpenSlots(SaveSlotsScreen.Mode m) => Slots.Open(m);

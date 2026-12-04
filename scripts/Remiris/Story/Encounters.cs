@@ -141,10 +141,15 @@ public static class Encounters
             var d = Parse(id, FileAccess.GetFileAsString(Folder + id + ".json"), errors);
             if (d != null) All[id] = d;
         }
+        if (Extra != null) foreach (var d in Extra() ?? Enumerable.Empty<Def>()) if (d != null && !All.ContainsKey(d.Id)) All[d.Id] = d;
         Loaded = true;
     }
 
     static void Ensure() { if (!Loaded) Load(new List<string>()); }
+    /// <summary>12/04: fights that are not files (the work board's bounties, Systems/Bounties). Added on every load.</summary>
+    public static Func<IEnumerable<Def>> Extra;
+    /// <summary>Put (or replace) one fight that is not a file.</summary>
+    public static void Put(Def d) { Ensure(); if (d != null) All[d.Id] = d; }
     public static bool Exists(string id) { Ensure(); return All.ContainsKey(id); }
     public static Def Get(string id) { Ensure(); return All.TryGetValue(id, out var d) ? d : null; }
 

@@ -32,6 +32,7 @@ public static class SystemsData
         errs.AddRange(NgPlus.Validate());
         errs.AddRange(EndingTracker.Validate());
         errs.AddRange(Wealth.Validate());
+        errs.AddRange(Bounties.Validate());
         errs.AddRange(WorldCodex.Validate());
         errs.AddRange(FightDriver.Validate());
         errs.AddRange(RaidCycle.Validate());

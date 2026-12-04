@@ -128,6 +128,28 @@ public partial class RegionKit : SliceKit
                 Remiris.Systems.GateStage.Call(Level, gate, Level.ToGlobal(at), Level.Player);
             }
         }
+        BountyTick(local);
+    }
+    /// <summary>12/04: a taken bounty's fight is staged the first time the player comes near its site (again after leaving).</summary>
+    readonly System.Collections.Generic.HashSet<string> _bountyArmed = new(), _bountySeen = new();
+    public System.Collections.Generic.List<string> BountiesStaged = new();
+    void BountyTick(Vector3 local)
+    {
+        var taken = Remiris.Systems.Bounties.Taken().ToList();
+        _bountySeen.RemoveWhere(e => !taken.Any(t => Remiris.Systems.Bounties.EncounterOf(t.Id) == e));   // paid: a new take starts fresh
+        foreach (var b in taken)
+        {
+            var (x, z, _) = Remiris.Systems.Bounties.SiteOf(b.Id);
+            float dist = new Vector2(x - local.X, z - local.Z).Length();
+            string enc = Remiris.Systems.Bounties.EncounterOf(b.Id);
+            if (_bountySeen.Add(enc)) _bountyArmed.Add(enc);   // a freshly taken bounty is live at once
+            if (dist > Remiris.Systems.Bounties.StageFar) { _bountyArmed.Add(enc); continue; }
+            if (dist <= Remiris.Systems.Bounties.StageNear && _bountyArmed.Remove(enc))
+            {
+                BountiesStaged.Add(enc);
+                Remiris.Systems.Bounties.Call(Level, enc, Level.ToGlobal(new Vector3(x, local.Y, z)), Level.Player);
+            }
+        }
     }
     /// <summary>12/04 ACCESS auto pick-up: ready gathering nodes within reach are taken without pressing Use.</summary>
     public int AutoPicked { get; private set; }
