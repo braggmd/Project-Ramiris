@@ -977,7 +977,8 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
     /// spot for a few seconds (wildlife, raiders, cultists). Thralls are mindless and never flee (canon).</summary>
     public void Spook(Vector3 from, float seconds)
     {
-        if (Kind != ThrallKind.None || Dormant || seconds <= 0f) return;
+        // mindless Thralls and Wardens never give ground to fire (Oriid 12/04): only by kind, def or faction can a foe be spooked
+        if (Kind != ThrallKind.None || Def?.IsThrall == true || Factions.IsWarden(this) || Dormant || seconds <= 0f) return;
         _spookFrom = from; _spookT = Mathf.Max(_spookT, seconds); Spooks++;
     }
     public bool SpookedNow => _spookT > 0f;

@@ -121,6 +121,16 @@ public partial class CoreLoopTest
             Check(drawn && gapped && foesQuiet && stormR > 0f && stormR < ElementStealth.ThrumLure,
                 "element stealth a player's Thrum cast is a noise lure a Thrall walks to look at (one per half second, never a foe's own); a storm masks it like footsteps",
                 $"drawn={drawn} gapped={gapped} foesQuiet={foesQuiet} stormRadius={stormR:0.0} of {ElementStealth.ThrumLure}", "chem");
+
+            // ---- canon: fire spooks a cultist back a step, but a Warden or any Thrall never gives ground to it
+            var cultist = Foe("cultist", home + new Vector3(-30f, 0f, 20f));
+            var warden = Foe("thrall_warden", home + new Vector3(-26f, 0f, 20f));
+            var pack = Foe("thrall_pack", home + new Vector3(-22f, 0f, 20f));
+            await Frames(2);
+            foreach (var e in new[] { cultist, warden, pack }) e.Spook(home + new Vector3(-26f, 0f, 24f), 2f);
+            Check(cultist.SpookedNow && !warden.SpookedNow && !pack.SpookedNow,
+                "element stealth fire spooks a cultist back a step, but a Warden or a Thrall never gives ground to it (they never flee)",
+                $"cultist={cultist.SpookedNow} warden={warden.SpookedNow} pack={pack.SpookedNow}", "chem");
         }
         finally
         {
