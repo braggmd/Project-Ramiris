@@ -91,7 +91,7 @@ public partial class CoreLoopTest
         if (TagOn("coopwheel")) await CoopWheelTests();   // v9 co-op interaction wheel and emotes (Oriid 12/03)
         if (TagOn("cooptrade")) await CoopTradeTests();   // v9 co-op Trade (coordinator 12/04)
         if (TagOn("coop2")) { await CoopCombatTests(); await CoopKeeperTests(); await CoopPackTests(); }   // v9 co-op round 2
-        if (TagOn("chem")) { await WorldChemistryTests(); await ElementAudioTests(); await ElementProgressTests(); await BossArenaTests(); await ElementLedgerTests(); await ElementPerfTests(); await FireRefineTests(); await ElementSenseTests(); await StructureRefineTests(); }
+        if (TagOn("chem")) { await WorldChemistryTests(); await ElementAudioTests(); await ElementProgressTests(); await BossArenaTests(); await ElementLedgerTests(); await ElementPerfTests(); await FireRefineTests(); await ElementSenseTests(); await StructureRefineTests(); await RealLevelElementTests(); }
         if (TagOn("vfx")) { await VfxTests(); await VfxPrewarmTests(); }   // v9 VFX build spec (OPTION)
         if (TagOn("stamp")) await StampTests();
         if (TagOn("weather")) await WeatherTests();   // v9 weather and day-night (DRAFT)

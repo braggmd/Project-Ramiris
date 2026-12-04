@@ -295,6 +295,7 @@ public partial class CoreLoopTest
         ElementWorld.Reset();
         var lv = Remiris.Levels.Blockout.Build(this, "world", new Vector3(-40000f, 0f, -40000f), null, spawnFoes: false);
         await Frames(4);
+        await RealLevelWorldTests(lv);   // the Act 1 approaches' setups, before the field tests below touch the world
         var lc = lv.Chemistry;
         var grass = lv.Kit.FindChildren("Grass_green_belt", "", true, false).OfType<Node3D>().FirstOrDefault();
         var water = lv.Kit.FindChildren("Water_*", "", true, false).OfType<MeshInstance3D>().FirstOrDefault(m => m.Mesh is PlaneMesh || m.Mesh is CylinderMesh);

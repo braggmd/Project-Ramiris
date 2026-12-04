@@ -293,6 +293,26 @@ public static class ElementWorld
         return n;
     }
     public static int Rams { get; private set; }
+    public static int FireDrops { get; private set; }
+
+    /// <summary>Real-level refinement (OPTION, 12/04): a burning piece up off the ground (an awning, a loft, a nest) that
+    /// burns through or falls drops its fire: dry ground under its footprint catches. Returns the cells lit.</summary>
+    public static int DropFire(Aabb box, Node source = null)
+    {
+        if (Grid.Count == 0) return 0;
+        var c0 = box.GetCenter();
+        float r = Mathf.Max(box.Size.X, box.Size.Z) * 0.5f;
+        var foot = new Rect2(box.Position.X, box.Position.Z, box.Size.X, box.Size.Z).Grow(0.3f);
+        int n = 0;
+        foreach (var c in Grid.In(new Vector3(c0.X, box.Position.Y - 2f, c0.Z), r))
+        {
+            if (c.Top > box.Position.Y - 0.5f || !foot.HasPoint(new Vector2(c.Center.X, c.Center.Z))) continue;   // only what lies below a raised piece
+            if (c.Burning || c.IsWet || !Stimuli.Flammable(c.Now)) continue;
+            if (Grid.Ignite(c, source)) n++;
+        }
+        if (n > 0) FireDrops++;
+        return n;
+    }
     public static int Crushes { get; private set; }
 
     public static float Density(StructMat m) => m switch

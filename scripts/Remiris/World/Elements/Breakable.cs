@@ -346,6 +346,7 @@ public partial class Breakable : Node
         if (_fire != null) _fire.Emitting = false;
         if (Holds != null && IsInstanceValid(Holds)) { Holds.Freeze = false; Holds.Sleeping = false; }
         ElementWorld.SpawnDebris(this, box, wasBurning);
+        if (wasBurning) ElementWorld.DropFire(box, _lastSource);   // a burning loft or awning drops its fire on what is under it
         if (Owned) PropertyDamaged?.Invoke(this, _lastSource);
         ElementWorld.Emit(new ElementEvent(ElementEventKind.StructureBreak, box.GetCenter(), 1, _lastSource, this));
         Broke?.Invoke(this);

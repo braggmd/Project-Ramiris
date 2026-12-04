@@ -75,6 +75,93 @@
      ],
      "level": "pyre",
      "reach": 8
+    },
+    {
+     "id": "w_crowns_berry_slope",
+     "kind": "chem_surface",
+     "pos": [
+      0,
+      0,
+      32
+     ],
+     "size": [
+      16,
+      0.1,
+      10
+     ],
+     "surface": "brush",
+     "enc": "enc_1_07",
+     "note": "The berry slope where the brown bear feeds. Coming back out with Pyre, the slope burns."
+    },
+    {
+     "id": "w_cellar_mouth_brush",
+     "kind": "chem_surface",
+     "pos": [
+      -25,
+      0,
+      27
+     ],
+     "size": [
+      5,
+      0.1,
+      7
+     ],
+     "surface": "brush",
+     "enc": "enc_1_07",
+     "note": "Dead brush at the cellar mouth where the packs wait."
+    },
+    {
+     "id": "w_cellar_prop_n",
+     "kind": "chem_block",
+     "pos": [
+      -20,
+      0,
+      25
+     ],
+     "size": [
+      0.5,
+      3,
+      0.5
+     ],
+     "mat": "timber",
+     "enc": "enc_1_07",
+     "note": "An old prop at the cellar mouth. The player has no power yet: cut both props with the weapon and the lintel drops on the pack."
+    },
+    {
+     "id": "w_cellar_prop_s",
+     "kind": "chem_block",
+     "pos": [
+      -20,
+      0,
+      29
+     ],
+     "size": [
+      0.5,
+      3,
+      0.5
+     ],
+     "mat": "timber",
+     "enc": "enc_1_07",
+     "note": "The other prop."
+    },
+    {
+     "id": "w_cellar_lintel",
+     "kind": "chem_block",
+     "pos": [
+      -20,
+      3,
+      27
+     ],
+     "size": [
+      1.5,
+      0.8,
+      5
+     ],
+     "mat": "stone",
+     "supportedBy": "w_cellar_prop_n,w_cellar_prop_s",
+     "cracked": "true",
+     "enc": "enc_1_07",
+     "note": "The cellar mouth's cracked lintel."
     }
    ],
    "foes": [],
@@ -118,6 +205,76 @@
      ],
      "level": "hoarfrost",
      "reach": 8
+    },
+    {
+     "id": "w_tarn",
+     "kind": "chem_surface",
+     "pos": [
+      18,
+      0,
+      10
+     ],
+     "size": [
+      10,
+      0.1,
+      8
+     ],
+     "surface": "water",
+     "frozen": 100000,
+     "enc": "enc_1_10",
+     "note": "A frozen tarn. Wolves cross it to flank you: Pyre the ice under them and they go through."
+    },
+    {
+     "id": "w_snowfield",
+     "kind": "chem_surface",
+     "pos": [
+      0,
+      0,
+      22
+     ],
+     "size": [
+      24,
+      0.1,
+      10
+     ],
+     "surface": "snow",
+     "enc": "enc_1_10",
+     "note": "Dusk snow in front of the door."
+    },
+    {
+     "id": "w_icicle_column",
+     "kind": "chem_block",
+     "pos": [
+      -14,
+      0,
+      12
+     ],
+     "size": [
+      1,
+      4,
+      1
+     ],
+     "mat": "ice",
+     "enc": "enc_1_10",
+     "note": "An ice column under the cornice. Melt or break it and the cornice drops on the pack."
+    },
+    {
+     "id": "w_cornice",
+     "kind": "chem_block",
+     "pos": [
+      -14,
+      4,
+      12
+     ],
+     "size": [
+      4,
+      0.8,
+      2
+     ],
+     "mat": "ice",
+     "supportedBy": "w_icicle_column",
+     "enc": "enc_1_10",
+     "note": "An overhanging ice cornice by the cliff (the wall at your back)."
     }
    ],
    "foes": [],

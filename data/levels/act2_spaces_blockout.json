@@ -92,6 +92,145 @@
       0.5
      ],
      "note": "Winter closes two cell gates (a barred gate here)."
+    },
+    {
+     "id": "a2_yard_straw",
+     "kind": "chem_surface",
+     "pos": [
+      -6,
+      0,
+      4
+     ],
+     "size": [
+      6,
+      0.1,
+      4
+     ],
+     "surface": "brush",
+     "enc": "enc_2_01",
+     "note": "Winter bedding straw by the last open gate. Fire it under the pack as it comes through."
+    },
+    {
+     "id": "a2_gate_trough",
+     "kind": "chem_surface",
+     "pos": [
+      4,
+      0,
+      3
+     ],
+     "size": [
+      3,
+      0.1,
+      1.5
+     ],
+     "surface": "water",
+     "enc": "enc_2_01",
+     "note": "The yard's horse trough, spilled across the stones. Freeze it to slow the pack, or shock whoever stands in it."
+    },
+    {
+     "id": "a2_gatehouse_post_w",
+     "kind": "chem_block",
+     "pos": [
+      6,
+      0,
+      22
+     ],
+     "size": [
+      0.5,
+      3,
+      0.5
+     ],
+     "mat": "timber",
+     "enc": "enc_2_11",
+     "note": "The gatehouse's west post. Burn or cut both posts and the loft comes down."
+    },
+    {
+     "id": "a2_gatehouse_post_e",
+     "kind": "chem_block",
+     "pos": [
+      9.5,
+      0,
+      22
+     ],
+     "size": [
+      0.5,
+      3,
+      0.5
+     ],
+     "mat": "timber",
+     "enc": "enc_2_11",
+     "note": "The gatehouse's east post."
+    },
+    {
+     "id": "a2_gatehouse_loft",
+     "kind": "chem_block",
+     "pos": [
+      7.75,
+      3,
+      22
+     ],
+     "size": [
+      4.5,
+      0.5,
+      3
+     ],
+     "mat": "timber",
+     "supportedBy": "a2_gatehouse_post_w,a2_gatehouse_post_e",
+     "enc": "enc_2_11",
+     "note": "The gatehouse loft where Korrund watches. It falls on whatever is under it when both posts go."
+    },
+    {
+     "id": "a2_gatehouse_thatch",
+     "kind": "chem_block",
+     "pos": [
+      7.75,
+      3.5,
+      22
+     ],
+     "size": [
+      4.5,
+      0.4,
+      3
+     ],
+     "mat": "cloth",
+     "supportedBy": "a2_gatehouse_loft",
+     "enc": "enc_2_11",
+     "note": "The gatehouse thatch: the 'burning gatehouse'. It catches first and drops the fire onto the loft."
+    },
+    {
+     "id": "a2_stair_prop",
+     "kind": "chem_block",
+     "pos": [
+      -8,
+      0,
+      22
+     ],
+     "size": [
+      0.5,
+      2.5,
+      0.5
+     ],
+     "mat": "timber",
+     "enc": "enc_2_11",
+     "note": "The prop under the house stair's landing. The shield Hulks come in under it: break it and the landing drops on them."
+    },
+    {
+     "id": "a2_stair_landing",
+     "kind": "chem_block",
+     "pos": [
+      -8,
+      2.5,
+      22
+     ],
+     "size": [
+      3,
+      0.4,
+      2.5
+     ],
+     "mat": "stone",
+     "supportedBy": "a2_stair_prop",
+     "enc": "enc_2_11",
+     "note": "The stair's stone landing, held up by one timber prop."
     }
    ],
    "foes": [],
@@ -139,6 +278,92 @@
       1
      ],
      "note": "The first stone statue on the road."
+    },
+    {
+     "id": "a2_road_ditch",
+     "kind": "chem_surface",
+     "pos": [
+      -6,
+      0,
+      10
+     ],
+     "size": [
+      2,
+      0.1,
+      10
+     ],
+     "surface": "water",
+     "enc": "enc_2_02",
+     "note": "The trade road's ditch. Freeze it and a charging Hollowhorn slides past you; shock it when the beast stands in it."
+    },
+    {
+     "id": "a2_road_verge",
+     "kind": "chem_surface",
+     "pos": [
+      6,
+      0,
+      6
+     ],
+     "size": [
+      4,
+      0.1,
+      8
+     ],
+     "surface": "brush",
+     "enc": "enc_2_02",
+     "note": "Dry winter verge along the road. Fire it in the Hollowhorn's path."
+    },
+    {
+     "id": "a2_way_post_a",
+     "kind": "chem_block",
+     "pos": [
+      -7,
+      0,
+      18
+     ],
+     "size": [
+      0.4,
+      2.6,
+      0.4
+     ],
+     "mat": "timber",
+     "enc": "enc_2_02",
+     "note": "The waystation shelter's post. The shelter is the 'roof' the codex says to fight the Binder under."
+    },
+    {
+     "id": "a2_way_post_b",
+     "kind": "chem_block",
+     "pos": [
+      -3,
+      0,
+      18
+     ],
+     "size": [
+      0.4,
+      2.6,
+      0.4
+     ],
+     "mat": "timber",
+     "enc": "enc_2_02",
+     "note": "The waystation shelter's other post."
+    },
+    {
+     "id": "a2_way_roof",
+     "kind": "chem_block",
+     "pos": [
+      -5,
+      2.6,
+      18
+     ],
+     "size": [
+      5,
+      0.3,
+      3
+     ],
+     "mat": "timber",
+     "supportedBy": "a2_way_post_a,a2_way_post_b",
+     "enc": "enc_2_02",
+     "note": "The shelter roof. Keep fire off it: it's your cover from the Binder's dive."
     }
    ],
    "foes": [],
@@ -185,6 +410,162 @@
       1.2,
       10
      ]
+    },
+    {
+     "id": "a2_caravan_wagon",
+     "kind": "chem_block",
+     "pos": [
+      -3,
+      0,
+      19
+     ],
+     "size": [
+      2,
+      1.4,
+      3.5
+     ],
+     "mat": "timber",
+     "enc": "enc_2_06",
+     "note": "A raided caravan wagon on the road where Ysgar watches. It burns and breaks."
+    },
+    {
+     "id": "a2_caravan_crystals",
+     "kind": "chem_block",
+     "pos": [
+      -0.8,
+      0,
+      19
+     ],
+     "size": [
+      0.8,
+      0.8,
+      0.8
+     ],
+     "mat": "crystal",
+     "enc": "enc_2_06",
+     "note": "The caravan's storm-crystal freight. Fire or a shock fills it until it blows: lure the Herald's wave to it."
+    },
+    {
+     "id": "a2_market_boards",
+     "kind": "chem_surface",
+     "pos": [
+      6,
+      0,
+      11
+     ],
+     "size": [
+      4,
+      0.1,
+      16
+     ],
+     "surface": "planks",
+     "enc": "enc_2_06",
+     "note": "The market lane's boardwalk. Burning awnings set it alight under the cultists."
+    },
+    {
+     "id": "a2_stall_pole_0",
+     "kind": "chem_block",
+     "pos": [
+      7.5,
+      0,
+      5
+     ],
+     "size": [
+      0.3,
+      2.4,
+      0.3
+     ],
+     "mat": "timber",
+     "enc": "enc_2_06",
+     "note": "A trophy stall's pole."
+    },
+    {
+     "id": "a2_stall_awning_0",
+     "kind": "chem_block",
+     "pos": [
+      6,
+      2.4,
+      5
+     ],
+     "size": [
+      3,
+      0.15,
+      3
+     ],
+     "mat": "cloth",
+     "supportedBy": "a2_stall_pole_0",
+     "enc": "enc_2_06",
+     "note": "A trophy stall's canvas. Fire runs from awning to awning down the lane."
+    },
+    {
+     "id": "a2_stall_pole_1",
+     "kind": "chem_block",
+     "pos": [
+      7.5,
+      0,
+      11
+     ],
+     "size": [
+      0.3,
+      2.4,
+      0.3
+     ],
+     "mat": "timber",
+     "enc": "enc_2_06",
+     "note": "A trophy stall's pole."
+    },
+    {
+     "id": "a2_stall_awning_1",
+     "kind": "chem_block",
+     "pos": [
+      6,
+      2.4,
+      11
+     ],
+     "size": [
+      3,
+      0.15,
+      3
+     ],
+     "mat": "cloth",
+     "supportedBy": "a2_stall_pole_1",
+     "enc": "enc_2_06",
+     "note": "A trophy stall's canvas. Fire runs from awning to awning down the lane."
+    },
+    {
+     "id": "a2_stall_pole_2",
+     "kind": "chem_block",
+     "pos": [
+      7.5,
+      0,
+      17
+     ],
+     "size": [
+      0.3,
+      2.4,
+      0.3
+     ],
+     "mat": "timber",
+     "enc": "enc_2_06",
+     "note": "A trophy stall's pole."
+    },
+    {
+     "id": "a2_stall_awning_2",
+     "kind": "chem_block",
+     "pos": [
+      6,
+      2.4,
+      17
+     ],
+     "size": [
+      3,
+      0.15,
+      3
+     ],
+     "mat": "cloth",
+     "supportedBy": "a2_stall_pole_2",
+     "enc": "enc_2_06",
+     "note": "A trophy stall's canvas. Fire runs from awning to awning down the lane."
     }
    ],
    "foes": [],
@@ -242,6 +623,57 @@
       1.2,
       14
      ]
+    },
+    {
+     "id": "a2_reach_grass",
+     "kind": "chem_surface",
+     "pos": [
+      6,
+      0,
+      15
+     ],
+     "size": [
+      14,
+      0.1,
+      24
+     ],
+     "surface": "brush",
+     "enc": "enc_2_07",
+     "note": "The Reach's tall dry grass. Fire it downwind of the pack, but it takes the windstriders too, and Rhen counts that."
+    },
+    {
+     "id": "a2_reach_stream",
+     "kind": "chem_surface",
+     "pos": [
+      -4,
+      0,
+      15
+     ],
+     "size": [
+      2.5,
+      0.1,
+      26
+     ],
+     "surface": "water",
+     "enc": "enc_2_07",
+     "note": "A shallow stream across the plain. Freeze it and the charging Hollowhorn slides; shock the pack while they wade."
+    },
+    {
+     "id": "a2_pen_fence",
+     "kind": "chem_block",
+     "pos": [
+      -13,
+      0,
+      6
+     ],
+     "size": [
+      0.3,
+      1.2,
+      6
+     ],
+     "mat": "timber",
+     "enc": "enc_2_07",
+     "note": "The herd pen's rails. A Hollowhorn's charge goes through them."
     }
    ],
    "foes": [],
@@ -288,6 +720,57 @@
       3,
       16
      ]
+    },
+    {
+     "id": "a2_cell_bars",
+     "kind": "chem_block",
+     "pos": [
+      -4.3,
+      0,
+      12
+     ],
+     "size": [
+      0.2,
+      2.6,
+      14
+     ],
+     "mat": "metal",
+     "enc": "enc_2_08",
+     "note": "The cells' iron bars. Shock them and everyone leaning on them gets it."
+    },
+    {
+     "id": "a2_drain_grate",
+     "kind": "chem_surface",
+     "pos": [
+      1,
+      0,
+      12
+     ],
+     "size": [
+      3,
+      0.1,
+      18
+     ],
+     "surface": "metal",
+     "enc": "enc_2_08",
+     "note": "The iron drain walk the cutting party chases you down. Lightning runs its whole length."
+    },
+    {
+     "id": "a2_wash_channel",
+     "kind": "chem_surface",
+     "pos": [
+      5,
+      0,
+      12
+     ],
+     "size": [
+      1.5,
+      0.1,
+      18
+     ],
+     "surface": "water",
+     "enc": "enc_2_08",
+     "note": "The wash channel beside the drain walk. Freeze it to block the way behind the handler."
     }
    ],
    "foes": [],
@@ -334,6 +817,75 @@
       1,
       3
      ]
+    },
+    {
+     "id": "a2_well_water",
+     "kind": "chem_surface",
+     "pos": [
+      0,
+      1,
+      8
+     ],
+     "size": [
+      2.4,
+      0.1,
+      2.4
+     ],
+     "surface": "water",
+     "enc": "enc_2_09",
+     "note": "The Well's open water."
+    },
+    {
+     "id": "a2_seep",
+     "kind": "chem_surface",
+     "pos": [
+      -5,
+      0,
+      12
+     ],
+     "size": [
+      3,
+      0.1,
+      3
+     ],
+     "surface": "water",
+     "enc": "enc_2_09",
+     "note": "Seep water at the tunnel mouth down to the nest. Shock a Binder that lands in it."
+    },
+    {
+     "id": "a2_nest_beam",
+     "kind": "chem_block",
+     "pos": [
+      6,
+      0,
+      14
+     ],
+     "size": [
+      0.4,
+      3,
+      0.4
+     ],
+     "mat": "timber",
+     "enc": "enc_2_09",
+     "note": "The old beam the Binders built on."
+    },
+    {
+     "id": "a2_binder_nest",
+     "kind": "chem_block",
+     "pos": [
+      6,
+      3,
+      14
+     ],
+     "size": [
+      2,
+      1.5,
+      2
+     ],
+     "mat": "cloth",
+     "supportedBy": "a2_nest_beam",
+     "enc": "enc_2_09",
+     "note": "A small Binder nest of chewed ledger paper. Fire takes it fast; break the beam and it falls."
     }
    ],
    "foes": [],
@@ -380,6 +932,127 @@
       2.5,
       8
      ]
+    },
+    {
+     "id": "a2_ledger_shelf_a",
+     "kind": "chem_block",
+     "pos": [
+      -6,
+      0,
+      6
+     ],
+     "size": [
+      2.5,
+      2,
+      0.8
+     ],
+     "mat": "timber",
+     "enc": "enc_2_10",
+     "note": "A ledger shelf the hive is built on."
+    },
+    {
+     "id": "a2_ledger_nest_a",
+     "kind": "chem_block",
+     "pos": [
+      -6,
+      2,
+      6
+     ],
+     "size": [
+      2.5,
+      1.2,
+      1.2
+     ],
+     "mat": "cloth",
+     "supportedBy": "a2_ledger_shelf_a",
+     "enc": "enc_2_10",
+     "note": "Paper-ledger nest. It burns, and the shelf under it goes too."
+    },
+    {
+     "id": "a2_ledger_shelf_b",
+     "kind": "chem_block",
+     "pos": [
+      -6,
+      0,
+      15
+     ],
+     "size": [
+      2.5,
+      2,
+      0.8
+     ],
+     "mat": "timber",
+     "enc": "enc_2_10",
+     "note": "A second ledger shelf."
+    },
+    {
+     "id": "a2_ledger_nest_b",
+     "kind": "chem_block",
+     "pos": [
+      -6,
+      2,
+      15
+     ],
+     "size": [
+      2.5,
+      1.2,
+      1.2
+     ],
+     "mat": "cloth",
+     "supportedBy": "a2_ledger_shelf_b",
+     "enc": "enc_2_10",
+     "note": "The second paper-ledger nest."
+    },
+    {
+     "id": "a2_strap_table",
+     "kind": "chem_block",
+     "pos": [
+      0,
+      0,
+      9
+     ],
+     "size": [
+      2.2,
+      0.9,
+      3
+     ],
+     "mat": "timber",
+     "enc": "enc_2_10",
+     "note": "The strapping table the claw Hulk wakes on. A missed snap jams the claw in it."
+    },
+    {
+     "id": "a2_sludge_pool",
+     "kind": "chem_surface",
+     "pos": [
+      0,
+      0,
+      16
+     ],
+     "size": [
+      5,
+      0.1,
+      4
+     ],
+     "surface": "sludge",
+     "enc": "enc_2_10",
+     "note": "The Mender's black sludge. Aqua washes it out of a Binder's joints; it also burns."
+    },
+    {
+     "id": "a2_lab_cell",
+     "kind": "chem_block",
+     "pos": [
+      -2,
+      0,
+      20
+     ],
+     "size": [
+      0.8,
+      0.8,
+      0.8
+     ],
+     "mat": "crystal",
+     "enc": "enc_2_10",
+     "note": "The lab's storm-crystal power cell. Fill it with fire or a shock and it blows."
     }
    ],
    "foes": [],
@@ -473,6 +1146,77 @@
       2
      ],
      "note": "The first polarity puzzle under pressure: the game thread's systems puzzle sits here."
+    },
+    {
+     "id": "a2_floor_channel",
+     "kind": "chem_surface",
+     "pos": [
+      0,
+      0,
+      6
+     ],
+     "size": [
+      12,
+      0.1,
+      1.2
+     ],
+     "surface": "water",
+     "enc": "enc_2_12",
+     "note": "A flooded floor channel across the vent side. Shock the pack as it crosses."
+    },
+    {
+     "id": "a2_vent_jamb_l",
+     "kind": "chem_block",
+     "pos": [
+      -1.8,
+      0,
+      19.3
+     ],
+     "size": [
+      0.5,
+      4,
+      0.6
+     ],
+     "mat": "stone",
+     "cracked": "true",
+     "enc": "enc_2_12",
+     "note": "The last vent's cracked jamb. A heavy blow or Thrum's ring breaks it."
+    },
+    {
+     "id": "a2_vent_jamb_r",
+     "kind": "chem_block",
+     "pos": [
+      1.8,
+      0,
+      19.3
+     ],
+     "size": [
+      0.5,
+      4,
+      0.6
+     ],
+     "mat": "stone",
+     "cracked": "true",
+     "enc": "enc_2_12",
+     "note": "The last vent's other jamb."
+    },
+    {
+     "id": "a2_vent_lintel",
+     "kind": "chem_block",
+     "pos": [
+      0,
+      4,
+      19.3
+     ],
+     "size": [
+      4.1,
+      0.8,
+      0.8
+     ],
+     "mat": "stone",
+     "supportedBy": "a2_vent_jamb_l,a2_vent_jamb_r",
+     "enc": "enc_2_12",
+     "note": "The vent's lintel. Break both jambs as the Warden steps through and it lands on him: an opening, not a kill."
     }
    ],
    "foes": [],
@@ -548,6 +1292,241 @@
       6,
       1
      ]
+    },
+    {
+     "id": "a2_crane_puddle_s",
+     "kind": "chem_surface",
+     "pos": [
+      0,
+      0,
+      14
+     ],
+     "size": [
+      3,
+      0.1,
+      4
+     ],
+     "surface": "water",
+     "enc": "enc_2_13",
+     "note": "Standing water under the cranes."
+    },
+    {
+     "id": "a2_crane_puddle_n",
+     "kind": "chem_surface",
+     "pos": [
+      0,
+      0,
+      28
+     ],
+     "size": [
+      3,
+      0.1,
+      4
+     ],
+     "surface": "water",
+     "enc": "enc_2_13",
+     "note": "More standing water under the cranes."
+    },
+    {
+     "id": "a2_pylon_pad_a",
+     "kind": "chem_surface",
+     "pos": [
+      -7,
+      0,
+      14
+     ],
+     "size": [
+      3,
+      0.1,
+      3
+     ],
+     "surface": "metal",
+     "enc": "enc_2_13",
+     "note": "The iron pad round a Volt pylon. The pylon pulses it: don't stand on it, knock foes onto it."
+    },
+    {
+     "id": "a2_pylon_pulse_a",
+     "kind": "chem_source",
+     "pos": [
+      -7,
+      0,
+      14
+     ],
+     "stimulus": "shock",
+     "every": 3,
+     "strength": 1,
+     "radius": 1.4,
+     "enc": "enc_2_13",
+     "note": "The pylon's pulse into its pad, every three seconds."
+    },
+    {
+     "id": "a2_pylon_pad_b",
+     "kind": "chem_surface",
+     "pos": [
+      7,
+      0,
+      24
+     ],
+     "size": [
+      3,
+      0.1,
+      3
+     ],
+     "surface": "metal",
+     "enc": "enc_2_13",
+     "note": "The iron pad round a Volt pylon. The pylon pulses it: don't stand on it, knock foes onto it."
+    },
+    {
+     "id": "a2_pylon_pulse_b",
+     "kind": "chem_source",
+     "pos": [
+      7,
+      0,
+      24
+     ],
+     "stimulus": "shock",
+     "every": 3,
+     "strength": 1,
+     "radius": 1.4,
+     "enc": "enc_2_13",
+     "note": "The pylon's pulse into its pad, every three seconds."
+    },
+    {
+     "id": "a2_pylon_pad_c",
+     "kind": "chem_surface",
+     "pos": [
+      -7,
+      0,
+      34
+     ],
+     "size": [
+      3,
+      0.1,
+      3
+     ],
+     "surface": "metal",
+     "enc": "enc_2_13",
+     "note": "The iron pad round a Volt pylon. The pylon pulses it: don't stand on it, knock foes onto it."
+    },
+    {
+     "id": "a2_pylon_pulse_c",
+     "kind": "chem_source",
+     "pos": [
+      -7,
+      0,
+      34
+     ],
+     "stimulus": "shock",
+     "every": 3,
+     "strength": 1,
+     "radius": 1.4,
+     "enc": "enc_2_13",
+     "note": "The pylon's pulse into its pad, every three seconds."
+    },
+    {
+     "id": "a2_crane_mast_a",
+     "kind": "chem_block",
+     "pos": [
+      -3,
+      0,
+      14
+     ],
+     "size": [
+      0.8,
+      7,
+      0.8
+     ],
+     "mat": "timber",
+     "enc": "enc_2_13",
+     "note": "A crane mast. Burn or break it and the jib comes down."
+    },
+    {
+     "id": "a2_crane_jib_a",
+     "kind": "chem_block",
+     "pos": [
+      -1,
+      7,
+      14
+     ],
+     "size": [
+      6,
+      0.5,
+      0.8
+     ],
+     "mat": "metal",
+     "supportedBy": "a2_crane_mast_a",
+     "enc": "enc_2_13",
+     "note": "A crane's iron jib."
+    },
+    {
+     "id": "a2_crane_mast_c",
+     "kind": "chem_block",
+     "pos": [
+      -3,
+      0,
+      34
+     ],
+     "size": [
+      0.8,
+      7,
+      0.8
+     ],
+     "mat": "timber",
+     "enc": "enc_2_13",
+     "note": "The last crane's mast."
+    },
+    {
+     "id": "a2_crane_jib_c",
+     "kind": "chem_block",
+     "pos": [
+      -1,
+      7,
+      34
+     ],
+     "size": [
+      6,
+      0.5,
+      0.8
+     ],
+     "mat": "metal",
+     "supportedBy": "a2_crane_mast_c",
+     "enc": "enc_2_13",
+     "note": "The last crane's jib."
+    },
+    {
+     "id": "a2_skirler_nest",
+     "kind": "chem_block",
+     "pos": [
+      1,
+      7.5,
+      34
+     ],
+     "size": [
+      1.6,
+      1,
+      1.6
+     ],
+     "mat": "cloth",
+     "supportedBy": "a2_crane_jib_c",
+     "enc": "enc_2_13",
+     "note": "The Skirler flock's nest on the last jib. Bring the crane down and the flock fights on the ground."
+    },
+    {
+     "id": "a2_crane_cell_c",
+     "kind": "chem_block",
+     "pos": [
+      -4.4,
+      0,
+      34
+     ],
+     "size": [
+      0.9,
+      0.9,
+      0.9
+     ],
+     "mat": "crystal",
+     "enc": "enc_2_13",
+     "note": "The last crane's storm-crystal winch cell, beside its mast. Shock it (the pylon's own Volt, or yours) or burn it, and it blows the mast out."
     }
    ],
    "foes": [],
@@ -610,6 +1589,161 @@
       1
      ],
      "note": "The Spine gate. It holds either way."
+    },
+    {
+     "id": "a2_gate_brush",
+     "kind": "chem_surface",
+     "pos": [
+      0,
+      0,
+      24
+     ],
+     "size": [
+      20,
+      0.1,
+      5
+     ],
+     "surface": "brush",
+     "enc": "enc_2_14",
+     "note": "Dry brush between the gate and the barricade. Fire it under waves 1 and 2."
+    },
+    {
+     "id": "a2_evac_trough",
+     "kind": "chem_surface",
+     "pos": [
+      -10,
+      0,
+      8
+     ],
+     "size": [
+      3,
+      0.1,
+      6
+     ],
+     "surface": "water",
+     "enc": "enc_2_14",
+     "note": "Spilled water by the evacuation stair. Shock the Binders that land there."
+    },
+    {
+     "id": "a2_breach_crystals",
+     "kind": "chem_block",
+     "pos": [
+      6,
+      0,
+      26.5
+     ],
+     "size": [
+      1,
+      1,
+      1
+     ],
+     "mat": "crystal",
+     "enc": "enc_2_14",
+     "note": "Hessa's sappers left storm crystals at the breach. Blow them under the Paviser."
+    },
+    {
+     "id": "a2_scaffold_post_w1",
+     "kind": "chem_block",
+     "pos": [
+      -12,
+      0,
+      22
+     ],
+     "size": [
+      0.5,
+      4,
+      0.5
+     ],
+     "mat": "timber",
+     "enc": "enc_2_14",
+     "note": "A wall scaffold post."
+    },
+    {
+     "id": "a2_scaffold_post_w2",
+     "kind": "chem_block",
+     "pos": [
+      -12,
+      0,
+      26
+     ],
+     "size": [
+      0.5,
+      4,
+      0.5
+     ],
+     "mat": "timber",
+     "enc": "enc_2_14",
+     "note": "A wall scaffold post."
+    },
+    {
+     "id": "a2_scaffold_walk_w",
+     "kind": "chem_block",
+     "pos": [
+      -12,
+      4,
+      24
+     ],
+     "size": [
+      2,
+      0.4,
+      6
+     ],
+     "mat": "timber",
+     "supportedBy": "a2_scaffold_post_w1,a2_scaffold_post_w2",
+     "enc": "enc_2_14",
+     "note": "The wall walk the Binders land on in wave 3. Burn or break its posts and it drops them."
+    },
+    {
+     "id": "a2_scaffold_post_e1",
+     "kind": "chem_block",
+     "pos": [
+      12,
+      0,
+      22
+     ],
+     "size": [
+      0.5,
+      4,
+      0.5
+     ],
+     "mat": "timber",
+     "enc": "enc_2_14",
+     "note": "A wall scaffold post."
+    },
+    {
+     "id": "a2_scaffold_post_e2",
+     "kind": "chem_block",
+     "pos": [
+      12,
+      0,
+      26
+     ],
+     "size": [
+      0.5,
+      4,
+      0.5
+     ],
+     "mat": "timber",
+     "enc": "enc_2_14",
+     "note": "A wall scaffold post."
+    },
+    {
+     "id": "a2_scaffold_walk_e",
+     "kind": "chem_block",
+     "pos": [
+      12,
+      4,
+      24
+     ],
+     "size": [
+      2,
+      0.4,
+      6
+     ],
+     "mat": "timber",
+     "supportedBy": "a2_scaffold_post_e1,a2_scaffold_post_e2",
+     "enc": "enc_2_14",
+     "note": "The wall walk the Binders land on in wave 3. Burn or break its posts and it drops them."
     }
    ],
    "foes": [],

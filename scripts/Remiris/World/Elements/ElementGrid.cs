@@ -68,7 +68,7 @@ public sealed class ElementGrid
     static int LevelOf(float y) => Mathf.FloorToInt(y / LevelHeight);
     static int Cx(float x) => Mathf.FloorToInt(x / ElementTuning.Cell);
 
-    public void Clear() { TimeStopped = false; _held.Clear(); _sleepQ.Clear(); _rainSleep.Clear(); _now = 0; _wasRaining = false; _cells.Clear(); _active.Clear(); _regions.Clear(); _acc = 0f; Dirty = true; BurningCount = 0; CatchScale = DryScale = IceScale = 1f; Wind = Vector2.Zero; ColdAt = null; ColdEverywhere = false; }
+    public void Clear() { TimeStopped = false; _held.Clear(); _sleepQ.Clear(); _rainSleep.Clear(); _now = 0; _wasRaining = false; _cells.Clear(); _active.Clear(); _regions.Clear(); _acc = 0f; Dirty = true; BurningCount = 0; CatchScale = DryScale = IceScale = 1f; Wind = Vector2.Zero; ColdAt = null; ColdEverywhere = false; _emberRng = new(9173); }
 
     /// <summary>A painted area too big to store cell by cell (open-world fields and lakes): its cells are made the first
     /// time anything touches them. Later regions win over earlier ones where they overlap.</summary>
@@ -631,7 +631,7 @@ public sealed class ElementGrid
         }
     }
 
-    readonly System.Random _emberRng = new(9173);
+    System.Random _emberRng = new(9173);   // reseeded on Clear, so a fire plays the same after a reset
 
     /// <summary>Fire refinement (OPTION, 12/04): in a real wind a burning cell now and then throws an ember downwind, 2 to 5 m
     /// (more and farther the harder it blows), lighting dry fuel where it lands. So a fire jumps a road, a stream or a

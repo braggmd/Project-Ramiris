@@ -32,7 +32,7 @@ public static class ElementTuning
     public static int MaxBurning => (int)G("max_burning", 400f);     // PROTOTYPE most cells alight at once anywhere
     public static float FieldFireReach => G("field_fire_reach", 30f);   // PROTOTYPE an open-field fire burns out this far from where it started
     public static float EmberWind => G("ember_wind", 0.8f);         // PROTOTYPE wind (grid units) at which burning cells start throwing embers
-    public static float EmberRate => G("ember_rate", 0.05f);        // PROTOTYPE embers per second per burning cell at EmberWind (scales with wind)
+    public static float EmberRate => G("ember_rate", 0.08f);        // PROTOTYPE embers per second per burning cell at EmberWind (scales with wind)
     public static float EmberMin => G("ember_min", 2f);             // PROTOTYPE metres an ember flies, least
     public static float EmberMax => G("ember_max", 5f);             // PROTOTYPE ... and most (in a strong wind)
     public static float ArcReach => G("arc_reach", 3f);             // PROTOTYPE a shock arcs to a wet or metal-clad body this close

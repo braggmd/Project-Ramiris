@@ -111,6 +111,7 @@ public partial class BlockoutScene : Node3D
         if (Slice && Level.Course != null) Level.Course.Completed += () => CallDeferred(MethodName.Next);
         if (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--level-aerial=")) is { } shot) Aerial(shot["--level-aerial=".Length..]);
         if (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--level-perf=")) is { } perf && Level.Kit is RegionKit rk) Perf(rk, perf["--level-perf=".Length..]);
+        if (OS.GetCmdlineUserArgs().Contains("--level-elements-demo")) Remiris.Debugging.RealLevelDemo.Attach(Level);   // debug clip of the Act 2 element setups
     }
 
     /// <summary>`--level=world --level-perf=&lt;file.json&gt;`: the performance sweep. Stands the player at each spot for 4 s
