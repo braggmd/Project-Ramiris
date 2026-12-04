@@ -154,6 +154,7 @@ public partial class CoreLoopTest
         if (TagOn("aidir")) await AiDirectorTests(); if (TagOn("aidir")) await AiDirectorRound3Tests(); if (TagOn("aidir")) await AiDirectorTradeTests(); if (TagOn("sea")) await SeaLifeTests();   // v9 AI director and living world
         if (TagOn("vergeart")) await VergeArtTests();   // v9 art: the Verge, the Rabbit Folk warren and the road-event scenes (art thread 12/04)
         if (TagOn("worksart")) await WorksArtTests();   // v9 art: the city works stages, the 12/04 gold sink (art thread 12/04)
+        if (TagOn("lefthand")) await LeftHandTests();   // v9 art: hand-made left-hand player clips (art thread 12/04)
         FeatureFlags.OverloadSeal = true; Remiris.Skills.Skills.Reset(); SaveFlags.Reset(); Ground.Reset(); WeatherHooks.Reset();
     }
 

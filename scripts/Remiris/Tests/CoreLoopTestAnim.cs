@@ -16,7 +16,7 @@ public partial class CoreLoopTest
     {
         ReleaseAll();
         var errs = CombatAnim.Load();
-        int foeClips = CombatAnim.Clips.Keys.Count(k => k.StartsWith("EN_")), plClips = CombatAnim.Clips.Keys.Count(k => k.StartsWith("PL_"));
+        int foeClips = CombatAnim.Clips.Keys.Count(k => k.StartsWith("EN_")), plClips = CombatAnim.Clips.Keys.Count(k => k.StartsWith("PL_") && !k.EndsWith("_L") && !k.EndsWith("_R"));   // hand twins (_L) counted by the lefthand tag
         Check(errs.Count == 0 && foeClips >= 54 && plClips == 20 && CombatAnim.PlayerStepClip(WeaponClass.Slash, 2) == "PL_slash_3_cleave"
               && CombatAnim.PlayerStepClip(WeaponClass.Jab, 1) == "PL_jab_1_jab_x3" && CombatAnim.PlayerStepClip(WeaponClass.Jab, 3) == "PL_jab_2_gut_stab",
             "anim The clip list loads: at least six clips for each of nine foe families (art adds families), twenty for the player, mapped to the strings",
@@ -76,10 +76,10 @@ public partial class CoreLoopTest
         await Frames(2);
         var sc = CombatAnim.Get(pd?.Playing);
         float ourHit = P.Combat.LastSwingDuration * StanceProfiles.WindupFraction;
-        bool step = pd?.Playing == "PL_slash_1_rising_cut" && sc != null && Mathf.Abs(sc.Hit / pd.Speed - ourHit) < 0.017f;
+        bool step = pd?.Playing == CombatAnim.Handed("PL_slash_1_rising_cut", pd.PlayerLeft) && sc != null && Mathf.Abs(sc.Hit / pd.Speed - ourHit) < 0.017f;
         for (int i = 0; i < 120 && P.Combat.Phase != CombatPhase.Idle; i++) await Frame();
         await Frames(20);
-        bool ready = pd?.Playing == "PL_ready_slash";
+        bool ready = pd?.Playing == CombatAnim.Handed("PL_ready_slash", pd.PlayerLeft);
         Check(step && ready, "anim The player's rising cut clip hits on the step's windup end, and the ready loop returns after",
             $"clip={pd?.Playing} hit={(sc == null ? -1 : sc.Hit / pd.Speed):0.000}/{ourHit:0.000} ready={ready}", "anim");
         if (pm != null && IsInstanceValid(pm)) pm.QueueFree();

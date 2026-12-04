@@ -99,11 +99,14 @@ public partial class CoreLoopTest
 
         // ---- left- and right-handed clips: a hand's own version (_L / _R) wins; until it lands the shared clip plays
         string baseClip = Remiris.Combat.CombatAnim.PlayerStepClip(Remiris.Items.WeaponClass.Slash, 0);
-        bool fallback = Remiris.Combat.CombatAnim.Handed(baseClip, true) == baseClip && Remiris.Combat.CombatAnim.Handed(baseClip, false) == baseClip;
+        // art 12/04: the real left-hand set has landed, so the fallback is checked on a clip with no hand twin
+        const string bare = "PL_test_no_twin";
+        bool fallback = Remiris.Combat.CombatAnim.Handed(bare, true) == bare && Remiris.Combat.CombatAnim.Handed(bare, false) == bare;
         var src = Remiris.Combat.CombatAnim.Get(baseClip);
-        Remiris.Combat.CombatAnim.Clips[baseClip + "_L"] = src with { Name = baseClip + "_L" };
+        bool had = Remiris.Combat.CombatAnim.Clips.ContainsKey(baseClip + "_L");
+        if (!had) Remiris.Combat.CombatAnim.Clips[baseClip + "_L"] = src with { Name = baseClip + "_L" };
         bool left = Remiris.Combat.CombatAnim.Handed(baseClip, true) == baseClip + "_L" && Remiris.Combat.CombatAnim.Handed(baseClip, false) == baseClip;
-        Remiris.Combat.CombatAnim.Clips.Remove(baseClip + "_L");
+        if (!had) Remiris.Combat.CombatAnim.Clips.Remove(baseClip + "_L");
         Check(baseClip != null && fallback && left, "facing A left- or right-handed clip (_L / _R) plays for that hand, and the shared clip plays until that hand's set lands",
             $"base={baseClip} fallback={fallback} left={left}", "facing");
         await Place(home, 0f, 5);

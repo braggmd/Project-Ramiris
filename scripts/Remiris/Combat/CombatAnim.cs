@@ -259,7 +259,8 @@ public partial class CombatAnimDriver : Node
         if (cb.Phase == CombatPhase.Idle && _pl.IFrameT <= 0f)
         {
             string want = _pl.IsBlocking ? "PL_block" : $"PL_ready_{(cb.Weapon?.Class ?? Remiris.Items.WeaponClass.Slash).ToString().ToLowerInvariant()}";
-            if (Playing != want && !(Anim?.IsPlaying() == true && Playing.StartsWith("PL_") && Playing != "PL_block" && !Playing.StartsWith("PL_ready"))) Play(want, 1f);
+            string wantH = CombatAnim.Handed(want, PlayerLeft);   // left-hand set (art 12/04): compare the hand's own clip names
+            if (Playing != wantH && !(Anim?.IsPlaying() == true && Playing.StartsWith("PL_") && !Playing.StartsWith("PL_block") && !Playing.StartsWith("PL_ready"))) Play(want, 1f);
         }
     }
 }
