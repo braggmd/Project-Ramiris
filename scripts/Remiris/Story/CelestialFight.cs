@@ -76,7 +76,7 @@ public partial class CelestialFight : Node
     void Tier1()
     {
         Now = Phase.Tier1;
-        Spawn("celestial_puppet", "");
+        Spawn("celestial_puppet", "tier1");   // elements 12/04: the window room's tether lamps
         Games = new CelestialGames { Name = "Games", Puppet = Moves, Player = _p, Place = Place };
         AddChild(Games);
     }

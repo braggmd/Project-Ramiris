@@ -24,6 +24,7 @@ public partial class CoreLoopTest
             // ---- Cassius's door landing: pillars break the seal line, own ice anchors, the crafts, the mantle drops the cover
             var c0 = new Vector3(9000f, 0f, 9000f);
             var cas = BossArenaChemistry.Build(root, "archon_cassius", c0);
+            cas.PriestLivesOverride = _ => false; cas.RelightBraziers();   // every priest dead: no brazier light (BossElementTests has them)
             await Frames(2);
             var behind = c0 + new Vector3(-6f * 1.6f, 0.1f, -3f + 11f * 0.6f);   // in the line from the door through the west pillar
             var lineDir = (cas.Pillars[0].Center - cas.Door) with { Y = 0 };

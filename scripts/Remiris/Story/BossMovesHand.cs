@@ -37,8 +37,9 @@ public partial class BossMoves
     bool Lives(string id) => !Spent.Contains(id) && (PriestLives?.Invoke(id) ?? !StoryFlags.Has(Campaign.FlagPriestDead + id));
     bool Kneels(string id) => Lives(id) && (PriestKneels?.Invoke(id) ?? StoryFlags.Has(Campaign.FlagPriestSpared + id));
 
-    /// <summary>The crafts in his palm now, in hand order.</summary>
-    public List<string> PalmCrafts() => Hand.Where(h => Lives(h.Id)).Select(h => h.Craft).ToList();
+    /// <summary>The crafts in his palm now, in hand order.
+    /// Elements 12/04: a priest whose brazier on the landing is doused lends nothing until the next stage relights it.</summary>
+    public List<string> PalmCrafts() => Hand.Where(h => Lives(h.Id) && (Arena == null || !IsInstanceValid(Arena) || Arena.BrazierLit(h.Id))).Select(h => h.Craft).ToList();
 
     /// <summary>How many priests lend him a craft: the test override if set, else the living, unspent priests.</summary>
     public int PalmCount() => PriestsAlive != null ? Mathf.Clamp(PriestsAlive(), 0, 5) : PalmCrafts().Count;

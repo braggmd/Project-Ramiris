@@ -102,6 +102,7 @@ public partial class ElementsSandbox : Node3D
         if (args.Contains("--elements-seven")) DemoSeven();
         if (args.Contains("--elements-labyrinth")) DemoLabyrinth();
         if (args.Contains("--elements-coop")) DemoCoop();
+        if (args.Contains("--elements-bosses")) DemoBosses();
         if (args.Contains("--elements-demo")) Demo();
         if (args.Contains("--elements-heat")) DemoHeat();
         if (args.Contains("--elements-demo2")) Demo2();
@@ -113,7 +114,7 @@ public partial class ElementsSandbox : Node3D
         _help.AddThemeColorOverride("font_outline_color", Colors.Black);
         _help.AddThemeConstantOverride("outline_size", 6);
         layer.AddChild(_help);
-        if ((args.Contains("--elements-demo2") || args.Contains("--elements-heat") || args.Contains("--elements-more") || args.Contains("--elements-seven") || args.Contains("--elements-labyrinth") || args.Contains("--elements-coop")) && args.Contains("--elements-nohelp")) _help.Visible = false;
+        if ((args.Contains("--elements-demo2") || args.Contains("--elements-heat") || args.Contains("--elements-more") || args.Contains("--elements-seven") || args.Contains("--elements-labyrinth") || args.Contains("--elements-coop") || args.Contains("--elements-bosses")) && args.Contains("--elements-nohelp")) _help.Visible = false;
         AddChild(layer);
     }
 
@@ -343,6 +344,32 @@ public partial class ElementsSandbox : Node3D
         At(12.0f, () => { a.Position = new Vector3(28f, 0f, -22f); b.Position = new Vector3(37f, 0f, -22f); ElementWorld.ApplyElementAt(new Vector3(28f, 0.05f, -25f), Polarity.Kinetic, 0.6f, 1.2f, a); });
         At(13.5f, () => ElementWorld.ApplyElementAt(new Vector3(37f, 0.05f, -25f), Polarity.Kinetic, 1.5f, 1.2f, b));
         _demo.Sort((x, y) => x.at.CompareTo(y.at));
+    }
+
+    /// <summary>`--elements-bosses` (OPTION, 12/04): elements in two priest arenas. The Reader's stacks: Aqua on a shelf runs
+    /// its ink into the aisle, Pyre lights the slick and the fire runs the loose pages. The Chandler's substation: her
+    /// lamps_out surges both grate walks live, then a Volt cast on a main surges them again.</summary>
+    void DemoBosses()
+    {
+        void At(float t, System.Action a) => _demo.Add((t, a));
+        var cam = new Camera3D { Name = "BossCam", Current = true, Fov = 64f };
+        AddChild(cam);
+        var rc = new Vector3(-25f, 0f, 25f); var cc = new Vector3(22f, 0f, 28f);
+        var rd = Remiris.Levels.BossArenaChemistry.Build(this, "hunt_reader", rc);
+        var ch = Remiris.Levels.BossArenaChemistry.Build(this, "hunt_chandler", cc);
+        void Tag(string text, Vector3 at) => AddChild(new Label3D { Text = text, FontSize = 64, PixelSize = 0.006f, Position = at, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, OutlineSize = 12 });
+        Tag("Aqua: the ink runs", rc + new Vector3(-6f, 4.2f, -2f));
+        Tag("Pyre: the ink burns", rc + new Vector3(-6f, 4.2f, 4f));
+        Tag("Her lamps go out: the mains surge", cc + new Vector3(0f, 3.6f, -6f));
+        At(0.05f, () => { foreach (var cl in GetTree().Root.FindChildren("*", "CanvasLayer", true, false).OfType<CanvasLayer>()) cl.Visible = false; });
+        At(0.1f, () => { cam.GlobalPosition = rc + new Vector3(-1f, 9f, 9f); cam.LookAt(rc + new Vector3(-6f, 0f, -1f), Vector3.Up); });
+        At(1.0f, () => ElementWorld.ApplyElementAt(rd.Shelves[1].Center, Polarity.Aqua, 1f, 0.8f, null));
+        At(2.2f, () => ElementWorld.ApplyElementAt(rd.Shelves[2].Center, Polarity.Aqua, 1f, 0.8f, null));
+        At(4.5f, () => ElementWorld.ApplyStimulusAt(rd.ToGlobal(new Vector3(-6f, 0.05f, 0f)), Stimulus.Heat, 1.2f, 0.8f, null));
+        At(12.0f, () => { cam.GlobalPosition = cc + new Vector3(0f, 12f, 11f); cam.LookAt(cc + new Vector3(0f, 0f, -1f), Vector3.Up); });
+        At(13.0f, () => ch.OnMove("lamps_out"));
+        At(17.5f, () => ElementWorld.ApplyElementAt(ch.Mains[3].Center, Polarity.Electrostatic, 1f, 0.6f, null));
+        _demo.Sort((a, b) => a.at.CompareTo(b.at));
     }
 
     /// <summary>`--elements-labyrinth` (OPTION, 12/04): the Pyre labyrinth against the world rules, four shots. A lit sconce

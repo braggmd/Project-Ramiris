@@ -44,11 +44,25 @@ public partial class BossArenaChemistry : Node3D
     readonly HashSet<int> _litStretch = new();
     public bool RegrowLost { get; private set; }
 
-    public sealed class Prop { public string Kind; public Polarity Element; public Vector3 At; public bool Spent; }
+    public sealed class Prop { public string Kind; public Polarity Element; public Polarity? Extra; public float Strength = 2f; public Vector3 At; public bool Spent; }
+    /// <summary>A lamp-like light the arena keeps: Cassius's five priest braziers (Id = the priest) and the window room's
+    /// seven tether lamps (Id = "lamp0".."lamp6"). Lit ones count as light for <see cref="LitAt"/>.</summary>
+    public sealed class Flame { public string Id; public Vector3 At; public bool Lit; }
+    public readonly List<Flame> Braziers = new(), Lamps = new();
+    /// <summary>The Chandler's grate walks (local rects): a surge makes the walk beside a standing main live.</summary>
+    public readonly List<Rect2> Walks = new();
+    float _surgeLeft;
+    public bool Surging => _surgeLeft > 0f;
     /// <summary>The stopped sky's props: a frozen bolt (Volt) or wave (Aqua), or a stopped flame (Pyre).</summary>
     public readonly List<Prop> Props = new();
 
     public const float LightRadius = 6f, LightSeconds = 10f, DarkSeconds = 10f, PillarFallSeconds = 20f;
+    // 12/04 boss elements (all PROTOTYPE): a brazier or lamp lights 4 m and a cast within 2.2 m reaches it; a surge holds
+    // the walks live 3 s and comes every 14 s while the Chandler's arena is dark; ink runs 3 m off a wetted shelf; a cast
+    // within 3 m of a held prop works on it; Thrum looses a held prop at the Celestial.
+    public const float TetherPosture = 0.25f, FlameLight = 4f, FlameReach = 2.2f, SurgeSeconds = 3f, SurgeEvery = 14f, InkRun = 3f, PropReach = 3f;
+    float _surgeClock;
+    readonly HashSet<Breakable> _inked = new();
 
     // ------------------------------------------------------------------ build
     public static BossArenaChemistry Build(Node parent, string bossId, Vector3 centre, string part = "", float yawDeg = 0f)
@@ -85,14 +99,16 @@ public partial class BossArenaChemistry : Node3D
                 m.AddChild(b);
                 a.Pillars.Add(b);
             }
+        a.PriestBraziers(15f);
         Active = a;
         return a;
     }
 
-    public override void _EnterTree() => ElementWorld.Reacted += OnReacted;
+    public override void _EnterTree() { ElementWorld.Reacted += OnReacted; ElementWorld.Cast += OnCast; }
     public override void _ExitTree()
     {
         ElementWorld.Reacted -= OnReacted;
+        ElementWorld.Cast -= OnCast;
         if (Active == this) Active = null;
         if (BossId == "celestial") ElementWorld.StartTime();
     }
@@ -122,7 +138,7 @@ public partial class BossArenaChemistry : Node3D
             case "hunt_mender": Mender(); break;
             case "hunt_reader": Reader(); break;
             case "hunt_chandler": Chandler(); break;
-            case "celestial": if (Part == "tier2") Sky(); else Crater(); break;
+            case "celestial": if (Part == "tier1") Window(); else if (Part == "tier2") Sky(); else Crater(); break;
         }
     }
 
@@ -145,7 +161,44 @@ public partial class BossArenaChemistry : Node3D
         }
         float[][] p = { new[] { -6f, -3f }, new[] { 6f, -3f }, new[] { 0f, 3f } };
         foreach (var xy in p) Pillars.Add(Piece("Pillar", xy[0], xy[1], new Vector3(1.6f, 5f, 1.6f), StructMat.Stone, 300f));
+        PriestBraziers(-14f);
     }
+
+    /// <summary>12/04: five braziers in an arc before the door, one per priest (hand order of the landing art). A brazier
+    /// burns while its priest lives and lends Cassius that priest's craft; Aqua on a burning brazier puts it out for the
+    /// rest of the stage ("brazier_out_&lt;priest&gt;"): his palm loses that craft until the next stage relights it. The
+    /// lit braziers are also light when the landing goes dark (the Chandler's craft), so every brazier doused is a craft
+    /// gone and a lamp gone.</summary>
+    void PriestBraziers(float doorZ)
+    {
+        float dir = Mathf.Sign(doorZ);
+        for (int i = 0; i < Remiris.Art.ProxyProps.Priests.Length; i++)
+        {
+            string pid = Remiris.Art.ProxyProps.Priests[i];
+            float a = Mathf.Lerp(-0.9f, 0.9f, i / 4f);
+            Braziers.Add(new Flame { Id = pid, At = W(Mathf.Sin(a) * 9f, doorZ - dir * Mathf.Cos(a) * 9f, 1.2f), Lit = PriestLives(pid) });
+        }
+    }
+
+    /// <summary>Set by tests or the fight: does this priest live? Default reads the campaign flags.</summary>
+    public Func<string, bool> PriestLivesOverride;
+    bool PriestLives(string pid) => PriestLivesOverride?.Invoke(pid) ?? !Remiris.Core.StoryFlags.Has(Remiris.Story.Campaign.FlagPriestDead + pid);
+
+    /// <summary>Is this priest's brazier burning (an unknown id counts as burning)?</summary>
+    public bool BrazierLit(string pid) { var b = Braziers.FirstOrDefault(x => x.Id == pid); return b == null || b.Lit; }
+
+    /// <summary>Put a priest's brazier out (doused, or Cassius spent that priest): "brazier_out_&lt;priest&gt;".</summary>
+    public void PutOut(string pid)
+    {
+        var b = Braziers.FirstOrDefault(x => x.Id == pid && x.Lit);
+        if (b == null) return;
+        b.Lit = false;
+        if (GetParent() != null) Remiris.Art.ProxyProps.PriestLight(GetParent(), pid, false);
+        Note("brazier_out_" + pid);
+    }
+
+    /// <summary>Relight the braziers of the living (the fight sets PriestLivesOverride after building, so it calls this).</summary>
+    public void RelightBraziers() { foreach (var b in Braziers) b.Lit = PriestLives(b.Id); }
 
     /// <summary>The plaza at Choke 4 (30 m, open sky, stone). The fountain basin holds water; rain wets the plaza. Two rows
     /// of Cult tower shields (timber, an iron rim: hp 20) stand along the sides: a Thrum slam or fire opens a gap
@@ -223,7 +276,9 @@ public partial class BossArenaChemistry : Node3D
     /// <summary>The deep stacks under Inkward (20 m, plank floor). Eight timber shelves in two ranks with loose pages
     /// (cloth) on the floor between them, so a fire runs the aisle and brings the shelves down as cover burns away
     /// ("shelf_fell"). A brass rail rings the reading pit: Volt on it shocks everyone on the rail, the Reader at his lectern
-    /// too.</summary>
+    /// too. 12/04: every shelf holds ink. Aqua on a shelf makes its ink run ("ink_run"): a 3 m black slick in the aisle that
+    /// burns hot like sludge, so Aqua then Pyre turns one aisle into a fire wall; his unwrite move spills the nearest
+    /// shelf's ink at his feet, which a Pyre cast can light under him.</summary>
     void Reader()
     {
         Radius = 10f;
@@ -247,7 +302,10 @@ public partial class BossArenaChemistry : Node3D
 
     /// <summary>A substation under the Lumen Ring (22 x 18). Iron grate walks along four crystal mains (Volt or Pyre
     /// overcharges a main and it blows), seep puddles at their feet, and three dark stretches: while the arena is dark,
-    /// a Pyre cast or a fire in a stretch keeps that stretch lit for the rest of the phase (her Pyre edge).</summary>
+    /// a Pyre cast or a fire in a stretch keeps that stretch lit for the rest of the phase (her Pyre edge). 12/04: the mains
+    /// surge. Her lamps_out and false_dawn moves, a Volt cast on a standing main, and every 14 s while the arena is dark,
+    /// send a surge down the walks: for 3 s a walk with a standing main beside it is live ("mains_surge"), so stand off the
+    /// grates when the hum rises, and lure her onto one. A blown main kills its walk's half.</summary>
     void Chandler()
     {
         Radius = 11f;
@@ -255,17 +313,35 @@ public partial class BossArenaChemistry : Node3D
         foreach (var z in new[] { -6f, 6f })
         {
             Floor(0, z, 18f, 1.5f, Surface.Metal, false);
+            Walks.Add(new Rect2(-9f, z - 0.75f, 18f, 1.5f));
             foreach (var x in new[] { -6f, 6f })
             {
-                Mains.Add(Piece("CrystalMain", x, z + (z < 0 ? -1.4f : 1.4f), new Vector3(1f, 2.4f, 1f), StructMat.Crystal));
+                var m = Piece("CrystalMain", x, z + (z < 0 ? -1.4f : 1.4f), new Vector3(1f, 2.4f, 1f), StructMat.Crystal);
+                m.Broke += _ => Note("main_blown");
+                Mains.Add(m);
                 Floor(x, z + (z < 0 ? 1.6f : -1.6f), 2f, 1.5f, Surface.Water, false);
             }
         }
         foreach (var x in new[] { -7f, 0f, 7f }) Stretches.Add(new Rect2(x - 3f, -3f, 6f, 6f));
     }
 
+    /// <summary>Tier 1, the window room: dim, the stair of seven climbing to the seal stone, a tether line from each step's
+    /// lamp up into the membrane where the puppet's threads hang. 12/04: the room is dark; a Pyre or Dawnlight cast lights
+    /// a lamp for good ("lamp_lit"), a Shadow's dark puts one out; Volt on a lit lamp runs its tether up into the threads
+    /// ("tether_shock": the fight fills the puppet's bar, so the thread cut comes sooner). Only the lamps are added here:
+    /// the room's floor and stair are the level's.</summary>
+    void Window()
+    {
+        Radius = 12f;
+        for (int i = 0; i < 7; i++) Lamps.Add(new Flame { Id = "lamp" + i, At = W(-4.5f + i * 1.5f, -2f - i * 1.2f, 0.6f + i * 0.5f) });
+        Dark = true; _darkLeft = float.MaxValue;
+    }
+
     /// <summary>Tier 2, the stopped sky: no ground, time stopped. Frozen bolts, a stopped wave and a stopped flame hang
-    /// in the air: thrown into the Celestial they land as their element at full strength (<see cref="Throw"/>).</summary>
+    /// in the air: thrown into the Celestial they land as their element at full strength (<see cref="Throw"/>). 12/04: a
+    /// power cast at a held prop works on it. Volt charges the wave (thrown, it lands as Aqua and Volt at once), Pyre feeds
+    /// the flame (it lands half again as strong), Aqua on the flame or Pyre on the wave spends it (a wasted prop, a
+    /// lesson), and Thrum looses any held prop straight at the Celestial from range ("prop_released").</summary>
     void Sky()
     {
         Radius = 40f;
@@ -314,6 +390,7 @@ public partial class BossArenaChemistry : Node3D
         if (s == Stage) return;
         Stage = s;
         _litStretch.Clear();
+        RelightBraziers();
         switch (BossId)
         {
             case "archon_cassius" when s == 3:
@@ -344,6 +421,11 @@ public partial class BossArenaChemistry : Node3D
             case "dimmed_arena": Dim(DarkSeconds); break;
             case "ground_well": GroundWell(); break;
             case "charge" when BossAt != null && ElementWorld.Slippery(BossAt()): Note("wade_slid"); break;
+            case "lamps_out" or "false_dawn" when BossId == "hunt_chandler": Surge(); break;
+            case "unwrite" when BossId == "hunt_reader" && BossAt != null:
+                var near = Shelves.Where(x => !x.Broken && !_inked.Contains(x)).OrderBy(x => x.DistanceTo(BossAt())).FirstOrDefault();
+                if (near != null) { _inked.Add(near); var at = ToLocal(BossAt()); Floor(at.X, at.Z, InkRun, InkRun, Surface.Sludge, false); Note("ink_run"); }
+                break;
         }
     }
 
@@ -355,6 +437,35 @@ public partial class BossArenaChemistry : Node3D
     }
 
     public void Dim(float seconds) { Dark = true; _darkLeft = seconds; Note("dark"); }
+
+    /// <summary>The Chandler's mains surge: the walks beside standing mains go live for 3 s.</summary>
+    public void Surge()
+    {
+        if (Walks.Count == 0) return;
+        _surgeLeft = SurgeSeconds; _surgeClock = 0f;
+        for (int w = 0; w < Walks.Count; w++)
+        {
+            if (!WalkFed(w)) continue;
+            var r = Walks[w];
+            for (float x = r.Position.X + 1f; x < r.End.X; x += 2f) ElementWorld.ApplyStimulusAt(W(x, r.GetCenter().Y, 0.05f), Stimulus.Shock, 1f, 1f, this);
+        }
+        Note("mains_surge");
+    }
+
+    bool WalkFed(int w)
+    {
+        var r = Walks[w].Grow(2f);
+        return Mains.Any(m => !m.Broken && r.HasPoint(new Vector2(ToLocal(m.Center).X, ToLocal(m.Center).Z)));
+    }
+
+    /// <summary>On a live walk right now (a surge is running and a standing main feeds this walk).</summary>
+    public bool LiveAt(Vector3 p)
+    {
+        if (!Surging) return false;
+        var local = ToLocal(p); var q = new Vector2(local.X, local.Z);
+        for (int w = 0; w < Walks.Count; w++) if (Walks[w].Grow(0.3f).HasPoint(q) && WalkFed(w)) return true;
+        return false;
+    }
 
     /// <summary>Wade's ground well: wet ground and water within 8 m run into the dent at his feet.</summary>
     public void GroundWell()
@@ -381,6 +492,7 @@ public partial class BossArenaChemistry : Node3D
     {
         if (!Dark) return true;
         if (_lights.Any(l => l.at.DistanceTo(p) <= LightRadius)) return true;
+        if (Braziers.Concat(Lamps).Any(f => f.Lit && f.At.DistanceTo(p) <= FlameLight)) return true;
         if (ElementWorld.Grid.In(p, LightRadius).Any(c => c.Burning)) return true;
         if (Breakable.All.Any(b => b.Burning && b.DistanceTo(p) <= LightRadius)) return true;
         var local = ToLocal(p);
@@ -424,11 +536,52 @@ public partial class BossArenaChemistry : Node3D
         if (p == null || p.Spent) return 0;
         p.Spent = true;
         Note("prop_" + p.Kind);
-        return ElementWorld.ApplyElementAt(at, p.Element, 2f, 3f, by);
+        int n = ElementWorld.ApplyElementAt(at, p.Element, p.Strength, 3f, by);
+        if (p.Extra is { } x) n += ElementWorld.ApplyElementAt(at, x, p.Strength, 3f, by);
+        return n;
     }
 
     // ------------------------------------------------------------------ the world's side
     void Note(string what) { Notes.Add(what); Noted?.Invoke(what); }
+
+    /// <summary>A power cast anywhere: the arena's own pieces answer it (braziers, lamps, ink, mains, held props).</summary>
+    void OnCast(Vector3 at, Polarity pol, Node src)
+    {
+        if (!IsInsideTree() || at.DistanceTo(Centre) > Radius + 6f) return;
+        bool shadow = pol == Polarity.Luminous && ElementWorld.ShadowSide(src);
+        if (pol == Polarity.Aqua) foreach (var b in Braziers.Where(b => b.Lit && b.At.DistanceTo(at) <= FlameReach).ToList()) PutOut(b.Id);
+        foreach (var l in Lamps.Where(l => l.At.DistanceTo(at) <= FlameReach))
+        {
+            if (!l.Lit && !shadow && pol is Polarity.Thermal or Polarity.Luminous) { l.Lit = true; Note("lamp_lit"); }
+            else if (l.Lit && shadow) { l.Lit = false; Note("lamp_out"); }
+            else if (l.Lit && pol == Polarity.Electrostatic) Note("tether_shock");
+        }
+        if (BossId == "hunt_reader" && pol == Polarity.Aqua)
+            foreach (var s in Shelves.Where(s => !s.Broken && !_inked.Contains(s) && s.DistanceTo(at) <= FlameReach).ToList())
+            {
+                _inked.Add(s);
+                var c = ToLocal(s.Center);
+                Floor(c.X + (c.X < 0 ? InkRun * 0.5f + 0.4f : -InkRun * 0.5f - 0.4f), c.Z, InkRun, InkRun, Surface.Sludge, false);
+                Note("ink_run");
+            }
+        if (BossId == "hunt_chandler" && pol == Polarity.Electrostatic && !Surging && Mains.Any(m => !m.Broken && m.DistanceTo(at) <= FlameReach)) Surge();
+        foreach (var p in Props.Where(p => !p.Spent && p.Kind != "perch" && p.At.DistanceTo(at) <= PropReach).ToList()) TouchProp(p, pol, src);
+    }
+
+    /// <summary>A power on a held prop: charge, feed, spend or loose it.</summary>
+    void TouchProp(Prop p, Polarity pol, Node src)
+    {
+        switch (pol)
+        {
+            case Polarity.Electrostatic when p.Kind == "wave" && p.Extra == null: p.Extra = Polarity.Electrostatic; p.Kind = "charged_wave"; Note("prop_charged"); break;
+            case Polarity.Thermal when p.Kind == "flame" && p.Strength < 3f: p.Strength = 3f; p.Kind = "great_flame"; Note("prop_fed"); break;
+            case Polarity.Aqua when p.Kind is "flame" or "great_flame":
+            case Polarity.Thermal when p.Kind is "wave" or "charged_wave":
+                p.Spent = true; Note("prop_wasted"); break;
+            case Polarity.Resonant when BossAt != null:
+                Throw(p, BossAt(), src); Note("prop_released"); break;
+        }
+    }
 
     void OnReacted(ElementEvent e)
     {
@@ -458,6 +611,8 @@ public partial class BossArenaChemistry : Node3D
         _clock += d;
         _lights.RemoveAll(l => l.until < _clock);
         if (Dark && (_darkLeft -= d) <= 0f) { Dark = false; _litStretch.Clear(); Note("light_back"); }
+        if (_surgeLeft > 0f) _surgeLeft -= d;
+        if (BossId == "hunt_chandler" && Dark && (_surgeClock += d) >= SurgeEvery) Surge();
         if (_pillarFall > 0f && (_pillarFall -= d) <= 0f)
         {
             foreach (var p in Pillars.Where(p => !p.Broken)) p.Break();

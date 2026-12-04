@@ -38,6 +38,10 @@ public partial class BossMoves
         a.BossAt = () => IsInstanceValid(Body) ? Body.GlobalPosition : a.Centre;
         StageChanged += s => { if (IsInstanceValid(a)) a.SetStage(s); };
         a.Noted += OnArenaNote;
+        // elements 12/04: the priest braziers follow the hand (a spent priest's brazier goes out)
+        if (Data.Kind == "archon") a.PriestLivesOverride = Lives;
+        a.RelightBraziers();
+        PriestSpent += id => { if (IsInstanceValid(a)) a.PutOut(id); };
         if (Stage != 0) a.SetStage(Stage);
     }
 
@@ -104,6 +108,12 @@ public partial class BossMoves
                 LastTell = "the charge runs through his plate";
             }
         }
+        if (_arenaShockCd <= 0f && Data.Id == "hunt_chandler" && Arena.LiveAt(Body.GlobalPosition))
+        {   // elements 12/04: the Chandler caught on a live walk in a surge
+            _arenaShockCd = Constants.ArenaShockEvery;
+            Body.AddPosture(Body.PostureMax * Constants.ArenaPlatePosture, null);
+            LastTell = "the surge runs up through her";
+        }
         if (Arena.Props.Count > 0) PropInputTick();
     }
 
@@ -138,6 +148,13 @@ public partial class BossMoves
                 foreach (var e in Summoned.Where(e => IsInstanceValid(e) && !e.Health.IsDead && e.Kind == EnemyAI.ThrallKind.None))
                 { e.Spook(Arena.Centre, Constants.ArenaFlockScatter); FlockScattered++; }
                 break;
+            case "tether_shock" when Data.Puppet:   // elements 12/04: Volt up a lit lamp's tether into the threads
+                Body.AddPosture(Body.PostureMax * BossArenaChemistry.TetherPosture, null); LastTell = "the tether hums into its threads"; break;
+            case "prop_released":   // Thrum looses a held prop at it from range: the same hit as a thrown one
+                PropHits++;
+                Body.Health.Damage(Body.Health.MaxHealth * Constants.ArenaPropDamage, _p);
+                Body.AddPosture(Body.PostureMax * Constants.ArenaPropPosture, null);
+                LastTell = "a held prop loosed into it"; break;
             case "regrow_lost": LastTell = "the sludge is washed out: no more regrowth"; break;
             case "pillars_fell": LastTell = "the pillars come down"; break;
         }
