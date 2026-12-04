@@ -76,7 +76,8 @@ public partial class EnemyCaster : Node
         return AroundCaster(Power) ? dist <= RadiusFor(Power) * 1.5f : dist >= Constants.FoeCastMinRange && dist <= Constants.FoeCastMaxRange;
     }
 
-    public override void _PhysicsProcess(double delta)
+    public override void _PhysicsProcess(double delta) { long fc = Remiris.Playtest.FrameCost.Begin(); Timed_PhysicsProcess(delta); Remiris.Playtest.FrameCost.End(Remiris.Playtest.FrameCost.Ai, fc); }   // v9 perf pass: per-system meter
+    void Timed_PhysicsProcess(double delta)
     {
         if (_e == null || !IsInstanceValid(_e)) return;
         float d = (float)delta;

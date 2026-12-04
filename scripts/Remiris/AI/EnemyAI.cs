@@ -561,7 +561,8 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
     float SpeedFactor => BossSpeed * (Raging ? Constants.WardenRageSpeedMult : 1f) * (Host.Has(StatusIds.Chilled) ? 0.7f : 1f) * Host.SlowMultiplier * Remiris.World.Ground.EnemySpeedAt(GlobalPosition) * Remiris.World.Weather.FoeSpeed(Def.Id, GlobalPosition);   // v6 mud / Black Ice; v9 weather (Binders in rain and cold)
 
     // ------------------------------------------------------------------ brain
-    public override void _PhysicsProcess(double delta)
+    public override void _PhysicsProcess(double delta) { long fc = Remiris.Playtest.FrameCost.Begin(); Timed_PhysicsProcess(delta); Remiris.Playtest.FrameCost.End(Remiris.Playtest.FrameCost.Ai, fc); }   // v9 perf pass: per-system meter
+    void Timed_PhysicsProcess(double delta)
     {
         Morale.Of(this).Pump((float)delta);
         Squads.Frame(this, (float)delta);   // v9 AI 12/04: squads, shouts, fallen kin, the director (AI/Squads.cs)

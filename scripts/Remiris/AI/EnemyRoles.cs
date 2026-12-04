@@ -106,7 +106,8 @@ public partial class EnemyRole : Node
         return pivot;
     }
 
-    public override void _PhysicsProcess(double delta)
+    public override void _PhysicsProcess(double delta) { long fc = Remiris.Playtest.FrameCost.Begin(); Timed_PhysicsProcess(delta); Remiris.Playtest.FrameCost.End(Remiris.Playtest.FrameCost.Ai, fc); }   // v9 perf pass: per-system meter
+    void Timed_PhysicsProcess(double delta)
     {
         float d = (float)delta;
         if (!Up)

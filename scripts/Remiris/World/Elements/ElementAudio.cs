@@ -127,7 +127,8 @@ public partial class ElementAudio : Node
     public void Advance(float seconds) => _t += seconds;
 
     float _loopT;
-    public override void _Process(double delta) => Loops((float)delta);
+    public override void _Process(double delta) { long fc = Remiris.Playtest.FrameCost.Begin(); Timed_Process(delta); Remiris.Playtest.FrameCost.End(Remiris.Playtest.FrameCost.Audio, fc); }   // v9 perf pass: per-system meter
+    void Timed_Process(double delta) => Loops((float)delta);
 
     /// <summary>The two loops follow the nearest burning ground and live water to the listener (tests call it).</summary>
     public void Loops(float d, Vector3? listener = null)

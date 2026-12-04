@@ -30,7 +30,7 @@ public partial class SkyDriver : Node3D
     MeshInstance3D _moon, _falseMoon;
     ShaderMaterial _moonMat, _falseMat;
     Node3D _follow;
-    float _sunWas; Color _sunColWas; Basis _sunBasisWas;
+    float _sunWas; Color _sunColWas; Basis _sunBasisWas; DirectionalLight3D.SkyModeEnum _sunSkyModeWas;
     float _flash, _flashT = 6f;
     readonly System.Random _rng = new(1717);
     public bool RainFalling => _rain != null && _rain.Emitting;
@@ -65,7 +65,7 @@ public partial class SkyDriver : Node3D
     {
         var scene = GetParent();
         _sun = scene?.GetNodeOrNull<DirectionalLight3D>("DuskSun") ?? scene?.FindChildren("*", "DirectionalLight3D", true, false).OfType<DirectionalLight3D>().FirstOrDefault();
-        if (_sun != null) { _sunWas = _sun.LightEnergy; _sunColWas = _sun.LightColor; _sunBasisWas = _sun.GlobalBasis; }
+        if (_sun != null) { _sunWas = _sun.LightEnergy; _sunColWas = _sun.LightColor; _sunBasisWas = _sun.GlobalBasis; _sunSkyModeWas = _sun.SkyMode; }
         var live = GetViewport().FindWorld3D()?.Environment;
         _we = GetTree().Root.FindChildren("*", "WorldEnvironment", true, false).OfType<WorldEnvironment>().FirstOrDefault(w => w.Environment == live)
               ?? scene?.GetNodeOrNull<WorldEnvironment>("WorldEnvironment");
@@ -169,12 +169,13 @@ public partial class SkyDriver : Node3D
         if (Weather.Lead == _follow) Weather.Lead = null;
         if (OwnsWeather) { Weather.Active = false; Weather.Tick(0f); }
         if (_we != null && IsInstanceValid(_we) && _we.Environment == _env && _envWas != null) _we.Environment = _envWas;
-        if (_sun != null && IsInstanceValid(_sun)) { _sun.LightEnergy = _sunWas; _sun.LightColor = _sunColWas; if (TurnSun) _sun.GlobalBasis = _sunBasisWas; }
+        if (_sun != null && IsInstanceValid(_sun)) { _sun.LightEnergy = _sunWas; _sun.LightColor = _sunColWas; _sun.SkyMode = _sunSkyModeWas; if (TurnSun) _sun.GlobalBasis = _sunBasisWas; }
     }
 
     void OnStrike(Vector3 at) => _flash = 1f;
 
-    public override void _Process(double delta)
+    public override void _Process(double delta) { long fc = Remiris.Playtest.FrameCost.Begin(); Timed_Process(delta); Remiris.Playtest.FrameCost.End(Remiris.Playtest.FrameCost.Sky, fc); }   // v9 perf pass: per-system meter
+    void Timed_Process(double delta)
     {
         float d = (float)delta;
         if (Drive)
@@ -242,6 +243,7 @@ public partial class SkyDriver : Node3D
         float moonLight = SkyPath.MoonLight(day, hour);
         bool night = sunDir.Y < -0.05f;
         if (night) sun *= 0.5f + 0.5f * moonLight;   // a dark new-moon night, a bright full moon (12/04: lifted so the ground still reads)
+        if (night && Weather.Zone == ClimateZone.IceRange) { amb *= 1.3f; sun *= 1.15f; }   // 12/04 art thread: snowfields throw the moonlight back, so the ice range's nights read lighter
         if (w != WeatherKind.Clear && inten > 0f)
         {   // cloud cover: flatter, greyer, dimmer (heat: paler and harsher instead)
             if (w == WeatherKind.Heat)
@@ -261,6 +263,8 @@ public partial class SkyDriver : Node3D
         {
             _sun.LightEnergy = Mathf.Lerp(_sun.LightEnergy, sun + _flash * 0.6f, k);
             _sun.LightColor = _sun.LightColor.Lerp(sunCol, k);
+            // 12/04 art thread: at night the light stands for the moon, which the shader draws itself, so the sky must not paint a sun disc (the glow blob)
+            _sun.SkyMode = night ? DirectionalLight3D.SkyModeEnum.LightOnly : _sunSkyModeWas;
             if (TurnSun)
             {   // the light comes from the sun by day, the true moon by night when it is up, else the false moon
                 var src = !night ? sunDir : moonDir.Y > 0.05f ? moonDir : SkyPath.FalseMoonDir;

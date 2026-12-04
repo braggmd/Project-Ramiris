@@ -144,7 +144,8 @@ public partial class EnemyWard : Node
         };
     }
 
-    public override void _Process(double delta)
+    public override void _Process(double delta) { long fc = Remiris.Playtest.FrameCost.Begin(); Timed_Process(delta); Remiris.Playtest.FrameCost.End(Remiris.Playtest.FrameCost.Ai, fc); }   // v9 perf pass: per-system meter
+    void Timed_Process(double delta)
     {
         if (_e == null || !IsInstanceValid(_e) || _e.Health.IsDead) return;
         if (!Up)

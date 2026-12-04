@@ -170,7 +170,8 @@ public partial class DynamicSplitCamera : Node
         else { YawA += da; YawB += db; }
     }
 
-    public override void _Process(double delta) => Tick((float)delta);
+    public override void _Process(double delta) { long fc = Remiris.Playtest.FrameCost.Begin(); Timed_Process(delta); Remiris.Playtest.FrameCost.End(Remiris.Playtest.FrameCost.Split, fc); }   // v9 perf pass: per-system meter
+    void Timed_Process(double delta) => Tick((float)delta);
 
     public void Tick(float dt)
     {

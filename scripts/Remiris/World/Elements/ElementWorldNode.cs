@@ -44,7 +44,8 @@ public partial class ElementWorldNode : Node
         };
     }
 
-    public override void _PhysicsProcess(double delta)
+    public override void _PhysicsProcess(double delta) { long fc = Remiris.Playtest.FrameCost.Begin(); Timed_PhysicsProcess(delta); Remiris.Playtest.FrameCost.End(Remiris.Playtest.FrameCost.Elements, fc); }   // v9 perf pass: per-system meter
+    void Timed_PhysicsProcess(double delta)
     {
         if (ElementWorld.AutoStep) ElementWorld.Step((float)delta);
     }

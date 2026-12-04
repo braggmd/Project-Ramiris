@@ -151,7 +151,8 @@ public partial class CoopSession : Node
     public void RequestJoin() { if (!Joined) { JoinPending = true; LeavePending = false; } }
     public void RequestLeave() { if (Joined) { LeavePending = true; JoinPending = false; } }
 
-    public override void _PhysicsProcess(double delta)
+    public override void _PhysicsProcess(double delta) { long fc = Remiris.Playtest.FrameCost.Begin(); Timed_PhysicsProcess(delta); Remiris.Playtest.FrameCost.End(Remiris.Playtest.FrameCost.Coop, fc); }   // v9 perf pass: per-system meter
+    void Timed_PhysicsProcess(double delta)
     {
         float d = (float)delta;
         string p2Start = CoopInput.Act(1, InputActions.ReleaseMouse);
@@ -331,7 +332,8 @@ public partial class CoopSession : Node
     }
 
     /// <summary>Turn tick from each seat's look input to its view.</summary>
-    public override void _Process(double delta)
+    public override void _Process(double delta) { long fc = Remiris.Playtest.FrameCost.Begin(); Timed_Process(delta); Remiris.Playtest.FrameCost.End(Remiris.Playtest.FrameCost.Coop, fc); }   // v9 perf pass: per-system meter
+    void Timed_Process(double delta)
     {
         if (Joined && Rig != null) Rig.Turn(P1.TakeCoopTurn() * Constants.CoopTurnSpeed, P2.TakeCoopTurn() * Constants.CoopTurnSpeed);
     }

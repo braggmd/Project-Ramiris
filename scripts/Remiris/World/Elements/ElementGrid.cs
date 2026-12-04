@@ -61,6 +61,25 @@ public sealed class ElementGrid
     public bool Raining;
     /// <summary>Set when a grass or water cell changed look (the view rebuilds its static layers).</summary>
     public bool Dirty = true;
+    // v9 perf pass (12/04): which 32-cell chunks changed look, so the view redraws those and not the whole field.
+    // DirtyAll: everything (a paint, a clear, a restore). Dirty stays true whenever either is set.
+    public bool DirtyAll = true;
+    public readonly HashSet<long> DirtyChunks = new();
+    public const int ChunkShift = 5;   // 32 cells
+    public static long ChunkKey(int x, int z) => ((long)(x >> ChunkShift) << 32) ^ (uint)(z >> ChunkShift);
+    readonly Dictionary<long, List<ElementCell>> _byChunk = new();
+    static readonly List<ElementCell> NoCells = new();
+    public IReadOnlyList<ElementCell> CellsInChunk(long key) => _byChunk.TryGetValue(key, out var l) ? l : NoCells;
+    public IEnumerable<long> Chunks => _byChunk.Keys;
+    void MarkDirty(ElementCell c) { Dirty = true; DirtyChunks.Add(ChunkKey(c.X, c.Z)); }
+    void MarkAll() { Dirty = true; DirtyAll = true; }
+    void Index(ElementCell c)
+    {
+        long k = ChunkKey(c.X, c.Z);
+        if (!_byChunk.TryGetValue(k, out var l)) _byChunk[k] = l = new List<ElementCell>();
+        l.Add(c);
+    }
+    void Unindex(ElementCell c) { if (_byChunk.TryGetValue(ChunkKey(c.X, c.Z), out var l)) l.Remove(c); }
     public int Count => _cells.Count;
     public IEnumerable<ElementCell> All => _cells.Values;
     public IReadOnlyCollection<ElementCell> Active => _active;
@@ -71,7 +90,7 @@ public sealed class ElementGrid
     static int LevelOf(float y) => Mathf.FloorToInt(y / LevelHeight);
     static int Cx(float x) => Mathf.FloorToInt(x / ElementTuning.Cell);
 
-    public void Clear() { TimeStopped = false; _held.Clear(); _sleepQ.Clear(); _rainSleep.Clear(); _now = 0; _wasRaining = false; _cells.Clear(); _active.Clear(); _regions.Clear(); _acc = 0f; Dirty = true; BurningCount = 0; CatchScale = DryScale = IceScale = 1f; Wind = Vector2.Zero; ColdAt = null; ColdEverywhere = false; _emberRng = new(9173); }
+    public void Clear() { TimeStopped = false; _held.Clear(); _sleepQ.Clear(); _rainSleep.Clear(); _now = 0; _wasRaining = false; _cells.Clear(); _byChunk.Clear(); DirtyChunks.Clear(); _active.Clear(); _regions.Clear(); _acc = 0f; MarkAll(); BurningCount = 0; CatchScale = DryScale = IceScale = 1f; Wind = Vector2.Zero; ColdAt = null; ColdEverywhere = false; _emberRng = new(9173); }
 
     /// <summary>A painted area too big to store cell by cell (open-world fields and lakes): its cells are made the first
     /// time anything touches them. Later regions win over earlier ones where they overlap.</summary>
@@ -105,8 +124,9 @@ public sealed class ElementGrid
             if (c.Burning) BurningCount--;
             _active.Remove(c);
             _cells.Remove(k);
+            Unindex(c);
         }
-        Dirty = true;
+        MarkAll();
     }
 
     /// <summary>Paint a rectangle of surface centred on <paramref name="center"/> (its Y is the surface height).
@@ -120,11 +140,12 @@ public sealed class ElementGrid
             for (int z = z0; z <= z1; z++)
             {
                 var c = new ElementCell { X = x, Z = z, Level = LevelOf(center.Y + 0.05f), Top = center.Y, Base = s, Now = s, Outdoors = outdoors, Fuel = Stimuli.Fuel(s) };
-                if (_cells.TryGetValue(Key(x, z, c.Level), out var old)) { if (old.Burning) BurningCount--; _active.Remove(old); if (old.SleptAt >= 0) { old.SleptAt = -1; Sleeping--; } }
+                if (_cells.TryGetValue(Key(x, z, c.Level), out var old)) { if (old.Burning) BurningCount--; _active.Remove(old); if (old.SleptAt >= 0) { old.SleptAt = -1; Sleeping--; } Unindex(old); }
                 _cells[Key(x, z, c.Level)] = c;
+                Index(c);
                 n++;
             }
-        Dirty = true;
+        MarkAll();
         return n;
     }
 
@@ -139,6 +160,7 @@ public sealed class ElementGrid
             if (LevelOf(r.top + 0.05f) != level || !r.xz.HasPoint(p)) continue;
             c = new ElementCell { X = x, Z = z, Level = level, Top = r.top, Base = r.s, Now = r.s, Outdoors = r.outdoors, Fuel = Stimuli.Fuel(r.s), FromRegion = true };
             _cells[Key(x, z, level)] = c;
+            Index(c);
             return c;
         }
         return null;
@@ -273,7 +295,7 @@ public sealed class ElementGrid
         else if (now == c.Base) { c.Now = c.Base; c.Fuel = Stimuli.Fuel(c.Base); c.Regrow = 0f; c.IceLeft = 0f; }
         else if (now == Surface.Ice) { c.Now = Surface.Ice; c.IceLeft = seconds; c.FreshIce = 0f; }
         else { c.Now = now; c.Fuel = 0f; c.Regrow = seconds; }
-        Wake(c); Dirty = true;
+        Wake(c); MarkDirty(c);
     }
 
     // ------------------------------------------------------------------ stopped time (the Celestial's tiers 2 and 3)
@@ -325,7 +347,7 @@ public sealed class ElementGrid
         if (c.Now == Surface.Water) c.FreshIce = 1f;
         if (c.Outdoors) seconds *= IceScale * (Cold(c) ? 1.6f : 1f);
         c.Now = Surface.Ice; c.IceLeft = Mathf.Max(c.IceLeft, seconds); c.Steam = 0f; c.Charge = 0f;
-        Wake(c); Dirty = true;
+        Wake(c); MarkDirty(c);
     }
 
     /// <summary>Level setup: freezes the water cells in a painted rectangle (a glacier plug, a frozen channel) for the
@@ -357,7 +379,7 @@ public sealed class ElementGrid
             Touch(x);
             if (x.Burning) Extinguish(x, false);
             x.Base = x.Now = Surface.Water; x.Cleaned = true; x.Clean = 0f; x.Regrow = 0f; x.Fuel = 0f; x.Heat = 0f;
-            Wake(x); Dirty = true;
+            Wake(x); MarkDirty(x);
             Emit(ElementEventKind.Cleanse, x, 1, src);
             foreach (var (n, _, _, _) in Around(x, false))
                 if (n.Base == Surface.Sludge && !n.Cleaned && (n.Clean += ElementTuning.CleanSpread) >= 1f) q.Enqueue(n);
@@ -370,7 +392,7 @@ public sealed class ElementGrid
         c.Now = c.Base == Surface.Ice ? Surface.Water : c.Base;
         if (c.Base != Surface.Water && c.Base != Surface.Ice) c.Wet = Mathf.Max(c.Wet, ElementTuning.WetSeconds * 0.5f);
         c.IceLeft = 0f;
-        Wake(c); Dirty = true;
+        Wake(c); MarkDirty(c);
     }
 
     // ------------------------------------------------------------------ stimuli
@@ -389,7 +411,7 @@ public sealed class ElementGrid
                 {
                     if (c.Now == Surface.Ice) { Thaw(c); c.Steam = ElementTuning.SteamSeconds * 0.5f; Emit(ElementEventKind.Thaw, c, 1, src); changed++; continue; }
                     if (c.Now == Surface.Water) { c.Steam = ElementTuning.SteamSeconds; Wake(c); Emit(ElementEventKind.Steam, c, 1, src); changed++; continue; }
-                    if (c.Now == Surface.Snow) { c.Now = Surface.Mud; c.Regrow = ElementTuning.RegrowSeconds; Wake(c); Dirty = true; changed++; continue; }
+                    if (c.Now == Surface.Snow) { c.Now = Surface.Mud; c.Regrow = ElementTuning.RegrowSeconds; Wake(c); MarkDirty(c); changed++; continue; }
                     if (c.Steam > 0f) c.Steam += 2f;
                     if (Stimuli.Flammable(c.Now) && !c.Burning)
                     {
@@ -583,7 +605,7 @@ public sealed class ElementGrid
             if (c.Regrow > 0f && !c.Burning)
             {
                 c.Regrow -= h;
-                if (c.Regrow <= 0f) { c.Regrow = 0f; c.Now = c.Base; c.Fuel = Stimuli.Fuel(c.Base); Dirty = true; Emit(ElementEventKind.Regrow, c); }
+                if (c.Regrow <= 0f) { c.Regrow = 0f; c.Now = c.Base; c.Fuel = Stimuli.Fuel(c.Base); MarkDirty(c); Emit(ElementEventKind.Regrow, c); }
             }
             if (c.Idle) _active.Remove(c);
             else if (CanSleep(c)) Sleep(c);
@@ -609,7 +631,7 @@ public sealed class ElementGrid
             if (TimeStopped && _held.Contains(n)) continue;
             Touch(n);
             if (n.Now == Surface.Ice) { n.IceLeft -= h * 3f * hot * hot; Wake(n); continue; }   // fire melts ice beside it, a hot one fast
-            if (n.Now == Surface.Snow && c.Temp >= ElementTuning.HotFire) { n.Now = Surface.Mud; n.Regrow = ElementTuning.RegrowSeconds; Wake(n); Dirty = true; continue; }   // and a hot one melts snow
+            if (n.Now == Surface.Snow && c.Temp >= ElementTuning.HotFire) { n.Now = Surface.Mud; n.Regrow = ElementTuning.RegrowSeconds; Wake(n); MarkDirty(n); continue; }   // and a hot one melts snow
             if (!Stimuli.Flammable(n.Now) || n.Burning) continue;
             float share = diag ? ElementTuning.DiagonalShare : 1f;
             // fire refinement (OPTION, 12/04): flames lean into the slope above them, so fire runs uphill and creeps down
@@ -642,7 +664,7 @@ public sealed class ElementGrid
             c.Burning = false; BurningCount--;
             c.Fuel = 0f; c.Heat = 0.4f;
             c.Now = Surface.Ash; c.Regrow = c.Base == Surface.Planks ? 0f : c.Base == Surface.Sludge ? ElementTuning.SludgeReturnSeconds : ElementTuning.RegrowSeconds;   // burnt planks stay ash until restored
-            Dirty = true;
+            MarkDirty(c);
             Emit(ElementEventKind.BurnOut, c);
         }
     }
@@ -681,6 +703,6 @@ public sealed class ElementGrid
         }
         foreach (var c in _cells.Values) c.SleptAt = -1;
         _sleepQ.Clear(); _rainSleep.Clear(); Sleeping = 0;
-        _active.Clear(); BurningCount = 0; Dirty = true;
+        _active.Clear(); BurningCount = 0; MarkAll();
     }
 }

@@ -55,6 +55,7 @@ public partial class StatusHost : Node
     public MaterialProfile Profile => MaterialProfiles.Get(Material);
 
     float _tick;
+    readonly List<KeyValuePair<string, Entry>> _scratch = new();
     Label3D _label;
     OmniLight3D _aura;
     GpuParticles3D _fire, _sparks, _steam;
@@ -221,7 +222,8 @@ public partial class StatusHost : Node
         RefreshVisuals();
     }
 
-    public override void _PhysicsProcess(double delta)
+    public override void _PhysicsProcess(double delta) { long fc = Remiris.Playtest.FrameCost.Begin(); Timed_PhysicsProcess(delta); Remiris.Playtest.FrameCost.End(Remiris.Playtest.FrameCost.Bodies, fc); }   // v9 perf pass: per-system meter
+    void Timed_PhysicsProcess(double delta)
     {
         float d = (float)delta;
         bool hot = Remiris.Field.HeatWave.Heating(Body.GlobalPosition);
@@ -243,7 +245,9 @@ public partial class StatusHost : Node
             if (Heat > -0.05f) { Remove(StatusIds.Frozen); Remove(StatusIds.Chilled); }
         }
         bool changed = false;
-        foreach (var (id, e) in _active.ToList())
+        _scratch.Clear();
+        foreach (var kv in _active) _scratch.Add(kv);   // v9 perf pass: a reused list, not a ToList() a frame per host
+        foreach (var (id, e) in _scratch)
         {
             if (e.Permanent) continue;
             e.Remaining -= d;

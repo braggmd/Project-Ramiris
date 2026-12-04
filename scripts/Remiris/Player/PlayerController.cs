@@ -716,7 +716,8 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         else room.OpenPanel();
     }
 
-    public override void _PhysicsProcess(double delta)
+    public override void _PhysicsProcess(double delta) { long fc = Remiris.Playtest.FrameCost.Begin(); Timed_PhysicsProcess(delta); Remiris.Playtest.FrameCost.End(Remiris.Playtest.FrameCost.Players, fc); }   // v9 perf pass: per-system meter
+    void Timed_PhysicsProcess(double delta)
     {
         float d = (float)delta;
         if (IsSeat1)

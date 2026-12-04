@@ -32,6 +32,8 @@ public sealed class Perception
 {
     public float Awareness;
     public bool Sees, Hears;
+    PhysicsRayQueryParameters3D _ray;
+    Node3D _rayFor;
     public Vector3 LastKnown;
     public bool HasLastKnown;
     public float SinceSeen = 99f;
@@ -70,8 +72,15 @@ public sealed class Perception
         if (t.Hidden) { Blocked = "hidden"; return false; }
         if (FrostMist.BlocksSight(eye, at)) { Blocked = "frost"; return false; }
         if (Detection.MistBlocks(eye, at)) { Blocked = "mist"; return false; }
-        using var q = PhysicsRayQueryParameters3D.Create(eye, at);
-        q.Exclude = new Godot.Collections.Array<Rid> { ((CollisionObject3D)self).GetRid() };
+        // v9 perf pass (12/04): one ray query per foe, reused every frame (was a new query and exclude list each look)
+        if (_ray == null || _rayFor != self)
+        {
+            _ray = PhysicsRayQueryParameters3D.Create(eye, at);
+            _ray.Exclude = new Godot.Collections.Array<Rid> { ((CollisionObject3D)self).GetRid() };
+            _rayFor = self;
+        }
+        else { _ray.From = eye; _ray.To = at; }
+        var q = _ray;
         var hit = self.GetWorld3D().DirectSpaceState.IntersectRay(q);
         if (hit.Count > 0 && hit["collider"].AsGodotObject() != t.Body) { Blocked = "wall"; return false; }
         Blocked = "";

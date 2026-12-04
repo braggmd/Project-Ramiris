@@ -100,7 +100,9 @@ public partial class ElementView : Node3D
         foreach (var s in _iceShapes.Values) if (IsInstanceValid(s)) s.QueueFree();
         _iceShapes.Clear();
         ClearDebris();
-        foreach (var mi in new[] { _tufts, _ash, _mud, _ice, _wet, _flames, _steam, _sparks }) if (mi != null) mi.Multimesh.InstanceCount = 0;
+        foreach (var mi in new[] { _tufts, _ash, _mud, _ice, _wet, _flames, _steam, _sparks }) if (mi != null) { mi.Multimesh.InstanceCount = 0; _buf.Remove(mi); }
+        foreach (var l in _chunks.Values) foreach (var mi in new[] { l.Tufts, l.Ash, l.Mud, l.Ice }) { _buf.Remove(mi); if (IsInstanceValid(mi)) mi.QueueFree(); }
+        _chunks.Clear(); _todo.Clear(); _todoSet.Clear();
     }
 
     public void ClearDebris()
@@ -109,7 +111,8 @@ public partial class ElementView : Node3D
         _debris.Clear(); _debrisAge.Clear();
     }
 
-    public override void _PhysicsProcess(double delta)
+    public override void _PhysicsProcess(double delta) { long fc = Remiris.Playtest.FrameCost.Begin(); Timed_PhysicsProcess(delta); Remiris.Playtest.FrameCost.End(Remiris.Playtest.FrameCost.ElementView, fc); }   // v9 perf pass: per-system meter
+    void Timed_PhysicsProcess(double delta)
     {
         float dt = (float)delta;
         _t += dt;
@@ -123,21 +126,93 @@ public partial class ElementView : Node3D
     static Transform3D At(Vector3 p, float sy = 1f, float rot = 0f, float s = 1f) =>
         new(new Basis(Vector3.Up, rot).Scaled(new Vector3(s, sy * s, s)), p);
 
-    static void Fill(MultiMeshInstance3D mi, List<(Transform3D t, Color c)> items)
+    // v9 perf pass (12/04): one bulk buffer write per layer instead of two engine calls per instance, into a buffer kept
+    // per layer and grown in steps, so a redraw of a 160 m grass field costs a copy, not 150,000 interop calls and garbage
+    readonly Dictionary<MultiMeshInstance3D, float[]> _buf = new();
+    const int Stride = 16, Grow = 512;   // 12 floats of transform (3x4, rows) + 4 of colour
+    void Fill(MultiMeshInstance3D mi, List<(Transform3D t, Color c)> items)
     {
         var mm = mi.Multimesh;
-        mm.InstanceCount = items.Count;
-        for (int i = 0; i < items.Count; i++) { mm.SetInstanceTransform(i, items[i].t); mm.SetInstanceColor(i, items[i].c); }
+        int n = items.Count, cap = (n + Grow - 1) / Grow * Grow;
+        _buf.TryGetValue(mi, out var b);
+        int need = cap * Stride;
+        if (b == null || need > b.Length || need < b.Length / 4) { b = new float[System.Math.Max(need, Grow * Stride)]; _buf[mi] = b; }
+        cap = b.Length / Stride;
+        for (int i = 0; i < n; i++)
+        {
+            var (t, c) = items[i]; int o = i * Stride; var bs = t.Basis;
+            b[o] = bs.X.X; b[o + 1] = bs.Y.X; b[o + 2] = bs.Z.X; b[o + 3] = t.Origin.X;
+            b[o + 4] = bs.X.Y; b[o + 5] = bs.Y.Y; b[o + 6] = bs.Z.Y; b[o + 7] = t.Origin.Y;
+            b[o + 8] = bs.X.Z; b[o + 9] = bs.Y.Z; b[o + 10] = bs.Z.Z; b[o + 11] = t.Origin.Z;
+            b[o + 12] = c.R; b[o + 13] = c.G; b[o + 14] = c.B; b[o + 15] = c.A;
+        }
+        // the unused tail is hidden by VisibleInstanceCount; zero it once so a stale instance never shows
+        System.Array.Clear(b, n * Stride, b.Length - n * Stride);
+        if (mm.InstanceCount != cap) mm.InstanceCount = cap;
+        if (n > 0 || mm.VisibleInstanceCount != 0) mm.Buffer = b;
+        mm.VisibleInstanceCount = n;
     }
+
+    /// <summary>How many instances a layer shows (the buffer is padded; tests and overlays read this).</summary>
+    public static int Shown(MultiMeshInstance3D mi) => mi?.Multimesh == null ? 0 : mi.Multimesh.VisibleInstanceCount < 0 ? mi.Multimesh.InstanceCount : mi.Multimesh.VisibleInstanceCount;
+
+    readonly List<(Transform3D, Color)> _lTufts = new(), _lAsh = new(), _lMud = new(), _lIce = new(), _lFlames = new(), _lSteam = new(), _lSparks = new(), _lWet = new();
+    readonly HashSet<ElementCell> _keepIce = new();
+    readonly List<ElementCell> _dropIce = new();
+    readonly List<(Vector3 at, int cells, bool sludge, ElementCell key)> _lFires = new();
+    readonly List<Vector3> _lSteamAt = new(), _lLiveWater = new(), _lLiveMetal = new();
+
+
+    // v9 perf pass (12/04): the ground's static look is drawn per 32-cell chunk, each with its own four layers, and only
+    // the chunks the grid marked as changed are redrawn, a few thousand cells a frame at most. A burning field used to
+    // rebuild every cell of the whole field (23 ms for 160 x 160 m) each time one cell turned to ash.
+    sealed class ChunkLook { public MultiMeshInstance3D Tufts, Ash, Mud, Ice; }
+    readonly Dictionary<long, ChunkLook> _chunks = new();
+    readonly List<long> _todo = new();
+    readonly HashSet<long> _todoSet = new();
+    /// <summary>Cells redrawn a frame at most (at least one chunk is always drawn).</summary>
+    public const int StaticCellsPerFrame = 6000;
+    public int ChunkLayers => _chunks.Count;
+    public int StaticQueued => _todo.Count;
+
+    MultiMeshInstance3D Twin(MultiMeshInstance3D proto, string name)
+    {
+        var mm = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = proto.Multimesh.Mesh };
+        var mi = new MultiMeshInstance3D { Name = name, Multimesh = mm, CastShadow = proto.CastShadow };
+        AddChild(mi);
+        return mi;
+    }
+
+    void Queue(long k) { if (_todoSet.Add(k)) _todo.Add(k); }
 
     void DrawStatic(ElementGrid g)
     {
-        var tufts = new List<(Transform3D, Color)>();
-        var ash = new List<(Transform3D, Color)>();
-        var mud = new List<(Transform3D, Color)>();
-        var ice = new List<(Transform3D, Color)>();
-        var keepIce = new HashSet<ElementCell>();
-        foreach (var c in g.All)
+        if (g.DirtyAll)
+        {
+            g.DirtyAll = false;
+            foreach (var k in g.Chunks) Queue(k);
+            foreach (var k in _chunks.Keys) Queue(k);   // chunks with no cells left are taken down
+        }
+        foreach (var k in g.DirtyChunks) Queue(k);
+        g.DirtyChunks.Clear();
+        int cellsDone = 0;
+        while (_todo.Count > 0 && (cellsDone == 0 || cellsDone < StaticCellsPerFrame))
+        {
+            long k = _todo[^1]; _todo.RemoveAt(_todo.Count - 1); _todoSet.Remove(k);
+            cellsDone += DrawChunk(g, k) + 1;
+        }
+        if (_todo.Count > 0) g.Dirty = true;   // the rest next frame
+    }
+
+    int DrawChunk(ElementGrid g, long chunk)
+    {
+        var cells = g.CellsInChunk(chunk);
+        var tufts = _lTufts; tufts.Clear();
+        var ash = _lAsh; ash.Clear();
+        var mud = _lMud; mud.Clear();
+        var ice = _lIce; ice.Clear();
+        var keepIce = _keepIce; keepIce.Clear();
+        foreach (var c in cells)
         {
             var p = c.Center;
             int seed = c.X * 73856093 ^ c.Z * 19349663;
@@ -179,25 +254,41 @@ public partial class ElementView : Node3D
                     break;
             }
         }
-        foreach (var c in _iceShapes.Keys.Where(k => !keepIce.Contains(k)).ToList()) { _iceShapes[c].QueueFree(); _iceShapes.Remove(c); }
-        Fill(_tufts, tufts); Fill(_ash, ash); Fill(_mud, mud); Fill(_ice, ice);
+        _dropIce.Clear();
+        foreach (var k in _iceShapes.Keys) if (ElementGrid.ChunkKey(k.X, k.Z) == chunk && !keepIce.Contains(k)) _dropIce.Add(k);
+        foreach (var c in _dropIce) { _iceShapes[c].QueueFree(); _iceShapes.Remove(c); }
+        if (cells.Count == 0 || tufts.Count + ash.Count + mud.Count + ice.Count == 0)
+        {
+            if (_chunks.Remove(chunk, out var dead)) foreach (var mi in new[] { dead.Tufts, dead.Ash, dead.Mud, dead.Ice }) { _buf.Remove(mi); mi.QueueFree(); }
+            return cells.Count;
+        }
+        if (!_chunks.TryGetValue(chunk, out var l))
+            _chunks[chunk] = l = new ChunkLook { Tufts = Twin(_tufts, "Tufts_" + chunk), Ash = Twin(_ash, "Ash_" + chunk), Mud = Twin(_mud, "Mud_" + chunk), Ice = Twin(_ice, "Ice_" + chunk) };
+        Fill(l.Tufts, tufts); Fill(l.Ash, ash); Fill(l.Mud, mud); Fill(l.Ice, ice);
+        return cells.Count;
     }
 
     /// <summary>True when walkable ice stands at this cell (tests read it).</summary>
     public bool IceSolidAt(ElementCell c) => c != null && _iceShapes.ContainsKey(c);
     public int IceShapes => _iceShapes.Count;
 
+    static bool FarFromAll(List<Vector3> list, Vector3 p, float r)
+    {
+        for (int i = 0; i < list.Count; i++) if (list[i].DistanceTo(p) <= r) return false;
+        return true;
+    }
+
     void DrawLive(ElementGrid g)
     {
-        var flames = new List<(Transform3D, Color)>();
-        var steam = new List<(Transform3D, Color)>();
-        var sparks = new List<(Transform3D, Color)>();
-        var wet = new List<(Transform3D, Color)>();
-        var fires = new List<(Vector3 at, int cells, bool sludge, ElementCell key)>();
+        var flames = _lFlames; flames.Clear();
+        var steam = _lSteam; steam.Clear();
+        var sparks = _lSparks; sparks.Clear();
+        var wet = _lWet; wet.Clear();
+        var fires = _lFires; fires.Clear();
         _fireTemp.Clear(); _liveVolt.Clear();
-        var steamAt = new List<Vector3>();
-        var liveWater = new List<Vector3>();
-        var liveMetal = new List<Vector3>();
+        var steamAt = _lSteamAt; steamAt.Clear();
+        var liveWater = _lLiveWater; liveWater.Clear();
+        var liveMetal = _lLiveMetal; liveMetal.Clear();
         foreach (var c in g.Active)
         {
             var p = c.Center;
@@ -214,7 +305,8 @@ public partial class ElementView : Node3D
                         k == 0 ? hot : tip));
                 }
                 // one fire per 4 m: the first burning cell starts it, the rest add to its size
-                int fi = fires.FindIndex(o => o.at.DistanceTo(p) <= 4f);
+                int fi = -1;
+                for (int q = 0; q < fires.Count; q++) if (fires[q].at.DistanceTo(p) <= 4f) { fi = q; break; }
                 if (fi < 0) { fires.Add((p, 1, c.Base == Surface.Sludge, c)); _fireTemp[c] = c.Temp; }
                 else { fires[fi] = (fires[fi].at, fires[fi].cells + 1, fires[fi].sludge, fires[fi].key); _fireTemp[fires[fi].key] = Mathf.Max(_fireTemp[fires[fi].key], c.Temp); }
             }
@@ -223,7 +315,7 @@ public partial class ElementView : Node3D
                 float a = Mathf.Clamp(c.Steam / ElementTuning.SteamSeconds, 0.15f, 0.6f);
                 float rise = 0.4f + Mathf.PosMod(_t * 0.6f + seed * 0.01f, 1.4f);
                 steam.Add((At(p + Vector3.Up * rise, 1f, 0f, 0.8f + rise * 0.5f), new Color(1, 1, 1, a)));
-                if (steamAt.All(o => o.DistanceTo(p) > 2.5f)) steamAt.Add(p);
+                if (FarFromAll(steamAt, p, 2.5f)) steamAt.Add(p);
             }
             if (c.Charge > 0f && ((int)(_t * 20f) + seed) % 3 != 0)
             {
@@ -233,7 +325,7 @@ public partial class ElementView : Node3D
             if (c.Charge > 0f)
             {
                 var list = c.Now == Surface.Metal ? liveMetal : liveWater;
-                if (list.All(o => o.DistanceTo(p) > 3f)) { list.Add(p); _liveVolt[p] = c.Volt; }
+                if (FarFromAll(list, p, 3f)) { list.Add(p); _liveVolt[p] = c.Volt; }
             }
             if (c.Wet > 0f && c.Now != Surface.Water && c.Now != Surface.Ice)
                 wet.Add((At(p + Vector3.Up * 0.025f), new Color(0.05f, 0.1f, 0.18f, 0.45f)));

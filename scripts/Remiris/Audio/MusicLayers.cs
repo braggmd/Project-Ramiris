@@ -116,9 +116,10 @@ public partial class MusicLayers : Node
         on ? posture >= Constants.MusicPressureOff : posture >= Constants.MusicPressureOn;
 
     /// <summary>Stem targets (0..1) for a step and the combat extras.</summary>
-    public static Dictionary<string, float> Mix(int step, bool pressure, bool open, bool cut, bool boss, float health, bool last)
+    public static Dictionary<string, float> Mix(int step, bool pressure, bool open, bool cut, bool boss, float health, bool last, Dictionary<string, float> into = null)
     {
-        var o = LoopSynth.Stems.ToDictionary(s => s, _ => 0f);
+        var o = into ?? new Dictionary<string, float>();
+        foreach (var s in LoopSynth.Stems) o[s] = 0f;
         var st = MusicRules.Steps.FirstOrDefault(x => x.N == step);
         if (st != null) foreach (var s in st.Stems) if (o.ContainsKey(s)) o[s] = 1f;
         if (step >= 4)
@@ -130,13 +131,14 @@ public partial class MusicLayers : Node
             if (last) o["last"] = 1f;
         }
         if (boss) { o["choir"] = 1f; o["motif"] = 1f; }
-        if (cut) foreach (var k in o.Keys.ToList()) o[k] = k == "drone" ? 1f : 0f;
+        if (cut) foreach (var k in LoopSynth.Stems) o[k] = k == "drone" ? 1f : 0f;
         return o;
     }
 
     // ------------------------------------------------------------------ runtime
 
-    public override void _Process(double delta) => Tick((float)delta);
+    public override void _Process(double delta) { long fc = Remiris.Playtest.FrameCost.Begin(); Timed_Process(delta); Remiris.Playtest.FrameCost.End(Remiris.Playtest.FrameCost.Audio, fc); }   // v9 perf pass: per-system meter
+    void Timed_Process(double delta) => Tick((float)delta);
 
     void SetTheme(string theme)
     {
@@ -161,11 +163,15 @@ public partial class MusicLayers : Node
 
         // read the game
         _hitsT += d;
-        var sense = Read(out float posture, out int foes, out float health);
+        // v9 perf pass: the game is read ten times a second (a scan of the foes); the beat, cues and fades run every frame
+        _readT -= d;
+        if (_readT <= 0f) { _readT = ReadEvery; _sense = Read(out _posture, out _foes, out _health); }
+        var sense = _sense; float posture = _posture, health = _health; int foes = _foes;
         int read = MusicRules.Target(sense);
         bool fighting = sense.Fighting || sense.HitsRecent;
-        Target = StepFor(read, Tension(), Breather(), fighting);
-        if (Tension() is float t) Why += $" | tension {t:0.00}{(Breather() ? " breather" : "")}";
+        float? tens = Tension();
+        Target = StepFor(read, tens, Breather(), fighting);
+        _tension = tens;
         bool held = Held();
         int stepWas = Step;
         Step = _smooth.Tick(d, Target, held);
@@ -197,7 +203,7 @@ public partial class MusicLayers : Node
         _bossT = Mathf.Max(0f, _bossT - d);
 
         bool last = Step >= 5 && _mostFoes >= 3 && foes == 1;
-        var mix = Mix(Step, Pressure, _openT > 0f && _cutT <= 0f, _cutT > 0f, _bossT > 0f, health, last);
+        var mix = Mix(Step, Pressure, _openT > 0f && _cutT <= 0f, _cutT > 0f, _bossT > 0f, health, last, _mix);
         foreach (var (s, a) in _p)
         {
             float want = held || !_plays ? 0f : mix[s];
@@ -211,6 +217,11 @@ public partial class MusicLayers : Node
     }
 
     bool _wasPressure;
+    public const float ReadEvery = 0.1f;
+    float _readT, _posture, _health = 1f;
+    int _foes;
+    MusicRules.Sense _sense;
+    readonly Dictionary<string, float> _mix = new();
     public int Slams { get; private set; }
 
     void Note(string ev) { LastEvent = ev; Events.Add(ev); if (Events.Count > 32) Events.RemoveAt(0); }
@@ -269,6 +280,7 @@ public partial class MusicLayers : Node
         return LoopSynth.Wav(o);
     }
 
+    float? _tension;
     public string OverlayText() =>
-        $"music: step {Step} (target {Target}: {Why}) theme {Theme}{(Pressure ? " pressure" : "")}{(Berserking ? " berserk" : "")} last {LastEvent}";
+        $"music: step {Step} (target {Target}: {Why}{(_tension is float tn ? $" | tension {tn:0.00}" : "")}) theme {Theme}{(Pressure ? " pressure" : "")}{(Berserking ? " berserk" : "")} last {LastEvent}";
 }

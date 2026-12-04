@@ -149,9 +149,10 @@ public partial class SoundManager : Node
         region is "labyrinth" ? "amb_labyrinth" : "amb_" + region + (night ? "_night" : "_day");
 
     /// <summary>Weather bed levels (0..1) for a weather state in a region. Indoors there is none.</summary>
-    public static Dictionary<string, float> WeatherBeds(in WeatherState s, string region, bool surge = false)
+    public static Dictionary<string, float> WeatherBeds(in WeatherState s, string region, bool surge = false, Dictionary<string, float> into = null)
     {
-        var o = new Dictionary<string, float>();
+        var o = into ?? new Dictionary<string, float>();
+        o.Clear();
         if (region == "rotting_edge") o["wx_edge_storm"] = 1f;
         if (s.Indoors || region == "labyrinth") return o;
         // the variants play their family's bed, softer (mist a thin fog, flurry a light snow, heavy snow a calm blizzard,
@@ -210,6 +211,19 @@ public partial class SoundManager : Node
         if (MusicLayers.Current != null && MusicLayers.Current.Step > 0) yield return "music";
     }
 
+    readonly Dictionary<string, float> _beds = new();
+    int _duckKey = -1;
+    float _lpSet = -1f;
+    static readonly string[] ClassOrder = { "tell", "danger", "line", "hits", "music", "ambience" };
+    /// <summary>A bit per mix class sounding now.</summary>
+    static int ClassKey()
+    {
+        int k = 0;
+        for (int i = 0; i < ClassOrder.Length; i++) if (_classUntil.TryGetValue(ClassOrder[i], out var u) && u > _now) k |= 1 << i;
+        if (MusicLayers.Current != null && MusicLayers.Current.Step > 0) k |= 1 << 4;
+        return k;
+    }
+
     static void OnPlayed(string id)
     {
         string c = ClassOf(id);
@@ -218,7 +232,8 @@ public partial class SoundManager : Node
 
     // ------------------------------------------------------------------ runtime
 
-    public override void _Process(double delta) => Step((float)delta);
+    public override void _Process(double delta) { long fc = Remiris.Playtest.FrameCost.Begin(); Timed_Process(delta); Remiris.Playtest.FrameCost.End(Remiris.Playtest.FrameCost.Audio, fc); }   // v9 perf pass: per-system meter
+    void Timed_Process(double delta) => Step((float)delta);
 
     public void Step(float d)
     {
@@ -245,7 +260,7 @@ public partial class SoundManager : Node
 
         // weather beds
         bool surge = WeatherEvents.InSurge(at);
-        var beds = WeatherBeds(s, Region, surge);
+        var beds = WeatherBeds(s, Region, surge, _beds);
         foreach (var id in LoopSynth.WeatherBeds)
         {
             float target = beds.GetValueOrDefault(id);
@@ -272,9 +287,10 @@ public partial class SoundManager : Node
 
         // muffling and ducking
         Lowpass = LowpassFor(s);
-        SetBusLowpass("Ambience", Lowpass);
-        Ducks = MusicRules.Mix(ActiveClasses());
-        foreach (var (bus, db) in Ducks) SetDuck(bus, db);
+        // v9 perf pass: the mix only changes when the set of sounding classes does
+        int key = ClassKey();
+        if (key != _duckKey) { _duckKey = key; Ducks = MusicRules.Mix(ActiveClasses()); foreach (var (bus, db) in Ducks) SetDuck(bus, db); }
+        if (Mathf.Abs(Lowpass - _lpSet) > 1f) { _lpSet = Lowpass; SetBusLowpass("Ambience", Lowpass); }
     }
 
     /// <summary>A strike at a point: heard after the sound's travel time, near or far by distance.</summary>
