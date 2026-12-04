@@ -36,6 +36,8 @@ public static class CoopInput
         [InputActions.LookLeft] = new[] { Key.U },
         [InputActions.LookRight] = new[] { Key.O },
         [Constants.CoopHudAction] = new[] { Key.N },
+        [InputActions.Use] = new[] { Key.P },          // the trade window and paired emotes
+        [InputActions.Dodge] = new[] { Key.Semicolon },
     };
     /// <summary>Seat 1's keyboard keys for the co-op HUD (pad: PadMap.CoopHud).</summary>
     public static readonly Key[] P1HudKeys = { Key.V };   // H is the help toggle

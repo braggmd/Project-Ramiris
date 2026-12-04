@@ -27,6 +27,9 @@ public static class CoopTuning
     public const float WheelMousePx = 90f;       // PROTOTYPE [GUESS]: px of mouse travel to point fully at a wedge
     public const float WheelPick = 0.45f;        // PROTOTYPE [GUESS]: how far the stick must point before a wedge lights
     public const float WheelSubmenuDwell = 0.3f; // PROTOTYPE [GUESS]: s pointing at "Emotes" before the emote ring swaps in
+    public const float TradeBreak = 6f;          // PROTOTYPE [GUESS]: m apart that ends an open trade window (bodies stand still, so only a shove does it)
+    public const float TradeSealTime = 1.0f;     // PROTOTYPE [GUESS]: s both must stay Ready before the swap
+    public const int TradeMarksStep = 10;        // PROTOTYPE [GUESS]: marks per press on the marks row
     public const float WheelRadiusPx = 150f;     // PROTOTYPE [GUESS]: px at 1080p, scaled with the view (never under 0.8 of it)
     public const float EmoteTime = 2.4f;         // PROTOTYPE [GUESS]: s a one-shot emote plays
     public const float CalloutTime = 3f;         // PROTOTYPE [GUESS]: s a callout line hangs over the speaker

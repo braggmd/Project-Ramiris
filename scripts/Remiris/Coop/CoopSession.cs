@@ -216,6 +216,8 @@ public partial class CoopSession : Node
         Interact.Downed = Downed;
         Guest = new GuestSession(P2, GuestProfile.Read(GuestSavePath) ?? new GuestProfile { ProfileId = "local-guest" }, Remiris.AI.StealthTuning.Mode.ToString());
         Assists = new CoopAssists { Name = "CoopAssists", Guest = Guest };
+        CoopPurse.Guest = Guest.Profile;   // seat 2's own purse (co-op Trade)
+        Interact.Trade.Downed = Downed;
         Assists.Seats[0] = P1; Assists.Seats[1] = P2;
         AddChild(Assists);
         CoopFoes.Enable(GetTree());
@@ -234,6 +236,7 @@ public partial class CoopSession : Node
         if (GuestSaves.Live == this) GuestSaves.Live = null;
         Guest?.End();
         Guest?.Profile.Write(GuestSavePath);
+        CoopPurse.Guest = null;
         CoopFoes.Disable();
         Assists?.QueueFree(); Assists = null;
         SeatHud?.QueueFree(); SeatHud = null;
@@ -258,7 +261,7 @@ public partial class CoopSession : Node
         if (IsInstanceValid(P1)) P1.DeathOverride = null;
         Input.JoyConnectionChanged -= OnJoy;
         if (GuestSaves.Live == this) GuestSaves.Live = null;
-        if (Joined) { Guest?.End(); Guest?.Profile.Write(GuestSavePath); P2.QueueFree(); P2 = null; }
+        if (Joined) { Guest?.End(); Guest?.Profile.Write(GuestSavePath); CoopPurse.Guest = null; P2.QueueFree(); P2 = null; }
         if (IsInstanceValid(P1)) P1.Cam?.Camera?.MakeCurrent();
         CoopFoes.Disable();
         if (IsInstanceValid(P1)) P1.CoopYaw = null;

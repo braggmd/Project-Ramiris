@@ -1,3 +1,4 @@
+using System.Linq;
 using Godot;
 using Remiris.Characters;
 using Remiris.Shared;
@@ -149,6 +150,7 @@ public partial class CoopYard : Node3D
         foreach (var arg in OS.GetCmdlineUserArgs())
             if (arg.StartsWith("--coop-shots=")) Shots(arg.Substring("--coop-shots=".Length));
             else if (arg.StartsWith("--coop-emote-shots=")) EmoteShots(arg.Substring("--coop-emote-shots=".Length));
+            else if (arg.StartsWith("--coop-trade-shots=")) TradeShots(arg.Substring("--coop-trade-shots=".Length));
     }
 
     /// <summary>`-- --coop-yard --coop-shots=DIR`: four stills for the design doc (shared, shared wide, split, forced).</summary>
@@ -246,6 +248,50 @@ public partial class CoopYard : Node3D
             ci.Choose(1, pair);
             await Shot($"{k++:00}_{pair}", pair == "high_five" ? 22 : pair == "toast" ? 70 : 45);
         }
+        tree.Quit();
+    }
+
+    /// <summary>`-- --coop-yard --coop-trade-shots=DIR`: stills of the trade windows, one screen and split (coordinator 12/04).</summary>
+    async void TradeShots(string dir)
+    {
+        DirAccess.MakeDirRecursiveAbsolute(dir);
+        var tree = GetTree();
+        async System.Threading.Tasks.Task F(int n) { for (int i = 0; i < n; i++) await ToSignal(tree, SceneTree.SignalName.ProcessFrame); }
+        await F(30);
+        var ci = Session?.Interact; var tr = ci?.Trade;
+        if (tr == null) { GD.PrintErr("trade shots: no co-op session"); tree.Quit(1); return; }
+        Rig.ShowStatus = false;
+        Rig.YawA = Rig.YawB = 0f;
+        P1.GlobalPosition = Spawn + new Vector3(-1.2f, 0f, 0f); P2.GlobalPosition = Spawn + new Vector3(1.2f, 0f, 0f);
+        Remiris.Systems.Purse.Earn(240, "shots"); CoopPurse.Guest.Marks = 35;
+        Real2.Inventory.TryAdd(Remiris.Items.ItemDatabase.Create(Remiris.Items.ItemDatabase.FieldBandage, 3));
+        await F(20);
+        ci.ShotFace[0] = ci.ShotFace[1] = Mathf.Pi;
+        ci.Choose(0, "trade");
+        await F(20);
+        GetViewport().GetTexture().GetImage().SavePng(dir.PathJoin("01_trade_ask.png"));
+        ci.Choose(1, "trade");
+        await F(10);
+        tr.OfferMarks(0, 30);
+        var band = Real2.Inventory.Items.Select(x => x.Item).FirstOrDefault(i => i.Def.Id == Remiris.Items.ItemDatabase.FieldBandage);
+        var free1 = tr.Rows(0).FirstOrDefault(r => r.Item != null && !r.Locked && r.Item.Def.Category == Remiris.Items.ItemCategory.Weapon)?.Item;
+        if (band != null) tr.Offer(1, band, 2);
+        if (free1 != null) tr.Offer(0, free1, 1);
+        tr.Of(0).Cursor = 1; tr.Of(1).Cursor = tr.Rows(1).FindIndex(r => r.Item == band);
+        tr.SetReady(1, true);
+        await F(10);
+        GetViewport().GetTexture().GetImage().SavePng(dir.PathJoin("02_trade_windows.png"));
+        tr.SetReady(0, true);
+        await F(30);
+        GetViewport().GetTexture().GetImage().SavePng(dir.PathJoin("03_trade_sealing.png"));
+        await F(50);
+        GetViewport().GetTexture().GetImage().SavePng(dir.PathJoin("04_traded.png"));
+        await F(60);
+        tr.Open(); await F(5);
+        Rig.ForcedReason = "trade shots";
+        await F(40);
+        GetViewport().GetTexture().GetImage().SavePng(dir.PathJoin("05_trade_split.png"));
+        Rig.ForcedReason = null;
         tree.Quit();
     }
 

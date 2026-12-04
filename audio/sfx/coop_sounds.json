@@ -1,0 +1,197 @@
+{
+ "schemaVersion": 1,
+ "status": "PLACEHOLDER",
+ "source": "Claude/scripts/coop_sounds.py + audio_synth.py (numpy, no samples)",
+ "count": 21,
+ "sounds": [
+  {
+   "id": "coop_wheel_open",
+   "file": "coop_wheel_open.wav",
+   "seconds": 0.12,
+   "group": "Wheel",
+   "bus": "Interface",
+   "positional": false,
+   "desc": "The Signals wheel opens (held co-op HUD button)"
+  },
+  {
+   "id": "coop_wheel_tick",
+   "file": "coop_wheel_tick.wav",
+   "seconds": 0.02,
+   "group": "Wheel",
+   "bus": "Interface",
+   "positional": false,
+   "desc": "The pointer moves onto another wedge"
+  },
+  {
+   "id": "coop_wheel_page",
+   "file": "coop_wheel_page.wav",
+   "seconds": 0.13,
+   "group": "Wheel",
+   "bus": "Interface",
+   "positional": false,
+   "desc": "A page wedge swaps in its ring (Replies, Emotes, Together)"
+  },
+  {
+   "id": "coop_wheel_pick",
+   "file": "coop_wheel_pick.wav",
+   "seconds": 0.135,
+   "group": "Wheel",
+   "bus": "Interface",
+   "positional": false,
+   "desc": "Letting go picks a wedge"
+  },
+  {
+   "id": "coop_call",
+   "file": "coop_call.wav",
+   "seconds": 0.22,
+   "group": "Calls",
+   "bus": "Interface",
+   "positional": false,
+   "desc": "A call is made (Follow me, Come here, Wait, Cover me, Tandem now, Revive me): a two-note signal both players hear"
+  },
+  {
+   "id": "coop_mark",
+   "file": "coop_mark.wav",
+   "seconds": 0.5,
+   "group": "Calls",
+   "bus": "Effects",
+   "positional": true,
+   "desc": "Mark: a bright ping where the marker lands (foe or ground)"
+  },
+  {
+   "id": "coop_reply",
+   "file": "coop_reply.wav",
+   "seconds": 0.08,
+   "group": "Replies",
+   "bus": "Interface",
+   "positional": false,
+   "desc": "A reply line (Yes, No, Thanks, Sorry, Well done, You first)"
+  },
+  {
+   "id": "coop_emote",
+   "file": "coop_emote.wav",
+   "seconds": 0.32,
+   "group": "Emotes",
+   "bus": "Effects",
+   "positional": true,
+   "desc": "An emote starts: cloth and gear shifting on the body"
+  },
+  {
+   "id": "coop_offer",
+   "file": "coop_offer.wav",
+   "seconds": 0.22,
+   "group": "Together",
+   "bus": "Effects",
+   "positional": true,
+   "desc": "A paired emote or a trade is asked: a soft rising call"
+  },
+  {
+   "id": "coop_left_hanging",
+   "file": "coop_left_hanging.wav",
+   "seconds": 0.35,
+   "group": "Together",
+   "bus": "Effects",
+   "positional": true,
+   "desc": "Nobody joined in time"
+  },
+  {
+   "id": "coop_clap",
+   "file": "coop_clap.wav",
+   "seconds": 0.09,
+   "group": "Together",
+   "bus": "Effects",
+   "positional": true,
+   "desc": "High five: the hands meet"
+  },
+  {
+   "id": "coop_clasp",
+   "file": "coop_clasp.wav",
+   "seconds": 0.18,
+   "group": "Together",
+   "bus": "Effects",
+   "positional": true,
+   "desc": "Arm clasp: forearms lock, leather and a thump"
+  },
+  {
+   "id": "coop_embrace",
+   "file": "coop_embrace.wav",
+   "seconds": 0.55,
+   "group": "Together",
+   "bus": "Effects",
+   "positional": true,
+   "desc": "Embrace: cloth pressed together"
+  },
+  {
+   "id": "coop_clink",
+   "file": "coop_clink.wav",
+   "seconds": 0.45,
+   "group": "Together",
+   "bus": "Effects",
+   "positional": true,
+   "desc": "Toast: two cups clink"
+  },
+  {
+   "id": "coop_back_to_back",
+   "file": "coop_back_to_back.wav",
+   "seconds": 0.29,
+   "group": "Together",
+   "bus": "Effects",
+   "positional": true,
+   "desc": "Back to back: two backs meet and gear settles"
+  },
+  {
+   "id": "coop_trade_open",
+   "file": "coop_trade_open.wav",
+   "seconds": 0.344,
+   "group": "Trade",
+   "bus": "Interface",
+   "positional": false,
+   "desc": "The trade windows open"
+  },
+  {
+   "id": "coop_trade_offer",
+   "file": "coop_trade_offer.wav",
+   "seconds": 0.08,
+   "group": "Trade",
+   "bus": "Interface",
+   "positional": false,
+   "desc": "An offer changes (one more or one less)"
+  },
+  {
+   "id": "coop_trade_ready",
+   "file": "coop_trade_ready.wav",
+   "seconds": 0.162,
+   "group": "Trade",
+   "bus": "Interface",
+   "positional": false,
+   "desc": "A player says Ready"
+  },
+  {
+   "id": "coop_trade_unready",
+   "file": "coop_trade_unready.wav",
+   "seconds": 0.162,
+   "group": "Trade",
+   "bus": "Interface",
+   "positional": false,
+   "desc": "Ready is cleared (an offer changed, or the swap could not happen)"
+  },
+  {
+   "id": "coop_trade_done",
+   "file": "coop_trade_done.wav",
+   "seconds": 0.451,
+   "group": "Trade",
+   "bus": "Interface",
+   "positional": false,
+   "desc": "The swap went through"
+  },
+  {
+   "id": "coop_trade_close",
+   "file": "coop_trade_close.wav",
+   "seconds": 0.12,
+   "group": "Trade",
+   "bus": "Interface",
+   "positional": false,
+   "desc": "The trade was called off"
+  }
+ ]
+}

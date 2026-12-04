@@ -35,8 +35,8 @@ public partial class CoopInteract : Node
     static readonly Dictionary<string, string> PageNames = new();
     static bool _loaded;
 
-    /// <summary>Calls on the first ring, in this order; the page wedges close it. Trade waits for a trade system.</summary>
-    static readonly string[] CallOrder = { "ping", "follow_me", "come_here", "wait", "cover_me", "tandem_now", "revive" };
+    /// <summary>Calls on the first ring, in this order; the page wedges close it.</summary>
+    static readonly string[] CallOrder = { "ping", "follow_me", "come_here", "wait", "cover_me", "tandem_now", "trade", "revive" };
 
     public static string PageName(string page) => page == "calls" ? WheelName : PageNames.TryGetValue(page, out var v) && !string.IsNullOrEmpty(v) ? v : page switch
     {
@@ -79,6 +79,9 @@ public partial class CoopInteract : Node
         catch (System.Exception e) { GD.PrintErr($"coop wheel text: {e.Message}"); }
         if (calls.Count == 0) calls.Add(new Item("ping", "Mark", "call", new[] { "There." }));
         if (emotes.Count == 0) emotes.Add(new Item("wave", "Wave", "emote", new[] { "Hey!" }));
+        // Trade is asked like a paired emote: the caption hangs over the asker until the partner joins (Use or Trade)
+        int ti = calls.FindIndex(c => c.Id == "trade");
+        if (ti >= 0) calls[ti] = calls[ti] with { Ask = calls[ti].Lines.FirstOrDefault() ?? "Want to trade?", Prompt = U("trade_join", "Trade"), Hanging = System.Array.Empty<string>() };
         var callRing = CallOrder.Select(id => calls.FirstOrDefault(c => c.Id == id)).Where(c => c != null).ToList();
         if (replies.Count > 0) callRing.Add(new Item("replies", PageName("replies"), "page", null));
         callRing.Add(new Item("emotes", PageName("emotes"), "page", null));
@@ -119,12 +122,18 @@ public partial class CoopInteract : Node
 
     readonly Seat[] _s = new Seat[2];
     public DynamicSplitCamera Rig;
+    /// <summary>The trade window (CoopTrade.cs).</summary>
+    public CoopTrade Trade { get; private set; }
     /// <summary>Who is down (the session's revive state). Null outside a session.</summary>
     public System.Func<int, bool> Downed;
     CanvasLayer _layer;
     readonly WheelView[] _views = new WheelView[2];
     readonly List<(Node3D node, float left)> _markers = new();
     readonly RandomNumberGenerator _rng = new();
+
+    /// <summary>Plays a named HumanRig clip at a time on a rig and returns true, or false when the body has no such clip.
+    /// The art thread's clip player sets it (clips HR_EM_&lt;emote id&gt;, art thread 12/04); unset, every emote uses the code pose.</summary>
+    public static System.Func<HumanRig, string, float, bool> ClipPlayer;
 
     /// <summary>Tests hold a seat's wheel button through this.</summary>
     public readonly bool[] ScriptedHold = new bool[2];
@@ -138,9 +147,11 @@ public partial class CoopInteract : Node
     public static CoopInteract Attach(Node parent, PlayerController p1, PlayerController p2, DynamicSplitCamera rig)
     {
         Load();
+        CoopSounds.Ensure();
         var ci = new CoopInteract { Name = "CoopInteract", Rig = rig };
         ci._s[0] = new Seat { P = p1, Index = 0 };
         ci._s[1] = new Seat { P = p2, Index = 1 };
+        ci.Trade = CoopTrade.Attach(ci, p1, p2);
         parent.AddChild(ci);
         return ci;
     }
@@ -184,7 +195,14 @@ public partial class CoopInteract : Node
     public float WheelRadius(int seat) => _views[seat]?.Radius ?? 0f;
     public bool WheelShown(int seat) => _views[seat]?.Visible == true;
     /// <summary>False for a wedge that cannot be picked right now (Revive me while standing).</summary>
-    public bool Usable(int seat, Item it) => it != null && (it.Id != "revive" || (Downed?.Invoke(seat) ?? false));
+    public bool Usable(int seat, Item it) => it != null && (it.Id != "revive" || (Downed?.Invoke(seat) ?? false))
+        && (it.Id != "trade" || _s[seat]?.P == null || !_s[seat].P.InCombat);
+
+    /// <summary>A line over a seat's head (the trade window uses it for its results).</summary>
+    public void SayFor(int seat, string text, float time = CoopTuning.CalloutTime, bool muted = false) { if (_s[seat]?.P != null && IsInstanceValid(_s[seat].P)) Say(_s[seat], text, time, muted); }
+
+    /// <summary>The trade went through: both nod.</summary>
+    public void TradeDone() { foreach (var s in _s) if (s?.P != null && IsInstanceValid(s.P)) StartEmote(s, "nod", 1.2f); }
 
     /// <summary>Picks an item for a seat as if pointed at and let go (tests).</summary>
     public void Choose(int seat, string id)
@@ -220,11 +238,16 @@ public partial class CoopInteract : Node
     {
         var p = s.P;
         bool held = ScriptedHold[s.Index] || p.CoopHudHeld;
+        if (Trade?.Active == true)
+        {   // the HUD button cancels the trade window instead; it must be let go before the wheel can open again
+            s.Hold = -1e6f; if (s.Open) { s.Open = false; p.CoopWheelOpen = false; s.Hover = -1; } _views[s.Index].Visible = false; return;
+        }
         if (held && !p.Health.IsDead) s.Hold += d; else s.Hold = 0f;
         if (!s.Open && s.Hold >= CoopTuning.WheelOpenHold)
         {
             s.Open = true; s.Page = "calls"; s.Hover = -1; s.Dwell = 0f;
             p.CoopWheelOpen = true; p.CoopWheelAim = Vector2.Zero;
+            CoopSounds.Play("coop_wheel_open");
         }
         if (!s.Open) { _views[s.Index].Visible = false; return; }
         if (!held || p.Health.IsDead)
@@ -232,17 +255,18 @@ public partial class CoopInteract : Node
             s.Open = false; p.CoopWheelOpen = false; _views[s.Index].Visible = false;
             var pick = Hovered(s.Index);
             s.Page = "calls"; s.Hover = -1;
-            if (pick != null && pick.Kind != "page" && Usable(s.Index, pick)) Do(s, pick);
+            if (pick != null && pick.Kind != "page" && Usable(s.Index, pick)) { CoopSounds.Play("coop_wheel_pick"); Do(s, pick); }
             return;
         }
         var aim = p.CoopWheelAim;
         var ring = Ring(s.Index);
         int was = s.Hover;
         s.Hover = aim.Length() >= CoopTuning.WheelPick ? Wedge(aim, ring.Length) : (s.Hover >= 0 && aim.Length() > 0.2f ? s.Hover : -1);
-        if (s.Hover != was) s.Dwell = 0f; else s.Dwell += d;
+        if (s.Hover != was) { s.Dwell = 0f; if (s.Hover >= 0) CoopSounds.Play("coop_wheel_tick"); } else s.Dwell += d;
         if (s.Hover >= 0 && ring[s.Hover].Kind == "page" && s.Dwell >= CoopTuning.WheelSubmenuDwell)
         {   // that page's ring swaps in; the same direction now points into it
             s.Page = ring[s.Hover].Id; s.Dwell = 0f;
+            CoopSounds.Play("coop_wheel_page");
             s.Hover = Wedge(aim, Ring(s.Index).Length);
         }
         _views[s.Index].Visible = true;
@@ -266,24 +290,27 @@ public partial class CoopInteract : Node
         if (it == null) return;
         Picks++; _last[s.Index] = it.Id;
         var mate = _s[1 - s.Index];
-        if (it.Kind is "emote" or "pair")
+        if (it.Kind is "emote" or "pair" || it.Id == "trade")
         {
             if (Remiris.Story.StoryUi.AnyOpen) { Say(s, U("blocked_talk", "Not while someone is talking."), 2f, true); return; }
-            if (s.P.InCombat) { Say(s, U("blocked_fight", "Emotes wait until the fight is over."), 2f, true); return; }
+            if (s.P.InCombat) { Say(s, it.Id == "trade" ? U("trade_fight", "No trading in a fight.") : U("blocked_fight", "Emotes wait until the fight is over."), 2f, true); return; }
         }
         switch (it.Kind)
         {
             case "emote":
                 StartEmote(s, it.Id, it.Id == "sit" ? 999f : CoopTuning.EmoteTime);
+                CoopSounds.Play("coop_emote", s.P.GlobalPosition + Vector3.Up);
                 if (it.Lines.Length > 0) Say(s, Pick(it.Lines), 2f);
                 break;
             case "reply":
                 Say(s, Pick(it.Lines));
+                CoopSounds.Play("coop_reply");
                 StartEmote(s, it.Id switch { "yes" => "nod", "no" => "shake", "thanks" => "nod", "sorry" => "hang", "well_done" => "thumb", "go_on" => "after_you", _ => "" }, 1.4f);
                 break;
-            case "call":
+            case "call" when it.Id != "trade":
                 Call(s, mate, it);
                 break;
+            case "call":
             case "pair":
                 if (mate?.P != null && IsInstanceValid(mate.P) && mate.Offer == it.Id && Near(s, mate)) PlayPair(mate, s, it);
                 else
@@ -291,7 +318,8 @@ public partial class CoopInteract : Node
                     s.Offer = it.Id; s.OfferT = CoopTuning.PairOfferTime;
                     bool far = mate?.P == null || !IsInstanceValid(mate.P) || !Near(s, mate);
                     Say(s, it.Ask + (far ? "\n" + U("partner_far", "Too far away. Get closer.") : ""), CoopTuning.PairOfferTime);
-                    StartEmote(s, it.Id + "_offer", CoopTuning.PairOfferTime);
+                    StartEmote(s, it.Id == "trade" ? "palm" : it.Id + "_offer", CoopTuning.PairOfferTime);
+                    CoopSounds.Play("coop_offer", s.P.GlobalPosition + Vector3.Up);
                 }
                 break;
         }
@@ -299,6 +327,7 @@ public partial class CoopInteract : Node
 
     void Call(Seat s, Seat mate, Item it)
     {
+        if (it.Id != "ping") CoopSounds.Play("coop_call");
         switch (it.Id)
         {
             case "ping": Ping(s, it); StartEmote(s, "point", 1.2f); return;
@@ -339,6 +368,13 @@ public partial class CoopInteract : Node
         if (it == null) return;
         string id = it.Id;
         asker.Offer = ""; joiner.Offer = "";
+        if (id == "trade")
+        {
+            StopEmote(asker); StopEmote(joiner);
+            if (asker.Line != null && IsInstanceValid(asker.Line)) asker.Line.Visible = false;
+            Trade?.Open();
+            return;
+        }
         PairsPlayed++;
         var a = asker.P.GlobalPosition; var b = joiner.P.GlobalPosition;
         var mid = (a + b) * 0.5f; var dir = b - a; dir.Y = 0f;
@@ -354,8 +390,10 @@ public partial class CoopInteract : Node
         joiner.FaceYaw = backs ? towardB : towardA;
         asker.LineT = 0f;
         if (asker.Line != null && IsInstanceValid(asker.Line)) asker.Line.Visible = false;
-        if (id == "high_five") GetTree().CreateTimer(0.38f).Timeout += () => Pop(mid + Vector3.Up * 1.95f, asker.Index);
-        if (id == "toast") GetTree().CreateTimer(0.55f).Timeout += () => Pop(mid + Vector3.Up * 1.45f, asker.Index, 0.6f);
+        if (id == "high_five") GetTree().CreateTimer(0.38f).Timeout += () => { Pop(mid + Vector3.Up * 1.95f, asker.Index); CoopSounds.Play("coop_clap", mid + Vector3.Up * 1.95f); };
+        if (id == "toast") GetTree().CreateTimer(0.55f).Timeout += () => { Pop(mid + Vector3.Up * 1.45f, asker.Index, 0.6f); CoopSounds.Play("coop_clink", mid + Vector3.Up * 1.45f); };
+        string touch = id switch { "arm_clasp" => "coop_clasp", "embrace" => "coop_embrace", "back_to_back" => "coop_back_to_back", _ => "" };
+        if (touch.Length > 0) GetTree().CreateTimer(id == "arm_clasp" ? 0.35f : 0.25f).Timeout += () => CoopSounds.Play(touch, mid + Vector3.Up * 1.2f);
     }
 
     void StartEmote(Seat s, string id, float len)
@@ -373,7 +411,7 @@ public partial class CoopInteract : Node
         {
             var it = Find(s.Offer);
             s.Offer = "";
-            if (hanging && it?.Hanging is { Length: > 0 } h) Say(s, Pick(h), 2.2f);
+            if (hanging && it?.Hanging is { Length: > 0 } h) { Say(s, Pick(h), 2.2f); CoopSounds.Play("coop_left_hanging", s.P.GlobalPosition + Vector3.Up); }
             else if (s.Line != null && IsInstanceValid(s.Line)) s.LineT = 0f;
         }
     }
@@ -449,7 +487,7 @@ public partial class CoopInteract : Node
             float ang = Mathf.RadToDeg(fwd.AngleTo(to.Normalized()));
             if (ang < bestAng) { bestAng = ang; best = e; }
         }
-        if (best != null) { Mark(s, best.GlobalPosition, it.Label, best); Say(s, Cap("foe")); return; }
+        if (best != null) { Mark(s, best.GlobalPosition, it.Label, best); Say(s, Cap("foe")); CoopSounds.Play("coop_mark", best.GlobalPosition); return; }
         var space = p.GetWorld3D().DirectSpaceState;
         var down = (fwd * 0.97f + Vector3.Down * 0.24f).Normalized();
         using var q = PhysicsRayQueryParameters3D.Create(eye, eye + down * CoopTuning.PingRange);
@@ -461,6 +499,7 @@ public partial class CoopInteract : Node
         var at = hit.Count > 0 ? (Vector3)hit["position"] : eye + down * CoopTuning.PingRange;
         Mark(s, at, it.Label, null);
         Say(s, Cap("place"));
+        CoopSounds.Play("coop_mark", at);
     }
 
     static StandardMaterial3D Glow(Color c, float a) => new()
@@ -575,6 +614,8 @@ public partial class CoopInteract : Node
         var rootRot = new Vector3(0f, face, 0f);
         r.SetRoot(Vector3.Zero, rootRot);
         r.SetPoseName("emote-" + s.Emote);
+        // the art thread's real clips (HR_EM_<id> in the HumanRig clip set) win when the body has them; the code pose is the fallback
+        if (ClipPlayer != null && ClipPlayer(r, "HR_EM_" + s.Emote, t)) return true;
         int H = HumanRig.Joint.HeadX, HY = HumanRig.Joint.HeadY, SX = HumanRig.Joint.SpineX, SY = HumanRig.Joint.SpineY, SZ = HumanRig.Joint.SpineZ, CX = HumanRig.Joint.ChestX;
         int LX = HumanRig.Joint.ShLX, LZ = HumanRig.Joint.ShLZ, RX = HumanRig.Joint.ShRX, RZ = HumanRig.Joint.ShRZ, EL = HumanRig.Joint.ElL, ER = HumanRig.Joint.ElR;
         int TLX = HumanRig.Joint.ThLX, TRX = HumanRig.Joint.ThRX, TLZ = HumanRig.Joint.ThLZ, TRZ = HumanRig.Joint.ThRZ, KL = HumanRig.Joint.KnL, KR = HumanRig.Joint.KnR, HD = HumanRig.Joint.HipDrop;

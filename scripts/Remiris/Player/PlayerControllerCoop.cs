@@ -67,6 +67,8 @@ public partial class PlayerController
     public Vector2 CoopWheelAim;
     /// <summary>True when the wheel is pointed with the move stick (keyboard seat 2, or a stick-only pad): the body stands still.</summary>
     public bool CoopWheelOnMove { get; private set; }
+    /// <summary>True while this seat's trade window is open: the body stands and the buttons work the window.</summary>
+    public bool CoopTradeOpen;
 
     void CoopWheelStick(Vector2 look)
     {

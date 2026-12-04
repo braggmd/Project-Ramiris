@@ -68,6 +68,8 @@ public sealed class CharacterSave
     public List<string> Skills = new();
     public List<string> Loot = new();
     public List<string> TravellerRecord = new();
+    /// <summary>v9 co-op Trade: this character's own purse (seat 2; seat 1 uses the world's).</summary>
+    public int Marks;
     /// <summary>Null means 1. A later option may lower this outside the guest's own save. Not applied anywhere yet.</summary>
     public float? XpMultiplier = 1f;
     public float XpRate => XpMultiplier ?? 1f;
@@ -77,6 +79,7 @@ public sealed class CharacterSave
         ["schema"] = Schema,
         ["profile_id"] = ProfileId,
         ["xp"] = Xp,
+        ["marks"] = Marks,
         ["xp_multiplier"] = XpRate,
         ["skills"] = new Godot.Collections.Array(Skills.Select(x => Variant.From(x))),
         ["loot"] = new Godot.Collections.Array(Loot.Select(x => Variant.From(x))),
@@ -90,6 +93,7 @@ public sealed class CharacterSave
             Schema = d.ContainsKey("schema") ? d["schema"].AsInt32() : 0,
             ProfileId = d.ContainsKey("profile_id") ? d["profile_id"].AsString() : "",
             Xp = d.ContainsKey("xp") ? d["xp"].AsInt32() : 0,
+            Marks = d.ContainsKey("marks") ? d["marks"].AsInt32() : 0,
             XpMultiplier = d.ContainsKey("xp_multiplier") ? (float)d["xp_multiplier"].AsDouble() : 1f,
         };
         if (d.ContainsKey("skills")) foreach (var item in d["skills"].AsGodotArray()) save.Skills.Add(item.AsString());
@@ -99,7 +103,7 @@ public sealed class CharacterSave
     }
 
     public bool SameAs(CharacterSave other)
-        => other != null && Schema == other.Schema && ProfileId == other.ProfileId && Xp == other.Xp
+        => other != null && Schema == other.Schema && ProfileId == other.ProfileId && Xp == other.Xp && Marks == other.Marks
            && XpRate == other.XpRate && Skills.SequenceEqual(other.Skills)
            && Loot.SequenceEqual(other.Loot) && TravellerRecord.SequenceEqual(other.TravellerRecord);
 }
@@ -133,6 +137,7 @@ public sealed class GuestProfile
     public int Schema = SaveSchema.Current;
     public string ProfileId = "";
     public int Xp;
+    public int Marks;
     public List<string> Skills = new();
     public GuestLoot Loot = new();
     public DeedsRecord Deeds = new();
@@ -148,6 +153,7 @@ public sealed class GuestProfile
         Schema = Schema,
         ProfileId = ProfileId,
         Xp = Xp,
+        Marks = Marks,
         XpMultiplier = XpRate,
         Skills = new List<string>(Skills),
         Loot = new List<string>(Loot?.Items ?? new List<string>()),
@@ -161,6 +167,7 @@ public sealed class GuestProfile
             Schema = character?.Schema ?? 0,
             ProfileId = character?.ProfileId ?? "",
             Xp = character?.Xp ?? 0,
+            Marks = character?.Marks ?? 0,
             XpMultiplier = character?.XpMultiplier ?? 1f,
             Skills = new List<string>(character?.Skills ?? new List<string>()),
             Loot = new GuestLoot { Items = new List<string>(character?.Loot ?? new List<string>()) },
@@ -205,7 +212,7 @@ public sealed class GuestProfile
         {
             foreach (var key in new[] { "skills", "loot", "traveller_record" })
                 if (d.ContainsKey(key) && d[key].VariantType != Variant.Type.Array) { why = key + " is not a list"; return null; }
-            foreach (var key in new[] { "schema", "xp", "xp_multiplier" })
+            foreach (var key in new[] { "schema", "xp", "xp_multiplier", "marks" })
                 if (d.ContainsKey(key) && d[key].VariantType is not (Variant.Type.Int or Variant.Type.Float)) { why = key + " is not a number"; return null; }
             c = CharacterSave.FromDict(d);
         }
@@ -213,6 +220,7 @@ public sealed class GuestProfile
         if (c.Schema > SaveSchema.Current) { why = $"made by a newer build (schema {c.Schema})"; return null; }
         c.Schema = SaveSchema.Current;
         c.Xp = System.Math.Max(0, c.Xp);
+        c.Marks = System.Math.Max(0, c.Marks);
         c.XpMultiplier = Mathf.Clamp(float.IsFinite(c.XpRate) ? c.XpRate : 1f, 0f, 1f);
         c.Skills = c.Skills.Where(x => !string.IsNullOrWhiteSpace(x)).Distinct().ToList();
         c.Loot = c.Loot.Where(x => !string.IsNullOrWhiteSpace(x)).ToList();
