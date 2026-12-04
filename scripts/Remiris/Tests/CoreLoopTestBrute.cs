@@ -90,6 +90,10 @@ public partial class CoreLoopTest
         P.Health.SetCurrent(P.Health.MaxHealth);
         h = Hulk(new Vector3(0f, 0f, -10f));
         await Frames(3);
+        // a stand-in for the world's structure ram (ElementWorld.Ram): it counts calls and says one structure was in the way
+        int ramCalls = 0;
+        var ramWas = EnemyAI.RamWorld;
+        EnemyAI.RamWorld = (at, dir, force, src) => { ramCalls++; return 1; };
         h.Target = P; h.Enter(AiState.Chase); h.DebugHandCooldown(999f);
         for (int i = 0; i < 300 && h.Brute != EnemyAI.BrutePhase.ChargeWind; i++) { await Frame(); }
         await Frames(3);
@@ -104,6 +108,10 @@ public partial class CoreLoopTest
         bool open = h.Brute == EnemyAI.BrutePhase.Winded && Mathf.Abs(m2 - h.Health.Current - 100f * Constants.BruteOpenMult) < 1f;
         Check(peril && smashedThrough && open, "brute From range it scrapes and snorts, then charges (a perilous sweep) that a block does not stop; a finished charge leaves it winded and open from any side",
             $"peril={peril} hits={h.BruteHits} dmg={hp0 - Hp():0} winded={h.Brute} open={open}", "brute");
+        EnemyAI.RamWorld = ramWas;
+        Check(ramCalls >= 2 && h.ChargeRams == h.ChargeRamTries && h.ChargeRams >= 2,
+            "brute The charge rams the structures in its line through the world's Ram (a few times a second, along the charge)",
+            $"calls={ramCalls} rams={h.ChargeRams} tries={h.ChargeRamTries}", "brute");
         h.QueueFree();
         await Frames(2);
         P.Health.SetCurrent(P.Health.MaxHealth);

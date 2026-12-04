@@ -1308,6 +1308,8 @@ public static class Constants
     public const float BruteSmashRange = 2.8f;       // PROTOTYPE
     public const float BruteSmashWindup = 0.85f, BruteSmashRecover = 0.9f, BruteSmashCooldown = 1.2f;   // PROTOTYPE
     public const float BruteSmashDamage = 30f, BruteSmashKnock = 9f;   // PROTOTYPE
+    public const float BruteChargeRamGap = 0.25f;     // PROTOTYPE s: how often the charge rams the structures in its line
+    public const float BruteChargeRamForce = 90f;     // PROTOTYPE: the charge's ram force (ElementWorld.Ram)
     public const float BruteChargeMin = 5f, BruteChargeMax = 16f;     // PROTOTYPE: m it charges from
     public const float BruteChargeWindup = 0.8f, BruteChargeSeconds = 1.1f, BruteChargeSpeed = 11f;   // PROTOTYPE
     public const float BruteChargeCooldown = 5f;     // PROTOTYPE

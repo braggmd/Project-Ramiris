@@ -1,3 +1,4 @@
+using System;
 using Godot;
 using Remiris.Shared;
 
@@ -43,6 +44,12 @@ public partial class EnemyAI
         return true;
     }
     public int OrderedCharges { get; private set; }
+    /// <summary>The world's structure ram (ElementWorld.Ram: at, dir, force, source; returns structures hit). Set by the
+    /// elements side; null = no structures to smash.</summary>
+    public static Func<Vector3, Vector3, float, Node, int> RamWorld;
+    public int ChargeRams { get; private set; }
+    public int ChargeRamTries { get; private set; }
+    float _chargeRamCd;
     public BrutePhase Brute { get; private set; }
     public int BruteSmashes { get; private set; }
     public int BruteCharges { get; private set; }
@@ -215,12 +222,19 @@ public partial class EnemyAI
                 // it tracks the player for the first half of the wind, then the line is set (the tell shows where it goes)
                 if (_bruteT > Constants.BruteChargeWindup * 0.5f) BruteTurn(tb.GlobalPosition, Constants.BruteTurnRate * 2f, d);
                 BruteTell(_bruteT, Constants.BruteChargeWindup, Peril.Sweep);
-                if (_bruteT <= 0f) { Brute = BrutePhase.Charge; _bruteT = Constants.BruteChargeSeconds; _chargeDir = Forward; _bruteHitDone = false; }
+                if (_bruteT <= 0f) { Brute = BrutePhase.Charge; _bruteT = Constants.BruteChargeSeconds; _chargeDir = Forward; _bruteHitDone = false; _chargeRamCd = 0f; }
                 break;
             case BrutePhase.Charge:
                 BossPeril = Peril.Sweep; BossTellLeft = 0f;
                 _desired = _chargeDir * Constants.BruteChargeSpeed * Mathf.Max(0.3f, sf);
                 _bruteT -= d;
+                // the charge smashes the structures in its line (timber splinters, stone cracks), through the world's Ram
+                if ((_chargeRamCd -= d) <= 0f && RamWorld != null)
+                {
+                    _chargeRamCd = Constants.BruteChargeRamGap;
+                    var v = LinearVelocity with { Y = 0f };
+                    if (v.Length() >= 1.5f) { ChargeRamTries++; if (RamWorld(GlobalPosition, _chargeDir, Constants.BruteChargeRamForce, this) > 0) ChargeRams++; }
+                }
                 if (!_bruteHitDone && dist <= Def.Radius + 0.9f && _chargeDir.Dot(to.Normalized()) > 0.2f)
                 {
                     _bruteHitDone = true; BruteHits++;
