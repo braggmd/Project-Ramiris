@@ -49,8 +49,10 @@ public partial class SliceKit : ActKit
                 {
                     case "talk_spot":
                         var s = new Spot { Id = o.Id, Talk = o.Str("talk"), Need = o.Str("need"), When = o.Str("when"), Speaker = o.Str("speaker"), At = at };
-                        s.Body = Block("Speaker_" + o.Id, at, new Vector3(0.6f, 1.8f, 0.6f), Mat(s.When == "night" ? "#4A4A6A" : "#C8A070", 0.2f), false);
+                        var pillar = Block("Speaker_" + o.Id, at, new Vector3(0.6f, 1.8f, 0.6f), Mat(s.When == "night" ? "#4A4A6A" : "#C8A070", 0.2f), false);
+                        s.Body = pillar;
                         Spots.Add(s);
+                        DressSpot(s, pillar);
                         break;
                     case "cot_row":
                         CotsAt = at;
@@ -68,8 +70,12 @@ public partial class SliceKit : ActKit
                         break;
                     case "obstacle":
                         var ob = Block("Obstacle_" + o.Id, at, o.Size ?? new Vector3(2, 1, 2), Bark);
-                        if (o.Id == "sl_hall_tables" && DressTables(ob) && Level.Markers.TryGetValue(o.Id, out var mk) && mk.GetNodeOrNull<GeometryInstance3D>("Shape") is { } marker)
-                            marker.Layers = 0;   // v10 art: the relief hall's long tables (and the block-out's marker box goes too)
+                        if (o.Id == "sl_hall_tables")
+                        {
+                            if (DressTables(ob) && Level.Markers.TryGetValue(o.Id, out var mk) && mk.GetNodeOrNull<GeometryInstance3D>("Shape") is { } marker)
+                                marker.Layers = 0;   // v10 art: the relief hall's long tables (and the block-out's marker box goes too)
+                        }
+                        else DressObstacle(o.Id, ob);   // v10 art: the Act 2 rooms' obstacles wear models
                         break;
                     case "awaken_stone":
                         StoneAt = at;
@@ -186,6 +192,7 @@ public partial class SliceKit : ActKit
         Talk.Tick();
         foreach (var s in Spots.Where(s => s.When == "night" && s.Open == null)) s.Body.Visible = IsNight() && !s.Done;
         ShowSpeakers(d);
+        if (ArtDressed > 0 && (_twinT -= d) <= 0f) { _twinT = 0.5f; ShowTwins(); }
         if (Talk.Running) return;
         foreach (var s in Spots)
             if (Near(s.At, LevelTuning.TalkReach) && Ready(s) && TalkOf(s) is { Length: > 0 } talk) { Talk.Start(talk, s.Speaker); _spot = s; return; }

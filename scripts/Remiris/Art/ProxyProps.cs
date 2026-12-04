@@ -190,6 +190,26 @@ public static class ProxyProps
         return look;
     }
 
+    /// <summary>v10 (Act 2 rooms): piece <paramref name="id"/> over a greybox CsgBox3D that keeps its collision. The piece is made at
+    /// the box's size, so it is only stretched on an axis that is off by more than 30% (a box reused at another size); it is
+    /// turned a quarter when its long side lies across the box's. The box stops rendering. Returns the piece (child "PropLook").</summary>
+    public static Node3D OverBox(CsgBox3D box, string id)
+    {
+        if (box == null) return null;
+        if (box.GetNodeOrNull<Node3D>("PropLook") is { } had) return had;
+        if (!ProxyArt.On || !ProxyArt.Has($"pieces/{id}.glb") || ProxyArt.Make($"pieces/{id}.glb") is not { } look) return null;
+        look.Name = "PropLook"; ProxyArt.Mark(look); box.AddChild(look); Rest(look);
+        var bb = Bounds(look); var size = box.Size;
+        bool turn = (bb.Size.X > bb.Size.Z) != (size.X > size.Z) && Mathf.Abs(size.X - size.Z) > 0.2f && Mathf.Abs(bb.Size.X - bb.Size.Z) > 0.2f;
+        var fit = turn ? new Vector3(bb.Size.Z, bb.Size.Y, bb.Size.X) : bb.Size;
+        static float K(float want, float have) { float k = want / Mathf.Max(have, 0.01f); return Mathf.Abs(k - 1f) < 0.3f ? 1f : k; }
+        var k = new Vector3(K(size.X, fit.X), K(size.Y, fit.Y), K(size.Z, fit.Z));
+        look.Basis = (turn ? new Basis(Vector3.Up, Mathf.Pi / 2f) : Basis.Identity) * Basis.FromScale(turn ? new Vector3(k.Z, k.Y, k.X) : k);
+        look.Position = new Vector3(0, -size.Y * 0.5f - bb.Position.Y * k.Y, 0);
+        box.Layers = 0; box.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
+        return look;
+    }
+
     /// <summary>The Celestial's stopped sky (tier 2): the piece for one of combat's arena props by kind. Perches alternate a stopped
     /// flock and a stopped cloud; bolt, wave and flame are the held things the player throws (SetState "thrown" empties them).</summary>
     public static string SkyPiece(string kind, int index = 0) => kind switch

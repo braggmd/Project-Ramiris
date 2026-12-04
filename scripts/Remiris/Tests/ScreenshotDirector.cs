@@ -77,6 +77,7 @@ public partial class ScreenshotDirector : Node
         if (System.Array.IndexOf(args, "--region-looks") >= 0) { await RegionLooks(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--front-end") >= 0) { await FrontEndShots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--festival-art") >= 0) { await FestivalArtShots(); GetTree().Quit(); return; }
+        if (System.Array.IndexOf(args, "--act2-art") >= 0) { await Act2ArtShots(); GetTree().Quit(); return; }
         if (System.Array.Exists(args, a => a.StartsWith("--cutscene-stage"))) { await CutsceneStageShots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--foe-lineup") >= 0) { await FoeLineup(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--rig-sheets") >= 0) { await RigSheets(); GetTree().Quit(); return; }

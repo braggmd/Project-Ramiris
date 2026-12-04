@@ -78,7 +78,7 @@ public partial class FestivalCourse
     }
 
     /// <summary>A body facing +Z, feet at 0, or null (no art for that kind).</summary>
-    static Node3D Body(string kind, string a, string b, float h, string id)
+    internal static Node3D Body(string kind, string a, string b, float h, string id)
     {
         int seed = (int)(id.Hash() & 0x7fffffff);
         switch (kind)
