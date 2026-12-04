@@ -1,0 +1,55 @@
+{
+  "status": "[DRAFT - Claude] AI thread 12/04: what townsfolk say about the player's deeds. The story thread may rewrite any line; keep {what}.",
+  "news": {
+    "bounty_paid": [
+      "Heard you took the board's work. {what}. Paid in full, they say.",
+      "The clerk at the board says you finished {what}. Good.",
+      "{what}, done. People sleep easier for that."
+    ],
+    "road_helped": [
+      "You stopped on the road for them. {what}. Not many would.",
+      "Word came in about {what}. They said a stranger helped.",
+      "The carters are talking about you. {what}."
+    ],
+    "road_left": [
+      "Someone rode past {what} and kept going. Was that you?",
+      "{what}. Nobody stopped. That's what they're saying.",
+      "The road was bad yesterday. {what}. No help came."
+    ],
+    "slew_warden": [
+      "They say you put down a Warden. The thing that leads them.",
+      "A Warden, dead? By your hand? Sit down, I'll pour you one.",
+      "The Wardens don't run. I heard you didn't either."
+    ],
+    "slew_hulk": [
+      "One of those big brutes is dead, they say. You?",
+      "You fought a Hulk and walked away. I'd still be shaking.",
+      "The Hulk on the road is gone. The carters are going out again."
+    ],
+    "slew_binder": [
+      "The wasp thing is dead? Thank the walls.",
+      "You killed a Binder. My cousin saw one once. Never slept right after."
+    ],
+    "slew_captain": [
+      "{what} is down. The whole street heard by noon.",
+      "They're saying {what} fell to you. Is it true?"
+    ],
+    "calmed": [
+      "You calmed the reef warden? Without a blade? The fishers can't stop talking.",
+      "The old shell guard on the reef has gone quiet. They say that was you."
+    ],
+    "sky_whale": [
+      "You saw a sky whale? Some folk wait their whole lives.",
+      "A whale passed over the coast, they say. Nobody hunts them. Good."
+    ],
+    "arson": [
+      "Someone set a fire in the streets. The guard wants a word with whoever did it.",
+      "Fire, on purpose. People saw a stranger with a light in their hand.",
+      "We lost a stall to that fire. If I find who lit it..."
+    ]
+  },
+  "wanted": [
+    "Don't look at them. Keep walking.",
+    "Guard's looking for someone like you."
+  ]
+}

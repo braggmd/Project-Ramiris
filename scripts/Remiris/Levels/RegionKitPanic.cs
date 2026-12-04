@@ -31,6 +31,7 @@ public partial class RegionKit
     public int Cries { get; private set; }
     public int GuardCalls { get; private set; }
     public int ArsonCalls { get; private set; }
+    int _arsonToldDay = -999;   // v9 living world: one arson news a day (RegionKitTalk.cs)
     public int HazardFrights { get; private set; }
     float _hazLook;
     public int Sheltering { get; private set; }
@@ -94,7 +95,7 @@ public partial class RegionKit
             var s = WorldStimuli.Reaching(at, since, 1f, StimKind.Fire, StimKind.Blast, StimKind.Fight, StimKind.Corpse, StimKind.Scream, StimKind.Lightning, StimKind.PowerCast, StimKind.Stampede, StimKind.LiveGround);
             if (s is { } st && st.Source != n.Body)
             {
-                if (guard && st.Kind == StimKind.Fire && PropertyLaw.ByPlayer(st.Source)) { GuardCall(n, "player"); ArsonCalls++; continue; }   // r3: the Guard calls out an arsonist
+                if (guard && st.Kind == StimKind.Fire && PropertyLaw.ByPlayer(st.Source)) { GuardCall(n, "player"); ArsonCalls++; if (ArsonCalls == 1 || _arsonToldDay != CityClock.Day) { _arsonToldDay = CityClock.Day; Tell("arson", "", fear: 2, district: n.District); } continue; }   // r3: the Guard calls out an arsonist
                 if (guard && st.Kind is StimKind.Fight or StimKind.Corpse or StimKind.Scream or StimKind.PowerCast or StimKind.Lightning)
                     GuardCall(n, st.Kind == StimKind.Corpse ? "body" : "fight");
                 else Frighten(n, st.At, st.Kind != StimKind.Scream, Word(st.Kind));
@@ -184,7 +185,7 @@ public partial class RegionKit
             if (f.Shaken > 0f) return "cower";
         }
         if (_guardCall.TryGetValue(n, out var gc) && gc > GuardCallGap - 1.5f) return "shout";
-        if (Sheltered(n)) return "cower";
+        if (Sheltered(n) || Cowering(n, PlayerAt)) return "cower";   // r5: near a wanted player too
         var to = (Target(n) - n.Pos) with { Y = 0 };
         if (to.Length() > 0.6f) return "walk";
         return n.Word is "home" or "" ? "idle" : "work";

@@ -29,6 +29,7 @@ public partial class SystemsBoot : Node
         CityWorks.Say = (who, line) => (GetTree()?.GetFirstNodeInGroup("player") as Remiris.Player.PlayerController)?.Post((who.Length > 0 ? char.ToUpperInvariant(who[0]) + who[1..] : who) + ": " + line);   // a companion's first-sight bark
         Growth.Dress = (body, id) => { if (string.IsNullOrEmpty(id)) Remiris.Art.ArmourLook.Strip(body); else Remiris.Art.ArmourLook.Wear(body, id); };   // loot art glue (quests 0018)
         ItemArt.Icon = (id, size, grade) => Remiris.UI.UiKit.IconRect("item:" + id, size, grade);   // loot art glue (quests 0018)
+        Remiris.Levels.RegionKit.HookNews();   // AI r5: the player's deeds become the townsfolk's news
         Remiris.AI.DirectorRoad.Install();   // AI r5: the director seeds bounties from trouble and paces the road (RoadEvents.Hold)
         Remiris.Levels.RegionKit.FaunaSeen = (c, p) => Fauna.Seen(c, p as Remiris.Player.PlayerController);   // AI sea glue: the director's sky whale tells the quests thread
         GateStage.Stage = (root, gate, at, p) => Remiris.Story.GateFights.Stage(root, gate, at, p as Remiris.Player.PlayerController);   // combat: the gate guards (reckoning or the Back Way forcing fight)

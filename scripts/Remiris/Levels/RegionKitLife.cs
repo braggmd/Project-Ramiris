@@ -305,12 +305,13 @@ public partial class RegionKit
     {
         var mood = WorldTime.Street();
         PanicStep(d);   // v9 living world: frightened people run, then go indoors (RegionKitPanic.cs)
+        AsideNow = 0;
         foreach (var n in Npcs)
         {
             n.Word = WordFor(n, _schedules[n.Id]);
             if (Panicking(n)) n.Word = "fleeing";
             else if (Shaken(n) || Sheltered(n)) n.Word = "home";   // shaken, or the weather says get under cover
-            var target = PanicTarget(n) ?? Target(n);
+            var target = PanicTarget(n) ?? AsideTarget(n, me) ?? Target(n);   // v9 living world: out of a wanted or feared player's way (RegionKitTalk.cs)
             if (n.Body == null) n.Pos = target;
             else
             {
@@ -322,6 +323,7 @@ public partial class RegionKit
                 if (n.Body.GetNodeOrNull<Node3D>(ProxyArt.LookName) is { } look)   // v9 art: the townsperson's model plays the pose word
                 {
                     if (moving) look.GlobalRotation = new Vector3(0, Mathf.Atan2(to.X, to.Z), 0);
+                    else if (Facing(n, me)) { var tp = (me - n.Pos) with { Y = 0 }; if (tp.LengthSquared() > 0.01f) look.GlobalRotation = new Vector3(0, Mathf.Atan2(tp.X, tp.Z), 0); }   // a known hero passing
                     LivingBodies.Play(look, FolkWord(n, moving));
                 }
             }
@@ -350,7 +352,10 @@ public partial class RegionKit
             if (w.Foe == null && w.Body != null && IsInstanceValid(w.Body) && w.Body.GetNodeOrNull<Node3D>(ProxyArt.LookName) is { } wl)
                 LivingBodies.Play(wl, AnimalWord(w.Body));
         if (Nodes.Count > 0) ShowNodes();
+        NewsDistrict = _newsDistrict ??= () => IsInstanceValid(this) ? DistrictOf(PlayerAt) : "";
+        TalkStep(me, d);   // v9 living world: the townsfolk talk about the player (RegionKitTalk.cs)
     }
+    Func<string> _newsDistrict;
 
     // ---- v9 art: pose words. The AI thread's RegionKit.PoseOf(Npc) / LevelChemistry.PoseOf(Node3D) win when they exist.
     static System.Reflection.MethodInfo _folkPose, _wildPose;
