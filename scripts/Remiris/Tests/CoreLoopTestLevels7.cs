@@ -234,6 +234,7 @@ public partial class CoreLoopTest
         }
 
         await WorldTests(origin);
+        await WorldMapTests(origin);
         await WorldLifeTests(origin);
         await ValleyTests(origin);
         await FestivalStageTests(origin);
@@ -292,6 +293,39 @@ public partial class CoreLoopTest
         Check(built && labs && pyreWest && insideStorm && door && stream && treesFree && stones && refusedUnlit && lit && refusedWanted && went && clock && roads && groves && storm,
             "levels (world): the whole overworld is one level on map v3: the walled city with five gates, the Old Castle and the lake where overworld.json now has them, the seven labyrinth entrances at their sites (Pyre in the west Crowns) each loading its block-out, the ring tower's door, woods streamed by cell near the player, eight waystones lit by Use with travel costing an hour a km and refused when wanted, the roads and the river to the sea, the Groves' clearings and Chime Storm",
             $"built={built} ({lv.Data.Errors.Count}/{k.Settlements.Count}/{k.Camps.Count}/{k.Gates.Count}/{k.Rivers.Count}) labs={labs} pyre={pyreWest} inside={insideStorm} door={door} stream={stream} ({nearCity}/{k.Loaded.Count}/{k.TotalCells}/{k.Trees}) clear={treesFree} stones={stones} travel={refusedUnlit}/{lit}/{refusedWanted}/{went} clock={clock} ({hours}/{km}) roads={roads} groves={groves} storm={storm}", "levels");
+    }
+
+    async Task WorldMapTests(Vector3 origin)
+    {
+        // ---- world map thread 12/04: the map reads the world level (fog, regions, stations) and travels through it
+        StoryFlags.ClearPrefix("travel."); StoryFlags.ClearPrefix("map."); WorldState.Set(Remiris.Systems.WorldMap.FogKey, ""); Remiris.Systems.WorldMap.Reload(); CityClock.Reset();
+        var lv = Blockout.Build(this, "world", origin, null, spawnFoes: false);
+        await Frames(3);
+        var k = (RegionKit)lv.Kit;
+        var reach = k.Waystones.First(w => w.Region == "endless_reach"); var farms = k.Waystones.First(w => w.Region == "east_farms");
+        var rl = lv.ToLocal(reach.At);
+        bool fogged = !Remiris.Systems.WorldMap.Revealed(rl.X, rl.Z);
+        k.Feet = reach.At; k.Step(0.1f);
+        bool hooked = Remiris.Systems.WorldMap.PlayerAt() is { } at && Mathf.Abs(at.x - rl.X) < 1f && Mathf.Abs(at.z - rl.Z) < 1f;
+        bool seen = Remiris.Systems.WorldMap.Revealed(rl.X, rl.Z) && Remiris.Systems.WorldMap.StateOf("endless_reach") >= Remiris.Systems.WorldMap.Known.Seen;
+        StoryFlags.Set(reach.Flag); StoryFlags.Set(farms.Flag);
+        var page = Remiris.UI.MapPage.Make();
+        AddChild(page);
+        await Frames(1);
+        page.Open();
+        await Frames(2);
+        bool listed = page.TravelButtons.Count == 2 && page.TravelButtons.Any(b => b.Disabled) && page.TravelButtons.Any(b => !b.Disabled) && page.Draws > 0;
+        string went = ""; k.Traveled += id => went = id;
+        float h0 = CityClock.Hour;
+        bool travel = page.Go(farms.Id) && went == farms.Id && !page.Visible && (CityClock.Hour - h0 + 24f) % 24f >= 1f;
+        page.QueueFree();
+        k.Feet = null;
+        lv.QueueFree(); await Frames(2);
+        bool unhooked = Remiris.Systems.WorldMap.PlayerAt() == null && Remiris.Systems.WorldMap.TravelHandler == null;
+        StoryFlags.ClearPrefix("travel."); StoryFlags.ClearPrefix("map."); WorldState.Set(Remiris.Systems.WorldMap.FogKey, ""); Remiris.Systems.WorldMap.Reload(); CityClock.Reset();
+        Check(fogged && hooked && seen && listed && travel && unhooked,
+            "levels (world map): the map starts fogged; walking the world reveals the cells around you and marks the region seen; the map page lists the lit stones (the one you stand at refused), draws, and travelling from it moves you there on the clock; leaving the level unhooks the map",
+            $"fogged={fogged} hooked={hooked} seen={seen} listed={listed} ({page.TravelButtons.Count}) travel={travel} unhooked={unhooked}", "levels");
     }
 
     async Task WorldLifeTests(Vector3 origin)

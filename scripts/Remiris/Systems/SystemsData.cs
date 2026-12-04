@@ -28,6 +28,7 @@ public static class SystemsData
         errs.AddRange(QuestTracker.Validate());
         errs.AddRange(QuestFightLint.Validate());
         errs.AddRange(Growth.Validate());
+        errs.AddRange(WorldMap.Validate());
         errs.AddRange(FightDriver.Validate());
         errs.AddRange(RaidCycle.Validate());
         errs.AddRange(EcologySpawner.Validate());

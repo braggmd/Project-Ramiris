@@ -103,6 +103,49 @@ public partial class RegionKit : SliceKit
         ReadRegion();
         BuildKeepers();
         FarCull();
+        HookMap();
+    }
+
+    // ------------------------------------------------------------------ the world map (Systems/WorldMap, world map thread 12/04)
+    float _mapT;
+    bool _mapHooked;
+    /// <summary>The world level (it has the waystones) feeds the map: where the player is, how travel moves them, and what
+    /// refuses it. Map metres are this level's local x and z.</summary>
+    void HookMap()
+    {
+        if (Waystones.Count == 0) return;
+        _mapHooked = true;
+        Remiris.Systems.WorldMap.PlayerAt = () =>
+        {
+            if (!IsInstanceValid(this) || !IsInsideTree()) return null;
+            var me = PlayerAt; if (me.X > 9e5f) return null;
+            var l = Level.ToLocal(me); return (l.X, l.Z);
+        };
+        Remiris.Systems.WorldMap.Blocked = () => InFight() ? "Not in a fight." : "";
+        Remiris.Systems.WorldMap.TravelHandler = (pt, hours) =>
+        {
+            if (!IsInstanceValid(this) || !IsInsideTree()) return false;
+            var at = W(pt.X, pt.Z);
+            if (pt.Kind == "waystone" && Waystones.FirstOrDefault(w => w.Id == pt.Id) is { } ws) at = ws.At + Level.GlobalBasis * new Vector3(0, 0.3f, 3f);
+            else if (pt.Kind == "station" && CityDistricts.TryGetValue(pt.Id, out var d)) at = d + Vector3.Up * 0.3f;
+            Remiris.World.CityClock.Advance(hours * 60);
+            Put(at);
+            if (CellSize > 0f) StreamAt(Level.ToLocal(at));
+            Say($"You travel to {pt.Name}. {hours} hour{(hours == 1 ? "" : "s")} pass.");
+            Traveled?.Invoke(pt.Id);
+            return true;
+        };
+    }
+
+    public override void _ExitTree()
+    {
+        if (_mapHooked)
+        {
+            Remiris.Systems.WorldMap.PlayerAt = () => null;
+            Remiris.Systems.WorldMap.TravelHandler = null;
+            Remiris.Systems.WorldMap.Blocked = () => "";
+        }
+        base._ExitTree();
     }
 
     /// <summary>The Deck pass: every plain box the world built (houses, roads, doors, stalls, walls) that nothing
@@ -376,6 +419,7 @@ public partial class RegionKit : SliceKit
         var me = PlayerAt;
         bool real = me.X < 9e5f;
         if (CellSize > 0f && real) { _streamT -= d; if (_streamT <= 0f) { _streamT = 0.5f; StreamAt(Level.ToLocal(me)); } }
+        if (_mapHooked && real) { _mapT -= d; if (_mapT <= 0f) { _mapT = 0.5f; var ml = Level.ToLocal(me); Remiris.Systems.WorldMap.Visit(ml.X, ml.Z); } }
         if (_doorCooldown > 0f) _doorCooldown -= d;
         bool storm = real && _storms.Any(x => (x.at with { Y = 0 }).DistanceTo(me with { Y = 0 }) < x.r);
         if (storm != ChimeStorm) { ChimeStorm = storm; if (storm) Say("The trees start to ring. A Chime Storm: every voice in the grove sounds like someone you lost."); }

@@ -556,6 +556,18 @@
    "type": "value",
    "setBy": "Systems/Smith.cs",
    "note": "smith.grade.<item> (the smith's grade for that item kind), smith.free_grades (grades owed free, from a companion's keepsake)"
+  },
+  {
+   "prefix": "map.",
+   "type": "flag",
+   "setBy": "Systems/WorldMap.cs",
+   "note": "map.seen.<region> (walked in), map.heard.<region> (told of it), map.charted.<region> (a cartographer's sheet) (world map thread 12/04)"
+  },
+  {
+   "prefix": "ws.map.",
+   "type": "value",
+   "setBy": "Systems/WorldMap.cs",
+   "note": "map.fog: the revealed fog cells, a base64 bitset (world map thread 12/04)"
   }
  ],
  "renames": [

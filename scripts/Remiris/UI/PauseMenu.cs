@@ -15,7 +15,8 @@ public partial class PauseMenu : CanvasLayer
     public int DesktopQuits { get; private set; }
     public SaveSlotsScreen Slots { get; private set; }
     public SkillsPage SkillsUi { get; private set; }
-    public Button SkillsButton, TestGrounds, NotebookButton;
+    public Button SkillsButton, TestGrounds, NotebookButton, MapButton;
+    public MapPage MapUi { get; private set; }
     public FieldBookPage NotebookUi { get; private set; }
     public Label TipLine { get; private set; }
     public SettingsMenu SettingsUi;   // the player's settings panel
@@ -46,6 +47,7 @@ public partial class PauseMenu : CanvasLayer
         LoadGame = Add("LOAD", () => OpenSlots(SaveSlotsScreen.Mode.Load));
         SkillsButton = Add("SKILLS", () => SkillsUi?.Open());   // v6 skills / attributes page
         NotebookButton = Add("NOTEBOOK", () => NotebookUi?.Open());   // v9: Field Grammar, Foe Codex, People
+        MapButton = Add("MAP", () => MapUi?.Open());   // v9 world map thread 12/04: the drawn map and travel (M opens it)
         TestGrounds = Add("TEST GROUNDS", () => { _root.Visible = false; GetTree().Paused = false; SceneSwitcher.GoTestGrounds(GetTree()); });   // v6.2.1 (Oriid t97u)
         Settings = Add("SETTINGS", () => SettingsUi?.Open());
         QuitToTitle = Add("QUIT SESSION", () => OpenQuit());
@@ -84,6 +86,17 @@ public partial class PauseMenu : CanvasLayer
         NotebookUi = FieldBookPage.Make();
         NotebookUi.Back += () => { if (IsOpen) NotebookButton.GrabFocus(); };
         _root.AddChild(NotebookUi);
+        MapUi = MapPage.Make();
+        MapUi.Back += () => { if (IsOpen) MapButton.GrabFocus(); };
+        MapUi.Traveled += Close;
+        _root.AddChild(MapUi);
+        var args = OS.GetCmdlineUserArgs();
+        if (System.Array.IndexOf(args, "--open-map") >= 0)   // dev and shots: open the map once the world level has hooked it
+            GetTree().CreateTimer(1.5, true, false, true).Timeout += () =>
+            {
+                if (System.Array.IndexOf(args, "--map-demo") >= 0) Remiris.Systems.WorldMap.Demo();
+                Open(); MapUi.Open();
+            };
     }
 
     Button Add(string text, System.Action a)
@@ -126,7 +139,7 @@ public partial class PauseMenu : CanvasLayer
     public void Close()
     {
         if (!IsOpen) return;
-        _root.Visible = false; Slots.Visible = false; _confirm.Visible = false; if (SkillsUi != null) SkillsUi.Visible = false; if (NotebookUi != null) NotebookUi.Visible = false;
+        _root.Visible = false; Slots.Visible = false; _confirm.Visible = false; if (SkillsUi != null) SkillsUi.Visible = false; if (NotebookUi != null) NotebookUi.Visible = false; if (MapUi != null) MapUi.Visible = false;
         if (SettingsUi != null && SettingsUi.IsOpen) SettingsUi.Toggle();
         GetTree().Paused = false;
         Resumed?.Invoke();
@@ -154,7 +167,9 @@ public partial class PauseMenu : CanvasLayer
 
     public override void _Input(InputEvent e)
     {
-        if (!IsOpen || Slots.Visible || (SkillsUi != null && SkillsUi.Visible) || (NotebookUi != null && NotebookUi.Visible) || (SettingsUi != null && SettingsUi.IsOpen)) return;
+        if (!IsOpen && MapUi != null && e is InputEventKey mk && mk.Pressed && !mk.Echo && mk.Keycode == Key.M && Remiris.Systems.WorldMap.PlayerAt?.Invoke() != null)
+        { Open(); MapUi.Open(); GetViewport().SetInputAsHandled(); return; }   // M opens the map straight from play (on the world level)
+        if (!IsOpen || Slots.Visible || (SkillsUi != null && SkillsUi.Visible) || (NotebookUi != null && NotebookUi.Visible) || (MapUi != null && MapUi.Visible) || (SettingsUi != null && SettingsUi.IsOpen)) return;
         bool back = e.IsActionPressed(InputActions.Pause) || e is InputEventJoypadButton jb && jb.Pressed && jb.ButtonIndex == PadMap.MenuBack;
         if (!back) return;
         if (_confirm.Visible) StayFromQuit();

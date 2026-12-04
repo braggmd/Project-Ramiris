@@ -1,0 +1,191 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using Remiris.Systems;
+
+namespace Remiris.UI;
+
+/// <summary>v9 world map page (OPTION, world map thread 12/04; HUD doc: "drawn, not scanned"). A parchment sheet of the
+/// marked map: regions fill in as you walk them (fog of war by cell), rumoured regions show as dashed circles, known places
+/// as marks, the tracked quest as a pin (or a rumour circle when its place is unknown), and you as an arrow. The list on the
+/// right is every travel point you can reach; picking one travels (Systems/WorldMap). Opened from the pause menu.</summary>
+public partial class MapPage : Control
+{
+    public event System.Action Back;
+    /// <summary>A trip from the map landed (the pause menu closes).</summary>
+    public event System.Action Traveled;
+    public readonly List<Button> TravelButtons = new();
+    public string Status => _status?.Text ?? "";
+    public string QuestLine => _quest?.Text ?? "";
+    public int Draws { get; private set; }
+    MapSheet _sheet;
+    VBoxContainer _list;
+    Label _status, _quest, _where;
+
+    static readonly Color Paper = new("#E9DDBF"), PaperDark = new("#CDBB93"), InkC = new("#3B2E22"), Fog = new("#2A231C"), Rumour = new("#E0B070"), Label = new("#F2E6C8"),
+        Lit = new("#2F6FA8"), Unlit = new("#8C8273"), Pin = new("#B0302A"), You = new("#1E5A3A");
+
+    public static MapPage Make()
+    {
+        var p = new MapPage { Visible = false, MouseFilter = MouseFilterEnum.Stop, Name = "MapPage" };
+        p.SetAnchorsPreset(LayoutPreset.FullRect);
+        return p;
+    }
+
+    public override void _Ready()
+    {
+        ProcessMode = ProcessModeEnum.Always;
+        AddChild(UiKit.Backdrop(true));
+        var panel = UiKit.Panel(new Vector2(1500, 860));
+        AddChild(UiKit.Center(panel));
+        var row = new HBoxContainer(); row.AddThemeConstantOverride("separation", 18); panel.AddChild(row);
+        var left = new VBoxContainer(); left.AddThemeConstantOverride("separation", 8); row.AddChild(left);
+        left.AddChild(UiKit.Text("MAP", 40, UiKit.Gold, true, HorizontalAlignment.Center));
+        _sheet = new MapSheet { Page = this, CustomMinimumSize = new Vector2(720, 720) };
+        left.AddChild(_sheet);
+        var right = new VBoxContainer { CustomMinimumSize = new Vector2(560, 760) }; right.AddThemeConstantOverride("separation", 10); row.AddChild(right);
+        _where = UiKit.Text("", 22, UiKit.Ink); right.AddChild(_where);
+        _quest = UiKit.Text("", 20, UiKit.GoldDim); _quest.AutowrapMode = TextServer.AutowrapMode.WordSmart; _quest.CustomMinimumSize = new Vector2(540, 0); right.AddChild(_quest);
+        right.AddChild(UiKit.Text("TRAVEL", 26, UiKit.Gold, true));
+        var scroll = new ScrollContainer { CustomMinimumSize = new Vector2(540, 430) }; right.AddChild(scroll);
+        _list = new VBoxContainer(); _list.AddThemeConstantOverride("separation", 6); scroll.AddChild(_list);
+        _status = UiKit.Text("", 19, new Color(1f, 0.75f, 0.55f)); _status.AutowrapMode = TextServer.AutowrapMode.WordSmart; _status.CustomMinimumSize = new Vector2(540, 0); right.AddChild(_status);
+        var back = UiKit.MenuButton("BACK", new Vector2(240, 60), 22); back.Pressed += Close; right.AddChild(back);
+        WorldMap.Changed += OnChanged;
+    }
+
+    public override void _ExitTree() => WorldMap.Changed -= OnChanged;
+    void OnChanged() { if (Visible) Refresh(); }
+
+    public void Open() { Visible = true; _status.Text = ""; Refresh(); if (TravelButtons.Count > 0) TravelButtons[0].GrabFocus(); }
+    public void Close() { Visible = false; Back?.Invoke(); }
+
+    public void Refresh()
+    {
+        var me = WorldMap.PlayerAt?.Invoke();
+        var reg = me is { } m ? WorldMap.RegionAt(m.x, m.z) : null;
+        _where.Text = me == null ? "You can't see the map from here." : reg != null ? "You are in " + reg.Name + "." : "You are on the open road.";
+        var mk = WorldMap.QuestMarker();
+        var near = WorldMap.NearestToQuest();
+        _quest.Text = mk == null ? (QuestTracker.Tracked.Length > 0 ? "Your tracked quest names no place. Ask the people in it." : "No quest tracked. Press T in the journal to track one.")
+            : (mk.Exact ? $"Tracked: {mk.Label}. It's marked." : $"Tracked: {mk.Label}. Somewhere in the circle.") + (near != null ? $" Nearest stone: {near.Name}." : "");
+        foreach (var b in TravelButtons) b.QueueFree();
+        TravelButtons.Clear();
+        foreach (var p in WorldMap.Points().Where(WorldMap.Lit))
+        {
+            string why = WorldMap.Refusal(p);
+            string w = why.Length == 0 ? WorldMap.Weather(p, WorldMap.Hours(p)) : "";
+            string text = why.Length == 0 ? $"{p.Name}  ({WorldMap.Hours(p)} h{(w.Length > 0 ? ", " + w.ToLowerInvariant() : "")})" : $"{p.Name}  ({why})";
+            var b = UiKit.MenuButton(text, new Vector2(520, 48), 18);
+            b.Disabled = why.Length > 0;
+            string id = p.Id;
+            b.Pressed += () => Go(id);
+            _list.AddChild(b); TravelButtons.Add(b);
+        }
+        if (TravelButtons.Count == 0) _status.Text = "Light a waystone, or walk a district of the city, to travel from here.";
+        _sheet?.QueueRedraw();
+    }
+
+    public bool Go(string id)
+    {
+        if (WorldMap.Travel(id, out var why)) { Visible = false; Traveled?.Invoke(); return true; }
+        _status.Text = why;
+        return false;
+    }
+
+    public override void _Input(InputEvent e)
+    {
+        if (!Visible) return;
+        if (e.IsActionPressed("ui_cancel") || (e is InputEventKey k && k.Pressed && !k.Echo && k.Keycode == Key.M)) { Close(); GetViewport().SetInputAsHandled(); }
+    }
+
+    /// <summary>The drawn sheet. Map metres to pixels: the marked map (plus a margin) fills the square.</summary>
+    public partial class MapSheet : Control
+    {
+        public MapPage Page;
+        float Span => WorldMap.Marked * 1.15f;
+        Vector2 ToPx(float x, float z) => new((x / Span * 0.5f + 0.5f) * Size.X, (z / Span * 0.5f + 0.5f) * Size.Y);
+        float Px(float metres) => metres / (2f * Span) * Size.X;
+
+        public override void _Draw()
+        {
+            if (Page != null) Page.Draws++;
+            DrawRect(new Rect2(Vector2.Zero, Size), Paper);
+            DrawRect(new Rect2(Vector2.Zero, Size), PaperDark, false, 4f);
+            var font = UiKit.Body;
+            // regions under the fog: seen and charted are inked; rumoured are dashed
+            foreach (var r in WorldMap.Regions)
+            {
+                var st = WorldMap.StateOf(r.Id);
+                if (st == WorldMap.Known.Unknown) continue;
+                var c = ToPx(r.X, r.Z);
+                if (st != WorldMap.Known.Rumoured) DrawArc(c, Px(r.Radius), 0, Mathf.Tau, 48, InkC with { A = 0.6f }, 2f);
+            }
+            // fog of war
+            int n = WorldMap.Side; float cell = WorldMap.Cell, half = WorldMap.Half;
+            for (int cz = 0; cz < n; cz++)
+                for (int cx = 0; cx < n; cx++)
+                {
+                    float x0 = cx * cell - half, z0 = cz * cell - half;
+                    if (x0 + cell < -Span || x0 > Span || z0 + cell < -Span || z0 > Span) continue;
+                    if (WorldMap.RevealedCell(cx, cz)) continue;
+                    var a = ToPx(x0, z0); var b = ToPx(x0 + cell, z0 + cell);
+                    DrawRect(new Rect2(a, b - a), Fog with { A = 0.82f });
+                }
+            // names over the fog, for regions you know (light ink with a dark edge, so they read on paper and on fog)
+            foreach (var r in WorldMap.Regions)
+            {
+                var st = WorldMap.StateOf(r.Id);
+                if (st == WorldMap.Known.Unknown || font == null) continue;
+                var c = ToPx(r.X, r.Z);
+                string name = st == WorldMap.Known.Rumoured ? r.Name + "?" : r.Name;
+                var size = font.GetStringSize(name, HorizontalAlignment.Left, -1, 20);
+                if (st == WorldMap.Known.Rumoured) DashedCircle(c, Px(r.Radius), Rumour);   // over the fog, so a rumour reads
+                bool below = r.Id == "lucendra";
+                var pos = c + new Vector2(-size.X * 0.5f, below ? Px(r.Radius) + 22f : -Px(r.Radius) - 8f);
+                if (r.Id == "old_castle") pos += new Vector2(-40f, -6f);
+                DrawStringOutline(font, pos, name, HorizontalAlignment.Left, -1, 20, 5, Fog);
+                DrawString(font, pos, name, HorizontalAlignment.Left, -1, 20, st == WorldMap.Known.Rumoured ? Rumour : Label);
+            }
+            // the city and its districts
+            var city = WorldMap.RegionById("lucendra");
+            if (city != null) DrawCircle(ToPx(city.X, city.Z), Px(city.Radius), PaperDark);
+            foreach (var d in WorldMap.Districts) DrawCircle(ToPx(d.X, d.Z), 3f, WorldMap.Lit(d) ? Lit : Unlit);
+            // places you know
+            foreach (var p in WorldMap.Places.Where(WorldMap.PlaceKnown))
+            {
+                var c = ToPx(p.X, p.Z);
+                if (p.Kind == "labyrinth") DrawRect(new Rect2(c - new Vector2(5, 5), new Vector2(10, 10)), InkC);
+                else if (p.Kind == "camp") DrawLine(c - new Vector2(5, 5), c + new Vector2(5, 5), Pin, 2f);
+                else DrawCircle(c, 3.5f, InkC);
+            }
+            // waystones
+            foreach (var w in WorldMap.Waystones.Where(w => WorldMap.Lit(w) || WorldMap.Revealed(w.X, w.Z)))
+            {
+                var c = ToPx(w.X, w.Z);
+                DrawColoredPolygon(new[] { c + new Vector2(0, -7), c + new Vector2(6, 0), c + new Vector2(0, 7), c + new Vector2(-6, 0) }, WorldMap.Lit(w) ? Lit : Unlit);
+            }
+            // the tracked quest
+            var mk = WorldMap.QuestMarker();
+            if (mk != null)
+            {
+                var c = ToPx(mk.X, mk.Z);
+                if (mk.Exact) { DrawCircle(c, 7f, Pin); DrawLine(c, c + new Vector2(0, 14), Pin, 3f); }
+                else DashedCircle(c, Px(mk.Radius), Pin);
+            }
+            // you
+            if (WorldMap.PlayerAt?.Invoke() is { } me)
+            {
+                var c = ToPx(me.x, me.z);
+                DrawColoredPolygon(new[] { c + new Vector2(0, -9), c + new Vector2(6, 7), c + new Vector2(-6, 7) }, You);
+            }
+        }
+
+        void DashedCircle(Vector2 c, float r, Color col)
+        {
+            const int seg = 40;
+            for (int i = 0; i < seg; i += 2)
+                DrawArc(c, r, Mathf.Tau * i / seg, Mathf.Tau * (i + 1) / seg, 4, col, 2f);
+        }
+    }
+}
