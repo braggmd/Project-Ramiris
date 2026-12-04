@@ -105,11 +105,15 @@ public partial class EncounterStage : Node
     /// <summary>A plain-word stage cue from the scene (hive_struck, mains_out).</summary>
     public void Cue(string cue) => _cues.Add(cue);
 
+    /// <summary>The captain's duel kit (CaptainDuel), when the captain is one of the three.</summary>
+    public CaptainDuel Duel { get; private set; }
     void SpawnCaptain()
     {
-        var c = EnemyAI.Spawn(GetParent(), "thrall_warden", Ring(0f, Constants.EncounterSpawnRadius * 0.6f), 0f, null, "captain");
+        var body = CaptainDuel.BodyFor(Def.CaptainWarden);   // combat 12/04: Hessa a Herald, Korrund a Paviser
+        var c = EnemyAI.Spawn(GetParent(), body, Ring(0f, Constants.EncounterSpawnRadius * 0.6f), 0f, null, "captain");
         c.WardenId = Def.CaptainWarden;
-        c.SetMeta("kind", "thrall_warden"); c.SetMeta("boss", "true");
+        if (Def.CaptainWarden is "ysgar" or "hessa" or "korrund") Duel = CaptainDuel.Attach(c, Def.CaptainWarden, CaptainDuel.IsLast(Def.Id, Def.CaptainWarden));
+        c.SetMeta("kind", body); c.SetMeta("boss", "true");
         if (Def.CaptainWarden is "ysgar" or "hessa" or "korrund") c.SetMeta("captain", Def.CaptainWarden);   // quests thread Loot keys the captains' drops
         Captain = c; Engage(c);
         c.BeginTalk(Constants.EncounterCaptainTalk);

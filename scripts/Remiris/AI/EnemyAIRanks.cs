@@ -22,7 +22,9 @@ public enum WardenRank { Warden, Paviser, Herald }
 /// </summary>
 public partial class EnemyAI
 {
-    public WardenRank Rank => Def.Id switch { "thrall_paviser" => WardenRank.Paviser, "thrall_herald" => WardenRank.Herald, _ => WardenRank.Warden };
+    public WardenRank Rank => RankOverride ?? Def.Id switch { "thrall_paviser" => WardenRank.Paviser, "thrall_herald" => WardenRank.Herald, _ => WardenRank.Warden };
+    /// <summary>combat 12/04: a captain changes rank mid-fight (Hessa drops her horn and fights as a Warden).</summary>
+    public WardenRank? RankOverride;
 
     /// <summary>A Paviser's post (null = where it was spawned). It holds within Constants.PaviserHoldRadius.</summary>
     public Vector3? Post;

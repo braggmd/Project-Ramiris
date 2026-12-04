@@ -38,6 +38,8 @@ public partial class EnemyAI
     float _duelT, _contemptCd, _rushT, _rushWind;
     /// <summary>A named Warden's story id (flags warden.&lt;id&gt;.*), or null.</summary>
     public string WardenId;
+    /// <summary>combat 12/04: a captain's last duel is to the death, so its one mercy is spent (Warden_rivals_v1).</summary>
+    public bool LastDuel;
     public bool Talking => _talkT > 0f;
     /// <summary>Children a Warden seized by the collar (the Pack Law: it never strikes a child).</summary>
     public int Captures { get; private set; }
@@ -87,7 +89,7 @@ public partial class EnemyAI
     float MercyDamage(float dmg)
     {
         var w = Kind == ThrallKind.Warden ? this : Lead is EnemyAI l && l.Kind == ThrallKind.Warden ? l : Morale.Of(this).Warden;
-        if (w == null || !IsInstanceValid(w) || !w.EliteOn || w.Spares > 0 || w.HasFlag("spared_player")) return dmg;
+        if (w == null || !IsInstanceValid(w) || !w.EliteOn || w.Spares > 0 || w.HasFlag("spared_player") || w.LastDuel) return dmg;
         if (Target?.Body is not Remiris.Player.PlayerController p || p.Health.Current - dmg > 0f) return dmg;
         w.Spare(p);
         return Mathf.Max(0f, p.Health.Current - 1f);

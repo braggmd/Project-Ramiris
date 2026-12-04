@@ -1453,4 +1453,15 @@ public static class Constants
     public const float ListenerPullPerChapter = 0.05f; // PROTOTYPE (boss file): m/s more each chapter
     public const float ListenerSlideMax = 1.5f;       // PROTOTYPE [GUESS] m: slid this far off the stool and the talk ends early
     public const int ListenerChapterLines = 3;        // PROTOTYPE [GUESS]: lines per chapter until the story file marks chapters
+    // combat 12/04: the captain duels (Warden_rivals_v1)
+    public const float YsgarHookFirst = 4f;           // PROTOTYPE [GUESS] s before Ysgar's first crook hook
+    public const float YsgarHookGap = 7f;             // PROTOTYPE [GUESS] s between hooks
+    public const float YsgarHookWindup = 0.9f;        // PROTOTYPE: the crook's perilous sweep tell
+    public const float YsgarHookMin = 2.5f;           // PROTOTYPE m: closer than this he just cuts
+    public const float YsgarHookReach = 5f;           // PROTOTYPE m: the halberd's reach
+    public const float YsgarHookPullTo = 1.4f;        // PROTOTYPE m: dragged to this far in front of him
+    public const float YsgarHookDamage = 12f;         // PROTOTYPE
+    public const float YsgarHookStagger = 0.7f;       // PROTOTYPE s
+    public const int HessaWaves = 3;                  // PROTOTYPE [GUESS]: horn calls before she drops the horn
+    public const float HessaAloneSpeed = 1.2f;        // PROTOTYPE: faster once she fights alone
 }
