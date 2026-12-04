@@ -3,16 +3,20 @@ using Remiris.Shared;
 
 namespace Remiris.AI;
 
-/// <summary>F5 overlay. F2 &gt; AI owns the same toggle. Cones and brain labels stay off until asked.</summary>
+/// <summary>F5 overlay. F2 &gt; AI owns the same toggle. Cones and brain labels stay off until asked.
+/// v9 AI r11d (v10 alpha): developer only. F5 does nothing in a player's game (Remiris.Core.DevFlag: launch with
+/// -- --dev). Shows the director's phase and tension, each player's attack turns, and the stealth alarm level.</summary>
 public partial class AiDebugOverlay : CanvasLayer
 {
     public static AiDebugOverlay Live { get; private set; }
     Label _label;
 
     public static bool IsShown => Live != null && GodotObject.IsInstanceValid(Live) && Live.Visible;
+    public static string Shown => IsShown ? Live._label?.Text ?? "" : "";
 
     public static void Toggle()
     {
+        if (!Remiris.Core.DevFlag.On) return;   // a player never sees it
         Ensure();
         Live.Visible = !Live.Visible;
     }
@@ -51,6 +55,7 @@ public partial class AiDebugOverlay : CanvasLayer
         sb.Append("AI debug\n");
         sb.Append($"agents {AiRegistry.All.Count}\nclaims {AiClaims.Open.Count}\nsquads {AiSquads.All.Count}");
         sb.Append($"\nfield squads {Squads.All.Count} routs {Squads.Routs} escaped {Squads.Escaped}\n{EncounterDirector.Readout}");   // v9 AI director
+        AppendTurns(sb);
         Node focus = null;
         if (DebugSettings.AiFocusId != 0)
         {
@@ -88,5 +93,21 @@ public partial class AiDebugOverlay : CanvasLayer
         var log = AiDecisionLog.Newest;
         if (log != "") sb.Append("\nlog ").Append(log);
         _label.Text = sb.ToString();
+    }
+
+    /// <summary>r11d: per player, the attack turns in use against the budget (the director's Peak or Breather moves the
+    /// budget), the foes on them, and the stealth level where they stand.</summary>
+    void AppendTurns(System.Text.StringBuilder sb)
+    {
+        var tree = GetTree();
+        if (tree == null) return;
+        foreach (var a in Remiris.Coop.PlayableRoster.All)
+        {
+            if (a?.Body is not Node3D body || !IsInstanceValid(body)) continue;
+            int on = 0;
+            foreach (var n in tree.GetNodesInGroup("enemy"))
+                if (n is EnemyAI e && IsInstanceValid(e) && e.State != AiState.Dead && e.Target?.Body == body) on++;
+            sb.Append($"\n{body.Name}: turns {AttackTickets.InUse(tree, body, null):0.0}/{AttackTickets.Budget(body):0.0} foes {on} {StealthWorld.Readout(body.GlobalPosition)}");
+        }
     }
 }

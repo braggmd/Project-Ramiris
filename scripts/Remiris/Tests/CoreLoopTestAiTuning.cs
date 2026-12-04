@@ -28,6 +28,25 @@ public partial class CoreLoopTest
         StealthWorld.AlarmDelay = was; Remiris.Levels.RegionKit.BodiesPerStep = bodiesWas;
         Check(inStep && clean && sets && reports, "aitune the AI tuning file matches the code's values, sets what it names, and reports unknown groups and fields",
             $"inStep={inStep} set={n} clean={clean} sets={sets} reports={reports} problems={string.Join("; ", AiTuning.Problems)}", "aitune");
-        await Task.CompletedTask;
+        await AiOverlayDevOnly();
+    }
+
+    /// <summary>r11d: the AI debug overlay is a developer's tool: F5 does nothing in a player's game.</summary>
+    async Task AiOverlayDevOnly()
+    {
+        bool was = AiDebugOverlay.IsShown;
+        AiDebugOverlay.SetShown(false);
+        Remiris.Core.DevFlag.Force(false);
+        AiDebugOverlay.Toggle();
+        bool hidden = !AiDebugOverlay.IsShown;
+        Remiris.Core.DevFlag.Force(true);
+        AiDebugOverlay.Toggle();
+        await Frames(2);
+        string text = AiDebugOverlay.Shown;
+        bool shows = AiDebugOverlay.IsShown && text.Contains("director") && text.Contains("turns ") && text.Contains("stealth:");
+        Remiris.Core.DevFlag.Force(null);
+        AiDebugOverlay.SetShown(was);
+        Check(hidden && shows, "aitune the AI debug overlay (F5) opens only for a developer (--dev) and shows the director, each player's attack turns and the stealth level",
+            $"hidden={hidden} shows={shows} text={text.Replace("\n", " | ")}", "aitune");
     }
 }
