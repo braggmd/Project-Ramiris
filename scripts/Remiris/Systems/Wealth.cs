@@ -14,16 +14,18 @@ namespace Remiris.Systems;
 /// <item><see cref="NetWorth"/>: marks + owned property at sell value - debts. <see cref="Tier"/> names the band; crossing
 /// a tier sets its purse.* flag once (for people's reactions and the story).</item>
 /// <item>In the Verge, prices in marks are price / markWorth (<see cref="Purse.PlaceMult"/>), both ways.</item>
-/// <item><see cref="TradeSale"/>: what a Verge trader pays for city goods (trade runs).</item>
+/// <item>Trade runs: buy cargo in the city, carry it on a cart (<see cref="CartNow"/> caps its value), sell it to a Verge trader (<see cref="SellCargo"/>).</item>
 /// </list></summary>
 public static class Wealth
 {
     public const string Path = "res://data/economy/prices.json";
     public record Tier_(string Id, int From, string Flag);
     public record Cart(string Id, int Price, int Carries);
+    public record CargoDef(string Id, string Name, string Good, int Price);
+    public static readonly List<CargoDef> Cargo = new();
+    public const string CartKey = "trade.cart", CargoPrefix = "trade.cargo.";
     public static readonly List<Tier_> Tiers = new();
     public static readonly List<Cart> Carts = new();
-    public static readonly HashSet<string> TraderKinds = new();
     public static float MarkWorth = 0.75f, TraderBuyRate = 0.85f;
         static readonly HashSet<string> CityRegions = new() { "lucendra", "old_castle" };
     /// <summary>True when the player stands in the Verge. Default: outside the city regions on the world map.</summary>
@@ -33,7 +35,7 @@ public static class Wealth
     public static List<string> Load()
     {
         var errs = new List<string>();
-        _loaded = true; Tiers.Clear(); Carts.Clear(); TraderKinds.Clear();
+        _loaded = true; Tiers.Clear(); Carts.Clear(); Cargo.Clear();
         if (!Godot.FileAccess.FileExists(Path)) { errs.Add("wealth: prices.json is missing"); return errs; }
         try
         {
@@ -43,7 +45,7 @@ public static class Wealth
             foreach (var t in w.GetProperty("tiers").EnumerateArray()) Tiers.Add(new(t.GetProperty("id").GetString(), t.GetProperty("from").GetInt32(), t.TryGetProperty("flag", out var fl) ? fl.GetString() : ""));
             var v = r.GetProperty("verge");
             MarkWorth = v.GetProperty("markWorth").GetSingle(); TraderBuyRate = v.GetProperty("traderBuyRate").GetSingle();
-            foreach (var k in v.GetProperty("traderKinds").EnumerateArray()) TraderKinds.Add(k.GetString());
+            foreach (var c in v.GetProperty("cargo").EnumerateArray()) Cargo.Add(new(c.GetProperty("id").GetString(), c.GetProperty("name").GetString(), c.GetProperty("good").GetString(), c.GetProperty("price").GetInt32()));
             foreach (var c in v.GetProperty("carts").EnumerateArray()) Carts.Add(new(c.GetProperty("id").GetString(), c.GetProperty("price").GetInt32(), c.GetProperty("carries").GetInt32()));
         }
         catch (Exception ex) when (ex is JsonException or InvalidOperationException or KeyNotFoundException or FormatException) { errs.Add("wealth: " + ex.Message); }
@@ -105,15 +107,60 @@ public static class Wealth
 
     static string FlagOf(string tier) => Tiers.FirstOrDefault(x => x.Id == tier)?.Flag ?? "";
 
-    /// <summary>What a Verge trader pays for n of an item: trader rate x price / markWorth x their supply factor.
-    /// Zero for kinds traders don't buy, or in the city (city shops use Purse.SellPrice).</summary>
-    public static int TradeSale(string itemId, int n = 1, string supply = "normal")
+    // ---------------------------------------------------------------- trade runs: cargo on a cart
+    public static CargoDef CargoOf(string id) { Ensure(); return Cargo.FirstOrDefault(c => c.Id == id); }
+    public static int Held(string id) => WorldState.GetInt(CargoPrefix + id);
+    public static int LoadValue => Cargo.Sum(c => Held(c.Id) * c.Price);
+    public static Cart CartNow { get { Ensure(); var id = WorldState.Get(CartKey); return Carts.FirstOrDefault(c => c.Id == id) ?? Carts.FirstOrDefault(); } }
+    public static int Room => Math.Max(0, (CartNow?.Carries ?? 0) - LoadValue);
+    public static Cart NextCart { get { var now = CartNow; int i = Carts.IndexOf(now); return i >= 0 && i + 1 < Carts.Count ? Carts[i + 1] : null; } }
+
+    /// <summary>A city merchant's yard: buy the next cart up. City only.</summary>
+    public static bool BuyCart(out string why)
     {
-        Ensure();
-        var d = Items.Get(itemId);
-        if (d == null || !TraderKinds.Contains(d.Kind) || InVerge?.Invoke() != true) return 0;
+        var next = NextCart;
+        why = next == null ? "You already run a caravan." : InVerge?.Invoke() == true ? "Carts are sold in the city." : !Purse.CanPay(next.Price) ? $"A {next.Id} is {next.Price} marks." : "";
+        if (why.Length > 0) return false;
+        Purse.Pay(next.Price, "cart " + next.Id);
+        WorldState.Set(CartKey, next.Id);
+        return true;
+    }
+
+    /// <summary>What the city asks for one load of cargo (base x the district's supply). Presence's discount applies.</summary>
+    public static int CityPrice(string id, string supply = "normal")
+    {
+        var c = CargoOf(id); if (c == null) return 0;
         float su = Purse.SupplyMult.TryGetValue(supply ?? "normal", out var x) ? x : 1f;
-        return (int)MathF.Round(d.Price * n * TraderBuyRate / MarkWorth * su);
+        return Math.Max(1, (int)MathF.Round(c.Price * su * (1f - Growth.PresenceDiscount)));
+    }
+
+    /// <summary>What a Verge trader pays for one load: trader rate x price / markWorth x their supply (short pays more).</summary>
+    public static int VergePrice(string id, string supply = "normal")
+    {
+        var c = CargoOf(id); if (c == null) return 0;
+        float su = Purse.SupplyMult.TryGetValue(supply ?? "normal", out var x) ? x : 1f;
+        return (int)MathF.Round(c.Price * TraderBuyRate / MarkWorth * su);
+    }
+
+    public static bool BuyCargo(string id, int n, string supply, out string why)
+    {
+        var c = CargoOf(id); int cost = CityPrice(id, supply) * n;
+        why = c == null ? "No such cargo." : InVerge?.Invoke() == true ? "Buy cargo in the city; out here you sell it." : c.Price * n > Room ? "Your cart can't take that much." : !Purse.CanPay(cost) ? $"That's {cost} marks." : "";
+        if (why.Length > 0) return false;
+        Purse.Pay(cost, "cargo " + id);
+        WorldState.Add(CargoPrefix + id, n);
+        return true;
+    }
+
+    public static int SellCargo(string id, int n, string supply, out string why)
+    {
+        n = Math.Min(n, Held(id));
+        why = InVerge?.Invoke() != true ? "City yards won't pay Verge prices. Take it out past the wall." : n <= 0 ? "You carry none of that." : "";
+        if (why.Length > 0) return 0;
+        int pay = VergePrice(id, supply) * n;
+        WorldState.Add(CargoPrefix + id, -n);
+        Purse.Earn(pay, "cargo sold " + id);
+        return pay;
     }
 
     public static List<string> Validate()
@@ -141,6 +188,19 @@ public static class Wealth
             if (NetWorth() != 19000 + (int)(Property.Get("tavern").Price * 0.6f) || !StoryFlags.Has(FlagOf("rich"))) { Note(); if (!StoryFlags.Has(FlagOf("rich"))) errs.Add("wealth: owning a tavern on 19,000 should make you rich"); }
             Purse.Earn(100000, "test");
             if (!StoryFlags.Has(FlagOf("kingly")) || Tier() != "kingly") errs.Add("wealth: 100,000 should be kingly");
+            // a trade run: a mule's worth of cloth bought in the city, sold short in the Verge
+            StoryFlags.ClearPrefix(WorldState.ValuePrefix + "trade.");
+            InVerge = () => false;
+            if (!BuyCart(out var w1) || CartNow.Id != Carts[1].Id) errs.Add("wealth: buying the first cart failed: " + w1);
+            int m0 = Purse.Marks;
+            if (!BuyCargo("cloth_bolts", 10, "normal", out var w2) || Held("cloth_bolts") != 10) errs.Add("wealth: buying cloth failed: " + w2);
+            if (BuyCargo("cloth_bolts", 10, "normal", out _)) errs.Add("wealth: the mule took more than it carries");
+            int spent = m0 - Purse.Marks;
+            InVerge = () => true;
+            int got = SellCargo("cloth_bolts", 10, "short", out var w3);
+            if (got <= spent || Held("cloth_bolts") != 0) errs.Add($"wealth: a trade run should pay (spent {spent}, got {got}) {w3}");
+            if (BuyCargo("cloth_bolts", 1, "normal", out _)) errs.Add("wealth: cargo was sold to you in the Verge");
+            InVerge = () => false;
             if (Property.Get("estate")?.Price != From("rich")) errs.Add("wealth: an estate should cost what rich means (20,000)");
         }
         catch (Exception ex) { errs.Add("wealth: " + ex.Message); }

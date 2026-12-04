@@ -106,8 +106,57 @@ public partial class SmithPage : CanvasLayer
             b.Pressed += () => Upgrade(idx);
             _list.AddChild(b);
         }
+        // v9 progression (12/04): reforge raises a weapon's quality (its grade ceiling); armour can be worn from here
+        ExtraRows.Clear();
+        foreach (var (id, name, ln) in Rows.ToList())
+        {
+            if (ln == SmithLine.Weapon && Growth.NextReforge(id) is { } r)
+            {
+                string mats = string.Join(", ", r.Materials.Select(m => $"{m.Value} {Remiris.Systems.Items.Get(m.Key)?.Name ?? m.Key}"));
+                AddExtra($"Reforge {name}: {QualityName(Growth.Quality(id))} to {QualityName(r.To)}  ·  {r.Marks} marks{(mats.Length > 0 ? ", " + mats : "")}", "reforge", id);
+            }
+            if (ln == SmithLine.Armor)
+                AddExtra(Growth.Worn == id ? $"Wearing {name}  ·  guard {Mathf.RoundToInt(Growth.Guard * 100)}%" : $"Wear {name}", "wear", id);
+        }
         if (Rows.Count == 0) { var none = Ink(17, "#3A2A1A"); none.Text = "Nothing here a smith can raise."; _list.AddChild(none); }
         else Callable.From(() => { if (_list.GetChildCount() > 0 && _list.GetChild(0) is Button b0 && IsInstanceValid(b0)) b0.GrabFocus(); }).CallDeferred();
+    }
+
+    public readonly List<(string Kind, string Id)> ExtraRows = new();
+
+    public static string QualityName(string q) => q switch { "fine" => "Fine", "master" => "Master-made", "relic" => "Relic", _ => "Common" };
+
+    void AddExtra(string text, string kind, string id)
+    {
+        var b = new Button { Text = text, Alignment = HorizontalAlignment.Left, Flat = true, FocusMode = Control.FocusModeEnum.All };
+        b.AddThemeFontSizeOverride("font_size", 16);
+        b.AddThemeColorOverride("font_color", new Color("#5A3A1A"));
+        b.AddThemeColorOverride("font_focus_color", new Color("#8A4A12"));
+        b.AddThemeColorOverride("font_hover_color", new Color("#8A4A12"));
+        b.Pressed += () => { if (kind == "reforge") Reforge(id); else WearArmor(id); };
+        _list.AddChild(b);
+        ExtraRows.Add((kind, id));
+    }
+
+    /// <summary>Reforge a weapon to its next quality. Tests call it.</summary>
+    public bool Reforge(string id)
+    {
+        bool ok = Growth.TryReforge(id, out var why);
+        string name = Remiris.Systems.Items.Get(id)?.Name ?? id;
+        LastSay = ok ? $"\"{name}. {QualityName(Growth.Quality(id))} now. It'll take more than it could.\" [DRAFT - Claude]" : why;
+        Fill(); _say.Text = LastSay;
+        return ok;
+    }
+
+    /// <summary>Put on a body armour the player carries (one body slot). Tests call it.</summary>
+    public bool WearArmor(string id)
+    {
+        if (!Rows.Any(r => r.Id == id && r.Line == SmithLine.Armor)) return false;
+        Growth.Wear(id);
+        if (_p != null && IsInstanceValid(_p)) Growth.Apply(_p);
+        LastSay = $"\"Sits right on you.\" [DRAFT - Claude]";
+        Fill(); _say.Text = LastSay;
+        return true;
     }
 
     /// <summary>Upgrade row i. Tests call it.</summary>

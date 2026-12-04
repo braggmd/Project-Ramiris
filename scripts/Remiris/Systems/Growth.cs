@@ -146,6 +146,11 @@ public static class Growth
     }
 
     static int ActNum => int.TryParse(QuestLog.Act, out int n) ? Math.Clamp(n, 1, 5) : QuestLog.Act == "epilogue" ? 5 : 1;
+    /// <summary>True when the player stands at a shrine, where the skills page offers the respec. Default: within
+    /// ShrineReach metres of a lit waystone (the waystones are the road shrines; a guess until the world names shrines).</summary>
+    public static Func<bool> AtShrine = () => WorldMap.PlayerAt?.Invoke() is { } p
+        && WorldMap.Waystones.Any(w => WorldMap.Lit(w) && (w.X - p.x) * (w.X - p.x) + (w.Z - p.z) * (w.Z - p.z) <= ShrineReach * ShrineReach);
+    public static float ShrineReach = 12f;
     public static int RespecPrice => RespecFee.Length == 0 ? 0 : RespecFee[Math.Min(ActNum, RespecFee.Length) - 1];
     public static bool RespecUsed => WorldState.GetInt(RespecKey + ActNum) > 0;
     /// <summary>At a shrine: every attribute back to the start, all points free again. Once an act, for a fee in marks.</summary>

@@ -20,7 +20,10 @@ public partial class MapPage : Control
     public int Draws { get; private set; }
     MapSheet _sheet;
     VBoxContainer _list;
-    Label _status, _quest, _where;
+    Label _status, _quest, _where, _about;
+    public string About => _about?.Text ?? "";
+    /// <summary>The art thread's drawn sheet (v9-map/art, fetched by tools/fetch_map_art.sh). Without it the page draws plain paper.</summary>
+    public const string SheetArt = "res://art/ui/map/map_sheet_2048.png";
 
     static readonly Color Paper = new("#E9DDBF"), PaperDark = new("#CDBB93"), InkC = new("#3B2E22"), Fog = new("#2A231C"), Rumour = new("#E0B070"), Label = new("#F2E6C8"),
         Lit = new("#2F6FA8"), Unlit = new("#8C8273"), Pin = new("#B0302A"), You = new("#1E5A3A");
@@ -45,6 +48,7 @@ public partial class MapPage : Control
         left.AddChild(_sheet);
         var right = new VBoxContainer { CustomMinimumSize = new Vector2(560, 760) }; right.AddThemeConstantOverride("separation", 10); row.AddChild(right);
         _where = UiKit.Text("", 22, UiKit.Ink); right.AddChild(_where);
+        _about = UiKit.Text("", 18, UiKit.Muted); _about.AutowrapMode = TextServer.AutowrapMode.WordSmart; _about.CustomMinimumSize = new Vector2(540, 0); right.AddChild(_about);
         _quest = UiKit.Text("", 20, UiKit.GoldDim); _quest.AutowrapMode = TextServer.AutowrapMode.WordSmart; _quest.CustomMinimumSize = new Vector2(540, 0); right.AddChild(_quest);
         right.AddChild(UiKit.Text("TRAVEL", 26, UiKit.Gold, true));
         var scroll = new ScrollContainer { CustomMinimumSize = new Vector2(540, 430) }; right.AddChild(scroll);
@@ -64,6 +68,7 @@ public partial class MapPage : Control
     {
         var me = WorldMap.PlayerAt?.Invoke();
         var reg = me is { } m ? WorldMap.RegionAt(m.x, m.z) : null;
+        _about.Text = reg != null && reg.Id != "lucendra" ? WorldCodex.About(reg.Id) : "";
         _where.Text = me == null ? "You can't see the map from here." : reg != null ? "You are in " + reg.Name + "." : "You are on the open road.";
         var mk = WorldMap.QuestMarker();
         var near = WorldMap.NearestToQuest();
@@ -80,6 +85,8 @@ public partial class MapPage : Control
             b.Disabled = why.Length > 0;
             string id = p.Id;
             b.Pressed += () => Go(id);
+            string codex = WorldCodex.Codex(id);
+            if (codex.Length > 0) { b.FocusEntered += () => _about.Text = codex; b.MouseEntered += () => _about.Text = codex; }
             _list.AddChild(b); TravelButtons.Add(b);
         }
         if (TravelButtons.Count == 0) _status.Text = "Light a waystone, or walk a district of the city, to travel from here.";
@@ -103,6 +110,8 @@ public partial class MapPage : Control
     public partial class MapSheet : Control
     {
         public MapPage Page;
+        Texture2D _art;
+        public bool HasArt => _art != null;
         float Span => WorldMap.Marked * 1.15f;
         Vector2 ToPx(float x, float z) => new((x / Span * 0.5f + 0.5f) * Size.X, (z / Span * 0.5f + 0.5f) * Size.Y);
         float Px(float metres) => metres / (2f * Span) * Size.X;
@@ -111,6 +120,8 @@ public partial class MapPage : Control
         {
             if (Page != null) Page.Draws++;
             DrawRect(new Rect2(Vector2.Zero, Size), Paper);
+            _art ??= ResourceLoader.Exists(SheetArt) ? GD.Load<Texture2D>(SheetArt) : null;
+            if (_art != null) DrawTextureRect(_art, new Rect2(Vector2.Zero, Size), false);   // the sheet spans the same +-Span square
             DrawRect(new Rect2(Vector2.Zero, Size), PaperDark, false, 4f);
             var font = UiKit.Body;
             // regions under the fog: seen and charted are inked; rumoured are dashed
@@ -119,7 +130,7 @@ public partial class MapPage : Control
                 var st = WorldMap.StateOf(r.Id);
                 if (st == WorldMap.Known.Unknown) continue;
                 var c = ToPx(r.X, r.Z);
-                if (st != WorldMap.Known.Rumoured) DrawArc(c, Px(r.Radius), 0, Mathf.Tau, 48, InkC with { A = 0.6f }, 2f);
+                if (st != WorldMap.Known.Rumoured && _art == null) DrawArc(c, Px(r.Radius), 0, Mathf.Tau, 48, InkC with { A = 0.6f }, 2f);
             }
             // fog of war
             int n = WorldMap.Side; float cell = WorldMap.Cell, half = WorldMap.Half;

@@ -56,9 +56,12 @@ DISTRICTS = [("lumen_ring", "Lumen Ring", 0, 0), ("citadel_spine", "Citadel Spin
              ("civic_heart", "Civic Heart", 60, 160), ("parkside", "Parkside", 120, 200)]
 
 
+RENAME = {"The east farms waystone": "The farms waystone"}   # house rule: no compass words in player-facing names
+
+
 def clean(name):
     name = re.sub(r"\s*\(.*$", "", name or "").strip()
-    return name
+    return RENAME.get(name, name)
 
 
 def kind_of(site):

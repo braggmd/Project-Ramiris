@@ -1,0 +1,877 @@
+{
+ "schemaVersion": 1,
+ "draft": true,
+ "status": "DRAFT, story thread (Claude) 2026-12-04",
+ "about": "World codex and map text keyed to data/world/map.json ids. Regions: tip (hover), land, people and danger (codex page), rumours (map 'Rumoured' state, one picked per hear), act4 (replaces danger once the districts go dark). Places: codex line and optional rumour. Waystones: codex line and the 'lit' toast. aliases name the older map_tooltips.json id the same place used.",
+ "regions": [
+  {
+   "id": "old_castle",
+   "name": "The Old Castle",
+   "tip": "The royal town and the knights' halls",
+   "land": "West of the wall on its raised hill, the Old Castle looks down on a town that grew up around its feet. A spire stands out in the castle pond, reached by one causeway.",
+   "people": "Royal townsfolk who think the city below is new money. The knights of the old halls, who keep their own counsel and their own doors.",
+   "danger": "Low on the roads. The knight halls are another matter: they don't arrest trespassers. They remember them.",
+   "rumours": [
+    {
+     "who": "Ring stall-keeper",
+     "line": "The knights up at the Old Castle still swear to the King. He hasn't come down in years."
+    },
+    {
+     "who": "Guard",
+     "line": "There's a tower in the castle pond. One causeway in. Nobody I know has crossed it."
+    }
+   ],
+   "act4": "The royal town shutters early. The knights walk the walls at night, and they let in anyone who knocks the right way.",
+   "gates": {
+    "rumour": "map.old_castle=heard",
+    "tip": "map.old_castle>=seen",
+    "codex": "map.old_castle>=visited",
+    "act4": "act4.districts_dark"
+   },
+   "aliases": [
+    "old_castle_town"
+   ]
+  },
+  {
+   "id": "verdant_crowns",
+   "name": "The Verdant Crowns",
+   "tip": "Wooded hills under the Observatory",
+   "land": "A small range of wooded hills close to the wall, capped by the Aetherium Observatory's green dome. Quarries bite into the slopes, and the survey roads run between them.",
+   "people": "Quarry crews and Scholars from the Observatory, and city families who walk up on rest days. Mattis Glen keeps the survey line.",
+   "danger": "The gentlest land outside the wall. Wolves in the high woods, and lately hooded men tending lamps that make the wrong smoke.",
+   "rumours": [
+    {
+     "who": "Scholar",
+     "line": "The Observatory has a cellar older than the dome. The Scholars stopped going down."
+    },
+    {
+     "who": "Quarry hand",
+     "line": "Somebody's lighting lamps along the ridge at night. Seven of them. In a line."
+    }
+   ],
+   "act4": "The survey line is dark now. Families still climb to the dome, to look back at the city and count the lights that are left.",
+   "gates": {
+    "rumour": "map.verdant_crowns=heard",
+    "tip": "map.verdant_crowns>=seen",
+    "codex": "map.verdant_crowns>=visited",
+    "act4": "act4.districts_dark"
+   },
+   "aliases": [
+    "verdant_crowns"
+   ]
+  },
+  {
+   "id": "ice_range",
+   "name": "The ice range",
+   "tip": "Cutters' huts and a clear blue arch",
+   "land": "A cold range toward the coast, where the snow never quite melts. Ice cutters work the high lakes and carry the blocks down to the city's ice-houses.",
+   "people": "Cutters in warm huts, and a few hermits who like the cold better than people. Old Brannoch has lived up here longer than anyone can say.",
+   "danger": "Cold that kills the careless. Skirler flocks roost on the cliffs. Under the blue arch lies a King's labyrinth, and the cold in there is older.",
+   "rumours": [
+    {
+     "who": "Ice-house porter",
+     "line": "The cutters stopped coming down. The ice-houses are half empty."
+    },
+    {
+     "who": "Old woman at the gate",
+     "line": "There's an arch of blue ice up in the range. Clear as glass. Something sleeps under it."
+    }
+   ],
+   "act4": "The toll road is open again, and the cutters carry ice down for nothing to the districts that have no cold of their own.",
+   "gates": {
+    "rumour": "map.ice_range=heard",
+    "tip": "map.ice_range>=seen",
+    "codex": "map.ice_range>=visited",
+    "act4": "act4.districts_dark"
+   },
+   "aliases": [
+    "ice_range"
+   ]
+  },
+  {
+   "id": "kings_tomb",
+   "name": "The First King's tomb",
+   "tip": "A sealed tomb, older than the city",
+   "land": "Beside the north lakes the ground rises to the temple where children put their hands on the stone, and beyond it a tomb that was sealed before Lucendra had a name.",
+   "people": "Nobody lives there. Pilgrims come to the temple on Stone Day. Nobody comes to the tomb.",
+   "danger": "The temple road is safe. The tomb is shut, and the city keeps it that way.",
+   "rumours": [
+    {
+     "who": "Pilgrim",
+     "line": "The tomb past the temple has never been opened. Not once. Not by anyone."
+    },
+    {
+     "who": "Child at the temple",
+     "line": "My brother says if you knock on the tomb door, someone knocks back."
+    }
+   ],
+   "act4": "The temple keepers keep a lamp in the tomb door now, and pray at it, which they never used to do.",
+   "gates": {
+    "rumour": "map.kings_tomb=heard",
+    "tip": "map.kings_tomb>=seen",
+    "codex": "map.kings_tomb>=visited",
+    "act4": "act4.districts_dark"
+   },
+   "aliases": [
+    "kings_tomb"
+   ]
+  },
+  {
+   "id": "whispering_groves",
+   "name": "The Whispering Groves",
+   "tip": "Pale bark, mist and chimes",
+   "land": "A buffer of pale woodland north of the city. Chimes hang in the branches, and when the Chime Storms come the trees ring in patterns that mean something.",
+   "people": "The Grove Wardens and their Matron, Silverwhisper. They keep the old roads clear and the Whisper Shards safe. Sorrel tracks the storms.",
+   "danger": "Low to middling. Grey wolves follow the chime. A grey ring of dead trees spreads from something buried at its middle.",
+   "rumours": [
+    {
+     "who": "Grove Warden on the road",
+     "line": "Listen in the Groves when the wind turns. The trees are saying something, and it isn't to us."
+    },
+    {
+     "who": "Inkward student",
+     "line": "There are shards in the Groves that remember things. Somebody's digging them up."
+    }
+   ],
+   "act4": "The Wardens have pulled back to their village and ring every chime at once each night, so the city can hear them and know they're there.",
+   "gates": {
+    "rumour": "map.whispering_groves=heard",
+    "tip": "map.whispering_groves>=seen",
+    "codex": "map.whispering_groves>=visited",
+    "act4": "act4.districts_dark"
+   },
+   "aliases": []
+  },
+  {
+   "id": "twin_mirrors",
+   "name": "The Twin Mirrors",
+   "tip": "The great lake north of the city",
+   "land": "Two still lakes north of the walls, joined by a dam the First War built. On calm days they hold the sky so well that the boats seem to float on nothing.",
+   "people": "Dam keepers who have watched the same sluice for three generations, fishers on the shore, and a grove road running along the bank.",
+   "danger": "Quiet water hides deep cold. Somebody holds the cliff caves on the lake shore and doesn't welcome visitors.",
+   "rumours": [
+    {
+     "who": "Fisher",
+     "line": "The dam's older than the city. My grandfather said there's a door in it that only opens from the other side."
+    },
+    {
+     "who": "Dam keeper's boy",
+     "line": "The north lake's that still, you can see two of everything."
+    }
+   ],
+   "act4": "The keepers hold the sluice shut against the flood from the hills, and the lakes have stopped mirroring anything at all.",
+   "gates": {
+    "rumour": "map.twin_mirrors=heard",
+    "tip": "map.twin_mirrors>=seen",
+    "codex": "map.twin_mirrors>=visited",
+    "act4": "act4.districts_dark"
+   },
+   "aliases": [
+    "twin_mirrors"
+   ]
+  },
+  {
+   "id": "endless_reach",
+   "name": "The Endless Reach",
+   "tip": "Grass sea, herds and raiders",
+   "land": "A golden grass sea north-east of the wall, broken by craters from the First War and crossed by Herd's Highway. Over all of it stands Thunder's Crown, where the storms are born.",
+   "people": "The Windborne Clans under Khaness Stormrider, farm towns like Kettle Ford and Two Wells, and the Thunderhoof herds that the Clans follow.",
+   "danger": "Middling and open. Thunderstep storms charge the craters. Pack Hunters run the caravans, and bandit camps sit in the tall grass.",
+   "rumours": [
+    {
+     "who": "Clan trader",
+     "line": "Out on the Reach the storms hit the same hill every night. The Clans call it the Crown."
+    },
+    {
+     "who": "Farm wife at market",
+     "line": "Caravans from the Reach come in late or not at all. Something runs them in the grass."
+    }
+   ],
+   "act4": "The outer farms empty toward the wall. The Clans ride between them and the grass, and only one of the two can be saved.",
+   "gates": {
+    "rumour": "map.endless_reach=heard",
+    "tip": "map.endless_reach>=seen",
+    "codex": "map.endless_reach>=visited",
+    "act4": "act4.districts_dark"
+   },
+   "aliases": [
+    "endless_reach"
+   ]
+  },
+  {
+   "id": "east_farms",
+   "name": "The farms",
+   "tip": "Farms, the aqueduct and the east road",
+   "land": "Fields and orchards east of the wall, cut by the aqueduct and the east road. Most of what the city eats grows here, within sight of the gate.",
+   "people": "Farm families who sell at the Ring market before dawn, and carters who know every rut of the east road.",
+   "danger": "The healing band: a fall here is a bruise. Lately, things come out of the ditches at dusk.",
+   "rumours": [
+    {
+     "who": "Carter",
+     "line": "The east road's quiet now. Too quiet for harvest."
+    },
+    {
+     "who": "Market farmer",
+     "line": "Lost two hens and a dog this month. Didn't hear a thing."
+    }
+   ],
+   "act4": "The farm families have come inside the wall. The fields are still there, and nobody is there to bring them in.",
+   "gates": {
+    "rumour": "map.east_farms=heard",
+    "tip": "map.east_farms>=seen",
+    "codex": "map.east_farms>=visited",
+    "act4": "act4.districts_dark"
+   },
+   "aliases": [
+    "east_farms"
+   ]
+  },
+  {
+   "id": "verdant_veil",
+   "name": "The Verdant Veil",
+   "tip": "Twilight forest of walking trees",
+   "land": "A vast forest where it is always twilight under the canopy. The Veil Storms move the trees, and the paths with them. Ironroot Cathedral grows at its heart.",
+   "people": "The Verdant Kin, who live in the canopy villages under Elder Thornwhisper. Lirael Mossvein heals for them, and Bryn knows the bark roads.",
+   "danger": "High. The path you walked in on may not be there when you walk out. Something is poisoning the springs.",
+   "rumours": [
+    {
+     "who": "Herbalist",
+     "line": "The Kin sell medicine that works. Lately they've stopped selling. Sickness in the canopy, they say."
+    },
+    {
+     "who": "Lost carter",
+     "line": "I followed the same path into the Veil twice. It went somewhere different both times."
+    }
+   ],
+   "act4": "The Kin hold the Veil's edge while they carry their sick to safety. The trees stand still for them, mostly.",
+   "gates": {
+    "rumour": "map.verdant_veil=heard",
+    "tip": "map.verdant_veil>=seen",
+    "codex": "map.verdant_veil>=visited",
+    "act4": "act4.districts_dark"
+   },
+   "aliases": [
+    "verdant_veil"
+   ]
+  },
+  {
+   "id": "azure_expanse",
+   "name": "The Azure Expanse",
+   "tip": "Warm reef water and the deep beyond",
+   "land": "The sea south of the city in three depths. The warm Shallows ring the reef, the Veils drop beyond, and below them lies the Abyssal Graveyard. Saltmouth sits where the river meets it.",
+   "people": "The Reefborn on their stilt villages, the Drowned Legion and their ships, and the Stormcallers, who bless the drowned and rob the living.",
+   "danger": "The Shallows are middling. The deeps are not. War-Currents can carry a boat out past rescue in an hour.",
+   "rumours": [
+    {
+     "who": "Dock porter",
+     "line": "Reefborn divers can hold their breath for a whole song. They say so, anyway."
+    },
+    {
+     "who": "Old sailor",
+     "line": "There's a bell under the bay that rings by itself. I've heard it. So has every drunk in Saltmouth."
+    }
+   ],
+   "act4": "Saltmouth has become a harbour for anyone who can still pay a boat. The three sea groups sail together, or not at all.",
+   "gates": {
+    "rumour": "map.azure_expanse=heard",
+    "tip": "map.azure_expanse>=seen",
+    "codex": "map.azure_expanse>=visited",
+    "act4": "act4.districts_dark"
+   },
+   "aliases": [
+    "azure_shallows"
+   ]
+  },
+  {
+   "id": "frostshatter_peaks",
+   "name": "The Frostshatter Peaks",
+   "tip": "Jagged peaks at the map's far edge",
+   "land": "Peaks so high and jagged they seem to hold up the edge of the world. Shard-white stone and a frozen waterfall. Higher still, an anchor stone ringed with blue light.",
+   "people": "Nobody, the maps say. The maps are wrong about that.",
+   "danger": "The hardest land there is, near the rotting edge. Blizzards, drops with no bottom, and things that climb out of the storm.",
+   "rumours": [
+    {
+     "who": "Ice cutter",
+     "line": "Past the range there are peaks nobody's ever climbed. Some nights, there are lights up there."
+    },
+    {
+     "who": "Hunter",
+     "line": "Saw a blue ring on a stone in the far peaks. It hummed. I didn't go closer."
+    }
+   ],
+   "act4": "From the peaks you can see the whole haven at once: the green, the city at its middle, and the storm wall all round.",
+   "gates": {
+    "rumour": "map.frostshatter_peaks=heard",
+    "tip": "map.frostshatter_peaks>=seen",
+    "codex": "map.frostshatter_peaks>=visited",
+    "act4": "act4.districts_dark"
+   },
+   "aliases": [
+    "frostshatter_peaks"
+   ]
+  }
+ ],
+ "places": [
+  {
+   "id": "w_old_castle",
+   "name": "The Old Castle",
+   "kind": "landmark",
+   "region": "old_castle",
+   "codex": "The Old Castle on its raised hill, west of the wall. The kings lived here before the Citadel was built, and the knights never left.",
+   "rumour": null,
+   "gates": {
+    "rumour": "map.w_old_castle=heard",
+    "codex": "map.w_old_castle>=visited"
+   }
+  },
+  {
+   "id": "w_ring_tower",
+   "name": "The island castle and the ring tower",
+   "kind": "door",
+   "region": "old_castle",
+   "codex": "A spire in the castle pond with a single causeway. The door at its foot has no handle on this side.",
+   "rumour": "There's a tower in the castle pond with a door and no handle.",
+   "gates": {
+    "rumour": "map.w_ring_tower=heard",
+    "codex": "map.w_ring_tower>=visited"
+   }
+  },
+  {
+   "id": "w_dam",
+   "name": "The Twin Mirrors dam",
+   "kind": "landmark",
+   "region": "twin_mirrors",
+   "codex": "The First War's dam between the two lakes. Three generations of keepers have worked its sluice.",
+   "rumour": null,
+   "gates": {
+    "rumour": "map.w_dam=heard",
+    "codex": "map.w_dam>=visited"
+   }
+  },
+  {
+   "id": "gr_road",
+   "name": "The grove road",
+   "kind": "landmark",
+   "region": "twin_mirrors",
+   "codex": "The grove road along the lake. The Wardens keep it clear, and the blight keeps trying to take it back.",
+   "rumour": null,
+   "gates": {
+    "rumour": "map.gr_road=heard",
+    "codex": "map.gr_road>=visited"
+   }
+  },
+  {
+   "id": "gr_sorrel",
+   "name": "Sorrel's clearing",
+   "kind": "landmark",
+   "region": "whispering_groves",
+   "codex": "Sorrel's clearing, where she maps the Chime Storms on bark with a burnt stick.",
+   "rumour": null,
+   "gates": {
+    "rumour": "map.gr_sorrel=heard",
+    "codex": "map.gr_sorrel>=visited"
+   }
+  },
+  {
+   "id": "gr_hollow",
+   "name": "The singing hollow",
+   "kind": "landmark",
+   "region": "whispering_groves",
+   "codex": "A hollow where every tree carries a chime. In a storm the sound comes from everywhere at once.",
+   "rumour": "There's a hollow in the Groves that sings when the wind's right.",
+   "gates": {
+    "rumour": "map.gr_hollow=heard",
+    "codex": "map.gr_hollow>=visited"
+   }
+  },
+  {
+   "id": "gr_post",
+   "name": "The listening post ruin",
+   "kind": "landmark",
+   "region": "whispering_groves",
+   "codex": "A listening post from the First War, cut into the hill. The shaft goes down further than any rope you'll find.",
+   "rumour": null,
+   "gates": {
+    "rumour": "map.gr_post=heard",
+    "codex": "map.gr_post>=visited"
+   }
+  },
+  {
+   "id": "gr_thieves",
+   "name": "The Shard thieves' camp",
+   "kind": "landmark",
+   "region": "whispering_groves",
+   "codex": "A camp of diggers with Inkward cuffs and Cult tools. They are looking for shards, and they break most of what they find.",
+   "rumour": null,
+   "gates": {
+    "rumour": "map.gr_thieves=heard",
+    "codex": "map.gr_thieves>=visited"
+   }
+  },
+  {
+   "id": "gr_kaelin",
+   "name": "Kaelin's clearing",
+   "kind": "landmark",
+   "region": "whispering_groves",
+   "codex": "A quiet clearing where Kaelin sits to listen to the Shards. She'll want you to whisper.",
+   "rumour": null,
+   "gates": {
+    "rumour": "map.gr_kaelin=heard",
+    "codex": "map.gr_kaelin>=visited"
+   }
+  },
+  {
+   "id": "gr_blight",
+   "name": "The grey ring",
+   "kind": "landmark",
+   "region": "whispering_groves",
+   "codex": "A ring of grey trees that stopped living without falling down. It grows a pace a week.",
+   "rumour": "The grey's spreading in the Groves. A pace a week, the Wardens say.",
+   "gates": {
+    "rumour": "map.gr_blight=heard",
+    "codex": "map.gr_blight>=visited"
+   }
+  },
+  {
+   "id": "gr_storm",
+   "name": "The Chime Storm hollow",
+   "kind": "landmark",
+   "region": "whispering_groves",
+   "codex": "The hollow where the Chime Storms gather. Stand where the notes cross and the ground gives something up.",
+   "rumour": null,
+   "gates": {
+    "rumour": "map.gr_storm=heard",
+    "codex": "map.gr_storm>=visited"
+   }
+  },
+  {
+   "id": "w_hollin_farm",
+   "name": "Hollin's Farm",
+   "kind": "settlement",
+   "region": "endless_reach",
+   "codex": "Hollin's Farm. Stone walls, a good well and a family that's kept both for five generations.",
+   "rumour": null,
+   "gates": {
+    "rumour": "map.w_hollin_farm=heard",
+    "codex": "map.w_hollin_farm>=visited"
+   }
+  },
+  {
+   "id": "w_two_wells",
+   "name": "Two Wells",
+   "kind": "settlement",
+   "region": "endless_reach",
+   "codex": "Two Wells, named for the one that's sweet and the one that isn't. Ask which before you drink.",
+   "rumour": null,
+   "gates": {
+    "rumour": "map.w_two_wells=heard",
+    "codex": "map.w_two_wells>=visited"
+   }
+  },
+  {
+   "id": "w_millbrook",
+   "name": "Millbrook",
+   "kind": "settlement",
+   "region": "endless_reach",
+   "codex": "Millbrook. The mill still turns, and the miller still overcharges.",
+   "rumour": null,
+   "gates": {
+    "rumour": "map.w_millbrook=heard",
+    "codex": "map.w_millbrook>=visited"
+   }
+  },
+  {
+   "id": "w_redfield",
+   "name": "Redfield",
+   "kind": "settlement",
+   "region": "endless_reach",
+   "codex": "Redfield, named for its poppies. The Clans graze their herds here in late summer.",
+   "rumour": null,
+   "gates": {
+    "rumour": "map.w_redfield=heard",
+    "codex": "map.w_redfield>=visited"
+   }
+  },
+  {
+   "id": "w_kettle_ford",
+   "name": "Kettle Ford",
+   "kind": "settlement",
+   "region": "endless_reach",
+   "codex": "Kettle Ford, where Herd's Highway crosses the river. It burned once, and the yards still smell of it.",
+   "rumour": null,
+   "gates": {
+    "rumour": "map.w_kettle_ford=heard",
+    "codex": "map.w_kettle_ford>=visited"
+   }
+  },
+  {
+   "id": "w_ashby_cross",
+   "name": "Ashby Cross",
+   "kind": "settlement",
+   "region": "endless_reach",
+   "codex": "Ashby Cross, a crossroads inn and three houses that lean on it.",
+   "rumour": null,
+   "gates": {
+    "rumour": "map.w_ashby_cross=heard",
+    "codex": "map.w_ashby_cross>=visited"
+   }
+  },
+  {
+   "id": "w_camp_ash_hounds",
+   "name": "The burned mill",
+   "kind": "camp",
+   "region": "endless_reach",
+   "codex": "A burned mill on the plain. The men who hold it now call themselves the Ash Hounds.",
+   "rumour": "Bandits took the burned mill on the plain. They call themselves the Ash Hounds.",
+   "gates": {
+    "rumour": "map.w_camp_ash_hounds=heard",
+    "codex": "map.w_camp_ash_hounds>=visited"
+   }
+  },
+  {
+   "id": "w_camp_grey_choir",
+   "name": "The sunken chapel",
+   "kind": "camp",
+   "region": "endless_reach",
+   "codex": "A chapel half sunk in the grass. Something sings in it at night. It isn't a choir.",
+   "rumour": "There's singing in the sunken chapel on the plain. Nobody living goes to services there.",
+   "gates": {
+    "rumour": "map.w_camp_grey_choir=heard",
+    "codex": "map.w_camp_grey_choir>=visited"
+   }
+  },
+  {
+   "id": "w_camp_tallow_men",
+   "name": "The lake-shore cliff caves",
+   "kind": "camp",
+   "region": "twin_mirrors",
+   "codex": "Caves in the lake-shore cliff. The men inside render something into tallow, and they don't say what.",
+   "rumour": "The cliff caves by the lake smell of tallow. Don't ask what they're boiling.",
+   "gates": {
+    "rumour": "map.w_camp_tallow_men=heard",
+    "codex": "map.w_camp_tallow_men>=visited"
+   }
+  },
+  {
+   "id": "w_camp_redcaps",
+   "name": "The stockade in the tall grass",
+   "kind": "camp",
+   "region": "endless_reach",
+   "codex": "A stockade in the tall grass, its stakes painted red. The Redcaps take a toll from anyone who walks by.",
+   "rumour": "The Redcaps' stockade is in the tall grass. You'll hear them before you see them.",
+   "gates": {
+    "rumour": "map.w_camp_redcaps=heard",
+    "codex": "map.w_camp_redcaps>=visited"
+   }
+  },
+  {
+   "id": "w_saltmouth",
+   "name": "Saltmouth",
+   "kind": "landmark",
+   "region": "azure_expanse",
+   "codex": "Saltmouth, the port where the river meets the sea. Every boat in the Expanse ties up here sooner or later.",
+   "rumour": null,
+   "gates": {
+    "rumour": "map.w_saltmouth=heard",
+    "codex": "map.w_saltmouth>=visited"
+   }
+  },
+  {
+   "id": "w_reef",
+   "name": "The reef",
+   "kind": "landmark",
+   "region": "azure_expanse",
+   "codex": "The reef ringing the Shallows. Focusing Blooms open on it at dusk, and the Reefborn dive between them.",
+   "rumour": null,
+   "gates": {
+    "rumour": "map.w_reef=heard",
+    "codex": "map.w_reef>=visited"
+   }
+  },
+  {
+   "id": "w_warren_falls",
+   "name": "The frozen waterfall",
+   "kind": "landmark",
+   "region": "frostshatter_peaks",
+   "codex": "A waterfall frozen solid in the far peaks. Behind the ice there's a dark shape the width of a door.",
+   "rumour": "In the far peaks there's a waterfall frozen solid, and something dark behind the ice.",
+   "gates": {
+    "rumour": "map.w_warren_falls=heard",
+    "codex": "map.w_warren_falls>=visited"
+   }
+  },
+  {
+   "id": "rc_obs",
+   "name": "The quarry under the dome",
+   "kind": "site",
+   "region": "verdant_crowns",
+   "codex": "The quarry under the Observatory's dome. The Scholars owe the quarry money, and the quarry has started sending men to collect.",
+   "rumour": null,
+   "gates": {
+    "rumour": "map.rc_obs=heard",
+    "codex": "map.rc_obs>=visited"
+   }
+  },
+  {
+   "id": "rc_shrine",
+   "name": "The hill shrine crypt",
+   "kind": "site",
+   "region": "verdant_crowns",
+   "codex": "A hill shrine with a crypt under it. Somebody has moved into the crypt and taken the shrine with it.",
+   "rumour": null,
+   "gates": {
+    "rumour": "map.rc_shrine=heard",
+    "codex": "map.rc_shrine>=visited"
+   }
+  },
+  {
+   "id": "rc_dam",
+   "name": "The sluice on the Twin Mirrors dam",
+   "kind": "site",
+   "region": "twin_mirrors",
+   "codex": "The sluice gear on the Twin Mirrors dam. It takes four keepers to turn and one fool to jam.",
+   "rumour": null,
+   "gates": {
+    "rumour": "map.rc_dam=heard",
+    "codex": "map.rc_dam>=visited"
+   }
+  },
+  {
+   "id": "rc_ford",
+   "name": "Kettle Ford's yards",
+   "kind": "site",
+   "region": "endless_reach",
+   "codex": "The yards at Kettle Ford, burned black and rebuilt half way.",
+   "rumour": null,
+   "gates": {
+    "rumour": "map.rc_ford=heard",
+    "codex": "map.rc_ford>=visited"
+   }
+  },
+  {
+   "id": "rc_foal",
+   "name": "The iron ring on the plain",
+   "kind": "site",
+   "region": "endless_reach",
+   "codex": "An iron ring standing in the grass, old as the craters. Storm foals are born near it, the Clans say.",
+   "rumour": null,
+   "gates": {
+    "rumour": "map.rc_foal=heard",
+    "codex": "map.rc_foal>=visited"
+   }
+  },
+  {
+   "id": "rc_mouth",
+   "name": "Upriver from Saltmouth",
+   "kind": "site",
+   "region": "azure_expanse",
+   "codex": "The river upstream of Saltmouth, where something is clogging the water with black sludge.",
+   "rumour": null,
+   "gates": {
+    "rumour": "map.rc_mouth=heard",
+    "codex": "map.rc_mouth>=visited"
+   }
+  },
+  {
+   "id": "rc_storm",
+   "name": "Vasha's ship",
+   "kind": "site",
+   "region": "azure_expanse",
+   "codex": "Vasha's ship, a Stormcaller hull with a crew of three and a ransom on its deck.",
+   "rumour": null,
+   "gates": {
+    "rumour": "map.rc_storm=heard",
+    "codex": "map.rc_storm>=visited"
+   }
+  },
+  {
+   "id": "rc_heal",
+   "name": "The listening tree",
+   "kind": "site",
+   "region": "verdant_veil",
+   "codex": "A great tree in the Veil where the Kin bring their sick to listen. It answers, sometimes.",
+   "rumour": null,
+   "gates": {
+    "rumour": "map.rc_heal=heard",
+    "codex": "map.rc_heal>=visited"
+   }
+  },
+  {
+   "id": "rc_path",
+   "name": "The moved path",
+   "kind": "site",
+   "region": "verdant_veil",
+   "codex": "A path in the Veil that moved one night and never moved back.",
+   "rumour": null,
+   "gates": {
+    "rumour": "map.rc_path=heard",
+    "codex": "map.rc_path>=visited"
+   }
+  },
+  {
+   "id": "rc_road",
+   "name": "The storm gap's ice bridge",
+   "kind": "site",
+   "region": "frostshatter_peaks",
+   "codex": "An ice bridge across the storm gap in the far peaks. It holds, until it doesn't.",
+   "rumour": null,
+   "gates": {
+    "rumour": "map.rc_road=heard",
+    "codex": "map.rc_road>=visited"
+   }
+  },
+  {
+   "id": "w_lab_pyre",
+   "name": "The Aetherium Observatory",
+   "kind": "labyrinth",
+   "region": "verdant_crowns",
+   "codex": "A cellar under the Observatory, older than the dome. The lamps down there were cold for a long time.",
+   "rumour": null,
+   "gates": {
+    "codex": "map.w_lab_pyre>=seen"
+   }
+  },
+  {
+   "id": "w_lab_hoarfrost",
+   "name": "The Hoarfrost labyrinth",
+   "kind": "labyrinth",
+   "region": "ice_range",
+   "codex": "A clear blue arch in the ice range, and a stair down under the ice.",
+   "rumour": null,
+   "gates": {
+    "codex": "map.w_lab_hoarfrost>=seen"
+   }
+  },
+  {
+   "id": "w_lab_volt",
+   "name": "Stormheart under Thunder's Crown",
+   "kind": "labyrinth",
+   "region": "endless_reach",
+   "codex": "A door under Thunder's Crown, where the storms strike every night. It opens in the lightning.",
+   "rumour": null,
+   "gates": {
+    "codex": "map.w_lab_volt>=seen"
+   }
+  },
+  {
+   "id": "w_lab_aqua",
+   "name": "The Shallows",
+   "kind": "labyrinth",
+   "region": "azure_expanse",
+   "codex": "A King's labyrinth under the warm Shallows, flooded and lit by the reef.",
+   "rumour": null,
+   "gates": {
+    "codex": "map.w_lab_aqua>=seen"
+   }
+  },
+  {
+   "id": "w_lab_thrum",
+   "name": "Ironroot Cathedral",
+   "kind": "labyrinth",
+   "region": "verdant_veil",
+   "codex": "A cathedral grown from living trees at the heart of the Veil. It hums when you stand inside.",
+   "rumour": null,
+   "gates": {
+    "codex": "map.w_lab_thrum>=seen"
+   }
+  },
+  {
+   "id": "w_lab_dawnlight",
+   "name": "The First King's tomb and temple",
+   "kind": "labyrinth",
+   "region": "kings_tomb",
+   "codex": "The temple where children put their hands on the stone, and the tomb that lies beyond it.",
+   "rumour": null,
+   "gates": {
+    "codex": "map.w_lab_dawnlight>=seen"
+   }
+  },
+  {
+   "id": "w_lab_draw",
+   "name": "The Deep Warren",
+   "kind": "labyrinth",
+   "region": "frostshatter_peaks",
+   "codex": "A narrow way down in the far peaks. It goes deeper than the mountain is tall.",
+   "rumour": null,
+   "gates": {
+    "codex": "map.w_lab_draw>=seen"
+   }
+  }
+ ],
+ "waystones": [
+  {
+   "id": "waystone_whispering_groves",
+   "name": "The Grove Wardens' village",
+   "region": "whispering_groves",
+   "codex": "The Wardens' village stone, set in the roots of the oldest tree. Its chime rings when you touch it.",
+   "lit": "The stone wakes under your hand and remembers you.",
+   "flag": "travel.waystone.whispering_groves"
+  },
+  {
+   "id": "waystone_verdant_crowns",
+   "name": "The Crowns waystone",
+   "region": "verdant_crowns",
+   "codex": "A survey stone on the Crowns road, older than the survey. It remembers every walker.",
+   "lit": "The stone wakes under your hand and remembers you.",
+   "flag": "travel.waystone.verdant_crowns"
+  },
+  {
+   "id": "waystone_ice_range",
+   "name": "The ice range waystone",
+   "region": "ice_range",
+   "codex": "A stone by the cutters' huts, warm to the touch however cold the night.",
+   "lit": "The stone wakes under your hand and remembers you.",
+   "flag": "travel.waystone.ice_range"
+  },
+  {
+   "id": "waystone_twin_mirrors",
+   "name": "The dam waystone",
+   "region": "twin_mirrors",
+   "codex": "The dam's stone, set into the First War's masonry. The keepers polish it for luck.",
+   "lit": "The stone wakes under your hand and remembers you.",
+   "flag": "travel.waystone.twin_mirrors"
+  },
+  {
+   "id": "waystone_endless_reach",
+   "name": "The Reach waystone",
+   "region": "endless_reach",
+   "codex": "A standing stone on Herd's Highway. The Clans tie ribbons to it and never say why.",
+   "lit": "The stone wakes under your hand and remembers you.",
+   "flag": "travel.waystone.endless_reach"
+  },
+  {
+   "id": "waystone_east_farms",
+   "name": "The farms waystone",
+   "region": "east_farms",
+   "codex": "A field stone the farmers plough round. It has been there longer than the farms.",
+   "lit": "The stone wakes under your hand and remembers you.",
+   "flag": "travel.waystone.east_farms"
+  },
+  {
+   "id": "waystone_verdant_veil",
+   "name": "The Veil waystone",
+   "region": "verdant_veil",
+   "codex": "The Veil stone, the one thing in the forest that never moves.",
+   "lit": "The stone wakes under your hand and remembers you.",
+   "flag": "travel.waystone.verdant_veil"
+  },
+  {
+   "id": "waystone_azure_expanse",
+   "name": "Saltmouth waystone",
+   "region": "azure_expanse",
+   "codex": "Saltmouth's stone on the harbour wall. Sailors touch it before they sail and after they come home.",
+   "lit": "The stone wakes under your hand and remembers you.",
+   "flag": "travel.waystone.azure_expanse"
+  }
+ ],
+ "cartographers": {
+  "inkward_cartographer": [
+   "Charts of everything the Scholars have walked. Forty marks a sheet, and I won't haggle.",
+   "That region? Here. Mind the edges. We guessed the edges."
+  ],
+  "saltmouth_chart_seller": [
+   "Sea charts, Reach charts, Veil charts if you're brave. Forty a sheet.",
+   "Drawn by sailors. Accurate, mostly. The sea monsters are decoration."
+  ]
+ }
+}

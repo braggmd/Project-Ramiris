@@ -574,6 +574,12 @@
    "type": "flag",
    "setBy": "Systems/Wealth.cs (Note)",
    "note": "purse.comfortable / wealthy / rich / kingly: net worth first crossed 3,000 / 8,000 / 20,000 / 100,000 (Oriid 12/03)"
+  },
+  {
+   "prefix": "ws.trade.",
+   "type": "value",
+   "setBy": "Systems/Wealth.cs",
+   "note": "trade.cart (pack/mule/cart/caravan) and trade.cargo.<id> loads carried for Verge trade runs (12/04)"
   }
  ],
  "renames": [

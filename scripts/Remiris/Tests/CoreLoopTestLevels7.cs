@@ -8,6 +8,7 @@ using Remiris.Shared;
 using Remiris.Story;
 using Remiris.World;
 using Remiris.Systems;
+using Attr = Remiris.Skills.Attr;
 
 namespace Remiris.Tests;
 
@@ -235,6 +236,7 @@ public partial class CoreLoopTest
 
         await WorldTests(origin);
         await WorldMapTests(origin);
+        await MenusV9Tests();
         await WorldLifeTests(origin);
         await ValleyTests(origin);
         await FestivalStageTests(origin);
@@ -293,6 +295,50 @@ public partial class CoreLoopTest
         Check(built && labs && pyreWest && insideStorm && door && stream && treesFree && stones && refusedUnlit && lit && refusedWanted && went && clock && roads && groves && storm,
             "levels (world): the whole overworld is one level on map v3: the walled city with five gates, the Old Castle and the lake where overworld.json now has them, the seven labyrinth entrances at their sites (Pyre in the west Crowns) each loading its block-out, the ring tower's door, woods streamed by cell near the player, eight waystones lit by Use with travel costing an hour a km and refused when wanted, the roads and the river to the sea, the Groves' clearings and Chime Storm",
             $"built={built} ({lv.Data.Errors.Count}/{k.Settlements.Count}/{k.Camps.Count}/{k.Gates.Count}/{k.Rivers.Count}) labs={labs} pyre={pyreWest} inside={insideStorm} door={door} stream={stream} ({nearCity}/{k.Loaded.Count}/{k.TotalCells}/{k.Trees}) clear={treesFree} stones={stones} travel={refusedUnlit}/{lit}/{refusedWanted}/{went} clock={clock} ({hours}/{km}) roads={roads} groves={groves} storm={storm}", "levels");
+    }
+
+    async Task MenusV9Tests()
+    {
+        // ---- progression and loot thread 12/04: the pages for points, the shrine respec, reforge and Verge trade runs
+        float xp0 = Remiris.Skills.SoulProgress.Xp; var a0 = System.Enum.GetValues<Attr>().ToDictionary(a => a, a => Remiris.Skills.Skills.Attrs.Base[a]); string act0 = QuestLog.Act; int m0 = Remiris.Systems.Purse.Marks;
+        var verge0 = Remiris.Systems.Wealth.InVerge; var shrine0 = Remiris.Systems.Growth.AtShrine;
+        Remiris.Systems.Growth.Install();
+        Remiris.Skills.SoulProgress.Restore(Remiris.Systems.Growth.Levels.Length > 3 ? Remiris.Systems.Growth.Levels[2] + 1 : 500);
+        foreach (var a in System.Enum.GetValues<Attr>()) Remiris.Skills.Skills.Attrs.Base[a] = Remiris.Systems.Growth.AttrStart;
+        var sp = Remiris.UI.SkillsPage.Make(); AddChild(sp); await Frames(1);
+        Remiris.Systems.Growth.AtShrine = () => true;
+        sp.Open(); await Frames(1);
+        int free = Remiris.Systems.Growth.Unspent;
+        bool raised = free > 0 && sp.RaiseButtons[Attr.Might].Visible && sp.RaiseAttr(Attr.Might) && Remiris.Skills.Skills.Attrs.Base[Attr.Might] == Remiris.Systems.Growth.AttrStart + 1 && Remiris.Systems.Growth.Unspent == free - 1;
+        Remiris.Systems.Purse.Earn(5000, "test");
+        StoryFlags.ClearPrefix(WorldState.ValuePrefix + "soul.respec");
+        bool respec = sp.RespecButton.Visible && sp.DoRespec() && Remiris.Skills.Skills.Attrs.Base[Attr.Might] == Remiris.Systems.Growth.AttrStart && !sp.DoRespec();
+        sp.QueueFree();
+        // reforge at the smith
+        var smith = new Remiris.UI.SmithPage(); AddChild(smith); await Frames(1);
+        WorldState.Set(Remiris.Systems.Growth.QualityKey + "street_cleaver", ""); QuestLog.Act = "3";
+        Remiris.Systems.Items.Give("ore_fine", 1);
+        bool reforge = smith.Reforge("street_cleaver") && Remiris.Systems.Growth.Quality("street_cleaver") == "fine";
+        smith.QueueFree();
+        // a trade run: buy cloth in the city, sell it short in the Verge
+        StoryFlags.ClearPrefix(WorldState.ValuePrefix + "trade.");
+        var tp = new Remiris.UI.TraderPage(); AddChild(tp); await Frames(1);
+        Remiris.Systems.Wealth.InVerge = () => false;
+        tp.Open(null, g => g == "cloth" ? "short" : "normal"); await Frames(1);
+        bool yard = tp.Rows.Any(r => r.Kind == "cart") && tp.Take("cart", "") && tp.Take("buy", "cloth_bolts") && Remiris.Systems.Wealth.Held("cloth_bolts") == 1;
+        int before = Remiris.Systems.Purse.Marks; tp.Close();
+        Remiris.Systems.Wealth.InVerge = () => true;
+        tp.Open(null, g => g == "cloth" ? "short" : "normal"); await Frames(1);
+        bool sold = tp.Rows.Any(r => r.Kind == "sell") && tp.Take("sell", "cloth_bolts") && Remiris.Systems.Purse.Marks > before + Remiris.Systems.Wealth.CargoOf("cloth_bolts").Price;
+        tp.QueueFree();
+        Remiris.Systems.Wealth.InVerge = verge0; Remiris.Systems.Growth.AtShrine = shrine0;
+        Remiris.Skills.SoulProgress.Restore(xp0); foreach (var a in System.Enum.GetValues<Attr>()) Remiris.Skills.Skills.Attrs.Base[a] = a0[a]; QuestLog.Act = act0;
+        StoryFlags.ClearPrefix(WorldState.ValuePrefix + "trade."); WorldState.Set(Remiris.Systems.Growth.QualityKey + "street_cleaver", ""); StoryFlags.ClearPrefix(WorldState.ValuePrefix + "soul.respec");
+        WorldState.Set(Remiris.Systems.Purse.MoneyKey, m0);
+        await Frames(1);
+        Check(raised && respec && reforge && yard && sold,
+            "levels (v9 menus): Soul Level points are spent on the skills page; at a shrine the page offers the respec once an act; the smith reforges a weapon to its next quality; the merchant's yard sells a cart and cargo, and a Verge trader buys it back at a profit",
+            $"raised={raised} respec={respec} reforge={reforge} yard={yard} sold={sold}", "levels");
     }
 
     async Task WorldMapTests(Vector3 origin)

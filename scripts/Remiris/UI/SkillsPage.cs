@@ -30,6 +30,10 @@ public partial class SkillsPage : Control
     public int GlowFrame { get; private set; }
     public Label SoulLabel { get; private set; }
     public readonly Dictionary<Attr, Label> AttrLabels = new();
+    public readonly Dictionary<Attr, Button> RaiseButtons = new();
+    public Label PointsLabel { get; private set; }
+    public Button RespecButton { get; private set; }
+    public Label RespecSay { get; private set; }
     Label _layers;
     GridContainer _grid;
     float _glowT;
@@ -52,7 +56,17 @@ public partial class SkillsPage : Control
         head.AddChild(UiKit.Text("SKILLS", 40, UiKit.Gold, true));
         SoulLabel = UiKit.Text("", 30, UiKit.Ink, true); head.AddChild(SoulLabel);
         var attrs = new HBoxContainer(); attrs.AddThemeConstantOverride("separation", 26); v.AddChild(attrs);
-        foreach (var a in System.Enum.GetValues<Attr>()) { var l = UiKit.Text("", 22, UiKit.Ink); AttrLabels[a] = l; attrs.AddChild(l); }
+        foreach (var a in System.Enum.GetValues<Attr>())
+        {
+            var l = UiKit.Text("", 22, UiKit.Ink); AttrLabels[a] = l; attrs.AddChild(l);
+            // v9 progression (12/04): spend Soul Level points here, one press per point
+            var plus = UiKit.MenuButton("+", new Vector2(44, 40), 20); var aa = a; plus.Pressed += () => RaiseAttr(aa);
+            RaiseButtons[a] = plus; attrs.AddChild(plus);
+        }
+        var pts = new HBoxContainer(); pts.AddThemeConstantOverride("separation", 20); v.AddChild(pts);
+        PointsLabel = UiKit.Text("", 20, UiKit.Gold); pts.AddChild(PointsLabel);
+        RespecButton = UiKit.MenuButton("", new Vector2(520, 44), 18); RespecButton.Pressed += () => DoRespec(); pts.AddChild(RespecButton);
+        RespecSay = UiKit.Text("", 17, UiKit.Muted); pts.AddChild(RespecSay);
         _layers = UiKit.Text("", 15, UiKit.Muted); v.AddChild(_layers);
         v.AddChild(new HSeparator());
         _grid = new GridContainer { Columns = 8 }; _grid.AddThemeConstantOverride("h_separation", 12); _grid.AddThemeConstantOverride("v_separation", 12);
@@ -92,6 +106,18 @@ public partial class SkillsPage : Control
         return card;
     }
 
+    /// <summary>Spend one point on an attribute. Tests call it.</summary>
+    public bool RaiseAttr(Attr a) { bool ok = Remiris.Systems.Growth.Raise(a); Refresh(); return ok; }
+
+    /// <summary>The shrine's respec (once an act, for marks). Tests call it.</summary>
+    public bool DoRespec()
+    {
+        bool ok = Remiris.Systems.Growth.Respec(out var why);
+        RespecSay.Text = ok ? "Every point is yours to place again." : why;
+        Refresh();
+        return ok;
+    }
+
     public bool IsOpen => Visible;
     public void Open() { Visible = true; Refresh(); (Cards.Values.FirstOrDefault())?.GrabFocus(); }
     public void Close() { Visible = false; Back?.Invoke(); }
@@ -114,6 +140,13 @@ public partial class SkillsPage : Control
             int c = at.Combined(a), b = at.Buff(a);
             l.Text = $"{Attributes.Symbol(a)} {c}{(b > 0 ? $" +{b}" : "")}  {Attributes.TierName(Attributes.Tier(c))}";
         }
+        int free = Remiris.Systems.Growth.Unspent;
+        PointsLabel.Text = free > 0 ? $"{free} point{(free == 1 ? "" : "s")} to spend" : "No points to spend";
+        foreach (var (a, b) in RaiseButtons) { b.Visible = free > 0; b.Disabled = !Remiris.Systems.Growth.CanRaise(a); }
+        bool shrine = Remiris.Systems.Growth.AtShrine?.Invoke() == true;
+        RespecButton.Visible = shrine;
+        RespecButton.Text = Remiris.Systems.Growth.RespecUsed ? "The shrine has heard you this act" : $"Start over at the shrine ({Remiris.Systems.Growth.RespecPrice} marks)";
+        RespecButton.Disabled = Remiris.Systems.Growth.RespecUsed;
         _layers.Visible = DebugSettings.DebugHud;
         _layers.Text = "debug layers  " + string.Join("   ", System.Enum.GetValues<Attr>().Select(a => $"{Attributes.Symbol(a)} b{at.Base[a]}/p{at.Permanent[a]}/t{at.Temporary[a]}"));
         foreach (var d in Remiris.Skills.Skills.Defs)

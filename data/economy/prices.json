@@ -124,9 +124,6 @@
     "markWorth": 0.667,
     "what": "Outside the city (the Verge) a city mark buys less: sellers there ask price / markWorth, and pay price / markWorth for what you sell. Same coin everywhere.",
     "traderBuyRate": 0.85,
-    "traderKinds": [
-      "trade_good"
-    ],
     "carts": [
       {
         "id": "pack",
@@ -149,6 +146,38 @@
         "carries": 20000
       }
     ],
-    "tradeRun": "Carry city goods (food, crystal, metal, cloth, medicine) to a Verge trader: they pay traderBuyRate x price / markWorth x their supply mult, so short or scarce goods there are the profit (model about 25% a run net of risk)."
+    "tradeRun": "Buy cargo in the city (price x the district's supply), carry it on your cart (the cart caps the cargo's base value), and sell it to a Verge trader for traderBuyRate x price / markWorth x the settlement's supply. Short or scarce goods out there are the profit.",
+    "cargo": [
+      {
+        "id": "grain_sacks",
+        "name": "Sacks of grain",
+        "good": "food",
+        "price": 60
+      },
+      {
+        "id": "cloth_bolts",
+        "name": "Bolts of cloth",
+        "good": "cloth",
+        "price": 120
+      },
+      {
+        "id": "metal_ingots",
+        "name": "Metal ingots",
+        "good": "metal",
+        "price": 200
+      },
+      {
+        "id": "medicine_chest",
+        "name": "A medicine chest",
+        "good": "medicine",
+        "price": 250
+      },
+      {
+        "id": "crystal_crate",
+        "name": "A crate of charged crystal",
+        "good": "crystal",
+        "price": 300
+      }
+    ]
   }
 }
