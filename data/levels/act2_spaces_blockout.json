@@ -182,6 +182,7 @@
     {
      "id": "a2_gatehouse_thatch",
      "kind": "chem_block",
+     "look": "gable",
      "pos": [
       7.75,
       3.5,
@@ -350,6 +351,7 @@
     {
      "id": "a2_way_roof",
      "kind": "chem_block",
+     "look": "gable",
      "pos": [
       -5,
       2.6,
@@ -414,6 +416,7 @@
     {
      "id": "a2_caravan_wagon",
      "kind": "chem_block",
+     "look": "wagon",
      "pos": [
       -3,
       0,
@@ -431,6 +434,7 @@
     {
      "id": "a2_caravan_crystals",
      "kind": "chem_block",
+     "look": "crystal",
      "pos": [
       -0.8,
       0,
@@ -482,6 +486,7 @@
     {
      "id": "a2_stall_awning_0",
      "kind": "chem_block",
+     "look": "canvas",
      "pos": [
       6,
       2.4,
@@ -517,6 +522,7 @@
     {
      "id": "a2_stall_awning_1",
      "kind": "chem_block",
+     "look": "canvas",
      "pos": [
       6,
       2.4,
@@ -552,6 +558,7 @@
     {
      "id": "a2_stall_awning_2",
      "kind": "chem_block",
+     "look": "canvas",
      "pos": [
       6,
       2.4,
@@ -661,6 +668,7 @@
     {
      "id": "a2_pen_fence",
      "kind": "chem_block",
+     "look": "rails",
      "pos": [
       -13,
       0,
@@ -724,6 +732,7 @@
     {
      "id": "a2_cell_bars",
      "kind": "chem_block",
+     "look": "bars",
      "pos": [
       -4.3,
       0,
@@ -872,6 +881,7 @@
     {
      "id": "a2_binder_nest",
      "kind": "chem_block",
+     "look": "nest",
      "pos": [
       6,
       3,
@@ -936,6 +946,7 @@
     {
      "id": "a2_ledger_shelf_a",
      "kind": "chem_block",
+     "look": "shelf",
      "pos": [
       -6,
       0,
@@ -953,6 +964,7 @@
     {
      "id": "a2_ledger_nest_a",
      "kind": "chem_block",
+     "look": "nest",
      "pos": [
       -6,
       2,
@@ -971,6 +983,7 @@
     {
      "id": "a2_ledger_shelf_b",
      "kind": "chem_block",
+     "look": "shelf",
      "pos": [
       -6,
       0,
@@ -988,6 +1001,7 @@
     {
      "id": "a2_ledger_nest_b",
      "kind": "chem_block",
+     "look": "nest",
      "pos": [
       -6,
       2,
@@ -1040,6 +1054,7 @@
     {
      "id": "a2_lab_cell",
      "kind": "chem_block",
+     "look": "crystal",
      "pos": [
       -2,
       0,
@@ -1496,6 +1511,7 @@
     {
      "id": "a2_skirler_nest",
      "kind": "chem_block",
+     "look": "nest",
      "pos": [
       1,
       7.5,
@@ -1514,6 +1530,7 @@
     {
      "id": "a2_crane_cell_c",
      "kind": "chem_block",
+     "look": "crystal",
      "pos": [
       -4.4,
       0,
@@ -1627,6 +1644,7 @@
     {
      "id": "a2_breach_crystals",
      "kind": "chem_block",
+     "look": "crystal",
      "pos": [
       6,
       0,

@@ -565,8 +565,12 @@ public partial class Blockout : Node3D
                         break;
                     }
                 default:   // lamps, wicks, hooks, items, drafts, smoke, light shafts...: a small marker for puzzle code to dress
-                    Marker(o.Id, o.Kind, r.Id, at, size ?? new Vector3(0.35f, 0.35f, 0.35f), _mark, false);
-                    break;
+                    {
+                        var mk = Marker(o.Id, o.Kind, r.Id, at, size ?? new Vector3(0.35f, 0.35f, 0.35f), _mark, false);
+                        // chemistry pieces dress themselves a moment later (LevelChemistry.Pieces): never a yellow ghost box meanwhile
+                        if (o.Kind.StartsWith("chem_") && !ShowLabels && mk.GetNodeOrNull<Node3D>("Shape") is { } ghost) ghost.Visible = false;
+                        break;
+                    }
             }
         }
     }

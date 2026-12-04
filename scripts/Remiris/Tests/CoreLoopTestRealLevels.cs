@@ -47,6 +47,21 @@ public partial class CoreLoopTest
             Breakable B(string id) => lc.Blocks[id];
             void Run(float seconds) { for (float t = 0; t < seconds; t += 0.1f) { lc.TickPieces(0.1f); ElementWorld.Step(0.1f); } }
 
+            // ---- v10 clean-up: the Dustveil bars are a grille on the slab's own collision, the shelter and gatehouse roofs are pitched
+            {
+                var bars = B("a2_cell_bars").GetParent();
+                bool grille = bars is StaticBody3D sb && sb.GetNodeOrNull<MeshInstance3D>("Bars") is { } bm && bm.Mesh.GetAabb().Size.Z > 13f
+                    && sb.GetNodeOrNull<CollisionShape3D>("Shape")?.Shape is BoxShape3D bx && bx.Size.IsEqualApprox(new Vector3(0.2f, 2.6f, 14f));
+                bool roofs = B("a2_way_roof").GetParent().GetNodeOrNull<MeshInstance3D>("Gable") != null && B("a2_gatehouse_thatch").GetParent().GetNodeOrNull<MeshInstance3D>("Gable") != null;
+                string[] dressed = { "a2_caravan_wagon", "a2_caravan_crystals", "a2_stall_awning_0", "a2_pen_fence", "a2_binder_nest", "a2_ledger_shelf_a", "a2_ledger_nest_a", "a2_lab_cell", "a2_skirler_nest", "a2_breach_crystals" };
+                var plain = dressed.Where(id => B(id).GetParent() is not StaticBody3D { } d2 || d2.GetNodeOrNull<MeshInstance3D>("Model") == null).Where(id => !id.Contains("awning")).ToList();
+                bool awning = B("a2_stall_awning_0").GetParent().GetNodeOrNull<MeshInstance3D>("Gable") != null;
+                bool ghosts = lv.Markers.Values.All(m => m.GetNodeOrNull<Node3D>("Shape") is not { Visible: true } sh || !m.GetMeta("kind").AsString().StartsWith("chem_"));
+                roofs = roofs && awning && plain.Count == 0 && ghosts;
+                Check(grille && roofs, "elements real levels: Act 2's chemistry pieces wear real shapes on their own collision (iron cell bars, pitched shelter and gatehouse roofs, stall canvas, the wagon, crystal shards, paper nests, ledger shelves, the pen fence) and no yellow ghost box shows",
+                    $"grille={grille} roofs={roofs} plain={string.Join(",", plain)}", "chem");
+            }
+
             // ---- every Act 2 fight room has setups, the supports are wired, and no setup sits on a talk spot
             var byRoom = lv.Data.Rooms.ToDictionary(r => r.Id, r => r.Objects.Count(o => o.Kind.StartsWith("chem_")));
             var bare = Act2FightRooms.Where(id => byRoom.GetValueOrDefault(id) < 2).ToList();

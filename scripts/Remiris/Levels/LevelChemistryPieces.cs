@@ -12,6 +12,8 @@ namespace Remiris.Levels;
 /// - chem_surface: a patch of ground. "surface": water, brush, grass, planks, metal, mud, snow, stone. "frozen": seconds
 ///   the water starts frozen for (a glacier plug: 0 = liquid; a big number = until someone thaws it).
 /// - chem_block: a solid breakable block. "mat": timber, rope, cloth, stone, metal, ice, crystal, glass, ancient.
+///   "look" (same collision and behaviour, a real shape): bars, rails, nest, crystal, wagon, shelf, gable (a pitched roof
+///   on the slab) or canvas (a low-peaked awning).
 ///   "cracked": true. "supportedBy": "id,id" (falls when they all break). Breaking it sets the state "&lt;id&gt;.broken".
 /// - chem_source: a fixed source that gives off a stimulus every "every" seconds ("stimulus": shock, heat, cold, wet;
 ///   "strength", "radius"). A storm crystal in the wall, a steam vent, a cold draft.
@@ -62,9 +64,14 @@ public partial class LevelChemistry
                     case "chem_block":
                         {
                             var mat = ParseMat(o.Str("mat", "stone"));
-                            var box = new CsgBox3D { Name = "Block", Size = size, UseCollision = true, Material = BlockMat(mat) };
+                            // "look" (OPTION, 12/04 v10 clean-up): bars = an iron grille that keeps the slab's collision; gable =
+                            // a pitched roof on top of the slab (a shelter or gatehouse roof that read as a table top)
+                            string look = o.Str("look");
+                            Node3D box = look is "bars" or "rails" or "nest" or "crystal" or "wagon" or "shelf" ? Dressed(look, size, BlockMat(mat))
+                                : new CsgBox3D { Name = "Block", Size = size, UseCollision = true, Material = BlockMat(mat) };
                             n.AddChild(box);
                             box.Position = Vector3.Up * size.Y * 0.5f;
+                            if (look is "gable" or "canvas") Gable(box, size, BlockMat(mat), look == "canvas" ? 0.35f : -1f);
                             var b = new Breakable { Name = "Breakable", Mat = mat, Owned = false, Cracked = o.Str("cracked") == "true" };
                             box.AddChild(b);
                             string id = o.Id;
@@ -152,6 +159,100 @@ public partial class LevelChemistry
     internal static Stimulus ParseStimulus(string s) => Enum.TryParse<Stimulus>(s, true, out var v) ? v : Stimulus.Shock;
 
     static readonly Dictionary<StructMat, StandardMaterial3D> _mats = new();
+    /// <summary>A dressed piece in the slab's place (v10 clean-up, OPTION): one merged mesh (one draw) over the slab's own box
+    /// collision, so fire, shocks, hits, supports and breaks behave exactly as the plain block did.
+    /// bars = upright iron bars with rails; rails = a fence; nest = a lumpy paper nest; crystal = a cluster of shards;
+    /// wagon = a bed on four wheels; shelf = a ledger shelf.</summary>
+    public const float BarGap = 0.22f, BarRadius = 0.035f;
+    internal static StaticBody3D Dressed(string look, Vector3 size, Material mat)
+    {
+        var body = new StaticBody3D { Name = "Block" };
+        body.AddChild(new CollisionShape3D { Name = "Shape", Shape = new BoxShape3D { Size = size } });
+        bool alongZ = size.Z >= size.X;
+        float len = alongZ ? size.Z : size.X, wid = alongZ ? size.X : size.Z, h = size.Y;
+        Vector3 Along(float t, float y = 0f, float side = 0f) => alongZ ? new Vector3(side, y, t) : new Vector3(t, y, side);
+        Vector3 Long(float l, float hh, float w) => alongZ ? new Vector3(w, hh, l) : new Vector3(l, hh, w);
+        var st = new SurfaceTool();
+        st.Begin(Mesh.PrimitiveType.Triangles);
+        void Add(Mesh m, Vector3 at, Basis? b = null) => st.AppendFrom(m, 0, new Transform3D(b ?? Basis.Identity, at));
+        switch (look)
+        {
+            case "bars":
+            {
+                var bar = new CylinderMesh { TopRadius = BarRadius, BottomRadius = BarRadius, Height = h, RadialSegments = 6, Rings = 1 };
+                int count = Mathf.Max(2, Mathf.FloorToInt(len / BarGap) + 1);
+                for (int i = 0; i < count; i++) Add(bar, Along(-len * 0.5f + len * i / (count - 1)));
+                var rail = new BoxMesh { Size = Long(len, 0.1f, 0.08f) };
+                foreach (float y in new[] { h * 0.5f - 0.05f, -h * 0.5f + 0.12f, 0f }) Add(rail, new Vector3(0f, y, 0f));
+                break;
+            }
+            case "rails":
+            {
+                var post = new BoxMesh { Size = new Vector3(0.14f, h, 0.14f) };
+                int posts = Mathf.Max(2, Mathf.CeilToInt(len / 1.5f) + 1);
+                for (int i = 0; i < posts; i++) Add(post, Along(-len * 0.5f + len * i / (posts - 1)));
+                var rail = new BoxMesh { Size = Long(len, 0.09f, 0.07f) };
+                foreach (float y in new[] { h * 0.5f - 0.1f, 0f, -h * 0.5f + 0.25f }) Add(rail, new Vector3(0f, y, 0f));
+                break;
+            }
+            case "nest":
+            {
+                var lump = new SphereMesh { Radius = 0.5f, Height = 1f, RadialSegments = 10, Rings = 6 };
+                Add(lump, Vector3.Zero, Basis.Identity.Scaled(size * 0.95f));
+                Add(lump, new Vector3(size.X * 0.22f, -h * 0.25f, size.Z * 0.18f), Basis.Identity.Scaled(size * 0.6f));
+                Add(lump, new Vector3(-size.X * 0.2f, h * 0.2f, -size.Z * 0.2f), Basis.Identity.Scaled(size * 0.55f));
+                break;
+            }
+            case "crystal":
+            {
+                var shard = new PrismMesh { Size = new Vector3(0.4f, 1f, 0.4f) };
+                Add(shard, Vector3.Zero, Basis.Identity.Scaled(new Vector3(size.X * 1.8f, h, size.Z * 1.8f)));
+                Add(shard, new Vector3(size.X * 0.25f, -h * 0.2f, size.Z * 0.15f), new Basis(Vector3.Forward, -0.45f).Scaled(new Vector3(size.X * 1.2f, h * 0.6f, size.Z * 1.2f)));
+                Add(shard, new Vector3(-size.X * 0.25f, -h * 0.25f, -size.Z * 0.1f), new Basis(Vector3.Forward, 0.5f).Scaled(new Vector3(size.X * 1.1f, h * 0.55f, size.Z * 1.1f)));
+                break;
+            }
+            case "wagon":
+            {
+                float wheelR = Mathf.Min(0.45f, h * 0.35f), bedY = -h * 0.5f + wheelR * 1.4f;
+                Add(new BoxMesh { Size = new Vector3(size.X, 0.15f, size.Z) }, new Vector3(0f, bedY, 0f));
+                foreach (float sd in new[] { -1f, 1f })
+                {
+                    Add(new BoxMesh { Size = Long(len, h * 0.35f, 0.08f) }, Along(0f, bedY + h * 0.2f, sd * (wid * 0.5f - 0.04f)));
+                    foreach (float e in new[] { -0.32f, 0.32f })
+                    {
+                        var axle = alongZ ? new Basis(Vector3.Forward, Mathf.Pi * 0.5f) : new Basis(Vector3.Right, Mathf.Pi * 0.5f);
+                        Add(new CylinderMesh { TopRadius = wheelR, BottomRadius = wheelR, Height = 0.12f, RadialSegments = 12, Rings = 1 },
+                            Along(e * len, -h * 0.5f + wheelR, sd * (wid * 0.5f + 0.06f)), axle);
+                    }
+                }
+                break;
+            }
+            case "shelf":
+            {
+                foreach (float sd in new[] { -1f, 1f }) Add(new BoxMesh { Size = Long(0.08f, h, wid) }, Along(sd * (len * 0.5f - 0.04f)));
+                Add(new BoxMesh { Size = Long(len, h, 0.04f) }, Along(0f, 0f, -wid * 0.5f + 0.02f));
+                for (int i = 0; i < 4; i++) Add(new BoxMesh { Size = Long(len, 0.06f, wid) }, new Vector3(0f, -h * 0.5f + 0.03f + i * (h - 0.06f) / 3f, 0f));
+                break;
+            }
+        }
+        st.GenerateNormals();
+        body.AddChild(new MeshInstance3D { Name = look == "bars" ? "Bars" : "Model", Mesh = st.Commit(), MaterialOverride = mat });
+        return body;
+    }
+
+    /// <summary>A pitched roof on top of a flat slab: the ridge runs along its long side. Visual only (it falls and burns
+    /// with the slab: the Breakable tints every mesh under it).</summary>
+    internal static void Gable(Node3D slab, Vector3 size, Material mat, float rise = -1f)
+    {
+        bool alongX = size.X >= size.Z;
+        float span = alongX ? size.Z : size.X, len = alongX ? size.X : size.Z;
+        if (rise < 0f) rise = Mathf.Clamp(span * 0.3f, 0.5f, 1.2f);
+        var roof = new MeshInstance3D { Name = "Gable", Mesh = new PrismMesh { Size = new Vector3(span + 0.3f, rise, len + 0.3f) }, MaterialOverride = mat };
+        slab.AddChild(roof);
+        roof.Position = Vector3.Up * (size.Y * 0.5f + rise * 0.5f);
+        if (alongX) roof.Rotation = new Vector3(0f, Mathf.Pi * 0.5f, 0f);
+    }
+
     internal static StandardMaterial3D BlockMat(StructMat m)
     {
         if (_mats.TryGetValue(m, out var x)) return x;
@@ -163,6 +264,7 @@ public partial class LevelChemistry
             StructMat.Timber => new Color("#7A5535"),
             StructMat.Glass => new Color(0.8f, 0.9f, 0.95f, 0.5f),
             StructMat.Ancient => new Color("#E6DCC2"),
+            StructMat.Cloth => new Color("#A89470"),   // v10 clean-up: canvas, thatch and paper nests read as cloth, not stone grey
             _ => new Color("#7D7A74"),
         };
         x = new StandardMaterial3D { AlbedoColor = col, Roughness = m is StructMat.Ice or StructMat.Glass ? 0.15f : 0.85f };
