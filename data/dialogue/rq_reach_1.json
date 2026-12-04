@@ -7,7 +7,7 @@
     {
       "id": "start",
       "who": "Stable hand",
-      "line": "Clan beast came in at dawn. Saddle on, rider gone, blood on the girth.",
+      "line": "Clan beast came in at dawn. Saddle on, rider gone, the girth torn through.",
       "next": "start_s2"
     },
     {

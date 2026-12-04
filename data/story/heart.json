@@ -566,7 +566,7 @@
       "options": {
         "good": "Fight Hadda one to one, or take the debt and spare Arlo",
         "evil": "Leave Arlo to the Clan",
-        "neither": "Pay the blood-price, or ride off"
+        "neither": "Pay the death-price, or ride off"
       },
       "pair": "dawnlight",
       "main": false
