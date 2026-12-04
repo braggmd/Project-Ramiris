@@ -36,7 +36,13 @@
   "setup_dry_fire": "Foes stand on dry grass, oil or straw, and the player holds Pyre.",
   "setup_metal_shock": "Foes stand on or touch connected metal, and the player holds Volt.",
   "setup_steam_cover": "Steam fills the fight (water on fire): a chance to slip away or flank.",
-  "oath_weave_ready": "Trust 60 payoff (companion.<id>.payoff60): the companion's oath weave is ready with the player's next weave."
+  "oath_weave_ready": "Trust 60 payoff (companion.<id>.payoff60): the companion's oath weave is ready with the player's next weave.",
+  "duel_stand_off": "AI companion head: a Warden duel starts and the companion stands back (CompanionStandOff).",
+  "setup_burn": "AI companion head: dry brush or oil under a foe and the player holds Pyre.",
+  "setup_shock": "AI companion head: foes in water and someone holds Volt.",
+  "setup_drop": "AI companion head: a cracked span or beam over the foes.",
+  "setup_freeze": "AI companion head: a soaked foe and the player holds Hoarfrost.",
+  "setup_sprung": "AI companion head: a set-up just went off."
  },
  "companions": {
   "saiya": {
@@ -154,6 +160,27 @@
     ],
     "oath_weave_ready": [
      "Ready when you are. Your trick, my knife, same breath."
+    ],
+    "duel_stand_off": [
+     "Your fight. I'll keep its friends busy.",
+     "Go on. I won't cut in. Probably."
+    ],
+    "setup_burn": [
+     "That brush is dry as bone. Light it.",
+     "It's standing in oil. Do the honours."
+    ],
+    "setup_shock": [
+     "They're all paddling. Give them your spark."
+    ],
+    "setup_drop": [
+     "Look up. That beam's begging for it."
+    ],
+    "setup_freeze": [
+     "It's soaked. Freeze it where it stands."
+    ],
+    "setup_sprung": [
+     "Ha. That worked.",
+     "Oh, I liked that."
     ]
    }
   },
@@ -272,6 +299,26 @@
     ],
     "oath_weave_ready": [
      "I'm with you. Your weave, my storm. Now!"
+    ],
+    "duel_stand_off": [
+     "I'll hold here. Win it.",
+     "Your fight. I'm watching the herd."
+    ],
+    "setup_burn": [
+     "Grass is dry. Fire would do the rest."
+    ],
+    "setup_shock": [
+     "They're in the water. Want my storm or yours?"
+    ],
+    "setup_drop": [
+     "That span's cracked. Bring it down on them."
+    ],
+    "setup_freeze": [
+     "Wet through. Freeze them."
+    ],
+    "setup_sprung": [
+     "The pool's lit. Stay out of it!",
+     "Water and lightning. Never fails."
     ]
    }
   },
@@ -390,6 +437,26 @@
     ],
     "oath_weave_ready": [
      "I'm with you. Weave, and I'll ring it through."
+    ],
+    "duel_stand_off": [
+     "I'll stand off. Make it count.",
+     "Your duel. I won't touch it."
+    ],
+    "setup_burn": [
+     "There's dry brush under them. Burn it?"
+    ],
+    "setup_shock": [
+     "They're standing in water! Shock it!"
+    ],
+    "setup_drop": [
+     "Cracked stone over them. One good knock."
+    ],
+    "setup_freeze": [
+     "They're soaked. Ice them!"
+    ],
+    "setup_sprung": [
+     "Down it comes!",
+     "It worked! It actually worked!"
     ]
    }
   },
@@ -508,6 +575,25 @@
     ],
     "oath_weave_ready": [
      "Ready. Weave with me, and I'll carry the water through it."
+    ],
+    "duel_stand_off": [
+     "I'm here if it goes wrong. Go.",
+     "I'll keep back. Honour it."
+    ],
+    "setup_burn": [
+     "The grass will catch. Mind the wind."
+    ],
+    "setup_shock": [
+     "They're in the water. One spark."
+    ],
+    "setup_drop": [
+     "The beam above them is weak."
+    ],
+    "setup_freeze": [
+     "They're wet. Frost will hold them."
+    ],
+    "setup_sprung": [
+     "There. Now finish it."
     ]
    }
   },
@@ -612,6 +698,24 @@
     ],
     "oath_weave_ready": [
      "He raises his sword beside the player's hand and waits."
+    ],
+    "duel_stand_off": [
+     "He plants his sword point-down and turns his back on the duel to watch the pack."
+    ],
+    "setup_burn": [
+     "He kicks dry brush toward the foe's feet and looks at your fire hand."
+    ],
+    "setup_shock": [
+     "He points his sword at the water round their feet, then at your storm hand."
+    ],
+    "setup_drop": [
+     "He points up at the cracked span over them."
+    ],
+    "setup_freeze": [
+     "He taps the soaked foe with the flat of his blade and looks at you."
+    ],
+    "setup_sprung": [
+     "He nods once."
     ]
    }
   }

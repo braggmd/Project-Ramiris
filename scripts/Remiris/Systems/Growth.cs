@@ -222,7 +222,9 @@ public static class Growth
 
     // ---------------------------------------------------------------- armour
     public static string Worn => WorldState.Get(WornKey);
-    public static void Wear(string itemId) => WorldState.Set(WornKey, itemId ?? "");
+    public static void Wear(string itemId) { WorldState.Set(WornKey, itemId ?? ""); Worn_Changed?.Invoke(itemId ?? ""); }
+    /// <summary>Integration glue (12/04): SystemsBoot points this at ArmourLook so the body slot shows on the player.</summary>
+    public static System.Action<string> Worn_Changed;
     /// <summary>Share of incoming damage the worn body armour takes off: its base guard plus the smith's armour grade.</summary>
     public static float Guard { get { Ensure(); var w = Worn; return w.Length == 0 ? 0f : Math.Min(GuardCap, BaseGuard.GetValueOrDefault(w, Items.Get(w)?.Guard ?? 0f) + Smith.GuardFor(w)); } }
 

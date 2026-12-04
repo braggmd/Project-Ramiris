@@ -16,6 +16,9 @@ public partial class SystemsBoot : Node
         Wealth.Install();   // v9 money scale: rich 20,000, the king 100,000; the Verge mark
         Remiris.UI.AccessOverlay.Install(this);   // 12/04: sound captions, the beat ring, text size
         Bounties.Install();   // 12/04: the work board's bounties (dawn postings, raid-watch seeds, pay on the fight's end)
+        Bounties.Stage = (root, enc, at, p) => Remiris.Story.EncounterStage.Begin(root, enc, at, p as Remiris.Player.PlayerController);   // combat 0034 glue
+        Remiris.Story.EncounterStage.WardOf = f => f.WardPower.Length > 0 && Remiris.Shared.Elements.TryParse(f.WardPower, out var pol) ? pol : null;   // combat 0034 glue
+        Growth.Worn_Changed = id => { if (GetTree() == null) return; foreach (var n in GetTree().GetNodesInGroup("player")) if (n is Node3D pl && pl.GetNodeOrNull<Node3D>("Visual") is Node3D vis) { if (id.Length == 0) Remiris.Art.ArmourLook.Strip(vis); else Remiris.Art.ArmourLook.Wear(vis, id); } };   // loot art glue: worn body armour shows
         GateStage.Stage = (root, gate, at, p) => Remiris.Story.GateFights.Stage(root, gate, at, p as Remiris.Player.PlayerController);   // combat: the gate guards (reckoning or the Back Way forcing fight)
         Remiris.Coop.GuestSaves.Seat2Marks = () => Remiris.Coop.CoopPurse.Marks(1);   // quests 0012 glue: seat 2 purse in saves
         Remiris.Coop.GuestSaves.SetSeat2Marks = m => { if (Remiris.Coop.CoopPurse.Guest != null) Remiris.Coop.CoopPurse.Guest.Marks = m; else Remiris.Coop.CoopPurse.SetLoose(m); };
