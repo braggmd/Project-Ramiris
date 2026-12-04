@@ -115,11 +115,12 @@ public partial class CoreLoopTest
         P.Combat.TryAttack();
         await Frames(10);
         bool once = CombatPrompts.Shown == shown;
+        float ts = (float)Engine.TimeScale; Engine.TimeScale = 1.0;   // an earlier test's slow-mo must not stretch the card timer (full-suite flake)
         for (int i = 0; i < 2400 && watch != null && watch.CardText != ""; i++) await Frame();   // queued cards play out, then fade
         bool faded = watch != null && watch.CardText == "";
         Check(stringCard && parryCard && breakCards && once && faded,
             "yard without the yard, the first fight teaches by prompt cards: string on the first swing, parry on a windup, break and finish when a guard goes; each once, and they fade",
-            $"string={stringCard} parry={parryCard} break={breakCards} once={once} faded={faded}", "yard");
+            $"string={stringCard} parry={parryCard} break={breakCards} once={once} faded={faded} card=\"{watch?.CardText}\" timescale={ts:0.00} last={CombatPrompts.LastId}", "yard");
         foe.QueueFree();
         ReleaseAll();
         await Frames(5);

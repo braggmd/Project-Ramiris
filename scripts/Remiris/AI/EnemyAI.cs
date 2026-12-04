@@ -82,6 +82,8 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
     public bool Telegraphing => State == AiState.Windup;
     public bool ConeDrawn => _cone != null && _cone.Visible;
     public float Yaw => _yaw;
+    /// <summary>Tests: turn the body to a yaw at once.</summary>
+    public void SetYawForTest(float yaw) => _yaw = yaw;
 
     float _yaw, _t, _cooldown, _staggerT, _searchLook;
     int _wp;
@@ -484,6 +486,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         SetupPowerReactions();
         SetupWounds();
         EnemyRole.AttachFor(this);
+        BeastTribe.AttachFor(this);
         Target ??= ChooseTarget();
         if (Loop.Count == 0) Loop.Add(GlobalPosition);
         _wp = 0;
@@ -558,7 +561,13 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
 
     /// <summary>Campaign boss phases raise this (1 = normal).</summary>
     public float BossSpeed = 1f;
-    float SpeedFactor => BossSpeed * (Raging ? Constants.WardenRageSpeedMult : 1f) * (Host.Has(StatusIds.Chilled) ? 0.7f : 1f) * Host.SlowMultiplier * Remiris.World.Ground.EnemySpeedAt(GlobalPosition) * Remiris.World.Weather.FoeSpeed(Def.Id, GlobalPosition);   // v6 mud / Black Ice; v9 weather (Binders in rain and cold)
+    /// <summary>Beast tribes (AI/BeastTribes.cs): speed, turn and recovery scales, and the tribe's own kit and move weights.</summary>
+    public float TribeSpeed = 1f, TurnMult = 1f;
+    public Func<FoeMove, float> MoveRecoverScale;
+    public Func<FoeMove[]> KitOverride;
+    public Func<FoeMove, float> MoveWeight;
+    public FoeMove[] KitNow => KitOverride?.Invoke() ?? FoeMoves.For(Def);
+    float SpeedFactor => BossSpeed * TribeSpeed * (Raging ? Constants.WardenRageSpeedMult : 1f) * (Host.Has(StatusIds.Chilled) ? 0.7f : 1f) * Host.SlowMultiplier * Remiris.World.Ground.EnemySpeedAt(GlobalPosition) * Remiris.World.Weather.FoeSpeed(Def.Id, GlobalPosition);   // v6 mud / Black Ice; v9 weather (Binders in rain and cold)
 
     // ------------------------------------------------------------------ brain
     public override void _PhysicsProcess(double delta) { long fc = Remiris.Playtest.FrameCost.Begin(); Timed_PhysicsProcess(delta); Remiris.Playtest.FrameCost.End(Remiris.Playtest.FrameCost.Ai, fc); }   // v9 perf pass: per-system meter
@@ -716,7 +725,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
                 {
                     var tp = Target.Body.GlobalPosition; float r = Flat(tp - GlobalPosition).Length();
                     MoveTo(tp, Def.ChaseSpeed * sf); _t -= d;
-                    if (r <= Def.AttackReach || FoeMoves.For(Def) != null && ForceMoveId == null && r <= FoeMoves.LongestReach(Def) && _rng.Randf() < d * 2f) Enter(AiState.Windup);
+                    if (r <= Def.AttackReach || KitNow != null && ForceMoveId == null && r <= FoeMoves.LongestReach(Def, KitNow) && _rng.Randf() < d * 2f) Enter(AiState.Windup);
                     else if (_t <= 0f) Enter(AiState.Circle);
                     break;
                 }
@@ -843,7 +852,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
             return;
         }
         float ang = Mathf.RadToDeg(Forward.AngleTo(to));
-        if (to.Length() <= ReachNow + 0.6f && ang <= (CurMove?.Peril == Peril.Sweep ? 80f : 50f))
+        if (to.Length() <= ReachNow + 0.6f && ang <= (CurMove?.Id == "spine_rattle" ? 181f : CurMove?.Peril == Peril.Sweep ? 80f : 50f))   // the Rimeback's antlers sweep all round
         {
             Hits++;
             float dmg = Def.AttackDamage * (CurMove?.DmgMult ?? 1f) * Remiris.Systems.DifficultyRows.FoeDamageMult(Target is not Remiris.Player.PlayerController pc || !pc.ChildMode);   // 12/04: the mode and NG+ on every foe, not only bosses
@@ -872,7 +881,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         if (to.LengthSquared() < 0.01f) return;
         float want = Mathf.Atan2(-to.X, -to.Z);
         float dy = Mathf.Wrap(want - _yaw, -Mathf.Pi, Mathf.Pi);
-        _yaw += Mathf.Clamp(dy, -8f * d, 8f * d);
+        _yaw += Mathf.Clamp(dy, -8f * TurnMult * d, 8f * TurnMult * d);
     }
 
     // v5.3 stuck recovery: if steering toward a goal makes no progress for 0.6 s, slide sideways along the obstacle
@@ -1065,7 +1074,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         if (pick == Vector3.Zero) pick = dir;
         _desired = pick * speed;
         float want = Mathf.Atan2(-pick.X, -pick.Z);
-        _yaw += Mathf.Clamp(Mathf.Wrap(want - _yaw, -Mathf.Pi, Mathf.Pi), -0.15f, 0.15f);
+        _yaw += Mathf.Clamp(Mathf.Wrap(want - _yaw, -Mathf.Pi, Mathf.Pi), -0.15f * TurnMult, 0.15f * TurnMult);
     }
 
     PhysicsRayQueryParameters3D _feel; CollisionObject3D _feelFor;

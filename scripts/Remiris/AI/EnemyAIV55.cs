@@ -243,8 +243,10 @@ public partial class EnemyAI
         if (State == AiState.Dead || PostureBroken) return;
         if (Kind == ThrallKind.Warden) { GuardBrokenT = StealthTuning.WardenGuardBreakTime; if (Stance != WardenStance.Offense) { Stance = WardenStance.Offense; UpdateLook(); } }   // v5.6: the parry breaks Defense for the stun
         if (Kind != ThrallKind.Hulk) CounterOpenT = stagger;   // v5.5.1: open to the counter-kill while stunned   // v5.5.1: a parry breaks its guard
+        if (Def.Id == "cultist") { stagger *= Remiris.Shared.Constants.CultistParryReel; CounterOpenT = stagger; CultistReels++; }   // 12/04 counters pass: the Cultist's counter is the parry
         React("parried", stagger);
     }
+    public int CultistReels { get; private set; }
     /// <summary>v5.5 tutorial: driven off - turns away and is removed shortly after.</summary>
     public void DrivenOff()
     {

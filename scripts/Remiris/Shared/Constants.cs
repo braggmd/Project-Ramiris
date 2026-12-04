@@ -1154,6 +1154,23 @@ public static class Constants
     public const float JuiceArcSeconds = 0.09f;          // PROTOTYPE s: a Volt weave's arc flicker
     public const float JuiceFinisherFov = 6f;            // PROTOTYPE deg: a finisher's camera punch-in
     public const float JuiceFinisherFovSeconds = 0.4f;   // PROTOTYPE s
+    // Beast tribe kits (AI/BeastTribes.cs) [DRAFT - Claude]
+    public const float HollowhornHealth = 1.25f, StiltwingHealth = 0.8f, RimebackHealth = 1.6f, BrinejawHealth = 0.9f;   // PROTOTYPE x the beast body
+    public const float TribeWeakMult = 1.4f;              // PROTOTYPE damage taken while the tribe's weakness holds
+    public const float HollowhornStuckRecover = 2.2f;     // PROTOTYPE x recovery when the charge whiffs (horns in the ground)
+    public const float HollowhornTripStun = 2.2f;         // PROTOTYPE s a chilled Hollowhorn trips on its charge
+    public const float StiltwingUnderRange = 1.4f;        // PROTOTYPE m "under the legs"
+    public const float StiltwingUnderMult = 1.35f;        // PROTOTYPE damage taken from under the legs
+    public const float StiltwingBuckleStun = 1.8f;        // PROTOTYPE s Thrum buckles it
+    public const float RimebackTurnMult = 0.22f;          // PROTOTYPE x turn rate (slow to turn)
+    public const float RimebackBackMult = 1.5f, RimebackFrostFront = 0.7f;   // PROTOTYPE damage from behind / into the frost
+    public const float RimebackRattleAfter = 2.0f;        // PROTOTYPE s behind it before the spine rattle comes
+    public const float RimebackMeltSeconds = 8f;          // PROTOTYPE s the frost stays melted after fire
+    public const float BrinejawDrySeconds = 12f;          // PROTOTYPE s out of water until bone dry
+    public const float BrinejawWetSpeed = 1.2f, BrinejawDrySpeed = 0.55f, BrinejawDryRecover = 1.8f;   // PROTOTYPE
+    public const float BrinejawShockStun = 1.6f;          // PROTOTYPE s Volt drops it
+    public const float CultistParryReel = 1.6f;           // PROTOTYPE x stagger on a parried Cultist
+    public const float SkirlerRoofCheck = 8f;             // PROTOTYPE m a roof this close overhead stops the rake and dive
     public const float CompanionSetupScan = 0.5f;        // PROTOTYPE s: how often a companion looks for an element setup to call
     public const float PostureBreakTime = 2.2f;        // PROTOTYPE [GUESS]: s a broken foe reels (open, takes more weapon damage)
     public const float PostureBrokenDamageMult = 1.5f; // PROTOTYPE [GUESS]: weapon damage on a broken foe

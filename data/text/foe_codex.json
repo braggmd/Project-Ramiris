@@ -17,12 +17,12 @@
   {
    "id": "thralls",
    "name": "Thralls",
-   "line": "The Cult's puppets, made from animal stock and moved on strings. They never flee and never stop."
+   "line": "Abominations. Dead animal stock, sewn into the shape of men and hauled about on strings. They never flee. Most never think. The Wardens who lead them do."
   },
   {
    "id": "beasts",
    "name": "Beast tribes",
-   "line": "Hostile kin of the plains and coasts, each made from animals you already know."
+   "line": "Abominations of the plains and coasts, stitched from animals you already know. They hunger and never rest."
   },
   {
    "id": "people",
@@ -602,7 +602,7 @@
    "id": "thrall_pack_hunter",
    "group": "thralls",
    "name": "Pack Hunter",
-   "seen": "A hyena-jackal thing on strings, its jaw hanging open as if laughing.",
+   "seen": "A hyena-jackal corpse on strings. Its jaw hangs loose in a laugh it never stops, and black goo drips from the hinge.",
    "known": "The open jaw comes before the lunge. One alone is weak. Thin the pack before it rings you in.",
    "source": "data/world/ecology.json",
    "yields": [
@@ -622,8 +622,8 @@
    "id": "thrall_warden",
    "group": "thralls",
    "name": "Warden",
-   "seen": "An upright wolf in grey grammar plate with a crook-halberd, a Hulk on its chain.",
-   "known": "The crook hooks you in and the halberd drops after. One parry won't end it. Kill it and its Hulk breaks loose.",
+   "seen": "A dead wolf stood up in grey grammar plate, a crook-halberd in its hands. Its eyes are wrong, and awake. It leads the pack, and it speaks.",
+   "known": "It calls out a worthy foe and scorns the rest. The crook hooks you in and the halberd drops after. Kill it and its Hulk breaks loose.",
    "source": "data/world/ecology.json",
    "yields": [
     "Sealed Sludge Jar"
@@ -638,8 +638,8 @@
    "id": "thrall_hulk",
    "group": "thralls",
    "name": "Hulk",
-   "seen": "An ox-boar mass of hump and tusk in a chain collar.",
-   "known": "Don't duel it. Dodge its run and keep people out of its path. It rampages when its Warden falls.",
+   "seen": "A hulking ox-boar carcass packed into heavy plate. Orange light leaks from its seams, and its right fist is a spiked iron ball.",
+   "known": "It lowers the ball before a charge and winds it back before a swing. What it carries in its left hand changes the fight. Read the left hand first.",
    "source": "data/world/ecology.json",
    "yields": [
     "Sealed Sludge Jar",
@@ -649,13 +649,45 @@
    "gate": {
     "seen": "codex.seen.thrall_hulk",
     "known": "codex.known.thrall_hulk"
-   }
+   },
+   "variants": [
+    {
+     "id": "thrall_hulk_bare",
+     "name": "Hulk, open hand",
+     "seen": "Its left hand is bare, and too big for the arm.",
+     "known": "The open hand grabs and throws, and no guard stops it. It spreads wide before it reaches. Dodge to its left, then punish the pause after a miss.",
+     "gate": {
+      "seen": "codex.seen.thrall_hulk_bare",
+      "known": "codex.known.thrall_hulk_bare"
+     }
+    },
+    {
+     "id": "thrall_hulk_claw",
+     "name": "Hulk, crushing claw",
+     "seen": "Its left arm ends in a crab's claw the size of a door, sewn on at the elbow.",
+     "known": "The claw clacks twice, then snaps shut. It crushes any guard. Parry the ball and dodge the claw. A missed snap sticks, so cut the elbow joint.",
+     "gate": {
+      "seen": "codex.seen.thrall_hulk_claw",
+      "known": "codex.known.thrall_hulk_claw"
+     }
+    },
+    {
+     "id": "thrall_hulk_shield",
+     "name": "Hulk, shielded",
+     "seen": "Its left hand holds a slab of riveted iron, a shield taller than a man.",
+     "known": "From the front it is a wall. The shield pulls back before a bash. Bait the ball swing and strike the open side. Pyre heats the iron until it lets go.",
+     "gate": {
+      "seen": "codex.seen.thrall_hulk_shield",
+      "known": "codex.known.thrall_hulk_shield"
+     }
+    }
+   ]
   },
   {
    "id": "thrall_skirler",
    "group": "thralls",
    "name": "Skirler",
-   "seen": "A crow head on bat-wing arms. They come in flocks and hold the rooftops.",
+   "seen": "A crow's skull on arms stretched into bat wings. They roost in flocks on the rooftops and scream as they drop.",
    "known": "Look up. The wing rake comes from above. Fight under cover.",
    "source": "data/world/ecology.json",
    "yields": [
@@ -675,8 +707,8 @@
    "id": "thrall_binder",
    "group": "thralls",
    "name": "Binder",
-   "seen": "An ape with coils for arms, often carrying someone bound.",
-   "known": "Break its hold first, then fight. It can throw a coil and bind you from range.",
+   "seen": "A wasp the size of a man, green shell gone slick with goo, a scrap of ape still sewn into its grip. Its drone is the warning.",
+   "known": "It darts in to sting and darts out. The sting binds and burns. Break the hold first. Early on, fight under a roof or run.",
    "source": "data/world/ecology.json",
    "yields": [
     "Sealed Sludge Jar",
@@ -692,8 +724,8 @@
    "id": "beast_hollowhorn",
    "group": "beasts",
    "name": "Hollowhorn",
-   "seen": "A Beast of the plains and roads, made from bison and cattle.",
-   "known": "Its charge comes off the horns. Only the Noble black market buys its trophies.",
+   "seen": "A Beast of the plains and roads, bison and cattle sewn into one bellowing mass. The horns grow through its own face.",
+   "known": "Sidestep the charge and its horns stick in whatever it hits. Hoarfrost trips it. Only the Noble black market buys its trophies.",
    "source": "data/world/ecology.json",
    "yields": [
     "Beast Tribe Trophy",
@@ -709,8 +741,8 @@
    "id": "beast_stiltwing",
    "group": "beasts",
    "name": "Stiltwing",
-   "seen": "A Beast of the lakes and marshes, made from heron and crane.",
-   "known": "It strikes down from its height. Close in under the legs.",
+   "seen": "A Beast of the lakes and marshes, heron and crane stretched over a man's frame. It stands too still in the reeds.",
+   "known": "It strikes down from its height. Close in under the legs. Thrum buckles it.",
    "source": "data/world/ecology.json",
    "yields": [
     "Beast Tribe Trophy",
@@ -726,8 +758,8 @@
    "id": "beast_rimeback",
    "group": "beasts",
    "name": "Rimeback",
-   "seen": "A Beast of the cold hills, made from bear and elk.",
-   "known": "Heavy and slow to turn. Get behind it and stay there.",
+   "seen": "A Beast of the cold hills, bear and elk forced into one hide. Frost never melts off its back.",
+   "known": "Heavy and slow to turn. Get behind it, and leave when the antlers rattle. Pyre melts its frost. Cold does nothing to it.",
    "source": "data/world/ecology.json",
    "yields": [
     "Beast Tribe Trophy",
@@ -743,8 +775,8 @@
    "id": "beast_brinejaw",
    "group": "beasts",
    "name": "Brinejaw",
-   "seen": "A Beast of the coast, made from seal and eel.",
-   "known": "Quick in water and clumsy on land. Draw it up the beach.",
+   "seen": "A Beast of the coast, seal and eel knotted together. It drags itself up the shingle, wet even out of the sea.",
+   "known": "Quick in water and clumsy on land. Draw it up the beach until it dries, and never wet it. Volt drops it.",
    "source": "data/world/ecology.json",
    "yields": [
     "Beast Tribe Trophy",
@@ -867,7 +899,7 @@
    "group": "hunts",
    "name": "The Almoner",
    "seen": "Benefactor of the relief halls, loved by the bread lines.",
-   "known": "Find her ledger of debts while she works the crowd. Then free the people her Binders hold.",
+   "known": "Find her ledger of debts while she works the crowd. Then free the people the Binders hold.",
    "hidden": true,
    "source": "data/bosses/hunt_almoner.json",
    "tier": 3,
@@ -897,7 +929,7 @@
    "group": "hunts",
    "name": "The Shepherd",
    "seen": "The Cult's beastmaster, who calls himself their servant.",
-   "known": "His crook binds. Kill his Warden and the chained Hulk runs wild, so choose your moment.",
+   "known": "His crook binds. Kill the Warden at his Stand and the chained Hulk runs wild, so choose your moment.",
    "hidden": true,
    "source": "data/bosses/hunt_shepherd.json",
    "tier": 3,
@@ -927,7 +959,7 @@
    "group": "hunts",
    "name": "The Mender",
    "seen": "A healer whose medicine is black sludge.",
-   "known": "Skirlers fly with him and his Warden grows back. Aqua washes the sludge away.",
+   "known": "Skirlers wheel round him and leave him be. The Warden near him grows back. Aqua washes the sludge away.",
    "hidden": true,
    "source": "data/bosses/hunt_mender.json",
    "tier": 3,

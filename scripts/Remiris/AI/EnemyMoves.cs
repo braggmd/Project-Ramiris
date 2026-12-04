@@ -45,6 +45,9 @@ public static class FoeMoves
         {
             new("nip",  "Nip",  0.20f, 0.10f, 0.45f, 0.0f, 1.0f, 0.5f, Peril.None, 0.2f, 0, 0f,   3f, 0f),
             new("dive", "Dive", 0.45f, 0.20f, 0.80f, 2.2f, 1.3f, 1.0f, Peril.None, 2.6f, 0, 1.6f, 2f, 3f),
+            // 12/04 foe counters pass: the wing rake drops from above with a scream (codex: "Look up. Fight under cover.").
+            // Perilous sweep: no block or parry, dodge it. Under a roof neither the rake nor the dive can reach you.
+            new("rake", "Wing rake", 0.60f, 0.20f, 0.90f, 1.4f, 1.4f, 1.0f, Peril.Sweep, 2.0f, 0, 1.2f, 1.6f, 5f),
         },
         ["binder"] = new FoeMove[]
         {
@@ -100,7 +103,8 @@ public static class FoeMoves
     };
 
     public static FoeMove[] For(EnemyDef d) => d != null && Table.TryGetValue(d.Id, out var m) ? m : null;
-    public static float LongestReach(EnemyDef d) => (For(d)?.Max(m => m.ReachAdd + m.Lunge * 0.6f) ?? 0f) + (d?.AttackReach ?? 0f);
+    public static float LongestReach(EnemyDef d) => LongestReach(d, For(d));
+    public static float LongestReach(EnemyDef d, FoeMove[] kit) => (kit?.Max(m => m.ReachAdd + m.Lunge * 0.6f) ?? 0f) + (d?.AttackReach ?? 0f);
 }
 
 public partial class EnemyAI
@@ -134,15 +138,15 @@ public partial class EnemyAI
     /// draws the gap-closers.</summary>
     FoeMove PickMove()
     {
-        var kit = FoeMoves.For(Def);
+        var kit = KitNow;
         if (kit == null || Target?.Body == null) return null;
         if (ForceMoveId != null) { var f = kit.FirstOrDefault(m => m.Id == ForceMoveId); ForceMoveId = null; if (f != null) return f; }
         float r = Flat(Target.Body.GlobalPosition - GlobalPosition).Length();
         bool turtling = Target.Body is Remiris.Player.PlayerController p && p.IsBlocking && p.BlockHeldFor >= Constants.FoeAntiTurtleSeconds;
-        var options = kit.Where(m => (!_moveCd.TryGetValue(m.Id, out var c) || c <= 0f) && r >= m.MinRange
+        var options = kit.Where(m => (!_moveCd.TryGetValue(m.Id, out var c) || c <= 0f) && r >= m.MinRange && (MoveWeight?.Invoke(m) ?? 1f) > 0f
                                      && r <= Def.AttackReach + m.ReachAdd + m.Lunge * 0.6f + 0.3f).ToList();
-        if (options.Count == 0) return kit[0];
-        float W(FoeMove m) => m.Weight * (turtling && m.Peril != Peril.None ? 4f : 1f) * (r > Def.AttackReach + 0.2f && m.MinRange > 0f ? 3f : 1f);
+        if (options.Count == 0) return kit.FirstOrDefault(m => (MoveWeight?.Invoke(m) ?? 1f) > 0f) ?? kit[0];
+        float W(FoeMove m) => m.Weight * (MoveWeight?.Invoke(m) ?? 1f) * (turtling && m.Peril != Peril.None ? 4f : 1f) * (r > Def.AttackReach + 0.2f && m.MinRange > 0f ? 3f : 1f);
         float total = options.Sum(W), roll = _rng.Randf() * total;
         foreach (var m in options) { roll -= W(m); if (roll <= 0f) return m; }
         return options[^1];
@@ -167,7 +171,7 @@ public partial class EnemyAI
     }
 
     float StrikeTimeNow => CurMove is { Strike: > 0f } m ? m.Strike : Def.StrikeTime;
-    float RecoverTimeNow => CurMove is { Recover: > 0f } m ? m.Recover : Def.RecoverTime;
+    float RecoverTimeNow => (CurMove is { Recover: > 0f } m ? m.Recover : Def.RecoverTime) * (MoveRecoverScale?.Invoke(CurMove) ?? 1f);
     float WindupTimeNow => (CurMove is { Windup: > 0f } m ? m.Windup : Def.WindupTime) * Remiris.Core.CombatAssists.LeadMult * (Raging ? Remiris.Shared.Constants.WardenRageWindupMult : 1f);
     float ReachNow => Def.AttackReach + (CurMove?.ReachAdd ?? 0f) + (CurMove?.Lunge ?? 0f) * 0.6f;
 

@@ -61,8 +61,38 @@ public partial class EnemyRole : Node
         e.AddChild(r);
         e.CorruptedOverride = true;   // sludge-made: they bleed black
         r.Dress();
+        if (k == RoleKind.Skirler) e.MoveWeight = m => m.Id is "rake" or "dive" && Roofed(e.Target?.Body as Node3D) ? 0f : 1f;
         return r;
     }
+
+    /// <summary>Skirlers: is this body under a roof (anything solid overhead within Constants.SkirlerRoofCheck)? Cached
+    /// 15 physics frames per body. Foes and players don't count as a roof.</summary>
+    public static bool Roofed(Node3D body)
+    {
+        if (body == null || !IsInstanceValid(body) || !body.IsInsideTree()) return false;
+        ulong id = body.GetInstanceId(); ulong now = Engine.GetPhysicsFrames();
+        if (_roofCache.TryGetValue(id, out var c) && now - c.at < 15) return c.roofed;
+        var space = body.GetWorld3D().DirectSpaceState;
+        var from = body.GlobalPosition + Vector3.Up * 1.9f;
+        var q = PhysicsRayQueryParameters3D.Create(from, from + Vector3.Up * Constants.SkirlerRoofCheck);
+        var skip = new Godot.Collections.Array<Rid>();
+        if (body is CollisionObject3D co) skip.Add(co.GetRid());
+        bool roofed = false;
+        for (int i = 0; i < 4; i++)
+        {
+            q.Exclude = skip;
+            var hit = space.IntersectRay(q);
+            if (hit.Count == 0) break;
+            var col = hit["collider"].AsGodotObject();
+            if (col is EnemyAI || col is Node n && n.IsInGroup("player")) { skip.Add(hit["rid"].AsRid()); continue; }
+            roofed = true; break;
+        }
+        _roofCache[id] = (now, roofed);
+        RoofChecks++;
+        return roofed;
+    }
+    static readonly Dictionary<ulong, (ulong at, bool roofed)> _roofCache = new();
+    public static int RoofChecks { get; private set; }
 
     public override void _EnterTree() => All.Add(this);
     public override void _ExitTree() { All.Remove(this); Release(false); }
