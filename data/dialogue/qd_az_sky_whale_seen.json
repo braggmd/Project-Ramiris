@@ -1,0 +1,37 @@
+{
+  // [DRAFT - Claude] After the player sees a whale pass (fauna.seen.sky_whale).
+  "id": "qd_az_sky_whale_seen",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "It crosses the whole sky without a sound. Then the sound arrives, low enough to feel in the planks.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Nell",
+      "line": "You saw it! Did it sing? It sang, didn't it? Gran says if it sings over you, you'll never drown.",
+      "options": [
+        {
+          "text": "Goodbye.",
+          "goto": "z",
+          "set": [
+            "quest.az_sky_whale.told"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Nell",
+      "line": "Come back and tell me about it!"
+    }
+  ],
+  "need": [
+    "fauna.seen.sky_whale",
+    "quest.az_sky_whale.met"
+  ]
+}

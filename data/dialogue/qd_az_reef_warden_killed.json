@@ -1,0 +1,23 @@
+{
+  // [DRAFT - Claude] After the warden is put down.
+  "id": "qd_az_reef_warden_killed",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The warden settles into the break and does not lift its head again. The black keeps leaking from its tide lines.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Odo",
+      "line": "It was older than my grandmother's grandmother. ...Somebody did this to it. Look at the water. That's not reef muck."
+    }
+  ],
+  "need": [
+    "fauna.killed.reef_warden",
+    "quest.az_reef_warden.met"
+  ]
+}

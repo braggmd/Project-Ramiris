@@ -1,0 +1,35 @@
+// [DRAFT - Claude] Rabbit Folk side quests (quests thread 12/04). Built by tools/gen_rabbit_quests.py; edit there.
+{
+  "id": "enc_rf_sq_left",
+  "draft": true,
+  "title": "The pens at the burned mill",
+  "act": "4",
+  "quest": "q_rf_sq_left",
+  "order": "before",
+  "goal": "Free the Warrenkin held by the Cult.",
+  "win": "all_down",
+  "ends_on": "Free the Warrenkin held by the Cult.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "cultist",
+          "count": 3
+        },
+        {
+          "kind": "handler",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "foes": [
+        {
+          "kind": "thrall_pack",
+          "count": 3
+        }
+      ]
+    }
+  ],
+  "protect": "the Warrenkin"
+}

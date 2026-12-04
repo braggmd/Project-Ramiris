@@ -1,0 +1,59 @@
+// [DRAFT - Claude] Rabbit Folk side quests (quests thread 12/04). Built by tools/gen_rabbit_quests.py; edit there.
+{
+  "id": "q_rf_sq_snares",
+  "draft": true,
+  "kind": "district",
+  "title": "Long Ears for Sale",
+  "acts": [
+    "3",
+    "4",
+    "5"
+  ],
+  "where": "frostshatter_peaks",
+  "heard": [],
+  "start": [
+    "labyrinth.rabbit_way"
+  ],
+  "talk": [],
+  "steps": [
+    {
+      "id": "met",
+      "goal": "A Warrenkin mother at the frozen falls: her son went to check the snares and the snares were someone else's.",
+      "done": [
+        "quest.rf_sq_snares.met"
+      ]
+    },
+    {
+      "id": "s1",
+      "goal": "Follow the snare line down the storm gap to the hunters' camp.",
+      "done": [
+        "at:rc_road"
+      ]
+    },
+    {
+      "id": "s2",
+      "goal": "The snare-men have him in a cage, already priced. Get him out.",
+      "done": [
+        "fight:enc_rf_sq_snares"
+      ]
+    },
+    {
+      "id": "told",
+      "goal": "Bring the boy back to the falls.",
+      "done": [
+        "quest.rf_sq_snares.told"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.rf_sq_snares.done"
+  ],
+  "reward": {
+    "xp": "M",
+    "marks": "S"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

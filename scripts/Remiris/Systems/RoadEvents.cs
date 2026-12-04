@@ -19,6 +19,9 @@ namespace Remiris.Systems;
 public static class RoadEvents
 {
     public const string DataPath = "res://data/world/road_events.json";
+    /// <summary>The story thread's lines (12/04): per event line/done/lost/who/ask/thanks, and companion start/done lines by kind.</summary>
+    public const string LinesPath = "res://data/text/road_event_lines.json";
+    public static float AskReach = 25f;
     public const string EncPrefix = "enc_road_", Prefix = "road.";
     public static readonly string[] Kinds = { "caravan", "migration", "cult_patrol", "weather" };
     public static readonly string[] Parts = { "dawn", "day", "dusk", "night" };
@@ -31,6 +34,7 @@ public static class RoadEvents
     {
         public string Id = "", Kind = "", Title = "", Line = "", Done = "", Lost = "", Needs = "", Virtue = "", Item = "";
         public string Win = "", Protect = "", Help = "", Hint = "";
+        public string Who = "", Ask = "", Thanks = "";
         public string[] Regions = Array.Empty<string>(), PartsAt = Array.Empty<string>(), Weather = Array.Empty<string>();
         public int ActFrom = 1, ActTo = 5;
         public int[] Marks = new int[5];
@@ -39,6 +43,10 @@ public static class RoadEvents
     }
 
     public static readonly Dictionary<string, Def> All = new();
+    /// <summary>Companion lines by event kind: kind -> companion -> ("start" | "done") -> line.</summary>
+    public static readonly Dictionary<string, Dictionary<string, Dictionary<string, string>>> Companion = new();
+    /// <summary>The live event's "ask" has been called (the person called out as a player came near).</summary>
+    public static bool Asked;
     public static float TickSeconds = 30f, ChancePerTick = 0.08f, GapMinutes = 7f, AheadMin = 55f, AheadMax = 80f, HelpSeconds = 6f, HelpReach = 12f, LapseM = 220f;
     public static int CooldownDays = 2;
     public static float ShareMin = 0.55f, ShareMax = 0.65f;
@@ -99,7 +107,56 @@ public static class RoadEvents
             }
         }
         catch (Exception ex) when (ex is JsonException or KeyNotFoundException or InvalidOperationException or IndexOutOfRangeException) { errs.Add("road events: " + ex.Message); }
+        errs.AddRange(LoadLines());
         return errs;
+    }
+
+    /// <summary>The story thread's wording over the generator's DRAFT lines (missing file = keep the DRAFT lines).</summary>
+    public static List<string> LoadLines(string path = LinesPath)
+    {
+        var errs = new List<string>();
+        Companion.Clear();
+        if (!Godot.FileAccess.FileExists(path)) return errs;
+        try
+        {
+            using var doc = JsonDocument.Parse(Godot.FileAccess.GetFileAsString(path));
+            var r = doc.RootElement;
+            static string S(JsonElement e, string k) => e.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() ?? "" : "";
+            if (r.TryGetProperty("events", out var evs))
+                foreach (var e in evs.EnumerateObject())
+                {
+                    if (!All.TryGetValue(e.Name, out var d)) { errs.Add($"road events: lines for unknown event {e.Name}"); continue; }
+                    string L(string k, string was) => S(e.Value, k) is { Length: > 0 } v ? v : was;
+                    d.Line = L("line", d.Line); d.Done = L("done", d.Done); d.Lost = L("lost", d.Lost);
+                    d.Who = L("who", d.Who); d.Ask = L("ask", d.Ask); d.Thanks = L("thanks", d.Thanks);
+                }
+            if (r.TryGetProperty("companions", out var cs))
+                foreach (var k in cs.EnumerateObject())
+                {
+                    var byCo = Companion[k.Name] = new();
+                    foreach (var co in k.Value.EnumerateObject())
+                        byCo[co.Name] = co.Value.EnumerateObject().Where(x => x.Value.ValueKind == JsonValueKind.String).ToDictionary(x => x.Name, x => x.Value.GetString() ?? "");
+                }
+        }
+        catch (Exception ex) when (ex is JsonException or InvalidOperationException) { errs.Add("road events: lines: " + ex.Message); }
+        return errs;
+    }
+
+    /// <summary>A companion's line for an event kind ("start" or "done"; "" = none).</summary>
+    public static string CompanionLine(string kind, string companion, string when)
+    {
+        Ensure();
+        return Companion.TryGetValue(kind ?? "", out var byCo) && byCo.TryGetValue(companion ?? "", out var l) && l.TryGetValue(when, out var line) ? line : "";
+    }
+
+    /// <summary>The person's call as a player comes near (once per event). True when it played.</summary>
+    public static bool CallOut(Remiris.Player.PlayerController p)
+    {
+        var e = Get(Live);
+        if (e == null || Asked || e.Ask.Length == 0) return false;
+        Asked = true;
+        p?.Post(e.Who.Length > 0 ? $"{e.Who}: {e.Ask}" : e.Ask);
+        return true;
     }
 
     public static Def Get(string id) { Ensure(); return All.TryGetValue(id ?? "", out var d) ? d : null; }
@@ -166,11 +223,11 @@ public static class RoadEvents
         Install();
         var e = Get(id);
         if (e == null || Live.Length > 0) return null;
-        Live = id; LiveAt = at; LiveAct = Math.Clamp(act, 1, 5); Helped = 0f;
+        Live = id; LiveAt = at; LiveAct = Math.Clamp(act, 1, 5); Helped = 0f; Asked = false;
         WorldState.Set(Prefix + id + ".day", day);
         WorldState.Add(Prefix + "started");
-        player?.Post(e.Line);
-        if (!e.Fight) { if (e.Hint.Length > 0) player?.Post(e.Hint); return null; }
+        player?.Post(e.Line + (!e.Fight && e.Hint.Length > 0 ? "\n" + e.Hint : ""));
+        if (!e.Fight) return null;
         var enc = EncounterDef(id, act);
         StoryFlags.ClearPrefix("encounter." + enc.Id + ".");
         Encounters.Put(enc);
@@ -214,7 +271,7 @@ public static class RoadEvents
             if (e.Item.Length > 0) Items.Give(e.Item, 1);
             WorldState.Add(Prefix + id + ".count");
             RunStats.Bump("road_events");
-            p?.Post(e.Done);
+            p?.Post(e.Done + (e.Thanks.Length > 0 ? "\n" + (e.Who.Length > 0 ? $"{e.Who}: {e.Thanks}" : e.Thanks) : ""));   // one post: a second would replace the first
         }
         else if (outcome == "lost" && e.Lost.Length > 0) p?.Post(e.Lost);
         Ended?.Invoke(id, outcome);
@@ -260,7 +317,7 @@ public static class RoadEvents
             if (d.Marks.Length != 5) errs.Add($"road events: {d.Id} needs five pays");
             if (d.Virtue.Length > 0 && Virtues.Index(d.Virtue) < 0) errs.Add($"road events: {d.Id} virtue power {d.Virtue}");
             if (d.Item.Length > 0 && !Items.Known(d.Item)) errs.Add($"road events: {d.Id} gives unknown {d.Item}");
-            foreach (var t in new[] { d.Title, d.Line, d.Done, d.Lost, d.Hint })
+            foreach (var t in new[] { d.Title, d.Line, d.Done, d.Lost, d.Hint, d.Ask, d.Thanks })
                 foreach (var word in t.ToLowerInvariant().Split(' ', ',', '.', ':', ';', '!', '?'))
                     if (Compass.Any(c => word == c || word == c + "ern" || word == c + "ward")) errs.Add($"road events: {d.Id} says \"{word}\" (no compass words)");
             for (int a = d.ActFrom; d.Fight && a <= d.ActTo; a++)
@@ -302,6 +359,7 @@ public partial class RoadWatch : Node
             var e = RoadEvents.Get(RoadEvents.Live);
             float dist = (p.GlobalPosition with { Y = 0 }).DistanceTo(RoadEvents.LiveAt with { Y = 0 });
             if (dist > RoadEvents.LapseM) { RoadEvents.Finish("lapsed", p); return; }
+            if (dist <= RoadEvents.AskReach) RoadEvents.CallOut(p);
             if (e != null && !e.Fight && dist <= RoadEvents.HelpReach && (_help += delta) >= 1.0)
             {
                 _help = 0;

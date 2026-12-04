@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] After enc_az_reef_sludge.
+  "id": "qd_enc_az_reef_sludge_after",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Odo",
+      "line": "The barrels are full of the same black. They've been feeding it to the reef a barrel a night.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Odo",
+      "line": "Help me roll the rest ashore. We'll burn them on the sand, far from the water."
+    }
+  ],
+  "need": [
+    "encounter.enc_az_reef_sludge.won|encounter.enc_az_reef_sludge.spared"
+  ]
+}

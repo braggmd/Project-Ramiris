@@ -600,13 +600,243 @@
     700
    ],
    "cooldownDays": 4
+  },
+  {
+   "id": "well_poisoners",
+   "title": "Someone at the well at night",
+   "size": "small",
+   "by": "verge",
+   "text": "Three nights running, someone has been at the well in {site} and the water's gone bitter. The yard-keeper saw hoods. Make it stop.",
+   "regions": {
+    "endless_reach": 2
+   },
+   "site": "w_two_wells",
+   "waves": [
+    [
+     {
+      "kind": "cultist",
+      "count": [
+       0,
+       2,
+       3,
+       3,
+       4
+      ],
+      "boss": false
+     },
+     {
+      "kind": "cult_adept",
+      "count": [
+       0,
+       0,
+       1,
+       1,
+       1
+      ],
+      "boss": false
+     }
+    ]
+   ],
+   "pay": [
+    0,
+    50,
+    55,
+    60,
+    70
+   ],
+   "goods": {
+    "clan_jerky": 3,
+    "horn": 1
+   },
+   "cooldownDays": 3
+  },
+  {
+   "id": "rustlers",
+   "title": "Rustlers in the tall grass",
+   "size": "medium",
+   "by": "verge",
+   "text": "Raiders out of the tall grass are taking the herds near {site}, a few head a night. The herders can't fight them and can't afford to lose more.",
+   "regions": {
+    "endless_reach": 2
+   },
+   "until": 4,
+   "site": "w_millbrook",
+   "waves": [
+    [
+     {
+      "kind": "raider",
+      "count": [
+       0,
+       3,
+       4,
+       4,
+       0
+      ],
+      "boss": false
+     }
+    ],
+    [
+     {
+      "kind": "raider",
+      "count": [
+       0,
+       1,
+       1,
+       1,
+       0
+      ],
+      "boss": true,
+      "note": "their rider-boss"
+     }
+    ]
+   ],
+   "pay": [
+    0,
+    55,
+    60,
+    65,
+    0
+   ],
+   "goods": {
+    "plains_milk": 3,
+    "cloth_and_hide_rough": 2
+   },
+   "cooldownDays": 3
+  },
+  {
+   "id": "pelt_hunters",
+   "title": "Hunters after long ears",
+   "size": "medium",
+   "by": "verge",
+   "text": "Men from the city are on the Warren's paths with snares, after Rabbit Folk ears to sell as curios. The Warren has nothing to pay with but food and a debt it won't forget.",
+   "regions": {
+    "frostshatter_peaks": 3
+   },
+   "site": "w_warren_falls",
+   "waves": [
+    [
+     {
+      "kind": "raider",
+      "count": [
+       0,
+       0,
+       3,
+       4,
+       4
+      ],
+      "boss": false
+     }
+    ]
+   ],
+   "pay": [
+    0,
+    0,
+    25,
+    25,
+    30
+   ],
+   "goods": {
+    "deep_mushroom_pie": 2,
+    "root": 4
+   },
+   "cooldownDays": 4
+  },
+  {
+   "id": "cutters_night",
+   "title": "Thralls at the cutters' hamlet",
+   "size": "medium",
+   "by": "verge",
+   "text": "A thrall pack has found the cutters' hamlet near {site}. They bar the doors at dusk and listen to the scratching. Clear the pack.",
+   "regions": {
+    "ice_range": 2
+   },
+   "site": "waystone_ice_range",
+   "waves": [
+    [
+     {
+      "kind": "thrall_pack",
+      "count": [
+       0,
+       3,
+       4,
+       5,
+       5
+      ],
+      "boss": false
+     }
+    ]
+   ],
+   "pay": [
+    0,
+    55,
+    60,
+    70,
+    80
+   ],
+   "goods": {
+    "warming_tea": 2,
+    "cloth_and_hide_oiled": 1
+   },
+   "cooldownDays": 3
+  },
+  {
+   "id": "canopy_binders",
+   "title": "Binders under the canopy",
+   "size": "large",
+   "by": "verge",
+   "text": "Binders are nesting in the trunks under the canopy village by {site}. Two children are already missing. Burn the nest out.",
+   "regions": {
+    "verdant_veil": 3
+   },
+   "site": "waystone_verdant_veil",
+   "waves": [
+    [
+     {
+      "kind": "binder",
+      "count": [
+       0,
+       0,
+       2,
+       3,
+       3
+      ],
+      "boss": false
+     }
+    ],
+    [
+     {
+      "kind": "binder",
+      "count": [
+       0,
+       0,
+       1,
+       1,
+       1
+      ],
+      "boss": true,
+      "note": "the nest queen"
+     }
+    ]
+   ],
+   "pay": [
+    0,
+    0,
+    145,
+    160,
+    190
+   ],
+   "goods": {
+    "menders_poultice": 2,
+    "root_truffles": 1
+   },
+   "cooldownDays": 4
   }
  ],
  "model": {
   "lifetimeMarks": {
-   "casual": 4877,
-   "keen": 13006,
-   "devoted": 26011
+   "casual": 3763,
+   "keen": 10033,
+   "devoted": 20067
   },
   "daysPerAct": [
    10,

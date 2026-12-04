@@ -13,8 +13,23 @@
   "where": "azure_expanse",
   "heard": [],
   "start": [],
-  "talk": [],
+  "talk": [
+    "qd_az_reef_warden_open",
+    "qd_az_reef_warden_sick",
+    "qd_az_reef_warden_calmed",
+    "qd_az_reef_warden_killed",
+    "qd_enc_az_reef_sludge_in",
+    "qd_enc_az_reef_sludge_after",
+    "qd_az_reef_warden_turn"
+  ],
   "steps": [
+    {
+      "id": "met",
+      "goal": "Odo at the Reefborn stilt landing says the reef boats stay in.",
+      "done": [
+        "quest.az_reef_warden.met"
+      ]
+    },
     {
       "id": "s1",
       "goal": "The reef boats stay in: something huge holds the reef break. Go out and see it.",
@@ -34,6 +49,13 @@
       "goal": "Someone has been dumping thrall sludge on the reef. Find them.",
       "done": [
         "fight:enc_az_reef_sludge"
+      ]
+    },
+    {
+      "id": "told",
+      "goal": "Tell Odo the reef break is open.",
+      "done": [
+        "quest.az_reef_warden.told"
       ]
     }
   ],

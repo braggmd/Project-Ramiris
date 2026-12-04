@@ -25,7 +25,7 @@ public static class PackGear
     public static IEnumerable<int> WornBy(string id) => new[] { 0, 1 }.Where(s => !string.IsNullOrEmpty(id) && Growth.WornOf(s) == id);
 
     /// <summary>True when selling one would leave a worn armour with no body under it.</summary>
-    public static bool HeldByWear(string id) => WornBy(id).Count() >= Items.Count(id);
+    public static bool HeldByWear(string id) { int worn = WornBy(id).Count(); return worn > 0 && worn >= Items.Count(id); }
 
     /// <summary>Move a loot weapon from the pack to the hands' grid. "" on success, else why not.</summary>
     public static string TakeInHand(Remiris.Inventory.InventoryComponent inv, string id)

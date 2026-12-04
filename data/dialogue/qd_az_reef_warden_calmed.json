@@ -1,0 +1,23 @@
+{
+  // [DRAFT - Claude] After the warden is calmed with Aqua.
+  "id": "qd_az_reef_warden_calmed",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The clean water washes over the shell and the black lifts off it in threads. The warden sinks low and lets out one long slow breath.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Odo",
+      "line": "You settled it. I didn't think anyone could. Now look at the threads in the water. That's not reef muck."
+    }
+  ],
+  "need": [
+    "fauna.calmed.reef_warden",
+    "quest.az_reef_warden.met"
+  ]
+}

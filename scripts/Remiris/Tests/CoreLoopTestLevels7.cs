@@ -247,6 +247,7 @@ public partial class CoreLoopTest
         await SmithWorkTests();
         SeaFaunaQuestTests();
         RoadEventTests();
+        VergeTests();
         await WorldLifeTests(origin);
         await ValleyTests(origin);
         await FestivalStageTests(origin);
@@ -816,6 +817,46 @@ public partial class CoreLoopTest
         Check(errs.Count == 0 && eligible && refugees && held && fight && help,
             "road events: caravans, migrations, Cult patrols and weather events by region, act, day part and weather; about 3 in 5 a fight; refugees only after a burning; the director's hold keeps the road quiet; fights are staged and paid when won, a peaceful event is helped or doused",
             $"errs=[{string.Join("; ", errs)}] eligible={eligible} ({string.Join(",", clear)}) refugees={refugees} held={held} fight={fight} ({staged}) help={help}", "levels");
+    }
+
+    void VergeTests()
+    {
+        // ---- 12/04 the Verge: devalued marks by distance, trade posts, Verge bounties paid in kind, Rabbit Folk side quests
+        var flags0 = StoryFlags.All.ToList(); int m0 = Purse.Marks; string act0 = QuestLog.Act;
+        var verge0 = Wealth.InVerge; var reg0 = Wealth.RegionNow; var pm0 = Purse.PlaceMult;
+        var errs = Merchants.Validate().Concat(Wealth.Validate()).Concat(Bounties.Validate()).ToList();
+        Wealth.Install();
+        Wealth.InVerge = () => false;
+        bool cityNote = Wealth.VergeNote() == "";
+        Wealth.InVerge = () => true;
+        Wealth.RegionNow = () => "east_farms"; int near = Merchants.PriceOf("post_two_wells", "clan_jerky"); int offerNear = Merchants.OfferFor("post_two_wells", "salt");
+        Wealth.RegionNow = () => "frostshatter_peaks"; int far = Merchants.PriceOf("post_two_wells", "clan_jerky"); int offerFar = Merchants.OfferFor("post_two_wells", "salt");
+        bool devalued = cityNote && far > near && offerFar > offerNear && Wealth.VergeNote().Contains("100 city marks");
+        bool posts = Merchants.Posts().Count() >= 8 && Merchants.Shut("post_two_wells") == "" && Merchants.Shut("post_warren") != "";
+        StoryFlags.Set("labyrinth.rabbit_way"); WorldState.Set("settle.two_wells.state", "burned");
+        posts &= Merchants.Shut("post_warren") == "" && Merchants.Shut("post_two_wells") != "";
+        // a Verge bounty: posted by the people, paid partly in goods
+        QuestLog.Act = "3"; Wealth.InVerge = () => false;
+        StoryFlags.ClearPrefix(WorldState.ValuePrefix + "bounty.");
+        string id = Bounties.Id("well_poisoners", "endless_reach");
+        bool seeded = Bounties.Seed("endless_reach", "well_poisoners", "test", 100);
+        int jerky = Remiris.Systems.Items.Count("clan_jerky");
+        bool bounty = seeded && Bounties.Show(id).Text.Contains("in kind") && Bounties.Take(id) == "";
+        Encounters.Report(Bounties.EncounterOf(id), "won");
+        bounty &= Bounties.Collect(id) > 0 && Remiris.Systems.Items.Count("clan_jerky") == jerky + 3;
+        // Rabbit Folk side quests: loaded, gated on a way into the Warren, 3 in 5 with a fight
+        var rf = QuestLog.All.Values.Where(q => q.Id.StartsWith("q_rf_sq_")).ToList();
+        bool rabbit = rf.Count == 5 && rf.Count(q => q.Steps.Any(s => s.Done.Any(c => c.StartsWith("fight:")))) == 3
+                      && rf.SelectMany(q => q.Steps).SelectMany(s => s.Done).All(c => QuestCheck.Problem(c) == null);
+        // the story thread's lines over the road events
+        bool lines = RoadEvents.Get("caravan_hollowhorns") is { Ask.Length: > 0, Who.Length: > 0 } && RoadEvents.CompanionLine("caravan", "rhen", "start").Length > 0
+                     && QuestLog.All.TryGetValue("q_az_siren", out var siren) && siren.Steps[0].Done.Contains("quest.az_siren.met");
+        Wealth.InVerge = verge0; Wealth.RegionNow = reg0; Purse.PlaceMult = pm0; QuestLog.Act = act0;
+        StoryFlags.ClearPrefix(WorldState.ValuePrefix + "bounty.");
+        StoryFlags.Load(flags0); WorldState.Set(Purse.MoneyKey, m0);
+        Check(errs.Count == 0 && devalued && posts && bounty && rabbit && lines,
+            "the Verge: a city mark buys less the farther from the wall (both ways, and the counter says so), eight trade posts that shut when their village burns or the Warren doesn't know you, Verge bounties that pay partly in goods, five Rabbit Folk side quests (three with a fight), and the story thread's road and sea lines",
+            $"errs=[{string.Join("; ", errs)}] devalued={devalued} (near {near}/{offerNear}, far {far}/{offerFar}) posts={posts} bounty={bounty} rabbit={rabbit} ({rf.Count}) lines={lines}", "levels");
     }
 
     async Task MenusV9Tests()

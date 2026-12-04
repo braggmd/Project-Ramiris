@@ -13,8 +13,20 @@
   "start": [
     "quest:q_az_siren"
   ],
-  "talk": [],
+  "talk": [
+    "qd_az_behemoth_open",
+    "qd_enc_az_behemoth_in",
+    "qd_enc_az_behemoth_after",
+    "qd_az_behemoth_turn"
+  ],
   "steps": [
+    {
+      "id": "met",
+      "goal": "Hesper Coyle has watched the siren's lure pulse toward the trench, slow as a heartbeat.",
+      "done": [
+        "quest.az_behemoth.met"
+      ]
+    },
     {
       "id": "s1",
       "goal": "The siren's lure pulses on a slow beat, toward the trench under the Graveyard. Follow it down.",
@@ -27,6 +39,13 @@
       "goal": "The trench behemoth. Learn the beat of its bite, strike the lures after each one.",
       "done": [
         "fight:enc_az_behemoth"
+      ]
+    },
+    {
+      "id": "told",
+      "goal": "Tell Hesper Coyle the trench is quiet.",
+      "done": [
+        "quest.az_behemoth.told"
       ]
     }
   ],

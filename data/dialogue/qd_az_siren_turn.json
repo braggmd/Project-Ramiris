@@ -1,0 +1,44 @@
+{
+  // [DRAFT - Claude] Turn-in with Hesper Coyle (the lure goes back).
+  "id": "qd_az_siren_turn",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Hesper Coyle",
+      "line": "That's it? That's what took my divers? It's no bigger than a lantern.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Hesper Coyle",
+      "line": "...Funny thing. It keeps pulsing. Like it's still calling something. Something a lot bigger.",
+      "options": [
+        {
+          "text": "It's yours. You paid for it.",
+          "goto": "z",
+          "set": [
+            "quest.az_siren.told"
+          ]
+        },
+        {
+          "text": "Keep it in a closed box. A deep one.",
+          "goto": "z",
+          "set": [
+            "quest.az_siren.told"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Hesper Coyle",
+      "line": "Then we're square. Mind the pier, it's rotten."
+    }
+  ],
+  "need": [
+    "encounter.enc_az_siren.won|encounter.enc_az_siren.spared",
+    "quest.az_siren.met"
+  ]
+}

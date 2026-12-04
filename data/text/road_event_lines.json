@@ -1,0 +1,238 @@
+{
+ "draft": true,
+ "about": "Road event lines [DRAFT - Claude 2026-12-04] for data/world/road_events.json (quests thread 0022). events: per id, line/done/lost replace the DRAFT wording; who is the person the lines name; ask is their call as the player comes within 25 m; thanks plays after done. companions: by event kind, start and done. Wade's are gestures.",
+ "events": {
+  "caravan_hollowhorns": {
+   "line": "Bellowing up the road: hollowhorns have hit a caravan. The drovers are crouched behind the wagons.",
+   "done": "The hollowhorns are down. The drovers count their wagons twice and press marks into your hand.",
+   "lost": "The wagons burn. The drovers who lived walk back the way they came.",
+   "who": "Drover",
+   "ask": "Don't stand in front of them! Get to the side! The side!",
+   "thanks": "We'd have been flat in the road. Take this. Don't argue."
+  },
+  "caravan_tithe": {
+   "line": "A Cult crew has stopped a merchant's wagon. They call it a tithe. The merchant's boy is on his knees.",
+   "done": "The tithe-takers are down. The merchant swears the Cult will hear of you, then thanks you anyway.",
+   "lost": "The wagon is gone, and the boy with it.",
+   "who": "Merchant",
+   "ask": "Please. They've got my son. Take the wagon, just leave him.",
+   "thanks": "They'll remember your face. ...So will I. Here. For the boy."
+  },
+  "caravan_thrall_night": {
+   "line": "Lanterns ahead, going out one by one. Thralls are in a caravan's camp.",
+   "done": "The last thrall falls. Someone relights a lantern, then another.",
+   "lost": "By the time you leave, no lantern is lit.",
+   "who": "Caravan guard",
+   "ask": "Light! Bring a light! They're in the tents!",
+   "thanks": "Stay till morning? Nobody here is going to sleep."
+  },
+  "caravan_towpath": {
+   "line": "Brinejaws have come up the bank at a towed barge. The towmen are swinging boathooks.",
+   "done": "The brinejaws slide back into the river, the ones that can. The towmen cheer you hoarse.",
+   "lost": "The barge drifts off downriver with nobody on the rope.",
+   "who": "Towman",
+   "ask": "Pull them up the bank! They're slow when they're dry!",
+   "thanks": "Ride the barge with us any time. Free. Forever."
+  },
+  "caravan_axle": {
+   "line": "A trader's cart sits nose-down with a snapped axle. She is trying to lift it alone.",
+   "done": "The cart rolls again. She gives you what she can spare and promises a good word in the city.",
+   "who": "Trader",
+   "ask": "Don't just watch. Grab the other end.",
+   "thanks": "You've got a back on you. I'll tell the yard you're good for it."
+  },
+  "migration_rimebacks": {
+   "line": "The rimebacks are coming down off the high snow, the whole tribe. A herders' camp is in their path.",
+   "done": "The tribe turns back up the slope. The herders strike camp before it changes its mind.",
+   "lost": "The camp is trampled flat. The herders are on the ridge, watching it go.",
+   "who": "Herder",
+   "ask": "Turn the lead one and the rest follow! Don't fight them all!",
+   "thanks": "We'll camp lower next winter. Much lower."
+  },
+  "migration_stiltwings": {
+   "line": "Stiltwings by the hundred, stepping through the shallows toward the far lake. They don't look at you. Let them pass.",
+   "done": "The last stiltwing steps out of the water and the lake goes still."
+  },
+  "migration_hollowhorn_herd": {
+   "line": "A hollowhorn herd is crossing the highway. It goes on forever. Strike one and the whole herd turns.",
+   "done": "The herd has crossed. The road is a churned brown ribbon, and quiet."
+  },
+  "migration_bear_wake": {
+   "line": "Bears woken early from their dens have come down starving to the road. They've found a woodcutters' cart.",
+   "done": "The bears are down. The woodcutters won't walk this road again before spring.",
+   "lost": "The cart lies on its side. The woodcutters are gone into the trees.",
+   "who": "Woodcutter",
+   "ask": "Up the tree! No, they climb! Down! Run!",
+   "thanks": "Spring. We'll come back in spring. With more of us."
+  },
+  "cult_patrol": {
+   "line": "Hooded riders on the road ahead, a Cult patrol. They have seen you.",
+   "done": "The patrol is down. Someone will miss them at the next shrine."
+  },
+  "cult_prisoners": {
+   "line": "A Cult cart rattles past with people chained in the back. Its guards walk beside it.",
+   "done": "The chains come off. The prisoners scatter toward the city without a word, and one comes back to say thank you.",
+   "lost": "The cart is gone, and the people in it.",
+   "who": "Prisoner",
+   "ask": "Help us! Please! They're taking us to the shrine!",
+   "thanks": "I'll tell my mother your face. She lights a candle for every face."
+  },
+  "cult_heralds": {
+   "line": "A herald walks the road under a Cult banner and rings a bell. A column follows him.",
+   "done": "The bell is quiet. Nobody follows it now.",
+   "lost": "The bell rings on down the road, and the column grows.",
+   "who": "Herald",
+   "ask": "Walk with us. The end is kind. The end is coming anyway."
+  },
+  "cult_patrol_passing": {
+   "line": "Hooves in the fog, a lot of them. A Cult column. They haven't seen you. Get off the road and let it pass.",
+   "done": "The column has passed. You hear it for a long time after."
+  },
+  "storm_fire": {
+   "line": "Lightning has struck a hay wagon. The fire is spreading to the next, and the horses are screaming.",
+   "done": "The fire's out. The farmers lost a wagon and kept the rest.",
+   "lost": "The wagons are ash. The horses broke loose and ran.",
+   "who": "Farmer",
+   "ask": "The horses! Cut the horses loose!",
+   "thanks": "One wagon. We can lose one wagon. Thank you."
+  },
+  "dry_grassfire": {
+   "line": "A grassfire is racing across the dry plain toward a drovers' camp, pushed by the wind.",
+   "done": "The fire burns out against the road. The camp is black at the edges and whole in the middle.",
+   "lost": "The camp is gone. The drovers stand on the road with what they carried.",
+   "who": "Drover",
+   "ask": "Burn a line! Wet the tents! Anything!",
+   "thanks": "Whole in the middle. That's all a body asks."
+  },
+  "fog_ambush": {
+   "line": "The fog has swallowed the road. Something is breathing in it, more than one something.",
+   "done": "They're down. The fog doesn't feel any thinner."
+  },
+  "flooded_ford": {
+   "line": "The rain has the ford running high. A family is stuck on the far bank with a mule that won't go in.",
+   "done": "Everyone is across, mule included. They're soaked through and laughing.",
+   "who": "Grandmother",
+   "ask": "Don't stand there gawping. Take the mule. I'll take the children.",
+   "thanks": "Soaked to the bone and still alive. That's a good day on this road."
+  },
+  "fog_lost": {
+   "line": "A voice in the fog, calling a name over and over. A shepherd has lost the road and her boy.",
+   "done": "You find the boy sitting on a milestone, very cross. His mother can't stop holding him.",
+   "who": "Shepherd",
+   "ask": "Have you seen a boy? This high? Red hood? Please.",
+   "thanks": "He'll be grounded till he's forty. Thank you. Thank you."
+  },
+  "snow_stranded": {
+   "line": "A sledge has gone over in the snow and its people are huddled behind it. Rimebacks are circling.",
+   "done": "The rimebacks are down. You get the sledge upright and its people moving.",
+   "lost": "The sledge is half buried. Nobody is behind it any more.",
+   "who": "Sledge driver",
+   "ask": "They're circling! Get between us and them!",
+   "thanks": "Ride with us to the next fire. You've earned the warm side."
+  },
+  "storm_warden_hunt": {
+   "line": "Lightning shows a Warden on the road with its pack, hunting in the storm. It has seen you and it will not stop.",
+   "done": "The Warden is down. It never once gave ground.",
+   "who": "Warden",
+   "ask": "You. Human. Stand and be measured, or be run down."
+  },
+  "refugees_hunted": {
+   "line": "People from a burned settlement on the road with what they could carry. A Hulk is following them.",
+   "done": "The Hulk is down. The refugees walk on toward the city, faster now.",
+   "lost": "You find the refugees' bundles on the road later. Only the bundles.",
+   "who": "Refugee",
+   "ask": "It's been behind us since the river! It doesn't stop!",
+   "thanks": "Is the city taking people? Tell me the city's taking people."
+  }
+ },
+ "companions": {
+  "caravan": {
+   "saiya": {
+    "start": "Somebody's having a worse day than us. Let's go spoil theirs.",
+    "done": "Check they've still got their purse. People get robbed twice on bad days."
+   },
+   "rhen": {
+    "start": "Wagons under attack! Ride!",
+    "done": "They'll make it now. The road's clear."
+   },
+   "kaelin": {
+    "start": "They need help! Come on!",
+    "done": "Everyone's all right. I think everyone's all right."
+   },
+   "lirael": {
+    "start": "People hurt ahead. Hurry.",
+    "done": "Let me see to the hurt ones before we go."
+   },
+   "wade": {
+    "start": "He's already running toward the wagons.",
+    "done": "He helps a drover back to his feet without a word."
+   }
+  },
+  "migration": {
+   "saiya": {
+    "start": "Big animals, lots of them. I say we let them have the road.",
+    "done": "Well. That was a lot of animal."
+   },
+   "rhen": {
+    "start": "A herd on the move. Don't spook them. Let them pass or turn the lead.",
+    "done": "Gone over the rise. The road's ours again."
+   },
+   "kaelin": {
+    "start": "Look how many there are. Where are they all going?",
+    "done": "They didn't even notice us. I don't know if that's good."
+   },
+   "lirael": {
+    "start": "They're only moving with the season. Give them room.",
+    "done": "Safe travels to them. And to us."
+   },
+   "wade": {
+    "start": "He stops at the roadside and waits with his arms folded.",
+    "done": "He steps back onto the churned road."
+   }
+  },
+  "cult_patrol": {
+   "saiya": {
+    "start": "Hoods on the road. The best kind of trouble.",
+    "done": "One less patrol. The shrines will notice."
+   },
+   "rhen": {
+    "start": "Cult riders. Keep your head down or draw.",
+    "done": "They won't report back. Good."
+   },
+   "kaelin": {
+    "start": "Cultists. Should we hide? We should hide. Or not?",
+    "done": "They had people with them. They had people."
+   },
+   "lirael": {
+    "start": "Cult on the road. If they have prisoners, the prisoners first.",
+    "done": "The road's clean of them. For now."
+   },
+   "wade": {
+    "start": "His hand settles on his sword hilt and stays there.",
+    "done": "He kicks the fallen bell into the ditch."
+   }
+  },
+  "weather": {
+   "saiya": {
+    "start": "Of course. Weather. On top of everything.",
+    "done": "I'm soaked. I'm cold. We won. In that order."
+   },
+   "rhen": {
+    "start": "The sky's turned. Mind your footing.",
+    "done": "Storm's moving on. So should we."
+   },
+   "kaelin": {
+    "start": "I can't see anything. Stay close to me?",
+    "done": "It's clearing. It's actually clearing."
+   },
+   "lirael": {
+    "start": "The weather's turned on someone. Listen.",
+    "done": "Everyone's out of it. Let's go before it turns again."
+   },
+   "wade": {
+    "start": "He pulls his cloak tight and heads into it.",
+    "done": "He wrings out his cloak and keeps walking."
+   }
+  }
+ }
+}

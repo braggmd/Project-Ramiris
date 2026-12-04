@@ -12,8 +12,20 @@
   "where": "azure_expanse",
   "heard": [],
   "start": [],
-  "talk": [],
+  "talk": [
+    "qd_az_siren_open",
+    "qd_enc_az_siren_in",
+    "qd_enc_az_siren_after",
+    "qd_az_siren_turn"
+  ],
   "steps": [
+    {
+      "id": "met",
+      "goal": "Hesper Coyle, Saltmouth's salvage master, has lost men to a singing in the drowned fleet.",
+      "done": [
+        "quest.az_siren.met"
+      ]
+    },
     {
       "id": "s1",
       "goal": "Salvagers walk into the water when the singing starts. Go out to the drowned fleet at night and listen.",
@@ -30,9 +42,16 @@
     },
     {
       "id": "s3",
-      "goal": "Take the siren's lure back to the salvage master.",
+      "goal": "Bring back the siren's lure.",
       "done": [
         "has:siren_lure"
+      ]
+    },
+    {
+      "id": "told",
+      "goal": "Give Hesper Coyle the siren's lure.",
+      "done": [
+        "quest.az_siren.told"
       ]
     }
   ],

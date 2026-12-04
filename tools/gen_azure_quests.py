@@ -17,6 +17,22 @@ Run: python3 tools/gen_azure_quests.py
 """
 import json, os
 
+# 12/04 story thread talk (vault 49edbea, quest_talk/index_batch5_azure.json): a first step on quest.az_<q>.met and a
+# last on quest.az_<q>.told; the talk files ship in data/dialogue/qd_az_*.json and qd_enc_az_*.json.
+TALK = {
+    "q_az_reef_warden": ["qd_az_reef_warden_open", "qd_az_reef_warden_sick", "qd_az_reef_warden_calmed", "qd_az_reef_warden_killed",
+                         "qd_enc_az_reef_sludge_in", "qd_enc_az_reef_sludge_after", "qd_az_reef_warden_turn"],
+    "q_az_siren": ["qd_az_siren_open", "qd_enc_az_siren_in", "qd_enc_az_siren_after", "qd_az_siren_turn"],
+    "q_az_behemoth": ["qd_az_behemoth_open", "qd_enc_az_behemoth_in", "qd_enc_az_behemoth_after", "qd_az_behemoth_turn"],
+    "q_az_sky_whale": ["qd_az_sky_whale_open", "qd_az_sky_whale_seen"],
+}
+MET = {"q_az_reef_warden": "Odo at the Reefborn stilt landing says the reef boats stay in.",
+       "q_az_siren": "Hesper Coyle, Saltmouth's salvage master, has lost men to a singing in the drowned fleet.",
+       "q_az_behemoth": "Hesper Coyle has watched the siren's lure pulse toward the trench, slow as a heartbeat.",
+       "q_az_sky_whale": "Nell, a Reefborn child, keeps the windwatch and swears the sky whales still pass."}
+TOLD = {"q_az_reef_warden": "Tell Odo the reef break is open.", "q_az_siren": "Give Hesper Coyle the siren's lure.",
+        "q_az_behemoth": "Tell Hesper Coyle the trench is quiet.", "q_az_sky_whale": "Tell Nell what you saw."}
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HEAD = "// [DRAFT - Claude] Azure Expanse charged fauna (quests thread 12/04). Built by tools/gen_azure_quests.py; edit there.\n"
 
@@ -44,7 +60,7 @@ QUESTS = [
         "steps": [
             ("s1", "Salvagers walk into the water when the singing starts. Go out to the drowned fleet at night and listen.", ["fauna.seen.abyssal_siren"]),
             ("s2", "Break the song: hit it while it sings.", ["fight:enc_az_siren"]),
-            ("s3", "Take the siren's lure back to the salvage master.", ["has:siren_lure"]),
+            ("s3", "Bring back the siren's lure.", ["has:siren_lure"]),
         ],
         "reward": {"xp": "M", "marks": "L"}, "fight": {
             "id": "enc_az_siren", "title": "The singer in the hulls", "act": "3", "win": "boss_down",
@@ -80,8 +96,10 @@ def main():
     fights = 0
     for q in QUESTS:
         d = {"id": q["id"], "draft": True, "kind": "district", "title": q["title"], "acts": q["acts"], "where": "azure_expanse",
-             "heard": [], "start": q.get("start", []), "talk": [],
-             "steps": [{"id": i, "goal": g, "done": done} for i, g, done in q["steps"]],
+             "heard": [], "start": q.get("start", []), "talk": TALK.get(q["id"], []),
+             "steps": [{"id": "met", "goal": MET[q["id"]], "done": [f"quest.{q['id'][2:]}.met"]}]
+                      + [{"id": i, "goal": g, "done": done} for i, g, done in q["steps"]]
+                      + [{"id": "told", "goal": TOLD[q["id"]], "done": [f"quest.{q['id'][2:]}.told"]}],
              "done_sets": [f"quest.{q['id'][2:]}.done"], "reward": q["reward"], "bot": {"main": "do", "evil": "do"}}
         with open(os.path.join(qdir, q["id"] + ".json"), "w", encoding="utf-8") as fh: fh.write(HEAD + json.dumps(d, indent=2) + "\n")
         if "fight" in q:

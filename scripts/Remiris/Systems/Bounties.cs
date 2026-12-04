@@ -32,7 +32,13 @@ public static class Bounties
 
     public sealed record FoeRow(string Kind, int[] Count, bool Boss, string Note);
     public sealed record Template(string Id, string Title, string Text, string Size, Dictionary<string, int> Regions, int Until, string Site,
-        Dictionary<string, string> KindByRegion, List<List<FoeRow>> Waves, int[] Pay, int CooldownDays, bool SeedOnly);
+        Dictionary<string, string> KindByRegion, List<List<FoeRow>> Waves, int[] Pay, int CooldownDays, bool SeedOnly)
+    {
+        /// <summary>12/04 Verge bounties: "verge" = posted by the people past the wall, paid partly in what they have.</summary>
+        public string By { get; init; } = "";
+        public Dictionary<string, int> Goods { get; init; } = new();
+        public bool Verge => By == "verge";
+    }
     public sealed record Posting(string Id, Template T, string Region, string State, int Posted, bool Seeded, string Site, string Title, string Text, int Pay);
 
     public static readonly Dictionary<string, Template> Templates = new();
@@ -80,6 +86,11 @@ public static class Bounties
                     t.TryGetProperty("kindByRegion", out var kb) ? kb.EnumerateObject().ToDictionary(o => o.Name, o => o.Value.GetString()) : new(),
                     waves, t.GetProperty("pay").EnumerateArray().Select(x => x.GetInt32()).ToArray(),
                     t.TryGetProperty("cooldownDays", out var cd) ? cd.GetInt32() : 3, t.TryGetProperty("seedOnly", out var so) && so.GetBoolean());
+                tp = tp with
+                {
+                    By = S("by"),
+                    Goods = t.TryGetProperty("goods", out var gd) ? gd.EnumerateObject().ToDictionary(o => o.Name, o => o.Value.GetInt32()) : new(),
+                };
                 Templates[tp.Id] = tp;
             }
         }
@@ -253,9 +264,17 @@ public static class Bounties
         if (!Templates.TryGetValue(tid, out var t)) return null;
         var fill = FillFor(id);
         string why = WorldState.Get(K(id, "why"));
-        string text = WorldContent.Fill(t.Text, fill) + (why.Length > 0 && WorldState.Get(K(id, "seeded")).Length > 0 ? $" ({why}.)" : "");
+        string text = WorldContent.Fill(t.Text, fill) + (why.Length > 0 && WorldState.Get(K(id, "seeded")).Length > 0 ? $" ({why}.)" : "") + GoodsLine(t);
         return new Posting(id, t, region, StateOf(id), WorldState.GetInt(K(id, "posted")), WorldState.Get(K(id, "seeded")).Length > 0,
             WorldState.Get(K(id, "site")), WorldContent.Fill(t.Title, fill), text, PayFor(id));
+    }
+
+    /// <summary>12/04 Verge: " Also pays: 3 Clan jerky, a Horn." ("" when the template pays only marks).</summary>
+    public static string GoodsLine(Template t)
+    {
+        if (t.Goods.Count == 0) return "";
+        var parts = t.Goods.Select(g => (Items.Get(g.Key)?.Name ?? g.Key) is var n && g.Value == 1 ? n : $"{g.Value} {n}");
+        return (t.Verge ? " They pay what they can, and the rest in kind: " : " Also pays: ") + string.Join(", ", parts) + ".";
     }
 
     /// <summary>What a board in this region lists: its own postings. The Guard post (region "city") lists every region's.</summary>
@@ -335,6 +354,7 @@ public static class Bounties
         var (tid, region) = Split(id);
         int pay = PayFor(id);
         Purse.Earn(pay, "bounty." + tid);
+        foreach (var (item, n) in Templates[tid].Goods) Items.Give(item, n);   // 12/04 Verge: the rest in what they have
         WorldState.Add(K(id, "count"));
         WorldState.Add("bounty.paid");
         var board = BoardIds(region); board.Remove(tid); SetBoard(region, board);
@@ -377,6 +397,8 @@ public static class Bounties
             }
             if (t.KindByRegion.Count > 0) foreach (var r in t.Regions.Keys) if (!t.KindByRegion.ContainsKey(r)) errs.Add($"bounties: {t.Id} has no beast for {r}");
             foreach (var r in t.Regions.Keys) if (r != "city" && WorldMap.RegionById(r) == null) errs.Add($"bounties: {t.Id} region {r} is not on the map");
+            foreach (var g in t.Goods.Keys) if (!Items.Known(g)) errs.Add($"bounties: {t.Id} pays unknown goods {g}");
+            if (t.Verge && (t.Goods.Count == 0 || t.Regions.ContainsKey("city"))) errs.Add($"bounties: {t.Id} is a Verge bounty, so it pays goods and is never on the city board");
         }
         // a run: post, take, win, collect; the repeat pays less; a seed pays more
         var snap = StoryFlags.All.ToList();

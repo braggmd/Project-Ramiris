@@ -1,0 +1,33 @@
+// [DRAFT - Claude] Rabbit Folk side quests (quests thread 12/04). Built by tools/gen_rabbit_quests.py; edit there.
+{
+  "id": "enc_rf_sq_snares",
+  "draft": true,
+  "title": "The snare-men's camp",
+  "act": "3",
+  "quest": "q_rf_sq_snares",
+  "order": "before",
+  "goal": "Free the Warrenkin boy from the snare-men.",
+  "win": "all_down",
+  "ends_on": "Free the Warrenkin boy from the snare-men.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "raider",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "foes": [
+        {
+          "kind": "raider",
+          "count": 1,
+          "boss": true,
+          "note": "the buyer's man; he has the ledger of who paid for what"
+        }
+      ]
+    }
+  ],
+  "protect": "the boy"
+}

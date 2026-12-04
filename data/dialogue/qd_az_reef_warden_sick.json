@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] Narration when the player first sees the sick warden (plays with fauna.seen.reef_warden).
+  "id": "qd_az_reef_warden_sick",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The warden lifts its head out of the break. Black runs down its shell in streaks, and the water round it smells of a cellar.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "It sees you and bellows. The whole reef shudders."
+    }
+  ],
+  "need": [
+    "quest.az_reef_warden.met"
+  ]
+}

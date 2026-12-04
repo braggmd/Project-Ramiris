@@ -1,0 +1,58 @@
+// [DRAFT - Claude] Rabbit Folk side quests (quests thread 12/04). Built by tools/gen_rabbit_quests.py; edit there.
+{
+  "id": "q_rf_sq_left",
+  "draft": true,
+  "kind": "district",
+  "title": "Those Who Left",
+  "acts": [
+    "4",
+    "5"
+  ],
+  "where": "frostshatter_peaks",
+  "heard": [],
+  "start": [
+    "labyrinth.rabbit_way"
+  ],
+  "talk": [],
+  "steps": [
+    {
+      "id": "met",
+      "goal": "Some Warrenkin went down to the human villages for work, hoods up. Word came back that a Cult crew took them. The Warren says they chose to leave.",
+      "done": [
+        "quest.rf_sq_left.met"
+      ]
+    },
+    {
+      "id": "s1",
+      "goal": "Find where the Cult holds them: the burned mill on the Herds' Highway.",
+      "done": [
+        "at:w_camp_ash_hounds"
+      ]
+    },
+    {
+      "id": "s2",
+      "goal": "Break the crew and open the pens.",
+      "done": [
+        "fight:enc_rf_sq_left"
+      ]
+    },
+    {
+      "id": "told",
+      "goal": "Bring them to the Warren's gate, and see if it opens.",
+      "done": [
+        "quest.rf_sq_left.told"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.rf_sq_left.done"
+  ],
+  "reward": {
+    "xp": "M",
+    "marks": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

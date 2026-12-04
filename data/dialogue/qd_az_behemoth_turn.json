@@ -1,0 +1,37 @@
+{
+  // [DRAFT - Claude] Turn-in with Hesper Coyle.
+  "id": "qd_az_behemoth_turn",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Hesper Coyle",
+      "line": "The lure's gone dark. Just stopped, an hour ago. I knew what that meant.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Hesper Coyle",
+      "line": "The Stormcallers want to bless the Graveyard now. I told them they can bless it from the boat.",
+      "options": [
+        {
+          "text": "Goodbye.",
+          "goto": "z",
+          "set": [
+            "quest.az_behemoth.told"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Hesper Coyle",
+      "line": "Then we're square. Mind the pier, it's rotten."
+    }
+  ],
+  "need": [
+    "encounter.enc_az_behemoth.won",
+    "quest.az_behemoth.met"
+  ]
+}

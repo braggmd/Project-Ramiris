@@ -30,6 +30,12 @@ public static class Wealth
         static readonly HashSet<string> CityRegions = new() { "lucendra", "old_castle" };
     /// <summary>True when the player stands in the Verge. Default: outside the city regions on the world map.</summary>
     public static Func<bool> InVerge = DefaultInVerge;
+    /// <summary>12/04 Verge (quests thread): what a city mark is worth by region (prices.json verge.regionWorth): the farther
+    /// from the wall, the less it buys. Regions not listed use <see cref="MarkWorth"/>.</summary>
+    public static readonly Dictionary<string, float> RegionWorth = new();
+    /// <summary>The map region the player stands in ("" = unknown). Tests set it.</summary>
+    public static Func<string> RegionNow = DefaultRegion;
+    public static float WorthIn(string region) { Ensure(); return RegionWorth.TryGetValue(region ?? "", out var w) ? w : MarkWorth; }
     static bool _loaded, _installed;
 
     public static List<string> Load()
@@ -45,6 +51,9 @@ public static class Wealth
             foreach (var t in w.GetProperty("tiers").EnumerateArray()) Tiers.Add(new(t.GetProperty("id").GetString(), t.GetProperty("from").GetInt32(), t.TryGetProperty("flag", out var fl) ? fl.GetString() : ""));
             var v = r.GetProperty("verge");
             MarkWorth = v.GetProperty("markWorth").GetSingle(); TraderBuyRate = v.GetProperty("traderBuyRate").GetSingle();
+            RegionWorth.Clear();
+            if (v.TryGetProperty("regionWorth", out var rw))
+                foreach (var kv in rw.EnumerateObject()) if (kv.Value.ValueKind == JsonValueKind.Number) RegionWorth[kv.Name] = kv.Value.GetSingle();
             foreach (var c in v.GetProperty("cargo").EnumerateArray()) Cargo.Add(new(c.GetProperty("id").GetString(), c.GetProperty("name").GetString(), c.GetProperty("good").GetString(), c.GetProperty("price").GetInt32()));
             foreach (var c in v.GetProperty("carts").EnumerateArray()) Carts.Add(new(c.GetProperty("id").GetString(), c.GetProperty("price").GetInt32(), c.GetProperty("carries").GetInt32()));
         }
@@ -71,7 +80,17 @@ public static class Wealth
         return reg != null && !CityRegions.Contains(reg.Id);
     }
 
-    public static float PlaceMult() { Ensure(); return InVerge?.Invoke() == true && MarkWorth > 0 ? 1f / MarkWorth : 1f; }
+    public static float PlaceMult() { Ensure(); if (InVerge?.Invoke() != true) return 1f; float w = WorthIn(RegionNow?.Invoke() ?? ""); return w > 0 ? 1f / w : 1f; }
+
+    /// <summary>The line a Verge counter shows ("" in the city): how far a city mark goes here.</summary>
+    public static string VergeNote()
+    {
+        float m = PlaceMult();
+        if (m <= 1.001f) return "";
+        return $"Out here, 100 city marks buy what {MathF.Round(100f / m):0} would at home. They pay out the same way.";
+    }
+
+    static string DefaultRegion() => WorldMap.PlayerAt?.Invoke() is { } p ? WorldMap.RegionAt(p.x, p.z)?.Id ?? "" : "";
 
     public static int NetWorth()
     {
@@ -169,17 +188,31 @@ public static class Wealth
         if (errs.Count > 0) return errs;
         if (Tiers.Count == 0 || From("rich") != 20000 || From("kingly") != 100000) errs.Add("wealth: rich should be 20,000 and the king's purse 100,000 (Oriid 12/03)");
         if (MarkWorth <= 0 || MarkWorth > 1) errs.Add("wealth: the Verge's markWorth should be in (0, 1]");
-        var saved = StoryFlags.All.ToList(); var verge = InVerge; var pm = Purse.PlaceMult;
+        foreach (var (reg, w) in RegionWorth)
+        {
+            if (w <= 0 || w > 1) errs.Add($"wealth: regionWorth {reg} should be in (0, 1]");
+            if (WorldMap.RegionById(reg) == null || CityRegions.Contains(reg)) errs.Add($"wealth: regionWorth {reg} is not a Verge region on the map");
+        }
+        var saved = StoryFlags.All.ToList(); var verge = InVerge; var pm = Purse.PlaceMult; var regionNow = RegionNow;
         try
         {
             Install();
             StoryFlags.ClearPrefix("home."); StoryFlags.ClearPrefix(WorldState.ValuePrefix + "debt."); StoryFlags.ClearPrefix(WorldState.ValuePrefix + Purse.MoneyKey + "=");
             StoryFlags.ClearPrefix("purse.");
+            RegionNow = () => "";
             InVerge = () => false;
             int city = Purse.BuyPrice(100) ?? 0;
             InVerge = () => true;
             int verge2 = Purse.BuyPrice(100) ?? 0;
             if (city != 100 || verge2 != (int)MathF.Round(100 / MarkWorth)) errs.Add($"wealth: a 100-mark price should be 100 in the city and {100 / MarkWorth:0} in the Verge (got {city} / {verge2})");
+            if (RegionWorth.Count > 0)
+            {
+                var far = RegionWorth.OrderBy(x => x.Value).First().Key; var near = RegionWorth.OrderBy(x => x.Value).Last().Key;
+                RegionNow = () => far; int pFar = Purse.BuyPrice(100) ?? 0;
+                RegionNow = () => near; int pNear = Purse.BuyPrice(100) ?? 0;
+                if (pFar <= pNear) errs.Add($"wealth: a mark should buy less in {far} than in {near} ({pFar} vs {pNear})");
+                RegionNow = () => "";
+            }
             InVerge = () => false;
             Purse.Earn(19000, "test");
             if (StoryFlags.Has(FlagOf("rich")) || Tier() != "wealthy" || !StoryFlags.Has(FlagOf("comfortable"))) errs.Add("wealth: 19,000 marks should be wealthy, not rich");
@@ -204,7 +237,7 @@ public static class Wealth
             if (Property.Get("estate")?.Price != From("rich")) errs.Add("wealth: an estate should cost what rich means (20,000)");
         }
         catch (Exception ex) { errs.Add("wealth: " + ex.Message); }
-        finally { StoryFlags.Load(saved); InVerge = verge; Purse.PlaceMult = pm; }
+        finally { StoryFlags.Load(saved); InVerge = verge; Purse.PlaceMult = pm; RegionNow = regionNow; }
         return errs;
     }
 }

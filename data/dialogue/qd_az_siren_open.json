@@ -1,0 +1,39 @@
+{
+  // [DRAFT - Claude] Hesper Coyle on the salvage pier at Saltmouth.
+  "id": "qd_az_siren_open",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Hesper Coyle",
+      "line": "Three divers in a month. Good divers. They hear singing over the Graveyard wrecks and step off the boat smiling.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Hesper Coyle",
+      "line": "I've got a contract on those hulls and a crew that won't go near them. Find the singer. Shut it up.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Hesper Coyle",
+      "line": "And bring me its lure. The light. I've a buyer, and I've a grudge.",
+      "options": [
+        {
+          "text": "I'll see to it.",
+          "goto": "z",
+          "set": [
+            "quest.az_siren.met"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Hesper Coyle",
+      "line": "Then we're square. Mind the pier, it's rotten."
+    }
+  ]
+}

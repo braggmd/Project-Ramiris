@@ -1,0 +1,394 @@
+{
+ "draft": true,
+ "about": "Azure Expanse creatures [DRAFT - Claude 2026-12-04]. Keyed by creature id. lore and rumours are ambient NPC lines in the Expanse (hearsay, not narration). companions: sight once per companion per creature (flag companion.<id>.saw.<creature>); peril when the creature's perilous move winds up (combat 0035 kits); weak once a fight after about 20 s with the creature above half health. The koi and the sky whale have sight only. Wade's lines are gestures.",
+ "creatures": {
+  "wl_luminous_koi": {
+   "name": "Luminous Koi",
+   "where": "The Shallows at night, round the Focusing Blooms",
+   "lore": [
+    {
+     "who": "Reefborn diver",
+     "line": "Follow the koi at night and you'll find the blooms. They feed where the light is."
+    },
+    {
+     "who": "Fisher",
+     "line": "Never net a koi. Bad luck for a month, and they glow in the net till dawn."
+    }
+   ],
+   "rumours": [
+    {
+     "who": "Reefborn child",
+     "line": "I counted the koi under our stilts. There's fewer this year. Nobody listens."
+    },
+    {
+     "who": "Old fisher",
+     "line": "When the koi go dark all at once, a storm's a day off. Every time."
+    }
+   ],
+   "companions": {
+    "saiya": {
+     "sight": "Glowing fish. Of course the fish glow. Why wouldn't they."
+    },
+    "rhen": {
+     "sight": "Look at them. Like sparks under the water."
+    },
+    "kaelin": {
+     "sight": "Oh. Oh, they're beautiful. Don't splash. Please don't splash."
+    },
+    "lirael": {
+     "sight": "The water's alive with them. Something in this sea is very old and very kind."
+    },
+    "wade": {
+     "sight": "He crouches at the edge of the water and watches the glow drift past his boots."
+    }
+   }
+  },
+  "wl_reef_warden": {
+   "name": "Reef Warden",
+   "where": "The reef breaks of the Shallows",
+   "lore": [
+    {
+     "who": "Reefborn diver",
+     "line": "The old turtles keep the reef. Leave the coral be and they'll leave you be."
+    },
+    {
+     "who": "Mother Sela",
+     "line": "A warden's shell carries every storm it's lived through. Count the rings sometime. From a distance."
+    }
+   ],
+   "rumours": [
+    {
+     "who": "Reefborn diver",
+     "line": "Saw a warden rear up at a Legion skiff. Skiff's still in two pieces on the bar."
+    },
+    {
+     "who": "Stormcaller",
+     "line": "Sing to a warden and it settles. Calm water, calm beast. We've known that forever."
+    }
+   ],
+   "companions": {
+    "saiya": {
+     "sight": "That's a turtle the size of a house. I'm going round.",
+     "peril": "It's rearing! The water's going to come with it!",
+     "weak": "Shock it! It's soaked through and it hates lightning!"
+    },
+    "rhen": {
+     "sight": "Easy. It's guarding something. Don't step on the coral.",
+     "peril": "Tide slam! Get clear of the water!",
+     "weak": "Wet shell, open sky. Give it your storm."
+    },
+    "kaelin": {
+     "sight": "It's watching us. It's really old, isn't it?",
+     "peril": "It's going to slam! Jump back!",
+     "weak": "Calm it with water? Or Volt. Volt hurts it most, I think."
+    },
+    "lirael": {
+     "sight": "Don't fight it if you don't have to. Water calms it. Let me show you.",
+     "peril": "It's rearing! Off the wet stone!",
+     "weak": "Aqua settles it. If it won't settle, lightning will stop it."
+    },
+    "wade": {
+     "sight": "He lowers his sword and steps back off the coral, slowly.",
+     "peril": "He shoves you out of the wash as it rears.",
+     "weak": "He looks at the soaked shell, then at your storm hand."
+    }
+   }
+  },
+  "wl_azure_drake": {
+   "name": "Azure Drake",
+   "where": "Low over the Veils at dusk",
+   "lore": [
+    {
+     "who": "Reefborn diver",
+     "line": "Drakes fly the Veils at dusk. If one circles your boat twice, row for the stilts."
+    },
+    {
+     "who": "Stormcaller",
+     "line": "The drakes dive at anything that glints. Wear dull steel on the water."
+    }
+   ],
+   "rumours": [
+    {
+     "who": "Fisher",
+     "line": "A drake took a whole net of fish off my boat. Net and all. I kept the boat."
+    },
+    {
+     "who": "Harbour hand",
+     "line": "Frost on a drake's wings and it falls like a stone. Ask anyone in Saltmouth."
+    }
+   ],
+   "companions": {
+    "saiya": {
+     "sight": "Drake! Up there! Don't stand where it can see you shine.",
+     "peril": "It's diving! Move!",
+     "weak": "Freeze its wings and it can't dive. Then it's just a big lizard."
+    },
+    "rhen": {
+     "sight": "A drake. Watch it wheel. It'll come down out of the sun.",
+     "peril": "Here it comes! Sidestep and hit it as it climbs!",
+     "weak": "Hoarfrost! Stiffen those wings!"
+    },
+    "kaelin": {
+     "sight": "It's beautiful. It's also looking right at us.",
+     "peril": "Dive! It's diving!",
+     "weak": "Ice on its wings! It can't dive with ice on its wings!"
+    },
+    "lirael": {
+     "sight": "It hunts the shine on the water. Keep your blade low.",
+     "peril": "It's coming down! Out of its line!",
+     "weak": "Cold slows it. Frost the wings."
+    },
+    "wade": {
+     "sight": "He tilts his blade so it stops catching the light.",
+     "peril": "He jerks his chin at the sky and steps aside.",
+     "weak": "He breathes on his gauntlet as if it were cold, then points at the drake."
+    }
+   }
+  },
+  "wl_sky_whale": {
+   "name": "Sky Whale",
+   "where": "The sky over the Expanse on calm days",
+   "lore": [
+    {
+     "who": "Reefborn elder",
+     "line": "The whales swim the sky when the sea is too small for them. That's what my mother told me."
+    },
+    {
+     "who": "Stormcaller",
+     "line": "Nobody hunts a sky whale. Nobody who came home, anyway."
+    }
+   ],
+   "rumours": [
+    {
+     "who": "Reefborn child",
+     "line": "A whale went over so low I could see barnacles on its belly. It sang. The windows hummed."
+    },
+    {
+     "who": "Fisher",
+     "line": "When the whales come down to the sandbars, the deep's in a bad mood. Stay in harbour."
+    }
+   ],
+   "companions": {
+    "saiya": {
+     "sight": "Is that... a whale? In the sky? I'm not even going to ask."
+    },
+    "rhen": {
+     "sight": "Look up. Don't speak. Just look."
+    },
+    "kaelin": {
+     "sight": "It's singing. Can you hear it? The whole sky's humming."
+    },
+    "lirael": {
+     "sight": "Let it pass. Some things should only ever be watched."
+    },
+    "wade": {
+     "sight": "He stops walking and watches it cross the whole sky before he moves again."
+    }
+   }
+  },
+  "wl_abyssal_siren": {
+   "name": "Abyssal Siren",
+   "where": "The drowned dark of the Abyssal Graveyard",
+   "lore": [
+    {
+     "who": "Stormcaller",
+     "line": "If you hear singing in the Graveyard, sing back louder. Or go home."
+    },
+    {
+     "who": "Drowned Legion deserter",
+     "line": "We lost a whole watch to the singing. They walked off the deck smiling."
+    }
+   ],
+   "rumours": [
+    {
+     "who": "Reefborn diver",
+     "line": "The sirens hate a ringing note. Strike a bell and the song breaks. My uncle swore by it."
+    },
+    {
+     "who": "Stormcaller",
+     "line": "The lure's the bait and the arms are the hook. Never swim toward a light down there."
+    }
+   ],
+   "companions": {
+    "saiya": {
+     "sight": "Something's down there with a light on a string. No. Absolutely not.",
+     "peril": "It's singing! Don't let it pull you! Hit it!",
+     "weak": "Ring it! A good ringing blow and it chokes on its own song!"
+    },
+    "rhen": {
+     "sight": "That glow isn't a lamp. Stay back from it.",
+     "peril": "The song! Fight the pull, then strike while it sings!",
+     "weak": "Thrum! Break its song!"
+    },
+    "kaelin": {
+     "sight": "I can hear it. It's... it's pretty. Why is it pretty?",
+     "peril": "I'm being pulled! Stop it singing!",
+     "weak": "Thrum silences it! I read that! Ring it!"
+    },
+    "lirael": {
+     "sight": "Don't look at the lure. Look at the arms.",
+     "peril": "It's singing! Hold your ground and hit it!",
+     "weak": "A ringing blow will break the song. Thrum."
+    },
+    "wade": {
+     "sight": "He takes a step toward the glow. Then he stops and shakes his head hard.",
+     "peril": "He grabs your shoulder and holds you against the pull.",
+     "weak": "He raps his blade on a rock. It rings. He points at the siren."
+    }
+   }
+  },
+  "wl_trench_behemoth": {
+   "name": "Trench Behemoth",
+   "where": "The deepest water of the Abyssal Graveyard",
+   "lore": [
+    {
+     "who": "Stormcaller",
+     "line": "There's one of it. Only one. The Graveyard is its house and the wrecks are its plates."
+    },
+    {
+     "who": "Reefborn elder",
+     "line": "It doesn't hunt. It waits. Everything down there comes to it in the end."
+    }
+   ],
+   "rumours": [
+    {
+     "who": "Drowned Legion deserter",
+     "line": "It bites on a beat: gape and bite, then rest. Count it out or don't go down."
+    },
+    {
+     "who": "Stormcaller",
+     "line": "Light hurts its eyes. They've never seen any. A bright flare and it reels."
+    }
+   ],
+   "companions": {
+    "saiya": {
+     "sight": "That's not a fish. That's a cliff with teeth.",
+     "peril": "It's opening! Get out of its mouth!",
+     "weak": "Light! Blind the thing and hit the lures!"
+    },
+    "rhen": {
+     "sight": "Count the bites. It gapes and bites, then rests. We strike on the rest.",
+     "peril": "Gape! Clear the line!",
+     "weak": "Dawnlight in its eyes. Then the lures."
+    },
+    "kaelin": {
+     "sight": "It's so big I can't see the end of it.",
+     "peril": "It's going to bite! Move, move!",
+     "weak": "Dawnlight! It's never seen light! Use it!"
+    },
+    "lirael": {
+     "sight": "It doesn't want us. It's just hungry. That's worse.",
+     "peril": "Its mouth! Away from its mouth!",
+     "weak": "Blind it with light, then strike the lures after each bite."
+    },
+    "wade": {
+     "sight": "He sets his feet wide and starts counting under his breath.",
+     "peril": "He hauls you back by the collar as the jaws come down.",
+     "weak": "He shields his eyes against an imaginary glare and points at the beast."
+    }
+   }
+  },
+  "wl_veil_phantom": {
+   "name": "Veil Phantom",
+   "where": "The Veils at night",
+   "lore": [
+    {
+     "who": "Stormcaller",
+     "line": "We bless the drowned so they don't come back as rags. Mostly it works."
+    },
+    {
+     "who": "Reefborn diver",
+     "line": "A phantom carries a light it can't put out. Fire scares it. Nothing else does."
+    }
+   ],
+   "rumours": [
+    {
+     "who": "Fisher",
+     "line": "It wrapped round a skiff and the skiff came up empty. Clean. Like nobody'd ever been in it."
+    },
+    {
+     "who": "Stormcaller",
+     "line": "Burn the rags and the light inside goes thin. Then you can hurt it."
+    }
+   ],
+   "companions": {
+    "saiya": {
+     "sight": "A ghost with a lamp in it. I want to go home.",
+     "peril": "It's spreading! It wants to wrap you! Get out!",
+     "weak": "Burn its rags! Fire! Now!"
+    },
+    "rhen": {
+     "sight": "Pale thing in the water. Keep it in front of you.",
+     "peril": "Wings out! Dodge the wrap!",
+     "weak": "Pyre. Burn it. Its light won't change."
+    },
+    "kaelin": {
+     "sight": "It's got ribs. Why does it have ribs?",
+     "peril": "It's going to wrap you! Roll!",
+     "weak": "Fire! Its rags burn! Or pull its light out with Draw!"
+    },
+    "lirael": {
+     "sight": "Poor thing. It was drowned once. I'm almost sure of it.",
+     "peril": "Don't let it close round you!",
+     "weak": "Its ward never changes. Fire, or Draw."
+    },
+    "wade": {
+     "sight": "He makes a small sign over his heart that you haven't seen him make before.",
+     "peril": "He kicks you clear as its wings fold in.",
+     "weak": "He holds his hand to the nearest flame, then points at the rags."
+    }
+   }
+  },
+  "wl_barnacle_hulk": {
+   "name": "Barnacle Hulk",
+   "where": "The rocks of the tide line",
+   "lore": [
+    {
+     "who": "Reefborn child",
+     "line": "Don't sit on the big rocks at low tide. Some of them aren't rocks."
+    },
+    {
+     "who": "Fisher",
+     "line": "Its shell turns a blade. Its belly doesn't. Wait for the claws to come up."
+    }
+   ],
+   "rumours": [
+    {
+     "who": "Reefborn diver",
+     "line": "A ringing blow cracks the shell. My cousin did it with a pot. Don't ask."
+    },
+    {
+     "who": "Harbour hand",
+     "line": "One woke under a picnic in Saltmouth. They still talk about the pie."
+    }
+   ],
+   "companions": {
+    "saiya": {
+     "sight": "That rock just looked at me.",
+     "peril": "It's got hold! Pinch! Get loose!",
+     "weak": "Hit it when the claws go up. The red bit's soft."
+    },
+    "rhen": {
+     "sight": "Watch the rocks. One of them's breathing.",
+     "peril": "Claws open! It's going to grab!",
+     "weak": "Ring the shell and it cracks. Thrum!"
+    },
+    "kaelin": {
+     "sight": "Is that rock moving? That rock's moving.",
+     "peril": "It's going to pinch you!",
+     "weak": "Its belly! When the claws come up, its belly!"
+    },
+    "lirael": {
+     "sight": "Leave it be if it's sleeping. Let sleeping rocks lie.",
+     "peril": "Its claws! Back off!",
+     "weak": "The shell turns blades. Crack it with a ringing blow."
+    },
+    "wade": {
+     "sight": "He taps the nearest boulder with his boot before he trusts it.",
+     "peril": "He catches the claw on his blade and shoves it wide.",
+     "weak": "He lifts both fists over his head, then points at the soft red underside."
+    }
+   }
+  }
+ }
+}

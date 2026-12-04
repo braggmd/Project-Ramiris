@@ -78,6 +78,7 @@ public partial class MerchantPage : CanvasLayer
         var m = Merchants.Of(District);
         _head.Text = m == null ? "No one trades here" : m.Name;
         _purse.Text = $"Purse: {Purse.Marks:N0} marks";
+        if (Wealth.VergeNote() is { Length: > 0 } vn) _purse.Text += "\n" + vn;   // 12/04 Verge: devalued marks shown at the counter
         foreach (var c in _list.GetChildren()) { _list.RemoveChild(c); c.QueueFree(); }
         Rows.Clear();
         if (m != null && Merchants.Shut(District) == "")

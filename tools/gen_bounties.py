@@ -114,6 +114,43 @@ TEMPLATES = [
         "waves": [[foes("wl_veil_phantom", [0, 0, 2, 2, 3])], [foes("wl_abyssal_siren", [0, 0, 1, 1, 1], boss=True, note="the singer")]],
         "pay": [0, 0, 900, 1250, 1400], "cooldownDays": 4,
     },
+    # ---- 12/04 Verge bounties (quests thread): posted by the people out past the wall, not the Guard. They pay less in marks
+    # (what coin they have is worth less out here) and the rest in what they have: "goods" go to the pack on collecting.
+    {
+        "id": "well_poisoners", "title": "Someone at the well at night", "size": "small", "by": "verge",
+        "text": "Three nights running, someone has been at the well in {site} and the water's gone bitter. The yard-keeper saw hoods. Make it stop.",
+        "regions": {"endless_reach": 2}, "site": "w_two_wells",
+        "waves": [[foes("cultist", [0, 2, 3, 3, 4]), foes("cult_adept", [0, 0, 1, 1, 1])]],
+        "pay": [0, 60, 90, 120, 140], "goods": {"clan_jerky": 3, "horn": 1}, "cooldownDays": 3,
+    },
+    {
+        "id": "rustlers", "title": "Rustlers in the tall grass", "size": "medium", "by": "verge",
+        "text": "Raiders out of the tall grass are taking the herds near {site}, a few head a night. The herders can't fight them and can't afford to lose more.",
+        "regions": {"endless_reach": 2}, "until": 4, "site": "w_millbrook",
+        "waves": [[foes("raider", [0, 3, 4, 4, 0])], [foes("raider", [0, 1, 1, 1, 0], boss=True, note="their rider-boss")]],
+        "pay": [0, 70, 100, 130, 0], "goods": {"plains_milk": 3, "cloth_and_hide_rough": 2}, "cooldownDays": 3,
+    },
+    {
+        "id": "pelt_hunters", "title": "Hunters after long ears", "size": "medium", "by": "verge",
+        "text": "Men from the city are on the Warren's paths with snares, after Rabbit Folk ears to sell as curios. The Warren has nothing to pay with but food and a debt it won't forget.",
+        "regions": {"frostshatter_peaks": 3}, "site": "w_warren_falls",
+        "waves": [[foes("raider", [0, 0, 3, 4, 4])]],
+        "pay": [0, 0, 40, 50, 60], "goods": {"deep_mushroom_pie": 2, "root": 4}, "cooldownDays": 4,
+    },
+    {
+        "id": "cutters_night", "title": "Thralls at the cutters' hamlet", "size": "medium", "by": "verge",
+        "text": "A thrall pack has found the cutters' hamlet near {site}. They bar the doors at dusk and listen to the scratching. Clear the pack.",
+        "regions": {"ice_range": 2}, "site": "waystone_ice_range",
+        "waves": [[foes("thrall_pack", [0, 3, 4, 5, 5])]],
+        "pay": [0, 70, 100, 140, 160], "goods": {"warming_tea": 2, "cloth_and_hide_oiled": 1}, "cooldownDays": 3,
+    },
+    {
+        "id": "canopy_binders", "title": "Binders under the canopy", "size": "large", "by": "verge",
+        "text": "Binders are nesting in the trunks under the canopy village by {site}. Two children are already missing. Burn the nest out.",
+        "regions": {"verdant_veil": 3}, "site": "waystone_verdant_veil",
+        "waves": [[foes("binder", [0, 0, 2, 3, 3])], [foes("binder", [0, 0, 1, 1, 1], boss=True, note="the nest queen")]],
+        "pay": [0, 0, 240, 320, 380], "goods": {"menders_poultice": 2, "root_truffles": 1}, "cooldownDays": 4,
+    },
 ]
 NEVER_ON_A_BOARD = {"wl_sky_whale", "wl_reef_warden", "wl_trench_behemoth"}
 

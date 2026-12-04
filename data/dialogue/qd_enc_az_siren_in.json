@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Lead-in for enc_az_siren (the wreck field over the Abyssal Graveyard).
+  "id": "qd_enc_az_siren_in",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The wrecks lie in a ring under the green water. Pale shapes drift between the masts, trailing rags.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "Far below, a small light swings back and forth. Then the singing starts."
+    }
+  ]
+}

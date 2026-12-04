@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Lead-in for enc_az_reef_sludge (the sludge barge off the reef).
+  "id": "qd_enc_az_reef_sludge_in",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Odo",
+      "line": "There. That barge. Hooded crew tipping barrels over the side, bold as you like.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "A cultist looks up from the barrels and shouts. Things that were people climb out of the hold."
+    }
+  ]
+}

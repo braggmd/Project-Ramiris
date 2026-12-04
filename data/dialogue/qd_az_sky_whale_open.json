@@ -1,0 +1,39 @@
+{
+  // [DRAFT - Claude] Nell on the windwatch platform.
+  "id": "qd_az_sky_whale_open",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Nell",
+      "line": "I keep the windwatch. Well. I keep it when Gran's asleep.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Nell",
+      "line": "On calm days the whales come over. If you've never seen one you should. Stand on the high stilts at dusk and look up.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Nell",
+      "line": "Don't shout at it. And don't point anything sharp at it. That's the only rule.",
+      "options": [
+        {
+          "text": "I'll see to it.",
+          "goto": "z",
+          "set": [
+            "quest.az_sky_whale.met"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Nell",
+      "line": "Come back and tell me about it!"
+    }
+  ]
+}

@@ -178,6 +178,19 @@
         "good": "crystal",
         "price": 300
       }
-    ]
+    ],
+    "regionWorth": {
+      "_why": "[DRAFT - Claude] quests thread 12/04: the farther from the wall, the less a city mark buys (minor call). Default markWorth where a region is not listed.",
+      "east_farms": 0.85,
+      "verdant_crowns": 0.8,
+      "twin_mirrors": 0.75,
+      "azure_expanse": 0.7,
+      "whispering_groves": 0.7,
+      "endless_reach": 0.65,
+      "verdant_veil": 0.6,
+      "ice_range": 0.6,
+      "kings_tomb": 0.6,
+      "frostshatter_peaks": 0.5
+    }
   }
 }

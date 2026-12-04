@@ -1,0 +1,52 @@
+// [DRAFT - Claude] Rabbit Folk side quests (quests thread 12/04). Built by tools/gen_rabbit_quests.py; edit there.
+{
+  "id": "q_rf_sq_stores",
+  "draft": true,
+  "kind": "district",
+  "title": "Winter Stores",
+  "acts": [
+    "3",
+    "4",
+    "5"
+  ],
+  "where": "frostshatter_peaks",
+  "heard": [],
+  "start": [
+    "labyrinth.rabbit_way"
+  ],
+  "talk": [],
+  "steps": [
+    {
+      "id": "met",
+      "goal": "Brannoch, the Warren's storekeeper, shares the winter food out by how human you look. He hates it. The stores are short anyway.",
+      "done": [
+        "quest.rf_sq_stores.met"
+      ]
+    },
+    {
+      "id": "s1",
+      "goal": "Bring meat up to the Warren. Whatever you can carry.",
+      "done": [
+        "has:meat"
+      ]
+    },
+    {
+      "id": "told",
+      "goal": "Give Brannoch the meat, and see who it goes to.",
+      "done": [
+        "quest.rf_sq_stores.told"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.rf_sq_stores.done"
+  ],
+  "reward": {
+    "xp": "S",
+    "marks": "S"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

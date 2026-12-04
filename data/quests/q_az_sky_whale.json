@@ -13,13 +13,30 @@
   "where": "azure_expanse",
   "heard": [],
   "start": [],
-  "talk": [],
+  "talk": [
+    "qd_az_sky_whale_open",
+    "qd_az_sky_whale_seen"
+  ],
   "steps": [
+    {
+      "id": "met",
+      "goal": "Nell, a Reefborn child, keeps the windwatch and swears the sky whales still pass.",
+      "done": [
+        "quest.az_sky_whale.met"
+      ]
+    },
     {
       "id": "s1",
       "goal": "The old windwatchers say sky whales pass over the Expanse on clear, calm days. Watch the sky there.",
       "done": [
         "fauna.seen.sky_whale"
+      ]
+    },
+    {
+      "id": "told",
+      "goal": "Tell Nell what you saw.",
+      "done": [
+        "quest.az_sky_whale.told"
       ]
     }
   ],

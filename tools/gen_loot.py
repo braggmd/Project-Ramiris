@@ -140,7 +140,10 @@ LUXURY = [
     item("star_chart_folio", "Star Chart Folio", "vanity", 3200, 1.0, 1, wear="home"),
 ]
 
-NEW_ITEMS = FOE_ITEMS + ARMOUR + LAB_ITEMS + list(CAPTAINS.values()) + LUXURY
+# 12/04 combat patch 0015: Ysgar's last duel on a clean record gives his cloth (warden.ysgar.worthy); a keepsake, not a drop
+CAPTAIN_GIFTS = [item("ysgar_cloth", "Ysgar's Cloth", "gear", 0, 0.1, 1, slot="trinket", unsellable=True,
+                      does="A Warden who sees it salutes before it charges", art="a strip of black war-cloth, one honour cord knotted through it")]
+NEW_ITEMS = FOE_ITEMS + ARMOUR + LAB_ITEMS + list(CAPTAINS.values()) + CAPTAIN_GIFTS + LUXURY
 
 # ---------------------------------------------------------------------------------------------------------- weapon re-price
 WEAPON_PRICES = {
@@ -249,6 +252,44 @@ MERCHANTS = [
      "stock": [stock("rondel_dagger"), stock("quarterstaff"), stock("padded_jack"), stock("linen_wrap"), stock("whetstone"), stock("lockpick_set_bent")],
      "rare": ["leather_brigandine", "guard_pike", "twin_stilettos"]},
 ]
+# 12/04 Verge trade posts (quests thread): one counter per Verge region where people live, priced in Verge marks (prices.json
+# verge.regionWorth: the farther from the wall, the less a city mark buys). "at" is a map place or waystone; "settlement"
+# shuts the post while the raid cycle has it raided or burned; "needs" is a flag (the Warren's hatch: a way into the Warren).
+POSTS = [
+    {"district": "post_two_wells", "post": True, "region": "endless_reach", "at": "w_two_wells", "settlement": "two_wells",
+     "name": "The Two Wells trading yard", "kind": "trade_post", "lean": 1.0,
+     "stock": [stock("clan_jerky"), stock("plains_milk"), stock("cloth_and_hide_rough"), stock("horn"), stock("tusk"), stock("quarterstaff"), stock("hunters_javelin")],
+     "rare": ["storm_horn"], "buys": ["salt", "herbal_salve", "ore_iron"]},
+    {"district": "post_saltmouth", "post": True, "region": "azure_expanse", "at": "w_saltmouth",
+     "name": "Saltmouth quay market", "kind": "trade_post", "lean": 1.0,
+     "stock": [stock("smoked_eel"), stock("frost_oysters"), stock("fish_glow"), stock("shell"), stock("sea_salt_essence", 2), stock("salt")],
+     "rare": ["pearl"], "buys": ["timber_seasoned", "ore_iron", "linen_wrap"]},
+    {"district": "post_quarry", "post": True, "region": "verdant_crowns", "at": "waystone_verdant_crowns",
+     "name": "The quarry village store", "kind": "trade_post", "lean": 1.0,
+     "stock": [stock("quarry_cheese"), stock("stone_baked_roast"), stock("ore_scrap"), stock("ore_iron"), stock("masons_mallet")],
+     "rare": ["ore_fine"], "buys": ["herbal_salve", "timber_seasoned", "honey"]},
+    {"district": "post_cutters", "post": True, "region": "ice_range", "at": "waystone_ice_range",
+     "name": "The cutters' hamlet store", "kind": "trade_post", "lean": 1.0,
+     "stock": [stock("warming_tea"), stock("ice_wine"), stock("glacier_trout"), stock("snow_sorbet", 2), stock("cloth_and_hide_oiled", 2), stock("antler")],
+     "rare": ["mist_liqueur"], "buys": ["timber_green", "honey", "ore_scrap"]},
+    {"district": "post_grove", "post": True, "region": "whispering_groves", "at": "waystone_whispering_groves",
+     "name": "The warden village barter table", "kind": "trade_post", "lean": 1.0,
+     "stock": [stock("herb"), stock("glow_moss"), stock("mushroom"), stock("honey"), stock("grove_berries"), stock("feather_fine"), stock("antidote")],
+     "rare": ["radiant_tea"], "buys": ["ore_iron", "whetstone", "salt"]},
+    {"district": "post_dam", "post": True, "region": "twin_mirrors", "at": "waystone_twin_mirrors",
+     "name": "The dam-keepers' store", "kind": "trade_post", "lean": 1.0,
+     "stock": [stock("fish_glow"), stock("feather"), stock("timber_seasoned"), stock("drying_powder"), stock("smoked_eel")],
+     "rare": ["feather_storm"], "buys": ["tallow", "salt", "linen_wrap"]},
+    {"district": "post_canopy", "post": True, "region": "verdant_veil", "at": "waystone_verdant_veil",
+     "name": "The canopy village swap", "kind": "trade_post", "lean": 1.0,
+     "stock": [stock("root_truffles", 2), stock("menders_poultice"), stock("sludge_purge"), stock("glow_moss"), stock("mushroom")],
+     "rare": ["feather_storm"], "buys": ["ore_iron", "linen_wrap", "cloth_and_hide_woven"]},
+    {"district": "post_warren", "post": True, "region": "frostshatter_peaks", "at": "w_warren_falls", "needs": "labyrinth.rabbit_way",
+     "name": "The Warren's hatch", "kind": "trade_post", "lean": 1.0,
+     "stock": [stock("deep_mushroom_pie", 3), stock("root"), stock("warming_tea"), stock("cloth_and_hide_oiled", 3)],
+     "rare": ["root_truffles"], "buys": ["herbal_salve", "ring_bread", "meat", "salt", "field_bandage"]},
+]
+
 MERCHANT_RULES = {"rareSlots": 1, "rotateDays": 3, "openFrom": "dawn", "closeAt": "night", "buysAt": "Purse.ShopBuyRate (0.3); a merchant's 'buys' list pays 0.5; a fence pays FenceBuyRate (0.2) for anything not unsellable",
                   "specialistRate": 0.5, "darkDistrictsShut": True}
 
@@ -305,13 +346,16 @@ def main():
     with open(P("data/economy/drop_tables.json"), "w", encoding="utf-8") as f:
         json.dump(drops, f, indent=1, ensure_ascii=False); f.write("\n")
     districts = {os.path.splitext(n)[0] for n in os.listdir(P("data/world/districts"))}
+    for m in POSTS:
+        for st in m["stock"]: assert st["item"] in ids, (m["district"], st["item"])
+        for r in m.get("rare", []) + m.get("buys", []): assert r in ids, (m["district"], r)
     for m in MERCHANTS:
         assert m["district"] in districts, m["district"]
         for s in m["stock"]: assert s["item"] in ids, (m["district"], s["item"])
         for r in m.get("rare", []) + m.get("buys", []): assert r in ids, (m["district"], r)
     assert {m["district"] for m in MERCHANTS} == districts
     sink = sum(prices[s["item"]] for m in MERCHANTS for s in m["stock"] if m["kind"] in ("luxury", "relics", "armourer"))
-    merch = {"_comment": out["_comment"], "schemaVersion": 1, "status": "DRAFT", "rules": MERCHANT_RULES, "merchants": MERCHANTS,
+    merch = {"_comment": out["_comment"], "schemaVersion": 1, "status": "DRAFT", "rules": MERCHANT_RULES, "merchants": MERCHANTS + POSTS,
              "model": {"oneOfEachLuxuryRelicArmour": sink, "note": "buying one of everything the luxury, relic and armour counters sell is the long sink toward kingly (100,000)"}}
     with open(P("data/economy/merchants.json"), "w", encoding="utf-8") as f:
         json.dump(merch, f, indent=1, ensure_ascii=False); f.write("\n")

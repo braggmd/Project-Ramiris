@@ -1,0 +1,37 @@
+// [DRAFT - Claude] Rabbit Folk side quests (quests thread 12/04). Built by tools/gen_rabbit_quests.py; edit there.
+{
+  "id": "enc_rf_sq_hungry",
+  "draft": true,
+  "title": "The grain thieves and the pack",
+  "act": "3",
+  "quest": "q_rf_sq_hungry",
+  "order": "before",
+  "goal": "Keep the young Warrenkin alive.",
+  "win": "protect",
+  "ends_on": "Keep the young Warrenkin alive.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "thrall_pack",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "foes": [
+        {
+          "kind": "thrall_pack",
+          "count": 2
+        },
+        {
+          "kind": "thrall_warden",
+          "count": 1,
+          "boss": true,
+          "note": "the pack's Warden"
+        }
+      ]
+    }
+  ],
+  "protect": "the young Warrenkin"
+}

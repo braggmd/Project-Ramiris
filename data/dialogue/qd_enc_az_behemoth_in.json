@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Lead-in for enc_az_behemoth (the floor of the Abyssal Graveyard).
+  "id": "qd_enc_az_behemoth_in",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The wrecks end. The floor drops away into dark that has never seen a sun.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "Lights hang in the black ahead. They are patient. Then the dark between them opens and keeps on opening."
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+// [DRAFT - Claude] Rabbit Folk side quests (quests thread 12/04). Built by tools/gen_rabbit_quests.py; edit there.
+{
+  "id": "q_rf_sq_hungry",
+  "draft": true,
+  "kind": "district",
+  "title": "What the Hungry Do",
+  "acts": [
+    "3",
+    "4",
+    "5"
+  ],
+  "where": "frostshatter_peaks",
+  "heard": [],
+  "start": [
+    "labyrinth.rabbit_way"
+  ],
+  "talk": [],
+  "steps": [
+    {
+      "id": "met",
+      "goal": "A drover on the highway: hooded thieves, fast as hares, took a wagon of grain. Then something started howling.",
+      "done": [
+        "quest.rf_sq_hungry.met"
+      ]
+    },
+    {
+      "id": "s1",
+      "goal": "Follow the grain trail off the highway.",
+      "done": [
+        "at:rc_foal"
+      ]
+    },
+    {
+      "id": "s2",
+      "goal": "Young Warrenkin with the stolen grain, and Pack Hunters closing on them. Keep them alive.",
+      "done": [
+        "fight:enc_rf_sq_hungry"
+      ]
+    },
+    {
+      "id": "told",
+      "goal": "Decide what to tell the drover.",
+      "done": [
+        "quest.rf_sq_hungry.told"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.rf_sq_hungry.done"
+  ],
+  "reward": {
+    "xp": "M",
+    "marks": "S"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

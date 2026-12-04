@@ -19,6 +19,10 @@ public static class Merchants
     public sealed class Def
     {
         public string District = "", Name = "", Kind = "", Needs = "";
+        /// <summary>12/04 Verge trade posts: a counter out in a region ("district" is the post id), at a map place or waystone;
+        /// shut while its settlement is raided or burned (the raid cycle).</summary>
+        public bool Post;
+        public string Region = "", At = "", Settlement = "";
         public float Lean = 1f;
         public bool Fence;
         public readonly List<Stock> Items = new();
@@ -54,6 +58,10 @@ public static class Merchants
                     Kind = m.GetProperty("kind").GetString() ?? "", Lean = (float)m.GetProperty("lean").GetDouble(),
                     Fence = m.TryGetProperty("fence", out var fe) && fe.ValueKind == JsonValueKind.True,
                     Needs = m.TryGetProperty("needs", out var nd) ? nd.GetString() ?? "" : "",
+                    Post = m.TryGetProperty("post", out var po) && po.ValueKind == JsonValueKind.True,
+                    Region = m.TryGetProperty("region", out var rg) ? rg.GetString() ?? "" : "",
+                    At = m.TryGetProperty("at", out var at) ? at.GetString() ?? "" : "",
+                    Settlement = m.TryGetProperty("settlement", out var st) ? st.GetString() ?? "" : "",
                 };
                 foreach (var s in m.GetProperty("stock").EnumerateArray())
                     d.Items.Add(new Stock(s.GetProperty("item").GetString() ?? "", s.TryGetProperty("fromAct", out var fa) ? fa.GetInt32() : 1));
@@ -73,8 +81,24 @@ public static class Merchants
         if (WorldMap.PlayerAt?.Invoke() is not { } p) return "";
         var near = WorldMap.Districts.Select(d => (d, dist: (d.X - p.x) * (d.X - p.x) + (d.Z - p.z) * (d.Z - p.z)))
             .Where(x => x.dist <= Reach * Reach).OrderBy(x => x.dist).FirstOrDefault();
-        return near.d?.Id ?? "";
+        if (near.d != null) return near.d.Id;
+        Ensure();
+        foreach (var m in All.Values.Where(m => m.Post))
+            if (SpotOf(m) is { } s && (s.x - p.x) * (s.x - p.x) + (s.z - p.z) * (s.z - p.z) <= Reach * Reach) return m.District;
+        return "";
     }
+
+    /// <summary>Where a trade post stands on the map (its place or waystone), null if unknown.</summary>
+    public static (float x, float z)? SpotOf(Def m)
+    {
+        if (m == null || m.At.Length == 0) return null;
+        var pl = WorldMap.Places.FirstOrDefault(x => x.Id == m.At);
+        if (pl != null) return (pl.X, pl.Z);
+        var ws = WorldMap.Waystones.FirstOrDefault(x => x.Id == m.At);
+        return ws != null ? (ws.X, ws.Z) : null;
+    }
+
+    public static IEnumerable<Def> Posts() { Ensure(); return All.Values.Where(m => m.Post); }
 
     /// <summary>"" when the merchant trades now, else why not.</summary>
     public static string Shut(string district)
@@ -82,7 +106,8 @@ public static class Merchants
         var d = Of(district);
         if (d == null) return "No one trades here.";
         if (WorldState.Get(DistrictPrice.StateKey(district)) == "lost") return "The shutters are nailed. The district has gone dark.";
-        if (d.Needs.Length > 0 && !StoryFlags.Has(d.Needs)) return "The doorman looks at your boots and says they're closed to you.";
+        if (d.Needs.Length > 0 && !StoryFlags.Has(d.Needs)) return d.Post ? "The hatch stays shut. Nobody here knows you." : "The doorman looks at your boots and says they're closed to you.";
+        if (d.Settlement.Length > 0 && RaidCycle.StateOf(d.Settlement) is "raided" or "burned") return "The yard is empty. Everyone who could leave has left.";
         return "";
     }
 
@@ -141,7 +166,7 @@ public static class Merchants
         if (d == null || it == null || it.Unsellable || it.Price <= 0) return 0;
         if (it.FenceOnly && !d.Fence) return 0;
         if (PackGear.HeldByWear(item)) return 0;   // the armour on your back is not for sale
-        if (d.Buys.Contains(item)) return Math.Max(1, (int)MathF.Round(it.Price * SpecialistRate));
+        if (d.Buys.Contains(item)) return Math.Max(1, (int)MathF.Round(it.Price * SpecialistRate * (Purse.PlaceMult?.Invoke() ?? 1f)));
         return Purse.SellPrice(it.Price, fence: d.Fence);
     }
 
@@ -164,6 +189,13 @@ public static class Merchants
             foreach (var s in d.Items) if (Items.Get(s.Item) is { Unsellable: true }) errs.Add($"merchants: {d.District} sells {s.Item}, which is a unique");
         }
         foreach (var dist in WorldMap.Districts) if (!All.ContainsKey(dist.Id)) errs.Add($"merchants: district {dist.Id} has no merchant");
+        _ = RaidCycle.Burned().Count();   // loads the settlements
+        foreach (var m in All.Values.Where(m => m.Post))
+        {
+            if (SpotOf(m) == null) errs.Add($"merchants: trade post {m.District} stands at unknown {m.At}");
+            if (WorldMap.RegionById(m.Region) == null || m.Region is "lucendra" or "old_castle") errs.Add($"merchants: trade post {m.District} is not in a Verge region ({m.Region})");
+            if (m.Settlement.Length > 0 && !RaidCycle.Settlements.Any(x => x.Id == m.Settlement)) errs.Add($"merchants: trade post {m.District} names unknown settlement {m.Settlement}");
+        }
         if (!All.Values.Any(d => d.Fence)) errs.Add("merchants: no fence anywhere");
         int top = All.Values.SelectMany(d => d.Items).Select(s => Items.Get(s.Item)?.Price ?? 0).DefaultIfEmpty(0).Max();
         if (top < 10000) errs.Add($"merchants: the dearest thing for sale is {top}; the money scale wants sinks toward 100,000");

@@ -1,0 +1,45 @@
+{
+  // [DRAFT - Claude] Odo at the stilt landing: the reef boats stay in.
+  "id": "qd_az_reef_warden_open",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Odo",
+      "line": "No boats out today. Nor yesterday. There's a warden on the reef break and it's gone wrong.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Odo",
+      "line": "Wardens don't charge boats. This one does. Its tide lines have gone black, like ink in the water.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Odo",
+      "line": "Go and look, if you've a strong stomach. If it's sick, the Stormcallers say water settles them. If it's past settling...",
+      "next": "n3"
+    },
+    {
+      "id": "n3",
+      "who": "Odo",
+      "line": "Well. Then it's past settling.",
+      "options": [
+        {
+          "text": "I'll see to it.",
+          "goto": "z",
+          "set": [
+            "quest.az_reef_warden.met"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Odo",
+      "line": "Good. Mind the slick rocks."
+    }
+  ]
+}

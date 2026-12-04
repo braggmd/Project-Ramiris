@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] After enc_az_siren.
+  "id": "qd_enc_az_siren_after",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The song breaks off in the middle of a note. The light at the bottom goes out, then flickers, then lies still.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "The lure floats up through the wreck field, still faintly warm."
+    }
+  ],
+  "need": [
+    "encounter.enc_az_siren.won|encounter.enc_az_siren.spared"
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  // [DRAFT - Claude] Turn-in with Odo once the sludge crew is beaten.
+  "id": "qd_az_reef_warden_turn",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Odo",
+      "line": "The boats are going out at dawn. First time in a week. Mother Sela wants your name for the net hall wall.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Odo",
+      "line": "See more of those barrels anywhere on the coast? Tell us. We'll bring the rope.",
+      "options": [
+        {
+          "text": "Goodbye.",
+          "goto": "z",
+          "set": [
+            "quest.az_reef_warden.told"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "who": "Odo",
+      "line": "Good. Mind the slick rocks."
+    }
+  ],
+  "need": [
+    "encounter.enc_az_reef_sludge.won|encounter.enc_az_reef_sludge.spared"
+  ]
+}

@@ -779,6 +779,19 @@
    "by": "[DRAFT - Claude] loot 12/04"
   },
   {
+   "id": "ysgar_cloth",
+   "name": "Ysgar's Cloth",
+   "kind": "gear",
+   "price": 0,
+   "weight": 0.1,
+   "stack": 1,
+   "slot": "trinket",
+   "unsellable": true,
+   "does": "A Warden who sees it salutes before it charges",
+   "art": "a strip of black war-cloth, one honour cord knotted through it",
+   "by": "[DRAFT - Claude] loot 12/04"
+  },
+  {
    "id": "gilt_signet",
    "name": "Gilt Signet",
    "kind": "vanity",

@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] After enc_az_behemoth.
+  "id": "qd_enc_az_behemoth_after",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The jaws close one last time and stay closed. The three lights dim, one after another, like lamps in a house going to bed.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "Above you, for the first time in a long time, the Graveyard is silent."
+    }
+  ],
+  "need": [
+    "encounter.enc_az_behemoth.won|encounter.enc_az_behemoth.spared"
+  ]
+}
