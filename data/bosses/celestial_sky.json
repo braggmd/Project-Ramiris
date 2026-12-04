@@ -1,0 +1,142 @@
+{
+  "schemaVersion": 2,
+  "status": "DRAFT (combat thread 12/04: tier 2 as a runnable fight; numbers from celestial.json tier2Moves)",
+  "source": "celestial.json fight.tier2Moves, tier2Phases and timeStop; story thread Claude/scripts/celestial/",
+  "id": "celestial_sky",
+  "name": "The Celestial",
+  "kind": "celestial",
+  "body": "cultist",
+  "bodyNote": "stand-in for the Celestial's sky body",
+  "health": 9000,
+  "tier": 0,
+  "reformMax": 0,
+  "staggerSeconds": 0,
+  "fight": {
+    "rules": "Tier 2, outside time, in the stopped sky. No ward: phases follow its health (0.66, 0.33). Seven sins motes are each cancelled by a cast of their virtue's power, so every power has a job. A perfect dodge steps through time; once per phase the hit that would take the player below 20% is undone. At 0 health it pulls both of you down to the land (tier 3).",
+    "stepThroughTime": true,
+    "undoOneHit": true,
+    "moves": [
+      {
+        "id": "sky_tear",
+        "name": "Sky tear",
+        "kind": "sky_tear",
+        "windup": 1.2,
+        "active": 1.0,
+        "recover": 1.0,
+        "damage": 20,
+        "range": 60,
+        "tell": {
+          "sight": "a white crack draws across the sky first",
+          "sound": "paper tearing"
+        },
+        "defend": "fly across the crack before it opens; step through time on the edge",
+        "fromStage": 0,
+        "does": "Three parallel tears, 8 m apart, one after another",
+        "cooldown": 6
+      },
+      {
+        "id": "sin_orbs",
+        "name": "Seven sins",
+        "kind": "sin_orbs",
+        "windup": 0.8,
+        "active": 3.0,
+        "recover": 0.8,
+        "damage": 8,
+        "range": 40,
+        "tell": {
+          "sight": "seven coloured motes circle it",
+          "sound": "a chord with a missing note"
+        },
+        "defend": "dodge or break them with the matching power (each mote is one sin's colour)",
+        "fromStage": 0,
+        "does": "Seven homing orbs; one per sin; each answered by its virtue's power cancels without damage",
+        "cooldown": 9
+      },
+      {
+        "id": "horizon_fold",
+        "name": "Horizon fold",
+        "kind": "horizon_fold",
+        "windup": 1.5,
+        "active": 4.0,
+        "recover": 1.0,
+        "damage": 25,
+        "range": 999,
+        "tell": {
+          "sight": "the horizon bends up like a page",
+          "sound": "a long creak"
+        },
+        "defend": "land on a perch (stopped birds or cloud) before the fold closes",
+        "fromStage": 1,
+        "does": "The sky folds; anyone not on a perch is crushed between the halves",
+        "cooldown": 14,
+        "unblockable": true
+      },
+      {
+        "id": "mirror_flight",
+        "name": "Mirror flight",
+        "kind": "mirror_flight",
+        "windup": 0.6,
+        "active": 5.0,
+        "recover": 0.6,
+        "damage": 12,
+        "range": 30,
+        "tell": {
+          "sight": "a dark copy of the player peels off it",
+          "sound": "the player's own dash sound, reversed"
+        },
+        "defend": "change direction twice; the copy repeats your last three dashes one beat late",
+        "fromStage": 1,
+        "does": "Like the Rime Bride, but in the air",
+        "cooldown": 12
+      },
+      {
+        "id": "pull_down",
+        "name": "Pull down",
+        "kind": "pull_down",
+        "windup": 2.0,
+        "active": 6.0,
+        "recover": 0.0,
+        "damage": 0,
+        "range": 999,
+        "tell": {
+          "sight": "the land below rushes up",
+          "sound": "every music layer drops out"
+        },
+        "defend": "hold on: tap to keep grip, both fall",
+        "fromStage": 2,
+        "does": "Scripted: both crash into the Endless Reach. Ends tier 2 when its health reaches 0"
+      }
+    ],
+    "phases": [
+      {
+        "stage": 0,
+        "trigger": "start",
+        "ward": "none",
+        "addMove": "sky_tear",
+        "bark": "cel_t2_sky_tear"
+      },
+      {
+        "stage": 1,
+        "trigger": "health_0.66",
+        "ward": "none",
+        "addMove": "horizon_fold",
+        "bark": "cel_t2_horizon_fold"
+      },
+      {
+        "stage": 2,
+        "trigger": "health_0.33",
+        "ward": "none",
+        "addMove": "pull_down",
+        "bark": "cel_t2_pull_down"
+      }
+    ],
+    "ai": {
+      "preferredRange": [
+        8,
+        30
+      ],
+      "aggression": 0.5,
+      "attackTokens": 1
+    }
+  }
+}

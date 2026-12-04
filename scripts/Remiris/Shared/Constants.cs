@@ -1324,6 +1324,16 @@ public static class Constants
     public const float CelPuppetReel = 2.2f;          // PROTOTYPE: the slack window (story script)
     public const float CelCaughtKnockback = 6f;       // PROTOTYPE: m thrown back when caught (story script)
     public const float CelThreadSlow = 0.75f;         // PROTOTYPE: a cut thread slows its next game by a quarter (story script)
+    public const float CelUndoBelow = 0.2f;           // PROTOTYPE tiers 2-3: once a phase, a hit that would take the player below this share is undone
+    public const float CelPullDownAt = 0.01f;         // PROTOTYPE tier 2: at this health share it pulls you both down (tier 3)
+    public const float CelStepSeconds = 1.5f;         // PROTOTYPE tiers 2-3: a perfect dodge stops the attack this long (step through time)
+    public const float CelStepCooldown = 3f;          // PROTOTYPE tiers 2-3: step-through cooldown
+    public const float CelTearGap = 8f;               // PROTOTYPE sky tear: the three cracks are this far apart
+    public const float CelTearWidth = 1.5f;           // PROTOTYPE sky tear: half width of a crack
+    public const float CelEchoLag = 0.6f;             // PROTOTYPE mirror flight: the copy strikes where you were one beat ago
+    public const float CelEchoRadius = 1.8f;          // PROTOTYPE mirror flight: strike radius
+    public const float CelPerchRadius = 3f;           // PROTOTYPE horizon fold: a perch holds you within this
+    public const float CelStormVirtueMult = 0.3f;     // PROTOTYPE sin storm: damage in the colour of the virtue you lean on (celestial.json)
     public const int CelPuppetThreads = 7;            // PROTOTYPE [GUESS]: one thread per game
     public const float CelPuppetParryPosture = 0.3f;  // PROTOTYPE [GUESS]: bar share a parried slap fills
     // v9 combat round 5: combat assists (Core/CombatAssists.cs; vault Combat_difficulty_and_accessibility_v1_OPTION.md)

@@ -33,7 +33,7 @@ public partial class BossMoves
         Body.BossPeril = Data.PerilOf(Current.Id);
         Body.BossUnblockable = Current.Unblockable;   // playtest r2 R1: an unblockable move with no peril kind still shows the perilous tell
         Body.BossTellLeft = _t; Body.BossTellTotal = Current.Windup * Remiris.Core.CombatAssists.LeadMult;
-        if (Current.Kind is not ("rush" or "gap_close" or "lance" or "copy_cast" or "copy" or "crown" or "pattern" or "spray" or "stampede" or "bolt")) return;
+        if (Current.Kind is not ("rush" or "gap_close" or "lance" or "copy_cast" or "copy" or "crown" or "pattern" or "spray" or "stampede" or "bolt" or "sky_tear")) return;   // sky_tear: the crack draws where you were late in the windup
         if (_t > Constants.BossRushLockSeconds) _rushAim = _p.GlobalPosition;
     }
 
@@ -46,6 +46,7 @@ public partial class BossMoves
         if (Now is not Step.Windup) { Body.BossUnblockable = false; Body.BossTellLeft = 0f; }
         ArenaTick();
         KeeperTick((float)GetPhysicsProcessDeltaTime());
+        CelTick((float)GetPhysicsProcessDeltaTime());   // the Celestial's tiers 2 and 3 (BossMovesCelestial.cs)
         DuelTick((float)GetPhysicsProcessDeltaTime());
         PriestTick();
         ArenaTick((float)GetPhysicsProcessDeltaTime());   // v9 round 6 (BossMovesArena.cs)
@@ -87,6 +88,7 @@ public partial class BossMoves
     void ActiveTick(float d)
     {
         if (Current != null && Current.Kind is "seal" or "well") PullTick(d);
+        CelActive(d);   // the Celestial's tiers 2 and 3 (BossMovesCelestial.cs)
         if (Current?.Kind is not ("rush" or "gap_close" or "stampede") || Current.Active <= 0f) return;
         float k = Mathf.Clamp(1f - (_t - d) / Current.Active, 0f, 1f);
         var at = _rushFrom.Lerp(_rushTo, k);
@@ -100,6 +102,7 @@ public partial class BossMoves
     {
         var me = Body.GlobalPosition;
         ArenaMove(Current.Id);   // v9 round 6: the arena's side of the move (BossMovesArena.cs)
+        if (CelLand(me, out var celMiss)) return celMiss;   // the Celestial's tiers 2 and 3 (BossMovesCelestial.cs)
         switch (Current.Kind)
         {
             case "slam_fire":
@@ -223,7 +226,7 @@ public partial class BossMoves
         foreach (var s in Remiris.Coop.CoopWorld.Seats(GetTree(), _p))   // v9 co-op: she keeps either player's cast
         {
             if (s?.Caster == null || !_castersSeen.Add(s.Caster)) continue;
-            s.Caster.OnCast += (pol, _, _, _, _) => { if (IsInstanceValid(this)) { SeeCast(pol); EclipseCast(pol); } };
+            s.Caster.OnCast += (pol, _, _, _, _) => { if (IsInstanceValid(this)) { SeeCast(pol); EclipseCast(pol); CelCast(pol); } };
         }
         _castHooked = _castersSeen.Count > 0;
     }

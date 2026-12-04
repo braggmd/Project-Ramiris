@@ -89,6 +89,7 @@ public partial class CoreLoopTest
         if (TagOn("tribes")) await TribesTests();   // Beast tribe kits and the foe counters pass
         if (TagOn("fauna")) await FaunaTests();   // Azure Expanse charged fauna fights
         if (TagOn("cashand")) await CassiusHandTests();   // Cassius spends kneeling spared priests; his palm by which priests live
+        if (TagOn("celsky")) await CelestialSkyTests();   // the Celestial tier 2 in the sky, the sin storm and stalemate on the land
         if (TagOn("beastart")) await BeastArtTests();   // v9 art: Beast tribe bodies, weak points, frost and dry crust (art thread 12/04)
         if (TagOn("juice")) await JuiceTests();   // feel polish: contact stop, weave colours, rumble, finisher punch-in
         if (TagOn("ach")) await AchTests();   // v9 combat round 5: combat achievement flags

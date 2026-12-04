@@ -275,6 +275,9 @@ public partial class BossArenaChemistry : Node3D
             float a = n++ / 5f * Mathf.Tau;
             Props.Add(new Prop { Kind = k, Element = e, At = W(Mathf.Cos(a) * 18f, Mathf.Sin(a) * 18f, 12f + n * 2f) });
         }
+        // combat 12/04: four perches (stopped birds and a cloud) the horizon fold can't crush. At ground height until the
+        // flight prototype lands; then lift them to the flight band.
+        for (int i = 0; i < 4; i++) { float a = (i + 0.5f) / 4f * Mathf.Tau; Props.Add(new Prop { Kind = "perch", At = W(Mathf.Cos(a) * 12f, Mathf.Sin(a) * 12f, 0f) }); }
         ElementWorld.StopTime();
     }
 
