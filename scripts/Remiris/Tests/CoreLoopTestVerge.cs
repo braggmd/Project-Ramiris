@@ -83,6 +83,26 @@ public partial class CoreLoopTest
                 "verge chemistry road hazards follow the weather: a storm's struck tree burns by the road, rain floods a ford across it, snow ices a stretch, a gale drops a bough across it, and a dry wind runs a grass fire at it",
                 $"road={onRoad != null} pick={snowKind} storm={storm} ford={ford} ice={ice} bough={bough} grass={grass} run={lc.HazardsRun}", "chem");
 
+            // ---- the road events' Lightning in the hay: it really burns, and putting the fire out resolves the event
+            var hayAt = road[0] + (road[1] - road[0]).Normalized() * 200f;
+            string ended = "";
+            void OnEnd(string id, string how) => ended = id + ":" + how;
+            Remiris.Systems.RoadEvents.Ended += OnEnd;
+            Remiris.Systems.RoadEvents.Finish("lapsed");
+            Remiris.Systems.RoadEvents.Start("storm_fire", lv, hayAt, null, 2, CityClock.Day);
+            lc.RoadEventWorld();
+            bool lit = lc.RoadEventStaged == "struck_tree";
+            lc.RoadEventWorld();   // no frames here: the RoadWatch would lapse an event with no player near
+            foreach (var t in lv.FindChildren("StruckTree", "", true, false).OfType<Node3D>()) if (ElementWorld.FindBreakable(t) is { } tb) { tb.Receive(Stimulus.Wet, 2f, P, Vector3.Zero); }
+            for (int i = 0; i < 4; i++) ElementWorld.ApplyStimulusAt(hayAt + lv.GlobalBasis.X * 5f, Stimulus.Wet, 2f, 6f, P);
+            lc.RoadEventWorld();
+            Remiris.Systems.RoadEvents.Ended -= OnEnd;
+            bool helped = ended == "storm_fire:helped" && Remiris.Systems.RoadEvents.Live.Length == 0;
+            if (Remiris.Systems.RoadEvents.Live.Length > 0) Remiris.Systems.RoadEvents.Finish("lapsed");
+            Check(lit && helped,
+                "verge chemistry the road events' Lightning in the hay gets a real fire by the road, and putting it out with Aqua resolves the event as helped",
+                $"staged={lit} ended={ended}", "chem");
+
             // ---- burn risk: dry brush in a drought wind is ready to go; rain makes it nothing
             var brushAt = made[0].at + lv.GlobalBasis.X * 5f;
             ElementWorld.Grid.CatchScale = 1.5f; ElementWorld.Grid.Wind = new Vector2(2f, 0f);

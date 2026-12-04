@@ -101,8 +101,9 @@ public partial class LevelChemistry
                 if (fires.Count > 0 && fires.All(f => !f.Burning) && fires.Any(f => !f.Broken) && WorldState.Get($"settle.{id}.doused").Length == 0)
                     WorldState.Set($"settle.{id}.doused", CityClock.Day);
             if (k is WarrenKit w) WarrenFire(w);
+            RoadEventWorld();
         }
-        if (!Weather.Active || HazardGap <= 0f || (_hazardT -= d) > 0f) return;
+        if (!Weather.Active || HazardGap <= 0f || Remiris.Systems.RoadEvents.Live.Length > 0 || (_hazardT -= d) > 0f) return;
         _hazardT = HazardGap * (0.7f + 0.6f * (float)_vergeRng.NextDouble());
         var p = Level.Player;
         if (p == null || !IsInstanceValid(p)) return;
@@ -201,6 +202,33 @@ public partial class LevelChemistry
         }
         HazardsRun++; LastHazard = kind; LastHazardAt = at;
         return kind;
+    }
+
+    /// <summary>The road events' weather events (Systems/RoadEvents, quests thread) get their world: Lightning in the hay
+    /// and the grassfire really burn, the flooded ford is water, the snowbound sledge sits on ice. A fire event whose fire
+    /// is all out (Aqua, Hoarfrost, rain, a firebreak) is doused through <see cref="Remiris.Systems.RoadEvents.Douse"/>.</summary>
+    public static readonly Dictionary<string, string> RoadEventHazard = new()
+    {
+        ["storm_fire"] = "storm", ["dry_grassfire"] = "dry_wind", ["flooded_ford"] = "rain", ["snow_stranded"] = "snow",
+    };
+    string _roadLive = "";
+    bool _roadLit;
+    public string RoadEventStaged { get; private set; } = "";
+
+    public void RoadEventWorld()
+    {
+        string live = Remiris.Systems.RoadEvents.Live;
+        if (live != _roadLive)
+        {
+            _roadLive = live; _roadLit = false; RoadEventStaged = "";
+            if (live.Length > 0 && RoadEventHazard.TryGetValue(live, out var weather)) RoadEventStaged = RoadHazard(weather, Remiris.Systems.RoadEvents.LiveAt);
+            return;
+        }
+        if (live.Length == 0 || RoadEventStaged is not ("struck_tree" or "grass_fire")) return;
+        var at = Remiris.Systems.RoadEvents.LiveAt;
+        bool burning = ElementWorld.Grid.In(at, 18f).Any(c => c.Burning) || Breakable.All.Any(b => b.Burning && b.DistanceTo(at) <= 18f);
+        if (burning) _roadLit = true;
+        else if (_roadLit && Remiris.Systems.RoadEvents.Douse(at)) RoadEventStaged = "";
     }
 
     CsgBox3D HazardBox(string name, Vector3 at, Vector3 size)
