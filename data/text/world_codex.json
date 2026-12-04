@@ -861,6 +861,149 @@
     "codex": "map.ic_toll_house>=visited"
    },
    "draft": "quests thread 12/04; wording checked by the story thread 12/04"
+  },
+  {
+   "id": "az_sunken_vault",
+   "name": "The sunken vault",
+   "kind": "site",
+   "region": "azure_expanse",
+   "codex": "Stone steps going down under the tide line. The water that comes out of the door is thick, and it smells of the Cult.",
+   "rumour": null,
+   "gates": {
+    "rumour": "map.az_sunken_vault=heard",
+    "codex": "map.az_sunken_vault>=visited"
+   },
+   "draft": "quests thread 12/04; the story thread owns the wording"
+  },
+  {
+   "id": "vv_band_village",
+   "name": "The village in the grey band",
+   "kind": "site",
+   "region": "verdant_veil",
+   "codex": "Huts where the trees have gone hard and grey. The Kin carry medicine here, when the road lets them.",
+   "rumour": null,
+   "gates": {
+    "rumour": "map.vv_band_village=heard",
+    "codex": "map.vv_band_village>=visited"
+   },
+   "draft": "quests thread 12/04; the story thread owns the wording"
+  },
+  {
+   "id": "er_scattered_herd",
+   "name": "The scattered herd",
+   "kind": "site",
+   "region": "endless_reach",
+   "codex": "Trampled grass for a mile, and Clan beasts standing in twos and threes, too frightened to graze.",
+   "rumour": null,
+   "gates": {
+    "rumour": "map.er_scattered_herd=heard",
+    "codex": "map.er_scattered_herd>=visited"
+   },
+   "draft": "quests thread 12/04; the story thread owns the wording"
+  },
+  {
+   "id": "gr_pools",
+   "name": "The apprentice's pools",
+   "kind": "site",
+   "region": "whispering_groves",
+   "codex": "Still pools under the chime trees, where a Warden's apprentice learns to listen. Lately something else drinks there.",
+   "rumour": null,
+   "gates": {
+    "rumour": "map.gr_pools=heard",
+    "codex": "map.gr_pools>=visited"
+   },
+   "draft": "quests thread 12/04; the story thread owns the wording"
+  },
+  {
+   "id": "ic_under_lake",
+   "name": "The lake under the lake",
+   "kind": "site",
+   "region": "ice_range",
+   "codex": "A frozen lake with a second lake under the ice. The light comes up from below, blue and wrong.",
+   "rumour": null,
+   "gates": {
+    "rumour": "map.ic_under_lake=heard",
+    "codex": "map.ic_under_lake>=visited"
+   },
+   "draft": "quests thread 12/04; the story thread owns the wording"
+  },
+  {
+   "id": "ic_courier_pass",
+   "name": "The courier's pass",
+   "kind": "site",
+   "region": "ice_range",
+   "codex": "A notch in the range where the snow couriers cross. Their poles mark the way, when the wind leaves them standing.",
+   "rumour": null,
+   "gates": {
+    "rumour": "map.ic_courier_pass=heard",
+    "codex": "map.ic_courier_pass>=visited"
+   },
+   "draft": "quests thread 12/04; the story thread owns the wording"
+  },
+  {
+   "id": "er_wrecked_caravan",
+   "name": "The wrecked caravan",
+   "kind": "site",
+   "region": "endless_reach",
+   "codex": "Overturned wagons in the long grass, the traces cut. Whatever ran into them did not stop to loot.",
+   "rumour": null,
+   "gates": {
+    "rumour": "map.er_wrecked_caravan=heard",
+    "codex": "map.er_wrecked_caravan>=visited"
+   },
+   "draft": "quests thread 12/04; the story thread owns the wording"
+  },
+  {
+   "id": "vv_kin_camp",
+   "name": "The Kin's camp",
+   "kind": "site",
+   "region": "verdant_veil",
+   "codex": "Hammocks strung high between the trees, out of reach of the ground. The sick lie in the lowest ones.",
+   "rumour": null,
+   "gates": {
+    "rumour": "map.vv_kin_camp=heard",
+    "codex": "map.vv_kin_camp>=visited"
+   },
+   "draft": "quests thread 12/04; the story thread owns the wording"
+  },
+  {
+   "id": "cr_dome_path",
+   "name": "The path below the dome",
+   "kind": "site",
+   "region": "verdant_crowns",
+   "codex": "A goat path from the Observatory down to the road. Children climb it in a morning and need a day to come down.",
+   "rumour": null,
+   "gates": {
+    "rumour": "map.cr_dome_path=heard",
+    "codex": "map.cr_dome_path>=visited"
+   },
+   "draft": "quests thread 12/04; the story thread owns the wording"
+  },
+  {
+   "id": "fp_anchor_stone",
+   "name": "The cracked anchor stone",
+   "kind": "site",
+   "region": "frostshatter_peaks",
+   "codex": "A standing stone at the storm's edge, split down the middle. The Warrenkin sing to it, and the storm leans away.",
+   "rumour": null,
+   "gates": {
+    "rumour": "map.fp_anchor_stone=heard",
+    "codex": "map.fp_anchor_stone>=visited"
+   },
+   "draft": "quests thread 12/04; the story thread owns the wording"
+  },
+  {
+   "id": "er_lightning_tree",
+   "name": "The lightning tree",
+   "kind": "site",
+   "region": "endless_reach",
+   "codex": "A dead oak, black from a hundred strikes. A Thunderbird nests in the top of it anyway.",
+   "rumour": null,
+   "gates": {
+    "rumour": "map.er_lightning_tree=heard",
+    "codex": "map.er_lightning_tree>=visited"
+   },
+   "draft": "quests thread 12/04; the story thread owns the wording"
   }
  ],
  "waystones": [

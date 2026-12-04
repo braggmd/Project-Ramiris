@@ -54,7 +54,19 @@ EXTRA_PLACES = [("w_riders_camp", "The riders' last camp", 3000, -2650, "endless
                 # 12/04 quests thread (v10 clean-up): places for Act 1 region quest fights, which named only a region
                 ("cr_first_lamp", "The first lamp on the survey line", -2250, -200, "verdant_crowns"),   # q_region_crowns, enc_sq_region_crowns
                 ("gr_wolf_track", "The wolf track under the chimes", -850, -1750, "whispering_groves"),   # q_region_groves, enc_sq_region_groves
-                ("ic_toll_house", "The empty toll house", -1250, 750, "ice_range")]   # q_region_ice, enc_sq_region_ice
+                ("ic_toll_house", "The empty toll house", -1250, 750, "ice_range"),   # q_region_ice, enc_sq_region_ice
+                # the other region-only side quest fights (story thread's list 12/04)
+                ("az_sunken_vault", "The sunken vault", -150, 2900, "azure_expanse"),   # q_faction_sea_groups
+                ("vv_band_village", "The village in the grey band", 2200, 400, "verdant_veil"),   # q_faction_verdant_kin
+                ("er_scattered_herd", "The scattered herd", 2350, -1350, "endless_reach"),   # q_faction_windborne
+                ("gr_pools", "The apprentice's pools", 300, -2200, "whispering_groves"),   # q_rc_appr
+                ("ic_under_lake", "The lake under the lake", -1700, 1350, "ice_range"),   # q_rc_lake
+                ("ic_courier_pass", "The courier's pass", -2050, 750, "ice_range"),   # q_rc_post
+                ("er_wrecked_caravan", "The wrecked caravan", 1500, -1800, "endless_reach"),   # q_region_reach
+                ("vv_kin_camp", "The Kin's camp", 2650, 1050, "verdant_veil"),   # q_region_veil
+                ("cr_dome_path", "The path below the dome", -2550, -150, "verdant_crowns"),   # q_rq_crowns_kids
+                ("fp_anchor_stone", "The cracked anchor stone", 3850, 2050, "frostshatter_peaks"),   # q_rq_peaks_anchor
+                ("er_lightning_tree", "The lightning tree", 2500, -2400, "endless_reach")]   # q_rq_reach_birds
 HIDDEN = {"w_corner_nw", "w_corner_se", "w_graveyard", "w_colony_ruin", "w_colony_rockfall"}   # unmarked on purpose
 
 DISTRICTS = [("lumen_ring", "Lumen Ring", 0, 0), ("citadel_spine", "Citadel Spine", 165, 230), ("crown_terraces", "Crown Terraces", 30, 330),

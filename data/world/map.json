@@ -631,6 +631,116 @@
     750
    ],
    "region": "ice_range"
+  },
+  {
+   "id": "az_sunken_vault",
+   "name": "The sunken vault",
+   "kind": "site",
+   "at": [
+    -150,
+    2900
+   ],
+   "region": "azure_expanse"
+  },
+  {
+   "id": "vv_band_village",
+   "name": "The village in the grey band",
+   "kind": "site",
+   "at": [
+    2200,
+    400
+   ],
+   "region": "verdant_veil"
+  },
+  {
+   "id": "er_scattered_herd",
+   "name": "The scattered herd",
+   "kind": "site",
+   "at": [
+    2350,
+    -1350
+   ],
+   "region": "endless_reach"
+  },
+  {
+   "id": "gr_pools",
+   "name": "The apprentice's pools",
+   "kind": "site",
+   "at": [
+    300,
+    -2200
+   ],
+   "region": "whispering_groves"
+  },
+  {
+   "id": "ic_under_lake",
+   "name": "The lake under the lake",
+   "kind": "site",
+   "at": [
+    -1700,
+    1350
+   ],
+   "region": "ice_range"
+  },
+  {
+   "id": "ic_courier_pass",
+   "name": "The courier's pass",
+   "kind": "site",
+   "at": [
+    -2050,
+    750
+   ],
+   "region": "ice_range"
+  },
+  {
+   "id": "er_wrecked_caravan",
+   "name": "The wrecked caravan",
+   "kind": "site",
+   "at": [
+    1500,
+    -1800
+   ],
+   "region": "endless_reach"
+  },
+  {
+   "id": "vv_kin_camp",
+   "name": "The Kin's camp",
+   "kind": "site",
+   "at": [
+    2650,
+    1050
+   ],
+   "region": "verdant_veil"
+  },
+  {
+   "id": "cr_dome_path",
+   "name": "The path below the dome",
+   "kind": "site",
+   "at": [
+    -2550,
+    -150
+   ],
+   "region": "verdant_crowns"
+  },
+  {
+   "id": "fp_anchor_stone",
+   "name": "The cracked anchor stone",
+   "kind": "site",
+   "at": [
+    3850,
+    2050
+   ],
+   "region": "frostshatter_peaks"
+  },
+  {
+   "id": "er_lightning_tree",
+   "name": "The lightning tree",
+   "kind": "site",
+   "at": [
+    2500,
+    -2400
+   ],
+   "region": "endless_reach"
   }
  ],
  "districts": [
