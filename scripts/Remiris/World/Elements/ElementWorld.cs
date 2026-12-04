@@ -43,6 +43,7 @@ public static class ElementWorld
         // the combat side's Hulk charge rams structures through this hook (combat patch 0023)
         Remiris.AI.EnemyAI.RamWorld = (at, dir, force, src) => Ram(at, dir, force, src);
         Remiris.Levels.EncounterChemistry.Hook();   // element setups round the Act 3 to 5 fights
+        ElementCombos.Hook();   // co-op element combos
     }
 
     /// <summary>Lightning (weather, or a Volt call from the sky) is shock plus heat at one spot: it lights dry fuel and
@@ -169,6 +170,8 @@ public static class ElementWorld
         ElementLedger.Leave();
         ElementSense.Reset();
         ElementSmoke.Reset();
+        ElementCombos.Reset();
+        ElementSea.Reset();
         HeldPieces.Clear();
         Wire();
         HookSky();
@@ -455,6 +458,8 @@ public static class ElementWorld
         Climate();
         long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
         Grid.Step(dt);
+        ElementSea.Step(dt);   // tides and spray
+        ElementCombos.Advance(dt);
         long t1 = System.Diagnostics.Stopwatch.GetTimestamp();
         foreach (var b in Breakable.All.ToArray())
             if (GodotObject.IsInstanceValid(b) && b.IsInsideTree() && !(Grid.TimeStopped && HeldPieces.Contains(b))) b.Tick(dt, Grid);

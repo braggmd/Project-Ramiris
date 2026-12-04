@@ -121,7 +121,25 @@ public sealed class ElementGrid
     public bool ColdEverywhere;
     bool Cold(ElementCell c) => ColdEverywhere && c.Outdoors || ColdAt != null && ColdAt(c.Center.X, c.Center.Z);
 
+    /// <summary>Sea and coast (ElementSea): 0 not the sea, 1 shallow salt water, 2 deep. Null: no sea anywhere.</summary>
+    public Func<float, float, int> SeaDepth;
+    int Sea(ElementCell c) => SeaDepth == null || c.Base != Surface.Water || !c.FromRegion ? 0 : SeaDepth(c.Center.X, c.Center.Z);   // painted water (a ship's scuppers) is not the sea
+
     public void PaintRegion(Rect2 xz, float top, Surface s, bool outdoors = true) => _regions.Add((xz.Abs(), top, s, outdoors));
+
+    /// <summary>The sea over a strand (ElementSea's tide): every painted cell in the rect is soaked and its fire put out.</summary>
+    public int Soak(Rect2 xz, Node src = null)
+    {
+        int n = 0;
+        xz = xz.Abs();
+        foreach (var c in _cells.Values.Where(c => !c.FromRegion && xz.HasPoint(new Vector2(c.Center.X, c.Center.Z))).ToList())
+        {
+            if (c.Burning) { Extinguish(c, true); Emit(ElementEventKind.Douse, c, 1, src); n++; continue; }
+            if (c.Now is Surface.Water or Surface.Ice) continue;
+            c.Wet = Mathf.Max(c.Wet, ElementTuning.WetSeconds); c.Heat = 0f; Wake(c); n++;
+        }
+        return n;
+    }
 
     /// <summary>Takes a painted region away again (a tide draining off a flat), with every cell made from it.</summary>
     public void ClearRegion(Rect2 xz, Surface s)
@@ -451,7 +469,13 @@ public sealed class ElementGrid
                     // steam condenses; over open water the same cast then goes on to freeze it
                     if (c.Steam > 0f) { c.Steam = 0f; c.Wet = Mathf.Max(c.Wet, ElementTuning.WetSeconds * 0.5f); Wake(c); Emit(ElementEventKind.Condense, c, 1, src); changed++; if (c.Now != Surface.Water) continue; }
                     // ice remembers who made it (Black Ice counts foes down on the player's own ice)
-                    if (c.Now == Surface.Water) { Freeze(c, ElementTuning.IceSeconds * (0.6f + 0.4f * Mathf.Min(1.5f, strength))); c.By = src; changed++; continue; }
+                    if (c.Now == Surface.Water)
+                    {
+                        // salt water resists frost: a quick cast does nothing on the sea, a charged one makes a short floe
+                        int sea = Sea(c);
+                        if (sea > 0 && strength < ElementSea.SaltFreeze) continue;
+                        Freeze(c, ElementTuning.IceSeconds * (0.6f + 0.4f * Mathf.Min(1.5f, strength)) * (sea == 2 ? 0.33f : sea == 1 ? 0.5f : 1f)); c.By = src; changed++; continue;
+                    }
                     if (c.Now == Surface.Ice) { c.IceLeft = Mathf.Max(c.IceLeft, ElementTuning.IceSeconds); continue; }
                     // wet ground and mud take a thin skin of ice: slick, and it cannot burn until it thaws
                     if (c.Wet > 0f || c.Now == Surface.Mud) { Freeze(c, ElementTuning.IceSeconds * 0.3f); c.By = src; changed++; continue; }
@@ -597,6 +621,9 @@ public sealed class ElementGrid
             else if (strength >= ElementTuning.ShockIgnite && Stimuli.Flammable(c.Now) && !c.IsWet && !RainOn(c)) Ignite(c, src);
         }
         int cap = ElementTuning.ChargeMaxCells;
+        // the open sea spreads current thin: it carries SeaShallowReach through the shallows, SeaDeepReach out deep
+        int seaAt = seeds.Count > 0 ? seeds.Max(Sea) : 0;
+        float seaReach = seaAt == 2 ? ElementSea.SeaDeepReach : seaAt == 1 ? ElementSea.SeaShallowReach : float.MaxValue;
         while (q.Count > 0 && seen.Count < cap)
         {
             var c = q.Dequeue();
@@ -608,6 +635,7 @@ public sealed class ElementGrid
                 if (seen.Contains(n) || !Conductive(n) || Held(n)) continue;
                 bool body = n.Now is Surface.Water or Surface.Metal;
                 if (!body && (n.Center - at).Length() > 8f) continue;
+                if (seaReach < float.MaxValue && (n.Center - at).Length() > (Sea(n) == 2 ? ElementSea.SeaDeepReach : seaReach)) continue;
                 seen.Add(n); q.Enqueue(n);
             }
         }

@@ -90,6 +90,9 @@ public partial class LevelChemistry
         float coast = region.TryGetProperty("coastZ", out var cz) ? cz.GetSingle() : 2100f;
         ElementWorld.Grid.PaintRegion(R(-1500f, coast + 40f, 1700f, coast + 400f), ground - 0.2f, Surface.Water);
         ElementWorld.Grid.PaintRegion(R(110f, coast + 10f, 190f, coast + 40f), ground + 0.3f, Surface.Planks);
+        // the sea's own rules (ElementSea): deep past 120 m out, the strand floods at high water, spray over the shore
+        ElementSea.AddCoast(new ElementSea.Coast(R(-1500f, coast + 40f, 1700f, coast + 400f), R(-1500f, coast + 120f, 1700f, coast + 400f),
+            R(-1500f, coast + 15f, 110f, coast + 40f), R(-1500f, coast, 1700f, coast + 40f), ground - 0.2f));
         Painted += 2;
     }
 

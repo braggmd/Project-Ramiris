@@ -96,6 +96,17 @@
    "note": "Lights the partner's art ring for 3 s so the two arts meet. This is the co-op 'combo now'."
   },
   {
+   "id": "combo",
+   "label": "Combo",
+   "captions": {
+    "any": [
+     "Set me up!",
+     "Give me something to work with!"
+    ]
+   },
+   "note": "[DRAFT - Claude, elements thread 12/04] Asks for the finisher on the caller's last power in the world (soaked: 'Shock the water!'), marks the spot, and a companion with that power answers. With no setup, the caller asks to be set up."
+  },
+  {
    "id": "cover_me",
    "label": "Cover me",
    "captions": {

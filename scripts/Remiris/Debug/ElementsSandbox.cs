@@ -84,6 +84,13 @@ public partial class ElementsSandbox : Node3D
             cam.GlobalPosition = new Vector3(32.5f, 8f, -19f);
             cam.LookAt(new Vector3(32.5f, 0.8f, -33f), Vector3.Up);
         }
+        else if (args.Contains("--elements-coop"))
+        {   // the co-op combos and salt sea clip's camera
+            var cam = new Camera3D { Name = "CoopCam", Current = true, Fov = 62f };
+            AddChild(cam);
+            cam.GlobalPosition = new Vector3(32.5f, 10f, -15.5f);
+            cam.LookAt(new Vector3(32.5f, 0.5f, -29.5f), Vector3.Up);
+        }
         else if (args.Contains("--elements-seven"))
         {   // the seven powers clip's camera, same corner as the additions clip
             var cam = new Camera3D { Name = "SevenCam", Current = true, Fov = 62f };
@@ -94,6 +101,7 @@ public partial class ElementsSandbox : Node3D
         if (args.Contains("--elements-more")) DemoMore();
         if (args.Contains("--elements-seven")) DemoSeven();
         if (args.Contains("--elements-labyrinth")) DemoLabyrinth();
+        if (args.Contains("--elements-coop")) DemoCoop();
         if (args.Contains("--elements-demo")) Demo();
         if (args.Contains("--elements-heat")) DemoHeat();
         if (args.Contains("--elements-demo2")) Demo2();
@@ -105,7 +113,7 @@ public partial class ElementsSandbox : Node3D
         _help.AddThemeColorOverride("font_outline_color", Colors.Black);
         _help.AddThemeConstantOverride("outline_size", 6);
         layer.AddChild(_help);
-        if ((args.Contains("--elements-demo2") || args.Contains("--elements-heat") || args.Contains("--elements-more") || args.Contains("--elements-seven") || args.Contains("--elements-labyrinth")) && args.Contains("--elements-nohelp")) _help.Visible = false;
+        if ((args.Contains("--elements-demo2") || args.Contains("--elements-heat") || args.Contains("--elements-more") || args.Contains("--elements-seven") || args.Contains("--elements-labyrinth") || args.Contains("--elements-coop")) && args.Contains("--elements-nohelp")) _help.Visible = false;
         AddChild(layer);
     }
 
@@ -291,6 +299,50 @@ public partial class ElementsSandbox : Node3D
         At(5.5f, () => ElementWorld.ApplyStimulusAt(new Vector3(-24.2f, 1f, 18f), Stimulus.Blast, 1f, 0.8f, src));
         At(6.5f, () => ElementWorld.ApplyStimulusAt(new Vector3(-19.8f, 1f, 18f), Stimulus.Blast, 1f, 0.8f, src));
         _demo.Sort((a, b) => a.at.CompareTo(b.at));
+    }
+
+    /// <summary>`--elements-coop` (OPTION, 12/04): co-op element combos between two stand-in players (blue and orange)
+    /// and the salt sea. Live water (one soaks, the other shocks), Smoke flash (one Draws the smoke, the other lights it),
+    /// Steam veil (frost meets fire); then a strip of sea: a quick frost does nothing on salt water, a charged one floes.</summary>
+    void DemoCoop()
+    {
+        void At(float t, System.Action a) => _demo.Add((t, a));
+        void Tag(string text, Vector3 at) => AddChild(new Label3D { Text = text, FontSize = 64, PixelSize = 0.006f, Position = at, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, OutlineSize = 12 });
+        Node3D Seat(string name, Color col, Vector3 at, string group)
+        {
+            var n = new Node3D { Name = name, Position = at };
+            n.AddChild(new MeshInstance3D { Mesh = new CapsuleMesh { Radius = 0.35f, Height = 1.7f }, Position = Vector3.Up * 0.85f, MaterialOverride = new StandardMaterial3D { AlbedoColor = col } });
+            n.AddToGroup(group);
+            AddChild(n);
+            return n;
+        }
+        var a = Seat("CoopBlue", new Color(0.25f, 0.5f, 1f), new Vector3(30f, 0f, -29f), "player");
+        var b = Seat("CoopOrange", new Color(1f, 0.55f, 0.15f), new Vector3(35f, 0f, -29f), "ally");
+        At(0.05f, () => { foreach (var cl in GetTree().Root.FindChildren("*", "CanvasLayer", true, false).OfType<CanvasLayer>()) cl.Visible = false; });
+        Surf(Surface.Stone, new Vector3(32.5f, 0f, -33f), new Vector2(20f, 8f));
+        // 1 Live water
+        Tag("Soak + Shock", new Vector3(25.5f, 3.4f, -33f));
+        At(1.0f, () => ElementWorld.ApplyElementAt(new Vector3(25.5f, 0.05f, -33f), Polarity.Aqua, 1f, 1.5f, a));
+        At(2.6f, () => ElementWorld.ApplyElementAt(new Vector3(26f, 0.05f, -33f), Polarity.Electrostatic, 1f, 0.6f, b));
+        // 2 Smoke flash
+        Tag("Draw + Pyre", new Vector3(32.5f, 3.4f, -33f));
+        Surf(Surface.Brush, new Vector3(32.5f, 0.02f, -33f), new Vector2(3f, 3f));
+        At(3.5f, () => ElementSmoke.Puff(new Vector3(32.5f, 1.2f, -33f), 2f, indoor: false));
+        At(5.0f, () => ElementWorld.ApplyElementAt(new Vector3(32.5f, 0.05f, -33f), Polarity.Gravitational, 1.2f, 2f, a));
+        At(6.5f, () => ElementWorld.ApplyElementAt(new Vector3(33f, 0.05f, -33f), Polarity.Thermal, 1f, 0.6f, b));
+        // 3 Steam veil
+        Tag("Frost + Fire", new Vector3(39.5f, 3.4f, -33f));
+        At(8.5f, () => ElementWorld.ApplyElementAt(new Vector3(39.5f, 0.05f, -33f), Polarity.Kinetic, 1f, 1f, b));
+        At(9.6f, () => ElementWorld.ApplyElementAt(new Vector3(39.5f, 0.05f, -33f), Polarity.Thermal, 1f, 0.6f, a));
+        // 4 the salt sea: a strip of sea; quick frost does nothing, a charged one floes
+        var sea = new Rect2(24f, -27f, 17f, 4f);
+        ElementWorld.Grid.PaintRegion(sea, 0.02f, Surface.Water);
+        ElementSea.AddCoast(new ElementSea.Coast(sea, new Rect2(), new Rect2(), new Rect2(), 0.02f));
+        AddChild(new MeshInstance3D { Mesh = new PlaneMesh { Size = new Vector2(17f, 4f) }, Position = new Vector3(32.5f, 0.01f, -25f), MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.1f, 0.3f, 0.45f) } });
+        Tag("Salt sea", new Vector3(24.5f, 1.6f, -25f));
+        At(12.0f, () => { a.Position = new Vector3(28f, 0f, -22f); b.Position = new Vector3(37f, 0f, -22f); ElementWorld.ApplyElementAt(new Vector3(28f, 0.05f, -25f), Polarity.Kinetic, 0.6f, 1.2f, a); });
+        At(13.5f, () => ElementWorld.ApplyElementAt(new Vector3(37f, 0.05f, -25f), Polarity.Kinetic, 1.5f, 1.2f, b));
+        _demo.Sort((x, y) => x.at.CompareTo(y.at));
     }
 
     /// <summary>`--elements-labyrinth` (OPTION, 12/04): the Pyre labyrinth against the world rules, four shots. A lit sconce

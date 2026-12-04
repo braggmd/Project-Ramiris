@@ -61,8 +61,8 @@ public static class ElementSmoke
         {
             var c = Clouds[i];
             c.Age += dt;
-            if (!c.Indoor) c.At += new Vector3(wind.X, 0f, wind.Y) * dt * 1.2f + Vector3.Up * 0.25f * dt;
-            float max = c.Steam ? 3f : c.Indoor ? ElementTuning.SmokeRoomRadius : 7f;
+            if (!c.Indoor) c.At += new Vector3(wind.X, 0f, wind.Y) * dt * 1.2f + Vector3.Up * 0.5f * dt;   // playtest r4: rises off a fight faster
+            float max = c.Steam ? 3f : c.Indoor ? ElementTuning.SmokeRoomRadius : 5f;
             c.Radius = Mathf.Min(max, c.Radius + (c.Indoor ? 0.5f : 0.35f) * dt);
             float decay = c.Steam ? 0.5f : c.Indoor ? ElementTuning.SmokeDecayIndoor : ElementTuning.SmokeDecayOutdoor * (1f + wind.Length() * 0.5f);
             if (grid.Raining && !c.Indoor) decay *= 2f;

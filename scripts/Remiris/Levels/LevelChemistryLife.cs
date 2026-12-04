@@ -82,7 +82,7 @@ public partial class LevelChemistry
         Grazing = 0; Sheltered = 0;
         foreach (var w in k.Wilds)
         {
-            if (!Live(w) || w.Foe != null || BeastOf(w.Creature).Temper is "predator" or "territorial" || IsHunter(w.Creature) && ModeOf(w.Body) != BeastMode.Calm || IsFlyer(w.Creature) || _bolting.ContainsKey(w.Body) || _flying.ContainsKey(w.Body)) continue;
+            if (!Live(w) || w.Foe != null || BeastOf(w.Creature).Temper is "predator" or "territorial" || IsHunter(w.Creature) && ModeOf(w.Body) != BeastMode.Calm || IsFlyer(w.Creature) || IsSeaCreature(w.Creature) || _bolting.ContainsKey(w.Body) || _flying.ContainsKey(w.Body)) continue;
             var host = w.Body.GetNodeOrNull<StatusHost>("StatusHost");
             if (host != null && (host.Has(StatusIds.Stunned) || host.Has(StatusIds.Frozen))) continue;
             if (night) continue;   // bedded down

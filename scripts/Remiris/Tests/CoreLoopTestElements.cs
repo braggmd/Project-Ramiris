@@ -325,6 +325,7 @@ public partial class CoreLoopTest
         await OpenWorldChemistryTests(lv);
         await WildlifeChemistryTests(lv);
         await BeastChemistryTests(lv);
+        await SeaTests(lv);
         lv.QueueFree();
         await Frames(2);
 

@@ -357,9 +357,12 @@ public partial class ElementView : Node3D
         var smoke = new List<(Transform3D, Color)>();
         foreach (var sc in ElementSmoke.Clouds)
         {
-            float a = Mathf.Clamp(sc.Density * (sc.Steam ? 0.3f : 0.35f), 0.04f, sc.Indoor ? 0.75f : 0.55f);
+            // playtest r4: outdoor smoke stays thin and rides above head height (it hid the next tell in arenas); a
+            // room's smoke still fills it
+            float a = Mathf.Clamp(sc.Density * (sc.Steam ? 0.3f : 0.35f), 0.04f, sc.Indoor ? 0.75f : 0.3f);
             var col = sc.Steam ? new Color(0.95f, 0.97f, 1f, a) : sc.Indoor ? new Color(0.16f, 0.15f, 0.15f, a) : new Color(0.32f, 0.31f, 0.3f, a);
-            smoke.Add((At(sc.At, 0.7f, 0f, sc.Radius), col));
+            var at = sc.Indoor || sc.Steam ? sc.At : sc.At + Vector3.Up * (0.6f + sc.Radius * 0.25f);
+            smoke.Add((At(at, sc.Indoor || sc.Steam ? 0.7f : 0.45f, 0f, sc.Radius), col));
         }
         Fill(_smoke, smoke);
         Effects(fires, steamAt, liveWater, liveMetal);

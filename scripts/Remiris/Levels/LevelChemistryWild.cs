@@ -93,6 +93,7 @@ public partial class LevelChemistry
         _wildKit = k;
         ElementWorld.Reacted += OnWildEvent;
         ElementWorld.Cast += OnWildCast;
+        ElementWorld.Cast += OnSeaCast;
     }
 
     void WildUnhook()
@@ -100,6 +101,7 @@ public partial class LevelChemistry
         if (_wildKit == null) return;
         ElementWorld.Reacted -= OnWildEvent;
         ElementWorld.Cast -= OnWildCast;
+        ElementWorld.Cast -= OnSeaCast;
         _wildKit = null;
     }
 
@@ -159,6 +161,7 @@ public partial class LevelChemistry
                 }
         }
 
+        SeaTick(k, d);   // the Azure Expanse's sea creatures (LevelChemistrySea.cs)
         BeastTick(k, d);
         LifeTick(k, d);   // v9 living world: the AI's news, fear of the Corrupted, a day of grazing (LevelChemistryLife.cs)
 

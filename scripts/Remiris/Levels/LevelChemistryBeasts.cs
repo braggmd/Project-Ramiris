@@ -38,7 +38,7 @@ public partial class LevelChemistry
     readonly Dictionary<Node3D, Brain> _brains = new();
 
     public static bool IsHunter(string creature) => BeastOf(creature).Temper is "predator" or "territorial" or "defensive" && !IsFlyer(creature);
-    static bool Swims(string creature) => creature is "brown_bear" or "moose" or "beaver" or "otter";
+    static bool Swims(string creature) => creature is "brown_bear" or "moose" or "beaver" or "otter" || IsSeaCreature(creature);
     public BeastMode ModeOf(Node3D body) => _brains.TryGetValue(body, out var b) ? b.Mode : BeastMode.Calm;
     public float DrowningFor(Node3D body) => _brains.TryGetValue(body, out var b) ? b.Under : 0f;
 
@@ -53,7 +53,8 @@ public partial class LevelChemistry
         return true;
     }
 
-    static bool Blocked(Vector3 p) => ElementWorld.Burning(p) || ElementWorld.Electrified(p);
+    [System.ThreadStatic] static bool _waterBound;
+    static bool Blocked(Vector3 p) => ElementWorld.Burning(p) || ElementWorld.Electrified(p) || _waterBound && !InWater(p);
 
     void BeastTick(RegionKit k, float d)
     {
@@ -63,6 +64,8 @@ public partial class LevelChemistry
             if (!Live(w) || w.Foe != null || !IsHunter(w.Creature)) continue;
             var body = w.Body;
             if (!_brains.TryGetValue(body, out var b)) _brains[body] = b = new Brain();
+            if (SeaHold(w, d)) { b.Mode = BeastMode.Calm; continue; }   // a calmed warden, a sleeping hulk
+            _waterBound = WaterBound(w.Creature);
             if (_bolting.ContainsKey(body)) { b.Mode = BeastMode.Calm; continue; }   // running from a fire it is on, a strike
             var host = body.GetNodeOrNull<StatusHost>("StatusHost");
             var feet = body.GlobalPosition;
@@ -157,6 +160,7 @@ public partial class LevelChemistry
             if (b.SlipCd <= 0f && (ElementWorld.Slippery(body.GlobalPosition) || ElementWorld.Slippery(body.GlobalPosition + Vector3.Down)))
             { b.Mode = BeastMode.Slip; b.T = SlipSeconds; b.Slide = dir * Speed(w) * 0.8f; Slipped++; }
         }
+        _waterBound = false;
         foreach (var gone in _brains.Keys.Where(n => !IsInstanceValid(n)).ToList()) _brains.Remove(gone);
     }
 
@@ -171,6 +175,7 @@ public partial class LevelChemistry
         dir = dir.Normalized();
         var at = body.GlobalPosition;
         float look = Mathf.Max(speed * d, 0.6f);
+        careful |= _waterBound;
         if (careful && (Blocked(at + dir * look) || Blocked(at + dir * look + Vector3.Down)))
         {
             Vector3? pick = null;

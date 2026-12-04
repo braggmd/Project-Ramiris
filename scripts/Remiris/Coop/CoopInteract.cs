@@ -36,7 +36,7 @@ public partial class CoopInteract : Node
     static bool _loaded;
 
     /// <summary>Calls on the first ring, in this order; the page wedges close it.</summary>
-    static readonly string[] CallOrder = { "ping", "follow_me", "come_here", "wait", "cover_me", "tandem_now", "trade", "revive" };
+    static readonly string[] CallOrder = { "ping", "follow_me", "come_here", "wait", "cover_me", "tandem_now", "combo", "trade", "revive" };
 
     public static string PageName(string page) => page == "calls" ? WheelName : PageNames.TryGetValue(page, out var v) && !string.IsNullOrEmpty(v) ? v : page switch
     {
@@ -352,6 +352,13 @@ public partial class CoopInteract : Node
                     if (IsInstanceValid(e) && e.Health != null && !e.Health.IsDead && ReferenceEquals(e.Target, s.P) && e.GlobalPosition.DistanceTo(s.P.GlobalPosition) <= CoopTuning.CoverRange)
                         Mark(s, e.GlobalPosition, "", e);
                 return;
+            case "combo":
+            {   // the elements thread (12/04): ask for the finisher on my last setup; a companion with it answers
+                var line = Remiris.World.ElementCombos.Call(s.P, out var spot);
+                Say(s, line ?? Pick(it.Lines)); StartEmote(s, "point", 1.0f);
+                if (line != null) Mark(s, spot, it.Label, null);
+                return;
+            }
             case "tandem_now":
                 Say(s, Pick(it.Lines)); StartEmote(s, "point", 1.0f);
                 if (mate?.P != null && IsInstanceValid(mate.P)) Beacon(s, mate.P, it.Label, CoopTuning.TandemCallTime, ring: true);
