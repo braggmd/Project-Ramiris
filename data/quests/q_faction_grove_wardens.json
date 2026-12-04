@@ -32,7 +32,7 @@
     },
     {
       "id": "test",
-      "goal": "Kaelin's shard test (Major choices row 11). Without Kaelin, the Matron asks the player to keep a Shard safe overnight while it plays",
+      "goal": "Kaelin's shard test. Without Kaelin, the Matron asks the player to keep a Shard safe overnight while it plays",
       "done": [
         "quest.faction_grove_wardens.test"
       ]

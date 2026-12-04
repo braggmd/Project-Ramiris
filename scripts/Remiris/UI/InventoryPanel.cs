@@ -269,7 +269,7 @@ public partial class InventoryPanel : Control
         string s = $"{d.Name}\n{d.Category}  {d.Size.X}x{d.Size.Y}  {d.Weight:0.0} kg" + (i.Count > 1 ? $"  x{i.Count}" : "");
         if (d.Category == ItemCategory.Weapon)
             s += $"\n{d.Class}" + (d.Faction != "" ? $" · {d.Faction}" : "") + (d.PolarityTag.HasValue ? $" · {d.PolarityTag}" : "") +
-                 $"\ndmg {d.Damage:0}  swing x{d.SwingTimeMult:0.00}  reach x{d.ReachMult:0.00} (PROTOTYPE)";
+                 $"\nDamage {d.Damage:0}  swing x{d.SwingTimeMult:0.00}  reach x{d.ReachMult:0.00}";
         if (d.Category == ItemCategory.Magazine && d.Ramiris)
         {
             float cap = Remiris.Tuning.LiveTuning.Get(d.Id == ItemDatabase.RamirisChild ? "crystal.ramiris_child" : "crystal.ramiris_max", d.MagazineCapacity);
@@ -279,7 +279,7 @@ public partial class InventoryPanel : Control
         }
         else if (d.Category == ItemCategory.Magazine) s += $"\n{Elements.Label(d.MagazinePolarity)} crystal, {d.MagazineCapacity:0} charge";
         if (d.TwoHanded) s += "\nHeavy: poor one-handed, better dual wielded, best two-handed (hold B / Q + trigger).";
-        if (d.Category == ItemCategory.Consumable) s += d.Effect == ConsumableEffect.RestoreEnergy ? $"\nUse: +{d.EffectAmount:0} energy (PROTOTYPE)" : $"\nUse: +{d.EffectAmount:0} HP, +{d.EffectAmount2:0} stamina (PROTOTYPE)";
+        if (d.Category == ItemCategory.Consumable) s += d.Effect == ConsumableEffect.RestoreEnergy ? $"\nUse: +{d.EffectAmount:0} energy" : $"\nUse: +{d.EffectAmount:0} HP, +{d.EffectAmount2:0} stamina";
         _info.Text = s;
     }
 

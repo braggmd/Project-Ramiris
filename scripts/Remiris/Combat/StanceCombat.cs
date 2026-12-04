@@ -17,7 +17,7 @@ namespace Remiris.Combat;
 public partial class StanceCombat : Node
 {
     [Export] public float BaseDamage = Constants.BaseWeaponDamage;
-    [Export] public string WeaponName = "Street Cleaver (Slash, placeholder stats)";
+    [Export] public string WeaponName = "Street Cleaver (Slash)";
     /// <summary>Equipped weapon modifiers (BUILD_CONTEXT §7: "StanceCombat reads equipped weapon stats"). PROTOTYPE values live in ItemDatabase.</summary>
     public float SwingTimeMult { get; private set; } = 1f;
     public float ReachMult { get; private set; } = 1f;
@@ -29,9 +29,9 @@ public partial class StanceCombat : Node
     {
         if (w != Weapon) { CancelMaulCharge(); _maulBuffered = false; _lastMaulWasLight = false; _sinceMaulStrike = 99f; }
         Weapon = w;
-        if (w == null) { BaseDamage = Constants.UnarmedDamage; SwingTimeMult = 0.8f; ReachMult = 0.6f; WeaponName = "Unarmed (PROTOTYPE stats)"; return; }
+        if (w == null) { BaseDamage = Constants.UnarmedDamage; SwingTimeMult = 0.8f; ReachMult = 0.6f; WeaponName = "Unarmed"; return; }
         BaseDamage = w.Damage * Remiris.Systems.Smith.DamageMult(w.Id); SwingTimeMult = w.SwingTimeMult * (1f - SmithHooks.Of(w, "swing")); ReachMult = w.ReachMult;   // the smith's grade (Oriid card 12/03); smith work: a lighter balance
-        WeaponName = $"{w.Name} ({w.Class}, PROTOTYPE stats)";
+        WeaponName = $"{w.Name} ({w.Class})";
     }
 
     // ---------- v5.7 (Oriid, canon): grips ----------

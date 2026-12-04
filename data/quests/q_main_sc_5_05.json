@@ -54,7 +54,7 @@
   "steps": [
     {
       "id": "scene",
-      "goal": "A giant window shows the planet: black and dead, with one green spot, the play zone [Oriid Direct - 16:15 - 12/02/2026]. The Celestial is a pattern fight.",
+      "goal": "A giant window shows the planet: black and dead, with one green spot: the land you know.",
       "done": [
         "ending.chosen"
       ]

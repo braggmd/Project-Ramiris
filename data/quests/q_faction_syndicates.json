@@ -30,7 +30,7 @@
     },
     {
       "id": "errand",
-      "goal": "Fence a trophy, and learn it is a Thrall horn (ties to the Shepherd's trail)",
+      "goal": "Fence a trophy, and learn it is a Thrall horn",
       "done": [
         "quest.faction_syndicates.errand"
       ],

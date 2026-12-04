@@ -15,7 +15,7 @@
   "steps": [
     {
       "id": "scene",
-      "goal": "The player can channel. A vision of the First King's hand holding a flame points to his first labyrinth, Pyre (Oriid, 12/02 15:21)",
+      "goal": "The player can channel. A vision of the First King's hand holding a flame points to his first labyrinth, Pyre",
       "done": [
         "scene:a1_awaken"
       ]

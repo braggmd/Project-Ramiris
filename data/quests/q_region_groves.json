@@ -58,7 +58,7 @@
     },
     {
       "id": "s5",
-      "goal": "Bring the found Shards to the Matron. This step is the Grove Wardens' Errand and opens their Test (faction line)",
+      "goal": "Bring the found Shards to the Matron. This opens the Grove Wardens' Test",
       "done": [
         "scene:rq_groves_5"
       ]

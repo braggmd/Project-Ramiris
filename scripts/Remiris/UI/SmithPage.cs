@@ -62,7 +62,7 @@ public partial class SmithPage : CanvasLayer
     {
         _p = p;
         _head.Text = $"{Smith.Name}, {Smith.Role}";
-        LastSay = "\"Show me what you carry. Bring ore, timber or hide, and coin. I don't do recipes.\" [DRAFT - Claude]";
+        LastSay = "\"Show me what you carry. Bring ore, timber or hide, and coin. I don't do recipes.\"";
         _say.Text = LastSay;
         Fill();
         _root.Visible = true;
@@ -175,7 +175,7 @@ public partial class SmithPage : CanvasLayer
     {
         bool ok = SmithWork.TryWork(id, workId, Growth.ActNum, out var why);
         string name = Remiris.Systems.Items.Get(id)?.Name ?? Rows.FirstOrDefault(r => r.Id == id).Name ?? id;
-        LastSay = ok ? $"\"{SmithWork.Get(workId)?.Name}. Your {name} won't forget what it was made from.\" [DRAFT - Claude]" : why;
+        LastSay = ok ? $"\"{SmithWork.Get(workId)?.Name}. Your {name} won't forget what it was made from.\"" : why;
         if (ok && _p != null && IsInstanceValid(_p)) { Growth.Apply(_p); if (_p.Combat.Weapon?.Id == id) _p.Combat.ApplyWeapon(_p.Combat.Weapon); }
         Fill(); _say.Text = LastSay;
         return ok;
@@ -193,7 +193,7 @@ public partial class SmithPage : CanvasLayer
     {
         bool ok = Growth.TryReforge(id, out var why, alt);
         string name = Remiris.Systems.Items.Get(id)?.Name ?? id;
-        LastSay = ok ? $"\"{name}. {QualityName(Growth.Quality(id))} now. It'll take more than it could.\" [DRAFT - Claude]" : why;
+        LastSay = ok ? $"\"{name}. {QualityName(Growth.Quality(id))} now. It'll take more than it could.\"" : why;
         Fill(); _say.Text = LastSay;
         return ok;
     }
@@ -204,7 +204,7 @@ public partial class SmithPage : CanvasLayer
         if (!Rows.Any(r => r.Id == id && r.Line == SmithLine.Armor)) return false;
         Growth.Wear(id, SeatNow);
         if (_p != null && IsInstanceValid(_p)) Growth.Apply(_p);
-        LastSay = $"\"Sits right on you.\" [DRAFT - Claude]";
+        LastSay = $"\"Sits right on you.\"";
         Fill(); _say.Text = LastSay;
         return true;
     }

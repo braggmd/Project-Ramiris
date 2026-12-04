@@ -435,7 +435,7 @@
     "settlements": [
       {
         "id": "hollin_farm",
-        "name": "Hollin's Farm (DRAFT)",
+        "name": "Hollin's Farm",
         "region": "endless_reach",
         "dir": "northeast plains",
         "people": 14,
@@ -443,7 +443,7 @@
       },
       {
         "id": "two_wells",
-        "name": "Two Wells (DRAFT)",
+        "name": "Two Wells",
         "region": "endless_reach",
         "dir": "northeast plains",
         "people": 30,
@@ -451,7 +451,7 @@
       },
       {
         "id": "millbrook",
-        "name": "Millbrook (DRAFT)",
+        "name": "Millbrook",
         "region": "endless_reach",
         "dir": "northeast plains",
         "people": 40,
@@ -459,7 +459,7 @@
       },
       {
         "id": "redfield",
-        "name": "Redfield (DRAFT)",
+        "name": "Redfield",
         "region": "endless_reach",
         "dir": "northeast plains",
         "people": 22,
@@ -467,7 +467,7 @@
       },
       {
         "id": "kettle_ford",
-        "name": "Kettle Ford (DRAFT)",
+        "name": "Kettle Ford",
         "region": "endless_reach",
         "dir": "northeast plains",
         "people": 26,
@@ -475,7 +475,7 @@
       },
       {
         "id": "ashby_cross",
-        "name": "Ashby Cross (DRAFT)",
+        "name": "Ashby Cross",
         "region": "endless_reach",
         "dir": "northeast plains",
         "people": 35,
@@ -512,7 +512,7 @@
       "4": "+ the Last Tithe"
     },
     "beastTribes": "canon's Beast Tribes raid caravans on the roads; separate from this cycle",
-    "director": "the director's refugees nudge reads settle.*.state=burned (DRAFT)",
+    "director": "the director's refugees nudge reads settle.*.state=burned",
     "lines": {
       "_from": "story Claude/scripts/raiders/ (commit 0c36d34)",
       "settlement": {

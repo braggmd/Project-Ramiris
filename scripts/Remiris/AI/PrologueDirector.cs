@@ -454,7 +454,7 @@ public partial class PrologueDirector : Node3D
         AddChild(CutCam);
         CutCam.MakeCurrent();
         CutsceneTick(0f);
-        Child.Post("Festival run - E skips the cutscene");
+        Child.Post("E skips the cutscene.");
     }
 
     void EndCutscene()

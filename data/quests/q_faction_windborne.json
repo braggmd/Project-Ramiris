@@ -17,7 +17,7 @@
   "steps": [
     {
       "id": "door",
-      "goal": "A wounded rider on the road (an AI director nudge). Bring them to a Clan camp, or take their beast",
+      "goal": "A wounded rider on the road. Bring them to a Clan camp, or take their beast",
       "done": [
         "quest.faction_windborne.door"
       ]
@@ -31,7 +31,7 @@
     },
     {
       "id": "test",
-      "goal": "Rhen's herd-rights test (companion arc, Major choices row 10). Without Rhen, Khaness asks it herself",
+      "goal": "Rhen's herd-rights test. Without Rhen, Khaness asks it herself",
       "done": [
         "quest.faction_windborne.test"
       ]

@@ -26,7 +26,7 @@
     },
     {
       "id": "errand",
-      "goal": "Escort a caravan that the Shepherd's Beasts will hit (ties to the caravan scenes)",
+      "goal": "Escort a caravan that the Shepherd's Beasts will hit",
       "done": [
         "quest.faction_guard.errand"
       ],

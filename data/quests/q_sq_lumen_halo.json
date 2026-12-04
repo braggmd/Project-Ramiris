@@ -40,7 +40,7 @@
     },
     {
       "id": "finish",
-      "goal": "After the Chandler's lamps go false (Act 3), the same round is guarded by Skirlers. In Act 4 the halo is the last light in the centre; keep it lit for one night",
+      "goal": "After the Chandler's lamps go false, the same round is guarded by Skirlers. In Act 4 the halo is the last light in the centre; keep it lit for one night",
       "done": [
         "quest.sq_lumen_halo.finish"
       ]

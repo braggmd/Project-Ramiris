@@ -29,7 +29,7 @@
   "steps": [
     {
       "id": "s1",
-      "goal": "A hooded child pulls the player into a crawl-gap before the Thralls arrive. No face (Rabbit Folk note)",
+      "goal": "A hooded child pulls the player into a crawl-gap before the Thralls arrive. No face",
       "done": [
         "scene:pro_hooded"
       ]
@@ -71,7 +71,7 @@
     },
     {
       "id": "s7",
-      "goal": "A Warrenkin elder asks, \"The city door. Was it kept or sold?\" (sc_3_06, already written as Claude/scripts/act3/a3_warrenkin.json).",
+      "goal": "A Warrenkin elder asks, \"The city door. Was it kept or sold?\".",
       "done": [
         "scene:a3_warrenkin|scene:rf_read_absolute_evil"
       ]
@@ -99,7 +99,7 @@
     },
     {
       "id": "s11",
-      "goal": "Their change is permanent; only an Ascension wielder understands it (Oriid, 12/02 12:38). On Best, the ascender explains the King's work to the elders",
+      "goal": "Their change is permanent; only an Ascension wielder understands it. On Best, the ascender explains the King's work to the elders",
       "done": [
         "quest.rq_rf_11.done"
       ]

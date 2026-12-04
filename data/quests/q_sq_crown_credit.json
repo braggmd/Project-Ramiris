@@ -40,7 +40,7 @@
     },
     {
       "id": "finish",
-      "goal": "Three jobs, one per House. The House the player helps most leads the Factor Test (Faction story lines)",
+      "goal": "Three jobs, one per House. The House the player helps most leads the Factor Test",
       "done": [
         "quest.sq_crown_credit.finish"
       ]

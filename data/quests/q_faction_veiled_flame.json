@@ -16,14 +16,14 @@
   "steps": [
     {
       "id": "door",
-      "goal": "The Old Castle invite (dialogue beats sc_3_12a)",
+      "goal": "The Old Castle invite",
       "done": [
         "quest.faction_veiled_flame.door"
       ]
     },
     {
       "id": "errand",
-      "goal": "Lift the Almoner's Tithe Book from her Warrenrow hall, a job the Flame cannot do from inside (the Flame's Test, scripts/veiled_flame/)",
+      "goal": "Lift the Almoner's Tithe Book from her Warrenrow hall, a job the Flame cannot do from inside",
       "done": [
         "quest.faction_veiled_flame.errand"
       ],

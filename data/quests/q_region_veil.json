@@ -56,7 +56,7 @@
     },
     {
       "id": "s5",
-      "goal": "The Wound stops growing for a while. Lirael's test (Major choices row 12) is here if she is with the player",
+      "goal": "The Wound stops growing for a while. Lirael's test is here if she is with the player",
       "done": [
         "scene:rq_veil_5"
       ]

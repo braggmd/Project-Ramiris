@@ -34,7 +34,7 @@
     },
     {
       "id": "s3",
-      "goal": "The first lamp. A Cult censer, the wrong smoke (Chandler tie).",
+      "goal": "The first lamp. A Cult censer, the wrong smoke.",
       "done": [
         "scene:rq_crowns_3"
       ]
@@ -56,7 +56,7 @@
     },
     {
       "id": "s5",
-      "goal": "The quarry ledgers show pitch bought under a false name. The name leads to the Chandler's hunt board (priest hunts)",
+      "goal": "The quarry ledgers show pitch bought under a false name. The name leads to the Chandler's hunt board",
       "done": [
         "scene:rq_crowns_5"
       ]

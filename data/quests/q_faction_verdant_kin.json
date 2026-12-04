@@ -31,7 +31,7 @@
     },
     {
       "id": "test",
-      "goal": "Lirael's Veil's Wound test (Major choices row 12). Without Lirael, Thornwhisper asks it",
+      "goal": "Lirael's Veil's Wound test. Without Lirael, Thornwhisper asks it",
       "done": [
         "quest.faction_verdant_kin.test"
       ],
@@ -55,7 +55,7 @@
     },
     {
       "id": "turn",
-      "goal": "The core's infection reaches the Veil. Hold the Veil's edge while the Kin move their sick (no Heart tag: the choice is in row 12)",
+      "goal": "The core's infection reaches the Veil. Hold the Veil's edge while the Kin move their sick",
       "done": [
         "quest.faction_verdant_kin.turn"
       ],

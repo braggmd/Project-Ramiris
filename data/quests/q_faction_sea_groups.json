@@ -55,7 +55,7 @@
     },
     {
       "id": "turn",
-      "goal": "The sea route to the tomb (Factions note: an Act 5 option route). With a truce, all three sail; with one group, one ship",
+      "goal": "The sea route to the tomb. With a truce, all three sail; with one group, one ship",
       "done": [
         "quest.faction_sea_groups.turn"
       ]

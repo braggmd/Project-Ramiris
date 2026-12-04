@@ -40,7 +40,7 @@
     },
     {
       "id": "finish",
-      "goal": "Early it is plain kindness. After her ledger is found (Act 2 to 3) the player sees who never came back.",
+      "goal": "Early it is plain kindness. After her ledger is found the player sees who never came back.",
       "done": [
         "quest.sq_warren_bread.finish"
       ]
