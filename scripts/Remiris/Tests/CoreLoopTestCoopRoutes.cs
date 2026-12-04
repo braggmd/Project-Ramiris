@@ -220,6 +220,14 @@ public partial class CoreLoopTest
         FaceLock(who, foe); who.Combat.TryAttack(); await Frame();
         who.Combat.QueueWeave(pol);
         for (int i = 0; i < 120 && who.Combat.CurrentWeave != pol; i++) { FaceLock(who, foe); who.Combat.TryAttack(); await Frame(); }
+        // AI r11: the opening light cut bounces off a ward and pushes the player back ~0.6 m, so the weave whiffed at
+        // 2.0 m about one run in four: step back in to blade reach while it winds up
+        var back = who.GlobalPosition - foe.GlobalPosition; back.Y = 0f;
+        if (back.Length() > Reach(foe) + 0.2f)
+        {
+            var re = foe.GlobalPosition + back.Normalized() * Reach(foe);
+            who.TeleportTo(new Vector3(re.X, who.GlobalPosition.Y, re.Z), who.Rotation.Y); who.Velocity = Vector3.Zero;
+        }
         // held on the foe through the swing: the soft lock steers the body by the camera's line, which at blade range is
         // about 30 degrees off a narrow weave arc (reported to the combat thread)
         for (int i = 0; i < 200 && who.Combat.Phase != CombatPhase.Idle; i++) { FaceLock(who, foe); await Frame(); }
