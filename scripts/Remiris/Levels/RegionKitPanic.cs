@@ -4,6 +4,7 @@ using Godot;
 using Remiris.AI;
 using Remiris.Shared;
 using Remiris.Story;
+using Remiris.World;
 
 namespace Remiris.Levels;
 
@@ -12,62 +13,124 @@ namespace Remiris.Levels;
 /// within <see cref="FoeReach"/> panics: they run away from it at <see cref="Constants.LifePanicSpeed"/> for
 /// <see cref="Constants.LifePanicSeconds"/>, and the first to run cries out (a Scream the others hear, so fear spreads
 /// through a crowd, one hop at a time). After running they are shaken: they head home and go indoors for
-/// <see cref="ShakenSeconds"/> instead of following their schedule. The Guard does not run from fights, bodies or
-/// screams, only from fire and blasts. Shelter from the weather comes with the weather thread's WeatherState.Shelter.</summary>
+/// <see cref="ShakenSeconds"/> instead of following their schedule.
+/// The Guard does not run from fights, bodies, screams or foes: it calls out instead (guard.* lines), and only runs
+/// from fire and blasts.
+/// Weather (weather thread's WeatherState): where the weather says get under cover (Shelter), people go indoors; the
+/// Guard keeps its post. A storm surge on the coast sends people running from the shore band.
+/// Lines come from the story thread's data/story/living_world.json (townsfolk.&lt;stimulus&gt;.flee/.shaken, guard.*).</summary>
 public partial class RegionKit
 {
-    public static float FoeReach = 14f, ShakenSeconds = 25f;
-    sealed class Fright { public Vector3 From; public float T, Shaken; public bool Cried; }
+    public static float FoeReach = 14f, ShakenSeconds = 25f, GuardCallGap = 20f;
+    sealed class Fright { public Vector3 From; public float T, Shaken; public bool Cried, SaidShaken; public string Why = "fight"; }
     readonly Dictionary<Npc, Fright> _fright = new();
+    readonly Dictionary<Npc, float> _guardCall = new();
     double _stimSince;
     int _cry;
     public int Panics { get; private set; }
     public int Cries { get; private set; }
+    public int GuardCalls { get; private set; }
+    public int Sheltering { get; private set; }
+    public string LastLine { get; private set; } = "";
 
     public bool Panicking(Npc n) => n != null && _fright.TryGetValue(n, out var f) && f.T > 0f;
     public bool Shaken(Npc n) => n != null && _fright.TryGetValue(n, out var f) && f.T <= 0f && f.Shaken > 0f;
     static bool Guard(Npc n) => n.Job != null && n.Job.Contains("guard");
+
+    /// <summary>The weather says get under cover here (and it is not a Guard on duty).</summary>
+    public bool Sheltered(Npc n) => n != null && !Guard(n) && Weather.Active && Weather.StateAt(n.Pos).Shelter;
+
+    static string Word(StimKind k) => k switch
+    {
+        StimKind.Fire => "fire",
+        StimKind.Blast => "blast",
+        StimKind.Fight => "fight",
+        StimKind.Corpse => "body",
+        StimKind.Lightning => "lightning",
+        StimKind.PowerCast => "cast",
+        StimKind.Scream => "scream",
+        _ => "fight",
+    };
 
     /// <summary>Called at the top of each life step.</summary>
     void PanicStep(float d)
     {
         foreach (var (n, f) in _fright.ToList())
         {
-            if (f.T > 0f) f.T -= d;
+            if (f.T > 0f)
+            {
+                f.T -= d;
+                if (f.T <= 0f && !f.SaidShaken && n.Body != null && Panics % 3 == 1) { f.SaidShaken = true; Say(n, LivingWorldText.Next("townsfolk." + f.Why + ".shaken")); }
+            }
             else if ((f.Shaken -= d) <= 0f) _fright.Remove(n);
         }
+        foreach (var g in _guardCall.Keys.ToList()) if ((_guardCall[g] -= d) <= 0f) _guardCall.Remove(g);
+        Sheltering = Npcs.Count(Sheltered);
         if (!IsInsideTree()) return;
         var foes = GetTree().GetNodesInGroup("enemy").OfType<EnemyAI>()
             .Where(e => IsInstanceValid(e) && !e.Dormant && e.State != AiState.Dead && Factions.Of(e) is WorldSide.Cult or WorldSide.Corrupted
                         && e.State is not (AiState.Idle or AiState.Patrol))
-            .Select(e => e.GlobalPosition).ToList();
+            .Select(e => (at: e.GlobalPosition, corrupt: Factions.Of(e) == WorldSide.Corrupted)).ToList();
         double since = _stimSince;
         _stimSince = WorldStimuli.Now;
         foreach (var n in Npcs)
         {
             if (n.Body == null) continue;
             var at = n.Body.GlobalPosition;
-            var s = Guard(n)
-                ? WorldStimuli.Reaching(at, since, 1f, StimKind.Fire, StimKind.Blast)
-                : WorldStimuli.Reaching(at, since, 1f, StimKind.Fire, StimKind.Blast, StimKind.Fight, StimKind.Corpse, StimKind.Scream, StimKind.Lightning, StimKind.PowerCast);
-            if (s is { } st) { if (st.Source != n.Body) Frighten(n, st.At, st.Kind != StimKind.Scream); continue; }
-            if (Guard(n) || Panicking(n)) continue;
-            foreach (var p in foes)
-                if (((p - at) with { Y = 0 }).Length() <= FoeReach) { Frighten(n, p, true); break; }
+            bool guard = Guard(n);
+            if (!guard && !Panicking(n) && Weather.Active && WeatherEvents.InSurge(at))
+            {   // the sea is coming in: off the shore
+                var surge = WeatherEvents.Find(WeatherEventKind.StormSurge);
+                Frighten(n, surge?.At ?? at + Vector3.Back, true, "storm");
+                continue;
+            }
+            var s = WorldStimuli.Reaching(at, since, 1f, StimKind.Fire, StimKind.Blast, StimKind.Fight, StimKind.Corpse, StimKind.Scream, StimKind.Lightning, StimKind.PowerCast);
+            if (s is { } st && st.Source != n.Body)
+            {
+                if (guard && st.Kind is StimKind.Fight or StimKind.Corpse or StimKind.Scream or StimKind.PowerCast or StimKind.Lightning)
+                    GuardCall(n, st.Kind == StimKind.Corpse ? "body" : "fight");
+                else Frighten(n, st.At, st.Kind != StimKind.Scream, Word(st.Kind));
+                continue;
+            }
+            if (Panicking(n)) continue;
+            foreach (var (p, corrupt) in foes)
+            {
+                if (((p - at) with { Y = 0 }).Length() > FoeReach) continue;
+                if (guard) GuardCall(n, corrupt ? "corrupted" : "fight");
+                else Frighten(n, p, true, corrupt ? "corrupted" : "fight");
+                break;
+            }
         }
     }
 
-    void Frighten(Npc n, Vector3 from, bool mayCry)
+    void Frighten(Npc n, Vector3 from, bool mayCry, string why)
     {
         bool fresh = !Panicking(n);
         if (!_fright.TryGetValue(n, out var f)) _fright[n] = f = new Fright();
-        f.From = from; f.T = Constants.LifePanicSeconds; f.Shaken = ShakenSeconds;
-        if (fresh) Panics++;
+        f.From = from; f.T = Constants.LifePanicSeconds; f.Shaken = ShakenSeconds; f.Why = why;
+        if (fresh) { Panics++; f.SaidShaken = false; }
         if (!mayCry || f.Cried || n.Body == null) return;
         f.Cried = true; Cries++;
         WorldStimuli.Emit(StimKind.Scream, n.Body.GlobalPosition, Constants.LifeScreamReach, n.Body);
-        if (Cries % 3 == 1 && StoryDraft.PanicCries.Length > 0)
-            Remiris.Feedback.DamageNumber.SpawnText(this, n.Body.GlobalPosition + Vector3.Up * 1.4f, StoryDraft.PanicCries[_cry++ % StoryDraft.PanicCries.Length], new Color("#E8D9C0"));
+        if (Cries % 3 != 1) return;
+        string line = LivingWorldText.Next("townsfolk." + why + ".flee");
+        if (line == "" && StoryDraft.PanicCries.Length > 0) line = StoryDraft.PanicCries[_cry++ % StoryDraft.PanicCries.Length];
+        Say(n, line);
+    }
+
+    void GuardCall(Npc n, string what)
+    {
+        if (_guardCall.ContainsKey(n)) return;
+        _guardCall[n] = GuardCallGap;
+        GuardCalls++;
+        Say(n, LivingWorldText.Next("guard." + what));
+    }
+
+    void Say(Npc n, string line)
+    {
+        if (string.IsNullOrEmpty(line) || n.Body == null || !IsInstanceValid(n.Body)) return;
+        LastLine = line;
+        Remiris.Feedback.DamageNumber.SpawnText(this, n.Body.GlobalPosition + Vector3.Up * 1.4f, line, new Color("#E8D9C0"));
     }
 
     /// <summary>Where a frightened person runs: straight away from what frightened them.</summary>
@@ -80,5 +143,5 @@ public partial class RegionKit
     }
 
     /// <summary>Tests: frighten a person from a point.</summary>
-    public void DebugFrighten(Npc n, Vector3 from) => Frighten(n, from, true);
+    public void DebugFrighten(Npc n, Vector3 from) => Frighten(n, from, true, "fight");
 }

@@ -305,7 +305,7 @@ public partial class RegionKit
         {
             n.Word = WordFor(n, _schedules[n.Id]);
             if (Panicking(n)) n.Word = "fleeing";
-            else if (Shaken(n)) n.Word = "home";
+            else if (Shaken(n) || Sheltered(n)) n.Word = "home";   // shaken, or the weather says get under cover
             var target = PanicTarget(n) ?? Target(n);
             if (n.Body == null) n.Pos = target;
             else

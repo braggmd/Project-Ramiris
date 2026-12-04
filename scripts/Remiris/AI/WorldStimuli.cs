@@ -65,6 +65,7 @@ public static class WorldStimuli
         ElementWorld.Reacted -= OnElement; ElementWorld.Reacted += OnElement;
         ElementWorld.Cast -= OnCast; ElementWorld.Cast += OnCast;
         Remiris.Field.WeatherHooks.SkyStrike -= OnSky; Remiris.Field.WeatherHooks.SkyStrike += OnSky;
+        Weather.Lightning -= OnBolt; Weather.Lightning += OnBolt;
     }
 
     static void OnElement(ElementEvent e)
@@ -81,5 +82,6 @@ public static class WorldStimuli
     }
 
     static void OnCast(Vector3 at, Polarity element, Node source) => Emit(StimKind.PowerCast, at, 8f, source);
-    static void OnSky(Vector3 at, float power) => Emit(StimKind.Lightning, at, 30f, null);
+    static void OnSky(Vector3 at, float power) => OnBolt(at);
+    static void OnBolt(Vector3 at) { if (Reaching(at, Now - 0.5, 0.1f, StimKind.Lightning) == null) Emit(StimKind.Lightning, at, 30f, null); }   // one strike, one stimulus
 }

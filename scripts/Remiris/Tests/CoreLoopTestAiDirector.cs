@@ -163,6 +163,20 @@ public partial class CoreLoopTest
             "aidir shouts: a cultist who spots you shouts and its kin come at once (the Pack Hunter beside it does not: no beast works with humans), stunning a spotter before it shouts keeps the rest unaware, and a cultist who sees a fallen kin goes to look",
             $"heard={heard} (calls={spot.Callouts} mate={mate.CalloutsHeard}/{mate.State} beast={beast.CalloutsHeard}) cutOff={cutOff} ({cut.Callouts}/{cut.CalloutsCut}/{cutMate.CalloutsHeard}) body={body} ({watcher.CorpsesFound}/{watcher.State})", "aidir");
         await Clear();
+
+        // ---- round 2: a fog ambush (weather thread's event) sends the nearest unaware squad of one side, unshouted
+        var amb = new[] { Foe("cultist", new Vector3(20f, 0f, 0f)), Foe("cultist", new Vector3(22f, 0f, 3f)), Foe("cultist", new Vector3(24f, 0f, -3f)) };
+        var other = Foe("thrall_pack", new Vector3(-40f, 0f, 0f));
+        await Frames(4);
+        foreach (var e in made) { e.Freeze_(true); e.Enter(AiState.Idle); }
+        int sent = EncounterDirector.Ambush(made, P.GlobalPosition);
+        bool ambush = sent == 3 && amb.All(e => e.State == AiState.Search && e.CalloutsHeard == 1) && other.CalloutsHeard == 0 && EncounterDirector.Ambushes == 1;
+        bool text = Remiris.Story.LivingWorldText.Count("townsfolk.fire.flee") > 0 && Remiris.Story.LivingWorldText.Count("guard.body") > 0
+            && Remiris.Story.LivingWorldText.Next("nope.none") == "";
+        Check(ambush && text,
+            "aidir a fog ambush sends the nearest unaware squad (one side only) closing in without a shout, and the story thread's crowd lines load",
+            $"ambush={ambush} sent={sent} other={other.CalloutsHeard} text={text}", "aidir");
+        await Clear();
         P.DebugIFrames(0f);
 
         // ---- the living world: townsfolk run from fire and go indoors shaken; wildlife fears the Corrupted, bolts from a fight, grazes by day
@@ -186,8 +200,17 @@ public partial class CoreLoopTest
             bool fled = k.Panicking(person) && person.Word == "fleeing" && d1 > d0 + 3f && k.Cries > cries0;
             for (int i = 0; i < 30; i++) k.LifeStep(L(0, 0), 0.25f);
             bool inside = k.Shaken(person) && person.Word == "home";
-            townOk = fled && inside;
-            townWhy = $"fled={fled} ({d0:0.0}->{d1:0.0} cries={k.Cries}) inside={inside} word={person.Word}";
+            bool said = k.LastLine != "";
+            // a storm: people go indoors, the Guard keeps its post (weather thread's WeatherState.Shelter)
+            bool wasActive = Weather.Active; var wasForced = Weather.Forced;
+            Weather.Active = true; Weather.Forced = WeatherKind.Storm;
+            bool stormShelter = Weather.StateAt(person.Pos).Shelter;
+            for (int i = 0; i < 40; i++) k.LifeStep(L(0, 0), 0.25f);
+            bool indoors = !stormShelter || k.Sheltering > 0 && k.Npcs.Where(n => !(n.Job ?? "").Contains("guard")).All(n => n.Word == "home" || n.Word == "fleeing");
+            Weather.Active = wasActive; Weather.Forced = wasForced;
+            k.LifeStep(L(0, 0), 0.25f);
+            townOk = fled && inside && said && stormShelter && indoors;
+            townWhy = $"fled={fled} ({d0:0.0}->{d1:0.0} cries={k.Cries}) inside={inside} word={person.Word} said={said} ('{k.LastLine}') storm={stormShelter} indoors={indoors} ({k.Sheltering})";
         }
         var lc = lv.Chemistry;
         RegionKit.Wild Animal(string creature, Vector3 at)
@@ -221,7 +244,7 @@ public partial class CoreLoopTest
         lv.QueueFree(); await Frames(2);
         CityClock.Reset(); EncounterDirector.Reset(); Squads.Reset();
         Check(townOk && fears && hears && grazes,
-            "aidir the living world: a townsperson runs from a fire crying out, then goes indoors shaken; a bison bolts from a Corrupted thrall and from a fight it hears, and grazes round its home by day",
+            "aidir the living world: a townsperson runs from a fire crying out (story thread lines), then goes indoors shaken; in a storm people go indoors; a bison bolts from a Corrupted thrall and from a fight it hears, and grazes round its home by day",
             $"town: {townWhy} fears={fears} hears={hears} grazes={grazes} {wildWhy}", "aidir");
     }
 }

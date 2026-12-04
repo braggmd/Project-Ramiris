@@ -1,0 +1,303 @@
+{
+ "schemaVersion": 1,
+ "status": "DRAFT",
+ "source": "Claude/scripts/living_world_text.py",
+ "note": "Townsfolk and the Guard speak (floating talk); wildlife, thralls and beasts get sound cues only. Ids follow the AI director's stimuli; the AI thread's names win.",
+ "townsfolk": {
+  "fire": {
+   "flee": [
+    "Fire! Get water!",
+    "It's catching! Run!",
+    "Fire on the street!"
+   ],
+   "shaken": [
+    "Is it out? Tell me it's out.",
+    "My whole row could have gone up."
+   ]
+  },
+  "blast": {
+   "flee": [
+    "Get down!",
+    "What was that?",
+    "Off the street!"
+   ],
+   "shaken": [
+    "My ears are still ringing.",
+    "Something went off out there."
+   ]
+  },
+  "fight": {
+   "flee": [
+    "They're fighting! Move!",
+    "Get the children in!",
+    "Again? Here?"
+   ],
+   "shaken": [
+    "Is it over? Is anyone hurt?",
+    "I heard steel. Close the shutters."
+   ]
+  },
+  "body": {
+   "flee": [
+    "There's someone down!",
+    "Don't look. Keep walking.",
+    "Call the Guard!"
+   ],
+   "shaken": [
+    "Who was it? Did you see?",
+    "Nobody should lie in the street like that."
+   ]
+  },
+  "lightning": {
+   "flee": [
+    "That hit close!",
+    "Off the high street!",
+    "Get under a roof!"
+   ],
+   "shaken": [
+    "The storm's right over us.",
+    "It struck the bell tower again."
+   ]
+  },
+  "cast": {
+   "flee": [
+    "Stand back, they're channelling!",
+    "Mind the light!"
+   ],
+   "shaken": [
+    "Strong one, that. Kept my distance.",
+    "Never get used to seeing that."
+   ]
+  },
+  "scream": {
+   "flee": [
+    "Someone screamed. Run!",
+    "What's happening?"
+   ],
+   "shaken": [
+    "I heard it too. Don't go out."
+   ]
+  },
+  "corrupted": {
+   "flee": [
+    "Thralls! Thralls in the street!",
+    "Something's wrong with that thing!",
+    "Bar the doors!"
+   ],
+   "shaken": [
+    "It walked right past my door.",
+    "They don't even breathe. Did you see?"
+   ]
+  },
+  "storm": {
+   "flee": [
+    "Get the washing in!",
+    "Storm's coming. Inside!"
+   ],
+   "shaken": [
+    "Rain on the roof. I'll take it."
+   ]
+  }
+ },
+ "guard": {
+  "fight": [
+   "Stand aside. Guard business.",
+   "Keep back. We have this."
+  ],
+  "body": [
+   "Nobody touch it. Fetch the sergeant."
+  ],
+  "corrupted": [
+   "Shields up! Hold the street!",
+   "Thralls. Ring the bell."
+  ],
+  "fire": [
+   "Buckets! Form a line!"
+  ],
+  "player": [
+   "Easy with that blade, friend.",
+   "Move along."
+  ]
+ },
+ "player": {
+  "greet": [
+   "Morning.",
+   "Evening, friend.",
+   "Safe roads."
+  ],
+  "armed": [
+   "Put that away in the market, please.",
+   "Careful where you point that."
+  ],
+  "after_fight": [
+   "You look like you need a sit-down.",
+   "Thank you. I think.",
+   "Was that you out there?"
+  ],
+  "known_hero": [
+   "That's the one who held the plaza.",
+   "My boy says you're the reason we sleep."
+  ],
+  "known_feared": [
+   "Don't look at them. Keep walking.",
+   "That's the one. Shut the door."
+  ]
+ },
+ "wildlife_sounds": {
+  "herd_bolt": "Deer, elk and bison: a sharp snort, then hooves together all at once.",
+  "small_bolt": "Rabbits, foxes and marmots: a whistle or a squeak, then rustling away.",
+  "predator_warn": "Wolves and bears: a low growl, then a huff before they move.",
+  "bird_scatter": "Herons and eagles: a clatter of wings and one hoarse call.",
+  "fears_corrupted": "Any animal near a Corrupted foe: it freezes silent, then bolts without a sound.",
+  "calm_night": "At night, calm animals settle: soft breathing, the odd shuffle, nothing more."
+ },
+ "leaderless_pack_sounds": {
+  "warden_falls": "Every Pack Hunter in the pack jerks at once, as if the strings were yanked. The giggling pant stops dead.",
+  "panic": "The pack breaks formation. Their pant turns to high yelps that overlap and go out of step with each other, like dogs that have lost the scent.",
+  "rout": "Two or fewer left: they run. A thin, wavering whine that fades as they go, claws scrabbling on stone.",
+  "gone": "One that gets clear makes no sound at all. It is just gone."
+ },
+ "berserk_hulk_sounds": {
+  "chain_snap": "The chain hits the ground with a long rattle, then a crack as the collar gives.",
+  "berserk_roar": "A bellow from a throat that has no breath, more grinding than roar, as loud as it gets.",
+  "berserk_move": "Plates grinding twice as fast, and footfalls that don't wait for each other. Something sloshes with every step.",
+  "berserk_swing": "The ball glove whistles in a wide arc, with no wind-up grunt any more, only the swing."
+ },
+ "slack_thrall_sounds": {
+  "slack": "Strings go loose with a soft creak and the body sags, arms hanging, for about two seconds. Total silence.",
+  "feral": "Then a wet click as the strings snap taut, and it comes on twitching, faster and without a pattern."
+ },
+ "weather": {
+  "city": {
+   "rain": [
+    "Gutters are running again.",
+    "Good day to stay in."
+   ],
+   "storm": [
+    "Bell tower took a strike last year.",
+    "Shutters down, everyone."
+   ],
+   "fog": [
+    "Can't see the Spine from here.",
+    "Fog off the lake again."
+   ],
+   "clear": [
+    "Lovely day for it.",
+    "Market'll be full."
+   ]
+  },
+  "endless_reach": {
+   "wind": [
+    "Wind never stops out here.",
+    "Hold on to your hat."
+   ],
+   "storm": [
+    "Thunder's Crown is talking.",
+    "The herds will run tonight."
+   ],
+   "clear": [
+    "You can see clear to the Crown.",
+    "Good grass this year."
+   ]
+  },
+  "verdant_crowns": {
+   "snow": [
+    "Snow on the pass already.",
+    "Keep to the marked path."
+   ],
+   "wind": [
+    "Wind's cold off the peaks."
+   ],
+   "clear": [
+    "Observatory's catching the light."
+   ]
+  },
+  "ice_range": {
+   "snow": [
+    "Can't feel my fingers.",
+    "Snow hides the cracks. Mind your step."
+   ],
+   "clear": [
+    "Cold and bright. Worst kind."
+   ]
+  },
+  "whispering_groves": {
+   "rain": [
+    "Trees drink before we do.",
+    "Listen. The leaves are talking."
+   ],
+   "fog": [
+    "Stay on the path in this.",
+    "The Groves get loud in fog."
+   ]
+  },
+  "twin_mirrors": {
+   "clear": [
+    "Lake's like glass today.",
+    "Two skies, when it's this still."
+   ],
+   "wind": [
+    "Waves on the lake. Boats stay in."
+   ],
+   "fog": [
+    "Can't tell water from sky."
+   ]
+  },
+  "verdant_veil": {
+   "rain": [
+    "The Veil smells green after rain.",
+    "The trees ring when it rains."
+   ],
+   "heat": [
+    "Close in the woods today.",
+    "Even the birds are quiet."
+   ]
+  },
+  "east_farms": {
+   "heat": [
+    "Too hot to cut hay.",
+    "Need rain before the week's out."
+   ],
+   "rain": [
+    "Rain at last. The fields needed it."
+   ],
+   "clear": [
+    "Good drying weather."
+   ]
+  },
+  "azure_expanse": {
+   "low_tide": [
+    "Tide's out. Mind the wrecks.",
+    "Low tide shows what the sea keeps."
+   ],
+   "war_currents": [
+    "Nobody sails in war currents.",
+    "Current's pulling hard today."
+   ],
+   "storm": [
+    "Boats in, nets in!"
+   ],
+   "clear": [
+    "Water's clear to the bottom today."
+   ]
+  },
+  "frostshatter_peaks": {
+   "snow": [
+    "Snow up to the knees.",
+    "The peaks don't forgive."
+   ],
+   "wind": [
+    "Wind's screaming off the ridge."
+   ]
+  },
+  "old_castle": {
+   "fog": [
+    "Can barely see the tower.",
+    "The pond steams in the morning."
+   ],
+   "rain": [
+    "The causeway floods in this."
+   ]
+  }
+ }
+}

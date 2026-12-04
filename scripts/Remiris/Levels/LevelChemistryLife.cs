@@ -13,13 +13,16 @@ namespace Remiris.Levels;
 ///   from it, hunters included (no beast works with the abominations, and nothing wild hunts them);
 /// - a day: every calm animal on the ground but the predators and the territorial (a defensive one only while its brain is Calm) browses slowly round their home by day, dawn and dusk (a new spot every few
 ///   seconds within <see cref="GrazeRadius"/>), and lies still at night. A hunting or pacing hunter keeps its own brain (LevelChemistryBeasts).
-/// Weather shelter comes with the weather thread's WeatherState.Shelter.</summary>
+/// - weather (weather thread): where WeatherState.Shelter says get under cover, calm animals hunker down and stop
+///   grazing; a storm surge sends them off the shore band.</summary>
 public partial class LevelChemistry
 {
     public static float CorruptReach = 14f, GrazeRadius = 6f, GrazeSpeed = 0.6f;
     public int LifeBolts { get; private set; }
     public int CorruptBolts { get; private set; }
     public int Grazing { get; private set; }
+    public int Sheltered { get; private set; }
+    public int SurgeBolts { get; private set; }
     double _lifeSince;
     float _lifeT;
     readonly Dictionary<Node3D, (Vector3 spot, float t)> _graze = new();
@@ -37,7 +40,9 @@ public partial class LevelChemistry
             var s = hunter
                 ? WorldStimuli.Reaching(w.Body.GlobalPosition, since, 1f, StimKind.Fight, StimKind.Lightning)
                 : WorldStimuli.Reaching(w.Body.GlobalPosition, since, 1.3f, StimKind.Fight, StimKind.Scream, StimKind.Lightning, StimKind.Corpse);
-            if (s is { } st) { Bolt(k, w, st.At, 5f, cause: st.Source); LifeBolts++; }
+            if (s is { } st) { Bolt(k, w, st.At, 5f, cause: st.Source); LifeBolts++; continue; }
+            if (Weather.Active && WeatherEvents.InSurge(w.Body.GlobalPosition) && WeatherEvents.Find(WeatherEventKind.StormSurge) is { } surge)
+            { Bolt(k, w, surge.At, 6f); SurgeBolts++; }
         }
 
         if ((_lifeT += d) < 0.5f) { GrazeStep(k, d); return; }
@@ -62,13 +67,14 @@ public partial class LevelChemistry
     void GrazeStep(RegionKit k, float d)
     {
         bool night = CityClock.Part == DayPart.Night;
-        Grazing = 0;
+        Grazing = 0; Sheltered = 0;
         foreach (var w in k.Wilds)
         {
             if (!Live(w) || w.Foe != null || BeastOf(w.Creature).Temper is "predator" or "territorial" || IsHunter(w.Creature) && ModeOf(w.Body) != BeastMode.Calm || IsFlyer(w.Creature) || _bolting.ContainsKey(w.Body) || _flying.ContainsKey(w.Body)) continue;
             var host = w.Body.GetNodeOrNull<StatusHost>("StatusHost");
             if (host != null && (host.Has(StatusIds.Stunned) || host.Has(StatusIds.Frozen))) continue;
             if (night) continue;   // bedded down
+            if (Weather.Active && Weather.StateAt(w.Home).Shelter) { Sheltered++; continue; }   // hunkered down out of the weather
             if (!_graze.TryGetValue(w.Body, out var g) || g.t <= 0f)
             {
                 float a = _lifeRng.RandfRange(0f, Mathf.Tau), r = _lifeRng.RandfRange(GrazeRadius * 0.4f, GrazeRadius);

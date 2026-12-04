@@ -240,6 +240,10 @@ public static class Constants
     public const float AiDirectorMercyHp = 0.3f;       // PROTOTYPE [GUESS]. Below this share of health the director gives a breather.
     public const float AiDirectorMercySeconds = 6f;    // PROTOTYPE [GUESS] s. Breather length (one ticket less, floor one attacker).
     public const float AiDirectorRelaxSeconds = 45f;   // PROTOTYPE [GUESS] s. After a fight, no new hostile spawns this long.
+    public const float AiWhiteoutCallout = 6f;         // PROTOTYPE [GUESS] m. Shout reach inside a whiteout (weather thread's event).
+    public const float AiFogAmbushReach = 60f;         // PROTOTYPE [GUESS] m. A fog ambush sends foes this close to the player.
+    public const int AiFogAmbushMax = 4;               // PROTOTYPE [GUESS]. At most this many foes close in.
+    public const float AiStormTension = 0.1f;          // PROTOTYPE [GUESS]. Tension added in a storm, a blizzard, or at night.
     public const float LifePanicSeconds = 6f;          // PROTOTYPE [GUESS] s. A frightened townsperson runs this long, then goes on shaken.
     public const float LifePanicSpeed = 4.2f;          // PROTOTYPE [GUESS] m/s.
     public const float LifeScreamReach = 10f;          // PROTOTYPE [GUESS] m. A running, screaming person frightens others this close.

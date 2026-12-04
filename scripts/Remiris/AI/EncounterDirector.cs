@@ -32,7 +32,11 @@ public static class EncounterDirector
         _ => 0f,
     };
     /// <summary>The open world should send no new hostile spawns now (after a fight, or while the player catches breath).</summary>
-    public static bool HoldHostiles => Enabled && Now is Phase.Relax or Phase.Breather;
+    public static bool HoldHostiles => Enabled && (Now is Phase.Relax or Phase.Breather || Whiteout);
+    /// <summary>A whiteout (weather thread's event) is on round the player: no new hostiles, shouts carry only a few metres.</summary>
+    public static bool Whiteout { get; private set; }
+    public static int Ambushes { get; private set; }
+    static readonly HashSet<string> _usedEvents = new();
     public static int Peaks { get; private set; }
     public static int Breathers { get; private set; }
     public static int Fights { get; private set; }
@@ -45,7 +49,7 @@ public static class EncounterDirector
     public static void Reset()
     {
         Now = Phase.Calm; Tension = 0f; _phaseT = _fightT = _calmT = _mercyCd = _recentDmg = 0f;
-        Peaks = Breathers = Fights = 0; Why = "calm"; _watched.Clear();
+        Peaks = Breathers = Fights = Ambushes = 0; Why = "calm"; _watched.Clear(); _usedEvents.Clear(); Whiteout = false;
     }
 
     /// <summary>Tests: force a phase.</summary>
@@ -67,7 +71,22 @@ public static class EncounterDirector
                 && e.Health != null && !e.Health.IsDead && e.Target?.Body is Remiris.Player.PlayerController)
                 _engagedW += AttackTickets.Weight(e);
         _recentDmg = Mathf.Max(0f, _recentDmg - d * maxHp * 0.04f);   // forget about 4% of max health a second
-        Tension = Mathf.Clamp(_engagedW * 0.12f + _recentDmg / Mathf.Max(1f, maxHp) * 1.5f + (1f - hp) * 0.5f, 0f, 1f);
+        var lead = Remiris.Coop.PlayableRoster.All.Select(a => a?.Body).FirstOrDefault(b => b != null && GodotObject.IsInstanceValid(b));
+        float sky = 0f;
+        Whiteout = false;
+        if (Remiris.World.Weather.Active && lead != null)
+        {   // the weather thread's sky: storms and night lift the floor of tension; a whiteout is a breather; fog is an ambush
+            var w = Remiris.World.Weather.StateAt(lead.GlobalPosition);
+            if (w.Kind is Remiris.World.WeatherKind.Storm or Remiris.World.WeatherKind.Blizzard || w.IsNight) sky = Constants.AiStormTension;
+            foreach (var ev in Remiris.World.WeatherEvents.Active)
+            {
+                bool here = Flat(ev.At - lead.GlobalPosition).Length() <= ev.Radius;
+                if (ev.Kind == Remiris.World.WeatherEventKind.Whiteout && here) Whiteout = true;
+                if (ev.Kind == Remiris.World.WeatherEventKind.FogAmbush && here && Now is not (Phase.Breather or Phase.Relax) && _usedEvents.Add(ev.Id))
+                    Ambush(foes, lead.GlobalPosition);
+            }
+        }
+        Tension = Mathf.Clamp(_engagedW * 0.12f + _recentDmg / Mathf.Max(1f, maxHp) * 1.5f + (1f - hp) * 0.5f + sky, 0f, 1f);
         if (_mercyCd > 0f) _mercyCd -= d;
         _phaseT -= d;
 
@@ -94,6 +113,23 @@ public static class EncounterDirector
 
     static void Set(Phase p, float seconds, string why) { Now = p; _phaseT = seconds; Why = why; }
 
+    static Vector3 Flat(Vector3 v) => new(v.X, 0f, v.Z);
+
+    /// <summary>The fog has come down: the nearest unaware squad of one side closes in on the player, unseen and unshouted.</summary>
+    public static int Ambush(List<EnemyAI> foes, Vector3 at)
+    {
+        var near = foes.Where(e => GodotObject.IsInstanceValid(e) && !e.Dormant && e.Health != null && !e.Health.IsDead
+                                   && e.State is AiState.Idle or AiState.Patrol or AiState.GiveUp or AiState.Suspicious
+                                   && Flat(e.GlobalPosition - at).Length() <= Constants.AiFogAmbushReach)
+            .OrderBy(e => Flat(e.GlobalPosition - at).Length()).ToList();
+        if (near.Count == 0) return 0;
+        var side = Factions.Of(near[0]);
+        int sent = 0;
+        foreach (var e in near.Where(e => Factions.Of(e) == side).Take(Constants.AiFogAmbushMax)) { e.HearCallout(at); sent++; }
+        if (sent > 0) { Ambushes++; AiDecisionLog.Note("director", "fog ambush: " + sent + " " + side); }
+        return sent;
+    }
+
     static void Watch(Remiris.Characters.HealthComponent h)
     {
         var key = new HealthComponentRef(h);
@@ -101,5 +137,5 @@ public static class EncounterDirector
         h.OnDamaged += (amt, _) => { if (amt > 0f) _recentDmg += amt; };
     }
 
-    public static string Readout => $"director {Now} tension {Tension:0.00} tickets {TicketDelta:+0.0;-0.0;0} ({Why})";
+    public static string Readout => $"director {Now} tension {Tension:0.00} tickets {TicketDelta:+0.0;-0.0;0} ({Why}){(Whiteout ? " WHITEOUT" : "")}";
 }
