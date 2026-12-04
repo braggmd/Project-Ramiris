@@ -26,11 +26,19 @@ public partial class CoreLoopTest
         ui.QueueFree();
         string slot = P.HandSlotText(Remiris.Field.Hand.Left) + P.HandSlotText(Remiris.Field.Hand.Right);
         bool noEff = !slot.Contains("eff x");
+        // the plaza's layout markers: guard-post pillars and the start disc go, the floor art and other Glow pieces stay
+        var root = new Node3D(); var glow = new Node3D { Name = "Glow" }; root.AddChild(glow); AddChild(root);
+        foreach (var nm in new[] { "GuardPost0Pillar", "GuardPost7Pillar", "ObserverStartDisc", "FestivalExitDisc", "LumenConduit0" })
+            glow.AddChild(new CsgCylinder3D { Name = nm });
+        Remiris.Story.Campaign.HidePlazaMarkers(root);
+        bool markers = !glow.GetNode<Node3D>("GuardPost0Pillar").Visible && !glow.GetNode<Node3D>("GuardPost7Pillar").Visible && !glow.GetNode<Node3D>("ObserverStartDisc").Visible
+                       && glow.GetNode<Node3D>("FestivalExitDisc").Visible && glow.GetNode<Node3D>("LumenConduit0").Visible;
+        root.QueueFree();
         DevFlag.Force(null);
         await Frames(2);
         UI.TitleScreen.DryRun = false; SceneSwitcher.DryRun = false;
-        Check(testOn && noGrounds && noHint && noTag && noEff,
-            "devflag a player's launch hides the dev bits: TEST GROUNDS stays (Oriid), no dev key hint on the title, no draft tag on cards, no efficiency number on the weapon slot (the test scene keeps the flag on)",
-            $"testOn={testOn} grounds={noGrounds} hint={noHint} tag={noTag} eff={noEff} slot='{slot.Replace("\n", " | ")}'", "devflag");
+        Check(testOn && noGrounds && noHint && noTag && noEff && markers,
+            "devflag a player's launch hides the dev bits: TEST GROUNDS stays (Oriid), no dev key hint on the title, no draft tag on cards, no efficiency number on the weapon slot, no guard-post pillars or start disc on the plaza (the test scene keeps the flag on)",
+            $"testOn={testOn} grounds={noGrounds} hint={noHint} tag={noTag} eff={noEff} markers={markers} slot='{slot.Replace("\n", " | ")}'", "devflag");
     }
 }

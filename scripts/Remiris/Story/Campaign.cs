@@ -74,11 +74,23 @@ public partial class Campaign : Node3D
         if (root?.GetNodeOrNull<Node>("Glow") is { } glow)
             foreach (var c in glow.GetChildren())
                 if (c is CsgBox3D g && IsFloorGuide(g.Name)) g.Visible = false;
+        HidePlazaMarkers(root);
         if (Remiris.Art.ProxyArt.On && root?.GetNodeOrNull<Node3D>("Signs") is { } signs)
             foreach (var c in signs.GetChildren()) if (c is Label3D l) l.Visible = false;
         if (root?.GetNodeOrNull<Node3D>("Dummies") is not { } d) return;
         d.Visible = false; d.ProcessMode = ProcessModeEnum.Disabled;
     }
+    /// <summary>v10 clean-up: the plaza's layout markers a player should never see: the glowing cyan guard-post pillars (guards
+    /// stand at the Markers/GuardPost* points, not these) and the white start disc where the player spawns. The batcher
+    /// rebuilds its chunk without a source that is hidden, so this works after the merge too.</summary>
+    public static void HidePlazaMarkers(Node root)
+    {
+        if (root?.GetNodeOrNull<Node>("Glow") is not { } glow) return;
+        foreach (var c in glow.GetChildren())
+            if (c is GeometryInstance3D g && IsLayoutMarker(g.Name)) g.Visible = false;
+    }
+    public static bool IsLayoutMarker(string name) => name.StartsWith("GuardPost") && name.EndsWith("Pillar") || name == "ObserverStartDisc";
+
     /// <summary>The prologue's floor guide strips under the plaza's Glow node (by the names the scene gives them).</summary>
     public static bool IsFloorGuide(string name) =>
         name.StartsWith("Loop") || name.StartsWith("Group") || name.StartsWith("Route") || name.StartsWith("MainPathChevron") || name.StartsWith("DaisTriggerDash");

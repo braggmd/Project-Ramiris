@@ -135,6 +135,7 @@ public partial class PrologueDirector
         // v10 clean-up: the plaza's floating district names (the Signs, still used as positions) stay off in the Festival too
         if (!on && Remiris.Art.ProxyArt.On && GetParent()?.GetNodeOrNull<Node3D>("Signs") is { } signs)
             foreach (var c in signs.GetChildren()) if (c is Label3D l) l.Visible = false;
+        if (!on) Remiris.Story.Campaign.HidePlazaMarkers(GetParent());   // v10 clean-up: no guard-post pillars or start disc in the Festival
         if (GetParent()?.GetNodeOrNull<Node3D>("Dummies") is not { } d) return;
         d.Visible = on; d.ProcessMode = on ? ProcessModeEnum.Inherit : ProcessModeEnum.Disabled;
     }
