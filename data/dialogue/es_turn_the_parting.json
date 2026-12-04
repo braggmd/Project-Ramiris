@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Ending slide, group turn: the_parting.
+  "id": "es_turn_the_parting",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Behind the credits a festival is starting again. Everyone will be whole. Hoarfrost will wait for you there."
+    }
+  ],
+  "need": [
+    "ws.ending.cycle=the_parting"
+  ]
+}

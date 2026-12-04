@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] Ending slide, group comp_saiya: iron.
+  "id": "es_comp_saiya_iron",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Saiya's cart left the Ring the week the lamps went cold. She didn't say goodbye. She sold you nothing."
+    }
+  ],
+  "need": [
+    "companion.saiya.recruited",
+    "ws.ending.cycle=iron_seal"
+  ]
+}

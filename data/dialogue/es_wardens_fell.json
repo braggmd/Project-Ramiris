@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Ending slide, group wardens: fell.
+  "id": "es_wardens_fell",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Every Warden fell where it stood when Cassius died. Not one of them ran."
+    }
+  ],
+  "need": [
+    "warden.ysgar.met|warden.hessa.met|warden.korrund.met"
+  ]
+}

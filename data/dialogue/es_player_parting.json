@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Ending slide, group player: parting.
+  "id": "es_player_parting",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "You kept every power you earned. Someone else paid for the seal. You visit them most evenings."
+    }
+  ],
+  "need": [
+    "ws.ending.cycle=the_parting"
+  ]
+}

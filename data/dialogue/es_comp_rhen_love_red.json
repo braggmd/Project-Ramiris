@@ -1,0 +1,18 @@
+{
+  // [DRAFT - Claude] Ending slide, group comp_rhen: love_red.
+  "id": "es_comp_rhen_love_red",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Rhen stayed when your power went. He taught you to read the weather the slow way, from the ground."
+    }
+  ],
+  "need": [
+    "companion.rhen.recruited",
+    "romance.rhen",
+    "ws.ending.cycle=redemption"
+  ]
+}

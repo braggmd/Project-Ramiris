@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] Ending slide, group wardens: cloth_light.
+  "id": "es_wardens_cloth_light",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Ysgar's cloth is tied on your weapon. It was there in the last light, and it's there now."
+    }
+  ],
+  "need": [
+    "warden.ysgar.worthy",
+    "ws.ending.cycle=ascension|ws.ending.cycle=saiyas_ascension|ws.ending.cycle=the_final_king"
+  ]
+}

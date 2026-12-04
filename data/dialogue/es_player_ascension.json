@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Ending slide, group player: ascension.
+  "id": "es_player_ascension",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "You came down the stair with five powers of the seven and a quieter heart. People who knew you say you're changed. Nobody can say how."
+    }
+  ],
+  "need": [
+    "ws.ending.cycle=ascension"
+  ]
+}

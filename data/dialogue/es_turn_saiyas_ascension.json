@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Ending slide, group turn: saiyas_ascension.
+  "id": "es_turn_saiyas_ascension",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Behind the credits a festival is starting again. A cart will be open early. Aqua will wait for you there."
+    }
+  ],
+  "need": [
+    "ws.ending.cycle=saiyas_ascension"
+  ]
+}

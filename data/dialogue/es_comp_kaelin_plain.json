@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Ending slide, group comp_kaelin: plain.
+  "id": "es_comp_kaelin_plain",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Kaelin keeps the Shards in the groves and comes to the Ring when she wants to hear people."
+    }
+  ],
+  "need": [
+    "companion.kaelin.recruited"
+  ]
+}

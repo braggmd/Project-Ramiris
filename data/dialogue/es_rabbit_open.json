@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Ending slide, group rabbit: open.
+  "id": "es_rabbit_open",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The Warrens' gate stays open. Rabbit Folk sell at the Ring on market days and stare right back at the people staring."
+    }
+  ],
+  "need": [
+    "ws.rf_state=open"
+  ]
+}

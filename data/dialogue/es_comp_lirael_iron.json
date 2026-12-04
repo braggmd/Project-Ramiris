@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] Ending slide, group comp_lirael: iron.
+  "id": "es_comp_lirael_iron",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The healing houses stopped taking city patients. Lirael never said why. She didn't need to."
+    }
+  ],
+  "need": [
+    "companion.lirael.recruited",
+    "ws.ending.cycle=iron_seal"
+  ]
+}

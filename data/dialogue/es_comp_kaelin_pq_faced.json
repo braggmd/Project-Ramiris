@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] Ending slide, group comp_kaelin: pq_faced.
+  "id": "es_comp_kaelin_pq_faced",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Kaelin and the Matron sit together in the grove most evenings. Neither of them lies to the other any more."
+    }
+  ],
+  "need": [
+    "companion.kaelin.recruited",
+    "pq.kaelin.faced"
+  ]
+}

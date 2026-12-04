@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Ending slide, group comp_saiya: plain.
+  "id": "es_comp_saiya_plain",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Saiya's cart opens at dawn and closes when she's bored. Her prices are as unfair as ever."
+    }
+  ],
+  "need": [
+    "companion.saiya.recruited"
+  ]
+}

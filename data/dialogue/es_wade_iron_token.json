@@ -1,0 +1,18 @@
+{
+  // [DRAFT - Claude] Ending slide, group wade: iron_token.
+  "id": "es_wade_iron_token",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "An iron token sits on Katrina's step. She never opens the door to you again."
+    }
+  ],
+  "need": [
+    "ws.wade_branch=good",
+    "ending.sacrificed.companions",
+    "ws.ending.cycle=iron_seal"
+  ]
+}

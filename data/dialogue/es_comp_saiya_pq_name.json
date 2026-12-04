@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] Ending slide, group comp_saiya: pq_name.
+  "id": "es_comp_saiya_pq_name",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Saiya never went back to the tanks. She tells people her name twice now, so they'll remember it properly."
+    }
+  ],
+  "need": [
+    "companion.saiya.recruited",
+    "pq.saiya.name"
+  ]
+}

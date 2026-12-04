@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] Ending slide, group comp_rhen: love.
+  "id": "es_comp_rhen_love",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Whenever weather is coming, Rhen drags you up to the Spine roof to watch. Some nights it's only an excuse."
+    }
+  ],
+  "need": [
+    "companion.rhen.recruited",
+    "romance.rhen"
+  ]
+}

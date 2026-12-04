@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Ending slide, group comp_lirael: plain.
+  "id": "es_comp_lirael_plain",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Lirael runs the healing houses. Nine beds became ninety, and she has never once said she's tired."
+    }
+  ],
+  "need": [
+    "companion.lirael.recruited"
+  ]
+}

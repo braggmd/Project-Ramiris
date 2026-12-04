@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Ending slide, group city: crown.
+  "id": "es_city_crown",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "A crown sits in the Citadel again. The Ring rebuilds its bunks with real roofs, and the crown pays for the slate."
+    }
+  ],
+  "need": [
+    "ws.leader=crown"
+  ]
+}

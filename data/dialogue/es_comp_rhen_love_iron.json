@@ -1,0 +1,18 @@
+{
+  // [DRAFT - Claude] Ending slide, group comp_rhen: love_iron.
+  "id": "es_comp_rhen_love_iron",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Rhen rode out on the first clear morning. His knot is tied on your door handle. Nothing else."
+    }
+  ],
+  "need": [
+    "companion.rhen.recruited",
+    "romance.rhen",
+    "ws.ending.cycle=iron_seal"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  // [DRAFT - Claude] Ending slide, group comp_lirael: vessel.
+  "id": "es_comp_lirael_vessel",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Lirael can't hold the Veil now. The Veil holds itself, thinner. She tends it anyway, by hand."
+    }
+  ],
+  "need": [
+    "companion.lirael.recruited",
+    "ws.seal.vessel=lirael",
+    "ws.ending.cycle=the_watch|ws.ending.cycle=the_parting"
+  ]
+}

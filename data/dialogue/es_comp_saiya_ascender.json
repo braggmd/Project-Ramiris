@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] Ending slide, group comp_saiya: ascender.
+  "id": "es_comp_saiya_ascender",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Saiya went up the stair and did not come down. Her cart stands at the Ring, and anyone may open it. The pin in your pocket is always warm."
+    }
+  ],
+  "need": [
+    "companion.saiya.recruited",
+    "ending.ascender=saiya"
+  ]
+}

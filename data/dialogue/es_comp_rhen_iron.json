@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] Ending slide, group comp_rhen: iron.
+  "id": "es_comp_rhen_iron",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The Clans moved their camps away from the city. Rhen went with them and didn't look back."
+    }
+  ],
+  "need": [
+    "companion.rhen.recruited",
+    "ws.ending.cycle=iron_seal"
+  ]
+}

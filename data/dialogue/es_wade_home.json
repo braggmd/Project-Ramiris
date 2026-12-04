@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Ending slide, group wade: home.
+  "id": "es_wade_home",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Wade went home. Katrina opened the door before he could knock."
+    }
+  ],
+  "need": [
+    "ws.wade_branch=good"
+  ]
+}

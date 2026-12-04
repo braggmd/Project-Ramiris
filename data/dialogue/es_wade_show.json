@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] Ending slide, group wade: show.
+  "id": "es_wade_show",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Wade showed Katrina what he is now, one day at a time. It took a year. She says it was worth the wait."
+    }
+  ],
+  "need": [
+    "ws.wade_branch=good",
+    "pq.wade.show"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] Ending slide, group open: iron_seal. Art: the ending's key frame (iron_seal).
+  "id": "es_open_iron_seal",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The Iron Seal.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "The second moon hangs black, a hole in the stars. The price was other people."
+    }
+  ],
+  "need": [
+    "ws.ending.cycle=iron_seal"
+  ]
+}

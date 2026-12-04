@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] Ending slide, group rabbit: answer.
+  "id": "es_rabbit_answer",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The Rabbit Folk know now what the First King changed in them. It's an answer. It isn't a cure, and they say that's fine."
+    }
+  ],
+  "need": [
+    "ws.ending.cycle=ascension|ws.ending.cycle=saiyas_ascension|ws.ending.cycle=the_final_king",
+    "!rf.blood"
+  ]
+}

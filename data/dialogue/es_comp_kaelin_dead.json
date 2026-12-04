@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] Ending slide, group comp_kaelin: dead.
+  "id": "es_comp_kaelin_dead",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "In the groves they keep a Shard that holds Kaelin's voice. Nobody plays it. Everybody knows where it is."
+    }
+  ],
+  "need": [
+    "companion.kaelin.recruited",
+    "companion.kaelin.dead"
+  ]
+}

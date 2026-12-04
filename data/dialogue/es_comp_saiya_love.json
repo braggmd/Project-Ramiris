@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] Ending slide, group comp_saiya: love.
+  "id": "es_comp_saiya_love",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Saiya still keeps the cart. Most evenings she closes early and comes home, and the pin sits on the table between you."
+    }
+  ],
+  "need": [
+    "companion.saiya.recruited",
+    "romance.saiya"
+  ]
+}

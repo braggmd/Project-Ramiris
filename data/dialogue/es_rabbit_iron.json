@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Ending slide, group rabbit: iron.
+  "id": "es_rabbit_iron",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The Warrens closed their gates for good. The bell at the stair still hangs there. Nobody answers it."
+    }
+  ],
+  "need": [
+    "ws.ending.cycle=iron_seal"
+  ]
+}

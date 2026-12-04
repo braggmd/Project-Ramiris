@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] Ending slide, group open: damnation. Art: the ending's key frame (damnation).
+  "id": "es_open_damnation",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Damnation.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "Half the city's lamps went out to buy the end. They never came back on. Neither did you."
+    }
+  ],
+  "need": [
+    "ws.ending.cycle=damnation"
+  ]
+}

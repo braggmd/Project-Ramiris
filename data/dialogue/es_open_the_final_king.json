@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] Ending slide, group open: the_final_king. Art: the ending's key frame (the_final_king).
+  "id": "es_open_the_final_king",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The Final King.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "Seven lives. Seven endings. This time it ends for good, and the morning is only morning."
+    }
+  ],
+  "need": [
+    "ws.ending.cycle=the_final_king"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] Ending slide, group comp_lirael: love.
+  "id": "es_comp_lirael_love",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Lirael planted something in the Ring the night it was lit. She checks on it every morning, and on you."
+    }
+  ],
+  "need": [
+    "companion.lirael.recruited",
+    "romance.lirael"
+  ]
+}

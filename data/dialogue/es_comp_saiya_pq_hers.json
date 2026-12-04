@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] Ending slide, group comp_saiya: pq_hers.
+  "id": "es_comp_saiya_pq_hers",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Once a year Saiya visits the clerk who hummed. They sit. Neither of them says much. She brings cake."
+    }
+  ],
+  "need": [
+    "companion.saiya.recruited",
+    "pq.saiya.hers"
+  ]
+}

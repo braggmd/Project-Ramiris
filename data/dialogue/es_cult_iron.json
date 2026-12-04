@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Ending slide, group cult: iron.
+  "id": "es_cult_iron",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "You killed Cassius and took his place at the rite. Nobody calls it that out loud."
+    }
+  ],
+  "need": [
+    "ws.ending.cycle=iron_seal"
+  ]
+}

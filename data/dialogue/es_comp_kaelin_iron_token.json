@@ -1,0 +1,18 @@
+{
+  // [DRAFT - Claude] Ending slide, group comp_kaelin: iron_token.
+  "id": "es_comp_kaelin_iron_token",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "An iron token lies in the grove where Kaelin used to listen."
+    }
+  ],
+  "need": [
+    "companion.kaelin.recruited",
+    "ending.sacrificed.companions",
+    "ws.ending.cycle=iron_seal"
+  ]
+}

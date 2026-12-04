@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Ending slide, group rabbit: listener.
+  "id": "es_rabbit_listener",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "A Listener came to the Ring once. She listened to your heart for a long minute, then left without a word."
+    }
+  ],
+  "need": [
+    "ws.ending.cycle=redemption"
+  ]
+}

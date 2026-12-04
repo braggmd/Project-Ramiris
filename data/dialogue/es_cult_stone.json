@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Ending slide, group cult: stone.
+  "id": "es_cult_stone",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The thralls in the regions turned to white stone over three days. Children dare each other to touch them."
+    }
+  ],
+  "need": [
+    "ws.ending.cycle=ascension|ws.ending.cycle=saiyas_ascension|ws.ending.cycle=the_final_king"
+  ]
+}

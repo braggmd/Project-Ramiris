@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Ending slide, group player: saiya.
+  "id": "es_player_saiya",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "You kept all seven powers. Saiya paid for them a long time ago, and never once sent you the bill."
+    }
+  ],
+  "need": [
+    "ws.ending.cycle=saiyas_ascension"
+  ]
+}

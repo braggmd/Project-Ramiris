@@ -1,0 +1,18 @@
+{
+  // [DRAFT - Claude] Ending slide, group comp_saiya: iron_token.
+  "id": "es_comp_saiya_iron_token",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "An iron token sits where Saiya's cart used to stand. The shutters never opened again."
+    }
+  ],
+  "need": [
+    "companion.saiya.recruited",
+    "ending.sacrificed.companions",
+    "ws.ending.cycle=iron_seal"
+  ]
+}

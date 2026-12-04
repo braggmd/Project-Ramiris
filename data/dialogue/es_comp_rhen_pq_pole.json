@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] Ending slide, group comp_rhen: pq_pole.
+  "id": "es_comp_rhen_pq_pole",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The Clans sing the new verse now, about riders who nearly made it home. The Khaness still says it's the dust."
+    }
+  ],
+  "need": [
+    "companion.rhen.recruited",
+    "pq.rhen.pole"
+  ]
+}

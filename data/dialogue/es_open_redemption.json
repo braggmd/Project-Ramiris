@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] Ending slide, group open: redemption. Art: the ending's key frame (redemption).
+  "id": "es_open_redemption",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Redemption.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "You walked into the dark with empty hands and came out with less. The seam is grey. It holds."
+    }
+  ],
+  "need": [
+    "ws.ending.cycle=redemption"
+  ]
+}

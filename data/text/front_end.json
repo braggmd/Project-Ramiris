@@ -20,8 +20,13 @@
   "quit_confirm": "Leave the city for now?",
   "ngplus": {
    "label": "Again ({cycle})",
-   "detail": "The world remembers a little. The foes remember more.",
-   "confirm": "Begin the cycle again? The light starts over. Some of what you did stays."
+   "detail": "Nobody remembers. You do. The foes get a little harder each time.",
+   "confirm": "Wake on the Festival night again? Your soul comes with you. The world starts fresh.",
+   "rebirth_heading": "The same soul. Any body.",
+   "rebirth_new": "Be born in a new body",
+   "rebirth_keep": "Keep this body",
+   "rebirth_detail": "Change everything you wear to meet the world. Everything you are stays.",
+   "final": "The cycle is closed. This life was the last."
   }
  },
  "new_game": {

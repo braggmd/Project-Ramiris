@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Ending slide, group player: final_king.
+  "id": "es_player_final_king",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Seven lives, and this the last. You wake in the morning and nothing starts over."
+    }
+  ],
+  "need": [
+    "ws.ending.cycle=the_final_king"
+  ]
+}

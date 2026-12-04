@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] Ending slide, group comp_lirael: pq_season.
+  "id": "es_comp_lirael_pq_season",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Ash saw the sea. Lirael says it was the best season of both their lives."
+    }
+  ],
+  "need": [
+    "companion.lirael.recruited",
+    "pq.lirael.season"
+  ]
+}

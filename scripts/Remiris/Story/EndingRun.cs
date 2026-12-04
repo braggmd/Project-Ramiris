@@ -101,6 +101,7 @@ public static class EndingRun
             foreach (var c in Companions) s.Add($"ec_evening_{c}_romance");
             s.Add("ec_evening_kaelin_romance_glass");
             s.AddRange(after);
+            s.AddRange(Slides(cycle));
             LastImage();
         }
         void LastImage() { s.Add("mb_rebuild"); s.Add("mb_last_image_ended"); s.Add("mb_last_image_sealed"); }
@@ -124,17 +125,21 @@ public static class EndingRun
                 break;
             case "redemption":
                 s.AddRange(new[] { "a5_black_seam", "cs_end_redemption", "ep_afterlight_late", "ep_crown_council", "ec_crown_redemption" });
+                s.AddRange(Slides(cycle));
                 LastImage();
                 break;
             case "iron_seal":
                 s.AddRange(new[] { "a5_iron_ring", "cs_end_iron", "ep_afterlight_cold", "ep_crown_council", "ep_evening_iron" });
+                s.AddRange(Slides(cycle));
                 LastImage();
                 break;
             case "damnation":
                 s.AddRange(new[] { "a5_tether_line", "cs_end_damnation" });
+                s.AddRange(Slides(cycle));
                 break;
             case "the_unmaking":
                 s.AddRange(new[] { "a5_unmaking", "cs_end_unmaking" });
+                s.AddRange(Slides(cycle));
                 break;
             case "the_final_king":
                 s.AddRange(new[] { "a5_final_king", "a5_echo_ready", "a5_ramiris_" + WorldState.Get(ShapeKey, "default"), "cs_end_final_king" });
@@ -142,6 +147,41 @@ public static class EndingRun
                 break;
         }
         return s;
+    }
+
+    public const string SlidesFile = "res://data/endings/epilogue_slides.json";
+    static Dictionary<string, List<string>> _order;
+    static Dictionary<string, List<string>> _groups;
+
+    /// <summary>The ending slides (story thread, Endings_slides_v1): for each of the ending's slide groups in order, the
+    /// FIRST slide whose file-level need holds now, or nothing for that group. Read once from epilogue_slides.json.</summary>
+    public static List<string> Slides(string cycle)
+    {
+        var s = new List<string>();
+        if (_order == null) LoadSlides();
+        if (_order == null || !_order.TryGetValue(cycle ?? "", out var groups)) return s;
+        foreach (var g in groups)
+            if (_groups.TryGetValue(g, out var ids) && ids.FirstOrDefault(Dialogue.Playable) is { } id) s.Add(id);
+        return s;
+    }
+
+    static void LoadSlides()
+    {
+        _order = new(); _groups = new();
+        if (!Godot.FileAccess.FileExists(SlidesFile)) return;
+        var v = Godot.Json.ParseString(Godot.FileAccess.GetFileAsString(SlidesFile));
+        if (v.VariantType != Godot.Variant.Type.Dictionary) return;
+        var d = v.AsGodotDictionary();
+        static Dictionary<string, List<string>> Lists(Godot.Variant x)
+        {
+            var r = new Dictionary<string, List<string>>();
+            if (x.VariantType != Godot.Variant.Type.Dictionary) return r;
+            foreach (var kv in x.AsGodotDictionary())
+                r[kv.Key.AsString()] = kv.Value.AsGodotArray().Select(a => a.AsString()).ToList();
+            return r;
+        }
+        if (d.ContainsKey("order")) _order = Lists(d["order"]);
+        if (d.ContainsKey("groups")) _groups = Lists(d["groups"]);
     }
 
     /// <summary>Credits roll after every ending but the Unmaking, which goes straight to the next wake.</summary>

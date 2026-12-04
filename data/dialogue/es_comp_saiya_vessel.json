@@ -1,0 +1,18 @@
+{
+  // [DRAFT - Claude] Ending slide, group comp_saiya: vessel.
+  "id": "es_comp_saiya_vessel",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Saiya kept her cart and lost what made her quick. She sells slower now. She says the customers like it."
+    }
+  ],
+  "need": [
+    "companion.saiya.recruited",
+    "ws.seal.vessel=saiya",
+    "ws.ending.cycle=the_watch|ws.ending.cycle=the_parting"
+  ]
+}

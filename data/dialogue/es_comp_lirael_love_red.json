@@ -1,0 +1,18 @@
+{
+  // [DRAFT - Claude] Ending slide, group comp_lirael: love_red.
+  "id": "es_comp_lirael_love_red",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Lirael stayed when your power went. Growing things is slow anyway, she says. You learn to like slow."
+    }
+  ],
+  "need": [
+    "companion.lirael.recruited",
+    "romance.lirael",
+    "ws.ending.cycle=redemption"
+  ]
+}

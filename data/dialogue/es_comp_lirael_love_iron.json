@@ -1,0 +1,18 @@
+{
+  // [DRAFT - Claude] Ending slide, group comp_lirael: love_iron.
+  "id": "es_comp_lirael_love_iron",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Lirael waited a season. Then she went home to the canopy and closed the healing house door behind her."
+    }
+  ],
+  "need": [
+    "companion.lirael.recruited",
+    "romance.lirael",
+    "ws.ending.cycle=iron_seal"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Ending slide, group comp_rhen: plain.
+  "id": "es_comp_rhen_plain",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Rhen rides the Reach with the Clans again, and turns up at your door whenever the weather looks interesting."
+    }
+  ],
+  "need": [
+    "companion.rhen.recruited"
+  ]
+}

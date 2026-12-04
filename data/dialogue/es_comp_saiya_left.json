@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] Ending slide, group comp_saiya: left.
+  "id": "es_comp_saiya_left",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Years later someone sees Saiya selling on a road far from the city. She is alone and older. She doesn't ask after you."
+    }
+  ],
+  "need": [
+    "companion.saiya.recruited",
+    "companion.saiya.left"
+  ]
+}

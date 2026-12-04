@@ -1,0 +1,18 @@
+{
+  // [DRAFT - Claude] Ending slide, group comp_saiya: love_red.
+  "id": "es_comp_saiya_love_red",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Saiya stayed when your power went. She says she never liked you for it anyway."
+    }
+  ],
+  "need": [
+    "companion.saiya.recruited",
+    "romance.saiya",
+    "ws.ending.cycle=redemption"
+  ]
+}

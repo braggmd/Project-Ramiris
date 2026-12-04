@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Ending slide, group player: iron.
+  "id": "es_player_iron",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "You rule what's left through the Veiled Flame. Guards salute you. Crowds go quiet when you pass."
+    }
+  ],
+  "need": [
+    "ws.ending.cycle=iron_seal"
+  ]
+}

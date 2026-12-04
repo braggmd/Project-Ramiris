@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] Ending slide, group wardens: cloth_iron.
+  "id": "es_wardens_cloth_iron",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Ysgar's cloth hangs over your door. Nobody else touches it."
+    }
+  ],
+  "need": [
+    "warden.ysgar.worthy",
+    "ws.ending.cycle=iron_seal"
+  ]
+}

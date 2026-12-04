@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] Ending slide, group comp_lirael: dead.
+  "id": "es_comp_lirael_dead",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Something Lirael planted in the Ring flowers every spring. Nobody waters it. Nobody needs to."
+    }
+  ],
+  "need": [
+    "companion.lirael.recruited",
+    "companion.lirael.dead"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] Ending slide, group comp_saiya: pq_guard.
+  "id": "es_comp_saiya_pq_guard",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The Guard closed the tank rooms on a kind man's word. Saiya sold cake outside the court that whole day."
+    }
+  ],
+  "need": [
+    "companion.saiya.recruited",
+    "pq.saiya.guard"
+  ]
+}

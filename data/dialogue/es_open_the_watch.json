@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] Ending slide, group open: the_watch. Art: the ending's key frame (the_watch).
+  "id": "es_open_the_watch",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The Watch.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "The second moon came back with a fine white seam, closed. Someone has to keep it closed. Someone does."
+    }
+  ],
+  "need": [
+    "ws.ending.cycle=the_watch"
+  ]
+}

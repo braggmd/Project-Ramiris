@@ -1,0 +1,235 @@
+{
+ "draft": true,
+ "about": "Ending slides [DRAFT - Claude story thread 2026-12-04]. For each ending (ws.ending.cycle), the slide groups in order. A group shows its FIRST playable file (file-level need) and nothing if none is playable. Slides play after the Epilogue scenes and before the last image; for Damnation and the Unmaking, after the ending cutscene.",
+ "order": {
+  "ascension": [
+   "open",
+   "city",
+   "rabbit",
+   "cult",
+   "wardens",
+   "comp_saiya",
+   "comp_rhen",
+   "comp_kaelin",
+   "comp_lirael",
+   "wade",
+   "player",
+   "turn"
+  ],
+  "saiyas_ascension": [
+   "open",
+   "city",
+   "rabbit",
+   "cult",
+   "wardens",
+   "comp_saiya",
+   "comp_rhen",
+   "comp_kaelin",
+   "comp_lirael",
+   "wade",
+   "player",
+   "turn"
+  ],
+  "the_watch": [
+   "open",
+   "city",
+   "rabbit",
+   "cult",
+   "wardens",
+   "comp_saiya",
+   "comp_rhen",
+   "comp_kaelin",
+   "comp_lirael",
+   "wade",
+   "player",
+   "turn"
+  ],
+  "the_parting": [
+   "open",
+   "city",
+   "rabbit",
+   "cult",
+   "wardens",
+   "comp_saiya",
+   "comp_rhen",
+   "comp_kaelin",
+   "comp_lirael",
+   "wade",
+   "player",
+   "turn"
+  ],
+  "redemption": [
+   "open",
+   "city",
+   "rabbit",
+   "cult",
+   "wardens",
+   "comp_saiya",
+   "comp_rhen",
+   "comp_kaelin",
+   "comp_lirael",
+   "wade",
+   "player",
+   "turn"
+  ],
+  "iron_seal": [
+   "open",
+   "city",
+   "rabbit",
+   "cult",
+   "wardens",
+   "comp_saiya",
+   "comp_rhen",
+   "comp_kaelin",
+   "comp_lirael",
+   "wade",
+   "player",
+   "turn"
+  ],
+  "damnation": [
+   "open",
+   "turn"
+  ],
+  "the_unmaking": [
+   "open",
+   "turn"
+  ],
+  "the_final_king": [
+   "open",
+   "city",
+   "rabbit",
+   "cult",
+   "wardens",
+   "comp_saiya",
+   "comp_rhen",
+   "comp_kaelin",
+   "comp_lirael",
+   "wade",
+   "player",
+   "turn"
+  ]
+ },
+ "groups": {
+  "open": [
+   "es_open_ascension",
+   "es_open_saiyas_ascension",
+   "es_open_the_watch",
+   "es_open_the_parting",
+   "es_open_redemption",
+   "es_open_iron_seal",
+   "es_open_damnation",
+   "es_open_the_unmaking",
+   "es_open_the_final_king"
+  ],
+  "city": [
+   "es_city_temp",
+   "es_city_iron",
+   "es_city_redemption",
+   "es_city_crown",
+   "es_city_council",
+   "es_city_lit"
+  ],
+  "rabbit": [
+   "es_rabbit_iron",
+   "es_rabbit_answer",
+   "es_rabbit_listener",
+   "es_rabbit_open"
+  ],
+  "cult": [
+   "es_cult_iron",
+   "es_cult_stone",
+   "es_cult_hoods"
+  ],
+  "wardens": [
+   "es_wardens_cloth_light",
+   "es_wardens_cloth_iron",
+   "es_wardens_cloth_red",
+   "es_wardens_burned",
+   "es_wardens_fell"
+  ],
+  "comp_saiya": [
+   "es_comp_saiya_dead",
+   "es_comp_saiya_iron_token",
+   "es_comp_saiya_ascender",
+   "es_comp_saiya_vessel",
+   "es_comp_saiya_left",
+   "es_comp_saiya_love_iron",
+   "es_comp_saiya_love_red",
+   "es_comp_saiya_love",
+   "es_comp_saiya_iron",
+   "es_comp_saiya_pq_name",
+   "es_comp_saiya_pq_guard",
+   "es_comp_saiya_pq_hers",
+   "es_comp_saiya_plain"
+  ],
+  "comp_rhen": [
+   "es_comp_rhen_dead",
+   "es_comp_rhen_iron_token",
+   "es_comp_rhen_vessel",
+   "es_comp_rhen_left",
+   "es_comp_rhen_love_iron",
+   "es_comp_rhen_love_red",
+   "es_comp_rhen_love",
+   "es_comp_rhen_iron",
+   "es_comp_rhen_pq_pole",
+   "es_comp_rhen_pq_leave",
+   "es_comp_rhen_plain"
+  ],
+  "comp_kaelin": [
+   "es_comp_kaelin_dead",
+   "es_comp_kaelin_iron_token",
+   "es_comp_kaelin_vessel",
+   "es_comp_kaelin_left",
+   "es_comp_kaelin_love_iron",
+   "es_comp_kaelin_love_red",
+   "es_comp_kaelin_love",
+   "es_comp_kaelin_iron",
+   "es_comp_kaelin_pq_faced",
+   "es_comp_kaelin_pq_kept",
+   "es_comp_kaelin_plain"
+  ],
+  "comp_lirael": [
+   "es_comp_lirael_dead",
+   "es_comp_lirael_iron_token",
+   "es_comp_lirael_vessel",
+   "es_comp_lirael_left",
+   "es_comp_lirael_love_iron",
+   "es_comp_lirael_love_red",
+   "es_comp_lirael_love",
+   "es_comp_lirael_iron",
+   "es_comp_lirael_pq_season",
+   "es_comp_lirael_pq_asked",
+   "es_comp_lirael_plain"
+  ],
+  "wade": [
+   "es_wade_bad",
+   "es_wade_ugly",
+   "es_wade_dead",
+   "es_wade_iron_token",
+   "es_wade_iron",
+   "es_wade_stair",
+   "es_wade_show",
+   "es_wade_home"
+  ],
+  "player": [
+   "es_player_final_king",
+   "es_player_ascension",
+   "es_player_saiya",
+   "es_player_watch",
+   "es_player_parting",
+   "es_player_redemption",
+   "es_player_iron"
+  ],
+  "turn": [
+   "es_turn_ascension",
+   "es_turn_saiyas_ascension",
+   "es_turn_the_watch",
+   "es_turn_the_parting",
+   "es_turn_redemption",
+   "es_turn_iron_seal",
+   "es_turn_damnation",
+   "es_turn_the_unmaking",
+   "es_turn_the_final_king"
+  ]
+ }
+}

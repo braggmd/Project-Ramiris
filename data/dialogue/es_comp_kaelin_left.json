@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] Ending slide, group comp_kaelin: left.
+  "id": "es_comp_kaelin_left",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Kaelin went deep into the groves. Travellers hear singing there sometimes. It might be her."
+    }
+  ],
+  "need": [
+    "companion.kaelin.recruited",
+    "companion.kaelin.left"
+  ]
+}

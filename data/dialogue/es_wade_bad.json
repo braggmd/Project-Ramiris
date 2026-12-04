@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Ending slide, group wade: bad.
+  "id": "es_wade_bad",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Katrina buried Wade with his helm off. Whatever he was at the end, she wanted his face remembered."
+    }
+  ],
+  "need": [
+    "ws.wade_branch=bad"
+  ]
+}

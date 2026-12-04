@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Ending slide, group turn: redemption.
+  "id": "es_turn_redemption",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Behind the credits a festival is starting again. The slate is clean in a way it never was. Draw will wait for you there."
+    }
+  ],
+  "need": [
+    "ws.ending.cycle=redemption"
+  ]
+}

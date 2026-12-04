@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] Ending slide, group wade: iron.
+  "id": "es_wade_iron",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Wade went home to Katrina and stopped coming to your door. Once he saluted you in the street. Only once."
+    }
+  ],
+  "need": [
+    "ws.wade_branch=good",
+    "ws.ending.cycle=iron_seal"
+  ]
+}

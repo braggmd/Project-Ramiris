@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] Ending slide, group wade: stair.
+  "id": "es_wade_stair",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Wade sleeps on the right side of the bed again. Katrina tells the neighbours about the child on the stair until they beg her to stop."
+    }
+  ],
+  "need": [
+    "ws.wade_branch=good",
+    "pq.wade.stair"
+  ]
+}

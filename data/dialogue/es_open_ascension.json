@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] Ending slide, group open: ascension. Art: the ending's key frame (ascension).
+  "id": "es_open_ascension",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Ascension.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "The second moon went clear, then faded. Over the Reach a pale tear crosses the sky, a little fainter every week."
+    }
+  ],
+  "need": [
+    "ws.ending.cycle=ascension"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] Ending slide, group comp_rhen: dead.
+  "id": "es_comp_rhen_dead",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The Clans sing Rhen's name now, in the verse for riders who nearly came home. The Khaness sings it herself."
+    }
+  ],
+  "need": [
+    "companion.rhen.recruited",
+    "companion.rhen.dead"
+  ]
+}

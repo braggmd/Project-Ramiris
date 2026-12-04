@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Ending slide, group city: lit.
+  "id": "es_city_lit",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Every district is lit. There is a festival every evening for a week, and then, at last, an ordinary morning."
+    }
+  ]
+}

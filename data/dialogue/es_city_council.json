@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Ending slide, group city: council.
+  "id": "es_city_council",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The Council Hall argues every day until dark. The Ring rebuilds its bunks with real roofs while they argue."
+    }
+  ],
+  "need": [
+    "ws.leader=council"
+  ]
+}

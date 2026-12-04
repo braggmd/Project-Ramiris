@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] Ending slide, group open: saiyas_ascension. Art: the ending's key frame (saiyas_ascension).
+  "id": "es_open_saiyas_ascension",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Saiya's Ascension.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "She climbed with the First King's light. The second moon came apart behind her and never came back."
+    }
+  ],
+  "need": [
+    "ws.ending.cycle=saiyas_ascension"
+  ]
+}

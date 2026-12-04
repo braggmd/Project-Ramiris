@@ -1,0 +1,18 @@
+{
+  // [DRAFT - Claude] Ending slide, group comp_kaelin: love_red.
+  "id": "es_comp_kaelin_love_red",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Kaelin stayed when your power went. She says the quiet suits you both."
+    }
+  ],
+  "need": [
+    "companion.kaelin.recruited",
+    "romance.kaelin",
+    "ws.ending.cycle=redemption"
+  ]
+}

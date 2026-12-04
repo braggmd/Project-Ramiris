@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Ending slide, group city: temp.
+  "id": "es_city_temp",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Priests still walk somewhere in the city. Each day one more Ring lamp goes out, until every one of them is found."
+    }
+  ],
+  "need": [
+    "ws.ending=temp"
+  ]
+}

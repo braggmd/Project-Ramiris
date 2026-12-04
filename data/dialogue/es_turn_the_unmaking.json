@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Ending slide, group turn: the_unmaking.
+  "id": "es_turn_the_unmaking",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "It stopped playing. It will start again. This time you know a little more about the rules."
+    }
+  ],
+  "need": [
+    "ws.ending.cycle=the_unmaking"
+  ]
+}

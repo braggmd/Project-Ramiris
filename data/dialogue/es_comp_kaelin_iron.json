@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] Ending slide, group comp_kaelin: iron.
+  "id": "es_comp_kaelin_iron",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Kaelin stopped coming to the city. The groves keep their Shards to themselves now."
+    }
+  ],
+  "need": [
+    "companion.kaelin.recruited",
+    "ws.ending.cycle=iron_seal"
+  ]
+}

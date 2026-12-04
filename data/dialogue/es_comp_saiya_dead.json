@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] Ending slide, group comp_saiya: dead.
+  "id": "es_comp_saiya_dead",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Saiya's cart stands at the Ring with its shutters down. Someone leaves a cake on the step every week. Nobody admits to it."
+    }
+  ],
+  "need": [
+    "companion.saiya.recruited",
+    "companion.saiya.dead"
+  ]
+}

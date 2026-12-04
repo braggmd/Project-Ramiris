@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] Ending slide, group comp_rhen: pq_leave.
+  "id": "es_comp_rhen_pq_leave",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Once a year Rhen rides to the Hem and ties a new knot beside the nine old ones."
+    }
+  ],
+  "need": [
+    "companion.rhen.recruited",
+    "pq.rhen.leave"
+  ]
+}

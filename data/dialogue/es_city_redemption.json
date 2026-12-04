@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Ending slide, group city: redemption.
+  "id": "es_city_redemption",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The lamps come back slowly, one district at a time. People light them by hand and argue about whose turn it is."
+    }
+  ],
+  "need": [
+    "ws.ending.cycle=redemption"
+  ]
+}

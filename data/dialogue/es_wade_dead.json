@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Ending slide, group wade: dead.
+  "id": "es_wade_dead",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Katrina keeps Wade's helm by the bed, on the left side. She has learned to sleep there again."
+    }
+  ],
+  "need": [
+    "companion.wade.dead"
+  ]
+}

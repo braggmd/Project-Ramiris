@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Ending slide, group wade: ugly.
+  "id": "es_wade_ugly",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Wade walked away before the end. On a far road a man in black plate still keeps travellers safe. Nobody learns his name."
+    }
+  ],
+  "need": [
+    "ws.wade_branch=ugly"
+  ]
+}

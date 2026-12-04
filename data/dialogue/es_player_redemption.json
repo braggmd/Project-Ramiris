@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Ending slide, group player: redemption.
+  "id": "es_player_redemption",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Your power burned out, and the rot went with it. The Records still remember what you did. So do you."
+    }
+  ],
+  "need": [
+    "ws.ending.cycle=redemption"
+  ]
+}

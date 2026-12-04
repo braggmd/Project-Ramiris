@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] Ending slide, group comp_rhen: left.
+  "id": "es_comp_rhen_left",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Rhen rode out past the Reach and didn't come back. The Clans say he went looking for the storms."
+    }
+  ],
+  "need": [
+    "companion.rhen.recruited",
+    "companion.rhen.left"
+  ]
+}

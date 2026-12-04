@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] Ending slide, group comp_kaelin: pq_kept.
+  "id": "es_comp_kaelin_pq_kept",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Kaelin keeps her mother's last day to herself. Once a year she plays it alone, and comes home lighter."
+    }
+  ],
+  "need": [
+    "companion.kaelin.recruited",
+    "pq.kaelin.kept"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Ending slide, group player: watch.
+  "id": "es_player_watch",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Your power burned out keeping the seal. You carry a lamp now, like everyone else. It's enough."
+    }
+  ],
+  "need": [
+    "ws.ending.cycle=the_watch"
+  ]
+}

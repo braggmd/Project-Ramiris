@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] Ending slide, group open: the_parting. Art: the ending's key frame (the_parting).
+  "id": "es_open_the_parting",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The Parting.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "The seam held. Someone you love chose to hold it, and paid with the thing that made them strange."
+    }
+  ],
+  "need": [
+    "ws.ending.cycle=the_parting"
+  ]
+}

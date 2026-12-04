@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Ending slide, group city: iron.
+  "id": "es_city_iron",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The lamps burn in every district. They burn cold. The streets are very clean. Nobody stays out after dark."
+    }
+  ],
+  "need": [
+    "ws.ending.cycle=iron_seal"
+  ]
+}

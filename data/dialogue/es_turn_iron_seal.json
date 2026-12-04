@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Ending slide, group turn: iron_seal.
+  "id": "es_turn_iron_seal",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Behind the credits a festival is starting again. Nobody will know what you did. You will. Thrum will wait for you there."
+    }
+  ],
+  "need": [
+    "ws.ending.cycle=iron_seal"
+  ]
+}

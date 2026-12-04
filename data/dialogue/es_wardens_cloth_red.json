@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] Ending slide, group wardens: cloth_red.
+  "id": "es_wardens_cloth_red",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "You tied Ysgar's cloth to a post over the plaza. Children ask what it's for. You tell them about a wolf."
+    }
+  ],
+  "need": [
+    "warden.ysgar.worthy",
+    "ws.ending.cycle=redemption"
+  ]
+}

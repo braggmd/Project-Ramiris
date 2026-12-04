@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Ending slide, group turn: the_final_king.
+  "id": "es_turn_the_final_king",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "No festival waits behind this one. Tomorrow is only tomorrow."
+    }
+  ],
+  "need": [
+    "ws.ending.cycle=the_final_king"
+  ]
+}

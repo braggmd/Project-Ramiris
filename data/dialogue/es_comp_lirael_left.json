@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] Ending slide, group comp_lirael: left.
+  "id": "es_comp_lirael_left",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Lirael went home to the canopy and stayed. The healing houses send for her. She sends seeds."
+    }
+  ],
+  "need": [
+    "companion.lirael.recruited",
+    "companion.lirael.left"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  // [DRAFT - Claude] Ending slide, group comp_rhen: vessel.
+  "id": "es_comp_rhen_vessel",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Rhen can't ride the storms now. He rides fair weather and calls it a holiday. He notices more."
+    }
+  ],
+  "need": [
+    "companion.rhen.recruited",
+    "ws.seal.vessel=rhen",
+    "ws.ending.cycle=the_watch|ws.ending.cycle=the_parting"
+  ]
+}

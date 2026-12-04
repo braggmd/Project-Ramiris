@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] Ending slide, group comp_kaelin: love.
+  "id": "es_comp_kaelin_love",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Some nights Kaelin plays you her memories. Lately they're new ones, and most of them have you in."
+    }
+  ],
+  "need": [
+    "companion.kaelin.recruited",
+    "romance.kaelin"
+  ]
+}

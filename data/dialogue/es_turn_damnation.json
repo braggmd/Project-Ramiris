@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Ending slide, group turn: damnation.
+  "id": "es_turn_damnation",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The save is over. Somewhere a festival is starting without you. Pyre will wait there, if you begin again."
+    }
+  ],
+  "need": [
+    "ws.ending.cycle=damnation"
+  ]
+}
