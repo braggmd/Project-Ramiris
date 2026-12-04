@@ -119,11 +119,23 @@ public static class TalkSpots
         return n;
     }
 
+    /// <summary>act4.districts_dark: the Act 4 return talks (nine qd_*_act4/_turn) and the world codex's Act 4 pages read it,
+    /// and nothing set it. Act 4 is when the districts go dark, so it is set once the story reaches Act 4.</summary>
+    public const string DarkFlag = "act4.districts_dark";
+    public static bool SyncAct()
+    {
+        if (StoryFlags.Has(DarkFlag) || Bounties.Act < 4) return false;
+        StoryFlags.Set(DarkFlag);
+        return true;
+    }
+
     public static void Install()
     {
         if (_installed) return;
         _installed = true;
         Dialogue.Ended += id => RoadEnded(id);
+        QuestCampaign.QuestChanged += _ => SyncAct();
+        SaveV2.FlagsLoaded += () => SyncAct();
     }
 
     // ---------------------------------------------------------------- checks

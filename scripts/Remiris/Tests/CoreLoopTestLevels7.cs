@@ -920,6 +920,11 @@ public partial class CoreLoopTest
         StoryFlags.Set("roadmeet.rd_reach_lame_mare.0");
         int ch = TalkSpots.RoadEnded("rd_reach_lame_mare");
         road &= ch == 0 && !StoryFlags.Has("roadmeet.rd_reach_lame_mare.0") && StoryFlags.Has("roadmeet.rd_reach_lame_mare.met") && TalkSpots.RoadEnded("a1_awaken") == -1;
+        // Act 4's return talks can open: the districts go dark when the story reaches Act 4
+        string qa0 = QuestLog.Act; StoryFlags.Clear(TalkSpots.DarkFlag);
+        QuestLog.Act = "3"; bool dark3 = TalkSpots.SyncAct();
+        QuestLog.Act = "4"; bool dark4 = TalkSpots.SyncAct() && StoryFlags.Has(TalkSpots.DarkFlag);
+        road &= !dark3 && dark4; QuestLog.Act = qa0;
         TalkSpots.Hour = hour0; StoryFlags.Load(flags0);
         Check(errs.Count == 0 && data && ready && placed && shown && hidden && played && works && walkOff && road,
             "v10 silent content: 73 quest talks on 31 speakers that show while a talk is ready and play on walking up; the works clerk and petitioners stand in the city; 27 road meetings play as talks and their choices count",
