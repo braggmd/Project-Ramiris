@@ -603,9 +603,13 @@ public partial class TestRoom : Node3D
         return body;
     }
 
+    /// <summary>The room's measuring labels ("CENTER 0.2 m" and the like). Dev aids: the clip recorders turn them off
+    /// (playtest 12/04 r3) unless run with --marks.</summary>
+    public static bool ShowMarks = true;
     static void Mark(Node parent, string text, Vector3 at) =>
         parent.AddChild(new Label3D
         {
+            Visible = ShowMarks,
             Text = text,
             FontSize = 48,
             OutlineSize = 8,
