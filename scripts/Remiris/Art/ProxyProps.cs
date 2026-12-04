@@ -51,13 +51,15 @@ public static class ProxyProps
 
     static readonly string[] Alt = { "smoke", "ash", "charred", "collapsed", "burnt", "crack", "spill", "heat", "arc", "rings", "glow", "sigil", "stair", "lit", "dark",
         // boss arenas (art 12/04): alternate phase states
-        "overturned", "found", "lifted", "torn", "broken", "loosed", "cleansed", "smashed", "run", "surge", "dim", "floodline", "rising", "open", "rubble" };
+        "overturned", "found", "lifted", "torn", "broken", "loosed", "cleansed", "smashed", "run", "surge", "dim", "floodline", "rising", "open", "rubble",
+        // story's arena props (12/04)
+        "swung", "kicked", "drain", "flood", "pulled", "cut", "grey" };
 
     /// <summary>Boss id -> assembled arena piece (pieces/AR_*.glb, about 32 x 32 m, boss at the centre, the way in at -Z).</summary>
     public static readonly Dictionary<string, string> Arenas = new()
     {
         ["hunt_almoner"] = "AR_almoner_arena", ["hunt_shepherd"] = "AR_shepherd_arena", ["hunt_mender"] = "AR_mender_arena",
-        ["hunt_reader"] = "AR_reader_arena", ["hunt_chandler"] = "AR_chandler_arena", ["archon_cassius"] = "AR_cassius_landing",
+        ["hunt_reader"] = "AR_reader_arena", ["hunt_chandler"] = "AR_chandler_arena", ["archon_cassius"] = "AR_cassius_landing", ["archon_cassius_overtime"] = "AR_cassius_overtime",
     };
 
     /// <summary>Places a boss's assembled arena under <paramref name="parent"/> at its start state (every alternate-state node
@@ -179,8 +181,8 @@ public static class ProxyProps
             case "glowing": Show("glow", true); break;
             case "cracked" or "dropped": Show("crack", true); break;
             case "built": Show("heap", false); Show("stair", true); break;
-            case "open": Show("leaf", false); break;
-            case "shut" or "idle": Show("leaf", true); Show("heap", true); Show("set", true); Show("figure", true); Show("coil", true); Show("chain", true); Show("bar", true); break;
+            case "open" or "opening": Show("leaf", false); Show("swung", true); if (s == "opening") Show("glow", true); break;
+            case "shut" or "idle": Show("leaf", true); Show("heap", true); Show("set", true); Show("figure", true); Show("coil", true); Show("chain", true); Show("bar", true); foreach (var m in new[] { "stand", "lever", "line", "sludge", "stack" }) Show(m, true); break;
             // boss arenas (art 12/04)
             case "found": Show("found", true); Show("book", false); break;
             case "freed": Show("figure", false); Show("coil", false); break;
@@ -205,6 +207,13 @@ public static class ProxyProps
             case "broken": foreach (var m in new[] { "pillar", "pot", "awning", "bale", "tower", "row", "rack", "lamp", "set" }) Show(m, false); Show("rubble", true); Show("broken", true); break;
             case "dark": if (!dawnLit) { Show("lamp", false); Show("flame", false); Show("hum", false); } break;
             case "ink-run" or "ink_run": Show("run", true); break;
+            // story's props (12/04)
+            case "draining": Show("sludge", false); Show("drain", true); break;
+            case "flooding": Show("flood", true); break;
+            case "kicked": Show("stand", false); Show("clause", false); Show("kicked", true); break;
+            case "pulled": Show("lever", false); Show("pulled", true); break;
+            case "cut": Show("line", false); Show("cut", true); break;
+            case "greying": Show("grey", true); break;
         }
         return true;
     }

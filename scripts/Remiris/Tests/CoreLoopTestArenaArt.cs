@@ -56,6 +56,24 @@ public partial class CoreLoopTest
         }
         else ws = $"names={swap}";
         Check(swap, "arenaart combat's named stand-in boxes (Pillar, ShieldRow, Mains...) swap to arena pieces and keep their Breakable", ws, tag);
+        // story's props (12/04): the beats' exits and last images
+        bool story = true; string ss = "no proxy set";
+        if (ProxyArt.On && ProxyArt.Has("pieces/AR_rdr_written_door.glb"))
+        {
+            var r2 = new Node3D(); _main.AddChild(r2);
+            Node3D Put(string id) { var x = ProxyArt.Make($"pieces/{id}.glb"); r2.AddChild(x); ProxyProps.Rest(x); return x; }
+            bool Vis(Node3D x, string n) => x.FindChild(n, true, false) is Node3D d && d.Visible;
+            var door = Put("AR_rdr_written_door"); ProxyProps.SetState(door, "opening"); bool opened = Vis(door, "swung") && Vis(door, "glow") && !Vis(door, "leaf");
+            var lec = Put("AR_rdr_lectern"); ProxyProps.SetState(lec, "kicked"); bool kicked = Vis(lec, "kicked") && !Vis(lec, "stand");
+            var sw = Put("AR_chd_mains_switch"); ProxyProps.SetState(sw, "pulled"); bool pulled = Vis(sw, "pulled") && !Vis(sw, "lever");
+            var vat = Put("AR_mnd_vat"); ProxyProps.SetState(vat, "draining"); bool drain = Vis(vat, "drain") && !Vis(vat, "sludge");
+            var yard = Put("AR_cas_overtime_yard"); bool restGrey = !Vis(yard, "grey"); ProxyProps.SetState(yard, "greying"); bool grey = restGrey && Vis(yard, "grey");
+            ProxyProps.SetState(sw, "idle"); bool back = Vis(sw, "lever") && !Vis(sw, "pulled");
+            story = opened && kicked && pulled && drain && grey && back && ProxyProps.Arenas.ContainsKey("archon_cassius_overtime");
+            ss = $"doorOpens={opened} lecternKicked={kicked} mainsPulled={pulled} tankDrains={drain} yardGreys={grey} switchBack={back}";
+            r2.QueueFree(); await Frames(1);
+        }
+        Check(story, "arenaart the story beats' props: the written door opens, the lectern is kicked over, the mains are pulled, a tank drains, the Overtime yard greys", ss, tag);
         Check(built, "arenaart each arena builds at rest, every alternate phase state hidden (when the proxy set is unpacked)", bs, tag);
         Check(phases, "arenaart arena pieces show the fight's phases: a hostage freed, the seal door pulling, the almoner's brazier lit, the mains surging (when unpacked)", ps, tag);
     }
