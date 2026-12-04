@@ -106,6 +106,7 @@ public partial class CoreLoopTest
         }
         finally
         {
+            P.DebugIFrames(0f);   // r10: no i-frames left on the player for later checks
             P.CombatOverride = null;
             foreach (var n in made) if (IsInstanceValid(n)) n.QueueFree();
             StealthWorld.Reset();

@@ -72,6 +72,7 @@ public partial class CoreLoopTest
         }
         finally
         {
+            P.DebugIFrames(0f);   // r10: no i-frames left on the player for later checks
             FrameCost.On = onWas;
             foreach (var e in made) if (IsInstanceValid(e)) e.QueueFree();
             floor.QueueFree();
@@ -123,6 +124,7 @@ public partial class CoreLoopTest
         }
         finally
         {
+            P.DebugIFrames(0f);   // r10: no i-frames left on the player for later checks
             foreach (var n in made) if (IsInstanceValid(n)) n.QueueFree();
             await Frames(3);
         }
@@ -171,6 +173,7 @@ public partial class CoreLoopTest
         }
         finally
         {
+            P.DebugIFrames(0f);   // r10: no i-frames left on the player for later checks
             foreach (var n in made) if (IsInstanceValid(n)) n.QueueFree();
             await Frames(3);
         }
