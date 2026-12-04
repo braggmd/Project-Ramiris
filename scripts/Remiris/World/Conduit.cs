@@ -76,7 +76,7 @@ public partial class Conduit : StaticBody3D
         Remiris.Audio.AudioHooks.Play("conduit_ring", center);
         PolarityFx.Ring(GetTree().CurrentScene ?? GetParent(), center, PolarityVisuals.ConduitRinging, LiveTuning.ConduitRingRadius, 0.7f)
             .RotationDegrees = new Vector3(90, 0, 0);
-        var q = new PhysicsShapeQueryParameters3D
+        using var q = new PhysicsShapeQueryParameters3D
         {
             Shape = new SphereShape3D { Radius = LiveTuning.ConduitRingRadius },
             Transform = new Transform3D(Basis.Identity, center),

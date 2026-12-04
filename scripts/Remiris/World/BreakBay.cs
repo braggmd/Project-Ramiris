@@ -176,7 +176,7 @@ public static class BreakDebris
         foreach (var local in samples)
         {
             var origin = b.GlobalPosition + basis * new Vector3(local.X, 0.05f, local.Z);
-            var q = PhysicsRayQueryParameters3D.Create(origin, origin + Vector3.Down * (halfY + Constants.BreakSettleGap));
+            using var q = PhysicsRayQueryParameters3D.Create(origin, origin + Vector3.Down * (halfY + Constants.BreakSettleGap));
             q.Exclude = new Godot.Collections.Array<Rid> { b.GetRid() };
             var hit = space.IntersectRay(q);
             if (hit.Count == 0) continue;
@@ -502,7 +502,7 @@ public partial class SupportSpan : StaticBody3D
         if (Body == null || !GodotObject.IsInstanceValid(Body)) return;
         var space = Body.GetWorld3D()?.DirectSpaceState;
         if (space == null) return;
-        var q = new PhysicsShapeQueryParameters3D
+        using var q = new PhysicsShapeQueryParameters3D
         {
             Shape = new BoxShape3D { Size = Size + new Vector3(0.3f, 1.1f, 0.3f) },
             Transform = Body.GlobalTransform,

@@ -134,7 +134,7 @@ public partial class LevelChemistry : Node
         {
             if (f.Node == null || !IsInstanceValid(f.Node)) continue;
             var at = f.Node.GlobalPosition;
-            var q = PhysicsRayQueryParameters3D.Create(at + Vector3.Up * 0.05f, at + Vector3.Down * 12f);
+            using var q = PhysicsRayQueryParameters3D.Create(at + Vector3.Up * 0.05f, at + Vector3.Down * 12f);
             var hit = space.IntersectRay(q);
             float floor = hit.Count > 0 ? ((Vector3)hit["position"]).Y : at.Y;
             ElementWorld.Paint(new Vector3(at.X, floor + 0.02f, at.Z), new Vector2(4f, 4f), Surface.Brush, outdoors: false);
