@@ -29,6 +29,7 @@ All code is in `scripts/Remiris/Art/`:
 | `ProxyRig.cs` | Cast model over a `HumanRig`: follows the rig's joints, gives `GameGrip` sockets for the game's weapons, and gives way while a combat clip plays |
 | `ProxyFoe.cs` | Foe and boss bodies (Keepers, Cassius, Wade); the greybox stops rendering, and tells, cones, chains, wards and statuses stay |
 | `ProxyLevel.cs` | Labyrinth kit pieces tiled over block-out walls and floors (boxes keep their collision), and the Citadel castle |
+| `ProxyCity.cs` | Lucendra's houses by district material, town houses and roofs, raider camp stockades, tents and crystal crates, fountains, canal banks and bridges, and the sandbox fences |
 
 Every model sits under its actor as a child named **`Look`**.
 
@@ -51,3 +52,26 @@ xvfb-run -a godot --path . --rendering-driver opengl3 res://tests/screenshots.ts
 ```
 
 The shots go to `user://art_swap/`. They cover Holm's yard, Pyre, Hoarfrost and the Cinder Warden fight.
+
+## Character bodies (Oriid, 12/03)
+
+The player, the companions and Holm keep the game's own HumanRig bodies, because Oriid preferred them to the proxy cast
+meshes. Weapons, foes, Keepers and level pieces still swap. Use `-- --proxy-cast` to put the proxy cast bodies back for a
+comparison.
+
+## Rig clips: left and right hand, smoother movement
+
+`data/anim/rig_clips.json` holds 55 clips, played by `scripts/Remiris/Characters/HumanRigClips.cs`. The source is the
+vault's `Claude/art/tools/anim/rig_clips.py`.
+
+- `HR_R_*` and `HR_L_*` are for a weapon in the right or left hand. They cover every string step, the Tight grip light
+  and heavy, block, parry, the power press, the stance and the shuffle.
+- `HR_loco_*` are the movement clips: idle, walk, run, sprint, back, strafe and turn.
+- Combat clips use phase units: 0-1 is the windup, 1-2 the active window and 2-3 the recovery.
+- To check the poses, render sheets with `res://tests/screenshots.tscn -- --rig-sheets`.
+
+## More shots
+
+- Lucendra and the open world: `-- --art-city`.
+- The scripted showcase, recorded with Godot's movie writer: `--write-movie <file>.avi --fixed-fps 30 ... -- --showcase`,
+  and `-- --showcase-elements` for the grass fire and the freezing pond.

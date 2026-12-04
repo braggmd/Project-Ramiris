@@ -64,6 +64,10 @@ public partial class ScreenshotDirector : Node
         if (System.Array.Exists(args, a => a.StartsWith("--keeper-clip"))) { await KeeperClip(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--human") >= 0) { await HumanShots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--art-swap") >= 0) { await ArtSwapShots(); GetTree().Quit(); return; }
+        if (System.Array.IndexOf(args, "--art-city") >= 0) { await ArtCityShots(); GetTree().Quit(); return; }
+        if (System.Array.IndexOf(args, "--rig-sheets") >= 0) { await RigSheets(); GetTree().Quit(); return; }
+        if (System.Array.IndexOf(args, "--showcase") >= 0) { await ShowcaseA(); GetTree().Quit(); return; }
+        if (System.Array.IndexOf(args, "--showcase-elements") >= 0) { await ShowcaseB(); GetTree().Quit(); return; }
         _main = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<Node3D>();
         AddChild(_main);
         P = _main.GetNode<PlayerController>("Player");

@@ -55,6 +55,7 @@ public partial class CoreLoopTest
         if (TagOn("volt")) await AquaThrumBeatsTests();
         if (TagOn("powersync")) await PowerSyncTests();
         if (TagOn("combat2")) await CombatDeepTests();   // v9 combat pass
+        if (TagOn("rigclips")) await RigClipTests();   // v9 art thread: left- and right-hand rig clips, smoother locomotion
         if (TagOn("foemoves")) await FoeMoveTests();   // v9 combat round 2
         if (TagOn("cinder")) await CinderTests();   // v9 combat round 2: the Cinder Warden
         if (TagOn("yard")) await YardTests();   // v9 combat onboarding: Holm's yard and prompt cards

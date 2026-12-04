@@ -40,7 +40,7 @@ public partial class ProxyRig : Node3D
     /// no model. Dressing again as someone else swaps the model.</summary>
     public static ProxyRig Dress(HumanRig rig, string who, Node3D actor = null, string weapon = null)
     {
-        if (rig == null || !ProxyArt.On || !ProxyArt.Cast.TryGetValue(who ?? "", out var c)) return null;
+        if (rig == null || !ProxyArt.On || !ProxyArt.CastBodies || !ProxyArt.Cast.TryGetValue(who ?? "", out var c)) return null;
         actor ??= Owner(rig);
         if (actor == null) return null;
         var have = actor.GetNodeOrNull<ProxyRig>(ProxyArt.LookName);

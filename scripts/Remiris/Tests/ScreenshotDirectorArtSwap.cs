@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Godot;
@@ -105,5 +106,129 @@ public partial class ScreenshotDirector
         await Frames(10);
         right = fwd.Cross(Vector3.Up);
         await Shot("hoarfrost", hd - fwd * 1.2f + Vector3.Up * 2.8f + right * 0.6f, hd + fwd * 9f + Vector3.Up * 1.2f);
+    }
+
+    /// <summary>Lucendra and the open world dressed: one frame per district, a fountain, the canal, a raider camp and a town.
+    /// godot --path . res://tests/screenshots.tscn -- --art-city [--art-label=after|before] [--greybox]</summary>
+    async Task ArtCityShots()
+    {
+        var size = new Vector2I(1280, 720);
+        DisplayServer.WindowSetSize(size); GetWindow().Size = size;
+        var args = OS.GetCmdlineUserArgs();
+        string label = System.Array.Find(args, a => a.StartsWith("--art-label="))?["--art-label=".Length..] ?? (Remiris.Art.ProxyArt.On ? "after" : "before");
+        string only = System.Array.Find(args, a => a.StartsWith("--art-only="))?["--art-only=".Length..];
+        var dir = ProjectSettings.GlobalizePath("user://art_city");
+        DirAccess.MakeDirRecursiveAbsolute(dir);
+        _main = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<Node3D>();
+        AddChild(_main);
+        P = _main.GetNode<Remiris.Player.PlayerController>("Player");
+        P.HelpVisible = false; P.Health.GodMode = true;
+        if (P.Hud != null) P.Hud.Visible = false;
+        var cam = new Camera3D { Fov = 60f, Far = 2000f };
+        _main.AddChild(cam);
+        await Frames(10);
+        P.Cam?.SetProcess(false);
+        var lv = Blockout.Build(_main, "world", new Vector3(0f, 0f, 3000f), P, false);
+        await Frames(10);
+        var k = (RegionKit)lv.Kit;
+        async Task Shot(string name, Vector3 from, Vector3 at, int wait = 20)
+        {
+            if (only != null && !only.Split(',').Contains(name)) return;
+            P.Movement.Teleport(at + Vector3.Up * 2f, 0f);
+            for (int i = 0; i < wait; i++) { cam.MakeCurrent(); cam.GlobalPosition = from; cam.LookAt(at, Vector3.Up); await Frames(1); }
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            var path = $"{dir}/{label}_{name}.png";
+            GetViewport().GetTexture().GetImage().SavePng(path);
+            GD.Print($"[art-city] {path}");
+        }
+        var c = k.CityCentre;
+        foreach (var (id, at) in k.CityDistricts)
+        {
+            var away = (at - c) with { Y = 0f };
+            var dirOut = away.Length() > 1f ? away.Normalized() : Vector3.Back;
+            var side = dirOut.Cross(Vector3.Up);
+            float up = id == "citadel_spine" ? 60f : 38f;
+            // from the city side (the Lumen Ring from the south), high enough to clear the roofs
+            var from = id == "lumen_ring" ? at + new Vector3(60f, up, 80f) : at - dirOut * 85f + side * 40f + Vector3.Up * up;
+            await Shot("district_" + id, from, at + Vector3.Up * 4f);
+        }
+        if (lv.Chemistry is { } lc)
+        {
+            if (lc.Fountains.Count > 0) { var f = lc.Fountains[0]; await Shot("fountain", f + new Vector3(9f, 5f, 9f), f + Vector3.Up * 1.5f); }
+            if (lc.CanalReaches.Count > 1)
+            {
+                var r = lc.CanalReaches[1];
+                var m = new Vector3(r.GetCenter().X, c.Y, r.Position.Y);
+                await Shot("canal", m + new Vector3(-10f, 9f, -12f), m + new Vector3(0f, 0f, 4f));
+            }
+        }
+        foreach (var camp in k.Camps)
+        {
+            if (camp.Wiped) continue;
+            await Shot("raider_camp", camp.At + new Vector3(38f, 18f, 30f), camp.At + Vector3.Up * 2f);
+            break;
+        }
+        foreach (var st in k.Settlements)
+        {
+            if (st.State == "burned") continue;
+            await Shot("town", st.At + new Vector3(30f, 14f, 34f), st.At + Vector3.Up * 3f);
+            break;
+        }
+    }
+
+    /// <summary>Pose sheets of the rig clips: rows of rigs, each holding one clip at a few key times.
+    /// godot --path . res://tests/screenshots.tscn -- --rig-sheets [--rig-only=HR_R_slash,HR_L_slash]</summary>
+    async Task RigSheets()
+    {
+        var size = new Vector2I(1600, 900);
+        DisplayServer.WindowSetSize(size); GetWindow().Size = size;
+        var args = OS.GetCmdlineUserArgs();
+        string only = System.Array.Find(args, a => a.StartsWith("--rig-only="))?["--rig-only=".Length..];
+        var dir = ProjectSettings.GlobalizePath("user://rig_sheets");
+        DirAccess.MakeDirRecursiveAbsolute(dir);
+        var root = new Node3D();
+        AddChild(root);
+        root.AddChild(new WorldEnvironment { Environment = new Godot.Environment { BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = new Color("#1e2130"), AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = new Color(0.6f, 0.6f, 0.65f), AmbientLightEnergy = 0.6f } });
+        root.AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-40f, 30f, 0f), LightEnergy = 1.1f });
+        var floor = new MeshInstance3D { Mesh = new PlaneMesh { Size = new Vector2(80f, 80f) }, MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color("#2c3044") } };
+        root.AddChild(floor);
+        var cam = new Camera3D { Projection = Camera3D.ProjectionType.Orthogonal, Size = 4.2f };
+        root.AddChild(cam);
+        var names = Remiris.Characters.HumanRig.Clips.Keys.Where(n => only == null || only.Split(',').Any(o => n.StartsWith(o))).ToList();
+        const int cols = 7;
+        var rigs = new List<Remiris.Characters.HumanRig>();
+        var labels = new List<Label3D>();
+        for (int i = 0; i < cols; i++)
+        {
+            var holder = new Node3D { Position = new Vector3(-5.7f + i * 1.9f, 0f, 0f) };
+            root.AddChild(holder);
+            var rig = Remiris.Characters.HumanRig.MakeNpc(holder, 1.83f, new Remiris.Characters.HumanRig.Look());
+            rigs.Add(rig);
+            var lab = new Label3D { Position = new Vector3(0f, 2.25f, 0f), FontSize = 36, PixelSize = 0.004f, Modulate = new Color("#f3e6c8") };
+            holder.AddChild(lab); labels.Add(lab);
+        }
+        var title = new Label3D { Position = new Vector3(0f, 2.75f, 0f), FontSize = 48, PixelSize = 0.005f, Modulate = new Color("#e8b04a") };
+        root.AddChild(title);
+        foreach (var view in new[] { "front", "side" })
+        foreach (var n in names)
+        {
+            var c = Remiris.Characters.HumanRig.Clips[n];
+            float end = c.End;
+            for (int i = 0; i < cols; i++)
+            {
+                float u = c.Unit == "phase" ? new[] { 0f, 0.6f, 1f, 1.5f, 2f, 2.35f, 3f }[i] : end * i / (cols - 1f) * (c.Loop ? (cols - 1f) / cols : 1f);
+                rigs[i].PreviewClip = n; rigs[i].PreviewU = u;
+                rigs[i].GetParent<Node3D>().Rotation = new Vector3(0f, view == "front" ? Mathf.Pi * 0.82f : Mathf.Pi * 0.5f, 0f);
+                labels[i].Text = c.Unit == "phase" ? new[] { "stance", "anticipate", "windup end", "strike", "active end", "follow", "recover" }[i] : $"{u:0.00}";
+                labels[i].GlobalRotation = Vector3.Zero;
+            }
+            title.Text = $"{n}  ({view})";
+            cam.Size = 7.4f; cam.GlobalPosition = new Vector3(0f, 1.3f, 12f); cam.LookAt(new Vector3(0f, 1.3f, 0f), Vector3.Up);
+            cam.MakeCurrent();
+            await Frames(3);
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            GetViewport().GetTexture().GetImage().SavePng($"{dir}/{n}_{view}.png");
+        }
+        GD.Print($"[rig-sheets] {names.Count} clips -> {dir}");
     }
 }

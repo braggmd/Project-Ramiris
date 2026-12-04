@@ -26,6 +26,13 @@ public static class ProxyArt
     /// <summary>Screens and tests: force the swap on or off (null = decide from the files again).</summary>
     public static void Force(bool? on) => _on = on;
 
+    /// <summary>Proxy cast bodies over the player, companions and NPCs. Off by default: Oriid prefers the game's own
+    /// character bodies (HumanRig) to the proxy cast meshes (comment on the before-and-after, 12/03). Weapons, foes,
+    /// Keepers and level pieces still swap. <c>-- --proxy-cast</c> turns the cast bodies back on.</summary>
+    public static bool CastBodies => _cast ??= OS.GetCmdlineUserArgs().Contains("--proxy-cast");
+    static bool? _cast;
+    public static void ForceCast(bool? on) => _cast = on;
+
     public static bool Has(string rel) => On && ResourceLoader.Exists($"{Root}/{rel}");
 
     /// <summary>A fresh instance of <c>res://art/proxy/&lt;rel&gt;</c>, or null when the swap is off or the file is missing.</summary>

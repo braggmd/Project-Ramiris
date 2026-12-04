@@ -45,7 +45,7 @@ public partial class HumanRig : Node3D
     Vector3 _bodyHomePos, _bodyHomeRot;
     Material _shirtFrom;
     readonly System.Collections.Generic.List<MeshInstance3D> _shirt = new();
-    float _t, _dodgeT, _attackSide = 1f;
+    float _t, _dodgeT, _attackSide = 1f, _runN;
     CombatPhase _lastPhase = CombatPhase.Idle;
 
     // current joint angles (smoothed toward targets)
@@ -53,7 +53,7 @@ public partial class HumanRig : Node3D
     readonly float[] _target = new float[Joint.Count];
     Vector3 _rootRot, _rootRotT, _rootPos, _rootPosT;
 
-    static class Joint
+    public static class Joint
     {
         public const int HipsX = 0, SpineX = 1, SpineY = 2, ChestX = 3, HeadX = 4, HeadY = 5;
         public const int ShLX = 6, ShLZ = 7, ShRX = 8, ShRZ = 9, ElL = 10, ElR = 11;
@@ -242,6 +242,14 @@ public partial class HumanRig : Node3D
     public override void _Process(double delta)
     {
         float d = Mathf.Min((float)delta, 0.05f);
+        if (PreviewClip != null && Clips.TryGetValue(PreviewClip, out var pc))
+        {   // pose sheets: hold one sampled pose
+            Array.Clear(_target, 0, _target.Length);
+            Sample(pc, PreviewU, _s0);
+            for (int i = 0; i < Joint.Count; i++) if (!float.IsNaN(_s0[i])) _target[i] = _s0[i];
+            Apply(1f);
+            return;
+        }
         if (_p == null)
         {
             if (d <= 0f) return;
@@ -273,6 +281,7 @@ public partial class HumanRig : Node3D
     {
         Array.Clear(_target, 0, _target.Length);
         _rootRotT = Vector3.Zero; _rootPosT = Vector3.Zero;
+        Clip = "";
         var mv = _p.Movement;
         var vel = _p.Velocity;
         var local = _p.GlobalBasis.Inverse() * new Vector3(vel.X, 0f, vel.Z);
@@ -381,7 +390,10 @@ public partial class HumanRig : Node3D
             }
             if (state == MoveState.WallRun) _rootRotT = new Vector3(0f, 0f, Mathf.Clamp(side / walk, -1f, 1f) * -0.25f - 0.0f);
             if (mv?.IsRunningUp == true || mv?.IsStickRunningUp == true) { Pose = "runup"; Set(Joint.SpineX, 0.25f); Set(Joint.ShLX, 1.6f + s * 0.4f); Set(Joint.ShRX, 1.6f - s * 0.4f); }
+            // art thread clips (HumanRigClips.cs): smoother idle, walk, run, strafe, turn and the combat stance
+            else if (state == MoveState.Grounded && !crouch) LocoClips(d, hs, fwd, side, walk, sprintN);
         }
+        _runN = runN;
 
         if (_dodgeT > 0f)
         {   // dodge: tuck low and lean into the roll
@@ -393,6 +405,7 @@ public partial class HumanRig : Node3D
         }
 
         UpperBody();
+        ForcedClip(d);
 
         // stagger / stun / grabbed: slump and sway
         if (_p.StaggerT > 0f || _p.StunT > 0f || _p.Grabbed)
@@ -500,6 +513,7 @@ public partial class HumanRig : Node3D
         float f = cb?.PhaseFraction ?? 0f;
         bool armed = cb != null && !cb.Unarmed;
         if (phase != CombatPhase.Idle || _p.IsBlocking) { HandShape(true, null, 0f); HandShape(false, null, 0f); }
+        if (phase != CombatPhase.Idle && ClipStep(cb, phase, f, _runN)) return;   // left- and right-handed clips (HumanRigClips.cs)
         if (phase != CombatPhase.Idle && StepPose(cb, phase, f)) return;   // v9 feel pass: per-step key poses (HumanRigMoves.cs)
         if (phase != CombatPhase.Idle)
         {
@@ -525,6 +539,7 @@ public partial class HumanRig : Node3D
             if (phase == CombatPhase.Active) Set(Joint.SpineX, _target[Joint.SpineX] - 0.15f);
             return;
         }
+        if (_p.IsBlocking && ClipGuard()) return;
         if (_p.IsBlocking)
         {
             Pose = "block";
