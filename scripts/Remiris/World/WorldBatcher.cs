@@ -358,7 +358,7 @@ void fragment() {
     }
 
     /// <summary>Copies one surface into the tool, moved to world space; a shared tint material gets the colour per vertex.</summary>
-    static void Append(SurfaceTool st, Mesh mesh, int surface, Transform3D xf, Color? colour, int slot = 0, bool slotAlways = false)
+    internal static void Append(SurfaceTool st, Mesh mesh, int surface, Transform3D xf, Color? colour, int slot = 0, bool slotAlways = false)
     {
         var a = mesh.SurfaceGetArrays(surface);
         var v = a[(int)Mesh.ArrayType.Vertex].AsVector3Array();

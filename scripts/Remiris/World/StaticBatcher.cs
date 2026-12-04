@@ -63,6 +63,7 @@ public static class StaticBatcher
         // keyed by vertex format too: a SurfaceTool takes its format from the first mesh it appends, so mixing a piece
         // with vertex colours (awning stripes) and one without would drop the colours
         var art = new Dictionary<(Material mat, GeometryInstance3D.ShadowCastingSetting shadow, Vector2I cell, long format), SurfaceTool>();
+        var pals = new Dictionary<(GeometryInstance3D.ShadowCastingSetting, Vector2I), List<BodyMerge.ToonPalette>>();
         foreach (var host in root.GetTree()?.GetNodesInGroup(ArtGroup) ?? new Godot.Collections.Array<Node>())
         {
             if (host is not Node3D h3 || !root.IsAncestorOf(h3)) continue;
@@ -76,6 +77,18 @@ public static class StaticBatcher
                 {
                     var mat = mi.MaterialOverride ?? mi.GetActiveMaterial(s) ?? Fallback;
                     long format = mi.Mesh is ArrayMesh fm ? (long)fm.SurfaceGetFormat(s) & 0xFF : 0;
+                    int slot = -1;
+                    if (!WorldBatcher.NoPalette && mat is ShaderMaterial sm && BodyMerge.ToonPalette.Fits(sm))
+                    {   // v10 perf (12/04): the kit's toon colours share one surface per cell (as the world batches do, 0012)
+                        var pk = (mi.CastShadow, key2);
+                        if (!pals.TryGetValue(pk, out var list)) pals[pk] = list = new List<BodyMerge.ToonPalette>();
+                        int pi = list.FindIndex(t => t.SlotIndex(sm) >= 0);
+                        if (pi < 0) pi = list.FindIndex(t => !t.Full);
+                        if (pi < 0) { list.Add(new BodyMerge.ToonPalette()); pi = list.Count - 1; }
+                        slot = list[pi].SlotOf(sm);
+                        mat = list[pi].Mat;
+                        format |= 1L << 40;   // keeps palette surfaces apart from plain ones (they carry UV2)
+                    }
                     var key = (mat, mi.CastShadow, key2, format);
                     if (!art.TryGetValue(key, out var st))
                     {
@@ -83,13 +96,15 @@ public static class StaticBatcher
                         st.Begin(Mesh.PrimitiveType.Triangles);
                         art[key] = st;
                     }
-                    st.AppendFrom(mi.Mesh, s, xf);
+                    if (slot >= 0) WorldBatcher.Append(st, mi.Mesh, s, xf, null, slot, true);
+                    else st.AppendFrom(mi.Mesh, s, xf);
                     if (mi.Mesh is ArrayMesh am) rep.Triangles += am.SurfaceGetArrayLen(s) / 3;
                 }
                 mi.Visible = false;
                 rep.ArtMeshes++;
             }
         }
+        foreach (var list in pals.Values) foreach (var t in list) t.Finish();
         var holder = new Node3D { Name = "StaticBatches" };
         root.AddChild(holder);
         int i = 0;
