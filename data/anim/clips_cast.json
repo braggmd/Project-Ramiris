@@ -547,8 +547,8 @@
   "cassius": {
    "file": "anim/cassius_anims.glb",
    "kind": "boss",
-   "tris": 624,
-   "bytes": 107140,
+   "tris": 864,
+   "bytes": 159720,
    "materials": [
     "toon_c141016",
     "toon_c3a1e24",
@@ -557,8 +557,10 @@
     "toon_c1a1418",
     "toon_c7a2030",
     "toon_ce0c0a4",
+    "toon_c2a161c",
+    "toon_cb48a80",
     "toon_ce02030_glow",
-    "toon_cc9c6c0",
+    "toon_cd6d6d2",
     "toon_c141014"
    ],
    "clips": [
@@ -676,6 +678,85 @@
      "weapon": "knights_sword",
      "events": [],
      "note": "Defeated at the door landing: down on the blade."
+    },
+    {
+     "clip": "BS_cassius_cut_3",
+     "seconds": 1.75,
+     "frames": 105,
+     "fps": 60,
+     "loop": false,
+     "weapon": "knights_sword",
+     "events": [
+      [
+       "glint_start",
+       0.7167
+      ],
+      [
+       "hit",
+       0.85
+      ]
+     ],
+     "note": "The third cut of the First War chain, late by 0.3 s to catch early dodgers: two hands, high to low."
+    },
+    {
+     "clip": "BS_cassius_priest_pattern",
+     "seconds": 1.9,
+     "frames": 114,
+     "fps": 60,
+     "loop": false,
+     "weapon": "knights_sword",
+     "events": [
+      [
+       "cast",
+       0.8
+      ]
+     ],
+     "note": "A dead or living priest's colour in his left palm, held out (the pattern VFX at LeftHand)."
+    },
+    {
+     "clip": "BS_cassius_seal_pull",
+     "seconds": 4.7,
+     "frames": 282,
+     "fps": 60,
+     "loop": false,
+     "weapon": "knights_sword",
+     "events": [
+      [
+       "pull_start",
+       1.2
+      ]
+     ],
+     "note": "Left hand out to the door light, then a closed fist drawn back: the player is dragged 6 m."
+    },
+    {
+     "clip": "BS_cassius_celestial_mantle",
+     "seconds": 4.1,
+     "frames": 246,
+     "fps": 60,
+     "loop": false,
+     "weapon": "knights_sword",
+     "events": [
+      [
+       "cast",
+       1.5
+      ]
+     ],
+     "note": "Arms open, face up to the moon's seam: the celestial ward."
+    },
+    {
+     "clip": "BS_cassius_hand_of_five",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "loop": false,
+     "weapon": "knights_sword",
+     "events": [
+      [
+       "hit",
+       1.4
+      ]
+     ],
+     "note": "Left palm raised, then struck to the floor: five lights rise in a ring (a gap for each dead priest)."
     }
    ]
   },
@@ -799,6 +880,730 @@
       ]
      ],
      "note": "Sword raised high: his line forms up (summon; game windup 1.0 s, call at 1.0)."
+    }
+   ]
+  },
+  "priest_almoner": {
+   "file": "anim/priest_almoner_anims.glb",
+   "kind": "boss",
+   "tris": 836,
+   "bytes": 135656,
+   "materials": [
+    "toon_c4a3a2e",
+    "toon_c7a5a40",
+    "toon_c3a2a20",
+    "toon_c7a2030",
+    "toon_ce8dcc0",
+    "toon_cd4a07a",
+    "toon_cc8b890",
+    "toon_c2a2024",
+    "toon_c8a7a6a",
+    "toon_c4a2a22",
+    "toon_c5a4a30",
+    "toon_c6a4a2a",
+    "toon_cc8a040",
+    "toon_c2a2420"
+   ],
+   "clips": [
+    {
+     "clip": "BS_almoner_idle",
+     "seconds": 2.2,
+     "frames": 132,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Breathing, props held."
+    },
+    {
+     "clip": "BS_almoner_broken",
+     "seconds": 2.4333,
+     "frames": 146,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "broken_open",
+       0.2
+      ],
+      [
+       "broken_close",
+       2.2
+      ]
+     ],
+     "note": "Posture broken: 2.2 s window, stretched to the reel."
+    },
+    {
+     "clip": "BS_almoner_rest",
+     "seconds": 1.4,
+     "frames": 84,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [],
+     "note": "The withdraw at a quarter health (the chase starts), or the fall: steps back, props close to the body."
+    },
+    {
+     "clip": "BS_almoner_purse_strike",
+     "seconds": 1.35,
+     "frames": 81,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "glint_start",
+       0.4167
+      ],
+      [
+       "hit",
+       0.55
+      ]
+     ],
+     "note": "The heavy purse swung on its cord."
+    },
+    {
+     "clip": "BS_almoner_ledger_call",
+     "seconds": 2.1,
+     "frames": 126,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "call",
+       1.0
+      ]
+     ],
+     "note": "Writes your name, then lifts the pen: two binders answer."
+    },
+    {
+     "clip": "BS_almoner_hostage_bind",
+     "seconds": 2.1,
+     "frames": 126,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "glint_start",
+       0.7667
+      ],
+      [
+       "grab",
+       0.9
+      ]
+     ],
+     "note": "A binder's coil thrown from her hand (grab)."
+    },
+    {
+     "clip": "BS_almoner_alms_storm",
+     "seconds": 2.7,
+     "frames": 162,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "cast",
+       1.3
+      ]
+     ],
+     "note": "Both hands up, then down: a ring of coins rolls out."
+    },
+    {
+     "clip": "BS_almoner_debt_chain",
+     "seconds": 2.4,
+     "frames": 144,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "glint_start",
+       0.9667
+      ],
+      [
+       "hit",
+       1.1
+      ]
+     ],
+     "note": "The chain of seals at her wrist cracks out overhand, then drags back (the debt)."
+    }
+   ]
+  },
+  "priest_shepherd": {
+   "file": "anim/priest_shepherd_anims.glb",
+   "kind": "boss",
+   "tris": 1052,
+   "bytes": 148492,
+   "materials": [
+    "toon_c3a3428",
+    "toon_c5a5434",
+    "toon_c2a2018",
+    "toon_c7a2030",
+    "toon_c8a7a50",
+    "toon_cc98f69",
+    "toon_c2a2024",
+    "toon_c6a5a44",
+    "toon_c4a4650",
+    "toon_c6a4a2e",
+    "toon_c2a2420"
+   ],
+   "clips": [
+    {
+     "clip": "BS_shepherd_idle",
+     "seconds": 2.2,
+     "frames": 132,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Breathing, props held."
+    },
+    {
+     "clip": "BS_shepherd_broken",
+     "seconds": 2.4333,
+     "frames": 146,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "broken_open",
+       0.2
+      ],
+      [
+       "broken_close",
+       2.2
+      ]
+     ],
+     "note": "Posture broken: 2.2 s window, stretched to the reel."
+    },
+    {
+     "clip": "BS_shepherd_rest",
+     "seconds": 1.4,
+     "frames": 84,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [],
+     "note": "The withdraw at a quarter health (the chase starts), or the fall: steps back, props close to the body."
+    },
+    {
+     "clip": "BS_shepherd_crook_swing",
+     "seconds": 1.4,
+     "frames": 84,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "glint_start",
+       0.4667
+      ],
+      [
+       "hit",
+       0.6
+      ]
+     ],
+     "note": "A wide hook of the crook."
+    },
+    {
+     "clip": "BS_shepherd_crook_bind",
+     "seconds": 2.1,
+     "frames": 126,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "glint_start",
+       0.7667
+      ],
+      [
+       "grab",
+       0.9
+      ]
+     ],
+     "note": "Reaches the hook for your neck and drags (grab)."
+    },
+    {
+     "clip": "BS_shepherd_release_warden",
+     "seconds": 2.3,
+     "frames": 138,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "call",
+       1.2
+      ]
+     ],
+     "note": "Lifts the bar off a pen and throws it down: a Warden comes out."
+    },
+    {
+     "clip": "BS_shepherd_herd_call",
+     "seconds": 2.1,
+     "frames": 126,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "call",
+       1.0
+      ]
+     ],
+     "note": "The crook raised high: thralls come at his call."
+    },
+    {
+     "clip": "BS_shepherd_chain_hulk",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "call",
+       1.6
+      ]
+     ],
+     "note": "Holds the Hulk's chain up, then lets it fall: the Hulk is loosed."
+    }
+   ]
+  },
+  "priest_mender": {
+   "file": "anim/priest_mender_anims.glb",
+   "kind": "boss",
+   "tris": 796,
+   "bytes": 132188,
+   "materials": [
+    "toon_c2a3030",
+    "toon_cd8d0c0",
+    "toon_c5a4a3a",
+    "toon_c3a4a4a",
+    "toon_c7a2030",
+    "toon_ce0b28e",
+    "toon_c2a2024",
+    "toon_ca8a8a0",
+    "toon_c5a7a2a_glow",
+    "toon_c9ab8a0",
+    "toon_c8a6a4a",
+    "toon_c3a3030",
+    "toon_cc8ccd4",
+    "toon_c2a2420"
+   ],
+   "clips": [
+    {
+     "clip": "BS_mender_idle",
+     "seconds": 2.2,
+     "frames": 132,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Breathing, props held."
+    },
+    {
+     "clip": "BS_mender_broken",
+     "seconds": 2.4333,
+     "frames": 146,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "broken_open",
+       0.2
+      ],
+      [
+       "broken_close",
+       2.2
+      ]
+     ],
+     "note": "Posture broken: 2.2 s window, stretched to the reel."
+    },
+    {
+     "clip": "BS_mender_rest",
+     "seconds": 1.4,
+     "frames": 84,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [],
+     "note": "The withdraw at a quarter health (the chase starts), or the fall: steps back, props close to the body."
+    },
+    {
+     "clip": "BS_mender_scalpel_cut",
+     "seconds": 1.2,
+     "frames": 72,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "glint_start",
+       0.3667
+      ],
+      [
+       "hit",
+       0.5
+      ]
+     ],
+     "note": "Quick cuts with the thin blade."
+    },
+    {
+     "clip": "BS_mender_skirler_flock",
+     "seconds": 2.1,
+     "frames": 126,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "call",
+       1.0
+      ]
+     ],
+     "note": "Opens a cage and flings it up: a flock of Skirlers."
+    },
+    {
+     "clip": "BS_mender_regrow_warden",
+     "seconds": 2.4,
+     "frames": 144,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "cast",
+       1.3
+      ]
+     ],
+     "note": "Kneels and pours the sludge: a Warden grows out of it."
+    },
+    {
+     "clip": "BS_mender_sludge_spray",
+     "seconds": 2.0,
+     "frames": 120,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "glint_start",
+       0.7667
+      ],
+      [
+       "hit",
+       0.9
+      ]
+     ],
+     "note": "The flask swung out: a spray of sludge."
+    },
+    {
+     "clip": "BS_mender_stitch",
+     "seconds": 2.6,
+     "frames": 156,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "cast",
+       1.4
+      ]
+     ],
+     "note": "Sews at his own side: mends his ward and wounds."
+    }
+   ]
+  },
+  "priest_reader": {
+   "file": "anim/priest_reader_anims.glb",
+   "kind": "boss",
+   "tris": 784,
+   "bytes": 129580,
+   "materials": [
+    "toon_c1a1a2a",
+    "toon_c2a2a44",
+    "toon_c7a2030",
+    "toon_c4a4a6a",
+    "toon_cecc7a8",
+    "toon_c2a2024",
+    "toon_c4a4038",
+    "toon_c6a2a2a",
+    "toon_cece2c8",
+    "toon_ce8dcc0",
+    "toon_c1a1414",
+    "toon_c2a2420"
+   ],
+   "clips": [
+    {
+     "clip": "BS_reader_idle",
+     "seconds": 2.2,
+     "frames": 132,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Breathing, props held."
+    },
+    {
+     "clip": "BS_reader_broken",
+     "seconds": 2.4333,
+     "frames": 146,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "broken_open",
+       0.2
+      ],
+      [
+       "broken_close",
+       2.2
+      ]
+     ],
+     "note": "Posture broken: 2.2 s window, stretched to the reel."
+    },
+    {
+     "clip": "BS_reader_rest",
+     "seconds": 1.4,
+     "frames": 84,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [],
+     "note": "The withdraw at a quarter health (the chase starts), or the fall: steps back, props close to the body."
+    },
+    {
+     "clip": "BS_reader_page_cut",
+     "seconds": 1.3,
+     "frames": 78,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "glint_start",
+       0.3667
+      ],
+      [
+       "hit",
+       0.5
+      ]
+     ],
+     "note": "The page-edged blade."
+    },
+    {
+     "clip": "BS_reader_read_clause",
+     "seconds": 2.0,
+     "frames": 120,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "cast",
+       0.9
+      ]
+     ],
+     "note": "Reads from the clause, right palm out: your most used power comes back."
+    },
+    {
+     "clip": "BS_reader_copy_power",
+     "seconds": 2.0,
+     "frames": 120,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "cast",
+       0.9
+      ]
+     ],
+     "note": "Turns a page to your colour and thrusts the book out."
+    },
+    {
+     "clip": "BS_reader_seal_word",
+     "seconds": 2.4,
+     "frames": 144,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "cast",
+       1.2
+      ]
+     ],
+     "note": "Points the blade down where you stood: a written ring."
+    },
+    {
+     "clip": "BS_reader_unwrite",
+     "seconds": 2.8,
+     "frames": 168,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "hit",
+       1.4
+      ]
+     ],
+     "note": "Both hands up, then down: the ink runs off everything round him."
+    }
+   ]
+  },
+  "priest_chandler": {
+   "file": "anim/priest_chandler_anims.glb",
+   "kind": "boss",
+   "tris": 828,
+   "bytes": 134116,
+   "materials": [
+    "toon_c2a2018",
+    "toon_c2a1e16",
+    "toon_c4a3a2a",
+    "toon_c8a6a3a",
+    "toon_c7a2030",
+    "toon_cb97d58",
+    "toon_c2a2024",
+    "toon_ce8e0c8",
+    "toon_cffd27a_glow",
+    "toon_c3a3030",
+    "toon_cb8903a",
+    "toon_cffb04a_glow",
+    "toon_c2a2420"
+   ],
+   "clips": [
+    {
+     "clip": "BS_chandler_idle",
+     "seconds": 2.2,
+     "frames": 132,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Breathing, props held."
+    },
+    {
+     "clip": "BS_chandler_broken",
+     "seconds": 2.4333,
+     "frames": 146,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "broken_open",
+       0.2
+      ],
+      [
+       "broken_close",
+       2.2
+      ]
+     ],
+     "note": "Posture broken: 2.2 s window, stretched to the reel."
+    },
+    {
+     "clip": "BS_chandler_rest",
+     "seconds": 1.4,
+     "frames": 84,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [],
+     "note": "The withdraw at a quarter health (the chase starts), or the fall: steps back, props close to the body."
+    },
+    {
+     "clip": "BS_chandler_wick_lash",
+     "seconds": 1.5,
+     "frames": 90,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "glint_start",
+       0.4667
+      ],
+      [
+       "hit",
+       0.6
+      ]
+     ],
+     "note": "The lit wick swung like a whip."
+    },
+    {
+     "clip": "BS_chandler_lamps_out",
+     "seconds": 2.5,
+     "frames": 150,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "eclipse_start",
+       1.4
+      ]
+     ],
+     "note": "The pole raised, the candle to her lips: the mains die one by one."
+    },
+    {
+     "clip": "BS_chandler_false_dawn",
+     "seconds": 2.4,
+     "frames": 144,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "cast",
+       1.2
+      ]
+     ],
+     "note": "The pole tip down where you stood: a ring of white light."
+    },
+    {
+     "clip": "BS_chandler_light_drink",
+     "seconds": 2.6,
+     "frames": 156,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "cast",
+       1.4
+      ]
+     ],
+     "note": "Drinks from the candle: her ward mends from the light."
+    },
+    {
+     "clip": "BS_chandler_candle_sweep",
+     "seconds": 2.2,
+     "frames": 132,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "glint_start",
+       0.8667
+      ],
+      [
+       "hit",
+       1.0
+      ]
+     ],
+     "note": "She drops low and sweeps the burning pole."
     }
    ]
   },
@@ -1366,8 +2171,8 @@
   "keeper_kings_shadow": {
    "file": "anim/keeper_kings_shadow_anims.glb",
    "kind": "keeper",
-   "tris": 644,
-   "bytes": 113688,
+   "tris": 884,
+   "bytes": 130912,
    "materials": [
     "toon_c0c0a10",
     "toon_c8a5ad0_glow",

@@ -255,6 +255,12 @@ public static class ProxyArt
         ["keeper_kings_shadow"] = ("keeper_kings_shadow", null),
         ["archon_cassius"] = ("cassius", "knights_sword"),
         ["army_wade"] = ("wade_boss", "knights_sword"),
+        // the five priests, Cassius's five fingers (art thread 12/04): props are part of each model
+        ["hunt_almoner"] = ("priest_almoner", null),
+        ["hunt_shepherd"] = ("priest_shepherd", null),
+        ["hunt_mender"] = ("priest_mender", null),
+        ["hunt_reader"] = ("priest_reader", null),
+        ["hunt_chandler"] = ("priest_chandler", null),
     };
 
     /// <summary>Labyrinth -> (wall piece, floor piece, pit piece) and each piece's footprint (w, h, d) in metres.</summary>
