@@ -330,7 +330,8 @@ public partial class RegionKit
             }
         }
         // who is out: not at home, within range, thinned by the street mood; the nearest NpcCap get a body
-        var out_ = Npcs.Where(n => n.Word != "home" && (Hash(n.Id) % 100) < mood.Crowd * 100f && (n.Pos with { Y = 0 }).DistanceTo(me with { Y = 0 }) <= NpcRange)
+        float crowd = CityClock.Part == DayPart.Night && WorkDone("lamps") ? Mathf.Max(mood.Crowd, LitNightCrowd) : mood.Crowd;   // r6: lit lanes (city works) bring people out at night
+        var out_ = Npcs.Where(n => n.Word != "home" && (Hash(n.Id) % 100) < crowd * 100f && (n.Pos with { Y = 0 }).DistanceTo(me with { Y = 0 }) <= NpcRange)
             .OrderBy(n => (n.Pos with { Y = 0 }).DistanceTo(me with { Y = 0 })).Take(NpcCap).ToHashSet();
         foreach (var n in Npcs)
         {
@@ -355,6 +356,7 @@ public partial class RegionKit
         if (Nodes.Count > 0) ShowNodes();
         NewsDistrict = _newsDistrict ??= () => IsInstanceValid(this) ? DistrictOf(PlayerAt) : "";
         TalkStep(me, d);   // v9 living world: the townsfolk talk about the player (RegionKitTalk.cs)
+        OverheardStep(me, d);
     }
     Func<string> _newsDistrict;
 

@@ -26,7 +26,7 @@ public partial class CoreLoopTest
             RegionKit.ResetNews(); RegionKit.HookNews();
             // ---- lines: every news kind has its lines; the story thread's street lines are there
             string[] kinds = { "bounty_paid", "road_helped", "road_left", "slew_warden", "slew_hulk", "slew_binder", "slew_captain", "calmed", "sky_whale", "arson" };
-            bool lines = kinds.All(x => RegionKit.TalkLines("news." + x) >= 2) && LivingWorldText.Count("player.greet") > 0 && LivingWorldText.Count("player.known_hero") > 0;
+            bool lines = kinds.All(x => RegionKit.TalkLines("news." + x + ".any") >= 2 || RegionKit.TalkLines("news." + x) >= 2) && LivingWorldText.Count("player.greet") > 0 && LivingWorldText.Count("player.known_hero") > 0;
 
             // ---- news spreads: its own district the same day, the rest of the city a day later, gone after NewsDays
             int d0 = CityClock.Day;
@@ -61,6 +61,25 @@ public partial class CoreLoopTest
             for (int i = 0; i < 4 && npc != null; i++) { k.Feet = npc.Pos; k.LifeStep(npc.Pos, 0.25f); }
             bool gap = k.Talks == t0 + 1;
 
+            // ---- overheard: two regulars standing together trade the news (the story thread's pairs), the second answers
+            bool overheard = false;
+            var npc2 = npc == null ? null : k.Npcs.FirstOrDefault(n => n != npc && n.District == "warrenrow" && n.Body != null && n.Word != "home");
+            if (npc2 != null)
+            {
+                RegionKit.ResetNews();
+                RegionKit.Tell("road_helped", "the axle caravan", district: "warrenrow");
+                npc2.Pos = npc.Pos + new Vector3(1f, 0f, 0f);
+                int o0 = k.Overheard;
+                var me2 = npc.Pos + new Vector3(0f, 0f, 6f);
+                k.Feet = me2;
+                for (int i = 0; i < 300 && k.Overheard == o0; i++) { npc2.Pos = npc.Pos + new Vector3(1f, 0f, 0f); k.LifeStep(me2, 0.01f); }
+                overheard = k.Overheard == o0 + 1 && k.LastTalkKind == "overheard.road_helped" && k.LastTalk.Contains("the axle caravan");
+            }
+            // ---- the city works: a finished work is news for the whole city, and lit lanes bring people out at night
+            RegionKit.ResetNews();
+            RegionKit.WorksFinished("lamps", 1);
+            bool works = RegionKit.WorkDone("lamps") && RegionKit.NewsNow().Last().Kind == "works_lamps" && RegionKit.TalkLines("news.works_lamps.good") > 0;
+
             // ---- standing: a known hero is greeted as one; a feared one is given room; a wanted one makes people cower
             RegionKit.ResetNews();
             WorldState.Set(RegionKit.FameKey, RegionKit.FameNeeded);
@@ -82,9 +101,9 @@ public partial class CoreLoopTest
             Check(lines && here && notYet && spread && old && road,
                 "town news: every deed kind has lines; a district hears its own news the same day and the rest of the city a day later; old news is dropped; a roadside event helped is news from the road",
                 $"lines={lines} here={here} notYet={notYet} spread={spread} old={old} road={road} ({last.Kind}/{last.District}/{last.What})", "town");
-            Check(talked && gap && hero && aside && cower,
-                "town talk: a regular tells the player the district's news as they walk up, then keeps quiet a while; a known hero is greeted as one, a feared one is given room, and people cower near a wanted one",
-                $"npc={npc?.Id}/{npc?.Job} talked={talked} ({kind}: {said}) gap={gap} hero={hero} aside={aside} cower={cower}", "town");
+            Check(talked && gap && overheard && works && hero && aside && cower,
+                "town talk: a regular tells the player the district's news as they walk up, then keeps quiet a while; two regulars trade the news between them; a finished city work is news for the whole city; a known hero is greeted as one, a feared one is given room, and people cower near a wanted one",
+                $"npc={npc?.Id}/{npc?.Job} talked={talked} ({kind}: {said}) gap={gap} overheard={overheard} ({k.LastTalk}) works={works} hero={hero} aside={aside} cower={cower}", "town");
         }
         finally
         {

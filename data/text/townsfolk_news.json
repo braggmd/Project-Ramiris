@@ -1,67 +1,249 @@
 {
-  "status": "[DRAFT - Claude] AI thread 12/04: what townsfolk say about the player's deeds. The story thread may rewrite any line; keep {what}.",
-  "news": {
-    "bounty_paid": [
-      "Heard you took the board's work. {what}. Paid in full, they say.",
-      "The clerk at the board says you finished {what}. Good.",
-      "{what}, done. People sleep easier for that."
+ "status": "[DRAFT - Claude story thread 12/04] What townsfolk say about the player's deeds (AI thread's RegionKitTalk). news.<kind>: any (everyone), by_job.<job>, good (known hero), evil (known feared), overheard (pairs between two regulars). {what} kept where the AI fills it. works_<id> kinds fire on CityWorks.Finished.",
+ "news": {
+  "bounty_paid": {
+   "any": [
+    "They say you finished {what}. Paid in full.",
+    "{what}, done. The board clerk was very pleased.",
+    "Heard about {what}. Nice work. Tidy."
+   ],
+   "by_job": {
+    "guard": [
+     "{what}. Saved us the walk. Don't make a habit of it."
     ],
-    "road_helped": [
-      "You stopped on the road for them. {what}. Not many would.",
-      "Word came in about {what}. They said a stranger helped.",
-      "The carters are talking about you. {what}."
+    "fence": [
+     "{what}? That cost a friend of mine some business."
     ],
-    "road_left": [
-      "Someone rode past {what} and kept going. Was that you?",
-      "{what}. Nobody stopped. That's what they're saying.",
-      "The road was bad yesterday. {what}. No help came."
-    ],
-    "slew_warden": [
-      "They say you put down a Warden. The thing that leads them.",
-      "A Warden, dead? By your hand? Sit down, I'll pour you one.",
-      "The Wardens don't run. I heard you didn't either."
-    ],
-    "slew_hulk": [
-      "One of those big brutes is dead, they say. You?",
-      "You fought a Hulk and walked away. I'd still be shaking.",
-      "The Hulk on the road is gone. The carters are going out again."
-    ],
-    "slew_binder": [
-      "The wasp thing is dead? Thank the walls.",
-      "You killed a Binder. My cousin saw one once. Never slept right after."
-    ],
-    "slew_captain": [
-      "{what} is down. The whole street heard by noon.",
-      "They're saying {what} fell to you. Is it true?"
-    ],
-    "calmed": [
-      "You calmed the reef warden? Without a blade? The fishers can't stop talking.",
-      "The old shell guard on the reef has gone quiet. They say that was you."
-    ],
-    "sky_whale": [
-      "You saw a sky whale? Some folk wait their whole lives.",
-      "A whale passed over the coast, they say. Nobody hunts them. Good."
-    ],
-    "arson": [
-      "Someone set a fire in the streets. The guard wants a word with whoever did it.",
-      "Fire, on purpose. People saw a stranger with a light in their hand.",
-      "We lost a stall to that fire. If I find who lit it..."
-    ],
-    "sludge": [
-      "Someone burned out the black pools by the road. The air's better already.",
-      "They say you cleared the sludge. The Cult won't like that."
-    ],
-    "hostages_freed": [
-      "You brought the prisoners home. Their families are crying in the street. Good crying.",
-      "{what}. They're free, and they're telling everyone the Cult isn't so strong."
-    ],
-    "priest_slain": [
-      "A priest of the Cult is dead. Lock your doors tonight. They'll be angry.",
-      "They're saying a priest fell. The Cult's patrols are doubled on every road."
+    "letter_runner": [
+     "I carried the news about {what} to three streets. You're my best route this week."
     ]
+   }
   },
-  "wanted": [
-    "Don't look at them. Keep walking.",
-    "Guard's looking for someone like you."
-  ]
+  "road_helped": {
+   "any": [
+    "You stopped for them on the road. {what}. Not many would.",
+    "The carters are talking about you. {what}.",
+    "Word came in about {what}. A stranger helped, they said. You?"
+   ],
+   "by_job": {
+    "carter": [
+     "{what}. That could have been my wagon. Thank you."
+    ],
+    "settler": [
+     "We heard about {what} out past the farms. People remember who stopped."
+    ]
+   },
+   "overheard": [
+    [
+     "Did you hear about {what}?",
+     "Someone stopped and helped. Imagine."
+    ]
+   ]
+  },
+  "road_left": {
+   "any": [
+    "Someone rode past {what} and kept going. Was that you?",
+    "{what}. Nobody stopped. That's what they're saying.",
+    "The road was bad yesterday. {what}. No help came."
+   ],
+   "evil": [
+    "You were there, at {what}. You kept walking. People noticed."
+   ],
+   "overheard": [
+    [
+     "Nobody helped at {what}.",
+     "Somebody saw. Somebody always sees."
+    ]
+   ]
+  },
+  "slew_warden": {
+   "any": [
+    "They say you put down a Warden. The thing that leads them.",
+    "A Warden, dead? By your hand? Sit down, I'll pour you one.",
+    "The Wardens don't run. I heard you didn't either."
+   ],
+   "by_job": {
+    "guard": [
+     "A Warden. We lost a patrol to one last winter. Thank you."
+    ],
+    "busker": [
+     "I'm writing a song about the Warden. You won't like it. It rhymes."
+    ]
+   }
+  },
+  "slew_hulk": {
+   "any": [
+    "One of those big brutes is dead, they say. You?",
+    "You fought a Hulk and walked away. I'd still be shaking.",
+    "The Hulk on the road is gone. The carters are going out again."
+   ],
+   "by_job": {
+    "smith": [
+     "Bring me a piece of its glove sometime. I want to see what they're made of."
+    ]
+   }
+  },
+  "slew_binder": {
+   "any": [
+    "The wasp thing is dead? Thank the walls.",
+    "You killed a Binder. My cousin saw one once. Never slept right after."
+   ],
+   "by_job": {
+    "farmer": [
+     "The Binder's dead? I'll let the children back in the fields tomorrow."
+    ]
+   }
+  },
+  "slew_captain": {
+   "any": [
+    "{what} is down. The whole street heard by noon.",
+    "They're saying {what} fell to you. Is it true?",
+    "{what}, dead. Standing, they say. Like they always said it would."
+   ],
+   "by_job": {
+    "guard": [
+     "{what}. We've had a drawing of that face on the wall for years."
+    ]
+   },
+   "overheard": [
+    [
+     "{what} fell. Did you hear?",
+     "Didn't run, they say. Never ran."
+    ]
+   ]
+  },
+  "calmed": {
+   "any": [
+    "You calmed the reef warden? Without a blade? The fishers can't stop talking.",
+    "The old shell guard on the reef has gone quiet. They say that was you."
+   ],
+   "by_job": {
+    "dock_porter": [
+     "The reef boats are out again. Fish on every cart. You did that?"
+    ]
+   }
+  },
+  "sky_whale": {
+   "any": [
+    "You saw a sky whale? Some folk wait their whole lives.",
+    "A whale passed over the coast, they say. Nobody hunts them. Good."
+   ]
+  },
+  "arson": {
+   "any": [
+    "Someone set a fire in the streets. The Guard wants a word with whoever did it.",
+    "Fire, on purpose. People saw a stranger with a light in their hand.",
+    "We lost a stall to that fire. If I find who lit it..."
+   ],
+   "evil": [
+    "I know it was you. Everyone knows. Nobody will say it to your face."
+   ]
+  },
+  "works_lamps": {
+   "any": [
+    "Have you seen the lanes at night? Lit end to end. Somebody paid for that.",
+    "New lamps on our street. My mother walked to the bakery after dark. First time in years."
+   ],
+   "good": [
+    "They say it was you who paid for it. Is that true? Thank you."
+   ],
+   "about": "Townsfolk news when CityWorks.Finished fires for lamps (any stage). good: a known-hero player."
+  },
+  "works_wells": {
+   "any": [
+    "The pump on our corner runs clean now. Somebody paid for the digging.",
+    "A fire started two doors down and the brigade had it out before the kettle boiled."
+   ],
+   "good": [
+    "They say it was you who paid for it. Is that true? Thank you."
+   ],
+   "about": "Townsfolk news when CityWorks.Finished fires for wells (any stage). good: a known-hero player."
+  },
+  "works_market": {
+   "any": [
+    "The Market Hall's open. Dry stalls, honest weights. Who paid for that?",
+    "Bread's cheaper. Don't ask me why. Somebody gave the Council a fortune."
+   ],
+   "good": [
+    "They say it was you who paid for it. Is that true? Thank you."
+   ],
+   "about": "Townsfolk news when CityWorks.Finished fires for market (any stage). good: a known-hero player."
+  },
+  "works_harbour": {
+   "any": [
+    "More ships in the harbour than I've ever seen. Work for everyone on the quay.",
+    "The sea wall held last night. Somebody's gift, they say. Nobody knows whose."
+   ],
+   "good": [
+    "They say it was you who paid for it. Is that true? Thank you."
+   ],
+   "about": "Townsfolk news when CityWorks.Finished fires for harbour (any stage). good: a known-hero player."
+  },
+  "works_roads": {
+   "any": [
+    "Rail fare's down. I rode to the farms just to look at them.",
+    "They rebuilt the burned village in a week. A week!"
+   ],
+   "good": [
+    "They say it was you who paid for it. Is that true? Thank you."
+   ],
+   "about": "Townsfolk news when CityWorks.Finished fires for roads (any stage). good: a known-hero player."
+  },
+  "works_mending": {
+   "any": [
+    "The free ward took my brother in and didn't ask for a mark.",
+    "The House of Mending. Somebody paid for it. I'd like to shake their hand."
+   ],
+   "good": [
+    "They say it was you who paid for it. Is that true? Thank you."
+   ],
+   "about": "Townsfolk news when CityWorks.Finished fires for mending (any stage). good: a known-hero player."
+  },
+  "works_walls": {
+   "any": [
+    "They've mended the wall. And bells! Bells on the towers.",
+    "The walls are higher. I sleep a little better. Only a little."
+   ],
+   "good": [
+    "They say it was you who paid for it. Is that true? Thank you."
+   ],
+   "about": "Townsfolk news when CityWorks.Finished fires for walls (any stage). good: a known-hero player."
+  },
+  "works_archive": {
+   "any": [
+    "The Archive's open. I read about my own street. It used to be a swamp.",
+    "The noon reading was about tax. I stayed anyway. Everyone stayed."
+   ],
+   "good": [
+    "They say it was you who paid for it. Is that true? Thank you."
+   ],
+   "about": "Townsfolk news when CityWorks.Finished fires for archive (any stage). good: a known-hero player."
+  },
+  "sludge": {
+   "any": [
+    "Someone burned out the black pools by the road. The air's better already.",
+    "They say you cleared the sludge. The Cult won't like that."
+   ],
+   "about": "[DRAFT - Claude AI thread] Cult life (CultLife.cs); story thread may rewrite."
+  },
+  "hostages_freed": {
+   "any": [
+    "You brought the prisoners home. Their families are crying in the street. Good crying.",
+    "{what}. They're free, and they're telling everyone the Cult isn't so strong."
+   ],
+   "about": "[DRAFT - Claude AI thread] Cult life (CultLife.cs); story thread may rewrite."
+  },
+  "priest_slain": {
+   "any": [
+    "A priest of the Cult is dead. Lock your doors tonight. They'll be angry.",
+    "They're saying a priest fell. The Cult's patrols are doubled on every road."
+   ],
+   "about": "[DRAFT - Claude AI thread] Cult life (CultLife.cs); story thread may rewrite."
+  }
+ },
+ "wanted": [
+  "Don't look at them. Keep walking.",
+  "Guard's looking for someone like you.",
+  "Walk on, please. I've got children."
+ ]
 }

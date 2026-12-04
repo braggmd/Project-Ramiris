@@ -43,6 +43,7 @@ public partial class RegionKit
 
     static bool _newsHooked;
     static Dictionary<string, string[]> _newsLines;
+    static readonly Dictionary<string, (string a, string b)[]> _pairs = new();
     static readonly Dictionary<string, int> _newsNext = new();
     readonly Dictionary<Npc, float> _talkedAt = new();
     readonly Dictionary<string, int> _told = new();   // news key -> times told
@@ -157,7 +158,7 @@ public partial class RegionKit
         {
             string key = $"{news.Day}|{news.Kind}|{news.What}";
             if (_told.GetValueOrDefault(key) >= NewsSaysMax) continue;
-            string line = NextTalk("news." + news.Kind).Replace("{what}", news.What.Length > 0 ? news.What : "it");
+            string line = NextTalk(NewsPath(news.Kind, n, standing)).Replace("{what}", news.What.Length > 0 ? news.What : "it");
             if (line.Length == 0) continue;
             _told[key] = _told.GetValueOrDefault(key) + 1;
             return ("news." + news.Kind, line);
@@ -183,6 +184,18 @@ public partial class RegionKit
         return where.Length == 0 ? "" : $"weather.{where}.{word}";
     }
 
+    /// <summary>Which of a news kind's lists this person speaks from (story thread's shape): "good" to a known hero, "evil" to
+    /// a feared or wanted one, their job's own lines about half the time, else "any". A flat list (older shape) is "news.kind".</summary>
+    string NewsPath(string kind, Npc n, string standing)
+    {
+        string b = "news." + kind;
+        if (TalkLines(b) > 0) return b;
+        if (standing == "hero" && TalkLines(b + ".good") > 0 && (Hash(n.Id) + Talks) % 2 == 0) return b + ".good";
+        if (standing is "feared" or "wanted" && TalkLines(b + ".evil") > 0) return b + ".evil";
+        if (n.Job != null && TalkLines(b + ".by_job." + n.Job) > 0 && (Hash(n.Id) + Talks) % 2 == 0) return b + ".by_job." + n.Job;
+        return b + ".any";
+    }
+
     static string NextTalk(string path)
     {
         if (_newsLines == null)
@@ -199,6 +212,11 @@ public partial class RegionKit
                         else if (e.ValueKind == JsonValueKind.Array) _newsLines[p] = e.EnumerateArray().Where(x => x.ValueKind == JsonValueKind.String).Select(x => x.GetString()).ToArray();
                     }
                     Walk(doc.RootElement, "");
+                    if (doc.RootElement.TryGetProperty("news", out var nw))
+                        foreach (var k in nw.EnumerateObject())
+                            if (k.Value.ValueKind == JsonValueKind.Object && k.Value.TryGetProperty("overheard", out var oh))
+                                _pairs[k.Name] = oh.EnumerateArray().Where(x => x.ValueKind == JsonValueKind.Array && x.GetArrayLength() >= 2)
+                                    .Select(x => (x[0].GetString() ?? "", x[1].GetString() ?? "")).ToArray();
                 }
             }
             catch (JsonException e) { GD.PushWarning("[RegionKit] townsfolk news: " + e.Message); }
@@ -211,6 +229,62 @@ public partial class RegionKit
 
     /// <summary>Tests: every news kind has lines.</summary>
     public static int TalkLines(string path) { NextTalk("_"); return _newsLines.TryGetValue(path, out var l) ? l.Length : 0; }
+
+    // ------------------------------------------------------------------ overheard
+    public static float OverheardGap = 30f, OverheardPair = 3f, OverheardReach = 9f, OverheardReply = 2f;
+    public int Overheard { get; private set; }
+    float _overT;
+    (Npc b, string line, float t)? _reply;
+
+    /// <summary>Two regulars standing together near the player trade the district's news between them (the story thread's
+    /// "overheard" pairs): one says the first line, the other answers OverheardReply seconds later.</summary>
+    void OverheardStep(Vector3 me, float d)
+    {
+        if (_reply is { } r)
+        {
+            float t = r.t - d;
+            if (t <= 0f) { Say(r.b, r.line); _reply = null; } else _reply = (r.b, r.line, t);
+            return;
+        }
+        if ((_overT -= d) > 0f || me.X > 9e5f) return;
+        _overT = 2f;   // look again in a couple of seconds
+        var near = Npcs.Where(n => n.Body != null && n.Word is not ("home" or "fleeing") && !Panicking(n)
+                                   && (n.Pos with { Y = 0 }).DistanceTo(me with { Y = 0 }) <= OverheardReach).ToList();
+        foreach (var a in near)
+            foreach (var b in near)
+            {
+                if (a == b || a.District != b.District || (a.Pos - b.Pos).Length() > OverheardPair) continue;
+                foreach (var news in HeardIn(a.District))
+                {
+                    if (!_pairs.TryGetValue(news.Kind, out var ps) || ps.Length == 0) continue;
+                    string key = $"oh|{news.Day}|{news.Kind}|{news.What}";
+                    if (_told.GetValueOrDefault(key) >= 1) continue;
+                    _told[key] = 1;
+                    var (la, lb) = ps[(Hash(a.Id) + Overheard) % ps.Length];
+                    string w = news.What.Length > 0 ? news.What : "it";
+                    Say(a, la.Replace("{what}", w));
+                    _reply = (b, lb.Replace("{what}", w), OverheardReply);
+                    Overheard++;
+                    _overT = OverheardGap;
+                    LastTalk = la.Replace("{what}", w); LastTalkKind = "overheard." + news.Kind;
+                    return;
+                }
+            }
+    }
+
+    // ------------------------------------------------------------------ the city works
+    /// <summary>Glue for the quests thread's CityWorks (quests 0025): <c>CityWorks.Finished += RegionKit.WorksFinished;</c>
+    /// A finished work is news across the city (said "good" to a known hero, who paid for it), and the city lives with it:
+    /// lit lanes (lamps) bring people out at night.</summary>
+    public static void WorksFinished(string work, int stage)
+    {
+        WorldState.Set("town.works." + work, Math.Max(stage, WorldState.GetInt("town.works." + work)));
+        Tell("works_" + work, "", fame: 1, district: "");
+    }
+
+    public static bool WorkDone(string work) => WorldState.GetInt("town.works." + work) > 0;
+    /// <summary>The share of people out at night once the lanes are lit (WorldTime's street crowd is 0.25 at night).</summary>
+    public static float LitNightCrowd = 0.6f;
 
     // ------------------------------------------------------------------ reactions
     /// <summary>While the player is wanted or feared, people near step out of their way.</summary>
