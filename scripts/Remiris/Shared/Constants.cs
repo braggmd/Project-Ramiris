@@ -1094,6 +1094,13 @@ public static class Constants
     public const float HeraldChokeDamage = 1f;           // PROTOTYPE: damage taken during the windup that chokes the call (any real hit)
     public const float HeraldKeepAway = 5f;              // PROTOTYPE m: it backs off a player closer than this
     public const float HeraldBackOff = 0.8f;             // PROTOTYPE: its back-off speed, a share of its chase speed
+    // trust 30 payoff: a companion steps in when the player is down
+    public const float CompanionStepInCooldown = 30f;    // PROTOTYPE s
+    public const float CompanionStepInSeconds = 2.5f;    // PROTOTYPE s: the rush and the cover
+    public const float CompanionStepInRush = 2.5f;       // PROTOTYPE: rush speed, times the companion's speed
+    public const float CompanionStepInStagger = 0.8f;    // PROTOTYPE s: a stagger this long counts as down
+    public const float CompanionStepInStaggerFoe = 0.9f; // PROTOTYPE s: the foe's swing is broken for this long
+    public const float CompanionStepInPosture = 0.35f;   // PROTOTYPE: share of the foe's break bar the step-in blow fills
     public const float PostureBreakTime = 2.2f;        // PROTOTYPE [GUESS]: s a broken foe reels (open, takes more weapon damage)
     public const float PostureBrokenDamageMult = 1.5f; // PROTOTYPE [GUESS]: weapon damage on a broken foe
     public const float PostureCrushMult = 2.5f;        // PROTOTYPE [GUESS]: a finisher or heavy on a broken foe (ends the break)

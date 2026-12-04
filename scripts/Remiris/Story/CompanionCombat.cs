@@ -125,6 +125,7 @@ public partial class CompanionCombat : Node
         }
         _wasFighting = true;
         Watch(p);
+        if (StepInTick(p, d)) return true;
         var me = Me.GlobalPosition;
         var t = Target;
         // where to stand
@@ -311,6 +312,59 @@ public partial class CompanionCombat : Node
         EnemyAI.TakePosture(e, e.PostureMax * 2f, _p, false, Vector3.Zero);
         Say("tandem_done");
     }
+
+    // ------------------------------------------------------------------ trust 30: steps in when you're down
+    public int StepIns { get; private set; }
+    public EnemyAI StepInFoe { get; private set; }
+    float _stepInCd, _stepInT;
+    /// <summary>Progression's trust-30 payoff (flag companion.&lt;id&gt;.payoff30): when the player is down (stunned, held,
+    /// knocked flat, or under a quarter health with a foe winding up at them), the companion rushes in between, breaks
+    /// that foe's swing and frees the player from a hold. Once every CompanionStepInCooldown.</summary>
+    public bool PlayerDown(PlayerController p) => p.Stunned || p.Grabbed || p.StaggerT >= Constants.CompanionStepInStagger
+        || p.Health.Current < p.Health.MaxHealth * 0.25f && Foes().Any(e => e.State == AiState.Windup && e.Target?.Body == p);
+
+    bool StepInTick(PlayerController p, float d)
+    {
+        _stepInCd -= d;
+        if (!StoryFlags.Has($"companion.{Who}.payoff30")) return false;
+        if (_stepInT <= 0f)
+        {
+            if (_stepInCd > 0f || !PlayerDown(p)) return false;
+            // the foe on the player: one winding up at them first, else the nearest
+            StepInFoe = Foes().Where(e => e.Target?.Body == p).OrderByDescending(e => e.State == AiState.Windup).ThenBy(e => e.GlobalPosition.DistanceTo(p.GlobalPosition)).FirstOrDefault();
+            if (StepInFoe == null) return false;
+            _stepInT = Constants.CompanionStepInSeconds; _stepInCd = Constants.CompanionStepInCooldown; StepIns++;
+            Say("revived_player");
+        }
+        _stepInT -= d;
+        var foe = StepInFoe;
+        if (!Live(foe)) { _stepInT = 0f; return false; }
+        // rush to the spot between the foe and the player
+        var between = foe.GlobalPosition + Flat(p.GlobalPosition - foe.GlobalPosition).Normalized() * Mathf.Min(1.4f, Flat(p.GlobalPosition - foe.GlobalPosition).Length() * 0.5f);
+        var me = Me.GlobalPosition;
+        var to = Flat(between - me);
+        if (to.Length() > 0.3f)
+        {
+            var step = to.Normalized() * Mathf.Min(to.Length(), Constants.CompanionSpeed * Constants.CompanionStepInRush * d);
+            Me.GlobalPosition = new Vector3(me.X + step.X, me.Y, me.Z + step.Z);
+            var face = Flat(foe.GlobalPosition - Me.GlobalPosition);
+            if (face.LengthSquared() > 0.01f) Me.LookAt(Me.GlobalPosition + face.Normalized(), Vector3.Up);
+            return true;
+        }
+        // there: break its swing, free the player, take its eye for a moment
+        if (_stepInT > 0f && !_stepHit)
+        {
+            _stepHit = true;
+            if (foe.State is AiState.Windup or AiState.Strike) foe.Parried(Constants.CompanionStepInStaggerFoe);
+            EnemyAI.TakePosture(foe, foe.PostureMax * Constants.CompanionStepInPosture, Me, false, Vector3.Zero);
+            if (p.Grabbed || p.Stunned) p.Steadied();
+            StepInsLanded++;
+        }
+        if (_stepInT <= 0f) _stepHit = false;
+        return _stepInT > 0f;
+    }
+    bool _stepHit;
+    public int StepInsLanded { get; private set; }
 
     void Say(string ev)
     {
