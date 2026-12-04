@@ -4,7 +4,7 @@
 #   tools/fetch_proxy_art.sh                                   # project files art/models/ (default below)
 #   tools/fetch_proxy_art.sh /path/to/models                   # a folder with cast/ weapons/ foes/ keepers/ bosses/ wildlife/ pieces/ anim/
 #   tools/fetch_proxy_art.sh ramiris_proxy_models_v6_DRAFT.zip # the zip from the Drive art folder
-# It fills res://art/proxy/ (gitignored) and refreshes the ten clip models in res://art/anim/ (combat's, Git LFS).
+# It fills res://art/proxy/ (gitignored) and refreshes the clip models (player, foes, cast, Keepers, wildlife) in res://art/anim/ (combat's, Git LFS).
 # Then run: godot --headless --path . --import
 # Without art/proxy/ (or with -- --greybox, or REMIRIS_GREYBOX=1) the game stays greybox.
 set -euo pipefail
@@ -26,7 +26,7 @@ cp -f "$SRC"/anim/*.json "$DST/anim/" 2>/dev/null || true
 [[ -f "$SRC/manifest.json" ]] && cp -f "$SRC/manifest.json" "$DST/"
 # combat's clip models (art/anim/, data/anim/clips.json): same files, kept in step
 mkdir -p "$ROOT/art/anim"
-for f in "$SRC"/anim/player_anims.glb "$SRC"/anim/cult_*_anims.glb "$SRC"/anim/beast_*_anims.glb; do [[ -f "$f" ]] && cp -f "$f" "$ROOT/art/anim/"; done
+for f in "$SRC"/anim/*_anims.glb; do [[ -f "$f" ]] && cp -f "$f" "$ROOT/art/anim/"; done
 n=$(find "$DST" -name '*.glb' | wc -l)
 [[ -n "$TMP" ]] && rm -rf "$TMP"
 echo "proxy art: $n .glb in art/proxy/. Now run: godot --headless --path . --import"
