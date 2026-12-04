@@ -71,6 +71,12 @@ public partial class ScreenshotDirector
         // the Endless Reach: farm plains to the north-east
         await Shot("reach_clear", "Clear", 0f, new Vector2(1600f, -1100f), 8f, new Vector2(1900f, -1500f), 2f);
         await Shot("reach_rain", "Rain", 1f, new Vector2(1600f, -1100f), 8f, new Vector2(1900f, -1500f), 2f);
+        // weather 0003 variants
+        await Shot("lakes_mist", "Mist", 1f, new Vector2(480f, -1180f), 6f, new Vector2(330f, -1480f), 1f);
+        await Shot("ice_flurry", "Flurry", 1f, new Vector2(-1170f, -330f), 9f, new Vector2(-1500f, -420f), 30f);
+        await Shot("ice_heavysnow", "HeavySnow", 1f, new Vector2(-1170f, -330f), 9f, new Vector2(-1500f, -420f), 30f);
+        await Shot("reach_sleet", "Sleet", 1f, new Vector2(1600f, -1100f), 8f, new Vector2(1900f, -1500f), 2f);
+        await Shot("ice_gale", "Gale", 1f, new Vector2(-1170f, -330f), 9f, new Vector2(-1500f, -420f), 30f);
         // night: both moons over the snow and over the sea (the false moon sits high in the south)
         await Shot("ice_night", "Clear", 0f, new Vector2(-1170f, -330f), 6f, new Vector2(-1170f, 200f), 420f, 23f);
         await Shot("coast_night", "Clear", 0f, new Vector2(300f, 1880f), 6f, new Vector2(300f, 2400f), 330f, 22.5f);

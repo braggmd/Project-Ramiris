@@ -12,7 +12,7 @@ namespace Remiris.Art;
 ///     Compatibility renderer, unlike FogVolume);
 ///   * blizzard sheets: wind-blown snow curtains crossing the view.
 /// Reads the weather thread's Weather (kind, intensity) and Climate zones. It also restyles SkyDriver's rain, snow and moons
-/// once per SkyDriver (<see cref="Restyle"/>); SkyDriver keeps their motion, placement and visibility. Kinds: Clear, Rain, Fog, Storm, Snow, Blizzard, Heat. PROTOTYPE numbers.</summary>
+/// once per SkyDriver (<see cref="Restyle"/>); SkyDriver keeps their motion, placement and visibility. Kinds: Clear, Rain, Fog, Storm, Snow, Blizzard, Heat, and the variants Mist, Flurry, HeavySnow, Sleet, Gale (weather 0003). PROTOTYPE numbers.</summary>
 public partial class WeatherLook : Node3D
 {
     public static Func<(string kind, float intensity)> Source = () =>
@@ -96,6 +96,12 @@ void fragment() {
             "Snow" => (0.1f * i, Mathf.Max(snowBase, 0.65f * i), 0.25f * i, 0.15f * i),
             "Blizzard" => (0.1f * i, Mathf.Max(snowBase, 1f * i), 0.4f * i, 0.8f * i),
             "Heat" => (0f, 0f, 0f, 0f),
+            // weather 0003 variants (12/04): their own looks, not just a weaker family
+            "Mist" => (0.1f * i, snowBase, 0.45f * i, 0f),                                        // a thin low haze: a few banks, no wall
+            "Flurry" => (0.05f * i, Mathf.Max(snowBase, 0.3f * i), 0.1f * i, 0.05f * i),        // a dusting
+            "HeavySnow" => (0.1f * i, Mathf.Max(snowBase, 0.95f * i), 0.35f * i, 0.3f * i),     // deep and still: little drift
+            "Sleet" => (0.7f * i, Mathf.Max(snowBase * 0.6f, 0.2f * i), 0.15f * i, 0f),         // wet ground with a grey slush
+            "Gale" => (0f, snowBase, 0f, snowBase > 0.3f ? 0.35f * i : 0f),                       // clear sky; in the snow lands it lifts spindrift
             _ => (0f, snowBase, zone == "NorthLakes" ? 0.25f : 0f, 0f),   // the lakes keep a little mist at any hour
         };
     }
@@ -180,10 +186,10 @@ void fragment() {
 	float sea = smoothstep(0.52, 0.62, n3(p * 0.9) * 0.65 + n3(p * 2.1) * 0.35) * maria;
 	float c = craters(normalize(vn) * 5.0 + seed) + 0.5 * craters(normalize(vn) * 11.0 + seed * 2.0);
 	vec3 base = mix(tint.rgb, tint.rgb * sea_tint, sea) * (1.0 + c * 0.35) * (0.94 + 0.06 * n3(p * 9.0));
-	float lit = smoothstep(-0.06, 0.16, dot(n, normalize(light_dir)));
+	float lit = smoothstep(-0.015, 0.035, dot(n, normalize(light_dir)));   // weather 0003: a sharp terminator
 	float limb = mix(0.82, 1.0, pow(clamp(dot(normalize(vn), vec3(0.0, 0.0, 1.0)) * 0.5 + 0.5, 0.0, 1.0), 0.4));
-	ALBEDO = base * limb * mix(0.05, 1.0, lit) + tint.rgb * glow;
-	ALPHA = clamp(vis * tint.a * mix(0.35, 1.0, lit), 0.0, 1.0);
+	ALBEDO = base * limb * mix(0.09, 1.0, lit) + tint.rgb * glow;   // the dark side keeps a faint earthshine
+	ALPHA = clamp(vis * tint.a * mix(0.85, 1.0, lit), 0.0, 1.0);   // nearly opaque: the disc edge stays sharp
 }";
     static Shader _moonShader;
     static Texture2D _soft;

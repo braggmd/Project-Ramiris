@@ -28,6 +28,17 @@ public partial class CoreLoopTest
         Check(rain.wet > 0.5f && rain.snow == 0f && bliz.snow >= 1f && bliz.sheets > 0.5f && iceClear.snow > 0.3f && heat.wet == 0f && heat.snow == 0f && fog.banks >= 1f,
             "region art weather wets, snows and fogs the ground by kind and zone",
             $"rain wet {rain.wet:0.00} blizzard snow {bliz.snow:0.00} sheets {bliz.sheets:0.00} ice clear snow {iceClear.snow:0.00} heat {heat.wet}/{heat.snow} fog banks {fog.banks}", "regionart");
+        {   // weather 0003 variants each get their own look, every kind in the enum is covered
+            var mist = WeatherLook.Targets("Mist", 1f, "NorthLakes");
+            var fl = WeatherLook.Targets("Flurry", 1f, "Heartland"); var sn = WeatherLook.Targets("Snow", 1f, "Heartland");
+            var hv = WeatherLook.Targets("HeavySnow", 1f, "Heartland"); var bz = WeatherLook.Targets("Blizzard", 1f, "Heartland");
+            var sl = WeatherLook.Targets("Sleet", 1f, "Reach"); var gIce = WeatherLook.Targets("Gale", 1f, "IceRange"); var gReach = WeatherLook.Targets("Gale", 1f, "Reach");
+            var unknown = System.Enum.GetNames<Remiris.World.WeatherKind>().Where(k => k != "Clear" && WeatherLook.Targets(k, 1f, "Heartland") == WeatherLook.Targets("Clear", 1f, "Heartland") && k is not ("Gale" or "Heat")).ToList();   // a gale and heat are clear-sky looks in the Heartland
+            Check(mist.banks > 0f && mist.banks < fog.banks && fl.snow < sn.snow && hv.snow > sn.snow && hv.sheets < bz.sheets && sl.wet > 0.5f && sl.snow > 0f
+                  && gIce.sheets > 0f && gReach.sheets == 0f && unknown.Count == 0,
+                "region art the weather variants look their own way: mist thinner than fog, a flurry lighter than snow, heavy snow deep but still, sleet wet with slush, a gale lifting spindrift in the snow lands",
+                $"mist={mist.banks:0.00}/{fog.banks:0.00} flurry={fl.snow:0.00} heavy={hv.snow:0.00}/{hv.sheets:0.00} sleet={sl.wet:0.00}/{sl.snow:0.00} gale={gIce.sheets:0.00}/{gReach.sheets:0.00} unknown=[{string.Join(",", unknown)}]", "regionart");
+        }
         // Frostshatter dresses its peaks: some items stand on the hill slopes
         Check(ClimateDress.Zones["Frostshatter"].Items.Count(i => i.OnHills) >= 2, "region art Frostshatter's peaks carry shard spires and slabs",
             $"on-hill items={ClimateDress.Zones["Frostshatter"].Items.Count(i => i.OnHills)}", "regionart");
