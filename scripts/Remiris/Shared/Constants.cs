@@ -1075,6 +1075,9 @@ public static class Constants
     public const float ShadowSmallPart = 0.3f;        // PROTOTYPE. Body pieces smaller than this (m) cast no shadow.
     public const float SmallPartRange = 25f;          // PROTOTYPE. A foe's small pieces are drawn only this close to the camera.
     public const float ShadowLodRange = 30f;          // PROTOTYPE. ...and only within this many metres; the rest cast one capsule shadow.
+    public const float MergePoseNear = 30f;   // PROTOTYPE body merge: bodies past this (m) from every camera pose every 2nd frame
+    public const float MergePoseFar = 60f;    // PROTOTYPE ... and past this every 4th frame
+    public const float MergeSegmentsPerMetre = 80f;   // PROTOTYPE body merge: round greybox pieces get this many segments per metre of width (at least 10)
     public const float WorldSunShadowDistance = 90f;   // PROTOTYPE. v9 draw-call pass: open-world sun shadows reach 90 m in two cascades.
     public const float WhiteoutIntensity = 0.9f;       // PROTOTYPE [GUESS]. A blizzard this strong is a whiteout.
     public const float WhiteoutSight = 0.25f;          // PROTOTYPE [GUESS]. Foes' sight share in a whiteout.

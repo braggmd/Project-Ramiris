@@ -121,6 +121,7 @@ public partial class CoreLoopTest
         if (TagOn("weather")) await WeatherVariantTests();   // Oriid 12/04 weather list: mist, snow variants, sleet, gales, strike fires
         if (TagOn("soundrt")) await SoundRuntimeTests();   // v9 audio runtime (DRAFT)
         if (TagOn("drawcalls")) await DrawCallTests();   // v9 draw-call pass (DRAFT)
+        if (TagOn("bodymerge")) { await BodyMergeTests(); await BodyMergeProxyTests(); }   // v9 draw-call pass 2: body merge (DRAFT)
         if (TagFilter == "perfworst") await PerfWorstBench();   // v9 perf pass: explicit tag only (machine-dependent, about a minute)
         await ActorContractTests();
         await Tier1Tests();

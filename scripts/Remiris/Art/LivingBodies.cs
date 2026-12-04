@@ -61,6 +61,7 @@ public static class LivingBodies
         Loops(n);
         n.Name = ProxyArt.LookName;
         n.SetMeta("living", "folk");
+        Remiris.World.BodyMerge.Track(n);   // v9 draw-call pass 2: merged once it is placed
         return n;
     }
 
@@ -75,6 +76,7 @@ public static class LivingBodies
         Loops(n);
         n.Name = ProxyArt.LookName;
         n.SetMeta("living", "wild:" + creature);
+        Remiris.World.BodyMerge.Track(n);   // v9 draw-call pass 2: merged once it is placed
         return n;
     }
 

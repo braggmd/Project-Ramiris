@@ -92,6 +92,7 @@ public partial class ProxyFoe : Node3D
         if (p.GetParent() == null) e.AddChild(p);   // an older AttachFoe that declined leaves it loose
         if (p.Driver == null) ProxyArt.LoopIdle(model);
         p.CallDeferred(MethodName.HideBody);
+        Remiris.World.BodyMerge.Track(p);   // v9 draw-call pass 2: its pieces draw merged (each mesh node a bone)
         return p;
     }
 

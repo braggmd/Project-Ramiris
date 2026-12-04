@@ -239,6 +239,9 @@ public partial class HumanRig : Node3D
 
     void Shirt(MeshInstance3D m) => _shirt.Add(m);
 
+    /// <summary>v9 draw-call pass 2: the rig's 35 pieces draw as one skinned mesh per material (BodyMerge).</summary>
+    public override void _Ready() => Remiris.World.BodyMerge.Track(this);
+
     public override void _Process(double delta)
     {
         float d = Mathf.Min((float)delta, 0.05f);

@@ -69,19 +69,26 @@ public partial class WorldBatcher : Node3D
     public static void TuneSun(Node levelRoot)
     {
         foreach (var n in levelRoot.FindChildren("*", "DirectionalLight3D", true, false))
-            if (n is DirectionalLight3D l && l.ShadowEnabled)
-            {
-                l.DirectionalShadowMode = DirectionalLight3D.ShadowMode.Parallel2Splits;
-                l.DirectionalShadowMaxDistance = Remiris.Shared.Constants.WorldSunShadowDistance;
-                l.DirectionalShadowSplit1 = 0.25f;
-                l.DirectionalShadowBlendSplits = true;
-            }
+            if (n is DirectionalLight3D l) TuneSun(l);   // shadows may be switched on later (the sky driver, the day clock): tune it anyway
+    }
+
+    /// <summary>One sun: two cascades over <see cref="Remiris.Shared.Constants.WorldSunShadowDistance"/> m. The sky driver
+    /// calls this for every scene's sun (the Lumen Ring plaza's had four cascades: 517 of a fight's 1,565 draws).</summary>
+    public static void TuneSun(DirectionalLight3D l)
+    {
+        if (l == null) return;
+        l.DirectionalShadowMode = DirectionalLight3D.ShadowMode.Parallel2Splits;
+        l.DirectionalShadowMaxDistance = Remiris.Shared.Constants.WorldSunShadowDistance;
+        l.DirectionalShadowSplit1 = 0.25f;
+        l.DirectionalShadowBlendSplits = true;
     }
 
     public override async void _Ready()
     {
         TopLevel = true; GlobalTransform = Transform3D.Identity;
-        TuneSun(GetTree().CurrentScene ?? _root);   // the sun hangs off the scene, beside the level kit
+        Node top = _root;   // the sun hangs off the scene, beside the level kit (CurrentScene is not set yet while the main scene readies)
+        while (top.GetParent() != null && top.GetParent() != GetTree().Root) top = top.GetParent();
+        TuneSun(top);
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         if (!IsInsideTree()) return;

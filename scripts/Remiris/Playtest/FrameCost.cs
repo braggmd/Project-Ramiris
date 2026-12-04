@@ -13,13 +13,13 @@ public static class FrameCost
 {
     public static bool On;
     public const string Ai = "ai", Bodies = "bodies", Elements = "elements", ElementView = "element_view", Sky = "sky_weather",
-        Audio = "audio", Players = "players", Split = "split_camera", Coop = "coop";
+        Audio = "audio", Players = "players", Split = "split_camera", Coop = "coop", BodyMerge = "body_merge";
 
     /// <summary>Budget per system, ms (mean over a frame). The sum stays under the budget doc's 5.0 ms of logic and audio.</summary>
     public static readonly Dictionary<string, float> Budget = new()
     {
         [Ai] = 1.6f, [Bodies] = 0.4f, [Elements] = 0.8f, [ElementView] = 0.4f, [Sky] = 0.25f, [Audio] = 0.3f,
-        [Players] = 0.8f, [Split] = 0.2f, [Coop] = 0.2f,
+        [Players] = 0.8f, [Split] = 0.2f, [Coop] = 0.2f, [BodyMerge] = 0.3f,
     };
 
     static readonly Dictionary<string, long> _ticks = new();

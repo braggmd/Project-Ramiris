@@ -65,6 +65,7 @@ public partial class SkyDriver : Node3D
     {
         var scene = GetParent();
         _sun = scene?.GetNodeOrNull<DirectionalLight3D>("DuskSun") ?? scene?.FindChildren("*", "DirectionalLight3D", true, false).OfType<DirectionalLight3D>().FirstOrDefault();
+        WorldBatcher.TuneSun(_sun);   // v9 draw-call pass: two shadow cascades, every scene
         if (_sun != null) { _sunWas = _sun.LightEnergy; _sunColWas = _sun.LightColor; _sunBasisWas = _sun.GlobalBasis; _sunSkyModeWas = _sun.SkyMode; }
         var live = GetViewport().FindWorld3D()?.Environment;
         _we = GetTree().Root.FindChildren("*", "WorldEnvironment", true, false).OfType<WorldEnvironment>().FirstOrDefault(w => w.Environment == live)
