@@ -190,6 +190,7 @@ public partial class FestivalCourse : Node3D
         var l = new OmniLight3D { Name = name, LightColor = new Color(FestivalTuningLevels.LampColor), LightEnergy = LiveTuning.Get("festival.lamp_energy", FestivalTuningLevels.LampEnergy), OmniRange = LiveTuning.Get("festival.lamp_range", FestivalTuningLevels.LampLightRange) };
         parent.AddChild(l);
         l.Position = F(x, z, 3.3f);
+        DressLamp(parent, name, l);   // v10 art: the kit's lamp post
         return l;
     }
     Node3D Bell(string id, string beat, float x, float z, float y)
@@ -271,6 +272,7 @@ public partial class FestivalCourse : Node3D
         BuildBellAlley(geo);
         BuildSpare(geo);
         BuildSpine(geo);
+        BuildStreets(geo);   // v10 art: houses along the escape's streets (FestivalStreets.cs)
         BuildStages(geo);
         BuildEvents(geo);
         foreach (var b in Beats)
@@ -621,7 +623,7 @@ public partial class FestivalCourse : Node3D
         if (_rowStarted && LampsOut < _southLamps.Count)
         {
             _lampT += d;
-            if (_lampT >= FestivalTuningLevels.LampOutGap) { _lampT = 0f; _southLamps[LampsOut].Visible = false; }
+            if (_lampT >= FestivalTuningLevels.LampOutGap) { _lampT = 0f; LampOut(_southLamps[LampsOut]); }
         }
         // the spare: hold Use on the frame, Use on the satchel, or walk on
         if (Spare == "" && Beats.FirstOrDefault(b => b.Data.Id == "the_spare") is { Reached: true })

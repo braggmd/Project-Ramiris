@@ -163,6 +163,27 @@ public partial class CoreLoopTest
         StoryFlags.ClearPrefix("fest.");
         Check(ok, "levels (origins): the New Game origin picks the space the Festival starts in: the family flat with the parent, the orphan's shelter yard (fountain, rope stall third, the names wall, the shelter kid) or the escaped player's hiding room (the tally of fifteen, nobody else); leaving it plays that origin's talk",
             why.ToString(), "levels");
+
+        // v10 art (12/04): the escape's streets have houses, and none of them stands on a beat, a door or the route
+        {
+            var lv = Blockout.Build(this, "festival", origin, null, spawnFoes: false);
+            await Frames(3);
+            var c = lv.Course;
+            var houses = c.FindChildren("*House*", "CsgBox3D", true, false).OfType<CsgBox3D>().Where(h => h.UseCollision && h.Size.Y >= 6f).ToList();
+            string hit = "";
+            foreach (var b in c.Beats)
+                foreach (var h in houses)
+                {
+                    var l = h.ToLocal(c.W(b.At.X, b.At.Y, 1f));
+                    var half = h.Size * 0.5f + new Vector3(0.6f, 0f, 0.6f);
+                    if (Mathf.Abs(l.X) < half.X && Mathf.Abs(l.Y) < half.Y && Mathf.Abs(l.Z) < half.Z) hit += $"{b.Data.Id} in {h.Name}; ";
+                }
+            bool dressed = !Remiris.Art.ProxyArt.On || c.HousePieces > 0;
+            Check(c.Houses >= 30 && hit == "" && dressed,
+                "levels (festival streets): houses line the escape's streets and the plaza edge, clear of every beat spot; with the art set on they wear the Ring's kit",
+                $"{c.Houses} houses, {c.HousePieces} pieces, on beats: {(hit == "" ? "none" : hit)}", "levels");
+            lv.QueueFree(); await Frames(2);
+        }
     }
 
     async Task Act2SpacesTests(Vector3 origin)
