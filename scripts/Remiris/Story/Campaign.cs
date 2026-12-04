@@ -636,6 +636,7 @@ public partial class Campaign : Node3D
         StreetDirector.Attach(_root, _kid, () => Fighting || Talking);
         if (Law.Enabled && Law.Current == null) Law.Attach(this, _kid).Notice += line => Ui?.Subtitle(line);
         Remiris.City.CityLife.AttachIfEnabled(_root, _kid, Center, "lumen_ring", () => Fighting || Talking);   // v9.0 M4 city life, --city-life
+        Remiris.Systems.CityWorks.LookAll(_root);   // integration glue: the funded works stand in the city at their stage
         if (Remiris.Audio.MusicDirector.Enabled && Remiris.Audio.MusicDirector.Current == null)
             Remiris.Audio.MusicDirector.Attach(this, _kid, () => Fighting, () => Talking);
         Remiris.Audio.SoundManager.AttachWorld(_root, _kid, () => Fighting, () => Talking);   // v9 audio runtime
