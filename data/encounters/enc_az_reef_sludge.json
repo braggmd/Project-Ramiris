@@ -1,0 +1,34 @@
+// [DRAFT - Claude] Azure Expanse charged fauna (quests thread 12/04). Built by tools/gen_azure_quests.py; edit there.
+{
+  "id": "enc_az_reef_sludge",
+  "draft": true,
+  "title": "The sludge-dumpers",
+  "act": "2",
+  "quest": "q_az_reef_warden",
+  "order": "before",
+  "goal": "Stop the cult crew dumping sludge on the reef.",
+  "win": "all_down",
+  "ends_on": "Stop the cult crew dumping sludge on the reef.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "cultist",
+          "count": 3
+        },
+        {
+          "kind": "handler",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "foes": [
+        {
+          "kind": "thrall_pack",
+          "count": 3
+        }
+      ]
+    }
+  ]
+}

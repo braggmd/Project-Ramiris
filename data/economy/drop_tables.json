@@ -474,6 +474,177 @@
      ]
     }
    ]
+  },
+  "wl_luminous_koi": {
+   "marks": null,
+   "rows": [
+    {
+     "item": "fish_glow",
+     "chance": 1.0,
+     "count": [
+      1,
+      1
+     ]
+    }
+   ]
+  },
+  "wl_barnacle_hulk": {
+   "marks": null,
+   "rows": [
+    {
+     "item": "barnacle_plate",
+     "chance": 0.9,
+     "count": [
+      2,
+      3
+     ]
+    },
+    {
+     "item": "shell",
+     "chance": 0.5,
+     "count": [
+      1,
+      1
+     ]
+    },
+    {
+     "item": "pearl",
+     "chance": 0.3,
+     "count": [
+      1,
+      1
+     ]
+    }
+   ]
+  },
+  "wl_reef_warden": {
+   "marks": null,
+   "rows": [
+    {
+     "item": "reef_coral_plate",
+     "chance": 1.0,
+     "count": [
+      1,
+      2
+     ]
+    },
+    {
+     "item": "shell",
+     "chance": 1.0,
+     "count": [
+      2,
+      3
+     ]
+    }
+   ]
+  },
+  "wl_azure_drake": {
+   "marks": null,
+   "rows": [
+    {
+     "item": "drake_scale",
+     "chance": 0.9,
+     "count": [
+      1,
+      2
+     ]
+    },
+    {
+     "item": "drake_membrane",
+     "chance": 0.6,
+     "count": [
+      1,
+      1
+     ]
+    },
+    {
+     "item": "drake_horn",
+     "chance": 0.25,
+     "count": [
+      1,
+      1
+     ]
+    }
+   ]
+  },
+  "wl_veil_phantom": {
+   "marks": null,
+   "rows": [
+    {
+     "item": "phantom_rag",
+     "chance": 0.8,
+     "count": [
+      1,
+      2
+     ]
+    },
+    {
+     "item": "phantom_core",
+     "chance": 0.3,
+     "count": [
+      1,
+      1
+     ]
+    },
+    {
+     "item": "veilshard",
+     "chance": 0.15,
+     "count": [
+      1,
+      1
+     ]
+    }
+   ]
+  },
+  "wl_abyssal_siren": {
+   "marks": null,
+   "rows": [
+    {
+     "item": "siren_claw",
+     "chance": 0.8,
+     "count": [
+      1,
+      2
+     ]
+    },
+    {
+     "item": "siren_lure",
+     "chance": 0.5,
+     "count": [
+      1,
+      1
+     ]
+    }
+   ]
+  },
+  "wl_trench_behemoth": {
+   "marks": null,
+   "rows": [
+    {
+     "item": "behemoth_scale",
+     "chance": 1.0,
+     "count": [
+      3,
+      5
+     ]
+    },
+    {
+     "item": "behemoth_lure",
+     "chance": 1.0,
+     "count": [
+      1,
+      3
+     ]
+    },
+    {
+     "item": "pearl",
+     "chance": 1.0,
+     "count": [
+      2,
+      4
+     ]
+    }
+   ]
   }
  },
  "captains": {
@@ -603,20 +774,20 @@
   }
  },
  "model": {
-  "lifetimeMarksFromDrops": 14881,
+  "lifetimeMarksFromDrops": 17859,
   "byAct": [
-   326,
-   2351,
-   4417,
-   5150,
-   2636
+   388,
+   2642,
+   4938,
+   6995,
+   2897
   ],
   "note": "a fighter who sells every drop at the shop rate; bounties ~14k-28k, trade far more"
  },
  "pacing": [
   {
    "act": 1,
-   "fightIncomeBanked": 726,
+   "fightIncomeBanked": 788,
    "bestShopGuard": 0.07,
    "labyrinthArmour": {
     "pyre": 0.09,
@@ -626,7 +797,7 @@
   },
   {
    "act": 2,
-   "fightIncomeBanked": 5077,
+   "fightIncomeBanked": 5430,
    "bestShopGuard": 0.1,
    "labyrinthArmour": {
     "volt": 0.12,
@@ -636,7 +807,7 @@
   },
   {
    "act": 3,
-   "fightIncomeBanked": 12994,
+   "fightIncomeBanked": 13868,
    "bestShopGuard": 0.13,
    "labyrinthArmour": {
     "thrum": 0.14,
@@ -646,14 +817,14 @@
   },
   {
    "act": 4,
-   "fightIncomeBanked": 23144,
+   "fightIncomeBanked": 25863,
    "bestShopGuard": 0.15,
    "labyrinthArmour": {},
    "dearestNewShopArmour": 9000
   },
   {
    "act": 5,
-   "fightIncomeBanked": 28780,
+   "fightIncomeBanked": 31760,
    "bestShopGuard": 0.15,
    "labyrinthArmour": {
     "dawnlight": 0.18

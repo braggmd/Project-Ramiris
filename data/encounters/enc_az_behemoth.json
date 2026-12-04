@@ -1,0 +1,32 @@
+// [DRAFT - Claude] Azure Expanse charged fauna (quests thread 12/04). Built by tools/gen_azure_quests.py; edit there.
+{
+  "id": "enc_az_behemoth",
+  "draft": true,
+  "title": "The trench behemoth",
+  "act": "4",
+  "quest": "q_az_behemoth",
+  "order": "before",
+  "goal": "Bring down the trench behemoth.",
+  "win": "boss_down",
+  "ends_on": "Bring down the trench behemoth.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "wl_veil_phantom",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "foes": [
+        {
+          "kind": "wl_trench_behemoth",
+          "count": 1,
+          "boss": true,
+          "note": "one, a set piece; never a spawn"
+        }
+      ]
+    }
+  ]
+}

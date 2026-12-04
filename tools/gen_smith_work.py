@@ -51,6 +51,27 @@ WORKS = [
      "Casts that reach you hit 15% softer."),
     ("slab_backed", "armour", "Slab-backed", {"hulk_shield_slab": 1, "hulk_plate": 2}, 500, 3, {"guard": 0.07},
      "A Hulk's shield slab across the back: 7% more guard."),
+    # ---- 12/04 Azure Expanse: the charged fauna's parts
+    ("barnacle_crust", "armour", "Barnacle-crusted", {"barnacle_plate": 4}, 140, 1, {"guard": 0.03, "guard_break_resist": 0.10},
+     "Barnacle-hulk plates over the shoulders: 3% more guard, and your guard holds a little longer."),
+    ("coral_plated", "armour", "Coral-plated", {"reef_coral_plate": 2}, 160, 1, {"guard": 0.03, "cast_guard": 0.05},
+     "A reef warden's coral. 3% more guard, casts a little softer. The fishers will know where it came from."),
+    ("membrane_lined", "armour", "Membrane-lined", {"drake_membrane": 3}, 260, 2, {"shock_resist": 0.40},
+     "Azure drake wing-membrane under the coat: Charge builds 40% slower."),
+    ("rag_wrapped", "armour", "Rag-wrapped", {"phantom_rag": 4}, 200, 2, {"stealth": 0.15},
+     "Veil phantom rags over the buckles: you move 15% quieter."),
+    ("horn_tipped", "weapon", "Horn-tipped", {"drake_horn": 1, "drake_scale": 2}, 320, 2, {"damage": 0.04, "posture": 0.10},
+     "An azure drake's horn set at the tip: 4% more damage, guards break a tenth sooner."),
+    ("siren_clawed", "weapon", "Siren-clawed", {"siren_claw": 3}, 380, 3, {"wet_bonus": 0.15},
+     "Siren claws along the back edge: hits on a Wet foe deal 15% more."),
+    ("lure_set", "weapon", "Lure-set", {"siren_lure": 1}, 600, 3, {"interrupt": 0.25},
+     "A siren's lure in the pommel hums against a cast: your hits break foes' casts and songs a quarter more often."),
+    ("phantom_cored", "weapon", "Phantom-cored", {"phantom_core": 1}, 500, 3, {"ward_wear": 0.25},
+     "A veil phantom's fixed Dawnlight in the grip: your blows wear wards down a quarter faster."),
+    ("behemoth_scaled", "armour", "Behemoth-scaled", {"behemoth_scale": 3}, 1400, 4, {"guard": 0.09},
+     "Three of the trench behemoth's scales across the chest: 9% more guard."),
+    ("trench_lantern", "weapon", "Trench-lantern", {"behemoth_lure": 1}, 1500, 4, {"reveal": 8},
+     "A behemoth lure bound to the blade: hidden foes within 8 m show in its light."),
 ]
 
 # what the effects mean, for the validator and the vault note
@@ -69,6 +90,11 @@ EFFECTS = {
     "chill_resist": "Chill build-up x(1-v) [combat hook]",
     "guard_break_resist": "guard (block) meter x(1+v) [combat hook]",
     "cast_guard": "cast damage taken x(1-v) [combat hook]",
+    "shock_resist": "Charged (Volt) build-up on you x(1-v) [combat hook]",
+    "stealth": "the noise you make x(1-v) [AI hook: hearing]",
+    "interrupt": "chance your hits break a foe's cast or song x(1+v) [combat hook]",
+    "ward_wear": "ward wear from your blows x(1+v) [combat hook]",
+    "reveal": "hidden foes within v metres show [combat hook]",
 }
 
 

@@ -1,0 +1,32 @@
+// [DRAFT - Claude] Azure Expanse charged fauna (quests thread 12/04). Built by tools/gen_azure_quests.py; edit there.
+{
+  "id": "enc_az_siren",
+  "draft": true,
+  "title": "The singer in the hulls",
+  "act": "3",
+  "quest": "q_az_siren",
+  "order": "before",
+  "goal": "Break the siren's song.",
+  "win": "boss_down",
+  "ends_on": "Break the siren's song.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "wl_veil_phantom",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "foes": [
+        {
+          "kind": "wl_abyssal_siren",
+          "count": 1,
+          "boss": true,
+          "note": "the singer; its lure always drops for the quest"
+        }
+      ]
+    }
+  ]
+}

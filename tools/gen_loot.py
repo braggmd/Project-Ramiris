@@ -56,6 +56,21 @@ FOE_ITEMS = [
     item("cult_sigil_ring", "Cult Sigil Ring", "material", 45, 0.05, 20, good="metal", fenceOnly=True, art="tarnished iron, the Cult's mark scratched in; no honest shop will take it"),
     item("adept_ward_glass", "Adept's Ward-glass", "material", 180, 0.2, 10, good="crystal", art="a cloudy lens an adept wore; it holds a faint smear of its ward"),
 ]
+# 12/04 Azure Expanse: the charged fauna (art thread's sea set, combat kits). Living creatures, not the Cult's abominations:
+# they keep their own glow. The sky whale is never hunted and drops nothing; the trench behemoth is one set piece.
+SEA_ITEMS = [
+    item("drake_membrane", "Drake Wing-membrane", "material", 80, 0.3, 10, good="cloth", art="blue membrane, thin as oiled paper, a glowing vein still faintly lit"),
+    item("drake_horn", "Azure Drake Horn", "material", 150, 0.8, 10, good="medicine", art="a swept-back blue-black horn, ridged, cold to the touch"),
+    item("siren_claw", "Siren Claw", "material", 90, 0.3, 20, good="metal", art="a long hooked claw, eel-grey, sharp enough to shave with"),
+    item("siren_lure", "Siren's Lure", "material", 240, 0.4, 5, good="crystal", art="the glowing bulb from a siren's brow; it pulses slower out of the water and hums when held to the ear"),
+    item("phantom_rag", "Veil Phantom Rag", "material", 45, 0.1, 20, good="cloth", art="pale, rotten-looking cloth that is really skin; it makes no sound however you crumple it"),
+    item("phantom_core", "Veil Phantom Core", "material", 280, 0.5, 5, good="crystal", art="a pale bead of fixed Dawnlight that never dims; it warms what it touches"),
+    item("barnacle_plate", "Barnacle-hulk Plate", "material", 40, 2.0, 10, good="metal", art="a slab of barnacled shell, rock-grey outside, raw red inside"),
+    item("reef_coral_plate", "Reef Warden's Coral", "material", 120, 2.5, 10, good="crystal", art="a plate of living coral off a reef warden's shell; its tide lines fade by the day"),
+    item("behemoth_scale", "Trench Behemoth Scale", "material", 420, 4.0, 10, good="metal", art="an armoured scale the size of a shield, black with a dull blue sheen"),
+    item("behemoth_lure", "Behemoth Lure", "material", 1200, 2.0, 3, good="crystal", art="one of the three great lures; it still pulses on the beat of the bite"),
+]
+FOE_ITEMS = FOE_ITEMS + SEA_ITEMS
 
 # ---------------------------------------------------------------------------------------------------------- body armour
 # guard = share of incoming damage taken off before smith grades (Growth.Guard; cap 0.5)
@@ -159,7 +174,17 @@ DROPS = {
     "beast_hollowhorn": {"marks": None, "rows": [row("hollowhorn_horn", 0.7), row("cloth_and_hide_rough", 0.5)]},
     "beast_brinejaw":   {"marks": None, "rows": [row("brinejaw_tooth", 0.8, 1, 3), row("shell", 0.4)]},
     "beast":            {"marks": None, "rows": [row("cloth_and_hide_rough", 0.6), row("beast_trophy", 0.05)]},
+    # 12/04 Azure Expanse charged fauna (keys are the creatures' def ids; a boss rolls twice)
+    "wl_luminous_koi":    {"marks": None, "rows": [row("fish_glow", 1.0)]},
+    "wl_barnacle_hulk":   {"marks": None, "rows": [row("barnacle_plate", 0.9, 2, 3), row("shell", 0.5), row("pearl", 0.3)]},
+    "wl_reef_warden":     {"marks": None, "rows": [row("reef_coral_plate", 1.0, 1, 2), row("shell", 1.0, 2, 3)]},
+    "wl_azure_drake":     {"marks": None, "rows": [row("drake_scale", 0.9, 1, 2), row("drake_membrane", 0.6), row("drake_horn", 0.25)]},
+    "wl_veil_phantom":    {"marks": None, "rows": [row("phantom_rag", 0.8, 1, 2), row("phantom_core", 0.3), row("veilshard", 0.15)]},
+    "wl_abyssal_siren":   {"marks": None, "rows": [row("siren_claw", 0.8, 1, 2), row("siren_lure", 0.5)]},
+    "wl_trench_behemoth": {"marks": None, "rows": [row("behemoth_scale", 1.0, 3, 5), row("behemoth_lure", 1.0, 1, 3), row("pearl", 1.0, 2, 4)]},
 }
+# never hunted (ecology.json, canon): no drop table, no bounty
+NEVER_HUNTED = ["wl_sky_whale"]
 # the three named Warden captains drop their mark only when they finally fall (they are rivals before that)
 CAPTAIN_DROPS = {c: {"item": it["id"], "once": True} for c, it in CAPTAINS.items()}
 # a pack's biggest or a nest's queen (an encounter's "boss" foe) rolls twice
@@ -205,7 +230,7 @@ MERCHANTS = [
     {"district": "inkward", "name": "The Inkward curio stalls", "kind": "curio", "lean": 1.1,
      "stock": [stock("focus_incense"), stock("crystal_dust_tea"), stock("charge_salts"), stock("overload_ward", 2), stock("star_chart_folio", 2),
                stock("thermal_shard_chip"), stock("kinetic_shard_chip"), stock("electrostatic_shard_chip", 2), stock("aqua_shard_chip", 2)],
-     "rare": ["resonant_shard_chip", "gravitational_shard_chip", "luminous_shard_chip"], "buys": ["adept_ward_glass", "hulk_core"]},
+     "rare": ["resonant_shard_chip", "gravitational_shard_chip", "luminous_shard_chip"], "buys": ["adept_ward_glass", "hulk_core", "siren_lure", "phantom_core"]},
     {"district": "old_castle_town", "name": "The relic dealer under the old walls", "kind": "relics", "lean": 1.2,
      "stock": [stock("lamplighters_hookblade"), stock("clan_sickle_sword"), stock("twin_stilettos", 2), stock("veyra_ore_hammer", 3),
                stock("solari_sunsabre", 3), stock("first_war_blade", 3)],
@@ -233,6 +258,8 @@ KILLS = {  # a player who fights what they meet, per act 1..5
     "binder_queen": [0, 1, 2, 2, 1], "thrall_hulk.empty": [0, 2, 3, 3, 2], "thrall_hulk.claw": [0, 0, 2, 3, 2], "thrall_hulk.shield": [0, 0, 2, 3, 2],
     "thrall_warden": [0, 3, 6, 8, 4], "cultist": [20, 30, 30, 30, 15], "cult_adept": [1, 4, 6, 6, 3], "handler": [2, 4, 4, 4, 2], "raider": [0, 10, 10, 5, 0],
     "beast_rimeback": [0, 4, 6, 6, 2], "beast_stiltwing": [0, 4, 6, 6, 2], "beast_hollowhorn": [0, 4, 6, 6, 2], "beast_brinejaw": [0, 4, 6, 6, 2],
+    "wl_barnacle_hulk": [2, 3, 3, 3, 1], "wl_azure_drake": [0, 2, 3, 3, 1], "wl_veil_phantom": [0, 2, 4, 4, 2], "wl_abyssal_siren": [0, 0, 1, 2, 1],
+    "wl_trench_behemoth": [0, 0, 0, 1, 0],
 }
 
 

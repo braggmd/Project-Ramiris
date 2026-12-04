@@ -26,5 +26,7 @@ public partial class SystemsBoot : Node
         LabyrinthPlan.Install();   // 12/04: the labyrinth Provings pay on their first win
         RunStats.Install();   // 12/04: the fight record (ws.stats.*) and its feats
         Loot.Install();   // 12/04: foe drops to the pack, labyrinth rewards on their flags
+        Fauna.Install();   // 12/04 Azure Expanse: charged fauna seen, calmed and killed (quest steps, the sky whale wonder)
+        AddChild(new FaunaWatch { Name = "FaunaWatch" });
     }
 }

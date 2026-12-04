@@ -16,7 +16,12 @@
     "scream_resist": "Skirler scream stagger x(1-v) [combat hook]",
     "chill_resist": "Chill build-up x(1-v) [combat hook]",
     "guard_break_resist": "guard (block) meter x(1+v) [combat hook]",
-    "cast_guard": "cast damage taken x(1-v) [combat hook]"
+    "cast_guard": "cast damage taken x(1-v) [combat hook]",
+    "shock_resist": "Charged (Volt) build-up on you x(1-v) [combat hook]",
+    "stealth": "the noise you make x(1-v) [AI hook: hearing]",
+    "interrupt": "chance your hits break a foe's cast or song x(1+v) [combat hook]",
+    "ward_wear": "ward wear from your blows x(1+v) [combat hook]",
+    "reveal": "hidden foes within v metres show [combat hook]"
   },
   "works": [
     {
@@ -277,6 +282,160 @@
       },
       "text": "A Hulk's shield slab across the back: 7% more guard.",
       "partsWorth": 380
+    },
+    {
+      "id": "barnacle_crust",
+      "line": "armour",
+      "name": "Barnacle-crusted",
+      "parts": {
+        "barnacle_plate": 4
+      },
+      "marks": 140,
+      "fromAct": 1,
+      "effects": {
+        "guard": 0.03,
+        "guard_break_resist": 0.1
+      },
+      "text": "Barnacle-hulk plates over the shoulders: 3% more guard, and your guard holds a little longer.",
+      "partsWorth": 160
+    },
+    {
+      "id": "coral_plated",
+      "line": "armour",
+      "name": "Coral-plated",
+      "parts": {
+        "reef_coral_plate": 2
+      },
+      "marks": 160,
+      "fromAct": 1,
+      "effects": {
+        "guard": 0.03,
+        "cast_guard": 0.05
+      },
+      "text": "A reef warden's coral. 3% more guard, casts a little softer. The fishers will know where it came from.",
+      "partsWorth": 240
+    },
+    {
+      "id": "membrane_lined",
+      "line": "armour",
+      "name": "Membrane-lined",
+      "parts": {
+        "drake_membrane": 3
+      },
+      "marks": 260,
+      "fromAct": 2,
+      "effects": {
+        "shock_resist": 0.4
+      },
+      "text": "Azure drake wing-membrane under the coat: Charge builds 40% slower.",
+      "partsWorth": 240
+    },
+    {
+      "id": "rag_wrapped",
+      "line": "armour",
+      "name": "Rag-wrapped",
+      "parts": {
+        "phantom_rag": 4
+      },
+      "marks": 200,
+      "fromAct": 2,
+      "effects": {
+        "stealth": 0.15
+      },
+      "text": "Veil phantom rags over the buckles: you move 15% quieter.",
+      "partsWorth": 180
+    },
+    {
+      "id": "horn_tipped",
+      "line": "weapon",
+      "name": "Horn-tipped",
+      "parts": {
+        "drake_horn": 1,
+        "drake_scale": 2
+      },
+      "marks": 320,
+      "fromAct": 2,
+      "effects": {
+        "damage": 0.04,
+        "posture": 0.1
+      },
+      "text": "An azure drake's horn set at the tip: 4% more damage, guards break a tenth sooner.",
+      "partsWorth": 210
+    },
+    {
+      "id": "siren_clawed",
+      "line": "weapon",
+      "name": "Siren-clawed",
+      "parts": {
+        "siren_claw": 3
+      },
+      "marks": 380,
+      "fromAct": 3,
+      "effects": {
+        "wet_bonus": 0.15
+      },
+      "text": "Siren claws along the back edge: hits on a Wet foe deal 15% more.",
+      "partsWorth": 270
+    },
+    {
+      "id": "lure_set",
+      "line": "weapon",
+      "name": "Lure-set",
+      "parts": {
+        "siren_lure": 1
+      },
+      "marks": 600,
+      "fromAct": 3,
+      "effects": {
+        "interrupt": 0.25
+      },
+      "text": "A siren's lure in the pommel hums against a cast: your hits break foes' casts and songs a quarter more often.",
+      "partsWorth": 240
+    },
+    {
+      "id": "phantom_cored",
+      "line": "weapon",
+      "name": "Phantom-cored",
+      "parts": {
+        "phantom_core": 1
+      },
+      "marks": 500,
+      "fromAct": 3,
+      "effects": {
+        "ward_wear": 0.25
+      },
+      "text": "A veil phantom's fixed Dawnlight in the grip: your blows wear wards down a quarter faster.",
+      "partsWorth": 280
+    },
+    {
+      "id": "behemoth_scaled",
+      "line": "armour",
+      "name": "Behemoth-scaled",
+      "parts": {
+        "behemoth_scale": 3
+      },
+      "marks": 1400,
+      "fromAct": 4,
+      "effects": {
+        "guard": 0.09
+      },
+      "text": "Three of the trench behemoth's scales across the chest: 9% more guard.",
+      "partsWorth": 1260
+    },
+    {
+      "id": "trench_lantern",
+      "line": "weapon",
+      "name": "Trench-lantern",
+      "parts": {
+        "behemoth_lure": 1
+      },
+      "marks": 1500,
+      "fromAct": 4,
+      "effects": {
+        "reveal": 8
+      },
+      "text": "A behemoth lure bound to the blade: hidden foes within 8 m show in its light.",
+      "partsWorth": 1200
     }
   ]
 }

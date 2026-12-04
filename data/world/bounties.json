@@ -440,13 +440,173 @@
     190
    ],
    "cooldownDays": 1
+  },
+  {
+   "id": "barnacle_piers",
+   "title": "Rocks that walk on the piers",
+   "size": "small",
+   "text": "Two of the rocks on {site} got up in the night and took a pier apart. Strike them before they wake. Mind the claws.",
+   "regions": {
+    "azure_expanse": 1
+   },
+   "site": "w_saltmouth",
+   "waves": [
+    [
+     {
+      "kind": "wl_barnacle_hulk",
+      "count": [
+       2,
+       2,
+       3,
+       3,
+       3
+      ],
+      "boss": false
+     }
+    ]
+   ],
+   "pay": [
+    60,
+    80,
+    90,
+    100,
+    110
+   ],
+   "cooldownDays": 2
+  },
+  {
+   "id": "drake_dusk",
+   "title": "A drake taking the boats",
+   "size": "medium",
+   "text": "An azure drake has learned the fishing boats come in at dusk off {site}. Dodge the dive, strike on the climb.",
+   "regions": {
+    "azure_expanse": 2
+   },
+   "site": "w_reef",
+   "waves": [
+    [
+     {
+      "kind": "wl_azure_drake",
+      "count": [
+       0,
+       1,
+       1,
+       2,
+       2
+      ],
+      "boss": false
+     }
+    ],
+    [
+     {
+      "kind": "wl_azure_drake",
+      "count": [
+       0,
+       1,
+       1,
+       1,
+       1
+      ],
+      "boss": true,
+      "note": "the old drake"
+     }
+    ]
+   ],
+   "pay": [
+    0,
+    210,
+    250,
+    300,
+    340
+   ],
+   "cooldownDays": 3
+  },
+  {
+   "id": "veil_phantoms",
+   "title": "Phantoms on the night nets",
+   "size": "medium",
+   "text": "Night fishers off {site} come back with empty nets and one fewer man. Something pale wraps them. Bring Draw or Pyre.",
+   "regions": {
+    "azure_expanse": 2
+   },
+   "site": "w_reef",
+   "waves": [
+    [
+     {
+      "kind": "wl_veil_phantom",
+      "count": [
+       0,
+       2,
+       2,
+       3,
+       3
+      ],
+      "boss": false
+     }
+    ]
+   ],
+   "pay": [
+    0,
+    175,
+    230,
+    270,
+    300
+   ],
+   "cooldownDays": 3
+  },
+  {
+   "id": "siren_fleet",
+   "title": "The singer in the drowned fleet",
+   "size": "large",
+   "text": "Salvagers working the drowned fleet out from {site} hear singing under the hulls and walk into the water. Break the song: hit it while it sings.",
+   "regions": {
+    "azure_expanse": 3
+   },
+   "site": "w_saltmouth",
+   "waves": [
+    [
+     {
+      "kind": "wl_veil_phantom",
+      "count": [
+       0,
+       0,
+       2,
+       2,
+       3
+      ],
+      "boss": false
+     }
+    ],
+    [
+     {
+      "kind": "wl_abyssal_siren",
+      "count": [
+       0,
+       0,
+       1,
+       1,
+       1
+      ],
+      "boss": true,
+      "note": "the singer"
+     }
+    ]
+   ],
+   "pay": [
+    0,
+    0,
+    540,
+    625,
+    700
+   ],
+   "cooldownDays": 4
   }
  ],
  "model": {
   "lifetimeMarks": {
-   "casual": 5322,
-   "keen": 14192,
-   "devoted": 28384
+   "casual": 4877,
+   "keen": 13006,
+   "devoted": 26011
   },
   "daysPerAct": [
    10,

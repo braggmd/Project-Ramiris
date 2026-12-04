@@ -215,6 +215,116 @@
    "by": "[DRAFT - Claude] loot 12/04"
   },
   {
+   "id": "drake_membrane",
+   "name": "Drake Wing-membrane",
+   "kind": "material",
+   "price": 80,
+   "weight": 0.3,
+   "stack": 10,
+   "good": "cloth",
+   "art": "blue membrane, thin as oiled paper, a glowing vein still faintly lit",
+   "by": "[DRAFT - Claude] loot 12/04"
+  },
+  {
+   "id": "drake_horn",
+   "name": "Azure Drake Horn",
+   "kind": "material",
+   "price": 150,
+   "weight": 0.8,
+   "stack": 10,
+   "good": "medicine",
+   "art": "a swept-back blue-black horn, ridged, cold to the touch",
+   "by": "[DRAFT - Claude] loot 12/04"
+  },
+  {
+   "id": "siren_claw",
+   "name": "Siren Claw",
+   "kind": "material",
+   "price": 90,
+   "weight": 0.3,
+   "stack": 20,
+   "good": "metal",
+   "art": "a long hooked claw, eel-grey, sharp enough to shave with",
+   "by": "[DRAFT - Claude] loot 12/04"
+  },
+  {
+   "id": "siren_lure",
+   "name": "Siren's Lure",
+   "kind": "material",
+   "price": 240,
+   "weight": 0.4,
+   "stack": 5,
+   "good": "crystal",
+   "art": "the glowing bulb from a siren's brow; it pulses slower out of the water and hums when held to the ear",
+   "by": "[DRAFT - Claude] loot 12/04"
+  },
+  {
+   "id": "phantom_rag",
+   "name": "Veil Phantom Rag",
+   "kind": "material",
+   "price": 45,
+   "weight": 0.1,
+   "stack": 20,
+   "good": "cloth",
+   "art": "pale, rotten-looking cloth that is really skin; it makes no sound however you crumple it",
+   "by": "[DRAFT - Claude] loot 12/04"
+  },
+  {
+   "id": "phantom_core",
+   "name": "Veil Phantom Core",
+   "kind": "material",
+   "price": 280,
+   "weight": 0.5,
+   "stack": 5,
+   "good": "crystal",
+   "art": "a pale bead of fixed Dawnlight that never dims; it warms what it touches",
+   "by": "[DRAFT - Claude] loot 12/04"
+  },
+  {
+   "id": "barnacle_plate",
+   "name": "Barnacle-hulk Plate",
+   "kind": "material",
+   "price": 40,
+   "weight": 2.0,
+   "stack": 10,
+   "good": "metal",
+   "art": "a slab of barnacled shell, rock-grey outside, raw red inside",
+   "by": "[DRAFT - Claude] loot 12/04"
+  },
+  {
+   "id": "reef_coral_plate",
+   "name": "Reef Warden's Coral",
+   "kind": "material",
+   "price": 120,
+   "weight": 2.5,
+   "stack": 10,
+   "good": "crystal",
+   "art": "a plate of living coral off a reef warden's shell; its tide lines fade by the day",
+   "by": "[DRAFT - Claude] loot 12/04"
+  },
+  {
+   "id": "behemoth_scale",
+   "name": "Trench Behemoth Scale",
+   "kind": "material",
+   "price": 420,
+   "weight": 4.0,
+   "stack": 10,
+   "good": "metal",
+   "art": "an armoured scale the size of a shield, black with a dull blue sheen",
+   "by": "[DRAFT - Claude] loot 12/04"
+  },
+  {
+   "id": "behemoth_lure",
+   "name": "Behemoth Lure",
+   "kind": "material",
+   "price": 1200,
+   "weight": 2.0,
+   "stack": 3,
+   "good": "crystal",
+   "art": "one of the three great lures; it still pulses on the beat of the bite",
+   "by": "[DRAFT - Claude] loot 12/04"
+  },
+  {
    "id": "padded_jack",
    "name": "Padded Jack",
    "kind": "armour",

@@ -1,0 +1,51 @@
+// [DRAFT - Claude] Azure Expanse charged fauna (quests thread 12/04). Built by tools/gen_azure_quests.py; edit there.
+{
+  "id": "q_az_reef_warden",
+  "draft": true,
+  "kind": "district",
+  "title": "The Warden of the Reef Break",
+  "acts": [
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "where": "azure_expanse",
+  "heard": [],
+  "start": [],
+  "talk": [],
+  "steps": [
+    {
+      "id": "s1",
+      "goal": "The reef boats stay in: something huge holds the reef break. Go out and see it.",
+      "done": [
+        "fauna.seen.reef_warden"
+      ]
+    },
+    {
+      "id": "s2",
+      "goal": "A reef warden, wild with sludge in its tide lines. Calm it with Aqua, or put it down.",
+      "done": [
+        "fauna.calmed.reef_warden|fauna.killed.reef_warden"
+      ]
+    },
+    {
+      "id": "s3",
+      "goal": "Someone has been dumping thrall sludge on the reef. Find them.",
+      "done": [
+        "fight:enc_az_reef_sludge"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.az_reef_warden.done"
+  ],
+  "reward": {
+    "xp": "M",
+    "marks": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

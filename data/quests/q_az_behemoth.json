@@ -1,0 +1,44 @@
+// [DRAFT - Claude] Azure Expanse charged fauna (quests thread 12/04). Built by tools/gen_azure_quests.py; edit there.
+{
+  "id": "q_az_behemoth",
+  "draft": true,
+  "kind": "district",
+  "title": "What the Lures Call",
+  "acts": [
+    "4",
+    "5"
+  ],
+  "where": "azure_expanse",
+  "heard": [],
+  "start": [
+    "quest:q_az_siren"
+  ],
+  "talk": [],
+  "steps": [
+    {
+      "id": "s1",
+      "goal": "The siren's lure pulses on a slow beat, toward the trench under the Graveyard. Follow it down.",
+      "done": [
+        "fauna.seen.trench_behemoth"
+      ]
+    },
+    {
+      "id": "s2",
+      "goal": "The trench behemoth. Learn the beat of its bite, strike the lures after each one.",
+      "done": [
+        "fight:enc_az_behemoth"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.az_behemoth.done"
+  ],
+  "reward": {
+    "xp": "L",
+    "marks": "L"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

@@ -245,6 +245,7 @@ public partial class CoreLoopTest
         await LootTests(origin);
         await LootArtHookTests();
         await SmithWorkTests();
+        FaunaTests();
         await WorldLifeTests(origin);
         await ValleyTests(origin);
         await FestivalStageTests(origin);
@@ -740,6 +741,37 @@ public partial class CoreLoopTest
         Check(errs.Count == 0 && armour && weapon && altGrade && altReforge && listed && pressed,
             "smith work: foe parts worked into armour (guard) and weapons (damage), one work an item and a new one replaces it, works open by act and go on their line, grades and reforges can be paid in foe parts, Keeper weapons are relics, and the smith page takes pack armour and offers the works you hold parts for",
             $"errs=[{string.Join("; ", errs)}] armour={armour} ({w1}) weapon={weapon} ({w2}) altGrade={altGrade} ({w3}) altReforge={altReforge} ({w4} q={Growth.Quality("street_cleaver")} shards={Remiris.Systems.Items.Count("warden_blade_shard")}) listed={listed} pressed={pressed}", "levels");
+    }
+
+    void FaunaTests()
+    {
+        // ---- 12/04 Azure Expanse: sea drops and works, sea bounties, the reef warden calmed, the siren's lure, the whale road
+        var flags0 = StoryFlags.All.ToList(); string act0 = QuestLog.Act;
+        var errs = Fauna.Validate().Concat(SmithWork.Validate()).Concat(Loot.Validate()).ToList();
+        bool bounty = Bounties.Offered("azure_expanse", 3).Any(t => t.Id == "siren_fleet") && !Bounties.Offered("azure_expanse", 1).Any(t => t.Id == "siren_fleet");
+        bool drops = Loot.Foes.TryGetValue("wl_trench_behemoth", out var bt) && bt.Rows.Any(r => r.Item == "behemoth_lure")
+                     && !Loot.Foes.ContainsKey("wl_sky_whale") && SmithWork.All.Values.Any(w => w.Parts.ContainsKey("behemoth_scale"));
+        var qs = new[] { "q_az_reef_warden", "q_az_siren", "q_az_behemoth", "q_az_sky_whale" };
+        bool quests = QuestLog.Loaded && qs.All(QuestLog.All.ContainsKey)
+                      && qs.SelectMany(q => QuestLog.All[q].Steps).SelectMany(s => s.Done).All(c => QuestCheck.Problem(c) == null)
+                      && new[] { "enc_az_reef_sludge", "enc_az_siren", "enc_az_behemoth" }.All(e => Encounters.Get(e) != null);
+        foreach (var c in Fauna.Charged) { StoryFlags.Clear(Fauna.SeenPrefix + c); StoryFlags.Clear(Fauna.CalmedPrefix + c); StoryFlags.Clear(Fauna.KilledPrefix + c); }
+        StoryFlags.Clear(Fauna.WonderFlag);
+        bool calmed = !QuestCheck.Holds("fauna.calmed.reef_warden|fauna.killed.reef_warden") && Fauna.Calmed("wl_reef_warden") && !Fauna.Calmed("reef_warden")
+                      && QuestCheck.Holds("fauna.calmed.reef_warden|fauna.killed.reef_warden") && Fauna.HasSeen("reef_warden");
+        bool whale = Fauna.Seen("sky_whale") && StoryFlags.Has(Fauna.WonderFlag) && StoryFlags.Has(Codex.SeenPrefix + "sky_whale") && !Fauna.Seen("sky_whale");
+        WorldState.Set(QuestLog.Key("q_az_siren"), "active");
+        while (Remiris.Systems.Items.Count("siren_lure") > 0) Remiris.Systems.Items.Take("siren_lure", 1);
+        Fauna.Killed("abyssal_siren");
+        bool lure = Remiris.Systems.Items.Count("siren_lure") == 1 && StoryFlags.Has(Fauna.KilledPrefix + "abyssal_siren");
+        Fauna.Killed("abyssal_siren");
+        lure &= Remiris.Systems.Items.Count("siren_lure") == 1;
+        Remiris.Systems.Items.Take("siren_lure", 1);
+        QuestLog.Act = act0;
+        StoryFlags.Load(flags0);
+        Check(errs.Count == 0 && bounty && drops && quests && calmed && whale && lure,
+            "azure expanse: sea creatures drop parts the smith works, the siren fleet goes on the board in act 3, the reef warden is calmed with Aqua (or put down) for its quest, the siren's lure always comes for its quest, and the sky whale is a wonder that is never hunted",
+            $"errs=[{string.Join("; ", errs)}] bounty={bounty} drops={drops} quests={quests} calmed={calmed} whale={whale} lure={lure}", "levels");
     }
 
     async Task MenusV9Tests()

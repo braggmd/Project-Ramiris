@@ -1,0 +1,50 @@
+// [DRAFT - Claude] Azure Expanse charged fauna (quests thread 12/04). Built by tools/gen_azure_quests.py; edit there.
+{
+  "id": "q_az_siren",
+  "draft": true,
+  "kind": "district",
+  "title": "The Song under the Hulls",
+  "acts": [
+    "3",
+    "4",
+    "5"
+  ],
+  "where": "azure_expanse",
+  "heard": [],
+  "start": [],
+  "talk": [],
+  "steps": [
+    {
+      "id": "s1",
+      "goal": "Salvagers walk into the water when the singing starts. Go out to the drowned fleet at night and listen.",
+      "done": [
+        "fauna.seen.abyssal_siren"
+      ]
+    },
+    {
+      "id": "s2",
+      "goal": "Break the song: hit it while it sings.",
+      "done": [
+        "fight:enc_az_siren"
+      ]
+    },
+    {
+      "id": "s3",
+      "goal": "Take the siren's lure back to the salvage master.",
+      "done": [
+        "has:siren_lure"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.az_siren.done"
+  ],
+  "reward": {
+    "xp": "M",
+    "marks": "L"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}
