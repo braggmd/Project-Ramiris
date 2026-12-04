@@ -378,6 +378,18 @@
    "yaw": 180,
    "state": "held",
    "name": "stone"
+  },
+  {
+   "piece": "CE_pv_seam_white",
+   "at": [
+    -4,
+    -18,
+    84
+   ],
+   "yaw": 180,
+   "scale": 1.9,
+   "state": "gone",
+   "name": "planet_change"
   }
  ],
  "lamps": [
@@ -428,6 +440,12 @@
    "shot": 4,
    "at": 0,
    "light": "night_moon"
+  },
+  {
+   "shot": 4,
+   "at": 0.3,
+   "piece": "planet_change",
+   "state": "idle"
   }
  ]
 }

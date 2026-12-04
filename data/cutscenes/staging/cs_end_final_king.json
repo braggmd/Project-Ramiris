@@ -455,6 +455,18 @@
     10.1,
     19.5
    ]
+  },
+  {
+   "piece": "CE_pv_green_wide",
+   "at": [
+    -4,
+    -18,
+    84
+   ],
+   "yaw": 180,
+   "scale": 1.9,
+   "state": "gone",
+   "name": "planet_change"
   }
  ],
  "lamps": [
@@ -485,6 +497,12 @@
    "shot": 5,
    "at": 0,
    "light": "dawn_gold"
+  },
+  {
+   "shot": 5,
+   "at": 0.3,
+   "piece": "planet_change",
+   "state": "idle"
   }
  ]
 }

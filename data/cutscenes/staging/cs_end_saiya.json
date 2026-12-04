@@ -464,6 +464,18 @@
     18.6
    ],
    "scale": 4
+  },
+  {
+   "piece": "CE_pv_tear",
+   "at": [
+    -4,
+    -18,
+    84
+   ],
+   "yaw": 180,
+   "scale": 1.9,
+   "state": "gone",
+   "name": "planet_change"
   }
  ],
  "lamps": [
@@ -503,6 +515,12 @@
    "shot": 5,
    "at": 0,
    "light": "night_moon"
+  },
+  {
+   "shot": 5,
+   "at": 0.2,
+   "piece": "planet_change",
+   "state": "idle"
   }
  ],
  "shots": {
