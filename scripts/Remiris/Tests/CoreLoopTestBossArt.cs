@@ -93,6 +93,17 @@ public partial class CoreLoopTest
             seen = $"file={pf?.File} anims={ap?.GetAnimationList().Length}";
         }
         Check(dressed, "bossart the Chandler's fight dresses her in the priest model with her clips (when the proxy set is unpacked)", seen, tag);
+        bool puppet = ProxyArt.Bosses.ContainsKey("celestial_puppet"); string pseen = $"mapped={puppet}";
+        if (puppet && ProxyArt.On && ProxyArt.Has("anim/celestial_puppet_anims.glb"))
+        {
+            await Boss("celestial_puppet");
+            var pp = ProxyFoe.DressBoss(body, BossData.Load("celestial_puppet", new List<string>()));
+            await Frames(3);
+            var pap = pp?.Model != null ? CombatAnim.FindPlayer(pp.Model) : null;
+            puppet = pp != null && pp.File.Contains("celestial_puppet") && pap != null && pap.HasAnimation("BS_puppet_hang");
+            pseen = $"file={pp?.File} hang={pap?.HasAnimation("BS_puppet_hang")}";
+        }
+        Check(puppet, "bossart the Celestial's puppet wears the moon-stone puppet body with its thread clips, not the plain cultist (story playtest 12/04)", pseen, tag);
         if (body != null && IsInstanceValid(body)) body.QueueFree();
         await Frames(3);
         P.Health.GodMode = false; P.CombatOverride = null;

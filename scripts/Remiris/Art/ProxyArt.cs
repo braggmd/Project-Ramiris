@@ -263,6 +263,8 @@ public static class ProxyArt
         ["hunt_mender"] = ("priest_mender", null),
         ["hunt_reader"] = ("priest_reader", null),
         ["hunt_chandler"] = ("priest_chandler", null),
+        // the Celestial's puppet (story playtest 12/04: it showed the plain cultist body): moon-stone body in Cult rags, threads up
+        ["celestial_puppet"] = ("celestial_puppet", null),
     };
 
     /// <summary>Labyrinth -> (wall piece, floor piece, pit piece) and each piece's footprint (w, h, d) in metres.</summary>
