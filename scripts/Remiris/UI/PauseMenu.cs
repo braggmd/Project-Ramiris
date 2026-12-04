@@ -15,10 +15,12 @@ public partial class PauseMenu : CanvasLayer
     public int DesktopQuits { get; private set; }
     public SaveSlotsScreen Slots { get; private set; }
     public SkillsPage SkillsUi { get; private set; }
-    public Button SkillsButton, TestGrounds, NotebookButton, MapButton, BoardButton, MerchantButton, PackButton;
+    public Button SkillsButton, TestGrounds, NotebookButton, MapButton, BoardButton, MerchantButton, PackButton, WorksButton;
     /// <summary>12/04: the work board (bounties), offered at a board (the Guard post by the Ring or a lit waystone).</summary>
     public WorkBoardPage BoardUi { get; private set; }
     public MerchantPage MerchantUi { get; private set; }
+    /// <summary>12/04: the city's works ledger, at the Council Hall (Oriid's gold sink).</summary>
+    public WorksPage WorksUi { get; private set; }
     public PackPage PackUi { get; private set; }
     public MapPage MapUi { get; private set; }
     public FieldBookPage NotebookUi { get; private set; }
@@ -55,6 +57,7 @@ public partial class PauseMenu : CanvasLayer
         BoardButton = Add("WORK BOARD", OpenBoard);   // 12/04: bounties, at a board only
         PackButton = Add("PACK", OpenPack);   // 12/04: foe parts, armour to wear, trinkets
         MerchantButton = Add("TRADE", OpenMerchant);   // 12/04: the district's merchant, in a district only
+        WorksButton = Add("CITY WORKS", OpenWorks);   // 12/04: fund the city's works, at the Council Hall only
         TestGrounds = Add("TEST GROUNDS", () => { _root.Visible = false; GetTree().Paused = false; SceneSwitcher.GoTestGrounds(GetTree()); });   // v6.2.1 (Oriid t97u)
         Settings = Add("SETTINGS", () => SettingsUi?.Open());
         QuitToTitle = Add("QUIT SESSION", () => OpenQuit());
@@ -103,6 +106,8 @@ public partial class PauseMenu : CanvasLayer
         AddChild(MerchantUi);
         PackUi = new PackPage { Name = "Pack" };
         AddChild(PackUi);
+        WorksUi = new WorksPage { Name = "Works" };
+        AddChild(WorksUi);
         var args = OS.GetCmdlineUserArgs();
         if (System.Array.IndexOf(args, "--open-map") >= 0)   // dev and shots: open the map once the world level has hooked it
             GetTree().CreateTimer(1.5, true, false, true).Timeout += () =>
@@ -147,6 +152,12 @@ public partial class PauseMenu : CanvasLayer
         PackUi?.Open(GetParent() as Remiris.Player.PlayerController);
     }
 
+    public void OpenWorks()
+    {
+        Close();
+        WorksUi?.Open(GetParent() as Remiris.Player.PlayerController);
+    }
+
     public void OpenMerchant()
     {
         Close();
@@ -159,6 +170,7 @@ public partial class PauseMenu : CanvasLayer
         bool prologue = pd != null && IsInstanceValid(pd) && pd.Active;
         var why = !prologue && SaveSystem.InWorld ? SaveSystem.WorldRefusal?.Invoke() ?? "" : SaveRules.Why(pd);   // 12/04: the open world saves too
         if (BoardButton != null) BoardButton.Visible = Remiris.Systems.Bounties.AtBoard?.Invoke() == true;
+        if (WorksButton != null) WorksButton.Visible = Remiris.Systems.CityWorks.AtHall?.Invoke() == true;
         if (MerchantButton != null) MerchantButton.Visible = (Remiris.Systems.Merchants.Here?.Invoke() ?? "") != "";
         SaveGame.Disabled = why != SaveRules.Ok;
         _saveWhy.Text = why;

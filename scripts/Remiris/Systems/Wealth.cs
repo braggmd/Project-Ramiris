@@ -101,6 +101,7 @@ public static class Wealth
             if (d == null || d.Gift || d.RentWeek > 0) continue;
             worth += (int)(d.Price * 0.6f) - Property.Debt(id, place);
         }
+        if (CityWorks.GivenCountsAsWorth) worth += CityWorks.Given;   // 12/04: what you gave the city's works is standing
         return worth;
     }
 

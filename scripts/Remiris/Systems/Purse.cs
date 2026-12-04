@@ -103,7 +103,8 @@ public static class Purse
         if (!StandingMult.TryGetValue(standing ?? "neutral", out var sm)) sm = 1f;
         if (sm == null) return null;
         float su = SupplyMult.TryGetValue(supply ?? "normal", out var x) ? x : 1f;
-        return Math.Max(1, Mathf.RoundToInt(basePrice * su * sm.Value * (PlaceMult?.Invoke() ?? 1f)));
+        float works = Wealth.InVerge?.Invoke() == true ? 1f : CityWorks.Mult("buy");   // 12/04: the Market Hall eases city prices
+        return Math.Max(1, Mathf.RoundToInt(basePrice * su * sm.Value * works * (PlaceMult?.Invoke() ?? 1f)));
     }
 
     /// <summary>What a shop (or a fence) pays. Bought back the same day loses a further 10%. Never below the floor.</summary>

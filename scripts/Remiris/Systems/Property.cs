@@ -219,6 +219,7 @@ public static class Property
                 if (d.DependsOn.ContainsKey("raidsCut") && raidsThisWeek > 0) m *= 1f - d.DependsOn["raidsCut"].GetSingle();
                 if (d.DependsOn.ContainsKey("act4Cut") && Act() == 4) m *= 1f - d.DependsOn["act4Cut"].GetSingle();
                 if (d.DependsOn.ContainsKey("powerJobsBonus") && powerJobs) m *= 1f + d.DependsOn["powerJobsBonus"].GetSingle();
+                m *= CityWorks.Mult("income");   // 12/04: the Harbour Works
                 income += (int)MathF.Round(rng.Next(d.IncomeMin, d.IncomeMax + 1) * m);
             }
             upkeep += d.UpkeepWeek;

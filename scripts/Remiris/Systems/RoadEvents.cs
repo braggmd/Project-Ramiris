@@ -28,6 +28,9 @@ public static class RoadEvents
     public static readonly string[] WeatherWords = { "clear", "rain", "fog", "storm" };
     static readonly string[] People = { "cultist", "cult_adept", "handler", "herald", "paviser", "raider", "retainer" };
     static readonly string[] Compass = { "north", "south", "east", "west" };
+    /// <summary>True when player text uses a compass word (Oriid: none in player-facing text).</summary>
+    public static bool HasCompassWord(string text) => (text ?? "").ToLowerInvariant().Split(' ', ',', '.', ':', ';', '!', '?')
+        .Any(word => Compass.Any(c => word == c || word == c + "ern" || word == c + "ward"));
 
     public sealed record Foe(string Kind, int[] Count, bool Boss);
     public sealed class Def

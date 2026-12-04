@@ -249,6 +249,7 @@ public partial class CoreLoopTest
         RoadEventTests();
         VergeTests();
         CompanionTalkTests();
+        await CityWorksTests();
         await WorldLifeTests(origin);
         await ValleyTests(origin);
         await FestivalStageTests(origin);
@@ -858,6 +859,53 @@ public partial class CoreLoopTest
         Check(errs.Count == 0 && devalued && posts && bounty && rabbit && lines,
             "the Verge: a city mark buys less the farther from the wall (both ways, and the counter says so), eight trade posts that shut when their village burns or the Warren doesn't know you, Verge bounties that pay partly in goods, five Rabbit Folk side quests (three with a fight), and the story thread's road and sea lines",
             $"errs=[{string.Join("; ", errs)}] devalued={devalued} (near {near}/{offerNear}, far {far}/{offerFar}) posts={posts} bounty={bounty} rabbit={rabbit} ({rf.Count}) lines={lines}", "levels");
+    }
+
+    async Task CityWorksTests()
+    {
+        // ---- 12/04 Oriid's gold sink: fund the city's works at the Council Hall (100,000 in all, counted as standing)
+        var flags0 = StoryFlags.All.ToList(); var verge0 = Wealth.InVerge; var look0 = CityWorks.Look;
+        var errs = CityWorks.Validate();
+        CityWorks.Reset();
+        Wealth.InVerge = () => false;
+        WorldState.Set("act", 1); WorldState.Set(Purse.MoneyKey, 30000);
+        bool gate = CityWorks.Fund("lamps", 500, out var why1) == 0 && why1.Length > 0;
+        WorldState.Set("act", 2);
+        var looks = new List<string>();
+        CityWorks.Look = (_, id, st, word) => looks.Add($"{id}:{st}:{word}");
+        var parent = new Node(); AddChild(parent); CityWorks.LookAll(parent); looks.Clear();
+        int g1 = CityWorks.Fund("lamps", 1000, out _), g2 = CityWorks.Fund("lamps", 99999, out _);
+        bool fund = g1 == 1000 && g2 == 500 && CityWorks.Building("lamps") && StoryFlags.Has("works.lamps.building") && Purse.Marks == 28500
+                    && looks.Contains("lamps:0:scaffold");
+        CityWorks.Dawn(); CityWorks.Dawn();
+        fund &= CityWorks.StageOf("lamps") == 1 && StoryFlags.Has("works.lamps.1") && !CityWorks.Building("lamps") && looks.Contains("lamps:1:restored")
+                && Mathf.IsEqualApprox(CityWorks.Mult("night_crime"), 0.85f);
+        // the Market Hall eases city prices; the roads' crews shorten rebuilding; the act gates the later stages
+        int before = Purse.BuyPrice(100) ?? 0;
+        CityWorks.Fund("market", 2500, out _); for (int i = 0; i < 3; i++) CityWorks.Dawn();
+        int after = Purse.BuyPrice(100) ?? 0;
+        int r1 = CityWorks.Fund("roads", 6500, out _);   // only the next stage's share goes in
+        for (int i = 0; i < 3; i++) CityWorks.Dawn();
+        CityWorks.Fund("roads", 4500, out _); for (int i = 0; i < 4; i++) CityWorks.Dawn();
+        bool effects = before == 100 && after == 97 && r1 == 2000 && CityWorks.AddUp("rebuild_days") == 1 && Mathf.IsEqualApprox(CityWorks.Mult("rail"), 0.8f);
+        CityWorks.Fund("walls", 9000, out _);
+        int w2 = CityWorks.Fund("walls", 100, out var why2);
+        bool acts = CityWorks.Paid("walls") == 2500 && w2 == 0 && why2.Contains("ready");
+        // patronage is standing: what was given counts toward the purse tiers
+        effects &= CityWorks.Given == 1500 + 2500 + 6500 + 2500 && Wealth.NetWorth() >= Purse.Marks + CityWorks.Given;
+        // the ledger page at the hall
+        var page = new Remiris.UI.WorksPage(); AddChild(page); await Frames(1);
+        page.Open(null);
+        int pg = page.Give("archive", Remiris.UI.WorksPage.Measure);
+        bool ui = page.Rows.Count == 8 && pg == 500 && page.LastSay.Contains("500") && CityWorks.Building("archive") == false;
+        pg = page.Give("archive", int.MaxValue);
+        ui &= pg == 500 && CityWorks.Building("archive") && page.LastSay.Contains("builders");
+        page.Close(); page.QueueFree(); parent.QueueFree();
+        CityWorks.Look = look0; CityWorks.LookParent = null; Wealth.InVerge = verge0;
+        StoryFlags.Load(flags0);
+        Check(errs.Count == 0 && gate && fund && effects && acts && ui,
+            "city works: the Council Hall takes money from Act 2 in any amount toward the next stage, a paid stage builds for its dawns and then stands (art swaps ruined, scaffold, restored), the Market Hall eases city prices, the road crews rebuild burned villages sooner, later stages wait for their act, and every mark given counts as standing (100,000 in all)",
+            $"errs=[{string.Join("; ", errs)}] gate={gate} fund={fund} effects={effects} ({before}->{after}) acts={acts} ({why2}) ui={ui} ({page.LastSay}) looks=[{string.Join(",", looks)}]", "levels");
     }
 
     void CompanionTalkTests()

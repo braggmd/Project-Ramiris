@@ -113,7 +113,8 @@ public static class RaidCycle
                     RaidNight(s.Id, live: false, defended: false);
                     break;
                 case "burned":
-                    if (d <= 0) SetState(s.Id, "rebuilding", RebuildDays); else SetState(s.Id, "burned", d);
+                    if (d <= 0) SetState(s.Id, "rebuilding", Math.Max(1, RebuildDays - CityWorks.AddUp("rebuild_days")));   // 12/04: the city's builders' crews
+                    else SetState(s.Id, "burned", d);
                     break;
                 case "rebuilding":
                     if (d <= 0) { SetState(s.Id, "thriving", ThrivingDays(s.Id, day)); NextTarget(party, s.Id); } else SetState(s.Id, "rebuilding", d);
