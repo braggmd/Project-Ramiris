@@ -169,3 +169,24 @@ public partial class RegionKit
     /// <summary>Tests: frighten a person from a point.</summary>
     public void DebugFrighten(Npc n, Vector3 from) => Frighten(n, from, true, "fight");
 }
+
+public partial class RegionKit
+{
+    /// <summary>v9 living world r4: one pose word per person, for the art thread's clips: cry (the first second of a
+    /// panic, if they cried out), run (panicking), shout (a Guard calling out, 1.5 s), cower (shaken or sheltering, on the
+    /// way indoors), walk (going to a spot), work (at a schedule spot), idle.</summary>
+    public string PoseOf(Npc n)
+    {
+        if (n == null) return "idle";
+        if (_fright.TryGetValue(n, out var f))
+        {
+            if (f.T > 0f) return f.Cried && Constants.LifePanicSeconds - f.T < 1f ? "cry" : "run";
+            if (f.Shaken > 0f) return "cower";
+        }
+        if (_guardCall.TryGetValue(n, out var gc) && gc > GuardCallGap - 1.5f) return "shout";
+        if (Sheltered(n)) return "cower";
+        var to = (Target(n) - n.Pos) with { Y = 0 };
+        if (to.Length() > 0.6f) return "walk";
+        return n.Word is "home" or "" ? "idle" : "work";
+    }
+}

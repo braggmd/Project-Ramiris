@@ -131,6 +131,7 @@ public partial class RegionKit
                     }
                     Sign(v.GetProperty("name").GetString(), at + Vector3.Up * 36f, 0.7f);
                     DistrictAt[id] = (at, 40f);
+                    _villageIds.Add(id);
                     AddPeople(id, at, 40f, fsch, Math.Max(3, ppl / 2));
                 }
         }
@@ -143,6 +144,7 @@ public partial class RegionKit
             Block("Shop_" + shop.Id, at + Vector3.Up * 2f, new Vector3(5f, 4f, 0.5f), Mat("#B08040", 0.4f), false);
             Shops.Add(shop);
         }
+        BuildTraders();   // v9 living world r4: yard keepers and Verge traders (RegionKitTrade.cs)
         Property.Get("");   // loads the defs
         foreach (var def in Property.Defs.Values.Where(d => !d.World).ToList())
             foreach (var place in def.Places.Where(DistrictAt.ContainsKey))
@@ -415,6 +417,7 @@ public partial class RegionKit
     /// <summary>Use on a shop, a home door or a gathering node. True when one took the press.</summary>
     bool UseLife()
     {
+        if (UseTrader()) return true;   // v9 r4: the trade runs' people
         var shop = Shops.FirstOrDefault(s => Near(s.At, 3f));
         if (shop != null) { Say($"The {shop.Kind} in {shop.District.Replace('_', ' ')}. (The shop screen is the game's.)"); ShopOpened?.Invoke(shop.District, shop.Kind); return true; }
         var home = Homes.FirstOrDefault(h => Near(h.At, 3f));

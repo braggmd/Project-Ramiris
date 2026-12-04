@@ -152,3 +152,75 @@ public partial class CoreLoopTest
             $"{why} animal={animal}", "aidir");
     }
 }
+
+public partial class CoreLoopTest
+{
+    /// <summary>v9 living world round 4 (12/04): the trade runs' people (quests thread's TraderPage). Tag aidir.</summary>
+    async Task AiDirectorTradeTests()
+    {
+        WorldStimuli.Reset();
+        var lv = Blockout.Build(this, "world", new Vector3(-64000f, 0f, -64000f), null, spawnFoes: false);
+        await Frames(3);
+        var k = (RegionKit)lv.Kit;
+        k.FreezeFoes = true;
+        var yard = k.Traders.FirstOrDefault(t => !t.Verge);
+        var verge = k.Traders.Where(t => t.Verge).ToList();
+        string[] words = { "glut", "normal", "short", "scarce", "cut_off" };
+        bool tables = k.Traders.Count > 0 && k.Traders.All(t => RegionKit.Goods.All(g => words.Contains(RegionKit.SupplyAt(t, g))));
+        bool yardOk = yard != null && yard.Place == "lumen_ring";
+        bool vergeOk = verge.Count > 0 && verge.All(t => RegionKit.Goods.Any(g => RegionKit.SupplyAt(t, g) is "short" or "scarce"))
+                       && k.Settlements.Where(s => s.State == "burned").All(s => verge.All(t => t.Place != s.Id));
+        bool keepIn = Remiris.Systems.Wealth.InVerge?.Invoke() == true;
+        var keepVerge = Remiris.Systems.Wealth.InVerge;
+        bool opens = false, rows = false, refused = false, supplyShown = false;
+        if (verge.Count > 0)
+        {
+            var t = verge[0];
+            Remiris.Systems.Wealth.InVerge = () => true;
+            opens = k.OpenTrader(t) && k.TradePage != null && k.TradePage.IsOpen;
+            await Frames(2);
+            rows = true;
+            string shortGood = RegionKit.Goods.First(g => RegionKit.SupplyAt(t, g) is "short" or "scarce");
+            supplyShown = k.TradePage != null && k.TradePage.SupplyOf(shortGood) == RegionKit.SupplyAt(t, shortGood);
+            k.TradePage?.Close();
+            if (yard != null)
+            {   // in the city the yard sells every cargo (the Verge page lists only what you carry)
+                Remiris.Systems.Wealth.InVerge = () => false;
+                k.OpenTrader(yard);
+                await Frames(2);
+                rows = k.TradePage != null && k.TradePage.Rows.Any(r => r.Kind == "buy");
+                k.TradePage?.Close();
+                Remiris.Systems.Wealth.InVerge = () => true;
+            }
+            else rows = false;
+            int r0 = k.TradesRefused;
+            WorldStimuli.Emit(StimKind.Fire, t.At + new Vector3(3f, 0f, 0f), 12f);
+            k.OpenTrader(t);
+            refused = k.TradesRefused > r0 && !(k.TradePage?.IsOpen ?? false);
+            Remiris.Systems.Wealth.InVerge = keepVerge;
+        }
+        // pose words for the art thread's clips
+        k.LifeStep(lv.ToGlobal(Vector3.Zero), 0.25f);
+        var person = k.Npcs.FirstOrDefault(n => n.Body != null && !(n.Job ?? "").Contains("guard"));
+        string calm = person != null ? k.PoseOf(person) : "none";
+        string scared = "none";
+        if (person != null) { k.DebugFrighten(person, person.Pos + new Vector3(3f, 0f, 0f)); scared = k.PoseOf(person); }
+        var wb = new MeshInstance3D { Name = "AiDir4Wild", Mesh = new BoxMesh() };
+        k.AddChild(wb); wb.GlobalPosition = lv.ToGlobal(new Vector3(1500f, 0.45f, 1500f));
+        LevelChemistry.GiveHost(wb);
+        var wild = new RegionKit.Wild { Creature = "bison", Body = wb, Home = wb.GlobalPosition };
+        k.Wilds.Add(wild);
+        string animalCalm = lv.Chemistry.PoseOf(wb);
+        WorldStimuli.Emit(StimKind.Fight, wb.GlobalPosition + new Vector3(4f, 0f, 0f), 15f);
+        await Frames(4);
+        string animalRun = lv.Chemistry.PoseOf(wb);
+        bool poses = calm is "walk" or "work" or "idle" && scared is "run" or "cry" && animalCalm is "idle" or "walk" or "graze" or "lie" && animalRun == "run";
+        string why = $"poses={poses} ({calm}/{scared} animal {animalCalm}/{animalRun}) traders={k.Traders.Count} yard={yard?.Id}@{yard?.Place} verge={verge.Count} tables={tables} opens={opens} rows={rows} supply={supplyShown} refused={refused} " +
+                     (verge.Count > 0 ? string.Join(",", RegionKit.Goods.Select(g => g + ":" + RegionKit.SupplyAt(verge[0], g))) : "");
+        lv.QueueFree(); await Frames(2);
+        WorldStimuli.Reset();
+        Check(tables && yardOk && vergeOk && opens && rows && supplyShown && refused && poses,
+            "aidir r4 trade runs have people: a yard keeper at the Lumen Ring market and a Verge trader at every outer settlement and village not burned, each with a supply table (short or scarce goods in the Verge); the trade page opens with it, and a trader in trouble will not trade; people and animals report a pose word for the art thread's clips (run when frightened)",
+            why, "aidir");
+    }
+}

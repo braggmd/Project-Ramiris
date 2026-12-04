@@ -101,3 +101,29 @@ public partial class LevelChemistry
         }
     }
 }
+
+public partial class LevelChemistry
+{
+    /// <summary>v9 living world r4: one pose word per plain wildlife body, for the art thread's clips:
+    /// fly, run, stun, slip, swim, walk, graze, lie (night), hunker (storm shelter), idle.</summary>
+    public string PoseOf(Node3D body)
+    {
+        if (body == null || !IsInstanceValid(body)) return "idle";
+        if (_flying.ContainsKey(body)) return "fly";
+        if (_bolting.ContainsKey(body)) return "run";
+        var host = body.GetNodeOrNull<StatusHost>("StatusHost");
+        if (host != null && (host.Has(StatusIds.Stunned) || host.Has(StatusIds.Frozen))) return "stun";
+        switch (ModeOf(body))
+        {
+            case BeastMode.Shock: return "stun";
+            case BeastMode.Slip: return "slip";
+            case BeastMode.Flounder: return "swim";
+            case BeastMode.Hunt or BeastMode.Pace or BeastMode.Home or BeastMode.Recoil: return "walk";
+        }
+        if (CityClock.Part == DayPart.Night) return "lie";
+        if (Weather.Active && Weather.StateAt(body.GlobalPosition).Shelter) return "hunker";
+        if (_graze.TryGetValue(body, out var g) && g.t > 0f)
+            return ((g.spot - body.GlobalPosition) with { Y = 0 }).Length() > 0.2f ? "walk" : "graze";
+        return "idle";
+    }
+}

@@ -1,0 +1,22 @@
+{
+  "status": "DRAFT - Claude (AI and living world thread, 12/04), for the quests thread's trade runs (UI/TraderPage, Wealth)",
+  "what": "Who buys and sells cargo where. The city's yard keepers sell cargo at the district's supply; Verge traders in the outer settlements and villages buy it at theirs. Short or scarce goods out in the Verge are what make a run pay. Supply words: glut, normal, short, scarce, cut_off. Goods: food, cloth, metal, medicine, crystal.",
+  "yards": [
+    { "id": "lumen_yard", "district": "lumen_ring", "near": "stall", "name": "The yard keeper",
+      "supply": { "food": "normal", "cloth": "glut", "metal": "normal", "medicine": "normal", "crystal": "short" } }
+  ],
+  "verge": {
+    "base": { "food": "normal", "cloth": "short", "metal": "short", "medicine": "short", "crystal": "normal" },
+    "byState": {
+      "thriving": { "food": "glut" },
+      "watched": { "metal": "scarce" },
+      "raided": { "food": "scarce", "medicine": "scarce", "cloth": "scarce" },
+      "rebuilding": { "metal": "scarce", "cloth": "scarce", "food": "short" },
+      "safe": { "medicine": "normal" },
+      "growing": { "crystal": "short" }
+    },
+    "oneShort": "Every Verge place is also short of one more good, picked from its id so it stays the same between visits (never better than its state says).",
+    "places": {}
+  },
+  "busy": "A trader caught in trouble (a fire, a fight, a blast or a scream close by in the last 10 s, or a foe awake near the stall) will not trade: they say so and wait it out."
+}
