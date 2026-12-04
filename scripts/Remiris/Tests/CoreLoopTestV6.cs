@@ -97,6 +97,8 @@ public partial class CoreLoopTest
         if (TagOn("vfx")) { await VfxTests(); await VfxPrewarmTests(); }   // v9 VFX build spec (OPTION)
         if (TagOn("stamp")) await StampTests();
         if (TagOn("weather")) await WeatherTests();   // v9 weather and day-night (DRAFT)
+        if (TagOn("weather")) await WeatherVariantTests();   // Oriid 12/04 weather list: mist, snow variants, sleet, gales, strike fires
+        if (TagOn("soundrt")) await SoundRuntimeTests();   // v9 audio runtime (DRAFT)
         await ActorContractTests();
         await Tier1Tests();
         await MoraleTests();

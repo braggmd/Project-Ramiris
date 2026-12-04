@@ -949,6 +949,18 @@ public static class Constants
     public const float MusicFadeUp = 0.6f;               // PROTOTYPE [GUESS] seconds for a stem to come in
     public const float MusicFadeDown = 2.4f;             // PROTOTYPE [GUESS] seconds for a stem to leave
     public const float MusicHearRange = 30f;             // PROTOTYPE [GUESS] foes farther than this do not move the music
+    // v9 audio runtime (weather thread 12/04, DRAFT): sound regions and combat music layers
+    public const float SoundCityRadius = 600f;           // PROTOTYPE [GUESS] the city bed inside this (Lucendra r 550 plus the walls)
+    public const float SoundOldCastleRadius = 300f;      // PROTOTYPE [GUESS] around the old castle town (-640, -190)
+    public const float SoundEdgeX = 4300f, SoundEdgeZ = 3700f;   // PROTOTYPE [GUESS] past these the Rotting Edge
+    public const float MusicTensionBuild = 0.15f;        // AI director tension: above this a calm moment turns tense
+    public const float MusicTensionFight = 0.4f;         // AI thread scale: Build < 0.4, Fight 0.4-0.75, Peak > 0.75
+    public const float MusicTensionPeak = 0.75f;
+    public const float MusicPressureOn = 0.6f, MusicPressureOff = 0.4f;   // cue sheet v2: posture_rising over 60%, off under 40%
+    public const float MusicOpenSeconds = 3f;            // PROTOTYPE [GUESS] the 'open' stem after a posture break (or while a foe reels)
+    public const float MusicBossSwellBars = 4f;          // PROTOTYPE [GUESS] boss phase: choir and motif swell this many bars
+    public const float MusicLowHealth = 0.3f, MusicHeartbeatHealth = 0.2f;   // PROTOTYPE [GUESS] danger stem / heartbeat stem
+    public const float MusicStemFade = 0.35f;            // PROTOTYPE [GUESS] seconds for a stem to fade in or out
     public const float LawWitnessRange = 14f;            // PROTOTYPE [GUESS] someone this close sees a crime
     public const float LawGuardSight = 18f;              // PROTOTYPE [GUESS] a guard this close keeps the heat from draining
     public const float LawArrestRange = 2.5f;            // PROTOTYPE [GUESS] a guard this close settles the warrant
@@ -1027,6 +1039,14 @@ public static class Constants
     public const float NightSightFullMoon = 0.8f;      // PROTOTYPE [GUESS]. On a full-moon night.
     public const float MoonMonthDays = 24f;            // PROTOTYPE [GUESS]. The true moon's phases repeat every 24 city days.
     public const float WeatherSnowBodyTemp = 34f;      // PROTOTYPE [GUESS]. Snow and cold country pull body temperature here (cold below 35).
+    // Oriid 12/04 weather list: mist apart from fog, snow variants, sleet, gales (PROTOTYPE [GUESS] all)
+    public const float WeatherMistSight = 0.85f;        // a thin low haze: far less than fog (0.6)
+    public const float WeatherFlurrySight = 0.92f, WeatherHeavySnowSight = 0.6f, WeatherSleetSight = 0.8f, WeatherGaleSight = 0.95f;
+    public const float WeatherHeavySnowNoiseMask = 0.35f, WeatherGaleNoiseMask = 0.4f;   // heavy snow muffles steps; a gale howls over them
+    public const float WeatherHeavySnowBodyTemp = 33f;   // between snow (34) and a blizzard (the floor)
+    public const float WeatherBinderGaleSlow = 0.6f;     // a Binder (mostly wasp) fights the wind
+    public const float WeatherGaleWind = 1.3f;           // wind strength in a gale (a storm is 1): fire runs downwind fast
+    public const float StrikeIgniteHeat = 2.2f;          // a lightning strike's extra heat on what it hits: flash-dries wet wood and lights it
     public const float WeatherBinderSlow = 0.7f;       // PROTOTYPE [GUESS]. A Binder flies this fast in rain, snow or cold.
     public const float WeatherThrallBlizzardSlow = 0.8f; // PROTOTYPE [GUESS]. A Thrall in a blizzard.
     public const float WeatherFreezeEvery = 6f;        // PROTOTYPE [GUESS]. Seconds between a blizzard (or a snowy night) icing open water near the players.

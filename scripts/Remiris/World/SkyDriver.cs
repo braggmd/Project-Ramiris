@@ -124,7 +124,7 @@ public partial class SkyDriver : Node3D
         var shader = new Shader { Code = MoonShader };
         _moonMat = new ShaderMaterial { Shader = shader };
         _moonMat.SetShaderParameter("tint", new Color("#F2E8D0"));
-        _moonMat.SetShaderParameter("glow", 0.04f);
+        _moonMat.SetShaderParameter("glow", 0.0f);   // 12/04: no halo, a crisp disc like the false moon
         _falseMat = new ShaderMaterial { Shader = shader };
         _falseMat.SetShaderParameter("tint", new Color("#E8C878"));
         _falseMat.SetShaderParameter("glow", 0.22f);
@@ -198,8 +198,8 @@ public partial class SkyDriver : Node3D
     static readonly Color NightSun = new(0.61f, 0.70f, 0.82f);
     static readonly Key[] Keys =
     {
-        new(0f,    NightSun, 0.18f, new Color(0.04f, 0.07f, 0.16f), new Color(0.10f, 0.14f, 0.26f), 0.36f),
-        new(4.6f,  NightSun, 0.18f, new Color(0.04f, 0.07f, 0.16f), new Color(0.10f, 0.14f, 0.26f), 0.36f),
+        new(0f,    NightSun, 0.28f, new Color(0.06f, 0.10f, 0.22f), new Color(0.17f, 0.22f, 0.36f), 0.5f),
+        new(4.6f,  NightSun, 0.28f, new Color(0.06f, 0.10f, 0.22f), new Color(0.17f, 0.22f, 0.36f), 0.5f),
         new(5.6f,  new Color("#E89A7A"), 0.3f, new Color(0.18f, 0.22f, 0.40f), new Color(0.70f, 0.48f, 0.45f), 0.45f),
         new(7f,    new Color("#FFD9B0"), 0.75f, new Color(0.30f, 0.40f, 0.62f), new Color(0.90f, 0.66f, 0.52f), 0.6f),
         new(9f,    new Color("#FFF6E8"), 1.2f, new Color(0.30f, 0.52f, 0.90f), new Color(0.78f, 0.84f, 0.92f), 1.0f),
@@ -207,8 +207,8 @@ public partial class SkyDriver : Node3D
         new(17.6f, new Color("#FFD39A"), 0.95f, new Color(0.30f, 0.42f, 0.75f), new Color(0.92f, 0.74f, 0.56f), 0.8f),
         new(19f,   new Color("#F0A070"), 0.55f, new Color(0.24f, 0.27f, 0.48f), new Color(0.84f, 0.58f, 0.44f), 0.5f),   // the signature dusk (the scene's own sun replaces sun colour and energy)
         new(20.3f, new Color("#B08AA8"), 0.25f, new Color(0.10f, 0.12f, 0.30f), new Color(0.38f, 0.30f, 0.42f), 0.4f),
-        new(21.5f, NightSun, 0.18f, new Color(0.04f, 0.07f, 0.16f), new Color(0.10f, 0.14f, 0.26f), 0.36f),
-        new(24f,   NightSun, 0.18f, new Color(0.04f, 0.07f, 0.16f), new Color(0.10f, 0.14f, 0.26f), 0.36f),
+        new(21.5f, NightSun, 0.28f, new Color(0.06f, 0.10f, 0.22f), new Color(0.17f, 0.22f, 0.36f), 0.5f),
+        new(24f,   NightSun, 0.28f, new Color(0.06f, 0.10f, 0.22f), new Color(0.17f, 0.22f, 0.36f), 0.5f),
     };
 
     Key Authored(Key k) => _sun != null && k.H == 19f ? k with { Sun = _sunColWas, E = Mathf.Max(0.3f, _sunWas) } : k;
@@ -234,12 +234,14 @@ public partial class SkyDriver : Node3D
         int day = CityClock.Day; float hour = CityClock.Hour;
         var (sunCol, sun, top, hor, amb) = LookAt(hour);
         var st = Weather.State;
-        var w = Weather.Active ? st.Kind : WeatherKind.Clear;
-        float inten = Weather.Active ? st.Intensity : 0f;
+        var wk = Weather.Active ? st.Kind : WeatherKind.Clear;
+        // the variants draw as their family: mist a thin fog, flurry a light snow, heavy snow a calm blizzard, sleet an icy rain
+        var w = Climate.Base(wk);
+        float inten = Weather.Active ? st.Intensity * Climate.Weight(wk) : 0f;
         var sunDir = SkyPath.SunDir(hour); var moonDir = SkyPath.MoonDir(day, hour);
         float moonLight = SkyPath.MoonLight(day, hour);
         bool night = sunDir.Y < -0.05f;
-        if (night) sun *= 0.35f + 0.65f * moonLight;   // a dark new-moon night, a bright full moon
+        if (night) sun *= 0.5f + 0.5f * moonLight;   // a dark new-moon night, a bright full moon (12/04: lifted so the ground still reads)
         if (w != WeatherKind.Clear && inten > 0f)
         {   // cloud cover: flatter, greyer, dimmer (heat: paler and harsher instead)
             if (w == WeatherKind.Heat)
@@ -275,8 +277,8 @@ public partial class SkyDriver : Node3D
             _sky.GroundHorizonColor = _sky.GroundHorizonColor.Lerp(hor, k);
             // night: the sky lights the world far less (ambient comes from the sky), and the ground below the horizon darkens
             float dayness = Mathf.Clamp(sunDir.Y * 3f + 0.4f, 0f, 1f);
-            _sky.SkyEnergyMultiplier = Mathf.Lerp(_sky.SkyEnergyMultiplier, Mathf.Lerp(0.3f + 0.15f * moonLight, 1f, dayness) + _flash, k);
-            _sky.GroundBottomColor = _sky.GroundBottomColor.Lerp(hor * Mathf.Lerp(0.15f, 0.5f, dayness), k);
+            _sky.SkyEnergyMultiplier = Mathf.Lerp(_sky.SkyEnergyMultiplier, Mathf.Lerp(0.5f + 0.25f * moonLight, 1f, dayness) + _flash, k);
+            _sky.GroundBottomColor = _sky.GroundBottomColor.Lerp(hor * Mathf.Lerp(0.3f, 0.5f, dayness), k);
         }
         if (_env != null)
         {
@@ -315,7 +317,7 @@ public partial class SkyDriver : Node3D
         }
         if (_snow != null)
         {
-            _snow.Emitting = Climate.IsSnow(w) && inten > 0.1f;
+            _snow.Emitting = (Climate.IsSnow(w) || wk == WeatherKind.Sleet) && inten > 0.1f;   // sleet: rain and wet snow together
             _snow.GlobalPosition = at + Vector3.Up * 7f;
             float gust = w == WeatherKind.Blizzard ? 12f : 3f;
             _snow.Gravity = new Vector3(wind.X * gust, w == WeatherKind.Blizzard ? -4f : -1.2f, wind.Y * gust);
@@ -356,9 +358,9 @@ varying vec3 wn;
 void vertex() { wn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz); }
 void fragment() {
     vec3 n = normalize(wn);
-    float lit = smoothstep(-0.08, 0.14, dot(n, normalize(light_dir)));
+    float lit = smoothstep(-0.015, 0.035, dot(n, normalize(light_dir)));
     float mott = 0.86 + 0.14 * sin(n.x * 13.0 + n.y * 7.0) * sin(n.z * 11.0 - n.y * 5.0);
-    ALBEDO = tint.rgb * mott * mix(0.06, 1.0, lit) + tint.rgb * glow;
-    ALPHA = clamp(vis * tint.a * mix(0.35, 1.0, lit), 0.0, 1.0);
+    ALBEDO = tint.rgb * mott * mix(0.09, 1.0, lit) + tint.rgb * glow;   // the dark side keeps a faint earthshine
+    ALPHA = clamp(vis * tint.a * mix(0.85, 1.0, lit), 0.0, 1.0);       // nearly opaque: the disc edge stays sharp
 }";
 }

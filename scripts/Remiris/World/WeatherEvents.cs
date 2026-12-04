@@ -105,7 +105,7 @@ public static class WeatherEvents
             if (!(Climate.ColdZone(z) || z == ClimateZone.Crowns)) continue;
             var (k, i) = Sky(z);
             bool night = CityClock.Part is DayPart.Night or DayPart.Dawn;
-            if (k == WeatherKind.Blizzard && i > 0.3f || Climate.IsSnow(k) && night && i > 0.3f)
+            if (Climate.IsDeepSnow(k) && i > 0.3f || Climate.IsSnow(k) && night && i > 0.3f)
                 want.Add(new WeatherEvent($"ice_{p.Id}_{Block(z)}", WeatherEventKind.IceBridge, z, World(p.Map, lp.Y), p.R, i, minute, End(z)));
         }
         // the lead player's own sky

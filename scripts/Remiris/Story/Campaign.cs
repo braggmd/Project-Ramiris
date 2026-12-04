@@ -638,6 +638,7 @@ public partial class Campaign : Node3D
         Remiris.City.CityLife.AttachIfEnabled(_root, _kid, Center, "lumen_ring", () => Fighting || Talking);   // v9.0 M4 city life, --city-life
         if (Remiris.Audio.MusicDirector.Enabled && Remiris.Audio.MusicDirector.Current == null)
             Remiris.Audio.MusicDirector.Attach(this, _kid, () => Fighting, () => Talking);
+        Remiris.Audio.SoundManager.AttachWorld(_root, _kid, () => Fighting, () => Talking);   // v9 audio runtime
         if (!StoryFlags.Has("campaign.board.seen"))
         {
             GoHome();

@@ -8,7 +8,7 @@ using Remiris.Story;
 namespace Remiris.World;
 
 public enum DayPart { Night, Dawn, Day, Dusk }
-public enum WeatherKind { Clear, Rain, Fog, Storm, Snow, Blizzard, Heat }   // v9 weather 12/04: Snow, Blizzard, Heat appended (saves keep the old numbers)
+public enum WeatherKind { Clear, Rain, Fog, Storm, Snow, Blizzard, Heat, Mist, Flurry, HeavySnow, Sleet, Gale }   // v9 weather 12/04: appended only (saves keep the old numbers). Oriid 12/04: mist apart from fog, snow variants (flurry, snow, heavy snow, sleet, blizzard), wind (gale)
 
 /// <summary>v9 (audit Phase D): the city's clock. Minutes since the campaign's first midnight, kept in the world state
 /// so it rides in saves. It only moves when something ticks it (the campaign does, while the player roams).

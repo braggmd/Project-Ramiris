@@ -132,21 +132,23 @@ public static class Climate
         if (zone == ClimateZone.Indoors) return WeatherKind.Clear;
         float h = hour + FrontLead(zone);
         uint r = SpellRoll(Roll(day, h), day);
-        bool midday = hour >= 10f && hour < 17f, night = hour < 5f || hour >= 21f, dawn = hour >= 5f && hour < 8f;
+        bool midday = hour >= 10f && hour < 17f, night = hour < 5f || hour >= 21f, dawn = hour >= 5f && hour < 8f, dusk = hour >= 18f && hour < 21f;
         // each table runs dry to wet, so one front is wet everywhere it passes
         var k = zone switch
         {
-            ClimateZone.IceRange => r < 40 ? WeatherKind.Clear : r < 55 ? WeatherKind.Fog : r < 82 ? WeatherKind.Snow : WeatherKind.Blizzard,
-            ClimateZone.Frostshatter => r < 30 ? WeatherKind.Clear : r < 35 ? WeatherKind.Fog : r < 75 ? WeatherKind.Snow : WeatherKind.Blizzard,
-            ClimateZone.Crowns => r < 50 ? WeatherKind.Clear : r < 70 ? WeatherKind.Fog : r < 90 ? WeatherKind.Rain : WeatherKind.Snow,
-            ClimateZone.NorthLakes => r < 45 ? (dawn && r >= 30 ? WeatherKind.Fog : WeatherKind.Clear) : r < 67 ? WeatherKind.Fog : r < 92 ? WeatherKind.Rain : WeatherKind.Storm,
-            ClimateZone.Reach => r < 15 ? (midday ? WeatherKind.Heat : WeatherKind.Clear) : r < 60 ? WeatherKind.Clear : r < 75 ? WeatherKind.Rain : WeatherKind.Storm,
-            ClimateZone.Canopy => r < 40 ? WeatherKind.Clear : r < 55 ? WeatherKind.Fog : r < 90 ? WeatherKind.Rain : WeatherKind.Storm,
-            ClimateZone.AzureCoast => r < 5 ? (midday ? WeatherKind.Heat : WeatherKind.Clear) : r < 55 ? WeatherKind.Clear : r < 67 ? WeatherKind.Fog : r < 87 ? WeatherKind.Rain : WeatherKind.Storm,
+            // Oriid 12/04: snow comes in variants (flurry, snow, heavy snow, blizzard; sleet where rain meets the cold), mist
+            // is a thin low haze apart from fog (dawn and dusk by water and under trees, sea mist), and wind blows as gales
+            ClimateZone.IceRange => r < 34 ? WeatherKind.Clear : r < 40 ? WeatherKind.Gale : r < 55 ? WeatherKind.Fog : r < 62 ? WeatherKind.Flurry : r < 76 ? WeatherKind.Snow : r < 88 ? WeatherKind.HeavySnow : WeatherKind.Blizzard,
+            ClimateZone.Frostshatter => r < 25 ? WeatherKind.Clear : r < 30 ? WeatherKind.Gale : r < 35 ? WeatherKind.Fog : r < 45 ? WeatherKind.Flurry : r < 65 ? WeatherKind.Snow : r < 80 ? WeatherKind.HeavySnow : WeatherKind.Blizzard,
+            ClimateZone.Crowns => r < 50 ? (r >= 42 ? (dawn || dusk ? WeatherKind.Mist : WeatherKind.Gale) : WeatherKind.Clear) : r < 70 ? WeatherKind.Fog : r < 84 ? WeatherKind.Rain : r < 92 ? WeatherKind.Sleet : WeatherKind.Flurry,
+            ClimateZone.NorthLakes => r < 45 ? (dawn && r >= 30 ? WeatherKind.Fog : (dawn || dusk) && r >= 18 ? WeatherKind.Mist : WeatherKind.Clear) : r < 67 ? WeatherKind.Fog : r < 92 ? WeatherKind.Rain : WeatherKind.Storm,
+            ClimateZone.Reach => r < 15 ? (midday ? WeatherKind.Heat : WeatherKind.Clear) : r < 50 ? WeatherKind.Clear : r < 60 ? WeatherKind.Gale : r < 75 ? WeatherKind.Rain : WeatherKind.Storm,
+            ClimateZone.Canopy => r < 40 ? (dawn && r >= 25 ? WeatherKind.Mist : WeatherKind.Clear) : r < 55 ? WeatherKind.Fog : r < 90 ? WeatherKind.Rain : WeatherKind.Storm,
+            ClimateZone.AzureCoast => r < 5 ? (midday ? WeatherKind.Heat : WeatherKind.Clear) : r < 45 ? WeatherKind.Clear : r < 55 ? (midday ? WeatherKind.Gale : WeatherKind.Mist) : r < 67 ? WeatherKind.Fog : r < 87 ? WeatherKind.Rain : WeatherKind.Storm,
             _ => r < 55 ? WeatherKind.Clear : r < 78 ? WeatherKind.Rain : r < 91 ? WeatherKind.Fog : WeatherKind.Storm,
         };
         // high cold country: what falls at night is snow
-        if (night && zone == ClimateZone.Crowns && k == WeatherKind.Rain) k = WeatherKind.Snow;
+        if (night && zone == ClimateZone.Crowns && k is WeatherKind.Rain or WeatherKind.Sleet) k = WeatherKind.Snow;
         return k;
     }
 
@@ -164,7 +166,7 @@ public static class Climate
         var next = At(zone, day + (hour + left >= 24f ? 1 : 0), Mathf.PosMod(hour + left + 0.01f, 24f));
         if (next != now) k = Mathf.Min(k, Mathf.Clamp(left / ease, 0f, 1f));
         // fog and heat build slowly, so they never start at nothing
-        return now is WeatherKind.Fog or WeatherKind.Heat ? Mathf.Max(k, 0.35f) : Mathf.Max(k, 0.15f);
+        return now is WeatherKind.Fog or WeatherKind.Mist or WeatherKind.Heat or WeatherKind.Gale ? Mathf.Max(k, 0.35f) : Mathf.Max(k, 0.15f);
     }
 
     /// <summary>The weather a zone will have this many hours from the given time.</summary>
@@ -176,10 +178,26 @@ public static class Climate
     }
 
     // ------------------------------------------------------------------ what it does
-    public static bool IsWet(WeatherKind k) => k is WeatherKind.Rain or WeatherKind.Storm;
+    public static bool IsWet(WeatherKind k) => k is WeatherKind.Rain or WeatherKind.Storm or WeatherKind.Sleet;
+    /// <summary>The variants' family, for the systems that only know the v9 kinds (the sky, the ground, the sound): mist is
+    /// a light fog, flurry a light snow, heavy snow a calm blizzard, sleet an icy rain, a gale a clear windy sky.</summary>
+    public static WeatherKind Base(WeatherKind k) => k switch
+    {
+        WeatherKind.Mist => WeatherKind.Fog, WeatherKind.Flurry => WeatherKind.Snow, WeatherKind.HeavySnow => WeatherKind.Blizzard,
+        WeatherKind.Sleet => WeatherKind.Rain, WeatherKind.Gale => WeatherKind.Clear, _ => k,
+    };
+    /// <summary>How strongly a variant acts as its family (times the intensity).</summary>
+    public static float Weight(WeatherKind k) => k switch
+    {
+        WeatherKind.Mist => 0.45f, WeatherKind.Flurry => 0.45f, WeatherKind.HeavySnow => 0.85f, WeatherKind.Sleet => 0.8f, _ => 1f,
+    };
+    /// <summary>Snow or sleet: the cold that falls.</summary>
+    public static bool IsIcy(WeatherKind k) => IsSnow(k) || k == WeatherKind.Sleet;
+    /// <summary>Heavy enough to ice open water and chill bodies at any hour.</summary>
+    public static bool IsDeepSnow(WeatherKind k) => k is WeatherKind.Blizzard or WeatherKind.HeavySnow;
     /// <summary>A storm with no rain: the Reach's dry thunder.</summary>
     public static bool DryStorm(WeatherKind k, ClimateZone z) => k == WeatherKind.Storm && z == ClimateZone.Reach;
-    public static bool IsSnow(WeatherKind k) => k is WeatherKind.Snow or WeatherKind.Blizzard;
+    public static bool IsSnow(WeatherKind k) => k is WeatherKind.Snow or WeatherKind.Blizzard or WeatherKind.Flurry or WeatherKind.HeavySnow;
     public static bool ColdZone(ClimateZone z) => z is ClimateZone.IceRange or ClimateZone.Frostshatter;
 
     /// <summary>How far foes see in this weather at full intensity (1 = normal).</summary>
@@ -191,6 +209,11 @@ public static class Climate
         WeatherKind.Rain => Constants.WeatherRainSight,
         WeatherKind.Snow => Constants.WeatherSnowSight,
         WeatherKind.Heat => Constants.WeatherHeatSight,
+        WeatherKind.Mist => Constants.WeatherMistSight,
+        WeatherKind.Flurry => Constants.WeatherFlurrySight,
+        WeatherKind.HeavySnow => Constants.WeatherHeavySnowSight,
+        WeatherKind.Sleet => Constants.WeatherSleetSight,
+        WeatherKind.Gale => Constants.WeatherGaleSight,
         _ => 1f,
     };
 
@@ -200,6 +223,9 @@ public static class Climate
         WeatherKind.Storm => Constants.WeatherStormNoiseMask,
         WeatherKind.Blizzard => Constants.WeatherBlizzardNoiseMask,
         WeatherKind.Rain => Constants.WeatherRainNoiseMask,
+        WeatherKind.Sleet => Constants.WeatherRainNoiseMask,
+        WeatherKind.HeavySnow => Constants.WeatherHeavySnowNoiseMask,
+        WeatherKind.Gale => Constants.WeatherGaleNoiseMask,
         _ => 0f,
     };
 
@@ -218,8 +244,8 @@ public static class Climate
         if (z == ClimateZone.Indoors) return WeatherState.Inside(part, hour, day);
         float sight = Mathf.Lerp(1f, WeatherSight(k), intensity) * NightSight(part, SkyPath.MoonLight(day, hour));
         if (k == WeatherKind.Blizzard && intensity >= Constants.WhiteoutIntensity) sight = Mathf.Min(sight, Constants.WhiteoutSight);   // a whiteout
-        bool cold = IsSnow(k) || ColdZone(z) && part is DayPart.Night or DayPart.Dawn;
-        bool shelter = k is WeatherKind.Storm or WeatherKind.Blizzard && intensity > 0.3f || k == WeatherKind.Heat && intensity > 0.6f;
+        bool cold = IsIcy(k) || ColdZone(z) && part is DayPart.Night or DayPart.Dawn;
+        bool shelter = k is WeatherKind.Storm or WeatherKind.Blizzard && intensity > 0.3f || k is WeatherKind.Heat or WeatherKind.HeavySnow && intensity > 0.6f;
         // the Reach's storms are dry thunder over the plains (Thunder's Crown): lightning, wind, no rain
         bool wet = IsWet(k) && intensity > 0.2f && !DryStorm(k, z);
         return new WeatherState(k, z, intensity, part, hour, day, wet, cold, k == WeatherKind.Heat,
@@ -233,7 +259,8 @@ public static class Climate
         return s.Kind switch
         {
             WeatherKind.Blizzard => Constants.BodyTempMin,
-            WeatherKind.Snow => Constants.WeatherSnowBodyTemp,
+            WeatherKind.Snow or WeatherKind.Flurry or WeatherKind.Sleet => Constants.WeatherSnowBodyTemp,
+            WeatherKind.HeavySnow => Constants.WeatherHeavySnowBodyTemp,
             WeatherKind.Heat => Constants.BodyTempMax,
             _ => s.Cold ? Constants.WeatherSnowBodyTemp : null,
         };
@@ -244,6 +271,7 @@ public static class Climate
     public static float FoeSpeed(string defId, in WeatherState s)
     {
         if (s.Indoors) return 1f;
+        if (defId == "binder" && s.Kind == WeatherKind.Gale) return Mathf.Lerp(1f, Constants.WeatherBinderGaleSlow, s.Intensity);   // a wasp in a gale
         if (defId == "binder")
             return s.Wet || IsSnow(s.Kind) || s.Cold ? Mathf.Lerp(1f, Constants.WeatherBinderSlow, Mathf.Max(s.Intensity, s.Cold ? 1f : 0f)) : 1f;
         if (defId == "thrall" && s.Kind == WeatherKind.Blizzard) return Mathf.Lerp(1f, Constants.WeatherThrallBlizzardSlow, s.Intensity);

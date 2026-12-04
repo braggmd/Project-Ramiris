@@ -79,6 +79,7 @@ public static class DevTools
             if (a.StartsWith("--weather=") && System.Enum.TryParse<Remiris.World.WeatherKind>(a.Substring(10), true, out var wk)) Remiris.World.Weather.Forced = wk;
             if (a.StartsWith("--zone=") && System.Enum.TryParse<Remiris.World.ClimateZone>(a.Substring(7), true, out var cz)) Remiris.World.Weather.ForcedZone = cz;   // v9 weather: stage a climate zone
             if (a == "--no-world-weather") Remiris.World.Weather.WorldOn = false;
+            if (a == "--no-sound-runtime") Remiris.Audio.SoundManager.AutoOn = false;
             if (a.StartsWith("--export-story=")) { bool ok = ExportStory(a.Substring(15)); GD.Print(ok ? "[story] exported" : "[story] export FAILED"); tree.Quit(ok ? 0 : 1); }
             if (a.StartsWith("--cutscene-hold=") && int.TryParse(a.Substring(16), out var hs)) Cutscene.HoldShot = hs;
             if (a.StartsWith("--cutscene=")) { Cutscene.Pending = a.Substring(11); SceneSwitcher_LoadPlaza(); }

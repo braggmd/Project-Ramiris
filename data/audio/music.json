@@ -487,6 +487,40 @@
   "storm": {
    "lowpassHz": 5000,
    "ambienceDb": 4
+  },
+  "snow": {
+   "lowpassHz": 8000,
+   "ambienceDb": -1,
+   "note": "12/04 weather thread: snow hushes the world"
+  },
+  "blizzard": {
+   "lowpassHz": 4000,
+   "ambienceDb": 4
+  },
+  "heat": {
+   "lowpassHz": 14000,
+   "ambienceDb": 0
+  },
+  "mist": {
+   "lowpassHz": 13000,
+   "ambienceDb": -1,
+   "note": "12/04 Oriid's weather list: mist, flurry, heavy snow, sleet, gale"
+  },
+  "flurry": {
+   "lowpassHz": 12000,
+   "ambienceDb": 0
+  },
+  "heavy_snow": {
+   "lowpassHz": 6000,
+   "ambienceDb": 2
+  },
+  "sleet": {
+   "lowpassHz": 8000,
+   "ambienceDb": 2
+  },
+  "gale": {
+   "lowpassHz": 11000,
+   "ambienceDb": 4
   }
  },
  "streetBand": {

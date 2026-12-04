@@ -108,6 +108,7 @@ public partial class LevelChemistry : Node
             Remiris.World.Weather.Lead = Level.Player;
             Remiris.World.SkyDriver.Attach(Level, Level.Player, drive: true).OwnsWeather = true;
         }
+        Remiris.Audio.SoundManager.AttachWorld(Level, Level.Player);   // v9 audio runtime: region beds, weather beds, layered score
         // grass fields: the kit draws them as "Grass_<id>" flat blocks; the beach is sand
         foreach (var g in k.FindChildren("Grass_*", "", true, false).OfType<Node3D>())
         {

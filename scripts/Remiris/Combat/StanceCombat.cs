@@ -273,7 +273,7 @@ public partial class StanceCombat : Node
             float applied = hp.Damage(dmg, _owner);
             LastHitBackstab = back; if (back) Backstabs++;
             LastHitWasFinisher = CurrentStep.Finisher || CurrentMaulSwing == MaulSwing.Heavy;
-            if (CurrentStep.Finisher) FinishersLanded++;
+            if (CurrentStep.Finisher) { FinishersLanded++; if (_owner is Remiris.Player.PlayerController) Remiris.Audio.MusicLayers.Cue("finisher"); }   // v9 audio: downbeat slam
             if (broken > 1f) BrokenHits++;
             LastHitPosture = SwingPosture() * (back ? WeaponMovesets.BackstabMult : 1f);
             Remiris.AI.EnemyAI.TakePosture(n, LastHitPosture, _owner, LastHitWasFinisher, fwd * _stepPush);

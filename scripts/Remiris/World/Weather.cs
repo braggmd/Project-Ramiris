@@ -38,7 +38,20 @@ public static class Weather
     /// <summary>Every lightning strike that lands (storms, and Volt's call from the sky).</summary>
     public static event Action<Vector3> Lightning;
     public static int Strikes { get; private set; }
-    public static void RaiseLightning(Vector3 at) { Strikes++; Lightning?.Invoke(at); }
+    public static void RaiseLightning(Vector3 at) { Strikes++; if (Active) StrikeFire(at); Lightning?.Invoke(at); }
+
+    /// <summary>Oriid 12/04: lightning starts fires. On top of the strike's own shock and heat (ElementWorld.OnSky), a
+    /// strike under the open sky flash-dries what it hits and lights it: the first pulse boils the wet off (wet things dry
+    /// first), the second catches. In rain the fire is put out again soon (rain douses); dry brush and a dry spell burn
+    /// on, and the wind carries it.</summary>
+    public static int StrikeFires { get; private set; }
+    static void StrikeFire(Vector3 at)
+    {
+        int burning = ElementWorld.Grid.BurningCount;
+        ElementWorld.ApplyStimulusAt(at, Stimulus.Heat, Constants.StrikeIgniteHeat, 1.5f);
+        ElementWorld.ApplyStimulusAt(at, Stimulus.Heat, Constants.StrikeIgniteHeat, 1.5f);
+        if (ElementWorld.Grid.BurningCount > burning) StrikeFires++;
+    }
 
     public static ClimateZone Zone => !Active ? ClimateZone.Indoors : ForcedZone ?? (Lead != null && GodotObject.IsInstanceValid(Lead) && Lead.IsInsideTree() ? Climate.ZoneAt(Lead.GlobalPosition) : ClimateZone.Heartland);
     static ClimateZone LeadZone => ForcedZone ?? (Lead != null && GodotObject.IsInstanceValid(Lead) && Lead.IsInsideTree() ? Climate.ZoneAt(Lead.GlobalPosition) : ClimateZone.Heartland);
@@ -67,7 +80,9 @@ public static class Weather
     public static string Word(WeatherKind k) => k switch
     {
         WeatherKind.Rain => "rain", WeatherKind.Fog => "fog", WeatherKind.Storm => "storm",
-        WeatherKind.Snow => "snow", WeatherKind.Blizzard => "blizzard", WeatherKind.Heat => "heat", _ => "clear",
+        WeatherKind.Snow => "snow", WeatherKind.Blizzard => "blizzard", WeatherKind.Heat => "heat",
+        WeatherKind.Mist => "mist", WeatherKind.Flurry => "flurry", WeatherKind.HeavySnow => "heavy_snow", WeatherKind.Sleet => "sleet", WeatherKind.Gale => "gale",
+        _ => "clear",
     };
     public static string Label => Word(Now);
 
@@ -101,7 +116,7 @@ public static class Weather
         if (!Active) { _wetT = 0f; _freezeT = 0f; WeatherEvents.Tick(dt, s); return; }
         WeatherEvents.Tick(dt, s);
         // ice on open water: a blizzard, or a snowy night in cold country
-        if (now == WeatherKind.Blizzard || Climate.IsSnow(now) && s.IsNight)
+        if (Climate.IsDeepSnow(now) || Climate.IsSnow(now) && s.IsNight)
         {
             if ((_freezeT += dt) >= Constants.WeatherFreezeEvery) { _freezeT = 0f; FreezeNearPlayers(); }
         }
@@ -114,7 +129,7 @@ public static class Weather
             if (!GodotObject.IsInstanceValid(h) || !h.IsInsideTree() || !h.Living) continue;
             var here = h.Body != null && h.Body.IsInsideTree() ? StateAt(h.Body.GlobalPosition) : s;
             if (here.Wet) { h.Apply(StatusIds.Wet); Soaks++; }
-            else if (here.Kind == WeatherKind.Blizzard && here.Intensity > 0.3f && !h.Has(StatusIds.Chilled) && !h.Has(StatusIds.Frozen))
+            else if (Climate.IsDeepSnow(here.Kind) && here.Intensity > 0.3f && !h.Has(StatusIds.Chilled) && !h.Has(StatusIds.Frozen))
             { h.SetTimed(StatusIds.Chilled, 1, Constants.ChilledDuration); Chills++; }
         }
     }
@@ -127,7 +142,7 @@ public static class Weather
         {
             if (n is not Node3D p || !p.IsInsideTree()) continue;
             var here = StateAt(p.GlobalPosition);
-            if (!(here.Kind == WeatherKind.Blizzard || Climate.IsSnow(here.Kind) && here.IsNight)) continue;
+            if (!(Climate.IsDeepSnow(here.Kind) || Climate.IsSnow(here.Kind) && here.IsNight)) continue;
             float r = Constants.WeatherFreezeReach;
             // open water round the player ices over (FreezeRect locks nobody in; heat still thaws it)
             if (ElementWorld.Grid.FreezeRect(p.GlobalPosition, new Vector2(r * 2f, r * 2f), Constants.WeatherFreezeSeconds) > 0) Freezes++;
@@ -140,7 +155,7 @@ public static class Weather
         if (!Active) return null;
         var s = StateAt(at);
         if (Climate.BodyTarget(s) is not float t) return null;
-        return (t, s.Kind == WeatherKind.Blizzard ? Constants.WeatherBlizzardBodyRate * Mathf.Max(0.3f, s.Intensity) : Constants.WeatherBodyRate);
+        return (t, Climate.IsDeepSnow(s.Kind) ? Constants.WeatherBlizzardBodyRate * Mathf.Max(0.3f, s.Intensity) * (s.Kind == WeatherKind.HeavySnow ? 0.5f : 1f) : Constants.WeatherBodyRate);
     }
 
     /// <summary>Foe speed in the weather where it stands.</summary>
@@ -148,7 +163,7 @@ public static class Weather
 
     public static void Reset()
     {
-        Forced = null; ForcedZone = null; Active = false; Lead = null; _wetT = 0f; _freezeT = 0f; Soaks = 0; Chills = 0; Freezes = 0; Strikes = 0;
+        Forced = null; ForcedZone = null; Active = false; Lead = null; _wetT = 0f; _freezeT = 0f; Soaks = 0; Chills = 0; Freezes = 0; Strikes = 0; StrikeFires = 0;
         _seen = false; _seenZone = ClimateZone.Indoors; WeatherEvents.Reset();
         Remiris.Field.WeatherHooks.Raining = false; Remiris.Field.WeatherHooks.Thunderstorm = false;
     }
