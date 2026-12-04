@@ -46,12 +46,15 @@ public partial class CoreLoopTest
             // ---- the raid night: every third house burns; Aqua on them all, and the settlement is written down as doused
             var fires = lc.RaidFires.GetValueOrDefault("hollin_farm");
             bool burning = fires is { Count: > 0 } && fires.All(f => f.Burning);
+            var glows = (fires ?? new()).Where(lc.RaidLights.ContainsKey).Select(f => lc.RaidLights[f]).ToList();
+            bool glowOn = glows.Count > 0 && glows.Count == fires.Count && glows.All(g => g.Visible);
             foreach (var f in fires ?? new()) ElementWorld.ApplyStimulusAt(f.Center, Stimulus.Wet, 2f, 4f, P);
             await Frames(75);
             bool doused = fires != null && fires.All(f => !f.Burning) && WorldState.Get("settle.hollin_farm.doused").Length > 0;
-            Check(burning && doused,
-                "verge chemistry a raided settlement has every third house burning when the region opens, and Aqua on them all writes the settlement down as doused",
-                $"fires={fires?.Count} burning={burning} doused={doused}", "chem");
+            bool glowOff = glows.All(g => !g.Visible);
+            Check(burning && doused && glowOn && glowOff,
+                "verge chemistry a raided settlement has every third house burning (its glow lighting the yard) when the region opens, and Aqua on them all puts the glow out and writes the settlement down as doused",
+                $"fires={fires?.Count} burning={burning} doused={doused} glows={glows.Count} on={glowOn} off={glowOff}", "chem");
 
             // ---- a burned settlement smoulders: in a wind an ember bed sparks the grass downwind; wet ground puts it out
             var beds = lc.Smoulders.Where(s => s.Settle == "two_wells").ToList();

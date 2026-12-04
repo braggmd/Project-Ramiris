@@ -18,6 +18,7 @@ public static class WorldNoise
     public static int Emit(SceneTree tree, Vector3 at, float radius, string kind)
     {
         int n = 0;
+        radius *= Remiris.World.Weather.HearMultAt(at);   // v9 world chemistry: rain and wind mask a noise as they mask footsteps (1 when no weather)
         if (tree != null)
             foreach (var e in tree.GetNodesInGroup("enemy").OfType<EnemyAI>().ToList())
                 if (GodotObject.IsInstanceValid(e) && e.IsInsideTree() && e.HearNoise(at, radius, kind)) n++;

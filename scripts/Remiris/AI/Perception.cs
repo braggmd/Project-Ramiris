@@ -56,6 +56,9 @@ public sealed class Perception
     public static System.Func<Node3D, Vector3, Remiris.World.StatusHost, float> WorldSight;
     /// <summary>v9 living world r7: how much faster sight builds for this foe (StealthWorld: a wary or searching place).</summary>
     public static System.Func<Node3D, float> AwareMult;
+    /// <summary>v9 world chemistry (12/04): smoke or steam thick enough to hide the target on this line (ElementStealth).
+    /// Null = nothing in the way.</summary>
+    public static System.Func<Vector3, Vector3, bool> SightVeil;
     public float LastSightMult { get; private set; } = 1f;
     /// <summary>v5.6: the sight-range multiplier used in the last sight check (0.5 = target in the dark).</summary>
     public float LastRangeMult { get; private set; } = 1f;
@@ -81,6 +84,7 @@ public sealed class Perception
         if (t.Hidden) { Blocked = "hidden"; return false; }
         if (FrostMist.BlocksSight(eye, at)) { Blocked = "frost"; return false; }
         if (Detection.MistBlocks(eye, at)) { Blocked = "mist"; return false; }
+        if (SightVeil != null && SightVeil(eye, at)) { Blocked = "smoke"; return false; }   // v9 world chemistry: smoke and steam veils
         // v9 perf pass (12/04): one ray query per foe, reused every frame (was a new query and exclude list each look)
         if (_ray == null || _rayFor != self)
         {
@@ -104,7 +108,7 @@ public sealed class Perception
         if (!was && Sees && t?.Body != null)
             Remiris.Debugging.SessionLog.Detection(self.Name, t.Body.GlobalPosition, t.Visibility);
         if (!Sees) dist = t == null ? 99f : eye.DistanceTo(t.SensePoint);
-        if (was && !Sees && (Blocked == "hidden" || Blocked == "mist" || Blocked == "frost")) SightBreaks++;
+        if (was && !Sees && (Blocked == "hidden" || Blocked == "mist" || Blocked == "frost" || Blocked == "smoke")) SightBreaks++;
         // v5.3: seen crawling into a hide spot while alert -> remembered (the Thrall can pull the child out)
         if (was && !Sees && Blocked == "hidden" && Awareness >= 0.5f)
         {

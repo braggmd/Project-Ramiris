@@ -30,6 +30,8 @@ public partial class LevelChemistry
     public sealed class Smoulder { public string Settle = ""; public Vector3 At; public bool Out; }
     public readonly List<Smoulder> Smoulders = new();
     public readonly Dictionary<string, List<Breakable>> RaidFires = new();
+    /// <summary>The raid fire's glow (RegionKit's Fire_&lt;id&gt;_&lt;i&gt; stealth light) for each burning house: it goes out with the fire.</summary>
+    public readonly Dictionary<Breakable, OmniLight3D> RaidLights = new();
     public readonly List<Breakable> Hay = new(), Thatch = new();
     public int SmoulderSparks { get; private set; }
     public int HazardsRun { get; private set; }
@@ -48,7 +50,11 @@ public partial class LevelChemistry
             {
                 var fires = new List<Breakable>();
                 for (int i = 0; i < st.Houses.Count; i += 3)
-                    if (ElementWorld.FindBreakable(st.Houses[i]) is { Broken: false } b) { b.Ignite(Level); fires.Add(b); }
+                    if (ElementWorld.FindBreakable(st.Houses[i]) is { Broken: false } b)
+                    {
+                        b.Ignite(Level); fires.Add(b);
+                        if (k.GetNodeOrNull<OmniLight3D>($"Fire_{st.Id}_{i}") is { } glow) RaidLights[b] = glow;
+                    }
                 RaidFires[st.Id] = fires;
             }
             else if (st.State == "burned")
@@ -98,6 +104,8 @@ public partial class LevelChemistry
             float step = _vergeT; _vergeT = 0f;
             long t0 = Remiris.Playtest.FrameCost.Begin();
             SmoulderStep(step);
+            foreach (var (b, glow) in RaidLights)   // a doused or burned-out house stops lighting the yard (stealth reads it)
+                if (IsInstanceValid(glow) && glow.Visible != (IsInstanceValid(b) && b.Burning && !b.Broken)) glow.Visible = !glow.Visible;
             foreach (var (id, fires) in RaidFires)
                 if (fires.Count > 0 && fires.All(f => !f.Burning) && fires.Any(f => !f.Broken) && WorldState.Get($"settle.{id}.doused").Length == 0)
                     WorldState.Set($"settle.{id}.doused", CityClock.Day);

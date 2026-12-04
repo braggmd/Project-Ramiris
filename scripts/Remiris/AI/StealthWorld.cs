@@ -78,7 +78,7 @@ public static class StealthWorld
     {
         foreach (var z in FieldZone.Active)
             if (GodotObject.IsInstanceValid(z) && z.Kind == FieldZoneKind.LuminousShroud && z.Contains(feet + Vector3.Up)) return true;
-        return false;
+        return ElementWorld.InDark(feet);   // world chemistry: a Shadow's pool of dark on the ground hides like a Shroud
     }
 
     /// <summary>A lamp, a fire or a Dawnlight flare lights this spot.</summary>
@@ -96,6 +96,10 @@ public static class StealthWorld
         foreach (var z in FieldZone.Active)
             if (GodotObject.IsInstanceValid(z) && z.Kind == FieldZoneKind.LuminousFlare && z.Contains(at + Vector3.Up)) return true;
         if (ElementWorld.Grid.BurningCount > 0 && ElementWorld.Grid.In(at, LitFireReach).Any(c => c.Burning)) return true;
+        foreach (var b in Breakable.All)   // world chemistry: a burning house, tree or stack lights its yard
+            if (b.Burning && GodotObject.IsInstanceValid(b) && b.IsInsideTree() && b.Center.DistanceTo(at) <= LitFireReach + 3f) return true;
+        foreach (var l in BreakableLamp.All)   // a field lamp lights its pool until it is doused or shattered
+            if (GodotObject.IsInstanceValid(l) && l.IsInsideTree() && l.LitRadius > 0f && !l.Doused && Flat(l.PoolCenter - at).Length() <= l.LitRadius) return true;
         tree ??= Engine.GetMainLoop() as SceneTree;
         if (tree != null)
             foreach (var n in tree.GetNodesInGroup(LightGroup))
