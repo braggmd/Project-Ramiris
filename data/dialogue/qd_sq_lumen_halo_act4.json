@@ -13,7 +13,7 @@
     {
       "id": "b",
       "who": "Lamplighter",
-      "line": "One night. Oil's short, wicks are shorter. Every lamp you keep alive, somebody down there can see by.",
+      "line": "One night. Tallow's short, wicks are shorter. Every lamp you keep alive, somebody down there can see by.",
       "options": [
         {
           "text": "We'll keep it lit.",
@@ -24,7 +24,7 @@
           "road": "lantern"
         },
         {
-          "text": "Take the oil for the gates instead.",
+          "text": "Take the tallow for the gates instead.",
           "goto": "d",
           "set": [
             "sq.lumen_halo.act4.oil"

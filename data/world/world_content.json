@@ -2744,7 +2744,7 @@
    "need": "ws.act>=3",
    "lines": [
     "There's a shelf in the Inkward archive the Scholars won't talk about. Locked since before my grandfather.",
-    "They say the lock's been oiled, though. Recently."
+    "They say the lock's been greased, though. Recently."
    ],
    "pointsTo": {
     "kind": "lead",
@@ -3148,7 +3148,7 @@
     {
      "tier": 1,
      "source": "rumour (rm_ink_locked_shelf)",
-     "text": "There's a locked shelf in the Inkward archive, and someone oils the lock.",
+     "text": "There's a locked shelf in the Inkward archive, and someone greases the lock.",
      "marksMap": false
     },
     {

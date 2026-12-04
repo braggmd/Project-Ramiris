@@ -8,7 +8,7 @@
   "pyre": {
    "name": "Pyre",
    "tagline": "Fire, given first and given by the First King.",
-   "desc": "Pyre burns. Fire spreads along anything dry or oiled, so choose what to light. Burning foes lose their nerve.",
+   "desc": "Pyre burns. Fire spreads along anything dry or pitch-soaked, so choose what to light. Burning foes lose their nerve.",
    "mark": "Burning: takes damage over time and is more likely to break and run.",
    "syncStrike": {
     "name": "Flare",

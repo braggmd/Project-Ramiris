@@ -48,7 +48,7 @@
     },
     {
       "id": "s5",
-      "goal": "The quarry ledgers show oil bought under a false name. The name leads to the Chandler's hunt board (priest hunts)",
+      "goal": "The quarry ledgers show pitch bought under a false name. The name leads to the Chandler's hunt board (priest hunts)",
       "done": [
         "scene:rq_crowns_5"
       ]

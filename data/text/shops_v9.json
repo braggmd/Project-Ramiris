@@ -83,7 +83,7 @@
  "hunter": {
   "who": "Hunters' lodge buyer",
   "greet": "Hides on the bench, trophies on the hook. Meat goes round the back.",
-  "buys_hide": "Rough hide pays little. Oiled hide pays for itself. The Ring smith takes either.",
+  "buys_hide": "Rough hide pays little. Waxed hide pays for itself. The Ring smith takes either.",
   "trophy_buy": "I'll buy that. You'd do better to keep it, though. That's a story you can hang on a wall.",
   "trophy_big": "I won't buy that. Nobody can afford it. Take it home and put it somewhere people will see it.",
   "storm_horn": "That one still hums. Keep it away from my good knives."

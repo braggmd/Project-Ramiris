@@ -106,10 +106,10 @@
     {
      "id": "pyre_r3",
      "order": 3,
-     "name": "Oil Channel",
+     "name": "Pitch Channel",
      "role": "test",
      "teaches": "Fire travels along fuel. Light at the right end",
-     "puzzle": "An oil trough runs across the room. One spark lights the whole line and opens three doors at once, but also wakes the room's thralls",
+     "puzzle": "An pitch trough runs across the room. One spark lights the whole line and opens three doors at once, but also wakes the room's thralls",
      "kit": [
       "fuel",
       "light"
@@ -170,7 +170,7 @@
      "name": "The Sealed Store",
      "role": "hold",
      "teaches": "The Temperance choice, unmarked. Neither is punished",
-     "puzzle": "A sealed oil store and a narrow ledge. Burning the store blows the ledge open (fast, loud, wakes the Keeper early). Leaving it means a careful climb",
+     "puzzle": "A sealed pitch store and a narrow ledge. Burning the store blows the ledge open (fast, loud, wakes the Keeper early). Leaving it means a careful climb",
      "kit": [
       "fuel"
      ],

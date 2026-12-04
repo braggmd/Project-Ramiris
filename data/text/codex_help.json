@@ -118,7 +118,7 @@
    "title": "Marks",
    "found": "Act 1, the first foe you mark",
    "teaches": "Marks and reactions",
-   "text": "A power leaves a mark on a foe: burning, chilled, charged, wet, rattled, weighted or dazzled. Marks react. A wet foe takes lightning harder. A burning foe near oil is a bigger problem for everyone.",
+   "text": "A power leaves a mark on a foe: burning, chilled, charged, wet, rattled, weighted or dazzled. Marks react. A wet foe takes lightning harder. A burning foe near pitch is a bigger problem for everyone.",
    "need": [
     "power.pyre|power.hoarfrost|power.volt|power.aqua|power.thrum|power.draw|power.dawnlight"
    ]

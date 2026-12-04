@@ -91,7 +91,7 @@
   },
   {
    "id": "pp_weave",
-   "where": "Pyre r3, Oil Channel, the first power fight",
+   "where": "Pyre r3, Pitch Channel, the first power fight",
    "trigger": "the second swing of a string with energy to spare",
    "text": "Cast with your free hand mid-string. The next swing carries the fire: Flame arc.",
    "teaches": "weave arts",

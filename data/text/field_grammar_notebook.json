@@ -85,10 +85,10 @@
    "kind": "world",
    "chapter": "pyre",
    "title": "Flash fire",
-   "grammar": "Oiled + Pyre → Flash fire",
-   "note": "Oil doesn't catch. It goes up, all of it, at once.",
-   "hint": "Spilled oil, and a flame.",
-   "find": "Ignite on an oiled target or oil-soaked cell"
+   "grammar": "Pitch-soaked + Pyre → Flash fire",
+   "note": "Pitch doesn't catch. It goes up, all of it, at once.",
+   "hint": "Spilled pitch, and a flame.",
+   "find": "Ignite on a pitch-soaked target or cell"
   },
   {
    "id": "frozen_force",
@@ -614,9 +614,9 @@
   },
   {
    "id": "mat_oil",
-   "name": "Oil",
+   "name": "Pitch",
    "note": "Goes up all at once.",
-   "unlock": "first oil seen",
+   "unlock": "first pitch seen",
    "pages": [
     "oil_pyre"
    ]

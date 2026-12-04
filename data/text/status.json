@@ -56,8 +56,8 @@
    "icon": "UI_status_steam"
   },
   "oil": {
-   "name": "Oiled",
-   "short": "Coated in oil.",
+   "name": "Pitch-soaked",
+   "short": "Coated in pitch.",
    "tip": "Slick underfoot. A spark sets it alight in a flash. Clean water washes it off.",
    "icon": "UI_status_oiled"
   },
@@ -294,11 +294,11 @@
    "grammar": "Burning + Aqua → Steam"
   },
   "oil_pyre": {
-   "a": "Oiled",
+   "a": "Pitch-soaked",
    "b": "Pyre",
    "result": "Flash fire",
-   "tip": "Oil goes up all at once.",
-   "grammar": "Oiled + Pyre → Flash fire"
+   "tip": "Pitch goes up all at once.",
+   "grammar": "Pitch-soaked + Pyre → Flash fire"
   },
   "frozen_force": {
    "a": "Frozen",

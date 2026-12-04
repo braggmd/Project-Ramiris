@@ -68,7 +68,7 @@
      0.8
     ],
     "outdoors": "false",
-    "note": "test: the trough holds black oil. The lit end lamp lights it and it burns along hot and smoky; a thrall standing in it is oiled and burns"
+    "note": "test: the trough holds black pitch. The lit end lamp lights it and it burns along hot and smoky; a thrall standing in it is pitch-soaked and burns"
    }
   ],
   "pyre_r5": [
@@ -135,7 +135,7 @@
      2.5
     ],
     "outdoors": "false",
-    "note": "hold: an oil spill runs from the sealed store. Lighting it from the ledge foot blows the store from a distance (the safe, loud way)"
+    "note": "hold: an pitch spill runs from the sealed store. Lighting it from the ledge foot blows the store from a distance (the safe, loud way)"
    },
    {
     "id": "p6_crate1",

@@ -252,7 +252,7 @@
   },
   {
    "id": "pyre_r3",
-   "name": "Oil Channel",
+   "name": "Pitch Channel",
    "at": [
     0,
     -10,
@@ -267,7 +267,7 @@
     "   +--[D1 exit]---[D2 kennel]---[D3 store]--+  z=16  doors at x=-6, 0, +6",
     "   |   w1            w2            w3        |  wicks above each door",
     "   |                                         |",
-    "   W=======================================E   z=8  oil trough (0.4 m wide, sunk 0.3)",
+    "   W=======================================E   z=8  pitch trough (0.4 m wide, sunk 0.3)",
     "   |  west lamp niche              east lamp  |  niches at x=-8.5 and x=+8.5",
     "   |                                         |",
     "   +-------------------[  ]------------------+  z=0 entry at x=0"
@@ -1082,5 +1082,5 @@
   "labyrinth.pyre.cleared",
   "pyre_store_burned"
  ],
- "art": "Matches the art thread's interior concepts (Claude/art/tools/labyrinth_interiors.html): low brick vaults, lamp shelves, hanging dry roots, the sealed oil store with brass bands, a round furnace hall ringed with iron braziers (R=16). Ember orange as the only warm light."
+ "art": "Matches the art thread's interior concepts (Claude/art/tools/labyrinth_interiors.html): low brick vaults, lamp shelves, hanging dry roots, the sealed pitch store with brass bands, a round furnace hall ringed with iron braziers (R=16). Ember orange as the only warm light."
 }

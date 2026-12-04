@@ -61,7 +61,7 @@
       "unlock": "story_act1",
       "creator": "The First King (Oriid, 15:21); the Fourth King's echo walks it",
       "pocketWorld": "The Lamp Cellars",
-      "pocketDesc": "a warren of oil-dark caves, root tunnels and lamp niches under a buried sky",
+      "pocketDesc": "a warren of pitch-dark caves, root tunnels and lamp niches under a buried sky",
       "feel": "Tight, underground",
       "gate": "An iron oven door under the Aetherium Observatory",
       "firstPass": {
@@ -94,8 +94,8 @@
           {
             "id": "pyre_r3",
             "order": 3,
-            "name": "Oil Channel",
-            "puzzle": "An oil trough runs across the room. One spark lights the whole line and opens three doors at once, but also wakes the room's thralls",
+            "name": "Pitch Channel",
+            "puzzle": "An pitch trough runs across the room. One spark lights the whole line and opens three doors at once, but also wakes the room's thralls",
             "teaches": "Fire travels along fuel. Light at the right end",
             "kit": [
               "fuel",
@@ -133,7 +133,7 @@
             "id": "pyre_r6",
             "order": 6,
             "name": "The Sealed Store",
-            "puzzle": "A sealed oil store and a narrow ledge. Burning the store blows the ledge open (fast, loud, wakes the Keeper early). Leaving it means a careful climb",
+            "puzzle": "A sealed pitch store and a narrow ledge. Burning the store blows the ledge open (fast, loud, wakes the Keeper early). Leaving it means a careful climb",
             "teaches": "The Temperance choice, unmarked. Neither is punished",
             "kit": [
               "fuel"

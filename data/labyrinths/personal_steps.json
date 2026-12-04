@@ -51,7 +51,7 @@
     }
    ],
    "fallback": {
-    "stage": "A single lamp, and a room full of oil.",
+    "stage": "A single lamp, and a room full of pitch.",
     "line": "Light only what you need."
    },
    "pass_line": "You left it whole.",

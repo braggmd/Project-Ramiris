@@ -4,7 +4,7 @@
   "companions": {
     "saiya": { "lines": {
       "duel_stand_off": ["Your fight. I'll watch its friends.", "Go on. I won't cut in."],
-      "setup_burn": ["That brush is dry as bone. Light it.", "It's standing in oil. Burn it."],
+      "setup_burn": ["That brush is dry as bone. Light it.", "It's standing in pitch. Burn it."],
       "setup_shock": ["They're all in the water. Give it your storm."],
       "setup_drop": ["Look up. That beam won't hold much longer."],
       "setup_freeze": ["It's soaked. Freeze it where it stands."],

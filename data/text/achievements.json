@@ -727,9 +727,9 @@
   {
    "id": "el_flash",
    "group": "Elements",
-   "name": "Oil and Spark",
-   "desc": "Set an oiled foe alight.",
-   "when": "first oil flash on a foe",
+   "name": "Pitch and Spark",
+   "desc": "Set a pitch-soaked foe alight.",
+   "when": "first pitch flash on a foe",
    "hidden": false
   },
   {

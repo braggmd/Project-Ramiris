@@ -33,12 +33,12 @@
   "pack_panic": "A leaderless pack breaks (ai.sfx.pack.panic): two or fewer Pack Hunters run.",
   "setup_wet_volt": "A foe stands in water or is soaked, and the player holds Volt.",
   "setup_frozen_heavy": "A foe is frozen or brittle; a heavy blow or Thrum shatters it.",
-  "setup_dry_fire": "Foes stand on dry grass, oil or straw, and the player holds Pyre.",
+  "setup_dry_fire": "Foes stand on dry grass, pitch or straw, and the player holds Pyre.",
   "setup_metal_shock": "Foes stand on or touch connected metal, and the player holds Volt.",
   "setup_steam_cover": "Steam fills the fight (water on fire): a chance to slip away or flank.",
   "oath_weave_ready": "Trust 60 payoff (companion.<id>.payoff60): the companion's oath weave is ready with the player's next weave.",
   "duel_stand_off": "AI companion head: a Warden duel starts and the companion stands back (CompanionStandOff).",
-  "setup_burn": "AI companion head: dry brush or oil under a foe and the player holds Pyre.",
+  "setup_burn": "AI companion head: dry brush or pitch under a foe and the player holds Pyre.",
   "setup_shock": "AI companion head: foes in water and someone holds Volt.",
   "setup_drop": "AI companion head: a cracked span or beam over the foes.",
   "setup_freeze": "AI companion head: a soaked foe and the player holds Hoarfrost.",
@@ -169,7 +169,7 @@
     ],
     "setup_burn": [
      "That brush is dry as bone. Light it.",
-     "It's standing in oil. Do the honours."
+     "It's standing in pitch. Do the honours."
     ],
     "setup_shock": [
      "They're all paddling. Give them your spark."

@@ -278,7 +278,7 @@
    "known": "It runs from people. Quiet feet get closer than fast ones.",
    "source": "data/world/ecology.json",
    "yields": [
-    "Cloth and Hide (oiled)"
+    "Cloth and Hide (waxed)"
    ],
    "gate": {
     "seen": "codex.seen.lynx",
@@ -293,7 +293,7 @@
    "known": "It will drive a lone traveller off a kill. Give it the kill, or give it a fight.",
    "source": "data/world/ecology.json",
    "yields": [
-    "Cloth and Hide (oiled)"
+    "Cloth and Hide (waxed)"
    ],
    "gate": {
     "seen": "codex.seen.wolverine",
@@ -342,7 +342,7 @@
    "known": "Break a dam and the stream goes back to its old bed. Mind what lies downstream.",
    "source": "data/world/ecology.json",
    "yields": [
-    "Cloth and Hide (oiled)"
+    "Cloth and Hide (waxed)"
    ],
    "gate": {
     "seen": "codex.seen.beaver",

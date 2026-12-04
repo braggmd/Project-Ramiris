@@ -1568,10 +1568,10 @@
    "id": "el_flash",
    "api": "ACH_EL_FLASH",
    "group": "Elements",
-   "name": "Oil and Spark",
-   "desc": "Set an oiled foe alight.",
+   "name": "Pitch and Spark",
+   "desc": "Set a pitch-soaked foe alight.",
    "hidden": false,
-   "when": "first oil flash on a foe",
+   "when": "first pitch flash on a foe",
    "rule": {
     "any": [
      "achievement.flash"

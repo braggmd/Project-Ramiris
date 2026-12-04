@@ -31,13 +31,13 @@
     {
       "id": "l2_s2",
       "who": "Echo",
-      "line": "and never lights the oil pooled under it.",
+      "line": "and never lights the pitch pooled under it.",
       "next": "l3"
     },
     {
       "id": "l3",
       "who": "Echo",
-      "line": "Room 6: at the sealed oil store he stops and laughs, then walks past it."
+      "line": "Room 6: at the sealed pitch store he stops and laughs, then walks past it."
     }
   ]
 }

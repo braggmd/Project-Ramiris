@@ -86,7 +86,7 @@
    "scene": null,
    "anchor": "player",
    "job": "A door shaped like a kind thing opens warm. The place feels like it grew here.",
-   "light": "Cold iron door #3a3634 with rust bands, warm amber from inside; behind it, oil-dark cave with Pyre-orange channel lines.",
+   "light": "Cold iron door #3a3634 with rust bands, warm amber from inside; behind it, pitch-dark cave with Pyre-orange channel lines.",
    "music": {
     "cue": "motif_pyre",
     "step": "step 0 to 3",
@@ -116,10 +116,10 @@
     {
      "n": 2,
      "seconds": 5,
-     "caption": "Behind it, oil-dark caves and root tunnels under a buried sky.",
+     "caption": "Behind it, pitch-dark caves and root tunnels under a buried sky.",
      "who": null,
      "camera": "wide 70 deg, eye level, slow drift 4.0 m over 5 s",
-     "light": "Dolly-in tracking through the door, buried dusk sky visible far above; oil channels glowing orange along the floor",
+     "light": "Dolly-in tracking through the door, buried dusk sky visible far above; pitch channels glowing orange along the floor",
      "block": "Root tunnels fan out; nothing moves",
      "sfx": "Wind from inside, low and warm; a distant drip",
      "music": "motif_pyre fades under"
@@ -2588,7 +2588,7 @@
    "job": "The first time the power is not a tool. The player must feel the cost and the thrill in the same four seconds, and then be handed control with the cost stated plainly.",
    "length": "About 18 s of narration cards over about 12 s of slow-motion play; control returns on 'Hold it.'",
    "camera_rule": "This is an in-fight beat and stays in play: no hard cut away from the cellar. The gameplay camera slides to a close over-the-shoulder, then eases back. Foes slow to 35 percent time; the player stays at 100 percent so the player is 'faster than everything in it'.",
-   "light": "Cinder Warden cellar: soot stone and oil channels glowing Pyre orange (#ff7a2e, the only saturated hue), shadows blue-violet. Round ceiling vent drops a ring of buried-dusk light on the floor. Flames keep a cream-orange core: nothing clips to white.",
+   "light": "Cinder Warden cellar: soot stone and pitch channels glowing Pyre orange (#ff7a2e, the only saturated hue), shadows blue-violet. Round ceiling vent drops a ring of buried-dusk light on the floor. Flames keep a cream-orange core: nothing clips to white.",
    "music": {
     "cue": "keeper_cinder_warden",
     "step": "5 into 6",
@@ -2596,7 +2596,7 @@
    },
    "art": [
     "art/tools/ramiris_model_sheets.html (tabs Embodiment L1 and L3: flame pours upward off the body)",
-    "art/tools/ramiris_slice_environments.html (Pyre rooms, oil channels, braziers)",
+    "art/tools/ramiris_slice_environments.html (Pyre rooms, pitch channels, braziers)",
     "art/Environments_Wade_embodiment_art_v1_OPTION.md (colours)",
     "art/Labyrinth_doors_and_cast_concepts_v1_OPTION.md (Cinder Warden: iron construct, lantern head)"
    ],
@@ -2651,7 +2651,7 @@
      "who": "Narration",
      "line": "Hold it.",
      "cam": "Gameplay camera returns, 8 deg wider than before, eased over 1.5 s",
-     "light": "Player body now carries the flame overflow; the cellar's oil channels brighten a quarter-stop in answer",
+     "light": "Player body now carries the flame overflow; the cellar's pitch channels brighten a quarter-stop in answer",
      "block": "Control returns mid-step; the Warden's swing resumes at normal speed",
      "sfx": "The roar settles to a steady held loop. One clear low note: the Embodiment is sustained",
      "music": "emb_first_surge stinger (PROPOSED, 2 bars at 144 BPM) on the bar line; step 6 enters on its last downbeat: choir and the Pyre motif"
@@ -2704,9 +2704,9 @@
      "who": "The First King (voice)",
      "line": "Use it and it'll grow. Every step deeper costs more of you. That's the bargain.",
      "cam": "Slow pull back to a medium of the player in the ring of light, 50 deg",
-     "light": "Amber lamps relight one brazier at a time along the oil channels",
+     "light": "Amber lamps relight one brazier at a time along the pitch channels",
      "block": "The player looks up at the vent",
-     "sfx": "Oil channels tick as they cool. The voice softens on 'That's the bargain'",
+     "sfx": "Pitch channels tick as they cool. The voice softens on 'That's the bargain'",
      "music": "none"
     },
     {

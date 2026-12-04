@@ -151,7 +151,7 @@
   },
   "smoked_eel": {
    "name": "Smoked Eel",
-   "desc": "Eel smoked over Veinworks furnace heat. Salty, oily, very filling."
+   "desc": "Eel smoked over Veinworks furnace heat. Salty, rich, very filling."
   },
   "honey_cakes": {
    "name": "Honey Cakes",
@@ -330,8 +330,8 @@
    "desc": "Tight-woven cloth and tanned hide."
   },
   "cloth_and_hide_oiled": {
-   "name": "Cloth and Hide (oiled)",
-   "desc": "Oiled cloth and hide that sheds water."
+   "name": "Cloth and Hide (waxed)",
+   "desc": "Waxed cloth and hide that sheds water."
   },
   "thermal_shard_chip": {
    "name": "Thermal Shard (chip)",
@@ -479,7 +479,7 @@
   },
   "first_kings_lamp": {
    "name": "First King's Lamp",
-   "desc": "An old lamp from the King's tomb. It burns with no oil, and the dark backs away from it."
+   "desc": "An old lamp from the King's tomb. It burns with no fuel, and the dark backs away from it."
   },
   "barter_bundle": {
    "name": "Barter Bundle",
@@ -716,7 +716,7 @@
   ],
   "armour": [
    "As it came from the maker.",
-   "Restitched where it pulled and oiled where it cracked.",
+   "Restitched where it pulled and waxed where it cracked.",
    "Reinforced at the shoulders and the ribs.",
    "Refitted to your frame. It moves when you move.",
    "A master's fitting. Blows slide off it.",

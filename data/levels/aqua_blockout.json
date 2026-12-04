@@ -113,7 +113,7 @@
       4
      ],
      "surface": "sludge",
-     "note": "A sludge slick where the thrall stands in hall B. Anyone wading in it is oiled; Pyre lights it and an oiled thrall flashes to burning. It seeps back 30 s after burning"
+     "note": "A sludge slick where the thrall stands in hall B. Anyone wading in it is pitch-soaked; Pyre lights it and a pitch-soaked thrall flashes to burning. It seeps back 30 s after burning"
     }
    ],
    "foes": [
@@ -313,7 +313,7 @@
       56
      ],
      "surface": "sludge",
-     "note": "Sludge bank where Binders hide. Pyre burns the bank and anything oiled in it"
+     "note": "Sludge bank where Binders hide. Pyre burns the bank and anything pitch-soaked in it"
     },
     {
      "id": "a4_bank_r",
@@ -651,7 +651,7 @@
  "schemaVersion": 1,
  "labyrinth": "aqua",
  "minutesFirstRun": 39,
- "about": "Open-scale block-out: sites in one pocket world, joined by open ground with the next site or the Keeper's landmark in view. Sites are placed in metres from the gate arrival (centre); each site's objects are local to its centre. Each site has a reset stone at its edge; failure resets the site, never the labyrinth. Chemistry pass (12/03, world chemistry thread): sludge is a world surface (Aqua washes it clear blue for good; fire burns it off for 30 s; it oils anyone wading). Basins in s1, s3 and the Keeper's lagoon, sludge in s2 and the s4 banks.",
+ "about": "Open-scale block-out: sites in one pocket world, joined by open ground with the next site or the Keeper's landmark in view. Sites are placed in metres from the gate arrival (centre); each site's objects are local to its centre. Each site has a reset stone at its edge; failure resets the site, never the labyrinth. Chemistry pass (12/03, world chemistry thread): sludge is a world surface (Aqua washes it clear blue for good; fire burns it off for 30 s; it coats anyone wading). Basins in s1, s3 and the Keeper's lagoon, sludge in s2 and the s4 banks.",
  "flags": [
   "power.aqua",
   "labyrinth.aqua.walk",

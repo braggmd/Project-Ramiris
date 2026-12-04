@@ -28,13 +28,13 @@
     {
       "id": "c",
       "who": "Narration",
-      "line": "He walks to a chandlery, buys four jars of lamp oil, and walks back.",
+      "line": "He walks to a chandlery, buys four bundles of tallow candles, and walks back.",
       "next": "d"
     },
     {
       "id": "d",
       "who": "Reading teacher",
-      "line": "Oil. In Inkward. Everything here is paper.",
+      "line": "Candles. In Inkward. Everything here is paper.",
       "options": [
         {
           "text": "Then we stand at the door.",
