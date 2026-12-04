@@ -153,7 +153,7 @@ public partial class Companion : CompanionActor
         Down = true; Downs++; Health = 0f; Held = false; ReviveHeld = 0f; _quietT = 0f;
         foreach (var n in new[] { "Human", Remiris.Art.ProxyArt.LookName }) if (GetNodeOrNull<Node3D>(n) is { } body) body.RotationDegrees = new Vector3(-70f, 0f, 0f);   // on the ground
         RemoveFromGroup("ally");
-        _p?.Post($"{Name_} is down. Stand by {(Who is "rhen" or "wade" ? "him" : "her")} and hold Use to help {(Who is "rhen" or "wade" ? "him" : "her")} up.");
+        _p?.Post($"{Name_} is down. Get to {(Who is "rhen" or "wade" ? "his" : "her")} side and help {(Who is "rhen" or "wade" ? "him" : "her")} up.");   // no control names (Oriid's rule)
         Remiris.Story.CombatBarks.Callout(Who, "self_down", this);
     }
 
