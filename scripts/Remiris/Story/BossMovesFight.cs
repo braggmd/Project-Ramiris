@@ -552,7 +552,7 @@ public partial class BossMoves
     public void DebugAnchor() => _lastAnchorCast = _clock;
     public void Dazzle()
     {
-        Dazzled = true;
+        Dazzled = true; CountDazzle();
         Body.ReelOverride = Data.ParryReelSeconds > 0f ? Data.ParryReelSeconds : 0f;
         StatusHost.FindOn(Body)?.SetTimed(StatusIds.Dazzled, 1, 2f);
         LastTell = "the mantle burns away";
@@ -621,10 +621,9 @@ public partial class BossMoves
     /// <summary>Each living priest adds one twisted craft to Cassius's palm; he throws one of them.</summary>
     bool PriestCraft(Vector3 me)
     {
-        int alive = Mathf.Clamp(PriestsAlive?.Invoke() ?? 5, 0, 5);
-        if (alive == 0) { LastTell = "an empty palm"; return true; }
-        string[] crafts = { "binding_crook", "sludge_tide", "stolen_clause", "dimmed_arena", "hostage_ring" };
-        LastCraft = crafts[(Started + alive) % alive];
+        var craft = PickCraft();   // by which priests live and are unspent (BossMovesHand.cs)
+        if (craft == null) { LastTell = "an empty palm"; return true; }
+        LastCraft = craft;
         LastTell = LastCraft.Replace('_', ' ');
         ArenaMove(LastCraft);   // v9 round 6: sludge tide and the dimmed landing run on the arena
         var to = _rushAim - me; to.Y = 0f;

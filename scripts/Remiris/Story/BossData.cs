@@ -363,7 +363,7 @@ public partial class BossMoves : Node
         if (Ward != null)
         {
             bool up = Ward.Up;
-            if (_wardWasUp && !up) { Breaks++; int next = System.Math.Min(Breaks, Data.MaxStage); if (next != Stage) EnterStage(next); }
+            if (_wardWasUp && !up) { Breaks++; int next = System.Math.Min(Breaks, Data.MaxStage); if (next != Stage) EnterStage(next); HandOnBreak(); }
             _wardWasUp = up;
         }
         foreach (var k in _cool.Keys.ToList()) _cool[k] = Mathf.Max(0f, _cool[k] - d);
