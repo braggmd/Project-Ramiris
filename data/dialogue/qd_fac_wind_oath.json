@@ -1,0 +1,33 @@
+{
+  // [DRAFT - Claude] Act 3. Ride with the Clans at the Spine gate, then the Sky Sentinel ridge.
+  "id": "qd_fac_wind_oath",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Khaness Stormrider",
+      "line": "We ride for the Spine gate at first light. After, the Sky Sentinel ridge. Ride with us, and you're Clan.",
+      "options": [
+        {
+          "text": "I'll ride.",
+          "goto": "b",
+          "set": [
+            "quest.faction_windborne.oath"
+          ],
+          "standing": {
+            "nomads": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "Khaness Stormrider",
+      "line": "Then take the mount we owe you. She's fast and she bites. You'll suit each other."
+    }
+  ],
+  "need": [
+    "quest.faction_windborne.test|companion.rhen.herd_rights"
+  ]
+}

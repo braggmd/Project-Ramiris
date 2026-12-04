@@ -1,0 +1,46 @@
+{
+  // [DRAFT - Claude] Acts 2 to 3. After the fire is kept off the reading room (enc_sq_sq_ink_reading).
+  "id": "qd_sq_ink_reading_turn",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Reading teacher",
+      "line": "The door's scorched. The primer isn't. Twelve children went home and not one of them knows how close it was.",
+      "options": [
+        {
+          "text": "Keep teaching. I'll come by at noon.",
+          "goto": "b",
+          "set": [
+            "quest.sq_ink_reading.finish"
+          ],
+          "road": "lantern"
+        },
+        {
+          "text": "Teach somewhere he doesn't know.",
+          "goto": "c",
+          "set": [
+            "quest.sq_ink_reading.finish",
+            "sq.ink_reading.moved"
+          ],
+          "road": "iron"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "Reading teacher",
+      "line": "Then they'll learn faster, if only to show off for you."
+    },
+    {
+      "id": "c",
+      "who": "Reading teacher",
+      "line": "A cellar, then. Children read well in cellars. Nobody tells them to sit up."
+    }
+  ],
+  "need": [
+    "quest.sq_ink_reading.do",
+    "encounter.enc_sq_sq_ink_reading.won|encounter.enc_sq_sq_ink_reading.spared"
+  ]
+}

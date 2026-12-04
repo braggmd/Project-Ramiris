@@ -1,0 +1,77 @@
+{
+  // [DRAFT - Claude] Acts 2 to 3. The lender's office over the arcade. Lantern: talk a new deal. Iron: the back room.
+  "id": "qd_sq_lumen_arcade_work",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "The lender",
+      "line": "You've come about my three little stalls. Sit. Everyone sits.",
+      "options": [
+        {
+          "text": "They can't pay at this rate. Give them a year.",
+          "goto": "b",
+          "need": [
+            "sq.lumen_arcade.talk"
+          ],
+          "road": "lantern"
+        },
+        {
+          "text": "What's in your back room?",
+          "goto": "c",
+          "road": "iron"
+        },
+        {
+          "text": "Just looking.",
+          "goto": "x"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "The lender",
+      "line": "A year. Do you know what a year costs? ...Fine. A year, at half the rate, if they sell through me.",
+      "next": "d"
+    },
+    {
+      "id": "c",
+      "who": "Narration",
+      "line": "Behind the curtain: crates of grey horn, sawn from things that were never animals. A buyer's mark is chalked on each lid, a crook.",
+      "next": "c2"
+    },
+    {
+      "id": "c2",
+      "who": "The lender",
+      "line": "Horn's horn. Somebody buys it. I don't ask what for, and neither will you.",
+      "next": "d"
+    },
+    {
+      "id": "d",
+      "who": "Narration",
+      "line": "Boots on the stair below. He has called his men.",
+      "options": [
+        {
+          "text": "Let them come.",
+          "goto": "e",
+          "set": [
+            "quest.sq_lumen_arcade.do"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e",
+      "who": "The lender",
+      "line": "Nothing personal. I'm a patient man. They aren't."
+    },
+    {
+      "id": "x",
+      "who": "The lender",
+      "line": "Then look somewhere else."
+    }
+  ],
+  "need": [
+    "sq.lumen_arcade.on"
+  ]
+}

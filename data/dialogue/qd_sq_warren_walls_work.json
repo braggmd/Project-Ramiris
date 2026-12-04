@@ -1,0 +1,51 @@
+{
+  // [DRAFT - Claude] Acts 1 to 2. The three houses with sounds in the walls. Each is a Rabbit Folk listening post.
+  "id": "qd_sq_warren_walls_work",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "Ear to the plaster. Something on the other side breathes, then goes very still.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Narration",
+      "line": "The second house: a small hole low in the wall, plugged with moss. The third: the same, and a long ear's shadow inside.",
+      "options": [
+        {
+          "text": "Tap twice, gently.",
+          "goto": "c",
+          "set": [
+            "quest.sq_warren_walls.do"
+          ],
+          "road": "lantern"
+        },
+        {
+          "text": "Mark the holes for the Guard.",
+          "goto": "d",
+          "set": [
+            "quest.sq_warren_walls.do",
+            "sq.warren_walls.marked"
+          ],
+          "road": "iron"
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "who": "Narration",
+      "line": "After a moment, two taps come back. Then nothing."
+    },
+    {
+      "id": "d",
+      "who": "Narration",
+      "line": "Chalk crosses on three walls. Somewhere behind them, something hurries away."
+    }
+  ],
+  "need": [
+    "sq.warren_walls.on"
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  // [DRAFT - Claude] Act 3. The seal, after the yard duel.
+  "id": "qd_fac_houses_seal",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "House steward",
+      "line": "Our champion. They'll be talking about that in every counting room by supper.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Narration",
+      "line": "The seal is heavy, warm from the steward's hand. A House sigil in old gold.",
+      "options": [
+        {
+          "text": "Take it.",
+          "goto": "c",
+          "standing": {
+            "court": 2
+          }
+        },
+        {
+          "text": "Take it, and ask what it costs.",
+          "goto": "d",
+          "standing": {
+            "court": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "who": "House steward",
+      "line": "Factor. Spend it wisely. Spend it, at least."
+    },
+    {
+      "id": "d",
+      "who": "House steward",
+      "line": "It costs your name, whenever the House needs to borrow it. Everything costs that, here."
+    }
+  ],
+  "need": [
+    "quest.faction_houses.oath",
+    "encounter.enc_sq_faction_houses.won|encounter.enc_sq_faction_houses.spared"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Fight line for q_rq_reach_deserter (enc_sq_rq_reach_deserter).
+  "id": "qd_enc_sq_rq_reach_deserter_after",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Deserter",
+      "line": "You turned them. Why would you... no. Don't tell me why. Come inside. We should talk."
+    }
+  ],
+  "need": [
+    "encounter.enc_sq_rq_reach_deserter.won|encounter.enc_sq_rq_reach_deserter.spared"
+  ]
+}

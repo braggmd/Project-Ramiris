@@ -1,0 +1,30 @@
+{
+  // [DRAFT - Claude] Act 1, child. The stair behind the stall.
+  "id": "qd_sq_dust_stair_work",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "The stair goes down into the dark. It smells of wet stone and old fruit. The cat sits halfway down, waiting.",
+      "options": [
+        {
+          "text": "Follow it down.",
+          "goto": "b",
+          "set": [
+            "quest.sq_dust_stair.do"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "Narration",
+      "line": "At the bottom: a small dry room. A blanket, a candle stub, a tin box. Somebody lived here once."
+    }
+  ],
+  "need": [
+    "sq.dust_stair.known"
+  ]
+}

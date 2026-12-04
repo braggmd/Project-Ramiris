@@ -1,0 +1,45 @@
+{
+  // [DRAFT - Claude] Act 4. The gate decides whether Veinworks keeps its power for the city.
+  "id": "qd_sq_vein_gate_act4",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Gatekeeper",
+      "line": "Crystal works are still turning behind this gate. If it opens, the city's last power goes with it.",
+      "options": [
+        {
+          "text": "Keep it shut. The city needs the power.",
+          "goto": "b",
+          "set": [
+            "sq.vein_gate.act4.power"
+          ],
+          "road": "iron"
+        },
+        {
+          "text": "Open it for the people outside.",
+          "goto": "c",
+          "set": [
+            "sq.vein_gate.act4.opened"
+          ],
+          "road": "lantern"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "Gatekeeper",
+      "line": "Shut it stays. And I'll hear them knock all night."
+    },
+    {
+      "id": "c",
+      "who": "Gatekeeper",
+      "line": "...Then we run the works with whoever comes in. Hands are hands."
+    }
+  ],
+  "need": [
+    "quest.sq_vein_gate.finish",
+    "act4.districts_dark"
+  ]
+}

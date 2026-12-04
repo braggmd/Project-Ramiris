@@ -1,0 +1,50 @@
+{
+  // [DRAFT - Claude] Act 2. Fund the Windborne for the Spine gate assault, on House credit.
+  "id": "qd_fac_houses_errand",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "House steward",
+      "line": "The Windborne will ride for the Spine gate if somebody pays for the oats. The House will pay. Through you.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "House steward",
+      "line": "Take this note to the Clan quartermaster. Don't haggle. The House doesn't haggle, it remembers.",
+      "options": [
+        {
+          "text": "Deliver it as written.",
+          "goto": "c",
+          "set": [
+            "quest.faction_houses.errand"
+          ]
+        },
+        {
+          "text": "Add a line: the House pays for their wounded too.",
+          "goto": "d",
+          "set": [
+            "quest.faction_houses.errand",
+            "fl_houses.paid_wounded"
+          ],
+          "road": "lantern"
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "who": "House steward",
+      "line": "Good. The riders will be told who fed their horses."
+    },
+    {
+      "id": "d",
+      "who": "House steward",
+      "line": "...That will cost us. It will also be very difficult to take back. Fine."
+    }
+  ],
+  "need": [
+    "fl_houses.door"
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  // [DRAFT - Claude] Act 3. The same round, after the lamps go false: Skirlers roost on the viaduct (enc_sq_sq_lumen_halo).
+  "id": "qd_sq_lumen_halo_turn",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Lamplighter",
+      "line": "They roosted on my lamps. Shrieking things. You walked the whole round through them.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Lamplighter",
+      "line": "Half the lamps burn wrong now anyway. White and cold. That isn't fire.",
+      "options": [
+        {
+          "text": "Light them the old way, with a wick.",
+          "goto": "c",
+          "set": [
+            "quest.sq_lumen_halo.finish",
+            "sq.lumen_halo.wick"
+          ],
+          "road": "lantern"
+        },
+        {
+          "text": "Leave the cold ones. Mark them for the Guard.",
+          "goto": "d",
+          "set": [
+            "quest.sq_lumen_halo.finish",
+            "sq.lumen_halo.marked"
+          ],
+          "standing": {
+            "guard": 1
+          },
+          "road": "iron"
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "who": "Lamplighter",
+      "line": "Wick and oil. My father would laugh. ...Thank you."
+    },
+    {
+      "id": "d",
+      "who": "Lamplighter",
+      "line": "Marked. Someone should know which lamps lie."
+    }
+  ],
+  "need": [
+    "quest.sq_lumen_halo.do",
+    "encounter.enc_sq_sq_lumen_halo.won|encounter.enc_sq_sq_lumen_halo.spared"
+  ]
+}

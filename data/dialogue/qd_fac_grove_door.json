@@ -1,0 +1,27 @@
+{
+  // [DRAFT - Claude] Act 2. A grove road blocked by blight. Clear it, and a Warden thanks you with a seed.
+  "id": "qd_fac_grove_door",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "The grove road is choked with grey growth that crawls over the stones like wet ash. It flinches from your hand.",
+      "options": [
+        {
+          "text": "Clear it.",
+          "goto": "b",
+          "set": [
+            "quest.faction_grove_wardens.door"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "Grove Warden",
+      "line": "You cleared it bare-handed. Most people bring fire and burn the road with it. Take this seed. Plant it somewhere you'll come back to."
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  // [DRAFT - Claude] Act 1, child. Dusk at the pillar: the keeper teaches the hour-marks.
+  "id": "qd_sq_lumen_hours_turn",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "The shadow reaches the last notch. All along the Ring the halo lights come on at once.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Pillar keeper",
+      "line": "That's the dusk mark. The lights always follow it. Now you know when they'll change, wherever you are.",
+      "next": "c"
+    },
+    {
+      "id": "c",
+      "who": "Pillar keeper",
+      "line": "I'll find my glasses one day. Till then, the city has your eyes.",
+      "options": [
+        {
+          "text": "I'll come back tomorrow.",
+          "goto": "d",
+          "set": [
+            "quest.sq_lumen_hours.finish",
+            "sq.lumen_hours.marks"
+          ],
+          "road": "lantern"
+        },
+        {
+          "text": "Can I keep a notch for myself?",
+          "goto": "e",
+          "set": [
+            "quest.sq_lumen_hours.finish",
+            "sq.lumen_hours.marks"
+          ],
+          "road": "iron"
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "who": "Pillar keeper",
+      "line": "Do. I'll keep the steps warm."
+    },
+    {
+      "id": "e",
+      "who": "Pillar keeper",
+      "line": "Ha. Take the little star. Nobody else ever looks at it."
+    }
+  ],
+  "need": [
+    "quest.sq_lumen_hours.do"
+  ]
+}

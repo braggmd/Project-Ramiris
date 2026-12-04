@@ -1,0 +1,53 @@
+{
+  // [DRAFT - Claude] Act 1 onward. The lamp round on the halo viaduct.
+  "id": "qd_sq_lumen_halo_work",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "The viaduct runs in a ring above the city. Wind pulls at your sleeves. Below, the Lumen pillar hums.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Lamplighter",
+      "line": "Left to right. Wick first, then the flame. Don't look down. Look along.",
+      "options": [
+        {
+          "text": "Light the next one.",
+          "goto": "c"
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "who": "Lamplighter",
+      "line": "There. You've got a lighter's hand. Mine shook like that once. Then one day it didn't.",
+      "next": "d"
+    },
+    {
+      "id": "d",
+      "who": "Lamplighter",
+      "line": "When my father did this round, the whole halo was lit by one man before the bells finished.",
+      "options": [
+        {
+          "text": "Then let's beat the bells.",
+          "goto": "e",
+          "set": [
+            "quest.sq_lumen_halo.do"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e",
+      "who": "Lamplighter",
+      "line": "Ha! Go on, then. Forty lamps."
+    }
+  ],
+  "need": [
+    "sq.lumen_halo.on"
+  ]
+}

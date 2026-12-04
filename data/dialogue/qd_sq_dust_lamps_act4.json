@@ -1,0 +1,45 @@
+{
+  // [DRAFT - Claude] Act 4. Dustveil is dark unless the player kept its lamps going.
+  "id": "qd_sq_dust_lamps_act4",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Tapper",
+      "line": "Every district round us is black. We're lit. Folk are walking miles to stand under our lamps.",
+      "options": [
+        {
+          "text": "Let them stand. Share the credit.",
+          "goto": "b",
+          "set": [
+            "sq.dust_lamps.act4.shared"
+          ],
+          "road": "lantern"
+        },
+        {
+          "text": "Guard the junction box. Lights for those who hold the line.",
+          "goto": "c",
+          "set": [
+            "sq.dust_lamps.act4.guarded"
+          ],
+          "road": "iron"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "Tapper",
+      "line": "Shared light. We'll go broke by morning, and nobody will be eaten in the dark."
+    },
+    {
+      "id": "c",
+      "who": "Tapper",
+      "line": "Then we hold the box. Nobody cuts it twice."
+    }
+  ],
+  "need": [
+    "sq.dust_lamps.lit",
+    "act4.districts_dark"
+  ]
+}

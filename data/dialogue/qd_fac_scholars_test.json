@@ -1,0 +1,43 @@
+{
+  // [DRAFT - Claude] Act 2 to 3. Read the First King Scrap aloud in the archive.
+  "id": "qd_fac_scholars_test",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Scholar",
+      "line": "You got it out. Now the hard part. Read it. Aloud. In front of the masters, who all claim they can read it and none of whom can.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Narration",
+      "line": "The scrap is in the King's script. The words come easily, the way they did for the copyist.",
+      "options": [
+        {
+          "text": "Read it aloud.",
+          "goto": "c",
+          "set": [
+            "quest.faction_scholars.test"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "who": "Narration",
+      "line": "'What is sealed must be paid for. Each time. By someone.' The archive goes very quiet.",
+      "next": "d"
+    },
+    {
+      "id": "d",
+      "who": "Scholar",
+      "line": "Well. That's the end of a few careers. Yours is just starting."
+    }
+  ],
+  "need": [
+    "quest.faction_scholars.errand",
+    "encounter.enc_sq_faction_scholars.won|encounter.enc_sq_faction_scholars.spared"
+  ]
+}

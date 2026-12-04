@@ -1,0 +1,52 @@
+{
+  // [DRAFT - Claude] Acts 1 to 2. Back with the neighbour. Keeping quiet opens the Listening Well kindly; reporting brings the dogs.
+  "id": "qd_sq_warren_walls_turn",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Warrenrow neighbour",
+      "line": "Well? Is it rats? Tell me it's rats.",
+      "options": [
+        {
+          "text": "It's rats. Leave them be and they'll leave you be.",
+          "goto": "b",
+          "need": [
+            "!sq.warren_walls.marked"
+          ],
+          "set": [
+            "quest.sq_warren_walls.finish",
+            "rabbit.listening_well.kind"
+          ],
+          "road": "lantern"
+        },
+        {
+          "text": "It isn't rats. The Guard should look.",
+          "goto": "c",
+          "set": [
+            "quest.sq_warren_walls.finish",
+            "sq.warren_walls.guard"
+          ],
+          "standing": {
+            "guard": 1
+          },
+          "road": "iron"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "Warrenrow neighbour",
+      "line": "Rats. Polite rats. I can live with that."
+    },
+    {
+      "id": "c",
+      "who": "Warrenrow neighbour",
+      "line": "Then the dogs come. ...I almost liked the noise. It meant I wasn't alone in here."
+    }
+  ],
+  "need": [
+    "quest.sq_warren_walls.do"
+  ]
+}

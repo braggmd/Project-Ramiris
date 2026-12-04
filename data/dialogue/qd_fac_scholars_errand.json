@@ -1,0 +1,41 @@
+{
+  // [DRAFT - Claude] Act 2. Recover a fragment from a sealed vault (enc_sq_faction_scholars).
+  "id": "qd_fac_scholars_errand",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Scholar",
+      "line": "There's a vault under the old stacks we stopped opening sixty years ago. The fragment we need is in it. So is whatever we locked in with it.",
+      "options": [
+        {
+          "text": "I'll bring it out.",
+          "goto": "b"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "Narration",
+      "line": "The vault is cold. The fragment lies on a reading stand. The dust around it has footprints in it, and they aren't yours.",
+      "options": [
+        {
+          "text": "Take the fragment.",
+          "goto": "c",
+          "set": [
+            "quest.faction_scholars.errand"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "who": "Narration",
+      "line": "Something in the dark of the vault turns to look at the light."
+    }
+  ],
+  "need": [
+    "fl_scholars.door"
+  ]
+}

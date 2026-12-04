@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Fight line for q_rq_reach_deserter (enc_sq_rq_reach_deserter).
+  "id": "qd_enc_sq_rq_reach_deserter_in",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Three riders in old Guard coats come up the farm track with a warrant and a rope.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Bounty man",
+      "line": "Deserter's in that house. Step aside. The bounty's not split four ways."
+    }
+  ]
+}

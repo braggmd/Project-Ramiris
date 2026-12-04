@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Fight line for q_region_reach (enc_sq_region_reach).
+  "id": "qd_enc_sq_region_reach_in",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The trail ends where the caravan did. Pack Hunters are still picking at the wreck. They lift their heads and start to giggle.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "Beyond them, the herd bull stamps and bellows in a cloud of wrong smoke."
+    }
+  ]
+}

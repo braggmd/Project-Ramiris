@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Fight line for q_region_veil (enc_sq_region_veil).
+  "id": "qd_enc_sq_region_veil_after",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Bryn",
+      "line": "They're gone. Gran's coughing, but she's swearing too. Swearing's good. Swearing means better."
+    }
+  ],
+  "need": [
+    "encounter.enc_sq_region_veil.won|encounter.enc_sq_region_veil.spared"
+  ]
+}

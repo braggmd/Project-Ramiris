@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Fight line for q_rq_crowns_quarry (enc_sq_rq_crowns_quarry).
+  "id": "qd_enc_sq_rq_crowns_quarry_after",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Quarry foreman",
+      "line": "That's the last of them. Now. He's still swearing under there. Good sign."
+    }
+  ],
+  "need": [
+    "encounter.enc_sq_rq_crowns_quarry.won|encounter.enc_sq_rq_crowns_quarry.spared"
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  // [DRAFT - Claude] Act 3. The herd-rights test without Rhen (with Rhen it is his arc's scene; Major choices row 10).
+  "id": "qd_fac_wind_test",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Khaness Stormrider",
+      "line": "Rhen should be asking this. He isn't here. So I will. Who rides the herd's grazing? The clan that holds it, or the clan that needs it?",
+      "options": [
+        {
+          "text": "The clan that needs it.",
+          "goto": "b",
+          "set": [
+            "quest.faction_windborne.test",
+            "fl_windborne.rights=need"
+          ],
+          "road": "lantern"
+        },
+        {
+          "text": "The clan that holds it.",
+          "goto": "c",
+          "set": [
+            "quest.faction_windborne.test",
+            "fl_windborne.rights=hold"
+          ],
+          "road": "iron"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "Khaness Stormrider",
+      "line": "Need. That answer has started wars. It's also ended them."
+    },
+    {
+      "id": "c",
+      "who": "Khaness Stormrider",
+      "line": "Hold. Old law. It keeps peace until winter."
+    }
+  ],
+  "need": [
+    "encounter.enc_sq_faction_windborne.won|encounter.enc_sq_faction_windborne.spared",
+    "!companion.rhen.recruited"
+  ]
+}

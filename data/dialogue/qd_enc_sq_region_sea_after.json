@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Fight line for q_region_sea (enc_sq_region_sea).
+  "id": "qd_enc_sq_region_sea_after",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Maren Shoal",
+      "line": "We made it, just. Listen to it hum. Something out in the deep heard that too."
+    }
+  ],
+  "need": [
+    "encounter.enc_sq_region_sea.won|encounter.enc_sq_region_sea.spared"
+  ]
+}

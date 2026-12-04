@@ -1,0 +1,51 @@
+{
+  // [DRAFT - Claude] Acts 2 to 3. The stall-keepers after the fight with the lender's men.
+  "id": "qd_sq_lumen_arcade_turn",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Arcade stall-keeper",
+      "line": "His men came down the stair like a sack of bricks. Was that you?",
+      "options": [
+        {
+          "text": "He'll take half the rate, for a year.",
+          "goto": "b",
+          "set": [
+            "quest.sq_lumen_arcade.finish",
+            "sq.lumen_arcade.deal"
+          ],
+          "standing": {
+            "court": 1
+          },
+          "road": "lantern"
+        },
+        {
+          "text": "He sells horn. The buyer marks his crates with a crook.",
+          "goto": "c",
+          "set": [
+            "quest.sq_lumen_arcade.finish",
+            "sq.lumen_arcade.horn",
+            "hunt.shepherd.hint"
+          ],
+          "road": "iron"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "Arcade stall-keeper",
+      "line": "Half. I can live on half. My mother will want to kiss you. Don't let her."
+    },
+    {
+      "id": "c",
+      "who": "Arcade stall-keeper",
+      "line": "A crook. Like a herdsman. ...I know who buys like that. Everyone does, and nobody says it."
+    }
+  ],
+  "need": [
+    "quest.sq_lumen_arcade.do",
+    "encounter.enc_sq_sq_lumen_arcade.won|encounter.enc_sq_sq_lumen_arcade.spared"
+  ]
+}

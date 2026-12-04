@@ -1,0 +1,32 @@
+{
+  // [DRAFT - Claude] Act 5 option route. The sea route to the tomb: with a truce all three sail, with one group one ship.
+  "id": "qd_fac_sea_turn",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Reefborn diver",
+      "line": "You want to reach the tomb by sea. There's a way. Nobody comes back from it, they say. They also said that about the vault.",
+      "options": [
+        {
+          "text": "Sail.",
+          "goto": "b",
+          "set": [
+            "quest.faction_sea_groups.turn",
+            "fl_sea.route_open"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "Narration",
+      "line": "At dawn the boats push off. However many there are, they go together."
+    }
+  ],
+  "need": [
+    "quest.faction_sea_groups.oath",
+    "act4.districts_dark"
+  ]
+}

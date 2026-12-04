@@ -1,0 +1,36 @@
+{
+  // [DRAFT - Claude] Act 1, child. Inside the debt-shelter.
+  "id": "qd_sq_warren_shelter_work",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "Inside: a long room, low beds, a stove. Six children look up from a game played with bottle caps.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Shelter child",
+      "line": "This is ours. Grown-ups don't know the knock. Some do. The good ones.",
+      "options": [
+        {
+          "text": "Can I play?",
+          "goto": "c",
+          "set": [
+            "quest.sq_warren_shelter.do"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "who": "Shelter child",
+      "line": "Only if you lose the first one. That's the rule."
+    }
+  ],
+  "need": [
+    "sq.warren_shelter.known"
+  ]
+}

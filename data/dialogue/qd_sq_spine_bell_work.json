@@ -1,0 +1,77 @@
+{
+  // [DRAFT - Claude] Acts 2 to 3. Counting the bell with the keeper, and finding where the message goes.
+  "id": "qd_sq_spine_bell_work",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Bell-keeper",
+      "line": "Noon. Eleven rings, then one more, late. That's 'back stair, no patrol'.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Bell-keeper",
+      "line": "Somebody hears it and comes. I've never seen who. I never wanted to.",
+      "options": [
+        {
+          "text": "Then I'll see for you.",
+          "goto": "c",
+          "need": [
+            "sq.spine_bell.asked"
+          ],
+          "road": "lantern"
+        },
+        {
+          "text": "Aldric's men can wait at the back stair.",
+          "goto": "d",
+          "need": [
+            "sq.spine_bell.report"
+          ],
+          "road": "iron"
+        },
+        {
+          "text": "Ring it. I'll watch.",
+          "goto": "c"
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "who": "Narration",
+      "line": "The extra ring goes out. On the back stair, two hooded figures start up toward the bell loft.",
+      "options": [
+        {
+          "text": "Cut them off.",
+          "goto": "e",
+          "set": [
+            "quest.sq_spine_bell.do"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "who": "Narration",
+      "line": "The extra ring goes out. Two hooded figures start up the back stair. Aldric's men are still a street away.",
+      "options": [
+        {
+          "text": "Don't wait for them.",
+          "goto": "e",
+          "set": [
+            "quest.sq_spine_bell.do"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e",
+      "who": "Bell-keeper",
+      "line": "Don't hurt the young one. Please. If one's young."
+    }
+  ],
+  "need": [
+    "sq.spine_bell.on"
+  ]
+}

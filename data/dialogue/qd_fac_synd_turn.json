@@ -1,0 +1,47 @@
+{
+  // [DRAFT - Claude] Act 4. The Syndicate moves people out through the smugglers' routes while the districts go dark.
+  "id": "qd_fac_synd_turn",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Pickpocket",
+      "line": "Smugglers' runs go under three districts. We usually move crates. Tonight we move people, as many as fit.",
+      "options": [
+        {
+          "text": "Move them free. I'll pay what's owed.",
+          "goto": "b",
+          "set": [
+            "quest.faction_syndicates.turn",
+            "fl_syndicate.routes=free"
+          ],
+          "road": "lantern"
+        },
+        {
+          "text": "Charge the rich. Carry the poor.",
+          "goto": "c",
+          "set": [
+            "quest.faction_syndicates.turn",
+            "fl_syndicate.routes=fair"
+          ],
+          "road": "iron"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "Pickpocket",
+      "line": "Free. The crews will grumble the whole way, and then tell their children they did it."
+    },
+    {
+      "id": "c",
+      "who": "Pickpocket",
+      "line": "Now that's Syndicate thinking. Rich pay double, poor ride free."
+    }
+  ],
+  "need": [
+    "quest.faction_syndicates.oath",
+    "act4.districts_dark"
+  ]
+}

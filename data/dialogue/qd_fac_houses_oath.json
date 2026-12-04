@@ -1,0 +1,36 @@
+{
+  // [DRAFT - Claude] Act 3. Sworn as a Factor with a House seal. A rival House demands a yard duel first (enc_sq_faction_houses).
+  "id": "qd_fac_houses_oath",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "House steward",
+      "line": "The seal is ready. And a rival House says you've no right to it. They've named a champion.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "House steward",
+      "line": "It's an old custom. A yard, a crowd, two blades. Nobody dies, usually. Stand for us?",
+      "options": [
+        {
+          "text": "I'll stand.",
+          "goto": "c",
+          "set": [
+            "quest.faction_houses.oath"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "who": "Narration",
+      "line": "The crowd parts. In the yard, the rival champion is already stretching."
+    }
+  ],
+  "need": [
+    "quest.sq_crown_credit.finish"
+  ]
+}

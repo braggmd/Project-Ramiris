@@ -1,0 +1,63 @@
+{
+  // [DRAFT - Claude] Act 1, child. Reading the shadow marks on the Lumen pillar for the keeper.
+  "id": "qd_sq_lumen_hours_work",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "The pillar's shadow lies across the steps. Notches are cut into the stone where it falls, one for every hour.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Pillar keeper",
+      "line": "Where's the tip of the shadow now? Which notch?",
+      "options": [
+        {
+          "text": "The one with the little star.",
+          "goto": "c"
+        },
+        {
+          "text": "Between two. I can't tell.",
+          "goto": "d"
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "who": "Pillar keeper",
+      "line": "The star. Then it's the trade hour. The bells will start in a breath. Listen.",
+      "next": "e"
+    },
+    {
+      "id": "d",
+      "who": "Pillar keeper",
+      "line": "Between is an hour too. Halfway. You call it 'the turn'. Nobody teaches that anymore.",
+      "next": "e"
+    },
+    {
+      "id": "e",
+      "who": "Narration",
+      "line": "Down in the market, a bell starts, right where she said it would.",
+      "options": [
+        {
+          "text": "Keep reading.",
+          "goto": "f",
+          "set": [
+            "quest.sq_lumen_hours.do"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "f",
+      "who": "Pillar keeper",
+      "line": "Stay till the lights come on. That's the last mark, and the best one."
+    }
+  ],
+  "need": [
+    "sq.lumen_hours.on"
+  ]
+}

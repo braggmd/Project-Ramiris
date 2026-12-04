@@ -1,0 +1,47 @@
+{
+  // [DRAFT - Claude] Any act. Carving a name of the player's own on the Spine stair.
+  "id": "qd_sq_spine_names_work",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "The stair wall is covered in small names cut close together. Some are fresh. Some have been worn smooth by hands.",
+      "options": [
+        {
+          "text": "Carve the name of someone you lost.",
+          "goto": "b",
+          "set": [
+            "quest.sq_spine_names.do",
+            "sq.spine_names.own"
+          ]
+        },
+        {
+          "text": "Just read them.",
+          "goto": "c",
+          "set": [
+            "quest.sq_spine_names.do"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "Narration",
+      "line": "The chisel is cold. The letters come out crooked, the way they always do.",
+      "next": "d"
+    },
+    {
+      "id": "c",
+      "who": "Narration",
+      "line": "So many of them share the same last day.",
+      "next": "d"
+    },
+    {
+      "id": "d",
+      "who": "Guard widow",
+      "line": "Nobody here asks who they were. The stone keeps them either way."
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Fight line for q_rq_peaks_anchor (enc_sq_rq_peaks_anchor).
+  "id": "qd_enc_sq_rq_peaks_anchor_after",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Warrenkin singer",
+      "line": "The crack's filled. Listen. Hardly a whine. Now, the song. It's the song that keeps it."
+    }
+  ],
+  "need": [
+    "encounter.enc_sq_rq_peaks_anchor.won|encounter.enc_sq_rq_peaks_anchor.spared"
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  // [DRAFT - Claude] Act 3. The Shards rebuilt into the First King's memory, heard in the Whispering Shrine.
+  "id": "qd_fac_grove_oath",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "The Shards sit in a ring on the shrine floor. When the last one is set they speak together. The shrine fills with one man's memory.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Matron Silverwhisper",
+      "line": "The Wardens have kept this for a long time. Now you've heard it too. That makes you one of us, whether you swear or not.",
+      "options": [
+        {
+          "text": "Then I'm one of you.",
+          "goto": "c",
+          "set": [
+            "quest.faction_grove_wardens.oath"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "who": "Matron Silverwhisper",
+      "line": "Then keep the seed we gave you. It's the only oath we have."
+    }
+  ],
+  "need": [
+    "quest.faction_grove_wardens.test|companion.kaelin.shard_test"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Fight line for q_rq_crowns_kids (enc_sq_rq_crowns_kids).
+  "id": "qd_enc_sq_rq_crowns_kids_in",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "High on the observatory steps, three small faces. Below them, on the path, grey wolves pace and sniff the wind.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Scholar child",
+      "line": "Don't come up! They follow whoever comes up!"
+    }
+  ]
+}

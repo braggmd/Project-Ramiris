@@ -1,0 +1,41 @@
+{
+  // [DRAFT - Claude] Act 2. The first heist: a House vault. Opens the Tappers line. Ends on the escape fight (enc_sq_faction_syndicates).
+  "id": "qd_fac_synd_heist",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Pickpocket",
+      "line": "House vault. Two locks, one guard who sleeps, one who doesn't. We go in at the bell.",
+      "options": [
+        {
+          "text": "Go in.",
+          "goto": "b"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "Narration",
+      "line": "Inside: crates of sealed lamp-credit chits. More light than Dustveil sees in a year.",
+      "options": [
+        {
+          "text": "Fill the bags.",
+          "goto": "c",
+          "set": [
+            "quest.faction_syndicates.test"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "who": "Pickpocket",
+      "line": "Bells! Who rang the... the one who doesn't sleep. Out! Now!"
+    }
+  ],
+  "need": [
+    "quest.faction_syndicates.errand"
+  ]
+}

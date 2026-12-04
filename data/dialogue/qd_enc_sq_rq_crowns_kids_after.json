@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Fight line for q_rq_crowns_kids (enc_sq_rq_crowns_kids).
+  "id": "qd_enc_sq_rq_crowns_kids_after",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Scholar child",
+      "line": "Are they gone? Really gone? ...Can we come down now? We can't, actually. That's the other problem."
+    }
+  ],
+  "need": [
+    "encounter.enc_sq_rq_crowns_kids.won|encounter.enc_sq_rq_crowns_kids.spared"
+  ]
+}

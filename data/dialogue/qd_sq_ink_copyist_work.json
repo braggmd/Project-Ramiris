@@ -1,0 +1,47 @@
+{
+  // [DRAFT - Claude] Acts 2 to 3. The second and third fragments. The third is in the First King's script.
+  "id": "qd_sq_ink_copyist_work",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Old copyist",
+      "line": "The second fragment. A tax roll. Dull, and it must still be perfect.",
+      "options": [
+        {
+          "text": "Copy it.",
+          "goto": "b"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "Old copyist",
+      "line": "Good. Better than good. Come back for the last one. It's the one I've been afraid of.",
+      "next": "c"
+    },
+    {
+      "id": "c",
+      "who": "Narration",
+      "line": "The third fragment is in a script you've never learned. You can read it anyway. The letters line up into words as you look.",
+      "options": [
+        {
+          "text": "Copy it, and read it aloud.",
+          "goto": "d",
+          "set": [
+            "quest.sq_ink_copyist.do"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "who": "Narration",
+      "line": "'The doors were made to open for one hand. Not ours. Not yet.'"
+    }
+  ],
+  "need": [
+    "sq.ink_copyist.on"
+  ]
+}

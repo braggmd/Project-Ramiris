@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Fight line for q_region_ice (enc_sq_region_ice).
+  "id": "qd_enc_sq_region_ice_in",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Old Brannoch",
+      "line": "That cliff. That's where they roost. Strung up there like lamps, by somebody who wanted a toll road nobody uses.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "The cliff face shrieks. A flock tears loose from it and comes down the wind."
+    }
+  ]
+}

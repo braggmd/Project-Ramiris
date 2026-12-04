@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Fight line for q_region_crowns (enc_sq_region_crowns).
+  "id": "qd_enc_sq_region_crowns_after",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Mattis Glen",
+      "line": "They burned their own notes. Not all of them. The quarry office will have the rest. Oil's bought somewhere."
+    }
+  ],
+  "need": [
+    "encounter.enc_sq_region_crowns.won|encounter.enc_sq_region_crowns.spared"
+  ]
+}

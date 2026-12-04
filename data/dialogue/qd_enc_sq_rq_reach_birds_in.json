@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Fight line for q_rq_reach_birds (enc_sq_rq_reach_birds).
+  "id": "qd_enc_sq_rq_reach_birds_in",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Clan child",
+      "line": "Skirlers! They want the eggs! The storm's not done yet!",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "Thunder rolls over the plain. The Thunderbird screams from the nest, wings spread over its eggs."
+    }
+  ]
+}

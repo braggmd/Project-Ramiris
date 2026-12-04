@@ -1,0 +1,41 @@
+{
+  // [DRAFT - Claude] Act 2. Escort a caravan the Beasts will hit. Ends on the fight lead-in (enc_sq_faction_guard).
+  "id": "qd_fac_guard_errand",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Aldric Sterling",
+      "line": "Grain caravan to the lake farms. Six wagons, four guards, one of you. The road's been quiet. I don't like quiet.",
+      "options": [
+        {
+          "text": "I'll walk with it.",
+          "goto": "b"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "Narration",
+      "line": "Two miles out, the draught animals stop and won't be whipped on. In the ditch beside the road, something is laughing.",
+      "options": [
+        {
+          "text": "Keep the wagons moving.",
+          "goto": "c",
+          "set": [
+            "quest.faction_guard.errand"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "who": "Aldric Sterling",
+      "line": "Wheels turning, heads down! Nobody stops for anything!"
+    }
+  ],
+  "need": [
+    "fl_guard.door"
+  ]
+}

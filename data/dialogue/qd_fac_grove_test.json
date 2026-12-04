@@ -1,0 +1,49 @@
+{
+  // [DRAFT - Claude] Act 3. Without Kaelin, the Matron asks the player to keep a Shard safe overnight while it plays (Major choices row 11 is Kaelin's).
+  "id": "qd_fac_grove_test",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Matron Silverwhisper",
+      "line": "Kaelin would know what to do with this. She isn't here. So you'll keep it. One night. Don't let it out of your hand.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Narration",
+      "line": "At midnight the Shard grows warm and starts to whisper in a voice you almost know. It shows you a hall full of light, and a man with a crown, weeping.",
+      "options": [
+        {
+          "text": "Hold it till morning.",
+          "goto": "c",
+          "set": [
+            "quest.faction_grove_wardens.test"
+          ]
+        },
+        {
+          "text": "Cover it. Don't listen.",
+          "goto": "d",
+          "set": [
+            "quest.faction_grove_wardens.test"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "who": "Matron Silverwhisper",
+      "line": "You listened all night. Good. Now you know what we're keeping."
+    },
+    {
+      "id": "d",
+      "who": "Matron Silverwhisper",
+      "line": "Covered, and still whole. That's also a kind of keeping."
+    }
+  ],
+  "need": [
+    "encounter.enc_sq_faction_grove_wardens.won|encounter.enc_sq_faction_grove_wardens.spared",
+    "!companion.kaelin.recruited"
+  ]
+}

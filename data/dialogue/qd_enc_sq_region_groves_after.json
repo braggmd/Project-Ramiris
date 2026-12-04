@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Fight line for q_region_groves (enc_sq_region_groves).
+  "id": "qd_enc_sq_region_groves_after",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Sorrel",
+      "line": "They were after the Shards too, or after whoever carried them. Take these to the Matron. She'll know what they're worth."
+    }
+  ],
+  "need": [
+    "encounter.enc_sq_region_groves.won|encounter.enc_sq_region_groves.spared"
+  ]
+}

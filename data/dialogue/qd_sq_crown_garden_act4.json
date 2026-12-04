@@ -1,0 +1,63 @@
+{
+  // [DRAFT - Claude] Act 4. The House closes the garden gate on people fleeing the dark districts.
+  "id": "qd_sq_crown_garden_act4",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "The gate is chained. On the far side, people press against it with bundles and children. On this side, House guards.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Gardener",
+      "line": "I told them. I told them they'd climb it anyway. They had me lock it.",
+      "options": [
+        {
+          "text": "Open it. Now.",
+          "goto": "c",
+          "set": [
+            "sq.crown_garden.act4.opened"
+          ],
+          "road": "iron"
+        },
+        {
+          "text": "Buy it open from the steward.",
+          "goto": "d",
+          "set": [
+            "sq.crown_garden.act4.bought"
+          ]
+        },
+        {
+          "text": "Hold it open with me.",
+          "goto": "e",
+          "set": [
+            "sq.crown_garden.act4.held"
+          ],
+          "road": "lantern"
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "who": "Narration",
+      "line": "The chain parts. The guards look at you, then at each other, and step back."
+    },
+    {
+      "id": "d",
+      "who": "Gardener",
+      "line": "He'll take it. He'd sell the roses if the price was right."
+    },
+    {
+      "id": "e",
+      "who": "Gardener",
+      "line": "Ha. Like old times. I didn't see a thing."
+    }
+  ],
+  "need": [
+    "quest.sq_crown_garden.finish",
+    "act4.districts_dark"
+  ]
+}

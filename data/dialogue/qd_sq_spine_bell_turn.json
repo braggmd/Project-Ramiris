@@ -1,0 +1,56 @@
+{
+  // [DRAFT - Claude] Acts 2 to 3. After the messengers are caught on the back stair (enc_sq_sq_spine_bell).
+  "id": "qd_sq_spine_bell_turn",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "One messenger is down. The other has pulled his hood back. He has the bell-keeper's jaw.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Bell-keeper",
+      "line": "Teo. Oh, Teo.",
+      "options": [
+        {
+          "text": "Take him home. I didn't see this.",
+          "goto": "c",
+          "set": [
+            "quest.sq_spine_bell.finish",
+            "sq.spine_bell.son_out"
+          ],
+          "road": "lantern"
+        },
+        {
+          "text": "He goes to Aldric. You both do.",
+          "goto": "d",
+          "set": [
+            "quest.sq_spine_bell.finish",
+            "sq.spine_bell.handed"
+          ],
+          "standing": {
+            "guard": 1
+          },
+          "road": "iron"
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "who": "Bell-keeper",
+      "line": "I'll ring true from now on. Every count. Whoever pulls the big lever one day, I'll ring for them."
+    },
+    {
+      "id": "d",
+      "who": "Bell-keeper",
+      "line": "...Yes. That's fair. That's what I'd do, if he were somebody else's."
+    }
+  ],
+  "need": [
+    "quest.sq_spine_bell.do",
+    "encounter.enc_sq_sq_spine_bell.won|encounter.enc_sq_sq_spine_bell.spared"
+  ]
+}

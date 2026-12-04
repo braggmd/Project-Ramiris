@@ -1,0 +1,63 @@
+{
+  // [DRAFT - Claude] Act 1 to 3. Handing out bread; after the Almoner's ledger is found, the player sees who never came back.
+  "id": "qd_sq_warren_bread_work",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "Forty in the line. Two rolls each, three for the little ones. The cook knows every name.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Relief hall cook",
+      "line": "Where's Old Benno? He's never missed. And the Coyle girls. And...",
+      "next": "c"
+    },
+    {
+      "id": "c",
+      "who": "Narration",
+      "line": "A woman in a grey apron writes in a ledger at the back, and for each missing name she draws a small neat line.",
+      "options": [
+        {
+          "text": "Look at the ledger.",
+          "goto": "d",
+          "need": [
+            "almoner.ledger.found"
+          ],
+          "set": [
+            "quest.sq_warren_bread.do"
+          ]
+        },
+        {
+          "text": "Keep handing out.",
+          "goto": "e",
+          "set": [
+            "quest.sq_warren_bread.do"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "who": "Narration",
+      "line": "Every line is a name that owed. Every name has a mark beside it, a little sheaf. The doors bolt behind you.",
+      "next": "d2"
+    },
+    {
+      "id": "d2",
+      "who": "Narration",
+      "line": "Grey-aproned men come out of the kitchen, and they don't have bread."
+    },
+    {
+      "id": "e",
+      "who": "Relief hall cook",
+      "line": "You've got good hands. Come back tomorrow. Bring someone. We're always short."
+    }
+  ],
+  "need": [
+    "sq.warren_bread.on"
+  ]
+}

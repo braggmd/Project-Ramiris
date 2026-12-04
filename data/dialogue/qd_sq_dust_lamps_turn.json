@@ -1,0 +1,47 @@
+{
+  // [DRAFT - Claude] Act 2. After the lamp-cutters are beaten (enc_sq_sq_dust_lamps).
+  "id": "qd_sq_dust_lamps_turn",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Tapper",
+      "line": "Lights are back. For tonight. They'll come again.",
+      "options": [
+        {
+          "text": "Keep the stalls lit. Charge them nothing.",
+          "goto": "b",
+          "set": [
+            "quest.sq_dust_lamps.finish",
+            "sq.dust_lamps.lit"
+          ],
+          "road": "lantern"
+        },
+        {
+          "text": "Charge what you like. Just keep them lit.",
+          "goto": "c",
+          "set": [
+            "quest.sq_dust_lamps.finish",
+            "sq.dust_lamps.lit"
+          ],
+          "road": "iron"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "Tapper",
+      "line": "Nothing. ...You're bad for business. Fine. Nothing."
+    },
+    {
+      "id": "c",
+      "who": "Tapper",
+      "line": "Now you talk like a Tapper."
+    }
+  ],
+  "need": [
+    "quest.sq_dust_lamps.do",
+    "encounter.enc_sq_sq_dust_lamps.won|encounter.enc_sq_sq_dust_lamps.spared"
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  // [DRAFT - Claude] Act 2. Catching the page-cutter: a student paid by the Reader.
+  "id": "qd_sq_ink_pages_work",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "Late in the stacks. A lamp is lit where no lamp should be. A student kneels over an open book with a thin blade.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Student",
+      "line": "Don't. Please. They pay me a mark a page. My mother's in the Almoner's book.",
+      "options": [
+        {
+          "text": "Who pays you?",
+          "goto": "c",
+          "set": [
+            "quest.sq_ink_pages.do"
+          ]
+        },
+        {
+          "text": "Give me the blade.",
+          "goto": "c",
+          "set": [
+            "quest.sq_ink_pages.do"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "who": "Student",
+      "line": "A man with ink on his cuffs. He only wants the pages with the old script. I don't even know what they say."
+    }
+  ],
+  "need": [
+    "sq.ink_pages.on"
+  ]
+}

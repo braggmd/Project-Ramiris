@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Fight line for q_rq_peaks_anchor (enc_sq_rq_peaks_anchor).
+  "id": "qd_enc_sq_rq_peaks_anchor_in",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The crack in the anchor stone whines. Out of the storm beyond it, things with too many joints climb toward the sound.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Warrenkin singer",
+      "line": "They come every night the song is weak. Keep them off the stone while we mend it."
+    }
+  ]
+}

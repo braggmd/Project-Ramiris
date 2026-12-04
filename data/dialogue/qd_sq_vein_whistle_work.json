@@ -1,0 +1,30 @@
+{
+  // [DRAFT - Claude] Act 1, child. Learning the crane whistles (Tovik's household child learns all of them).
+  "id": "qd_sq_vein_whistle_work",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Crane foreman",
+      "line": "Two short, stop. Three short, run. One long, load coming down. Now you.",
+      "options": [
+        {
+          "text": "Whistle them back.",
+          "goto": "b",
+          "set": [
+            "quest.sq_vein_whistle.do"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "Crane foreman",
+      "line": "Not bad. Lips like a crane hand. One more. Long and short and long again means 'look up'."
+    }
+  ],
+  "need": [
+    "sq.vein_whistle.on"
+  ]
+}

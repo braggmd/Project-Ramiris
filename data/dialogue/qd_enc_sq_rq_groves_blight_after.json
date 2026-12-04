@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Fight line for q_rq_groves_blight (enc_sq_rq_groves_blight).
+  "id": "qd_enc_sq_rq_groves_blight_after",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Grove Warden",
+      "line": "There. Now dig, while the ground is quiet. Use a spade. Don't touch it with your hands."
+    }
+  ],
+  "need": [
+    "encounter.enc_sq_rq_groves_blight.won|encounter.enc_sq_rq_groves_blight.spared"
+  ]
+}

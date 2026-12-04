@@ -1,0 +1,46 @@
+{
+  // [DRAFT - Claude] Act 1, child. Giving the helmet back.
+  "id": "qd_sq_spine_kit_turn",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Guard recruit",
+      "line": "That's it! That's my... how did you even...",
+      "options": [
+        {
+          "text": "It was under the ninety-first step.",
+          "goto": "b",
+          "set": [
+            "quest.sq_spine_kit.finish",
+            "sq.spine_kit.owed"
+          ],
+          "road": "lantern"
+        },
+        {
+          "text": "You owe me now. You said.",
+          "goto": "c",
+          "set": [
+            "quest.sq_spine_kit.finish",
+            "sq.spine_kit.owed"
+          ],
+          "road": "iron"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "Guard recruit",
+      "line": "The ninety-first. I'll remember. I'll remember you, too."
+    },
+    {
+      "id": "c",
+      "who": "Guard recruit",
+      "line": "I did say. And I meant it. Whatever you need, one day. A door. Anything."
+    }
+  ],
+  "need": [
+    "quest.sq_spine_kit.do"
+  ]
+}

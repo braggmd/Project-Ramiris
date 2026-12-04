@@ -1,0 +1,42 @@
+{
+  // [DRAFT - Claude] Acts 2 to 3. Tracing the fence to the pens where he is kept as stock for the rite.
+  "id": "qd_sq_dust_fence_work",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "He owed everyone. The last one he owed was a man in a brown cloak who paid in fresh coin, and walked him to the far cells.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Narration",
+      "line": "Past the cells, a yard of pens. People sit in them without a sound. Numbers are chalked on their foreheads.",
+      "next": "c"
+    },
+    {
+      "id": "c",
+      "who": "Narration",
+      "line": "One of them is the fence. He sees you and doesn't dare call out.",
+      "options": [
+        {
+          "text": "Open the pen.",
+          "goto": "d",
+          "set": [
+            "quest.sq_dust_fence.do"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "who": "Narration",
+      "line": "A horn blows somewhere above the yard."
+    }
+  ],
+  "need": [
+    "sq.dust_fence.on"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Fight line for q_region_veil (enc_sq_region_veil).
+  "id": "qd_enc_sq_region_veil_in",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The swarm comes up out of the grey scar. Binders cling to the pipe, and smaller things crawl into the coughing camp.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Bryn",
+      "line": "They're in the houses! Gran's in there!"
+    }
+  ]
+}

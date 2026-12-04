@@ -1,0 +1,44 @@
+{
+  // [DRAFT - Claude] Any act. The widow's last word; the Epilogue shows the stair as the player left it.
+  "id": "qd_sq_spine_names_turn",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Guard widow",
+      "line": "I come every week. I used to come to cry. Now I come to keep the dust off.",
+      "options": [
+        {
+          "text": "I'll keep the dust off with you.",
+          "goto": "b",
+          "set": [
+            "quest.sq_spine_names.finish"
+          ],
+          "road": "lantern"
+        },
+        {
+          "text": "The stone doesn't need us.",
+          "goto": "c",
+          "set": [
+            "quest.sq_spine_names.finish"
+          ],
+          "road": "iron"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "Guard widow",
+      "line": "Then bring a cloth next time."
+    },
+    {
+      "id": "c",
+      "who": "Guard widow",
+      "line": "No. We need it, though."
+    }
+  ],
+  "need": [
+    "quest.sq_spine_names.do"
+  ]
+}

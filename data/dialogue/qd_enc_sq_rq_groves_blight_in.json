@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Fight line for q_rq_groves_blight (enc_sq_rq_groves_blight).
+  "id": "qd_enc_sq_rq_groves_blight_in",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Grove Warden",
+      "line": "Something guards the middle. It came up out of the grey when we tried to dig.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "The ground in the ring is soft and black. Something under it is moving toward you."
+    }
+  ]
+}

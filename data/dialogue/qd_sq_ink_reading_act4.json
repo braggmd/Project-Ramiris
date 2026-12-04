@@ -1,0 +1,45 @@
+{
+  // [DRAFT - Claude] Act 4. The reading room becomes a shelter, or stays a ruin.
+  "id": "qd_sq_ink_reading_act4",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Reading teacher",
+      "line": "Families from the dark streets are sleeping under the benches. The primer's become a pillow.",
+      "options": [
+        {
+          "text": "Let them stay. Find blankets.",
+          "goto": "b",
+          "set": [
+            "sq.ink_reading.act4.shelter"
+          ],
+          "road": "lantern"
+        },
+        {
+          "text": "It can't be held. Send them to the Citadel.",
+          "goto": "c",
+          "set": [
+            "sq.ink_reading.act4.ruin"
+          ],
+          "road": "iron"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "Reading teacher",
+      "line": "I'll teach the ones who can't sleep."
+    },
+    {
+      "id": "c",
+      "who": "Reading teacher",
+      "line": "...You're right. Paper burns. Go on, I'll lead them."
+    }
+  ],
+  "need": [
+    "quest.sq_ink_reading.finish",
+    "act4.districts_dark"
+  ]
+}

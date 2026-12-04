@@ -1,0 +1,53 @@
+{
+  // [DRAFT - Claude] Act 4. The Guard holds the districts during the Clock. A Warden player commands one district's defense.
+  "id": "qd_fac_guard_turn",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Aldric Sterling",
+      "line": "The districts are going dark one by one. I can hold four. There are seven.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Aldric Sterling",
+      "line": "You'll take one. Pick it, and hold it till the bells say otherwise.",
+      "options": [
+        {
+          "text": "The lower city. Warrenrow.",
+          "goto": "c",
+          "set": [
+            "quest.faction_guard.turn",
+            "fl_guard.held=warrenrow"
+          ],
+          "road": "lantern"
+        },
+        {
+          "text": "The Veinworks. Without power, the rest fall.",
+          "goto": "d",
+          "set": [
+            "quest.faction_guard.turn",
+            "fl_guard.held=veinworks"
+          ],
+          "road": "iron"
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "who": "Aldric Sterling",
+      "line": "The poorest street in the city, and you chose it first. Go."
+    },
+    {
+      "id": "d",
+      "who": "Aldric Sterling",
+      "line": "Cold sense. Correct, too. Go."
+    }
+  ],
+  "need": [
+    "quest.faction_guard.oath",
+    "act4.districts_dark"
+  ]
+}

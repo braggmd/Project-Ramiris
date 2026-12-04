@@ -1,0 +1,44 @@
+{
+  // [DRAFT - Claude] Act 1, child. Leaving the shelter.
+  "id": "qd_sq_warren_shelter_turn",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Shelter child",
+      "line": "You lost the first one. Good. You can come back.",
+      "options": [
+        {
+          "text": "I won't tell anyone the knock.",
+          "goto": "b",
+          "set": [
+            "quest.sq_warren_shelter.finish"
+          ],
+          "road": "lantern"
+        },
+        {
+          "text": "What if someone bad learns it?",
+          "goto": "c",
+          "set": [
+            "quest.sq_warren_shelter.finish"
+          ],
+          "road": "iron"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "Shelter child",
+      "line": "We know. We'd have changed it already."
+    },
+    {
+      "id": "c",
+      "who": "Shelter child",
+      "line": "Then we change it. We've changed it nine times."
+    }
+  ],
+  "need": [
+    "quest.sq_warren_shelter.do"
+  ]
+}

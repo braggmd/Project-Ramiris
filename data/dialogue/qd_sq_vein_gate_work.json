@@ -1,0 +1,47 @@
+{
+  // [DRAFT - Claude] Act 2. Fixing the raid-gate winch before the Beast assault.
+  "id": "qd_sq_vein_gate_work",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Gatekeeper",
+      "line": "Pin's sheared. New one goes in there. Hold the drum while I hammer. Don't let go, whatever it says.",
+      "options": [
+        {
+          "text": "Hold the drum.",
+          "goto": "b"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "Narration",
+      "line": "The drum shudders. The pin goes in on the fourth blow. The winch turns, sweet as a mill.",
+      "next": "c"
+    },
+    {
+      "id": "c",
+      "who": "Narration",
+      "line": "Out past the gate, the night starts giggling.",
+      "options": [
+        {
+          "text": "They're here.",
+          "goto": "d",
+          "set": [
+            "quest.sq_vein_gate.do"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "who": "Gatekeeper",
+      "line": "Then hold the gate till it shuts. The winch is quick now. Not that quick."
+    }
+  ],
+  "need": [
+    "sq.vein_gate.on"
+  ]
+}

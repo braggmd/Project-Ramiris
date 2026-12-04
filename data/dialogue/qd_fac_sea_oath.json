@@ -1,0 +1,58 @@
+{
+  // [DRAFT - Claude] Act 3. Sworn to one group: a boat and a sea route.
+  "id": "qd_fac_sea_oath",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Reefborn diver",
+      "line": "After the truce, or whatever it was, the groups want to know whose you are.",
+      "options": [
+        {
+          "text": "The Reefborn.",
+          "goto": "b",
+          "set": [
+            "quest.faction_sea_groups.oath",
+            "fl_sea.sworn=reefborn"
+          ]
+        },
+        {
+          "text": "The Stormcallers.",
+          "goto": "c",
+          "set": [
+            "quest.faction_sea_groups.oath",
+            "fl_sea.sworn=stormcallers"
+          ]
+        },
+        {
+          "text": "The Legion.",
+          "goto": "d",
+          "set": [
+            "quest.faction_sea_groups.oath",
+            "fl_sea.sworn=legion"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "Reefborn diver",
+      "line": "Then you get a boat with a leak and a crew who'll die for you. Fair trade."
+    },
+    {
+      "id": "c",
+      "who": "Narration",
+      "line": "The singer marks your palm with salt. 'The sea will remember you kindly. Mostly.'"
+    },
+    {
+      "id": "d",
+      "who": "Narration",
+      "line": "A captain tosses you a sword-belt. 'We pay on time. We ask questions never.'"
+    }
+  ],
+  "need": [
+    "fl_sea.truce|fl_sea.sold_out",
+    "encounter.enc_sq_faction_sea_groups.won|encounter.enc_sq_faction_sea_groups.spared"
+  ]
+}

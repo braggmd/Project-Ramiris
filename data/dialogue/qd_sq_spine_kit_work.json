@@ -1,0 +1,30 @@
+{
+  // [DRAFT - Claude] Act 1, child. Finding the recruit's helmet on the Spine stair.
+  "id": "qd_sq_spine_kit_work",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "Two hundred steps. Under the ninety-first, wedged in a crack in the stone: something dented and shiny.",
+      "options": [
+        {
+          "text": "Pull it out.",
+          "goto": "b",
+          "set": [
+            "quest.sq_spine_kit.do"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "Narration",
+      "line": "A helmet. Somebody has scratched a name inside it badly. Then scratched it out and done it again."
+    }
+  ],
+  "need": [
+    "sq.spine_kit.on"
+  ]
+}

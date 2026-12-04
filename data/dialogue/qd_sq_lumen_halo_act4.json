@@ -1,0 +1,51 @@
+{
+  // [DRAFT - Claude] Act 4. The halo is the last light in the centre. Keep it lit for one night.
+  "id": "qd_sq_lumen_halo_act4",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Lamplighter",
+      "line": "Everything's dark but us. If the halo goes out, the centre goes with it.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Lamplighter",
+      "line": "One night. Oil's short, wicks are shorter. Every lamp you keep alive, somebody down there can see by.",
+      "options": [
+        {
+          "text": "We'll keep it lit.",
+          "goto": "c",
+          "set": [
+            "sq.lumen_halo.act4.kept"
+          ],
+          "road": "lantern"
+        },
+        {
+          "text": "Take the oil for the gates instead.",
+          "goto": "d",
+          "set": [
+            "sq.lumen_halo.act4.oil"
+          ],
+          "road": "iron"
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "who": "Lamplighter",
+      "line": "Then don't look down. Look along."
+    },
+    {
+      "id": "d",
+      "who": "Lamplighter",
+      "line": "...Gates. Yes. Light's no use to the dead. Take it."
+    }
+  ],
+  "need": [
+    "quest.sq_lumen_halo.finish",
+    "act4.districts_dark"
+  ]
+}

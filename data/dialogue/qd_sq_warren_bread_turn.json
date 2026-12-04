@@ -1,0 +1,67 @@
+{
+  // [DRAFT - Claude] Acts 1 to 3. After the player gets out of the relief hall (enc_sq_sq_warren_bread), or simply after the hand-out early on.
+  "id": "qd_sq_warren_bread_turn",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Relief hall cook",
+      "line": "What happened in there? They said a fight. In a bread hall.",
+      "options": [
+        {
+          "text": "The names who don't come back are in her ledger.",
+          "goto": "b",
+          "need": [
+            "almoner.ledger.found"
+          ],
+          "set": [
+            "quest.sq_warren_bread.finish",
+            "sq.warren_bread.told"
+          ],
+          "road": "iron"
+        },
+        {
+          "text": "Don't send anyone else to that hall.",
+          "goto": "c",
+          "need": [
+            "almoner.ledger.found"
+          ],
+          "set": [
+            "quest.sq_warren_bread.finish"
+          ],
+          "road": "lantern"
+        },
+        {
+          "text": "Same time tomorrow?",
+          "goto": "d",
+          "need": [
+            "!almoner.ledger.found"
+          ],
+          "set": [
+            "quest.sq_warren_bread.finish"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "Relief hall cook",
+      "line": "Benno. The Coyles. ...I handed them their last roll and smiled."
+    },
+    {
+      "id": "c",
+      "who": "Relief hall cook",
+      "line": "Then we feed them here. On the step. Out in the open."
+    },
+    {
+      "id": "d",
+      "who": "Relief hall cook",
+      "line": "Same time. Bring someone."
+    }
+  ],
+  "need": [
+    "quest.sq_warren_bread.do",
+    "encounter.enc_sq_sq_warren_bread.won|encounter.enc_sq_sq_warren_bread.spared|!almoner.ledger.found"
+  ]
+}

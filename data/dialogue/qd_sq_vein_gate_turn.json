@@ -1,0 +1,47 @@
+{
+  // [DRAFT - Claude] Act 2. After the gate is held (enc_sq_sq_vein_gate).
+  "id": "qd_sq_vein_gate_turn",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Gatekeeper",
+      "line": "Shut. Locked. Whatever's still out there can giggle at the iron.",
+      "options": [
+        {
+          "text": "You fixed it. I just held the drum.",
+          "goto": "b",
+          "set": [
+            "quest.sq_vein_gate.finish",
+            "sq.vein_gate.fixed"
+          ],
+          "road": "lantern"
+        },
+        {
+          "text": "Next time, fix it before the night they come.",
+          "goto": "c",
+          "set": [
+            "quest.sq_vein_gate.finish",
+            "sq.vein_gate.fixed"
+          ],
+          "road": "iron"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "Gatekeeper",
+      "line": "Held the drum and the gate. I'll buy the drink. You'll buy the next."
+    },
+    {
+      "id": "c",
+      "who": "Gatekeeper",
+      "line": "Fair. Fair. I'll grease it every week from now on."
+    }
+  ],
+  "need": [
+    "quest.sq_vein_gate.do",
+    "encounter.enc_sq_sq_vein_gate.won|encounter.enc_sq_sq_vein_gate.spared"
+  ]
+}

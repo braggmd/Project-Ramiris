@@ -1,0 +1,53 @@
+{
+  // [DRAFT - Claude] Acts 2 to 3. The steward pays. The House the player helped most leads the Factor Test.
+  "id": "qd_sq_crown_credit_turn",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "House steward",
+      "line": "You got out with it. Good. Let me see. ...Oh. Oh, that's very bad for them. Very good for us.",
+      "options": [
+        {
+          "text": "Use it to make them pay their lamp debts.",
+          "goto": "b",
+          "set": [
+            "quest.sq_crown_credit.finish",
+            "sq.crown_credit.lamps"
+          ],
+          "standing": {
+            "court": 1
+          },
+          "road": "lantern"
+        },
+        {
+          "text": "Use it however you like. Pay me.",
+          "goto": "c",
+          "set": [
+            "quest.sq_crown_credit.finish",
+            "sq.crown_credit.paid"
+          ],
+          "standing": {
+            "court": 1
+          },
+          "road": "iron"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "House steward",
+      "line": "Lamp debts. To the lower city. ...We'll say it was our idea."
+    },
+    {
+      "id": "c",
+      "who": "House steward",
+      "line": "Spoken like a Terrace child. Here. Our House remembers who helped it first."
+    }
+  ],
+  "need": [
+    "quest.sq_crown_credit.do",
+    "encounter.enc_sq_sq_crown_credit.won|encounter.enc_sq_sq_crown_credit.spared"
+  ]
+}

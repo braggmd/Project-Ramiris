@@ -1,0 +1,49 @@
+{
+  // [DRAFT - Claude] Acts 2 to 3. After the convoy (enc_sq_sq_vein_shift). Leads into the Hulk hunt and the Almoner's Stand.
+  "id": "qd_sq_vein_shift_turn",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Shift foreman",
+      "line": "Their tools. Their names on her list. Where are they?",
+      "options": [
+        {
+          "text": "Out past the wall, in pens. We can still get them out.",
+          "goto": "b",
+          "set": [
+            "quest.sq_vein_shift.finish",
+            "sq.vein_shift.knows",
+            "hunt.almoner.hint"
+          ],
+          "road": "lantern"
+        },
+        {
+          "text": "Stop asking. Arm your shift.",
+          "goto": "c",
+          "set": [
+            "quest.sq_vein_shift.finish",
+            "sq.vein_shift.armed",
+            "hunt.almoner.hint"
+          ],
+          "road": "iron"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "Shift foreman",
+      "line": "Then I'm coming. Don't argue. I'm their foreman, I'm coming."
+    },
+    {
+      "id": "c",
+      "who": "Shift foreman",
+      "line": "...Hammers and pry bars. If anyone in brown walks onto my floor, they don't walk off it."
+    }
+  ],
+  "need": [
+    "quest.sq_vein_shift.do",
+    "encounter.enc_sq_sq_vein_shift.won|encounter.enc_sq_sq_vein_shift.spared"
+  ]
+}

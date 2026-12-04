@@ -1,0 +1,41 @@
+{
+  // [DRAFT - Claude] Act 2. A wreck on the shore: Reefborn salvage it, the Legion raid it, the Stormcallers bless the dead.
+  "id": "qd_fac_sea_door",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "A merchant hull lies broken on the rocks. Divers swim it from below. Armed men wait on the cliff. A robed woman sings over the drowned.",
+      "options": [
+        {
+          "text": "Help the divers.",
+          "goto": "b",
+          "set": [
+            "quest.faction_sea_groups.door",
+            "fl_sea.first=reefborn"
+          ]
+        },
+        {
+          "text": "Help the singer bury the dead.",
+          "goto": "c",
+          "set": [
+            "quest.faction_sea_groups.door",
+            "fl_sea.first=stormcallers"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "Reefborn diver",
+      "line": "Extra pair of lungs. Good. Grab what floats. Leave what's dead."
+    },
+    {
+      "id": "c",
+      "who": "Narration",
+      "line": "The singer nods to you and goes on. The men on the cliff look disappointed."
+    }
+  ]
+}

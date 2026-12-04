@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Fight line for q_rq_peaks_runner (enc_sq_rq_peaks_runner).
+  "id": "qd_enc_sq_rq_peaks_runner_after",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Warrenkin youth",
+      "line": "You didn't let me run. ...Thank you. Is it much further? Is the city loud?"
+    }
+  ],
+  "need": [
+    "encounter.enc_sq_rq_peaks_runner.won|encounter.enc_sq_rq_peaks_runner.spared"
+  ]
+}

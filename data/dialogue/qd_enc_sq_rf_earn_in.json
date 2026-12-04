@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Fight line for q_rf_earn (enc_sq_rf_earn).
+  "id": "qd_enc_sq_rf_earn_in",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Tobin Havel",
+      "line": "The high run's never empty. Whatever you're carrying for us, something up there wants it more."
+    }
+  ]
+}

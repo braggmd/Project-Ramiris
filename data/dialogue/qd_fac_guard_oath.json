@@ -1,0 +1,55 @@
+{
+  // [DRAFT - Claude] Act 2 to 3. Sworn at the Muster Stair; the contract knives. After the caravan fight and the fence test.
+  "id": "qd_fac_guard_oath",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Aldric Sterling",
+      "line": "The Muster Stair. Every Guard who ever served climbed it once to swear and once to be carried down.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Aldric Sterling",
+      "line": "You brought the caravan in. You brought the fence in. Take the knife. Cut your name into the roll.",
+      "options": [
+        {
+          "text": "Cut it.",
+          "goto": "c",
+          "set": [
+            "quest.faction_guard.oath"
+          ],
+          "standing": {
+            "guard": 2
+          }
+        },
+        {
+          "text": "I'll serve without the knife.",
+          "goto": "d",
+          "set": [
+            "quest.faction_guard.oath"
+          ],
+          "standing": {
+            "guard": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "who": "Aldric Sterling",
+      "line": "Welcome to the Guard. The pay is bad. The company is worse. You'll never be alone on a wall again."
+    },
+    {
+      "id": "d",
+      "who": "Aldric Sterling",
+      "line": "Hm. Some of the best never swore. Your name goes on the roll anyway. In my hand."
+    }
+  ],
+  "need": [
+    "encounter.enc_sq_faction_guard.won|encounter.enc_sq_faction_guard.spared",
+    "fl_guard.fence_honest|fl_guard.fence_framed"
+  ]
+}

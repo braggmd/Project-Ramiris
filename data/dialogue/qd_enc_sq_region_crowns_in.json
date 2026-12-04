@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Fight line for q_region_crowns (enc_sq_region_crowns).
+  "id": "qd_enc_sq_region_crowns_in",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Mattis Glen",
+      "line": "Seven lights in a line, and somebody's guarding the line. Of course they are.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "Hooded figures stand at the first censer. They have seen the two of you and they are not going to let you read their map."
+    }
+  ]
+}

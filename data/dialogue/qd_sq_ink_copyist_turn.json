@@ -1,0 +1,53 @@
+{
+  // [DRAFT - Claude] Acts 2 to 3. The copyist hears the player read the King's script. Leads to the Reader's Door.
+  "id": "qd_sq_ink_copyist_turn",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Old copyist",
+      "line": "Nobody's read that script for four hundred years. Some of us say we can. We lie.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Old copyist",
+      "line": "There's a door under the archive. The Reader wants what's behind it. You, he'd want more.",
+      "options": [
+        {
+          "text": "Then keep my name out of his hearing.",
+          "goto": "c",
+          "set": [
+            "quest.sq_ink_copyist.finish",
+            "sq.ink_copyist.read"
+          ],
+          "road": "lantern"
+        },
+        {
+          "text": "Then show me the door.",
+          "goto": "d",
+          "set": [
+            "quest.sq_ink_copyist.finish",
+            "sq.ink_copyist.read",
+            "faction.scholars.door_hint"
+          ],
+          "road": "iron"
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "who": "Old copyist",
+      "line": "I'm old. I forget names. Yours first."
+    },
+    {
+      "id": "d",
+      "who": "Old copyist",
+      "line": "The old stacks. Under the dead shelf. Don't go alone."
+    }
+  ],
+  "need": [
+    "quest.sq_ink_copyist.do"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  // [DRAFT - Claude] Act 2 to 3. Clear a sunken vault of the Cult's sludge (enc_sq_faction_sea_groups).
+  "id": "qd_fac_sea_errand",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Reefborn diver",
+      "line": "There's an old vault under the bay, and something's been pouring black sludge into it. The fish won't go near. Neither will we, alone.",
+      "options": [
+        {
+          "text": "I'll go down with you.",
+          "goto": "b",
+          "set": [
+            "quest.faction_sea_groups.errand"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "Narration",
+      "line": "Under the water the vault door hangs open. Inside, the sludge moves like it's breathing, and things in it are waking up."
+    }
+  ],
+  "need": [
+    "quest.faction_sea_groups.door"
+  ]
+}

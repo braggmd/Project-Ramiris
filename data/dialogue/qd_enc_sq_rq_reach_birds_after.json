@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Fight line for q_rq_reach_birds (enc_sq_rq_reach_birds).
+  "id": "qd_enc_sq_rq_reach_birds_after",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Clan child",
+      "line": "The storm's breaking. They've gone. She's still sitting. She's still sitting!"
+    }
+  ],
+  "need": [
+    "encounter.enc_sq_rq_reach_birds.won|encounter.enc_sq_rq_reach_birds.spared"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Fight line for q_rf_earn (enc_sq_rf_earn).
+  "id": "qd_enc_sq_rf_earn_after",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Tobin Havel",
+      "line": "You came back down with it. Grandmother will want to see your hands. That's how she says thank you."
+    }
+  ],
+  "need": [
+    "encounter.enc_sq_rf_earn.won|encounter.enc_sq_rf_earn.spared"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Fight line for q_rq_crowns_quarry (enc_sq_rq_crowns_quarry).
+  "id": "qd_enc_sq_rq_crowns_quarry_in",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Quarry foreman",
+      "line": "The fall broke open a den! Things are coming out of the rock. Keep them off us, we'll keep digging!"
+    }
+  ]
+}

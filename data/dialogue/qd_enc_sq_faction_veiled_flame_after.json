@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Fight line for q_faction_veiled_flame (enc_sq_faction_veiled_flame).
+  "id": "qd_enc_sq_faction_veiled_flame_after",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Veiled knight",
+      "line": "That's his guard done. And him on his knees. Now comes the part the Flame is for."
+    }
+  ],
+  "need": [
+    "encounter.enc_sq_faction_veiled_flame.won|encounter.enc_sq_faction_veiled_flame.spared"
+  ]
+}

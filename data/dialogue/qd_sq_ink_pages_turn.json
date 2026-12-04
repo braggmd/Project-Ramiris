@@ -1,0 +1,48 @@
+{
+  // [DRAFT - Claude] Act 2. Turn him in, or turn him round (he cuts blanks and reports back).
+  "id": "qd_sq_ink_pages_turn",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Scholar",
+      "line": "Did you find them? The cutter?",
+      "options": [
+        {
+          "text": "A student. He'll cut blanks now, and tell us who buys.",
+          "goto": "b",
+          "set": [
+            "quest.sq_ink_pages.finish",
+            "sq.ink_pages.turned",
+            "sq.ink_reading.cutter_found"
+          ],
+          "road": "lantern"
+        },
+        {
+          "text": "A student. Here's his name.",
+          "goto": "c",
+          "set": [
+            "quest.sq_ink_pages.finish",
+            "sq.ink_pages.turned_in",
+            "sq.ink_reading.cutter_found"
+          ],
+          "road": "iron"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "Scholar",
+      "line": "A spy in the spy's pocket. How very Inkward of you."
+    },
+    {
+      "id": "c",
+      "who": "Scholar",
+      "line": "The masters will deal with him. Loudly, I expect."
+    }
+  ],
+  "need": [
+    "quest.sq_ink_pages.do"
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  // [DRAFT - Claude] Act 4. The hall is a refuge the player keeps open, or the place Binders carry people from.
+  "id": "qd_sq_warren_bread_act4",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Relief hall cook",
+      "line": "We took the hall back. Bread on one side, beds on the other. And at night, the things come to the windows.",
+      "options": [
+        {
+          "text": "Board the windows. I'll keep it open.",
+          "goto": "b",
+          "set": [
+            "sq.warren_bread.act4.refuge"
+          ],
+          "road": "lantern"
+        },
+        {
+          "text": "Empty it. Nobody sleeps where they hunt.",
+          "goto": "c",
+          "set": [
+            "sq.warren_bread.act4.emptied"
+          ],
+          "road": "iron"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "Relief hall cook",
+      "line": "Boards and bread. I can do boards and bread."
+    },
+    {
+      "id": "c",
+      "who": "Relief hall cook",
+      "line": "...Then we walk them to the Citadel tonight, all of them."
+    }
+  ],
+  "need": [
+    "quest.sq_warren_bread.finish",
+    "act4.districts_dark"
+  ]
+}

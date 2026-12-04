@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Fight line for q_region_ice (enc_sq_region_ice).
+  "id": "qd_enc_sq_region_ice_after",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Old Brannoch",
+      "line": "Quiet. First quiet in a year. The cutters can go home. Now there's the matter of what they owe me."
+    }
+  ],
+  "need": [
+    "encounter.enc_sq_region_ice.won|encounter.enc_sq_region_ice.spared"
+  ]
+}

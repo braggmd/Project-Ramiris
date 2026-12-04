@@ -1,0 +1,53 @@
+{
+  // [DRAFT - Claude] Acts 2 to 3. After the pens (enc_sq_sq_dust_fence). Bring him out, or bring the crews the proof.
+  "id": "qd_sq_dust_fence_turn",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Syndicate crew boss",
+      "line": "You found him. Alive? In the pens? Who keeps people in pens?",
+      "options": [
+        {
+          "text": "He's here. Get him somewhere safe.",
+          "goto": "b",
+          "set": [
+            "quest.sq_dust_fence.finish",
+            "sq.dust_fence.saved"
+          ],
+          "standing": {
+            "undercroft": 1
+          },
+          "road": "lantern"
+        },
+        {
+          "text": "Here's his chalk number. You know who did it now.",
+          "goto": "c",
+          "set": [
+            "quest.sq_dust_fence.finish",
+            "sq.dust_fence.proof"
+          ],
+          "standing": {
+            "undercroft": 1
+          },
+          "road": "iron"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "Syndicate crew boss",
+      "line": "We owe you. All three crews do, and they'll hate that."
+    },
+    {
+      "id": "c",
+      "who": "Syndicate crew boss",
+      "line": "Then we stop blaming each other and start blaming them. That'll be loud."
+    }
+  ],
+  "need": [
+    "quest.sq_dust_fence.do",
+    "encounter.enc_sq_sq_dust_fence.won|encounter.enc_sq_sq_dust_fence.spared"
+  ]
+}

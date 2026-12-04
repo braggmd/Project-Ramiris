@@ -1,0 +1,44 @@
+{
+  // [DRAFT - Claude] Act 1 to 3, child. The gardener, as the children go back over the gate.
+  "id": "qd_sq_crown_garden_turn",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Gardener",
+      "line": "Time's up. The steward walks at the bell.",
+      "options": [
+        {
+          "text": "Can we come back?",
+          "goto": "b",
+          "set": [
+            "quest.sq_crown_garden.finish"
+          ],
+          "road": "lantern"
+        },
+        {
+          "text": "What if he sees us?",
+          "goto": "c",
+          "set": [
+            "quest.sq_crown_garden.finish"
+          ],
+          "road": "iron"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "Gardener",
+      "line": "I don't see children on that gate. I never have."
+    },
+    {
+      "id": "c",
+      "who": "Gardener",
+      "line": "Then he'll see a gardener who doesn't see anything. I'm very good at it."
+    }
+  ],
+  "need": [
+    "quest.sq_crown_garden.do"
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  // [DRAFT - Claude] Act 2. A wounded rider on the road (an AI director nudge). Bring them to a Clan camp, or take their beast.
+  "id": "qd_fac_wind_door",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Wounded rider",
+      "line": "Pack Hunters. Took my leg and half my herd. My mount's still good. She'll carry one.",
+      "options": [
+        {
+          "text": "Then she carries you. To your camp.",
+          "goto": "b",
+          "set": [
+            "quest.faction_windborne.door",
+            "fl_windborne.rider_saved"
+          ],
+          "standing": {
+            "nomads": 1
+          },
+          "road": "lantern"
+        },
+        {
+          "text": "Then she carries me. You'll keep.",
+          "goto": "c",
+          "set": [
+            "quest.faction_windborne.door",
+            "fl_windborne.mount_taken"
+          ],
+          "road": "iron"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "Narration",
+      "line": "At the camp, they take the rider down gently. A woman in a storm-grey coat watches you the whole time."
+    },
+    {
+      "id": "c",
+      "who": "Wounded rider",
+      "line": "...Riders don't forget faces. Neither do their horses."
+    }
+  ]
+}

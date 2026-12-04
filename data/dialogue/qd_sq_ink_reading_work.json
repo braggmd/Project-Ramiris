@@ -1,0 +1,57 @@
+{
+  // [DRAFT - Claude] Acts 2 to 4. Watching the door; the watcher is the Reader's man. In Act 3 they come to burn it unless the cutter was found.
+  "id": "qd_sq_ink_reading_work",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "Noon. A thin man with ink on his cuffs leans in the doorway across the lane, reading nothing.",
+      "options": [
+        {
+          "text": "Ask him what he wants.",
+          "goto": "b"
+        },
+        {
+          "text": "Follow him when he leaves.",
+          "goto": "c"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "Thin man",
+      "line": "Me? I like to hear children read. It's very... instructive. Who's teaching them, exactly?",
+      "next": "d"
+    },
+    {
+      "id": "c",
+      "who": "Narration",
+      "line": "He walks to a chandlery, buys four jars of lamp oil, and walks back.",
+      "next": "d"
+    },
+    {
+      "id": "d",
+      "who": "Reading teacher",
+      "line": "Oil. In Inkward. Everything here is paper.",
+      "options": [
+        {
+          "text": "Then we stand at the door.",
+          "goto": "e",
+          "set": [
+            "quest.sq_ink_reading.do"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e",
+      "who": "Narration",
+      "line": "When the bells ring the evening hour, torches come down the lane."
+    }
+  ],
+  "need": [
+    "sq.ink_reading.on"
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  // [DRAFT - Claude] Act 3. Sworn as a Reader; access to the deep stacks. (Not the priest: the Scholars' rank of the same name.)
+  "id": "qd_fac_scholars_oath",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Scholar",
+      "line": "The masters voted. Narrowly, and with shouting. You're to be a Reader of the archive.",
+      "options": [
+        {
+          "text": "Accept the key to the deep stacks.",
+          "goto": "b",
+          "set": [
+            "quest.faction_scholars.oath"
+          ]
+        },
+        {
+          "text": "Ask what the deep stacks hold.",
+          "goto": "c",
+          "set": [
+            "quest.faction_scholars.oath"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "Scholar",
+      "line": "Lock the door behind you. Always. Things in there wander."
+    },
+    {
+      "id": "c",
+      "who": "Scholar",
+      "line": "Everything we were afraid to read. Now you're the one who isn't."
+    }
+  ],
+  "need": [
+    "quest.faction_scholars.test"
+  ]
+}

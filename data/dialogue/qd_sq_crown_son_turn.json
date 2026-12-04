@@ -1,0 +1,47 @@
+{
+  // [DRAFT - Claude] Act 2, teen. Back with the House son.
+  "id": "qd_sq_crown_son_turn",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "House son",
+      "line": "Well? Did she shout?",
+      "options": [
+        {
+          "text": "She'd written you the same letter.",
+          "goto": "b",
+          "need": [
+            "sq.crown_son.told"
+          ],
+          "set": [
+            "quest.sq_crown_son.finish"
+          ],
+          "road": "lantern"
+        },
+        {
+          "text": "It's delivered. That's all I know.",
+          "goto": "c",
+          "set": [
+            "quest.sq_crown_son.finish"
+          ],
+          "road": "iron"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "House son",
+      "line": "She... what? Then we were both too scared to say it. That's almost funny. That's almost a reason to marry her."
+    },
+    {
+      "id": "c",
+      "who": "House son",
+      "line": "Delivered. Good. Then whatever happens, I said it."
+    }
+  ],
+  "need": [
+    "quest.sq_crown_son.do"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Fight line for q_rq_peaks_runner (enc_sq_rq_peaks_runner).
+  "id": "qd_enc_sq_rq_peaks_runner_in",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Halfway down the high road, shapes cross the path ahead. They've smelt the youth, and they don't care about you.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Warrenkin youth",
+      "line": "Should I run? I'm fast. I'm very fast."
+    }
+  ]
+}

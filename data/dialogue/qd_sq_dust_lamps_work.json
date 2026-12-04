@@ -1,0 +1,36 @@
+{
+  // [DRAFT - Claude] Act 2. Running the stolen lamp-credit to the stalls, or spending it.
+  "id": "qd_sq_dust_lamps_work",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "Dustveil's lamps flicker on stolen credit. Then, one by one down the lane, they go dark.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Tapper",
+      "line": "That's not us. Somebody's cutting the lines at the junction box. Chandler's men.",
+      "options": [
+        {
+          "text": "Then I'll stop them.",
+          "goto": "c",
+          "set": [
+            "quest.sq_dust_lamps.do"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "who": "Tapper",
+      "line": "They carry hooks for the wires. Hooks work on necks too. Mind yours."
+    }
+  ],
+  "need": [
+    "sq.dust_lamps.on"
+  ]
+}

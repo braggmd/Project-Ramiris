@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Fight line for q_faction_veiled_flame (enc_sq_faction_veiled_flame).
+  "id": "qd_enc_sq_faction_veiled_flame_in",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Veiled knight",
+      "line": "He's in the cellar with three of his own. They'll fight. He won't. He's not the fighting sort.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "Below, a hooded man drops his knife and puts his hands on his head before anyone has moved."
+    }
+  ]
+}

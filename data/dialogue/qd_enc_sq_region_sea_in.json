@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Fight line for q_region_sea (enc_sq_region_sea).
+  "id": "qd_enc_sq_region_sea_in",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Maren Shoal",
+      "line": "Tide's turning. We've got till the water's at the chapel door. And we're not the only ones who came for the bell.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "Shapes slide through the flooded nave. The bell above them hums, though nobody has touched it."
+    }
+  ]
+}

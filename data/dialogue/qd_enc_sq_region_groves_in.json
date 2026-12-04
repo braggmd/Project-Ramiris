@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Fight line for q_region_groves (enc_sq_region_groves).
+  "id": "qd_enc_sq_region_groves_in",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Sorrel",
+      "line": "Listen. The chime's moving toward the lakes. And something's following it, the same as us.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "Between the ringing trees, grey wolves slip from shadow to shadow."
+    }
+  ]
+}

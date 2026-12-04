@@ -1,0 +1,36 @@
+{
+  // [DRAFT - Claude] Acts 2 to 3. Following the missing shift: the Almoner's list, then the Shepherd's convoy.
+  "id": "qd_sq_vein_shift_work",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "At the relief hall, the three names have a neat line through them. At the convoy yard, three sets of tools lie in a cart with a crook chalked on it.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Narration",
+      "line": "The convoy pulls out at dusk, toward the pens. Its drivers wear brown.",
+      "options": [
+        {
+          "text": "Stop the convoy.",
+          "goto": "c",
+          "set": [
+            "quest.sq_vein_shift.do"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "who": "Narration",
+      "line": "Something big rides in the last cart, under a tarp that breathes."
+    }
+  ],
+  "need": [
+    "sq.vein_shift.on"
+  ]
+}

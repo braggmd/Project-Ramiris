@@ -1,0 +1,36 @@
+{
+  // [DRAFT - Claude] Acts 2 to 3. The three Houses' books. The steward's House is the one picked at the hook.
+  "id": "qd_sq_crown_credit_work",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "Three counting rooms, three sets of books. The Solari count in gold leaf. Veyra counts in ore. Thalor counts twice.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Narration",
+      "line": "The numbers don't lie, but one House's do. Its lamp credit is spent three times over, on lamps nobody has lit.",
+      "options": [
+        {
+          "text": "Take the proof to the steward.",
+          "goto": "c",
+          "set": [
+            "quest.sq_crown_credit.do"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "who": "Narration",
+      "line": "On the way out, a House's hired men are waiting in the stairwell. They want the ledger back."
+    }
+  ],
+  "need": [
+    "sq.crown_credit.on"
+  ]
+}

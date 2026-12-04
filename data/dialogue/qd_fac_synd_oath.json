@@ -1,0 +1,57 @@
+{
+  // [DRAFT - Claude] Act 2 to 3. Sworn in a Dustveil cellar. A safe house and a name only the Syndicate uses.
+  "id": "qd_fac_synd_oath",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "A cellar under a cooper's. Candles, a table, six people who don't give names.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Pickpocket",
+      "line": "You got out with the take. That's the oath, mostly. The rest is a name. Pick one. Nobody up there will ever hear it.",
+      "options": [
+        {
+          "text": "Call me Lark.",
+          "goto": "c",
+          "set": [
+            "quest.faction_syndicates.oath",
+            "fl_syndicate.name=lark"
+          ],
+          "standing": {
+            "undercroft": 2
+          }
+        },
+        {
+          "text": "Call me Nobody.",
+          "goto": "d",
+          "set": [
+            "quest.faction_syndicates.oath",
+            "fl_syndicate.name=nobody"
+          ],
+          "standing": {
+            "undercroft": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "who": "Pickpocket",
+      "line": "Lark. Up early, sings when it shouldn't. Fits."
+    },
+    {
+      "id": "d",
+      "who": "Pickpocket",
+      "line": "Ha. Nobody. Everyone tries that one. You're the first it suits."
+    }
+  ],
+  "need": [
+    "quest.faction_syndicates.test",
+    "encounter.enc_sq_faction_syndicates.won|encounter.enc_sq_faction_syndicates.spared"
+  ]
+}

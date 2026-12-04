@@ -1,0 +1,51 @@
+{
+  // [DRAFT - Claude] Act 1 to 2. Fence a trophy, and learn it is a Thrall horn.
+  "id": "qd_fac_synd_errand",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Pickpocket",
+      "line": "Easy job. Take this to the Dustveil fence, get the price, bring the coin. Don't open the cloth.",
+      "options": [
+        {
+          "text": "Open the cloth.",
+          "goto": "b"
+        },
+        {
+          "text": "Carry it as it is.",
+          "goto": "c"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "Narration",
+      "line": "A curved grey horn, cracked and sawn off something that was once an animal. It smells of the goo the Thralls leave behind.",
+      "next": "c"
+    },
+    {
+      "id": "c",
+      "who": "Narration",
+      "line": "The fence weighs it and pays double, then chalks a crook on the cloth and sets it aside for 'the regular buyer'.",
+      "options": [
+        {
+          "text": "Take the coin back.",
+          "goto": "d",
+          "set": [
+            "quest.faction_syndicates.errand"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "who": "Pickpocket",
+      "line": "Double? For a horn? ...Somebody wants those very badly. I don't like that."
+    }
+  ],
+  "need": [
+    "fl_syndicate.door"
+  ]
+}

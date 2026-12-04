@@ -1,0 +1,52 @@
+{
+  // [DRAFT - Claude] Act 2, teen. Carrying the letter to the Veyra gate. If the player read it first, they know it ends the contract.
+  "id": "qd_sq_crown_son_work",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Veyra gate porter",
+      "line": "A letter for the house? From him? Give it here.",
+      "options": [
+        {
+          "text": "Hand it over sealed.",
+          "goto": "b",
+          "set": [
+            "quest.sq_crown_son.do"
+          ]
+        },
+        {
+          "text": "It says he won't marry her. Thought you should know.",
+          "goto": "c",
+          "need": [
+            "sq.crown_son.read"
+          ],
+          "set": [
+            "quest.sq_crown_son.do",
+            "sq.crown_son.told"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "Veyra gate porter",
+      "line": "Sealed and all. She'll read it in the garden, and then the shouting starts."
+    },
+    {
+      "id": "c",
+      "who": "Narration",
+      "line": "The porter's face does something complicated.",
+      "next": "c2"
+    },
+    {
+      "id": "c2",
+      "who": "Veyra gate porter",
+      "line": "Then she'll be glad. She wrote him the same letter last week. His porter must have burned it."
+    }
+  ],
+  "need": [
+    "sq.crown_son.on"
+  ]
+}

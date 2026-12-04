@@ -1,0 +1,45 @@
+{
+  // [DRAFT - Claude] Act 1, child. The tin box.
+  "id": "qd_sq_dust_stair_turn",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "In the tin box: a wooden spinning top and a drawing of a house with too many windows.",
+      "options": [
+        {
+          "text": "Leave it as you found it.",
+          "goto": "b",
+          "set": [
+            "quest.sq_dust_stair.finish"
+          ],
+          "road": "lantern"
+        },
+        {
+          "text": "Take the top.",
+          "goto": "c",
+          "set": [
+            "quest.sq_dust_stair.finish",
+            "sq.dust_stair.top"
+          ],
+          "road": "iron"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "Narration",
+      "line": "The cat curls up on the blanket. It's yours now, this room. Yours and the cat's."
+    },
+    {
+      "id": "c",
+      "who": "Narration",
+      "line": "It still spins. The cat watches it go round until it falls."
+    }
+  ],
+  "need": [
+    "quest.sq_dust_stair.do"
+  ]
+}

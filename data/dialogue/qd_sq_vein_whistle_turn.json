@@ -1,0 +1,46 @@
+{
+  // [DRAFT - Claude] Act 1, child. The last whistle. Used later in the Volt crane-line fight to warn workers.
+  "id": "qd_sq_vein_whistle_turn",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "High on a crane line a load starts to swing loose. Below it, a worker hasn't seen.",
+      "options": [
+        {
+          "text": "Whistle: look up.",
+          "goto": "b",
+          "set": [
+            "quest.sq_vein_whistle.finish",
+            "sq.vein_whistle.learned"
+          ],
+          "road": "lantern"
+        },
+        {
+          "text": "Whistle: run.",
+          "goto": "c",
+          "set": [
+            "quest.sq_vein_whistle.finish",
+            "sq.vein_whistle.learned"
+          ],
+          "road": "iron"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "Narration",
+      "line": "The worker looks up, sees it, and steps aside with a nod at you, like you're one of the crew."
+    },
+    {
+      "id": "c",
+      "who": "Narration",
+      "line": "Every worker on the floor runs. The load comes down on nothing. The foreman laughs till he coughs."
+    }
+  ],
+  "need": [
+    "quest.sq_vein_whistle.do"
+  ]
+}

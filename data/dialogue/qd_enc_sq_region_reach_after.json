@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Fight line for q_region_reach (enc_sq_region_reach).
+  "id": "qd_enc_sq_region_reach_after",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The wreck is quiet. The bull has run off toward the Crown, and the storm is coming in behind it."
+    }
+  ],
+  "need": [
+    "encounter.enc_sq_region_reach.won|encounter.enc_sq_region_reach.spared"
+  ]
+}

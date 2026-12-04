@@ -1,0 +1,36 @@
+{
+  // [DRAFT - Claude] Act 1 to 3, child. Tag in the Terrace garden.
+  "id": "qd_sq_crown_garden_work",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "Lower-city children drop over the gate one by one. The gardener turns his back and prunes something very slowly.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Narration",
+      "line": "A girl tags you and runs. 'You're it!'",
+      "options": [
+        {
+          "text": "Chase her.",
+          "goto": "c",
+          "set": [
+            "quest.sq_crown_garden.do"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "who": "Narration",
+      "line": "Round the fountain, under the roses, over a bench a lord once sat on. Nobody falls. Nobody gets caught for a long time."
+    }
+  ],
+  "need": [
+    "sq.crown_garden.on"
+  ]
+}

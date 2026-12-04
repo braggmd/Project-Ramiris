@@ -1,0 +1,30 @@
+{
+  // [DRAFT - Claude] Act 2 to 3. Guard a Shard-carrier from the Reader's thieves (enc_sq_faction_grove_wardens).
+  "id": "qd_fac_grove_errand",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Matron Silverwhisper",
+      "line": "One of my carriers walks a Shard to the Whispering Shrine tonight. The Reader's people know it. Walk with her.",
+      "options": [
+        {
+          "text": "I'll walk with her.",
+          "goto": "b",
+          "set": [
+            "quest.faction_grove_wardens.errand"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "Narration",
+      "line": "Halfway along the grove road, ink-cuffed men step out of the trees with knives."
+    }
+  ],
+  "need": [
+    "quest.faction_grove_wardens.door"
+  ]
+}
