@@ -277,14 +277,28 @@ public partial class CoreLoopTest
         {
             Remiris.Story.WorldState.Set("town.works.lamps", "1");
             CityClock.SkipTo(22f);
-            double worst = 0, sum = 0; int n = 0, bodies = 0; long bytes = 0;
+            // v10 (12/04): two costs, timed apart. Coming out: a jump into a district while its people get bodies (a model
+            // each; the models load and are instanced on a worker, so a step makes one or two). Steady: the life step once
+            // the street has its people, which is what the 1 ms budget is for. The steps run back to back here, so the
+            // collector is paced between them as frames would, outside the stopwatch.
+            double worst = 0, sum = 0, comeWorst = 0; int n = 0, bodies = 0; long bytes = 0;
             var all = new List<double>();
             foreach (var kv in k.DistrictAt)
             {
                 var me = kv.Value.at;
-                k.LifeStep(me, 0.25f);   // bodies come out
+                k.LifeStep(me, 0.25f);
                 for (int i = 0; i < 8; i++)
                 {
+                    Remiris.Core.GcPacer.Step();
+                    var sw = System.Diagnostics.Stopwatch.StartNew();
+                    k.LifeStep(me, 0.25f);
+                    comeWorst = System.Math.Max(comeWorst, sw.Elapsed.TotalMilliseconds);
+                    await Frame();
+                }
+                for (int i = 0, was = -1; i < 40 && k.ActiveNpcs != was; i++) { was = k.ActiveNpcs; k.LifeStep(me, 0.25f); await Frames(2); }   // the street fills
+                for (int i = 0; i < 8; i++)
+                {
+                    Remiris.Core.GcPacer.Step();
                     long b0 = System.GC.GetAllocatedBytesForCurrentThread();
                     var sw = System.Diagnostics.Stopwatch.StartNew();
                     k.LifeStep(me, 0.25f);
@@ -296,9 +310,9 @@ public partial class CoreLoopTest
             }
             double mean = n > 0 ? sum / n : 0;
             all.Sort(); double median = all.Count > 0 ? all[all.Count / 2] : 0, p90 = all.Count > 0 ? all[(int)(all.Count * 0.9)] : 0;
-            GD.Print($"[aiperf] night crowd: {k.Npcs.Count} people, {k.DistrictAt.Count} districts, bodies max {bodies}/{k.NpcCap}, life step mean {mean:0.00} ms median {median:0.00} p90 {p90:0.00} worst {worst:0.00} ms, {bytes / System.Math.Max(1, n)} B a step");
-            Check(n > 0 && bodies <= k.NpcCap && mean <= 1.0 && worst <= 8.0, "aiperf the busiest night in the city (lit lanes) keeps to the 16 bodies and the townsfolk's life step stays cheap in every district",
-                $"people={k.Npcs.Count} districts={k.DistrictAt.Count} bodies={bodies} mean={mean:0.00}ms worst={worst:0.00}ms", "aiperf");
+            GD.Print($"[aiperf] night crowd: {k.Npcs.Count} people, {k.DistrictAt.Count} districts, bodies max {bodies}/{k.NpcCap}, life step mean {mean:0.00} ms median {median:0.00} p90 {p90:0.00} worst {worst:0.00} ms, {bytes / System.Math.Max(1, n)} B a step; coming out worst {comeWorst:0.00} ms");
+            Check(n > 0 && bodies <= k.NpcCap && bodies >= 8 && mean <= 1.0 && worst <= 8.0 && comeWorst <= Remiris.Shared.Constants.LifeComeOutWorstMs, "aiperf the busiest night in the city (lit lanes) keeps to the 16 bodies and the townsfolk's life step stays cheap in every district, and people coming out never stall it",
+                $"people={k.Npcs.Count} districts={k.DistrictAt.Count} bodies={bodies} mean={mean:0.00}ms worst={worst:0.00}ms comingOut={comeWorst:0.00}ms", "aiperf");
         }
         finally
         {

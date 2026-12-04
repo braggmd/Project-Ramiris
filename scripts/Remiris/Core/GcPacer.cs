@@ -10,8 +10,6 @@ namespace Remiris.Core;
 /// the 50 ms hitch line). A natural collection resets the count. `-- --no-gc-pacer` turns it off.</summary>
 public partial class GcPacer : Node
 {
-    long _base;
-    int _gen0;
     public static int Collections { get; private set; }
     public static bool Off => System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--no-gc-pacer") >= 0;
 
@@ -23,7 +21,13 @@ public partial class GcPacer : Node
         _gen0 = System.GC.CollectionCount(0);
     }
 
-    public override void _Process(double delta)
+    public override void _Process(double delta) => Step();
+
+    static long _base;
+    static int _gen0;
+    /// <summary>Collect if the frame's garbage passed the budget. The node calls it once a frame; a timing test that runs
+    /// many steps inside one frame calls it between its timed steps, as frames would (outside the stopwatch).</summary>
+    public static void Step()
     {
         long now = System.GC.GetTotalAllocatedBytes(false);
         int g0 = System.GC.CollectionCount(0);

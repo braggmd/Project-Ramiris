@@ -204,6 +204,7 @@ public partial class RegionKit : SliceKit
 
     public override void _ExitTree()
     {
+        Remiris.Art.LivingBodies.DropPrebuilt();   // v10 clean-up: the spare townsfolk models made on a worker thread
         if (_mapHooked)
         {
             Remiris.Systems.WorldMap.PlayerAt = () => null;

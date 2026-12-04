@@ -50,15 +50,193 @@ public static class LivingBodies
         return place == null ? null : $"tf_{place}_{job}_{(((seed % 2) + 2) % 2 == 0 ? "a" : "b")}_anims.glb";
     }
 
+    // v10 clean-up (12/04): a townsperson's model loads on a worker thread before their body is made. The first load of a
+    // folk .glb on the main thread cost 15-18 ms, inside the city's life step (the busiest-night frame check failed).
+    sealed class FolkLoad { public bool Ready; public PackedScene Scene; public int Polled = -1; }
+    static int _step;
+    static HashSet<string> _folkFiles;
+    /// <summary>The folk folder's imported models, listed once (an imported .glb has a .import, or a .remap in an export).</summary>
+    static bool FolkFileListed(string file)
+    {
+        if (_folkFiles == null)
+        {
+            _folkFiles = new();
+            foreach (var f in DirAccess.GetFilesAt(FolkFolder) ?? System.Array.Empty<string>())
+                if (f.EndsWith(".import")) _folkFiles.Add(f[..^7]); else if (f.EndsWith(".remap")) _folkFiles.Add(f[..^6]);
+        }
+        return _folkFiles.Contains(file);
+    }
+    /// <summary>A new life step: each loading file may be asked about once more.</summary>
+    public static void NextStep() => _step++;
+    static readonly Dictionary<string, FolkLoad> _folkLoads = new();
+    /// <summary>True when this person's model can be made now without a load or an instancing on the main thread (or
+    /// there is nothing to load: art off, no row, no imported file). False starts that work in the background; ask
+    /// again next step. Cheap: the loader is asked about a file at most once a life step.</summary>
+    public static bool FolkReady(string job, string district, int seed)
+    {
+        if (!ProxyArt.On) return true;
+        var file = FolkFile(job, district, seed);
+        if (file == null) return true;
+        var path = FolkFolder + file;
+        if (!_folkLoads.TryGetValue(path, out var fl))
+        {
+            _folkLoads[path] = fl = new FolkLoad();
+            if (!FolkFileListed(file)) { fl.Ready = true; return true; }   // no import: Folk reads the .glb itself
+            if (ResourceLoader.HasCached(path)) { fl.Ready = true; fl.Scene = ResourceLoader.Load<PackedScene>(path); return Prebuilt(path, fl.Scene); }
+            ResourceLoader.LoadThreadedRequest(path, "PackedScene");
+            fl.Polled = _step;
+            return false;
+        }
+        if (fl.Ready) return Prebuilt(path, fl.Scene);
+        if (fl.Polled == _step) return false;
+        fl.Polled = _step;
+        switch (ResourceLoader.LoadThreadedGetStatus(path))
+        {
+            case ResourceLoader.ThreadLoadStatus.InProgress: return false;
+            case ResourceLoader.ThreadLoadStatus.Loaded:
+                fl.Scene = ResourceLoader.LoadThreadedGet(path) as PackedScene;   // held here, so it stays cached
+                fl.Ready = true;
+                return Prebuilt(path, fl.Scene);
+            default: fl.Ready = true; return true;   // failed: Folk tries the plain way and says why
+        }
+    }
+
+    // The model is also put together (instanced) on a worker thread, one ahead per file: instancing a folk scene cost
+    // ~4 ms of the life step. Folk() takes the prebuilt one; the toon look and tints stay on the main thread.
+    static readonly Dictionary<string, Node3D> _prebuilt = new();
+    static readonly HashSet<string> _prebuilding = new();
+    static readonly object _preLock = new();
+    public static bool NoPrebuild => System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--no-folk-prebuild") >= 0;
+
+    static bool Prebuilt(string path, PackedScene ps)
+    {
+        if (NoPrebuild || ps == null) return true;
+        lock (_preLock)
+        {
+            if (_prebuilt.ContainsKey(path)) return true;
+            if (_prebuilding.Contains(path)) return false;
+            _prebuilding.Add(path);
+            System.Threading.Tasks.Task.Run(() =>
+            {
+                Node3D n = null;
+                try { n = ps.Instantiate() as Node3D; } catch (System.Exception) { }
+                lock (_preLock)
+                {
+                    _prebuilding.Remove(path);
+                    if (n == null) return;
+                    if (_dropLanding) { n.CallDeferred(Node.MethodName.Free); if (_prebuilding.Count == 0) _dropLanding = false; }
+                    else _prebuilt[path] = n;
+                }
+            });
+            return false;
+        }
+    }
+
+    static bool _warmed;
+    /// <summary>Once a run, while a region loads: makes one townsperson and throws it away, so the first body in the
+    /// street does not pay the one-time costs (code warm-up, the toon shader and materials, ~15-20 ms).</summary>
+    public static void WarmFolk(string job, string district, int seed)
+    {
+        if (_warmed || !ProxyArt.On) return;
+        _warmed = true;
+        var n = Folk(job, district, seed);
+        if (n != null) { Play(n, "idle"); n.Free(); }
+    }
+
+    /// <summary>Frees the spare prebuilt models (a region closing). Ones still being built are freed when they land.</summary>
+    public static void DropPrebuilt()
+    {
+        lock (_preLock)
+        {
+            foreach (var n in _prebuilt.Values) if (GodotObject.IsInstanceValid(n)) n.Free();
+            _prebuilt.Clear();
+            _dropLanding = _prebuilding.Count > 0;
+        }
+    }
+    static bool _dropLanding;
+
+    static readonly HashSet<string> _looped = new();
+
+    // Which surfaces of a file are skin and hair, worked out once (Vary reads every surface's material name each time).
+    static readonly Dictionary<string, List<(int[] at, int surface, Material mat, bool skin)>> _varyPlans = new();
+    static void VaryByPlan(Node3D n, string file, int seed)
+    {
+        if (!_varyPlans.TryGetValue(file, out var plan))
+        {
+            var mk = (s: "toon_c" + (Marker("skin") ?? "#c98f6a").TrimStart('#').ToLowerInvariant(), h: "toon_c" + (Marker("hair") ?? "#2e2019").TrimStart('#').ToLowerInvariant());
+            plan = new();
+            void Walk(Node node, List<int> at)
+            {
+                if (node is MeshInstance3D mi && mi.Mesh != null)
+                    for (int i = 0; i < mi.Mesh.GetSurfaceCount(); i++)
+                    {
+                        var m = mi.GetSurfaceOverrideMaterial(i) ?? mi.Mesh.SurfaceGetMaterial(i);
+                        if (m == null) continue;
+                        if (m.ResourceName == mk.s) plan.Add((at.ToArray(), i, m, true));
+                        else if (m.ResourceName == mk.h) plan.Add((at.ToArray(), i, m, false));
+                    }
+                int k = 0;
+                foreach (var c in node.GetChildren()) { at.Add(k++); Walk(c, at); at.RemoveAt(at.Count - 1); }
+            }
+            Walk(n, new List<int>());
+            _varyPlans[file] = plan;
+        }
+        uint h = (uint)seed * 2654435761u;
+        string skin = Skins[h % Skins.Length], hair = Hairs[(h / 7) % Hairs.Length];
+        foreach (var (at, surface, mat, isSkin) in plan)
+        {
+            Node node = n;
+            foreach (int i in at) node = node?.GetChildOrNull<Node>(i);
+            if (node is MeshInstance3D mi) mi.SetSurfaceOverrideMaterial(surface, Tint(mat, new Color(isSkin ? skin : hair)));
+        }
+        n.Scale = Vector3.One * Mathf.Lerp(HeightMin, HeightMax, (h >> 8) % 1000 / 999f);
+        n.SetMeta("living_skin", skin); n.SetMeta("living_hair", hair);   // as Vary does
+    }
+
+    // The toon look of a file, worked out once: which surfaces of which mesh nodes get which toon material. Later copies
+    // get the same overrides straight away (ProxyArt.Toon reads every surface's material name each time).
+    static readonly Dictionary<string, List<(int[] at, int surface, Material mat)>> _toonPlans = new();
+    static void ToonByPlan(Node3D n, string file)
+    {
+        if (_toonPlans.TryGetValue(file, out var plan))
+        {
+            foreach (var (at, surface, mat) in plan)
+            {
+                Node node = n;
+                foreach (int i in at) node = node?.GetChildOrNull<Node>(i);
+                if (node is MeshInstance3D mi && surface < mi.GetSurfaceOverrideMaterialCount()) mi.SetSurfaceOverrideMaterial(surface, mat);
+            }
+            return;
+        }
+        ProxyArt.Toon(n);
+        plan = new();
+        void Walk(Node node, List<int> at)
+        {
+            if (node is MeshInstance3D mi && mi.Mesh != null)
+                for (int s = 0; s < mi.GetSurfaceOverrideMaterialCount(); s++)
+                    if (mi.GetSurfaceOverrideMaterial(s) is { } m) plan.Add((at.ToArray(), s, m));
+            int k = 0;
+            foreach (var c in node.GetChildren()) { at.Add(k++); Walk(c, at); at.RemoveAt(at.Count - 1); }
+        }
+        Walk(n, new List<int>());
+        _toonPlans[file] = plan;
+    }
+
+    static Node3D TakePrebuilt(string path)
+    {
+        lock (_preLock) { if (_prebuilt.Remove(path, out var n)) return n; }
+        return null;
+    }
+
     /// <summary>A townsperson's body (toon-banded, varied by the seed), or null when the art is not unpacked.</summary>
     public static Node3D Folk(string job, string district, int seed)
     {
         var file = FolkFile(job, district, seed);
-        var n = file == null ? null : Load(FolkFolder + file);
+        var n = file == null ? null : TakePrebuilt(FolkFolder + file) ?? Load(FolkFolder + file);
         if (n == null) return null;
-        ProxyArt.Toon(n);
-        Vary(n, seed);
-        Loops(n);
+        ToonByPlan(n, file);
+        VaryByPlan(n, file, seed);
+        if (_looped.Add(file)) Loops(n);   // the clips are shared by every copy of the file: once is enough
         n.Name = ProxyArt.LookName;
         n.SetMeta("living", "folk");
         Remiris.World.BodyMerge.Track(n);   // v9 draw-call pass 2: merged once it is placed

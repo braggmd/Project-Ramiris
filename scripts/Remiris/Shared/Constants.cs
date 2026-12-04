@@ -1069,6 +1069,8 @@ public static class Constants
     public const float MergePoseFar = 60f;    // PROTOTYPE ... and past this every 4th frame
     public const float MergeSegmentsPerMetre = 80f;   // PROTOTYPE body merge: round greybox pieces get this many segments per metre of width (at least 10)
     public const float GcPacerMegabytes = 8f;   // PROTOTYPE v10 clean-up: collect the young generation after this much new garbage (small, frequent, short pauses)
+    public const double LifeBodyBudgetMs = 1.0;   // PROTOTYPE v10 clean-up: a life step makes more townsfolk bodies only while it has spent less than this on them (at least one)
+    public const double LifeComeOutWorstMs = 8.0;   // PROTOTYPE v10 clean-up: the aiperf bar for a life step while a district's people get bodies (the steady bar; it was 25-50 ms on the cloud box before the worker loads)
     public const float WorldSunShadowDistance = 90f;   // PROTOTYPE. v9 draw-call pass: open-world sun shadows reach 90 m in two cascades.
     public const float WhiteoutIntensity = 0.9f;       // PROTOTYPE [GUESS]. A blizzard this strong is a whiteout.
     public const float WhiteoutSight = 0.25f;          // PROTOTYPE [GUESS]. Foes' sight share in a whiteout.

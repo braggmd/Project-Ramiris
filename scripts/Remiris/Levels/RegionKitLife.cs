@@ -222,6 +222,7 @@ public partial class RegionKit
             _schedules[n.Id] = schedules;
             Npcs.Add(n);
         }
+        if (Npcs.Count > 0) LivingBodies.WarmFolk(Npcs[^1].Job, Npcs[^1].District, Hash(Npcs[^1].Id));   // v10 clean-up: first-body costs at load, not in the street
     }
     readonly Dictionary<string, JsonElement> _schedules = new();
     static string WordFor(Npc n, JsonElement schedules)
@@ -337,7 +338,7 @@ public partial class RegionKit
                 bool moving = to.Length() > 0.05f;
                 n.Pos = to.Length() <= step ? target : n.Pos + to.Normalized() * step;
                 n.Body.GlobalPosition = n.Pos + Vector3.Up * 0.9f;
-                if (n.Body.GetNodeOrNull<Node3D>(ProxyArt.LookName) is { } look)   // v9 art: the townsperson's model plays the pose word
+                if (n.Body.GetNodeOrNull<Node3D>(LookPath) is { } look)   // v9 art: the townsperson's model plays the pose word
                 {
                     if (moving) look.GlobalRotation = new Vector3(0, Mathf.Atan2(to.X, to.Z), 0);
                     else if (Facing(n, me)) { var tp = (me - n.Pos) with { Y = 0 }; if (tp.LengthSquared() > 0.01f) look.GlobalRotation = new Vector3(0, Mathf.Atan2(tp.X, tp.Z), 0); }   // a known hero passing
@@ -359,10 +360,16 @@ public partial class RegionKit
         if (_outList.Count > NpcCap) _outList.Sort(static (a, b) => a.d.CompareTo(b.d));
         for (int i = 0; i < _outList.Count && i < NpcCap; i++) _out.Add(_outList[i].n);
         var out_ = _out;
+        LivingBodies.NextStep();
         int made = 0;
+        long madeFrom = System.Diagnostics.Stopwatch.GetTimestamp();
         foreach (var n in Npcs)
         {
-            if (out_.Contains(n) && n.Body == null && made < BodiesPerStep)   // r9 perf: a few new bodies a step, not a district's worth at once
+            // r9 perf: a few new bodies a step, not a district's worth at once. v10 clean-up: and only while the step's
+            // body budget lasts (one model costs ~4 ms), with the model already loaded on a worker thread
+            if (out_.Contains(n) && n.Body == null && made < BodiesPerStep
+                && (made == 0 || System.Diagnostics.Stopwatch.GetElapsedTime(madeFrom).TotalMilliseconds < Constants.LifeBodyBudgetMs)
+                && LivingBodies.FolkReady(n.Job, n.District, Hash(n.Id)))
             {
                 made++;
                 n.Body = new MeshInstance3D { Name = "Npc_" + n.Id, Mesh = NpcMesh, MaterialOverride = NpcMat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
@@ -387,6 +394,7 @@ public partial class RegionKit
         OverheardStep(me, d);
     }
     Func<string> _newsDistrict;
+    static readonly NodePath LookPath = ProxyArt.LookName;   // v10 clean-up: no new NodePath per body per step
     readonly List<(float d, Npc n)> _outList = new();
     public static int BodiesPerStep = 4;
     readonly HashSet<Npc> _out = new();
@@ -410,8 +418,7 @@ public partial class RegionKit
     }
     string FolkWord(Npc n, bool moving)
     {
-        LookPoses();
-        if (_folkPose != null && _folkPose.Invoke(_folkPose.IsStatic ? null : this, new object[] { n }) is string w && w != "") return w;
+        if (PoseOf(n) is { Length: > 0 } w) return w;   // v10 clean-up: RegionKit.PoseOf is built in now; a direct call, not reflection per body per step
         if (Panicking(n)) return "run";
         if (moving) return "walk";
         if (Shaken(n)) return "cower";
