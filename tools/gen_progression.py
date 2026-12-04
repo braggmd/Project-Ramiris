@@ -207,8 +207,8 @@ def main():
                 "60": {"perk": "oath_weave", "text": "Sworn: a tandem weave with you (the 0.8 s window stays the same)."},
                 "85": {"perk": "keepsake", "text": "Gives you their keepsake (vanity), and the smith raises one grade for free."},
             },
-            # keepsake item per companion: the story thread names them (canon); until then the payoff sets companion.<id>.keepsake
-            "gifts": {},
+            # keepsakes named by the story thread (vault Claude/story/Companion_keepsakes_v1_OPTION.md, 12/04)
+            "gifts": {"saiya": "keepsake_saiya_coin", "rhen": "keepsake_rhen_bead", "kaelin": "keepsake_kaelin_shard", "lirael": "keepsake_lirael_seed", "wade": "keepsake_wade_whetstone"},
         },
         "model": {
             "hoursByAct": HOURS, "hitsPerHour": HITS_PER_HOUR, "questXpByAct": [round(x) for x in q_xp],

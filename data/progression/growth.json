@@ -175,7 +175,13 @@
         "text": "Gives you their keepsake (vanity), and the smith raises one grade for free."
       }
     },
-    "gifts": {}
+    "gifts": {
+      "saiya": "keepsake_saiya_coin",
+      "rhen": "keepsake_rhen_bead",
+      "kaelin": "keepsake_kaelin_shard",
+      "lirael": "keepsake_lirael_seed",
+      "wade": "keepsake_wade_whetstone"
+    }
   },
   "model": {
     "hoursByAct": [
