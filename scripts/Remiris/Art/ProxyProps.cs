@@ -26,7 +26,27 @@ public static class ProxyProps
         // Keeper chamber daises (combat's Keeper fights, 12/04)
         ("dais_pyre", "KC_dais_pyre"), ("dais_hoarfrost", "KC_dais_hoarfrost"), ("dais_volt", "KC_dais_volt"), ("dais_aqua", "KC_dais_aqua"),
         ("dais_thrum", "KC_dais_thrum"), ("dais_draw", "KC_dais_draw"), ("dais_dawn", "KC_dais_dawn"),
+        // the Azure Expanse coast (12/04): world_blockout landmarks and the sea quests' props
+        ("w_light", "AZ_lighthouse"), ("w_reef_rocks", "AZ_reef_arch"), ("waystone_azure", "AZ_waystone"), ("koi", "AZ_koi_buoy"), ("skiff", "AZ_skiff"),
+        ("coral_head", "AZ_coral_head"), ("dive_platform", "AZ_dive_platform"), ("wreck", "AZ_wreck"), ("net_rack", "AZ_net_rack"), ("cargo", "AZ_cargo"),
     };
+
+    /// <summary>Whole coast places (pieces/AZ_*.glb, sea at +Z): a world site or village id -> its assembled place.</summary>
+    public static readonly Dictionary<string, string> Places = new()
+    {
+        ["w_saltmouth"] = "AZ_saltmouth", ["reefborn_village"] = "AZ_reefborn_village", ["cliff_cove"] = "AZ_cliff_cove",
+    };
+
+    /// <summary>Places a coast place under <paramref name="parent"/> (at its origin; the caller sets the site centre and the
+    /// turn so +Z faces the sea). Returns it, or null when the id has no place or the proxy set is off.</summary>
+    public static Node3D Place(Node3D parent, string siteId)
+    {
+        if (parent == null || !Places.TryGetValue(siteId ?? "", out var id) || !ProxyArt.On || !ProxyArt.Has($"pieces/{id}.glb")) return null;
+        var p = ProxyArt.Make($"pieces/{id}.glb");
+        if (p == null) return null;
+        p.Name = "PlaceLook"; ProxyArt.Mark(p); parent.AddChild(p); Rest(p);
+        return p;
+    }
 
     /// <summary>The piece for a prop id or kind, or null.</summary>
     public static string For(string idOrKind)
@@ -225,7 +245,7 @@ public static class ProxyProps
             case "glowing": Show("glow", true); break;
             case "cracked" or "dropped": Show("crack", true); Show("dropped", true); break;
             case "built": Show("heap", false); Show("stair", true); break;
-            case "open" or "opening": Show("leaf", false); Show("swung", true); if (s == "opening") Show("glow", true); break;
+            case "open" or "opening": Show("leaf", false); Show("swung", true); if (N("closed") == null) Show("open", true); if (s == "opening") Show("glow", true); break;
             case "shut" or "idle": Show("leaf", true); Show("heap", true); Show("set", true); Show("figure", true); Show("coil", true); Show("chain", true); Show("bar", true); foreach (var m in new[] { "stand", "lever", "line", "sludge", "stack", "held", "membrane", "tower" }) Show(m, true); break;
             // boss arenas (art 12/04)
             case "found": Show("found", true); Show("book", false); break;
@@ -263,6 +283,7 @@ public static class ProxyProps
             case "cancel" or "cancelled": Show("cancel", true); break;
             case "fell": Show("tower", false); Show("leaf", false); Show("broken", true); break;
             case "tied" or "lost": Show("glow", true); break;
+            case "bloom" or "touched" or "koi_run": Show("glow", true); break;   // coast: dusk blooms, the waystone, the Koi channel
             case "socket_lit" or "set" or "held_down": Show("glow", true); break;
             case "parted": Show("membrane", false); Show("open", true); break;
             case "dimmed": Show("dim", true); break;

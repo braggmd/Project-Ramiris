@@ -148,6 +148,8 @@ public partial class CoreLoopTest
         if (TagOn("labart")) await LabArtTests();   // v9 art: labyrinth interior pieces and prop states (art thread 12/04)
         if (TagOn("arenaart")) await ArenaArtTests();   // v9 art: boss arenas and phase states (art thread 12/04)
         if (TagOn("captainart")) await CaptainArtTests();   // v9 art: the Warden captains and their duel arenas (art thread 12/04)
+        if (TagOn("captainart")) await CaptainArtTests();
+        if (TagOn("coastart")) await CoastArtTests();   // v9 art: the Azure Expanse coast (art thread 12/04)   // v9 art: the Warden captains and their duel arenas (art thread 12/04)
         FeatureFlags.OverloadSeal = true; Remiris.Skills.Skills.Reset(); SaveFlags.Reset(); Ground.Reset(); WeatherHooks.Reset();
     }
 
