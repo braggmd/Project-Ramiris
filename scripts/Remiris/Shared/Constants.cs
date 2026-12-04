@@ -1217,4 +1217,31 @@ public static class Constants
     public const float CombatCamSwingMinGap = 0.35f;  // PROTOTYPE: rad; a smaller gap is left to the follow turn
     public const float MoveStartEase = 0.4f;          // PROTOTYPE: ground accel share from a standstill, rising to full by MoveStartEaseSpeed
     public const float MoveStartEaseSpeed = 3f;       // PROTOTYPE: m/s
+    // ---- Oriid 12/03: the Binder as a wasp (fast, erratic, venomous, worst in a swarm; clear tells)
+    public const int BinderVenomMaxStacks = 3;        // PROTOTYPE
+    public const float BinderVenomSeconds = 6f;       // PROTOTYPE: each sting refreshes it
+    public const float BinderVenomPerSecond = 2.5f;   // PROTOTYPE: health per second per stack
+    public const float BinderVenomFullSlow = 0.85f;   // PROTOTYPE: move speed at a full load
+    public const float BinderJinkMin = 0.35f, BinderJinkMax = 0.75f;   // PROTOTYPE: s between darts sideways
+    public const float BinderJinkSpeed = 6.5f;        // PROTOTYPE: m/s of a dart
+    public const float BinderHover = 0.6f;            // PROTOTYPE: m the look floats off the ground
+    public const float BinderSeizeTell = 0.45f;       // PROTOTYPE: s it hangs still with the perilous ring before it seizes
+    // ---- Oriid 12/03: the Hulk as an armoured brute against the grown player (EnemyAIBrute.cs)
+    public const float BruteFrontDot = 0.5f, BruteBackDot = 0.4f;   // PROTOTYPE: front = within 60 deg of its facing, back = beyond ~114 deg
+    public const float BruteFrontMult = 0.3f;        // PROTOTYPE: damage share through the front plate
+    public const float BruteBackMult = 1.75f;        // PROTOTYPE: the soft core at the back
+    public const float BruteOpenMult = 1.5f;         // PROTOTYPE: winded or broken, from any side
+    public const float BruteFrontPosture = 0.4f, BruteBackPosture = 1.5f, BruteWindedPosture = 2f;   // PROTOTYPE
+    public const float BruteTurnRate = 1.6f;         // PROTOTYPE: rad/s, slow enough to circle behind it
+    public const float BruteWalkSpeed = 3.2f;        // PROTOTYPE
+    public const float BruteSmashRange = 2.8f;       // PROTOTYPE
+    public const float BruteSmashWindup = 0.85f, BruteSmashRecover = 0.9f, BruteSmashCooldown = 1.2f;   // PROTOTYPE
+    public const float BruteSmashDamage = 30f, BruteSmashKnock = 9f;   // PROTOTYPE
+    public const float BruteChargeMin = 5f, BruteChargeMax = 16f;     // PROTOTYPE: m it charges from
+    public const float BruteChargeWindup = 1.0f, BruteChargeSeconds = 1.1f, BruteChargeSpeed = 11f;   // PROTOTYPE
+    public const float BruteChargeCooldown = 5f;     // PROTOTYPE
+    public const float BruteChargeOpen = 0.6f;       // PROTOTYPE: s before the first charge of a fight
+    public const float BruteChargeAccel = 45f;       // PROTOTYPE: m/s^2 the charge launches with
+    public const float BruteChargeDamage = 40f, BruteChargeKnock = 14f;   // PROTOTYPE
+    public const float BruteWindedSeconds = 1.8f;    // PROTOTYPE: back exposed after a charge
 }

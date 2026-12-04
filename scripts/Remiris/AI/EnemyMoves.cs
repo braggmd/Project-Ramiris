@@ -48,9 +48,12 @@ public static class FoeMoves
         },
         ["binder"] = new FoeMove[]
         {
-            new("coil_lash", "Coil lash", 0.60f, 0.20f, 0.80f, 0.4f, 1.0f, 1.2f, Peril.None,   0.0f, 0, 0f, 3f, 0f),
-            new("crush", "Crush",      1.00f, 0.25f, 1.20f, 0.4f, 1.8f, 1.6f, Peril.Thrust, 0.5f, 0, 0f, 1.5f, 5f),
-            new("bind",  "Bind",       0.85f, 0.25f, 1.00f, 1.8f, 0.6f, -1.5f, Peril.Grab,  0.8f, 0, 0f, 1.5f, 7f),
+            // Oriid 12/03 wasp retune: mandibles, a darting dive, the venom sting (perilous: it hangs still in the air for the
+            // windup, the one moment it stops jinking) and the Bind (it seizes and stings)
+            new("mandibles", "Mandibles", 0.30f, 0.12f, 0.50f, 0.0f, 0.8f, 0.8f,  Peril.None,   0.2f, 1, 0f,   3f,   0f),
+            new("dive",      "Dive",      0.40f, 0.18f, 0.70f, 2.4f, 1.1f, 1.0f,  Peril.None,   3.0f, 0, 1.6f, 2f,   2.5f),
+            new("sting",     "Sting",     0.65f, 0.15f, 0.85f, 1.2f, 1.4f, 0.6f,  Peril.Thrust, 2.8f, 0, 1.2f, 2.2f, 3.5f),
+            new("bind",      "Bind",      0.85f, 0.25f, 1.00f, 1.8f, 0.6f, -1.5f, Peril.Grab,   0.8f, 0, 0f,   1.2f, 7f),
         },
         // v9 round 6 wildlife [DRAFT - Claude, PROTOTYPE numbers]. Small game has no kit (it only runs).
         ["wl_deer"] = new FoeMove[]

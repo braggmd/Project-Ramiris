@@ -67,6 +67,8 @@ public partial class CoreLoopTest
         if (TagOn("castanim")) await CastAnimTests();   // v9 combat round 6: cast clips through the hookup file
         if (TagOn("wild")) await WildTests();   // v9 combat round 6: wildlife tempers and fights, the Thunderhoof hunt, the Windstrider
         if (TagOn("arenafight")) await ArenaFightTests();   // v9 combat round 6: the big fights read their arena chemistry
+        if (TagOn("brute")) await BruteTests();   // Oriid 12/03: the Hulk as an armoured brute
+        if (TagOn("wasp")) await WaspTests();   // Oriid 12/03: the Binder as a wasp
         if (TagOn("facing")) await FacingTests();   // v9 movement feel: free look / follow look, soft start
         if (TagOn("labels")) await LabelTests();   // v9 playtest 12/03: status names, label pile-up, the Hulk's tell
         if (TagOn("celestial")) await CelestialTests();   // v9 combat round 5: the Celestial's puppet and its body on the land

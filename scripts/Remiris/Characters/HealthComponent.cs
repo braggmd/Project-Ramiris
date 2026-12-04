@@ -22,6 +22,8 @@ public partial class HealthComponent : Node
 
     /// <summary>Optional incoming-damage multiplier (e.g. Defensive stance).</summary>
     public Func<float> IncomingMultiplier;
+    /// <summary>Per-source multiplier (a Hulk's armoured front and soft back).</summary>
+    public Func<Node, float> SourceMultiplier;
     /// <summary>v7.5. Per-type multiplier. Missing types are 1. Zero is immune.</summary>
     public readonly System.Collections.Generic.Dictionary<DamageKind, float> Resistance = new();
     public float ResistanceOf(DamageKind kind) => Resistance.TryGetValue(kind, out var v) ? v : 1f;
@@ -63,7 +65,7 @@ public partial class HealthComponent : Node
         if (GodMode || (Invulnerable?.Invoke() ?? false)) { DamageIgnored++; return 0f; }
         float resist = ResistanceOf(kind);
         if (resist <= 0f) { DamageIgnored++; return 0f; }
-        float mult = (IncomingMultiplier?.Invoke() ?? 1f) * resist;
+        float mult = (IncomingMultiplier?.Invoke() ?? 1f) * resist * (SourceMultiplier?.Invoke(source) ?? 1f);
         float applied = Mathf.Min(Current, amount * mult);
         Current -= applied;
         TotalDamageTaken += applied;

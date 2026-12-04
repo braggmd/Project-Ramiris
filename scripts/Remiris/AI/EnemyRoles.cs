@@ -36,6 +36,16 @@ public partial class EnemyRole : Node
     EnemyAI _e;
     Node3D _wingL, _wingR;
     float _flap;
+    // the wasp (Oriid 12/03): erratic darts, a hover, venom on the sting
+    public int Jinks { get; private set; }
+    public int Envenoms { get; private set; }
+    float _jinkT, _jinkLeft, _bob;
+    Node3D _lookSeen;
+    /// <summary>m the look floats off the ground now.</summary>
+    public float HoverNow { get; private set; }
+    Vector3 _jinkDir;
+    readonly List<(Node3D n, float y)> _hoverParts = new();
+    static readonly RandomNumberGenerator Rng = new();
 
     public static EnemyRole Of(EnemyAI e) => e?.GetNodeOrNull<EnemyRole>("EnemyRole");
 
@@ -65,9 +75,19 @@ public partial class EnemyRole : Node
             _wingL = Wing(-1f, dark); _wingR = Wing(1f, dark);
         }
         else
-        {   // long arms that hang past the knee
-            foreach (float sx in new[] { -1f, 1f })
-                _e.AddChild(new MeshInstance3D { Name = sx < 0 ? "ArmL" : "ArmR", Mesh = new CapsuleMesh { Radius = 0.11f, Height = 1.5f }, MaterialOverride = dark, Position = new Vector3(0.55f * sx, 0.85f, -0.15f), Rotation = new Vector3(0.25f, 0f, 0.12f * sx) });
+        {   // Oriid 12/03: a wasp (the art thread's model replaces this look): wings, a barbed sting under the tail
+            _wingL = Wing(-1f, dark); _wingR = Wing(1f, dark);
+            _wingL.Position = new Vector3(-0.2f, 1.3f, 0.1f); _wingR.Position = new Vector3(0.2f, 1.3f, 0.1f);
+            _e.AddChild(new MeshInstance3D { Name = "Stinger", Mesh = new CylinderMesh { TopRadius = 0.09f, BottomRadius = 0.0f, Height = 0.55f }, MaterialOverride = dark, Position = new Vector3(0f, 0.45f, 0.4f), Rotation = new Vector3(-1.0f, 0f, 0f) });
+            foreach (var c in _e.GetChildren())
+                if (c is Node3D n && (n is MeshInstance3D || n.Name == "Look" || n == _wingL || n == _wingR) && !n.Name.ToString().StartsWith("FeelTell") && n.Name != "SightCone" && n.Name != "WindupTell")
+                { _hoverParts.Add((n, n.Position.Y)); if (n.Name == "Look") _lookSeen = n; }
+            _e.OnMoveHit += (foe, mv, target, hurt) =>
+            {   // the sting carries venom
+                if (mv.Id != "sting" || !hurt || target is not PlayerController p) return;
+                p.Afflictions.Envenom(); Envenoms++;
+            };
+            _jinkT = Rng.RandfRange(Constants.BinderJinkMin, Constants.BinderJinkMax);
         }
     }
 
@@ -82,13 +102,18 @@ public partial class EnemyRole : Node
     public override void _PhysicsProcess(double delta)
     {
         float d = (float)delta;
-        if (!Up) { Release(false); return; }
+        if (!Up)
+        {
+            Release(false);
+            if (_e != null && IsInstanceValid(_e)) { _e.SteerAdd = Vector3.Zero; if (_seizeT > 0f) { _seizeT = 0f; _e.BossTellLeft = 0f; _e.BossUnblockable = false; } }
+            return;
+        }
         if (Role == RoleKind.Skirler) SkirlerTick(d); else BinderTick(d);
     }
 
     void SkirlerTick(float d)
     {
-        _flap += d * (ScatterT > 0f ? 22f : 13f);
+        _flap += d * (ScatterT > 0f ? 22f : 13f);   // (a Binder beats its wings in JinkTick)
         float a = Mathf.Sin(_flap) * 0.6f;
         if (_wingL != null) { _wingL.Rotation = new Vector3(0, 0, -a); _wingR.Rotation = new Vector3(0, 0, a); }
         Flock = All.Count(o => o.Role == RoleKind.Skirler && o.Up && Flat(o._e.GlobalPosition - _e.GlobalPosition).Length() <= Constants.SkirlerFlockRadius);
@@ -105,6 +130,33 @@ public partial class EnemyRole : Node
         }
     }
 
+    /// <summary>The Binder's wasp flight: it hovers and darts sideways at random while it closes and circles; in a windup it hangs
+    /// still (the tell), and a strike or a stagger flies straight.</summary>
+    void JinkTick(float d)
+    {
+        _bob += d;
+        _flap += d * 38f;   // a wasp's wing blur
+        if (_lookSeen == null && _e.GetNodeOrNull<Node3D>("Look") is { } look) { _lookSeen = look; _hoverParts.Add((look, look.Position.Y)); }   // the art thread's model, hooked after spawn
+        float a = Mathf.Sin(_flap) * 0.5f;
+        if (_wingL != null) { _wingL.Rotation = new Vector3(0, 0, -a); _wingR.Rotation = new Vector3(0, 0, a); }
+        float lift = Constants.BinderHover + Mathf.Sin(_bob * 7.3f) * 0.12f + Mathf.Sin(_bob * 2.1f) * 0.08f;
+        HoverNow = lift;
+        foreach (var (n, y) in _hoverParts) if (IsInstanceValid(n)) n.Position = n.Position with { Y = y + lift };
+        bool free = Holding == null && _seizeT <= 0f && _e.State is AiState.Chase or AiState.Circle or AiState.Approach or AiState.Search;
+        if (!free) { _e.SteerAdd = Vector3.Zero; _jinkLeft = 0f; return; }
+        _jinkT -= d;
+        if (_jinkT <= 0f)
+        {
+            _jinkT = Rng.RandfRange(Constants.BinderJinkMin, Constants.BinderJinkMax);
+            var fwd = _e.Forward; fwd.Y = 0f;
+            var side = fwd.LengthSquared() > 0.01f ? fwd.Normalized().Cross(Vector3.Up) : Vector3.Right;
+            _jinkDir = (side * (Rng.Randf() < 0.5f ? -1f : 1f) + fwd.Normalized() * Rng.RandfRange(-0.4f, 0.6f)).Normalized();
+            _jinkLeft = 0.22f; Jinks++;
+        }
+        if (_jinkLeft > 0f) { _jinkLeft -= d; _e.SteerAdd = _jinkDir * Constants.BinderJinkSpeed; }
+        else _e.SteerAdd = Vector3.Zero;
+    }
+
     /// <summary>Who a Binder goes for: the companion if she is close, else the player.</summary>
     public Node3D Prey()
     {
@@ -113,9 +165,27 @@ public partial class EnemyRole : Node
         return _e.Target as Node3D;
     }
 
+    float _seizeT; Node3D _seizeOn;
+    public int SeizeTells { get; private set; }
+
     void BinderTick(float d)
     {
+        JinkTick(d);
         HoldCooldown -= d;
+        if (_seizeT > 0f)
+        {   // the seize tell: it hangs still with the perilous ring, then takes whoever is still in reach
+            _seizeT -= d;
+            _e.Pin(0.1f);
+            _e.BossTellLeft = Mathf.Max(0.001f, _seizeT); _e.BossTellTotal = Constants.BinderSeizeTell; _e.BossUnblockable = true;
+            if (_seizeT > 0f) return;
+            _e.BossTellLeft = 0f; _e.BossUnblockable = false;
+            var on = _seizeOn; _seizeOn = null;
+            bool stunned = _e.State is AiState.Stunned or AiState.Staggered || _e.PostureBroken;
+            if (!stunned && on != null && IsInstanceValid(on) && Flat(on.GlobalPosition - _e.GlobalPosition).Length() <= Constants.BinderReach + 0.4f
+                && !(on is PlayerController ip && ip.Invulnerable)) Seize(on);
+            else HoldCooldown = Constants.BinderHoldCooldown * 0.5f;   // dodged: it darts off and tries again soon
+            return;
+        }
         if (Holding != null)
         {
             bool gone = !IsInstanceValid(Holding) || (Holding is Companion hc && !hc.Alive) || (Holding is PlayerController hp && hp.Health.IsDead);
@@ -127,7 +197,11 @@ public partial class EnemyRole : Node
             {
                 _squeezeT = Constants.BinderSqueezeEvery;
                 if (Holding is Companion c) c.TakeHit(Constants.BinderSqueeze, Vector3.Zero, _e);
-                else if (Holding is PlayerController p) p.TakeHit(Constants.BinderSqueeze * Constants.BinderPlayerShare, Vector3.Zero, _e);
+                else if (Holding is PlayerController p)
+                {   // held, it stings: every squeeze adds venom
+                    p.TakeHit(Constants.BinderSqueeze * Constants.BinderPlayerShare, Vector3.Zero, _e);
+                    p.Afflictions.Envenom(); Envenoms++;
+                }
             }
             return;
         }
@@ -135,7 +209,8 @@ public partial class EnemyRole : Node
         var prey = Prey();
         if (prey == null || !IsInstanceValid(prey)) return;
         if (prey is PlayerController pc && (pc.CutsceneLock || pc.Health.IsDead)) return;
-        if (Flat(prey.GlobalPosition - _e.GlobalPosition).Length() <= Constants.BinderReach) Seize(prey);
+        if (Flat(prey.GlobalPosition - _e.GlobalPosition).Length() <= Constants.BinderReach)
+        { _seizeT = Constants.BinderSeizeTell; _seizeOn = prey; SeizeTells++; _e.SteerAdd = Vector3.Zero; }
     }
 
     void Seize(Node3D prey)

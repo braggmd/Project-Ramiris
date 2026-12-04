@@ -978,14 +978,14 @@ public partial class CoreLoopTest : Node
         ResetCrate(heavy, new Vector3(-8f, 0.5f, 6f));
         await Place(new Vector3(-8f, 0.05f, 7.6f), 0f, 5);
         var h0 = heavy.GlobalPosition; float pi0 = P.PushImpulseTotal;
-        Input.ActionPress(InputActions.MoveForward); await Frames(55); ReleaseAll();   // v9 feel: the soft start reaches the crate a few frames later
+        P.Movement.SoftStart = false; Input.ActionPress(InputActions.MoveForward); await Frames(40); ReleaseAll(); P.Movement.SoftStart = true;   // v9 feel: measured at the old full-accel start
         float pushNormal = Flat(heavy.GlobalPosition - h0).Length(), impNormal = P.PushImpulseTotal - pi0;
         Check(await Embody(Polarity.Gravitational), "Embodied takes Draw when Draw is selected", $"element={P.Embodied.Element}");
         P.ApplyKnockback(new Vector3(10f, 0, 0)); float kbHeavy = P.LastKnockback.Length();
         ResetCrate(heavy, new Vector3(-8f, 0.5f, 6f));
         await Place(new Vector3(-8f, 0.05f, 7.6f), 0f, 5);
         h0 = heavy.GlobalPosition; pi0 = P.PushImpulseTotal;
-        Input.ActionPress(InputActions.MoveForward); await Frames(55); ReleaseAll();   // v9 feel: the soft start reaches the crate a few frames later
+        P.Movement.SoftStart = false; Input.ActionPress(InputActions.MoveForward); await Frames(40); ReleaseAll(); P.Movement.SoftStart = true;   // v9 feel: measured at the old full-accel start
         float pushHeavy = Flat(heavy.GlobalPosition - h0).Length(), impHeavy = P.PushImpulseTotal - pi0;
         Check(Near(kbNormal, 10f, 0.01f) && Near(kbHeavy, 10f * Constants.HeavyKnockbackTaken, 0.01f), "Draw Embodied: knockback taken x0.2 (IKnockbackable hook)",
             $"10 m/s shove -> {kbNormal:0.0} normal, {kbHeavy:0.0} heavy");

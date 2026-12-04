@@ -39,6 +39,21 @@ public partial class PlayerAfflictions : Node
     public bool Chilled => ChillT > 0f;
     public bool Dazzled => DazzleT > 0f;
     public bool Wet => WetT > 0f;
+    /// <summary>Oriid 12/03 wasp: Binder venom. Each sting adds a stack (up to BinderVenomMaxStacks) and refreshes the
+    /// clock; it burns health per stack and a full load slows. Rolling does not shake it; it wears off.</summary>
+    public int VenomStacks { get; private set; }
+    public float VenomT { get; private set; }
+    public float VenomDamageDealt { get; private set; }
+    float _venomTick;
+    public void Envenom(int stacks = 1)
+    {
+        if (_p == null || _p.Health.IsDead) return;
+        VenomStacks = Mathf.Min(Constants.BinderVenomMaxStacks, VenomStacks + stacks);
+        VenomT = Constants.BinderVenomSeconds;
+        Landed++; Last = "Venom";
+        _p.Post(VenomStacks >= Constants.BinderVenomMaxStacks ? "VENOM x3: slowed" : $"VENOM x{VenomStacks}");
+        Apply();
+    }
     /// <summary>0..1 strength of the white-out right now.</summary>
     public float DazzleAlpha => Mathf.Clamp(DazzleT / Constants.FoeDazzleTime, 0f, 1f) * Constants.FoeDazzleWhiteout;
 
@@ -58,7 +73,7 @@ public partial class PlayerAfflictions : Node
         return a;
     }
 
-    public void Clear() { BurnT = ChillT = DazzleT = WetT = 0f; Apply(); }
+    public void Clear() { BurnT = ChillT = DazzleT = WetT = 0f; VenomT = 0f; VenomStacks = 0; Apply(); }
     /// <summary>Put out a burn (Aqua's water body, rain later).</summary>
     public void Douse() { BurnT = 0f; Apply(); }
 
@@ -120,7 +135,8 @@ public partial class PlayerAfflictions : Node
     void Apply()
     {
         if (_p == null) return;
-        _p.AfflictionSpeedMult = Chilled ? Constants.FoeChillSpeedMult : 1f;
+        _p.AfflictionSpeedMult = (Chilled ? Constants.FoeChillSpeedMult : 1f)
+            * (VenomStacks >= Constants.BinderVenomMaxStacks ? Constants.BinderVenomFullSlow : 1f);
         if (_white != null) _white.Color = new Color(1f, 0.98f, 0.9f, DazzleAlpha);
     }
 
@@ -137,6 +153,12 @@ public partial class PlayerAfflictions : Node
                 BurnT -= d; _burnTick += d;
                 if (_burnTick >= 0.5f) { _burnTick = 0f; BurnDamageDealt += _p.Health.Damage(Constants.FoeBurnPerSecond * 0.5f, null); }
             }
+        }
+        if (VenomT > 0f)
+        {
+            VenomT -= d; _venomTick += d;
+            if (_venomTick >= 0.5f) { _venomTick = 0f; VenomDamageDealt += _p.Health.Damage(Constants.BinderVenomPerSecond * VenomStacks * 0.5f, null); }
+            if (VenomT <= 0f) VenomStacks = 0;
         }
         if (ChillT > 0f) ChillT -= d;
         if (DazzleT > 0f) DazzleT -= d;

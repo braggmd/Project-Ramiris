@@ -49,6 +49,12 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
     public event Action<EnemyAI> OnCaught;
     /// <summary>v5.3 prologue Thrall: an attack landed on the child (Lunge, or Grab on a stunned child). The director decides the cost.</summary>
     public event Action<EnemyAI, ThrallAttack> OnAttackLanded;
+    /// <summary>A kit move connected: (foe, move, target, hurt = the target lost health, not blocked, parried or dodged).</summary>
+    public event Action<EnemyAI, FoeMove, Node3D, bool> OnMoveHit;
+    /// <summary>Added to the steering goal each physics step (a Skirler's erratic darts).</summary>
+    public Vector3 SteerAdd;
+    /// <summary>When above 0, replaces the body's acceleration (a Hulk's charge launches hard).</summary>
+    public float AccelOverride;
     /// <summary>v5.3: holding a grabbed child (the director pins it; the escape prompt runs).</summary>
     public bool Holding;
     /// <summary>v5.3: thrown off by a successful escape.</summary>
@@ -623,6 +629,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         }
         if (State is not (AiState.Stunned or AiState.Staggered) && NoiseTick(d, sf)) { UpdateLook(); return; }   // v5.5 rock noise
         if (IsHandler && State != AiState.Stunned && State != AiState.Staggered) { HandlerTick(d); UpdateLook(); return; }
+        if (BruteTick(d, sf)) { UpdateLook(); return; }   // Oriid 12/03: the Hulk as an armoured brute (EnemyAIBrute.cs)
         if (WildTick(d, sf)) { UpdateLook(); return; }   // v9 round 6: wildlife tempers (EnemyAIWild.cs)
         if (FleeTick(d, sf)) { UpdateLook(); return; }
         switch (State)
@@ -817,7 +824,10 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
             Hits++;
             float dmg = Def.AttackDamage * (CurMove?.DmgMult ?? 1f);
             var knock = to.Normalized() * Def.AttackKnockback * (CurMove?.KnockMult ?? 1f) + Vector3.Up * 1.5f;
+            var hpOf = (Target.Body as Remiris.Player.PlayerController)?.Health;
+            float hp0 = hpOf?.Current ?? 0f;
             Target.TakeHit(dmg, knock, this);
+            if (CurMove != null) OnMoveHit?.Invoke(this, CurMove, Target.Body, hpOf == null || hpOf.Current < hp0);
             if (CurMove is { Chain: > 0 } && _chainLeft == 0) Remiris.Story.CombatBarks.Foe(this, "foe_finishes_string");   // v9 combat voice: the last cut of a chain landed
         }
     }
@@ -1045,7 +1055,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         if (_drive && State != AiState.Staggered && State != AiState.Dead)
         {
             float dt = state.Step;
-            h = h.MoveToward(_desired, Def.Accel * dt);
+            h = h.MoveToward(_desired + SteerAdd, (AccelOverride > 0f ? AccelOverride : Def.Accel) * dt);
             state.LinearVelocity = new Vector3(h.X, v.Y, h.Z);
         }
         _lastSet = new Vector3(state.LinearVelocity.X, 0, state.LinearVelocity.Z);
