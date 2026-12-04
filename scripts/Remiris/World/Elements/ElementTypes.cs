@@ -1,3 +1,4 @@
+using Godot;
 using Remiris.Shared;
 
 namespace Remiris.World;
@@ -46,6 +47,34 @@ public static class Stimuli
     };
 
     /// <summary>How fast heat soaks in (1 = grass). Dry brush catches fastest, planks slowest.</summary>
+    /// <summary>The temperature a fire on this fuel settles at (0.75 = an ordinary orange flame; see <see cref="FireTint"/>).</summary>
+    public static float FuelTemp(Surface s) => s switch
+    {
+        Surface.Grass => 0.7f, Surface.Brush => 0.8f, Surface.Planks => 0.75f, Surface.Cloth => 0.7f, Surface.Sludge => 1.05f, _ => 0.75f,
+    };
+
+    /// <summary>The temperature a fire lit by heat of this strength starts at: a quick Pyre about 0.7 (orange), a charged
+    /// one about 1.2 (yellow-white), lightning about 1.55 (white going blue).</summary>
+    public static float TempFromHeat(float strength) => 0.35f + 0.55f * strength;
+
+    /// <summary>Fire colour by temperature: deep red (dying, smothered), orange (ordinary), yellow, white, blue-white.</summary>
+    public static Color FireTint(float temp)
+    {
+        if (temp < 0.75f) return new Color("#B8281A").Lerp(new Color("#FF7A22"), Mathf.Clamp((temp - 0.35f) / 0.4f, 0f, 1f));
+        if (temp < 1.05f) return new Color("#FF7A22").Lerp(new Color("#FFD24A"), (temp - 0.75f) / 0.3f);
+        if (temp < 1.35f) return new Color("#FFD24A").Lerp(new Color("#FFF4DC"), (temp - 1.05f) / 0.3f);
+        return new Color("#FFF4DC").Lerp(new Color("#A8D4FF"), Mathf.Clamp((temp - 1.35f) / 0.35f, 0f, 1f));
+    }
+
+    /// <summary>Volt arc colour by level (the shock's strength): pale blue for a quick cast, cyan-white charged,
+    /// violet at full power, white-pink for a sky strike.</summary>
+    public static Color VoltTint(float level)
+    {
+        if (level < 1f) return new Color("#4FA8FF").Lerp(new Color("#8FF4FF"), Mathf.Clamp((level - 0.5f) / 0.5f, 0f, 1f));
+        if (level < 1.5f) return new Color("#8FF4FF").Lerp(new Color("#9A5CFF"), (level - 1f) / 0.5f);
+        return new Color("#9A5CFF").Lerp(new Color("#FFB0E8"), Mathf.Clamp((level - 1.5f) / 0.7f, 0f, 1f));
+    }
+
     public static float Catch(Surface s) => s switch
     {
         Surface.Brush => 1.6f,

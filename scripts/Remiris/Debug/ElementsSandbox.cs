@@ -49,7 +49,7 @@ public partial class ElementsSandbox : Node3D
         var args = OS.GetCmdlineUserArgs();
         _shot = args.FirstOrDefault(a => a.StartsWith("--elements-shot="))?["--elements-shot=".Length..];
         if (args.FirstOrDefault(a => a.StartsWith("--elements-wait=")) is { } w) _wait = float.Parse(w["--elements-wait=".Length..], CultureInfo.InvariantCulture);
-        if (_shot == null && !args.Contains("--elements-demo2") || args.Contains("--elements-player"))
+        if (_shot == null && !args.Contains("--elements-demo2") && !args.Contains("--elements-heat") || args.Contains("--elements-player"))
         {
             Player = GD.Load<PackedScene>("res://scenes/player.tscn").Instantiate<PlayerController>();
             Player.Name = "Player";
@@ -70,7 +70,15 @@ public partial class ElementsSandbox : Node3D
             cam.GlobalPosition = new Vector3(-43f, 8.5f, 16f);
             cam.LookAt(new Vector3(-23f, 1f, 23f), Vector3.Up);
         }
+        else if (args.Contains("--elements-heat"))
+        {   // the heat and voltage clip's camera on the east field
+            var cam = new Camera3D { Name = "HeatCam", Current = true, Fov = 60f };
+            AddChild(cam);
+            cam.GlobalPosition = new Vector3(30f, 6.5f, 21f);
+            cam.LookAt(new Vector3(30f, 0.6f, 34f), Vector3.Up);
+        }
         if (args.Contains("--elements-demo")) Demo();
+        if (args.Contains("--elements-heat")) DemoHeat();
         if (args.Contains("--elements-demo2")) Demo2();
         if (args.Contains("--rain")) ElementWorld.Raining = true;
 
@@ -80,7 +88,7 @@ public partial class ElementsSandbox : Node3D
         _help.AddThemeColorOverride("font_outline_color", Colors.Black);
         _help.AddThemeConstantOverride("outline_size", 6);
         layer.AddChild(_help);
-        if (args.Contains("--elements-demo2") && args.Contains("--elements-nohelp")) _help.Visible = false;
+        if ((args.Contains("--elements-demo2") || args.Contains("--elements-heat")) && args.Contains("--elements-nohelp")) _help.Visible = false;
         AddChild(layer);
     }
 
@@ -265,6 +273,32 @@ public partial class ElementsSandbox : Node3D
         At(4.0f, () => ElementWorld.ApplyStimulusAt(new Vector3(-30f, 1f, 18f), Stimulus.Blast, 1f, 2f, src));
         At(5.5f, () => ElementWorld.ApplyStimulusAt(new Vector3(-24.2f, 1f, 18f), Stimulus.Blast, 1f, 0.8f, src));
         At(6.5f, () => ElementWorld.ApplyStimulusAt(new Vector3(-19.8f, 1f, 18f), Stimulus.Blast, 1f, 0.8f, src));
+        _demo.Sort((a, b) => a.at.CompareTo(b.at));
+    }
+
+    /// <summary>`--elements-heat` (OPTION, 12/04): fire colour by temperature and Volt arcs by level, side by side.
+    /// Back row: brush lit by a quick Pyre (orange), a charged Pyre (yellow-white) and a lightning-hot blast (white-blue).
+    /// Front row: four pools shocked at levels 0.6, 1.2, 1.6 and 2.2 (pale blue, cyan-white, violet, white-pink).</summary>
+    void DemoHeat()
+    {
+        Node src = this;
+        void At(float t, System.Action a) => _demo.Add((t, a));
+        void Tag(string text, Vector3 at) => AddChild(new Label3D { Text = text, FontSize = 64, PixelSize = 0.006f, Position = at, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, OutlineSize = 12 });
+        (float x, float s, string name)[] fires = { (36f, 0.6f, "quick Pyre"), (30f, 1.5f, "charged Pyre"), (24f, 2.2f, "lightning") };
+        foreach (var f in fires)
+        {
+            Surf(Surface.Brush, new Vector3(f.x, 0f, 38f), new Vector2(3f, 4f));
+            Tag(f.name, new Vector3(f.x, 3.2f, 38f));
+            At(0.6f, () => ElementWorld.ApplyStimulusAt(new Vector3(f.x, 0.05f, 37f), Stimulus.Heat, f.s, 0.6f, src));
+        }
+        float[] levels = { 0.6f, 1.2f, 1.6f, 2.2f };
+        for (int i = 0; i < levels.Length; i++)
+        {
+            float x = 36.5f - i * 4.3f, lv = levels[i];   // the camera looks north, so x runs right to left
+            Surf(Surface.Water, new Vector3(x, 0f, 31f), new Vector2(2.6f, 2.6f));
+            Tag($"Volt {lv:0.0}", new Vector3(x, 1.6f, 31f));
+            for (float t = 1f; t < 14f; t += 1.1f) At(t, () => ElementWorld.ApplyStimulusAt(new Vector3(x, 0.05f, 31f), Stimulus.Shock, lv, 0.6f, src));
+        }
         _demo.Sort((a, b) => a.at.CompareTo(b.at));
     }
 

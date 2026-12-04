@@ -263,6 +263,7 @@ public static class ElementWorld
                         seen.Add(o);
                         ShockBody(o, ns, source);
                         Arcs++;
+                        ArcLevel = ns;
                         Emit(new ElementEvent(ElementEventKind.Electrify, (o.Body.GlobalPosition + from.Body.GlobalPosition) * 0.5f + Vector3.Up, 1, source, o));
                         hit.Add(o);
                         next.Add((o, ns));
@@ -296,6 +297,8 @@ public static class ElementWorld
     }
     public static int Rams { get; private set; }
     public static int FireDrops { get; private set; }
+    /// <summary>The level (strength) of the shock behind the last body-to-body arc event (the arc effect's colour).</summary>
+    public static float ArcLevel { get; private set; } = 1f;
 
     /// <summary>Real-level refinement (OPTION, 12/04): a burning piece up off the ground (an awning, a loft, a nest) that
     /// burns through or falls drops its fire: dry ground under its footprint catches. Returns the cells lit.</summary>

@@ -34,7 +34,7 @@ public static class ElementTuning
     public static float EmberWind => G("ember_wind", 0.8f);         // PROTOTYPE wind (grid units) at which burning cells start throwing embers
     public static float EmberRate => G("ember_rate", 0.08f);        // PROTOTYPE embers per second per burning cell at EmberWind (scales with wind)
     public static float EmberMin => G("ember_min", 2f);             // PROTOTYPE metres an ember flies, least
-    public static float EmberMax => G("ember_max", 5f);             // PROTOTYPE ... and most (in a strong wind)
+    public static float EmberMax => G("ember_max", 6f);             // PROTOTYPE ... and most (in a strong wind)
     public static float ArcReach => G("arc_reach", 3f);             // PROTOTYPE a shock arcs to a wet or metal-clad body this close
     public static int ArcLinks => (int)G("arc_links", 5f);            // PROTOTYPE ... this many links at most
     public static float CrushDamage => G("crush_damage", 40f);      // PROTOTYPE damage a falling piece deals per unit of mass (m^3 x density)
@@ -58,4 +58,11 @@ public static class ElementTuning
     public static int DebrisCap => (int)G("debris_cap", 48f);       // PROTOTYPE live falling chunks
     public static float DebrisLife => G("debris_life", 14f);        // PROTOTYPE
     public static float StructureSpreadReach => G("struct_reach", 1.6f);   // PROTOTYPE burning structures light things this close
+
+    // ---- heat and voltage (OPTION, 12/04, Oriid: fire colour by temperature, hot fires burn more, wet halves fire damage, Volt arcs change colour by level)
+    public static float TempRelax => G("temp_relax", 0.25f);        // PROTOTYPE how fast a fire's temperature settles to its fuel's (per second)
+    public static float WindTemp => G("wind_temp", 0.12f);          // PROTOTYPE extra temperature per unit of wind (a fanned fire burns hotter)
+    public static float HotFire => G("hot_fire", 1f);               // PROTOTYPE from this temperature a fire melts snow and ice beside it and dries wet fuel fast
+    public static float FlashDry => G("flash_dry", 2f);             // PROTOTYPE heat this strong boils wet fuel dry and lights it in one go (a lightning strike); a charged Pyre only dries it
+    public static float WetFireScale => G("wet_fire_scale", 0.5f);  // PROTOTYPE fire damage on a wet or steaming target
 }

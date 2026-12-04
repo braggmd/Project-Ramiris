@@ -32,7 +32,7 @@ public partial class VfxDirector : Node3D
     readonly Dictionary<string, List<Slot>> _pools = new();
     readonly Dictionary<string, Material> _mats = new();
 
-    sealed class LightAsk { public Vector3 At; public VfxRow Row; public float Until; public int Priority; }
+    sealed class LightAsk { public Vector3 At; public VfxRow Row; public float Until; public int Priority; public Color? Tint; }
     readonly Dictionary<string, LightAsk> _fireAsks = new(), _otherAsks = new();
     readonly List<OmniLight3D> _fireLights = new(), _otherLights = new();
     float _t, _clock;
@@ -170,7 +170,7 @@ public partial class VfxDirector : Node3D
 
     /// <summary>Play a one-shot effect here (recycles the oldest of its kind past the cap). Its light, if any, asks for
     /// one of the shared lights (fire rows ask for a fire light) for its flash time.</summary>
-    public GpuParticles3D Play(string id, Vector3 at, Vector3? extents = null, int lightPriority = 1)
+    public GpuParticles3D Play(string id, Vector3 at, Vector3? extents = null, int lightPriority = 1, Color? tint = null)
     {
         var r = VfxSpec.Get(id);
         if (r == null) return null;
@@ -178,6 +178,7 @@ public partial class VfxDirector : Node3D
         s.Busy = true; s.Age = 0f; s.Capped = false;
         s.P.GlobalPosition = at;
         Shape(s.P, extents);
+        Tint(s.P, tint);
         s.P.AmountRatio = AmountRatio;
         s.P.Restart();
         s.P.Emitting = true;
@@ -185,15 +186,15 @@ public partial class VfxDirector : Node3D
         if (r.HasLight)
         {
             float secs = r.FlashSeconds > 0f ? r.FlashSeconds : Mathf.Max(0.2f, r.Life);
-            if (r.FireLight) FireLight("play:" + s.GetHashCode(), at, r, secs);
-            else EffectLight("play:" + s.GetHashCode(), at, r, lightPriority, secs);
+            if (r.FireLight) FireLight("play:" + s.GetHashCode(), at, r, secs, tint);
+            else EffectLight("play:" + s.GetHashCode(), at, r, lightPriority, secs, tint);
         }
         return s.P;
     }
 
     /// <summary>A running effect on these spots (nearest the camera first, up to the cap; the rest get none). Call it
     /// whenever the sources change; spots that drop out stop emitting. Returns how many got an emitter.</summary>
-    public int Hold(string id, IReadOnlyList<Vector3> spots, IReadOnlyList<Vector3> extents = null)
+    public int Hold(string id, IReadOnlyList<Vector3> spots, IReadOnlyList<Vector3> extents = null, IReadOnlyList<Color> tints = null)
     {
         var r = VfxSpec.Get(id);
         if (r == null) return 0;
@@ -206,7 +207,7 @@ public partial class VfxDirector : Node3D
         foreach (var i in order)
         {
             var near = pool.Where(s => s.Busy && !used.Contains(s) && s.P.GlobalPosition.DistanceTo(spots[i]) < 1.5f).FirstOrDefault();
-            if (near != null) { used.Add(near); near.P.GlobalPosition = spots[i]; Shape(near.P, extents?[i]); continue; }
+            if (near != null) { used.Add(near); near.P.GlobalPosition = spots[i]; Shape(near.P, extents?[i]); Tint(near.P, tints?[i]); continue; }
             left.Add(i);
         }
         foreach (var s in pool.Where(s => s.Busy && !used.Contains(s)).ToList()) { s.Busy = false; s.P.Emitting = false; }
@@ -217,10 +218,17 @@ public partial class VfxDirector : Node3D
             s.Busy = true; s.Age = 0f; s.Capped = false; used.Add(s);
             s.P.GlobalPosition = spots[i];
             Shape(s.P, extents?[i]);
+            Tint(s.P, tints?[i]);
             s.P.AmountRatio = AmountRatio;
             s.P.Emitting = true;
         }
         return used.Count;
+    }
+
+    /// <summary>Heat and voltage (OPTION, 12/04): tint an emitter (fire by temperature, arcs by level); null = as authored.</summary>
+    static void Tint(GpuParticles3D p, Color? tint)
+    {
+        if (p.ProcessMaterial is ParticleProcessMaterial pm) pm.Color = tint ?? Colors.White;
     }
 
     public int Active(string id) => _pools.TryGetValue(id, out var l) ? l.Count(s => s.Busy && s.P.Emitting) : 0;
@@ -260,17 +268,17 @@ public partial class VfxDirector : Node3D
 
     // ------------------------------------------------------------------ lights
     /// <summary>Ask for a fire light at this spot for a while (keyed, so asking again moves it). The 6 nearest asks get one.</summary>
-    public void FireLight(string key, Vector3 at, VfxRow row, float seconds = 0.3f)
+    public void FireLight(string key, Vector3 at, VfxRow row, float seconds = 0.3f, Color? tint = null)
     {
-        _fireAsks[key] = new LightAsk { At = at, Row = row, Until = _clock + seconds };
+        _fireAsks[key] = new LightAsk { At = at, Row = row, Until = _clock + seconds, Tint = tint };
         _asked++;
     }
 
     /// <summary>Ask for one of the 2 shared effect lights (Volt strobes, flashes, Dawnlight, hand lights): higher priority
     /// first (the player's hands 3, a flash 2, the rest 1), then the nearest.</summary>
-    public void EffectLight(string key, Vector3 at, VfxRow row, int priority, float seconds = 0.3f)
+    public void EffectLight(string key, Vector3 at, VfxRow row, int priority, float seconds = 0.3f, Color? tint = null)
     {
-        _otherAsks[key] = new LightAsk { At = at, Row = row, Until = _clock + seconds, Priority = priority };
+        _otherAsks[key] = new LightAsk { At = at, Row = row, Until = _clock + seconds, Priority = priority, Tint = tint };
     }
 
     public override void _Process(double delta) => Tick((float)delta);
@@ -324,7 +332,7 @@ public partial class VfxDirector : Node3D
             var a = pick[i]; var r = a.Row;
             l.Visible = true;
             l.GlobalPosition = a.At + Vector3.Up * (fire ? 1.0f : 0.5f);
-            l.LightColor = r.LightColor;
+            l.LightColor = a.Tint ?? r.LightColor;   // heat and voltage: a fire's light takes its temperature's colour, an arc's its level's
             l.OmniRange = r.LightRange;
             float energy = r.LightEnergy;
             if (r.Flicker == "fire") energy *= 0.85f + 0.15f * Mathf.Sin(_t * 11f + i * 1.7f) * Mathf.Sin(_t * 7.3f + i);
@@ -344,7 +352,7 @@ public partial class VfxDirector : Node3D
             // fire refinement: a wind-blown ember lands; a body steams dry beside a fire
             case Remiris.World.ElementEventKind.Ember: Play("fx_embers", e.At); break;
             // structure and lightning refinement: a body-to-body arc, a falling piece landing (dust and stone)
-            case Remiris.World.ElementEventKind.Electrify when e.Subject is Remiris.World.StatusHost: Play("fx_volt_arc", e.At); break;
+            case Remiris.World.ElementEventKind.Electrify when e.Subject is Remiris.World.StatusHost: Play("fx_volt_arc", e.At, null, 1, Remiris.World.Stimuli.VoltTint(Remiris.World.ElementWorld.ArcLevel)); break;
             case Remiris.World.ElementEventKind.Crush: Play("ds_stone_break", e.At); break;
             case Remiris.World.ElementEventKind.Steam when e.Subject is Remiris.World.StatusHost: Play("fx_steam", e.At + Vector3.Up * 0.8f); break;
             case Remiris.World.ElementEventKind.Detonate:

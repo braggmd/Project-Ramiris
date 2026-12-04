@@ -30,11 +30,16 @@ public partial class CoreLoopTest
                 ElementWorld.Grid.Paint(o, new Vector2(30f, 10f), Surface.Grass, true);
                 ElementWorld.Grid.Paint(o, new Vector2(3f, 10f), Surface.Stone, true);
                 ElementWorld.ApplyStimulusAt(o + new Vector3(-10f, 0.05f, 0f), Stimulus.Heat, 1.5f, 1.5f);
-                for (int i = 0; i < 900; i++) ElementWorld.Step(0.1f);
-                int n = 0;
-                for (int x = 3; x <= 14; x++) for (int z = -4; z <= 4; z++)
-                    if (ElementWorld.CellAt(o + new Vector3(x, 0.05f, z)) is { Burning: true } or { Now: Surface.Ash }) n++;
-                return n;
+                // count every cell beyond the road that ever caught (a fast fire's ash can regrow before the end)
+                var caught = new System.Collections.Generic.HashSet<ElementCell>();
+                for (int i = 0; i < 900; i++)
+                {
+                    ElementWorld.Step(0.1f);
+                    if (i % 5 != 0) continue;
+                    for (int x = 3; x <= 14; x++) for (int z = -4; z <= 4; z++)
+                        if (ElementWorld.CellAt(o + new Vector3(x, 0.05f, z)) is { } c && (c.Burning || c.Now == Surface.Ash)) caught.Add(c);
+                }
+                return caught.Count;
             }
             var o = new Vector3(-30000f, 0f, 30000f);
             int e0 = ElementWorld.Grid.Embered;

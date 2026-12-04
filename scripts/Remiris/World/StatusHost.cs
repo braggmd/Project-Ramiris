@@ -271,12 +271,16 @@ public partial class StatusHost : Node
         BurnPerStack = Mathf.Max(0f, direct) * share / Mathf.Max(0.25f, LiveTuning.BurnDuration);
     }
 
+    /// <summary>Heat and wet (OPTION, 12/04, Oriid): fire hurts a wet or steaming body less (ElementTuning.WetFireScale),
+    /// since the heat goes into drying it first. Combat multiplies a direct Pyre hit by this too.</summary>
+    public float FireDamageScale => Has(StatusIds.Wet) || Has(StatusIds.Steam) ? Remiris.World.ElementTuning.WetFireScale : 1f;
+
     void BurnTick()
     {
         BurnTicks++;
         if (IsAlly) return;
         float dps = BurnPerStack > 0.01f ? BurnPerStack : LiveTuning.BurnDamagePerSecond;
-        HealthComponent.FindOn(Body)?.Damage(dps * Mathf.Max(1, Stacks(StatusIds.Burn)) * LiveTuning.StatusTickInterval, Body);
+        HealthComponent.FindOn(Body)?.Damage(dps * Mathf.Max(1, Stacks(StatusIds.Burn)) * LiveTuning.StatusTickInterval * FireDamageScale, Body);
         var pos = Body.GlobalPosition;
         foreach (var other in All.ToList())
         {
@@ -291,7 +295,7 @@ public partial class StatusHost : Node
         ScorchTicks++;
         if (IsAlly || Profile.Flammable) return;
         float dps = LiveTuning.BurnDamagePerSecond * LiveTuning.ScorchRatio;
-        HealthComponent.FindOn(Body)?.Damage(dps * Mathf.Max(1, Stacks(StatusIds.Scorch)) * LiveTuning.StatusTickInterval, Body);
+        HealthComponent.FindOn(Body)?.Damage(dps * Mathf.Max(1, Stacks(StatusIds.Scorch)) * LiveTuning.StatusTickInterval * FireDamageScale, Body);
     }
 
     /// <summary>v5 Ice: frost damage over time on organics while chilled / frozen (PROTOTYPE numbers).</summary>

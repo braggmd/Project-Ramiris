@@ -17,6 +17,9 @@ public sealed class ElementCell
     public float Heat;                // 0..1, ignites at 1
     public bool Burning;
     public float Wet, Charge, Steam, IceLeft, Regrow;
+    /// <summary>Heat and voltage (OPTION, 12/04): how hot the fire here burns (0.75 ordinary; colour by <see cref="Stimuli.FireTint"/>),
+    /// and the level of the last shock through it (arc colour by <see cref="Stimuli.VoltTint"/>).</summary>
+    public float Temp, Volt;
     /// <summary>Grid time this cell went to sleep (only its regrow or thaw timer was left, or rain keeps it wet); -1 awake.</summary>
     internal double SleptAt = -1;
     public Vector2 Push; public float PushT;   // a Force that fans this cell's fire one way
@@ -296,6 +299,8 @@ public sealed class ElementGrid
         if (BurningCount >= ElementTuning.MaxBurning) return false;   // a fire can only get so big (budget and a natural stop in open fields)
         c.Burning = true;
         c.Heat = 1f;
+        float fuelT = Stimuli.FuelTemp(c.Now);
+        c.Temp = from != null ? Mathf.Lerp(from.Temp, fuelT, 0.35f) : Mathf.Max(fuelT, _igniteTemp);
         c.Origin = from != null ? from.Origin : new Vector2(c.Center.X, c.Center.Z);
         c.By = src ?? from?.By;
         if (c.Fuel <= 0f) c.Fuel = Stimuli.Fuel(c.Now);
@@ -388,10 +393,13 @@ public sealed class ElementGrid
                     if (c.Steam > 0f) c.Steam += 2f;
                     if (Stimuli.Flammable(c.Now) && !c.Burning)
                     {
-                        if (c.Wet > 0f) { c.Wet = Mathf.Max(0f, c.Wet - 12f * strength); c.Steam = Mathf.Max(c.Steam, 2f); Wake(c); changed++; continue; }
+                        // wet fuel has to dry first; heat this strong (a charged Pyre, lightning) boils it dry and goes on to light it
+                        if (c.Wet > 0f) { c.Wet = strength >= ElementTuning.FlashDry ? 0f : Mathf.Max(0f, c.Wet - 12f * strength); c.Steam = Mathf.Max(c.Steam, 2f); Wake(c); changed++; if (strength < ElementTuning.FlashDry) continue; }
                         c.Heat += strength * 2f * Stimuli.Catch(c.Now);
                         Wake(c);
+                        _igniteTemp = Stimuli.TempFromHeat(strength);
                         if (c.Heat >= 1f && Ignite(c, src)) changed++;
+                        _igniteTemp = 0f;
                     }
                     else if (!c.Burning) { c.Heat = Mathf.Min(1f, c.Heat + strength * 0.5f); Wake(c); }
                 }
@@ -513,6 +521,7 @@ public sealed class ElementGrid
         {
             var c = q.Dequeue();
             c.Charge = ElementTuning.ChargeSeconds * Mathf.Max(0.6f, strength);
+            c.Volt = strength;
             Wake(c);
             foreach (var (n, _, _, _) in Around(c, false))
             {
@@ -585,6 +594,12 @@ public sealed class ElementGrid
     {
         bool rain = RainOn(c);
         c.Fuel -= h * (rain ? 1f / Mathf.Max(0.05f, ElementTuning.RainDouse) : 1f);
+        // its temperature settles to the fuel's, hotter in a wind, cooler in rain or as the fuel runs out (it sinks to red)
+        float left = c.Fuel / Mathf.Max(0.1f, Stimuli.Fuel(c.Base));
+        float target = Stimuli.FuelTemp(c.Base) + (c.Outdoors ? Wind.Length() * ElementTuning.WindTemp : 0f) - (rain ? 0.25f : 0f);
+        if (left < 0.3f) target *= Mathf.Lerp(0.55f, 1f, left / 0.3f);
+        c.Temp = Mathf.MoveToward(c.Temp, target, ElementTuning.TempRelax * h);
+        float hot = Mathf.Max(1f, c.Temp / 0.75f);
         for (int i = 0; i < 8; i++)   // the eight neighbours, without an iterator (CPU pass: this is the hottest loop)
         {
             int dx = Dx8[i], dz = Dz8[i];
@@ -593,7 +608,8 @@ public sealed class ElementGrid
             if (n == null) continue;
             if (TimeStopped && _held.Contains(n)) continue;
             Touch(n);
-            if (n.Now == Surface.Ice) { n.IceLeft -= h * 3f; Wake(n); continue; }   // fire melts ice beside it
+            if (n.Now == Surface.Ice) { n.IceLeft -= h * 3f * hot * hot; Wake(n); continue; }   // fire melts ice beside it, a hot one fast
+            if (n.Now == Surface.Snow && c.Temp >= ElementTuning.HotFire) { n.Now = Surface.Mud; n.Regrow = ElementTuning.RegrowSeconds; Wake(n); Dirty = true; continue; }   // and a hot one melts snow
             if (!Stimuli.Flammable(n.Now) || n.Burning) continue;
             float share = diag ? ElementTuning.DiagonalShare : 1f;
             // fire refinement (OPTION, 12/04): flames lean into the slope above them, so fire runs uphill and creeps down
@@ -614,9 +630,9 @@ public sealed class ElementGrid
                 }
                 share *= CatchScale * (Cold(n) ? 0.6f : 1f);
             }
-            if (n.Wet > 0f) { n.Wet = Mathf.Max(0f, n.Wet - ElementTuning.DryPerSecNearFire * share * h); Wake(n); continue; }
+            if (n.Wet > 0f) { n.Wet = Mathf.Max(0f, n.Wet - ElementTuning.DryPerSecNearFire * share * hot * hot * h); Wake(n); continue; }
             if (RainOn(n)) continue;
-            n.Heat += ElementTuning.SpreadHeat * Stimuli.Catch(n.Now) * share * h;
+            n.Heat += ElementTuning.SpreadHeat * Stimuli.Catch(n.Now) * share * hot * h;   // a hotter fire takes slow fuel (planks, sludge) faster
             Wake(n);
             if (n.Heat >= 1f) Ignite(n, null, c);
         }
@@ -631,6 +647,7 @@ public sealed class ElementGrid
         }
     }
 
+    float _igniteTemp;   // the temperature the next Ignite starts at (set by a heat stimulus)
     System.Random _emberRng = new(9173);   // reseeded on Clear, so a fire plays the same after a reset
 
     /// <summary>Fire refinement (OPTION, 12/04): in a real wind a burning cell now and then throws an ember downwind, 2 to 5 m
@@ -646,6 +663,7 @@ public sealed class ElementGrid
         float ang = ((float)_emberRng.NextDouble() - 0.5f) * 0.7f;   // +-20 degrees
         var dir = down.Rotated(ang);
         float reach = ElementTuning.EmberMin + (float)_emberRng.NextDouble() * (ElementTuning.EmberMax - ElementTuning.EmberMin) * Mathf.Min(1f, ws / 1.5f);
+        reach *= Mathf.Clamp(c.Temp / 0.85f, 1f, 1.5f);   // a hotter fire throws its embers farther
         var n = Near(c, Mathf.RoundToInt(dir.X * reach), Mathf.RoundToInt(dir.Y * reach));
         if (n == null || n.Burning || !Stimuli.Flammable(n.Now) || n.IsWet || RainOn(n) || !n.Outdoors) return;
         if (Ignite(n, null, c)) { Embered++; Emit(ElementEventKind.Ember, n); }

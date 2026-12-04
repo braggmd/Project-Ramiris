@@ -194,6 +194,7 @@ public partial class ElementView : Node3D
         var sparks = new List<(Transform3D, Color)>();
         var wet = new List<(Transform3D, Color)>();
         var fires = new List<(Vector3 at, int cells, bool sludge, ElementCell key)>();
+        _fireTemp.Clear(); _liveVolt.Clear();
         var steamAt = new List<Vector3>();
         var liveWater = new List<Vector3>();
         var liveMetal = new List<Vector3>();
@@ -204,6 +205,7 @@ public partial class ElementView : Node3D
             if (c.Burning)
             {
                 var (f, hot, tip) = FlameShape(c.Fuel / Mathf.Max(0.1f, Stimuli.Fuel(c.Base)));
+                (hot, tip) = HeatShade(hot, tip, c.Temp);
                 for (int k = 0; k < 2; k++)
                 {
                     float wob = 0.8f + 0.35f * Mathf.Sin(_t * 9f + seed * 0.37f + k * 2.1f);
@@ -213,8 +215,8 @@ public partial class ElementView : Node3D
                 }
                 // one fire per 4 m: the first burning cell starts it, the rest add to its size
                 int fi = fires.FindIndex(o => o.at.DistanceTo(p) <= 4f);
-                if (fi < 0) fires.Add((p, 1, c.Base == Surface.Sludge, c));
-                else fires[fi] = (fires[fi].at, fires[fi].cells + 1, fires[fi].sludge, fires[fi].key);
+                if (fi < 0) { fires.Add((p, 1, c.Base == Surface.Sludge, c)); _fireTemp[c] = c.Temp; }
+                else { fires[fi] = (fires[fi].at, fires[fi].cells + 1, fires[fi].sludge, fires[fi].key); _fireTemp[fires[fi].key] = Mathf.Max(_fireTemp[fires[fi].key], c.Temp); }
             }
             if (c.Steam > 0f)
             {
@@ -226,12 +228,12 @@ public partial class ElementView : Node3D
             if (c.Charge > 0f && ((int)(_t * 20f) + seed) % 3 != 0)
             {
                 float rot = ((seed + (int)(_t * 30f)) % 628) / 100f;
-                sparks.Add((At(p + new Vector3(((seed >> 5) & 7) / 10f - 0.35f, 0.08f, ((seed >> 9) & 7) / 10f - 0.35f), 1f, rot), new Color(0.65f, 0.95f, 1f)));
+                sparks.Add((At(p + new Vector3(((seed >> 5) & 7) / 10f - 0.35f, 0.08f, ((seed >> 9) & 7) / 10f - 0.35f), 1f, rot), Stimuli.VoltTint(c.Volt)));
             }
             if (c.Charge > 0f)
             {
                 var list = c.Now == Surface.Metal ? liveMetal : liveWater;
-                if (list.All(o => o.DistanceTo(p) > 3f)) list.Add(p);
+                if (list.All(o => o.DistanceTo(p) > 3f)) { list.Add(p); _liveVolt[p] = c.Volt; }
             }
             if (c.Wet > 0f && c.Now != Surface.Water && c.Now != Surface.Ice)
                 wet.Add((At(p + Vector3.Up * 0.025f), new Color(0.05f, 0.1f, 0.18f, 0.45f)));
@@ -269,40 +271,67 @@ public partial class ElementView : Node3D
         if (fx == null) return;
         var small = new List<Vector3>(); var medium = new List<Vector3>(); var sludge = new List<Vector3>(); var smoke = new List<Vector3>();
         var bAt = new List<Vector3>(); var bExt = new List<Vector3>();
+        var smallT = new List<Color>(); var mediumT = new List<Color>(); var sludgeT = new List<Color>(); var bT = new List<Color>();
         foreach (var f in fires)
         {
             string id = FireTier(f.cells, f.sludge);
+            var tint = HeatTint(_fireTemp.TryGetValue(f.key, out var ft) ? ft : 0.75f);
             if (id == "fx_fire_l")
             {   // a blaze: the big fire spread over the cluster, and a second, higher puff of smoke
                 float r = Mathf.Clamp(Mathf.Sqrt(f.cells) * 0.5f, 1.5f, 4f);
-                bAt.Add(f.at + Vector3.Up * 0.6f); bExt.Add(new Vector3(r, 1.2f, r));
+                bAt.Add(f.at + Vector3.Up * 0.6f); bExt.Add(new Vector3(r, 1.2f, r)); bT.Add(tint);
                 smoke.Add(f.at + Vector3.Up * 4f);
             }
-            else (f.sludge ? sludge : f.cells >= 6 ? medium : small).Add(f.at);
+            else { (f.sludge ? sludge : f.cells >= 6 ? medium : small).Add(f.at); (f.sludge ? sludgeT : f.cells >= 6 ? mediumT : smallT).Add(tint); }
             if (f.sludge || f.cells >= 6) smoke.Add(f.at + Vector3.Up * 1.5f);
-            fx.FireLight($"g{f.key.X},{f.key.Z},{f.key.Level}", f.at, Remiris.Vfx.VfxSpec.Get(id), 0.35f);
+            fx.FireLight($"g{f.key.X},{f.key.Z},{f.key.Level}", f.at, Remiris.Vfx.VfxSpec.Get(id), 0.35f, LightTint(_fireTemp.TryGetValue(f.key, out var lt) ? lt : 0.75f));
         }
         // burning structures: one building fire each, growing over the piece as it burns, and one light per building
         foreach (var b in Breakable.All)
         {
             if (!b.Burning || b.Broken || !IsInstanceValid(b) || !b.IsInsideTree()) continue;
             var box = b.Bounds();
-            bAt.Add(box.GetCenter()); bExt.Add(box.Size * Mathf.Lerp(0.25f, 0.5f, b.BurnProgress));
+            bAt.Add(box.GetCenter()); bExt.Add(box.Size * Mathf.Lerp(0.25f, 0.5f, b.BurnProgress)); bT.Add(HeatTint(b.Temp));
             smoke.Add(box.GetCenter() + Vector3.Up * (box.Size.Y * 0.5f + 1f));
-            fx.FireLight("b" + b.GetInstanceId(), box.GetCenter(), Remiris.Vfx.VfxSpec.Get("fx_fire_l"), 0.35f);
+            fx.FireLight("b" + b.GetInstanceId(), box.GetCenter(), Remiris.Vfx.VfxSpec.Get("fx_fire_l"), 0.35f, LightTint(b.Temp));
         }
-        fx.Hold("fx_fire_s", small);
-        fx.Hold("fx_fire_m", medium);
-        fx.Hold("fx_sludge_burn", sludge);
-        fx.Hold("fx_fire_l", bAt, bExt);
+        fx.Hold("fx_fire_s", small, null, smallT);
+        fx.Hold("fx_fire_m", medium, null, mediumT);
+        fx.Hold("fx_sludge_burn", sludge, null, sludgeT);
+        fx.Hold("fx_fire_l", bAt, bExt, bT);
         fx.Hold("fx_embers", medium.Concat(bAt).ToList());
         fx.Hold("fx_smoke_fire", smoke);
         fx.Hold("fx_steam", steamAt);
-        fx.Hold("fx_live_water", liveWater);
-        fx.Hold("fx_volt_arc", liveMetal);
+        fx.Hold("fx_live_water", liveWater, null, liveWater.Select(p => Stimuli.VoltTint(_liveVolt.GetValueOrDefault(p, 1f))).ToList());
+        fx.Hold("fx_volt_arc", liveMetal, null, liveMetal.Select(p => Stimuli.VoltTint(_liveVolt.GetValueOrDefault(p, 1f))).ToList());
         var strobe = Remiris.Vfx.VfxSpec.Get("fx_live_water");
-        for (int i = 0; i < liveWater.Count; i++) fx.EffectLight($"lw{i}", liveWater[i], strobe, 1, 0.35f);
+        for (int i = 0; i < liveWater.Count; i++) fx.EffectLight($"lw{i}", liveWater[i], strobe, 1, 0.35f, Stimuli.VoltTint(_liveVolt.GetValueOrDefault(liveWater[i], 1f)));
     }
+
+    // ------------------------------------------------------------------ heat and voltage colours (OPTION, 12/04)
+    readonly Dictionary<ElementCell, float> _fireTemp = new();
+    readonly Dictionary<Vector3, float> _liveVolt = new();
+
+    /// <summary>A flame's body and tip shaded by its temperature: an ordinary fire (0.75) keeps its authored colours,
+    /// cooler goes red, hotter goes yellow, white, then blue-white at the core. A dying flame (already red) stays red.</summary>
+    public static (Color body, Color tip) HeatShade(Color body, Color tip, float temp)
+    {
+        float w = Mathf.Clamp(Mathf.Abs(temp - 0.75f) / 0.35f, 0f, 1f);
+        var t = Stimuli.FireTint(temp);
+        return (body.Lerp(t with { A = body.A }, w), tip.Lerp(t.Lerp(Colors.White, temp > 1.1f ? 0.4f : 0f) with { A = tip.A }, w * 0.8f));
+    }
+
+    /// <summary>The particle tint for a fire this hot (white = the authored orange).</summary>
+    public static Color HeatTint(float temp)
+    {
+        float w = Mathf.Clamp(Mathf.Abs(temp - 0.75f) / 0.35f, 0f, 1f);
+        var t = Stimuli.FireTint(temp) / Stimuli.FireTint(0.75f);   // relative to the authored orange
+        return Colors.White.Lerp(new Color(Mathf.Min(t.R, 2f), Mathf.Min(t.G, 2f), Mathf.Min(t.B, 3f)), w);
+    }
+
+    /// <summary>A fire light's colour by temperature (null for an ordinary fire: the spec's own colour).</summary>
+    public static Color? LightTint(float temp) => Mathf.Abs(temp - 0.75f) < 0.08f ? null : Stimuli.FireTint(temp);
+
 
     // ------------------------------------------------------------------ one-shot effects
     public void Flash(Vector3 at, float radius)

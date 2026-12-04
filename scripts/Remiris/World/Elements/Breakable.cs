@@ -38,6 +38,9 @@ public partial class Breakable : Node
     public float Overcharge { get; private set; }
     public float Glow { get; private set; }
     public bool Hot => Mat == StructMat.Metal && Heat > 0.5f;
+    /// <summary>How hot its fire burns (OPTION, 12/04): set by the heat that lit it, then settles to the material's (0.75 = orange).</summary>
+    public float Temp { get; private set; }
+    float _heatIn;
     /// <summary>Damage stage for the art kit's pre-broken meshes (Combat_art_kit_v1: Rebuilt s0-s3): 0 whole, 3 about to go.</summary>
     public int Stage => Broken ? 3 : MaxHp <= 0f || float.IsInfinity(MaxHp) ? 0 : Hp > MaxHp * 0.75f ? 0 : Hp > MaxHp * 0.5f ? 1 : Hp > MaxHp * 0.25f ? 2 : 3;
     public event Action<Breakable> Broke;
@@ -138,9 +141,12 @@ public partial class Breakable : Node
                 switch (s)
                 {
                     case Stimulus.Heat:
-                        if (Wet > 0f) { Wet = Mathf.Max(0f, Wet - 12f * strength); break; }
+                        // wet wood has to dry first; heat this strong (a charged Pyre, lightning) boils it dry and lights it
+                        if (Wet > 0f) { Wet = strength >= ElementTuning.FlashDry ? 0f : Mathf.Max(0f, Wet - 12f * strength); if (strength < ElementTuning.FlashDry) break; }
                         Heat += strength * 2f * CatchOf(Mat);
+                        _heatIn = strength;
                         if (Heat >= 1f) Ignite(source);
+                        _heatIn = 0f;
                         break;
                     case Stimulus.Shock when strength >= ElementTuning.ShockIgnite && Wet <= 0f: Ignite(source); break;
                     case Stimulus.Cold when Burning && strength >= 0.5f: Extinguish(); break;
@@ -252,6 +258,7 @@ public partial class Breakable : Node
         if (Broken || Burning || !Flammable(Mat) || Wet > 0f) return;
         if (ElementWorld.Raining && Outdoors && Mat != StructMat.Timber) return;
         Burning = true; Heat = 1f; _burnT = 0f;
+        Temp = Mathf.Max(Mat == StructMat.Cloth ? 0.7f : 0.75f, _heatIn > 0f ? Stimuli.TempFromHeat(_heatIn) : 0f);
         if (source != null) _lastSource = source;
         ElementWorld.Emit(new ElementEvent(ElementEventKind.StructureIgnite, Center, 1, source, this));
         Refresh();
@@ -307,7 +314,8 @@ public partial class Breakable : Node
             _burnT += dt;
             if (Wet > 0f) { Extinguish(); return; }
             if (Mat == StructMat.Rope) { if (_burnT >= ElementTuning.RopeBurnSeconds) Damage(Hp + 1f, _lastSource); }
-            else Damage(ElementTuning.TimberBurnDps * (Mat == StructMat.Cloth ? 2.5f : 1f) * dt, _lastSource);
+            else Damage(ElementTuning.TimberBurnDps * (Mat == StructMat.Cloth ? 2.5f : 1f) * Mathf.Max(1f, Temp / 0.75f) * dt, _lastSource);   // a hotter fire eats it faster
+            Temp = Mathf.MoveToward(Temp, (Mat == StructMat.Cloth ? 0.7f : 0.75f) + (Outdoors ? ElementWorld.Grid.Wind.Length() * ElementTuning.WindTemp : 0f), ElementTuning.TempRelax * dt);
             // a burning structure lights the ground under and beside it, and anything flammable leaning on it
             if (grid != null)
                 foreach (var c in grid.In(foot, Mathf.Max(b.Size.X, b.Size.Z) * 0.5f + 0.6f))
