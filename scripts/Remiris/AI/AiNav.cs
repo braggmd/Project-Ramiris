@@ -61,7 +61,9 @@ public static class AiNav
     // ------------------------------------------------------------------ meshes round fights in real levels
     public static float FightHalf = 40f;
     public static int Bakes { get; private set; }
-    sealed class LevelNav { public NavigationMeshSourceGeometryData3D Src; public readonly List<Aabb> Done = new(); public int Pending; }
+    public static int MaxSquares = 24;   // per level: the oldest square's mesh is dropped past this (memory)
+    sealed class Square { public Aabb Box; public NavigationRegion3D Region; public bool Dropped; }
+    sealed class LevelNav { public NavigationMeshSourceGeometryData3D Src; public readonly List<Square> Done = new(); public int Pending; }
     static readonly Dictionary<ulong, LevelNav> _levels = new();
 
     /// <summary>Make sure a mesh covers the ground round a fight starting here (EncounterStage, cult camps). Finds the
@@ -81,16 +83,23 @@ public static class AiNav
             _levels[id] = ln;
         }
         var local = level.ToLocal(centre);
-        foreach (var a in ln.Done) if (a.Grow(-half * 0.5f).HasPoint(local with { Y = a.GetCenter().Y })) return true;   // already covered
+        foreach (var q in ln.Done) if (q.Box.Grow(-half * 0.5f).HasPoint(local with { Y = q.Box.GetCenter().Y })) return true;   // already covered
         var box = new Aabb(local - new Vector3(half, 20f, half), new Vector3(half * 2f, 40f, half * 2f));
-        ln.Done.Add(box); ln.Pending++;
+        var sq = new Square { Box = box };
+        ln.Done.Add(sq); ln.Pending++;
+        if (ln.Done.Count > MaxSquares)
+        {
+            var old = ln.Done[0]; ln.Done.RemoveAt(0); old.Dropped = true;
+            if (old.Region != null && GodotObject.IsInstanceValid(old.Region)) old.Region.QueueFree();
+        }
         var mesh = NewMesh(); mesh.FilterBakingAabb = box;
         ulong lvId = level.GetInstanceId();
         NavigationServer3D.BakeFromSourceGeometryDataAsync(mesh, ln.Src, Callable.From(() =>
         {
             ln.Pending--;
-            if (GodotObject.InstanceFromId(lvId) is not Node3D lv || !GodotObject.IsInstanceValid(lv)) return;
-            lv.CallDeferred(Node.MethodName.AddChild, new NavigationRegion3D { Name = "AiNavFight", NavigationMesh = mesh });
+            if (sq.Dropped || GodotObject.InstanceFromId(lvId) is not Node3D lv || !GodotObject.IsInstanceValid(lv)) return;
+            sq.Region = new NavigationRegion3D { Name = "AiNavFight", NavigationMesh = mesh };
+            lv.CallDeferred(Node.MethodName.AddChild, sq.Region);
             Bakes++;
         }));
         return true;
