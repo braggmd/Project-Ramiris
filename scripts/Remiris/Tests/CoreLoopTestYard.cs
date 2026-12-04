@@ -96,6 +96,7 @@ public partial class CoreLoopTest
 
         // ---- skipped yard: the prompt cards teach in the first fight instead
         StoryFlags.ClearPrefix("prompt.");
+        foreach (var cardId in CombatPrompts.Text.Keys.Except(new[] { "tp_string", "tp_parry", "tp_break", "tp_finish" })) StoryFlags.Set("prompt." + cardId);   // only the cards under test may show (onboarding v2 adds cards a live foe also fires)
         await Place(spot + new Vector3(0f, 0.05f, 20f), 0f, 5);
         var foe = EnemyAI.Spawn(_main, "cultist", P.GlobalPosition + new Vector3(0f, 0.05f, -1.6f), 0f);
         await Frames(3);

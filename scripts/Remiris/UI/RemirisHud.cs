@@ -465,7 +465,7 @@ public partial class RemirisHud : CanvasLayer
                 _pairStyles[i].BgColor = new Color(gc * 0.35f, 0.75f);
                 _pairTitles[i].Text = $"{(def ? "BLOCK" : "GRIP")}{(_p.InCombat ? "  ·  IN COMBAT" : "")}";
                 if (_pairStrips[i] != null && _pairStrips[i].GetChildCount() == 2) { ((ColorRect)_pairStrips[i].GetChild(0)).Color = gc; ((ColorRect)_pairStrips[i].GetChild(1)).Color = gc; }
-                _pairLabels[i].Text = $"{cb.GripLabel}{(def ? "  ·  GUARD UP" : "")}\n{(DebugSettings.DebugHud ? (def ? "dmg taken x" + Constants.DefenseBlockMult.ToString("0.00") : "hold block") + "  ·  " : "")}{CastMap.Summary(c.SelectedFor(Hand.Left), c.SelectedFor(Hand.Right))}";
+                _pairLabels[i].Text = $"{cb.GripLabel}{(def ? "  ·  GUARD UP" : "")}\n{(def ? (DebugSettings.DebugHud ? "dmg taken x" + Constants.DefenseBlockMult.ToString("0.00") + "  ·  " : "") : "hold " + Remiris.Story.CombatPrompts.ChipText(Remiris.Platform.InputGlyphs.For(Remiris.Core.InputActions.Stealth, Remiris.Story.CombatPrompts.FamilyNow())) + " = block  ·  ")}{CastMap.Summary(c.SelectedFor(Hand.Left), c.SelectedFor(Hand.Right))}";
                 _pairLabels[i].Modulate = Colors.White;
                 continue;
             }

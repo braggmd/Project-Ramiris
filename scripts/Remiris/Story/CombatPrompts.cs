@@ -209,6 +209,9 @@ public partial class CombatPromptWatch : Node
         _card.Text = line; _row.Visible = true; _row.Modulate = Colors.White; _cardT = Constants.PromptCardSeconds;
     }
 
+    /// <summary>Drops the card on screen and any queued (tests, scene cuts).</summary>
+    public void ClearCards() { _queue.Clear(); _cardT = 0f; if (_row != null) _row.Visible = false; }
+
     public override void _Process(double delta)
     {
         if (_cardT > 0f && _card != null)

@@ -61,6 +61,8 @@ public partial class CoreLoopTest
         await Frames(3);
         foe.Freeze_(true); foe.Target = null;
         StoryFlags.ClearPrefix("prompt.");
+        foreach (var k in CombatPrompts.Text.Keys.Except(new[] { "tp_dodge" })) StoryFlags.Set("prompt." + k);   // only the cards under test may show (onboarding v2 adds cards a live foe also fires)
+        watch?.ClearCards();
         P.Health.GodMode = false;
         P.Health.Damage(1f, foe);
         P.Health.GodMode = true;
