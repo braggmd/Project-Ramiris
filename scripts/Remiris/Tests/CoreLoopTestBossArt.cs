@@ -93,6 +93,21 @@ public partial class CoreLoopTest
             seen = $"file={pf?.File} anims={ap?.GetAnimationList().Length}";
         }
         Check(dressed, "bossart the Chandler's fight dresses her in the priest model with her clips (when the proxy set is unpacked)", seen, tag);
+        // every priest wears its own body (story playtest 12/04 saw the Almoner as a bare mannequin)
+        var naked = new List<string>(); string pr = "no proxy set";
+        if (ProxyArt.On)
+        {
+            foreach (var hid in new[] { "hunt_almoner", "hunt_shepherd", "hunt_mender", "hunt_reader", "hunt_chandler" })
+            {
+                await Boss(hid);
+                var pfx = ProxyFoe.DressBoss(body, BossData.Load(hid, new List<string>()));
+                await Frames(3);
+                int meshes = pfx?.Model?.FindChildren("*", "MeshInstance3D", true, false).Count ?? 0;
+                if (pfx == null || !pfx.File.Contains("priest_" + hid[5..]) || meshes < 8) naked.Add($"{hid}:{pfx?.File}:{meshes}");
+            }
+            pr = $"undressed=[{string.Join(",", naked)}]";
+        }
+        Check(naked.Count == 0, "bossart all five priests wear their own bodies, the Almoner too (when the proxy set is unpacked)", pr, tag);
         bool puppet = ProxyArt.Bosses.ContainsKey("celestial_puppet"); string pseen = $"mapped={puppet}";
         if (puppet && ProxyArt.On && ProxyArt.Has("anim/celestial_puppet_anims.glb"))
         {
