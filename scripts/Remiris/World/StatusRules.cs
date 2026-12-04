@@ -143,7 +143,7 @@ public static class StatusRules
             // Wet fire -> steam: the heat is spent boiling the water; the ladder is not skipped.
             if (h.Has(StatusIds.Wet)) { h.Remove(StatusIds.Wet); h.Set(StatusIds.Steam, 1, LiveTuning.SteamDuration); note = "wet -> steam"; continue; }
             // Oil flashes to burning (flammable hosts).
-            if (h.Has(StatusIds.Oil) && mat.Flammable) { h.Remove(StatusIds.Oil); SetLadder(h, StatusIds.Burn); note = "oil flash -> burn"; continue; }
+            if (h.Has(StatusIds.Oil) && mat.Flammable) { h.Remove(StatusIds.Oil); SetLadder(h, StatusIds.Burn); note = "pitch flash -> burn"; continue; }
             // Oppose pairs: heat thaws ice first (frozen -> chilled), then cancels chill.
             if (h.Has(StatusIds.Frozen)) { h.Remove(StatusIds.Frozen); h.Set(StatusIds.Chilled, 1, LiveTuning.ChilledDuration); note = "ice thawed -> chilled"; continue; }
             if (h.Has(StatusIds.Chilled)) { h.Remove(StatusIds.Chilled); note = "chill cancelled"; continue; }

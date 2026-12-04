@@ -98,8 +98,8 @@ public static class ElementAbilities
         } },
         { Polarity.Thermal, new() {
             new("fire_ignite", "Ignite", AbilityKind.Cast, "Heat ladder heated -> smolder -> burn; burn damage only on things that can catch fire", Ranged: true),
-            new("fire_spread", "Spread", AbilityKind.Passive, "Burning hosts spread heat to flammable neighbours; wet -> steam, oil flashes"),
-            new("fire_embodied", "Pyre", AbilityKind.Embodied, "Heat trail, flammable aura (ignites flammables, oil flashes), flame weapon"),
+            new("fire_spread", "Spread", AbilityKind.Passive, "Burning hosts spread heat to flammable neighbours; wet -> steam, pitch flashes"),
+            new("fire_embodied", "Pyre", AbilityKind.Embodied, "Heat trail, flammable aura (ignites flammables, pitch flashes), flame weapon"),
         } },
         { Polarity.Electrostatic, new() {
             new("elec_shock", "Shock", AbilityKind.Cast, "Damage + stun living targets; consumes loaded charge for bonus damage", Ranged: true),

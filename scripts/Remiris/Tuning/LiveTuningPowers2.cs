@@ -17,7 +17,7 @@ public static partial class LiveTuning
         Add("power.heavy_knockback_taken", "Shared", "Heavy knockback taken", "x", Constants.HeavyKnockbackTaken, 0.05f, 1f, 0.05f);
         Add("power.player_push_force", "Shared", "Player push force", "N", Constants.PlayerPushForce, 10f, 400f, 5f);
         Add("power.heavy_push_mult", "Shared", "Heavy push mult", "x", Constants.HeavyPushMult, 1f, 10f, 0.25f);
-        Add("power.oil_flash_self_damage", "Shared", "Oil flash self damage", "", Constants.OilFlashSelfDamage, 0f, 40f, 0.5f);
+        Add("power.oil_flash_self_damage", "Shared", "Pitch flash self damage", "", Constants.OilFlashSelfDamage, 0f, 40f, 0.5f);
         Add("power.embodied_speed_mult", "Shared", "Embodied speed mult", "x", Constants.EmbodiedSpeedMult, 1f, 3f, 0.05f);
         Add("power.embodied_jump_mult", "Shared", "Embodied jump mult", "x", Constants.EmbodiedJumpMult, 1f, 3f, 0.05f);
         Add("power.embodied_duration", "Shared", "Embodied duration", "s", Constants.EmbodiedDuration, 1f, 60f, 0.5f);

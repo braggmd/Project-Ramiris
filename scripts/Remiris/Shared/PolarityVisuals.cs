@@ -75,7 +75,7 @@ public static class PolarityVisuals
 
     /// <summary>Shroud rim: "gold rim at 25%" [sheet v2] = SealGold at 25 % alpha.</summary>
     public static readonly Color ShroudRim = new(SealGold, 0.25f);
-    /// <summary>Oil sheen [sheet v2] "Oil #2A2418, sheen #7A5CA0".</summary>
+    /// <summary>Pitch sheen (Oriid 12/04: no oil in the world; the status id stays "oil") [sheet v2] "Oil #2A2418, sheen #7A5CA0".</summary>
     public static readonly Color OilSheen = H("#7A5CA0");
     public static Color Overload(OverloadState s) => s switch
     {
