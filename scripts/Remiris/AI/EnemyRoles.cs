@@ -31,6 +31,8 @@ public partial class EnemyRole : Node
     public int Holds { get; private set; }
     public int Broken { get; private set; }
     public float HoldCooldown { get; private set; }
+    /// <summary>Tests: hold off the Binder's own seize for a while.</summary>
+    public void DebugHoldCooldown(float s) => HoldCooldown = s;
     float _squeezeT, _hurtInHold;
 
     EnemyAI _e;
@@ -83,9 +85,14 @@ public partial class EnemyRole : Node
                 if (c is Node3D n && (n is MeshInstance3D || n.Name == "Look" || n == _wingL || n == _wingR) && !n.Name.ToString().StartsWith("FeelTell") && n.Name != "SightCone" && n.Name != "WindupTell")
                 { _hoverParts.Add((n, n.Position.Y)); if (n.Name == "Look") _lookSeen = n; }
             _e.OnMoveHit += (foe, mv, target, hurt) =>
-            {   // the sting carries venom
-                if (mv.Id != "sting" || !hurt || target is not PlayerController p) return;
-                p.Afflictions.Envenom(); Envenoms++;
+            {
+                if (target is not PlayerController p) return;
+                if (mv.Id == "sting" && hurt)
+                {   // the sting binds and burns (venom)
+                    p.Afflictions.Envenom(); Envenoms++;
+                    p.Afflictions.Bind(Constants.BinderBoundSeconds);
+                }
+                else if (mv.Id == "dive" && Holding == null && !p.Invulnerable && !p.Health.IsDead) Seize(p);   // the dive seizes
             };
             _jinkT = Rng.RandfRange(Constants.BinderJinkMin, Constants.BinderJinkMax);
         }
@@ -167,10 +174,16 @@ public partial class EnemyRole : Node
 
     float _seizeT; Node3D _seizeOn;
     public int SeizeTells { get; private set; }
+    /// <summary>The drone rising to a whine as it lines up a dive (0.6 s before it).</summary>
+    public int Whines { get; private set; }
+    bool _wasDiveWind;
 
     void BinderTick(float d)
     {
         JinkTick(d);
+        bool diveWind = _e.State == AiState.Windup && _e.CurMove?.Id == "dive";
+        if (diveWind && !_wasDiveWind) { Whines++; Remiris.Audio.AudioHooks.Play("binder_whine", _e.GlobalPosition); }
+        _wasDiveWind = diveWind;
         HoldCooldown -= d;
         if (_seizeT > 0f)
         {   // the seize tell: it hangs still with the perilous ring, then takes whoever is still in reach

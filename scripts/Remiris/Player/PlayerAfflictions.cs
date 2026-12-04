@@ -42,6 +42,10 @@ public partial class PlayerAfflictions : Node
     /// <summary>Oriid 12/03 wasp: Binder venom. Each sting adds a stack (up to BinderVenomMaxStacks) and refreshes the
     /// clock; it burns health per stack and a full load slows. Rolling does not shake it; it wears off.</summary>
     public int VenomStacks { get; private set; }
+    /// <summary>Bound (a Binder's sting): the legs barely answer for a moment (the player has no element host).</summary>
+    public float BoundT { get; private set; }
+    public bool Bound => BoundT > 0f;
+    public void Bind(float seconds) { BoundT = Mathf.Max(BoundT, seconds); _p?.Post("BOUND"); Apply(); }
     public float VenomT { get; private set; }
     public float VenomDamageDealt { get; private set; }
     float _venomTick;
@@ -73,7 +77,7 @@ public partial class PlayerAfflictions : Node
         return a;
     }
 
-    public void Clear() { BurnT = ChillT = DazzleT = WetT = 0f; VenomT = 0f; VenomStacks = 0; Apply(); }
+    public void Clear() { BurnT = ChillT = DazzleT = WetT = 0f; VenomT = 0f; VenomStacks = 0; BoundT = 0f; Apply(); }
     /// <summary>Put out a burn (Aqua's water body, rain later).</summary>
     public void Douse() { BurnT = 0f; Apply(); }
 
@@ -136,7 +140,7 @@ public partial class PlayerAfflictions : Node
     {
         if (_p == null) return;
         _p.AfflictionSpeedMult = (Chilled ? Constants.FoeChillSpeedMult : 1f)
-            * (VenomStacks >= Constants.BinderVenomMaxStacks ? Constants.BinderVenomFullSlow : 1f);
+            * (VenomStacks >= Constants.BinderVenomMaxStacks ? Constants.BinderVenomFullSlow : 1f) * (Bound ? Constants.BinderBoundSlow : 1f);
         if (_white != null) _white.Color = new Color(1f, 0.98f, 0.9f, DazzleAlpha);
     }
 
@@ -154,6 +158,7 @@ public partial class PlayerAfflictions : Node
                 if (_burnTick >= 0.5f) { _burnTick = 0f; BurnDamageDealt += _p.Health.Damage(Constants.FoeBurnPerSecond * 0.5f, null); }
             }
         }
+        if (BoundT > 0f) BoundT -= d;
         if (VenomT > 0f)
         {
             VenomT -= d; _venomTick += d;

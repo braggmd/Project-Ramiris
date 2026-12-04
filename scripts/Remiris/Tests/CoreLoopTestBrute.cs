@@ -65,6 +65,26 @@ public partial class CoreLoopTest
         h.QueueFree();
         await Frames(2);
 
+        // ---- two swings blocked in a row break the guard; a missed swing is followed by a stamp
+        await Place(home, 0f, 4);
+        P.Health.SetCurrent(P.Health.MaxHealth);
+        h = Hulk(new Vector3(0f, 0f, -2.2f));
+        await Frames(3);
+        h.Target = P; h.Enter(AiState.Chase);
+        int gb0 = P.GuardBreaks;
+        Input.ActionPress(Remiris.Core.InputActions.Stealth);   // hold the guard (in combat the context button blocks)
+        for (int i = 0; i < 420 && h.GuardsBroken == 0; i++) { P.GlobalPosition = home; await Frame(); }
+        Input.ActionRelease(Remiris.Core.InputActions.Stealth);
+        bool guardBroke = h.GuardsBroken == 1 && P.GuardBreaks == gb0 + 1;
+        for (int i = 0; i < 300 && h.Brute != EnemyAI.BrutePhase.SmashWind; i++) { P.GlobalPosition = home; await Frame(); }
+        var phaseAtStep = h.Brute;
+        await Place(home + new Vector3(2.6f, 0f, 1.2f), 0f, 1);   // step out of the swing's arc but stay close
+        for (int i = 0; i < 90 && h.Stamps == 0; i++) await Frame();
+        Check(guardBroke && h.Stamps == 1, "brute Two of its glove swings blocked in a row break the guard; a swing that misses is followed by a stamp",
+            $"guardsBroken={h.GuardsBroken} playerBreaks={P.GuardBreaks - gb0} stamps={h.Stamps} phaseAtStep={phaseAtStep} now={h.Brute}", "brute");
+        h.QueueFree();
+        await Frames(2);
+
         // ---- the charge: from range, a perilous tell; a block does not hold it; afterwards it is winded and open
         await Place(home, 0f, 4);
         P.Health.SetCurrent(P.Health.MaxHealth);
@@ -82,7 +102,7 @@ public partial class CoreLoopTest
         var toH = (h.GlobalPosition - P.GlobalPosition) with { Y = 0f };
         h.Health.Damage(100f, P);
         bool open = h.Brute == EnemyAI.BrutePhase.Winded && Mathf.Abs(m2 - h.Health.Current - 100f * Constants.BruteOpenMult) < 1f;
-        Check(peril && smashedThrough && open, "brute From range it charges with a perilous tell that a block does not stop; a finished charge leaves it winded and open from any side",
+        Check(peril && smashedThrough && open, "brute From range it scrapes and snorts, then charges (a perilous sweep) that a block does not stop; a finished charge leaves it winded and open from any side",
             $"peril={peril} hits={h.BruteHits} dmg={hp0 - Hp():0} winded={h.Brute} open={open}", "brute");
         h.QueueFree();
         await Frames(2);

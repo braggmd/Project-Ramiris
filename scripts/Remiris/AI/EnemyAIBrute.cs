@@ -15,12 +15,15 @@ namespace Remiris.AI;
 /// </summary>
 public partial class EnemyAI
 {
-    public enum BrutePhase { Off, Advance, SmashWind, Smash, ChargeWind, Charge, Winded }
+    public enum BrutePhase { Off, Advance, SmashWind, Smash, StampWind, ChargeWind, Charge, Winded }
     public BrutePhase Brute { get; private set; }
     public int BruteSmashes { get; private set; }
     public int BruteCharges { get; private set; }
     public int BruteHits { get; private set; }
     public int ArmourDeflects { get; private set; }
+    public int Stamps { get; private set; }
+    public int GuardsBroken { get; private set; }
+    int _blockedSwings;
     public int WeakSpotHits { get; private set; }
     float _bruteT, _bruteSmashCd, _bruteChargeCd;
     Vector3 _chargeDir;
@@ -37,7 +40,9 @@ public partial class EnemyAI
         var to = n.GlobalPosition - GlobalPosition; to.Y = 0f;
         if (to.LengthSquared() < 0.01f) return 0;
         float dot = Forward.Dot(to.Normalized());
-        return dot >= Constants.BruteFrontDot ? 1 : dot <= -Constants.BruteBackDot ? -1 : 0;
+        if (dot >= Constants.BruteFrontDot) return 1;
+        if (dot <= -Constants.BruteBackDot) return -1;   // the neck and the backs of the knees
+        return Forward.Cross(Vector3.Up).Dot(to.Normalized()) > 0.5f ? -1 : 0;   // the glove-arm joint on its right side
     }
 
     float BruteDamageMult(Node source)
@@ -114,29 +119,44 @@ public partial class EnemyAI
                 if (dist <= Constants.BruteSmashRange && _bruteSmashCd <= 0f && Forward.Dot(to.Normalized()) > 0.5f)
                 { Brute = BrutePhase.SmashWind; _bruteT = Constants.BruteSmashWindup; BruteSmashes++; Remiris.Audio.AudioHooks.Play("hulk_roar", GlobalPosition); }
                 else if (dist >= Constants.BruteChargeMin && dist <= Constants.BruteChargeMax && _bruteChargeCd <= 0f)
-                { Brute = BrutePhase.ChargeWind; _bruteT = Constants.BruteChargeWindup; BruteCharges++; Remiris.Audio.AudioHooks.Play("hulk_roar", GlobalPosition); }
+                { Brute = BrutePhase.ChargeWind; _bruteT = Constants.BruteChargeWindup; BruteCharges++; Remiris.Audio.AudioHooks.Play("hulk_scrape", GlobalPosition); }   // the glove scrapes stone, a snort
                 break;
             case BrutePhase.SmashWind:
                 _desired = Vector3.Zero;
                 BruteTurn(tb.GlobalPosition, Constants.BruteTurnRate * 0.5f, d);
                 _bruteT -= d; BruteTell(_bruteT, Constants.BruteSmashWindup, Peril.None);
-                if (_bruteT <= 0f) { Brute = BrutePhase.Smash; _bruteT = Constants.BruteSmashRecover; BruteTellOff(); BruteSmash(); }
+                if (_bruteT <= 0f)
+                {
+                    BruteTellOff();
+                    if (BruteSmash()) { Brute = BrutePhase.Smash; _bruteT = Constants.BruteSmashRecover; }
+                    else { Brute = BrutePhase.StampWind; _bruteT = Constants.BruteStampWindup; Stamps++; }   // a missed swing: it stamps
+                }
                 break;
             case BrutePhase.Smash:
                 _desired = Vector3.Zero;
                 _bruteT -= d;
                 if (_bruteT <= 0f) { Brute = BrutePhase.Advance; _bruteSmashCd = Constants.BruteSmashCooldown; }
                 break;
+            case BrutePhase.StampWind:
+                _desired = Vector3.Zero;
+                _bruteT -= d; BruteTell(_bruteT, Constants.BruteStampWindup, Peril.None);
+                if (_bruteT <= 0f)
+                {
+                    BruteTellOff();
+                    if (dist <= Constants.BruteStampRadius) { BruteHits++; Target.TakeHit(Constants.BruteStampDamage, to.Normalized() * 6f + Vector3.Up * 4f, this); }
+                    Brute = BrutePhase.Smash; _bruteT = Constants.BruteSmashRecover;
+                }
+                break;
             case BrutePhase.ChargeWind:
                 _desired = Vector3.Zero;
                 _bruteT -= d;
                 // it tracks the player for the first half of the wind, then the line is set (the tell shows where it goes)
                 if (_bruteT > Constants.BruteChargeWindup * 0.5f) BruteTurn(tb.GlobalPosition, Constants.BruteTurnRate * 2f, d);
-                BruteTell(_bruteT, Constants.BruteChargeWindup, Peril.Thrust);
+                BruteTell(_bruteT, Constants.BruteChargeWindup, Peril.Sweep);
                 if (_bruteT <= 0f) { Brute = BrutePhase.Charge; _bruteT = Constants.BruteChargeSeconds; _chargeDir = Forward; _bruteHitDone = false; }
                 break;
             case BrutePhase.Charge:
-                BossPeril = Peril.Thrust; BossTellLeft = 0f;
+                BossPeril = Peril.Sweep; BossTellLeft = 0f;
                 _desired = _chargeDir * Constants.BruteChargeSpeed * Mathf.Max(0.3f, sf);
                 _bruteT -= d;
                 if (!_bruteHitDone && dist <= Def.Radius + 0.9f && _chargeDir.Dot(to.Normalized()) > 0.2f)
@@ -155,13 +175,21 @@ public partial class EnemyAI
         return true;
     }
 
-    void BruteSmash()
+    /// <summary>The glove swing (amber, blockable). Two blocked in a row break the guard. False = it missed.</summary>
+    bool BruteSmash()
     {
         var tb = Target?.Body;
-        if (tb == null || !IsInstanceValid(tb)) return;
+        if (tb == null || !IsInstanceValid(tb)) return false;
         var to = Flat(tb.GlobalPosition - GlobalPosition);
-        if (to.Length() > Constants.BruteSmashRange + 0.4f || Forward.AngleTo(to) > Mathf.DegToRad(Constants.BruteSwingArc)) return;
+        if (to.Length() > Constants.BruteSmashRange + 0.4f || Forward.AngleTo(to) > Mathf.DegToRad(Constants.BruteSwingArc)) return false;
         BruteHits++;
+        var pl = tb as Remiris.Player.PlayerController;
+        bool invuln = pl != null && pl.Invulnerable;
+        if (invuln) { Target.TakeHit(0f, Vector3.Zero, this); return false; }
+        bool blocked = pl != null && pl.IsBlocking && !pl.ParryReady;
         Target.TakeHit(Constants.BruteSmashDamage, to.Normalized() * Constants.BruteSmashKnock + Vector3.Up * 2f, this);
+        _blockedSwings = blocked ? _blockedSwings + 1 : 0;
+        if (blocked && _blockedSwings >= 2 && pl != null) { _blockedSwings = 0; GuardsBroken++; pl.BreakGuard(); }
+        return true;
     }
 }

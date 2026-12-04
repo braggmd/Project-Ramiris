@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using Godot;
 using Remiris.AI;
 using Remiris.Shared;
+using Remiris.World;
 
 namespace Remiris.Tests;
 
@@ -21,9 +22,9 @@ public partial class CoreLoopTest
         // ---- data: fast, a venom sting (perilous thrust) and the Bind (perilous grab)
         var def = EnemyDefs.Get("binder");
         var kit = FoeMoves.Table["binder"];
-        bool data = def.ChaseSpeed >= 10f && kit.Any(m => m.Id == "sting" && m.Peril == Peril.Thrust) && kit.Any(m => m.Id == "bind" && m.Peril == Peril.Grab)
-                    && kit.Count(m => m.Peril == Peril.None) >= 2;
-        Check(data, "wasp The Binder is a fast flyer with a venom sting (a perilous thrust) and a seizing Bind (a perilous grab)",
+        bool data = def.ChaseSpeed >= 10f && kit.Any(m => m.Id == "sting" && m.Peril == Peril.Thrust) && kit.Any(m => m.Id == "dive" && m.Peril == Peril.Grab)
+                    && kit.Any(m => m.Id == "buffet" && m.Peril == Peril.None);
+        Check(data, "wasp The Binder is a fast flyer: a wing buffet (amber, blockable), a seizing dive (a perilous grab) and a venom sting (a perilous thrust)",
             $"chase={def.ChaseSpeed} kit={string.Join(",", kit.Select(m => m.Id + ":" + m.Peril))}", "wasp");
 
         // ---- erratic flight: it hovers and darts sideways at random while it closes
@@ -51,19 +52,20 @@ public partial class CoreLoopTest
         await Place(home, 0f, 4);
         var s = EnemyAI.Spawn(_main, "binder", home + new Vector3(0f, 0f, -1.6f), 0f);
         await Frames(2);
-        s.Target = P; s.Freeze_(true);
+        s.Target = P;
         var sr = EnemyRole.Of(s);
+        sr.DebugHoldCooldown(99f);
         s.ForceMoveId = "sting"; s.Enter(AiState.Windup);
         await Frames(2);
         bool tell = s.CurrentPeril == Peril.Thrust && s.SteerAdd == Vector3.Zero;
         float hp0 = Hp();
         for (int i = 0; i < 90 && P.Afflictions.VenomStacks == 0; i++) await Frame();
-        bool envenomed = P.Afflictions.VenomStacks == 1 && sr.Envenoms == 1 && Hp() < hp0;
+        bool envenomed = P.Afflictions.VenomStacks == 1 && sr.Envenoms == 1 && Hp() < hp0 && P.Afflictions.Bound;
         float hp1 = Hp();
         await Frames(60);
         bool burns = Hp() < hp1 - Constants.BinderVenomPerSecond * 0.5f;
-        Check(tell && envenomed && burns, "wasp Its sting winds up as a perilous thrust (it stops darting for the tell); a hit adds venom that keeps burning",
-            $"tell={tell} peril={s.CurrentPeril} stacks={P.Afflictions.VenomStacks} envenoms={sr.Envenoms} burn={hp1 - Hp():0.0}", "wasp");
+        Check(tell && envenomed && burns, "wasp Its sting winds up as a perilous thrust (it stops darting for the tell); a hit binds and adds venom that keeps burning",
+            $"bound={P.Afflictions.Bound} tell={tell} peril={s.CurrentPeril} stacks={P.Afflictions.VenomStacks} envenoms={sr.Envenoms} burn={hp1 - Hp():0.0}", "wasp");
 
         s.QueueFree();
         await Frames(2);
@@ -99,6 +101,25 @@ public partial class CoreLoopTest
         g.Health.Damage(99999f, P);
         await Frames(3);
         g.QueueFree();
+        await Frames(2);
+
+        // ---- the dive: a whine as it lines up, then a perilous grab that seizes
+        P.Afflictions.Clear();
+        await Place(home, 0f, 4);
+        var dv = EnemyAI.Spawn(_main, "binder", home + new Vector3(0f, 0f, -2.6f), 0f);
+        await Frames(2);
+        dv.Target = P;
+        var dr = EnemyRole.Of(dv);
+        dv.ForceMoveId = "dive"; dv.Enter(AiState.Windup);
+        await Frames(2);
+        bool whine = dr.Whines == 1 && dv.CurrentPeril == Peril.Grab;
+        for (int i = 0; i < 80 && dr.Holding == null; i++) await Frame();
+        P.DebugGuard(false, false);
+        Check(whine && dr.Holding == P, "wasp Its dive comes with a whine and is a perilous grab: a block does not stop it, and it seizes",
+            $"whines={dr.Whines} peril={dv.CurrentPeril} held={dr.Holding == P} holds={dr.Holds} hits={dv.Hits} state={dv.State} grabs={P.GrabsTaken}", "wasp");
+        dv.Health.Damage(99999f, P);
+        await Frames(3);
+        dv.QueueFree();
         P.Afflictions.Clear();
         P.Health.SetCurrent(P.Health.MaxHealth);
         await Frames(2);

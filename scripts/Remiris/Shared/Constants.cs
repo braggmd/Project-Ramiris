@@ -1238,7 +1238,7 @@ public static class Constants
     public const float BruteSmashWindup = 0.85f, BruteSmashRecover = 0.9f, BruteSmashCooldown = 1.2f;   // PROTOTYPE
     public const float BruteSmashDamage = 30f, BruteSmashKnock = 9f;   // PROTOTYPE
     public const float BruteChargeMin = 5f, BruteChargeMax = 16f;     // PROTOTYPE: m it charges from
-    public const float BruteChargeWindup = 1.0f, BruteChargeSeconds = 1.1f, BruteChargeSpeed = 11f;   // PROTOTYPE
+    public const float BruteChargeWindup = 0.8f, BruteChargeSeconds = 1.1f, BruteChargeSpeed = 11f;   // PROTOTYPE
     public const float BruteChargeCooldown = 5f;     // PROTOTYPE
     public const float BruteChargeOpen = 0.6f;       // PROTOTYPE: s before the first charge of a fight
     public const float BruteChargeAccel = 45f;       // PROTOTYPE: m/s^2 the charge launches with
@@ -1252,4 +1252,6 @@ public static class Constants
     public const float WardenDuelSeconds = 12f;      // PROTOTYPE: the pack waits this long while it duels
     public const float WardenContemptGap = 10f;      // PROTOTYPE
     public const float WardenRushWindup = 0.8f, WardenRushSeconds = 0.9f, WardenRushSpeed = 10f, WardenRushAccel = 40f, WardenRushDamage = 24f;   // PROTOTYPE
+    public const float BruteStampWindup = 0.45f, BruteStampRadius = 2.4f, BruteStampDamage = 18f;   // PROTOTYPE: the stamp after a missed swing
+    public const float BinderBoundSeconds = 1.2f, BinderBoundSlow = 0.35f;   // PROTOTYPE: the sting binds (legs barely answer)
 }
