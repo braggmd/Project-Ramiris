@@ -34,6 +34,8 @@ public static class SystemsData
         errs.AddRange(Wealth.Validate());
         errs.AddRange(Bounties.Validate());
         errs.AddRange(LabyrinthPlan.Validate());
+        errs.AddRange(Loot.Validate());
+        errs.AddRange(Merchants.Validate());
         errs.AddRange(WorldCodex.Validate());
         errs.AddRange(FightDriver.Validate());
         errs.AddRange(RaidCycle.Validate());

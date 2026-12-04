@@ -27,6 +27,12 @@ public static class Items
         public float Weight;
         public bool QuestItem, NoSale;
         public int NgPlusRun;
+        /// <summary>12/04 loot (data/items/loot_items.json): worn slot ("body", "trinket"), body armour's guard, the act it
+        /// is meant for, what it does, where it comes from, and whether only a fence will buy it.</summary>
+        public string Slot = "", Does = "", Source = "";
+        public float Guard;
+        public int Act;
+        public bool FenceOnly;
         public bool Unsellable => QuestItem || NoSale || Kind == "key";
     }
 
@@ -37,13 +43,23 @@ public static class Items
 
     static void Ensure() { if (_defs == null) foreach (var e in Load()) GD.PushWarning("[items] " + e); }
 
+    /// <summary>12/04: more item files read after items.json (the loot thread's foe materials, armour, labyrinth rewards).</summary>
+    public static readonly string[] ExtraPaths = { "res://data/items/loot_items.json" };
+
     public static List<string> Load()
     {
         var errs = new List<string>();
         _defs = new();
         if (!FileAccess.FileExists(DataPath)) { errs.Add($"{DataPath}: missing (items work, but every id is unknown)"); return errs; }
-        var v = Json.ParseString(FileAccess.GetFileAsString(DataPath));
-        if (v.VariantType != Variant.Type.Dictionary || !v.AsGodotDictionary().ContainsKey("items")) { errs.Add($"{DataPath}: no items list"); return errs; }
+        ReadFile(DataPath, errs);
+        foreach (var x in ExtraPaths) if (FileAccess.FileExists(x)) ReadFile(x, errs);
+        return errs;
+    }
+
+    static void ReadFile(string DataPath, List<string> errs)
+    {
+        var v = Json.ParseString(string.Join("\n", FileAccess.GetFileAsString(DataPath).Split('\n').Where(l => !l.TrimStart().StartsWith("//"))));
+        if (v.VariantType != Variant.Type.Dictionary || !v.AsGodotDictionary().ContainsKey("items")) { errs.Add($"{DataPath}: no items list"); return; }
         foreach (var row in v.AsGodotDictionary()["items"].AsGodotArray())
         {
             var o = row.AsGodotDictionary();
@@ -60,12 +76,15 @@ public static class Items
                 QuestItem = o.ContainsKey("questItem") && o["questItem"].AsBool(),
                 NoSale = o.ContainsKey("unsellable") && o["unsellable"].AsBool(),
                 NgPlusRun = o.ContainsKey("ngplusRun") && o["ngplusRun"].VariantType is Variant.Type.Int or Variant.Type.Float ? (int)o["ngplusRun"].AsDouble() : 0,
+                Slot = S("slot"), Does = S("does"), Source = S("source"),
+                Guard = o.ContainsKey("guard") && o["guard"].VariantType is Variant.Type.Int or Variant.Type.Float ? (float)o["guard"].AsDouble() : 0f,
+                Act = o.ContainsKey("act") && o["act"].VariantType is Variant.Type.Int or Variant.Type.Float ? (int)o["act"].AsDouble() : 0,
+                FenceOnly = o.ContainsKey("fenceOnly") && o["fenceOnly"].AsBool(),
             };
             if (d.Id == "") { errs.Add($"{DataPath}: an item has no id"); continue; }
             if (!_defs.TryAdd(d.Id, d)) errs.Add($"{DataPath}: item {d.Id} is listed twice");
             if (d.Price < 0) errs.Add($"{DataPath}: {d.Id} has a negative price");
         }
-        return errs;
     }
 
     public static Def Get(string id) { Ensure(); return _defs.TryGetValue(id ?? "", out var d) ? d : null; }

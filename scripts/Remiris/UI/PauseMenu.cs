@@ -15,9 +15,10 @@ public partial class PauseMenu : CanvasLayer
     public int DesktopQuits { get; private set; }
     public SaveSlotsScreen Slots { get; private set; }
     public SkillsPage SkillsUi { get; private set; }
-    public Button SkillsButton, TestGrounds, NotebookButton, MapButton, BoardButton;
+    public Button SkillsButton, TestGrounds, NotebookButton, MapButton, BoardButton, MerchantButton;
     /// <summary>12/04: the work board (bounties), offered at a board (the Guard post by the Ring or a lit waystone).</summary>
     public WorkBoardPage BoardUi { get; private set; }
+    public MerchantPage MerchantUi { get; private set; }
     public MapPage MapUi { get; private set; }
     public FieldBookPage NotebookUi { get; private set; }
     public Label TipLine { get; private set; }
@@ -51,6 +52,7 @@ public partial class PauseMenu : CanvasLayer
         NotebookButton = Add("NOTEBOOK", () => NotebookUi?.Open());   // v9: Field Grammar, Foe Codex, People
         MapButton = Add("MAP", () => MapUi?.Open());   // v9 world map thread 12/04: the drawn map and travel (M opens it)
         BoardButton = Add("WORK BOARD", OpenBoard);   // 12/04: bounties, at a board only
+        MerchantButton = Add("TRADE", OpenMerchant);   // 12/04: the district's merchant, in a district only
         TestGrounds = Add("TEST GROUNDS", () => { _root.Visible = false; GetTree().Paused = false; SceneSwitcher.GoTestGrounds(GetTree()); });   // v6.2.1 (Oriid t97u)
         Settings = Add("SETTINGS", () => SettingsUi?.Open());
         QuitToTitle = Add("QUIT SESSION", () => OpenQuit());
@@ -95,6 +97,8 @@ public partial class PauseMenu : CanvasLayer
         _root.AddChild(MapUi);
         BoardUi = new WorkBoardPage { Name = "WorkBoard" };
         AddChild(BoardUi);
+        MerchantUi = new MerchantPage { Name = "Merchant" };
+        AddChild(MerchantUi);
         var args = OS.GetCmdlineUserArgs();
         if (System.Array.IndexOf(args, "--open-map") >= 0)   // dev and shots: open the map once the world level has hooked it
             GetTree().CreateTimer(1.5, true, false, true).Timeout += () =>
@@ -133,12 +137,19 @@ public partial class PauseMenu : CanvasLayer
         BoardUi?.Open(GetParent() as Remiris.Player.PlayerController);
     }
 
+    public void OpenMerchant()
+    {
+        Close();
+        MerchantUi?.Open(GetParent() as Remiris.Player.PlayerController);
+    }
+
     public void RefreshButtons()
     {
         var pd = PrologueDirector.Instance;
         bool prologue = pd != null && IsInstanceValid(pd) && pd.Active;
         var why = !prologue && SaveSystem.InWorld ? SaveSystem.WorldRefusal?.Invoke() ?? "" : SaveRules.Why(pd);   // 12/04: the open world saves too
         if (BoardButton != null) BoardButton.Visible = Remiris.Systems.Bounties.AtBoard?.Invoke() == true;
+        if (MerchantButton != null) MerchantButton.Visible = (Remiris.Systems.Merchants.Here?.Invoke() ?? "") != "";
         SaveGame.Disabled = why != SaveRules.Ok;
         _saveWhy.Text = why;
         _saveWhy.Visible = why != "";

@@ -21,5 +21,6 @@ public partial class SystemsBoot : Node
         Remiris.Coop.GuestSaves.SetSeat2Marks = m => { if (Remiris.Coop.CoopPurse.Guest != null) Remiris.Coop.CoopPurse.Guest.Marks = m; else Remiris.Coop.CoopPurse.SetLoose(m); };
         LabyrinthPlan.Install();   // 12/04: the labyrinth Provings pay on their first win
         RunStats.Install();   // 12/04: the fight record (ws.stats.*) and its feats
+        Loot.Install();   // 12/04: foe drops to the pack, labyrinth rewards on their flags
     }
 }

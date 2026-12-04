@@ -1,0 +1,143 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using Remiris.Systems;
+using Inv = Remiris.Systems.Items;
+
+namespace Remiris.UI;
+
+/// <summary>[DRAFT - Claude] quests thread 12/04: the district merchant's counter. What is for sale today (with its
+/// price after the district's lean, supply and standing), then what you carry that this merchant will buy. Same ledger
+/// look as the work board, trader and smith pages. Opened from Pause > TRADE inside a district.</summary>
+public partial class MerchantPage : CanvasLayer
+{
+    public bool IsOpen => _root != null && _root.Visible;
+    public readonly List<(string Kind, string Id)> Rows = new();
+    public string District { get; private set; } = "";
+    public string LastSay { get; private set; } = "";
+    Control _root;
+    VBoxContainer _list;
+    Label _head, _purse, _say;
+    Remiris.Player.PlayerController _p;
+    public event System.Action Back;
+
+    public override void _Ready()
+    {
+        Layer = 42;
+        _root = new Control { Visible = false };
+        _root.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        AddChild(_root);
+        var shade = new ColorRect { Color = new Color(0.03f, 0.025f, 0.02f, 0.72f), MouseFilter = Control.MouseFilterEnum.Ignore };
+        shade.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        _root.AddChild(shade);
+        var page = new PanelContainer();
+        var sb = new StyleBoxFlat { BgColor = new Color("#E9DFC8"), BorderColor = new Color("#967848") };
+        sb.SetBorderWidthAll(0); sb.BorderWidthTop = 6; sb.SetContentMarginAll(28); sb.SetCornerRadiusAll(2);
+        page.AddThemeStyleboxOverride("panel", sb);
+        page.SetAnchorsPreset(Control.LayoutPreset.Center);
+        page.OffsetLeft = -520; page.OffsetRight = 520; page.OffsetTop = -330; page.OffsetBottom = 330;
+        _root.AddChild(page);
+        var col = new VBoxContainer(); col.AddThemeConstantOverride("separation", 10); page.AddChild(col);
+        _head = Ink(26, "#3A2A1A"); col.AddChild(_head);
+        _purse = Ink(16, "#6A5236"); col.AddChild(_purse);
+        col.AddChild(new HSeparator());
+        var scroll = new ScrollContainer { CustomMinimumSize = new Vector2(0, 430), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        col.AddChild(scroll);
+        _list = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill }; _list.AddThemeConstantOverride("separation", 4); scroll.AddChild(_list);
+        _say = Ink(16, "#7A3A1A"); _say.AutowrapMode = TextServer.AutowrapMode.WordSmart; col.AddChild(_say);
+        var hint = Ink(13, "#6A5236"); hint.Text = "D-pad / W S to choose   A / E to buy or sell   B / Esc to leave"; col.AddChild(hint);
+    }
+
+    static Label Ink(int size, string hex)
+    {
+        var l = new Label();
+        l.AddThemeFontSizeOverride("font_size", size);
+        l.AddThemeColorOverride("font_color", new Color(hex));
+        return l;
+    }
+
+    public void Open(Remiris.Player.PlayerController p, string district = null)
+    {
+        _p = p;
+        District = district ?? Merchants.Here?.Invoke() ?? "";
+        LastSay = Merchants.Shut(District);
+        Fill();
+        _root.Visible = true;
+        if (p != null) p.CutsceneLock = true;
+    }
+
+    public void Close()
+    {
+        _root.Visible = false;
+        if (_p != null && IsInstanceValid(_p)) _p.CutsceneLock = false;
+        Back?.Invoke();
+    }
+
+    void Fill()
+    {
+        var m = Merchants.Of(District);
+        _head.Text = m == null ? "No one trades here" : m.Name;
+        _purse.Text = $"Purse: {Purse.Marks:N0} marks";
+        foreach (var c in _list.GetChildren()) { _list.RemoveChild(c); c.QueueFree(); }
+        Rows.Clear();
+        if (m != null && Merchants.Shut(District) == "")
+        {
+            var h = Ink(15, "#6A5236"); h.Text = "For sale"; _list.AddChild(h);
+            foreach (var id in Merchants.StockNow(District, Bounties.Act))
+            {
+                var d = Inv.Get(id);
+                string does = d.Does.Length > 0 ? "\n    " + d.Does : d.Guard > 0f ? $"\n    Takes {d.Guard:P0} off every blow" : "";
+                Row($"{d.Name}  ·  {Merchants.PriceOf(District, id):N0} marks{(Inv.Count(id) > 0 ? $"  ·  you have {Inv.Count(id)}" : "")}{does}", "buy", id);
+            }
+            var mine = Inv.All().Where(x => Merchants.OfferFor(District, x.Id) > 0).ToList();
+            if (mine.Count > 0)
+            {
+                var h2 = Ink(15, "#6A5236"); h2.Text = "They'll buy"; _list.AddChild(h2);
+                foreach (var (id, n) in mine) Row($"{Inv.Get(id).Name} ×{n}  ·  {Merchants.OfferFor(District, id):N0} marks each", "sell", id);
+            }
+        }
+        Callable.From(() => { foreach (var c in _list.GetChildren()) if (c is Button b0 && IsInstanceValid(b0)) { b0.GrabFocus(); break; } }).CallDeferred();
+        _say.Text = LastSay;
+    }
+
+    void Row(string text, string kind, string id)
+    {
+        var b = new Button { Text = text, Alignment = HorizontalAlignment.Left, Flat = true, FocusMode = Control.FocusModeEnum.All, AutowrapMode = TextServer.AutowrapMode.WordSmart };
+        b.AddThemeFontSizeOverride("font_size", 16);
+        b.AddThemeColorOverride("font_color", new Color("#3A2A1A"));
+        b.AddThemeColorOverride("font_focus_color", new Color("#8A4A12"));
+        b.AddThemeColorOverride("font_hover_color", new Color("#8A4A12"));
+        b.Pressed += () => Act(kind, id);
+        _list.AddChild(b);
+        Rows.Add((kind, id));
+    }
+
+    /// <summary>Buy or sell one. Tests call it.</summary>
+    public bool Act(string kind, string id)
+    {
+        bool ok;
+        if (kind == "buy")
+        {
+            int price = Merchants.PriceOf(District, id);
+            var why = Merchants.Buy(District, id, Bounties.Act); ok = why == "";
+            LastSay = ok ? $"Bought: {Inv.Get(id)?.Name} for {price:N0} marks." : why;
+        }
+        else if (kind == "sell")
+        {
+            int got = Merchants.Sell(District, id); ok = got > 0;
+            LastSay = ok ? $"Sold for {got:N0} marks." : "They won't take that.";
+        }
+        else return false;
+        if (ok) Remiris.Audio.AudioHooks.Play("ui_confirm");
+        Fill();
+        return ok;
+    }
+
+    public override void _Input(InputEvent e)
+    {
+        if (!IsOpen) return;
+        bool back = e is InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.Escape }
+                    || e is InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.B };
+        if (back) { Close(); GetViewport().SetInputAsHandled(); }
+    }
+}

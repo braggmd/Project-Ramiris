@@ -224,7 +224,7 @@ public static class Growth
     public static string Worn => WorldState.Get(WornKey);
     public static void Wear(string itemId) => WorldState.Set(WornKey, itemId ?? "");
     /// <summary>Share of incoming damage the worn body armour takes off: its base guard plus the smith's armour grade.</summary>
-    public static float Guard { get { Ensure(); var w = Worn; return w.Length == 0 ? 0f : Math.Min(GuardCap, BaseGuard.GetValueOrDefault(w) + Smith.GuardFor(w)); } }
+    public static float Guard { get { Ensure(); var w = Worn; return w.Length == 0 ? 0f : Math.Min(GuardCap, BaseGuard.GetValueOrDefault(w, Items.Get(w)?.Guard ?? 0f) + Smith.GuardFor(w)); } }
 
     /// <summary>Wraps the player's damage and incoming multipliers once (like Story/Upgrades). Safe to call again.</summary>
     public static void Apply(Remiris.Player.PlayerController p)

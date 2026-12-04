@@ -242,6 +242,7 @@ public partial class CoreLoopTest
         await BountyTests(origin);
         await LabyrinthPlanTests(origin);
         await RunStatsTests(origin);
+        await LootTests(origin);
         await WorldLifeTests(origin);
         await ValleyTests(origin);
         await FestivalStageTests(origin);
@@ -497,6 +498,7 @@ public partial class CoreLoopTest
         LabyrinthPlan.Install();
         var flags0 = StoryFlags.All.ToList(); int m0 = Purse.Marks; var stage0 = Bounties.Stage;
         Bounties.Stage = null;
+        bool loot0 = Loot.Enabled; Loot.Enabled = false;   // the Proving's cultists would drop marks
         bool seven = LabyrinthPlan.All.Count == 7 && LabyrinthPlan.All.All(e => e.Rooms.Count == 6 && e.LessonRoom != "")
                      && LabyrinthPlan.Of("dawnlight").LessonWard == "Resonant";
         StoryFlags.ClearPrefix("labyrinth.aqua.");
@@ -528,7 +530,7 @@ public partial class CoreLoopTest
         lv.QueueFree();
         foreach (var n in GetChildren().OfType<Remiris.AI.EnemyAI>().ToList()) n.QueueFree();
         await Frames(2);
-        Bounties.Stage = stage0; StoryFlags.Load(flags0);
+        Bounties.Stage = stage0; StoryFlags.Load(flags0); Loot.Enabled = loot0;
         Check(errs.Count == 0 && seven && unknown && lesson && shut && cleared && began && warded && once && paid && practice && mastered,
             "labyrinths: the plan joins all seven (six rooms in the pattern, a room whose fight teaches a ward the power breaks), the Proving stone in the Keeper hall is dark until cleared, runs three waves with wards, pays once then runs as practice, and the map state follows the flags",
             $"errs=[{string.Join("; ", errs)}] seven={seven} unknown={unknown} lesson={lesson} shut={shut} cleared={cleared} began={began} warded={warded} once={once} paid={paid} practice={practice} mastered={mastered} marks0={m0}", "levels");
@@ -581,6 +583,61 @@ public partial class CoreLoopTest
         Check(notYet && parries && shield && allHands && duel && three && lives && completion && spoilerFree && tabs && errs.Count == 0,
             "fight record: deflects, finishers and weaves count, a Hulk's death counts under its hand, a captain duel won counts, the hundredth deflect, every Hulk hand, three endings and a third life set their feats; the RECORD tab shows completion by part and the record, FEATS hides every locked hidden feat, ROADS stays last",
             $"notYet={notYet} parries={parries} shield={shield} allHands={allHands} duel={duel} three={three} lives={lives} completion={completion} ({overall}%) spoilerFree={spoilerFree} tabs={tabs} errs=[{string.Join("; ", errs)}]", "levels");
+    }
+
+    async Task LootTests(Vector3 origin)
+    {
+        // ---- 12/04 loot: drop tables, labyrinth rewards, merchants by district, armour guard, the money scale
+        Loot.Install();
+        var errs = Loot.Validate().Concat(Merchants.Validate()).Concat(Remiris.Systems.Items.Load()).ToList();
+        var flags0 = StoryFlags.All.ToList(); var here0 = Merchants.Here; var rng0 = Loot.Rng; string worn0 = Growth.Worn;
+        Loot.Rng = new System.Random(7);
+        bool keys = Loot.KeyOf("thrall_hulk", "claw") == "thrall_hulk.claw" && Loot.KeyOf("thrall_hulk_shield") == "thrall_hulk.shield" && Loot.KeyOf("thrall_hulk") == "thrall_hulk.empty"
+                    && Loot.KeyOf("binder", boss: true) == "binder_queen" && Loot.KeyOf("beast_rimeback") == "beast_rimeback" && Loot.KeyOf("cult_adept") == "cult_adept";
+        var claw = Loot.Roll("thrall_hulk.claw", 3);
+        var thrall = Loot.Roll("thrall", 3);
+        var cult = Loot.Roll("cultist", 3);
+        bool rolls = claw.Items.Any(x => x.Item == "hulk_plate") && thrall.Marks == 0 && cult.Marks > 0 && Loot.Graded("thermal_shard_chip", 5) == "thermal_shard_flawless";
+        var cap1 = Loot.Roll("thrall_warden", 4, "", false, "ysgar"); var cap2 = Loot.Roll("thrall_warden", 4, "", false, "ysgar");
+        bool captain = cap1.Items.Any(x => x.Item == "ysgar_cleaver") && !cap2.Items.Any(x => x.Item == "ysgar_cleaver");
+        // a real death pays into the pack
+        int plates = Remiris.Systems.Items.Count("hulk_plate");
+        var hulk = Remiris.AI.EnemyAI.Spawn(this, "thrall_hulk", origin + new Vector3(4, 1, 70), 0f);
+        hulk.SetMeta("hulk_hand", "shield");
+        await Frames(1);
+        hulk.Health.Damage(999999f); await Frames(2);
+        bool death = Remiris.Systems.Items.Count("hulk_plate") > plates && Loot.Last?.Key == "thrall_hulk.shield";
+        // labyrinth rewards, once each
+        StoryFlags.Clear(Loot.GivenPrefix + "linesman_hook_pike"); int pikes = Remiris.Systems.Items.Count("linesman_hook_pike");
+        StoryFlags.Clear("labyrinth.volt.keeper"); StoryFlags.Set("labyrinth.volt.keeper"); StoryFlags.Clear("labyrinth.volt.keeper"); StoryFlags.Set("labyrinth.volt.keeper");
+        bool lab = Remiris.Systems.Items.Count("linesman_hook_pike") == pikes + 1 && Remiris.Systems.Items.Get("linesman_hook_pike").Unsellable;
+        // merchants
+        Merchants.Here = () => "crown_terraces";
+        StoryFlags.Clear("purse.comfortable");
+        bool refused = Merchants.Shut("crown_terraces").Length > 0;
+        StoryFlags.Set("purse.comfortable");
+        var stock4 = Merchants.StockNow("crown_terraces", 4);
+        int price = Merchants.PriceOf("crown_terraces", "terrace_gilded_plate");
+        Purse.Earn(price + 10);
+        int m0 = Purse.Marks;
+        bool luxury = refused && stock4.Contains("terrace_gilded_plate") && !Merchants.StockNow("crown_terraces", 1).Contains("terrace_gilded_plate")
+                      && price >= 24000 && Merchants.Buy("crown_terraces", "terrace_gilded_plate", 4) == "" && Purse.Marks == m0 - price && Remiris.Systems.Items.Has("terrace_gilded_plate");
+        Growth.Wear("scale_hauberk");
+        bool guard = Mathf.Abs(Growth.Guard - (0.12f + Smith.GuardFor("scale_hauberk"))) < 0.001f;
+        Remiris.Systems.Items.Give("hulk_plate", 1); Remiris.Systems.Items.Give("cult_sigil_ring", 1);
+        bool sells = Merchants.OfferFor("veinworks", "hulk_plate") == 30 && Merchants.OfferFor("lumen_ring", "cult_sigil_ring") == 0 && Merchants.OfferFor("outskirts", "cult_sigil_ring") > 0
+                     && Merchants.OfferFor("veinworks", "linesman_hook_pike") == 0;
+        var page = new Remiris.UI.MerchantPage(); AddChild(page); await Frames(1);
+        page.Open(null, "veinworks"); await Frames(1);
+        int before = Purse.Marks;
+        bool pageOk = page.Rows.Any(r => r.Kind == "buy") && page.Rows.Any(r => r.Kind == "sell" && r.Id == "hulk_plate") && page.Act("sell", "hulk_plate") && Purse.Marks == before + 30;
+        page.Close(); page.QueueFree();
+        bool scale = Remiris.Systems.Items.Get("knights_sword").Price == 600 && Remiris.Systems.Items.Get("solari_sunsabre").Price >= 2000;
+        Merchants.Here = here0; Loot.Rng = rng0; Growth.Wear(worn0);
+        StoryFlags.Load(flags0);
+        Check(errs.Count == 0 && keys && rolls && captain && death && lab && luxury && guard && sells && pageOk && scale,
+            "loot: drop tables key Hulks by hand and Binder queens, only the Cult drops marks, shards grade by act, a captain's mark drops once, a death pays into the pack, labyrinth rewards come once, the Terraces sell 24,000-mark plate to the comfortable only, armour guard reads its item, specialists pay more and only a fence takes cult rings, and the counter page buys and sells",
+            $"errs=[{string.Join("; ", errs)}] keys={keys} rolls={rolls} captain={captain} death={death} ({Loot.Last?.Key}) lab={lab} luxury={luxury} ({price}) guard={guard} ({Growth.Guard}) sells={sells} page={pageOk} scale={scale}", "levels");
     }
 
     async Task MenusV9Tests()

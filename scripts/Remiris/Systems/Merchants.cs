@@ -1,0 +1,163 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json;
+using Remiris.Core;
+using Remiris.Story;
+
+namespace Remiris.Systems;
+
+/// <summary>[DRAFT - Claude] quests thread 12/04: one merchant per district (data/economy/merchants.json, tools/gen_loot.py).
+/// Stock by act, a district price lean (the Terraces dear, Warrenrow and the farms cheap), one rare slot that turns over
+/// every few days, and a "buys" list the merchant pays more for (an apothecary wants venom sacs, the foundry Hulk plate).
+/// A fence (the outskirts) buys anything sellable, cult rings included, at the fence rate. A district gone dark is shut.
+/// Prices go through <see cref="Purse.BuyPrice"/> (supply and standing) on top of the lean.</summary>
+public static class Merchants
+{
+    public const string DataPath = "res://data/economy/merchants.json";
+    public sealed record Stock(string Item, int FromAct);
+    public sealed class Def
+    {
+        public string District = "", Name = "", Kind = "", Needs = "";
+        public float Lean = 1f;
+        public bool Fence;
+        public readonly List<Stock> Items = new();
+        public readonly List<string> Rare = new(), Buys = new();
+    }
+    public static readonly Dictionary<string, Def> All = new();
+    public static int RotateDays = 3;
+    public static float SpecialistRate = 0.5f;
+    public static float Reach = 40f;
+    /// <summary>The district the player stands in ("" = none). Tests set it.</summary>
+    public static Func<string> Here = DefaultHere;
+    static bool _loaded;
+
+    static void Ensure() { if (!_loaded) Load(); }
+
+    public static List<string> Load(string path = DataPath)
+    {
+        var errs = new List<string>();
+        _loaded = true; All.Clear();
+        if (!Godot.FileAccess.FileExists(path)) { errs.Add("merchants: " + path + " not found"); return errs; }
+        try
+        {
+            using var doc = JsonDocument.Parse(Godot.FileAccess.GetFileAsString(path));
+            var r = doc.RootElement;
+            var ru = r.GetProperty("rules");
+            RotateDays = ru.GetProperty("rotateDays").GetInt32();
+            SpecialistRate = (float)ru.GetProperty("specialistRate").GetDouble();
+            foreach (var m in r.GetProperty("merchants").EnumerateArray())
+            {
+                var d = new Def
+                {
+                    District = m.GetProperty("district").GetString() ?? "", Name = m.GetProperty("name").GetString() ?? "",
+                    Kind = m.GetProperty("kind").GetString() ?? "", Lean = (float)m.GetProperty("lean").GetDouble(),
+                    Fence = m.TryGetProperty("fence", out var fe) && fe.ValueKind == JsonValueKind.True,
+                    Needs = m.TryGetProperty("needs", out var nd) ? nd.GetString() ?? "" : "",
+                };
+                foreach (var s in m.GetProperty("stock").EnumerateArray())
+                    d.Items.Add(new Stock(s.GetProperty("item").GetString() ?? "", s.TryGetProperty("fromAct", out var fa) ? fa.GetInt32() : 1));
+                if (m.TryGetProperty("rare", out var ra)) d.Rare.AddRange(ra.EnumerateArray().Select(x => x.GetString() ?? ""));
+                if (m.TryGetProperty("buys", out var bu)) d.Buys.AddRange(bu.EnumerateArray().Select(x => x.GetString() ?? ""));
+                All[d.District] = d;
+            }
+        }
+        catch (Exception ex) when (ex is JsonException or KeyNotFoundException or InvalidOperationException) { errs.Add("merchants: " + ex.Message); }
+        return errs;
+    }
+
+    public static Def Of(string district) { Ensure(); return All.TryGetValue(district ?? "", out var d) ? d : null; }
+
+    static string DefaultHere()
+    {
+        if (WorldMap.PlayerAt?.Invoke() is not { } p) return "";
+        var near = WorldMap.Districts.Select(d => (d, dist: (d.X - p.x) * (d.X - p.x) + (d.Z - p.z) * (d.Z - p.z)))
+            .Where(x => x.dist <= Reach * Reach).OrderBy(x => x.dist).FirstOrDefault();
+        return near.d?.Id ?? "";
+    }
+
+    /// <summary>"" when the merchant trades now, else why not.</summary>
+    public static string Shut(string district)
+    {
+        var d = Of(district);
+        if (d == null) return "No one trades here.";
+        if (WorldState.Get(DistrictPrice.StateKey(district)) == "lost") return "The shutters are nailed. The district has gone dark.";
+        if (d.Needs.Length > 0 && !StoryFlags.Has(d.Needs)) return "The doorman looks at your boots and says they're closed to you.";
+        return "";
+    }
+
+    public static int Day => Remiris.World.CityClock.Day;
+
+    /// <summary>What is on the counter now: the act's stock, then this rotation's rare.</summary>
+    public static List<string> StockNow(string district, int act, int day = -1)
+    {
+        var d = Of(district);
+        if (d == null) return new();
+        var list = d.Items.Where(s => s.FromAct <= act).Select(s => s.Item).ToList();
+        if (d.Rare.Count > 0)
+        {
+            if (day < 0) day = Day;
+            int turn = Math.Max(0, day) / Math.Max(1, RotateDays);
+            string rare = d.Rare[(int)((uint)(turn * 7919 + district.Length * 31) % (uint)d.Rare.Count)];
+            if (!list.Contains(rare)) list.Add(rare);
+        }
+        return list.Where(Items.Known).ToList();
+    }
+
+    public static int PriceOf(string district, string item)
+    {
+        var d = Of(district); var it = Items.Get(item);
+        if (d == null || it == null) return 0;
+        return Purse.BuyPrice(Math.Max(1, (int)MathF.Round(it.Price * d.Lean))) ?? 0;
+    }
+
+    /// <summary>Buy one. "" on success, else why not.</summary>
+    public static string Buy(string district, string item, int act)
+    {
+        string shut = Shut(district);
+        if (shut.Length > 0) return shut;
+        if (!StockNow(district, act).Contains(item)) return "Not on the counter today.";
+        var it = Items.Get(item);
+        int price = PriceOf(district, item);
+        if (!Purse.CanPay(price)) return $"That's {price:N0} marks. You have {Purse.Marks:N0}.";
+        if (Items.Count(item) + 1 > it.Stack) return "You can't carry another.";
+        Purse.Pay(price, "buy " + item);
+        Items.Give(item, 1);
+        return "";
+    }
+
+    /// <summary>What this merchant pays for one ("0" = won't buy it).</summary>
+    public static int OfferFor(string district, string item)
+    {
+        var d = Of(district); var it = Items.Get(item);
+        if (d == null || it == null || it.Unsellable || it.Price <= 0) return 0;
+        if (it.FenceOnly && !d.Fence) return 0;
+        if (d.Buys.Contains(item)) return Math.Max(1, (int)MathF.Round(it.Price * SpecialistRate));
+        return Purse.SellPrice(it.Price, fence: d.Fence);
+    }
+
+    public static int Sell(string district, string item)
+    {
+        if (Shut(district).Length > 0) return 0;
+        int pay = OfferFor(district, item);
+        if (pay <= 0 || !Items.Take(item, 1)) return 0;
+        Purse.Earn(pay, "sell " + item);
+        return pay;
+    }
+
+    public static List<string> Validate()
+    {
+        var errs = Load();
+        foreach (var d in All.Values)
+        {
+            foreach (var s in d.Items) if (!Items.Known(s.Item)) errs.Add($"merchants: {d.District} sells unknown {s.Item}");
+            foreach (var s in d.Rare.Concat(d.Buys)) if (!Items.Known(s)) errs.Add($"merchants: {d.District} lists unknown {s}");
+            foreach (var s in d.Items) if (Items.Get(s.Item) is { Unsellable: true }) errs.Add($"merchants: {d.District} sells {s.Item}, which is a unique");
+        }
+        foreach (var dist in WorldMap.Districts) if (!All.ContainsKey(dist.Id)) errs.Add($"merchants: district {dist.Id} has no merchant");
+        if (!All.Values.Any(d => d.Fence)) errs.Add("merchants: no fence anywhere");
+        int top = All.Values.SelectMany(d => d.Items).Select(s => Items.Get(s.Item)?.Price ?? 0).DefaultIfEmpty(0).Max();
+        if (top < 10000) errs.Add($"merchants: the dearest thing for sale is {top}; the money scale wants sinks toward 100,000");
+        return errs;
+    }
+}
