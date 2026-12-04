@@ -275,6 +275,7 @@ public partial class FestivalCourse : Node3D
         BuildStreets(geo);   // v10 art: houses along the escape's streets (FestivalStreets.cs)
         BuildStages(geo);
         BuildEvents(geo);
+        DressRooms(geo);   // v10 art: the start rooms, the plaza stalls and the gate room (FestivalRooms.cs)
         foreach (var b in Beats)
         {
             var mark = Piece("beat_" + b.Data.Id, "beat", F(b.At.X, b.At.Y, 0.02f), b.Data.Id);
@@ -466,7 +467,7 @@ public partial class FestivalCourse : Node3D
     {
         var hillAt = new Vector2(310f, -110f);
         const float hillH = 38f, top = hillH;
-        var hill = new CsgCylinder3D { Name = "CitadelHill", Radius = 85f, Height = hillH, Sides = 28, Cone = false, Material = M("#5F6A4E"), UseCollision = false };
+        var hill = new CsgCylinder3D { Name = "CitadelHill", Radius = 72f, Height = hillH, Sides = 28, Cone = false, Material = M("#5F6A4E"), UseCollision = false };
         geo.AddChild(hill);
         hill.Position = F(hillAt.X, hillAt.Y, hillH * 0.5f);
         var cap = new CsgCylinder3D { Name = "CitadelHillCrown", Radius = 55f, Height = 6f, Sides = 28, Material = M("#6E6A5E"), UseCollision = false };
