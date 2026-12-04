@@ -17,9 +17,9 @@ public partial class CoreLoopTest
         ReleaseAll();
         var errs = CombatAnim.Load();
         int foeClips = CombatAnim.Clips.Keys.Count(k => k.StartsWith("EN_")), plClips = CombatAnim.Clips.Keys.Count(k => k.StartsWith("PL_"));
-        Check(errs.Count == 0 && foeClips == 54 && plClips == 20 && CombatAnim.PlayerStepClip(WeaponClass.Slash, 2) == "PL_slash_3_cleave"
+        Check(errs.Count == 0 && foeClips >= 54 && plClips == 20 && CombatAnim.PlayerStepClip(WeaponClass.Slash, 2) == "PL_slash_3_cleave"
               && CombatAnim.PlayerStepClip(WeaponClass.Jab, 1) == "PL_jab_1_jab_x3" && CombatAnim.PlayerStepClip(WeaponClass.Jab, 3) == "PL_jab_2_gut_stab",
-            "anim The clip list loads: six clips for each of nine foe families, twenty for the player, mapped to the strings",
+            "anim The clip list loads: at least six clips for each of nine foe families (art adds families), twenty for the player, mapped to the strings",
             $"errs={string.Join(";", errs)} foe={foeClips} pl={plClips}", "anim");
 
         var home = new Vector3(30f, 0.05f, -55f);
