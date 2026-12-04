@@ -548,6 +548,8 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         var from = State;
         if (s != AiState.Search) _lostSight = false;
         State = s; StateTime = 0f; Visited.Add(s);
+        if (s == AiState.Chase && from is AiState.Idle or AiState.Patrol or AiState.Suspicious or AiState.Search && IsInsideTree())
+            AiNav.EnsureAround(this, GlobalPosition);   // v9 AI r10: any fight that starts in a level gets a mesh round it (cheap once covered)
         switch (s)
         {
             case AiState.Search:
