@@ -32,6 +32,10 @@ public partial class PyreKit
         foreach (var r in Level.Data.Rooms) foreach (var o in r.Objects) DressObject(r, o);
         if (Level.Data.Keeper is { } k) foreach (var o in k.Objects) DressObject(k, o);
         foreach (var r in Level.Data.Rooms) Shell(r);
+        // review pass: the shaft's climbing ledges (grey slabs) wear the narrow stone ledge
+        foreach (var lm in Level.Markers.Values.Where(x => x.GetMeta("kind", "").AsString() == "ledge_climb"))
+            foreach (var ledge in lm.GetChildren().OfType<CsgBox3D>().Where(b => b.Name.ToString().StartsWith("Ledge")))
+                if (Put(ledge, "PY_ledge_climb", new Vector3(0f, ledge.Size.Y * 0.5f, -ledge.Size.Z * 0.5f), 0f, new Vector3(1f, 1f, ledge.Size.Z / 0.5f), true) != null) { ledge.Layers = 0; ShellPieces++; }
         foreach (var r in Level.Data.AllRooms.Where(x => x.Round)) Rotunda(r);
         Level.DoorOpened += id => { if (Looks.TryGetValue(id, out var l)) ProxyProps.SetState(l, "open"); };
         if (Level.Arena is { } arena)

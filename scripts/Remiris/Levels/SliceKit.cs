@@ -41,6 +41,7 @@ public partial class SliceKit : ActKit
     {
         MakeTalk();
         Ceilings();
+        if (Level.Data.RoomById("sl_observatory") is { } obs) Observatory(obs);   // v10 review pass: the room was bare
         foreach (var r in Level.Data.Rooms)
             foreach (var o in r.Objects)
             {
@@ -65,6 +66,7 @@ public partial class SliceKit : ActKit
                         float rise = o.Num("rise", 4f);
                         int steps = Mathf.CeilToInt(rise / 0.25f);
                         for (int i = 0; i < steps; i++) Block($"Step_{o.Id}_{i}", at + Level.GlobalBasis * new Vector3(0, 0, i * 0.4f), new Vector3(3f, (i + 1) * 0.25f, 0.42f), Mat("#9A8A74"));
+                        if (Level.Markers.TryGetValue(o.Id, out var sm)) foreach (var g in sm.GetChildren().OfType<GeometryInstance3D>()) g.Layers = 0;   // v10 review pass: the marker cube at the stair foot
                         DressAs(Block($"Post_{o.Id}", at + Level.GlobalBasis * new Vector3(0, 0, steps * 0.4f + 1.5f), new Vector3(3f, rise, 3f), Mat("#9A8A74")), "LU_muster_post", new Vector3(3f, 4f, 3f));   // v10 art: the guard post
                         break;
                     case "spawn_point":
@@ -127,6 +129,39 @@ public partial class SliceKit : ActKit
         folk.Rotation = new Vector3(0f, Mathf.Pi, 0f);   // toward the room's door
         block.Layers = 0; block.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
         return true;
+    }
+
+    /// <summary>v10 review pass (12/04): the Aetherium Observatory, the room behind the Pyre gate, was walls, floor and the
+    /// oven door. It gets the great brass telescope and an orrery either side of the walk to the door, star-chart
+    /// shelves on the side walls, work tables with open books and crates of crystal by the entry. The walk down the
+    /// middle (x -2.5..2.5) stays clear. The big pieces collide as plain boxes; the rest are visual.</summary>
+    void Observatory(BlockoutData.Room r)
+    {
+        if (!Remiris.Art.ProxyArt.On || !Remiris.Art.ProxyArt.Has("pieces/LU_aether_telescope.glb")) return;
+        DressAs(Block("ObsTelescope", Level.World(r, new Vector3(-5.5f, 0f, 9f)), new Vector3(3f, 7f, 3f), Bark), "LU_aether_telescope", new Vector3(3f, 7f, 3f));
+        DressAs(Block("ObsOrrery", Level.World(r, new Vector3(5.5f, 0f, 7f)), new Vector3(2f, 2.2f, 2f), Bark), "LU_orrery", new Vector3(2f, 2.2f, 2f));
+        float wx = r.W * 0.5f - 0.6f;
+        foreach (float z in new[] { 4f, 13f })
+            foreach (int side in new[] { -1, 1 })
+                Prop("AR_rdr_shelf", r, new Vector3(side * wx, 0f, z), side * -Mathf.Pi * 0.5f, 0.75f);
+        Prop("FE_table_set", r, new Vector3(6f, 0f, 13f), 0.3f, 1f);
+        Prop("AR_rdr_book_open", r, new Vector3(6f, 0.8f, 13f), 0.3f, 1f);
+        Prop("FE_table_set", r, new Vector3(-6f, 0f, 15.5f), -0.2f, 1f);
+        Prop("OW_crate_storm_crystal", r, new Vector3(-7.5f, 0f, 2f), 0.4f, 1f);
+        Prop("OW_crate_storm_crystal", r, new Vector3(7.5f, 0f, 2.5f), -0.3f, 1f);
+        Prop("FE_shelf", r, new Vector3(-3.5f, 0f, r.L - 0.5f), Mathf.Pi, 1f);
+        Prop("FE_shelf", r, new Vector3(3.5f, 0f, r.L - 0.5f), Mathf.Pi, 1f);
+    }
+
+    Node3D Prop(string id, BlockoutData.Room r, Vector3 local, float yaw, float scale)
+    {
+        if (!Remiris.Art.ProxyArt.Has($"pieces/{id}.glb") || Remiris.Art.ProxyArt.Make($"pieces/{id}.glb") is not { } p) return null;
+        Remiris.Art.ProxyArt.Mark(p);
+        AddChild(p);
+        p.GlobalPosition = Level.World(r, local);
+        p.Rotation = new Vector3(0f, yaw + Level.GlobalRotation.Y, 0f);
+        p.Scale = Vector3.One * scale;
+        return p;
     }
 
     static void DressAs(CsgBox3D block, string id, Vector3 unit)
