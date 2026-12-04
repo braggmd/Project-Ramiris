@@ -1,0 +1,33 @@
+// [DRAFT - Claude] from vault Claude/story/Act2_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_2_07",
+  "draft": true,
+  "title": "Herd rights",
+  "act": "2",
+  "scene": "sc_2_07",
+  "quest": "q_main_sc_2_07",
+  "win": "boss_down",
+  "teaches": "Keep the beasts off the windstriders.",
+  "ends_on": "The Hollowhorn falls. Rhen joins after.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "thrall_pack",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "foes": [
+        {
+          "kind": "beast_hollowhorn",
+          "count": 1,
+          "boss": true
+        }
+      ]
+    }
+  ],
+  "protect": "windstriders",
+  "protect_note": "Killing windstriders by accident counts against Rhen's test."
+}

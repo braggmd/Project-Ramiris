@@ -1,0 +1,23 @@
+// [DRAFT - Claude] from vault Claude/story/Acts3_4_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_3_08_chandler",
+  "draft": true,
+  "title": "The Chandler's Stand",
+  "act": "3",
+  "scene": "sc_3_08",
+  "quest": "q_hunt_chandler",
+  "win": "boss_down",
+  "ends_on": "The priest's Stand (boss file in data/bosses).",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "skirler",
+          "count": 8
+        }
+      ],
+      "when": "mains_out"
+    }
+  ],
+  "priest": "chandler"
+}

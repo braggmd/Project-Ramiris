@@ -1,0 +1,23 @@
+// [DRAFT - Claude] from vault Claude/story/Acts1_5_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_1_06",
+  "draft": true,
+  "title": "The road home from the temple",
+  "act": "1",
+  "scene": "sc_1_06",
+  "quest": "q_main_sc_1_06",
+  "win": "all_down",
+  "teaches": "The weapon string, the parry, the open jaw before the lunge.",
+  "ends_on": "Both Pack Hunters down.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "thrall_pack",
+          "count": 2
+        }
+      ]
+    }
+  ],
+  "powers": false
+}

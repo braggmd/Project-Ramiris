@@ -1,0 +1,40 @@
+// [DRAFT - Claude] from vault Claude/story/Acts3_4_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_3_08_shepherd",
+  "draft": true,
+  "title": "The Shepherd's Stand",
+  "act": "3",
+  "scene": "sc_3_08",
+  "quest": "q_hunt_shepherd",
+  "win": "boss_down",
+  "ends_on": "The priest's Stand (boss file in data/bosses).",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "thrall_pack",
+          "count": 4
+        },
+        {
+          "kind": "beast_hollowhorn",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "foes": [
+        {
+          "kind": "thrall_warden",
+          "count": 1,
+          "boss": true,
+          "note": "Korrund unless his duel came early"
+        }
+      ]
+    }
+  ],
+  "priest": "shepherd",
+  "captain": {
+    "warden_id": "korrund",
+    "role": "duel"
+  }
+}

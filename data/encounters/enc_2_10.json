@@ -1,0 +1,41 @@
+// [DRAFT - Claude] from vault Claude/story/Act2_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_2_10",
+  "draft": true,
+  "title": "The Mender's lab",
+  "act": "2",
+  "scene": "sc_2_10",
+  "quest": "q_main_sc_2_10",
+  "win": "boss_down",
+  "teaches": "Break holds first. Never block the claw.",
+  "ends_on": "The claw Hulk; its claw jams in the table on a missed snap.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "binder",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "foes": [
+        {
+          "kind": "binder",
+          "count": 2
+        }
+      ],
+      "when": "hive_struck"
+    },
+    {
+      "foes": [
+        {
+          "kind": "thrall_hulk_claw",
+          "count": 1,
+          "boss": true
+        }
+      ]
+    }
+  ],
+  "protect": "lab_captives"
+}

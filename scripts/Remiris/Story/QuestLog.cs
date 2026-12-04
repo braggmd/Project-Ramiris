@@ -25,6 +25,8 @@ public sealed class QuestData
     public readonly List<Step> Steps = new();
     public readonly Dictionary<string, string> Bot = new();
     public int MajorChoice;
+    /// <summary>What the quest pays when it ends done (Systems/QuestRewards).</summary>
+    public Remiris.Systems.QuestRewards.Reward Reward = new();
 
     static readonly JsonDocumentOptions Opts = new() { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };
 
@@ -52,6 +54,7 @@ public sealed class QuestData
             q.Id = Str(r, "id"); q.Kind = Str(r, "kind"); q.Title = Str(r, "title"); q.Where = Str(r, "where"); q.Giver = Str(r, "giver");
             q.Acts = Strings(r, "acts"); q.Heard = Strings(r, "heard"); q.Start = Strings(r, "start"); q.Talk = Strings(r, "talk");
             q.Fail = Strings(r, "fail"); q.DoneSets = Strings(r, "done_sets");
+            if (r.TryGetProperty("reward", out var rw)) q.Reward = Remiris.Systems.QuestRewards.Parse(rw, $"quest {id}", errors);
             if (r.TryGetProperty("major_choice", out var mc) && mc.ValueKind == JsonValueKind.Number) q.MajorChoice = mc.GetInt32();
             if (r.TryGetProperty("bot", out var bot) && bot.ValueKind == JsonValueKind.Object)
                 foreach (var kv in bot.EnumerateObject()) if (kv.Value.ValueKind == JsonValueKind.String) q.Bot[kv.Name] = kv.Value.GetString();
@@ -123,7 +126,8 @@ public sealed class QuestData
     }
 }
 
-/// <summary>The check strings quests use: the dialogue need syntax plus scene:, quest:, at:, has:, time:, ws.key=value, ws.key>=n and a|b.</summary>
+/// <summary>The check strings quests use: the dialogue need syntax plus scene:, quest:, fight:, at:, has:, time:, ws.key=value, ws.key>=n and a|b.
+/// fight:enc_id holds once that encounter is won or a captain spared the player (Encounters.Over).</summary>
 public static class QuestCheck
 {
     public static readonly string[] DistrictStates = { "open", "tense", "locked_down", "lost" };
@@ -137,8 +141,9 @@ public static class QuestCheck
             if (c.Length == 0) return "an empty side of |";
             if (c.Contains(' ')) return "no spaces";
             int colon = c.IndexOf(':');
-            if (colon > 0 && c[..colon] is not ("scene" or "quest" or "at" or "has" or "time" or "talked")) return $"unknown kind \"{c[..colon]}:\"";
+            if (colon > 0 && c[..colon] is not ("scene" or "quest" or "at" or "has" or "time" or "talked" or "fight")) return $"unknown kind \"{c[..colon]}:\"";
             if (c.StartsWith("time:") && !Enum.TryParse<DayPart>(c[5..], true, out _)) return "time: takes dawn, day, dusk or night";
+            if (c.StartsWith("fight:") && !c[6..].StartsWith("enc_")) return "fight: takes an encounter id (enc_...)";
         }
         return null;
     }
@@ -151,6 +156,7 @@ public static class QuestCheck
         if (c.StartsWith('!')) return !One(c[1..]);
         if (c.StartsWith("scene:") || c.StartsWith("talked:")) return StoryFlags.Has("scene." + c[(c.IndexOf(':') + 1)..]);
         if (c.StartsWith("quest:")) return QuestLog.State(c[6..]) == "done";
+        if (c.StartsWith("fight:")) return Encounters.Over(c[6..]);
         if (c.StartsWith("at:")) return WorldState.Get("place") == c[3..];
         if (c.StartsWith("has:")) return StoryFlags.Has("item." + c[4..]);
         if (c.StartsWith("time:")) return Enum.TryParse<DayPart>(c[5..], true, out var part) && CityClock.Part == part;
@@ -177,6 +183,7 @@ public static class QuestCheck
         if (c.StartsWith('!')) { if (One(c)) return true; StoryFlags.Clear(c[1..]); return One(c); }
         if (c.StartsWith("scene:") || c.StartsWith("talked:")) { StoryFlags.Set("scene." + c[(c.IndexOf(':') + 1)..]); return true; }
         if (c.StartsWith("quest:")) return QuestLog.ForceDone(c[6..]);
+        if (c.StartsWith("fight:")) { StoryFlags.Set($"encounter.{c[6..]}.won"); return true; }
         if (c.StartsWith("at:")) { WorldState.Set("place", c[3..]); return true; }
         if (c.StartsWith("has:")) { StoryFlags.Set("item." + c[4..]); return true; }
         if (c.StartsWith("time:")) return false;
@@ -201,6 +208,8 @@ public static class QuestLog
     public static bool Loaded { get; private set; }
     /// <summary>The act the story is in: prologue, 1 to 5, epilogue. The campaign sets it at each chapter start.</summary>
     public static string Act = "";
+    /// <summary>Pay a quest's reward when it ends done (Systems/QuestRewards). Off for the route bot, which forces quests.</summary>
+    public static bool PayRewards = true;
 
     public static void Load(List<string> errors)
     {
@@ -243,9 +252,10 @@ public static class QuestLog
         return changed;
     }
 
-    static void Finish(QuestData q)
+    static void Finish(QuestData q, bool pay = true)
     {
         foreach (var f in q.DoneSets) { if (f.StartsWith("ws.") && f.Contains('=')) WorldState.Set(f[3..f.IndexOf('=')], f[(f.IndexOf('=') + 1)..]); else StoryFlags.Set(f); }
+        if (pay && PayRewards) Remiris.Systems.QuestRewards.Pay(q);
         Set(q.Id, "done");
     }
 
@@ -260,7 +270,7 @@ public static class QuestLog
             foreach (var c in s.Done) if (!QuestCheck.Holds(c) && QuestCheck.Force(c)) Forced.Add($"{id}.{s.Id}: {c}");
             StoryFlags.Set(StepFlag(q, s));
         }
-        Finish(q);
+        Finish(q, pay: false);   // forced, not played: no reward
         return true;
     }
 

@@ -1,0 +1,33 @@
+// [DRAFT - Claude] from vault Claude/story/Acts3_4_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_3_04",
+  "draft": true,
+  "title": "The Wound",
+  "act": "3",
+  "scene": "sc_3_04",
+  "quest": "q_main_sc_3_04",
+  "win": "all_down",
+  "teaches": "The first open-ground Binder fight, won with powers.",
+  "ends_on": "The swarm.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "binder",
+          "count": 5
+        }
+      ]
+    }
+  ],
+  "companion": "lirael",
+  "variants": [
+    {
+      "if": "lirael.wound_healed",
+      "protect": "lirael"
+    },
+    {
+      "if": "lirael.wound_burned",
+      "note": "the burning drives the swarm out at once"
+    }
+  ]
+}

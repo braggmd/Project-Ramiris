@@ -1,0 +1,33 @@
+// [DRAFT - Claude] from vault Claude/story/Act2_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_2_06b",
+  "draft": true,
+  "title": "The trophy market",
+  "act": "2",
+  "scene": "sc_2_06",
+  "quest": "q_main_sc_2_06",
+  "win": "boss_down",
+  "teaches": "People only; they never surrender.",
+  "ends_on": "The head fence, cornered.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "cultist",
+          "count": 7
+        }
+      ]
+    },
+    {
+      "foes": [
+        {
+          "kind": "cultist",
+          "count": 1,
+          "boss": true,
+          "note": "head fence"
+        }
+      ]
+    }
+  ],
+  "crowd": true
+}

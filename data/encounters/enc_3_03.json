@@ -1,0 +1,24 @@
+// [DRAFT - Claude] from vault Claude/story/Acts3_4_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_3_03",
+  "draft": true,
+  "title": "Kaelin's grove",
+  "act": "3",
+  "scene": "sc_3_03",
+  "quest": "q_main_sc_3_03",
+  "win": "protect",
+  "teaches": "Defend her while she reads.",
+  "ends_on": "The last Stiltwing.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "beast_stiltwing",
+          "count": 5
+        }
+      ]
+    }
+  ],
+  "protect": "kaelin",
+  "companion": "kaelin"
+}

@@ -1,0 +1,11 @@
+{
+  // [DRAFT - Claude] quest structure thread 12/04. The fight rule for quests.
+  // Oriid 2026-12-04 00:48 UTC: "Most do, a few quiet ones", then "do 3/5": about 3 in 5 side and companion quests carry a fight.
+  "fightShareTarget": 0.6,
+  // the kinds the share counts (side and companion work); main, labyrinth and skill quests are counted apart
+  "sideKinds": ["district", "faction", "companion", "street_event", "work_order", "priest_hunt"],
+  // main scenes with a scripted fight of their own and no enc_ id (story thread 12/04): they count as fights
+  "scriptedFightQuests": ["q_main_sc_1_10b", "q_main_sc_1_12", "q_main_sc_5_02", "q_main_sc_5_05"],
+  // main scenes with no fight on purpose (story thread 12/04): the Draw Keeper, the edge Moment, the accounts
+  "quietOnPurpose": ["q_main_sc_3_07", "q_main_sc_4_05", "q_main_sc_5_03"]
+}

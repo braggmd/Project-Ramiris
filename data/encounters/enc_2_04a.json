@@ -1,0 +1,22 @@
+// [DRAFT - Claude] from vault Claude/story/Act2_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_2_04a",
+  "draft": true,
+  "title": "The Shallows tide",
+  "act": "2",
+  "scene": "sc_2_04",
+  "quest": "q_lab_aqua",
+  "win": "all_down",
+  "teaches": "First sign of the Mender's work.",
+  "ends_on": "Two Brinejaws, before the Drowned Mercy.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "beast_brinejaw",
+          "count": 2
+        }
+      ]
+    }
+  ]
+}

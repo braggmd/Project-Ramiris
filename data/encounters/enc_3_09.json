@@ -1,0 +1,32 @@
+// [DRAFT - Claude] from vault Claude/story/Acts3_4_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_3_09",
+  "draft": true,
+  "title": "The archive",
+  "act": "3",
+  "scene": "sc_3_09",
+  "quest": "q_main_sc_3_09",
+  "win": "boss_down",
+  "teaches": "Defend the shelves.",
+  "ends_on": "The Adept.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "cultist",
+          "count": 5
+        }
+      ]
+    },
+    {
+      "foes": [
+        {
+          "kind": "cult_adept",
+          "count": 1,
+          "boss": true
+        }
+      ]
+    }
+  ],
+  "protect": "inkward_shelves"
+}

@@ -1,0 +1,43 @@
+// [DRAFT - Claude] from vault Claude/story/Acts1_5_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_5_04",
+  "draft": true,
+  "title": "The Cult's scaffold",
+  "act": "5",
+  "scene": "sc_5_04",
+  "quest": "q_main_sc_5_04",
+  "win": "all_down",
+  "ends_on": "The scaffold cleared; the ramp after stays empty.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "thrall",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "foes": [
+        {
+          "kind": "thrall_warden",
+          "count": 1,
+          "note": "tier 2, Draw ward"
+        }
+      ]
+    },
+    {
+      "foes": [
+        {
+          "kind": "skirler",
+          "count": 2
+        },
+        {
+          "kind": "binder",
+          "count": 1,
+          "note": "dives at the second ladder"
+        }
+      ]
+    }
+  ]
+}

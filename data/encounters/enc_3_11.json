@@ -1,0 +1,23 @@
+// [DRAFT - Claude] from vault Claude/story/Acts3_4_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_3_11",
+  "draft": true,
+  "title": "Warrior or Soldier drills",
+  "act": "3",
+  "scene": "sc_3_11",
+  "quest": "q_main_sc_3_11",
+  "win": "spar",
+  "teaches": "Plain martial fights, no powers in the yard.",
+  "ends_on": "The drill master.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "sparring_partner",
+          "count": 3
+        }
+      ]
+    }
+  ],
+  "powers": false
+}

@@ -1,0 +1,80 @@
+// [DRAFT - Claude] from vault Claude/story/Act2_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_2_14",
+  "draft": true,
+  "title": "Choke 3: the Spine gate",
+  "act": "2",
+  "scene": "sc_2_14",
+  "quest": "q_main_sc_2_14",
+  "win": "boss_down",
+  "teaches": "The act's test. Choose the line or the charge.",
+  "ends_on": "Both Hulks dead and the gate held (canon: it holds either way).",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "thrall_pack",
+          "count": 6
+        },
+        {
+          "kind": "beast_hollowhorn",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "foes": [
+        {
+          "kind": "herald",
+          "count": 2
+        },
+        {
+          "kind": "thrall_pack",
+          "count": 6
+        }
+      ]
+    },
+    {
+      "foes": [
+        {
+          "kind": "binder",
+          "count": 3
+        }
+      ],
+      "note": "walls, going for the stair"
+    },
+    {
+      "foes": [
+        {
+          "kind": "thrall_hulk_claw",
+          "count": 1,
+          "boss": true
+        },
+        {
+          "kind": "thrall_hulk",
+          "count": 1,
+          "boss": true
+        },
+        {
+          "kind": "paviser",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "captain": {
+    "warden_id": "hessa",
+    "role": "watch"
+  },
+  "moment": 3,
+  "variants": [
+    {
+      "if": "ws.choke3=hold",
+      "protect": "evacuation_stair"
+    },
+    {
+      "if": "ws.choke3=charge",
+      "note": "kill the Paviser and the assault breaks, but the Binders reach the stair"
+    }
+  ]
+}

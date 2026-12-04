@@ -1,0 +1,33 @@
+// [DRAFT - Claude] from vault Claude/story/Acts1_5_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_1_08",
+  "draft": true,
+  "title": "The lamp-yard",
+  "act": "1",
+  "scene": "sc_1_08",
+  "quest": "q_main_sc_1_08",
+  "win": "boss_down",
+  "teaches": "Fighting people who yield.",
+  "ends_on": "The raiders' wick-man.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "raider",
+          "count": 5
+        }
+      ]
+    },
+    {
+      "foes": [
+        {
+          "kind": "raider",
+          "count": 1,
+          "boss": true,
+          "note": "wick-man"
+        }
+      ]
+    }
+  ],
+  "yields": true
+}

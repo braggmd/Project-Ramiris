@@ -1,0 +1,55 @@
+// [DRAFT - Claude] from vault Claude/story/Acts3_4_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_3_05",
+  "draft": true,
+  "title": "Saiya's monastery",
+  "act": "3",
+  "scene": "sc_3_05",
+  "quest": "q_main_sc_3_05",
+  "win": "survive",
+  "teaches": "Each warning stage let pass adds a wave.",
+  "ends_on": "The last wave, or the ruin.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "thrall_pack",
+          "count": 4
+        },
+        {
+          "kind": "herald",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "foes": [
+        {
+          "kind": "thrall_hulk_shield",
+          "count": 1
+        }
+      ],
+      "when": "ws.saiya.clock>=2"
+    },
+    {
+      "foes": [
+        {
+          "kind": "binder",
+          "count": 3
+        }
+      ],
+      "when": "ws.saiya.clock>=3"
+    },
+    {
+      "foes": [
+        {
+          "kind": "thrall_hulk",
+          "count": 1,
+          "boss": true
+        }
+      ],
+      "when": "ws.saiya.clock>=4"
+    }
+  ],
+  "companion": "saiya"
+}

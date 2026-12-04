@@ -1,0 +1,32 @@
+// [DRAFT - Claude] from vault Claude/story/Act2_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_2_12",
+  "draft": true,
+  "title": "Preview Chamber",
+  "act": "2",
+  "scene": "sc_2_12",
+  "quest": "q_main_sc_2_12",
+  "win": "boss_down",
+  "teaches": "Keep moving while you think: each solved polarity seals a vent.",
+  "ends_on": "A Warden through the last vent.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "thrall_pack",
+          "count": 6
+        }
+      ],
+      "note": "from vents until sealed"
+    },
+    {
+      "foes": [
+        {
+          "kind": "thrall_warden",
+          "count": 1,
+          "boss": true
+        }
+      ]
+    }
+  ]
+}

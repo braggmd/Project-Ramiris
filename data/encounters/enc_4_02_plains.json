@@ -1,0 +1,27 @@
+// [DRAFT - Claude] from vault Claude/story/Acts3_4_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_4_02_plains",
+  "draft": true,
+  "title": "District Price: the plains gate",
+  "act": "4",
+  "scene": "sc_4_02",
+  "quest": "q_main_sc_4_02",
+  "win": "all_down",
+  "teaches": "Each gate spends the counter if lost or skipped.",
+  "ends_on": "The gate held.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "beast_hollowhorn",
+          "count": 3
+        },
+        {
+          "kind": "herald",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "counter": true
+}

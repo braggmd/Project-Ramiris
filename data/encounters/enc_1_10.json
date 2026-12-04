@@ -1,0 +1,23 @@
+// [DRAFT - Claude] from vault Claude/story/Acts1_5_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_1_10",
+  "draft": true,
+  "title": "The Ice Dungeon approach",
+  "act": "1",
+  "scene": "sc_1_10",
+  "quest": "q_lab_hoarfrost",
+  "win": "all_down",
+  "teaches": "Keep a wall at your back; kill the first one in.",
+  "ends_on": "The wolf pack; the Rime Bride is the Keeper fight.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "wl_grey_wolf",
+          "count": 5
+        }
+      ],
+      "note": "snow at dusk"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+// [DRAFT - Claude] from vault Claude/story/Acts3_4_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_3_08_mender",
+  "draft": true,
+  "title": "The Mender's Stand",
+  "act": "3",
+  "scene": "sc_3_08",
+  "quest": "q_hunt_mender",
+  "win": "boss_down",
+  "ends_on": "The priest's Stand (boss file in data/bosses).",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "skirler",
+          "count": 6
+        },
+        {
+          "kind": "beast_brinejaw",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "foes": [
+        {
+          "kind": "thrall_warden",
+          "count": 1,
+          "boss": true,
+          "note": "regenerates until the pools are cleansed"
+        }
+      ]
+    }
+  ],
+  "priest": "mender"
+}

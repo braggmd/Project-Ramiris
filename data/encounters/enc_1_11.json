@@ -1,0 +1,24 @@
+// [DRAFT - Claude] from vault Claude/story/Acts1_5_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_1_11",
+  "draft": true,
+  "title": "Saiya's cart",
+  "act": "1",
+  "scene": "sc_1_11",
+  "quest": "q_main_sc_1_11",
+  "win": "protect",
+  "teaches": "Fighting around something to protect.",
+  "ends_on": "The last raider.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "raider",
+          "count": 5
+        }
+      ]
+    }
+  ],
+  "protect": "saiya_cart",
+  "protect_note": "Saiya watches; her first loyalty tick reads how much stock survives (ws.encounter.enc_1_11.kept 0-100)."
+}

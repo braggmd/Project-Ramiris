@@ -1,0 +1,33 @@
+// [DRAFT - Claude] from vault Claude/story/Act2_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_2_02",
+  "draft": true,
+  "title": "Roads after the wall",
+  "act": "2",
+  "scene": "sc_2_02",
+  "quest": "q_main_sc_2_02",
+  "win": "boss_down",
+  "teaches": "Dodge a charge. Run from what you can't fight yet.",
+  "ends_on": "The Hollowhorn. The dusk Binder is optional.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "beast_hollowhorn",
+          "count": 1,
+          "boss": true
+        }
+      ]
+    },
+    {
+      "foes": [
+        {
+          "kind": "binder",
+          "count": 1
+        }
+      ],
+      "when": "time:dusk",
+      "note": "optional, meant to scare"
+    }
+  ]
+}

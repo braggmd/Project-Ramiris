@@ -1,0 +1,40 @@
+// [DRAFT - Claude] from vault Claude/story/Acts3_4_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_4_04",
+  "draft": true,
+  "title": "Unknown Pressure",
+  "act": "4",
+  "scene": "sc_4_04",
+  "quest": "q_main_sc_4_04",
+  "win": "boss_down",
+  "teaches": "Break the herd lines.",
+  "ends_on": "Hessa's last duel.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "thrall_pack",
+          "count": 6
+        },
+        {
+          "kind": "thrall_warden",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "foes": [
+        {
+          "kind": "thrall_pack",
+          "count": 6
+        }
+      ],
+      "note": "Hessa's horn"
+    }
+  ],
+  "captain": {
+    "warden_id": "hessa",
+    "role": "duel"
+  },
+  "protect": "civilians"
+}

@@ -1,0 +1,31 @@
+// [DRAFT - Claude] from vault Claude/story/Acts3_4_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_3_13",
+  "draft": true,
+  "title": "The bell tower",
+  "act": "3",
+  "scene": "sc_3_13",
+  "quest": "q_main_sc_3_13",
+  "win": "boss_down",
+  "ends_on": "The flock at the top, then Moment 4.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "skirler",
+          "count": 8
+        }
+      ]
+    },
+    {
+      "foes": [
+        {
+          "kind": "skirler",
+          "count": 6,
+          "boss": true
+        }
+      ]
+    }
+  ],
+  "moment": 4
+}

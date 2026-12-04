@@ -1,0 +1,31 @@
+// [DRAFT - Claude] from vault Claude/story/Acts3_4_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_3_06",
+  "draft": true,
+  "title": "Frostshatter",
+  "act": "3",
+  "scene": "sc_3_06",
+  "quest": "q_main_sc_3_06",
+  "win": "boss_down",
+  "teaches": "Narrow ledges; ice breaks under the heavy ones.",
+  "ends_on": "The herd's biggest Rimeback.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "beast_rimeback",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "foes": [
+        {
+          "kind": "beast_rimeback",
+          "count": 1,
+          "boss": true
+        }
+      ]
+    }
+  ]
+}

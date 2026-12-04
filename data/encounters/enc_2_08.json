@@ -1,0 +1,71 @@
+// [DRAFT - Claude] from vault Claude/story/Act2_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_2_08",
+  "draft": true,
+  "title": "The handler",
+  "act": "2",
+  "scene": "sc_2_08",
+  "quest": "q_main_sc_2_08",
+  "win": "boss_down",
+  "teaches": "Both roads of Moment 2 end in a fight.",
+  "ends_on": "The Adept (Mercy) or the last of the sworn (Honor).",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "cultist",
+          "count": 5
+        }
+      ]
+    }
+  ],
+  "variants": [
+    {
+      "if": "handler.talked_down",
+      "protect": "handler",
+      "waves": [
+        {
+          "foes": [
+            {
+              "kind": "cultist",
+              "count": 5
+            }
+          ]
+        },
+        {
+          "foes": [
+            {
+              "kind": "cult_adept",
+              "count": 1,
+              "boss": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "if": "handler.broken",
+      "crowd": true,
+      "waves": [
+        {
+          "foes": [
+            {
+              "kind": "cultist",
+              "count": 6
+            }
+          ]
+        },
+        {
+          "foes": [
+            {
+              "kind": "cultist",
+              "count": 2,
+              "boss": true,
+              "note": "the sworn"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

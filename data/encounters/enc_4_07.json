@@ -1,0 +1,35 @@
+// [DRAFT - Claude] from vault Claude/story/Acts3_4_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_4_07",
+  "draft": true,
+  "title": "Overtime",
+  "act": "4",
+  "scene": "sc_4_07",
+  "quest": "q_main_sc_4_07",
+  "win": "reach",
+  "teaches": "Outrun and strike from the saddle.",
+  "ends_on": "The last pack on foot at the slaughter site.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "skirler",
+          "count": 10
+        },
+        {
+          "kind": "binder",
+          "count": 2
+        }
+      ],
+      "note": "from the bike"
+    },
+    {
+      "foes": [
+        {
+          "kind": "thrall_pack",
+          "count": 6
+        }
+      ]
+    }
+  ]
+}

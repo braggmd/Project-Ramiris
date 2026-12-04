@@ -23,6 +23,10 @@ public static class SystemsData
         errs.AddRange(SaveSafety.Validate());
         errs.AddRange(EmbodimentSurge.Validate());
         errs.AddRange(QuestCampaign.Validate());
+        errs.AddRange(Remiris.Story.Encounters.Validate());
+        errs.AddRange(QuestRewards.Validate());
+        errs.AddRange(QuestTracker.Validate());
+        errs.AddRange(QuestFightLint.Validate());
         errs.AddRange(FightDriver.Validate());
         errs.AddRange(RaidCycle.Validate());
         errs.AddRange(EcologySpawner.Validate());

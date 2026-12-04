@@ -1,0 +1,49 @@
+// [DRAFT - Claude] from vault Claude/story/Act2_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_2_06",
+  "draft": true,
+  "title": "The raided road",
+  "act": "2",
+  "scene": "sc_2_06",
+  "quest": "q_main_sc_2_06",
+  "win": "boss_down",
+  "teaches": "Read the left hand. A Herald's horn brings the next wave.",
+  "ends_on": "The open-hand Hulk. Ysgar calls the pack off.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "thrall_pack",
+          "count": 4
+        },
+        {
+          "kind": "herald",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "foes": [
+        {
+          "kind": "thrall_pack",
+          "count": 4
+        }
+      ],
+      "when": "herald_alive"
+    },
+    {
+      "foes": [
+        {
+          "kind": "thrall_hulk",
+          "count": 1,
+          "boss": true,
+          "chained_to": "herald"
+        }
+      ]
+    }
+  ],
+  "captain": {
+    "warden_id": "ysgar",
+    "role": "watch"
+  }
+}

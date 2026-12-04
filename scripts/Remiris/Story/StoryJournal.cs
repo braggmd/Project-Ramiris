@@ -73,6 +73,19 @@ public partial class StoryJournal : CanvasLayer
                 foreach (var line in QuestText.Lines(q)) sb.Append("      [i]" + line + "[/i]\n");
             }
         }
+        var side = Remiris.Systems.QuestTracker.Trackable().Where(id => id != Remiris.Systems.QuestCampaign.Current).ToList();
+        if (side.Count > 0)
+        {   // quest structure (12/04): side, companion and hunt quests under way; T picks the one the HUD follows
+            string tracked = Remiris.Systems.QuestTracker.Tracked;
+            sb.Append("\n[b]Under way[/b]  (T to track)\n");
+            foreach (var id in side)
+            {
+                var q = QuestLog.All[id];
+                string fight = Remiris.Systems.QuestRewards.HasFight(q) ? "  [color=#c06050]fight[/color]" : "";
+                sb.Append($" {(id == tracked ? "[color=#ffd27a]*[/color]" : " ")}  {QuestText.For(id)?.Title ?? q.Title}  [color=#888888]{q.Kind.Replace('_', ' ')}[/color]{fight}\n");
+                if (id == tracked) sb.Append("      " + Remiris.Systems.QuestTracker.Objective() + "\n");
+            }
+        }
         int cur = System.Array.FindIndex(Chapters, c => c.Id == current);
         for (int i = 0; i < Chapters.Length; i++)
         {
@@ -124,5 +137,11 @@ public partial class StoryJournal : CanvasLayer
         if (e is InputEventKey { Pressed: true, Echo: false } k && k.PhysicalKeycode == Key.J && Owner != null && !(Owner.Ui?.CardOpen ?? false))
         { Toggle(); GetViewport().SetInputAsHandled(); }
         else if (IsOpen && e is InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.Escape }) { Close(); GetViewport().SetInputAsHandled(); }
+        else if (IsOpen && e is InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.T })
+        {   // quest structure (12/04): cycle the tracked quest and redraw
+            Remiris.Systems.QuestTracker.Cycle();
+            if (_text != null) _text.Text = Build(Owner?.Chapter ?? "");
+            GetViewport().SetInputAsHandled();
+        }
     }
 }

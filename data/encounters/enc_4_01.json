@@ -1,0 +1,31 @@
+// [DRAFT - Claude] from vault Claude/story/Acts3_4_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_4_01",
+  "draft": true,
+  "title": "The bell",
+  "act": "4",
+  "scene": "sc_4_01",
+  "quest": "q_main_sc_4_01",
+  "win": "boss_down",
+  "teaches": "The Clock means fights now.",
+  "ends_on": "The surge's Warden.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "thrall_pack",
+          "count": 8
+        }
+      ]
+    },
+    {
+      "foes": [
+        {
+          "kind": "thrall_warden",
+          "count": 1,
+          "boss": true
+        }
+      ]
+    }
+  ]
+}

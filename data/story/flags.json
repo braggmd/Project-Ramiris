@@ -504,6 +504,40 @@
    "type": "value",
    "setBy": "Systems/HeartBands.cs",
    "note": "private Heart band (systems 12/03, world content)"
+  },
+  {
+   "prefix": "encounter.",
+   "type": "flag",
+   "setBy": "Story/Encounters.cs (Report)",
+   "note": "encounter.<enc id>.won/.lost/.spared (quest structure thread 12/04; fight:<enc id> quest checks read .won/.spared)"
+  },
+  {
+   "prefix": "ws.encounter.",
+   "type": "value",
+   "setBy": "Story/Encounters.cs",
+   "note": "ws.encounter.<enc id>.tries, ws.encounter.wins, ws.encounter.<enc id>.kept (protect share 0-100)"
+  },
+  {
+   "prefix": "warden.",
+   "type": "flag",
+   "setBy": "combat thread Warden captains",
+   "note": "warden.<id>.killed/.spared_player/.struck_first/.dueled (ysgar, hessa, korrund, west_road, cascade); a spare ends that captain's encounter"
+  },
+  {
+   "prefix": "ws.choke3",
+   "type": "value",
+   "values": [
+    "hold",
+    "charge"
+   ],
+   "setBy": "story mb_choke3_moment",
+   "note": "Moment 3 at the Spine gate (story main quest audit 12/03)"
+  },
+  {
+   "prefix": "ws.quest.track",
+   "type": "value",
+   "setBy": "Systems/QuestTracker.cs",
+   "note": "the quest the player tracks (quest structure thread 12/04)"
   }
  ],
  "renames": [

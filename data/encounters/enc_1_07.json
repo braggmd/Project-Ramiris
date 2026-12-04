@@ -1,0 +1,32 @@
+// [DRAFT - Claude] from vault Claude/story/Acts1_5_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_1_07",
+  "draft": true,
+  "title": "The Crowns and the Lamp Cellars",
+  "act": "1",
+  "scene": "sc_1_07",
+  "quest": "q_lab_pyre",
+  "win": "reach",
+  "teaches": "Pyre, and when fire does nothing.",
+  "ends_on": "The cellar mouth cleared; the Cinder Warden is the labyrinth's Keeper fight.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "wl_bear",
+          "count": 1
+        }
+      ],
+      "note": "berry slope; it warns before it charges"
+    },
+    {
+      "foes": [
+        {
+          "kind": "thrall_pack",
+          "count": 4
+        }
+      ],
+      "note": "two packs at the cellar mouth"
+    }
+  ]
+}

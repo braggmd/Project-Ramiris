@@ -1,0 +1,28 @@
+// [DRAFT - Claude] from vault Claude/story/Acts3_4_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_3_02b",
+  "draft": true,
+  "title": "Sunscar Depths vault",
+  "act": "3",
+  "scene": "sc_3_02",
+  "quest": "q_main_sc_3_02",
+  "win": "all_down",
+  "teaches": "The first Hulk pair: kill the shield first, or bait the claw.",
+  "ends_on": "Both Hulks.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "thrall_hulk_claw",
+          "count": 1,
+          "boss": true
+        },
+        {
+          "kind": "thrall_hulk_shield",
+          "count": 1,
+          "boss": true
+        }
+      ]
+    }
+  ]
+}

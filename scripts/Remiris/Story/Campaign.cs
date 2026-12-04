@@ -256,7 +256,7 @@ public partial class Campaign : Node3D
             string quest = Remiris.Systems.QuestCampaign.Current;
             if (quest == QuestSkipTo) _skipReached = true;   // checked here, between talks, so the hand-over is clean
             Chapter = "quest:" + quest;
-            Objective = QuestText.Goal(quest);
+            Objective = Remiris.Systems.QuestTracker.Objective(quest);   // the player's tracked quest, else this one
             SyncAge();
             if (quest.StartsWith("q_main_sc_p_") && FestivalLevel != null)
             {

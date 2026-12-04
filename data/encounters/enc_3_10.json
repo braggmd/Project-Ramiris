@@ -1,0 +1,39 @@
+// [DRAFT - Claude] from vault Claude/story/Acts3_4_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_3_10",
+  "draft": true,
+  "title": "Hessa's reprisal",
+  "act": "3",
+  "win": "boss_down",
+  "teaches": "A timed rescue.",
+  "ends_on": "The claw Hulk.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "thrall_pack",
+          "count": 8
+        },
+        {
+          "kind": "herald",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "foes": [
+        {
+          "kind": "thrall_hulk_claw",
+          "count": 1,
+          "boss": true
+        }
+      ]
+    }
+  ],
+  "captain": {
+    "warden_id": "hessa",
+    "role": "duel"
+  },
+  "protect": "captives",
+  "opens": "after the first Stand is cleared (any q_hunt_* done)"
+}

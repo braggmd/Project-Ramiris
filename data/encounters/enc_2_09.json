@@ -1,0 +1,22 @@
+// [DRAFT - Claude] from vault Claude/story/Act2_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_2_09",
+  "draft": true,
+  "title": "Under the Well",
+  "act": "2",
+  "scene": "sc_2_09",
+  "quest": "q_main_sc_2_09",
+  "win": "all_down",
+  "teaches": "Binders on fair ground: tight tunnels, no dives.",
+  "ends_on": "The nest falls before the Well.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "binder",
+          "count": 2
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+// [DRAFT - Claude] from vault Claude/story/Act2_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_2_13",
+  "draft": true,
+  "title": "The crane line",
+  "act": "2",
+  "scene": "sc_2_13",
+  "quest": "q_main_sc_2_13",
+  "win": "boss_down",
+  "teaches": "Look up.",
+  "ends_on": "The flock on the last crane, brought down by the pylons.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "skirler",
+          "count": 8
+        }
+      ]
+    },
+    {
+      "foes": [
+        {
+          "kind": "skirler",
+          "count": 6,
+          "boss": true,
+          "note": "nesting flock"
+        }
+      ]
+    }
+  ]
+}

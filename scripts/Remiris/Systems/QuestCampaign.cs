@@ -258,6 +258,8 @@ public static class QuestCampaign
         var rep = new PlayReport();
         var snapshot = StoryFlags.All.ToList();
         string act0 = QuestLog.Act;
+        bool pay0 = QuestLog.PayRewards;
+        QuestLog.PayRewards = false;   // the bot plays the route; soul XP lives outside the flags it restores
         try
         {
             StoryFlags.Clear(); QuestLog.Reset(); Played.Clear();
@@ -298,7 +300,7 @@ public static class QuestCampaign
             }
             finally { ActChanged -= Acts; QuestChanged -= Qs; Stop(); }
         }
-        finally { StoryFlags.Load(snapshot); QuestLog.Act = act0; Current = ""; }
+        finally { StoryFlags.Load(snapshot); QuestLog.Act = act0; Current = ""; QuestLog.PayRewards = pay0; }
         return rep;
     }
 

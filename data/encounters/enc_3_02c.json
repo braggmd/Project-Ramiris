@@ -1,0 +1,34 @@
+// [DRAFT - Claude] from vault Claude/story/Acts3_4_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_3_02c",
+  "draft": true,
+  "title": "Abyssal Mire vault",
+  "act": "3",
+  "scene": "sc_3_02",
+  "quest": "q_main_sc_3_02",
+  "win": "boss_down",
+  "ends_on": "The heronry's tallest Stiltwing.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "beast_stiltwing",
+          "count": 4
+        },
+        {
+          "kind": "beast_brinejaw",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "foes": [
+        {
+          "kind": "beast_stiltwing",
+          "count": 1,
+          "boss": true
+        }
+      ]
+    }
+  ]
+}

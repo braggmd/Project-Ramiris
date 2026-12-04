@@ -1,0 +1,27 @@
+// [DRAFT - Claude] from vault Claude/story/Acts3_4_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_4_03",
+  "draft": true,
+  "title": "The leader hunts",
+  "act": "4",
+  "scene": "sc_4_03",
+  "quest": "q_main_sc_4_03",
+  "win": "all_down",
+  "teaches": "Timed hunts near the core.",
+  "ends_on": "Each living priest.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "thrall_hulk_claw",
+          "count": 1
+        },
+        {
+          "kind": "thrall_hulk_shield",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "counter": true
+}

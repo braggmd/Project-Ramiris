@@ -1,0 +1,42 @@
+// [DRAFT - Claude] from vault Claude/story/Act2_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_2_11",
+  "draft": true,
+  "title": "Who You House",
+  "act": "2",
+  "scene": "sc_2_11",
+  "quest": "q_main_sc_2_11",
+  "win": "boss_down",
+  "teaches": "Patience: bait the swing and hit the open side.",
+  "ends_on": "Both shield Hulks fall. Korrund walks out.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "thrall_pack",
+          "count": 4
+        },
+        {
+          "kind": "paviser",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "foes": [
+        {
+          "kind": "thrall_hulk_shield",
+          "count": 2,
+          "boss": true,
+          "chained_to": "korrund"
+        }
+      ]
+    }
+  ],
+  "captain": {
+    "warden_id": "korrund",
+    "role": "watch",
+    "duel_if_reached": true
+  },
+  "protect": "household_room"
+}

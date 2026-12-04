@@ -1,0 +1,23 @@
+// [DRAFT - Claude] from vault Claude/story/Acts3_4_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_3_11b",
+  "draft": true,
+  "title": "The Reach raider cycle",
+  "act": "3",
+  "scene": "sc_3_11",
+  "quest": "q_main_sc_3_11",
+  "win": "all_down",
+  "teaches": "The Hollowhorns' home fight.",
+  "ends_on": "The raiding band wiped out.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "beast_hollowhorn",
+          "count": 4
+        }
+      ]
+    }
+  ],
+  "repeat": true
+}

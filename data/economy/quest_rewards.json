@@ -1,0 +1,15 @@
+{
+  // [DRAFT - Claude] quest structure thread 12/04. What a quest pays when it ends done. Every number is a GUESS.
+  // Soul XP per level is 25 (Constants.SoulXpPerLevel); growth stays mostly from use (progression doc), so quest XP is small.
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "source": "Quest_structure_v1_OPTION.md",
+  "xp": { "S": 5, "M": 12, "L": 30 },
+  // a quest file's "marks": "S" | "M" | "L" reads work_orders.json payByAct small / medium / large for the act the quest ends in;
+  // a number pays that many. Kinds listed here pay their size in marks even when the file names none.
+  "marksByKindDefault": { "district": "S", "faction": "M", "companion": "", "priest_hunt": "L", "street_event": "S", "work_order": "M", "skill": "", "labyrinth": "", "main": "" },
+  // a fight in the quest (any fight: step) adds this share on top of the marks, so fight quests pay better than errands
+  "fightBonus": 0.25,
+  // trust a companion quest's own companion gains on each of the two tracks when the file names none
+  "companionTrustDefault": { "lantern": 8, "iron": 8 }
+}

@@ -1,0 +1,39 @@
+// [DRAFT - Claude] from vault Claude/story/Act2_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_2_01",
+  "draft": true,
+  "title": "Winter raid",
+  "act": "2",
+  "scene": "sc_2_01",
+  "quest": "q_main_sc_2_01",
+  "win": "boss_down",
+  "teaches": "The stance fight again, warm-up.",
+  "ends_on": "The gate held until the second Warden falls.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "thrall_pack",
+          "count": 4
+        },
+        {
+          "kind": "thrall_warden",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "foes": [
+        {
+          "kind": "thrall_pack",
+          "count": 4
+        },
+        {
+          "kind": "thrall_warden",
+          "count": 1,
+          "boss": true
+        }
+      ]
+    }
+  ]
+}
