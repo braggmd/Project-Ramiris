@@ -46,18 +46,50 @@ public partial class ClimateDress : Node3D
             new("RG_reach_haystack", 1.5f, 1f, 1.2f), new("RG_reach_wheat", 10, 1f, 2f), new("RG_reach_standing_stone", 0.5f, 1f, 1.3f) }),
         ["Heartland"] = new("#5C7040", new Item[] {
             new("RG_reach_oak", 3, 0.8f, 1.2f, true), new("RG_reach_shrub", 10, 0.8f, 1.4f), new("RG_reach_grass_tuft", 30, 0.9f, 1.6f) }),
-        ["Crowns"] = new("", new Item[] { new("RG_ice_fir_bare", 8, 0.9f, 1.3f, true), new("RG_ice_boulder_snow", 3, 0.6f, 1.4f) }),
+        // v2 (art 12/04, region_models2.py): the zones and regions the road events lean on
+        ["Crowns"] = new("#5A6E3C", new Item[] {   // the Verdant Crowns: wooded hills, quarries, the survey line, the Cult's wrong lamps
+            new("RG_crowns_beech", 22, 0.8f, 1.3f, true), new("RG_ice_fir_bare", 6, 0.9f, 1.3f, true), new("RG_crowns_bracken", 30, 0.8f, 1.6f),
+            new("RG_crowns_quarry_face", 0.6f, 0.9f, 1.4f, OnHills: true), new("RG_crowns_cut_blocks", 1, 1f, 1.2f), new("RG_crowns_survey_post", 1, 1f, 1f),
+            new("RG_crowns_wrong_lamp", 0.5f, 1f, 1f), new("RG_crowns_beech", 10, 0.9f, 1.4f, OnHills: true) }),
+        ["Canopy"] = new("#2E3A28", new Item[] {   // the Verdant Veil: twilight under the giants, walking trees, glowcaps, sick springs
+            new("RG_veil_giant", 20, 1.1f, 1.7f, true), new("RG_veil_walker", 0.8f, 0.9f, 1.2f), new("RG_veil_root_arch", 2, 0.8f, 1.3f),
+            new("RG_veil_glowcap", 10, 0.8f, 1.4f), new("RG_veil_fern_bed", 36, 0.8f, 1.6f), new("RG_veil_moss_log", 5, 0.8f, 1.2f), new("RG_veil_sick_spring", 0.4f, 1f, 1.2f) }),
+        ["Groves"] = new("#6E7A5C", new Item[] {   // the Whispering Groves (a region look inside NorthLakes): pale bark, chimes, the grey ring
+            new("RG_groves_pale_tree", 26, 0.8f, 1.3f, true), new("RG_groves_chime_tree", 4, 0.9f, 1.2f, true), new("RG_groves_dead_tree", 4, 0.8f, 1.3f, true),
+            new("RG_groves_fern", 30, 0.8f, 1.6f), new("RG_groves_road_stone", 0.6f, 1f, 1.2f) }),
+        ["Farms"] = new("#667A3C", new Item[] {   // the farms outside the gate (a region look over the Heartland and Reach edge)
+            new("RG_farms_orchard_tree", 14, 0.8f, 1.2f, true), new("RG_farms_crop_rows", 14, 1f, 1.6f), new("RG_farms_stone_wall", 10, 1f, 1.4f),
+            new("RG_farms_aqueduct", 0.3f, 1f, 1f), new("RG_farms_scarecrow", 1.5f, 1f, 1.1f), new("RG_farms_ditch", 4, 1f, 1.5f), new("RG_reach_haystack", 1, 1f, 1.2f) }),
     };
+
+    /// <summary>Region looks that override the climate zone's dress inside a map region (map metres, x east, z south): the
+    /// Whispering Groves inside the NorthLakes zone (but not over the Twin Mirrors' shores), the farms outside the gate.
+    /// From data/world/map.json regions. PROTOTYPE radii.</summary>
+    public static readonly (string look, Vector2 at, float r)[] RegionLooks =
+    {
+        ("", new Vector2(50f, -1500f), 650f),          // twin_mirrors: keep the lake and mire dress
+        ("", new Vector2(-1700f, -2100f), 300f),       // kings_tomb: keep the zone's dress round the temple
+        ("Groves", new Vector2(-300f, -2600f), 1100f), // whispering_groves
+        ("Farms", new Vector2(1300f, 200f), 600f),     // east_farms
+    };
+
+    /// <summary>The look that dresses a map point: the first region look whose circle holds it ("" keeps the zone), else the zone.</summary>
+    public static string LookOf(float x, float z)
+    {
+        var p = new Vector2(x, z);
+        foreach (var (look, at, r) in RegionLooks) if (p.DistanceTo(at) <= r) return look.Length > 0 ? look : ZoneOf(x, z);
+        return ZoneOf(x, z);
+    }
 
     /// <summary>The zone tree a RegionKit woods cell should wear instead of its cone, or null to keep the cone.</summary>
     public static (Mesh mesh, float scale)? WoodsLook(Vector2 mapXZ)
     {
         if (!ProxyArt.On) return null;
-        var z = ZoneOf(mapXZ.X, mapXZ.Y);
-        if (z == "Canopy" || !Zones.TryGetValue(z, out var look)) return null;
+        var z = LookOf(mapXZ.X, mapXZ.Y);
+        if (!Zones.TryGetValue(z, out var look)) return null;   // v2: the Canopy dresses its woods with the Veil giants too
         var tree = look.Items.FirstOrDefault(i => i.Tree);
         if (tree == null || MeshOf(tree.Piece) is not Mesh m) return null;
-        return (m, z == "Crowns" ? 1.6f : 1.3f);
+        return (m, z == "Crowns" ? 1.6f : z == "Canopy" ? 1.4f : 1.3f);
     }
 
     public const float Cell = 200f;
@@ -194,7 +226,7 @@ public partial class ClimateDress : Node3D
         Kit.Level.AddChild(node);
         node.Position = new Vector3(c.X * Cell, 0f, c.Y * Cell);
         var mid = new Vector2((c.X + 0.5f) * Cell, (c.Y + 0.5f) * Cell);
-        var zone = ZoneOf(mid.X, mid.Y);
+        var zone = LookOf(mid.X, mid.Y);
         if (!Zones.TryGetValue(zone, out var look)) return node;
         if (look.Ground.Length > 0)
         {
@@ -213,7 +245,7 @@ public partial class ClimateDress : Node3D
             for (int i = 0, tries = 0; i < n && tries < n * 3; tries++)
             {
                 var p = new Vector2(c.X * Cell + rng.Randf() * Cell, c.Y * Cell + rng.Randf() * Cell);
-                if (ZoneOf(p.X, p.Y) != zone) continue;
+                if (LookOf(p.X, p.Y) != zone) continue;
                 float y = 0f;
                 if (it.OnHills) { if (HillY(p) is not float hy || Kit != null && !Kit.TreeFree(p)) continue; y = hy - 0.6f; }
                 else if (!Free(p)) continue;

@@ -11,8 +11,8 @@ public partial class CoreLoopTest
 {
     void RegionArtTests()
     {
-        // every outdoor zone but the Canopy (kept for the Veil art) has a dress with a tree
-        var zones = System.Enum.GetValues<ClimateZone>().Where(z => z is not (ClimateZone.Canopy or ClimateZone.Indoors)).Select(z => z.ToString()).ToList();
+        // every outdoor zone has a dress with a tree (v2: the Canopy wears the Veil), and the two region looks do too
+        var zones = System.Enum.GetValues<ClimateZone>().Where(z => z is not ClimateZone.Indoors).Select(z => z.ToString()).Concat(new[] { "Groves", "Farms" }).ToList();
         var missing = zones.Where(z => !ClimateDress.Zones.TryGetValue(z, out var l) || !l.Items.Any(i => i.Tree)).ToList();
         Check(missing.Count == 0, "region art every outdoor zone has a dress with a tree", $"missing=[{string.Join(",", missing)}]", "regionart");
         // the dress reads the weather thread's zones
@@ -39,6 +39,11 @@ public partial class CoreLoopTest
                 "region art the weather variants look their own way: mist thinner than fog, a flurry lighter than snow, heavy snow deep but still, sleet wet with slush, a gale lifting spindrift in the snow lands",
                 $"mist={mist.banks:0.00}/{fog.banks:0.00} flurry={fl.snow:0.00} heavy={hv.snow:0.00}/{hv.sheets:0.00} sleet={sl.wet:0.00}/{sl.snow:0.00} gale={gIce.sheets:0.00}/{gReach.sheets:0.00} unknown=[{string.Join(",", unknown)}]", "regionart");
         }
+        // v2 region looks: the Whispering Groves and the farms take their own dress; the Twin Mirrors keep the lake dress
+        bool looks = ClimateDress.LookOf(-300f, -2600f) == "Groves" && ClimateDress.LookOf(1300f, 200f) == "Farms" && ClimateDress.LookOf(50f, -1500f) == "NorthLakes"
+                     && ClimateDress.LookOf(2400f, 800f) == "Canopy" && ClimateDress.LookOf(-2550f, 0f) == "Crowns" && ClimateDress.Zones["Crowns"].Items.Any(i => i.Piece == "RG_crowns_wrong_lamp");
+        Check(looks, "region art v2: the Groves, the farms, the Veil and the Crowns wear their own dress; the Twin Mirrors keep the lakes'",
+            $"groves={ClimateDress.LookOf(-300f, -2600f)} farms={ClimateDress.LookOf(1300f, 200f)} mirrors={ClimateDress.LookOf(50f, -1500f)} veil={ClimateDress.LookOf(2400f, 800f)} crowns={ClimateDress.LookOf(-2550f, 0f)}", "regionart");
         // Frostshatter dresses its peaks: some items stand on the hill slopes
         Check(ClimateDress.Zones["Frostshatter"].Items.Count(i => i.OnHills) >= 2, "region art Frostshatter's peaks carry shard spires and slabs",
             $"on-hill items={ClimateDress.Zones["Frostshatter"].Items.Count(i => i.OnHills)}", "regionart");

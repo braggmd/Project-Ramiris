@@ -81,6 +81,11 @@ public partial class ScreenshotDirector
         await Shot("ice_night", "Clear", 0f, new Vector2(-1170f, -330f), 6f, new Vector2(-1170f, 200f), 420f, 23f);
         await Shot("coast_night", "Clear", 0f, new Vector2(300f, 1880f), 6f, new Vector2(300f, 2400f), 330f, 22.5f);
         await Shot("moon_false_close", "Clear", 0f, new Vector2(300f, 1880f), 6f, new Vector2(300f + 0.18f * 1000f, 1880f + 0.55f * 1000f), 6f + 0.82f * 1000f, 22.5f, 4f);
+        // v2 (art 12/04): the Crowns, the Whispering Groves, the Veil and the farms outside the gate
+        await Shot("crowns_clear", "Clear", 0f, new Vector2(-2250f, 60f), 7f, new Vector2(-2600f, -40f), 20f);
+        await Shot("groves_mist", "Mist", 1f, new Vector2(-250f, -2250f), 6f, new Vector2(-380f, -2620f), 3f);
+        await Shot("veil_dusk", "Clear", 0f, new Vector2(2150f, 650f), 6f, new Vector2(2500f, 900f), 8f, 18.6f);
+        await Shot("farms_clear", "Clear", 0f, new Vector2(1050f, 120f), 7f, new Vector2(1400f, 260f), 2f);
         Remiris.World.Weather.Forced = null;
     }
 }
