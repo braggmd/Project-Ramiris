@@ -84,6 +84,11 @@ public partial class CoreLoopTest : Node
         Log(summary);
         using (var f = FileAccess.Open(v55Only ? "res://tests/last_v55_results.txt" : OS.GetCmdlineUserArgs().Contains("--v57-only") ? "res://tests/last_v57_results.txt" : (TagFilter != null || OS.GetCmdlineUserArgs().Contains("--v6-only")) ? "res://tests/last_v6_results.txt" : "res://tests/last_test_results.txt", FileAccess.ModeFlags.Write))
             f?.StoreString(string.Join("\n", _lines) + "\n");
+        // v9 co-op QA: a full run once aborted at exit (code 134, "script_bindings" then thousands of "Leaked unsafe
+        // reference", mostly ray query parameters made each frame and never disposed). Let the garbage collector finish
+        // those wrappers while the engine still runs, so the C# side holds as few bindings as possible at shutdown.
+        for (int i = 0; i < 2; i++) { System.GC.Collect(); System.GC.WaitForPendingFinalizers(); }
+        await Frames(2);
         GetTree().Quit(_fail == 0 ? 0 : 1);
     }
 
