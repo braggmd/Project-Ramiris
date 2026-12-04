@@ -175,12 +175,24 @@ public partial class LockdownDay1 : Node3D
         if (face.LengthSquared() > 0.01f) root.LookAt(at + face, Vector3.Up);
         var wood = new StandardMaterial3D { AlbedoColor = new Color("#5A4030"), Roughness = 0.9f };
         var glow = new StandardMaterial3D { AlbedoColor = new Color("#F2C26B"), EmissionEnabled = true, Emission = new Color("#F2B050"), EmissionEnergyMultiplier = 1.6f };
-        if (!p.NightOnly)
+        // v10 art: each household's door is a timber house front with its door (the city kit), facing the plaza
+        var front = !p.NightOnly ? Remiris.Art.ProxyArt.Make("pieces/LU_timber_wall_door.glb") : null;
+        if (front != null)
+        {
+            Remiris.Art.ProxyArt.Mark(front);
+            front.Name = "DoorFront";
+            root.AddChild(front);
+            front.Rotation = new Vector3(0f, Mathf.Pi, 0f);   // the kit's face is +Z; the door's face here is -Z (LookAt)
+        }
+        if (!p.NightOnly && front == null)
         {
             root.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(0.18f, 2.6f, 0.18f) }, MaterialOverride = wood, Position = new Vector3(-0.8f, 1.3f, 0) });
             root.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(0.18f, 2.6f, 0.18f) }, MaterialOverride = wood, Position = new Vector3(0.8f, 1.3f, 0) });
             root.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(1.8f, 0.2f, 0.22f) }, MaterialOverride = wood, Position = new Vector3(0, 2.6f, 0) });
             root.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(1.4f, 2.4f, 0.06f) }, MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color("#3A2A20") }, Position = new Vector3(0, 1.2f, 0.05f) });
+        }
+        if (!p.NightOnly)
+        {
             root.AddChild(new Label3D
             {
                 Name = "Name",
@@ -207,9 +219,19 @@ public partial class LockdownDay1 : Node3D
         root.GlobalPosition = at;
         var cloth = new StandardMaterial3D { AlbedoColor = new Color("#C9BFA8"), Roughness = 1f };
         var frame = new StandardMaterial3D { AlbedoColor = new Color("#4A3A2C") };
-        root.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(0.9f, 0.4f, 2.0f) }, MaterialOverride = frame, Position = new Vector3(0, 0.2f, 0) });
-        root.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(0.85f, 0.12f, 1.9f) }, MaterialOverride = cloth, Position = new Vector3(0, 0.46f, 0) });
-        root.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(0.5f, 0.12f, 0.3f) }, MaterialOverride = cloth, Position = new Vector3(0, 0.56f, -0.75f) });
+        if (Remiris.Art.ProxyArt.Make("pieces/LU_cot.glb") is { } cot)   // v10 art: the kit's cot
+        {
+            Remiris.Art.ProxyArt.Mark(cot);
+            cot.Name = "Cot";
+            root.AddChild(cot);
+            cot.Scale = new Vector3(0.9f, 1f, 2.0f / 2.2f);
+        }
+        else
+        {
+            root.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(0.9f, 0.4f, 2.0f) }, MaterialOverride = frame, Position = new Vector3(0, 0.2f, 0) });
+            root.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(0.85f, 0.12f, 1.9f) }, MaterialOverride = cloth, Position = new Vector3(0, 0.46f, 0) });
+            root.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(0.5f, 0.12f, 0.3f) }, MaterialOverride = cloth, Position = new Vector3(0, 0.56f, -0.75f) });
+        }
         root.AddChild(new Label3D
         {
             Name = "Name",

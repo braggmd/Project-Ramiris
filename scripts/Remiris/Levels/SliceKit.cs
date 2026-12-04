@@ -73,10 +73,12 @@ public partial class SliceKit : ActKit
                         break;
                     case "awaken_stone":
                         StoneAt = at;
-                        Block("AwakenStone", at, new Vector3(1.2f, 1.1f, 1.2f), Mat("#E8E0C8", 0.5f));
+                        DressAs(Block("AwakenStone", at, new Vector3(1.2f, 1.1f, 1.2f), Mat("#E8E0C8", 0.5f)), "DN_awaken_stone", new Vector3(1.2f, 1.1f, 1.2f));   // v10 art
+                        TemplePillars(r);
                         break;
                     case "door" when o.Id == "sl_oven_door":
                         OvenDoorAt = at;
+                        if (Level.Doors.TryGetValue(o.Id, out var oven) && oven.Body is CsgBox3D leaf) DressAs(leaf, "PY_door_oven", new Vector3(2.4f, 3f, 0.4f));   // v10 art: the iron oven door
                         break;
                 }
             }
@@ -91,6 +93,25 @@ public partial class SliceKit : ActKit
         p.Position = Vector3.Down * block.Size.Y * 0.5f;
         p.Scale = new Vector3(block.Size.X / unit.X, block.Size.Y / unit.Y, block.Size.Z / unit.Z);
         block.Layers = 0; block.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
+    }
+
+    /// <summary>v10 art (12/04): the temple of the waking stone gets two rows of the Dawn temple's pillars along its walls,
+    /// clear of the walk to the stone (visual only: they stand within a metre of the walls).</summary>
+    void TemplePillars(BlockoutData.Room r)
+    {
+        if (!Remiris.Art.ProxyArt.Has("pieces/DN_pillar.glb")) return;
+        float h = Mathf.Min(r.H - 0.5f, 9f);
+        for (float z = 3f; z < r.L - 2f; z += 5f)
+            foreach (float x in new[] { -r.W * 0.5f + 1.2f, r.W * 0.5f - 1.2f })
+            {
+                if (Remiris.Art.ProxyArt.Make("pieces/DN_pillar.glb") is not { } p) return;
+                Remiris.Art.ProxyArt.Mark(p);
+                AddChild(p);
+                p.GlobalPosition = Level.World(r, new Vector3(x, 0f, z));
+                p.GlobalRotation = Level.GlobalRotation;
+                p.Scale = new Vector3(1.2f, h / 6f, 1.2f);
+                Remiris.Art.ProxyProps.SetState(p, "standing");
+            }
     }
 
     /// <summary>v10 art (12/04): the city rooms get ceilings: timber boards on cross beams at the room's height. They do
