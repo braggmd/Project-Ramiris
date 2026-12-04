@@ -143,6 +143,37 @@ public partial class CoreLoopTest
         EnemyWard.Enabled = wardsWere;
         await Done();
 
+        // ---- NG+ boss rules (NgPlus.Rule) and the remixed kinds
+        var runWas = Remiris.Systems.NgPlus.RunNow;
+        var errs2 = new List<string>();
+        var keeper = BossData.Load("keeper_linesman", errs2); var priest = BossData.Load("hunt_almoner", errs2); var cass = BossData.Load("archon_cassius", errs2);
+        Remiris.Systems.NgPlus.RunNow = () => 0;
+        bool none = BossMoves.NgPlusStageBonus(keeper) == 0 && BossMoves.NgPlusStageBonus(priest) == 0 && BossMoves.NgPlusStageBonus(cass) == 0;
+        Remiris.Systems.NgPlus.RunNow = () => 4;
+        bool run4 = BossMoves.NgPlusStageBonus(keeper) == 0 && BossMoves.NgPlusStageBonus(priest) == 1;
+        Remiris.Systems.NgPlus.RunNow = () => 6;
+        bool run6 = BossMoves.NgPlusStageBonus(keeper) == 1 && BossMoves.NgPlusStageBonus(cass) == cass.MaxStage;
+        // a Keeper on run 1 starts warded against the power that finished the last boss; tier 3 re-forms once more
+        Remiris.Systems.NgPlus.RunNow = () => 1;
+        bool wardsWere2 = EnemyWard.Enabled; EnemyWard.Enabled = true;
+        WorldState.Set(BossRunner.LastFinishKey, (int)Remiris.Shared.Polarity.Aqua + 1);
+        var kb = EnemyAI.Spawn(_main, "thrall_warden", home + new Vector3(0f, 0f, -8f), Mathf.Pi);
+        await Frames(2); kb.Freeze_(true);
+        var kr = BossRunner.Attach(kb, keeper, P, _ => true);
+        await Frames(2);
+        bool notAqua = kr.Ward != null && !EnemyWard.Answers[kr.Ward.Power].Contains(Remiris.Shared.Polarity.Aqua) && kr.Ward.ReformMax == keeper.ReformMax + 1;
+        string kw = kr.Ward == null ? "none" : $"{kr.Ward.Power}/{kr.Ward.ReformMax} file={keeper.ReformMax}";
+        kb.QueueFree();
+        EnemyWard.Enabled = wardsWere2;
+        WorldState.Set(BossRunner.LastFinishKey, 0);
+        var remixKinds = Encounters.All.Values.Where(d => !d.Id.StartsWith("enc_test")).SelectMany(d => Remiris.Systems.NgPlus.RemixFor(d, Encounters.Plan(d.Id), 5).Concat(Remiris.Systems.NgPlus.RemixFor(d, Encounters.Plan(d.Id), 2)))
+            .SelectMany(w => w.Foes).Select(x => x.Kind).Distinct().Where(k => !EnemyDefs.Table.ContainsKey(EncounterStage.BodyFor(k).def)).ToList();
+        Remiris.Systems.NgPlus.RunNow = runWas;
+        Check(errs2.Count == 0 && none && run4 && run6 && notAqua && remixKinds.Count == 0,
+            "stage NG+ boss rules: priests gain a pattern (run 4), Keepers a phase (run 5), Cassius every pattern (run 6); a Keeper wards against the last finishing power and tier 3 re-forms once more; remixed kinds all have bodies",
+            $"errs={errs2.Count} none={none} run4={run4} run6={run6} keeperWard={kw} missing={string.Join(",", remixKinds)}", "stage");
+        await Frames(2);
+
         Encounters.All.Remove("enc_test_ward"); Encounters.All.Remove("enc_test_mix"); Encounters.All.Remove("enc_test_duel");
         StoryFlags.ClearPrefix("warden.test_cap.");
         Encounters.Reset();

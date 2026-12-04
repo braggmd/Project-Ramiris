@@ -218,6 +218,9 @@ public partial class BossRunner : Node
     public int Lit => Braziers.Count(b => IsInstanceValid(b) && b.Lit);
     public int Relights { get; private set; }
     int _reformsSeen;
+    public const string LastFinishKey = "ngplus.last_finish_power";
+    /// <summary>The power whose blow last broke a fallen boss's ward (NG+ keeper_ward_last_power reads it).</summary>
+    public static Polarity? LastFinishPower => WorldState.GetInt(LastFinishKey) is int v && v > 0 ? (Polarity)(v - 1) : null;
 
     public static BossRunner Attach(EnemyAI body, BossData data, PlayerController p, System.Func<Polarity, bool> holds)
     {
@@ -233,6 +236,9 @@ public partial class BossRunner : Node
         }).CallDeferred();
         Polarity? startWard = data.StartWard;
         if (data.StartPerBuild) startWard = EnemyWard.Adapt(Polarity.Thermal, null, EnemyWard.Favoured(), holds);
+        // NG+ run 1 on (quests thread's NgPlus rules): a Keeper starts warded against the power that finished the last boss
+        if (data.Kind == "keeper" && Remiris.Systems.NgPlus.Rule("keeper_ward_last_power") && LastFinishPower is Polarity lastFin)
+            startWard = EnemyWard.Adapt(startWard ?? lastFin, lastFin, EnemyWard.Favoured(), holds);
         if (data.Tier >= 2 && startWard is Polarity start)
         {
             var ward = EnemyWard.Answerable(start, holds) ?? (data.BladeOnlyWard ? start : (Polarity?)null);
@@ -241,6 +247,7 @@ public partial class BossRunner : Node
                 r.Ward = EnemyWard.Attach(body, ward.Value, data.Tier);
                 r.Ward.ReformMax = data.ReformMax; r.Ward.ReformSeconds = data.ReformSeconds; r.Ward.BreakStun = data.StaggerSeconds;
                 r.Ward.BladeOnlyAllowed = data.BladeOnlyWard; r.Ward.FinalWard = data.FinalWard; r.Ward.FinalCelestial = data.FinalCelestial;
+                if (data.Tier >= 3 && Remiris.Systems.NgPlus.Rule("reform_tier3")) r.Ward.ReformMax += 1;   // NG+ run 1 on: tier 3 re-forms once more
             }
         }
         var root = body.GetParent();
@@ -272,6 +279,7 @@ public partial class BossRunner : Node
         if (Body != null && Body.Health != null && Body.Health.IsDead)
         {
             foreach (var f in Data.OnWin) Remiris.Core.StoryFlags.Set(f);
+            if (Ward?.LastBreaker is Polarity lb) WorldState.Set(LastFinishKey, (int)lb + 1);
             if (Data.RewardMarks > 0) Remiris.Systems.Purse.Earn(Data.RewardMarks, "boss " + Data.Id);
         }
     }
@@ -309,10 +317,24 @@ public partial class BossMoves : Node
         var m = new BossMoves { Name = "BossMoves", Data = data, Body = body, Ward = ward, _p = p };
         m._wardWasUp = ward != null && ward.Up;
         body.AddChild(m);
+        m.StageBonus = NgPlusStageBonus(data);
         m.ArenaSetup();   // v9 combat round 2 (BossMovesFight.cs)
         m.EnterStage(0);
         return m;
     }
+
+    /// <summary>NG+ (quests thread's NgPlus rules): moves open this many stages early. A Keeper gains one extra phase
+    /// move (keeper_extra_phase, run 5 on), a priest starts its Stand with one extra pattern (stand_extra_pattern, run 4
+    /// on), Cassius starts with every pattern (cassius_all_patterns, run 6 on). The Celestial's tier 1 games
+    /// (celestial_all_games) have no fight code yet.</summary>
+    public int StageBonus { get; set; }
+    public static int NgPlusStageBonus(BossData d) => d.Kind switch
+    {
+        "keeper" when Remiris.Systems.NgPlus.Rule("keeper_extra_phase") => 1,
+        "priest" when Remiris.Systems.NgPlus.Rule("stand_extra_pattern") => 1,
+        "archon" when Remiris.Systems.NgPlus.Rule("cassius_all_patterns") => d.MaxStage,
+        _ => 0,
+    };
 
     void EnterStage(int s)
     {
@@ -343,7 +365,7 @@ public partial class BossMoves : Node
         {
             case Step.Idle:
                 if (Calmed()) return;   // v9 combat round 4: calmed or held by the arena (BossMovesFight.cs)
-                var pick = Data.MovesAt(Stage).Where(m => m.Kind != "reposition" && (!_cool.TryGetValue(m.Id, out var c) || c <= 0f) && dist <= Mathf.Max(m.Range, Constants.BossMoveMinRange))
+                var pick = Data.MovesAt(System.Math.Min(Data.MaxStage, Stage + StageBonus)).Where(m => m.Kind != "reposition" && (!_cool.TryGetValue(m.Id, out var c) || c <= 0f) && dist <= Mathf.Max(m.Range, Constants.BossMoveMinRange))
                     .OrderByDescending(m => m.FromStage).FirstOrDefault();
                 if (pick == null) return;
                 Current = pick; Now = Step.Windup; _t = pick.Windup * Remiris.Core.CombatAssists.LeadMult; Started++;

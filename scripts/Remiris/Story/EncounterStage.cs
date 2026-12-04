@@ -71,7 +71,11 @@ public partial class EncounterStage : Node
         "cult_adept" => ("cultist", "adept"),
         "raider" => ("cultist", "raider"),
         "sparring_partner" => ("cultist", "spar"),
-        "retainer" => ("cultist", "retainer"),   // a house's sworn guard: the human body until it has its own
+        "retainer" => ("cultist", "retainer"),
+        // NG+ fresh joiners (NgPlus freshJoins) until they have bodies of their own
+        "echo_thrall" => ("thrall", "echo"),
+        "thunderhoof_bull_2" => ("wl_thunderhoof", "eco:thunderhoof"),
+        "celestial_shard" => ("thrall", "celestial_shard"),   // a house's sworn guard: the human body until it has its own
         "wl_grey_wolf" => ("wl_wolf", "eco:gray_wolf"),
         "wl_bear" => ("wl_bear", "eco:brown_bear"),
         _ when kind.StartsWith("beast_") => ("beast", "eco:" + kind),
