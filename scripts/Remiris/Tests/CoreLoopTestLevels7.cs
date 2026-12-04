@@ -888,7 +888,7 @@ public partial class CoreLoopTest
         await Frames(3);
         var k = (RegionKit)lv.Kit;
         k.FreezeFoes = true;
-        bool placed = false, shown = false, hidden = false, played = false, works = false;
+        bool placed = false, shown = false, hidden = false, played = false, works = false, fights = false; string fightEnc = "";
         string playedId = "", worksTalk = "", next0 = "";
         try
         {
@@ -912,6 +912,26 @@ public partial class CoreLoopTest
             worksTalk = k.Talk.Running ? k.Talk.Id : "";
             if (k.Talk.Running) k.Talk.Through();
             works = worksTalk == "cw_clerk_intro" && CityWorks.OnArrive("civic_heart") == "";
+            // side quest fights: a step that ends on a fight is staged when the player comes near its place, once
+            if (!QuestLog.Loaded) QuestLog.Load(new List<string>());
+            var fq = QuestLog.All.Values.Where(q => q.Kind != "main").FirstOrDefault(q => q.Steps.Any(s => s.Done.Any(c => c.StartsWith("fight:")))
+                && Remiris.Systems.WorldMap.Resolve(q.Steps.First(s => s.Done.Any(c => c.StartsWith("fight:"))).Where is { Length: > 0 } w ? w : q.Where) is { place: true });
+            if (fq != null)
+            {
+                var st = fq.Steps.First(s => s.Done.Any(c => c.StartsWith("fight:")));
+                fightEnc = st.Done.First(c => c.StartsWith("fight:"))[6..];
+                Encounters.Reset();
+                WorldState.Set(QuestLog.Key(fq.Id), "active");
+                foreach (var s in fq.Steps.TakeWhile(s => s != st)) StoryFlags.Set($"quest.{fq.Id}.step.{s.Id}");
+                var due = QuestFights.Now().FirstOrDefault(d => d.Quest == fq.Id);
+                var stage0 = Bounties.Stage; var staged = new List<string>();
+                Bounties.Stage = (_, enc, _, _) => { staged.Add(enc); return null; };
+                k.Feet = new Vector3(1e6f, 0, 1e6f); await Frames(2);
+                if (due != null) { k.Feet = lv.ToGlobal(new Vector3(due.X, 0f, due.Z)); await Frames(90); }
+                Bounties.Stage = stage0;
+                StoryFlags.Set($"encounter.{fightEnc}.won");
+                fights = due != null && due.Encounter == fightEnc && staged.Count(e => e == fightEnc) == 1 && !QuestFights.Now().Any(d => d.Quest == fq.Id);
+            }
         }
         finally { lv.QueueFree(); await Frames(2); }
         bool walkOff = !CityWorks.WalkUp;
@@ -926,9 +946,9 @@ public partial class CoreLoopTest
         QuestLog.Act = "4"; bool dark4 = TalkSpots.SyncAct() && StoryFlags.Has(TalkSpots.DarkFlag);
         road &= !dark3 && dark4; QuestLog.Act = qa0;
         TalkSpots.Hour = hour0; StoryFlags.Load(flags0);
-        Check(errs.Count == 0 && data && ready && placed && shown && hidden && played && works && walkOff && road,
-            "v10 silent content: 73 quest talks on 31 speakers that show while a talk is ready and play on walking up; the works clerk and petitioners stand in the city; 27 road meetings play as talks and their choices count",
-            $"errs=[{string.Join("; ", errs.Take(6))}] data={data} ready={ready} (r0={r0} r1={r1} noon={noon} dusk={dusk}) placed={placed} shown={shown} hidden={hidden} played={played} ({playedId}, {next0}) works={works} ({worksTalk}) walkOff={walkOff} road={road} ch={ch}", "levels");
+        Check(errs.Count == 0 && data && ready && placed && shown && hidden && played && works && walkOff && road && fights,
+            "v10 silent content: 73 quest talks on 31 speakers that show while a talk is ready and play on walking up; the works clerk and petitioners stand in the city; 27 road meetings play as talks and their choices count; side quest fights are staged at their places",
+            $"errs=[{string.Join("; ", errs.Take(6))}] data={data} ready={ready} (r0={r0} r1={r1} noon={noon} dusk={dusk}) placed={placed} shown={shown} hidden={hidden} played={played} ({playedId}, {next0}) works={works} ({worksTalk}) walkOff={walkOff} road={road} ch={ch} fights={fights} ({fightEnc})", "levels");
     }
 
     void QuestSaveTests()

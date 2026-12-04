@@ -131,6 +131,7 @@ public partial class RegionKit : SliceKit
             }
         }
         BountyTick(local);
+        QuestFightTick(local);   // 12/04 v10: side quest fights at their places (RegionKitQuestFights)
     }
     /// <summary>12/04: a taken bounty's fight is staged the first time the player comes near its site (again after leaving).</summary>
     readonly System.Collections.Generic.HashSet<string> _bountyArmed = new(), _bountySeen = new();
