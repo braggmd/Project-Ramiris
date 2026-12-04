@@ -525,7 +525,7 @@ public partial class FestivalCourse : Node3D
         // bell alley: one Thrall in the mouth, facing in (south)
         _alleyThrall = Foe("thrall", "alley_mouth", 95f, -6.5f, 0f);
         // grab corner: one Thrall round the corner, out of the camera's sight
-        _cornerThrall = Foe("thrall", "corner", 98f, -29.5f, 90f);
+        _cornerThrall = Foe("thrall_warden", "corner", 98f, -29.5f, 90f);
         // spine street: a Handler and two Thralls
         Foe("handler", "spine_handler", 170f, -48f, 0f, new(160f, -40f), new(185f, -55f));
         Foe("thrall", "spine_a", 150f, -38f, 0f, new(145f, -35f), new(165f, -46f));

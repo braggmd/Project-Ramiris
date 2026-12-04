@@ -138,6 +138,22 @@ public partial class CoreLoopTest
         f1 = null;
         await Frames(2);
         P.Stun(0f);
+
+        // the Pack Law, no child (story ruling 12/04, the Prologue corner): a Warden seizes a child by the collar, never strikes
+        P.SetChildMode(true);
+        await Place(home, 0f, 4);
+        P.Health.SetCurrent(P.Health.MaxHealth);
+        var cw = EnemyAI.Spawn(_main, "thrall_warden", home + new Vector3(0f, 0f, -2.5f), Mathf.Pi);
+        await Frames(3);
+        cw.Target = P; cw.Sense.Awareness = 1f; cw.Enter(AiState.Chase);
+        float kidHp = P.Health.Current;
+        for (int i = 0; i < 300 && cw.Captures == 0; i++) await Frame();
+        Check(cw.Captures > 0 && cw.LastAttackKind == ThrallAttack.Grab && cw.Bites == 0 && P.Health.Current >= kidHp,
+            "elite The Pack Law, no child: a Warden seizes a child by the collar (a capture), never a strike or bite",
+            $"captures={cw.Captures} kind={cw.LastAttackKind} bites={cw.Bites} dmg={kidHp - P.Health.Current:0}", "elite");
+        cw.QueueFree();
+        await Frames(2);
+        P.SetChildMode(false);
         Remiris.Core.StoryFlags.ClearPrefix("warden.test_");
         P.Health.SetCurrent(P.Health.MaxHealth);
     }

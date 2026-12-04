@@ -39,6 +39,8 @@ public partial class EnemyAI
     /// <summary>A named Warden's story id (flags warden.&lt;id&gt;.*), or null.</summary>
     public string WardenId;
     public bool Talking => _talkT > 0f;
+    /// <summary>Children a Warden seized by the collar (the Pack Law: it never strikes a child).</summary>
+    public int Captures { get; private set; }
     public bool HonourDuel { get; private set; }
     public bool StruckFirst { get; private set; }
     public bool Leaving { get; private set; }

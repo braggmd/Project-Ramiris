@@ -815,10 +815,13 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
             LastAttackKind = Target.Stunned ? ThrallAttack.Grab
                 : Kind == ThrallKind.PackHunter && (GrabRules.ForceBite ?? !Target.IsHeld) ? ThrallAttack.BiteHold
                 : ThrallAttack.Lunge;
+            // story ruling 12/04 (the Pack Law: no child): a Warden never strikes a child; it seizes them by the collar to carry them off
+            if (Kind == ThrallKind.Warden && Target.Body is Remiris.Player.PlayerController kid && kid.ChildMode) { LastAttackKind = ThrallAttack.Grab; Captures++; }
             if (LastAttackKind == ThrallAttack.BiteHold) Bites++;
             if (pull) { PullOuts++; Sense.SawHide = null; Target.DragOut(GlobalPosition); }   // v5.5: dragged out of the hide spot
             OnAttackLanded?.Invoke(this, LastAttackKind);
-            if (OnAttackLanded == null) { Target.TakeHit(MercyDamage(EliteStrikeDamage), to.Normalized() * Def.AttackKnockback + Vector3.Up * 2f, this); OnCaught?.Invoke(this); }
+            if (OnAttackLanded == null && LastAttackKind == ThrallAttack.Grab && Kind == ThrallKind.Warden) { Target.TakeHit(0f, Vector3.Zero, this); OnCaught?.Invoke(this); }
+            else if (OnAttackLanded == null) { Target.TakeHit(MercyDamage(EliteStrikeDamage), to.Normalized() * Def.AttackKnockback + Vector3.Up * 2f, this); OnCaught?.Invoke(this); }
             return;
         }
         float ang = Mathf.RadToDeg(Forward.AngleTo(to));
