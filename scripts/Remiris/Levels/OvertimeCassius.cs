@@ -44,6 +44,8 @@ public partial class OvertimeKit
         Cassius = Block("Cassius", RoadAt(0f) + Vector3.Up * 1f, new Vector3(0.6f, 2f, 0.6f), Mat("#2A2630", 0.3f), true);
         Add("cassius", "cassius", RoadAt(0f), 2.2f, (pol, _) => BreakKneel());
         Beats.Play("gf_cas_ot_start");
+        Remiris.Story.CombatBarks.Boss("archon_cassius", "ot_start", Cassius);   // boss fight lines v2
+        Remiris.Story.CombatBarks.BossCompanion("archon_cassius", "start");
         return true;
     }
 
@@ -94,9 +96,12 @@ public partial class OvertimeKit
         WorldState.Set($"overtime.rite.{i + 1}", saved ? "saved" : "lost");
         if (Cassius != null) Cassius.Size = new Vector3(0.6f, 2f, 0.6f);
         Beats.Play(saved ? "gf_cas_ot_saved" : "gf_cas_ot_lost");
+        Remiris.Story.CombatBarks.ResetSpeakerGap(null);
+        Remiris.Story.CombatBarks.Boss("archon_cassius", saved ? "ot_saved" : "ot_lost", Cassius);
         Say(saved ? "He reels back off the earth. The grey drains out of the yard." : "The house is still standing. It's very quiet.");
         if (Rites.Count < RiteAt.Length) return;
         Beats.Play("gf_cas_ot_end");
+        Remiris.Story.CombatBarks.BossCompanion("archon_cassius", "withdraw");   // he folds away
         if (Cassius != null) { Cassius.Visible = false; Cassius.UseCollision = false; }
         Finish(Rites.All(r => r == "saved"));
     }

@@ -15,7 +15,7 @@ namespace Remiris.Story;
 /// Which foe speaks: a cultist body with a ward is a Cult adept, tagged raider / guard bodies speak as those, else a Cult
 /// soldier. Beasts and thralls have no lines (sounds only).
 /// </summary>
-public static class CombatBarks
+public static partial class CombatBarks
 {
     static Dictionary<string, Dictionary<string, string[]>> _foes, _keepers, _companions;
     static readonly Dictionary<string, double> _lastBySpeaker = new();
@@ -26,6 +26,9 @@ public static class CombatBarks
     public static string LastSpeaker { get; private set; } = "";
     public static string LastLine { get; private set; } = "";
     public static string LastEvent { get; private set; } = "";
+    /// <summary>When anyone last spoke (the bosses' quiet taunt slot waits for a silence).</summary>
+    public static double LastSpokeAt { get; private set; } = -999.0;
+    public static double ClockNow => Now;
     /// <summary>Tests: a clock to drive the gaps (null = real time).</summary>
     public static System.Func<double> Clock;
     static double Now => Clock?.Invoke() ?? Time.GetTicksMsec() / 1000.0;
@@ -43,7 +46,7 @@ public static class CombatBarks
             Fill(r, "foes", _foes);
             Fill(r, "companions", _companions);
         });
-        Read("res://data/text/boss_fight_lines.json", r => Fill(r, "keepers", _keepers));
+        Read("res://data/text/boss_fight_lines.json", r => { Fill(r, "keepers", _keepers); FillBosses(r); });
     }
 
     internal static void Read(string path, System.Action<JsonElement> use)
@@ -102,6 +105,11 @@ public static class CombatBarks
     {
         if (e == null || !GodotObject.IsInstanceValid(e)) return false;
         Ensure();
+        if (BossOf(e) is string bk)
+        {   // the priests and Cassius (boss fight lines v2)
+            string bev = ev switch { "player_parry" => "parried", "foe_broken" => "broken", _ => ev };
+            return Boss(bk, bev, e);
+        }
         if (KeeperOf(e) is string k)
         {
             string kev = ev switch { "player_parry" => "parried", "foe_broken" => "broken", "crushing_blow" => "finished", _ => ev };
@@ -169,7 +177,7 @@ public static class CombatBarks
         var pool = lines.Length > 1 && _lastLine.TryGetValue(speaker, out var prev) ? lines.Where(l => l != prev).ToArray() : lines;
         string line = pool[_rng.RandiRange(0, pool.Length - 1)];
         _lastBySpeaker[speaker] = now; _lastLine[speaker] = line; _busyUntil = now + Constants.BarkShowSeconds;
-        Played++; LastSpeaker = speaker; LastLine = line; LastEvent = ev;
+        Played++; LastSpeaker = speaker; LastLine = line; LastEvent = ev; LastSpokeAt = now;
         if (over != null && GodotObject.IsInstanceValid(over) && over.IsInsideTree()) Bubble(over, line);
         if (subtitle && Campaign.Instance is { } c && GodotObject.IsInstanceValid(c) && c.Ui != null) c.Ui.Subtitle(line);
         return true;

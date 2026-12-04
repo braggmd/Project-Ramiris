@@ -1133,6 +1133,9 @@ public static class Constants
     public const float EncounterSparLoseAt = 0.15f;      // PROTOTYPE: a spar is lost under this share of health (no death)
     public const float EncounterSparWinAt = 0.4f;        // PROTOTYPE: a sparring partner yields under this share (or its guard broken)
     public const float EncounterReachRadius = 3f;        // PROTOTYPE m
+    public const float BossTauntAfter = 8f;              // PROTOTYPE s: a priest's or Cassius's taunt comes this far into a stage
+    public const float BossTauntSilence = 6f;            // PROTOTYPE s: ...when nobody has spoken for this long
+    public const float BossSeesHealShare = 0.05f;        // PROTOTYPE: a heal this share of max health or more draws the boss's line
     public const float CompanionSetupScan = 0.5f;        // PROTOTYPE s: how often a companion looks for an element setup to call
     public const float PostureBreakTime = 2.2f;        // PROTOTYPE [GUESS]: s a broken foe reels (open, takes more weapon damage)
     public const float PostureBrokenDamageMult = 1.5f; // PROTOTYPE [GUESS]: weapon damage on a broken foe

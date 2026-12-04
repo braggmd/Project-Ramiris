@@ -81,6 +81,7 @@ public partial class CoreLoopTest
         if (TagOn("stage")) await StageTests();   // quest thread: staging the enc_*.json encounters
         if (TagOn("onboard")) await OnboardTests();   // story thread: combat onboarding v2 (glyph cards, new hooks, MOVES page)
         if (TagOn("callouts2")) await Callouts2Tests();   // story thread: companion callouts v2 and field lines
+        if (TagOn("bosslines")) await BossLinesTests();   // story thread: boss fight lines v2 (priests and Cassius)
         if (TagOn("ach")) await AchTests();   // v9 combat round 5: combat achievement flags
         if (TagOn("anim")) await AnimTests();   // v9 combat round 5: animation clips mapped to combat timings
         if (TagOn("barks")) await BarkTests();   // v9 combat voice

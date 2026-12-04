@@ -219,12 +219,22 @@ public partial class BossRunner : Node
     public int Relights { get; private set; }
     int _reformsSeen;
     public const string LastFinishKey = "ngplus.last_finish_power";
+    // boss fight lines v2: the fight counters a choice line's need reads (count:<name>>=N)
+    public int Tries => WorldState.GetInt($"boss.{Data.Id}.tries");
+    public int Parries { get; set; }
+    public int PlayerDowns { get; set; }
+    public static int PriestsDead => Remiris.Core.StoryFlags.All.Count(f => f.StartsWith(Campaign.FlagPriestDead));
+    public static int PriestsSpared => Remiris.Core.StoryFlags.All.Count(f => f.StartsWith(Campaign.FlagPriestSpared));
+    public static int CountStatic(string name) => name switch { "priests_dead" => PriestsDead, "priests_spared" => PriestsSpared, _ => 0 };
+    public int Count(string name) => name switch { "tries" => Tries, "parries" => Parries, "player_downs" => PlayerDowns, _ => CountStatic(name) };
     /// <summary>The power whose blow last broke a fallen boss's ward (NG+ keeper_ward_last_power reads it).</summary>
     public static Polarity? LastFinishPower => WorldState.GetInt(LastFinishKey) is int v && v > 0 ? (Polarity)(v - 1) : null;
 
     public static BossRunner Attach(EnemyAI body, BossData data, PlayerController p, System.Func<Polarity, bool> holds)
     {
         var r = new BossRunner { Name = "BossRunner", Data = data, Body = body };
+        WorldState.Set($"boss.{data.Id}.tries", WorldState.GetInt($"boss.{data.Id}.tries") + 1);   // kept across deaths and reloads
+        CombatBarks.BossFightBegins(data.Id);
         body.AddChild(r);
         r.HealthSet = data.Health * Remiris.Systems.DifficultyRows.FoeHealthMult() + data.HealthPerPriestDown * Campaign.PriestsDown();
         Callable.From(() =>
@@ -348,6 +358,7 @@ public partial class BossMoves : Node
 
     public void Tick(float d)
     {
+        if (Body != null && IsInstanceValid(Body) && Body.Health != null && Body.Health.IsDead && CombatBarks.BossOf(Body) is string deadKey) BossVoiceDeath(deadKey);
         if (Body == null || !IsInstanceValid(Body) || Body.Health == null || Body.Health.IsDead) return;
         if (Ward != null)
         {

@@ -58,6 +58,7 @@ public static class Dialogue
     internal static void RaiseEnded(string id)
     {
         if (OnEnd.TryGetValue(id, out var act)) act();
+        BossMoves.OnTalkEnded(id);   // boss fight lines v2: the companion's reaction after a priest's caught talk
         Ended?.Invoke(id);
     }
 

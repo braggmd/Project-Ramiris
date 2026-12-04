@@ -49,6 +49,7 @@ public partial class BossMoves
         DuelTick((float)GetPhysicsProcessDeltaTime());
         PriestTick();
         ArenaTick((float)GetPhysicsProcessDeltaTime());   // v9 round 6 (BossMovesArena.cs)
+        if (CombatBarks.BossOf(Body) is string bossKey) { BossVoiceTick(bossKey, (float)GetPhysicsProcessDeltaTime()); return; }   // priests and Cassius (BossMovesVoice.cs)
         var key = CombatBarks.KeeperOf(Body);
         if (key == null) return;
         if (Stage > _stageSaid && Stage <= 2) { _stageSaid = Stage; CombatBarks.Keeper(key, Stage == 1 ? "phase_2" : "phase_3", Body); }
@@ -713,6 +714,7 @@ public partial class BossMoves
             LastTell = "withdraws";
             Remiris.Core.StoryFlags.Set(Data.WithdrawFlag.Length > 0 ? Data.WithdrawFlag : $"hunt.{Data.Id.Replace("hunt_", "")}.withdrew");
             OnWithdraw?.Invoke();
+            BossVoiceWithdraw();
         }
         PuppetTick();
         WardenAchTick();

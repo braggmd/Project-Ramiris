@@ -163,5 +163,1453 @@
    },
    "notes": "Breaks only count in the light; the last phase drops the ward and is blade and parry only."
   }
+ },
+ "bosses": {
+  "hunt_almoner": {
+   "speaker": "Ysolde Varn, the Almoner",
+   "data": "hunt_almoner",
+   "lines": {
+    "start": [
+     "Come in out of the cold. Everyone eats in my hall. Even you.",
+     "Sit down. You look thin. We'll talk after."
+    ],
+    "phase_2": [
+     "Hold them tighter.",
+     "Rings on. Let our guest see what mercy weighs."
+    ],
+    "phase_3": [
+     "Then take it all.",
+     "Take every crumb I ever gave you!"
+    ],
+    "phase_4": [
+     "Every name in this hall owes me. Yours too.",
+     "Pay up, love. It's the end of the month."
+    ],
+    "parried": [
+     "Ungrateful.",
+     "You'd turn away a gift?",
+     "Manners. Somebody raised you."
+    ],
+    "broken": [
+     "You'd hit a woman holding a ladle?",
+     "Mind the pots. Somebody has to cook tomorrow."
+    ],
+    "player_down": [
+     "Lie there. I'll bring you a blanket after.",
+     "Shh. Rest. I've tucked in worse than you."
+    ],
+    "player_heals": [
+     "Eat up. You'll need it.",
+     "Is that from my kitchen? It tastes like my kitchen."
+    ],
+    "retry": [
+     "Back again? You always did come back for seconds."
+    ],
+    "last_quarter": [
+     "Everyone in this hall owes me. Remember that.",
+     "Look at them watching. Which of us do they thank?"
+    ],
+    "withdraw": [
+     "Keep the hall. I'll keep the book.",
+     "Supper's at six. Don't wait up."
+    ],
+    "act4_start": [
+     "They've moved my kitchen nearer the end. I brought the ledger."
+    ],
+    "killed": [
+     "Write it down. Somebody has to write it down.",
+     "Paid in full."
+    ]
+   },
+   "choice": {
+    "start": [
+     {
+      "line": "I remember you. You queued twice the first night and I let you.",
+      "need": [
+       "record.met.ysolde_varn"
+      ]
+     },
+     {
+      "line": "You hand out food too, I hear. Then you know what it costs.",
+      "need": [
+       "ws.heart.band=good|ws.heart.band=absolute_good"
+      ]
+     },
+     {
+      "line": "You take what you like and call it a wage. At least I keep a book.",
+      "need": [
+       "ws.heart.band=evil|ws.heart.band=absolute_evil"
+      ]
+     }
+    ],
+    "taunt": [
+     {
+      "line": "You read my ledger. Did you find your name? Page forty.",
+      "need": [
+       "almoner.ledger.found"
+      ]
+     },
+     {
+      "line": "You paid the Warren's debts. Kind. Now they owe you instead.",
+      "need": [
+       "ev.warren_debt_paid"
+      ]
+     },
+     {
+      "line": "That ringing on your blade. You've been to the Cathedral. I hate that sound.",
+      "need": [
+       "labyrinth.thrum.cleared"
+      ]
+     },
+     {
+      "line": "Radomir fed every beast he had. You killed him for it.",
+      "need": [
+       "campaign.priest.dead.shepherd"
+      ]
+     },
+     {
+      "line": "You let Radomir walk away. So you can be kind. Just never to me.",
+      "need": [
+       "campaign.priest.spared.shepherd"
+      ]
+     },
+     {
+      "line": "Baltasar only wanted people well. You put him in the ground.",
+      "need": [
+       "campaign.priest.dead.mender"
+      ]
+     },
+     {
+      "line": "How many of us now? You keep count. I keep count too.",
+      "need": [
+       "count:priests_dead>=3"
+      ]
+     }
+    ],
+    "parried": [
+     {
+      "line": "You've practised. Who paid for the lessons?",
+      "need": [
+       "count:parries>=5"
+      ]
+     }
+    ],
+    "player_down": [
+     {
+      "line": "Stay down this time. I'm running out of blankets.",
+      "need": [
+       "count:player_downs>=3"
+      ]
+     }
+    ],
+    "retry": [
+     {
+      "line": "Sit and eat first. You'll fight better fed. I mean that.",
+      "need": [
+       "count:tries>=4"
+      ]
+     }
+    ]
+   },
+   "companions": {
+    "saiya": {
+     "start": [
+      "Soup and a smile. I've met her sort. The smile is the knife."
+     ],
+     "phase": [
+      "She's tightening the rings! Hit them before they choke!"
+     ],
+     "withdraw": [
+      "Kitchen door! Of course she has a kitchen door!"
+     ],
+     "killed": [
+      "No more ledger. Good. Someone burn the pages."
+     ],
+     "let_go": [
+      "She'll write to you. Don't open them. ...You'll open them."
+     ]
+    },
+    "rhen": {
+     "start": [
+      "She fed half the lattice. And they're the ones in the rings."
+     ],
+     "phase": [
+      "Hostages! Break the rings first. She can wait."
+     ],
+     "withdraw": [
+      "She's running through the queue! Don't trample them!"
+     ],
+     "killed": [
+      "They'll still be hungry tomorrow. Someone has to cook."
+     ],
+     "let_go": [
+      "Let her go hungry for once. It might teach her something."
+     ]
+    },
+    "kaelin": {
+     "start": [
+      "She's smiling at us. Why is she smiling at us?"
+     ],
+     "phase": [
+      "The rings! They're pulling the people in!"
+     ],
+     "withdraw": [
+      "She's going! The crowd won't let us through!"
+     ],
+     "killed": [
+      "She looked surprised. Like nobody had ever said no before."
+     ],
+     "let_go": [
+      "She didn't even look back. Just walked."
+     ]
+    },
+    "lirael": {
+     "start": [
+      "Those people in the rings are starving. She did this slowly."
+     ],
+     "phase": [
+      "Free them first! I'll see to them after!"
+     ],
+     "withdraw": [
+      "Let her go! These ones need me more!"
+     ],
+     "killed": [
+      "There. Now help me get these people fed."
+     ],
+     "let_go": [
+      "Good. I'd sooner mend her hall than bury her."
+     ]
+    },
+    "wade": {
+     "start": [
+      "He sets his feet among the tables and watches her hands."
+     ],
+     "phase": [
+      "He breaks a ring with one blow and pushes the freed man behind him."
+     ],
+     "withdraw": [
+      "He steps aside for a child in the queue. Then he runs."
+     ],
+     "killed": [
+      "He looks at the ladle on the floor for a long moment."
+     ],
+     "let_go": [
+      "He shrugs, and hands a bowl to the nearest hungry face."
+     ]
+    }
+   }
+  },
+  "hunt_shepherd": {
+   "speaker": "Radomir Kessel, the Shepherd",
+   "data": "hunt_shepherd",
+   "lines": {
+    "start": [
+     "Quiet now. You'll frighten them.",
+     "I serve them. You'll find they don't serve you."
+    ],
+    "phase_2": [
+     "Easy, girl. Easy. Go on, then.",
+     "There's the crook. Come here, little one."
+    ],
+    "phase_3": [
+     "The Warden's angry. I'd be angry too.",
+     "Up, my lovely. Up and at them."
+    ],
+    "phase_4": [
+     "Let him off the chain. He's earned it.",
+     "Run, if you like. He likes that."
+    ],
+    "parried": [
+     "Firm hands. Good. They respect firm hands.",
+     "You'd make a fair drover."
+    ],
+    "broken": [
+     "Mind the pens!",
+     "Steady. Steady. I'm fine. Don't fuss."
+    ],
+    "player_down": [
+     "Lie still. They only go for what moves.",
+     "Down. Good. Now stay."
+    ],
+    "player_heals": [
+     "Patch yourself. They can smell it, you know."
+    ],
+    "retry": [
+     "You came back. The pack remembers you."
+    ],
+    "last_quarter": [
+     "Who'll feed them? Have you thought of that?",
+     "They'll starve without me. Every one."
+    ],
+    "withdraw": [
+     "Mind the gate on your way out. It sticks.",
+     "Feed them for me. Or don't. They'll feed themselves."
+    ],
+    "act4_start": [
+     "They gave me new pens near the end. The animals don't like it here."
+    ],
+    "killed": [
+     "Open the pens. Please. Open them.",
+     "Who'll count them now?"
+    ]
+   },
+   "choice": {
+    "start": [
+     {
+      "line": "You bought my pens off a Syndicate man. He's sold you too, I'd guess.",
+      "need": [
+       "shepherd.clue_paid"
+      ]
+     },
+     {
+      "line": "You scared my location out of some poor fixer. The animals heard about that.",
+      "need": [
+       "shepherd.clue_threat"
+      ]
+     },
+     {
+      "line": "You traded something for my address. I hope it was worth it.",
+      "need": [
+       "shepherd.clue_favor"
+      ]
+     },
+     {
+      "line": "You look gentle. The gentle ones last longest in the pens.",
+      "need": [
+       "ws.heart.band=good|ws.heart.band=absolute_good"
+      ]
+     },
+     {
+      "line": "You've the look of a butcher. I know butchers.",
+      "need": [
+       "ws.heart.band=evil|ws.heart.band=absolute_evil"
+      ]
+     }
+    ],
+    "taunt": [
+     {
+      "line": "Your rider friend wants the grass back for her herds. The grass belongs to mine.",
+      "need": [
+       "companion.rhen.herd_rights",
+       "party.with.rhen"
+      ]
+     },
+     {
+      "line": "You've been in the Deep Warren. The rabbits showed you my back doors. Clever rabbits.",
+      "need": [
+       "labyrinth.draw.cleared"
+      ]
+     },
+     {
+      "line": "Ysolde fed people. I fed animals. You killed us both.",
+      "need": [
+       "campaign.priest.dead.almoner"
+      ]
+     },
+     {
+      "line": "You let Ysolde go. She'll write to you. She wrote to me every week.",
+      "need": [
+       "campaign.priest.spared.almoner"
+      ]
+     },
+     {
+      "line": "Baltasar made half my flock. Now nobody mends them.",
+      "need": [
+       "campaign.priest.dead.mender"
+      ]
+     },
+     {
+      "line": "Three of us gone. The pack can count. They're restless.",
+      "need": [
+       "count:priests_dead>=3"
+      ]
+     }
+    ],
+    "parried": [
+     {
+      "line": "Five times now. Where did you learn to handle beasts?",
+      "need": [
+       "count:parries>=5"
+      ]
+     }
+    ],
+    "player_down": [
+     {
+      "line": "Stay down. I'm asking nicely. They won't.",
+      "need": [
+       "count:player_downs>=3"
+      ]
+     }
+    ],
+    "retry": [
+     {
+      "line": "Again? You'll wear them out. They're only young.",
+      "need": [
+       "count:tries>=4"
+      ]
+     }
+    ]
+   },
+   "companions": {
+    "saiya": {
+     "start": [
+      "He's talking to them like pets. They're not pets."
+     ],
+     "phase": [
+      "The big one's off the chain! Move!"
+     ],
+     "withdraw": [
+      "He's going through the pens! The doors are opening behind him!"
+     ],
+     "killed": [
+      "Something in the pens is still crying. I hate that it's still crying."
+     ],
+     "let_go": [
+      "He'll just build more pens. You know that."
+     ]
+    },
+    "rhen": {
+     "start": [
+      "Look at them. Bred wrong and penned wrong. I'll end this."
+     ],
+     "phase": [
+      "The Warden first! Without it they're only a mob!"
+     ],
+     "withdraw": [
+      "He's on foot! I could ride him down in a breath!"
+     ],
+     "killed": [
+      "Open every gate. Let whatever's left of them go."
+     ],
+     "let_go": [
+      "The Warrenkin will pay for this. Remember that I said so."
+     ]
+    },
+    "kaelin": {
+     "start": [
+      "He's humming to them. That's the worst part."
+     ],
+     "phase": [
+      "It's loose! The big one's loose!"
+     ],
+     "withdraw": [
+      "Don't follow him in there! The pens are open!"
+     ],
+     "killed": [
+      "He kept saying who'll feed them. I don't know. I really don't."
+     ],
+     "let_go": [
+      "He's limping. He'll be slow. ...That's not why we let him go."
+     ]
+    },
+    "lirael": {
+     "start": [
+      "They're sick. All of them. He's kept them sick."
+     ],
+     "phase": [
+      "The Warden's healing itself! Hit it harder!"
+     ],
+     "withdraw": [
+      "Let him run. Help me with the pens."
+     ],
+     "killed": [
+      "The animals didn't choose any of this. Remember that."
+     ],
+     "let_go": [
+      "He loved them, in his way. It's a terrible way."
+     ]
+    },
+    "wade": {
+     "start": [
+      "He looks at the chained Hulk and loosens his grip on the sword."
+     ],
+     "phase": [
+      "He plants himself in the Hulk's path and grins."
+     ],
+     "withdraw": [
+      "He kicks a pen gate shut on a giggling Pack Hunter."
+     ],
+     "killed": [
+      "He lifts the bar off the last pen and steps back."
+     ],
+     "let_go": [
+      "He watches the old man limp off, then spits."
+     ]
+    }
+   }
+  },
+  "hunt_mender": {
+   "speaker": "Baltasar Ondrák, the Mender",
+   "data": "hunt_mender",
+   "lines": {
+    "start": [
+     "Gently, now. Nobody here has to be hurt.",
+     "Mind the tanks. They're sleeping."
+    ],
+    "phase_2": [
+     "Up, my dears. Quietly. Up you get.",
+     "There they are. Look how well they fly."
+    ],
+    "phase_3": [
+     "Hold still. This is the part that heals.",
+     "Again. Grow it back, love. Grow it back."
+    ],
+    "phase_4": [
+     "Let me close that for you. Hold very still.",
+     "A stitch here. A stitch there."
+    ],
+    "parried": [
+     "Careful! You'll tear something.",
+     "Steady hands. You'd make a surgeon."
+    ],
+    "broken": [
+     "Oh. Oh, that hurt.",
+     "Physician, heal thyself. Yes. In a moment."
+    ],
+    "player_down": [
+     "Lie back. I'll see to you after. I always do.",
+     "Shh. Shallow breaths."
+    ],
+    "player_heals": [
+     "Who mended you? Badly done. I'd have used less."
+    ],
+    "retry": [
+     "Back so soon? You didn't let it set."
+    ],
+    "last_quarter": [
+     "Don't break the glass. Please. Not the glass.",
+     "They haven't finished healing!"
+    ],
+    "withdraw": [
+     "Excuse me. I have patients.",
+     "Drain the tanks behind me. Gently. Please."
+    ],
+    "act4_start": [
+     "They brought my tanks closer to the end. The patients don't travel well."
+    ],
+    "killed": [
+     "Who'll look after them?",
+     "Wash your hands. After. Please."
+    ]
+   },
+   "choice": {
+    "start": [
+     {
+      "line": "You took the jars from my cache. I hope the children are well.",
+      "need": [
+       "encounter.enc_pq_lirael.won|encounter.enc_pq_lirael.spared"
+      ]
+     },
+     {
+      "line": "You mend people too. I can tell from your hands.",
+      "need": [
+       "ws.heart.band=good|ws.heart.band=absolute_good"
+      ]
+     },
+     {
+      "line": "You leave things broken and walk on. I never could.",
+      "need": [
+       "ws.heart.band=evil|ws.heart.band=absolute_evil"
+      ]
+     }
+    ],
+    "taunt": [
+     {
+      "line": "You cleansed the drowned one. So you know my sludge. That's... rude.",
+      "need": [
+       "labyrinth.aqua.mercy_cleansed|labyrinth.aqua.cleared"
+      ]
+     },
+     {
+      "line": "Your friend's a healer. Ask her what I'm doing. She'll know.",
+      "need": [
+       "party.with.lirael"
+      ]
+     },
+     {
+      "line": "Radomir looked after my flock. Who looks after them now?",
+      "need": [
+       "campaign.priest.dead.shepherd"
+      ]
+     },
+     {
+      "line": "Ysolde bandaged my hands every winter. You killed her.",
+      "need": [
+       "campaign.priest.dead.almoner"
+      ]
+     },
+     {
+      "line": "Konstantin read to my patients. Did you know that? Of course you didn't.",
+      "need": [
+       "campaign.priest.dead.reader"
+      ]
+     },
+     {
+      "line": "So many of us gone. And you're the one who calls this mending.",
+      "need": [
+       "count:priests_dead>=3"
+      ]
+     }
+    ],
+    "parried": [
+     {
+      "line": "You've done this before. I can see the old breaks in your stance.",
+      "need": [
+       "count:parries>=5"
+      ]
+     }
+    ],
+    "player_down": [
+     {
+      "line": "Please stay down. I'm tired of setting you.",
+      "need": [
+       "count:player_downs>=3"
+      ]
+     }
+    ],
+    "retry": [
+     {
+      "line": "Again? Let me look at that shoulder first. I'm serious.",
+      "need": [
+       "count:tries>=4"
+      ]
+     }
+    ]
+   },
+   "companions": {
+    "saiya": {
+     "start": [
+      "Him. The gentle one. I've met gentle ones in tank rooms."
+     ],
+     "phase": [
+      "The Warden's knitting shut! Burn through it!"
+     ],
+     "withdraw": [
+      "He's in the tank! He's swimming out through the tank!"
+     ],
+     "killed": [
+      "Look at his hands. Clean. Even now. That's what scares me."
+     ],
+     "let_go": [
+      "He'll make more of them. Every one of them will be your fault."
+     ]
+    },
+    "rhen": {
+     "start": [
+      "Half-made things in glass. My stomach's turning."
+     ],
+     "phase": [
+      "The flock! Get your back to a wall!"
+     ],
+     "withdraw": [
+      "The tunnels are flooding! Out, or we drown with him!"
+     ],
+     "killed": [
+      "Break the glass. Let them rest."
+     ],
+     "let_go": [
+      "More hybrids in the field. We'll be fighting his gentle work for months."
+     ]
+    },
+    "kaelin": {
+     "start": [
+      "Something's moving in the tanks. Don't look at the tanks."
+     ],
+     "phase": [
+      "It's growing back! Why does it keep growing back?"
+     ],
+     "withdraw": [
+      "The water's rising! Go!"
+     ],
+     "killed": [
+      "He said who'll look after them. I keep hearing it."
+     ],
+     "let_go": [
+      "He was crying when he went. I think he was crying."
+     ]
+    },
+    "lirael": {
+     "start": [
+      "This is my craft, turned inside out. I'm going to be sick."
+     ],
+     "phase": [
+      "Aim for the stitch lines! That's where it's weakest!"
+     ],
+     "withdraw": [
+      "Leave him! Help me with the tanks! Some of them are alive!"
+     ],
+     "killed": [
+      "I wanted to ask him things. I'm glad I can't."
+     ],
+     "let_go": [
+      "I let a man like him go. I'll have to mend everything he makes."
+     ]
+    },
+    "wade": {
+     "start": [
+      "He taps a tank with his knuckle and something inside taps back."
+     ],
+     "phase": [
+      "He cuts the regrowing limb clean off and stamps on it."
+     ],
+     "withdraw": [
+      "He shoulders the tank aside as the water pours out."
+     ],
+     "killed": [
+      "He closes the old man's eyes with two fingers."
+     ],
+     "let_go": [
+      "He looks at the tanks. Then at the player. He says nothing."
+     ]
+    }
+   }
+  },
+  "hunt_reader": {
+   "speaker": "Konstantin Ruhl, the Reader",
+   "data": "hunt_reader",
+   "lines": {
+    "start": [
+     "Shh. This is a library.",
+     "Open your book. We'll begin on page one."
+    ],
+    "phase_2": [
+     "Clause two. Pay attention, there'll be a test.",
+     "I'll read this part aloud."
+    ],
+    "phase_3": [
+     "Lend me that. I'll give it back. Probably.",
+     "Your power, in my hand. The grammar is worse than I hoped."
+    ],
+    "phase_4": [
+     "Strike that. Strike the whole passage.",
+     "Unwritten. As if you never were."
+    ],
+    "parried": [
+     "Ah. A correction.",
+     "Footnoted. Go on."
+    ],
+    "broken": [
+     "You've creased the page!",
+     "My spine. Mind the spine."
+    ],
+    "player_down": [
+     "Lie there. Read something. Improve yourself.",
+     "Fallen. Like most readers. On page three."
+    ],
+    "player_heals": [
+     "A tonic. How very practical."
+    ],
+    "retry": [
+     "You again. Did you take notes this time?"
+    ],
+    "last_quarter": [
+     "One more line. I nearly have it.",
+     "Not now. I'm almost finished!"
+    ],
+    "withdraw": [
+     "Excuse me. I've written a door.",
+     "The rest is in another volume."
+    ],
+    "act4_start": [
+     "They shelved me nearer the end. I've nearly finished, you know."
+    ],
+    "killed": [
+     "The last line. What was the last line?",
+     "Mark my place."
+    ]
+   },
+   "choice": {
+    "start": [
+     {
+      "line": "You let the storm show you my clause. Cheating. I'd have done the same.",
+      "need": [
+       "labyrinth.volt.cleared"
+      ]
+     },
+     {
+      "line": "You're the sort who returns books. I've always found that suspicious.",
+      "need": [
+       "ws.heart.band=good|ws.heart.band=absolute_good"
+      ]
+     },
+     {
+      "line": "You tear pages out of things. We should have been friends.",
+      "need": [
+       "ws.heart.band=evil|ws.heart.band=absolute_evil"
+      ]
+     }
+    ],
+    "taunt": [
+     {
+      "line": "Ysolde kept a ledger. I kept notes on her ledger. Both gone now.",
+      "need": [
+       "campaign.priest.dead.almoner"
+      ]
+     },
+     {
+      "line": "Baltasar had no head for theory. But he was kind to me.",
+      "need": [
+       "campaign.priest.dead.mender"
+      ]
+     },
+     {
+      "line": "Mathilde lent me candles to read by. You put her out.",
+      "need": [
+       "campaign.priest.dead.chandler"
+      ]
+     },
+     {
+      "line": "You spared one of us. Cite it. It'll be the only nice thing in your record.",
+      "need": [
+       "count:priests_spared>=1"
+      ]
+     },
+     {
+      "line": "Four of us gone. I'm the appendix.",
+      "need": [
+       "count:priests_dead>=4"
+      ]
+     },
+     {
+      "line": "You read the Inkward pages too, didn't you? Then you know how this ends.",
+      "need": [
+       "quest.hunt_reader.done|record.awakening.kept"
+      ]
+     }
+    ],
+    "parried": [
+     {
+      "line": "Five corrections. You'd make a cruel editor.",
+      "need": [
+       "count:parries>=5"
+      ]
+     }
+    ],
+    "player_down": [
+     {
+      "line": "Stay down. Read the margins. They're better than the text.",
+      "need": [
+       "count:player_downs>=3"
+      ]
+     }
+    ],
+    "retry": [
+     {
+      "line": "Again. Like a child who wants the same story.",
+      "need": [
+       "count:tries>=4"
+      ]
+     }
+    ]
+   },
+   "companions": {
+    "saiya": {
+     "start": [
+      "He's reading. In the middle of a fight. I hate him already."
+     ],
+     "phase": [
+      "He's got your power! Use a different one!"
+     ],
+     "withdraw": [
+      "He wrote a door! Into the stacks! The shelves are moving!"
+     ],
+     "killed": [
+      "His book's still open. Close it. Don't read it."
+     ],
+     "let_go": [
+      "He'll finish it, you know. Whatever it is."
+     ]
+    },
+    "rhen": {
+     "start": [
+      "Too many shelves. No room to swing."
+     ],
+     "phase": [
+      "That's yours! He took your power! Hit him with something else!"
+     ],
+     "withdraw": [
+      "The shelves are closing! Keep him in sight!"
+     ],
+     "killed": [
+      "All those words. And not one of them helped him."
+     ],
+     "let_go": [
+      "Somewhere out there he's finishing a page. I don't like it."
+     ]
+    },
+    "kaelin": {
+     "start": [
+      "I know some of these books. He's cut pages out of them."
+     ],
+     "phase": [
+      "Read it back to him! The words go backwards! Say them backwards!"
+     ],
+     "withdraw": [
+      "He's in the stacks! I know the stacks. Follow me!"
+     ],
+     "killed": [
+      "Can I keep his book? I won't read the bad parts."
+     ],
+     "let_go": [
+      "He tripped on the way out. He was still reading."
+     ]
+    },
+    "lirael": {
+     "start": [
+      "He's so thin. Has he eaten in weeks?"
+     ],
+     "phase": [
+      "He's using your power! I can feel it from here!"
+     ],
+     "withdraw": [
+      "The aisles are changing. Stay close to me!"
+     ],
+     "killed": [
+      "He looked lost. Right at the end. Like he'd lost his place."
+     ],
+     "let_go": [
+      "Let him read. Maybe he'll find something better."
+     ]
+    },
+    "wade": {
+     "start": [
+      "He kicks over a lectern for room to move."
+     ],
+     "phase": [
+      "He catches the copied power on the flat of his blade and grunts."
+     ],
+     "withdraw": [
+      "He shoves a whole shelf over to block the moving aisle."
+     ],
+     "killed": [
+      "He picks up the dropped book and puts it on the shelf, upside down."
+     ],
+     "let_go": [
+      "He watches the old man trip on the threshold. Almost smiles."
+     ]
+    }
+   }
+  },
+  "hunt_chandler": {
+   "speaker": "Mathilde Saur, the Chandler",
+   "data": "hunt_chandler",
+   "lines": {
+    "start": [
+     "You're over your allowance. Let's settle it.",
+     "Lights on. For now."
+    ],
+    "phase_2": [
+     "Mains off. We'll do this in the dark.",
+     "Let's see how you manage on half."
+    ],
+    "phase_3": [
+     "Morning. A cheap one. It won't last.",
+     "Here's your dawn. Don't trust it."
+    ],
+    "phase_4": [
+     "I'll take the light back. I'm owed.",
+     "Every candle in the city pays me. You too."
+    ],
+    "parried": [
+     "Itemised.",
+     "That's a debit."
+    ],
+    "broken": [
+     "You've cost me.",
+     "Overdrawn. How embarrassing."
+    ],
+    "player_down": [
+     "Lie in the dark a while. It's cheaper.",
+     "Down. No charge for that."
+    ],
+    "player_heals": [
+     "That tonic cost you. I'll add it to the bill."
+    ],
+    "retry": [
+     "Back again. The interest grows, you know."
+    ],
+    "last_quarter": [
+     "Power was never free.",
+     "You can't afford this. Nobody can."
+    ],
+    "withdraw": [
+     "Mind the step. It's dark.",
+     "Charge it to the city."
+    ],
+    "act4_start": [
+     "They gave me a new substation near the end. The rates are terrible."
+    ],
+    "killed": [
+     "Close the books. Please. Close them neatly.",
+     "The figures still add up."
+    ]
+   },
+   "choice": {
+    "start": [
+     {
+      "line": "You lit the arcade back up. Do you know what that cost me?",
+      "need": [
+       "quest.sq_lumen_arcade.done"
+      ]
+     },
+     {
+      "line": "You fixed the Halo for them. Generous. With my power.",
+      "need": [
+       "quest.sq_lumen_halo.done"
+      ]
+     },
+     {
+      "line": "You give things away. I can see it on you. It's a habit.",
+      "need": [
+       "ws.heart.band=good|ws.heart.band=absolute_good"
+      ]
+     },
+     {
+      "line": "You don't pay for anything. You just take it. We have that in common.",
+      "need": [
+       "ws.heart.band=evil|ws.heart.band=absolute_evil"
+      ]
+     }
+    ],
+    "taunt": [
+     {
+      "line": "The Cellars taught you to tell my lines from the true ones. Expensive lesson.",
+      "need": [
+       "labyrinth.pyre.cleared"
+      ]
+     },
+     {
+      "line": "You've a flame in your hand. Lovely. Free light, at last.",
+      "need": [
+       "labyrinth.pyre.known"
+      ]
+     },
+     {
+      "line": "Konstantin owed me forty candles. Now nobody will pay.",
+      "need": [
+       "campaign.priest.dead.reader"
+      ]
+     },
+     {
+      "line": "Ysolde fed people on my credit. You killed my best customer.",
+      "need": [
+       "campaign.priest.dead.almoner"
+      ]
+     },
+     {
+      "line": "Radomir paid in eggs. I never minded. You killed him anyway.",
+      "need": [
+       "campaign.priest.dead.shepherd"
+      ]
+     },
+     {
+      "line": "So many debts closed by you. Who's paying for all this?",
+      "need": [
+       "count:priests_dead>=3"
+      ]
+     }
+    ],
+    "parried": [
+     {
+      "line": "Five parries. You're good with your money too, I expect.",
+      "need": [
+       "count:parries>=5"
+      ]
+     }
+    ],
+    "player_down": [
+     {
+      "line": "Stay down. Every time you stand it costs a little more.",
+      "need": [
+       "count:player_downs>=3"
+      ]
+     }
+    ],
+    "retry": [
+     {
+      "line": "You keep coming back. Like a bill.",
+      "need": [
+       "count:tries>=4"
+      ]
+     }
+    ]
+   },
+   "companions": {
+    "saiya": {
+     "start": [
+      "Credit and crystal. I know her kind of thief."
+     ],
+     "phase": [
+      "Dark! Get near the light or get hit!"
+     ],
+     "withdraw": [
+      "Rooftops! She's on the tether lines!"
+     ],
+     "killed": [
+      "Her ledger's still open. Leave it. Somebody else can do sums."
+     ],
+     "let_go": [
+      "The districts will stay dim. Hope that was worth it."
+     ]
+    },
+    "rhen": {
+     "start": [
+      "Too many wires. Watch your feet."
+     ],
+     "phase": [
+      "The mains are cutting! Wait for the surge!"
+     ],
+     "withdraw": [
+      "She's on the lines! I can't follow up there!"
+     ],
+     "killed": [
+      "The lights are coming back on. Look."
+     ],
+     "let_go": [
+      "She'll ration someone else. Somewhere far away, I hope."
+     ]
+    },
+    "kaelin": {
+     "start": [
+      "It's so cold in here. Why's it so cold?"
+     ],
+     "phase": [
+      "The dawn's fake! Don't trust it!"
+     ],
+     "withdraw": [
+      "She's running along the lines! Don't touch the lines!"
+     ],
+     "killed": [
+      "The lights came back. I didn't think I'd cry."
+     ],
+     "let_go": [
+      "She left her ledger. She never leaves anything."
+     ]
+    },
+    "lirael": {
+     "start": [
+      "The sleepers in the dark districts. This is what she did to them."
+     ],
+     "phase": [
+      "Light! Make light! Pyre!"
+     ],
+     "withdraw": [
+      "Let her go! Help me wake the sleepers!"
+     ],
+     "killed": [
+      "There. Now let's light it all back up."
+     ],
+     "let_go": [
+      "Some districts will stay dark now. We'll go there with lamps."
+     ]
+    },
+    "wade": {
+     "start": [
+      "He waits by the switch, watching the mains."
+     ],
+     "phase": [
+      "He steps into the false dawn's light and stands very still."
+     ],
+     "withdraw": [
+      "He pulls the switch as she runs, and the lights roar back."
+     ],
+     "killed": [
+      "He picks up the ledger and drops it again without reading."
+     ],
+     "let_go": [
+      "He flicks a light switch on. Then off. Then on."
+     ]
+    }
+   }
+  },
+  "archon_cassius": {
+   "speaker": "Cassius Thorne",
+   "data": "archon_cassius",
+   "lines": {
+    "start": [
+     "Let's begin. Slowly at first.",
+     "Come. I'll show you how it was done before."
+    ],
+    "phase_2": [
+     "Now we see who wants it more.",
+     "They gave me everything. Let's spend it."
+    ],
+    "phase_3": [
+     "Don't fight the pull. Nobody ever wins that.",
+     "The door's open. Lean on it."
+    ],
+    "phase_4": [
+     "I'm sorry. This part isn't me.",
+     "It's looking at you now. Don't look back."
+    ],
+    "taunt": [],
+    "parried": [
+     "Good.",
+     "Again. Like that.",
+     "Better than the last one."
+    ],
+    "broken": [
+     "Ah.",
+     "I'd forgotten that feeling."
+    ],
+    "player_down": [
+     "Take a breath. I'm in no hurry. I never am.",
+     "Up. I'll wait."
+    ],
+    "player_heals": [
+     "Drink. I'll wait. I'm good at waiting."
+    ],
+    "retry": [
+     "You came back. They always used to."
+    ],
+    "last_quarter": [
+     "You're nearly there. So was he, once.",
+     "Close. Closer than anyone in a long time."
+    ],
+    "killed": [
+     "So. Someone younger.",
+     "Thank you. I mean it.",
+     "Put my coat over me. It's on the step."
+    ],
+    "pattern_almoner": [
+     "Ysolde's rings. She always held on too long."
+    ],
+    "pattern_shepherd": [
+     "Radomir's crook. Gentle hands. Endless waiting."
+    ],
+    "pattern_mender": [
+     "Baltasar's tide. He never could leave a wound alone."
+    ],
+    "pattern_reader": [
+     "Konstantin's clause. He'd want me to cite him."
+    ],
+    "pattern_chandler": [
+     "Mathilde's dark. Count to ten. She always did."
+    ],
+    "ot_start": [
+     "One farm at a time. I'm in no hurry."
+    ],
+    "ot_saved": [
+     "One. Out of how many?",
+     "You can't stand at every gate."
+    ],
+    "ot_lost": [
+     "There. Quiet. You see? It's quick."
+    ]
+   },
+   "choice": {
+    "start": [
+     {
+      "line": "You've saved a great many people to get here. I counted them. I count everything.",
+      "need": [
+       "ws.heart.band=good|ws.heart.band=absolute_good"
+      ]
+     },
+     {
+      "line": "You've taken a lot to get here. We're much alike. I just started earlier.",
+      "need": [
+       "ws.heart.band=evil|ws.heart.band=absolute_evil"
+      ]
+     },
+     {
+      "line": "You let some of my fingers go. They're waiting by the door. I'm sorry for what comes.",
+      "need": [
+       "count:priests_spared>=1"
+      ]
+     },
+     {
+      "line": "You took all my fingers. So I'll use my hands.",
+      "need": [
+       "count:priests_dead>=5"
+      ]
+     }
+    ],
+    "taunt": [
+     {
+      "line": "You'd make a good Archon. That's the cruelest thing I've ever said to anyone.",
+      "need": [
+       "heart.evil_run"
+      ]
+     },
+     {
+      "line": "You've lost people on the way up. It gets no lighter. I'd lie, but you'd know.",
+      "need": [
+       "companion.saiya.dead|companion.rhen.dead|companion.kaelin.dead|companion.lirael.dead"
+      ]
+     },
+     {
+      "line": "You closed Ysolde's book. She'd have hated not writing the last line.",
+      "need": [
+       "campaign.priest.dead.almoner"
+      ]
+     },
+     {
+      "line": "Radomir is dead, then. Somebody should tell the animals.",
+      "need": [
+       "campaign.priest.dead.shepherd"
+      ]
+     },
+     {
+      "line": "Baltasar went gently, I hope. He'd have wanted it gentle.",
+      "need": [
+       "campaign.priest.dead.mender"
+      ]
+     },
+     {
+      "line": "Konstantin never finished his page. I'll finish it for him.",
+      "need": [
+       "campaign.priest.dead.reader"
+      ]
+     },
+     {
+      "line": "Mathilde's ledger closed. The city got its light back. Enjoy it.",
+      "need": [
+       "campaign.priest.dead.chandler"
+      ]
+     },
+     {
+      "line": "Twice now you've met me like this. Once in the dark on the road. Once here.",
+      "need": [
+       "count:priests_dead>=5"
+      ]
+     }
+    ],
+    "parried": [
+     {
+      "line": "Who taught you that turn? I'd like to thank them.",
+      "need": [
+       "count:parries>=8"
+      ]
+     }
+    ],
+    "player_down": [
+     {
+      "line": "Get up. I didn't climb all those stairs for this.",
+      "need": [
+       "count:player_downs>=3"
+      ]
+     }
+    ],
+    "retry": [
+     {
+      "line": "Again, then. I've nowhere to be. Have you?",
+      "need": [
+       "count:tries>=4"
+      ]
+     },
+     {
+      "line": "You keep coming back. I did too, once. Look where it got me.",
+      "need": [
+       "count:tries>=7"
+      ]
+     }
+    ]
+   },
+   "companions": {
+    "saiya": {
+     "start": [
+      "That's him? He looks like somebody's grandfather."
+     ],
+     "phase": [
+      "The next farm! He's at the next farm! Run!"
+     ],
+     "withdraw": [
+      "He just folded away. Like paper. I hate that."
+     ],
+     "killed": [
+      "He thanked you. Why did he thank you?"
+     ]
+    },
+    "rhen": {
+     "start": [
+      "Every farm on this road. He's putting them out one by one."
+     ],
+     "phase": [
+      "Ride! I'll take the far house, you take him!"
+     ],
+     "withdraw": [
+      "Gone. The road's dark both ways."
+     ],
+     "killed": [
+      "It's over. ...Is it over? It doesn't feel over."
+     ]
+    },
+    "kaelin": {
+     "start": [
+      "The lights are going out. One farm at a time."
+     ],
+     "phase": [
+      "There's a dog barking in that one! Save that one!"
+     ],
+     "withdraw": [
+      "He said he'd leave the door open. What door?"
+     ],
+     "killed": [
+      "He looked so tired. He looked so glad."
+     ]
+    },
+    "lirael": {
+     "start": [
+      "The ground's going grey under the houses. I can feel it dying."
+     ],
+     "phase": [
+      "Stop him at the gate! Before his hand touches the earth!"
+     ],
+     "withdraw": [
+      "He's gone. Help me with the ones still breathing."
+     ],
+     "killed": [
+      "Let the ground rest now. Let all of it rest."
+     ]
+    },
+    "wade": {
+     "start": [
+      "He stops in the road and sets his jaw."
+     ],
+     "phase": [
+      "He sprints for the next farm without a word."
+     ],
+     "withdraw": [
+      "He stares at the empty air where the old man stood."
+     ],
+     "killed": [
+      "He kneels by the folded coat for a long time."
+     ]
+    }
+   }
+  }
+ },
+ "bossNeedSyntax": "need is a list; every entry must hold. An entry is a flag, !flag, a|b (either), ws.key=value, or count:<name>>=N for the fight counters below. Same flag forms as the dialogue files.",
+ "bossCounters": {
+  "tries": "How many times this boss fight has started, this one included (kept across deaths and reloads).",
+  "parries": "Parries in this fight.",
+  "player_downs": "Times the player was knocked down in this fight.",
+  "priests_dead": "Count of campaign.priest.dead.<id> set.",
+  "priests_spared": "Count of campaign.priest.spared.<id> set."
+ },
+ "bossEvents": {
+  "start": "The fight begins (after the Stand's arena card, or the door_open card).",
+  "phase_2": "Stage 1 of the boss data: the first ward re-form / phase change.",
+  "phase_3": "Stage 2.",
+  "phase_4": "Stage 3 (priests: the last move added; Cassius: the mantle).",
+  "taunt": "Once per stage, about 8 s in, when nobody has spoken for 6 s. Only choice lines play here; no plain pool.",
+  "parried": "The player parries the boss.",
+  "broken": "The boss's break bar fills.",
+  "player_down": "The player is knocked down.",
+  "player_heals": "The player drinks a tonic or is mended in sight of the boss.",
+  "retry": "The fight starts again after the player fell (fires instead of start when count:tries>=2).",
+  "last_quarter": "Below 25 percent health (priests: just before the withdraw).",
+  "withdraw": "Act 3 priests: withdrawAt reached; the chase starts. Plays over the gf_<id>_withdraw card's first beat.",
+  "act4_start": "Act 4 timed hunt (Q38/Q39): the priest's Stand at the new site near the core.",
+  "killed": "Act 4 timed hunt or Cassius: the finishing blow lands. Death lines. (Act 3 kills happen in bs_hunt_<id>_caught.)",
+  "pattern_<priest>": "Cassius only: he opens a spared priest's pattern (one per kneeling priest he spent).",
+  "ot_start": "Cassius Overtime (sc_4_07): first farm.",
+  "ot_saved": "Overtime: the player stops him at a farm.",
+  "ot_lost": "Overtime: a farm goes grey.",
+  "comp:start": "Companion, as the fight starts.",
+  "comp:phase": "Companion, on any stage change.",
+  "comp:withdraw": "Companion, as the priest runs (Act 3) or as Cassius folds away (Overtime).",
+  "comp:killed": "Companion, after the caught talk ends with the kill (or the Act 4 death).",
+  "comp:let_go": "Companion, after the caught talk ends with the priest let go."
  }
 }
