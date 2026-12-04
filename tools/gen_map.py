@@ -50,7 +50,11 @@ SITE_REGION = {"w_lab_hoarfrost": "ice_range", "w_ws_ice": "ice_range", "w_lab_d
                "rc_road": "frostshatter_peaks", "w_ring_tower": "old_castle", "rc_shrine": "verdant_crowns",
                "w_dam": "twin_mirrors", "rc_dam": "twin_mirrors", "w_camp_tallow_men": "twin_mirrors"}
 EXTRA_PLACES = [("w_riders_camp", "The riders' last camp", 3000, -2650, "endless_reach"),     # Rhen's personal quest, at the Hem
-                ("w_menders_lab", "The Mender's lab under the digs", 3250, 2250, "frostshatter_peaks")]   # Lirael's, rq_rf_5
+                ("w_menders_lab", "The Mender's lab under the digs", 3250, 2250, "frostshatter_peaks"),   # Lirael's, rq_rf_5
+                # 12/04 quests thread (v10 clean-up): places for Act 1 region quest fights, which named only a region
+                ("cr_first_lamp", "The first lamp on the survey line", -2250, -200, "verdant_crowns"),   # q_region_crowns, enc_sq_region_crowns
+                ("gr_wolf_track", "The wolf track under the chimes", -850, -1750, "whispering_groves"),   # q_region_groves, enc_sq_region_groves
+                ("ic_toll_house", "The empty toll house", -1250, 750, "ice_range")]   # q_region_ice, enc_sq_region_ice
 HIDDEN = {"w_corner_nw", "w_corner_se", "w_graveyard", "w_colony_ruin", "w_colony_rockfall"}   # unmarked on purpose
 
 DISTRICTS = [("lumen_ring", "Lumen Ring", 0, 0), ("citadel_spine", "Citadel Spine", 165, 230), ("crown_terraces", "Crown Terraces", 30, 330),

@@ -601,6 +601,36 @@
     2250
    ],
    "region": "frostshatter_peaks"
+  },
+  {
+   "id": "cr_first_lamp",
+   "name": "The first lamp on the survey line",
+   "kind": "site",
+   "at": [
+    -2250,
+    -200
+   ],
+   "region": "verdant_crowns"
+  },
+  {
+   "id": "gr_wolf_track",
+   "name": "The wolf track under the chimes",
+   "kind": "site",
+   "at": [
+    -850,
+    -1750
+   ],
+   "region": "whispering_groves"
+  },
+  {
+   "id": "ic_toll_house",
+   "name": "The empty toll house",
+   "kind": "site",
+   "at": [
+    -1250,
+    750
+   ],
+   "region": "ice_range"
   }
  ],
  "districts": [

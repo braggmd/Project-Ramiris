@@ -882,7 +882,10 @@ public partial class CoreLoopTest
         StoryFlags.Set("quest.sq_lumen_hours.do"); StoryFlags.Clear("scene." + turn.Talk);
         TalkSpots.Hour = () => 12f; bool noon = TalkSpots.Ready(turn);
         TalkSpots.Hour = () => 19f; bool dusk = TalkSpots.Ready(turn);
-        bool ready = !r0 && r1 && work.At == "lumen_ring" && work.Group == turn.Group && turn.When == "dusk" && !noon && dusk;
+        // the Act 1 region quests' fights have map places to stage at (the story thread puts the steps' "where" on them)
+        bool fightPlaces = new[] { ("cr_first_lamp", "verdant_crowns"), ("gr_wolf_track", "whispering_groves"), ("ic_toll_house", "ice_range") }
+            .All(x => Remiris.Systems.WorldMap.Resolve(x.Item1) is { place: true } r && r.region == x.Item2);
+        bool ready = fightPlaces && !r0 && r1 && work.At == "lumen_ring" && work.Group == turn.Group && turn.When == "dusk" && !noon && dusk;
         // in the overworld: a speaker per group, shown while a talk is ready; walking up plays it; the works people stand in the city
         var lv = Blockout.Build(this, "world", new Vector3(-64000f, 0f, -64000f), null, spawnFoes: false);
         await Frames(3);

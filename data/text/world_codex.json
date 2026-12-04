@@ -822,6 +822,45 @@
     "codex": "map.w_menders_lab>=visited"
    },
    "draft": "quests thread 12/04; the story thread owns the wording"
+  },
+  {
+   "id": "cr_first_lamp",
+   "name": "The first lamp on the survey line",
+   "kind": "site",
+   "region": "verdant_crowns",
+   "codex": "An iron post on the ridge with a lamp hung from it. The smoke that came off it was never lamp smoke.",
+   "rumour": null,
+   "gates": {
+    "rumour": "map.cr_first_lamp=heard",
+    "codex": "map.cr_first_lamp>=visited"
+   },
+   "draft": "quests thread 12/04; the story thread owns the wording"
+  },
+  {
+   "id": "gr_wolf_track",
+   "name": "The wolf track under the chimes",
+   "kind": "site",
+   "region": "whispering_groves",
+   "codex": "A trail worn through the ferns, too straight for deer. The chimes above it ring a beat behind the wind.",
+   "rumour": null,
+   "gates": {
+    "rumour": "map.gr_wolf_track=heard",
+    "codex": "map.gr_wolf_track>=visited"
+   },
+   "draft": "quests thread 12/04; the story thread owns the wording"
+  },
+  {
+   "id": "ic_toll_house",
+   "name": "The empty toll house",
+   "kind": "site",
+   "region": "ice_range",
+   "codex": "A stone toll house on the road up into the range. The fire is cold, the tools are on their hooks, and nobody is home.",
+   "rumour": null,
+   "gates": {
+    "rumour": "map.ic_toll_house=heard",
+    "codex": "map.ic_toll_house>=visited"
+   },
+   "draft": "quests thread 12/04; the story thread owns the wording"
   }
  ],
  "waystones": [
