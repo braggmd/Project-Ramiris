@@ -61,6 +61,9 @@ public partial class LevelChemistry : Node
         if (Level.Kit is OvertimeKit ot) Overtime(ot);
         if (Level.Course != null) Festival(Level.Course);
         Pieces();
+        // v9 draw-call pass 3: every block-out (labyrinths, Keeper and boss arenas, the moon, Overtime) batches its static
+        // scenery too, not only the open world (the Pyre labyrinth drew 2,700 calls a view unbatched)
+        if (Level.Kit is not RegionKit) Remiris.World.WorldBatcher.Attach(Level);
         // build the world's effects now, behind the load, not on the first fire
         Remiris.Vfx.VfxDirector.Instance?.Prewarm();
         // put back what happened here before (saved in ws.chem.<place>)
