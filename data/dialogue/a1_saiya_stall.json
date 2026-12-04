@@ -55,13 +55,19 @@
     },
     {
       "id": "dear_n2",
-      "who": "Saiya",
+      "who": "Narration",
       "line": "The next morning it's on your doorstep, every coin."
     },
     {
       "id": "from",
       "who": "Saiya",
-      "line": "Somewhere with fewer questions. Her fingers turn the crescent pin at her collar."
+      "line": "Somewhere with fewer questions.",
+      "next": "from_n2"
+    },
+    {
+      "id": "from_n2",
+      "who": "Narration",
+      "line": "Her fingers turn the crescent pin at her collar."
     }
   ]
 }
