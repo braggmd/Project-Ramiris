@@ -585,7 +585,7 @@ public partial class CoreLoopTest
         bool spoilerFree = rc.EndsWith("% complete") && rb.Contains("Blows deflected: 100") && rb.Contains("shielded: 1")
                            && hiddenLocked.Count > 0 && hiddenLocked.All(d => !fb.Contains(d.Name)) && fc.Contains("of " + Remiris.Platform.StoreAchievements.All.Count)
                            && !rb.Contains("Ascension") && !rb.Contains("Final King");
-        bool tabs = Remiris.UI.FieldBookPage.TabNames.SequenceEqual(new[] { "FIELD GRAMMAR", "FOES", "PEOPLE", "RECORD", "FEATS", "ROADS", "MOVES" });
+        bool tabs = Remiris.UI.FieldBookPage.TabNames.SequenceEqual(new[] { "FIELD GRAMMAR", "FOES", "PEOPLE", "RECORD", "FEATS", "ROADS", "CODEX", "GUIDE", "MOVES" });
         var errs = Remiris.Platform.StoreAchievements.Validate();
         StoryFlags.Load(flags0); Encounters.Load(new List<string>());
         Check(notYet && parries && shield && allHands && duel && three && lives && completion && spoilerFree && tabs && errs.Count == 0,

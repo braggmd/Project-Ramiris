@@ -11,7 +11,10 @@
    "title": "Pyre",
    "found": "Learned in the Lamp Cellars",
    "teaches": "What fire is for",
-   "text": "Pressure and damage over time. A burning foe loses nerve sooner, and a pack breaks. Heat opens things: a stuck hinge, a lock, a wall of ice. Fire spreads, and it does not ask permission."
+   "text": "Pressure and damage over time. A burning foe loses nerve sooner, and a pack breaks. Heat opens things: a stuck hinge, a lock, a wall of ice. Fire spreads, and it does not ask permission.",
+   "need": [
+    "power.pyre"
+   ]
   },
   {
    "id": "cx_pw_hoarfrost",
@@ -19,7 +22,10 @@
    "title": "Hoarfrost",
    "found": "Learned in the Ice Dungeon",
    "teaches": "What frost is for",
-   "text": "Control. A chilled foe slows and a frozen one stops, and a heavy blow shatters it. Water becomes a bridge or a ramp. It reaches further when it is paired with water."
+   "text": "Control. A chilled foe slows and a frozen one stops, and a heavy blow shatters it. Water becomes a bridge or a ramp. It reaches further when it is paired with water.",
+   "need": [
+    "power.hoarfrost"
+   ]
   },
   {
    "id": "cx_pw_volt",
@@ -27,7 +33,10 @@
    "title": "Volt",
    "found": "Learned in Stormheart",
    "teaches": "What lightning is for",
-   "text": "Chaining and stun. A charged foe passes the charge on. Dead machines wake, and shock gates open. Standing in water is a poor idea, and so is standing near someone who is."
+   "text": "Chaining and stun. A charged foe passes the charge on. Dead machines wake, and shock gates open. Standing in water is a poor idea, and so is standing near someone who is.",
+   "need": [
+    "power.volt"
+   ]
   },
   {
    "id": "cx_pw_aqua",
@@ -35,7 +44,10 @@
    "title": "Aqua",
    "found": "Learned in the Azure Shallows",
    "teaches": "What water is for",
-   "text": "Support and healing. Water heals, and it carries other powers. It fills cisterns and puts out fires. A wet foe takes lightning harder and cold harder still."
+   "text": "Support and healing. Water heals, and it carries other powers. It fills cisterns and puts out fires. A wet foe takes lightning harder and cold harder still.",
+   "need": [
+    "power.aqua"
+   ]
   },
   {
    "id": "cx_pw_thrum",
@@ -43,7 +55,10 @@
    "title": "Thrum",
    "found": "Learned in Ironroot Cathedral",
    "teaches": "What sound is for",
-   "text": "Area push and sound. A rattled foe drops its guard. A chord cracks a wall, rings a bell and finds hollow ground behind a door. It is the loudest power, and it can be made quiet."
+   "text": "Area push and sound. A rattled foe drops its guard. A chord cracks a wall, rings a bell and finds hollow ground behind a door. It is the loudest power, and it can be made quiet.",
+   "need": [
+    "power.thrum"
+   ]
   },
   {
    "id": "cx_pw_draw",
@@ -51,7 +66,10 @@
    "title": "Draw",
    "found": "Learned in the Deep Warren",
    "teaches": "What weight is for",
-   "text": "Precise control of one thing. A weighted foe falls where you aim it. A hook pulls you to a ledge. It is a quiet power, and it rewards patience."
+   "text": "Precise control of one thing. A weighted foe falls where you aim it. A hook pulls you to a ledge. It is a quiet power, and it rewards patience.",
+   "need": [
+    "power.draw"
+   ]
   },
   {
    "id": "cx_pw_dawnlight",
@@ -59,7 +77,10 @@
    "title": "Dawnlight",
    "found": "Learned in the First King's tomb",
    "teaches": "What light is for",
-   "text": "Movement and reveal. Light finds what hides: a path, a trap, a person. In time it lets you glide. It is the last of the seven to be found."
+   "text": "Movement and reveal. Light finds what hides: a path, a trap, a person. In time it lets you glide. It is the last of the seven to be found.",
+   "need": [
+    "power.dawnlight"
+   ]
   },
   {
    "id": "cx_powers_rare",
@@ -75,7 +96,10 @@
    "title": "Affinity",
    "found": "Act 1, the first time a power answers you faster",
    "teaches": "Powers grow from use",
-   "text": "A power grows the more you use it. There is no menu where you pick an upgrade. You become good at the thing you keep doing, and the others lag."
+   "text": "A power grows the more you use it. There is no menu where you pick an upgrade. You become good at the thing you keep doing, and the others lag.",
+   "need": [
+    "power.pyre|power.hoarfrost|power.volt|power.aqua|power.thrum|power.draw|power.dawnlight"
+   ]
   },
   {
    "id": "cx_embodiment",
@@ -83,7 +107,10 @@
    "title": "Embodiment",
    "found": "Act 1, the first Embodiment in the Lamp Cellars",
    "teaches": "The power poured into the body",
-   "text": "Embodiment is a power let loose across the whole body. It looks like the power's own light, and it lasts as long as you can pay for it. It grows with use, and the cost grows with it."
+   "text": "Embodiment is a power let loose across the whole body. It looks like the power's own light, and it lasts as long as you can pay for it. It grows with use, and the cost grows with it.",
+   "need": [
+    "power.pyre|power.hoarfrost|power.volt|power.aqua|power.thrum|power.draw|power.dawnlight"
+   ]
   },
   {
    "id": "cx_marks",
@@ -91,7 +118,10 @@
    "title": "Marks",
    "found": "Act 1, the first foe you mark",
    "teaches": "Marks and reactions",
-   "text": "A power leaves a mark on a foe: burning, chilled, charged, wet, rattled, weighted or dazzled. Marks react. A wet foe takes lightning harder. A burning foe near oil is a bigger problem for everyone."
+   "text": "A power leaves a mark on a foe: burning, chilled, charged, wet, rattled, weighted or dazzled. Marks react. A wet foe takes lightning harder. A burning foe near oil is a bigger problem for everyone.",
+   "need": [
+    "power.pyre|power.hoarfrost|power.volt|power.aqua|power.thrum|power.draw|power.dawnlight"
+   ]
   },
   {
    "id": "cx_forks",
@@ -99,7 +129,10 @@
    "title": "Forks",
    "found": "The third step of any power",
    "teaches": "Two ways to use one power",
-   "text": "From the third step a power can take a fork. Each fork changes what the power is for. They are not stronger or weaker. They are different."
+   "text": "From the third step a power can take a fork. Each fork changes what the power is for. They are not stronger or weaker. They are different.",
+   "need": [
+    "power.pyre|power.hoarfrost|power.volt|power.aqua|power.thrum|power.draw|power.dawnlight"
+   ]
   },
   {
    "id": "cx_field_grammar",
@@ -107,7 +140,10 @@
    "title": "Field Grammar",
    "found": "Act 3, the first fragment",
    "teaches": "Total power",
-   "text": "Field Grammar is the record of everything you have learned about how the powers answer each other. It comes in ten pieces. A full set is worth more than any single power."
+   "text": "Field Grammar is the record of everything you have learned about how the powers answer each other. It comes in ten pieces. A full set is worth more than any single power.",
+   "need": [
+    "power.pyre|power.hoarfrost|power.volt|power.aqua|power.thrum|power.draw|power.dawnlight"
+   ]
   },
   {
    "id": "cx_wards",
@@ -171,7 +207,10 @@
    "title": "Companions",
    "found": "Act 2, the first companion who joins",
    "teaches": "The party",
-   "text": "One companion walks with you at a time. A second place opens in Act 4. A companion joins after you have heard them out and passed their test. They leave if they are asked to stay and are not."
+   "text": "One companion walks with you at a time. A second place opens in Act 4. A companion joins after you have heard them out and passed their test. They leave if they are asked to stay and are not.",
+   "need": [
+    "companion.saiya.recruited|companion.rhen.recruited|companion.kaelin.recruited|companion.lirael.recruited"
+   ]
   },
   {
    "id": "cx_trust",
@@ -179,7 +218,10 @@
    "title": "Trust",
    "found": "Act 2, the first trust that moves",
    "teaches": "Wary to Sworn",
-   "text": "A companion's trust runs from Wary through Steady and Close to Sworn. What they see you do moves it. What they did not see counts for half. A gift on a good day helps, and a crime in front of them hurts."
+   "text": "A companion's trust runs from Wary through Steady and Close to Sworn. What they see you do moves it. What they did not see counts for half. A gift on a good day helps, and a crime in front of them hurts.",
+   "need": [
+    "companion.saiya.recruited|companion.rhen.recruited|companion.kaelin.recruited|companion.lirael.recruited"
+   ]
   },
   {
    "id": "cx_oath",
@@ -187,7 +229,10 @@
    "title": "The oath",
    "found": "Act 3, the first companion's oath",
    "teaches": "What an oath means",
-   "text": "When trust is high enough a companion can swear to follow you beyond the end. After the oath, if they fall, their soul can be claimed back. That is a promise, and it is also a debt."
+   "text": "When trust is high enough a companion can swear to follow you beyond the end. After the oath, if they fall, their soul can be claimed back. That is a promise, and it is also a debt.",
+   "need": [
+    "companion.saiya.oath|companion.rhen.oath|companion.kaelin.oath|companion.lirael.oath"
+   ]
   },
   {
    "id": "cx_comp_saiya",
@@ -195,7 +240,10 @@
    "title": "Saiya",
    "found": "Act 1, her cart near the Ring",
    "teaches": "A merchant with her own counsel",
-   "text": "A wandering merchant who sells to anyone and trusts almost no one. Everything on her cart is overpriced, and she will not say where she is from. She is steadier than she looks."
+   "text": "A wandering merchant who sells to anyone and trusts almost no one. Everything on her cart is overpriced, and she will not say where she is from. She is steadier than she looks.",
+   "need": [
+    "companion.saiya.recruited|companion.saiya.met"
+   ]
   },
   {
    "id": "cx_comp_rhen",
@@ -203,7 +251,10 @@
    "title": "Rhen Windmane",
    "found": "Act 2, the edge storm's skirt",
    "teaches": "A rider of the Endless Reach",
-   "text": "A Windborne rider of the Reach and the last of a long line. He pulls travellers out of the storm and calls it the White Wall. He wants the city to see that the Clans are not a footnote."
+   "text": "A Windborne rider of the Reach and the last of a long line. He pulls travellers out of the storm and calls it the White Wall. He wants the city to see that the Clans are not a footnote.",
+   "need": [
+    "companion.rhen.recruited|companion.rhen.met"
+   ]
   },
   {
    "id": "cx_comp_kaelin",
@@ -211,7 +262,10 @@
    "title": "Kaelin Windreed",
    "found": "Act 3, the Whispering Groves",
    "teaches": "A listener to memory",
-   "text": "A Grove Warden who can hear what the Whisper Shards remember, all of it, when others hear scraps. She wants the whole truth of the First King, and she fears it is a lie."
+   "text": "A Grove Warden who can hear what the Whisper Shards remember, all of it, when others hear scraps. She wants the whole truth of the First King, and she fears it is a lie.",
+   "need": [
+    "companion.kaelin.recruited|companion.kaelin.met"
+   ]
   },
   {
    "id": "cx_comp_lirael",
@@ -219,7 +273,10 @@
    "title": "Lirael Mossvein",
    "found": "Act 3, Ironroot Cathedral",
    "teaches": "A keeper of the forest",
-   "text": "A Verdant Kin keeper whose people tend the moving trees. She keeps things alive and has little patience for waste. The Veil is hurt, and she means to see it mended."
+   "text": "A Verdant Kin keeper whose people tend the moving trees. She keeps things alive and has little patience for waste. The Veil is hurt, and she means to see it mended.",
+   "need": [
+    "companion.lirael.recruited|companion.lirael.met"
+   ]
   },
   {
    "id": "cx_shelter",
@@ -308,6 +365,150 @@
    "found": "Act 2, a tavern",
    "teaches": "Play for marks",
    "text": "Sevens and Bones are played for marks, with a cap on every table. Winning pays marks and nothing else. There is no way to buy a win, and no real money anywhere in the game."
+  },
+  {
+   "id": "cx_weather",
+   "kind": "codex",
+   "title": "Weather",
+   "found": "Your first rain outside the wall",
+   "teaches": "What the sky does to a fight",
+   "text": "Rain soaks, and a soaked thing must dry before it burns. Wind carries fire. Snow keeps ice whole and makes fuel slow. Heat makes everything catch. A storm throws lightning at open ground, and a clever hand can borrow it."
+  },
+  {
+   "id": "cx_weave",
+   "kind": "codex",
+   "title": "Weaving",
+   "found": "The first time a power rides your blade",
+   "teaches": "Steel and a power together",
+   "text": "A swordsman with a power in the other hand can pour it into the next swing. Every power weaves differently. The old masters say a weave is a sentence, and the finisher is its last word.",
+   "need": [
+    "power.pyre|power.hoarfrost|power.volt|power.aqua|power.thrum|power.draw|power.dawnlight"
+   ]
+  },
+  {
+   "id": "cx_keepers",
+   "kind": "codex",
+   "title": "Keepers",
+   "found": "The first Keeper's dais wakes",
+   "teaches": "Guardians with rules",
+   "text": "Each labyrinth has a Keeper, and each Keeper keeps a rule of its own. The dais behind it wakes when it does and goes dark when it falls. The room is always the first clue.",
+   "need": [
+    "labyrinth.pyre|labyrinth.hoarfrost|labyrinth.volt|labyrinth.aqua|labyrinth.thrum|labyrinth.draw|labyrinth.dawnlight"
+   ]
+  },
+  {
+   "id": "cx_wardens",
+   "kind": "codex",
+   "title": "Wardens",
+   "found": "The first Warden who speaks to you",
+   "teaches": "The beasts that think",
+   "text": "Wardens are the beasts' leaders and the only ones that keep their minds. They despise the city. They keep their word. No Warden has ever run from a fight or surrendered in one.",
+   "need": [
+    "warden.ysgar.met|warden.hessa.met|warden.korrund.met"
+   ]
+  },
+  {
+   "id": "cx_captains",
+   "kind": "codex",
+   "title": "The captains",
+   "found": "Meeting a captain twice",
+   "teaches": "Rivals who keep count",
+   "text": "Ysgar, Hessa and Korrund lead the Wardens' hosts. Each keeps a record of you and speaks to you by it: whether you struck first, and whether mercy passed between you.",
+   "need": [
+    "warden.ysgar.met|warden.hessa.met|warden.korrund.met"
+   ]
+  },
+  {
+   "id": "cx_works",
+   "kind": "codex",
+   "title": "The city's works",
+   "found": "Act 2, the Council Hall ledger",
+   "teaches": "Money that builds",
+   "text": "Eight works wait on the Council Hall ledger, each built in stages, from street lamps to the city walls. A paid stage stands in a few days, with a plaque for the giver."
+  },
+  {
+   "id": "cx_patron",
+   "kind": "codex",
+   "title": "Patron of the city",
+   "found": "Every work standing",
+   "teaches": "What the city owes you",
+   "text": "Every work stands. The clerks call you patron now, and the city will remember the name on its plaques after it has forgotten the rest.",
+   "need": [
+    "works.patron"
+   ]
+  },
+  {
+   "id": "cx_trade_runs",
+   "kind": "codex",
+   "title": "Trade runs",
+   "found": "Act 2, the yard in the Lumen Ring",
+   "teaches": "Carts and prices",
+   "text": "Cargo bought in the city sells for more where it is short. The roads are not safe, and a trader with a fight on their doorstep will not deal. A bigger cart is the first thing a good run should buy."
+  },
+  {
+   "id": "cx_verge_marks",
+   "kind": "codex",
+   "title": "Marks outside the wall",
+   "found": "Your first sale in the Verge",
+   "teaches": "Why coin is weaker out there",
+   "text": "The mark is good everywhere, but it buys less the farther it travels from the wall. Out in the far regions people would sooner have goods or work than coin."
+  },
+  {
+   "id": "cx_bounties",
+   "kind": "codex",
+   "title": "Bounties",
+   "found": "Act 2, the Guard post by the Ring",
+   "teaches": "Paid fights",
+   "text": "The Guard posts paid fights against beasts and Cult watches. Each region's waystone keeps its own board. A bounty pays the same whether the foe dies or is driven off."
+  },
+  {
+   "id": "cx_smith",
+   "kind": "codex",
+   "title": "Smiths and grades",
+   "found": "Act 1, the first smith",
+   "teaches": "Better gear without crafting",
+   "text": "Nobody in Lucendra forges their own. Bring a smith what you gathered and the marks to pay, and a weapon or armour goes up a grade. A grade stays with that kind of item, whoever holds it."
+  },
+  {
+   "id": "cx_waystones",
+   "kind": "codex",
+   "title": "Waystones",
+   "found": "The first waystone you wake",
+   "teaches": "Stones that remember",
+   "text": "The old stones of the regions wake under a hand and remember it. Each keeps its region's board. Travellers leave them alone. Mostly the beasts do too."
+  },
+  {
+   "id": "cx_fauna",
+   "kind": "codex",
+   "title": "Charged creatures",
+   "found": "The Azure Expanse",
+   "teaches": "The sea's own",
+   "text": "The creatures of the Azure coast carry a charge of their own. Each fights in its own way, and each has a power that answers it. The sky whale is never hunted.",
+   "need": [
+    "fauna.seen.reef_warden|fauna.seen.sky_whale|fauna.seen.azure_drake|fauna.seen.abyssal_siren"
+   ]
+  },
+  {
+   "id": "cx_tandem",
+   "kind": "codex",
+   "title": "Tandem",
+   "found": "Two players, one foe",
+   "teaches": "When two powers meet",
+   "text": "When two people weave into the same foe at almost the same moment, the powers meet and make something neither could alone. Every pair of powers makes its own.",
+   "need": [
+    "tandem.seen|coop.two"
+   ]
+  },
+  {
+   "id": "cx_rebirth",
+   "kind": "codex",
+   "title": "Rebirth",
+   "found": "After an ending",
+   "teaches": "Another life",
+   "text": "The soul is gathered at the end and wakes again on the Festival night. It keeps what it learned and the powers its endings gave it. The city starts fresh and remembers nothing. The foes are a little harder each time.",
+   "need": [
+    "ws.ngplus.run>=1"
+   ]
   }
  ]
 }

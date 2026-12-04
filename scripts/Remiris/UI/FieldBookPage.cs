@@ -10,10 +10,13 @@ namespace Remiris.UI;
 /// <summary>v9 (12/03): the pause menu's NOTEBOOK page. Three tabs read what the run has found: the Field Grammar
 /// notebook (filled pages show their title and note, the rest a blank line), the Foe Codex (seen foes show the first
 /// line, known foes the second) and People (each person's lines up to the furthest stage reached). Hidden entries stay
-/// off the list until found. Read-only; it changes no flag.</summary>
+/// off the list until found. Read-only; it changes no flag.
+/// 12/04 (story thread): CODEX lists the codex_help pages whose need holds (powers, wards, the economy, the world's
+/// systems), and GUIDE is the optional Help (help.json topics; a topic with a need shows once it holds). Prices in the
+/// Guide are tokens filled from prices.json, so balance changes never touch the text.</summary>
 public partial class FieldBookPage : Control
 {
-    public static readonly string[] TabNames = { "FIELD GRAMMAR", "FOES", "PEOPLE", "RECORD", "FEATS", "ROADS", "MOVES" };
+    public static readonly string[] TabNames = { "FIELD GRAMMAR", "FOES", "PEOPLE", "RECORD", "FEATS", "ROADS", "CODEX", "GUIDE", "MOVES" };
     public event System.Action Back;
     public int TabIndex { get; private set; }
     public string Body => _body?.Text ?? "";
@@ -60,7 +63,7 @@ public partial class FieldBookPage : Control
     {
         TabIndex = Mathf.PosMod(i, TabNames.Length);
         for (int k = 0; k < _tabs.Count; k++) _tabs[k].Modulate = k == TabIndex ? Colors.White : new Color(1, 1, 1, 0.6f);
-        var (count, body) = TabIndex switch { 0 => Grammar(), 1 => Foes(), 2 => People(), 3 => Record(), 4 => Feats(), 5 => EndingTracker.Roads(), _ => MoveList.Page() };
+        var (count, body) = TabIndex switch { 0 => Grammar(), 1 => Foes(), 2 => People(), 3 => Record(), 4 => Feats(), 5 => EndingTracker.Roads(), 6 => CodexPages(), 7 => Guide(), _ => MoveList.Page() };
         if (_count != null) _count.Text = count;
         if (_body != null) { _body.Text = body; _body.ScrollToLine(0); }
     }
@@ -153,6 +156,64 @@ public partial class FieldBookPage : Control
         return ($"{got} of {all.Count} feats", sb.ToString());
     }
 
+    /// <summary>True when every check in a "need" list holds (none = always).</summary>
+    static bool Open(Godot.Collections.Dictionary d)
+    {
+        if (!d.ContainsKey("need")) return true;
+        foreach (var n in d["need"].AsGodotArray()) if (!QuestCheck.Holds(n.AsString())) return false;
+        return true;
+    }
+
+    /// <summary>The CODEX tab: the system pages (codex_help.json) whose need holds, in file order.</summary>
+    public static (string count, string body) CodexPages()
+    {
+        var d = CodexText.Read(CodexText.HelpCodexPath);
+        var sb = new System.Text.StringBuilder();
+        int open = 0, total = 0;
+        if (d != null && d.ContainsKey("texts"))
+            foreach (var t in d["texts"].AsGodotArray().Select(x => x.AsGodotDictionary()))
+            {
+                total++;
+                if (!Open(t)) continue;
+                open++;
+                sb.Append("[b][color=#c9a24a]").Append(Esc(CodexText.S(t, "title"))).Append("[/color][/b]  [i]").Append(Esc(CodexText.S(t, "teaches"))).Append("[/i]\n")
+                  .Append(Esc(CodexText.S(t, "text"))).Append("\n\n");
+            }
+        return ($"{open} of {total} pages", sb.ToString());
+    }
+
+    /// <summary>The GUIDE tab: the optional Help, topic by topic. Tokens such as {rail} come from prices.json.</summary>
+    public static (string count, string body) Guide()
+    {
+        var d = CodexText.Read(CodexText.HelpPath);
+        var sb = new System.Text.StringBuilder();
+        int shown = 0;
+        var tokens = new Dictionary<string, string>();
+        if (d != null && d.ContainsKey("tokens"))
+            foreach (var kv in d["tokens"].AsGodotDictionary())
+            {
+                string svc = kv.Value.AsString(); if (svc.StartsWith("services.")) svc = svc[9..];
+                tokens["{" + kv.Key.AsString() + "}"] = Remiris.Systems.Purse.Service(svc).ToString();
+            }
+        string Fill(string s) { foreach (var kv in tokens) s = s.Replace(kv.Key, kv.Value); return s; }
+        if (d != null && d.ContainsKey("topics"))
+            foreach (var t in d["topics"].AsGodotArray().Select(x => x.AsGodotDictionary()))
+            {
+                if (!Open(t)) continue;
+                shown++;
+                sb.Append("[b][color=#c9a24a]").Append(Esc(CodexText.S(t, "title"))).Append("[/color][/b]  [i]").Append(Esc(CodexText.S(t, "summary"))).Append("[/i]\n");
+                if (t.ContainsKey("pages"))
+                    foreach (var pg in t["pages"].AsGodotArray().Select(x => x.AsGodotDictionary()))
+                    {
+                        sb.Append("[b]").Append(Esc(CodexText.S(pg, "heading"))).Append("[/b]  ");
+                        if (pg.ContainsKey("text")) sb.Append(Esc(Fill(string.Join(" ", pg["text"].AsGodotArray().Select(x => x.AsString())))));
+                        sb.Append('\n');
+                    }
+                sb.Append('\n');
+            }
+        return ($"{shown} topics", sb.ToString());
+    }
+
     /// <summary>The People tab: everyone met, with each stage line reached.</summary>
     public static (string count, string body) People()
     {
@@ -184,7 +245,9 @@ public static class CodexText
     public sealed record Stage(string gate, string text);
     public sealed record PersonRow(string id, string name, List<Stage> stages);
 
-    static Godot.Collections.Dictionary Read(string path)
+    public const string HelpPath = "res://data/text/help.json", HelpCodexPath = "res://data/text/codex_help.json";
+
+    public static Godot.Collections.Dictionary Read(string path)
     {
         if (!Godot.FileAccess.FileExists(path)) return null;
         string text = string.Join("\n", Godot.FileAccess.GetFileAsString(path).Split('\n').Where(l => !l.TrimStart().StartsWith("//")));
@@ -200,7 +263,7 @@ public static class CodexText
         return res;
     }
 
-    static string S(Godot.Collections.Dictionary d, string k) => d.ContainsKey(k) ? d[k].AsString() : "";
+    public static string S(Godot.Collections.Dictionary d, string k) => d.ContainsKey(k) ? d[k].AsString() : "";
 
     public static List<(string group, List<FoeRow> rows)> Foes()
     {

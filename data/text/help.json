@@ -315,6 +315,336 @@
      "text": [
       "A guest is a guest: they help, they share the world, and the story is the host's. Online play goes through Steam's Remote Play Together."
      ]
+    },
+    {
+     "heading": "Signals",
+     "text": [
+      "The Signals wheel marks a spot, calls your partner or answers them. Emotes wait until the fight is over."
+     ]
+    },
+    {
+     "heading": "Trading",
+     "text": [
+      "Pick Trade on the wheel and your partner can join from close by. Each of you puts things up. The swap happens only when both are ready."
+     ]
+    },
+    {
+     "heading": "Tandem",
+     "text": [
+      "Land a weave on the same foe as your partner at almost the same moment. The two powers meet."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "h_weather",
+   "title": "Weather",
+   "summary": "The sky changes the fight.",
+   "pages": [
+    {
+     "heading": "The sky",
+     "text": [
+      "Weather comes in for a few hours at a time. Each part of the land keeps its own skies, and fronts roll in from the west."
+     ]
+    },
+    {
+     "heading": "Wet and dry",
+     "text": [
+      "Rain soaks everyone out in it. A soaked body takes lightning and frost harder, and fire does less to it.",
+      "Wet things have to dry before they burn. In the heat, dry ground catches fast."
+     ]
+    },
+    {
+     "heading": "Fire and wind",
+     "text": [
+      "Rain puts fires out. Wind carries embers downwind, so a fire on a windy day travels.",
+      "In a storm, lightning strikes open ground and can start a fire. The hotter a fire burns, the paler its flame."
+     ]
+    },
+    {
+     "heading": "Cold",
+     "text": [
+      "Snow keeps ice from melting and makes fuel slow to catch. A blizzard can freeze open water and chill you through. A fire warms you again."
+     ]
+    },
+    {
+     "heading": "Seeing and hearing",
+     "text": [
+      "Fog and snow shorten how far foes can see, and so does the dark. Rain and storms hide your footsteps."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "h_weave",
+   "title": "Weaving a power into the blade",
+   "summary": "Steel in one hand, a power in the other.",
+   "pages": [
+    {
+     "heading": "The weave",
+     "text": [
+      "With a weapon in one hand and a power in the other, call the power mid-string. The next swing carries it. A weave costs energy.",
+      "A weave on the last swing of a string keeps that swing's weight."
+     ]
+    },
+    {
+     "heading": "Learning them",
+     "text": [
+      "Each power has its own weave. You find out what it does the first time you use it."
+     ]
+    }
+   ],
+   "need": [
+    "power.pyre|power.hoarfrost|power.volt|power.aqua|power.thrum|power.draw|power.dawnlight"
+   ]
+  },
+  {
+   "id": "h_keepers",
+   "title": "Keepers",
+   "summary": "The guardians at the heart of each labyrinth.",
+   "pages": [
+    {
+     "heading": "The dais",
+     "text": [
+      "When a Keeper wakes, the old dais behind it wakes too. Each Keeper fights by a rule of its own."
+     ]
+    },
+    {
+     "heading": "Reading the rule",
+     "text": [
+      "Watch what changes in the room when you act. Put the room right and the Keeper weakens. Leave it wrong and the Keeper feeds on it."
+     ]
+    },
+    {
+     "heading": "Not every Keeper",
+     "text": [
+      "Not every Keeper wants a fight. Some want to be heard to the end."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "h_wardens",
+   "title": "Wardens and their captains",
+   "summary": "The beasts that think.",
+   "pages": [
+    {
+     "heading": "Wardens",
+     "text": [
+      "Wardens lead the beasts. Unlike the thralls, they keep their minds. They keep their word, and they never run or give in."
+     ]
+    },
+    {
+     "heading": "When one falls",
+     "text": [
+      "When a Warden falls, the smaller beasts may scatter. The Hulks go wild."
+     ]
+    },
+    {
+     "heading": "Captains",
+     "text": [
+      "Three captains will meet you more than once. Each remembers how you fought: whether you struck first, and whether you showed mercy.",
+      "A captain grants one mercy at most. The last duel is to the death."
+     ]
+    }
+   ],
+   "need": [
+    "warden.ysgar.met|warden.hessa.met|warden.korrund.met"
+   ]
+  },
+  {
+   "id": "h_works",
+   "title": "The city's works",
+   "summary": "Where a fortune can go.",
+   "pages": [
+    {
+     "heading": "Funding",
+     "text": [
+      "From Act 2 the Council Hall keeps a ledger of the city's works. Give any amount toward a work's next stage.",
+      "Once a stage is paid, the builders take a few days. Then it stands, with a plaque."
+     ]
+    },
+    {
+     "heading": "What they do",
+     "text": [
+      "Lit streets are calmer at night. Wells put city fires out faster. A market hall brings city prices down.",
+      "The harbour lifts business income and the roads cut fares. Mending makes a fall cost less. The walls hold longer under siege."
+     ]
+    },
+    {
+     "heading": "Patrons",
+     "text": [
+      "Every mark you give counts toward how wealthy the city thinks you are. Fund every work and the city calls you its patron.",
+      "All of it together costs about a hundred thousand marks."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "h_trade",
+   "title": "Trade runs",
+   "summary": "Buy in the city, sell beyond the wall.",
+   "pages": [
+    {
+     "heading": "Cargo",
+     "text": [
+      "The yard in the Lumen Ring sells cargo at city prices. Load your cart and take it out past the wall. A bigger cart carries more loads."
+     ]
+    },
+    {
+     "heading": "Selling",
+     "text": [
+      "Each Verge trader buys at their own place's prices. Goods that are short there sell high.",
+      "A trader in trouble will not trade. Wait until the fight or the fire has passed."
+     ]
+    },
+    {
+     "heading": "Marks outside the wall",
+     "text": [
+      "There is one coin everywhere, but it buys less the farther you are from the wall."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "h_bounties",
+   "title": "The work board and bounties",
+   "summary": "Paid fights, posted at dawn.",
+   "pages": [
+    {
+     "heading": "Boards",
+     "text": [
+      "The Guard post by the Ring lists bounties for every region. A waystone's board lists only its own."
+     ]
+    },
+    {
+     "heading": "Taking one",
+     "text": [
+      "Take a bounty, end the fight, then come back to a board to collect. New ones are posted at dawn."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "h_smith",
+   "title": "The smith and your pack",
+   "summary": "There is no crafting. There are smiths.",
+   "pages": [
+    {
+     "heading": "Grades",
+     "text": [
+      "Bring what you gathered and the marks to pay, and a smith raises a weapon or a piece of armour one grade.",
+      "The grade belongs to the kind of item, so it stays when you change hands."
+     ]
+    },
+    {
+     "heading": "The pack",
+     "text": [
+      "The pack holds everything your hands don't. Wear armour from it, and keep foe parts there to sell."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "h_map",
+   "title": "The map and travel",
+   "summary": "The map fills in as you walk.",
+   "pages": [
+    {
+     "heading": "Filling it in",
+     "text": [
+      "The map is blank where you haven't been. A rumour marks a region before you see it. A cartographer's sheet charts a whole region at once."
+     ]
+    },
+    {
+     "heading": "Getting about",
+     "text": [
+      "The rail runs between the districts for {rail} marks. Out in the regions, wake a waystone with your hand and it will remember you."
+     ]
+    },
+    {
+     "heading": "The quest you follow",
+     "text": [
+      "The map shows the quest you are following. A circle means you only know the region. No mark means ask the people."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "h_wild",
+   "title": "Wild creatures",
+   "summary": "Not everything out there is your enemy.",
+   "pages": [
+    {
+     "heading": "Leave them be",
+     "text": [
+      "Most beasts of the wild want to be left alone. Rouse one and it fights with its own tricks."
+     ]
+    },
+    {
+     "heading": "Calm and kill",
+     "text": [
+      "Some creatures can be calmed by the right power. Some should never be hunted, and nobody will pay you for them."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "h_rebirth",
+   "title": "Rebirth",
+   "summary": "After an ending.",
+   "pages": [
+    {
+     "heading": "Another life",
+     "text": [
+      "At an ending your soul is gathered. The next life begins on the Festival night."
+     ]
+    },
+    {
+     "heading": "What you keep",
+     "text": [
+      "The soul keeps your skills and the powers your endings gave you, with a little coin. The world starts fresh, and nobody remembers but you."
+     ]
+    },
+    {
+     "heading": "Harder each time",
+     "text": [
+      "Each life the foes grow a little harder, and old fights change shape."
+     ]
+    }
+   ],
+   "need": [
+    "ws.ngplus.run>=1"
+   ]
+  },
+  {
+   "id": "h_assists",
+   "title": "Settings and assists",
+   "summary": "Yours to change at any time.",
+   "pages": [
+    {
+     "heading": "Difficulty",
+     "text": [
+      "Difficulty can change between fights. No ending or reward depends on it."
+     ]
+    },
+    {
+     "heading": "Seeing",
+     "text": [
+      "Palettes for players who see some hues differently. Attacks and wards can be outlined, and every power has a shape of its own."
+     ]
+    },
+    {
+     "heading": "Hearing",
+     "text": [
+      "Subtitles come in four sizes, with speaker names. Sound captions say what made a noise and where. The Bellwright's beat can show as a ring."
+     ]
+    },
+    {
+     "heading": "Moving and timing",
+     "text": [
+      "Sprinting and aiming can be toggles, and so can crouching. A timing assist gives puzzles more time. The answer stays the same."
+     ]
     }
    ]
   }

@@ -49,6 +49,7 @@ public partial class CoreLoopTest
         if (TagOn("smith")) await PlaytestFixTests();
         if (TagOn("endings9")) await Endings9Tests();
         if (TagOn("slides")) await SlidesTests();
+        if (TagOn("guide")) GuideTests();
         if (TagOn("volt")) await FightBeatsTests();
         if (TagOn("volt")) await VoltTests();
         if (TagOn("volt")) await HoarBeatsTests();
