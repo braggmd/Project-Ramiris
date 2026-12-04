@@ -224,9 +224,6 @@ public static class StruckList
         list.Add(new StruckBy { Attacker = attacker, Life = LiveTuning.Get("ai.struck_seconds", Constants.AiStruckSeconds) });
     }
 
-    public static bool Remembers(ulong victim, ulong attacker)
-        => _by.TryGetValue(victim, out var list) && list.Any(s => s.Attacker == attacker && s.Life > 0f);
-
     public static void Tick(float d)
     {
         foreach (var list in _by.Values)
@@ -284,15 +281,6 @@ public static class AiSquads
         squad.Members.Add(member);
         squad.Kind = "rally";
         return true;
-    }
-
-    public static AiSquad Cluster(ulong a, ulong b)
-    {
-        var s = new AiSquad { Id = "cluster", Kind = "cluster" };
-        s.Members.Add(a);
-        s.Members.Add(b);
-        All.Add(s);
-        return s;
     }
 
     public static void Reset() => All.Clear();

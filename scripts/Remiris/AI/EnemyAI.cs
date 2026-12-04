@@ -60,7 +60,6 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
     /// <summary>v5.3: holding a grabbed child (the director pins it; the escape prompt runs).</summary>
     public bool Holding;
     /// <summary>v5.3: thrown off by a successful escape.</summary>
-    public void ShakenOff() { Holding = false; React("shaken off", 1.0f); }
     public ThrallAttack LastAttackKind { get; private set; }
     public int PullOuts { get; private set; }
     public int StuckRecoveries { get; private set; }

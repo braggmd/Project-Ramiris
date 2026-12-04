@@ -24,6 +24,15 @@ public static class AiTuning
         ("stuck", typeof(EnemyAI), new[] { "StuckPocket", "StuckRunGap", "StuckEscalateAfter", "StuckOutBack", "StuckOutSide", "FallDepth" }),
         ("companion_life", typeof(Remiris.Story.CompanionCombat), new[] { "IdleAfter", "RestAfter", "SleepAfter", "SneakBack", "FireRing", "FireLook", "ShelterLook", "TownFollow", "IdleOff", "PlaceReach", "SettlementReach", "CampReach", "WarmFirst" }),
         ("crowds", typeof(Remiris.Levels.RegionKit), new[] { "BodiesPerStep" }),
+        // r11c: the squad, attack-turn, director and companion-fight numbers moved here from code. The turn budget
+        // itself (ai.ticket_budget), witness memory and morale stay on the in-game tuning panel (LiveTuning).
+        ("squads", typeof(Remiris.Shared.Constants), new[] { "AiSquadRadius", "AiCalloutRadius", "AiCalloutDelay", "AiWhiteoutCallout", "AiCorpseSight", "AiCorpseSeconds", "AiSlackSeconds", "AiPackPanicSeconds", "AiPackRoutAtOrBelow", "AiFleeDespawn", "AiHazardLook", "AiSetupWary" }),
+        ("attack_turns", typeof(AttackTickets), new[] { "WeightHulk", "WeightBinder", "WeightWarden", "WeightBeast", "WeightSkirler" }),
+        ("director", typeof(Remiris.Shared.Constants), new[] { "AiDirectorPeakBonus", "AiDirectorMercyHp", "AiDirectorMercySeconds", "AiDirectorRelaxSeconds", "AiStormTension", "AiFireTension", "AiFireTensionReach", "AiFogAmbushReach", "AiFogAmbushMax" }),
+        ("director_pacing", typeof(EncounterDirector), new[] { "LullTickets", "BreatherTickets", "PeakAfter", "PeakHp", "PeakCalmDamage", "PeakSeconds", "PeakEndDamage", "LullSeconds", "MercyCooldown" }),
+        ("road", typeof(DirectorRoad), new[] { "RoadQuietSeconds" }),
+        ("townsfolk", typeof(Remiris.Shared.Constants), new[] { "LifePanicSeconds", "LifePanicSpeed", "LifeScreamReach", "LifeHazardReach" }),
+        ("companion_fight", typeof(Remiris.Shared.Constants), new[] { "CompanionStandOff", "CompanionTargetHold", "CompanionThreatReach", "CompanionSwingClear", "CompanionSetupEvery", "CompanionSetupCallGap", "CompanionShockReach" }),
     };
 
     public static readonly List<string> Problems = new();

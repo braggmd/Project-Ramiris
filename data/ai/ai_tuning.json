@@ -1,5 +1,21 @@
 {
   "_note": "v9 AI tuning (OPTION, PROTOTYPE numbers). Read at boot by AI/AiTuning.cs; unknown keys are reported.",
+  "attack_turns": {
+    "WeightHulk": 2,
+    "WeightBinder": 2,
+    "WeightWarden": 1.5,
+    "WeightBeast": 1.5,
+    "WeightSkirler": 0.5
+  },
+  "companion_fight": {
+    "CompanionStandOff": 6,
+    "CompanionTargetHold": 1.5,
+    "CompanionThreatReach": 5,
+    "CompanionSwingClear": 2.4,
+    "CompanionSetupEvery": 8,
+    "CompanionSetupCallGap": 10,
+    "CompanionShockReach": 3
+  },
   "companion_life": {
     "IdleAfter": 4,
     "RestAfter": 25,
@@ -26,11 +42,36 @@
   "crowds": {
     "BodiesPerStep": 4
   },
+  "director": {
+    "AiDirectorPeakBonus": 0.5,
+    "AiDirectorMercyHp": 0.3,
+    "AiDirectorMercySeconds": 6,
+    "AiDirectorRelaxSeconds": 45,
+    "AiStormTension": 0.1,
+    "AiFireTension": 0.1,
+    "AiFireTensionReach": 25,
+    "AiFogAmbushReach": 60,
+    "AiFogAmbushMax": 4
+  },
+  "director_pacing": {
+    "LullTickets": -0.5,
+    "BreatherTickets": -1,
+    "PeakAfter": 8,
+    "PeakHp": 0.6,
+    "PeakCalmDamage": 0.1,
+    "PeakSeconds": 10,
+    "PeakEndDamage": 0.2,
+    "LullSeconds": 5,
+    "MercyCooldown": 20
+  },
   "navigation": {
     "Repath": 0.5,
     "CornerReach": 0.6,
     "AgentRadius": 0.5,
     "FightHalf": 40
+  },
+  "road": {
+    "RoadQuietSeconds": 240
   },
   "slip_past": {
     "Approach": 60,
@@ -38,6 +79,20 @@
     "GuardReach": 60,
     "Far": 120,
     "HeardAware": 0.5
+  },
+  "squads": {
+    "AiSquadRadius": 14,
+    "AiCalloutRadius": 20,
+    "AiCalloutDelay": 0.7,
+    "AiWhiteoutCallout": 6,
+    "AiCorpseSight": 12,
+    "AiCorpseSeconds": 90,
+    "AiSlackSeconds": 2,
+    "AiPackPanicSeconds": 1.2,
+    "AiPackRoutAtOrBelow": 2,
+    "AiFleeDespawn": 32,
+    "AiHazardLook": 0.4,
+    "AiSetupWary": 12
   },
   "stealth": {
     "ShroudSight": 0.2,
@@ -60,5 +115,11 @@
     "StuckOutBack": 5,
     "StuckOutSide": 4,
     "FallDepth": 25
+  },
+  "townsfolk": {
+    "LifePanicSeconds": 6,
+    "LifePanicSpeed": 4.2,
+    "LifeScreamReach": 10,
+    "LifeHazardReach": 4
   }
 }

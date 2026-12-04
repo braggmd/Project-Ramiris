@@ -23,7 +23,6 @@ public partial class EnemyAI
     public int Growls { get; private set; }
     public int Steps { get; private set; }
     public static int TotalSteps { get; private set; }
-    public bool Inspecting => InspectTarget != null;
     Vector3 _inspectStand;
     float _inspectCd, _growlCd, _stepT;
 
@@ -173,7 +172,6 @@ public partial class EnemyAI
 {
     public int BladeStruckCount { get; private set; }
     bool _lostSight;
-    public bool LostSight => _lostSight;
     public int LostSightSearches { get; private set; }
     public Vector3 SearchTarget => _moveTarget;
     public int ParriedCount { get; private set; }

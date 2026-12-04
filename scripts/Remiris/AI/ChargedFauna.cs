@@ -213,5 +213,4 @@ public partial class FaunaFight : Node
     };
 
     /// <summary>Tests: the shell's crack timer.</summary>
-    public void DebugCrack(float s) => CrackedT = s;
 }

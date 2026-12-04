@@ -75,7 +75,6 @@ public static class LiveBrain
     public static bool Aborted(Node body) => Of(body)?.Aborted == true;
     public static int ExtraSlots(Node body) => Of(body)?.ExtraSlots ?? 0;
     public static bool Healing(Node body) => Of(body)?.Healing == true;
-    public static float LostOf(Node body) => Of(body)?.LostFor ?? 0f;
     public static string TagOf(Node body) => Of(body)?.Tag?.Text ?? "";
     public static bool TagDrawn(Node body) => Of(body)?.Tag?.Visible == true;
     public static string OrderOf(Node body) => Of(body)?.Order ?? "";

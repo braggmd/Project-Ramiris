@@ -26,12 +26,6 @@ public static class AiDecisionLog
         if (_count < Capacity) _count++;
     }
 
-    public static string LineFromNewest(int age)
-    {
-        if (age < 0 || age >= _count) return "";
-        return _lines[(_next - 1 - age + Capacity * 2) % Capacity];
-    }
-
     /// <summary>File record. Stays off until P6.</summary>
     public static bool TryRecord() => false;
 

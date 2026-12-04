@@ -37,5 +37,4 @@ public partial class EnemyAI
     }
 
     /// <summary>Tests: put this foe at the end of its circle so its next tick asks for a turn.</summary>
-    public void DebugCircleReady() { Enter(AiState.Circle); _cooldown = 0f; }
 }

@@ -19,7 +19,6 @@ public partial class EnemyAI
     MeshInstance3D _feelArt;
     StandardMaterial3D _feelArtMat;
     Sprite3D _feelMark;
-    public bool TellArtOn => _feelArt != null;
     public const string TellArtDir = "res://textures/ui/workshop/";
     static Texture2D TellTex(string file) { var path = TellArtDir + file; return ResourceLoader.Exists(path) ? GD.Load<Texture2D>(path) : null; }
     static Texture2D _ringOrd, _ringPer, _markOrd, _markPer; static bool _tellArtLooked;

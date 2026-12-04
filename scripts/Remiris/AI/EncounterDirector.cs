@@ -30,11 +30,14 @@ public static class EncounterDirector
     /// <summary>r3: a growing fire within AiFireTensionReach of the lead seat.</summary>
     public static bool FireNear { get; private set; }
     static float _fireLook; static bool _fireNearCache;
+    // PROTOTYPE pacing numbers (data/ai/ai_tuning.json "director"); the rest are Constants.AiDirector*
+    public static float LullTickets = -0.5f, BreatherTickets = -1f, PeakAfter = 8f, PeakHp = 0.6f, PeakCalmDamage = 0.1f,
+        PeakSeconds = 10f, PeakEndDamage = 0.2f, LullSeconds = 5f, MercyCooldown = 20f;
     public static float TicketDelta => !Enabled ? 0f : Now switch
     {
         Phase.Peak => Constants.AiDirectorPeakBonus * Pressure,
-        Phase.Lull => -0.5f,
-        Phase.Breather => -1f,
+        Phase.Lull => LullTickets,
+        Phase.Breather => BreatherTickets,
         _ => 0f,
     };
     /// <summary>The open world should send no new hostile spawns now (after a fight, or while the player catches breath).</summary>
@@ -115,7 +118,7 @@ public static class EncounterDirector
 
         var was = Now;
         if (fighting && (coop ? CoopAi.Mercy(tree, Constants.AiDirectorMercyHp) : hp < Constants.AiDirectorMercyHp) && _mercyCd <= 0f && Now != Phase.Breather)
-        { Set(Phase.Breather, Constants.AiDirectorMercySeconds, coop && team.downed ? "partner down" : "low health"); _mercyCd = 20f * Pressure; Breathers++; }
+        { Set(Phase.Breather, Constants.AiDirectorMercySeconds, coop && team.downed ? "partner down" : "low health"); _mercyCd = MercyCooldown * Pressure; Breathers++; }
         else if (Now == Phase.Breather && _phaseT > 0f) { }
         else if (!fighting)
         {
@@ -124,9 +127,9 @@ public static class EncounterDirector
             else if (Now == Phase.Relax && _phaseT <= 0f) Set(Phase.Calm, 0f, "calm");
         }
         else if (Now is Phase.Calm or Phase.Relax) { Set(Phase.Build, 0f, "fight on"); Fights++; }
-        else if (Now == Phase.Build && _fightT > 8f && hp > 0.6f && _recentDmg < maxHp * 0.1f)
-        { Set(Phase.Peak, 10f, "player on top"); Peaks++; }
-        else if (Now == Phase.Peak && (_phaseT <= 0f || _recentDmg > maxHp * 0.2f)) Set(Phase.Lull, 5f, "after the peak");
+        else if (Now == Phase.Build && _fightT > PeakAfter && hp > PeakHp && _recentDmg < maxHp * PeakCalmDamage)
+        { Set(Phase.Peak, PeakSeconds, "player on top"); Peaks++; }
+        else if (Now == Phase.Peak && (_phaseT <= 0f || _recentDmg > maxHp * PeakEndDamage)) Set(Phase.Lull, LullSeconds, "after the peak");
         else if (Now is Phase.Lull or Phase.Breather && _phaseT <= 0f) { Set(Phase.Build, 0f, "back to it"); _fightT = 0f; }
         if (Now != was) AiDecisionLog.Note("director", Now + " (" + Why + ")");
     }

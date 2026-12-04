@@ -22,13 +22,16 @@ public static class AttackTickets
     public static int Vetoed { get; private set; }
     public static void ResetCounts() => Granted = Refused = Vetoed = 0;
 
+    // PROTOTYPE attack weights (data/ai/ai_tuning.json "attack_turns"); every other foe weighs 1
+    public static float WeightHulk = 2f, WeightBinder = 2f, WeightWarden = 1.5f, WeightBeast = 1.5f, WeightSkirler = 0.5f;
+
     public static float Weight(EnemyAI e) => e?.Def == null ? 1f : e.Def.Id switch
     {
-        "thrall_hulk" => 2f,
-        "binder" => 2f,
-        "thrall_warden" => 1.5f,
-        "beast" => 1.5f,
-        "skirler" => 0.5f,
+        "thrall_hulk" => WeightHulk,
+        "binder" => WeightBinder,
+        "thrall_warden" => WeightWarden,
+        "beast" => WeightBeast,
+        "skirler" => WeightSkirler,
         _ => 1f,
     };
 

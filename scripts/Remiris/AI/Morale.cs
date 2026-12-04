@@ -107,15 +107,6 @@ public sealed class Morale
         return true;
     }
 
-    public static void HitRally(EnemyAI leader)
-    {
-        var m = Of(leader);
-        if (!m.Rallying) return;
-        m.Rallying = false;
-        m.RallyWindup = 0f;
-        RallyWindups = Mathf.Max(0, RallyWindups - 1);
-    }
-
     public static int FinishRally(EnemyAI leader)
     {
         var m = Of(leader);

@@ -16,7 +16,6 @@ public partial class EnemyAI
     float _hazLookT, _hazStepT;
     Vector3 _hazTo;
     public Vector3 HazardStepTo => _hazTo;
-    public float HazardStepT => _hazStepT;
 
     public static bool HazardSenseOn => Remiris.Tuning.LiveTuning.Get("ai.hazard", 1f) > 0.5f;
 
