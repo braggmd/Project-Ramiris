@@ -318,6 +318,7 @@ public partial class RemirisHud : CanvasLayer
         bar.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
         bar.AddThemeStyleboxOverride("fill", new StyleBoxFlat { BgColor = c });
         bar.AddThemeStyleboxOverride("background", new StyleBoxFlat { BgColor = new Color(0.15f, 0.15f, 0.15f, 0.8f) });
+        UiKit.DressBar(bar);   // v9 UI art pass: Workshop brass rim and light bands over the bar
         var v = new Label { CustomMinimumSize = new Vector2(120, 0) };
         v.AddThemeFontSizeOverride("font_size", 13);
         row.AddChild(l); row.AddChild(bar); row.AddChild(v);

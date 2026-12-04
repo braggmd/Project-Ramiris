@@ -1,0 +1,1476 @@
+{
+"about": "Ramiris icons v1 (DRAFT, art thread): id -> sheet and cell. Built by vault Claude/art/tools/ui/ui_art.py.",
+"cell": 128,
+"sheets": {
+"items": "res://textures/ui/icons/icons_items.png",
+"skills": "res://textures/ui/icons/icons_skills.png",
+"marks": "res://textures/ui/icons/icons_marks.png"
+},
+"icons": {
+"item:street_cleaver": [
+"items",
+0,
+0
+],
+"item:knights_sword": [
+"items",
+1,
+0
+],
+"item:lamplighters_hookblade": [
+"items",
+2,
+0
+],
+"item:solari_sunsabre": [
+"items",
+3,
+0
+],
+"item:clan_sickle_sword": [
+"items",
+4,
+0
+],
+"item:guard_flechette": [
+"items",
+5,
+0
+],
+"item:guard_pike": [
+"items",
+6,
+0
+],
+"item:thalor_boarding_spear": [
+"items",
+7,
+0
+],
+"item:hunters_javelin": [
+"items",
+8,
+0
+],
+"item:shadow_needle": [
+"items",
+9,
+0
+],
+"item:rondel_dagger": [
+"items",
+10,
+0
+],
+"item:twin_stilettos": [
+"items",
+11,
+0
+],
+"item:knuckle_spikes": [
+"items",
+12,
+0
+],
+"item:iron_maul": [
+"items",
+0,
+1
+],
+"item:shock_baton": [
+"items",
+1,
+1
+],
+"item:veyra_ore_hammer": [
+"items",
+2,
+1
+],
+"item:quarterstaff": [
+"items",
+3,
+1
+],
+"item:masons_mallet": [
+"items",
+4,
+1
+],
+"item:field_bandage": [
+"items",
+5,
+1
+],
+"item:linen_wrap": [
+"items",
+6,
+1
+],
+"item:herbal_salve": [
+"items",
+7,
+1
+],
+"item:menders_poultice": [
+"items",
+8,
+1
+],
+"item:stitch_kit": [
+"items",
+9,
+1
+],
+"item:shrine_water": [
+"items",
+10,
+1
+],
+"item:healers_draught": [
+"items",
+11,
+1
+],
+"item:bone_set_splint": [
+"items",
+12,
+1
+],
+"item:echo_vial_harmony": [
+"items",
+0,
+2
+],
+"item:echo_vial_steady": [
+"items",
+1,
+2
+],
+"item:echo_vial_surge": [
+"items",
+2,
+2
+],
+"item:crystal_dust_tea": [
+"items",
+3,
+2
+],
+"item:charge_salts": [
+"items",
+4,
+2
+],
+"item:overload_ward": [
+"items",
+5,
+2
+],
+"item:festival_skewers": [
+"items",
+6,
+2
+],
+"item:ring_bread": [
+"items",
+7,
+2
+],
+"item:lantern_pie": [
+"items",
+8,
+2
+],
+"item:dustveil_noodles": [
+"items",
+9,
+2
+],
+"item:smoked_eel": [
+"items",
+10,
+2
+],
+"item:honey_cakes": [
+"items",
+11,
+2
+],
+"item:clan_jerky": [
+"items",
+12,
+2
+],
+"item:grove_berries": [
+"items",
+0,
+3
+],
+"item:roast_chestnuts": [
+"items",
+1,
+3
+],
+"item:plains_milk": [
+"items",
+2,
+3
+],
+"item:lantern_sugar": [
+"items",
+3,
+3
+],
+"item:drying_powder": [
+"items",
+4,
+3
+],
+"item:warming_tea": [
+"items",
+5,
+3
+],
+"item:cooling_salve": [
+"items",
+6,
+3
+],
+"item:grounding_chalk": [
+"items",
+7,
+3
+],
+"item:sludge_purge": [
+"items",
+8,
+3
+],
+"item:smelling_salts": [
+"items",
+9,
+3
+],
+"item:antidote": [
+"items",
+10,
+3
+],
+"item:ear_plugs": [
+"items",
+11,
+3
+],
+"item:night_drops": [
+"items",
+12,
+3
+],
+"item:focus_incense": [
+"items",
+0,
+4
+],
+"item:sunfire_peppers": [
+"items",
+1,
+4
+],
+"item:ember_glazed_duck": [
+"items",
+2,
+4
+],
+"item:gilded_honey_wine": [
+"items",
+3,
+4
+],
+"item:spun_lantern_sugar": [
+"items",
+4,
+4
+],
+"item:radiant_tea": [
+"items",
+5,
+4
+],
+"item:solar_loaf": [
+"items",
+6,
+4
+],
+"item:flamebrandy": [
+"items",
+7,
+4
+],
+"item:frost_oysters": [
+"items",
+8,
+4
+],
+"item:ice_wine": [
+"items",
+9,
+4
+],
+"item:pearl_custard": [
+"items",
+10,
+4
+],
+"item:sea_salt_essence": [
+"items",
+11,
+4
+],
+"item:snow_sorbet": [
+"items",
+12,
+4
+],
+"item:glacier_trout": [
+"items",
+0,
+5
+],
+"item:mist_liqueur": [
+"items",
+1,
+5
+],
+"item:stone_baked_roast": [
+"items",
+2,
+5
+],
+"item:orebread": [
+"items",
+3,
+5
+],
+"item:deep_mushroom_pie": [
+"items",
+4,
+5
+],
+"item:iron_stout": [
+"items",
+5,
+5
+],
+"item:root_truffles": [
+"items",
+6,
+5
+],
+"item:quarry_cheese": [
+"items",
+7,
+5
+],
+"item:ore_scrap": [
+"items",
+8,
+5
+],
+"item:ore_iron": [
+"items",
+9,
+5
+],
+"item:ore_fine": [
+"items",
+10,
+5
+],
+"item:timber_green": [
+"items",
+11,
+5
+],
+"item:timber_seasoned": [
+"items",
+12,
+5
+],
+"item:timber_heartwood": [
+"items",
+0,
+6
+],
+"item:cloth_and_hide_rough": [
+"items",
+1,
+6
+],
+"item:cloth_and_hide_woven": [
+"items",
+2,
+6
+],
+"item:cloth_and_hide_oiled": [
+"items",
+3,
+6
+],
+"item:thermal_shard_chip": [
+"items",
+4,
+6
+],
+"item:thermal_shard_cut": [
+"items",
+5,
+6
+],
+"item:thermal_shard_flawless": [
+"items",
+6,
+6
+],
+"item:kinetic_shard_chip": [
+"items",
+7,
+6
+],
+"item:kinetic_shard_cut": [
+"items",
+8,
+6
+],
+"item:kinetic_shard_flawless": [
+"items",
+9,
+6
+],
+"item:electrostatic_shard_chip": [
+"items",
+10,
+6
+],
+"item:electrostatic_shard_cut": [
+"items",
+11,
+6
+],
+"item:electrostatic_shard_flawless": [
+"items",
+12,
+6
+],
+"item:aqua_shard_chip": [
+"items",
+0,
+7
+],
+"item:aqua_shard_cut": [
+"items",
+1,
+7
+],
+"item:aqua_shard_flawless": [
+"items",
+2,
+7
+],
+"item:resonant_shard_chip": [
+"items",
+3,
+7
+],
+"item:resonant_shard_cut": [
+"items",
+4,
+7
+],
+"item:resonant_shard_flawless": [
+"items",
+5,
+7
+],
+"item:gravitational_shard_chip": [
+"items",
+6,
+7
+],
+"item:gravitational_shard_cut": [
+"items",
+7,
+7
+],
+"item:gravitational_shard_flawless": [
+"items",
+8,
+7
+],
+"item:luminous_shard_chip": [
+"items",
+9,
+7
+],
+"item:luminous_shard_cut": [
+"items",
+10,
+7
+],
+"item:luminous_shard_flawless": [
+"items",
+11,
+7
+],
+"item:lockpick_set_bent": [
+"items",
+12,
+7
+],
+"item:lockpick_set_steel": [
+"items",
+0,
+8
+],
+"item:lockpick_set_master": [
+"items",
+1,
+8
+],
+"item:aetherium": [
+"items",
+2,
+8
+],
+"item:veilshard": [
+"items",
+3,
+8
+],
+"item:teraforge": [
+"items",
+4,
+8
+],
+"item:whetstone": [
+"items",
+5,
+8
+],
+"item:oath_token_saiya": [
+"items",
+6,
+8
+],
+"item:oath_token_rhen": [
+"items",
+7,
+8
+],
+"item:oath_token_kaelin": [
+"items",
+8,
+8
+],
+"item:oath_token_lirael": [
+"items",
+9,
+8
+],
+"item:oath_token_wade": [
+"items",
+10,
+8
+],
+"item:council_seal": [
+"items",
+11,
+8
+],
+"item:flame_signet": [
+"items",
+12,
+8
+],
+"item:officer_badges": [
+"items",
+0,
+9
+],
+"item:first_kings_lamp": [
+"items",
+1,
+9
+],
+"item:barter_bundle": [
+"items",
+2,
+9
+],
+"item:regressors_locket": [
+"items",
+3,
+9
+],
+"item:second_life_lantern": [
+"items",
+4,
+9
+],
+"item:brides_ring": [
+"items",
+5,
+9
+],
+"item:tide_reader_charm": [
+"items",
+6,
+9
+],
+"item:warden_hide_coat": [
+"items",
+7,
+9
+],
+"item:shard_glass_blade": [
+"items",
+8,
+9
+],
+"item:first_kings_spare_pin": [
+"items",
+9,
+9
+],
+"item:childs_wooden_sword": [
+"items",
+10,
+9
+],
+"item:herb": [
+"items",
+11,
+9
+],
+"item:berry": [
+"items",
+12,
+9
+],
+"item:honey": [
+"items",
+0,
+10
+],
+"item:mushroom": [
+"items",
+1,
+10
+],
+"item:root": [
+"items",
+2,
+10
+],
+"item:glow_moss": [
+"items",
+3,
+10
+],
+"item:meat_small": [
+"items",
+4,
+10
+],
+"item:meat": [
+"items",
+5,
+10
+],
+"item:fish_glow": [
+"items",
+6,
+10
+],
+"item:salt": [
+"items",
+7,
+10
+],
+"item:calcified_bone": [
+"items",
+8,
+10
+],
+"item:tallow": [
+"items",
+9,
+10
+],
+"item:fat": [
+"items",
+10,
+10
+],
+"item:sludge": [
+"items",
+11,
+10
+],
+"item:hybrid_part": [
+"items",
+12,
+10
+],
+"item:antler": [
+"items",
+0,
+11
+],
+"item:horn": [
+"items",
+1,
+11
+],
+"item:tusk": [
+"items",
+2,
+11
+],
+"item:fang": [
+"items",
+3,
+11
+],
+"item:claw": [
+"items",
+4,
+11
+],
+"item:storm_horn": [
+"items",
+5,
+11
+],
+"item:drake_scale": [
+"items",
+6,
+11
+],
+"item:pearl": [
+"items",
+7,
+11
+],
+"item:shell": [
+"items",
+8,
+11
+],
+"item:feather": [
+"items",
+9,
+11
+],
+"item:feather_fine": [
+"items",
+10,
+11
+],
+"item:feather_storm": [
+"items",
+11,
+11
+],
+"item:beast_trophy": [
+"items",
+12,
+11
+],
+"item:cult_token": [
+"items",
+0,
+12
+],
+"item:trophy_azure_drake": [
+"items",
+1,
+12
+],
+"item:trophy_thunderhoof": [
+"items",
+2,
+12
+],
+"item:keepsake_saiya_coin": [
+"items",
+3,
+12
+],
+"item:keepsake_rhen_bead": [
+"items",
+4,
+12
+],
+"item:keepsake_kaelin_shard": [
+"items",
+5,
+12
+],
+"item:keepsake_lirael_seed": [
+"items",
+6,
+12
+],
+"item:keepsake_wade_whetstone": [
+"items",
+7,
+12
+],
+"skill:guard_and_parry": [
+"skills",
+0,
+0
+],
+"skill:loose_grip": [
+"skills",
+1,
+0
+],
+"skill:tight_grip": [
+"skills",
+2,
+0
+],
+"skill:dual_wield": [
+"skills",
+3,
+0
+],
+"skill:wall_run": [
+"skills",
+4,
+0
+],
+"skill:mantle": [
+"skills",
+5,
+0
+],
+"skill:soft_fall": [
+"skills",
+6,
+0
+],
+"skill:riposte": [
+"skills",
+7,
+0
+],
+"skill:feint": [
+"skills",
+8,
+0
+],
+"skill:measure": [
+"skills",
+9,
+0
+],
+"skill:lunge": [
+"skills",
+0,
+1
+],
+"skill:bind_the_blade": [
+"skills",
+1,
+1
+],
+"skill:off_hand_dagger": [
+"skills",
+2,
+1
+],
+"skill:counter_step": [
+"skills",
+3,
+1
+],
+"skill:disarm": [
+"skills",
+4,
+1
+],
+"skill:perfect_line": [
+"skills",
+5,
+1
+],
+"skill:guard_break": [
+"skills",
+6,
+1
+],
+"skill:wild_swing": [
+"skills",
+7,
+1
+],
+"skill:shoulder_check": [
+"skills",
+8,
+1
+],
+"skill:grapple": [
+"skills",
+9,
+1
+],
+"skill:throw": [
+"skills",
+0,
+2
+],
+"skill:brace": [
+"skills",
+1,
+2
+],
+"skill:wall_slam": [
+"skills",
+2,
+2
+],
+"skill:heavy_armour_training": [
+"skills",
+3,
+2
+],
+"skill:unstoppable": [
+"skills",
+4,
+2
+],
+"skill:quiet_step": [
+"skills",
+5,
+2
+],
+"skill:pickpocket": [
+"skills",
+6,
+2
+],
+"skill:lockpick": [
+"skills",
+7,
+2
+],
+"skill:backstab": [
+"skills",
+8,
+2
+],
+"skill:smoke_and_vanish": [
+"skills",
+9,
+2
+],
+"skill:climb_fast": [
+"skills",
+0,
+3
+],
+"skill:mark_a_target": [
+"skills",
+1,
+3
+],
+"skill:poisoned_edge": [
+"skills",
+2,
+3
+],
+"skill:ghost": [
+"skills",
+3,
+3
+],
+"skill:field_repair": [
+"skills",
+4,
+3
+],
+"skill:crystal_trap": [
+"skills",
+5,
+3
+],
+"skill:read_a_conduit": [
+"skills",
+6,
+3
+],
+"skill:overcharge_a_crystal": [
+"skills",
+7,
+3
+],
+"skill:turret_lamp": [
+"skills",
+8,
+3
+],
+"skill:magazine_juggling": [
+"skills",
+9,
+3
+],
+"skill:rig": [
+"skills",
+0,
+4
+],
+"skill:salvage": [
+"skills",
+1,
+4
+],
+"skill:grammar_engine": [
+"skills",
+2,
+4
+],
+"skill:arrest": [
+"skills",
+3,
+4
+],
+"skill:baton_training": [
+"skills",
+4,
+4
+],
+"skill:call_for_backup": [
+"skills",
+5,
+4
+],
+"skill:read_a_crowd": [
+"skills",
+6,
+4
+],
+"skill:contract_knives": [
+"skills",
+7,
+4
+],
+"skill:pin": [
+"skills",
+8,
+4
+],
+"skill:shield_wall": [
+"skills",
+9,
+4
+],
+"skill:kings_writ": [
+"skills",
+0,
+5
+],
+"skill:fence": [
+"skills",
+1,
+5
+],
+"skill:forged_papers": [
+"skills",
+2,
+5
+],
+"skill:safehouse_network": [
+"skills",
+3,
+5
+],
+"skill:bribe": [
+"skills",
+4,
+5
+],
+"skill:heist_planning": [
+"skills",
+5,
+5
+],
+"skill:crew_call": [
+"skills",
+6,
+5
+],
+"skill:smugglers_routes": [
+"skills",
+7,
+5
+],
+"skill:vanish": [
+"skills",
+8,
+5
+],
+"skill:haggle": [
+"skills",
+9,
+5
+],
+"skill:house_credit": [
+"skills",
+0,
+6
+],
+"skill:hire_retainers": [
+"skills",
+1,
+6
+],
+"skill:buy_a_shop": [
+"skills",
+2,
+6
+],
+"skill:trade_routes": [
+"skills",
+3,
+6
+],
+"skill:make_charges_disappear": [
+"skills",
+4,
+6
+],
+"skill:patron": [
+"skills",
+5,
+6
+],
+"skill:read_glyphs": [
+"skills",
+6,
+6
+],
+"skill:identify_relics": [
+"skills",
+7,
+6
+],
+"skill:field_grammar_hint": [
+"skills",
+8,
+6
+],
+"skill:resonant_crafting_at_grade_2": [
+"skills",
+9,
+6
+],
+"skill:ancient_tech": [
+"skills",
+0,
+7
+],
+"skill:lore_of_foes": [
+"skills",
+1,
+7
+],
+"skill:deep_reading": [
+"skills",
+2,
+7
+],
+"skill:silent_oath": [
+"skills",
+3,
+7
+],
+"skill:flame_sight": [
+"skills",
+4,
+7
+],
+"skill:knightly_forms": [
+"skills",
+5,
+7
+],
+"skill:hunt_the_cult": [
+"skills",
+6,
+7
+],
+"skill:purge": [
+"skills",
+7,
+7
+],
+"skill:hold_the_line": [
+"skills",
+8,
+7
+],
+"skill:veiled_edge": [
+"skills",
+9,
+7
+],
+"skill:tracking": [
+"skills",
+0,
+8
+],
+"skill:mounts_or_rails_off_road": [
+"skills",
+1,
+8
+],
+"skill:barter": [
+"skills",
+2,
+8
+],
+"skill:field_cooking": [
+"skills",
+3,
+8
+],
+"skill:beast_lore": [
+"skills",
+4,
+8
+],
+"skill:survive_the_storms": [
+"skills",
+5,
+8
+],
+"skill:guide_caravans": [
+"skills",
+6,
+8
+],
+"skill:edge_walker": [
+"skills",
+7,
+8
+],
+"power:pyre": [
+"marks",
+0,
+0
+],
+"weave:flame_arc": [
+"marks",
+1,
+0
+],
+"power:hoarfrost": [
+"marks",
+2,
+0
+],
+"weave:shatter_slam": [
+"marks",
+3,
+0
+],
+"power:volt": [
+"marks",
+4,
+0
+],
+"weave:lightning_lunge": [
+"marks",
+5,
+0
+],
+"power:aqua": [
+"marks",
+6,
+0
+],
+"weave:undertow": [
+"marks",
+0,
+1
+],
+"power:thrum": [
+"marks",
+1,
+1
+],
+"weave:ringing_blow": [
+"marks",
+2,
+1
+],
+"power:draw": [
+"marks",
+3,
+1
+],
+"weave:reeling_hook": [
+"marks",
+4,
+1
+],
+"power:dawnlight": [
+"marks",
+5,
+1
+],
+"weave:dawn_cut": [
+"marks",
+6,
+1
+],
+"signal:ping": [
+"marks",
+0,
+2
+],
+"signal:follow_me": [
+"marks",
+1,
+2
+],
+"signal:come_here": [
+"marks",
+2,
+2
+],
+"signal:wait": [
+"marks",
+3,
+2
+],
+"signal:revive": [
+"marks",
+4,
+2
+],
+"signal:tandem_now": [
+"marks",
+5,
+2
+],
+"signal:cover_me": [
+"marks",
+6,
+2
+],
+"signal:trade": [
+"marks",
+0,
+3
+],
+"signal:yes": [
+"marks",
+1,
+3
+],
+"signal:no": [
+"marks",
+2,
+3
+],
+"signal:thanks": [
+"marks",
+3,
+3
+],
+"signal:sorry": [
+"marks",
+4,
+3
+],
+"signal:well_done": [
+"marks",
+5,
+3
+],
+"signal:go_on": [
+"marks",
+6,
+3
+],
+"signal:wave": [
+"marks",
+0,
+4
+],
+"signal:bow": [
+"marks",
+1,
+4
+],
+"signal:cheer": [
+"marks",
+2,
+4
+],
+"signal:laugh": [
+"marks",
+3,
+4
+],
+"signal:shrug": [
+"marks",
+4,
+4
+],
+"signal:point": [
+"marks",
+5,
+4
+],
+"signal:sit": [
+"marks",
+6,
+4
+],
+"signal:salute": [
+"marks",
+0,
+5
+],
+"signal:high_five": [
+"marks",
+1,
+5
+],
+"signal:arm_clasp": [
+"marks",
+2,
+5
+],
+"signal:embrace": [
+"marks",
+3,
+5
+],
+"signal:back_to_back": [
+"marks",
+4,
+5
+],
+"signal:toast": [
+"marks",
+5,
+5
+]
+}
+}

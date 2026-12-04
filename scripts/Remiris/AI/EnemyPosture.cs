@@ -124,8 +124,11 @@ public partial class EnemyAI
             if (!show) return;
             var back = new StandardMaterial3D { AlbedoColor = new Color(0f, 0f, 0f, 0.55f), Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, BillboardMode = BaseMaterial3D.BillboardModeEnum.Enabled, NoDepthTest = true };
             _postureFillMat = new StandardMaterial3D { AlbedoColor = new Color(1f, 0.78f, 0.25f), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, BillboardMode = BaseMaterial3D.BillboardModeEnum.Enabled, NoDepthTest = true, RenderPriority = 1 };
+            // v9 UI art pass: the Workshop posture plate (brass caps, centre notch) and a banded fill the colour tints
+            if (Remiris.UI.UiKit.PostureBack is { } pb) { back.AlbedoTexture = pb; back.AlbedoColor = Colors.White; }
+            if (Remiris.UI.UiKit.PostureFill is { } pf) _postureFillMat.AlbedoTexture = pf;
             float y = Def.Height + 0.35f;
-            _postureBack = new MeshInstance3D { Name = "PostureBack", Mesh = new QuadMesh { Size = new Vector2(0.9f, 0.09f) }, MaterialOverride = back, Position = new Vector3(0, y, 0), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+            _postureBack = new MeshInstance3D { Name = "PostureBack", Mesh = new QuadMesh { Size = back.AlbedoTexture != null ? new Vector2(0.94f, 0.1175f) : new Vector2(0.9f, 0.09f) }, MaterialOverride = back, Position = new Vector3(0, y, 0), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
             _postureFill = new MeshInstance3D { Name = "PostureFill", Mesh = new QuadMesh { Size = new Vector2(0.86f, 0.06f) }, MaterialOverride = _postureFillMat, Position = new Vector3(0, y, 0), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
             AddChild(_postureBack); AddChild(_postureFill);
         }

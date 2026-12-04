@@ -11,13 +11,128 @@ public static class UiKit
     public static readonly Color Gold = new("#E8C98A"), GoldDim = new("#B89A62"), Ink = new("#EDE6D6"), Muted = new("#9A968C"), Navy = new("#1B2236");
     static readonly Dictionary<string, Texture2D> _tex = new();
     static FontFile _display, _body;
+    /// <summary>v9 UI art pass (art thread, DRAFT): the Workshop look (Oriid 12/02: floaty, part of the world, not a computer
+    /// interface). On, every texture asked for by path loads its Workshop twin from textures/ui/workshop/ when one with the same
+    /// file name exists (same size and 9-slice margins), so Framer's art stays as the fallback and nothing else changes.</summary>
+    public static bool Workshop = true;
+    public const string WorkshopDir = "res://textures/ui/workshop/";
+    public static string Skin(string path)
+    {
+        if (!Workshop || path == null || path.StartsWith(WorkshopDir)) return path;
+        var twin = WorkshopDir + path.GetFile();
+        return ResourceLoader.Exists(twin) ? twin : path;
+    }
     public static Texture2D Tex(string path)
     {
+        path = Skin(path);
         if (_tex.TryGetValue(path, out var t) && t != null) return t;
-        t = GD.Load<Texture2D>(path);
+        t = ResourceLoader.Exists(path) ? GD.Load<Texture2D>(path) : null;
         _tex[path] = t;
         return t;
     }
+
+    // ---- ledger pages (smith, trader, work board, skills): one place to skin them
+    public static readonly Color LedgerPaper = new("#E9DFC8"), LedgerBrass = new("#967848"), LedgerHead = new("#3A2A1A"), LedgerNote = new("#6A5236"), LedgerSay = new("#7A3A1A");
+    /// <summary>The paper sheet: the Workshop ledger texture (brass head rule, three soft paper bands), else the flat page the
+    /// quest thread's pages drew before.</summary>
+    public static StyleBox Ledger(int margin = 28)
+    {
+        if (Workshop && Tex(WorkshopDir + "ui_ledger_paper_860x540.png") is { } t)
+        {
+            var s = new StyleBoxTexture { Texture = t };
+            s.TextureMarginLeft = s.TextureMarginRight = s.TextureMarginBottom = 24; s.TextureMarginTop = 24;
+            s.SetContentMarginAll(margin);
+            return s;
+        }
+        var f = new StyleBoxFlat { BgColor = LedgerPaper, BorderColor = LedgerBrass };
+        f.SetBorderWidthAll(0); f.BorderWidthTop = 6; f.SetContentMarginAll(margin); f.SetCornerRadiusAll(2);
+        return f;
+    }
+    /// <summary>Ink on the ledger: Cormorant (Cinzel for heads), in the page's ink colour.</summary>
+    public static Label LedgerInk(int size, string hex, bool head = false)
+    {
+        var l = new Label();
+        var f = head ? Display : Body;
+        if (f != null) l.AddThemeFontOverride("font", f);
+        l.AddThemeFontSizeOverride("font_size", size);
+        l.AddThemeColorOverride("font_color", new Color(hex));
+        return l;
+    }
+
+    // ---- icons: every item, skill, weave, power and co-op Signal (data/ui/icons.json, ids "item:<id>", "skill:<id>",
+    // "weave:<id>", "power:<name>", "signal:<id>"); plaque shape says the kind: square item, shield skill, round power, diamond Signal
+    public const string IconsPath = "res://data/ui/icons.json";
+    static Dictionary<string, (string sheet, int x, int y)> _icons;
+    static Dictionary<string, string> _sheets;
+    static int _cell = 128;
+    static readonly Dictionary<string, AtlasTexture> _iconTex = new();
+    static void LoadIcons()
+    {
+        if (_icons != null) return;
+        _icons = new(); _sheets = new();
+        if (!FileAccess.FileExists(IconsPath)) return;
+        using var doc = System.Text.Json.JsonDocument.Parse(FileAccess.GetFileAsString(IconsPath));
+        var root = doc.RootElement;
+        _cell = root.GetProperty("cell").GetInt32();
+        foreach (var s in root.GetProperty("sheets").EnumerateObject()) _sheets[s.Name] = s.Value.GetString();
+        foreach (var i in root.GetProperty("icons").EnumerateObject())
+        {
+            var a = i.Value.EnumerateArray().GetEnumerator();
+            a.MoveNext(); var sh = a.Current.GetString(); a.MoveNext(); int x = a.Current.GetInt32(); a.MoveNext(); int y = a.Current.GetInt32();
+            _icons[i.Name] = (sh, x, y);
+        }
+    }
+    public static bool HasIcon(string id) { LoadIcons(); return id != null && _icons.ContainsKey(id); }
+    public static int IconCount { get { LoadIcons(); return _icons.Count; } }
+    /// <summary>The icon for an id such as "item:herbal_salve" (a bare item id works too); null when there is none.</summary>
+    public static Texture2D Icon(string id)
+    {
+        LoadIcons();
+        if (id == null) return null;
+        if (!_icons.ContainsKey(id))
+        {
+            var l = Legacy(id.StartsWith("item:") ? id.Substring(5) : id);
+            if (l != null && _icons.ContainsKey("item:" + l)) id = "item:" + l;
+        }
+        if (_iconTex.TryGetValue(id, out var cached)) return cached;
+        if (!_icons.TryGetValue(id, out var c) || Tex(_sheets[c.sheet]) is not { } sheet) return null;
+        var t = new AtlasTexture { Atlas = sheet, Region = new Rect2(c.x * _cell, c.y * _cell, _cell, _cell) };
+        _iconTex[id] = t;
+        return t;
+    }
+    /// <summary>The older ItemDatabase ids (weapon_*, consumable_*, crystal_*) onto the items.json ids that have icons.</summary>
+    static string Legacy(string id)
+    {
+        if (_icons.ContainsKey("item:" + id)) return id;
+        foreach (var pre in new[] { "weapon_", "consumable_" }) if (id.StartsWith(pre) && _icons.ContainsKey("item:" + id[pre.Length..])) return id[pre.Length..];
+        if (id.StartsWith("crystal_ramiris_")) return id.EndsWith("max") ? "luminous_shard_flawless" : "luminous_shard_chip";
+        if (id.StartsWith("crystal_"))
+        {
+            var p = id.Split('_');   // crystal_<power>_<basic|refined|...>
+            if (p.Length >= 3) return p[1] + "_shard_" + (p[2] == "refined" ? "cut" : p[2] == "flawless" ? "flawless" : "chip");
+        }
+        return id switch { "weapon_kingsguard_shortblade" => "knights_sword", "debris_rock" => "ore_scrap", "plate_vest" => "warden_hide_coat", _ => null };
+    }
+    public static TextureRect IconRect(string id, float size)
+        => new() { Texture = Icon(id), CustomMinimumSize = new Vector2(size, size), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, MouseFilter = Control.MouseFilterEnum.Ignore };
+
+    // ---- HUD bars: Workshop brass rim and light bands laid over a ProgressBar (fill colours stay the HUD's own)
+    public const string BarOverlay = WorkshopDir + "hud_bar_overlay_400x28.png";
+    public static void DressBar(ProgressBar bar)
+    {
+        if (!Workshop || Tex(BarOverlay) is not { } t || bar.GetNodeOrNull("WorkshopRim") != null) return;
+        var n = new NinePatchRect { Name = "WorkshopRim", Texture = t, PatchMarginLeft = 8, PatchMarginRight = 8, PatchMarginTop = 8, PatchMarginBottom = 8, MouseFilter = Control.MouseFilterEnum.Ignore };
+        n.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        n.OffsetLeft = n.OffsetTop = -2; n.OffsetRight = n.OffsetBottom = 2;
+        bar.AddChild(n);
+        if (bar.GetThemeStylebox("background") is StyleBoxFlat bg) bg.BgColor = new Color(0.07f, 0.06f, 0.05f, 0.85f);
+    }
+
+    // ---- foe tells and the posture bar (world-space art; the AI and combat threads own the meshes)
+    public static Texture2D TellRing(bool perilous) => Tex(WorkshopDir + (perilous ? "tell_ring_perilous_256.png" : "tell_ring_ordinary_256.png"));
+    public static Texture2D TellMark(bool perilous) => Tex(WorkshopDir + (perilous ? "tell_mark_perilous_64.png" : "tell_mark_ordinary_64.png"));
+    public static Texture2D PostureBack => Workshop ? Tex(WorkshopDir + "hud_posture_back_256x32.png") : null;
+    public static Texture2D PostureFill => Workshop ? Tex(WorkshopDir + "hud_posture_fill_256x16.png") : null;
     public static FontFile Display => _display ??= GD.Load<FontFile>("res://fonts/Cinzel.ttf");
     public static FontFile Body => _body ??= GD.Load<FontFile>("res://fonts/CormorantGaramond.ttf");
 
