@@ -262,6 +262,7 @@ public partial class HumanRig : Node3D
         _t += d; _dt = d;
         SyncShirt();
         Animate(d);
+        if (PoseOverlay != null && PoseOverlay(this, d)) _overlaid = true; else _overlaid = false;   // v9 co-op emotes
         float k = 1f - Mathf.Exp(-Constants.HumanPoseBlend * d);
         Apply(k);
     }
@@ -276,6 +277,16 @@ public partial class HumanRig : Node3D
     }
 
     void Set(int j, float v) => _target[j] = v;
+
+    // ---- v9 co-op emotes (OPTION): an outside pose layer. Runs after the rig's own pose each frame; returns true
+    // while it owns the pose. It writes joint targets (HumanRig.Joint), the root offset and the pose name.
+    public System.Func<HumanRig, float, bool> PoseOverlay;
+    bool _overlaid;
+    public bool Overlaid => _overlaid;
+    public float Target(int joint) => _target[joint];
+    public void SetTarget(int joint, float v) => _target[joint] = v;
+    public void SetRoot(Vector3 pos, Vector3 rot) { _rootPosT = pos; _rootRotT = rot; }
+    public void SetPoseName(string name) => Pose = name;
 
     void Animate(float d)
     {

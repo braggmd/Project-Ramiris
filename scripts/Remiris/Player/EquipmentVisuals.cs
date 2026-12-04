@@ -98,10 +98,15 @@ public partial class EquipmentVisuals : Node3D
         if (_inv != null) RefreshPouches();
     }
 
+    /// <summary>v9 co-op emotes: the drawn weapon and the power orbs are put away while set (a wave, a high five).</summary>
+    public bool Stowed;
+
     public override void _Process(double delta)
     {
         UpdateOrbs();
         FollowHands();
+        if (_weapon != null && _weapon.Visible == Stowed) _weapon.Visible = !Stowed;
+        if (Stowed) foreach (var o in _orbs) if (o != null) o.Visible = false;
     }
 
     /// <summary>The weapon rides in its hand and each power orb sits just in front of its palm.</summary>

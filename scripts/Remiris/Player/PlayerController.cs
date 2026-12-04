@@ -482,6 +482,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         if (e.IsActionPressed(A(InputActions.DebugMenu)) && DebugUi != null && !pickerOpen) { ToggleDebugMenu(); return; }
         if (e.IsActionPressed(A(InputActions.Settings)) && SettingsUi != null && !pickerOpen) { ToggleSettings(); return; }
         if (e is InputEventMouseMotion && (pickerOpen || MenuOpen || roomMenu)) { /* wheel uses it in _Input; menus use the mouse */ }
+        else if (e is InputEventMouseMotion cw && CoopWheelOpen) CoopWheelMouse(cw.Relative);   // v9 co-op: the interaction wheel
         else if (e is InputEventMouseMotion mm && Input.MouseMode == Input.MouseModeEnum.Captured && !roomMenu)
         {
             float ms = MouseSensitivity * GameOptions.MouseSens;   // v5.6 Settings > Camera (mouse sensitivity, invert Y)
@@ -744,12 +745,14 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         bool typing = GetViewport()?.GuiGetFocusOwner() is LineEdit or TextEdit;
         bool blocked = menu || station || PauseOpen || Remiris.Debugging.TestRoomPanel.IsOpen || typing || CutsceneLock;
         bool hkWheel = Hud?.Hotkeys != null && Hud.Hotkeys.IsOpen;
-        bool wheel = (Hud?.Picker != null && Hud.Picker.IsOpen) || hkWheel;
+        bool coopWheel = CoopWheelOpen;   // v9 co-op: the interaction wheel (PlayerControllerCoop.cs)
+        bool wheel = (Hud?.Picker != null && Hud.Picker.IsOpen) || hkWheel || coopWheel;
         WatchUi(blocked || wheel);
 
         // ---- right stick: camera look, or point the element wheel
         var look = Input.GetVector(A(InputActions.LookLeft), A(InputActions.LookRight), A(InputActions.LookUp), A(InputActions.LookDown));
-        if (wheel) { if (look.LengthSquared() > 0.04f) { if (hkWheel) Hud.Hotkeys.Point(look); else Hud.Picker.Point(look); } }
+        if (coopWheel) CoopWheelStick(look);
+        else if (wheel) { if (look.LengthSquared() > 0.04f) { if (hkWheel) Hud.Hotkeys.Point(look); else Hud.Picker.Point(look); } }
         else if (CoopLook(blocked ? Vector2.Zero : look, d)) { }
         else if (!blocked && look != Vector2.Zero)
         {
@@ -822,7 +825,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         PowerDualTick(blocked || wheel, ref pressL0, ref pressR0, ref heldL0, ref heldR0);
         var mi = new MoveInput
         {
-            Move = blocked || stag ? Vector2.Zero : Input.GetVector(A(InputActions.MoveLeft), A(InputActions.MoveRight), A(InputActions.MoveForward), A(InputActions.MoveBack)),
+            Move = blocked || stag || coopWheel && CoopWheelOnMove ? Vector2.Zero : Input.GetVector(A(InputActions.MoveLeft), A(InputActions.MoveRight), A(InputActions.MoveForward), A(InputActions.MoveBack)),
             JumpPressed = Pressed(InputActions.Jump) && !blocked && !stag,
             JumpHeld = Held(InputActions.Jump) && !blocked,
             Sprint = HoldToggle.Resolve(InputActions.Sprint, AccessOptions.ToggleSprint, Pressed(InputActions.Sprint), Held(InputActions.Sprint),
