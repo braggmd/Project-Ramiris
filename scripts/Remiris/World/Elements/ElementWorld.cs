@@ -40,6 +40,8 @@ public static class ElementWorld
         _wired = true;
         Grid.Reacted += Emit;
         HookSky();
+        // the combat side's Hulk charge rams structures through this hook (combat patch 0023)
+        Remiris.AI.EnemyAI.RamWorld = (at, dir, force, src) => Ram(at, dir, force, src);
     }
 
     /// <summary>Lightning (weather, or a Volt call from the sky) is shock plus heat at one spot: it lights dry fuel and
