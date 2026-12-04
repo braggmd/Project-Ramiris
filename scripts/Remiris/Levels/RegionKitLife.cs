@@ -31,7 +31,8 @@ namespace Remiris.Levels;
 ///   and the Keepers' names over the labyrinth doors (the light goes out once the Keeper falls).</summary>
 public partial class RegionKit
 {
-    public sealed class Npc { public string Id = "", District = "", Job = ""; public Vector3 Pos, Jitter; public Node3D Body; public string Word = ""; }
+    public sealed class Npc { public string Id = "", District = "", Job = ""; public Vector3 Pos, Jitter; public Node3D Body; public string Word = "";
+        internal int WordPart = -1; internal string BaseWord = "home"; }   // r9 perf: the schedule word, read once a day part
     public sealed class Shop { public string Id = "", District = "", Kind = ""; public Vector3 At; }
     public sealed class Home { public string Id = "", Place = "", Talk = ""; public Vector3 At; public bool World; }
     public sealed class GatherNode { public string Kind = "", Region = ""; public string[] Gives = Array.Empty<string>(); public string[] Parts = Array.Empty<string>(); public int Respawn; public Vector3 At; public int TakenDay = -999; public MultiMesh Mesh; public int Index; }
@@ -223,8 +224,23 @@ public partial class RegionKit
         }
     }
     readonly Dictionary<string, JsonElement> _schedules = new();
-    static string WordFor(Npc n, JsonElement schedules) => schedules.TryGetProperty(n.Job, out var s) && s.TryGetProperty(WorldTime.PartWord(CityClock.Part), out var w) ? w.GetString() : "home";
-    Vector3 Target(Npc n) => (Places.TryGetValue(n.District + "|" + n.Word, out var at) ? at : DistrictAt.TryGetValue(n.District, out var d) ? d.at : Vector3.Zero) + Level.GlobalBasis * n.Jitter;
+    static string WordFor(Npc n, JsonElement schedules)
+    {
+        int part = (int)CityClock.Part;   // r9 perf: a new string per person per step was most of the crowd's garbage
+        if (n.WordPart != part)
+        {
+            n.WordPart = part;
+            n.BaseWord = schedules.TryGetProperty(n.Job, out var s) && s.TryGetProperty(WorldTime.PartWord(CityClock.Part), out var w) ? w.GetString() : "home";
+        }
+        return n.BaseWord;
+    }
+    Vector3 Target(Npc n) => (Places.TryGetValue(PlaceKey(n.District, n.Word), out var at) ? at : DistrictAt.TryGetValue(n.District, out var d) ? d.at : Vector3.Zero) + Level.GlobalBasis * n.Jitter;
+    readonly Dictionary<(string, string), string> _placeKeys = new();
+    string PlaceKey(string district, string word)
+    {
+        if (!_placeKeys.TryGetValue((district, word), out var k)) _placeKeys[(district, word)] = k = district + "|" + word;
+        return k;
+    }
 
     void AddHome(string id, string place, Vector3 at, bool world)
     {
@@ -311,7 +327,7 @@ public partial class RegionKit
         {
             n.Word = WordFor(n, _schedules[n.Id]);
             if (Panicking(n)) n.Word = "fleeing";
-            else if (Shaken(n) || Sheltered(n)) n.Word = "home";   // shaken, or the weather says get under cover
+            else if (Shaken(n) || ShelteredNow(n)) n.Word = "home";   // shaken, or the weather says get under cover
             var target = PanicTarget(n) ?? AsideTarget(n, me) ?? Target(n);   // v9 living world: out of a wanted or feared player's way (RegionKitTalk.cs)
             if (n.Body == null) n.Pos = target;
             else
@@ -331,12 +347,24 @@ public partial class RegionKit
         }
         // who is out: not at home, within range, thinned by the street mood; the nearest NpcCap get a body
         float crowd = CityClock.Part == DayPart.Night && WorkDone("lamps") ? Mathf.Max(mood.Crowd, LitNightCrowd) : mood.Crowd;   // r6: lit lanes (city works) bring people out at night
-        var out_ = Npcs.Where(n => n.Word != "home" && (Hash(n.Id) % 100) < crowd * 100f && (n.Pos with { Y = 0 }).DistanceTo(me with { Y = 0 }) <= NpcRange)
-            .OrderBy(n => (n.Pos with { Y = 0 }).DistanceTo(me with { Y = 0 })).Take(NpcCap).ToHashSet();
+        // r9 perf: no LINQ sort of the whole city 4 times a second; a reused list, sorted only when it holds more than the cap
+        _outList.Clear(); _out.Clear();
+        var meFlat = me with { Y = 0 };
         foreach (var n in Npcs)
         {
-            if (out_.Contains(n) && n.Body == null)
+            if (n.Word == "home" || (HashOf(n) % 100) >= crowd * 100f) continue;
+            float dist = (n.Pos with { Y = 0 }).DistanceTo(meFlat);
+            if (dist <= NpcRange) _outList.Add((dist, n));
+        }
+        if (_outList.Count > NpcCap) _outList.Sort(static (a, b) => a.d.CompareTo(b.d));
+        for (int i = 0; i < _outList.Count && i < NpcCap; i++) _out.Add(_outList[i].n);
+        var out_ = _out;
+        int made = 0;
+        foreach (var n in Npcs)
+        {
+            if (out_.Contains(n) && n.Body == null && made < BodiesPerStep)   // r9 perf: a few new bodies a step, not a district's worth at once
             {
+                made++;
                 n.Body = new MeshInstance3D { Name = "Npc_" + n.Id, Mesh = NpcMesh, MaterialOverride = NpcMat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
                 AddChild(n.Body);
                 n.Body.GlobalPosition = n.Pos + Vector3.Up * 0.9f;
@@ -359,6 +387,11 @@ public partial class RegionKit
         OverheardStep(me, d);
     }
     Func<string> _newsDistrict;
+    readonly List<(float d, Npc n)> _outList = new();
+    public static int BodiesPerStep = 4;
+    readonly HashSet<Npc> _out = new();
+    readonly Dictionary<Npc, int> _hashes = new();
+    int HashOf(Npc n) { if (!_hashes.TryGetValue(n, out var h)) _hashes[n] = h = Hash(n.Id); return h; }
 
     // ---- v9 art: pose words. The AI thread's RegionKit.PoseOf(Npc) / LevelChemistry.PoseOf(Node3D) win when they exist.
     static System.Reflection.MethodInfo _folkPose, _wildPose;

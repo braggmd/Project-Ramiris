@@ -66,8 +66,9 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
     public int StuckRecoveries { get; private set; }
     /// <summary>v9 AI r9: times a foe pinned in one spot gave up on sidesteps and backed away round (all foes).</summary>
     public static int StuckEscalations { get; private set; }
-    public static float StuckPocket = 1.5f; public static int StuckEscalateAfter = 3;
-    int _stuckRun; Vector3 _stuckAnchor;
+    public static float StuckPocket = 2f, StuckRunGap = 6f; public static int StuckEscalateAfter = 2;
+    public static float StuckOutBack = 5f, StuckOutSide = 4f;
+    int _stuckRun; Vector3 _stuckAnchor, _outGoal; float _sinceStuck = 99f, _outT;
     /// <summary>v5.3: the Thrall is going for the hide spot it saw the child crawl into (ignores "hidden").</summary>
     public bool PullingOut => Def.IsThrall && Target != null && Sense.SawHide != null && Target.Hidden;
     public readonly HashSet<AiState> Visited = new();
@@ -1043,10 +1044,17 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
             float R = StealthTuning.HulkLeashRadius - 0.3f;
             if (off.Length() > R) p = c + off.Normalized() * R;
         }
+        float dt = (float)GetPhysicsProcessDeltaTime();
+        // v9 AI r9: an escalated stuck foe walks to a point back out and round first (the way it came in, then wide)
+        if (_outT > 0f)
+        {
+            _outT -= dt;
+            if (Flat(_outGoal - GlobalPosition).Length() < 1f) _outT = 0f;
+            else p = _outGoal;
+        }
         var to = Flat(p - GlobalPosition);
         if (to.LengthSquared() < 0.04f) return;
-        float dt = (float)GetPhysicsProcessDeltaTime();
-        _stuckT += dt;
+        _stuckT += dt; _sinceStuck += dt;
         if (_stuckT >= 0.6f)
         {   // truly pinned (under 0.2 m in 0.6 s while trying to move): slide sideways for 0.9 s, the other way round next time
             if (speed > 1f && Flat(GlobalPosition - _stuckFrom).Length() < 0.2f && _detourT <= 0f)
@@ -1054,13 +1062,19 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
                 _avoidSide = -_avoidSide; _steerSide = -_steerSide;
                 // v9 AI r9 (OPTION): sidesteps that keep failing in the same spot (a pocket, a corner, a wall's inside
                 // angle) escalate: back away and round, longer, so the next straight line starts from somewhere new
-                if (Flat(GlobalPosition - _stuckAnchor).Length() < StuckPocket) _stuckRun++; else { _stuckRun = 1; _stuckAnchor = GlobalPosition; }
+                // (a run is sidesteps in the same spot with no long free walk between: a sidestep that walks back in counts)
+                if (_sinceStuck < StuckRunGap && Flat(GlobalPosition - _stuckAnchor).Length() < StuckPocket) _stuckRun++; else { _stuckRun = 1; _stuckAnchor = GlobalPosition; }
+                _sinceStuck = 0f;
                 bool backOff = _stuckRun >= StuckEscalateAfter;
                 _detourDir = to.Normalized().Rotated(Vector3.Up, Mathf.DegToRad((backOff ? 150f : 90f) * _avoidSide));
                 _detourT = backOff ? 1.6f : 0.9f; StuckRecoveries++;
-                if (backOff) { StuckEscalations++; _stuckRun = 0; }
+                if (backOff)
+                {
+                    StuckEscalations++; _stuckRun = 0;
+                    var back = -to.Normalized(); var side = back.Rotated(Vector3.Up, Mathf.Pi * 0.5f * _avoidSide);
+                    _outGoal = GlobalPosition + back * StuckOutBack + side * StuckOutSide; _outT = 4f; _detourT = 0f;
+                }
             }
-            else if (Flat(GlobalPosition - _stuckAnchor).Length() >= StuckPocket) _stuckRun = 0;
             _stuckT = 0f; _stuckFrom = GlobalPosition;
         }
         var dir = to.Normalized();

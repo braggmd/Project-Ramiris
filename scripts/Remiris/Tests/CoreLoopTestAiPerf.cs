@@ -5,20 +5,35 @@ using Godot;
 using Remiris.AI;
 using Remiris.Playtest;
 using Remiris.World;
+using Remiris.Levels;
+using Remiris.Core;
+using Remiris.Systems;
 
 namespace Remiris.Tests;
 
 /// <summary>v9 AI r9 (OPTION, 12/04): the AI's frame cost in a 20-foe fight, and foes that get stuck. Tag aiperf.</summary>
 public partial class CoreLoopTest
 {
+    /// <summary>A plain floor under a test spot (this part of the test level has no ground for foes).</summary>
+    StaticBody3D PerfFloor(Vector3 at, float size)
+    {
+        var b = new StaticBody3D { Name = "PerfFloor" };
+        b.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(size, 1f, size) } });
+        _main.AddChild(b); b.GlobalPosition = new Vector3(at.X, -0.5f, at.Z);
+        return b;
+    }
+
     async Task AiPerfTests()
     {
+        if (OS.GetCmdlineUserArgs().Contains("--pocket")) { await StuckPocketTest(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--crowd")) { await CrowdCostTest(); return; }
         ReleaseAll();
         ElementWorld.Reset();
         var home = new Vector3(-80f, 0.05f, 140f);
         await Place(home, 0f, 10);
         P.DebugIFrames(900f);
         var made = new List<EnemyAI>();
+        var floor = PerfFloor(home, 80f);
         bool onWas = FrameCost.On;
         try
         {
@@ -50,13 +65,106 @@ public partial class CoreLoopTest
             double mean = ms.Average(), p95 = ms[(int)(ms.Count * 0.95)], max = ms[^1];
             float budget = FrameCost.Budget[FrameCost.Ai];
             GD.Print($"[aiperf] 20 foes: mean {mean:0.00} ms p95 {p95:0.00} max {max:0.00} budget {budget} alloc/frame {bytes / 300} B");
-            Check(mean <= budget * 2.5f, "aiperf a 20-foe fight's AI stays near its frame budget on this machine (the container's CPU is slow; the budget is for the target PC)",
-                $"mean={mean:0.00}ms p95={p95:0.00} max={max:0.00} budget={budget} alloc={bytes / 300}B/frame", "aiperf");
+            bool grounded = made.Where(IsInstanceValid).All(e => e.GlobalPosition.Y > -2f);
+            Check(grounded && mean <= budget * 2.5f, "aiperf a 20-foe fight's AI stays near its frame budget on this machine (the container's CPU is slow; the budget is for the target PC)",
+                $"grounded={grounded} mean={mean:0.00}ms p95={p95:0.00} max={max:0.00} budget={budget} alloc={bytes / 300}B/frame", "aiperf");
         }
         finally
         {
             FrameCost.On = onWas;
             foreach (var e in made) if (IsInstanceValid(e)) e.QueueFree();
+            floor.QueueFree();
+            await Frames(3);
+        }
+        await StuckPocketTest();
+        await CrowdCostTest();
+    }
+
+    /// <summary>A foe walks into a narrow dead-end pocket chasing a player behind its far wall: the sidesteps fail, it
+    /// backs away and round, and gets out of the pocket.</summary>
+    async Task StuckPocketTest()
+    {
+        ReleaseAll();
+        var home = new Vector3(-80f, 0.05f, 140f);
+        await Place(home + new Vector3(0f, 0f, -8f), 0f, 10);
+        P.DebugIFrames(900f);
+        var made = new List<Node> { PerfFloor(home, 40f) };
+        StaticBody3D Wall(Vector3 at, Vector3 size)
+        {
+            var b = new StaticBody3D { Name = "PocketWall" };
+            b.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = size } });
+            _main.AddChild(b); b.GlobalPosition = at; made.Add(b); return b;
+        }
+        try
+        {
+            // the pocket opens to +Z; the player stands past its closed end at -Z
+            Wall(home + new Vector3(0f, 1.5f, -2f), new Vector3(6f, 3f, 0.6f));     // the far wall
+            Wall(home + new Vector3(-1.6f, 1.5f, 1f), new Vector3(0.5f, 3f, 6f));   // the sides, 2.7 m apart
+            Wall(home + new Vector3(1.6f, 1.5f, 1f), new Vector3(0.5f, 3f, 6f));
+            await Frames(3);
+            var e = EnemyAI.Spawn(_main, "cultist", home + new Vector3(0f, 0f, 0.5f), Mathf.Pi);
+            made.Add(e);
+            await Frames(3);
+            int e0 = EnemyAI.StuckEscalations, s0 = e.StuckRecoveries;
+            e.Target = P; e.Sense.Awareness = 1f; e.Sense.LastKnown = P.GlobalPosition; e.Sense.HasLastKnown = true; e.Enter(AiState.Chase);
+            bool outOf = false; int frames = 0;
+            for (; frames < 900 && !outOf; frames++)
+            {
+                P.Health.SetCurrent(P.Health.MaxHealth);
+                await Frame();
+                var o = e.GlobalPosition - home;
+                outOf = o.Z > 4.2f || Mathf.Abs(o.X) > 2f || e.GlobalPosition.DistanceTo(P.GlobalPosition) < 4f;
+            }
+            Check(outOf && EnemyAI.StuckEscalations > e0, "aiperf a foe chasing into a dead-end pocket gives up its failing sidesteps, backs away and round, and gets out",
+                $"at={e.GlobalPosition - home} state={e.State} out={outOf} after={frames / 60f:0.0}s sidesteps={e.StuckRecoveries - s0} escalations={EnemyAI.StuckEscalations - e0}", "aiperf");
+        }
+        finally
+        {
+            foreach (var n in made) if (IsInstanceValid(n)) n.QueueFree();
+            await Frames(3);
+        }
+    }
+
+    /// <summary>The busiest night: lit lanes (the lamps work done) at night, the player at each district's centre; the
+    /// townsfolk's life step (4 a second) is timed.</summary>
+    async Task CrowdCostTest()
+    {
+        var saved = Remiris.Core.StoryFlags.All.ToList();
+        var lv = Blockout.Build(this, "world", new Vector3(-64000f, 0f, -64000f), null, spawnFoes: false);
+        await Frames(3);
+        var k = (RegionKit)lv.Kit;
+        k.FreezeFoes = true;
+        try
+        {
+            Remiris.Story.WorldState.Set("town.works.lamps", "1");
+            CityClock.SkipTo(22f);
+            double worst = 0, sum = 0; int n = 0, bodies = 0; long bytes = 0;
+            var all = new List<double>();
+            foreach (var kv in k.DistrictAt)
+            {
+                var me = kv.Value.at;
+                k.LifeStep(me, 0.25f);   // bodies come out
+                for (int i = 0; i < 8; i++)
+                {
+                    long b0 = System.GC.GetAllocatedBytesForCurrentThread();
+                    var sw = System.Diagnostics.Stopwatch.StartNew();
+                    k.LifeStep(me, 0.25f);
+                    double ms = sw.Elapsed.TotalMilliseconds;
+                    bytes += System.GC.GetAllocatedBytesForCurrentThread() - b0;
+                    worst = System.Math.Max(worst, ms); sum += ms; n++; all.Add(ms);
+                }
+                bodies = System.Math.Max(bodies, k.ActiveNpcs);
+            }
+            double mean = n > 0 ? sum / n : 0;
+            all.Sort(); double median = all.Count > 0 ? all[all.Count / 2] : 0, p90 = all.Count > 0 ? all[(int)(all.Count * 0.9)] : 0;
+            GD.Print($"[aiperf] night crowd: {k.Npcs.Count} people, {k.DistrictAt.Count} districts, bodies max {bodies}/{k.NpcCap}, life step mean {mean:0.00} ms median {median:0.00} p90 {p90:0.00} worst {worst:0.00} ms, {bytes / System.Math.Max(1, n)} B a step");
+            Check(n > 0 && bodies <= k.NpcCap && mean <= 1.0 && worst <= 4.0, "aiperf the busiest night in the city (lit lanes) keeps to the 16 bodies and the townsfolk's life step stays cheap in every district",
+                $"people={k.Npcs.Count} districts={k.DistrictAt.Count} bodies={bodies} mean={mean:0.00}ms worst={worst:0.00}ms", "aiperf");
+        }
+        finally
+        {
+            lv.QueueFree();
+            Remiris.Core.StoryFlags.Load(saved);
             await Frames(3);
         }
     }

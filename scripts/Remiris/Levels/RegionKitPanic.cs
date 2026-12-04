@@ -38,11 +38,41 @@ public partial class RegionKit
     public string LastLine { get; private set; } = "";
 
     public bool Panicking(Npc n) => n != null && _fright.TryGetValue(n, out var f) && f.T > 0f;
+    readonly List<Npc> _frightKeys = new();
+    /// <summary>Any cell burning, live or steaming now (the active cells only; wet and drying ground is no hazard).</summary>
+    void HarmfulLive()
+    {
+        _haz.Clear();
+        foreach (var c in ElementWorld.Grid.Active)
+        {
+            bool fire = c.Burning, live = c.Charge > 0f && (c.IsWet || c.Now == Surface.Metal);
+            if (fire || live || c.Steam > 0f) _haz.Add((c.Center, fire));
+        }
+    }
+    readonly List<(Vector3 at, bool fire)> _haz = new();
+    /// <summary>The nearest harmful cell to a person from this look's list (as ElementSense.Nearest, without its grid walk).</summary>
+    (Vector3 at, bool fire)? NearestHaz(Vector3 p, float radius)
+    {
+        (Vector3, bool)? best = null; float bd = float.MaxValue, reach = radius + 0.5f * ElementTuning.Cell;
+        foreach (var h in _haz)
+        {
+            if (Mathf.Abs(h.at.Y - p.Y) > 2f) continue;
+            var dv = h.at - p; float flat = new Vector2(dv.X, dv.Z).Length();
+            if (flat > reach) continue;
+            float dd = dv.Length();
+            if (dd < bd) { bd = dd; best = h; }
+        }
+        return best;
+    }
     public bool Shaken(Npc n) => n != null && _fright.TryGetValue(n, out var f) && f.T <= 0f && f.Shaken > 0f;
     static bool Guard(Npc n) => n.Job != null && n.Job.Contains("guard");
 
     /// <summary>The weather says get under cover here (and it is not a Guard on duty).</summary>
     public bool Sheltered(Npc n) => n != null && !Guard(n) && Weather.Active && Weather.StateAt(n.Pos).Shelter;
+    /// <summary>Sheltered as worked out at the top of this life step (PanicStep).</summary>
+    bool ShelteredNow(Npc n) => _shelter.Contains(n);
+    readonly HashSet<Npc> _shelter = new();
+    readonly Dictionary<string, bool> _districtShelter = new();
 
     static string Word(StimKind k) => k switch
     {
@@ -61,8 +91,10 @@ public partial class RegionKit
     /// <summary>Called at the top of each life step.</summary>
     void PanicStep(float d)
     {
-        foreach (var (n, f) in _fright.ToList())
+        _frightKeys.Clear(); foreach (var kv in _fright) _frightKeys.Add(kv.Key);
+        foreach (var n in _frightKeys)
         {
+            var f = _fright[n];
             if (f.T > 0f)
             {
                 f.T -= d;
@@ -71,7 +103,18 @@ public partial class RegionKit
             else if ((f.Shaken -= d) <= 0f) _fright.Remove(n);
         }
         foreach (var g in _guardCall.Keys.ToList()) if ((_guardCall[g] -= d) <= 0f) _guardCall.Remove(g);
-        Sheltering = Npcs.Count(Sheltered);
+        // r9 perf: the weather is read once per district a step, not twice per person (506 at night with lit lanes)
+        _shelter.Clear(); _districtShelter.Clear();
+        if (Weather.Active)
+            foreach (var n in Npcs)
+            {
+                if (Guard(n)) continue;
+                bool sh;
+                if (n.Body != null || !DistrictAt.TryGetValue(n.District, out var da)) sh = Weather.StateAt(n.Pos).Shelter;   // bodied people read their own spot
+                else if (!_districtShelter.TryGetValue(n.District, out sh)) _districtShelter[n.District] = sh = Weather.StateAt(da.at).Shelter;
+                if (sh) _shelter.Add(n);
+            }
+        Sheltering = _shelter.Count;
         if (!IsInsideTree()) return;
         var foes = GetTree().GetNodesInGroup("enemy").OfType<EnemyAI>()
             .Where(e => IsInstanceValid(e) && !e.Dormant && e.State != AiState.Dead && Factions.Of(e) is WorldSide.Cult or WorldSide.Corrupted
@@ -81,6 +124,9 @@ public partial class RegionKit
         _stimSince = WorldStimuli.Now;
         bool hazLook = (_hazLook -= d) <= 0f;
         if (hazLook) _hazLook = 0.5f;
+        // r9 perf: a quiet element world (nothing burning, live or steaming) has no hazard to look for; the grid search
+        // per person (it builds cells as it goes) was most of a night crowd's step
+        if (hazLook) { HarmfulLive(); hazLook = _haz.Count > 0; }
         foreach (var n in Npcs)
         {
             if (n.Body == null) continue;
@@ -102,9 +148,9 @@ public partial class RegionKit
                 continue;
             }
             if (Panicking(n)) continue;
-            if (hazLook && ElementSense.Nearest(at, Constants.LifeHazardReach) is { } hz)
+            if (hazLook && NearestHaz(at, Constants.LifeHazardReach) is { } hz)
             {   // r3: standing by fire, live water or steam (the magic thread's ElementSense): get away from it, Guard too
-                Frighten(n, hz.at, !guard, (hz.kind & ElementSense.Hazards.Fire) != 0 ? "fire" : "lightning");
+                Frighten(n, hz.at, !guard, hz.fire ? "fire" : "lightning");
                 HazardFrights++;
                 continue;
             }
