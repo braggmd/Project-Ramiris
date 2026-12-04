@@ -57,8 +57,11 @@ public partial class ScreenshotDirector
         await Shot("ice_clear", "Clear", 0f, new Vector2(-1170f, -330f), 9f, new Vector2(-1500f, -420f), 30f);
         await Shot("ice_blizzard", "Blizzard", 1f, new Vector2(-1170f, -330f), 9f, new Vector2(-1500f, -420f), 30f);
         // Frostshatter: under the peaks in the far south-east
-        await Shot("frostshatter_clear", "Clear", 0f, new Vector2(2980f, 1640f), 55f, new Vector2(3260f, 1800f), 0f);
-        await Shot("frostshatter_snow", "Snow", 1f, new Vector2(2980f, 1640f), 55f, new Vector2(3260f, 1800f), 0f);
+        // Frostshatter: the glass peaks from the foothills, then at the foot of a peak in snow
+        if (k.Dress != null) k.Dress.Radius = 1500f;
+        await Shot("frostshatter_clear", "Clear", 0f, new Vector2(2650f, 1380f), 40f, new Vector2(3450f, 2250f), 260f);
+        if (k.Dress != null) k.Dress.Radius = 700f;
+        await Shot("frostshatter_snow", "Snow", 1f, new Vector2(2930f, 1640f), 22f, new Vector2(3350f, 2150f), 220f);
         // north lakes and the Mire: the south shore of the Twin Mirrors
         await Shot("lakes_clear", "Clear", 0f, new Vector2(480f, -1180f), 6f, new Vector2(330f, -1480f), 1f);
         await Shot("lakes_fog", "Fog", 1f, new Vector2(480f, -1180f), 6f, new Vector2(330f, -1480f), 1f);

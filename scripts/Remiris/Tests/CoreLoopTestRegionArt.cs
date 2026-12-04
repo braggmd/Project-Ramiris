@@ -28,6 +28,9 @@ public partial class CoreLoopTest
         Check(rain.wet > 0.5f && rain.snow == 0f && bliz.snow >= 1f && bliz.sheets > 0.5f && iceClear.snow > 0.3f && heat.wet == 0f && heat.snow == 0f && fog.banks >= 1f,
             "region art weather wets, snows and fogs the ground by kind and zone",
             $"rain wet {rain.wet:0.00} blizzard snow {bliz.snow:0.00} sheets {bliz.sheets:0.00} ice clear snow {iceClear.snow:0.00} heat {heat.wet}/{heat.snow} fog banks {fog.banks}", "regionart");
+        // Frostshatter dresses its peaks: some items stand on the hill slopes
+        Check(ClimateDress.Zones["Frostshatter"].Items.Count(i => i.OnHills) >= 2, "region art Frostshatter's peaks carry shard spires and slabs",
+            $"on-hill items={ClimateDress.Zones["Frostshatter"].Items.Count(i => i.OnHills)}", "regionart");
         // the region pieces are in the art set when the proxy art is on
         if (ProxyArt.On)
         {

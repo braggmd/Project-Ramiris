@@ -19,7 +19,8 @@ public partial class ClimateDress : Node3D
     /// <summary>Zone name at a map point: the weather thread's Climate.ZoneOnMap.</summary>
     public static Func<float, float, string> ZoneOf = (x, z) => Remiris.World.Climate.ZoneOnMap(x, z).ToString();
 
-    public sealed record Item(string Piece, float PerCell, float MinScale, float MaxScale, bool Tree = false);
+    /// <summary>OnHills: placed on the greybox hill cones too (standing on the slope) instead of kept off them.</summary>
+    public sealed record Item(string Piece, float PerCell, float MinScale, float MaxScale, bool Tree = false, bool OnHills = false);
     public sealed record Look(string Ground, Item[] Items);
 
     /// <summary>What each zone wears. Counts are per 200 m cell. PROTOTYPE numbers.</summary>
@@ -30,7 +31,10 @@ public partial class ClimateDress : Node3D
             new("RG_ice_spire", 5, 0.8f, 1.6f), new("RG_ice_drift", 16, 1f, 2.5f), new("RG_ice_cairn", 0.6f, 1f, 1f) }),
         ["Frostshatter"] = new("#E4E2EA", new Item[] {
             new("RG_fs_calcified_tree", 12, 0.8f, 1.4f, true), new("RG_fs_shard_cluster", 12, 0.8f, 2.4f), new("RG_fs_white_slab", 3, 0.8f, 1.8f),
-            new("RG_fs_floe", 10, 1f, 2f), new("RG_ice_drift", 8, 1f, 2f) }),
+            new("RG_fs_floe", 10, 1f, 2f), new("RG_ice_drift", 8, 1f, 2f),
+            // the peaks themselves: shard spires and wall slabs break out of the slopes, stone trees climb them
+            new("RG_fs_shard_cluster", 30, 4f, 11f, OnHills: true), new("RG_fs_white_slab", 6, 2.5f, 5.5f, OnHills: true),
+            new("RG_fs_calcified_tree", 10, 0.9f, 1.5f, OnHills: true), new("RG_ice_boulder_snow", 10, 1.5f, 3.5f, OnHills: true) }),
         ["NorthLakes"] = new("#46603E", new Item[] {
             new("RG_mire_willow", 12, 0.8f, 1.2f, true), new("RG_mire_snag", 10, 0.8f, 1.3f, true), new("RG_ice_fir_bare", 6, 0.9f, 1.2f, true),
             new("RG_mire_reeds", 40, 0.8f, 1.5f), new("RG_mire_hummock", 18, 0.8f, 1.6f) }),
@@ -60,7 +64,7 @@ public partial class ClimateDress : Node3D
     public float Radius = 700f;
     public RegionKit Kit;
     readonly Dictionary<Vector2I, Node3D> _loaded = new();
-    readonly List<(Vector2 at, float r)> _hills = new();
+    readonly List<(Vector2 at, float r, float h)> _hills = new();
     float _t;
     public int Cells => _loaded.Count;
     public int Instances { get; private set; }
@@ -104,6 +108,7 @@ public partial class ClimateDress : Node3D
     {
         Name = "ClimateDress";
         ReadHills();
+        TintPeaks();
     }
 
     void ReadHills()
@@ -114,14 +119,44 @@ public partial class ClimateDress : Node3D
         using var doc = JsonDocument.Parse(FileAccess.GetFileAsString(path), new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true });
         if (!doc.RootElement.TryGetProperty("region", out var g) || !g.TryGetProperty("hills", out var hs)) return;
         foreach (var h in hs.EnumerateArray())
-            _hills.Add((new Vector2(h.GetProperty("at")[0].GetSingle(), h.GetProperty("at")[1].GetSingle()), h.TryGetProperty("r", out var r) ? r.GetSingle() : 200f));
+            _hills.Add((new Vector2(h.GetProperty("at")[0].GetSingle(), h.GetProperty("at")[1].GetSingle()), h.TryGetProperty("r", out var r) ? r.GetSingle() : 200f,
+                        h.TryGetProperty("h", out var hh) ? hh.GetSingle() : 150f));
     }
 
     bool Free(Vector2 p)
     {
-        foreach (var (at, r) in _hills) if (at.DistanceSquaredTo(p) < r * r) return false;
+        foreach (var (at, r, _) in _hills) if (at.DistanceSquaredTo(p) < r * r) return false;
         return Kit == null || Kit.TreeFree(p);
     }
+
+    /// <summary>The height of the hill cone surface at a map point, or null off every hill (cones: h at the top, 0 at r).</summary>
+    public float? HillY(Vector2 p)
+    {
+        float? best = null;
+        foreach (var (at, r, h) in _hills)
+        {
+            float d = at.DistanceTo(p);
+            if (d < r * 0.9f) { float y = h * (1f - d / r); if (best == null || y > best) best = y; }
+        }
+        return best;
+    }
+
+    /// <summary>Frostshatter's peaks in shatter-glass colours instead of greybox rock (the cones keep their collision).</summary>
+    static readonly Color PeakGlass = new("#AEB4C8"), PeakCap = new("#F2F0F8");
+    void TintPeaks()
+    {
+        if (Kit?.Level == null) return;
+        foreach (var c in Kit.GetChildren().OfType<CsgCylinder3D>())
+        {
+            if (!c.Name.ToString().StartsWith("Hill_")) continue;
+            var m = Kit.Level.ToLocal(c.GlobalPosition);
+            if (ZoneOf(m.X, m.Z) != "Frostshatter") continue;
+            c.Material = ToonKit.Make(PeakGlass);
+            if (c.GetNodeOrNull<CsgCylinder3D>("Snow") is { } cap) cap.Material = ToonKit.Make(PeakCap, new Color("#9a88ff"), 0.08f);
+            Peaks++;
+        }
+    }
+    public int Peaks { get; private set; }
 
     public override void _Process(double delta)
     {
@@ -178,9 +213,12 @@ public partial class ClimateDress : Node3D
             for (int i = 0, tries = 0; i < n && tries < n * 3; tries++)
             {
                 var p = new Vector2(c.X * Cell + rng.Randf() * Cell, c.Y * Cell + rng.Randf() * Cell);
-                if (ZoneOf(p.X, p.Y) != zone || !Free(p)) continue;
+                if (ZoneOf(p.X, p.Y) != zone) continue;
+                float y = 0f;
+                if (it.OnHills) { if (HillY(p) is not float hy || Kit != null && !Kit.TreeFree(p)) continue; y = hy - 0.6f; }
+                else if (!Free(p)) continue;
                 float s = rng.RandfRange(it.MinScale, it.MaxScale);
-                xs.Add(new Transform3D(Basis.FromEuler(new Vector3(0f, rng.Randf() * Mathf.Tau, 0f)).Scaled(Vector3.One * s), new Vector3(p.X - c.X * Cell, 0f, p.Y - c.Y * Cell)));
+                xs.Add(new Transform3D(Basis.FromEuler(new Vector3(0f, rng.Randf() * Mathf.Tau, 0f)).Scaled(Vector3.One * s), new Vector3(p.X - c.X * Cell, y, p.Y - c.Y * Cell)));
                 i++;
             }
             if (xs.Count == 0) continue;
