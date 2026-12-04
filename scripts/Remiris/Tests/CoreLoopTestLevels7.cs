@@ -250,6 +250,7 @@ public partial class CoreLoopTest
         VergeTests();
         CompanionTalkTests();
         await CityWorksTests();
+        QuestFlowTests();
         await WorldLifeTests(origin);
         await ValleyTests(origin);
         await FestivalStageTests(origin);
@@ -859,6 +860,41 @@ public partial class CoreLoopTest
         Check(errs.Count == 0 && devalued && posts && bounty && rabbit && lines,
             "the Verge: a city mark buys less the farther from the wall (both ways, and the counter says so), eight trade posts that shut when their village burns or the Warren doesn't know you, Verge bounties that pay partly in goods, five Rabbit Folk side quests (three with a fight), and the story thread's road and sea lines",
             $"errs=[{string.Join("; ", errs)}] devalued={devalued} (near {near}/{offerNear}, far {far}/{offerFar}) posts={posts} bounty={bounty} rabbit={rabbit} ({rf.Count}) lines={lines}", "levels");
+    }
+
+    void QuestFlowTests()
+    {
+        // ---- 12/04 quest-flow audit (Acts 1-5 on eb4c310): the dead ends it found, and the pins
+        var flags0 = StoryFlags.All.ToList(); float shock0 = Remiris.Skills.Skills.Of("shock").Xp; string act0 = QuestLog.Act;
+        // the seven own steps start on tree.<power>.tier5, which nothing set; the power's skill at level 5 sets it now
+        StoryFlags.ClearPrefix("tree.");
+        ElementTrees.Install();
+        Remiris.Skills.Skills.Of("shock").Xp = Remiris.Shared.Constants.SkillLevelXp[5]; ElementTrees.Sync();
+        StoryFlags.Set("carried.pyre");
+        bool trees = StoryFlags.Has("tree.volt.tier5") && !StoryFlags.Has("tree.volt.tier6") && StoryFlags.Has("tree.pyre.tier5") && !StoryFlags.Has("tree.aqua.tier5")
+                     && QuestLog.All["q_own_volt"].Start.All(QuestCheck.Holds);
+        // the King's Trials were heard on campaign.late_key, which nothing set; the late key's quest sets key.late
+        StoryFlags.Set("key.late");
+        bool trials = new[] { "aqua", "dawnlight", "draw", "hoarfrost", "pyre", "thrum", "volt" }.All(p => QuestLog.All["q_trial_" + p].Heard.All(QuestCheck.Holds))
+                      && QuestLog.All["q_main_sc_4_08"].DoneSets.Contains("key.late");
+        // pins: the current step's place leads (an at: step, or the step's own where), else the quest's
+        WorldState.Set(QuestLog.Key("q_rf_sq_snares"), "active"); StoryFlags.Set("quest.rf_sq_snares.met"); StoryFlags.Clear("encounter.enc_rf_sq_snares.won");
+        WorldState.Set("place", "");
+        { var rq = QuestLog.All["q_rf_sq_snares"]; StoryFlags.Set($"quest.{rq.Id}.step.{rq.Steps[0].Id}"); }
+        QuestTracker.Track("q_rf_sq_snares");
+        string pin1 = QuestTracker.Pin();
+        WorldState.Set(QuestLog.Key("q_hunt_mender"), "active"); WorldState.Set("hunt.mender.step", "");
+        QuestTracker.Track("q_hunt_mender");
+        string pin2 = QuestTracker.Pin();
+        var mk = WorldMap.QuestMarker();
+        bool pins = pin1 == "rc_road" && pin2 == "w_lab_aqua" && mk != null && QuestLog.All["q_comp_rhen_riders_road"].Where == "w_riders_camp";
+        var bad = QuestLog.All.Values.SelectMany(q => q.Steps.Where(s => s.Where.Length > 0).Select(s => (q.Id, s.Where)).Append((q.Id, q.Where)))
+            .Where(x => x.Item2.Length > 0 && WorldMap.Resolve(x.Item2) == null).Select(x => $"{x.Item1}:{x.Item2}").ToList();
+        Remiris.Skills.Skills.Of("shock").Xp = shock0; QuestTracker.Track(""); QuestLog.Act = act0;
+        StoryFlags.Load(flags0);
+        Check(trees && trials && pins && bad.Count == 0,
+            "quest flow: the own steps open when the power's tree reaches tier 5 (or it was carried into New Game+), the seven King's Trials are heard on the late key, and the map pin follows the current step (its place, or the place it sends you)",
+            $"trees={trees} trials={trials} pins={pins} ({pin1}/{pin2}/{mk?.Label}) unresolved=[{string.Join(",", bad)}]", "levels");
     }
 
     async Task CityWorksTests()

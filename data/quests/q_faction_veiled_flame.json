@@ -1,5 +1,5 @@
+// [DRAFT - Claude] Faction line from Faction_story_lines_v1_OPTION.md: Door, Errand, Test, Oath, Turn. Joining is tracked by the faction's Standing.
 {
-  // [DRAFT - Claude] Faction line from Faction_story_lines_v1_OPTION.md: Door, Errand, Test, Oath, Turn. Joining is tracked by the faction's Standing.
   "id": "q_faction_veiled_flame",
   "draft": true,
   "kind": "faction",
@@ -26,7 +26,8 @@
       "goal": "Lift the Almoner's Tithe Book from her Warrenrow hall, a job the Flame cannot do from inside (the Flame's Test, scripts/veiled_flame/)",
       "done": [
         "quest.faction_veiled_flame.errand"
-      ]
+      ],
+      "where": "warrenrow"
     },
     {
       "id": "test",
@@ -60,5 +61,6 @@
   "bot": {
     "main": "do",
     "evil": "do"
-  }
+  },
+  "where": "w_old_castle"
 }

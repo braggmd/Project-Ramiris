@@ -1,5 +1,5 @@
+// [DRAFT - Claude] Priest hunt. A step's check is the hunt value reaching it; the ending is either priest flag ('|' means either holds). The bot chases and kills on both routes.
 {
-  // [DRAFT - Claude] Priest hunt. A step's check is the hunt value reaching it; the ending is either priest flag ('|' means either holds). The bot chases and kills on both routes.
   "id": "q_hunt_shepherd",
   "draft": true,
   "kind": "priest_hunt",
@@ -20,7 +20,8 @@
       "goal": "Sightings of Thrall pens beyond the wall. A teen-job errand finds a feed cart with no animals to feed",
       "done": [
         "ws.hunt.shepherd.step=seed"
-      ]
+      ],
+      "where": "endless_reach"
     },
     {
       "id": "trail",
@@ -61,5 +62,6 @@
   "bot": {
     "main": "do",
     "evil": "do"
-  }
+  },
+  "where": "citadel_spine"
 }

@@ -10,7 +10,7 @@
   ],
   "where": "endless_reach",
   "heard": [
-    "campaign.late_key"
+    "key.late"
   ],
   "start": [
     "labyrinth.volt.cleared"

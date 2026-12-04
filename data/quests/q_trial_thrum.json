@@ -10,7 +10,7 @@
   ],
   "where": "verdant_veil",
   "heard": [
-    "campaign.late_key"
+    "key.late"
   ],
   "start": [
     "labyrinth.thrum.cleared"

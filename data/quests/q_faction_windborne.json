@@ -1,5 +1,5 @@
+// [DRAFT - Claude] Faction line from Outsider_faction_lines_v1_OPTION.md: Door, Errand, Test, Oath, Turn. Joining is tracked by the faction's Standing.
 {
-  // [DRAFT - Claude] Faction line from Outsider_faction_lines_v1_OPTION.md: Door, Errand, Test, Oath, Turn. Joining is tracked by the faction's Standing.
   "id": "q_faction_windborne",
   "draft": true,
   "kind": "faction",
@@ -27,7 +27,8 @@
       "goal": "Recover a herd scattered by a Pack Hunter run. The Clans pay in a riding beast",
       "done": [
         "quest.faction_windborne.errand"
-      ]
+      ],
+      "where": "w_riders_camp"
     },
     {
       "id": "test",
@@ -61,5 +62,6 @@
   "bot": {
     "main": "do",
     "evil": "do"
-  }
+  },
+  "where": "endless_reach"
 }

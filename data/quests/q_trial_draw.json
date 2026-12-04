@@ -10,7 +10,7 @@
   ],
   "where": "frostshatter_peaks",
   "heard": [
-    "campaign.late_key"
+    "key.late"
   ],
   "start": [
     "labyrinth.draw.cleared"

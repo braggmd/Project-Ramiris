@@ -38,6 +38,7 @@ public partial class SystemsBoot : Node
         AddChild(new FaunaWatch { Name = "FaunaWatch" });
         RoadEvents.Install();   // 12/04: roadside world events (caravans, migrations, Cult patrols, weather)
         AddChild(new RoadWatch { Name = "RoadWatch" });
+        ElementTrees.Install();   // 12/04 audit: tree.<power>.tier<n> from the power's skill (the own steps open at tier 5)
         CityWorks.Install();   // 12/04: the city's works, the big gold sink (Oriid's card)
         CompanionTalks.Install();   // 12/04 companion pass: camp talks, personal quests, romance, pair conversations
         AddChild(new PlaceWatch { Name = "PlaceWatch" });

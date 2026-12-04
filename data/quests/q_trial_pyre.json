@@ -10,7 +10,7 @@
   ],
   "where": "verdant_crowns",
   "heard": [
-    "campaign.late_key"
+    "key.late"
   ],
   "start": [
     "labyrinth.pyre.cleared"

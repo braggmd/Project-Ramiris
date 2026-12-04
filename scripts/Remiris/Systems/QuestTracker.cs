@@ -65,8 +65,25 @@ public static class QuestTracker
         return goal;
     }
 
-    /// <summary>Where the held-button pin points: the tracked quest's place, or "" (no pin).</summary>
-    public static string Pin() => QuestLog.All.TryGetValue(Tracked, out var q) ? q.Where : "";
+    /// <summary>Where the held-button pin points: the tracked quest's place, or "" (no pin).
+    /// 12/04 audit: the current step leads. Its own "where", else the place an at: step waits on, else the quest's where.
+    /// Before this, a step that sends you to a place pinned only the quest's region (or nothing, for quests with no where).</summary>
+    public static string Pin()
+    {
+        if (!QuestLog.All.TryGetValue(Tracked, out var q)) return "";
+        var s = QuestLog.Current(Tracked);
+        if (s != null)
+        {
+            if (s.Where.Length > 0) return s.Where;
+            foreach (var c in s.Done)
+                foreach (var side in c.Split('|'))
+                {
+                    string t = side.Trim();
+                    if (t.StartsWith("at:") && WorldMap.Resolve(t[3..]) != null) return t[3..];
+                }
+        }
+        return q.Where;
+    }
 
     /// <summary>The encounter the tracked quest's current step waits on, or "" (the stage code opens it on arrival).</summary>
     public static string NextFight()

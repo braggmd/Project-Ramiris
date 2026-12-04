@@ -1,5 +1,5 @@
+// [DRAFT - Claude] Faction line from Outsider_faction_lines_v1_OPTION.md: Door, Errand, Test, Oath, Turn. Joining is tracked by the faction's Standing.
 {
-  // [DRAFT - Claude] Faction line from Outsider_faction_lines_v1_OPTION.md: Door, Errand, Test, Oath, Turn. Joining is tracked by the faction's Standing.
   "id": "q_faction_sea_groups",
   "draft": true,
   "kind": "faction",
@@ -21,7 +21,8 @@
       "goal": "A wreck on the shore. Reefborn salvage it, Legion raid it, Stormcallers bless the dead.",
       "done": [
         "quest.faction_sea_groups.door"
-      ]
+      ],
+      "where": "w_saltmouth"
     },
     {
       "id": "errand",
@@ -62,5 +63,6 @@
   "bot": {
     "main": "do",
     "evil": "do"
-  }
+  },
+  "where": "azure_expanse"
 }

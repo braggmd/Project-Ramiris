@@ -1,5 +1,5 @@
+// [DRAFT - Claude] Faction line from Outsider_faction_lines_v1_OPTION.md: Door, Errand, Test, Oath, Turn. Joining is tracked by the faction's Standing.
 {
-  // [DRAFT - Claude] Faction line from Outsider_faction_lines_v1_OPTION.md: Door, Errand, Test, Oath, Turn. Joining is tracked by the faction's Standing.
   "id": "q_faction_grove_wardens",
   "draft": true,
   "kind": "faction",
@@ -20,7 +20,8 @@
       "goal": "A grove road blocked by blight. Clear it, and a Warden thanks you with a seed",
       "done": [
         "quest.faction_grove_wardens.door"
-      ]
+      ],
+      "where": "gr_blight"
     },
     {
       "id": "errand",
@@ -61,5 +62,6 @@
   "bot": {
     "main": "do",
     "evil": "do"
-  }
+  },
+  "where": "whispering_groves"
 }

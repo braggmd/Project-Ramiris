@@ -10,7 +10,7 @@
   ],
   "where": "ice_range",
   "heard": [
-    "campaign.late_key"
+    "key.late"
   ],
   "start": [
     "labyrinth.hoarfrost.cleared"

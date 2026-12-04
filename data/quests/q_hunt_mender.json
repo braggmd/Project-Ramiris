@@ -1,5 +1,5 @@
+// [DRAFT - Claude] Priest hunt. A step's check is the hunt value reaching it; the ending is either priest flag ('|' means either holds). The bot chases and kills on both routes.
 {
-  // [DRAFT - Claude] Priest hunt. A step's check is the hunt value reaching it; the ending is either priest flag ('|' means either holds). The bot chases and kills on both routes.
   "id": "q_hunt_mender",
   "draft": true,
   "kind": "priest_hunt",
@@ -19,7 +19,8 @@
       "goal": "Black sludge in the Azure Shallows tide",
       "done": [
         "ws.hunt.mender.step=seed"
-      ]
+      ],
+      "where": "w_lab_aqua"
     },
     {
       "id": "trail",
@@ -60,5 +61,6 @@
   "bot": {
     "main": "do",
     "evil": "do"
-  }
+  },
+  "where": "w_menders_lab"
 }

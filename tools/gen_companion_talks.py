@@ -76,6 +76,7 @@ def main():
         src = os.path.join(STORY, "quests", qid + ".json")
         q = load(src)
         q["acts"] = PQ_ACTS[c]
+        q["where"] = PQ_PLACE[c]   # 12/04 audit: the personal quests had no where, so no map pin
         with open(os.path.join(ROOT, "data/quests", qid + ".json"), "w", encoding="utf-8") as fh:
             fh.write("// [DRAFT - Claude] story thread's personal quest (quests.py); acts widened by tools/gen_companion_talks.py (quests thread 12/04).\n")
             fh.write(json.dumps(q, indent=2, ensure_ascii=False) + "\n")

@@ -10,7 +10,7 @@
   ],
   "where": "kings_tomb",
   "heard": [
-    "campaign.late_key"
+    "key.late"
   ],
   "start": [
     "labyrinth.dawnlight.cleared"

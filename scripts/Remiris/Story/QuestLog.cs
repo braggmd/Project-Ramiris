@@ -17,7 +17,11 @@ public sealed class QuestData
     public const string RouteFolder = "res://data/tests/routes/";
     public static readonly string[] Kinds = { "main", "labyrinth", "priest_hunt", "faction", "companion", "district", "skill", "street_event", "work_order" };
     public static readonly string[] ActNames = { "prologue", "1", "2", "3", "4", "5", "epilogue" };
-    public sealed record Step(string Id, string Goal, string[] Done, string Hint);
+    public sealed record Step(string Id, string Goal, string[] Done, string Hint)
+    {
+        /// <summary>12/04: where this step happens (a map place, district, waystone or region), for the pin. Optional.</summary>
+        public string Where { get; init; } = "";
+    }
 
     public string Id = "", Kind = "", Title = "", Where = "", Giver = "";
     public string[] Acts = Array.Empty<string>(), Heard = Array.Empty<string>(), Start = Array.Empty<string>(), Talk = Array.Empty<string>(),
@@ -59,7 +63,7 @@ public sealed class QuestData
             if (r.TryGetProperty("bot", out var bot) && bot.ValueKind == JsonValueKind.Object)
                 foreach (var kv in bot.EnumerateObject()) if (kv.Value.ValueKind == JsonValueKind.String) q.Bot[kv.Name] = kv.Value.GetString();
             if (r.TryGetProperty("steps", out var steps) && steps.ValueKind == JsonValueKind.Array)
-                foreach (var s in steps.EnumerateArray()) q.Steps.Add(new Step(Str(s, "id"), Str(s, "goal"), Strings(s, "done"), Str(s, "hint")));
+                foreach (var s in steps.EnumerateArray()) q.Steps.Add(new Step(Str(s, "id"), Str(s, "goal"), Strings(s, "done"), Str(s, "hint")) { Where = Str(s, "where") });
 
             if (q.Id != id) errors.Add($"quest {id}: \"id\" says \"{q.Id}\" but the file is named {id}.json");
             if (!id.StartsWith("q_")) errors.Add($"quest {id}: the id must start with q_");

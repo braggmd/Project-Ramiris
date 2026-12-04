@@ -1,5 +1,5 @@
+// [DRAFT - Claude] Priest hunt. A step's check is the hunt value reaching it; the ending is either priest flag ('|' means either holds). The bot chases and kills on both routes.
 {
-  // [DRAFT - Claude] Priest hunt. A step's check is the hunt value reaching it; the ending is either priest flag ('|' means either holds). The bot chases and kills on both routes.
   "id": "q_hunt_almoner",
   "draft": true,
   "kind": "priest_hunt",
@@ -61,5 +61,6 @@
   "bot": {
     "main": "do",
     "evil": "do"
-  }
+  },
+  "where": "warrenrow"
 }

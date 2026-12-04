@@ -170,7 +170,7 @@ public static class WorldMap
         {
             var st = QuestLog.State(q.Id);
             if (st is not ("heard" or "active")) continue;
-            var t = Resolve(q.Where);
+            var t = Resolve(QuestTracker.Pin());   // 12/04: the current step's place first
             if (t is { } tt && tt.region.Length > 0) set.Add(tt.region);
         }
         return set;
