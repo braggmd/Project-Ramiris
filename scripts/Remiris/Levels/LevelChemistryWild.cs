@@ -37,12 +37,12 @@ public partial class LevelChemistry
     public int Calmed { get; private set; }
     public int AnimalFires { get; private set; }
 
-    sealed class Run { public Vector3 Dir; public float T, Speed; public bool Trample, Toward; public float Check; }
+    sealed class Run { public Vector3 Dir; public float T, Speed; public bool Trample, Toward; public float Check; public Node Cause; }
     sealed class Flight { public Vector3 Dir, Home; public float T; public bool Back; }
     readonly Dictionary<Node3D, Run> _bolting = new();
     readonly Dictionary<Node3D, Flight> _flying = new();
     readonly List<(ElementEventKind kind, Vector3 at, Node source)> _loud = new();
-    readonly List<Vector3> _casts = new();
+    readonly List<(Vector3 at, Node source)> _casts = new();
     RegionKit _wildKit;
     float _seatT;
 
@@ -51,7 +51,7 @@ public partial class LevelChemistry
     public bool Charging(Node3D body) => _bolting.TryGetValue(body, out var r) && r.Toward;
 
     // ------------------------------------------------------------------ what each creature is
-    public readonly record struct Beast(string Temper, string Size);
+    public readonly record struct Beast(string Temper, string Size, float Radius = 0f);
     static Dictionary<string, Beast> _beasts;
     static readonly HashSet<string> Flyers = new() { "heron", "eagle", "condor", "cave_bat", "thunderbird", "azure_drake", "sky_whale" };
 
@@ -66,7 +66,8 @@ public partial class LevelChemistry
                 foreach (var c in doc.RootElement.GetProperty("creatures").EnumerateArray())
                     _beasts[c.GetProperty("id").GetString()] = new Beast(
                         c.TryGetProperty("temper", out var t) ? t.GetString() ?? "" : "",
-                        c.TryGetProperty("size", out var s) ? s.GetString() ?? "" : "");
+                        c.TryGetProperty("size", out var s) ? s.GetString() ?? "" : "",
+                        c.TryGetProperty("radius", out var r) && r.ValueKind == JsonValueKind.Number ? r.GetSingle() : 0f);
             }
             catch (Exception e) { GD.PushWarning($"[LevelChemistry] ecology: {e.Message}"); }
         }
@@ -117,7 +118,7 @@ public partial class LevelChemistry
 
     void OnWildCast(Vector3 at, Polarity element, Node source)
     {
-        if (_casts.Count < 16) _casts.Add(at);
+        if (_casts.Count < 16) _casts.Add((at, source));
         if (element == Polarity.Electrostatic) _loud.Add((ElementEventKind.Electrify, at, source));
     }
 
@@ -126,14 +127,14 @@ public partial class LevelChemistry
     {
         WildHook(k);
         // loud blasts and casts since the last frame
-        foreach (var (kind, at, _) in _loud)
+        foreach (var (kind, at, src) in _loud)
         {
             if (kind == ElementEventKind.Electrify) { CalmNear(at); continue; }
             foreach (var w in k.Wilds.ToList())
-                if (Live(w) && w.Foe == null && w.Body.GlobalPosition.DistanceTo(at) <= LoudReach) Bolt(k, w, at, 6f);
+                if (Live(w) && w.Foe == null && w.Body.GlobalPosition.DistanceTo(at) <= LoudReach) Bolt(k, w, at, 6f, cause: src);
         }
         _loud.Clear();
-        foreach (var at in _casts)
+        foreach (var (at, _) in _casts)
             foreach (var w in k.Wilds)
                 if (Live(w) && w.Creature == "cave_bat" && w.Body.GlobalPosition.DistanceTo(at) <= BatReach) Flush(w, at);
         _casts.Clear();
@@ -151,11 +152,13 @@ public partial class LevelChemistry
                     {
                         float reach = s.CrouchLatched ? SneakSpook : SeatSpook;
                         if ((s.GlobalPosition with { Y = 0 }).DistanceTo(w.Body.GlobalPosition with { Y = 0 }) > reach) continue;
-                        Bolt(k, w, s.GlobalPosition, 4f);
+                        Bolt(k, w, s.GlobalPosition, 4f, cause: s);
                         break;
                     }
                 }
         }
+
+        BeastTick(k, d);
 
         // running: on foot, the way they bolted; a stunned or frozen animal stands still
         foreach (var (body, r) in _bolting.ToList())
@@ -167,7 +170,7 @@ public partial class LevelChemistry
             if (host != null && host.Has(StatusIds.Burn)) r.T = Mathf.Max(r.T, 0.5f);
             body.GlobalPosition += r.Dir * r.Speed * d;
             r.T -= d;
-            if (r.Trample && (r.Check -= d) <= 0f) { r.Check = 0.1f; Trample(body); }
+            if (r.Trample && (r.Check -= d) <= 0f) { r.Check = 0.1f; Trample(body, r.Cause); }
         }
 
         // flying: up and away, aloft a while, then back home to land
@@ -199,11 +202,16 @@ public partial class LevelChemistry
     // ------------------------------------------------------------------ reactions
     /// <summary>Wildlife spooked by something at <paramref name="from"/>: a brain (EnemyAI) is spooked through Spook; a bird
     /// flushes; a herd stampedes together; a marmot warns the herds round it; the thunderhoof charge a strike.</summary>
-    void Bolt(RegionKit k, RegionKit.Wild w, Vector3 from, float seconds, bool strike = false, bool burning = false)
+    /// <param name="cause">Who started it (the node that lit the fire, cast the power or set off the blast): a stampede's
+    /// trampled town fence is blamed on them, as a fire they lit spreading is (PropertyLaw).</param>
+    void Bolt(RegionKit k, RegionKit.Wild w, Vector3 from, float seconds, bool strike = false, bool burning = false, Node cause = null, bool fire = false)
     {
         var body = w.Body;
         if (w.Foe != null) { w.Foe.Spook(from, seconds); if (w.Foe.SpookedNow) Scared++; return; }
         if (IsFlyer(w.Creature)) { Flush(w, from); return; }
+        burning |= Host(w)?.Has(StatusIds.Burn) == true;
+        // a hunter does not run from a fire it is not on: it circles it (LevelChemistryBeasts)
+        if (fire && !burning && IsHunter(w.Creature)) return;
         if (_bolting.TryGetValue(body, out var running) && !(strike && w.Creature == "thunderhoof_bison" && !running.Toward)) return;
         var beast = BeastOf(w.Creature);
         bool toward = strike && w.Creature == "thunderhoof_bison";
@@ -215,7 +223,7 @@ public partial class LevelChemistry
         float t = toward ? Mathf.Max(1f, ((from - body.GlobalPosition) with { Y = 0 }).Length() / speed) : seconds * 0.75f;
         bool herd = beast.Temper == "herd";
         bool trample = herd && beast.Size is "medium" or "large" or "huge";
-        _bolting[body] = new Run { Dir = dir, T = t, Speed = speed, Trample = trample, Toward = toward };
+        _bolting[body] = new Run { Dir = dir, T = t, Speed = speed, Trample = trample, Toward = toward, Cause = cause };
         Scared++;
         if (toward) Charges++;
         if (herd)
@@ -228,7 +236,7 @@ public partial class LevelChemistry
                 if (o.Body.GlobalPosition.DistanceTo(body.GlobalPosition) > HerdReach) continue;
                 var od = toward ? ((from - o.Body.GlobalPosition) with { Y = 0 }).Normalized() : dir;
                 float ot = toward ? Mathf.Max(1f, ((from - o.Body.GlobalPosition) with { Y = 0 }).Length() / speed) : t;
-                _bolting[o.Body] = new Run { Dir = od, T = ot, Speed = speed, Trample = trample, Toward = toward };
+                _bolting[o.Body] = new Run { Dir = od, T = ot, Speed = speed, Trample = trample, Toward = toward, Cause = cause };
                 joined++; Scared++;
             }
             if (joined > 0) Stampedes++;
@@ -240,7 +248,7 @@ public partial class LevelChemistry
             foreach (var o in k.Wilds.ToList())
                 if (Live(o) && o.Foe == null && BeastOf(o.Creature).Temper == "herd" && !_bolting.ContainsKey(o.Body)
                     && o.Body.GlobalPosition.DistanceTo(body.GlobalPosition) <= MarmotReach)
-                    Bolt(k, o, from, seconds);
+                    Bolt(k, o, from, seconds, cause: cause);
         }
     }
 
@@ -274,7 +282,7 @@ public partial class LevelChemistry
     }
 
     /// <summary>A stampeding animal breaks the light timber and cloth in its way: fences, stalls, crates. Houses stand.</summary>
-    void Trample(Node3D body)
+    void Trample(Node3D body, Node cause)
     {
         var at = body.GlobalPosition;
         foreach (var b in Breakable.All)
@@ -283,7 +291,7 @@ public partial class LevelChemistry
             if (b.DistanceTo(at) > TrampleReach) continue;
             var size = b.Bounds().Size;
             if (size.Y > 2.2f || Mathf.Max(size.X, size.Z) > 4.5f) continue;
-            b.Break();
+            b.Damage(1e6f, cause);   // the cause is blamed (PropertyLaw); null = nobody (a storm, a wild fire)
             Trampled++;
             break;   // one a check: Break raises events that may change the list
         }

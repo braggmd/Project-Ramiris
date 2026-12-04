@@ -178,9 +178,9 @@ public partial class LevelChemistry
         {
             if (w.Body == null || !IsInstanceValid(w.Body)) continue;
             // away from the middle of the fire in reach (not just one cell of it)
-            Vector3 sum = Vector3.Zero; int n = 0;
-            foreach (var c in ElementWorld.Grid.In(w.Body.GlobalPosition, FearReach)) if (c.Burning) { sum += c.Center; n++; }
-            if (n > 0 && !(n == 1 && (sum with { Y = 0 }).DistanceTo(w.Body.GlobalPosition with { Y = 0 }) < 1f)) Bolt(k, w, sum / n, 8f);
+            Vector3 sum = Vector3.Zero; int n = 0; Node by = null;
+            foreach (var c in ElementWorld.Grid.In(w.Body.GlobalPosition, FearReach)) if (c.Burning) { sum += c.Center; n++; if (by == null && c.By != null && IsInstanceValid(c.By)) by = c.By; }
+            if (n > 0 && !(n == 1 && (sum with { Y = 0 }).DistanceTo(w.Body.GlobalPosition with { Y = 0 }) < 1f)) Bolt(k, w, sum / n, 8f, cause: by, fire: true);
             else if (Host(w)?.Has(StatusIds.Burn) == true) Bolt(k, w, w.Body.GlobalPosition - Heading(w) * 2f, 4f, burning: true);
         }
         foreach (var n in GetTree().GetNodesInGroup("enemy"))
