@@ -181,6 +181,7 @@ public partial class EmbodiedRemiris : Node
         Element = element;
         OverlapRemaining = overlap;
         Swaps++;
+        if (overlap > 0f && GetParent() is Remiris.Player.PlayerController) Remiris.Systems.Achievements.Note("veiled_edge");   // pw_two: two Embodiments held at once
         if (_oldMotes != null) { _oldMotes.QueueFree(); _oldMotes = null; }
         if (overlap > 0f && _motes != null) { _oldMotes = _motes; _motes = null; }   // the old motes stay for the overlap
         ApplyLook();

@@ -87,6 +87,7 @@ public partial class CoreLoopTest
         if (TagOn("callouts2")) await Callouts2Tests();   // story thread: companion callouts v2 and field lines
         if (TagOn("bosslines")) await BossLinesTests();   // story thread: boss fight lines v2 (priests and Cassius)
         if (TagOn("tribes")) await TribesTests();   // Beast tribe kits and the foe counters pass
+        if (TagOn("fauna")) await FaunaTests();   // Azure Expanse charged fauna fights
         if (TagOn("juice")) await JuiceTests();   // feel polish: contact stop, weave colours, rumble, finisher punch-in
         if (TagOn("ach")) await AchTests();   // v9 combat round 5: combat achievement flags
         if (TagOn("anim")) await AnimTests();   // v9 combat round 5: animation clips mapped to combat timings

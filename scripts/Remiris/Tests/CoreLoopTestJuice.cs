@@ -62,6 +62,15 @@ public partial class CoreLoopTest
         bool fin = P.Cam.FinisherPunches > f0 && punch > 0f && CombatJuice.LastRumble is "finisher" or "break" or "weave";
         Check(stop && wq && arc && fin, "juice A hit holds and rumbles; a Volt weave throws an arc and stutters; the finisher punches the view in without turning the camera",
             $"stop={CombatJuice.LastStop:0.000} rumbles={CombatJuice.Rumbles - r0} weave={wq} arcs={CombatJuice.Arcs - a0} stutters={CombatJuice.Stutters - s0} punches={P.Cam.FinisherPunches - f0} fov={punch:0.0} last={CombatJuice.LastRumble}", "juice");
+        // ---- pw_two (achievement.veiled_edge): a second Embodiment held while the first still runs
+        Remiris.Core.StoryFlags.Clear("achievement.veiled_edge");
+        P.Energy.Restore(100f);
+        bool on = P.Embodied.TryActivate(P.Energy, Polarity.Thermal) && P.Embodied.SwapTo(Polarity.Electrostatic, 0.7f);
+        bool two = on && P.Embodied.Overlapping && Remiris.Core.StoryFlags.Has("achievement.veiled_edge");
+        P.Embodied.Deactivate();
+        Check(two, "juice Two Embodiments held at once (a two-handed swap's overlap) sets achievement.veiled_edge",
+            $"on={on} overlap={P.Embodied.Overlapping} flag={Remiris.Core.StoryFlags.Has("achievement.veiled_edge")}", "juice");
+
         // ---- the elements thread's glue: weave colours are the world's own ramps; a Flame arc does half on a wet foe
         bool same = CombatJuice.FireTint(1.2f) == Stimuli.FireTint(1.2f) && CombatJuice.VoltTint(1.4f) == Stimuli.VoltTint(1.4f);
         float maxHit = 0f;

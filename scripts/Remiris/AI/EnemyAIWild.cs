@@ -42,6 +42,14 @@ public partial class EnemyAI
         ["moose"] = ("wl_bison", WildTemper.Territorial, 14f),
         ["thunderhoof_bison"] = ("wl_thunderhoof", WildTemper.HerdFighter, 0f),
         ["windstrider"] = ("wl_windstrider", WildTemper.HerdFighter, 0f),
+        // Azure Expanse charged fauna (12/04; kits in ChargedFauna.cs). The sky whale is never hunted, so it has no row.
+        ["luminous_koi"] = ("wl_small", WildTemper.Skittish, 0f),
+        ["reef_warden"] = ("wl_reef_warden", WildTemper.Territorial, 14f),
+        ["azure_drake"] = ("wl_azure_drake", WildTemper.Predator, 0f),
+        ["abyssal_siren"] = ("wl_abyssal_siren", WildTemper.Predator, 0f),
+        ["trench_behemoth"] = ("wl_trench_behemoth", WildTemper.Territorial, 30f),
+        ["veil_phantom"] = ("wl_veil_phantom", WildTemper.Predator, 0f),
+        ["barnacle_hulk"] = ("wl_barnacle_hulk", WildTemper.Defensive, 0f),
     };
 
     /// <summary>Ecology id → the art thread's wildlife set key in data/anim/cast_map.json.</summary>

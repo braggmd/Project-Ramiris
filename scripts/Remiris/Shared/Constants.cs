@@ -1157,6 +1157,13 @@ public static class Constants
     // Beast tribe kits (AI/BeastTribes.cs) [DRAFT - Claude]
     public const float HollowhornHealth = 1.25f, StiltwingHealth = 0.8f, RimebackHealth = 1.6f, BrinejawHealth = 0.9f;   // PROTOTYPE x the beast body
     public const float TribeWeakMult = 1.4f;              // PROTOTYPE damage taken while the tribe's weakness holds
+    public const float FaunaOpeningMult = 1.6f;           // PROTOTYPE charged fauna: damage taken in a kit opening (drake climb, hulk underside, behemoth after the bite)
+    public const float FaunaWeakStun = 1.2f;              // PROTOTYPE charged fauna: stagger when its weakness lands (Volt on the reef warden, Dawnlight on the behemoth)
+    public const float BarnacleShellMult = 0.35f;         // PROTOTYPE barnacle hulk: damage through the shell outside an opening
+    public const float BarnacleCrackSeconds = 8f;         // PROTOTYPE barnacle hulk: Thrum cracks the shell this long
+    public const float SirenSongBreakStun = 1.5f;         // PROTOTYPE abyssal siren: stagger when a hit breaks the song
+    public const float SirenSongReach = 10f;              // PROTOTYPE abyssal siren: the song pulls from this far
+    public const float SirenSongPull = 7f;                // PROTOTYPE abyssal siren: pull speed added toward it
     public const float HollowhornStuckRecover = 2.2f;     // PROTOTYPE x recovery when the charge whiffs (horns in the ground)
     public const float HollowhornTripStun = 2.2f;         // PROTOTYPE s a chilled Hollowhorn trips on its charge
     public const float StiltwingUnderRange = 1.4f;        // PROTOTYPE m "under the legs"

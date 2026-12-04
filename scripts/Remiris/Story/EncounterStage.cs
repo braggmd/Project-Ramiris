@@ -108,6 +108,8 @@ public partial class EncounterStage : Node
     {
         var c = EnemyAI.Spawn(GetParent(), "thrall_warden", Ring(0f, Constants.EncounterSpawnRadius * 0.6f), 0f, null, "captain");
         c.WardenId = Def.CaptainWarden;
+        c.SetMeta("kind", "thrall_warden"); c.SetMeta("boss", "true");
+        if (Def.CaptainWarden is "ysgar" or "hessa" or "korrund") c.SetMeta("captain", Def.CaptainWarden);   // quests thread Loot keys the captains' drops
         Captain = c; Engage(c);
         c.BeginTalk(Constants.EncounterCaptainTalk);
         Spawned.Add(c);
@@ -172,6 +174,8 @@ public partial class EncounterStage : Node
                     : Ring((WavesSpawned * 0.37f + (float)n / total) % 1f, Constants.EncounterSpawnRadius);
                 n++;
                 var e = EnemyAI.Spawn(GetParent(), def, at, 0f, null, tag);
+                e.SetMeta("kind", f.Kind);   // quests thread Loot: drops key by the encounter's foe kind
+                if (f.Boss) e.SetMeta("boss", "true");
                 Spawned.Add(e); made.Add(e);
                 if (f.Boss) { Bosses.Add(e); BossScale(e); }
                 if (f.ChainedTo.Length > 0) Chain(e, f.ChainedTo);
