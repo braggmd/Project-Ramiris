@@ -21,7 +21,7 @@ public static class AiTuning
         ("slip_past", typeof(StealthGates), new[] { "Approach", "InsideReach", "GuardReach", "Far", "HeardAware" }),
         ("coop", typeof(CoopAi), new[] { "ThreatSwitch", "ThreatFloor", "ThreatReach", "ThreatFade", "ReviverReach", "DownedMercyHp" }),
         ("navigation", typeof(AiNav), new[] { "Repath", "CornerReach", "AgentRadius", "FightHalf" }),
-        ("stuck", typeof(EnemyAI), new[] { "StuckPocket", "StuckRunGap", "StuckEscalateAfter", "StuckOutBack", "StuckOutSide", "FallDepth" }),
+        ("stuck", typeof(EnemyAI), new[] { "StuckPocket", "StuckRunGap", "StuckEscalateAfter", "StuckOutBack", "StuckOutSide", "FallDepth", "StuckAtTarget" }),
         ("companion_life", typeof(Remiris.Story.CompanionCombat), new[] { "IdleAfter", "RestAfter", "SleepAfter", "SneakBack", "FireRing", "FireLook", "ShelterLook", "TownFollow", "IdleOff", "PlaceReach", "SettlementReach", "CampReach", "WarmFirst" }),
         ("crowds", typeof(Remiris.Levels.RegionKit), new[] { "BodiesPerStep" }),
         // r11c: the squad, attack-turn, director and companion-fight numbers moved here from code. The turn budget

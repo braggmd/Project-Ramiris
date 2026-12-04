@@ -114,7 +114,8 @@
     "StuckEscalateAfter": 2,
     "StuckOutBack": 5,
     "StuckOutSide": 4,
-    "FallDepth": 25
+    "FallDepth": 25,
+    "StuckAtTarget": 1.5
   },
   "townsfolk": {
     "LifePanicSeconds": 6,

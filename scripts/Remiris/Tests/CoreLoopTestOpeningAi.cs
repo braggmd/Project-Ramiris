@@ -16,14 +16,14 @@ namespace Remiris.Tests;
 /// frame cost. Tag: openai. Prints one line per fight ([openai]).</summary>
 public partial class CoreLoopTest
 {
-    public static readonly string[] OpeningFights = { "enc_1_06", "enc_1_07", "enc_1_08", "enc_1_09", "enc_1_10", "enc_1_11" };
+    public static readonly string[] OpeningFights = { "enc_1_06", "enc_1_07", "enc_1_08", "enc_1_09", "enc_1_10", "enc_1_11", "enc_2_01", "enc_2_02", "enc_2_04a" };   // r11e: plus the Act 2 openers in the first two hours
 
     public sealed class OpeningRun
     {
         public string Id = "", Outcome = "";
-        public int Foes, Hits, MaxSwinging, NeverEngaged, Falls, StuckOut, Alive;
+        public int Waves = 1, Foes, Hits, MaxSwinging, NeverEngaged, Falls, StuckOut, Alive;
         public string SwingWho = "", LostWhy = "";
-        public int LostTrack, Minded, Killed, GotAway; public bool PlacedOk; public int Jumps; public float OverBudget = -9f;
+        public int LostTrack, LostRange, Minded, Killed, GotAway; public float Walked; public bool PlacedOk; public int Jumps; public float OverBudget = -9f;
         public readonly Dictionary<string, int> States = new(), Routes = new();
         public float FirstHit = -1f, Seconds, AiMean, AiMax, HitsPerSec;
     }
@@ -48,7 +48,7 @@ public partial class CoreLoopTest
         {
             foreach (var id in OpeningFights)
             {
-                if (Encounters.Get(id) == null) continue;
+                if (Encounters.Get(id) == null || OS.GetEnvironment("REMIRIS_OPENAI_ONLY") is { Length: > 0 } only && only != id) continue;   // one fight, while tuning
                 runs.Add(await OpeningRunOne(lv, id, at));
             }
         }
@@ -63,15 +63,15 @@ public partial class CoreLoopTest
             ElementWorld.Reset(); ElementWorld.AutoStep = keepAuto;
         }
         foreach (var r in runs)
-            GD.Print($"[openai] {r.Id}: foes {r.Foes} outcome '{r.Outcome}' in {r.Seconds:0.0}s, first blow {r.FirstHit:0.0}s, blows {r.Hits} ({r.HitsPerSec:0.00}/s), most swinging at once {r.MaxSwinging}, never engaged {r.NeverEngaged}, falls {r.Falls}, stuck outs {r.StuckOut}, AI {r.AiMean:0.00} ms mean / {r.AiMax:0.00} max; most at once: {r.SwingWho} (minded {r.Minded}); slain {r.Killed}, got away {r.GotAway}; lost track {r.LostTrack} ({r.LostWhy}); states: {string.Join(" ", r.States.OrderByDescending(kv => kv.Value).Take(8).Select(kv => $"{kv.Key}={kv.Value * 100 / System.Math.Max(1, r.States.Values.Sum())}%"))}");
+            GD.Print($"[openai] {r.Id}: foes {r.Foes} outcome '{r.Outcome}' in {r.Seconds:0.0}s (walked {r.Walked:0} m), first blow {r.FirstHit:0.0}s, blows {r.Hits} ({r.HitsPerSec:0.00}/s), most swinging at once {r.MaxSwinging}, never engaged {r.NeverEngaged}, falls {r.Falls}, stuck outs {r.StuckOut}, AI {r.AiMean:0.00} ms mean / {r.AiMax:0.00} max; most at once: {r.SwingWho} (minded {r.Minded}); slain {r.Killed}, got away {r.GotAway}; lost track {r.LostTrack} ({r.LostWhy}), out of sight range {r.LostRange}; states: {string.Join(" ", r.States.OrderByDescending(kv => kv.Value).Take(8).Select(kv => $"{kv.Key}={kv.Value * 100 / System.Math.Max(1, r.States.Values.Sum())}%"))}");
         Check(runs.Count >= 5 && runs.All(r => r.PlacedOk && r.Jumps == 0 && r.Falls == 0 && r.NeverEngaged == 0),
-            "openai every Act 1 fight in the world level: no foe falls out of the world and every foe joins the fight",
+            "openai every fight of the first two hours (Act 1, the Act 2 openers) in the world level: no foe falls out of the world and every foe joins the fight",
             string.Join(" | ", runs.Select(r => $"{r.Id} placed={r.PlacedOk} falls={r.Falls} idle={r.NeverEngaged}")), "openai");
-        Check(runs.All(r => r.Outcome == "won" && r.Seconds < 40f && r.LostTrack == 0),
-            "openai every Act 1 fight ends against a steady player inside 40 s, and no foe loses a player standing in the open (a broken cultist that gets clear escapes, a boss never runs)",
+        Check(runs.All(r => r.Outcome == "won" && r.Seconds < 40f * r.Waves && r.LostTrack == 0),
+            "openai every fight of the first two hours ends against a steady player inside 40 s a wave, and no foe loses a player standing in the open (a broken cultist that gets clear escapes, a boss never runs)",
             string.Join(" | ", runs.Select(r => $"{r.Id} {r.Outcome} {r.Seconds:0}s lost={r.LostTrack} away={r.GotAway}")), "openai");
         Check(runs.Where(r => r.Id != "enc_1_09").All(r => r.FirstHit >= 0.4f && r.OverBudget <= 0.01f && r.Routes.Keys.All(k => k is "Circle>Approach" or "Approach>Windup" or "Strike>Windup")),
-            "openai Act 1 fights read fair: the first blow comes after a beat and minded foes take turns: they come in only through the turn budget (two, the director opens a third at its peak; a leaderless feral pack takes no turns: canon)",
+            "openai the first two hours' fights read fair: the first blow comes after a beat and minded foes take turns: they come in only through the turn budget (two, the director opens a third at its peak; a leaderless feral pack takes no turns: canon)",
             string.Join(" | ", runs.Select(r => $"{r.Id} first={r.FirstHit:0.0}s minded={r.Minded} all={r.MaxSwinging} over={r.OverBudget:0.0} routes={string.Join(",", r.Routes.Select(kv => kv.Key + "=" + kv.Value))}")), "openai");
     }
 
@@ -85,7 +85,7 @@ public partial class CoreLoopTest
 
     async Task<OpeningRun> OpeningRunOne(Remiris.Levels.Blockout lv, string id, Vector3 at)
     {
-        var r = new OpeningRun { Id = id };
+        var r = new OpeningRun { Id = id, Waves = System.Math.Max(1, Encounters.Get(id)?.Waves.Count ?? 1) };
         await Place(at, 0f, 4);
         r.PlacedOk = Flat(P.GlobalPosition - at).Length() <= 3f;
         P.Health.GodMode = true; P.Health.SetCurrent(P.Health.MaxHealth);
@@ -98,10 +98,10 @@ public partial class CoreLoopTest
         var hits0 = new Dictionary<EnemyAI, int>();
         var lastState = new Dictionary<EnemyAI, AiState>();
         var dead = new HashSet<EnemyAI>();
-        float t = 0f, swingCd = 0f, recentBudget = 0f;
+        float t = 0f, swingCd = 0f, recentBudget = 0f, noReach = 0f;
         var ai = new List<double>();
         FrameCost.On = true; FrameCost.Reset();
-        const float Limit = 45f, Dt = 1f / 60f;
+        float Limit = 45f * r.Waves; const float Dt = 1f / 60f;   // r11e: two-wave fights (the Winter raid) get two
         while (t < Limit && !st.Ended)
         {
             foreach (var e in st.Spawned.Concat(st.Bosses))
@@ -114,9 +114,10 @@ public partial class CoreLoopTest
                 if (IsInstanceValid(e) && e.Health.IsDead) dead.Add(e);
                 if (!IsInstanceValid(e) || e.Health.IsDead) continue;
                 var was = lastState.GetValueOrDefault(e, AiState.Idle); lastState[e] = e.State;
-                if (was != e.State && e.State is AiState.Approach or AiState.Windup && Factions.Minded(e)) { var k = $"{was}>{e.State}"; r.Routes[k] = r.Routes.GetValueOrDefault(k) + 1; }
+                if (was != e.State && e.State is AiState.Approach or AiState.Windup && Factions.Minded(e) && e.TakesTurns) { var k = $"{was}>{e.State}"; r.Routes[k] = r.Routes.GetValueOrDefault(k) + 1; }
                 if (e.State == AiState.Search && was is AiState.Chase or AiState.Circle or AiState.Approach or AiState.Recover)
-                { if (r.LostTrack == 0) GD.Print($"[openai] {id} first lost: {e.Name} {e.Sense.Blocked} at {e.GlobalPosition.DistanceTo(P.GlobalPosition):0.0} m; " + OpeningState()); r.LostTrack++; var k = $"{e.Sense.Blocked}@{e.GlobalPosition.DistanceTo(P.GlobalPosition):0}m"; if (r.LostWhy.Length < 160) r.LostWhy += k + " "; }
+                { if (e.Sense.Blocked == "range") { r.LostRange++; continue; }   // r11e: past its sight range (a Warden's is 14 m) is by design
+                  if (r.LostTrack == 0) GD.Print($"[openai] {id} first lost: {e.Name} {e.Sense.Blocked} at {e.GlobalPosition.DistanceTo(P.GlobalPosition):0.0} m; " + OpeningState()); r.LostTrack++; var k = $"{e.Sense.Blocked}@{e.GlobalPosition.DistanceTo(P.GlobalPosition):0}m"; if (r.LostWhy.Length < 160) r.LostWhy += k + " "; }
             }
             int swinging = 0, minded = 0;
             foreach (var e in hooked)
@@ -142,9 +143,20 @@ public partial class CoreLoopTest
                     .OrderBy(e => e.GlobalPosition.DistanceSquaredTo(P.GlobalPosition)).FirstOrDefault();
                 if (near != null) { near.Health.Damage(30f, P); swingCd = 0.6f; }
             }
+            // r11e: and a player who walks to the fight: with nothing in reach for 2 s, step towards the nearest foe
+            // (a Warden on Defense holds its ground 10 m off and waits for you to come to it)
+            bool inReach = hooked.Any(e => IsInstanceValid(e) && !e.Health.IsDead && e.GlobalPosition.DistanceTo(P.GlobalPosition) < 3.2f);
+            noReach = inReach ? 0f : noReach + Dt;
+            if (noReach > 2f && hooked.Where(e => IsInstanceValid(e) && !e.Health.IsDead && !e.IsQueuedForDeletion() && !e.FleeingNow).OrderBy(e => e.GlobalPosition.DistanceSquaredTo(P.GlobalPosition)).FirstOrDefault() is { } goal)
+            {
+                var step = Flat(goal.GlobalPosition - P.GlobalPosition);
+                if (step.Length() > 2.5f) { P.Movement.Teleport(P.GlobalPosition + step.Normalized() * 4f * Dt, Mathf.Atan2(-step.X, -step.Z), cause: "openai walk"); r.Walked += 4f * Dt; }
+            }
+            int stuckNow = EnemyAI.StuckEscalations;
             var pWas = P.GlobalPosition;
             await Frame();
             t += Dt;
+            if (EnemyAI.StuckEscalations > stuckNow) GD.Print($"[openai] {id}: a foe backed out of a pocket at {t:0.0}s; " + string.Join(", ", hooked.Where(e => IsInstanceValid(e) && !e.Health.IsDead && e.State is AiState.Chase or AiState.Approach or AiState.Circle).Select(e => $"{e.Def.Id} {e.State} {e.GlobalPosition.DistanceTo(P.GlobalPosition):0.0}m")));
             if (Flat(P.GlobalPosition - pWas).Length() > 20f) { r.Jumps++; GD.Print($"[openai] {id}: the player jumped {Flat(P.GlobalPosition - pWas).Length():0} m at {t:0.0}s"); }
             var c = FrameCost.Take();
             double ms = c.TryGetValue(FrameCost.Ai, out var x) ? x.ms : 0.0;
@@ -152,6 +164,7 @@ public partial class CoreLoopTest
         }
         FrameCost.On = false;
         r.Seconds = t; r.Outcome = st.Outcome;
+        if (st.Outcome != "won") GD.Print($"[openai] {id}: still up at the end: " + string.Join(", ", hooked.Where(e => IsInstanceValid(e) && !e.Health.IsDead).Select(e => $"{e.Def.Id} {e.State} {e.Stance} {e.GlobalPosition.DistanceTo(P.GlobalPosition):0.0}m hp {e.Health.Current:0}")));
         r.NeverEngaged = hooked.Count(e => !engaged.Contains(e));
         foreach (var e in hooked) if (IsInstanceValid(e) && e.Health.IsDead) dead.Add(e);
         r.Killed = dead.Count;

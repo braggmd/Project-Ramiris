@@ -87,6 +87,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         if (Mathf.Abs(LinearVelocity.Y) < 0.5f) { _safeAt = p; _hasSafe = true; }
     }
     public static float StuckPocket = 2f, StuckRunGap = 6f; public static int StuckEscalateAfter = 2;
+    public static float StuckAtTarget = 1.5f;   // PROTOTYPE m past its radius: a foe this close to its target is crowding, not stuck (r11e)
     public static float StuckOutBack = 5f, StuckOutSide = 4f;
     int _stuckRun; Vector3 _stuckAnchor, _outGoal; float _sinceStuck = 99f, _outT;
     /// <summary>v5.3: the Thrall is going for the hide spot it saw the child crawl into (ignores "hidden").</summary>
@@ -1091,7 +1092,10 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         _stuckT += dt; _sinceStuck += dt;
         if (_stuckT >= 0.6f)
         {   // truly pinned (under 0.2 m in 0.6 s while trying to move): slide sideways for 0.9 s, the other way round next time
-            if (speed > 1f && Flat(GlobalPosition - _stuckFrom).Length() < 0.2f && _detourT <= 0f)
+            // r11e: pressed up against its own target (the crowd round a player) is not a pocket: the Winter raid's
+            // Warden backed 5 m out of a fight from 1.9 m away
+            bool atTarget = Target != null && IsInstanceValid(Target.Body) && _outT <= 0f && Flat(Target.Body.GlobalPosition - GlobalPosition).Length() <= Def.Radius + StuckAtTarget;
+            if (speed > 1f && !atTarget && Flat(GlobalPosition - _stuckFrom).Length() < 0.2f && _detourT <= 0f)
             {
                 _avoidSide = -_avoidSide; _steerSide = -_steerSide;
                 // v9 AI r9 (OPTION): sidesteps that keep failing in the same spot (a pocket, a corner, a wall's inside
