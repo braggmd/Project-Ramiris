@@ -1,0 +1,81 @@
+using System.Linq;
+using System.Threading.Tasks;
+using Godot;
+using Remiris.Shared;
+using Remiris.World;
+
+namespace Remiris.Tests;
+
+/// <summary>Fire refinement (OPTION, 12/04): wind-blown embers jump firebreaks downwind only; a fire dries, warms and thaws
+/// the bodies beside it. Tag chem.</summary>
+public partial class CoreLoopTest
+{
+    async Task FireRefineTests()
+    {
+        bool keepAuto = ElementWorld.AutoStep;
+        ElementWorld.AutoStep = false;
+        ElementWorld.ClimateOn = false;
+        bool rainWas = Remiris.Field.WeatherHooks.Raining;
+        Remiris.Field.WeatherHooks.Raining = false;
+        ElementWorld.Raining = false;
+        var root = new Node3D { Name = "FireRefineRoot" };
+        AddChild(root);
+        try
+        {
+            // ---- embers: grass, a 3 m road across it, then grass again; the fire is lit 10 m before the road
+            int Across(Vector3 o, Vector2 wind)
+            {
+                ElementWorld.Reset();
+                ElementWorld.Grid.Wind = wind;
+                ElementWorld.Grid.Paint(o, new Vector2(30f, 10f), Surface.Grass, true);
+                ElementWorld.Grid.Paint(o, new Vector2(3f, 10f), Surface.Stone, true);
+                ElementWorld.ApplyStimulusAt(o + new Vector3(-10f, 0.05f, 0f), Stimulus.Heat, 1.5f, 1.5f);
+                for (int i = 0; i < 900; i++) ElementWorld.Step(0.1f);
+                int n = 0;
+                for (int x = 3; x <= 14; x++) for (int z = -4; z <= 4; z++)
+                    if (ElementWorld.CellAt(o + new Vector3(x, 0.05f, z)) is { Burning: true } or { Now: Surface.Ash }) n++;
+                return n;
+            }
+            var o = new Vector3(-30000f, 0f, 30000f);
+            int e0 = ElementWorld.Grid.Embered;
+            int downwind = Across(o, new Vector2(1.5f, 0f));
+            int embers = ElementWorld.Grid.Embered;
+            int upwind = Across(o + new Vector3(0, 0, 40f), new Vector2(-1.5f, 0f));
+            int still = Across(o + new Vector3(0, 0, 80f), Vector2.Zero);
+            Check(downwind > 20 && embers > 0 && upwind == 0 && still == 0,
+                "elements fire in a strong wind throws embers downwind that jump a 3 m road and light the grass beyond; upwind or in still air the road holds",
+                $"downwind={downwind} embers={embers} upwind={upwind} still={still}", "chem");
+
+            // ---- a fire dries, warms and thaws whoever stands beside it
+            ElementWorld.Reset();
+            ElementWorld.Grid.Wind = Vector2.Zero;
+            var f = new Vector3(-30000f, 0f, 30200f);
+            ElementWorld.Grid.Paint(f, new Vector2(10f, 10f), Surface.Stone, true);
+            ElementWorld.Grid.Paint(f + new Vector3(-2f, 0f, 0f), new Vector2(2f, 2f), Surface.Brush, true);
+            var body = new Node3D { Name = "FireWarmBody" };
+            root.AddChild(body);
+            body.GlobalPosition = f + new Vector3(0f, 0.1f, 0f);
+            var host = new StatusHost { Name = "StatusHost", Organic = true };
+            body.AddChild(host);
+            await Frames(2);
+            host.SetTimed(StatusIds.Wet, 1, 30f);
+            host.SetTimed(StatusIds.Frozen, 1, 30f);
+            bool before = host.Has(StatusIds.Wet) && host.Has(StatusIds.Frozen);
+            ElementWorld.ApplyStimulusAt(f + new Vector3(-2f, 0.05f, 0f), Stimulus.Heat, 1.5f, 1f);
+            for (int i = 0; i < 20; i++) ElementWorld.Step(0.1f);
+            bool warmed = !host.Has(StatusIds.Wet) && !host.Has(StatusIds.Frozen) && !host.Has(StatusIds.Burn);
+            Check(before && warmed,
+                "elements standing beside a fire dries a wet body and thaws a frozen one (without setting it alight)",
+                $"before={before} statuses={string.Join(",", host.Active.Keys)}", "chem");
+        }
+        finally
+        {
+            root.QueueFree();
+            ElementWorld.Grid.Wind = Vector2.Zero;
+            ElementWorld.Reset();
+            ElementWorld.ClimateOn = true;
+            Remiris.Field.WeatherHooks.Raining = rainWas;
+            ElementWorld.AutoStep = keepAuto;
+        }
+    }
+}

@@ -341,6 +341,9 @@ public partial class VfxDirector : Node3D
         switch (e.Kind)
         {
             case Remiris.World.ElementEventKind.Shatter: Play("fx_ice_shatter", e.At); break;
+            // fire refinement: a wind-blown ember lands; a body steams dry beside a fire
+            case Remiris.World.ElementEventKind.Ember: Play("fx_embers", e.At); break;
+            case Remiris.World.ElementEventKind.Steam when e.Subject is Remiris.World.StatusHost: Play("fx_steam", e.At + Vector3.Up * 0.8f); break;
             case Remiris.World.ElementEventKind.Detonate:
                 Play("fx_crystal_blow", e.At, null, 2);
                 Play("fx_ice_shatter", e.At);

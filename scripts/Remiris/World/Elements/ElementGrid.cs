@@ -36,7 +36,7 @@ public sealed class ElementCell
     internal bool Idle => !Burning && Heat <= 0f && Wet <= 0f && Charge <= 0f && Steam <= 0f && IceLeft <= 0f && Regrow <= 0f && PushT <= 0f;
 }
 
-public enum ElementEventKind { Ignite, BurnOut, Douse, Steam, Freeze, Thaw, Shatter, Electrify, Condense, Regrow, Fan, StructureIgnite, StructureBreak, Detonate, GlyphGlow, Brittle, Overcharge, Cleanse, Fizzle }
+public enum ElementEventKind { Ignite, BurnOut, Douse, Steam, Freeze, Thaw, Shatter, Electrify, Condense, Regrow, Fan, StructureIgnite, StructureBreak, Detonate, GlyphGlow, Brittle, Overcharge, Cleanse, Fizzle, Ember }
 
 /// <summary>Fizzle = a power stimulus landed and the built rules do nothing with it (fire on mud or metal, water on bare earth):
 /// <see cref="ElementEvent.With"/> says which, so the notebook can write the lesson down.</summary>
@@ -615,6 +615,7 @@ public sealed class ElementGrid
             Wake(n);
             if (n.Heat >= 1f) Ignite(n, null, c);
         }
+        if (c.Outdoors && !rain) Embers(c, h);
         if (c.Fuel <= 0f)
         {
             c.Burning = false; BurningCount--;
@@ -624,6 +625,29 @@ public sealed class ElementGrid
             Emit(ElementEventKind.BurnOut, c);
         }
     }
+
+    readonly System.Random _emberRng = new(9173);
+
+    /// <summary>Fire refinement (OPTION, 12/04): in a real wind a burning cell now and then throws an ember downwind, 2 to 5 m
+    /// (more and farther the harder it blows), lighting dry fuel where it lands. So a fire jumps a road, a stream or a
+    /// firebreak downwind, but never upwind or in still air. Ember-lit cells keep their fire's origin, so an open-field fire
+    /// still stops at FieldFireReach.</summary>
+    void Embers(ElementCell c, float h)
+    {
+        float ws = Wind.Length();
+        if (ws < ElementTuning.EmberWind) return;
+        if (_emberRng.NextDouble() >= ElementTuning.EmberRate * (ws / ElementTuning.EmberWind) * h) return;
+        var down = Wind / ws;
+        float ang = ((float)_emberRng.NextDouble() - 0.5f) * 0.7f;   // +-20 degrees
+        var dir = down.Rotated(ang);
+        float reach = ElementTuning.EmberMin + (float)_emberRng.NextDouble() * (ElementTuning.EmberMax - ElementTuning.EmberMin) * Mathf.Min(1f, ws / 1.5f);
+        var n = Near(c, Mathf.RoundToInt(dir.X * reach), Mathf.RoundToInt(dir.Y * reach));
+        if (n == null || n.Burning || !Stimuli.Flammable(n.Now) || n.IsWet || RainOn(n) || !n.Outdoors) return;
+        if (Ignite(n, null, c)) { Embered++; Emit(ElementEventKind.Ember, n); }
+    }
+
+    /// <summary>Cells lit by a wind-blown ember (all time).</summary>
+    public int Embered { get; private set; }
 
     /// <summary>King's Restoration for the ground: every cell back to what was painted.</summary>
     public void RestoreAll()

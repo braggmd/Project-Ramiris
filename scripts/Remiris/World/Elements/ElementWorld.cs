@@ -306,9 +306,23 @@ public static class ElementWorld
                 if (h.Has(StatusIds.Burn)) FieldChemistry.Douse(h);
                 else if (!h.Has(StatusIds.Wet)) h.SetTimed(StatusIds.Wet, 1, ElementTuning.WetSeconds);
             }
+            // fire refinement (OPTION, 12/04): standing beside a fire dries a wet body, warms off a chill and thaws a frozen one
+            if (Grid.BurningCount > 0 && !c.Burning && (h.Has(StatusIds.Wet) || h.Has(StatusIds.Chilled) || h.Has(StatusIds.Frozen)) && NearFire(h.Body.GlobalPosition))
+            {
+                if (h.Has(StatusIds.Frozen)) { h.Remove(StatusIds.Frozen); Emit(new ElementEvent(ElementEventKind.Thaw, h.Body.GlobalPosition, 1, null, h)); }
+                if (h.Has(StatusIds.Chilled)) h.Remove(StatusIds.Chilled);
+                if (h.Has(StatusIds.Wet)) { h.Remove(StatusIds.Wet); Emit(new ElementEvent(ElementEventKind.Steam, h.Body.GlobalPosition, 1, null, h)); }
+            }
             // a burning body (a Thrall on fire, a doused guard who isn't) lights dry fuel it walks through
             if (h.Has(StatusIds.Burn) && Stimuli.Flammable(c.Now) && !c.Burning && !c.IsWet) Grid.Ignite(c, h.Body);
         }
+    }
+
+    static bool NearFire(Vector3 p)
+    {
+        foreach (var n in Grid.In(p, ElementTuning.WarmReach)) if (n.Burning) return true;
+        foreach (var n in Grid.In(p + Vector3.Down, ElementTuning.WarmReach)) if (n.Burning) return true;
+        return false;
     }
 
     // ------------------------------------------------------------------ queries (AI, movement, stealth, audio)
