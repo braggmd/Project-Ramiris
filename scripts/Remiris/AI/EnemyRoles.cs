@@ -200,7 +200,7 @@ public partial class EnemyRole : Node
     public Node3D Prey()
     {
         var c = Companion.Instance;
-        if (c != null && IsInstanceValid(c) && c.Alive && Flat(c.GlobalPosition - _e.GlobalPosition).Length() <= Constants.BinderPreyRange) return c;
+        if (c != null && IsInstanceValid(c) && c.Alive && !c.Down && Flat(c.GlobalPosition - _e.GlobalPosition).Length() <= Constants.BinderPreyRange) return c;
         return _e.Target as Node3D;
     }
 
@@ -233,7 +233,7 @@ public partial class EnemyRole : Node
         }
         if (Holding != null)
         {
-            bool gone = !IsInstanceValid(Holding) || (Holding is Companion hc && !hc.Alive) || (Holding is PlayerController hp && hp.Health.IsDead);
+            bool gone = !IsInstanceValid(Holding) || (Holding is Companion hc && (!hc.Alive || hc.Down)) || (Holding is PlayerController hp && hp.Health.IsDead);
             HoldT -= d;
             if (gone || HoldT <= 0f) { Release(false); return; }
             _e.Pin(0.2f);

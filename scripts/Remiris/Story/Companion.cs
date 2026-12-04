@@ -83,8 +83,11 @@ public partial class Companion : CompanionActor
 
     public override void _Process(double delta)
     {
-        if (!Alive || _p == null || !IsInstanceValid(_p) || Held) return;
+        if (!Alive || _p == null || !IsInstanceValid(_p)) return;
         float d = (float)delta;
+        if (Down) { DownTick(d); return; }
+        MendTick(d);
+        if (Held) return;
         // the player was moved a long way (an arena, a respawn): step out beside them
         if (GlobalPosition.DistanceTo(_p.GlobalPosition) > Constants.CompanionLeash) GlobalPosition = _p.GlobalPosition + _p.GlobalBasis * new Vector3(1.6f, 0f, 1.2f);
         if (Combat != null && Combat.Drive(d)) { Foe = Combat.Target; return; }   // v9 combat round 4: role-based fighting
@@ -126,11 +129,64 @@ public partial class Companion : CompanionActor
 
     public new void TakeHit(float damage, Vector3 knockback, Node source)
     {
-        if (!Alive || damage <= 0f) return;
+        if (!Alive || damage <= 0f || Down && source != null) return;
         HitsTaken++;
         Health -= damage;
-        if (Health <= 0f) Die();
+        if (Health > 0f) return;
+        // combat 12/04: in an ordinary fight a companion goes down; death is for story moments (no source) or when
+        // Oriid's card says any fight can kill (DeathInFights)
+        if (source == null || DeathInFights) Die(); else GoDown();
     }
+
+    // ------------------------------------------------------------------ down and back up (combat 12/04)
+    /// <summary>True: a companion at zero health in any fight turns to stone (the old rule). False: they go down.</summary>
+    public static bool DeathInFights;
+    public bool Down { get; private set; }
+    public int Downs { get; private set; }
+    public int Revives { get; private set; }
+    public float ReviveHeld { get; private set; }
+    float _quietT;
+    public string Name_ => string.IsNullOrEmpty(Who) ? DisplayName : char.ToUpper(Who[0]) + Who[1..];
+
+    void GoDown()
+    {
+        Down = true; Downs++; Health = 0f; Held = false; ReviveHeld = 0f; _quietT = 0f;
+        foreach (var n in new[] { "Human", Remiris.Art.ProxyArt.LookName }) if (GetNodeOrNull<Node3D>(n) is { } body) body.RotationDegrees = new Vector3(-70f, 0f, 0f);   // on the ground
+        RemoveFromGroup("ally");
+        _p?.Post($"{Name_} is down. Stand by {(Who is "rhen" or "wade" ? "him" : "her")} and hold Use to help {(Who is "rhen" or "wade" ? "him" : "her")} up.");
+        Remiris.Story.CombatBarks.Callout(Who, "self_down", this);
+    }
+
+    void StandUp(float share)
+    {
+        Down = false; Revives++; Health = MaxHealth * share; ReviveHeld = 0f;
+        foreach (var n in new[] { "Human", Remiris.Art.ProxyArt.LookName }) if (GetNodeOrNull<Node3D>(n) is { } body) body.RotationDegrees = Vector3.Zero;
+        AddToGroup("ally");
+        Remiris.Story.CombatBarks.Callout(Who, "revived", this);
+    }
+
+    /// <summary>Down: the player holding Use beside them for CompanionReviveSeconds lifts them; when no foe is in the fight
+    /// for CompanionReviveQuiet they get up on their own.</summary>
+    void DownTick(float d)
+    {
+        bool near = _p != null && IsInstanceValid(_p) && Flat(_p.GlobalPosition - GlobalPosition).Length() <= Constants.CompanionReviveReach;
+        bool hold = near && (ReviveInput?.Invoke() ?? Input.IsActionPressed(InputActions.Use));
+        ReviveHeld = hold ? ReviveHeld + d : 0f;
+        if (ReviveHeld >= Constants.CompanionReviveSeconds) { StandUp(Constants.CompanionReviveShare); return; }
+        _quietT = NearestFoe() == null ? _quietT + d : 0f;
+        if (_quietT >= Constants.CompanionReviveQuiet) StandUp(Constants.CompanionReviveShare);
+    }
+    /// <summary>Tests and co-op: who is holding the revive input (default: P1's Use).</summary>
+    public System.Func<bool> ReviveInput;
+
+    /// <summary>Out of a fight a companion's wounds close (they never carried hurt from fight to fight before 12/04).</summary>
+    void MendTick(float d)
+    {
+        if (Health >= MaxHealth || Foe != null) { _calmT = 0f; return; }
+        _calmT += d;
+        if (_calmT >= Constants.CompanionMendDelay) Health = Mathf.Min(MaxHealth, Health + MaxHealth * Constants.CompanionMendPerSec * d);
+    }
+    float _calmT;
 
     /// <summary>Tests and story beats: kill the companion now.</summary>
     public void DebugKill() => TakeHit(99999f, Vector3.Zero, null);

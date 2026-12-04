@@ -28,7 +28,7 @@ public partial class CompanionCombat : Node
     /// <summary>PROTOTYPE [GUESS] rows; power timers and mark lengths from the story thread's notes.</summary>
     public static readonly Dictionary<string, Role> Roles = new()
     {
-        ["saiya"] = new(1.2f, 0.6f, 8f, 6f, 0f, "opened", 6f),
+        ["saiya"] = new(1.2f, 0.75f, 7f, 6f, 0f, "opened", 6f),   // kits review 12/04: was 0.6 s / 8, felled a cultist alone in 4.5 s
         ["rhen"] = new(2.4f, 0.95f, 12f, 10f, 12f, "charged", 8f),
         ["kaelin"] = new(2.1f, 1.3f, 10f, 22f, 14f, "rattled", 4f),
         ["lirael"] = new(3.0f, 1.05f, 10f, 8f, 12f, "wet", 10f),

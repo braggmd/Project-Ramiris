@@ -165,6 +165,7 @@ public partial class CoreLoopTest
         if (TagOn("pt5")) await Playtest5Tests();   // playtest round 5 combat fixes
         if (TagOn("roster")) await RosterTests();   // enemy roster combat pass
         if (TagOn("access")) await AccessTests();   // combat accessibility 12/04
+        if (TagOn("compkit")) await CompKitTests();   // companion kits review 12/04
         FeatureFlags.OverloadSeal = true; Remiris.Skills.Skills.Reset(); SaveFlags.Reset(); Ground.Reset(); WeatherHooks.Reset();
     }
 

@@ -1481,4 +1481,11 @@ public static class Constants
     // ---- combat accessibility 12/04: power aim assist and simple controls ----
     public const float PowerAimConeGentle = 7f, PowerAimConeStrong = 14f;   // PROTOTYPE: degrees off the view centre a cast may bend
     public const float SimpleLockGap = 0.4f;                                // PROTOTYPE: seconds between simple-controls lock tries
+    // ---- companions down and up (combat 12/04) ----
+    public const float CompanionReviveReach = 1.8f;      // PROTOTYPE: how close the player stands to help a companion up
+    public const float CompanionReviveSeconds = 1.5f;    // PROTOTYPE: how long Use is held
+    public const float CompanionReviveShare = 0.4f;      // PROTOTYPE: health they stand up with
+    public const float CompanionReviveQuiet = 4f;        // PROTOTYPE: seconds with no foe in the fight before they rise alone
+    public const float CompanionMendDelay = 3f;          // PROTOTYPE: seconds out of a fight before wounds close
+    public const float CompanionMendPerSec = 0.08f;      // PROTOTYPE: share of health back per second after that
 }
