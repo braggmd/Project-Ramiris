@@ -26,6 +26,9 @@ namespace Remiris.Playtest;
 public partial class WorstCaseBench : Node
 {
     /// <summary>The full pack: a Warden, six Pack Hunters, two Hulks, six Thralls, two Binders and three Cultists.</summary>
+    /// <summary>The boss of a `--bench-boss=ID` run, for the report.</summary>
+    public static string BossName = "";
+
     public static readonly string[] Pack =
     {
         "thrall_warden", "thrall_pack", "thrall_pack", "thrall_pack", "thrall_pack", "thrall_pack", "thrall_pack",
@@ -106,12 +109,27 @@ public partial class WorstCaseBench : Node
         // the pack, hunting both
         var rng = new RandomNumberGenerator { Seed = 41 };
         var foes = new List<EnemyAI>();
-        for (int i = 0; i < (skip.Contains("foes") ? 0 : Pack.Length); i++)
+        for (int i = 0; i < (skip.Contains("foes") || PlaytestLog.Arg("--bench-boss=") != null ? 0 : Pack.Length); i++)
         {
             var who = i % 2 == 0 || p2 == null ? p1 : p2;
             float a = rng.RandfRange(0f, Mathf.Tau), r = rng.RandfRange(10f, 18f);
             var e = EnemyAI.Spawn(scene, Pack[i], who.GlobalPosition + new Vector3(Mathf.Cos(a) * r, 0.5f, Mathf.Sin(a) * r), 0f);
             if (e != null) foes.Add(e);
+        }
+        // `--bench-boss=ID` (data/bosses/ID.json): that boss fight in its arena instead of the pack, hunting player 1
+        if (PlaytestLog.Arg("--bench-boss=") is { } bossId)
+        {
+            var errs = new List<string>();
+            var d = Remiris.Story.BossData.Load(bossId, errs);
+            if (d == null) GD.PrintErr($"[bench-worst] no boss {bossId}: {string.Join("; ", errs)}");
+            else
+            {
+                var body = EnemyAI.Spawn(scene, d.Body, p1.GlobalPosition + new Vector3(0f, 0.5f, -8f), 0f);
+                var run = Remiris.Story.BossRunner.Attach(body, d, p1, _ => true);
+                run.Moves.BuildArena(p1.GlobalPosition + new Vector3(0f, 0f, -4f));
+                foes.Add(body);
+                BossName = d.Name;
+            }
         }
         for (int i = 0; i < 3; i++) await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
         for (int i = 0; i < foes.Count; i++)
@@ -201,7 +219,7 @@ public partial class WorstCaseBench : Node
             ["renderer"] = RenderingServer.GetCurrentRenderingDriverName() + " / " + RenderingServer.GetCurrentRenderingMethod(),
             ["cpu"] = OS.GetProcessorName(), ["cores"] = OS.GetProcessorCount(), ["os"] = OS.GetName(),
             ["resolution"] = GetTree().Root.Size.ToString(), ["render_scale"] = GetTree().Root.Scaling3DScale,
-            ["skipped"] = PlaytestLog.Arg("--perf-skip=") ?? "", ["target"] = target, ["target_ms"] = targetMs, ["split"] = split, ["foes_alive"] = alive, ["frames"] = _rows.Count,
+            ["skipped"] = PlaytestLog.Arg("--perf-skip=") ?? "", ["boss"] = BossName, ["target"] = target, ["target_ms"] = targetMs, ["split"] = split, ["foes_alive"] = alive, ["frames"] = _rows.Count,
             ["peak_burning_cells"] = _rows.Count == 0 ? 0 : _rows.Max(r => r.Burning),
             ["fps_avg"] = Math.Round(fps, 1),
             ["frame_ms_p50"] = Math.Round(Pct(frame, 0.5), 2), ["frame_ms_p95"] = Math.Round(Pct(frame, 0.95), 2), ["frame_ms_p99"] = Math.Round(Pct(frame, 0.99), 2),
