@@ -68,7 +68,7 @@ public partial class MoonKit : SiteKit
         _slow = p => InSludge(p) ? LevelTuning.SludgeSlow : 1f;
         Ground.Slows.Add(_slow);
         // the window room's five ending places, playable
-        if (Level.Data.AllRooms.Any(r => r.Objects.Any(o => o.Kind == "ending_place"))) Endings = Attach<EndingSpots>(Level);
+        if (Level.Data.AllRooms.Any(r => r.Objects.Any(o => o.Kind == "ending_place"))) { Endings = Attach<EndingSpots>(Level); CelestialStart.Attach(Endings); }   // integration glue: the window room starts the Celestial fight
         // g_gravity: from the gate on, gravity is lighter (jump height x1.3). Nothing says why.
         if (Obj("g_gravity") != null) Ground.GravityScale = 1f / LevelTuning.MoonJump;
     }

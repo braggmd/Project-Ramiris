@@ -47,6 +47,7 @@ public partial class FightBeats : Node
         fb.Beats = new LevelBeats { Name = "Beats", Player = player };
         fb.AddChild(fb.Beats);
         parent.AddChild(fb);
+        if (fb.Short == "cas_door") KneelRing.Attach(parent, moves);   // integration glue: spared priests kneel; spent ones fade
         return fb;
     }
 

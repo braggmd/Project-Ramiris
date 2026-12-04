@@ -28,6 +28,8 @@ public partial class CoreLoopTest
         mv.PriestKneels = id => id is "almoner" or "chandler";       // two were spared
         var fb = FightBeats.Attach(this, mv, () => P);
         fb.Step();
+        var ring = GetChildren().OfType<KneelRing>().LastOrDefault();
+        bool kneel0 = ring != null && ring.Bodies.Count == 2 && ring.Bodies.ContainsKey("almoner") && ring.Bodies.ContainsKey("chandler");
 
         var palm0 = mv.PalmCrafts();
         bool byWhich = palm0.SequenceEqual(new[] { "binding_crook", "sludge_tide", "dimmed_arena", "hostage_ring" });
@@ -53,6 +55,9 @@ public partial class CoreLoopTest
         mv.Tick(0.016f);
         await Frames(3);
         bool waits = mv.Spent.Count == 2 && !ward.Up;   // nobody left kneeling: the normal re-form wait
+        bool faded = ring != null && ring.Faded.SequenceEqual(new[] { "chandler", "almoner" }) && ring.Bodies.Count == 0;
+        Check(kneel0 && faded, "cashand The spared priests kneel in a ring by the door, and each one he spends fades to ash and is gone (integration glue)",
+            $"ring={ring != null} kneel0={kneel0} faded={string.Join(",", ring?.Faded ?? new())} left={ring?.Bodies.Count}", "cashand");
         bool priestsBeat = fb.Beats.Played.Contains("gf_cas_door_priests") && !fb.Beats.Played.Contains("gf_cas_door_alone");
         Check(spent1 && spent2 && waits && priestsBeat, "cashand At each ward break he spends a kneeling spared priest by name: the ward re-forms at once and that priest's craft leaves the fight",
             $"spent={string.Join(",", mv.Spent)} up={ward.Up} reforms={ward.Reforms} bark={mv.LastBark} priestsBeat={priestsBeat}", "cashand");
@@ -70,7 +75,7 @@ public partial class CoreLoopTest
         Check(anchorBeat && dazzleBeat && mv.Dazzles == 1, "cashand The door's anchor beat waits for an anchored seal pull, and the dazzle beat for a Dawn cut through the mantle",
             $"anchor={anchorBeat} dazzle={dazzleBeat} stage={mv.Stage} dazzles={mv.Dazzles}", "cashand");
 
-        body.QueueFree(); fb.QueueFree();
+        body.QueueFree(); fb.QueueFree(); ring?.QueueFree();
         await Frames(2);
     }
 }
