@@ -83,8 +83,8 @@ public static class FoeMoves
         },
         ["wl_bear"] = new FoeMove[]
         {
-            new("swipe",     "Swipe",      0f,    0f,    0f,    0.0f, 1.0f, 1.2f, Peril.None,   0.2f, 1, 0f,   3f, 0f),
-            new("rear_slam", "Rear slam",  1.00f, 0.25f, 1.20f, 0.4f, 1.8f, 2.0f, Peril.Thrust, 0.4f, 0, 0f,   1.5f, 5f),
+            new("swipe",     "Swipe",      0f,    0f,    0f,    0.0f, 1.0f, 1.2f, Peril.None,   0.2f, 0, 0f,   3f, 0f),   // roster pass: no chained second swipe (two in a second took half your health)
+            new("rear_slam", "Rear slam",  1.00f, 0.25f, 1.20f, 0.4f, 1.6f, 2.0f, Peril.Thrust, 0.4f, 0, 0f,   1.5f, 5f),
             new("maul",      "Maul",       0.85f, 0.25f, 1.10f, 0.6f, 1.4f, -1.0f, Peril.Grab, 1.2f, 0, 0f,   1.2f, 7f),
             new("bluff",     "Bluff charge", 0.60f, 0.30f, 0.90f, 2.4f, 1.2f, 1.8f, Peril.None, 3.4f, 0, 3f, 1.5f, 6f),
         },
@@ -162,7 +162,7 @@ public partial class EnemyAI
     {
         if (_chaining) { _chaining = false; ChainsStarted++; return Constants.FoeChainWindup; }
         CurMove = PickMove();
-        if (CurMove == null) return fallback;
+        if (CurMove == null) return Mathf.Max(Constants.FoeTellMin, fallback);   // roster pass 12/04: no tell shorter than a reaction
         _chainLeft = CurMove.Chain;
         _moveCd[CurMove.Id] = CurMove.Cooldown;
         MovesUsed[CurMove.Id] = MovesUsed.TryGetValue(CurMove.Id, out var n) ? n + 1 : 1;
@@ -172,12 +172,13 @@ public partial class EnemyAI
             Remiris.Audio.AudioHooks.Play("perilous_horn", GlobalPosition);   // audio thread: the perilous tell has its own horn
             Remiris.Core.CombatAssists.PerilousStarted(this);   // v9 round 5: slow-on-perilous and rumble assists
         }
-        return CurMove.Windup > 0f ? CurMove.Windup : fallback;
+        return Mathf.Max(CurMove.Peril != Peril.None ? Constants.FoePerilTellMin : Constants.FoeTellMin, CurMove.Windup > 0f ? CurMove.Windup : fallback);
     }
 
     float StrikeTimeNow => CurMove is { Strike: > 0f } m ? m.Strike : Def.StrikeTime;
     float RecoverTimeNow => (CurMove is { Recover: > 0f } m ? m.Recover : Def.RecoverTime) * (MoveRecoverScale?.Invoke(CurMove) ?? 1f);
-    float WindupTimeNow => (CurMove is { Windup: > 0f } m ? m.Windup : Def.WindupTime) * Remiris.Core.CombatAssists.LeadMult * (Raging ? Remiris.Shared.Constants.WardenRageWindupMult : 1f);
+    float WindupTimeNow => Mathf.Max(CurMove is { Peril: not Peril.None } ? Remiris.Shared.Constants.FoePerilTellMin : Remiris.Shared.Constants.FoeTellMin,   // roster pass 12/04: no tell shorter than a reaction
+        CurMove is { Windup: > 0f } m ? m.Windup : Def.WindupTime) * Remiris.Core.CombatAssists.LeadMult * (Raging ? Remiris.Shared.Constants.WardenRageWindupMult : 1f);
     float ReachNow => Def.AttackReach + (CurMove?.ReachAdd ?? 0f) + (CurMove?.Lunge ?? 0f) * 0.6f;
 
     /// <summary>On entering Strike: a lunging move drives the body forward through the strike.</summary>

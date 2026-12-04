@@ -1417,7 +1417,7 @@ public static class Constants
     public const float BruteWalkSpeed = 3.2f;        // PROTOTYPE
     public const float BruteSmashRange = 2.8f;       // PROTOTYPE
     public const float BruteSmashWindup = 0.85f, BruteSmashRecover = 0.9f, BruteSmashCooldown = 1.2f;   // PROTOTYPE
-    public const float BruteSmashDamage = 30f, BruteSmashKnock = 9f;   // PROTOTYPE
+    public const float BruteSmashDamage = 26f, BruteSmashKnock = 9f;   // PROTOTYPE
     public const float BruteChargeRamGap = 0.25f;     // PROTOTYPE s: how often the charge rams the structures in its line
     public const float BruteChargeRamForce = 90f;     // PROTOTYPE: the charge's ram force (ElementWorld.Ram)
     public const float BruteChargeMin = 5f, BruteChargeMax = 16f;     // PROTOTYPE: m it charges from
@@ -1425,7 +1425,7 @@ public static class Constants
     public const float BruteChargeCooldown = 5f;     // PROTOTYPE
     public const float BruteChargeOpen = 0.6f;       // PROTOTYPE: s before the first charge of a fight
     public const float BruteChargeAccel = 45f;       // PROTOTYPE: m/s^2 the charge launches with
-    public const float BruteChargeDamage = 40f, BruteChargeKnock = 14f;   // PROTOTYPE
+    public const float BruteChargeDamage = 34f, BruteChargeKnock = 14f;   // PROTOTYPE
     public const float BruteWindedSeconds = 1.8f;    // PROTOTYPE: back exposed after a charge
     public const float BruteSwingArc = 110f;         // PROTOTYPE: deg half-arc of the glove swing (Oriid: wide brutish swings)
     // ---- Oriid 12/03-04: Wardens as proud leaders (EnemyAIElite.cs)
@@ -1474,4 +1474,7 @@ public static class Constants
     public const float WardShellRim = 0.75f;          // PROTOTYPE alpha added at the shell's edge
     public const float WardShellGlow = 0.35f;         // PROTOTYPE edge brightening
     public const float BossBarkPixel = 0.0012f;       // PROTOTYPE playtest r5: a boss's bark bubble at a fixed screen size (about 30 px at 540p)
+    // roster pass 12/04: tells are never shorter than these (before the Tell lead assist); hits are capped by the roster test
+    public const float FoeTellMin = 0.30f;            // PROTOTYPE s: an ordinary tell
+    public const float FoePerilTellMin = 0.50f;       // PROTOTYPE s: a perilous tell
 }
