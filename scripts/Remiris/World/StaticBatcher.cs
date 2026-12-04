@@ -16,7 +16,7 @@ public static class StaticBatcher
 {
     public sealed class Report
     {
-        public int Shapes, Batches, Skipped, Triangles, ArtMeshes;
+        public int Shapes, Batches, Skipped, Triangles, ArtMeshes, ShadowCells;
         public override string ToString() => $"{Shapes} shapes + {ArtMeshes} art meshes -> {Batches} batches ({Skipped} skipped, {Triangles} triangles)";
     }
 
@@ -24,6 +24,8 @@ public static class StaticBatcher
     public const string BakedGroup = "batched_csg";
     /// <summary>Nodes whose still art pieces (MeshInstance3D children) merge into the batches too.</summary>
     public const string ArtGroup = "batch_art";
+    /// <summary>An art mesh under an ArtGroup host that keeps drawing on its own (the stalls' two-sided awnings).</summary>
+    public const string KeepGroup = "batch_keep";
     public static Report Last { get; private set; }
 
     public static Report Bake(Node3D root, float cell = Constants.BatchCellSize)
@@ -32,6 +34,7 @@ public static class StaticBatcher
         var groups = new Dictionary<(Material mat, GeometryInstance3D.ShadowCastingSetting shadow, Vector2I cell), SurfaceTool>();
         var inv = root.GlobalTransform.AffineInverse();
         var shapes = new List<CsgShape3D>();
+        var shadows = NoShadowMerge ? null : new Dictionary<(Vector2I cell, bool cullOff), SurfaceTool>();
         Collect(root, root, shapes, rep);
         foreach (var csg in shapes)
         {
@@ -43,7 +46,9 @@ public static class StaticBatcher
             for (int s = 0; s < mesh.GetSurfaceCount(); s++)
             {
                 var mat = csg.MaterialOverride ?? mesh.SurfaceGetMaterial(s) ?? Fallback;
-                var key = (mat, csg.CastShadow, key2);
+                var shadow = csg.CastShadow;
+                if (shadow == GeometryInstance3D.ShadowCastingSetting.On && ShadowOnly(shadows, mat, mesh, s, xf, key2)) shadow = GeometryInstance3D.ShadowCastingSetting.Off;
+                var key = (mat, shadow, key2);
                 if (!groups.TryGetValue(key, out var st))
                 {
                     st = new SurfaceTool();
@@ -69,18 +74,20 @@ public static class StaticBatcher
             if (host is not Node3D h3 || !root.IsAncestorOf(h3)) continue;
             foreach (var node in h3.FindChildren("*", "MeshInstance3D", true, false))
             {
-                if (node is not MeshInstance3D mi || mi.Mesh == null || !mi.IsVisibleInTree() || mi.Layers == 0) continue;
+                if (node is not MeshInstance3D mi || mi.Mesh == null || !mi.IsVisibleInTree() || mi.Layers == 0 || mi.IsInGroup(KeepGroup)) continue;
                 var xf = inv * mi.GlobalTransform;
                 var c = mi.GlobalPosition;
                 var key2 = new Vector2I(Mathf.FloorToInt(c.X / cell), Mathf.FloorToInt(c.Z / cell));
                 for (int s = 0; s < mi.Mesh.GetSurfaceCount(); s++)
                 {
                     var mat = mi.MaterialOverride ?? mi.GetActiveMaterial(s) ?? Fallback;
+                    var shadow = mi.CastShadow;
+                    if (shadow == GeometryInstance3D.ShadowCastingSetting.On && ShadowOnly(shadows, mat, mi.Mesh, s, xf, key2)) shadow = GeometryInstance3D.ShadowCastingSetting.Off;
                     long format = mi.Mesh is ArrayMesh fm ? (long)fm.SurfaceGetFormat(s) & 0xFF : 0;
                     int slot = -1;
                     if (!WorldBatcher.NoPalette && mat is ShaderMaterial sm && BodyMerge.ToonPalette.Fits(sm))
                     {   // v10 perf (12/04): the kit's toon colours share one surface per cell (as the world batches do, 0012)
-                        var pk = (mi.CastShadow, key2);
+                        var pk = (shadow, key2);
                         if (!pals.TryGetValue(pk, out var list)) pals[pk] = list = new List<BodyMerge.ToonPalette>();
                         int pi = list.FindIndex(t => t.SlotIndex(sm) >= 0);
                         if (pi < 0) pi = list.FindIndex(t => !t.Full);
@@ -89,7 +96,7 @@ public static class StaticBatcher
                         mat = list[pi].Mat;
                         format |= 1L << 40;   // keeps palette surfaces apart from plain ones (they carry UV2)
                     }
-                    var key = (mat, mi.CastShadow, key2, format);
+                    var key = (mat, shadow, key2, format);
                     if (!art.TryGetValue(key, out var st))
                     {
                         st = new SurfaceTool();
@@ -100,7 +107,9 @@ public static class StaticBatcher
                     else st.AppendFrom(mi.Mesh, s, xf);
                     if (mi.Mesh is ArrayMesh am) rep.Triangles += am.SurfaceGetArrayLen(s) / 3;
                 }
-                mi.Visible = false;
+                // hiding a parent would hide its children before they are read (the stalls' awnings hang under the frame)
+                if (mi.GetChildCount() > 0) { mi.Layers = 0; mi.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off; }
+                else mi.Visible = false;
                 rep.ArtMeshes++;
             }
         }
@@ -126,11 +135,74 @@ public static class StaticBatcher
             holder.AddChild(new MeshInstance3D { Name = $"Art{i++}_{cellKey.X}_{cellKey.Y}", Mesh = st.Commit(), CastShadow = shadow });
             rep.Batches++;
         }
+        if (shadows != null)
+            foreach (var ((cellKey, cullOff), st) in shadows)
+            {
+                st.SetMaterial(cullOff ? ShadowMatTwoSided : ShadowMat);
+                holder.AddChild(new MeshInstance3D { Name = $"Shadow{i++}_{cellKey.X}_{cellKey.Y}", Mesh = st.Commit(), CastShadow = GeometryInstance3D.ShadowCastingSetting.ShadowsOnly });
+                rep.Batches++; rep.ShadowCells++;
+            }
         Last = rep;
         return rep;
     }
 
     static readonly StandardMaterial3D Fallback = new();
+
+    // v10 perf (12/04): the sun's shadow passes drew every batch again, one call per material per cell per cascade
+    // (over half the plaza's calls). A still, opaque surface casts the same shadow whatever its colour, so its shape
+    // goes into one shadows-only mesh per cell instead and its coloured batch stops casting. Same shapes, same shadows.
+    // Cut-out, see-through or vertex-moved materials keep casting their own. --no-shadow-merge to compare.
+    public static bool NoShadowMerge => System.Linq.Enumerable.Contains(OS.GetCmdlineUserArgs(), "--no-shadow-merge");
+    static readonly StandardMaterial3D ShadowMat = new() { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
+    static readonly StandardMaterial3D ShadowMatTwoSided = new() { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, CullMode = BaseMaterial3D.CullModeEnum.Disabled };
+
+    /// <summary>Puts the surface's shape (positions and normals, for the normal bias) into its cell's shadow mesh when its
+    /// material casts a plain opaque shadow; false leaves it casting on its own.</summary>
+    static bool ShadowOnly(Dictionary<(Vector2I, bool), SurfaceTool> shadows, Material mat, Mesh mesh, int surface, Transform3D xf, Vector2I cell)
+    {
+        if (shadows == null || !PlainShadow(mat, out bool cullOff)) return false;
+        var a = mesh.SurfaceGetArrays(surface);
+        if (a[(int)Mesh.ArrayType.Normal].VariantType == Variant.Type.Nil) return false;
+        var v = a[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+        var nrm = a[(int)Mesh.ArrayType.Normal].AsVector3Array();
+        var idx = a[(int)Mesh.ArrayType.Index].VariantType == Variant.Type.Nil ? null : a[(int)Mesh.ArrayType.Index].AsInt32Array();
+        if (!shadows.TryGetValue((cell, cullOff), out var st))
+        {
+            st = new SurfaceTool();
+            st.Begin(Mesh.PrimitiveType.Triangles);
+            shadows[(cell, cullOff)] = st;
+        }
+        var basis = xf.Basis.Inverse().Transposed();
+        int count = idx?.Length ?? v.Length;
+        for (int k = 0; k < count; k++)
+        {
+            int i = idx != null ? idx[k] : k;
+            st.SetNormal((basis * nrm[i]).Normalized());
+            st.AddVertex(xf * v[i]);
+        }
+        return true;
+    }
+
+    static bool PlainShadow(Material mat, out bool cullOff)
+    {
+        cullOff = false;
+        if (mat is BaseMaterial3D b)
+        {
+            if (b.Transparency != BaseMaterial3D.TransparencyEnum.Disabled || b.BillboardMode != BaseMaterial3D.BillboardModeEnum.Disabled
+                || b.Grow || b.CullMode == BaseMaterial3D.CullModeEnum.Front || b.NoDepthTest) return false;
+            cullOff = b.CullMode == BaseMaterial3D.CullModeEnum.Disabled;
+            return true;
+        }
+        if (mat is ShaderMaterial sm && sm.Shader is { } sh)
+        {
+            var code = sh.Code;
+            if (sh.GetMode() != Shader.Mode.Spatial || code.Contains("void vertex(") || code.Contains("ALPHA") || code.Contains("DISCARD")
+                || code.Contains("discard") || code.Contains("cull_front") || code.Contains("depth_draw_never")) return false;
+            cullOff = code.Contains("cull_disabled");
+            return true;
+        }
+        return false;
+    }
 
     static void Collect(Node root, Node n, List<CsgShape3D> into, Report rep)
     {

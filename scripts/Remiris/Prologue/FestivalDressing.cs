@@ -12,11 +12,38 @@ public static class FestivalDressing
     public static readonly List<string> Signs = new();
     static Vector3 P(float r, float deg) { float a = Mathf.DegToRad(deg); return new Vector3(r * Mathf.Cos(a), 0, -r * Mathf.Sin(a)); }
     static float YawToCenter(Vector3 at) => Mathf.Atan2(at.X, at.Z);   // local -Z faces the plaza centre
+    static readonly Dictionary<(string, float), StandardMaterial3D> _mats = new();
     static StandardMaterial3D M(string hex, float emit = 0f)
-    {
+    {   // one material per colour (v10 perf): the merge below needs equal colours to be the same material
+        if (_mats.TryGetValue((hex, emit), out var have)) return have;
         var m = new StandardMaterial3D { AlbedoColor = new Color(hex), Roughness = 0.85f };
         if (emit > 0f) { m.EmissionEnabled = true; m.Emission = new Color(hex); m.EmissionEnergyMultiplier = emit; }
-        return m;
+        return _mats[(hex, emit)] = m;
+    }
+
+    public static bool NoMerge => System.Linq.Enumerable.Contains(OS.GetCmdlineUserArgs(), "--no-dressing-merge");
+
+    /// <summary>v10 perf (12/04): the dressing was ~90 boxes, each its own draw call and shadow call, built after the
+    /// plaza's static batch. Their shapes now merge into one mesh, one surface per colour (about 17). The shop, sign
+    /// and park nodes and every Label3D stay; only the plain box meshes go. Decor only, no collision either way.</summary>
+    static void Merge(Node3D root)
+    {
+        var tools = new Dictionary<Material, SurfaceTool>();
+        var gone = new List<MeshInstance3D>();
+        foreach (var n in root.FindChildren("*", "MeshInstance3D", true, false))
+        {
+            if (n is not MeshInstance3D mi || mi.Mesh == null || mi.MaterialOverride == null) continue;
+            var xf = Transform3D.Identity;
+            for (Node3D at = mi; at != null && at != root; at = at.GetParent() as Node3D) xf = at.Transform * xf;
+            if (!tools.TryGetValue(mi.MaterialOverride, out var st)) { st = new SurfaceTool(); st.Begin(Mesh.PrimitiveType.Triangles); tools[mi.MaterialOverride] = st; }
+            for (int k = 0; k < mi.Mesh.GetSurfaceCount(); k++) st.AppendFrom(mi.Mesh, k, xf);
+            gone.Add(mi);
+        }
+        if (tools.Count == 0) return;
+        var am = new ArrayMesh();
+        foreach (var (mat, st) in tools) { st.Commit(am); am.SurfaceSetMaterial(am.GetSurfaceCount() - 1, mat); }
+        foreach (var mi in gone) { mi.GetParent().RemoveChild(mi); mi.Free(); }
+        root.AddChild(new MeshInstance3D { Name = "MergedDressing", Mesh = am });
     }
     static MeshInstance3D Box(Node3D parent, Vector3 size, Vector3 local, string hex, float emit = 0f, Vector3? rot = null)
     {
@@ -89,6 +116,7 @@ public static class FestivalDressing
             pk.AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius = 1.1f, Height = 1.8f }, MaterialOverride = M("#2F4A2A"), Position = o + Vector3.Up * 2.7f });
         }
         var ps = Sign(pk, "CITY PARK", new Vector3(0, 1.4f, 0), 48); ps.Billboard = BaseMaterial3D.BillboardModeEnum.FixedY;
+        if (!NoMerge) Merge(root);
         return root;
     }
 }

@@ -1343,6 +1343,7 @@ public partial class CoreLoopTest
     {
         // ---- 29. the world's life: people on district schedules, shops, homes, the shelter, nodes, ecology, Cult sites, Keepers
         CityClock.Reset(); StoryFlags.ClearPrefix("home."); StoryFlags.ClearPrefix("labyrinth.");
+        Remiris.Art.LivingBodies.Immediate = true;   // the cap check counts bodies after two life steps (0013 makes them over a few steps in play)
         var lv = Blockout.Build(this, "world", origin, null, spawnFoes: false);
         await Frames(3);
         var k = (RegionKit)lv.Kit;
@@ -1406,6 +1407,7 @@ public partial class CoreLoopTest
         keepers &= !k.Keepers["pyre"].light.Visible && k.Keepers["volt"].light.Visible;
         k.Feet = null;
         lv.QueueFree(); await Frames(2);
+        Remiris.Art.LivingBodies.Immediate = false;
         StoryFlags.ClearPrefix("home."); StoryFlags.ClearPrefix("labyrinth."); CityClock.Reset();
         Check(people && sched && cap && director && shops && shopUse && homes && shut && bought && shelter && nodes && eco && gone && cult && keepers,
             "levels (world life): every district's regulars and the Reach's people walk their job's schedule by part of day (home at night), only the nearest 16 out of doors within 120 m get a body, the director can ask who is near; the bakery, stall, tavern and forge doors open their shops; every home and business sold in a district has a door and every world home sits at its settlement (city homes shut until Act 2, then Use twice rents); the Warrenrow shelter door loads the shelter rooms; gathering nodes sit in ecology.json's regions and come back after their days; the ecology spawner fills the Reach 90-160 m behind the player off the waystones and drops them once far and unseen; a Cult site in each wild region; the Keepers' lights over the six doors go out when they fall (Draw's is at the Rabbit Folk valley's mouth)",

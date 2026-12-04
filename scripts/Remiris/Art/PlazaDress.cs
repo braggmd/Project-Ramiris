@@ -79,13 +79,16 @@ public static class PlazaDress
         return rep;
     }
 
+    /// <summary>v10 perf (12/04): the stalls merge too (their awnings were lost because the batch hid the frame before reading the awning under it); --no-stall-merge leaves them drawing on their own.</summary>
+    public static bool NoStallMerge => System.Linq.Enumerable.Contains(OS.GetCmdlineUserArgs(), "--no-stall-merge");
+
     static Node3D Put(Node3D parent, string id, Vector3 pos, float rotY, Vector3 scale)
     {
         var p = ProxyArt.Make($"pieces/{id}.glb");
         if (p == null) return null;
         ProxyArt.Mark(p);
         p.AddToGroup("no_batch");
-        if (id != "LU_market_stall") p.AddToGroup(Remiris.World.StaticBatcher.ArtGroup);   // the stall's awning does not survive the merge; nine stalls draw on their own
+        if (id != "LU_market_stall" || !NoStallMerge) p.AddToGroup(Remiris.World.StaticBatcher.ArtGroup);
         parent.AddChild(p);
         p.Position = pos;
         p.Rotation = new Vector3(0f, rotY, 0f);
