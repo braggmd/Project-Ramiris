@@ -1,0 +1,37 @@
+{
+  // [DRAFT - Claude] Banter, Rhen Windmane and Kaelin, tier 1 (both trust 30+).
+  "id": "cb_rhen_kaelin_1",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Rhen Windmane",
+      "line": "You stand very still when you listen.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Kaelin",
+      "line": "You never stand still at all.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Rhen Windmane",
+      "line": "The Clans say a still rider is a dead rider.",
+      "next": "n3"
+    },
+    {
+      "id": "n3",
+      "who": "Kaelin",
+      "line": "The Groves say a loud one is."
+    }
+  ],
+  "need": [
+    "party.with.rhen",
+    "party.with.kaelin",
+    "companion.rhen.payoff30",
+    "companion.kaelin.payoff30"
+  ]
+}

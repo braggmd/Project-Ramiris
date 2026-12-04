@@ -1,0 +1,31 @@
+{
+  // [DRAFT - Claude] Banter, Rhen Windmane and Wade, tier 1 (both trust 30+).
+  "id": "cb_rhen_wade_1",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Rhen Windmane",
+      "line": "You'd make a fine rider. You've the build for it.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "Wade looks at Rhen's horse. The horse looks back. Neither blinks.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Rhen Windmane",
+      "line": "...Or not."
+    }
+  ],
+  "need": [
+    "party.with.rhen",
+    "party.with.wade",
+    "companion.rhen.payoff30",
+    "companion.wade.payoff30"
+  ]
+}

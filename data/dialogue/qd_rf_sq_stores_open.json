@@ -1,0 +1,48 @@
+{
+  // [DRAFT - Claude] Hobb at the Warren's storehouse.
+  "id": "qd_rf_sq_stores_open",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "A long queue in the cold. At the front a storekeeper weighs out grain, and the scoops get smaller the further down the queue he looks.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Hobb",
+      "line": "Don't look at me like that. I know what I'm doing. Straighter backs get fuller scoops. Those are the rules.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Hobb",
+      "line": "I didn't make them. I hate them. And there isn't enough to go round whichever way I scoop.",
+      "next": "n3"
+    },
+    {
+      "id": "n3",
+      "who": "Hobb",
+      "line": "Bring meat up the mountain and I'll have something to argue with.",
+      "options": [
+        {
+          "text": "I'll bring meat.",
+          "goto": "a",
+          "set": [
+            "quest.rf_sq_stores.met"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a",
+      "who": "Hobb",
+      "line": "Good. Then we'll see who it goes to."
+    }
+  ],
+  "need": [
+    "labyrinth.rabbit_way"
+  ]
+}

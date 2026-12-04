@@ -1,0 +1,32 @@
+{
+  // [DRAFT - Claude] Banter, Rhen Windmane and Lirael Mossvein, tier 2 (both trust 60+).
+  "id": "cb_rhen_lirael_2",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Rhen Windmane",
+      "line": "When Ash sees the sea, bring her to the Reach after. I'll put her on a horse.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Lirael Mossvein",
+      "line": "She'll fall off.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Rhen Windmane",
+      "line": "Everyone falls off. That's how you learn to get back on."
+    }
+  ],
+  "need": [
+    "party.with.rhen",
+    "party.with.lirael",
+    "companion.rhen.payoff60",
+    "companion.lirael.payoff60",
+    "scene.cb_rhen_lirael_1"
+  ]
+}

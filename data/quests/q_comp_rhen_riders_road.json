@@ -1,0 +1,65 @@
+// [DRAFT - Claude] story thread's personal quest (quests.py); acts widened by tools/gen_companion_talks.py (quests thread 12/04).
+{
+  "id": "q_comp_rhen_riders_road",
+  "draft": true,
+  "kind": "companion",
+  "title": "The Riders' Road",
+  "acts": [
+    "3",
+    "4",
+    "5"
+  ],
+  "giver": "Rhen Windmane",
+  "heard": [],
+  "start": [
+    "companion.rhen.recruited",
+    "scene:pq_rhen_1"
+  ],
+  "talk": [
+    "pq_rhen_1",
+    "pq_rhen_2",
+    "pq_rhen_3",
+    "qd_enc_pq_rhen_in",
+    "qd_enc_pq_rhen_after"
+  ],
+  "steps": [
+    {
+      "id": "knot",
+      "goal": "Follow the rider's knot with Rhen.",
+      "done": [
+        "scene:pq_rhen_1"
+      ]
+    },
+    {
+      "id": "camp",
+      "goal": "Reach the riders' last camp at the Hem.",
+      "done": [
+        "scene:pq_rhen_2"
+      ]
+    },
+    {
+      "id": "fight",
+      "goal": "Drive the pack off the riders' camp.",
+      "done": [
+        "fight:enc_pq_rhen"
+      ]
+    },
+    {
+      "id": "choose",
+      "goal": "Decide it with Rhen.",
+      "done": [
+        "scene:pq_rhen_3"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.comp_rhen_riders_road.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

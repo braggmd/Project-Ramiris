@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Lead-in for enc_rf_sq_left (the burned mill on the Herds' Highway).
+  "id": "qd_enc_rf_sq_left_in",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The mill is a black shell. In the yard, pens of split rail, and hooded figures behind them who don't look up.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Cult overseer",
+      "line": "More hands for the rite. Put that one in with the rest."
+    }
+  ]
+}

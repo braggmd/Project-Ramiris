@@ -1,0 +1,60 @@
+{
+  // [DRAFT - Claude] Tamsin tells how the Warren was made (sets quest.rf_sq_forgets.heard).
+  "id": "qd_rf_sq_forgets_tale",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Tamsin",
+      "line": "We were people. Farmers. Smiths. My grandmother's grandmother baked bread in the city.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Tamsin",
+      "line": "Then the war came, the first one. The King had too few soldiers. He was... the word. Frightened. He was frightened.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Tamsin",
+      "line": "He took the ones who couldn't say no. He made us quick. He made us hear the ground. He didn't ask what it would cost.",
+      "next": "n3"
+    },
+    {
+      "id": "n3",
+      "who": "Tamsin",
+      "line": "Some of us came out nearly the same. Some lost more. Faces. Words. ...The ones who lost less stand at the front now.",
+      "next": "n4"
+    },
+    {
+      "id": "n4",
+      "who": "Tamsin",
+      "line": "That's the shame of it. We learned it from him.",
+      "next": "n5"
+    },
+    {
+      "id": "n5",
+      "who": "Narration",
+      "line": "He stops. His mouth moves round a word that isn't there. After a long time he pats your hand.",
+      "options": [
+        {
+          "text": "Wait with him.",
+          "goto": "a",
+          "set": [
+            "quest.rf_sq_forgets.heard"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a",
+      "who": "Tamsin",
+      "line": "The white is coming. It's all right. Somebody heard."
+    }
+  ],
+  "need": [
+    "quest.rf_sq_forgets.met"
+  ]
+}

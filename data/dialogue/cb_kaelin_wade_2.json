@@ -1,0 +1,26 @@
+{
+  // [DRAFT - Claude] Banter, Kaelin and Wade, tier 2 (both trust 60+).
+  "id": "cb_kaelin_wade_2",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Kaelin",
+      "line": "It's quieter in you today.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "Wade nods once, and walks a little closer to her for the rest of the road."
+    }
+  ],
+  "need": [
+    "party.with.kaelin",
+    "party.with.wade",
+    "companion.kaelin.payoff60",
+    "companion.wade.payoff60",
+    "scene.cb_kaelin_wade_1"
+  ]
+}

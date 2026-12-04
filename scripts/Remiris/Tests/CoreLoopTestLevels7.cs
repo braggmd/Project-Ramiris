@@ -248,6 +248,7 @@ public partial class CoreLoopTest
         SeaFaunaQuestTests();
         RoadEventTests();
         VergeTests();
+        CompanionTalkTests();
         await WorldLifeTests(origin);
         await ValleyTests(origin);
         await FestivalStageTests(origin);
@@ -857,6 +858,54 @@ public partial class CoreLoopTest
         Check(errs.Count == 0 && devalued && posts && bounty && rabbit && lines,
             "the Verge: a city mark buys less the farther from the wall (both ways, and the counter says so), eight trade posts that shut when their village burns or the Warren doesn't know you, Verge bounties that pay partly in goods, five Rabbit Folk side quests (three with a fight), and the story thread's road and sea lines",
             $"errs=[{string.Join("; ", errs)}] devalued={devalued} (near {near}/{offerNear}, far {far}/{offerFar}) posts={posts} bounty={bounty} rabbit={rabbit} ({rf.Count}) lines={lines}", "levels");
+    }
+
+    void CompanionTalkTests()
+    {
+        // ---- 12/04 companion pass: camp talks by bond tier, the personal quest's opener, place scene and close, the romance
+        // spark, the trust-gated pair conversations on the road, and the flags those files read
+        var flags0 = StoryFlags.All.ToList(); string act0 = QuestLog.Act; var play0 = CompanionTalks.Play; var age0 = AgeStage.Current;
+        var errs = CompanionTalks.Validate();
+        CompanionTalks.Install();
+        var played = new List<string>();
+        CompanionTalks.Play = id => { played.Add(id); return true; };
+        StoryFlags.ClearPrefix("companion."); StoryFlags.ClearPrefix(WorldState.ValuePrefix + "companion."); StoryFlags.ClearPrefix(WorldState.ValuePrefix + "party.");
+        StoryFlags.ClearPrefix("romance."); StoryFlags.ClearPrefix("party.with.");
+        foreach (var id in new[] { "ct_rhen_1", "ct_rhen_2", "ct_rhen_3", "pq_rhen_1", "pq_rhen_2", "pq_rhen_3", "rm_rhen_spark", "cb_rhen_kaelin_1" }) StoryFlags.Clear("scene." + id);
+        AgeStage.Set(Age.Teen);
+        StoryFlags.Set("companion.rhen.recruited"); StoryFlags.Set("companion.kaelin.recruited");
+        CompanionRules.Join("rhen", 3);
+        var r1 = CompanionTalks.OnRest(3);
+        bool camp = r1.Contains("ct_rhen_1") && StoryFlags.Has("party.with.rhen");
+        StoryFlags.Set("scene.ct_rhen_1");
+        camp &= CompanionTalks.OnRest(3).Count == 0;   // tier 2 not reached yet
+        CompanionRules.AddTrack("rhen", "lantern", 20); CompanionRules.AddTrack("rhen", "iron", 20);   // 40: Steady
+        camp &= CompanionTalks.OnRest(3).Contains("ct_rhen_2") && StoryFlags.Has("companion.rhen.payoff30");
+        // the personal quest: opener at a rest, the scene at the riders' camp, the close after the fight
+        StoryFlags.Set("scene.ct_rhen_2"); StoryFlags.Set("scene.ct_rhen_3");
+        bool pq = CompanionTalks.OnRest(4).Contains("pq_rhen_1") && QuestLog.All.TryGetValue("q_comp_rhen_riders_road", out var rq) && rq.Acts.Contains("4");
+        StoryFlags.Set("scene.pq_rhen_1");
+        played.Clear();
+        pq &= PlaceWatch.Reached("w_riders_camp") && played.Contains("pq_rhen_2") && QuestCheck.Holds("at:w_riders_camp");
+        StoryFlags.Set("scene.pq_rhen_2");
+        Encounters.Report("enc_pq_rhen", "won");
+        pq &= played.Contains("pq_rhen_3");
+        // romance: only for an adult, after the Test, at Steady
+        StoryFlags.Set("companion.rhen.test");
+        bool romance = !CompanionTalks.OnRest(4).Contains("rm_rhen_spark");
+        AgeStage.Set(Age.Adult);
+        romance &= CompanionTalks.OnRest(4).FirstOrDefault(t => t.StartsWith("rm_")) == "rm_rhen_spark";
+        // a pair conversation on the road: both in the party, both trusting 30+
+        CompanionRules.Join("kaelin", 4);
+        CompanionRules.AddTrack("kaelin", "lantern", 20); CompanionRules.AddTrack("kaelin", "iron", 20);
+        string walk = CompanionTalks.OnWalk();
+        bool pair = walk == "cb_rhen_kaelin_1" && StoryFlags.Has("party.with.kaelin") && StoryFlags.Has("companion.kaelin.payoff30");
+        CompanionRules.Leave("rhen"); CompanionRules.Leave("kaelin");
+        CompanionTalks.Play = play0; CompanionTalks.Pending.Clear(); AgeStage.Set(age0); QuestLog.Act = act0;
+        StoryFlags.Load(flags0);
+        Check(errs.Count == 0 && camp && pq && romance && pair,
+            "companions: camp talks play at a rest by bond tier, the personal quest opens at a rest and plays at its place and after its fight (Act 3 to 5), the romance spark waits for an adult and the Test, and the 20 pair conversations play on the road once both trust you",
+            $"errs=[{string.Join("; ", errs)}] camp={camp} pq={pq} romance={romance} pair={pair} ({walk}) played=[{string.Join(",", played)}]", "levels");
     }
 
     async Task MenusV9Tests()

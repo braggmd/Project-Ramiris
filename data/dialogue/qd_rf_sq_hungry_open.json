@@ -1,0 +1,36 @@
+{
+  // [DRAFT - Claude] The drover on the highway.
+  "id": "qd_rf_sq_hungry_open",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Drover",
+      "line": "Thieves. Hooded, quick as hares. They had my grain wagon off the road before I'd got my boots on.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Drover",
+      "line": "Then the howling started out that way. I'm not going after it. You look like you might.",
+      "options": [
+        {
+          "text": "I'll follow the grain.",
+          "goto": "a",
+          "set": [
+            "quest.rf_sq_hungry.met"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a",
+      "who": "Drover",
+      "line": "Follow the spill. They weren't careful with the sacks."
+    }
+  ],
+  "need": [
+    "labyrinth.rabbit_way"
+  ]
+}

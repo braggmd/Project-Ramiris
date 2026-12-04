@@ -49,6 +49,8 @@ REGION_AT = {
 SITE_REGION = {"w_lab_hoarfrost": "ice_range", "w_ws_ice": "ice_range", "w_lab_draw": "frostshatter_peaks", "w_warren_falls": "frostshatter_peaks",
                "rc_road": "frostshatter_peaks", "w_ring_tower": "old_castle", "rc_shrine": "verdant_crowns",
                "w_dam": "twin_mirrors", "rc_dam": "twin_mirrors", "w_camp_tallow_men": "twin_mirrors"}
+EXTRA_PLACES = [("w_riders_camp", "The riders' last camp", 3000, -2650, "endless_reach"),     # Rhen's personal quest, at the Hem
+                ("w_menders_lab", "The Mender's lab under the digs", 3250, 2250, "frostshatter_peaks")]   # Lirael's, rq_rf_5
 HIDDEN = {"w_corner_nw", "w_corner_se", "w_graveyard", "w_colony_ruin", "w_colony_rockfall"}   # unmarked on purpose
 
 DISTRICTS = [("lumen_ring", "Lumen Ring", 0, 0), ("citadel_spine", "Citadel Spine", 165, 230), ("crown_terraces", "Crown Terraces", 30, 330),
@@ -102,6 +104,9 @@ def main():
             continue
         if s["id"] == "w_city": continue
         places.append({"id": s["id"], "name": clean(s["name"]), "kind": k, "at": [x, z], "region": reg})
+    # 12/04 quests thread (companion pass): quest sites with no block-out yet, so their scenes have a place to play
+    for pid, name, x, z, reg in EXTRA_PLACES:
+        places.append({"id": pid, "name": name, "kind": "site", "at": [x, z], "region": reg})
 
     districts = []
     for did, name, ang, r in DISTRICTS:

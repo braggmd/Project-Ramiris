@@ -1,0 +1,32 @@
+{
+  // [DRAFT - Claude] Banter, Saiya and Kaelin, tier 2 (both trust 60+).
+  "id": "cb_saiya_kaelin_2",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Saiya",
+      "line": "That tune. The three notes. A man used to hum it, where I was kept.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Kaelin",
+      "line": "I'm sorry. I won't mention it again.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Saiya",
+      "line": "No. Mention it. I want to hear it from someone who isn't him."
+    }
+  ],
+  "need": [
+    "party.with.saiya",
+    "party.with.kaelin",
+    "companion.saiya.payoff60",
+    "companion.kaelin.payoff60",
+    "scene.cb_saiya_kaelin_1"
+  ]
+}

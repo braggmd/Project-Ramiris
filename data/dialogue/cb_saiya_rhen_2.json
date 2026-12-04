@@ -1,0 +1,38 @@
+{
+  // [DRAFT - Claude] Banter, Saiya and Rhen Windmane, tier 2 (both trust 60+).
+  "id": "cb_saiya_rhen_2",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Saiya",
+      "line": "Your horse bit me.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Rhen Windmane",
+      "line": "She bites people she likes.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Saiya",
+      "line": "Then she'll be pleased to hear I've stopped charging you for oats.",
+      "next": "n3"
+    },
+    {
+      "id": "n3",
+      "who": "Rhen Windmane",
+      "line": "...She'll be pleased. So am I."
+    }
+  ],
+  "need": [
+    "party.with.saiya",
+    "party.with.rhen",
+    "companion.saiya.payoff60",
+    "companion.rhen.payoff60",
+    "scene.cb_saiya_rhen_1"
+  ]
+}

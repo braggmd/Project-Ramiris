@@ -1,0 +1,32 @@
+{
+  // [DRAFT - Claude] Banter, Kaelin and Lirael Mossvein, tier 2 (both trust 60+).
+  "id": "cb_kaelin_lirael_2",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Lirael Mossvein",
+      "line": "Your mother. You never say her name.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Kaelin",
+      "line": "If I say it, I'll hear her. In the shards. Every time.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Lirael Mossvein",
+      "line": "Then say it once, with me here. I'll hold your hand while you hear her."
+    }
+  ],
+  "need": [
+    "party.with.kaelin",
+    "party.with.lirael",
+    "companion.kaelin.payoff60",
+    "companion.lirael.payoff60",
+    "scene.cb_kaelin_lirael_1"
+  ]
+}

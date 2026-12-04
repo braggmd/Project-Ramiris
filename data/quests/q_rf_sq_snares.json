@@ -14,7 +14,12 @@
   "start": [
     "labyrinth.rabbit_way"
   ],
-  "talk": [],
+  "talk": [
+    "qd_rf_sq_snares_open",
+    "qd_enc_rf_sq_snares_in",
+    "qd_enc_rf_sq_snares_after",
+    "qd_rf_sq_snares_turn"
+  ],
   "steps": [
     {
       "id": "met",

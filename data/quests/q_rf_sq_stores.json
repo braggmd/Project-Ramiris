@@ -14,11 +14,14 @@
   "start": [
     "labyrinth.rabbit_way"
   ],
-  "talk": [],
+  "talk": [
+    "qd_rf_sq_stores_open",
+    "qd_rf_sq_stores_turn"
+  ],
   "steps": [
     {
       "id": "met",
-      "goal": "Brannoch, the Warren's storekeeper, shares the winter food out by how human you look. He hates it. The stores are short anyway.",
+      "goal": "Hobb, the Warren's storekeeper, shares the winter food out by how human you look. He hates it. The stores are short anyway.",
       "done": [
         "quest.rf_sq_stores.met"
       ]
@@ -32,7 +35,7 @@
     },
     {
       "id": "told",
-      "goal": "Give Brannoch the meat, and see who it goes to.",
+      "goal": "Give Hobb the meat, and see who it goes to.",
       "done": [
         "quest.rf_sq_stores.told"
       ]

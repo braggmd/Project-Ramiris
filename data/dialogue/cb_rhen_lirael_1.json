@@ -1,0 +1,37 @@
+{
+  // [DRAFT - Claude] Banter, Rhen Windmane and Lirael Mossvein, tier 1 (both trust 30+).
+  "id": "cb_rhen_lirael_1",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Lirael Mossvein",
+      "line": "You ride with a cracked rib.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Rhen Windmane",
+      "line": "Every rider rides with a cracked rib.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Lirael Mossvein",
+      "line": "Not in my company. Sit down.",
+      "next": "n3"
+    },
+    {
+      "id": "n3",
+      "who": "Rhen Windmane",
+      "line": "...Yes, healer."
+    }
+  ],
+  "need": [
+    "party.with.rhen",
+    "party.with.lirael",
+    "companion.rhen.payoff30",
+    "companion.lirael.payoff30"
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  // [DRAFT - Claude] Turn-in: what the player tells the drover.
+  "id": "qd_rf_sq_hungry_turn",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Drover",
+      "line": "Well? Did you find my wagon? My grain?",
+      "options": [
+        {
+          "text": "Pack Hunters had it. There's nothing left.",
+          "goto": "lie",
+          "set": [
+            "quest.rf_sq_hungry.told",
+            "rf.hungry.lied"
+          ],
+          "road": "lantern"
+        },
+        {
+          "text": "Warren children took it. They were starving.",
+          "goto": "truth",
+          "set": [
+            "quest.rf_sq_hungry.told",
+            "rf.hungry.truth"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lie",
+      "who": "Drover",
+      "line": "Animals. Well. Can't hang a Pack Hunter. Thanks for looking."
+    },
+    {
+      "id": "truth",
+      "who": "Drover",
+      "line": "Rabbit brats. ...Starving, you said.",
+      "next": "truth1"
+    },
+    {
+      "id": "truth1",
+      "who": "Narration",
+      "line": "He looks up at the mountain a long time.",
+      "next": "truth2"
+    },
+    {
+      "id": "truth2",
+      "who": "Drover",
+      "line": "Next time they can ask."
+    }
+  ],
+  "need": [
+    "quest.rf_sq_hungry.met",
+    "encounter.enc_rf_sq_hungry.won|encounter.enc_rf_sq_hungry.spared"
+  ]
+}

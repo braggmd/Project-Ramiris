@@ -1,0 +1,37 @@
+{
+  // [DRAFT - Claude] Banter, Saiya and Rhen Windmane, tier 1 (both trust 30+).
+  "id": "cb_saiya_rhen_1",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Rhen Windmane",
+      "line": "You sell things to people who need them, at prices they can't pay.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Saiya",
+      "line": "I sell things to people who want them. Need costs extra.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Rhen Windmane",
+      "line": "The Clans would call that theft.",
+      "next": "n3"
+    },
+    {
+      "id": "n3",
+      "who": "Saiya",
+      "line": "The Clans would call it Tuesday. I've traded with them."
+    }
+  ],
+  "need": [
+    "party.with.saiya",
+    "party.with.rhen",
+    "companion.saiya.payoff30",
+    "companion.rhen.payoff30"
+  ]
+}

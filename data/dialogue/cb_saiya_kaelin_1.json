@@ -1,0 +1,37 @@
+{
+  // [DRAFT - Claude] Banter, Saiya and Kaelin, tier 1 (both trust 30+).
+  "id": "cb_saiya_kaelin_1",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Kaelin",
+      "line": "You hum when you count money.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Saiya",
+      "line": "I do not.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Kaelin",
+      "line": "A little tune. Three notes over and over.",
+      "next": "n3"
+    },
+    {
+      "id": "n3",
+      "who": "Narration",
+      "line": "Saiya goes quiet, and doesn't count again for the rest of the walk."
+    }
+  ],
+  "need": [
+    "party.with.saiya",
+    "party.with.kaelin",
+    "companion.saiya.payoff30",
+    "companion.kaelin.payoff30"
+  ]
+}

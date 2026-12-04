@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Fight line for q_comp_rhen_riders_road (enc_pq_rhen).
+  "id": "qd_enc_pq_rhen_in",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Pack Hunters nose through the old tent poles, giggling at the bones under the snow.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Rhen Windmane",
+      "line": "Not here. They don't get to sit at this fire. Ride them off!"
+    }
+  ]
+}

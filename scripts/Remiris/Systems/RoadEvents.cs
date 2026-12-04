@@ -56,6 +56,21 @@ public static class RoadEvents
     /// <summary>The combat thread's stage; null = the plain <see cref="BountyStage"/>.</summary>
     public static Func<Node, string, Vector3, Node3D, object> Stage;
     public static event Action<string, string> Ended;   // (event id, "won" | "helped" | "lost" | "lapsed")
+    /// <summary>12/04 art (verge-art 0001): the event's road scene (glue: ProxyProps.RoadScene(parent, id, at, yawDeg)); null = none.</summary>
+    public static Func<Node, string, Vector3, float, Node> Scene;
+    /// <summary>Sets the scene's look word as the event ends (glue: ProxyProps.SetAll(scene, word)).</summary>
+    public static Action<Node, string> Look;
+    public static Node LiveScene { get; private set; }
+    /// <summary>The look word an event's scene takes as it ends, by outcome ("" = leave it).</summary>
+    public static string LookFor(string id, string outcome) => (id, outcome) switch
+    {
+        ("storm_fire" or "dry_grassfire", "helped") => "doused",
+        ("storm_fire" or "dry_grassfire", _) => "burnt",
+        ("caravan_axle", "helped") => "fixed",
+        ("cult_prisoners", "won") => "freed",
+        ("cult_heralds", "won") => "ringing",
+        _ => "",
+    };
 
     /// <summary>The live event ("" = none), where it is, how long a player has helped.</summary>
     public static string Live { get; private set; } = "";
@@ -226,6 +241,7 @@ public static class RoadEvents
         Live = id; LiveAt = at; LiveAct = Math.Clamp(act, 1, 5); Helped = 0f; Asked = false;
         WorldState.Set(Prefix + id + ".day", day);
         WorldState.Add(Prefix + "started");
+        LiveScene = root != null && Scene != null ? Scene(root, id, at, player != null ? Mathf.RadToDeg(player.GlobalRotation.Y) + 90f : 0f) : null;
         player?.Post(e.Line + (!e.Fight && e.Hint.Length > 0 ? "\n" + e.Hint : ""));
         if (!e.Fight) return null;
         var enc = EncounterDef(id, act);
@@ -260,6 +276,8 @@ public static class RoadEvents
         var e = Get(Live);
         string id = Live;
         Live = ""; SinceLast = 0f; Helped = 0f;
+        if (LiveScene != null && GodotObject.IsInstanceValid(LiveScene) && LookFor(id, outcome) is { Length: > 0 } word) Look?.Invoke(LiveScene, word);
+        LiveScene = null;
         if (e == null) return;
         p ??= Player();
         if (outcome is "won" or "helped")

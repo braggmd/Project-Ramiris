@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Lead-in for enc_rf_sq_snares (the snare-men's camp in the storm gap).
+  "id": "qd_enc_rf_sq_snares_in",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Cages stacked under a tarp. Price tags on string. The boy is in the bottom cage with his ears tied flat.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Snare-man",
+      "line": "Look at that. Another one walked in on its own. Grab it."
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  // [DRAFT - Claude] Tamsin's granddaughter, Wren.
+  "id": "qd_rf_sq_forgets_open",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Wren",
+      "line": "Grandfather's losing words. He lost 'mother' last winter. 'Snow' the winter before. He calls it the white now.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Wren",
+      "line": "He remembers how the Warren was made. He's the last who heard it from someone who was there.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Wren",
+      "line": "Nobody here wants to hear it. Will you? Before it goes?",
+      "options": [
+        {
+          "text": "I'll sit with him.",
+          "goto": "a",
+          "set": [
+            "quest.rf_sq_forgets.met"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a",
+      "who": "Wren",
+      "line": "Be patient. When he stops, wait. Sometimes it comes back."
+    }
+  ],
+  "need": [
+    "labyrinth.rabbit_way"
+  ]
+}

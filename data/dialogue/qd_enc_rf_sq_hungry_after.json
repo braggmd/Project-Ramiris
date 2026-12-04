@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] After enc_rf_sq_hungry.
+  "id": "qd_enc_rf_sq_hungry_after",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Young Warrenkin",
+      "line": "They're gone? ...You're not going to drag us back, are you? We were hungry. Everybody's hungry."
+    }
+  ],
+  "need": [
+    "encounter.enc_rf_sq_hungry.won|encounter.enc_rf_sq_hungry.spared"
+  ]
+}

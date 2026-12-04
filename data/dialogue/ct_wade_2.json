@@ -1,0 +1,33 @@
+{
+  // [DRAFT - Claude] quests thread 12/04 (companion pass): Camp talk 2 with Wade, a gesture card. The story thread owns the wording.
+  "id": "ct_wade_2",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "He's oiling the whole length of the sword, slowly. The edge has old nicks he doesn't grind out.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "He catches you looking and turns the blade so you can see one notch. Then he points at the scar on his own forearm that matches it.",
+      "options": [
+        {
+          "text": "(Sit with him.)",
+          "goto": "end",
+          "set": [
+            "ct.wade.2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "who": "Narration",
+      "line": "The fire settles."
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Fight line for q_comp_saiya_hummer (enc_pq_saiya).
+  "id": "qd_enc_pq_saiya_after",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Saiya",
+      "line": "He's alive. He's shaking. ...Good. Let him shake. I want him awake for this."
+    }
+  ],
+  "need": [
+    "encounter.enc_pq_saiya.won|encounter.enc_pq_saiya.spared"
+  ]
+}

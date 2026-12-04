@@ -24,6 +24,8 @@ import json, os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HEAD = "// [DRAFT - Claude] Rabbit Folk side quests (quests thread 12/04). Built by tools/gen_rabbit_quests.py; edit there.\n"
 GATE = "labyrinth.rabbit_way"
+# 12/04 story thread talk (vault a2afad3, quest_talk/index_batch6_rabbit.json); files ship in data/dialogue/.
+TALK = {"q_rf_sq_stores": ["qd_rf_sq_stores_open", "qd_rf_sq_stores_turn"], "q_rf_sq_snares": ["qd_rf_sq_snares_open", "qd_enc_rf_sq_snares_in", "qd_enc_rf_sq_snares_after", "qd_rf_sq_snares_turn"], "q_rf_sq_forgets": ["qd_rf_sq_forgets_open", "qd_rf_sq_forgets_tale", "qd_rf_sq_forgets_turn"], "q_rf_sq_left": ["qd_rf_sq_left_open", "qd_enc_rf_sq_left_in", "qd_enc_rf_sq_left_after", "qd_rf_sq_left_gate"], "q_rf_sq_hungry": ["qd_rf_sq_hungry_open", "qd_enc_rf_sq_hungry_in", "qd_enc_rf_sq_hungry_after", "qd_rf_sq_hungry_turn"]}
 
 
 def F(kind, n=1, boss=False, note=None):
@@ -33,9 +35,9 @@ def F(kind, n=1, boss=False, note=None):
 QUESTS = [
     {
         "id": "q_rf_sq_stores", "title": "Winter Stores", "acts": ["3", "4", "5"],
-        "met": "Brannoch, the Warren's storekeeper, shares the winter food out by how human you look. He hates it. The stores are short anyway.",
+        "met": "Hobb, the Warren's storekeeper, shares the winter food out by how human you look. He hates it. The stores are short anyway.",
         "steps": [("s1", "Bring meat up to the Warren. Whatever you can carry.", ["has:meat"])],
-        "told": "Give Brannoch the meat, and see who it goes to.",
+        "told": "Give Hobb the meat, and see who it goes to.",
         "reward": {"xp": "S", "marks": "S"},
     },
     {
@@ -96,7 +98,7 @@ def main():
         steps += [{"id": i, "goal": g, "done": done} for i, g, done in q["steps"]]
         steps += [{"id": "told", "goal": q["told"], "done": [f"quest.{key}.told"]}]
         d = {"id": q["id"], "draft": True, "kind": "district", "title": q["title"], "acts": q["acts"], "where": "frostshatter_peaks",
-             "heard": [], "start": [GATE], "talk": [], "steps": steps, "done_sets": [f"quest.{key}.done"], "reward": q["reward"],
+             "heard": [], "start": [GATE], "talk": TALK.get(q["id"], []), "steps": steps, "done_sets": [f"quest.{key}.done"], "reward": q["reward"],
              "bot": {"main": "do", "evil": "do"}}
         with open(os.path.join(qdir, q["id"] + ".json"), "w", encoding="utf-8") as fh: fh.write(HEAD + json.dumps(d, indent=2) + "\n")
         if "fight" in q:

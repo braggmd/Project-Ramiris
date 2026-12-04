@@ -1,0 +1,32 @@
+{
+  // [DRAFT - Claude] Banter, Rhen Windmane and Kaelin, tier 2 (both trust 60+).
+  "id": "cb_rhen_kaelin_2",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Kaelin",
+      "line": "The storm on the Reach. I heard it from the Groves last night. It sounded like hooves.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Rhen Windmane",
+      "line": "My great-great-grandmother's herd, maybe. Still riding.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Kaelin",
+      "line": "Then they sounded happy."
+    }
+  ],
+  "need": [
+    "party.with.rhen",
+    "party.with.kaelin",
+    "companion.rhen.payoff60",
+    "companion.kaelin.payoff60",
+    "scene.cb_rhen_kaelin_1"
+  ]
+}

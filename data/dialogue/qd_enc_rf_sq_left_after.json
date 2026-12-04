@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] After enc_rf_sq_left.
+  "id": "qd_enc_rf_sq_left_after",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The overseer is down. One by one the hoods come off. Long ears, scarred and folded flat from months of hiding them."
+    }
+  ],
+  "need": [
+    "encounter.enc_rf_sq_left.won|encounter.enc_rf_sq_left.spared"
+  ]
+}

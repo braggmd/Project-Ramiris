@@ -1,0 +1,33 @@
+{
+  // [DRAFT - Claude] quests thread 12/04 (companion pass): Camp talk 3 with Wade, a gesture card. The story thread owns the wording.
+  "id": "ct_wade_3",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "He has a scrap of cloth with a woman's name stitched into the hem. He folds it and unfolds it.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "He holds it out to you for a moment, then takes it back before you can read the name, and puts it inside his coat over his heart.",
+      "options": [
+        {
+          "text": "(Sit with him.)",
+          "goto": "end",
+          "set": [
+            "ct.wade.3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "who": "Narration",
+      "line": "The fire settles."
+    }
+  ]
+}

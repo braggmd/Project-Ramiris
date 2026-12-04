@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Fight line for q_comp_saiya_hummer (enc_pq_saiya).
+  "id": "qd_enc_pq_saiya_in",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Saiya",
+      "line": "Boots on the stair. They know he talked to me. They'll shut him up the way they shut everyone up.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Saiya",
+      "line": "Keep him breathing. I haven't decided what I want from him yet."
+    }
+  ]
+}

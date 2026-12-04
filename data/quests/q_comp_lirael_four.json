@@ -1,0 +1,65 @@
+// [DRAFT - Claude] story thread's personal quest (quests.py); acts widened by tools/gen_companion_talks.py (quests thread 12/04).
+{
+  "id": "q_comp_lirael_four",
+  "draft": true,
+  "kind": "companion",
+  "title": "The Four I Can't Help",
+  "acts": [
+    "3",
+    "4",
+    "5"
+  ],
+  "giver": "Lirael",
+  "heard": [],
+  "start": [
+    "companion.lirael.recruited",
+    "scene:pq_lirael_1"
+  ],
+  "talk": [
+    "pq_lirael_1",
+    "pq_lirael_2",
+    "pq_lirael_3",
+    "qd_enc_pq_lirael_in",
+    "qd_enc_pq_lirael_after"
+  ],
+  "steps": [
+    {
+      "id": "notebook",
+      "goal": "Find the cure in the Mender's notebook.",
+      "done": [
+        "scene:pq_lirael_1"
+      ]
+    },
+    {
+      "id": "cache",
+      "goal": "Take the Mender's cache for Lirael.",
+      "done": [
+        "scene:pq_lirael_2"
+      ]
+    },
+    {
+      "id": "fight",
+      "goal": "Take the Mender's cache from what guards it.",
+      "done": [
+        "fight:enc_pq_lirael"
+      ]
+    },
+    {
+      "id": "choose",
+      "goal": "Decide it with Lirael.",
+      "done": [
+        "scene:pq_lirael_3"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.comp_lirael_four.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

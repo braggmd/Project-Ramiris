@@ -1,0 +1,64 @@
+{
+  // [DRAFT - Claude] Turn-in: the player decides how the meat is shared.
+  "id": "qd_rf_sq_stores_turn",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Hobb",
+      "line": "Meat. Real meat. ...Now the hard part. The rules say it goes to the front of the queue.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "At the back of the queue a woman with a hare's face and a child's hand in hers looks at the floor.",
+      "options": [
+        {
+          "text": "Start at the back of the queue.",
+          "goto": "back",
+          "set": [
+            "quest.rf_sq_stores.told",
+            "rf.stores.back_first"
+          ],
+          "road": "lantern"
+        },
+        {
+          "text": "Your Warren, your rules. Share it your way.",
+          "goto": "front",
+          "set": [
+            "quest.rf_sq_stores.told",
+            "rf.stores.rules_kept"
+          ],
+          "road": "iron"
+        }
+      ]
+    },
+    {
+      "id": "back",
+      "who": "Hobb",
+      "line": "The back. Huh. They'll talk about it for a month.",
+      "next": "back1"
+    },
+    {
+      "id": "back1",
+      "who": "Narration",
+      "line": "The woman at the back holds out her bowl. Her hands are shaking."
+    },
+    {
+      "id": "front",
+      "who": "Hobb",
+      "line": "Rules it is. At least there's more to go round now.",
+      "next": "front1"
+    },
+    {
+      "id": "front1",
+      "who": "Narration",
+      "line": "The queue shuffles forward. The back of it doesn't move much."
+    }
+  ],
+  "need": [
+    "quest.rf_sq_stores.met"
+  ]
+}

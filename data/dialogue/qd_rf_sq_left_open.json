@@ -1,0 +1,42 @@
+{
+  // [DRAFT - Claude] A Warren gatekeeper, about the ones who went down.
+  "id": "qd_rf_sq_left_open",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Warren gatekeeper",
+      "line": "Some of ours went down to the villages. Hoods up, ears flat, working for human pay.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Warren gatekeeper",
+      "line": "Word came back a Cult crew took them. Penned at the burned mill on the Herds' Highway.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Warren gatekeeper",
+      "line": "The Elders say they chose to leave. That the gate stays shut for them. ...I'm only the gatekeeper.",
+      "options": [
+        {
+          "text": "I'll go to the mill.",
+          "goto": "a",
+          "set": [
+            "quest.rf_sq_left.met"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a",
+      "who": "Warren gatekeeper",
+      "line": "If you bring them back, I'll be here. That's all I can promise."
+    }
+  ],
+  "need": [
+    "labyrinth.rabbit_way"
+  ]
+}

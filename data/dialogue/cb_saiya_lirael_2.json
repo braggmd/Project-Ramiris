@@ -1,0 +1,32 @@
+{
+  // [DRAFT - Claude] Banter, Saiya and Lirael Mossvein, tier 2 (both trust 60+).
+  "id": "cb_saiya_lirael_2",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Saiya",
+      "line": "Your four. The children. I've a crate of salt pork and a crate of honey in the cart.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Lirael Mossvein",
+      "line": "I can't pay for that.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Saiya",
+      "line": "Good. It's not for sale."
+    }
+  ],
+  "need": [
+    "party.with.saiya",
+    "party.with.lirael",
+    "companion.saiya.payoff60",
+    "companion.lirael.payoff60",
+    "scene.cb_saiya_lirael_1"
+  ]
+}

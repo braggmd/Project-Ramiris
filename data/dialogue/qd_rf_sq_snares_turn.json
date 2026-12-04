@@ -1,0 +1,37 @@
+{
+  // [DRAFT - Claude] Turn-in at the falls.
+  "id": "qd_rf_sq_snares_turn",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The boy runs the last stretch across the ice. His mother catches him and doesn't let go.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Warrenkin mother",
+      "line": "You're human. I keep forgetting that. ...I'll try to keep forgetting it.",
+      "options": [
+        {
+          "text": "Keep him off the low snares.",
+          "goto": "a",
+          "set": [
+            "quest.rf_sq_snares.told"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a",
+      "who": "Warrenkin mother",
+      "line": "We'll set our own wire further up. Thank you."
+    }
+  ],
+  "need": [
+    "quest.rf_sq_snares.met",
+    "encounter.enc_rf_sq_snares.won|encounter.enc_rf_sq_snares.spared"
+  ]
+}

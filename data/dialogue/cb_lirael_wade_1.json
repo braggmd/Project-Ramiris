@@ -1,0 +1,37 @@
+{
+  // [DRAFT - Claude] Banter, Lirael Mossvein and Wade, tier 1 (both trust 30+).
+  "id": "cb_lirael_wade_1",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Lirael Mossvein",
+      "line": "Let me see that shoulder.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "Wade turns away.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Lirael Mossvein",
+      "line": "Then I'll see it while you sleep. I'm very patient.",
+      "next": "n3"
+    },
+    {
+      "id": "n3",
+      "who": "Narration",
+      "line": "Wade sighs and sits down."
+    }
+  ],
+  "need": [
+    "party.with.lirael",
+    "party.with.wade",
+    "companion.lirael.payoff30",
+    "companion.wade.payoff30"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] Banter, Kaelin and Wade, tier 1 (both trust 30+).
+  "id": "cb_kaelin_wade_1",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Kaelin",
+      "line": "You're very loud inside. Did you know?",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "Wade looks at her for a long time, then looks away."
+    }
+  ],
+  "need": [
+    "party.with.kaelin",
+    "party.with.wade",
+    "companion.kaelin.payoff30",
+    "companion.wade.payoff30"
+  ]
+}

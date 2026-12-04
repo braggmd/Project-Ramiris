@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Fight line for q_comp_lirael_four (enc_pq_lirael).
+  "id": "qd_enc_pq_lirael_in",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The cache is a cold room of shelves and glass. Something wet and many-legged has nested in the black sludge on the floor.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Lirael Mossvein",
+      "line": "The cure's on the top shelf. Don't let it touch the jars. Don't let it touch you."
+    }
+  ]
+}

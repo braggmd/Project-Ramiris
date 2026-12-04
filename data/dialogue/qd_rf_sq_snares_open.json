@@ -1,0 +1,42 @@
+{
+  // [DRAFT - Claude] The mother at the frozen falls.
+  "id": "qd_rf_sq_snares_open",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Warrenkin mother",
+      "line": "He went to check our snares this morning. These aren't ours. Look at the wire. City wire.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Warrenkin mother",
+      "line": "There are men who sell us down the mountain. Ears for the trophy market. Whole ones for worse.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Warrenkin mother",
+      "line": "I can't go into their camp. They'd just have two of us.",
+      "options": [
+        {
+          "text": "I'll bring him back.",
+          "goto": "a",
+          "set": [
+            "quest.rf_sq_snares.met"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a",
+      "who": "Warrenkin mother",
+      "line": "Follow the wire. It goes down the storm gap."
+    }
+  ],
+  "need": [
+    "labyrinth.rabbit_way"
+  ]
+}

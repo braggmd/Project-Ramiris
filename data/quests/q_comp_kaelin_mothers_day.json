@@ -1,0 +1,56 @@
+// [DRAFT - Claude] story thread's personal quest (quests.py); acts widened by tools/gen_companion_talks.py (quests thread 12/04).
+{
+  "id": "q_comp_kaelin_mothers_day",
+  "draft": true,
+  "kind": "companion",
+  "title": "Her Mother's Last Day",
+  "acts": [
+    "3",
+    "4",
+    "5"
+  ],
+  "giver": "Kaelin",
+  "heard": [],
+  "start": [
+    "companion.kaelin.recruited",
+    "scene:pq_kaelin_1"
+  ],
+  "talk": [
+    "pq_kaelin_1",
+    "pq_kaelin_2",
+    "pq_kaelin_3"
+  ],
+  "steps": [
+    {
+      "id": "shard",
+      "goal": "Read the Shard with Kaelin.",
+      "done": [
+        "scene:pq_kaelin_1"
+      ]
+    },
+    {
+      "id": "matron",
+      "goal": "Find out what the Matron hid.",
+      "done": [
+        "scene:pq_kaelin_2"
+      ]
+    },
+    {
+      "id": "choose",
+      "goal": "Decide it with Kaelin.",
+      "done": [
+        "scene:pq_kaelin_3"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.comp_kaelin_mothers_day.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

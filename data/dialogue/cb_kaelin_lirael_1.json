@@ -1,0 +1,31 @@
+{
+  // [DRAFT - Claude] Banter, Kaelin and Lirael Mossvein, tier 1 (both trust 30+).
+  "id": "cb_kaelin_lirael_1",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Kaelin",
+      "line": "Your forest sounds like a cathedral.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Lirael Mossvein",
+      "line": "It is one. A very old one. It's coughing now.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Kaelin",
+      "line": "I heard that too. I didn't want to say."
+    }
+  ],
+  "need": [
+    "party.with.kaelin",
+    "party.with.lirael",
+    "companion.kaelin.payoff30",
+    "companion.lirael.payoff30"
+  ]
+}

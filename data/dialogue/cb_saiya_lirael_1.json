@@ -1,0 +1,37 @@
+{
+  // [DRAFT - Claude] Banter, Saiya and Lirael Mossvein, tier 1 (both trust 30+).
+  "id": "cb_saiya_lirael_1",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Lirael Mossvein",
+      "line": "Your hands are cut. Let me see.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Saiya",
+      "line": "Knife work. They heal.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Lirael Mossvein",
+      "line": "They heal crooked. Hold still. I won't charge you.",
+      "next": "n3"
+    },
+    {
+      "id": "n3",
+      "who": "Saiya",
+      "line": "That's the most frightening thing anyone's said to me all week."
+    }
+  ],
+  "need": [
+    "party.with.saiya",
+    "party.with.lirael",
+    "companion.saiya.payoff30",
+    "companion.lirael.payoff30"
+  ]
+}

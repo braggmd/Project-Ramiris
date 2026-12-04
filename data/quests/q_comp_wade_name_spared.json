@@ -1,0 +1,55 @@
+// [DRAFT - Claude] story thread's personal quest (quests.py); acts widened by tools/gen_companion_talks.py (quests thread 12/04).
+{
+  "id": "q_comp_wade_name_spared",
+  "draft": true,
+  "kind": "companion",
+  "title": "The Name Spared",
+  "acts": [
+    "4",
+    "5"
+  ],
+  "giver": "Wade",
+  "heard": [],
+  "start": [
+    "companion.wade.oath",
+    "scene:pq_wade_1"
+  ],
+  "talk": [
+    "pq_wade_1",
+    "pq_wade_2",
+    "pq_wade_3"
+  ],
+  "steps": [
+    {
+      "id": "door",
+      "goal": "Walk with Wade to Katrina's door.",
+      "done": [
+        "scene:pq_wade_1"
+      ]
+    },
+    {
+      "id": "speak",
+      "goal": "Stand with him at the door.",
+      "done": [
+        "scene:pq_wade_2"
+      ]
+    },
+    {
+      "id": "choose",
+      "goal": "Decide it with Wade.",
+      "done": [
+        "scene:pq_wade_3"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.comp_wade_name_spared.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

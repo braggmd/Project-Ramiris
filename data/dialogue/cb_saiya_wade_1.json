@@ -1,0 +1,31 @@
+{
+  // [DRAFT - Claude] Banter, Saiya and Wade, tier 1 (both trust 30+).
+  "id": "cb_saiya_wade_1",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Saiya",
+      "line": "You never say anything. Do you know how restful that is?",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "Wade shrugs.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Saiya",
+      "line": "Exactly. Perfect. Do it again."
+    }
+  ],
+  "need": [
+    "party.with.saiya",
+    "party.with.wade",
+    "companion.saiya.payoff30",
+    "companion.wade.payoff30"
+  ]
+}

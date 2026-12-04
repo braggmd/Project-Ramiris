@@ -1,0 +1,32 @@
+{
+  // [DRAFT - Claude] Banter, Lirael Mossvein and Wade, tier 2 (both trust 60+).
+  "id": "cb_lirael_wade_2",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Wade sets a smooth sea-stone in Lirael's hand.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Lirael Mossvein",
+      "line": "For Ash? ...She'll love it. She'll ask where it came from.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Narration",
+      "line": "Wade points down the hill, toward the sea."
+    }
+  ],
+  "need": [
+    "party.with.lirael",
+    "party.with.wade",
+    "companion.lirael.payoff60",
+    "companion.wade.payoff60",
+    "scene.cb_lirael_wade_1"
+  ]
+}

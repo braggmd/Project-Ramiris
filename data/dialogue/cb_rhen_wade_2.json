@@ -1,0 +1,26 @@
+{
+  // [DRAFT - Claude] Banter, Rhen Windmane and Wade, tier 2 (both trust 60+).
+  "id": "cb_rhen_wade_2",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Wade ties a rider's knot in a strip of leather. Badly. He hands it to Rhen.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Rhen Windmane",
+      "line": "Wrong way round. ...I'll wear it anyway."
+    }
+  ],
+  "need": [
+    "party.with.rhen",
+    "party.with.wade",
+    "companion.rhen.payoff60",
+    "companion.wade.payoff60",
+    "scene.cb_rhen_wade_1"
+  ]
+}

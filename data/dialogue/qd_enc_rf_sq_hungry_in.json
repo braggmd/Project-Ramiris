@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Lead-in for enc_rf_sq_hungry (a gully off the highway).
+  "id": "qd_enc_rf_sq_hungry_in",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The grain trail ends in a gully. Young Warrenkin crouch on the stolen sacks, ears up. Above them the Pack Hunters spread out, giggling.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Young Warrenkin",
+      "line": "Don't let them have us! Please! We'll give the grain back!"
+    }
+  ]
+}

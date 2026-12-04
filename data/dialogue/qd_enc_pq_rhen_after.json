@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Fight line for q_comp_rhen_riders_road (enc_pq_rhen).
+  "id": "qd_enc_pq_rhen_after",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Rhen Windmane",
+      "line": "Gone. They were in her camp, nosing at the poles. ...Help me look at the names."
+    }
+  ],
+  "need": [
+    "encounter.enc_pq_rhen.won|encounter.enc_pq_rhen.spared"
+  ]
+}

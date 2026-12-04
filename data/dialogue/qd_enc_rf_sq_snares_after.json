@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] After enc_rf_sq_snares.
+  "id": "qd_enc_rf_sq_snares_after",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The camp is quiet. The boy watches you work the cage open as if he isn't sure which kind of human you are."
+    }
+  ],
+  "need": [
+    "encounter.enc_rf_sq_snares.won|encounter.enc_rf_sq_snares.spared"
+  ]
+}

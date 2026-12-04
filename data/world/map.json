@@ -581,6 +581,26 @@
     2000
    ],
    "region": "frostshatter_peaks"
+  },
+  {
+   "id": "w_riders_camp",
+   "name": "The riders' last camp",
+   "kind": "site",
+   "at": [
+    3000,
+    -2650
+   ],
+   "region": "endless_reach"
+  },
+  {
+   "id": "w_menders_lab",
+   "name": "The Mender's lab under the digs",
+   "kind": "site",
+   "at": [
+    3250,
+    2250
+   ],
+   "region": "frostshatter_peaks"
   }
  ],
  "districts": [

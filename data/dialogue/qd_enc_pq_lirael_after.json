@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Fight line for q_comp_lirael_four (enc_pq_lirael).
+  "id": "qd_enc_pq_lirael_after",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Lirael Mossvein",
+      "line": "The jars are whole. Four children, four jars. Let's go before I start crying in his room."
+    }
+  ],
+  "need": [
+    "encounter.enc_pq_lirael.won|encounter.enc_pq_lirael.spared"
+  ]
+}

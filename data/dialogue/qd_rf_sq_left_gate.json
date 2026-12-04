@@ -1,0 +1,65 @@
+{
+  // [DRAFT - Claude] At the Warren gate with the freed workers: does it open?
+  "id": "qd_rf_sq_left_gate",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The gate is shut. Behind you, the ones from the mill wait with their hoods in their hands.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Warren gatekeeper",
+      "line": "The Elders haven't changed their minds. They want to know why these get back in when they chose to go.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Freed Warrenkin",
+      "line": "We went down so the stores would last. Every mark we earned came back up this mountain.",
+      "options": [
+        {
+          "text": "They paid for the stores. Open the gate.",
+          "goto": "open",
+          "set": [
+            "quest.rf_sq_left.told",
+            "rf.left.let_in"
+          ],
+          "road": "lantern"
+        },
+        {
+          "text": "Then they'll come to the city with me.",
+          "goto": "city",
+          "set": [
+            "quest.rf_sq_left.told",
+            "rf.left.to_city"
+          ],
+          "road": "iron"
+        }
+      ]
+    },
+    {
+      "id": "open",
+      "who": "Narration",
+      "line": "A long silence. Then the bar scrapes back. The gatekeeper doesn't look at the Elders' window as they go in."
+    },
+    {
+      "id": "city",
+      "who": "Freed Warrenkin",
+      "line": "The city. With our hoods down?",
+      "next": "city1"
+    },
+    {
+      "id": "city1",
+      "who": "Narration",
+      "line": "The gatekeeper watches them follow you down the path and says nothing at all."
+    }
+  ],
+  "need": [
+    "quest.rf_sq_left.met",
+    "encounter.enc_rf_sq_left.won|encounter.enc_rf_sq_left.spared"
+  ]
+}

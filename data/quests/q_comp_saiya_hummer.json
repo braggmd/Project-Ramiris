@@ -1,0 +1,65 @@
+// [DRAFT - Claude] story thread's personal quest (quests.py); acts widened by tools/gen_companion_talks.py (quests thread 12/04).
+{
+  "id": "q_comp_saiya_hummer",
+  "draft": true,
+  "kind": "companion",
+  "title": "The Hummer",
+  "acts": [
+    "3",
+    "4",
+    "5"
+  ],
+  "giver": "Saiya",
+  "heard": [],
+  "start": [
+    "companion.saiya.recruited",
+    "scene:pq_saiya_1"
+  ],
+  "talk": [
+    "pq_saiya_1",
+    "pq_saiya_2",
+    "pq_saiya_3",
+    "qd_enc_pq_saiya_in",
+    "qd_enc_pq_saiya_after"
+  ],
+  "steps": [
+    {
+      "id": "find",
+      "goal": "Find the man who hummed, with Saiya.",
+      "done": [
+        "scene:pq_saiya_1"
+      ]
+    },
+    {
+      "id": "look",
+      "goal": "Let Saiya look at him.",
+      "done": [
+        "scene:pq_saiya_2"
+      ]
+    },
+    {
+      "id": "fight",
+      "goal": "Keep the tank-keeper alive.",
+      "done": [
+        "fight:enc_pq_saiya"
+      ]
+    },
+    {
+      "id": "choose",
+      "goal": "Decide it with Saiya.",
+      "done": [
+        "scene:pq_saiya_3"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.comp_saiya_hummer.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

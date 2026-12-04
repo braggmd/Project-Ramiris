@@ -1,0 +1,33 @@
+{
+  // [DRAFT - Claude] quests thread 12/04 (companion pass): Camp talk 1 with Wade, a gesture card. He does not speak. The story thread owns the wording.
+  "id": "ct_wade_1",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Wade sits with his back to the fire, facing the dark. Every so often he turns his head toward a sound you didn't hear.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "When you sit down beside him he shifts over to give you the warm side. Then he goes back to watching.",
+      "options": [
+        {
+          "text": "(Sit with him.)",
+          "goto": "end",
+          "set": [
+            "ct.wade.1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "who": "Narration",
+      "line": "The fire settles."
+    }
+  ]
+}

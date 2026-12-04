@@ -1,0 +1,36 @@
+{
+  // [DRAFT - Claude] Turn-in with Wren.
+  "id": "qd_rf_sq_forgets_turn",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Wren",
+      "line": "He told you? All of it? ...He never gets past the bread when he tells me.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Wren",
+      "line": "Will you remember it? Somebody has to remember it right.",
+      "options": [
+        {
+          "text": "Every word.",
+          "goto": "a",
+          "set": [
+            "quest.rf_sq_forgets.told"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a",
+      "who": "Wren",
+      "line": "Then he can forget. It's safe now."
+    }
+  ],
+  "need": [
+    "quest.rf_sq_forgets.heard"
+  ]
+}
