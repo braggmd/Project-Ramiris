@@ -633,6 +633,13 @@ public partial class CoreLoopTest
         bool pageOk = page.Rows.Any(r => r.Kind == "buy") && page.Rows.Any(r => r.Kind == "sell" && r.Id == "hulk_plate") && page.Act("sell", "hulk_plate") && Purse.Marks == before + 30;
         page.Close(); page.QueueFree();
         bool scale = Remiris.Systems.Items.Get("knights_sword").Price == 600 && Remiris.Systems.Items.Get("solari_sunsabre").Price >= 2000;
+        // NG+ loot: later lives drop more and find a second rare on the counter
+        int rares1 = Merchants.StockNow("warrenrow", 1, 0).Count;
+        WorldState.Set(DifficultyRows.RunKey, 1);
+        int rares2 = Merchants.StockNow("warrenrow", 1, 0).Count;
+        WorldState.Set(DifficultyRows.RunKey, 0);
+        bool ng = rares2 == rares1 + 1 && Loot.ChanceMult(3) > 1.2f && Loot.MarksMult(9) == Loot.MarksMult(5) && NgPlus.Validate().Count == 0;
+        scale = scale && ng;
         Merchants.Here = here0; Loot.Rng = rng0; Growth.Wear(worn0);
         StoryFlags.Load(flags0);
         Check(errs.Count == 0 && keys && rolls && captain && death && lab && luxury && guard && sells && pageOk && scale,

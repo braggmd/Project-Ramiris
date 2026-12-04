@@ -612,5 +612,53 @@
    2636
   ],
   "note": "a fighter who sells every drop at the shop rate; bounties ~14k-28k, trade far more"
- }
+ },
+ "pacing": [
+  {
+   "act": 1,
+   "fightIncomeBanked": 726,
+   "bestShopGuard": 0.07,
+   "labyrinthArmour": {
+    "pyre": 0.09,
+    "hoarfrost": 0.1
+   },
+   "dearestNewShopArmour": 420
+  },
+  {
+   "act": 2,
+   "fightIncomeBanked": 5077,
+   "bestShopGuard": 0.1,
+   "labyrinthArmour": {
+    "volt": 0.12,
+    "aqua": 0.12
+   },
+   "dearestNewShopArmour": 1400
+  },
+  {
+   "act": 3,
+   "fightIncomeBanked": 12994,
+   "bestShopGuard": 0.13,
+   "labyrinthArmour": {
+    "thrum": 0.14,
+    "draw": 0.13
+   },
+   "dearestNewShopArmour": 4800
+  },
+  {
+   "act": 4,
+   "fightIncomeBanked": 23144,
+   "bestShopGuard": 0.15,
+   "labyrinthArmour": {},
+   "dearestNewShopArmour": 9000
+  },
+  {
+   "act": 5,
+   "fightIncomeBanked": 28780,
+   "bestShopGuard": 0.15,
+   "labyrinthArmour": {
+    "dawnlight": 0.18
+   },
+   "dearestNewShopArmour": 0
+  }
+ ]
 }

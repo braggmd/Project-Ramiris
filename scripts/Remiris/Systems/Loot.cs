@@ -96,9 +96,16 @@ public static class Loot
         return Items.Known(id) ? id : item;
     }
 
+    /// <summary>12/04 NG+ loot: each later life drops a little more (chance x1.1 a run, marks x1.08 a run, both to run 5) and
+    /// from run 2 shards come one grade finer. The foes are tougher too (ngplus.json scaling), so it pays for itself.</summary>
+    public static Func<int> RunNow = () => DifficultyRows.Run;
+    public static float ChanceMult(int run) => 1f + 0.1f * Math.Clamp(run, 0, 5);
+    public static float MarksMult(int run) => 1f + 0.08f * Math.Clamp(run, 0, 5);
+
     public static Drop Roll(string key, int act, string region = "", bool boss = false, string captain = "")
     {
         Ensure();
+        int run = RunNow?.Invoke() ?? 0;
         var got = new List<(string, int)>();
         int marks = 0;
         if (Foes.TryGetValue(key, out var t))
@@ -106,19 +113,19 @@ public static class Loot
             int rolls = boss ? BossRolls : 1;
             for (int n = 0; n < rolls; n++)
             {
-                if (t.Marks != null) { int top = t.Marks[Math.Clamp(act - 1, 0, t.Marks.Length - 1)]; marks += Rng.Next(top / 2, top + 1); }
-                foreach (var r in t.Rows) Try(r, act, got);
+                if (t.Marks != null) { int top = t.Marks[Math.Clamp(act - 1, 0, t.Marks.Length - 1)]; marks += (int)MathF.Round(Rng.Next(top / 2, top + 1) * MarksMult(run)); }
+                foreach (var r in t.Rows) Try(r, act, got, run);
             }
         }
-        if (region.Length > 0 && RegionExtras.TryGetValue(region, out var ex)) Try(ex, act, got);
+        if (region.Length > 0 && RegionExtras.TryGetValue(region, out var ex)) Try(ex, act, got, run);
         if (captain.Length > 0 && Captains.TryGetValue(captain, out var cap) && !StoryFlags.Has(GivenPrefix + cap)) { StoryFlags.Set(GivenPrefix + cap); got.Add((cap, 1)); }
         return new Drop(key, marks, got.GroupBy(x => x.Item1).Select(g => (g.Key, g.Sum(x => x.Item2))).ToList());
     }
 
-    static void Try(Row r, int act, List<(string, int)> got)
+    static void Try(Row r, int act, List<(string, int)> got, int run = 0)
     {
-        if (act < r.FromAct || Rng.NextDouble() >= r.Chance) return;
-        got.Add((Graded(r.Item, act), Rng.Next(r.Lo, r.Hi + 1)));
+        if (act < r.FromAct || Rng.NextDouble() >= Math.Min(1f, r.Chance * ChanceMult(run))) return;
+        got.Add((Graded(r.Item, act + (run >= 2 ? 1 : 0)), Rng.Next(r.Lo, r.Hi + 1)));
     }
 
     /// <summary>Put a drop in the pack and the purse.</summary>

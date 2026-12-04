@@ -98,9 +98,17 @@ public static class Merchants
         {
             if (day < 0) day = Day;
             int turn = Math.Max(0, day) / Math.Max(1, RotateDays);
-            string rare = d.Rare[(int)((uint)(turn * 7919 + district.Length * 31) % (uint)d.Rare.Count)];
-            if (!list.Contains(rare)) list.Add(rare);
+            int slots = DifficultyRows.Run >= 1 ? 2 : 1;   // 12/04 NG+ loot: a later life finds two rare things on the counter
+            for (int k = 0; k < slots; k++)
+            {
+                string rare = d.Rare[(int)((uint)(turn * 7919 + district.Length * 31 + k) % (uint)d.Rare.Count)];
+                if (!list.Contains(rare)) list.Add(rare);
+            }
         }
+        // the fresh items of a later life (items.json ngplusRun) that are sold, here at the lamp-and-curio counters
+        if (d.Kind is "curio" or "general" or "relics")
+            foreach (var it in Items.Defs.Values.Where(x => x.NgPlusRun > 0 && x.NgPlusRun <= DifficultyRows.Run && x.Price > 0 && !x.Unsellable))
+                if (!list.Contains(it.Id)) list.Add(it.Id);
         return list.Where(Items.Known).ToList();
     }
 

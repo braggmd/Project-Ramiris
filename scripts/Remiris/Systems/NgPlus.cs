@@ -141,7 +141,24 @@ public static class NgPlus
 
     // ---------------------------------------------------------------- carry
     static readonly string[] CarryValues = { Smith.GradeKey, Growth.QualityKey, Growth.WornKey };
-    sealed class CarryData { public Dictionary<string, string> Values { get; set; } = new(); public List<string> Remembered { get; set; } = new(); }
+    sealed class CarryData
+    {
+        public Dictionary<string, string> Values { get; set; } = new();
+        public List<string> Remembered { get; set; } = new();
+        /// <summary>12/04 loot: the weapons and armour in the pack (they keep their grades) and the one keepsake.</summary>
+        public List<string> Items { get; set; } = new();
+        public string Keepsake { get; set; } = "";
+    }
+    /// <summary>12/04: the one item the player chose to carry (ngplus.json soul.keepsake: "one item of the player's
+    /// choice from last life's pack, any kind"). The rebirth screen sets it; empty = the dearest thing in the pack.</summary>
+    public const string KeepsakeKey = "ngplus.keepsake_pick";
+    public static string KeepsakeNow()
+    {
+        string pick = WorldState.Get(KeepsakeKey);
+        if (pick.Length > 0 && Items.Has(pick)) return pick;
+        return Items.All().Select(x => Items.Get(x.Id)).Where(d => d != null && d.Kind is not ("key" or "weapon" or "armour") && !d.QuestItem)
+            .OrderByDescending(d => d.Price).ThenBy(d => d.Id).FirstOrDefault()?.Id ?? "";
+    }
 
     /// <summary>Rebirth.GearCarry: the smith's grades, the weapon qualities, the worn armour, and the regions this life saw.</summary>
     public static string GatherCarry()
@@ -160,6 +177,9 @@ public static class NgPlus
             foreach (var p in new[] { WorldMap.SeenPrefix, WorldMap.ChartedPrefix })
                 if (f.StartsWith(p) && !c.Remembered.Contains(f[p.Length..])) c.Remembered.Add(f[p.Length..]);
         c.Remembered.Sort();
+        foreach (var (id, n) in Items.All())
+            if (Items.Get(id) is { Kind: "weapon" or "armour" }) c.Items.Add(id);
+        c.Keepsake = KeepsakeNow();
         return JsonSerializer.Serialize(c);
     }
 
@@ -173,6 +193,8 @@ public static class NgPlus
         if (c == null) return;
         foreach (var (k, v) in c.Values) WorldState.Set(k, v);
         foreach (var r in c.Remembered) if (r != "lucendra") StoryFlags.Set(WorldMap.HeardPrefix + r);
+        foreach (var id in c.Items ?? new()) if (Items.Known(id) && !Items.Has(id)) Items.Give(id, 1);
+        if (!string.IsNullOrEmpty(c.Keepsake) && Items.Known(c.Keepsake)) Items.Give(c.Keepsake, 1);
         WorldMap.Reload();
     }
 
@@ -236,9 +258,12 @@ public static class NgPlus
             WorldState.Set(Smith.GradeKey + "knights_sword", 3); WorldState.Set(Growth.QualityKey + "knights_sword", "master"); Growth.Wear("plate_vest");
             WorldState.Set(Smith.FreeKey, 2);
             StoryFlags.Set(WorldMap.SeenPrefix + "endless_reach"); StoryFlags.Set(WorldMap.ChartedPrefix + "ice_range");
+            Items.Give("scale_hauberk", 1); Items.Give("knights_sword", 1); Items.Give("gilt_signet", 1); Items.Give("thrall_sludge", 3);
             string carry = Remiris.Levels.Rebirth.GearCarry();
             StoryFlags.Clear();
             Remiris.Levels.Rebirth.GearRestore(carry);
+            if (Items.Known("scale_hauberk") && (!Items.Has("scale_hauberk") || !Items.Has("knights_sword") || !Items.Has("gilt_signet") || Items.Has("thrall_sludge")))
+                errs.Add("ng+: weapons, armour and the keepsake should carry, and nothing else");
             if (Smith.Grade("knights_sword") != 3 || Growth.Quality("knights_sword") != "master" || Growth.Worn != "plate_vest") errs.Add("ng+: the smith's grades, quality or worn armour did not carry");
             if (Smith.FreeGrades != 0) errs.Add("ng+: owed free grades carried (they belong to this life's trust)");
             if (WorldMap.StateOf("endless_reach") != WorldMap.Known.Rumoured || WorldMap.StateOf("ice_range") != WorldMap.Known.Rumoured) errs.Add("ng+: remembered regions did not come back as outlines");

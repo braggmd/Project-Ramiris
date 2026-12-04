@@ -288,6 +288,24 @@ def main():
              "model": {"oneOfEachLuxuryRelicArmour": sink, "note": "buying one of everything the luxury, relic and armour counters sell is the long sink toward kingly (100,000)"}}
     with open(P("data/economy/merchants.json"), "w", encoding="utf-8") as f:
         json.dump(merch, f, indent=1, ensure_ascii=False); f.write("\n")
+    # pacing: a labyrinth's armour should beat the best armour a shop sells in that act, and the shop's new armour each
+    # act should cost no more than about the fight income banked so far (drops + a keen hunter's bounties)
+    bounty_keen_by_act = [400, 2000, 3500, 5000, 3000]   # tools/gen_bounties.py model, keen, rounded
+    shop_armour = {a: max([i["guard"] for i in ARMOUR if i["act"] <= a and i["price"] < 20000] or [0]) for a in range(1, 6)}
+    pacing, banked = [], 0
+    for a in range(1, 6):
+        banked += by_act[a - 1] + bounty_keen_by_act[a - 1]
+        labs = [(lid, g) for lid, act, _, (_, _, g, _), _ in LABS if act == a]
+        for lid, g in labs:
+            assert g >= shop_armour[a], f"{lid}'s armour ({g}) is worse than the shop's in act {a} ({shop_armour[a]})"
+        new_shop = [i for i in ARMOUR if i["act"] == a and i["price"] < 20000]
+        dear = max([i["price"] for i in new_shop] or [0])
+        assert dear <= banked * 1.25, f"act {a}: shop armour {dear} but only ~{banked} banked"
+        pacing.append({"act": a, "fightIncomeBanked": banked, "bestShopGuard": shop_armour[a], "labyrinthArmour": {lid: g for lid, g in labs}, "dearestNewShopArmour": dear})
+    drops["pacing"] = pacing
+    with open(P("data/economy/drop_tables.json"), "w", encoding="utf-8") as f:
+        json.dump(drops, f, indent=1, ensure_ascii=False); f.write("\n")
+    for row_ in pacing: print("  pacing", row_)
     print(f"{len(NEW_ITEMS)} new items; drops: lifetime ~{lifetime} marks {by_act}; luxury+relic+armour sink {sink}")
 
 
