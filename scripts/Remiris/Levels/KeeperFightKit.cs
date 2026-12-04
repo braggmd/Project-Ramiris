@@ -109,6 +109,9 @@ public partial class PyreFight : Node
         }
         runner.Braziers.RemoveAll(b => !IsInstanceValid(b) || b.IsQueuedForDeletion());
         arena.ShowFlames(false);
+        // v10 art: with the hall's great braziers dressed, the runner's own grey bowls stop drawing (their flame light stays)
+        if (arena.Level?.Kit is PyreKit pk && pk.Looks.Count > 0)
+            foreach (var b in runner.Braziers) foreach (var mi in b.GetChildren().OfType<MeshInstance3D>()) mi.Layers = 0;
         f._was = runner.Braziers.Select(b => b.Lit).ToArray();
         return f;
     }

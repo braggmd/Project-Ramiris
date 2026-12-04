@@ -134,6 +134,7 @@ public partial class PyreKit : Node3D
         // the lamps at the two ends of the oil line start it
         var line = Lamps.Where(l => l.Room == _lineRoom && l.Cage == "").OrderBy(l => l.Node.Position.X).ToList();
         if (line.Count >= 2) { _lineW = line[0].Id; _lineE = line[^1].Id; }
+        Callable.From(DressArt).CallDeferred();   // v10 art: after the Keeper arena is attached
     }
 
     static bool Hot(StatusHost h) => h != null && GodotObject.IsInstanceValid(h) && (h.Has(StatusIds.Heated) || h.Has(StatusIds.Smolder) || h.Has(StatusIds.Burn));
@@ -144,7 +145,7 @@ public partial class PyreKit : Node3D
     public void Light(Lamp l)
     {
         if (l.Lit) return;
-        l.Lit = true; l.Glow.Visible = true;
+        l.Lit = true; l.Glow.Visible = true; LookState(l.Id, "lit");
         Level.SetState(l.Id + ".lit");
         if (!LineBurning && (l.Id == _lineW || l.Id == _lineE))
         {   // fire runs away from the end that was lit
@@ -156,7 +157,7 @@ public partial class PyreKit : Node3D
     public void PutOut(Lamp l)
     {
         if (!l.Lit) return;
-        l.Lit = false; l.Glow.Visible = false;
+        l.Lit = false; l.Glow.Visible = false; LookState(l.Id, "unlit");
         Level.States.Remove(l.Id + ".lit");
         CheckSeals();
     }
@@ -223,7 +224,7 @@ public partial class PyreKit : Node3D
         {
             LineFront += LineDir * _lineSpeed * d;
             foreach (var w in Wicks)
-                if (!w.Lit && (LineDir > 0 ? LineFront >= w.X : LineFront <= w.X)) { w.Lit = true; Level.SetState(w.Id + ".lit"); if (w.Opens.Length > 0) Level.OpenDoor(w.Opens); }
+                if (!w.Lit && (LineDir > 0 ? LineFront >= w.X : LineFront <= w.X)) { w.Lit = true; Level.SetState(w.Id + ".lit"); LookState(w.Opens, "lit"); if (w.Opens.Length > 0) Level.OpenDoor(w.Opens); }
             if (LineFront > Mathf.Max(_lineFrom, _lineTo) + 0.5f || LineFront < Mathf.Min(_lineFrom, _lineTo) - 0.5f) LineBurning = false;
         }
 
@@ -241,12 +242,13 @@ public partial class PyreKit : Node3D
         if (f.Left >= 0f || f.Burnt || f.Cut) return;
         f.Left = f.BurnSeconds;
         if (f.Kind == "fuel_smoke") f.SmokeLeft = f.SmokeSeconds;
+        LookState(f.Id, f.Kind == "fuel_smoke" ? "smouldering" : "burning");
         f.Node.AddChild(new OmniLight3D { Name = "Fire", LightColor = new Color("#FF7A1A"), OmniRange = 6f, LightEnergy = 2f, Position = Vector3.Up });
     }
 
     void Remove(Fuel f)
     {
-        if (f.Kind == "fuel_smoke") { f.Node.GetNodeOrNull("Fire")?.QueueFree(); return; }   // a bale stays, burnt out
+        if (f.Kind == "fuel_smoke") { f.Node.GetNodeOrNull("Fire")?.QueueFree(); LookState(f.Id, "ash"); return; }   // a bale stays, burnt out
         f.Node.Visible = false;
         foreach (var c in f.Node.GetChildren().OfType<CsgShape3D>()) c.UseCollision = false;
     }
@@ -255,6 +257,7 @@ public partial class PyreKit : Node3D
     {
         if (_collapse == null || _collapse.Visible) return;
         _collapse.Visible = true;
+        if (_collapse.GetMeta("id", "").AsString() is { Length: > 0 } cid) LookFallen(cid);
         if (_collapse.GetNodeOrNull<CsgBox3D>("Shape") is { } cs) cs.UseCollision = true;
         Level.SetState("r2_roof_fall");
     }
@@ -264,6 +267,7 @@ public partial class PyreKit : Node3D
         if (SourceTaken) return;
         SourceTaken = true;
         Level.SetState("pyre_source_taken");
+        if (_source?.GetMeta("id", "").AsString() is { Length: > 0 } sid) LookState(sid, "unlit");
         SourceTook?.Invoke();
     }
 
@@ -272,6 +276,7 @@ public partial class PyreKit : Node3D
         if (StoreBlown) return;
         StoreBlown = true;
         StoryFlags.Set("pyre_store_burned");
+        if (_storeHost?.GetParent()?.GetParent() is Node3D sm && sm.GetMeta("id", "").AsString() is { Length: > 0 } stid) LookState(stid, "blown");
         Level.SetState("r6_blast");
         if (_ramp != null) { _ramp.Visible = true; foreach (var c in _ramp.GetChildren().OfType<CsgShape3D>()) c.UseCollision = true; }
         if (_storeHost?.GetParent() is CsgShape3D shape) { shape.UseCollision = false; shape.Visible = false; }

@@ -41,5 +41,31 @@ public partial class CoreLoopTest
         }
         Check(files, "labart the props' pieces, the Lamp Cellars shell and a Keeper dais per power are in the proxy set (when unpacked)", fs, tag);
         Check(states, "labart a dressed prop hides its greybox and shows its state: a sconce unlit, lit and doused (smoking); a crate collapses (when unpacked)", ss, tag);
+        await PyreArtTests(tag);
+    }
+
+    /// <summary>v10 art (12/04): the Lamp Cellars in their concept look. Every puzzle piece wears its kit model over a marker
+    /// whose grey render is off; the rooms get vaults, shelves and caps, the furnace hall its walls, floor and great
+    /// braziers; the puzzle drives the looks; the still parts merge into a few batches.</summary>
+    async Task PyreArtTests(string tag)
+    {
+        if (!ProxyArt.On || !ProxyArt.Has("pieces/PY_vault_brick.glb")) { Check(true, "labart the Lamp Cellars wear the concept look (no proxy set: skipped)", "", tag); return; }
+        var lv = Remiris.Levels.Blockout.Build(this, "pyre", new Vector3(-47000f, 40f, 47000f), null, spawnFoes: false);
+        await Frames(3);
+        var pk = (Remiris.Levels.PyreKit)lv.Kit;
+        bool V(Node3D look, string n) => look.FindChild(n, true, false) is Node3D x && x.IsVisibleInTree();
+        int props = pk.Looks.Count;
+        bool greyOff = pk.Looks.All(kv => !lv.Markers.TryGetValue(kv.Key, out var m) || m.GetChildren().OfType<GeometryInstance3D>().Where(g => !g.Name.ToString().StartsWith("PropLook")).All(g => g.Layers == 0));
+        var niche = pk.Looks["r3_niche_W"]; bool nicheDark = !V(niche, "flame");
+        pk.Light(pk.Lamps.First(l => l.Id == "r3_niche_W")); bool nicheLit = V(niche, "flame");
+        var plinth = pk.Looks["r1_lamp"]; bool plinthLit = V(plinth, "flame"); pk.TakeSource(); bool plinthTaken = !V(plinth, "flame");
+        var store = pk.Looks["r6_store"]; pk.BlowStore(); bool blown = !V(store, "leaf_L") && V(store, "spill");
+        int great = pk.Looks.Values.Count(l => l.Name.ToString().Contains("PY_brazier_great"));
+        bool fire = great == 6 && V(pk.Looks["k_B1"], "flame");
+        bool shell = pk.ShellPieces >= 40 && pk.Batch != null && pk.Batch.Batches > 0 && pk.Batch.Batches < 120;
+        lv.QueueFree(); await Frames(2);
+        Check(props >= 35 && greyOff && nicheDark && nicheLit && plinthLit && plinthTaken && blown && fire && shell,
+            "labart the Lamp Cellars wear the concept look: every puzzle piece in its Pyre model over a hidden marker, vaults, lamp shelves and the furnace hall; lamps light, the source is taken, the store blows, the six great braziers burn, the still parts batch",
+            $"props={props} greyOff={greyOff} niche={nicheDark}/{nicheLit} plinth={plinthLit}/{plinthTaken} blown={blown} great={great} fire={fire} shell={pk.ShellPieces} batches={pk.Batch?.Batches}", tag);
     }
 }
