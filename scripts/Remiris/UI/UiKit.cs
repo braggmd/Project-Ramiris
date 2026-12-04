@@ -166,15 +166,50 @@ public static class UiKit
         return l;
     }
 
-    /// <summary>A Framer menu button (normal / hover / disabled art; focus = hover art).</summary>
+    /// <summary>v9 front-end art (art thread 12/04, DRAFT): menu words float on the scene with no box (Oriid 12/02: floaty,
+    /// part of the world, not a computer interface). The chosen word gets a warm glow behind it and a brass diamond at its
+    /// left. Off = Framer's boxed buttons.</summary>
+    public static bool Floating = true;
+    static StyleBoxTexture _glow;
+    /// <summary>The warm glow behind the chosen menu word: a soft horizontal ellipse, no edges.</summary>
+    public static StyleBoxTexture Glow()
+    {
+        if (_glow != null) return _glow;
+        var g = new Gradient();
+        g.SetColor(0, new Color(1f, 0.72f, 0.36f, 0.34f));
+        g.SetColor(1, new Color(1f, 0.6f, 0.3f, 0f));
+        g.AddPoint(0.45f, new Color(1f, 0.66f, 0.32f, 0.16f));
+        var t = new GradientTexture2D { Gradient = g, Width = 256, Height = 64, Fill = GradientTexture2D.FillEnum.Radial, FillFrom = new Vector2(0.5f, 0.5f), FillTo = new Vector2(1f, 0.5f) };
+        _glow = new StyleBoxTexture { Texture = t };
+        _glow.SetContentMarginAll(8);
+        return _glow;
+    }
+
+    /// <summary>A menu button: floating words (Floating on) or a Framer button (normal / hover / disabled art).</summary>
     public static Button MenuButton(string text, Vector2 size, int font = 26)
     {
         var b = new Button { Text = text, CustomMinimumSize = size, FocusMode = Control.FocusModeEnum.All };
-        b.AddThemeStyleboxOverride("normal", Box("res://textures/ui/ui_button_normal_464x96.png", 16));
-        b.AddThemeStyleboxOverride("hover", Box("res://textures/ui/ui_button_hover_464x96.png", 16));
-        b.AddThemeStyleboxOverride("focus", Box("res://textures/ui/ui_button_hover_464x96.png", 16));
-        b.AddThemeStyleboxOverride("pressed", Box("res://textures/ui/ui_button_hover_464x96.png", 16));
-        b.AddThemeStyleboxOverride("disabled", Box("res://textures/ui/ui_button_disabled_464x96.png", 16));
+        if (Floating)
+        {
+            var none = new StyleBoxEmpty(); none.SetContentMarginAll(8);
+            foreach (var st in new[] { "normal", "disabled" }) b.AddThemeStyleboxOverride(st, none);
+            foreach (var st in new[] { "hover", "focus", "pressed" }) b.AddThemeStyleboxOverride(st, Glow());
+            var mark = Text("◆", Mathf.Max(12, font / 2), Gold, true); mark.Name = "Choice"; mark.Visible = false;
+            mark.MouseFilter = Control.MouseFilterEnum.Ignore;
+            b.AddChild(mark);
+            void Place() { var w = b.GetThemeFont("font")?.GetStringSize(b.Text, HorizontalAlignment.Left, -1, font).X ?? b.Text.Length * font * 0.6f; mark.Position = new Vector2(Mathf.Max(0f, b.Size.X * 0.5f - w * 0.5f - font * 1.1f), b.Size.Y * 0.5f - font * 0.42f); }
+            b.FocusEntered += () => { Place(); mark.Visible = true; };
+            b.FocusExited += () => mark.Visible = false;
+            b.Resized += Place;
+        }
+        else
+        {
+            b.AddThemeStyleboxOverride("normal", Box("res://textures/ui/ui_button_normal_464x96.png", 16));
+            b.AddThemeStyleboxOverride("hover", Box("res://textures/ui/ui_button_hover_464x96.png", 16));
+            b.AddThemeStyleboxOverride("focus", Box("res://textures/ui/ui_button_hover_464x96.png", 16));
+            b.AddThemeStyleboxOverride("pressed", Box("res://textures/ui/ui_button_hover_464x96.png", 16));
+            b.AddThemeStyleboxOverride("disabled", Box("res://textures/ui/ui_button_disabled_464x96.png", 16));
+        }
         if (Display != null) b.AddThemeFontOverride("font", Display);
         b.AddThemeFontSizeOverride("font_size", font);
         b.AddThemeColorOverride("font_color", Ink);
@@ -210,6 +245,13 @@ public static class UiKit
     /// <summary>Full-screen dim / blurred backdrop for in-game menus.</summary>
     public static Control Backdrop(bool art)
     {
+        if (art && Floating)   // v9 front-end art: the scene stays visible, dimmed under a dusk vignette (no painted blur)
+        {
+            var dim = new ColorRect { Color = new Color(0.025f, 0.022f, 0.045f, 0.62f), MouseFilter = Control.MouseFilterEnum.Ignore, Name = "Dim" };
+            dim.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+            dim.AddChild(Haze(false));
+            return dim;
+        }
         if (art && Tex("res://textures/title/menu_bg_blur.png") is { } t)
         {
             var r = new TextureRect { Texture = t, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered, Modulate = new Color(1, 1, 1, 0.92f) };
@@ -219,6 +261,22 @@ public static class UiKit
         var c = new ColorRect { Color = new Color(0.03f, 0.035f, 0.06f, 0.78f) };
         c.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         return c;
+    }
+
+    /// <summary>v9 front-end art (12/04): a feathered dusk haze behind floating menu text, never a box (Oriid 12/02: floaty,
+    /// part of the world). left = darkens the left third for the title's menu column; else a soft vignette all round.</summary>
+    public static Control Haze(bool left)
+    {
+        var g = new Gradient();
+        g.SetColor(0, new Color(0.035f, 0.03f, 0.06f, left ? 0.82f : 0.72f));
+        g.SetColor(1, new Color(0.035f, 0.03f, 0.06f, 0f));
+        if (left) g.AddPoint(0.4f, new Color(0.035f, 0.03f, 0.06f, 0.6f));
+        var tex = new GradientTexture2D { Gradient = g, Width = 256, Height = 256, Fill = left ? GradientTexture2D.FillEnum.Linear : GradientTexture2D.FillEnum.Radial };
+        if (left) { tex.FillFrom = new Vector2(0f, 0.5f); tex.FillTo = new Vector2(0.62f, 0.5f); }
+        else { tex.FillFrom = new Vector2(0.5f, 0.5f); tex.FillTo = new Vector2(1.15f, 1.15f); g.Reverse(); }
+        var r = new TextureRect { Texture = tex, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.Scale, MouseFilter = Control.MouseFilterEnum.Ignore, Name = "Haze" };
+        r.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        return r;
     }
 
     public static Control Center(Control child)

@@ -43,7 +43,7 @@ public partial class PauseMenu : CanvasLayer
         AddChild(_root);
         _root.AddChild(UiKit.Backdrop(true));
         _main = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
-        _main.AddThemeConstantOverride("separation", 12);
+        _main.AddThemeConstantOverride("separation", UiKit.Floating ? 2 : 12);
         _root.AddChild(UiKit.Center(_main));
         _main.AddChild(UiKit.Text("PAUSED", 56, UiKit.Gold, true, HorizontalAlignment.Center));
         Resume = Add("RESUME", () => Close());
@@ -119,7 +119,7 @@ public partial class PauseMenu : CanvasLayer
 
     Button Add(string text, System.Action a)
     {
-        var b = UiKit.MenuButton(text, new Vector2(420, 72), 26);
+        var b = UiKit.MenuButton(text, new Vector2(420, UiKit.Floating ? 50 : 72), 26);   // floating words sit closer: eleven rows fit 900 px (art 12/04)
         b.Pressed += () => { Remiris.Audio.AudioHooks.Play("ui_confirm"); a(); };
         _main.AddChild(b);
         return b;

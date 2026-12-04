@@ -20,6 +20,10 @@ public partial class TitleScreen : Control
     /// <summary>v9 front end: what Continue will load (place, purse, date), beside the button.</summary>
     public Label ContinueLine { get; private set; }
     public Control Menu { get; private set; }
+    /// <summary>v9 front-end art: the live dusk backdrop (null in greybox or with Live off).</summary>
+    public TitleDiorama Diorama { get; private set; }
+    /// <summary>Use the live backdrop when the art set is there (off = Framer's painted picture).</summary>
+    public static bool Live = true;
     public bool Started { get; private set; }
     /// <summary>Tests: don't change scene on New Game / Continue (records the request instead).</summary>
     public static bool DryRun;
@@ -36,6 +40,13 @@ public partial class TitleScreen : Control
         var bg = new TextureRect { Texture = UiKit.Tex("res://textures/title/title_bg.png"), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered, MouseFilter = MouseFilterEnum.Ignore };
         bg.SetAnchorsPreset(LayoutPreset.FullRect);
         AddChild(bg);
+        // v9 front-end art (art thread 12/04, DRAFT): the live dusk Ring behind the menu when the art set is there
+        Diorama = Live ? TitleDiorama.Make() : null;
+        if (Diorama != null)
+        {
+            AddChild(Diorama); bg.Visible = false;
+            AddChild(UiKit.Haze(true));
+        }
         var logo = new TextureRect { Texture = UiKit.Tex("res://textures/title/logo_lockup.png"), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspect, Position = new Vector2(10, 10), Size = new Vector2(680, 350), MouseFilter = MouseFilterEnum.Ignore };
         AddChild(logo);
         var vb = new VBoxContainer { Position = new Vector2(150, 380) }; vb.AddThemeConstantOverride("separation", 10);
@@ -131,6 +142,16 @@ public partial class TitleScreen : Control
         Started = true; LastRequest = "continue:" + s.Slot;
         if (DryRun) return;
         SaveSystem.Load(s.Slot, GetTree());
+    }
+
+    /// <summary>v9 front-end art: while a sub-screen (New Game's picks, the save ledger, settings) is up, the title's own
+    /// words step back so they don't show through it; the live Ring keeps drifting behind.</summary>
+    public bool SubOpen => Difficulty.Visible || Handed.Visible || Slots.Visible || SettingsUi.IsOpen;
+
+    public override void _Process(double delta)
+    {
+        bool show = !SubOpen;
+        if (Menu != null && Menu.Visible != show) { Menu.Visible = show; if (_logo != null) _logo.Visible = show; if (Footer != null) Footer.Visible = show; }
     }
 
     public override void _Input(InputEvent e)

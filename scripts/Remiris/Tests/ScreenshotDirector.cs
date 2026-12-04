@@ -74,6 +74,7 @@ public partial class ScreenshotDirector : Node
         if (System.Array.IndexOf(args, "--art-swap") >= 0) { await ArtSwapShots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--art-city") >= 0) { await ArtCityShots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--region-looks") >= 0) { await RegionLooks(); GetTree().Quit(); return; }
+        if (System.Array.IndexOf(args, "--front-end") >= 0) { await FrontEndShots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--foe-lineup") >= 0) { await FoeLineup(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--rig-sheets") >= 0) { await RigSheets(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--showcase") >= 0) { await ShowcaseA(); GetTree().Quit(); return; }

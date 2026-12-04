@@ -156,6 +156,7 @@ public partial class CoreLoopTest
         if (TagOn("vergeart")) await VergeArtTests();   // v9 art: the Verge, the Rabbit Folk warren and the road-event scenes (art thread 12/04)
         if (TagOn("worksart")) await WorksArtTests();   // v9 art: the city works stages, the 12/04 gold sink (art thread 12/04)
         if (TagOn("lefthand")) await LeftHandTests();   // v9 art: hand-made left-hand player clips (art thread 12/04)
+        if (TagOn("frontart")) await FrontArtTests();   // v9 art: front-end art - floating menus, the live dusk title (art thread 12/04)
         FeatureFlags.OverloadSeal = true; Remiris.Skills.Skills.Reset(); SaveFlags.Reset(); Ground.Reset(); WeatherHooks.Reset();
     }
 
