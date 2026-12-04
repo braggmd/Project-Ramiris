@@ -60,10 +60,10 @@ public static class ProxyArt
     {
         _hook ??= typeof(Remiris.Combat.CombatAnim).GetMethod("Hook", new[] { typeof(Node), typeof(Node3D) });
         if (_hook != null) return _hook.Invoke(null, new object[] { body, look }) as Node;
-        if (foeFallback && body is Remiris.AI.EnemyAI e && Remiris.Combat.CombatAnim.Families.TryGetValue(e.Def.Id, out var fam))
+        if (foeFallback && body is Remiris.AI.EnemyAI e && FoeLook(e.Def.Id, e.Tag) is { } fl)
         {   // older combat build: AttachFoe adds the model itself
             look.GetParent()?.RemoveChild(look);
-            return Remiris.Combat.CombatAnimDriver.AttachFoe(e, look, fam);
+            return Remiris.Combat.CombatAnimDriver.AttachFoe(e, look, fl.family);
         }
         return null;
     }
@@ -217,7 +217,30 @@ public static class ProxyArt
         ["thrall_hulk"] = ("hulk", "cult_hulk"),
         ["skirler"] = ("skirler", "cult_skirler"),
         ["binder"] = ("binder", "cult_binder"),
+        ["thrall_hulk_claw"] = ("hulk_claw", "cult_hulk_claw"),
+        ["thrall_hulk_shield"] = ("hulk_shield", "cult_hulk_shield"),
+        ["beast"] = ("beast_hollowhorn", "beast_hollowhorn"),
     };
+
+    /// <summary>Beast tribes all fight as the "beast" EnemyDef; the tribe (spawn tag "eco:beast_&lt;tribe&gt;") picks the body.</summary>
+    public static readonly string[] BeastTribes = { "beast_hollowhorn", "beast_stiltwing", "beast_rimeback", "beast_brinejaw" };
+
+    /// <summary>The clip family (EN_&lt;family&gt;_*) and anim file for a foe. Beasts read their tribe from the spawn tag; a
+    /// Hulk tagged "claw" or "shield" wears that variant (Oriid 12/03: empty hand, claw, shield) until combat adds its own defs.
+    /// Null when the foe has no proxy.</summary>
+    public static (string family, string file)? FoeLook(string defId, string tag)
+    {
+        tag ??= "";
+        if (defId == "beast")
+        {
+            foreach (var t in BeastTribes) if (tag.Contains(t)) return (t, $"{t}_anims.glb");
+            return ("beast_hollowhorn", "beast_hollowhorn_anims.glb");
+        }
+        if (defId == "thrall_hulk" && tag.Contains("claw")) defId = "thrall_hulk_claw";
+        else if (defId == "thrall_hulk" && tag.Contains("shield")) defId = "thrall_hulk_shield";
+        if (!Foes.TryGetValue(defId, out var f)) return null;
+        return (f.family, $"{f.file}_anims.glb");
+    }
 
     /// <summary>Boss id -> animated model (anim/&lt;file&gt;_anims.glb) and the weapon in its right hand.</summary>
     public static readonly Dictionary<string, (string file, string weapon)> Bosses = new()

@@ -23,8 +23,8 @@ public partial class ProxyFoe : Node3D
     /// on the cultist's clips (same bone tree). Null when the swap is off or the kind has no proxy.</summary>
     public static ProxyFoe Dress(EnemyAI e)
     {
-        if (e == null || !ProxyArt.On || !CombatAnim.Families.TryGetValue(e.Def.Id, out var family)) return null;
-        string file = CombatAnim.FileOf(family);
+        if (e == null || !ProxyArt.On || ProxyArt.FoeLook(e.Def.Id, e.Tag) is not { } look) return null;
+        string file = look.file;
         var model = CombatAnim.LoadModel(file);
         if (model == null) return null;
         if (e.Tag == "yard" && Reskin(model, "cast/yard_knight.glb", "knights_sword")) file = "cast/yard_knight.glb";

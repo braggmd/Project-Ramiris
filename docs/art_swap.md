@@ -75,3 +75,11 @@ vault's `Claude/art/tools/anim/rig_clips.py`.
 - Lucendra and the open world: `-- --art-city`.
 - The scripted showcase, recorded with Godot's movie writer: `--write-movie <file>.avi --fixed-fps 30 ... -- --showcase`,
   and `-- --showcase-elements` for the grass fire and the freezing pond.
+
+## Foe looks (Oriid's notes, 12/03-04)
+
+- `ProxyArt.FoeLook(defId, tag)` picks a foe's body and clip family (`EN_<family>_*`). Beasts all fight as the `beast` EnemyDef. The tribe comes from the spawn tag (`eco:beast_hollowhorn|stiltwing|rimeback|brinejaw`), and an untagged beast defaults to the Hollowhorn.
+- The Hulk comes in three variants, by what its left hand holds: `thrall_hulk` (empty), `thrall_hulk_claw` and `thrall_hulk_shield`. The last two are picked by EnemyDef id once combat adds those ids. Until then, a `thrall_hulk` tagged `claw` or `shield` picks them.
+- `data/anim/clips.json` gains the clip families `hulk_claw`, `hulk_shield` and `beast_*`, with the same timings as their kin (beast windup hit 0.45 s, perilous 0.90 s).
+- `tools/fetch_proxy_art.sh` now copies `beast_*_anims.glb` too.
+- `-- --foe-lineup` writes `user://art_swap/foe_lineup_1.png` (the Cult line) and `foe_lineup_2.png` (the Beast tribes).

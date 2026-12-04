@@ -1564,15 +1564,18 @@
   "thrall": {
    "file": "anim/cult_thrall_anims.glb",
    "rig": "foes/cult_thrall.glb",
-   "tris": 528,
-   "bytes": 93348,
+   "tris": 856,
+   "bytes": 121784,
    "materials": [
     "toon_thrall",
-    "toon_harness",
     "toon_goo",
+    "toon_stitch",
+    "toon_harness",
     "toon_thrall_skin",
     "toon_thrall_dk",
-    "toon_strings"
+    "toon_eye_dull",
+    "toon_strings",
+    "toon_bone_dull"
    ],
    "clips": [
     {
@@ -1709,8 +1712,8 @@
   "hunter": {
    "file": "anim/cult_pack_hunter_anims.glb",
    "rig": "foes/cult_pack_hunter.glb",
-   "tris": 696,
-   "bytes": 108212,
+   "tris": 976,
+   "bytes": 132076,
    "materials": [
     "toon_hunter",
     "toon_hunter_dk",
@@ -1718,6 +1721,8 @@
     "toon_spots",
     "toon_harness",
     "toon_frost_tag",
+    "toon_bone_dull",
+    "toon_stitch",
     "toon_eye_dull",
     "toon_strings"
    ],
@@ -1856,16 +1861,22 @@
   "warden": {
    "file": "anim/cult_warden_anims.glb",
    "rig": "foes/cult_warden.glb",
-   "tris": 792,
-   "bytes": 117632,
+   "tris": 1576,
+   "bytes": 183772,
    "materials": [
     "toon_warden_fur",
-    "toon_plate_dk",
+    "toon_warden_iron_dk",
+    "toon_warden_trim",
+    "toon_warden_cloth",
+    "toon_horn",
     "toon_goo",
-    "toon_plate",
+    "toon_warden_iron",
     "toon_frost_tag",
     "toon_eye_dull",
+    "toon_warden_crest",
+    "toon_warden_eye",
     "toon_strings",
+    "toon_sinew",
     "toon_chain",
     "toon_halberd_wood",
     "toon_steel",
@@ -2006,18 +2017,21 @@
   "hulk": {
    "file": "anim/cult_hulk_anims.glb",
    "rig": "foes/cult_hulk.glb",
-   "tris": 796,
-   "bytes": 115612,
+   "tris": 3012,
+   "bytes": 273200,
    "materials": [
     "toon_hulk",
+    "toon_hulk_glow",
+    "toon_hulk_plate",
+    "toon_horn",
     "toon_hulk_dk",
+    "toon_hulk_plate_lt",
+    "toon_hulk_flesh",
     "toon_frost_tag",
-    "toon_harness",
     "toon_goo",
     "toon_chain",
-    "toon_eye_dull",
-    "toon_horn",
-    "toon_strings"
+    "toon_strings",
+    "toon_harness"
    ],
    "clips": [
     {
@@ -2151,19 +2165,917 @@
     }
    ]
   },
+  "hulk_claw": {
+   "file": "anim/cult_hulk_claw_anims.glb",
+   "rig": "foes/cult_hulk_claw.glb",
+   "tris": 3044,
+   "bytes": 277668,
+   "materials": [
+    "toon_hulk",
+    "toon_hulk_glow",
+    "toon_hulk_plate",
+    "toon_horn",
+    "toon_hulk_dk",
+    "toon_hulk_plate_lt",
+    "toon_hulk_flesh",
+    "toon_frost_tag",
+    "toon_goo",
+    "toon_chain",
+    "toon_strings",
+    "toon_harness"
+   ],
+   "clips": [
+    {
+     "clip": "EN_hulk_claw_idle",
+     "family": "hulk_claw",
+     "model": "cult_hulk_claw",
+     "state": "idle",
+     "seconds": 1.4,
+     "frames": 84,
+     "fps": 60,
+     "events": [],
+     "loop": true,
+     "note": "Breathing loop. Puppets hang forward with the head lolled."
+    },
+    {
+     "clip": "EN_hulk_claw_windup",
+     "family": "hulk_claw",
+     "model": "cult_hulk_claw",
+     "state": "windup",
+     "seconds": 1.988,
+     "frames": 119,
+     "fps": 60,
+     "events": [
+      [
+       "glint_start",
+       0.8
+      ],
+      [
+       "tell_ordinary",
+       0
+      ],
+      [
+       "hit",
+       0.9
+      ],
+      [
+       "recover",
+       0.988
+      ]
+     ],
+     "loop": false,
+     "note": "Idle to the windup pose over 0.77 s, the swing through (0.22 s), recover (1.00 s). Glint on the weapon socket for the last 6 frames of the windup."
+    },
+    {
+     "clip": "EN_hulk_claw_perilous",
+     "family": "hulk_claw",
+     "model": "cult_hulk_claw",
+     "state": "perilous",
+     "seconds": 2.345,
+     "frames": 141,
+     "fps": 60,
+     "events": [
+      [
+       "glint_start",
+       1.157
+      ],
+      [
+       "tell_perilous",
+       0
+      ],
+      [
+       "hit",
+       1.257
+      ],
+      [
+       "recover",
+       1.345
+      ]
+     ],
+     "loop": false,
+     "note": "Idle to the perilous pose over 1.12 s, the swing through (0.22 s), recover (1.00 s). Glint on the weapon socket for the last 6 frames of the windup."
+    },
+    {
+     "clip": "EN_hulk_claw_strike",
+     "family": "hulk_claw",
+     "model": "cult_hulk_claw",
+     "state": "strike",
+     "seconds": 1.22,
+     "frames": 73,
+     "fps": 60,
+     "events": [
+      [
+       "hit",
+       0.132
+      ]
+     ],
+     "loop": false,
+     "note": "From a held windup straight into the swing; use after a delayed windup."
+    },
+    {
+     "clip": "EN_hulk_claw_broken",
+     "family": "hulk_claw",
+     "model": "cult_hulk_claw",
+     "state": "broken",
+     "seconds": 2.2,
+     "frames": 132,
+     "fps": 60,
+     "events": [
+      [
+       "broken_open",
+       0.2
+      ],
+      [
+       "broken_close",
+       2.2
+      ]
+     ],
+     "loop": false,
+     "note": "Broken posture: 2.2 s finisher window, weapon arm low. Puppets drop like cut strings."
+    },
+    {
+     "clip": "EN_hulk_claw_finisher",
+     "family": "hulk_claw",
+     "model": "cult_hulk_claw",
+     "state": "finisher",
+     "seconds": 1.4,
+     "frames": 84,
+     "fps": 60,
+     "events": [
+      [
+       "impact",
+       0.18
+      ],
+      [
+       "collapsed",
+       0.5
+      ]
+     ],
+     "loop": false,
+     "note": "Receiving the player finisher: a jolt on impact, then down to the knees. No gore; the light-line flash is VFX."
+    }
+   ]
+  },
+  "hulk_shield": {
+   "file": "anim/cult_hulk_shield_anims.glb",
+   "rig": "foes/cult_hulk_shield.glb",
+   "tris": 3108,
+   "bytes": 279724,
+   "materials": [
+    "toon_hulk",
+    "toon_hulk_glow",
+    "toon_hulk_plate",
+    "toon_horn",
+    "toon_hulk_dk",
+    "toon_hulk_plate_lt",
+    "toon_hulk_flesh",
+    "toon_frost_tag",
+    "toon_goo",
+    "toon_chain",
+    "toon_strings",
+    "toon_harness"
+   ],
+   "clips": [
+    {
+     "clip": "EN_hulk_shield_idle",
+     "family": "hulk_shield",
+     "model": "cult_hulk_shield",
+     "state": "idle",
+     "seconds": 1.4,
+     "frames": 84,
+     "fps": 60,
+     "events": [],
+     "loop": true,
+     "note": "Breathing loop. Puppets hang forward with the head lolled."
+    },
+    {
+     "clip": "EN_hulk_shield_windup",
+     "family": "hulk_shield",
+     "model": "cult_hulk_shield",
+     "state": "windup",
+     "seconds": 1.988,
+     "frames": 119,
+     "fps": 60,
+     "events": [
+      [
+       "glint_start",
+       0.8
+      ],
+      [
+       "tell_ordinary",
+       0
+      ],
+      [
+       "hit",
+       0.9
+      ],
+      [
+       "recover",
+       0.988
+      ]
+     ],
+     "loop": false,
+     "note": "Idle to the windup pose over 0.77 s, the swing through (0.22 s), recover (1.00 s). Glint on the weapon socket for the last 6 frames of the windup."
+    },
+    {
+     "clip": "EN_hulk_shield_perilous",
+     "family": "hulk_shield",
+     "model": "cult_hulk_shield",
+     "state": "perilous",
+     "seconds": 2.345,
+     "frames": 141,
+     "fps": 60,
+     "events": [
+      [
+       "glint_start",
+       1.157
+      ],
+      [
+       "tell_perilous",
+       0
+      ],
+      [
+       "hit",
+       1.257
+      ],
+      [
+       "recover",
+       1.345
+      ]
+     ],
+     "loop": false,
+     "note": "Idle to the perilous pose over 1.12 s, the swing through (0.22 s), recover (1.00 s). Glint on the weapon socket for the last 6 frames of the windup."
+    },
+    {
+     "clip": "EN_hulk_shield_strike",
+     "family": "hulk_shield",
+     "model": "cult_hulk_shield",
+     "state": "strike",
+     "seconds": 1.22,
+     "frames": 73,
+     "fps": 60,
+     "events": [
+      [
+       "hit",
+       0.132
+      ]
+     ],
+     "loop": false,
+     "note": "From a held windup straight into the swing; use after a delayed windup."
+    },
+    {
+     "clip": "EN_hulk_shield_broken",
+     "family": "hulk_shield",
+     "model": "cult_hulk_shield",
+     "state": "broken",
+     "seconds": 2.2,
+     "frames": 132,
+     "fps": 60,
+     "events": [
+      [
+       "broken_open",
+       0.2
+      ],
+      [
+       "broken_close",
+       2.2
+      ]
+     ],
+     "loop": false,
+     "note": "Broken posture: 2.2 s finisher window, weapon arm low. Puppets drop like cut strings."
+    },
+    {
+     "clip": "EN_hulk_shield_finisher",
+     "family": "hulk_shield",
+     "model": "cult_hulk_shield",
+     "state": "finisher",
+     "seconds": 1.4,
+     "frames": 84,
+     "fps": 60,
+     "events": [
+      [
+       "impact",
+       0.18
+      ],
+      [
+       "collapsed",
+       0.5
+      ]
+     ],
+     "loop": false,
+     "note": "Receiving the player finisher: a jolt on impact, then down to the knees. No gore; the light-line flash is VFX."
+    }
+   ]
+  },
+  "beast_hollowhorn": {
+   "file": "anim/beast_hollowhorn_anims.glb",
+   "rig": "foes/beast_hollowhorn.glb",
+   "tris": 1372,
+   "bytes": 159688,
+   "materials": [
+    "toon_hh_hide",
+    "toon_hh_mane",
+    "toon_stitch",
+    "toon_chain",
+    "toon_goo",
+    "toon_bruise",
+    "toon_bone_dull",
+    "toon_eye_milk",
+    "toon_strings"
+   ],
+   "clips": [
+    {
+     "clip": "EN_beast_hollowhorn_idle",
+     "family": "beast_hollowhorn",
+     "model": "beast_hollowhorn",
+     "state": "idle",
+     "seconds": 1.4,
+     "frames": 84,
+     "fps": 60,
+     "events": [],
+     "loop": true,
+     "note": "Breathing loop. Puppets hang forward with the head lolled."
+    },
+    {
+     "clip": "EN_beast_hollowhorn_windup",
+     "family": "beast_hollowhorn",
+     "model": "beast_hollowhorn",
+     "state": "windup",
+     "seconds": 1.438,
+     "frames": 86,
+     "fps": 60,
+     "events": [
+      [
+       "glint_start",
+       0.35
+      ],
+      [
+       "tell_ordinary",
+       0
+      ],
+      [
+       "hit",
+       0.45
+      ],
+      [
+       "recover",
+       0.538
+      ]
+     ],
+     "loop": false,
+     "note": "Idle to the windup pose over 0.32 s, the swing through (0.22 s), recover (0.90 s). Glint on the weapon socket for the last 6 frames of the windup."
+    },
+    {
+     "clip": "EN_beast_hollowhorn_perilous",
+     "family": "beast_hollowhorn",
+     "model": "beast_hollowhorn",
+     "state": "perilous",
+     "seconds": 1.888,
+     "frames": 113,
+     "fps": 60,
+     "events": [
+      [
+       "glint_start",
+       0.8
+      ],
+      [
+       "tell_perilous",
+       0
+      ],
+      [
+       "hit",
+       0.9
+      ],
+      [
+       "recover",
+       0.988
+      ]
+     ],
+     "loop": false,
+     "note": "Idle to the perilous pose over 0.77 s, the swing through (0.22 s), recover (0.90 s). Glint on the weapon socket for the last 6 frames of the windup."
+    },
+    {
+     "clip": "EN_beast_hollowhorn_strike",
+     "family": "beast_hollowhorn",
+     "model": "beast_hollowhorn",
+     "state": "strike",
+     "seconds": 1.12,
+     "frames": 67,
+     "fps": 60,
+     "events": [
+      [
+       "hit",
+       0.132
+      ]
+     ],
+     "loop": false,
+     "note": "From a held windup straight into the swing; use after a delayed windup."
+    },
+    {
+     "clip": "EN_beast_hollowhorn_broken",
+     "family": "beast_hollowhorn",
+     "model": "beast_hollowhorn",
+     "state": "broken",
+     "seconds": 2.2,
+     "frames": 132,
+     "fps": 60,
+     "events": [
+      [
+       "broken_open",
+       0.2
+      ],
+      [
+       "broken_close",
+       2.2
+      ]
+     ],
+     "loop": false,
+     "note": "Broken posture: 2.2 s finisher window, weapon arm low. Puppets drop like cut strings."
+    },
+    {
+     "clip": "EN_beast_hollowhorn_finisher",
+     "family": "beast_hollowhorn",
+     "model": "beast_hollowhorn",
+     "state": "finisher",
+     "seconds": 1.4,
+     "frames": 84,
+     "fps": 60,
+     "events": [
+      [
+       "impact",
+       0.18
+      ],
+      [
+       "collapsed",
+       0.5
+      ]
+     ],
+     "loop": false,
+     "note": "Receiving the player finisher: a jolt on impact, then down to the knees. No gore; the light-line flash is VFX."
+    }
+   ]
+  },
+  "beast_stiltwing": {
+   "file": "anim/beast_stiltwing_anims.glb",
+   "rig": "foes/beast_stiltwing.glb",
+   "tris": 1076,
+   "bytes": 138768,
+   "materials": [
+    "toon_sw_feather",
+    "toon_stitch",
+    "toon_goo",
+    "toon_sw_dk",
+    "toon_bruise",
+    "toon_chain",
+    "toon_sw_leg",
+    "toon_eye_milk",
+    "toon_strings",
+    "toon_bone_dull"
+   ],
+   "clips": [
+    {
+     "clip": "EN_beast_stiltwing_idle",
+     "family": "beast_stiltwing",
+     "model": "beast_stiltwing",
+     "state": "idle",
+     "seconds": 1.4,
+     "frames": 84,
+     "fps": 60,
+     "events": [],
+     "loop": true,
+     "note": "Breathing loop. Puppets hang forward with the head lolled."
+    },
+    {
+     "clip": "EN_beast_stiltwing_windup",
+     "family": "beast_stiltwing",
+     "model": "beast_stiltwing",
+     "state": "windup",
+     "seconds": 1.21,
+     "frames": 73,
+     "fps": 60,
+     "events": [
+      [
+       "glint_start",
+       0.35
+      ],
+      [
+       "tell_ordinary",
+       0
+      ],
+      [
+       "hit",
+       0.45
+      ],
+      [
+       "recover",
+       0.51
+      ]
+     ],
+     "loop": false,
+     "note": "Idle to the windup pose over 0.36 s, the swing through (0.15 s), recover (0.70 s). Glint on the weapon socket for the last 6 frames of the windup."
+    },
+    {
+     "clip": "EN_beast_stiltwing_perilous",
+     "family": "beast_stiltwing",
+     "model": "beast_stiltwing",
+     "state": "perilous",
+     "seconds": 1.66,
+     "frames": 100,
+     "fps": 60,
+     "events": [
+      [
+       "glint_start",
+       0.8
+      ],
+      [
+       "tell_perilous",
+       0
+      ],
+      [
+       "hit",
+       0.9
+      ],
+      [
+       "recover",
+       0.96
+      ]
+     ],
+     "loop": false,
+     "note": "Idle to the perilous pose over 0.81 s, the swing through (0.15 s), recover (0.70 s). Glint on the weapon socket for the last 6 frames of the windup."
+    },
+    {
+     "clip": "EN_beast_stiltwing_strike",
+     "family": "beast_stiltwing",
+     "model": "beast_stiltwing",
+     "state": "strike",
+     "seconds": 0.85,
+     "frames": 51,
+     "fps": 60,
+     "events": [
+      [
+       "hit",
+       0.09
+      ]
+     ],
+     "loop": false,
+     "note": "From a held windup straight into the swing; use after a delayed windup."
+    },
+    {
+     "clip": "EN_beast_stiltwing_broken",
+     "family": "beast_stiltwing",
+     "model": "beast_stiltwing",
+     "state": "broken",
+     "seconds": 2.2,
+     "frames": 132,
+     "fps": 60,
+     "events": [
+      [
+       "broken_open",
+       0.2
+      ],
+      [
+       "broken_close",
+       2.2
+      ]
+     ],
+     "loop": false,
+     "note": "Broken posture: 2.2 s finisher window, weapon arm low. Puppets drop like cut strings."
+    },
+    {
+     "clip": "EN_beast_stiltwing_finisher",
+     "family": "beast_stiltwing",
+     "model": "beast_stiltwing",
+     "state": "finisher",
+     "seconds": 1.4,
+     "frames": 84,
+     "fps": 60,
+     "events": [
+      [
+       "impact",
+       0.18
+      ],
+      [
+       "collapsed",
+       0.5
+      ]
+     ],
+     "loop": false,
+     "note": "Receiving the player finisher: a jolt on impact, then down to the knees. No gore; the light-line flash is VFX."
+    }
+   ]
+  },
+  "beast_rimeback": {
+   "file": "anim/beast_rimeback_anims.glb",
+   "rig": "foes/beast_rimeback.glb",
+   "tris": 1624,
+   "bytes": 178764,
+   "materials": [
+    "toon_rb_fur",
+    "toon_bone_dull",
+    "toon_chain",
+    "toon_rb_frost",
+    "toon_stitch",
+    "toon_goo",
+    "toon_hulk_dk",
+    "toon_eye_dull",
+    "toon_eye_milk",
+    "toon_strings"
+   ],
+   "clips": [
+    {
+     "clip": "EN_beast_rimeback_idle",
+     "family": "beast_rimeback",
+     "model": "beast_rimeback",
+     "state": "idle",
+     "seconds": 1.4,
+     "frames": 84,
+     "fps": 60,
+     "events": [],
+     "loop": true,
+     "note": "Breathing loop. Puppets hang forward with the head lolled."
+    },
+    {
+     "clip": "EN_beast_rimeback_windup",
+     "family": "beast_rimeback",
+     "model": "beast_rimeback",
+     "state": "windup",
+     "seconds": 1.538,
+     "frames": 92,
+     "fps": 60,
+     "events": [
+      [
+       "glint_start",
+       0.35
+      ],
+      [
+       "tell_ordinary",
+       0
+      ],
+      [
+       "hit",
+       0.45
+      ],
+      [
+       "recover",
+       0.538
+      ]
+     ],
+     "loop": false,
+     "note": "Idle to the windup pose over 0.32 s, the swing through (0.22 s), recover (1.00 s). Glint on the weapon socket for the last 6 frames of the windup."
+    },
+    {
+     "clip": "EN_beast_rimeback_perilous",
+     "family": "beast_rimeback",
+     "model": "beast_rimeback",
+     "state": "perilous",
+     "seconds": 1.988,
+     "frames": 119,
+     "fps": 60,
+     "events": [
+      [
+       "glint_start",
+       0.8
+      ],
+      [
+       "tell_perilous",
+       0
+      ],
+      [
+       "hit",
+       0.9
+      ],
+      [
+       "recover",
+       0.988
+      ]
+     ],
+     "loop": false,
+     "note": "Idle to the perilous pose over 0.77 s, the swing through (0.22 s), recover (1.00 s). Glint on the weapon socket for the last 6 frames of the windup."
+    },
+    {
+     "clip": "EN_beast_rimeback_strike",
+     "family": "beast_rimeback",
+     "model": "beast_rimeback",
+     "state": "strike",
+     "seconds": 1.22,
+     "frames": 73,
+     "fps": 60,
+     "events": [
+      [
+       "hit",
+       0.132
+      ]
+     ],
+     "loop": false,
+     "note": "From a held windup straight into the swing; use after a delayed windup."
+    },
+    {
+     "clip": "EN_beast_rimeback_broken",
+     "family": "beast_rimeback",
+     "model": "beast_rimeback",
+     "state": "broken",
+     "seconds": 2.2,
+     "frames": 132,
+     "fps": 60,
+     "events": [
+      [
+       "broken_open",
+       0.2
+      ],
+      [
+       "broken_close",
+       2.2
+      ]
+     ],
+     "loop": false,
+     "note": "Broken posture: 2.2 s finisher window, weapon arm low. Puppets drop like cut strings."
+    },
+    {
+     "clip": "EN_beast_rimeback_finisher",
+     "family": "beast_rimeback",
+     "model": "beast_rimeback",
+     "state": "finisher",
+     "seconds": 1.4,
+     "frames": 84,
+     "fps": 60,
+     "events": [
+      [
+       "impact",
+       0.18
+      ],
+      [
+       "collapsed",
+       0.5
+      ]
+     ],
+     "loop": false,
+     "note": "Receiving the player finisher: a jolt on impact, then down to the knees. No gore; the light-line flash is VFX."
+    }
+   ]
+  },
+  "beast_brinejaw": {
+   "file": "anim/beast_brinejaw_anims.glb",
+   "rig": "foes/beast_brinejaw.glb",
+   "tris": 1560,
+   "bytes": 165780,
+   "materials": [
+    "toon_bj_skin",
+    "toon_bj_fin",
+    "toon_stitch",
+    "toon_barnacle",
+    "toon_bj_belly",
+    "toon_goo",
+    "toon_bone_dull",
+    "toon_eye_milk",
+    "toon_strings"
+   ],
+   "clips": [
+    {
+     "clip": "EN_beast_brinejaw_idle",
+     "family": "beast_brinejaw",
+     "model": "beast_brinejaw",
+     "state": "idle",
+     "seconds": 1.4,
+     "frames": 84,
+     "fps": 60,
+     "events": [],
+     "loop": true,
+     "note": "Breathing loop. Puppets hang forward with the head lolled."
+    },
+    {
+     "clip": "EN_beast_brinejaw_windup",
+     "family": "beast_brinejaw",
+     "model": "beast_brinejaw",
+     "state": "windup",
+     "seconds": 1.322,
+     "frames": 79,
+     "fps": 60,
+     "events": [
+      [
+       "glint_start",
+       0.35
+      ],
+      [
+       "tell_ordinary",
+       0
+      ],
+      [
+       "hit",
+       0.45
+      ],
+      [
+       "recover",
+       0.522
+      ]
+     ],
+     "loop": false,
+     "note": "Idle to the windup pose over 0.34 s, the swing through (0.18 s), recover (0.80 s). Glint on the weapon socket for the last 6 frames of the windup."
+    },
+    {
+     "clip": "EN_beast_brinejaw_perilous",
+     "family": "beast_brinejaw",
+     "model": "beast_brinejaw",
+     "state": "perilous",
+     "seconds": 1.772,
+     "frames": 106,
+     "fps": 60,
+     "events": [
+      [
+       "glint_start",
+       0.8
+      ],
+      [
+       "tell_perilous",
+       0
+      ],
+      [
+       "hit",
+       0.9
+      ],
+      [
+       "recover",
+       0.972
+      ]
+     ],
+     "loop": false,
+     "note": "Idle to the perilous pose over 0.79 s, the swing through (0.18 s), recover (0.80 s). Glint on the weapon socket for the last 6 frames of the windup."
+    },
+    {
+     "clip": "EN_beast_brinejaw_strike",
+     "family": "beast_brinejaw",
+     "model": "beast_brinejaw",
+     "state": "strike",
+     "seconds": 0.98,
+     "frames": 59,
+     "fps": 60,
+     "events": [
+      [
+       "hit",
+       0.108
+      ]
+     ],
+     "loop": false,
+     "note": "From a held windup straight into the swing; use after a delayed windup."
+    },
+    {
+     "clip": "EN_beast_brinejaw_broken",
+     "family": "beast_brinejaw",
+     "model": "beast_brinejaw",
+     "state": "broken",
+     "seconds": 2.2,
+     "frames": 132,
+     "fps": 60,
+     "events": [
+      [
+       "broken_open",
+       0.2
+      ],
+      [
+       "broken_close",
+       2.2
+      ]
+     ],
+     "loop": false,
+     "note": "Broken posture: 2.2 s finisher window, weapon arm low. Puppets drop like cut strings."
+    },
+    {
+     "clip": "EN_beast_brinejaw_finisher",
+     "family": "beast_brinejaw",
+     "model": "beast_brinejaw",
+     "state": "finisher",
+     "seconds": 1.4,
+     "frames": 84,
+     "fps": 60,
+     "events": [
+      [
+       "impact",
+       0.18
+      ],
+      [
+       "collapsed",
+       0.5
+      ]
+     ],
+     "loop": false,
+     "note": "Receiving the player finisher: a jolt on impact, then down to the knees. No gore; the light-line flash is VFX."
+    }
+   ]
+  },
   "skirler": {
    "file": "anim/cult_skirler_anims.glb",
    "rig": "foes/cult_skirler.glb",
-   "tris": 572,
-   "bytes": 98860,
+   "tris": 852,
+   "bytes": 123200,
    "materials": [
     "toon_skirler",
     "toon_goo",
     "toon_frost_tag",
+    "toon_stitch",
     "toon_beak",
     "toon_eye_dull",
     "toon_strings",
-    "toon_skirler_wing"
+    "toon_skirler_wing",
+    "toon_bone_dull"
    ],
    "clips": [
     {
@@ -2300,18 +3212,21 @@
   "binder": {
    "file": "anim/cult_binder_anims.glb",
    "rig": "foes/cult_binder.glb",
-   "tris": 944,
-   "bytes": 126204,
+   "tris": 1852,
+   "bytes": 197716,
    "materials": [
-    "toon_binder",
-    "toon_goo",
-    "toon_cocoon",
-    "toon_harness",
+    "toon_wasp",
+    "toon_wasp_band",
+    "toon_stinger",
+    "toon_wasp_glow",
+    "toon_wasp_sheen",
+    "toon_wasp_wing",
+    "toon_wasp_wing_dk",
     "toon_frost_tag",
-    "toon_eye_dull",
-    "toon_strings",
-    "toon_coil",
-    "toon_coil_lt"
+    "toon_goo",
+    "toon_wasp_eye",
+    "toon_mandible",
+    "toon_strings"
    ],
    "clips": [
     {

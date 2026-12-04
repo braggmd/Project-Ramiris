@@ -101,5 +101,23 @@ public partial class CoreLoopTest
             "rig clips standing plays the idle clip, moving plays a walk or run stride, and switching the clips off gives the procedural poses back",
             $"idle={idle} moving={moving} off='{off}'", "rigclips");
         ReleaseAll();
+        FoeLookTests();
+    }
+
+    /// <summary>Foe bodies (Oriid 12/03-04): each Beast tribe wears its own body, and a Hulk tagged claw or shield wears that variant.</summary>
+    void FoeLookTests()
+    {
+        var stilt = Remiris.Art.ProxyArt.FoeLook("beast", "eco:beast_stiltwing");
+        var plain = Remiris.Art.ProxyArt.FoeLook("beast", "");
+        var claw = Remiris.Art.ProxyArt.FoeLook("thrall_hulk", "claw");
+        var hulk = Remiris.Art.ProxyArt.FoeLook("thrall_hulk", "");
+        var none = Remiris.Art.ProxyArt.FoeLook("no_such_foe", "");
+        Check(stilt?.family == "beast_stiltwing" && stilt?.file == "beast_stiltwing_anims.glb" && plain?.family == "beast_hollowhorn"
+              && claw?.family == "hulk_claw" && hulk?.family == "hulk" && none == null,
+            "foe looks a Beast reads its tribe from the spawn tag (default Hollowhorn), and a Hulk tagged claw wears the claw variant",
+            $"stilt={stilt} plain={plain} claw={claw} hulk={hulk} none={none}", "rigclips");
+        bool clips = Remiris.Art.ProxyArt.BeastTribes.All(t => CombatAnim.Get($"EN_{t}_windup") != null) && CombatAnim.Get("EN_hulk_shield_idle") != null;
+        Check(!FileAccess.FileExists(CombatAnim.ClipsPath) || clips, "foe looks every Beast tribe and Hulk variant has its clips in anim/clips.json",
+            $"clips={clips}", "rigclips");
     }
 }

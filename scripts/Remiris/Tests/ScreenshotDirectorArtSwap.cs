@@ -108,6 +108,53 @@ public partial class ScreenshotDirector
         await Shot("hoarfrost", hd - fwd * 1.2f + Vector3.Up * 2.8f + right * 0.6f, hd + fwd * 9f + Vector3.Up * 1.2f);
     }
 
+    /// <summary>The foe roster in game (Oriid's notes 12/03-04): every foe body in a row on open ground, frozen in its idle,
+    /// spawned the way the game spawns them (beasts by eco tag, Hulk variants by tag).
+    /// godot --path . res://tests/screenshots.tscn -- --foe-lineup</summary>
+    async Task FoeLineup()
+    {
+        var size = new Vector2I(1600, 720);
+        DisplayServer.WindowSetSize(size); GetWindow().Size = size;
+        var dir = ProjectSettings.GlobalizePath("user://art_swap");
+        DirAccess.MakeDirRecursiveAbsolute(dir);
+        _main = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<Node3D>();
+        AddChild(_main);
+        P = _main.GetNode<Remiris.Player.PlayerController>("Player");
+        P.HelpVisible = false; P.Health.GodMode = true;
+        if (P.Hud != null) P.Hud.Visible = false;
+        var cam = new Camera3D { Fov = 40f };
+        _main.AddChild(cam);
+        await Frames(20);
+        P.Cam?.SetProcess(false);
+        var at = new Vector3(30f, 0.05f, -40f);
+        P.Movement.Teleport(at + new Vector3(0f, 0f, 30f), 0f);
+        var rows = new[]
+        {
+            new[] { ("thrall", ""), ("thrall_pack", ""), ("skirler", ""), ("binder", ""), ("thrall_warden", ""), ("thrall_hulk", ""), ("thrall_hulk", "claw"), ("thrall_hulk", "shield") },
+            new[] { ("beast", "eco:beast_hollowhorn"), ("beast", "eco:beast_stiltwing"), ("beast", "eco:beast_rimeback"), ("beast", "eco:beast_brinejaw") },
+        };
+        for (int r = 0; r < rows.Length; r++)
+        {
+            var foes = new List<EnemyAI>();
+            float gap = r == 0 ? 2.6f : 3.4f;
+            for (int i = 0; i < rows[r].Length; i++)
+            {
+                var (def, tag) = rows[r][i];
+                var f = EnemyAI.Spawn(_main, def, at + new Vector3((i - (rows[r].Length - 1) / 2f) * gap, 0f, 0f), Mathf.Pi, tag: tag);
+                f.Freeze_(true); foes.Add(f);
+            }
+            await Frames(30);
+            float w = rows[r].Length * gap;
+            for (int i = 0; i < 20; i++) { cam.MakeCurrent(); cam.GlobalPosition = at + new Vector3(0f, 2.2f, w * 0.62f + 2f); cam.LookAt(at + Vector3.Up * 1.2f, Vector3.Up); await Frames(1); }
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            var path = $"{dir}/foe_lineup_{r + 1}.png";
+            GetViewport().GetTexture().GetImage().SavePng(path);
+            GD.Print($"[foe-lineup] {path}");
+            foreach (var f in foes) f.QueueFree();
+            await Frames(5);
+        }
+    }
+
     /// <summary>Lucendra and the open world dressed: one frame per district, a fountain, the canal, a raider camp and a town.
     /// godot --path . res://tests/screenshots.tscn -- --art-city [--art-label=after|before] [--greybox]</summary>
     async Task ArtCityShots()
