@@ -112,6 +112,7 @@ public partial class LevelChemistry
                 break;
             case ElementEventKind.Ignite when e.Source is Node3D n && _bolting.ContainsKey(n):
                 AnimalFires += e.Cells;
+                ElementSense.Raise(ElementSense.AlertKind.AnimalFire, e.At, e.Cells, null);
                 break;
         }
     }
@@ -239,7 +240,7 @@ public partial class LevelChemistry
                 _bolting[o.Body] = new Run { Dir = od, T = ot, Speed = speed, Trample = trample, Toward = toward, Cause = cause };
                 joined++; Scared++;
             }
-            if (joined > 0) Stampedes++;
+            if (joined > 0) { Stampedes++; ElementSense.Raise(ElementSense.AlertKind.Stampede, body.GlobalPosition, joined + 1, cause, w.Creature); }
         }
         if (w.Creature == "marmot")
         {
@@ -259,6 +260,7 @@ public partial class LevelChemistry
         if (dir.LengthSquared() < 0.01f) dir = Vector3.Forward;
         _flying[w.Body] = new Flight { Dir = dir.Normalized(), Home = w.Body.GlobalPosition };
         Flushes++; Scared++;
+        ElementSense.Raise(ElementSense.AlertKind.Flush, w.Body.GlobalPosition, 1f, null, w.Creature);
     }
 
     /// <summary>A strike in a storm: birds flush from much farther than the herds bolt.</summary>

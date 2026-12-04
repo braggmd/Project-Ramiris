@@ -52,6 +52,7 @@ public static class ElementWorld
 
     static void OnSky(Vector3 at, float power)
     {
+        ElementSense.Raise(ElementSense.AlertKind.Strike, at, power);
         ApplyStimulusAt(at, Stimulus.Shock, 1.5f, 2f);
         ApplyStimulusAt(at, Stimulus.Heat, 1.2f, 1f);
         // anyone it lands on, or right beside, takes it too (the player included)
@@ -63,6 +64,7 @@ public static class ElementWorld
     public static void Emit(ElementEvent e)
     {
         Events++;
+        ElementSense.OnReaction(e);
         Recent.Add(e);
         if (Recent.Count > 64) Recent.RemoveAt(0);
         long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
@@ -94,6 +96,7 @@ public static class ElementWorld
     public static void Reset()
     {
         ElementLedger.Leave();
+        ElementSense.Reset();
         HeldPieces.Clear();
         Wire();
         HookSky();
@@ -231,6 +234,7 @@ public static class ElementWorld
         long t2 = System.Diagnostics.Stopwatch.GetTimestamp();
         _hostT += dt;
         if (_hostT >= ElementTuning.HostTick) { _hostT = 0f; Bodies(); }
+        ElementSense.Tick(dt);
         long t3 = System.Diagnostics.Stopwatch.GetTimestamp();
         double ms = 1000.0 / System.Diagnostics.Stopwatch.Frequency;
         LastGridMs = (t1 - t0) * ms; LastPiecesMs = (t2 - t1) * ms; LastBodiesMs = (t3 - t2) * ms;
