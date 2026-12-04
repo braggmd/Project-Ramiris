@@ -103,6 +103,9 @@ public partial class RegionKit : SliceKit
         ReadRegion();
         BuildKeepers();
         FarCull();
+        // v9 regional art (DRAFT): climate-zone dress and the ground look of the weather
+        if (Remiris.Art.ProxyArt.On) AddChild(Dress = new Remiris.Art.ClimateDress { Kit = this });
+        AddChild(WeatherArt = new Remiris.Art.WeatherLook());
         HookMap();
     }
 
@@ -184,6 +187,9 @@ public partial class RegionKit : SliceKit
         }
         base._ExitTree();
     }
+    /// <summary>The climate-zone dress (art thread), null without the proxy art.</summary>
+    public Remiris.Art.ClimateDress Dress { get; private set; }
+    public Remiris.Art.WeatherLook WeatherArt { get; private set; }
 
     /// <summary>The Deck pass: every plain box the world built (houses, roads, doors, stalls, walls) that nothing
     /// changes later becomes one instance in a MultiMesh per 400 m cell and material, with its collision kept as a box
@@ -432,9 +438,14 @@ public partial class RegionKit : SliceKit
         {
             if (Loaded.ContainsKey(c)) continue;
             var list = _cells[c];
-            var mm = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = TreeMesh, InstanceCount = list.Count };
-            for (int i = 0; i < list.Count; i++) mm.SetInstanceTransform(i, list[i]);
-            var node = new MultiMeshInstance3D { Name = $"Woods_{c.X}_{c.Y}", Multimesh = mm, MaterialOverride = TreeMat };
+            // v9 regional art (DRAFT): the zone's tree in place of the cone, standing on the ground at a varied size
+            var dressed = Remiris.Art.ClimateDress.WoodsLook(new Vector2((c.X + 0.5f) * CellSize, (c.Y + 0.5f) * CellSize));
+            var mm = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = dressed?.mesh ?? TreeMesh, InstanceCount = list.Count };
+            for (int i = 0; i < list.Count; i++)
+                mm.SetInstanceTransform(i, dressed is { } dl
+                    ? new Transform3D(Basis.FromEuler(new Vector3(0f, i * 2.39996f, 0f)).Scaled(Vector3.One * dl.scale * list[i].Basis.Y.Length() * (0.8f + 0.4f * ((i * 7919) % 100) / 100f)), list[i].Origin with { Y = 0f })
+                    : list[i]);
+            var node = new MultiMeshInstance3D { Name = $"Woods_{c.X}_{c.Y}", Multimesh = mm, MaterialOverride = dressed == null ? TreeMat : null };
             Level.AddChild(node);
             Loaded[c] = node;
             Builds++;

@@ -22,16 +22,30 @@ uniform float rim_strength : hint_range(0.0, 1.0) = 0.12;
 uniform float rim_floor_cut : hint_range(0.0, 1.0) = 0.6;
 uniform float rim_width : hint_range(0.0, 1.0) = 0.35;
 uniform float saturation : hint_range(0.0, 2.0) = 1.15;
+// v9 regional art (DRAFT, 12/04): weather on every toon surface, set each frame by WeatherLook (project shader globals).
+// rm_wet 0..1 darkens and cools what is out in the rain; rm_snow 0..1 settles white on up-facing faces.
+// weather_cover 0 keeps a material dry (indoor sets, emissive lamps, characters' faces can opt out).
+global uniform float rm_wet;
+global uniform float rm_snow;
+uniform float weather_cover : hint_range(0.0, 1.0) = 1.0;
 
 void fragment() {
 	vec3 c = albedo.rgb * texture(albedo_texture, UV).rgb;
 	float l = dot(c, vec3(0.299, 0.587, 0.114));
-	ALBEDO = mix(vec3(l), c, saturation);
+	vec3 a = mix(vec3(l), c, saturation);
+	float upw = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y;
+	float wet = rm_wet * weather_cover;
+	a *= mix(1.0, 0.68, wet);
+	a = mix(a, a * vec3(0.9, 0.96, 1.08), wet);
+	float snow = rm_snow * weather_cover * smoothstep(0.35, 0.75, upw);
+	a = mix(a, vec3(0.93, 0.95, 0.98), snow);
+	ALBEDO = a;
 	ROUGHNESS = 1.0;
 	EMISSION = emission.rgb * emission_energy;
 	float rim = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 1.0 / max(rim_width, 0.01));
-	float up = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y;
-	rim *= 1.0 - smoothstep(rim_floor_cut, 0.95, up);
+	rim *= 1.0 - smoothstep(rim_floor_cut, 0.95, upw);
+	// wet ground catches a faint cool sky sheen
+	EMISSION += vec3(0.05, 0.07, 0.1) * wet * smoothstep(0.6, 1.0, upw) * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
 	EMISSION += rim_color.rgb * rim * rim_strength * c;
 }
 

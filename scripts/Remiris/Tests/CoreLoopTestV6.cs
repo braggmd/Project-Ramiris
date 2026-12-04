@@ -131,6 +131,7 @@ public partial class CoreLoopTest
         if (TagOn("hud")) await V61Tests();
         if (TagOn("skills")) await V61Combos();
         if (TagOn("art")) await ArtKitTests();
+        if (TagOn("regionart")) RegionArtTests();   // v9 art thread: climate dress and ground weather
         FeatureFlags.OverloadSeal = true; Remiris.Skills.Skills.Reset(); SaveFlags.Reset(); Ground.Reset(); WeatherHooks.Reset();
     }
 
