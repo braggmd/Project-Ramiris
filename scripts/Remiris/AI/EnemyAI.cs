@@ -1156,6 +1156,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         }
         while (_navI < _navPath.Length - 1 && Flat(_navPath[_navI] - GlobalPosition).Length() < AiNav.CornerReach) _navI++;
         if (_navPath.Length < 2 || _navI >= _navPath.Length) return goal;
+        if (Flat(_navPath[0] - GlobalPosition).Length() > 2f) return goal;   // off the mesh (past its square): steer as before
         // the last corner is the mesh's nearest point to the goal: go for the goal itself from there
         return _navI == _navPath.Length - 1 ? goal : _navPath[_navI] with { Y = GlobalPosition.Y };
     }

@@ -27,6 +27,7 @@ public partial class CoreLoopTest
     {
         if (OS.GetCmdlineUserArgs().Contains("--pocket")) { await StuckPocketTest(); await NavPocketTest(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--crowd")) { await CrowdCostTest(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--navlevel")) { await NavLevelTest(); return; }
         ReleaseAll();
         ElementWorld.Reset();
         var home = new Vector3(-80f, 0.05f, 140f);
@@ -78,6 +79,7 @@ public partial class CoreLoopTest
         }
         await StuckPocketTest();
         await NavPocketTest();
+        await NavLevelTest();
         await CrowdCostTest();
     }
 
@@ -170,6 +172,44 @@ public partial class CoreLoopTest
         finally
         {
             foreach (var n in made) if (IsInstanceValid(n)) n.QueueFree();
+            await Frames(3);
+        }
+    }
+
+    /// <summary>A fight starting in a real level bakes a navigation mesh round itself off the main thread: the first
+    /// fight pays the level's one-off geometry read, later ones only their own square; foes then have paths there.</summary>
+    async Task NavLevelTest()
+    {
+        var lv = Blockout.Build(this, "world", new Vector3(-64000f, 0f, -64000f), null, spawnFoes: false);
+        await Frames(3);
+        var k = (RegionKit)lv.Kit;
+        var made = new List<Node>();
+        try
+        {
+            var spots = k.DistrictAt.Take(2).Select(kv => kv.Value.at).ToList();
+            var ms = new List<double>();
+            int b0 = AiNav.Bakes;
+            foreach (var at in spots)
+            {
+                var sw = System.Diagnostics.Stopwatch.StartNew();
+                AiNav.EnsureAround(lv, at);
+                ms.Add(sw.Elapsed.TotalMilliseconds);
+            }
+            bool again = AiNav.EnsureAround(lv, spots[0] + new Vector3(3f, 0f, 3f));   // covered already: no new bake
+            for (int i = 0; i < 300 && AiNav.PendingBakes > 0; i++) await Frame();
+            await Frames(10);   // the region joins the map on the next physics sync
+            bool baked = AiNav.Bakes - b0 == spots.Count;
+            bool ready = AiNav.Ready(lv.GetWorld3D());
+            var path = ready ? AiNav.PathOf(lv.GetWorld3D(), spots[0] + new Vector3(6f, 0f, 0f), spots[0] + new Vector3(-6f, 0f, 4f)) : System.Array.Empty<Vector3>();
+            GD.Print($"[aiperf] fight navigation: first call {ms[0]:0} ms (reads the level once), next {ms[1]:0} ms; bakes {AiNav.Bakes - b0}; path {path.Length} corners; regions {NavigationServer3D.MapGetRegions(lv.GetWorld3D().NavigationMap).Count} polys {string.Join(",", lv.GetChildren().OfType<NavigationRegion3D>().Select(r => r.NavigationMesh.GetPolygonCount()))}");
+            Check(again && baked && ready && path.Length >= 2 && ms[1] < 10.0,
+                "aiperf a fight in a real level bakes a navigation mesh round itself in the background; a second fight's call costs the main thread little, and foes get paths there",
+                $"first={ms[0]:0}ms next={ms[1]:0.0}ms bakes={AiNav.Bakes - b0} ready={ready} corners={path.Length}", "aiperf");
+        }
+        finally
+        {
+            AiNav.Forget(lv);
+            lv.QueueFree();
             await Frames(3);
         }
     }

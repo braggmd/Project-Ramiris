@@ -93,6 +93,7 @@ public partial class EncounterStage : Node
     {
         var s = new EncounterStage { Name = "Encounter_" + d.Id, Def = d, _p = p, _centre = centre };
         root.AddChild(s);
+        Remiris.AI.AiNav.EnsureAround(s, centre);   // v9 AI r10: a navigation mesh round the fight (off the main thread)
         var waves = Encounters.Plan(d.Id);
         foreach (var w in waves) s._pending.Add((w, false));
         OnBegan?.Invoke(s, centre);   // the element setup round the fight (Levels/EncounterChemistry, OPTION 12/04)
