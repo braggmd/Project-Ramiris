@@ -764,7 +764,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
                     _cooldown -= d;
                     if (Sense.SinceSeen > Def.LoseSightTime) Enter(AiState.Search);
                     else if (r > Def.EngageRange + 3f) Enter(AiState.Chase);
-                    else if (_cooldown <= 0f && TurnFree() || PunishOpening()) Enter(AiState.Approach);
+                    else if (_cooldown <= 0f && TurnFree() || (!TakesTurns || AttackTickets.Fits(this)) && PunishOpening()) Enter(AiState.Approach);
                     break;
                 }
             case AiState.Approach:
@@ -797,10 +797,20 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
             case AiState.Staggered:
                 _drive = false;
                 _staggerT -= d;
-                if (_staggerT <= 0f) Enter(_resume);
+                if (_staggerT <= 0f) Enter(ResumeAfterStagger());
                 break;
         }
         UpdateLook();
+    }
+
+    /// <summary>v10 polish: a foe staggered mid-attack gave up its turn while it reeled (Staggered is not Attacking), so it
+    /// asks again before it goes back in; refused, it circles. A third raider used to swing at once past the budget.</summary>
+    AiState ResumeAfterStagger()
+    {
+        if (_resume is not (AiState.Approach or AiState.Windup or AiState.Strike) || !TakesTurns || Target?.Body == null) return _resume;
+        if (AttackTickets.TryTake(this)) return _resume;
+        _cooldown = _rng.RandfRange(Constants.CultFightWaitMin, Constants.CultFightWaitMax);
+        return AiState.Circle;
     }
 
     /// <summary>v5.4 Warden stance triggers: damage -> Defense for a beat; engaged with the kid farther than the offense range -> Defense (holds); else Offense.</summary>
@@ -1028,7 +1038,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         // is the one exception (Oriid 12/04, Halo's Grunts: few left without their Warden, they run; AI/Squads.cs)
         bool routed = Squads.IsRouted(this);
         bool mindless = (Kind != ThrallKind.None || !Factions.MayFlee(this)) && !(EnemyRole.Of(this) is { ScatterT: > 0f }) && !routed;
-        bool can = (m.Fleeing || routed) && !mindless && !Blind
+        bool can = (m.Fleeing || routed) && !mindless && !Blind && !HasMeta("boss")   // v10 polish: a fight's boss never runs (boss_down could not end)
                    && State is AiState.Chase or AiState.Circle or AiState.Approach or AiState.Search or AiState.Suspicious or AiState.Recover
                    && Target?.Body != null && IsInstanceValid(Target.Body);
         if (!can)

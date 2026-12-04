@@ -130,6 +130,7 @@ public partial class EncounterStage : Node
     void Engage(EnemyAI e)
     {
         e.Target = _p;
+        e.TakesTurns = !e.Def.IsThrall && !e.HasMeta("boss");   // v10 polish: as in the campaign (thralls share the attack token; a boss never waits)
         e.Sense.Awareness = 1f; e.Sense.LastKnown = _p.GlobalPosition; e.Sense.HasLastKnown = true; e.Sense.SinceSeen = 0f;
         if (e.Temper != WildTemper.None) e.Provoke();
         else e.Enter(AiState.Chase);

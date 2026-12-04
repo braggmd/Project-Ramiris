@@ -50,6 +50,8 @@ public sealed class Perception
     /// range x StealthTuning.DarknessSightRangeMult on that target.</summary>
     /// <summary>The default: everywhere lit. Restore to this one (StealthWorld.Paused tells it from a level's own light).</summary>
     public static readonly System.Func<Vector3, float> NoLight = _ => 1f;
+    /// <summary>v10 polish (AI r11): the same default under the AI thread's name.</summary>
+    public static readonly System.Func<Vector3, float> DefaultLight = NoLight;
     public static System.Func<Vector3, float> LightLevelAt = NoLight;
     /// <summary>Back to plain daylight everywhere (a level that set its own light and was not torn down cleanly).</summary>
     public static void ResetLight() => LightLevelAt = NoLight;

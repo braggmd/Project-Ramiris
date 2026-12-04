@@ -61,12 +61,25 @@ public static class StealthWorld
         get
         {
             if (PrologueDirector.Instance is { } pd && GodotObject.IsInstanceValid(pd) && pd.IsInsideTree()) return true;
-            var l = Perception.LightLevelAt;   // a level's own light (the prologue's LightSystem, the festival course)
-            if (l != null && l != Perception.NoLight && l.Method.DeclaringType is { } t && t != typeof(Perception) && t.DeclaringType != typeof(Perception)) return true;
+            if (LightOwned()) return true;   // a level's own light (the prologue's LightSystem, the festival course)
             foreach (var a in Remiris.Coop.PlayableRoster.All)
                 if (a?.Body is Remiris.Player.PlayerController p && GodotObject.IsInstanceValid(p) && p.ChildMode) return true;
             return false;
         }
+    }
+
+    /// <summary>The prologue's lamps or the festival course own the light hook. v10 polish (AI r11): an owner that is gone (its
+    /// scene was freed without its clean-up) hands the hook back, so open-world stealth never stays paused after the opening.</summary>
+    static bool LightOwned()
+    {
+        var f = Perception.LightLevelAt;
+        if (f == null || f == Perception.NoLight) return false;
+        if (f.Method.DeclaringType is { } t && (t == typeof(Perception) || t.DeclaringType == typeof(Perception))) return false;
+        bool alive = f.Target is Node n ? GodotObject.IsInstanceValid(n) && n.IsInsideTree()
+                   : f.Method.DeclaringType != typeof(LightSystem) || LightSystem.Active;
+        if (alive) return true;
+        Perception.LightLevelAt = Perception.NoLight;
+        return false;
     }
 
     public static void Reset() { _alerts.Clear(); _horn.Clear(); _hunting.Clear(); Alarms = AlarmsCut = Answered = ShroudHides = 0; }

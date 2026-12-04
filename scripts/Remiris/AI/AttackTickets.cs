@@ -58,9 +58,17 @@ public static class AttackTickets
         foreach (var v in Veto)
             if (v(e)) { Vetoed++; Refused++; return false; }
         if (Squads.IsFeral(e)) { Granted++; return true; }
-        float used = InUse(e.GetTree(), e.Target.Body, e), budget = Budget(e.Target.Body), w = Weight(e);
-        bool ok = used + w <= budget + 0.01f || used <= 0.01f;
+        bool ok = Fits(e);
         if (ok) Granted++; else Refused++;
         return ok;
+    }
+
+    /// <summary>Would this foe's weight fit the budget now (no veto, no counting)? v10 polish: a foe jumping on the player's
+    /// opening skips its own wait, but not the budget (a third raider used to swing at once on every whiff).</summary>
+    public static bool Fits(EnemyAI e)
+    {
+        if (e?.Target?.Body == null || !e.IsInsideTree() || Squads.IsFeral(e)) return true;
+        float used = InUse(e.GetTree(), e.Target.Body, e), budget = Budget(e.Target.Body), w = Weight(e);
+        return used + w <= budget + 0.01f || used <= 0.01f;
     }
 }

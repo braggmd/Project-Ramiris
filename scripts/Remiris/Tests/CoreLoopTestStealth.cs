@@ -149,6 +149,18 @@ public partial class CoreLoopTest
             if (P.ChildMode) P.SetChildMode(false);
             if (PrologueDirector.Instance == null || !IsInstanceValid(PrologueDirector.Instance)) Perception.ResetLight();
         }
+        if (!LightSystem.Active && PrologueDirector.Instance == null)
+        {   // v10 polish: the opening's lamps hand the light back, whether the prologue clears them or its scene is just freed
+            var keep = Perception.LightLevelAt;
+            var plaza = new Node3D { Name = "FakePlaza" }; _main.AddChild(plaza);
+            LightSystem.Build(plaza); bool owned = StealthWorld.Paused;
+            LightSystem.Clear(); bool cleared = !StealthWorld.Paused;
+            LightSystem.Build(plaza); plaza.QueueFree(); await Frames(2);
+            bool freed = !StealthWorld.Paused && Perception.LightLevelAt == Perception.DefaultLight;
+            Perception.LightLevelAt = keep;
+            Check(owned && cleared && freed, "stealth the opening's lamps pause open-world stealth only while they stand: cleared or freed, the light hook comes back and stealth runs",
+                $"owned={owned} cleared={cleared} freed={freed}", "stealth");
+        }
         var home = new Vector3(-60f, 0.05f, -55f);
         await Place(home, 0f, 10);
         P.DebugIFrames(600f);

@@ -318,7 +318,9 @@ public static class Squads
         AiDecisionLog.Note(e.Def.Id, "routs");
     }
 
-    /// <summary>Leaderless Pack Hunters that thin to a few run too; a runner that gets clear of every seat despawns.</summary>
+    /// <summary>Leaderless Pack Hunters that thin to a few run too; a runner that gets clear of every seat despawns. v10 polish:
+    /// so does a cultist whose nerve broke (Morale): it used to run 70 m, calm down and walk back, a dead half minute mid-fight.
+    /// The road director books it as one that got away.</summary>
     static void RoutTick(List<EnemyAI> foes)
     {
         if (Engine.GetPhysicsFrames() % 10 != 0) return;
@@ -328,7 +330,7 @@ public static class Squads
             int near = feralHunters.Count(o => Flat(o.GlobalPosition - e.GlobalPosition).Length() <= Constants.AiSquadRadius);
             if (near <= Constants.AiPackRoutAtOrBelow) Rout(e);
         }
-        foreach (var e in foes.Where(_routed.Contains).ToList())
+        foreach (var e in foes.Where(e => _routed.Contains(e) || e.FleeingNow).ToList())
         {
             if (e.Health.IsDead) continue;
             float nearest = 999f;
