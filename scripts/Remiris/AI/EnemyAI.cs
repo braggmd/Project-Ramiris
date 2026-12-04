@@ -818,7 +818,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
             if (LastAttackKind == ThrallAttack.BiteHold) Bites++;
             if (pull) { PullOuts++; Sense.SawHide = null; Target.DragOut(GlobalPosition); }   // v5.5: dragged out of the hide spot
             OnAttackLanded?.Invoke(this, LastAttackKind);
-            if (OnAttackLanded == null) { Target.TakeHit(EliteStrikeDamage, to.Normalized() * Def.AttackKnockback + Vector3.Up * 2f, this); OnCaught?.Invoke(this); }
+            if (OnAttackLanded == null) { Target.TakeHit(MercyDamage(EliteStrikeDamage), to.Normalized() * Def.AttackKnockback + Vector3.Up * 2f, this); OnCaught?.Invoke(this); }
             return;
         }
         float ang = Mathf.RadToDeg(Forward.AngleTo(to));

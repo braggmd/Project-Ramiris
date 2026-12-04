@@ -1260,4 +1260,6 @@ public static class Constants
     public const float HulkClawWindup = 0.9f, HulkSnapDamage = 30f, HulkClawJam = 1.8f;   // PROTOTYPE: claw (two clacks, then the snap)
     public const float HulkBashWindup = 0.6f, HulkBashDamage = 14f, HulkBashKnock = 7f;    // PROTOTYPE: shield bash (scrape-back first)
     public const float HulkShieldFrontMult = 0.05f, HulkShieldFrontPosture = 0.1f;       // PROTOTYPE: the shield is a wall from the front
+    public const float WardenLeaveSeconds = 4f;      // PROTOTYPE: s a Warden that spared the player takes to walk off with its pack
+    public const float WardenSpareDown = 2.5f;       // PROTOTYPE: s the spared player stays down
 }

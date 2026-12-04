@@ -16,6 +16,15 @@ namespace Remiris.AI;
 ///   Rage       under half health (once a fight) it ends any duel, sets the pack loose, slips its Hulk, and goes berserk:
 ///              a roaring rush (a perilous thrust) and faster, harder blows for the rest of the fight.
 /// Its pack breaking when it falls is the Morale link (thralls never flee).
+/// Story hooks (vault Act1_Warden_scenes_v1, Warden_rivals_v1 Pack Law; Oriid 12/04: Wardens never turn or surrender):
+///   WardenId     a named Warden ("west_road", "cascade", "ysgar", "hessa", "korrund") writes warden.&lt;id&gt;.* flags:
+///                met, spoke, dueled, struck_first, spared, spared_player, killed, dead.
+///   Talk         BeginTalk(s): it speaks before the duel; the pack stands off. A player who strikes while it talks gets
+///                no duel: the whole pack attacks (struck_first).
+///   Honour duel  BeginTalk ends in a duel with no clock; the pack joins only if the player brings help or struck first.
+///   One mercy    a Warden that would kill the player spares them once instead (1 health, "Stay down"), and leaves
+///                with its pack; the second time is a normal death (warden.&lt;id&gt;.spared_player remembers).
+///   No back, no fallen  it and its pack (while it lives) never strike a downed player or a turned back.
 /// </summary>
 public partial class EnemyAI
 {
@@ -27,6 +36,70 @@ public partial class EnemyAI
     public int RageRushes { get; private set; }
     public int RageRushHits { get; private set; }
     float _duelT, _contemptCd, _rushT, _rushWind;
+    /// <summary>A named Warden's story id (flags warden.&lt;id&gt;.*), or null.</summary>
+    public string WardenId;
+    public bool Talking => _talkT > 0f;
+    public bool HonourDuel { get; private set; }
+    public bool StruckFirst { get; private set; }
+    public bool Leaving { get; private set; }
+    public int Spares { get; private set; }
+    public int HeldBackFromFallen { get; private set; }
+    float _talkT, _leaveT;
+    bool _deathHooked;
+
+    void Flag(string what) { if (!string.IsNullOrEmpty(WardenId)) Remiris.Core.StoryFlags.Set($"warden.{WardenId}.{what}"); }
+    bool HasFlag(string what) => !string.IsNullOrEmpty(WardenId) && Remiris.Core.StoryFlags.Has($"warden.{WardenId}.{what}");
+
+    /// <summary>The scene's honour challenge: it talks for a while (the pack stands off), then duels.</summary>
+    public void BeginTalk(float seconds)
+    {
+        _talkT = seconds; Flag("spoke"); Flag("met");
+        if (HasFlag("struck_first")) { StruckFirst = true; return; }   // "No challenge for you. Only the pack."
+        HonourDuel = true; _duelT = float.MaxValue;
+    }
+
+    /// <summary>The player is down (dead, stunned flat, held): the Law says no blow lands on the fallen.</summary>
+    public static bool PlayerDown(IStealthTarget t) => t == null || t.Stunned || t.Body is Remiris.Player.PlayerController p && (p.Health.IsDead || p.Grabbed);
+    /// <summary>The player's back is turned to this body (the Law: no back).</summary>
+    bool BackTurnedTo(Node3D from)
+    {
+        if (Target?.Body is not Remiris.Player.PlayerController p) return false;
+        var toMe = Flat(from.GlobalPosition - p.GlobalPosition);
+        return toMe.LengthSquared() > 0.01f && p.FacingForward.Dot(toMe.Normalized()) < -0.5f;
+    }
+
+    /// <summary>The Pack Law gate on a Warden's blow, and its pack's while it lives.</summary>
+    bool LawHolds
+    {
+        get
+        {
+            var w = Kind == ThrallKind.Warden ? this : Lead is EnemyAI l && l.Kind == ThrallKind.Warden ? l : Morale.Of(this).Warden;
+            if (w == null || !IsInstanceValid(w) || w.Health.IsDead || !w.EliteOn) return false;
+            if (w.Leaving) return true;
+            if (PlayerDown(Target) || BackTurnedTo(this)) { HeldBackFromFallen++; return true; }
+            return false;
+        }
+    }
+
+    /// <summary>The one mercy: called before a Warden (or its pack) lands a blow that would kill the player.</summary>
+    float MercyDamage(float dmg)
+    {
+        var w = Kind == ThrallKind.Warden ? this : Lead is EnemyAI l && l.Kind == ThrallKind.Warden ? l : Morale.Of(this).Warden;
+        if (w == null || !IsInstanceValid(w) || !w.EliteOn || w.Spares > 0 || w.HasFlag("spared_player")) return dmg;
+        if (Target?.Body is not Remiris.Player.PlayerController p || p.Health.Current - dmg > 0f) return dmg;
+        w.Spare(p);
+        return Mathf.Max(0f, p.Health.Current - 1f);
+    }
+
+    void Spare(Remiris.Player.PlayerController p)
+    {
+        Spares++; Leaving = true; _leaveT = Constants.WardenLeaveSeconds; EndDuel();
+        Flag("spared"); Flag("spared_player");
+        Remiris.Story.CombatBarks.ResetSpeakerGap(this);
+        Remiris.Story.CombatBarks.Foe(this, "foe_finishes_string");   // "Stay down. You've earned the rest."
+        p.Stagger(Constants.WardenSpareDown, Vector3.Zero);
+        foreach (var e in Pack()) { if (e.HasToken) AttackToken.Release(e); }
+    }
     int _parryStreak, _parrySeen, _hitsSeen, _breaksSeenElite;
     bool _challenged, _eliteHooked;
     Vector3 _rushDir;
@@ -37,16 +110,27 @@ public partial class EnemyAI
         .Concat(GetTree().GetNodesInGroup("enemy").OfType<EnemyAI>().Where(e => e != this && IsInstanceValid(e) && e.Lead == this && !e.Health.IsDead)).Distinct();
 
     /// <summary>Its pack waits while it duels (the thrall's attack gate asks this).</summary>
-    bool HeldByDuel => Lead is EnemyAI w && IsInstanceValid(w) && w.Dueling && w.Target == Target
-        || Morale.Of(this).Warden is EnemyAI mw && IsInstanceValid(mw) && mw.Dueling && mw.Target == Target;
+    bool HeldByDuel => Lead is EnemyAI w && IsInstanceValid(w) && (w.Dueling || w.Talking) && w.Target == Target
+        || Morale.Of(this).Warden is EnemyAI mw && IsInstanceValid(mw) && (mw.Dueling || mw.Talking) && mw.Target == Target
+        || LawHolds;
 
     void EliteHook()
     {
         if (_eliteHooked) return;
         _eliteHooked = true;
+        Health.OnDeath += _ => { Flag("killed"); Flag("dead"); };
         Health.OnDamaged += (amt, src) =>
         {
             if (!EliteOn || amt <= 0f || Health.IsDead) return;
+            if (_talkT > 0f && src == Target?.Body)
+            {   // struck while it talks: no duel, the whole pack
+                _talkT = 0f; StruckFirst = true; HonourDuel = false; EndDuel(); Flag("struck_first");
+                Remiris.Story.CombatBarks.ResetSpeakerGap(this);
+                Remiris.Story.CombatBarks.Foe(this, "rally");
+                Rally();
+                return;
+            }
+            if (HonourDuel && _duelT > 0f && src is Remiris.Story.Companion) { HonourDuel = false; EndDuel(); Rally(); }   // the player brought help
             if (_duelT > 0f && src is EnemyAI) return;
             if (_duelT > 0f && src != null && src != Target?.Body) EndDuel();   // a second fighter breaks the duel
             if (!Raging && Health.Current < Health.MaxHealth * Constants.WardenRageAt) Rage();
@@ -65,7 +149,7 @@ public partial class EnemyAI
 
     void StartDuel()
     {
-        if (Raging || _duelT > 0f) return;
+        if (Raging || _duelT > 0f || StruckFirst) return;
         _duelT = Constants.WardenDuelSeconds; Duels++;
         Remiris.Feedback.DamageNumber.SpawnText(GetParent(), GlobalPosition + Vector3.Up * (Def.Height + 1.1f), "The pack holds: a duel", new Color("#E8D9C0"));
     }
@@ -74,7 +158,8 @@ public partial class EnemyAI
 
     void Rage()
     {
-        Raging = true; EndDuel();
+        Raging = true;
+        if (!HonourDuel) EndDuel();   // an honour duel stays one blade to the end
         Remiris.Story.CombatBarks.Foe(this, "wounded_rage");
         Rally();
         foreach (var h in GetTree().GetNodesInGroup("enemy").OfType<EnemyAI>().Where(h => h.Kind == ThrallKind.Hulk && h.ChainedTo == this && !h.Health.IsDead).ToList())
@@ -90,6 +175,21 @@ public partial class EnemyAI
         if (Kind != ThrallKind.Warden) return false;
         if (!EliteOn || Health.IsDead) { if (BossPeril != Peril.None && Kind == ThrallKind.Warden) { BossPeril = Peril.None; BossTellLeft = 0f; BossUnblockable = false; } return false; }
         EliteHook();
+        if (Leaving)
+        {   // it spared the player: it walks off with its pack, and is gone
+            _leaveT -= d; _drive = true;
+            var away = Flat(GlobalPosition - Target.Body.GlobalPosition); if (away.LengthSquared() < 0.01f) away = -Forward;
+            _desired = away.Normalized() * Def.PatrolSpeed; FaceTo(GlobalPosition + away, d);
+            foreach (var e in Pack()) e.MoveAway(Target.Body.GlobalPosition);
+            if (_leaveT <= 0f) { foreach (var e in Pack().ToList()) e.QueueFree(); QueueFree(); }
+            return true;
+        }
+        if (_talkT > 0f)
+        {   // it speaks: it stands and faces the player, no blows
+            _talkT -= d; _drive = true; _desired = Vector3.Zero; FaceTo(Target.Body.GlobalPosition, d);
+            if (_talkT <= 0f && HonourDuel) { Duels++; Flag("dueled"); }
+            return true;
+        }
         bool fighting = State is AiState.Chase or AiState.Circle or AiState.Approach or AiState.Windup or AiState.Strike or AiState.Recover;
         // ---- leader: first sight calls the pack and throws down a challenge
         if (fighting && !_challenged)
@@ -107,7 +207,7 @@ public partial class EnemyAI
             Remiris.Story.CombatBarks.Foe(this, "respect");
             StartDuel();
         }
-        if (_duelT > 0f) _duelT -= d;
+        if (_duelT > 0f && !HonourDuel) _duelT -= d;
         // ---- contempt: a fallen or failing player
         _contemptCd -= d;
         if (_contemptCd <= 0f && Target.Body is Remiris.Player.PlayerController pl && (pl.Health.IsDead || pl.Health.Current < pl.Health.MaxHealth * 0.25f))
@@ -138,6 +238,14 @@ public partial class EnemyAI
             return true;
         }
         return false;
+    }
+
+    /// <summary>A pack member walking off with its Warden.</summary>
+    void MoveAway(Vector3 from)
+    {
+        var away = Flat(GlobalPosition - from); if (away.LengthSquared() < 0.01f) away = -Forward;
+        _drive = true; _desired = away.Normalized() * Def.PatrolSpeed;
+        if (State is AiState.Windup or AiState.Strike or AiState.Chase or AiState.Approach or AiState.Circle) Enter(AiState.Recover);
     }
 
     /// <summary>The Warden's own blow against the grown player (a thrall's lunge does no damage to him otherwise).</summary>

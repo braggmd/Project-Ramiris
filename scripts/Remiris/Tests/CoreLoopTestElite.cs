@@ -13,7 +13,7 @@ public partial class CoreLoopTest
     async Task EliteTests()
     {
         ReleaseAll();
-        var home = new Vector3(80f, 0.05f, -40f);
+        var home = new Vector3(30f, 0.05f, -55f);
         await Place(home, 0f, 8);
         P.Health.SetCurrent(P.Health.MaxHealth);
         CombatBarks.ResetTimers();
@@ -75,5 +75,70 @@ public partial class CoreLoopTest
         await Frames(3);
         P.Health.SetCurrent(P.Health.MaxHealth);
         CombatBarks.ResetTimers();
+
+        // ---- story hooks (Act 1 Warden scenes, the Pack Law)
+        Remiris.Core.StoryFlags.ClearPrefix("warden.test_");
+        async Task<(EnemyAI w, EnemyAI a, EnemyAI b)> Squad(string id)
+        {
+            await Place(home, 0f, 2);
+            var ww = EnemyAI.Spawn(_main, "thrall_warden", home + new Vector3(0f, 0f, -3.5f), Mathf.Pi);
+            var aa = EnemyAI.Spawn(_main, "thrall_pack", home + new Vector3(-2.6f, 0f, -3.5f), Mathf.Pi);
+            var bb = EnemyAI.Spawn(_main, "thrall_pack", home + new Vector3(2.6f, 0f, -3.5f), Mathf.Pi);
+            await Frames(3);
+            Morale.Link(aa, ww); Morale.Link(bb, ww);
+            ww.WardenId = id; ww.Target = P; aa.Target = P; bb.Target = P;
+            ww.Enter(AiState.Chase); aa.Enter(AiState.Chase); bb.Enter(AiState.Chase);
+            return (ww, aa, bb);
+        }
+        bool PackSwung(EnemyAI a, EnemyAI b) => a.State is AiState.Windup or AiState.Strike || b.State is AiState.Windup or AiState.Strike;
+
+        // talk, then strike while it talks: no duel, the whole pack, and the flag remembers
+        var (t1, ta, tb) = await Squad("test_road");
+        t1.BeginTalk(3f);
+        bool calmTalk = true;
+        for (int i = 0; i < 40; i++) { await Frame(); if (PackSwung(ta, tb) || t1.State is AiState.Windup) calmTalk = false; }
+        t1.Health.Damage(5f, P);
+        await Frames(2);
+        bool struck = t1.StruckFirst && !t1.Talking && !t1.Dueling && Remiris.Core.StoryFlags.Has("warden.test_road.struck_first") && Remiris.Core.StoryFlags.Has("warden.test_road.spoke");
+        bool packOn = false;
+        for (int i = 0; i < 240 && !packOn; i++) { await Frame(); packOn = PackSwung(ta, tb); }
+        Check(calmTalk && struck && packOn, "elite While a Warden talks the pack stands off; strike it mid-speech and there is no duel: the whole pack comes (warden.<id>.struck_first)",
+            $"calm={calmTalk} struck={struck} packOn={packOn}", "elite");
+        foreach (var e in new[] { t1, ta, tb }) if (IsInstanceValid(e)) e.QueueFree();
+        await Frames(2);
+
+        // an answered challenge: the honour duel has no clock and the pack never joins
+        P.Health.SetCurrent(P.Health.MaxHealth);
+        var (d1, da, db) = await Squad("test_cascade");
+        d1.BeginTalk(0.3f);
+        bool packJoined = false;
+        for (int i = 0; i < 60 * 8; i++) { P.Health.SetCurrent(P.Health.MaxHealth); await Frame(); if (PackSwung(da, db)) packJoined = true; }
+        Check(d1.HonourDuel && d1.Dueling && !packJoined && Remiris.Core.StoryFlags.Has("warden.test_cascade.dueled"), "elite An answered challenge is an honour duel: no clock, and the pack never joins (warden.<id>.dueled)",
+            $"honour={d1.HonourDuel} dueling={d1.Dueling} packJoined={packJoined}", "elite");
+
+        // the one mercy: the blow that would kill spares the player once; it leaves with its pack
+        P.Health.SetCurrent(3f);
+        int sp0 = d1.Spares;
+        for (int i = 0; i < 400 && d1.Spares == sp0; i++) { await Frame(); }
+        bool spared = d1.Spares == 1 && !P.Health.IsDead && P.Health.Current >= 1f && d1.Leaving && Remiris.Core.StoryFlags.Has("warden.test_cascade.spared_player");
+        for (int i = 0; i < 60 * 5 && IsInstanceValid(d1); i++) await Frame();
+        bool gone = !IsInstanceValid(d1) && !IsInstanceValid(da);
+        Check(spared && gone, "elite A Warden's one mercy: the blow that would kill spares the player instead, and it leaves with its pack (warden.<id>.spared_player)",
+            $"spares={(IsInstanceValid(d1) ? d1.Spares : 1)} alive={!P.Health.IsDead} hp={P.Health.Current:0} gone={gone}", "elite");
+        P.Health.SetCurrent(P.Health.MaxHealth);
+
+        // no blow on the fallen, and no blow on a turned back
+        var (f1, fa, fb) = await Squad("test_law");
+        P.Stun(3f);
+        bool hitDown = false;
+        for (int i = 0; i < 150; i++) { await Frame(); if (f1.State is AiState.Windup or AiState.Strike || PackSwung(fa, fb)) hitDown = true; }
+        Check(!hitDown && f1.HeldBackFromFallen > 0, "elite The Pack Law: a Warden and its pack never strike a downed player",
+            $"swung={hitDown} heldBack={f1.HeldBackFromFallen}", "elite");
+        foreach (var e in new[] { f1, fa, fb }) if (IsInstanceValid(e)) e.QueueFree();
+        f1 = null;
+        await Frames(2);
+        P.Stun(0f);
+        Remiris.Core.StoryFlags.ClearPrefix("warden.test_");
+        P.Health.SetCurrent(P.Health.MaxHealth);
     }
 }

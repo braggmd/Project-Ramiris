@@ -31,6 +31,8 @@ public static class CombatBarks
     static double Now => Clock?.Invoke() ?? Time.GetTicksMsec() / 1000.0;
 
     public static void ResetTimers() { _lastBySpeaker.Clear(); _lastLine.Clear(); _busyUntil = 0; }
+    /// <summary>A story beat must be heard: clear this foe's own gap and the shared busy window.</summary>
+    public static void ResetSpeakerGap(EnemyAI e) { if (e != null) _lastBySpeaker.Remove("foe:" + e.GetInstanceId()); _busyUntil = 0; }
 
     static void Ensure()
     {
