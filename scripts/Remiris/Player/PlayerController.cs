@@ -1136,7 +1136,10 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         var dir = LockOn.AimPoint(t) - Cam.Camera.GlobalPosition;
         if (dir.LengthSquared() < 0.01f) return;
         dir = dir.Normalized();
-        float yaw = Mathf.Atan2(-dir.X, -dir.Z);
+        // v9 co-op QA: steer the heading along the player-to-target line (the camera's shoulder offset put it ~30 deg off
+        // at blade range, so narrow weave arcs whiffed); the camera line still sets the pitch
+        var flat = LockOn.AimPoint(t) - GlobalPosition; flat.Y = 0f;
+        float yaw = flat.LengthSquared() > 0.01f ? Mathf.Atan2(-flat.X, -flat.Z) : Mathf.Atan2(-dir.X, -dir.Z);
         float dy = Mathf.Wrap(yaw - Rotation.Y, -Mathf.Pi, Mathf.Pi);
         float magnet = LiveTuning.LockMagnet;
         if (Lock.PreferAllies && StatusHost.FindOn(t)?.IsAlly != true) magnet *= Lock.NpcMagnet;

@@ -70,8 +70,8 @@ public partial class CoreLoopTest
         await Frames(40);
         var to = foe.GlobalPosition - P.GlobalPosition;
         float want = Mathf.Atan2(-to.X, -to.Z);
-        Check(Gap(P.FacingYaw, want) < 0.1f, "facing Locked on, the fighter turns to face the target",
-            $"facing={P.FacingYaw:0.00} want={want:0.00}", "facing");
+        Check(Gap(P.FacingYaw, want) < 0.1f && Gap(P.Rotation.Y, want) < 0.06f, "facing Locked on, the fighter turns to face the target, and the lock steers along the player-to-target line (not the camera's)",
+            $"facing={P.FacingYaw:0.00} body={P.Rotation.Y:0.00} want={want:0.00}", "facing");
         P.Lock.Release("test");
         foe.QueueFree();
         P.CombatOverride = null;
