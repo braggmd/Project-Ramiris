@@ -987,13 +987,20 @@ public partial class CoreLoopTest
         bool ambush = amb.Length > 0 && QuestLog.All[amb].Steps[^2].Done[0] == "fight:enc_ngp_" + amb[2..] && QuestLog.All[amb].Steps[^2].Id == QuestRemix.AmbushStep;
         var early = r2.FirstOrDefault(kv => kv.Value == "early").Key ?? "";
         bool earlier = early.Length > 0 && QuestLog.All[early].Acts.Length == QuestData.Load(early, new List<string>(), new HashSet<string>(Dialogue.Ids())).Acts.Length + 1;
+        // the story's lines: a remixed quest's offer line shows once when it is first heard; the ambush step reads in the story's voice
+        StoryFlags.ClearPrefix(QuestRemix.ToldPrefix);
+        var told = new List<string>(); var tell0 = QuestRemix.Tell; QuestRemix.Tell = told.Add;
+        string o1 = QuestRemix.OnState(amb, "heard"), o2 = QuestRemix.OnState(amb, "active"), o0 = QuestRemix.OnState(r1.Keys.FirstOrDefault() ?? "q_main_sc_1_01", "heard");
+        bool offer = amb.Length > 0 && o1.Length > 0 && QuestRemix.Offer["ambush"].Contains(o1) && o2 == "" && o0 == "" && told.Count == 1
+                     && QuestLog.All[amb].Steps[^2].Goal == "This time something is waiting before you can finish. Drive it off.";
+        QuestRemix.Tell = tell0;
         var r2again = At(2); var r3 = At(3);
         bool lives = r1.Count == 0 && r2.Count >= QuestRemix.Entries.Count / 4 && r2.Count <= QuestRemix.Entries.Count * 3 / 4
                      && r2again.OrderBy(k => k.Key).SequenceEqual(r2.OrderBy(k => k.Key)) && !r3.Keys.ToHashSet().SetEquals(r2.Keys);
         QuestRemix.RunNow = run0; StoryFlags.Load(flags0); QuestLog.Load(new List<string>());
-        Check(errs.Count == 0 && ambush && earlier && lives,
+        Check(errs.Count == 0 && ambush && earlier && lives && offer,
             "NG+ quest remixes: from the second life about half the side quests change (an ambush before the hand-in, opening an act early, or richer pay); a reload keeps the same set, the next life picks another, the first life none, and story quests never remix",
-            $"errs=[{string.Join("; ", errs)}] ambush={ambush} ({amb}) early={earlier} ({early}) lives={lives} (r1={r1.Count} r2={r2.Count} r3={r3.Count} of {QuestRemix.Entries.Count})", "levels");
+            $"errs=[{string.Join("; ", errs)}] ambush={ambush} ({amb}) early={earlier} ({early}) lives={lives} (r1={r1.Count} r2={r2.Count} r3={r3.Count} of {QuestRemix.Entries.Count}) offer={offer} ({o1})", "levels");
     }
 
     void CompletionTests()
@@ -1023,7 +1030,7 @@ public partial class CoreLoopTest
         var closing = QuestLog.All.Values.FirstOrDefault(x => x.Kind != "main" && x.Acts.Length > 0 && x.Acts.Last() == "3");
         if (closing != null) WorldState.Set(QuestLog.Key(closing.Id), "heard");
         string line = Completion.CheckAct(last3), again = Completion.CheckAct(last3);
-        bool missable = route.Length > 0 && closing != null && (line.Length > 0 && again.Length == 0 && warned.StartsWith("3:") && warned.Contains(closing.Title) && !warned.Contains("The One Who Forgets"));
+        bool missable = route.Length > 0 && closing != null && (line.StartsWith("Once this is done, the story moves on.") && again.Length == 0 && warned.StartsWith("3:") && warned.Contains(closing.Title) && !warned.Contains("The One Who Forgets"));
         // the remembered dead count as met when their page opens; boss trophies are given on the win
         Codex.Hook(); StoryFlags.Set("king_finger.names_heard");
         bool people = StoryFlags.Has(Codex.MetPrefix + "horne") && StoryFlags.Has(Codex.MetPrefix + "arden");

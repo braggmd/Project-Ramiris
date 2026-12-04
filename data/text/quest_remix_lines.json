@@ -1,0 +1,23 @@
+{
+ "draft": true,
+ "about": "NG+ remix lines [DRAFT - Claude story thread 2026-12-04]. offer.<kind>: one line (pick at random) shown once when a remixed quest is first offered or its journal entry opens, keyed on ws.remix.<quest>. ambushGoal: the goal text for the ambush step (replaces the plain one). lastWarning.one / .many: Completion.LastWarning in the story's voice; {title}, {count} and {titles} are filled by the code. Only the player remembers a past life: no line has anyone else remember.",
+ "offer": {
+  "ambush": [
+   "You remember this road. You don't remember anyone waiting on it.",
+   "It went quietly last time. Your hand finds your blade anyway."
+  ],
+  "early": [
+   "This came later, last life. It's here already.",
+   "Sooner than you remember. The world is in a hurry this time."
+  ],
+  "richer": [
+   "The pay is better than you remember. Someone's more desperate this time.",
+   "More coin on the table than last life. Ask yourself why."
+  ]
+ },
+ "ambushGoal": "This time something is waiting before you can finish. Drive it off.",
+ "lastWarning": {
+  "one": "Once this is done, the story moves on. \"{title}\" will be out of reach for the rest of this life.",
+  "many": "Once this is done, the story moves on. {count} unfinished quests will be out of reach for the rest of this life: {titles}."
+ }
+}

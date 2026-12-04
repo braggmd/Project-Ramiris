@@ -30,6 +30,9 @@ def act_num(a):
 
 
 def main():
+    lines = os.path.join(ROOT, "data/text/quest_remix_lines.json")   # the story thread's voice for the ambush step (12/04)
+    if os.path.exists(lines) and load(lines).get("ambushGoal"):
+        GOAL["city"] = GOAL["wild"] = load(lines)["ambushGoal"]
     m = load(os.path.join(ROOT, "data/world/map.json"))
     region_of = {p["id"]: p["region"] for p in m["places"]} | {d["id"]: "lucendra" for d in m["districts"]} | {r["id"]: r["id"] for r in m["regions"]}
     region_of.update({k: region_of.get(v, v) for k, v in m["where"].items()})

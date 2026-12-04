@@ -24,6 +24,13 @@ public static class QuestRemix
     public static float Share = 0.5f;
     public static string[] Kinds = { "ambush", "early", "richer" };
     public static Func<int> RunNow = () => Math.Max(1, WorldState.GetInt("ngplus.run", 1));
+    // ---- the story thread's lines (data/text/quest_remix_lines.json, 12/04): only the player remembers a past life
+    public const string LinesPath = "res://data/text/quest_remix_lines.json", ToldPrefix = "remix.told.";
+    public static readonly Dictionary<string, string[]> Offer = new();
+    public static string WarnOne = "", WarnMany = "";
+    /// <summary>Shows a remix's offer line (glue: the HUD's post line). Null: the line is only kept in <see cref="LastOffer"/>.</summary>
+    public static Action<string> Tell;
+    public static string LastOffer { get; private set; } = "";
     static bool _loaded, _installed, _busy;
 
     public static List<string> Load()
@@ -46,7 +53,47 @@ public static class QuestRemix
         return errs;
     }
 
-    static void Ensure() { if (!_loaded) foreach (var e in Load()) GD.PushWarning("[quest remix] " + e); }
+    static void Ensure() { if (!_loaded) { foreach (var e in Load()) GD.PushWarning("[quest remix] " + e); foreach (var e in LoadLines()) GD.PushWarning("[quest remix] " + e); } }
+
+    static bool _linesLoaded;
+    public static void LoadLinesOnce() { if (_linesLoaded) return; _linesLoaded = true; foreach (var e in LoadLines()) GD.PushWarning("[quest remix] " + e); }
+
+    public static List<string> LoadLines(string path = LinesPath)
+    {
+        var errs = new List<string>();
+        _linesLoaded = true; Offer.Clear(); WarnOne = WarnMany = "";
+        if (!Godot.FileAccess.FileExists(path)) { errs.Add("quest remix lines: " + path + " not found"); return errs; }
+        try
+        {
+            using var doc = JsonDocument.Parse(Godot.FileAccess.GetFileAsString(path), new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true });
+            var r = doc.RootElement;
+            foreach (var k in r.GetProperty("offer").EnumerateObject()) Offer[k.Name] = k.Value.EnumerateArray().Select(x => x.GetString()).ToArray();
+            if (r.TryGetProperty("lastWarning", out var w)) { WarnOne = w.GetProperty("one").GetString(); WarnMany = w.GetProperty("many").GetString(); }
+        }
+        catch (Exception ex) when (ex is JsonException or KeyNotFoundException or InvalidOperationException) { errs.Add("quest remix lines: " + ex.Message); }
+        return errs;
+    }
+
+    /// <summary>The offer line for a remixed quest (fixed per quest and run), or "".</summary>
+    public static string OfferLine(string quest)
+    {
+        Ensure();
+        string k = WorldState.Get("remix." + quest);
+        if (k.Length == 0 || !Offer.TryGetValue(k, out var l) || l.Length == 0) return "";
+        return l[Hash(quest + "@" + RunNow()) % (uint)l.Length];
+    }
+
+    /// <summary>A remixed quest is first heard or taken: its offer line, once a life. Returns the line or "".</summary>
+    public static string OnState(string quest, string state)
+    {
+        if (state is not ("heard" or "active") || StoryFlags.Has(ToldPrefix + quest)) return "";
+        string line = OfferLine(quest);
+        if (line.Length == 0) return "";
+        StoryFlags.Set(ToldPrefix + quest);
+        LastOffer = line;
+        Tell?.Invoke(line);
+        return line;
+    }
 
     static uint Hash(string s) { uint h = 2166136261; foreach (char c in s) { h ^= c; h *= 16777619; } return h; }
 
@@ -110,6 +157,7 @@ public static class QuestRemix
         if (_installed) return;
         _installed = true;
         QuestLog.AfterLoad += () => Apply();
+        QuestLog.StateChanged += (q, st) => OnState(q, st);
         Remiris.Levels.Rebirth.Applied += _ => Reapply();
         SaveV2.FlagsLoaded += Reapply;   // the run and the quests' states come with the save
         if (QuestLog.Loaded && RunNow() >= FromRun) Reapply();
@@ -118,6 +166,10 @@ public static class QuestRemix
     public static List<string> Validate()
     {
         var errs = Load();
+        errs.AddRange(LoadLines());
+        foreach (var k in Kinds) if (!Offer.TryGetValue(k, out var l) || l.Length == 0) errs.Add($"quest remix lines: no offer line for {k}");
+        foreach (var l in Offer.Values.SelectMany(x => x)) StoryLint.Line(errs, "quest remix offer", l);
+        if (!WarnOne.Contains("{title}") || !WarnMany.Contains("{count}") || !WarnMany.Contains("{titles}")) errs.Add("quest remix lines: lastWarning needs {title}, {count} and {titles}");
         var encs = new HashSet<string>(Encounters.Ids());
         if (!QuestLog.Loaded) QuestLog.Load(new List<string>());
         foreach (var e in Entries)

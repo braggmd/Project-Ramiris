@@ -27,6 +27,7 @@ public partial class SystemsBoot : Node
         Remiris.Levels.RegionKit.FaunaSeen = (c, p) => Fauna.Seen(c, p as Remiris.Player.PlayerController);   // AI sea glue
         CityWorks.Look = (p, id, st, word) => Remiris.Art.ProxyProps.Work(p, id, st, word);   // quests 0025 + works art glue
         CityWorks.Say = (who, line) => (GetTree()?.GetFirstNodeInGroup("player") as Remiris.Player.PlayerController)?.Post((who.Length > 0 ? char.ToUpperInvariant(who[0]) + who[1..] : who) + ": " + line);   // a companion's first-sight bark
+        QuestRemix.Tell = line => (GetTree()?.GetFirstNodeInGroup("player") as Remiris.Player.PlayerController)?.Post(line);   // 12/04 v10: a remixed quest's offer line (only the player remembers)
         // combat glue (v9-combat/on-eb4c310 README): smith works, boss arena art, captain duels, co-op combo feedback
         Remiris.Combat.SmithHooks.Value = SmithWork.Value;
         Remiris.Combat.SmithHooks.Worn = SmithWork.WornValue;
@@ -63,7 +64,7 @@ public partial class SystemsBoot : Node
         ElementTrees.Install();   // 12/04 audit: tree.<power>.tier<n> from the power's skill (the own steps open at tier 5)
         CityWorks.Install();
         Completion.Install();
-        QuestRemix.Install();   // 12/04: NG+ side quest remixes (ambush, early, richer)   // 12/04: warns before an act turning closes unfinished quests   // 12/04: the city's works, the big gold sink (Oriid's card)
+        QuestRemix.Install();   // 12/04: NG+ side quest remixes (ambush, early, richer)
         CompanionTalks.Install();   // 12/04 companion pass: camp talks, personal quests, romance, pair conversations
         TalkSpots.Install();        // 12/04 v10: a story road meeting's choice goes to WorldContent.Choose when its talk ends
         AddChild(new PlaceWatch { Name = "PlaceWatch" });

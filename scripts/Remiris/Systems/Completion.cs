@@ -137,9 +137,11 @@ public static class Completion
         if (closing.Count == 0) return "";
         StoryFlags.Set(WarnedPrefix + act);
         var titles = closing.Select(q => q.Title).ToList();
+        QuestRemix.LoadLinesOnce();   // the story thread's wording (quest_remix_lines.json lastWarning), else the plain one
         LastWarning = closing.Count == 1
-            ? $"When this is done the story moves on, and \"{titles[0]}\" will close for this life."
-            : $"When this is done the story moves on, and {closing.Count} unfinished quests will close for this life: {string.Join("; ", titles)}.";
+            ? (QuestRemix.WarnOne.Length > 0 ? QuestRemix.WarnOne.Replace("{title}", titles[0]) : $"When this is done the story moves on, and \"{titles[0]}\" will close for this life.")
+            : (QuestRemix.WarnMany.Length > 0 ? QuestRemix.WarnMany.Replace("{count}", closing.Count.ToString()).Replace("{titles}", string.Join("; ", titles))
+                : $"When this is done the story moves on, and {closing.Count} unfinished quests will close for this life: {string.Join("; ", titles)}.");
         Warn?.Invoke(act, titles);
         return LastWarning;
     }

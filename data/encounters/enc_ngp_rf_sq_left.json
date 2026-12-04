@@ -6,9 +6,9 @@
   "act": "4",
   "quest": "q_rf_sq_left",
   "order": "before",
-  "goal": "Something out here caught your scent before you came. Drive it off.",
+  "goal": "This time something is waiting before you can finish. Drive it off.",
   "win": "all_down",
-  "ends_on": "Something out here caught your scent before you came. Drive it off.",
+  "ends_on": "This time something is waiting before you can finish. Drive it off.",
   "waves": [
     {
       "foes": [
