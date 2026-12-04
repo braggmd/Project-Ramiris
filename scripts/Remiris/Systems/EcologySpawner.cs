@@ -83,6 +83,9 @@ public static class EcologySpawner
     }
 
     /// <summary>The weight a row gets now, 0 when it cannot spawn.</summary>
+    /// <summary>AI r6 hook: a multiplier on Cult rows by region (CultLife.Weight).</summary>
+    public static Func<string, float> CultWeight;
+
     public static float WeightOf(Row row, in Context c)
     {
         if (!row.Parts.Contains(c.Part) || c.Act < row.FromAct) return 0f;
@@ -91,6 +94,7 @@ public static class EcologySpawner
         float w = row.Weight;
         if (c.Weather != null && row.Weather.TryGetValue(c.Weather, out var wm)) w *= wm;
         if (IsCult(row.Creature) && c.Act >= 3 && c.CultSiteUncleared) w *= 1.25f;
+        if (IsCult(row.Creature) && CultWeight != null) w *= CultWeight(c.Region);   // AI r6: the Cult's strength, heat and wrath there (CultLife)
         if (IsThrall(row.Creature))
         {
             if (c.Act == 4 && c.Part == "night") w *= 1.5f;

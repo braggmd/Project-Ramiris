@@ -171,6 +171,7 @@ public partial class RegionKit
                 var site = new CultSite { Id = c.GetProperty("id").GetString(), Region = c.GetProperty("region").GetString(), At = P2(c.GetProperty("at")) };
                 site.Body = Block("CultSite_" + site.Id, site.At + Vector3.Up * 6f, new Vector3(3f, 12f, 3f), site.Cleared ? CultClearMat : CultMat, true);
                 CultSites.Add(site);
+                CultLife.SiteRegion[site.Id] = site.Region;   // AI r6: a cleared site hurts the Cult in its region
             }
         if (life.TryGetProperty("hunts", out var hs))
             foreach (var h in hs.EnumerateArray())
@@ -444,6 +445,7 @@ public partial class RegionKit
                 if (FreezeFoes) w.Foe.Freeze_(true);
                 w.Body = w.Foe;
                 Mark(w.Foe, p.Creature, plain: false);
+                CultLife.OnSpawn(w.Foe, region, PlayerAt);   // AI r6: while the Cult hunts the player here, a new patrol comes looking
             }
             else
             {

@@ -106,7 +106,7 @@ public partial class CoreLoopTest
         if (TagOn("feel2")) await Feel2Tests();   // v9 feel pass
         if (TagOn("foecast")) await FoeCastTests();
         if (TagOn("m1")) await M1Tests();
-        if (TagOn("aidir")) await AiDirectorTests(); if (TagOn("aidir")) await AiDirectorRound3Tests(); if (TagOn("aidir")) await AiDirectorTradeTests(); if (TagOn("aidir")) await AiDirectorRoadTests(); if (TagOn("sea")) await SeaLifeTests(); if (TagOn("town")) await TownTalkTests(); if (TagOn("compai")) await CompanionAiTests();   // v9 AI director and living world
+        if (TagOn("aidir")) await AiDirectorTests(); if (TagOn("aidir")) await AiDirectorRound3Tests(); if (TagOn("aidir")) await AiDirectorTradeTests(); if (TagOn("aidir")) await AiDirectorRoadTests(); if (TagOn("sea")) await SeaLifeTests(); if (TagOn("town")) await TownTalkTests(); if (TagOn("cult")) await CultLifeTests(); if (TagOn("compai")) await CompanionAiTests();   // v9 AI director and living world
         if (TagOn("coop")) { await CoopSplitTests(); await CoopSeatTests(); await CoopGuestTests(); await CoopCompanionTests(); await CoopAct2Tests(); await CoopRemotePlayTests(); await CoopReviveTests(); await BatchBenchTests(); }
         if (TagOn("coopsplit")) await CoopSplitPolishTests();   // v9 co-op split-screen polish
         if (TagOn("coopqa")) await CoopRouteTests();   // v9 co-op QA routes (data/tests/routes/coop_*.json)

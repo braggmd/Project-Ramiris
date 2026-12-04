@@ -46,6 +46,18 @@
       "Someone set a fire in the streets. The guard wants a word with whoever did it.",
       "Fire, on purpose. People saw a stranger with a light in their hand.",
       "We lost a stall to that fire. If I find who lit it..."
+    ],
+    "sludge": [
+      "Someone burned out the black pools by the road. The air's better already.",
+      "They say you cleared the sludge. The Cult won't like that."
+    ],
+    "hostages_freed": [
+      "You brought the prisoners home. Their families are crying in the street. Good crying.",
+      "{what}. They're free, and they're telling everyone the Cult isn't so strong."
+    ],
+    "priest_slain": [
+      "A priest of the Cult is dead. Lock your doors tonight. They'll be angry.",
+      "They're saying a priest fell. The Cult's patrols are doubled on every road."
     ]
   },
   "wanted": [
