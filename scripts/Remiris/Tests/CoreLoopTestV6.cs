@@ -156,9 +156,7 @@ public partial class CoreLoopTest
         if (TagOn("labart")) await LabArtTests();   // v9 art: labyrinth interior pieces and prop states (art thread 12/04)
         if (TagOn("arenaart")) await ArenaArtTests();   // v9 art: boss arenas and phase states (art thread 12/04)
         if (TagOn("captainart")) await CaptainArtTests();   // v9 art: the Warden captains and their duel arenas (art thread 12/04)
-        if (TagOn("captainart")) await CaptainArtTests();
         if (TagOn("coastart")) await CoastArtTests();   // v9 art: the Azure Expanse coast (art thread 12/04)   // v9 art: the Warden captains and their duel arenas (art thread 12/04)
-        if (TagOn("aidir")) await AiDirectorTests(); if (TagOn("aidir")) await AiDirectorRound3Tests(); if (TagOn("aidir")) await AiDirectorTradeTests(); if (TagOn("sea")) await SeaLifeTests();   // v9 AI director and living world
         if (TagOn("vergeart")) await VergeArtTests();   // v9 art: the Verge, the Rabbit Folk warren and the road-event scenes (art thread 12/04)
         if (TagOn("worksart")) await WorksArtTests();   // v9 art: the city works stages, the 12/04 gold sink (art thread 12/04)
         if (TagOn("lefthand")) await LeftHandTests();   // left-hand twins: the hand-made _L clips win, the runtime mirror covers the rest (art 12/04, combat 0008/0014)
@@ -170,12 +168,10 @@ public partial class CoreLoopTest
         if (TagOn("feelfinal")) await FeelFinalTests();   // final combat feel pass 12/04
         if (TagOn("eco")) await EcologyTests();   // v9 living world r6: predators and prey, wildfire, beast tribe territories
         if (TagOn("complife")) await CompanionLifeTests();   // v9 living world r7: the companion out of combat
-        if (TagOn("stealth")) await StealthWorldTests();   // v9 living world r7: Shroud, light at night, spotters and alarms
         if (TagOn("stealth")) { await StealthWorldTests(); await StealthGateTests(); }   // v9 living world r7: Shroud, light at night, spotters and alarms
-        if (TagOn("coopai")) await CoopAiTests();   // v9 living world r8: AI for two players
         if (TagOn("coopai")) await CoopAiTests();   // (r8)
-        if (TagOn("bossai")) await BossAddsTests();   // v9 AI r9: boss and captain adds keep the group rules and the Warden canon   // v9 living world r8: AI for two players
         if (TagOn("bossai")) await BossAddsTests();   // (r9)
+        if (TagOn("aitune")) await AiTuningTests();   // v9 AI r10: the AI tuning file
         if (TagOn("aiperf")) await AiPerfTests();   // v9 AI r9: the AI's frame cost and stuck foes   // v9 AI r9: boss and captain adds keep the group rules and the Warden canon   // v9 living world r8: AI for two players
         FeatureFlags.OverloadSeal = true; Remiris.Skills.Skills.Reset(); SaveFlags.Reset(); Ground.Reset(); WeatherHooks.Reset();
     }

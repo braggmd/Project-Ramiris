@@ -1,0 +1,64 @@
+{
+  "_note": "v9 AI tuning (OPTION, PROTOTYPE numbers). Read at boot by AI/AiTuning.cs; unknown keys are reported.",
+  "companion_life": {
+    "IdleAfter": 4,
+    "RestAfter": 25,
+    "SleepAfter": 30,
+    "SneakBack": 3.5,
+    "FireRing": 1.2,
+    "FireLook": 12,
+    "ShelterLook": 14,
+    "TownFollow": 1.2,
+    "IdleOff": 2.5,
+    "PlaceReach": 40,
+    "SettlementReach": 90,
+    "CampReach": 45,
+    "WarmFirst": 5
+  },
+  "coop": {
+    "ThreatSwitch": 1.5,
+    "ThreatFloor": 15,
+    "ThreatReach": 8,
+    "ThreatFade": 0.08,
+    "ReviverReach": 25,
+    "DownedMercyHp": 0.5
+  },
+  "crowds": {
+    "BodiesPerStep": 4
+  },
+  "navigation": {
+    "Repath": 0.5,
+    "CornerReach": 0.6,
+    "AgentRadius": 0.5,
+    "FightHalf": 40
+  },
+  "slip_past": {
+    "Approach": 60,
+    "InsideReach": 10,
+    "GuardReach": 60,
+    "Far": 120,
+    "HeardAware": 0.5
+  },
+  "stealth": {
+    "ShroudSight": 0.2,
+    "SpotterSight": 1.25,
+    "LitFireReach": 6,
+    "LampPool": 0.7,
+    "AlertRadius": 45,
+    "AlarmRadius": 60,
+    "AlarmDelay": 2.5,
+    "WarySeconds": 120,
+    "SearchSeconds": 40,
+    "WaryRate": 1.15,
+    "SearchRate": 1.35,
+    "AlarmTension": 0.3
+  },
+  "stuck": {
+    "StuckPocket": 2,
+    "StuckRunGap": 6,
+    "StuckEscalateAfter": 2,
+    "StuckOutBack": 5,
+    "StuckOutSide": 4,
+    "FallDepth": 25
+  }
+}
