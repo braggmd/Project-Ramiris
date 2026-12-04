@@ -191,8 +191,16 @@ public partial class CombatAnimDriver : Node
         p.AddChild(model);
         var d = new CombatAnimDriver { Name = "CombatAnim", _pl = p, Anim = CombatAnim.FindPlayer(model) };
         p.AddChild(d);
+        ClipMirror.CoverLeft(d.Anim, FindSkeleton(model));   // combat 12/04: a left-hand twin for every move
         d._steps = p.Combat.SwingsStarted; d._parries = p.Parries;
         return d;
+    }
+
+    static Skeleton3D FindSkeleton(Node n)
+    {
+        if (n is Skeleton3D s) return s;
+        foreach (var c in n.GetChildren()) if (FindSkeleton(c) is { } f) return f;
+        return null;
     }
 
     /// <summary>The hand the player's move uses: the swinging hand when dual wielding, else the weapon's hand.</summary>

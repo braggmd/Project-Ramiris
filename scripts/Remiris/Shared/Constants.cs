@@ -1469,4 +1469,8 @@ public static class Constants
     public const float ComboTrauma = 0.35f;           // PROTOTYPE camera trauma for seats within 20 m
     public const float ComboReach = 4f;               // PROTOTYPE m: foes inside flinch
     public const float ComboPosture = 30f;            // PROTOTYPE break bar from a combo, like a sync string's blow
+    // playtest r5: the ward shell reads as a rim, not a pale mannequin (art thread ask)
+    public const float WardShellAlpha = 0.12f;        // PROTOTYPE alpha through the middle of the shell
+    public const float WardShellRim = 0.75f;          // PROTOTYPE alpha added at the shell's edge
+    public const float WardShellGlow = 0.35f;         // PROTOTYPE edge brightening
 }

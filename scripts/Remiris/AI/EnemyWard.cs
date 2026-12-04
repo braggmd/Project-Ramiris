@@ -113,10 +113,28 @@ public partial class EnemyWard : Node
     public override void _EnterTree() => All.Add(this);
     public override void _ExitTree() => All.Remove(this);
 
+    static Shader _shellShader;
+    static Shader ShellShader => _shellShader ??= new Shader { Code = @"shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, cull_back;
+uniform vec4 tint : source_color;
+uniform float face_alpha = 0.12;
+uniform float rim_alpha = 0.75;
+uniform float glow = 0.35;
+void fragment() {
+    float rim = pow(1.0 - clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0), 3.0);
+    ALBEDO = tint.rgb * (1.0 + glow * rim);
+    ALPHA = clamp(face_alpha + rim_alpha * rim, 0.0, 1.0);
+}" };
+
     void Raise()
     {
         var col = PolarityVisuals.Color(Power);
-        var mat = new StandardMaterial3D { AlbedoColor = new Color(col.R, col.G, col.B, 0.22f), EmissionEnabled = true, Emission = col, EmissionEnergyMultiplier = 0.8f, Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, CullMode = BaseMaterial3D.CullModeEnum.Disabled };
+        // playtest r5 (art): a rim-lit shell, nearly clear through the middle, so the body inside keeps its own look
+        var mat = new ShaderMaterial { Shader = ShellShader };
+        mat.SetShaderParameter("tint", col);
+        mat.SetShaderParameter("face_alpha", Constants.WardShellAlpha);
+        mat.SetShaderParameter("rim_alpha", Constants.WardShellRim);
+        mat.SetShaderParameter("glow", Constants.WardShellGlow);
         float h = _e.Def.Height;
         _shell = new MeshInstance3D { Name = "WardShell", Mesh = new SphereMesh { Radius = h * 0.62f, Height = h * 1.3f }, MaterialOverride = mat, Position = new Vector3(0, h * 0.55f, 0) };
         _e.AddChild(_shell);
