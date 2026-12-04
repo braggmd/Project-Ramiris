@@ -113,8 +113,21 @@ public static class UiKit
         }
         return id switch { "weapon_kingsguard_shortblade" => "knights_sword", "debris_rock" => "ore_scrap", "plate_vest" => "warden_hide_coat", _ => null };
     }
-    public static TextureRect IconRect(string id, float size)
-        => new() { Texture = Icon(id), CustomMinimumSize = new Vector2(size, size), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, MouseFilter = Control.MouseFilterEnum.Ignore };
+    /// <summary>An icon at a size; grade (the smith's gradeNames: Plain, Honed, Tempered, Balanced, Masterwork, Storied, or "relic" for the
+    /// labyrinth and captain uniques) lays that grade's rim over it.</summary>
+    public static TextureRect IconRect(string id, float size, string grade = null)
+    {
+        var r = new TextureRect { Texture = Icon(id), CustomMinimumSize = new Vector2(size, size), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, MouseFilter = Control.MouseFilterEnum.Ignore };
+        if (GradeRim(grade) is { } rim)
+        {
+            var o = new TextureRect { Name = "GradeRim", Texture = rim, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, MouseFilter = Control.MouseFilterEnum.Ignore };
+            o.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+            r.AddChild(o);
+        }
+        return r;
+    }
+    public static readonly string[] Grades = { "plain", "honed", "tempered", "balanced", "masterwork", "storied", "relic" };
+    public static Texture2D GradeRim(string grade) => string.IsNullOrEmpty(grade) ? null : Tex(WorkshopDir + $"icon_rim_{grade.ToLowerInvariant()}_128.png");
 
     // ---- HUD bars: Workshop brass rim and light bands laid over a ProgressBar (fill colours stay the HUD's own)
     public const string BarOverlay = WorkshopDir + "hud_bar_overlay_400x28.png";

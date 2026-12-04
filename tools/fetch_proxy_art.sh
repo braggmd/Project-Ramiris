@@ -17,7 +17,7 @@ fi
 if [[ ! -d "$SRC/cast" ]]; then echo "no art set at $SRC (expected cast/, weapons/, pieces/, anim/ ...)" >&2; exit 1; fi
 DST="$ROOT/art/proxy"
 mkdir -p "$DST"
-for d in cast weapons foes keepers bosses wildlife pieces anim; do
+for d in cast weapons foes keepers bosses wildlife pieces anim armour; do
   [[ -d "$SRC/$d" ]] || continue
   mkdir -p "$DST/$d"
   cp -f "$SRC/$d"/*.glb "$DST/$d/" 2>/dev/null || true

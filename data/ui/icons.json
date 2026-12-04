@@ -74,758 +74,1043 @@
 ],
 "item:iron_maul": [
 "items",
-0,
-1
+13,
+0
 ],
 "item:shock_baton": [
 "items",
-1,
-1
+14,
+0
 ],
 "item:veyra_ore_hammer": [
 "items",
-2,
+0,
 1
 ],
 "item:quarterstaff": [
 "items",
-3,
+1,
 1
 ],
 "item:masons_mallet": [
 "items",
-4,
+2,
 1
 ],
 "item:field_bandage": [
 "items",
-5,
+3,
 1
 ],
 "item:linen_wrap": [
 "items",
-6,
+4,
 1
 ],
 "item:herbal_salve": [
 "items",
-7,
+5,
 1
 ],
 "item:menders_poultice": [
 "items",
-8,
+6,
 1
 ],
 "item:stitch_kit": [
 "items",
-9,
+7,
 1
 ],
 "item:shrine_water": [
 "items",
-10,
+8,
 1
 ],
 "item:healers_draught": [
 "items",
-11,
+9,
 1
 ],
 "item:bone_set_splint": [
 "items",
-12,
+10,
 1
 ],
 "item:echo_vial_harmony": [
 "items",
-0,
-2
+11,
+1
 ],
 "item:echo_vial_steady": [
 "items",
-1,
-2
+12,
+1
 ],
 "item:echo_vial_surge": [
 "items",
-2,
-2
+13,
+1
 ],
 "item:crystal_dust_tea": [
 "items",
-3,
-2
+14,
+1
 ],
 "item:charge_salts": [
 "items",
-4,
+0,
 2
 ],
 "item:overload_ward": [
 "items",
-5,
+1,
 2
 ],
 "item:festival_skewers": [
 "items",
-6,
+2,
 2
 ],
 "item:ring_bread": [
 "items",
-7,
+3,
 2
 ],
 "item:lantern_pie": [
 "items",
-8,
+4,
 2
 ],
 "item:dustveil_noodles": [
 "items",
-9,
+5,
 2
 ],
 "item:smoked_eel": [
 "items",
-10,
+6,
 2
 ],
 "item:honey_cakes": [
 "items",
-11,
+7,
 2
 ],
 "item:clan_jerky": [
 "items",
-12,
+8,
 2
 ],
 "item:grove_berries": [
 "items",
-0,
-3
+9,
+2
 ],
 "item:roast_chestnuts": [
 "items",
-1,
-3
+10,
+2
 ],
 "item:plains_milk": [
 "items",
-2,
-3
+11,
+2
 ],
 "item:lantern_sugar": [
 "items",
-3,
-3
+12,
+2
 ],
 "item:drying_powder": [
 "items",
-4,
-3
+13,
+2
 ],
 "item:warming_tea": [
 "items",
-5,
-3
+14,
+2
 ],
 "item:cooling_salve": [
 "items",
-6,
+0,
 3
 ],
 "item:grounding_chalk": [
 "items",
-7,
+1,
 3
 ],
 "item:sludge_purge": [
 "items",
-8,
+2,
 3
 ],
 "item:smelling_salts": [
 "items",
-9,
+3,
 3
 ],
 "item:antidote": [
 "items",
-10,
+4,
 3
 ],
 "item:ear_plugs": [
 "items",
-11,
+5,
 3
 ],
 "item:night_drops": [
 "items",
-12,
+6,
 3
 ],
 "item:focus_incense": [
 "items",
-0,
-4
+7,
+3
 ],
 "item:sunfire_peppers": [
 "items",
-1,
-4
+8,
+3
 ],
 "item:ember_glazed_duck": [
 "items",
-2,
-4
+9,
+3
 ],
 "item:gilded_honey_wine": [
 "items",
-3,
-4
+10,
+3
 ],
 "item:spun_lantern_sugar": [
 "items",
-4,
-4
+11,
+3
 ],
 "item:radiant_tea": [
 "items",
-5,
-4
+12,
+3
 ],
 "item:solar_loaf": [
 "items",
-6,
-4
+13,
+3
 ],
 "item:flamebrandy": [
 "items",
-7,
-4
+14,
+3
 ],
 "item:frost_oysters": [
 "items",
-8,
+0,
 4
 ],
 "item:ice_wine": [
 "items",
-9,
+1,
 4
 ],
 "item:pearl_custard": [
 "items",
-10,
+2,
 4
 ],
 "item:sea_salt_essence": [
 "items",
-11,
+3,
 4
 ],
 "item:snow_sorbet": [
 "items",
-12,
+4,
 4
 ],
 "item:glacier_trout": [
 "items",
-0,
-5
+5,
+4
 ],
 "item:mist_liqueur": [
 "items",
-1,
-5
+6,
+4
 ],
 "item:stone_baked_roast": [
 "items",
-2,
-5
+7,
+4
 ],
 "item:orebread": [
 "items",
-3,
-5
+8,
+4
 ],
 "item:deep_mushroom_pie": [
 "items",
-4,
-5
+9,
+4
 ],
 "item:iron_stout": [
 "items",
-5,
-5
+10,
+4
 ],
 "item:root_truffles": [
 "items",
-6,
-5
+11,
+4
 ],
 "item:quarry_cheese": [
 "items",
-7,
-5
+12,
+4
 ],
 "item:ore_scrap": [
 "items",
-8,
-5
+13,
+4
 ],
 "item:ore_iron": [
 "items",
-9,
-5
+14,
+4
 ],
 "item:ore_fine": [
 "items",
-10,
+0,
 5
 ],
 "item:timber_green": [
 "items",
-11,
+1,
 5
 ],
 "item:timber_seasoned": [
 "items",
-12,
+2,
 5
 ],
 "item:timber_heartwood": [
 "items",
-0,
-6
+3,
+5
 ],
 "item:cloth_and_hide_rough": [
 "items",
-1,
-6
+4,
+5
 ],
 "item:cloth_and_hide_woven": [
 "items",
-2,
-6
+5,
+5
 ],
 "item:cloth_and_hide_oiled": [
 "items",
-3,
-6
+6,
+5
 ],
 "item:thermal_shard_chip": [
 "items",
-4,
-6
+7,
+5
 ],
 "item:thermal_shard_cut": [
 "items",
-5,
-6
+8,
+5
 ],
 "item:thermal_shard_flawless": [
 "items",
-6,
-6
+9,
+5
 ],
 "item:kinetic_shard_chip": [
 "items",
-7,
-6
+10,
+5
 ],
 "item:kinetic_shard_cut": [
 "items",
-8,
-6
+11,
+5
 ],
 "item:kinetic_shard_flawless": [
 "items",
-9,
-6
+12,
+5
 ],
 "item:electrostatic_shard_chip": [
 "items",
-10,
-6
+13,
+5
 ],
 "item:electrostatic_shard_cut": [
 "items",
-11,
-6
+14,
+5
 ],
 "item:electrostatic_shard_flawless": [
 "items",
-12,
+0,
 6
 ],
 "item:aqua_shard_chip": [
 "items",
-0,
-7
+1,
+6
 ],
 "item:aqua_shard_cut": [
 "items",
-1,
-7
+2,
+6
 ],
 "item:aqua_shard_flawless": [
 "items",
-2,
-7
+3,
+6
 ],
 "item:resonant_shard_chip": [
 "items",
-3,
-7
+4,
+6
 ],
 "item:resonant_shard_cut": [
 "items",
-4,
-7
+5,
+6
 ],
 "item:resonant_shard_flawless": [
 "items",
-5,
-7
+6,
+6
 ],
 "item:gravitational_shard_chip": [
 "items",
-6,
-7
+7,
+6
 ],
 "item:gravitational_shard_cut": [
 "items",
-7,
-7
+8,
+6
 ],
 "item:gravitational_shard_flawless": [
 "items",
-8,
-7
+9,
+6
 ],
 "item:luminous_shard_chip": [
 "items",
-9,
-7
+10,
+6
 ],
 "item:luminous_shard_cut": [
 "items",
-10,
-7
+11,
+6
 ],
 "item:luminous_shard_flawless": [
 "items",
-11,
-7
+12,
+6
 ],
 "item:lockpick_set_bent": [
 "items",
-12,
-7
+13,
+6
 ],
 "item:lockpick_set_steel": [
 "items",
-0,
-8
+14,
+6
 ],
 "item:lockpick_set_master": [
 "items",
-1,
-8
+0,
+7
 ],
 "item:aetherium": [
 "items",
-2,
-8
+1,
+7
 ],
 "item:veilshard": [
 "items",
-3,
-8
+2,
+7
 ],
 "item:teraforge": [
 "items",
-4,
-8
+3,
+7
 ],
 "item:whetstone": [
 "items",
-5,
-8
+4,
+7
 ],
 "item:oath_token_saiya": [
 "items",
-6,
-8
+5,
+7
 ],
 "item:oath_token_rhen": [
 "items",
-7,
-8
+6,
+7
 ],
 "item:oath_token_kaelin": [
 "items",
-8,
-8
+7,
+7
 ],
 "item:oath_token_lirael": [
 "items",
-9,
-8
+8,
+7
 ],
 "item:oath_token_wade": [
 "items",
-10,
-8
+9,
+7
 ],
 "item:council_seal": [
 "items",
-11,
-8
+10,
+7
 ],
 "item:flame_signet": [
 "items",
-12,
-8
+11,
+7
 ],
 "item:officer_badges": [
 "items",
-0,
-9
+12,
+7
 ],
 "item:first_kings_lamp": [
 "items",
-1,
-9
+13,
+7
 ],
 "item:barter_bundle": [
 "items",
-2,
-9
+14,
+7
 ],
 "item:regressors_locket": [
 "items",
-3,
-9
+0,
+8
 ],
 "item:second_life_lantern": [
 "items",
-4,
-9
+1,
+8
 ],
 "item:brides_ring": [
 "items",
-5,
-9
+2,
+8
 ],
 "item:tide_reader_charm": [
 "items",
-6,
-9
+3,
+8
 ],
 "item:warden_hide_coat": [
 "items",
-7,
-9
+4,
+8
 ],
 "item:shard_glass_blade": [
 "items",
-8,
-9
+5,
+8
 ],
 "item:first_kings_spare_pin": [
 "items",
-9,
-9
+6,
+8
 ],
 "item:childs_wooden_sword": [
 "items",
-10,
-9
+7,
+8
 ],
 "item:herb": [
 "items",
-11,
-9
+8,
+8
 ],
 "item:berry": [
 "items",
-12,
-9
+9,
+8
 ],
 "item:honey": [
 "items",
-0,
-10
+10,
+8
 ],
 "item:mushroom": [
 "items",
-1,
-10
+11,
+8
 ],
 "item:root": [
 "items",
-2,
-10
+12,
+8
 ],
 "item:glow_moss": [
 "items",
-3,
-10
+13,
+8
 ],
 "item:meat_small": [
 "items",
-4,
-10
+14,
+8
 ],
 "item:meat": [
 "items",
-5,
-10
+0,
+9
 ],
 "item:fish_glow": [
 "items",
-6,
-10
+1,
+9
 ],
 "item:salt": [
 "items",
-7,
-10
+2,
+9
 ],
 "item:calcified_bone": [
 "items",
-8,
-10
+3,
+9
 ],
 "item:tallow": [
 "items",
+4,
+9
+],
+"item:fat": [
+"items",
+5,
+9
+],
+"item:sludge": [
+"items",
+6,
+9
+],
+"item:hybrid_part": [
+"items",
+7,
+9
+],
+"item:antler": [
+"items",
+8,
+9
+],
+"item:horn": [
+"items",
+9,
+9
+],
+"item:tusk": [
+"items",
+10,
+9
+],
+"item:fang": [
+"items",
+11,
+9
+],
+"item:claw": [
+"items",
+12,
+9
+],
+"item:storm_horn": [
+"items",
+13,
+9
+],
+"item:drake_scale": [
+"items",
+14,
+9
+],
+"item:pearl": [
+"items",
+0,
+10
+],
+"item:shell": [
+"items",
+1,
+10
+],
+"item:feather": [
+"items",
+2,
+10
+],
+"item:feather_fine": [
+"items",
+3,
+10
+],
+"item:feather_storm": [
+"items",
+4,
+10
+],
+"item:beast_trophy": [
+"items",
+5,
+10
+],
+"item:cult_token": [
+"items",
+6,
+10
+],
+"item:trophy_azure_drake": [
+"items",
+7,
+10
+],
+"item:trophy_thunderhoof": [
+"items",
+8,
+10
+],
+"item:keepsake_saiya_coin": [
+"items",
 9,
 10
 ],
-"item:fat": [
+"item:keepsake_rhen_bead": [
 "items",
 10,
 10
 ],
-"item:sludge": [
+"item:keepsake_kaelin_shard": [
 "items",
 11,
 10
 ],
-"item:hybrid_part": [
+"item:keepsake_lirael_seed": [
 "items",
 12,
 10
 ],
-"item:antler": [
+"item:keepsake_wade_whetstone": [
+"items",
+13,
+10
+],
+"item:thrall_sludge": [
+"items",
+14,
+10
+],
+"item:thrall_tooth": [
 "items",
 0,
 11
 ],
-"item:horn": [
+"item:pack_hunter_tendon": [
 "items",
 1,
 11
 ],
-"item:tusk": [
+"item:skirler_reed": [
 "items",
 2,
 11
 ],
-"item:fang": [
+"item:binder_chitin": [
 "items",
 3,
 11
 ],
-"item:claw": [
+"item:binder_venom_sac": [
 "items",
 4,
 11
 ],
-"item:storm_horn": [
+"item:binder_queen_stinger": [
 "items",
 5,
 11
 ],
-"item:drake_scale": [
+"item:hulk_plate": [
 "items",
 6,
 11
 ],
-"item:pearl": [
+"item:hulk_core": [
 "items",
 7,
 11
 ],
-"item:shell": [
+"item:hulk_claw_hook": [
 "items",
 8,
 11
 ],
-"item:feather": [
+"item:hulk_shield_slab": [
 "items",
 9,
 11
 ],
-"item:feather_fine": [
+"item:warden_honour_cord": [
 "items",
 10,
 11
 ],
-"item:feather_storm": [
+"item:warden_blade_shard": [
 "items",
 11,
 11
 ],
-"item:beast_trophy": [
+"item:rimeback_frost_hide": [
 "items",
 12,
 11
 ],
-"item:cult_token": [
+"item:stiltwing_quill": [
+"items",
+13,
+11
+],
+"item:hollowhorn_horn": [
+"items",
+14,
+11
+],
+"item:brinejaw_tooth": [
 "items",
 0,
 12
 ],
-"item:trophy_azure_drake": [
+"item:cult_sigil_ring": [
 "items",
 1,
 12
 ],
-"item:trophy_thunderhoof": [
+"item:adept_ward_glass": [
 "items",
 2,
 12
 ],
-"item:keepsake_saiya_coin": [
+"item:padded_jack": [
 "items",
 3,
 12
 ],
-"item:keepsake_rhen_bead": [
+"item:leather_brigandine": [
 "items",
 4,
 12
 ],
-"item:keepsake_kaelin_shard": [
+"item:guard_mail": [
 "items",
 5,
 12
 ],
-"item:keepsake_lirael_seed": [
+"item:scale_hauberk": [
 "items",
 6,
 12
 ],
-"item:keepsake_wade_whetstone": [
+"item:chitin_lamellar": [
 "items",
 7,
 12
+],
+"item:citadel_half_plate": [
+"items",
+8,
+12
+],
+"item:terrace_gilded_plate": [
+"items",
+9,
+12
+],
+"item:cinder_brand": [
+"items",
+10,
+12
+],
+"item:lampwright_coat": [
+"items",
+11,
+12
+],
+"item:banked_ember": [
+"items",
+12,
+12
+],
+"item:rime_needle": [
+"items",
+13,
+12
+],
+"item:frostbound_mantle": [
+"items",
+14,
+12
+],
+"item:unmelting_bead": [
+"items",
+0,
+13
+],
+"item:linesman_hook_pike": [
+"items",
+1,
+13
+],
+"item:copper_laced_jack": [
+"items",
+2,
+13
+],
+"item:spark_counter": [
+"items",
+3,
+13
+],
+"item:mercy_oar_blade": [
+"items",
+4,
+13
+],
+"item:tidewrack_coat": [
+"items",
+5,
+13
+],
+"item:mercy_shell": [
+"items",
+6,
+13
+],
+"item:bell_clapper": [
+"items",
+7,
+13
+],
+"item:ironroot_ringmail": [
+"items",
+8,
+13
+],
+"item:tuning_fork": [
+"items",
+9,
+13
+],
+"item:listener_staff": [
+"items",
+10,
+13
+],
+"item:warren_felt": [
+"items",
+11,
+13
+],
+"item:low_road_pebble": [
+"items",
+12,
+13
+],
+"item:shadow_kings_blade": [
+"items",
+13,
+13
+],
+"item:tombward_plate": [
+"items",
+14,
+13
+],
+"item:dawn_glass": [
+"items",
+0,
+14
+],
+"item:ysgar_cleaver": [
+"items",
+1,
+14
+],
+"item:hessa_cord": [
+"items",
+2,
+14
+],
+"item:korrund_mantle": [
+"items",
+3,
+14
+],
+"item:gilt_signet": [
+"items",
+4,
+14
+],
+"item:court_silk_coat": [
+"items",
+5,
+14
+],
+"item:kings_vintage": [
+"items",
+6,
+14
+],
+"item:terrace_portrait": [
+"items",
+7,
+14
+],
+"item:crystal_chandelier": [
+"items",
+8,
+14
+],
+"item:first_war_blade": [
+"items",
+9,
+14
+],
+"item:star_chart_folio": [
+"items",
+10,
+14
 ],
 "skill:guard_and_parry": [
 "skills",
