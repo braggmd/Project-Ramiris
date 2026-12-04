@@ -120,6 +120,7 @@ public partial class LevelChemistry
                 var crate = new CsgBox3D { Name = $"CrystalCrate_{c.Party}_{i}", Size = new Vector3(1f, 1f, 1f), UseCollision = true, Material = BlockMat(StructMat.Crystal) };
                 k.AddChild(crate);
                 crate.GlobalPosition = c.At + Level.GlobalBasis * new Vector3(12f + i * 1.3f, 0.5f, -14f);
+                Remiris.Art.ProxyCity.Fit(crate, crate.Size, "OW_crate_storm_crystal", new Vector3(1.22f, 0.9f, 0.92f), crate);   // v9 art swap (DRAFT)
                 crate.AddChild(new Breakable { Name = "Breakable", Mat = StructMat.Crystal, Owned = false });
                 CrystalCrates++; Structures++;
             }

@@ -173,7 +173,11 @@ public partial class ElementsSandbox : Node3D
         var rope = Part("Rope", StructMat.Rope, new Vector3(0.07f, 1.75f, 0.07f), new Vector3(3f, 4.05f, 2f), new Color(0.8f, 0.7f, 0.45f));
         rope.Holds = crate;
         // an iron fence along the pond's east bank, touching end to end, into a crystal lamp
-        for (int i = 0; i < 6; i++) Part($"Fence{i}", StructMat.Metal, new Vector3(0.12f, 1.3f, 2.05f), new Vector3(18f, 0.65f, 1f - i * 2f), new Color(0.35f, 0.36f, 0.4f));
+        for (int i = 0; i < 6; i++)
+        {
+            var fence = Part($"Fence{i}", StructMat.Metal, new Vector3(0.12f, 1.3f, 2.05f), new Vector3(18f, 0.65f, 1f - i * 2f), new Color(0.35f, 0.36f, 0.4f));
+            Remiris.Art.ProxyCity.Row(fence.GetParent<Node3D>(), new Vector3(0.12f, 1.3f, 2.05f), "OW_fence_metal_rail", new Vector3(3.28f, 1.4f, 0.09f));   // v9 art swap (DRAFT)
+        }
         Part("CrystalLamp", StructMat.Crystal, new Vector3(0.6f, 1.6f, 0.6f), new Vector3(18f, 0.8f, -10.3f), new Color(0.35f, 0.8f, 0.9f));
         Part("CrystalCrateA", StructMat.Crystal, new Vector3(0.8f, 0.8f, 0.8f), new Vector3(19.2f, 0.4f, -12.5f), new Color(0.35f, 0.8f, 0.9f));
         Part("CrystalCrateB", StructMat.Crystal, new Vector3(0.8f, 0.8f, 0.8f), new Vector3(20.6f, 0.4f, -13.6f), new Color(0.35f, 0.8f, 0.9f));

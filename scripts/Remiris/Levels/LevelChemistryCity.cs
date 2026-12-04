@@ -83,6 +83,7 @@ public partial class LevelChemistry
         {
             var basin = new CsgCylinder3D { Name = "Fountain", Radius = 4f, Height = 0.9f, Sides = 20, Material = BlockMat(StructMat.Stone), UseCollision = true };
             Level.AddChild(basin); basin.GlobalPosition = f + Vector3.Up * 0.45f;
+            Remiris.Art.ProxyCity.Fountain(basin);   // v9 art swap (DRAFT)
             WaterMesh(new Vector3(f.X, ground + 0.8f, f.Z), new Vector2(5.4f, 5.4f));
             ElementWorld.Grid.PaintRegion(new Rect2(f.X - 2.8f, f.Z - 2.8f, 5.6f, 5.6f), ground + 0.8f, Surface.Water, true);
             Fountains.Add(f with { Y = ground + 0.8f });
@@ -102,8 +103,10 @@ public partial class LevelChemistry
             ElementWorld.Grid.PaintRegion(reach, ground - 0.4f, Surface.Water, true);
             WaterMesh(new Vector3(reach.GetCenter().X, ground - 0.4f, reach.GetCenter().Y), reach.Size);
             CanalReaches.Add(reach);
+            Remiris.Art.ProxyCity.CanalBanks(Level, reach, ground);   // v9 art swap (DRAFT)
             Painted++;
         }
+        foreach (var b in bridges) Remiris.Art.ProxyCity.Bridge(Level, new Vector3(x, ground, _cityAt.Z + b), 8f);   // v9 art swap (DRAFT)
         PropertyLaw.Jurisdiction = LawAt;
     }
 

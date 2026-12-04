@@ -497,7 +497,8 @@ public partial class RegionKit : SliceKit
             {
                 float ha = rng.RandfRange(0, Mathf.Tau), hr = rng.RandfRange(id == "lumen_ring" ? 60f : 15f, id == "lumen_ring" ? 120f : 90f);
                 var hs = new Vector3(rng.RandfRange(10f, 24f), rng.RandfRange(8f, id == "citadel_spine" ? 40f : 18f), rng.RandfRange(10f, 24f));
-                Block($"CityHouse_{id}_{i}", at + new Vector3(Mathf.Cos(ha) * hr, hs.Y * 0.5f, Mathf.Sin(ha) * hr), hs, i % 3 == 0 ? RoofMat : HouseMat, true);
+                var house = Block($"CityHouse_{id}_{i}", at + new Vector3(Mathf.Cos(ha) * hr, hs.Y * 0.5f, Mathf.Sin(ha) * hr), hs, i % 3 == 0 ? RoofMat : HouseMat, true);
+                Remiris.Art.ProxyCity.House(house, id, i);   // v9 art swap (DRAFT): the district's walls and roofs
             }
             Sign(name, at + Vector3.Up * 50f, 1.4f);
         }
@@ -536,7 +537,9 @@ public partial class RegionKit : SliceKit
             var hAt = at + Level.GlobalBasis * new Vector3(Mathf.Cos(a) * r, 0, Mathf.Sin(a) * r);
             var h = Block($"House_{id}_{i}", hAt + Vector3.Up * 3f, new Vector3(8f, burned ? 2f : 6f, 7f), burned ? BurnMat : HouseMat, true);
             s.Houses.Add(h);
-            if (!burned) Block($"Roof_{id}_{i}", hAt + Vector3.Up * 6.5f, new Vector3(9f, 1f, 8f), rebuilding && i % 2 == 0 ? ScaffoldMat : RoofMat, false);
+            if (!burned) Remiris.Art.ProxyCity.Building(h, "timber", null, i);   // v9 art swap (DRAFT)
+            if (!burned && Block($"Roof_{id}_{i}", hAt + Vector3.Up * 6.5f, new Vector3(9f, 1f, 8f), rebuilding && i % 2 == 0 ? ScaffoldMat : RoofMat, false) is { } roof
+                && !(rebuilding && i % 2 == 0)) Remiris.Art.ProxyCity.RoofBlock(roof, "thatch");
             if (raided && i % 3 == 0) { var f = new OmniLight3D { Name = $"Fire_{id}_{i}", LightColor = new Color("#FF7A30"), OmniRange = 18f, LightEnergy = 3f }; AddChild(f); f.GlobalPosition = hAt + Vector3.Up * 7f; }
         }
         if (s.State is "safe" or "growing") Block($"Bonfire_{id}", at + Vector3.Up * 0.5f, new Vector3(2f, 1f, 2f), Mat("#FFB060", 1.5f), false);
@@ -554,11 +557,17 @@ public partial class RegionKit : SliceKit
         {
             float a = i * Mathf.Tau / 16f;
             if (i == 4) continue;   // the gate
-            Block($"Stockade_{party}_{i}", at + Level.GlobalBasis * new Vector3(Mathf.Cos(a) * 26f, 2.5f, Mathf.Sin(a) * 26f), new Vector3(10.5f, 5f, 1f), c.Wiped ? BurnMat : StockadeMat, true).Rotation = new Vector3(0, Level.GlobalRotation.Y - a + Mathf.Pi * 0.5f, 0);
+            var stake = Block($"Stockade_{party}_{i}", at + Level.GlobalBasis * new Vector3(Mathf.Cos(a) * 26f, 2.5f, Mathf.Sin(a) * 26f), new Vector3(10.5f, 5f, 1f), c.Wiped ? BurnMat : StockadeMat, true);
+            stake.Rotation = new Vector3(0, Level.GlobalRotation.Y - a + Mathf.Pi * 0.5f, 0);
+            if (!c.Wiped) Remiris.Art.ProxyCity.Row(stake, stake.Size, "OW_stockade_wall", new Vector3(3f, 2.35f, 0.38f), stake);   // v9 art swap (DRAFT)
         }
         if (!c.Wiped)
         {
-            for (int i = 0; i < 4; i++) Block($"Tent_{party}_{i}", at + Level.GlobalBasis * new Vector3(-10f + i * 7f, 1.5f, -8f), new Vector3(5f, 3f, 5f), TentMat, true);
+            for (int i = 0; i < 4; i++)
+            {
+                var tent = Block($"Tent_{party}_{i}", at + Level.GlobalBasis * new Vector3(-10f + i * 7f, 1.5f, -8f), new Vector3(5f, 3f, 5f), TentMat, true);
+                Remiris.Art.ProxyCity.Fit(tent, tent.Size, "OW_tent_raider", new Vector3(4f, 2f, 4f), tent);   // v9 art swap (DRAFT)
+            }
             c.Talk = AddSpot($"{party}_leader", $"rd_{party}_pre", at + Level.GlobalBasis * new Vector3(0, 0, 4f), "");
         }
         Camps.Add(c);
