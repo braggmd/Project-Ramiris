@@ -23,6 +23,8 @@ for d in cast weapons foes keepers bosses wildlife pieces anim; do
   cp -f "$SRC/$d"/*.glb "$DST/$d/" 2>/dev/null || true
 done
 cp -f "$SRC"/anim/*.json "$DST/anim/" 2>/dev/null || true
+# townsfolk (art 12/04): anim/folk/tf_<place>_<job>_<a|b>_anims.glb, proxy only (LivingBodies)
+if [[ -d "$SRC/anim/folk" ]]; then mkdir -p "$DST/anim/folk"; cp -f "$SRC"/anim/folk/*.glb "$DST/anim/folk/"; fi
 [[ -f "$SRC/manifest.json" ]] && cp -f "$SRC/manifest.json" "$DST/"
 # combat's clip models (art/anim/, data/anim/clips.json): same files, kept in step
 mkdir -p "$ROOT/art/anim"

@@ -47,9 +47,8 @@ public partial class EnemyAI
     /// <summary>Ecology id → the art thread's wildlife set key in data/anim/cast_map.json.</summary>
     public static readonly Dictionary<string, string> WildArtKey = new()
     {
-        ["gray_wolf"] = "grey_wolf", ["wild_boar"] = "boar", ["wolverine"] = "boar", ["brown_bear"] = "bear", ["bison"] = "plains_bison",
-        ["muskox"] = "plains_bison", ["moose"] = "plains_bison", ["thunderhoof_bison"] = "thunderhoof", ["caribou"] = "red_deer",
-        ["elk"] = "red_deer", ["pronghorn"] = "red_deer", ["marmot"] = "rabbit", ["coyote"] = "fox", ["lynx"] = "fox",
+        // art 12/04: wolverine, muskox, moose, caribou, elk, pronghorn, marmot, coyote and lynx have their own bodies now
+        ["gray_wolf"] = "grey_wolf", ["wild_boar"] = "boar", ["brown_bear"] = "bear", ["bison"] = "plains_bison", ["thunderhoof_bison"] = "thunderhoof",
     };
 
     public static string WildArtKeyOf(string creature) => creature != null && WildArtKey.TryGetValue(creature, out var k) ? k : creature;

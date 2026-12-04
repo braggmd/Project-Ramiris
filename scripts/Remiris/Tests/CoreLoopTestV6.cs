@@ -66,6 +66,7 @@ public partial class CoreLoopTest
         if (TagOn("priests")) await PriestTests();   // v9 combat round 5: the five priests' Stands
         if (TagOn("castanim")) await CastAnimTests();   // v9 combat round 6: cast clips through the hookup file
         if (TagOn("bossart")) await BossArtTests();   // v9 art: the five priests and Cassius v2 (art thread 12/04)
+        if (TagOn("livingbodies")) await LivingBodiesTests();   // v9 art: townsfolk and wildlife bodies (art thread 12/04)
         if (TagOn("wild")) await WildTests();   // v9 combat round 6: wildlife tempers and fights, the Thunderhoof hunt, the Windstrider
         if (TagOn("arenafight")) await ArenaFightTests();   // v9 combat round 6: the big fights read their arena chemistry
         if (TagOn("elite")) await EliteTests();   // Oriid 12/03-04: Wardens as proud leaders

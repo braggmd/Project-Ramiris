@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text.Json;
 using Godot;
 using Remiris.AI;
+using Remiris.Art;
 using Remiris.Core;
 using Remiris.Shared;
 using Remiris.Story;
@@ -314,8 +315,14 @@ public partial class RegionKit
             {
                 var to = target - n.Pos; to.Y = 0;
                 float step = (Panicking(n) ? Constants.LifePanicSpeed : 1.4f) * d;
+                bool moving = to.Length() > 0.05f;
                 n.Pos = to.Length() <= step ? target : n.Pos + to.Normalized() * step;
                 n.Body.GlobalPosition = n.Pos + Vector3.Up * 0.9f;
+                if (n.Body.GetNodeOrNull<Node3D>(ProxyArt.LookName) is { } look)   // v9 art: the townsperson's model plays the pose word
+                {
+                    if (moving) look.GlobalRotation = new Vector3(0, Mathf.Atan2(to.X, to.Z), 0);
+                    LivingBodies.Play(look, FolkWord(n, moving));
+                }
             }
         }
         // who is out: not at home, within range, thinned by the street mood; the nearest NpcCap get a body
@@ -328,10 +335,66 @@ public partial class RegionKit
                 n.Body = new MeshInstance3D { Name = "Npc_" + n.Id, Mesh = NpcMesh, MaterialOverride = NpcMat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
                 AddChild(n.Body);
                 n.Body.GlobalPosition = n.Pos + Vector3.Up * 0.9f;
+                if (LivingBodies.Folk(n.Job, n.District, Hash(n.Id)) is { } look)   // v9 art: a townsperson by job and place, in place of the capsule
+                {
+                    ((MeshInstance3D)n.Body).Mesh = null;
+                    n.Body.AddChild(ProxyArt.Mark(look));
+                    look.Position = Vector3.Down * 0.9f;
+                    LivingBodies.Play(look, "idle");
+                }
             }
             else if (!out_.Contains(n) && n.Body != null) { n.Body.QueueFree(); n.Body = null; }
         }
+        foreach (var w in Wilds)   // v9 art: plain animals play the pose word (foes animate through combat's driver)
+            if (w.Foe == null && w.Body != null && IsInstanceValid(w.Body) && w.Body.GetNodeOrNull<Node3D>(ProxyArt.LookName) is { } wl)
+                LivingBodies.Play(wl, AnimalWord(w.Body));
         if (Nodes.Count > 0) ShowNodes();
+    }
+
+    // ---- v9 art: pose words. The AI thread's RegionKit.PoseOf(Npc) / LevelChemistry.PoseOf(Node3D) win when they exist.
+    static System.Reflection.MethodInfo _folkPose, _wildPose;
+    static bool _posesLooked;
+    static void LookPoses()
+    {
+        if (_posesLooked) return; _posesLooked = true;
+        _folkPose = typeof(RegionKit).GetMethod("PoseOf", new[] { typeof(Npc) });
+        _wildPose = typeof(LevelChemistry).GetMethod("PoseOf", new[] { typeof(Node3D) });
+    }
+    static LevelChemistry FindChem(Node n)
+    {
+        if (n is LevelChemistry c) return c;
+        foreach (var k in n.GetChildren()) if (FindChem(k) is { } f) return f;
+        return null;
+    }
+    string FolkWord(Npc n, bool moving)
+    {
+        LookPoses();
+        if (_folkPose != null && _folkPose.Invoke(_folkPose.IsStatic ? null : this, new object[] { n }) is string w && w != "") return w;
+        if (Panicking(n)) return "run";
+        if (moving) return "walk";
+        if (Shaken(n)) return "cower";
+        return n.Word is "home" or "shelter" or "" ? "idle" : "work";
+    }
+    LevelChemistry _chem; float _chemLook = -1f;
+    string AnimalWord(Node3D body)
+    {
+        LookPoses();
+        if (_wildPose != null)
+        {
+            object who = null;
+            if (!_wildPose.IsStatic)
+            {   // the level's LevelChemistry node (looked up at most every 5 s while missing)
+                if ((_chem == null || !IsInstanceValid(_chem)) && Time.GetTicksMsec() / 1000f - _chemLook > 5f)
+                {
+                    _chemLook = Time.GetTicksMsec() / 1000f;
+                    _chem = FindChem(GetTree().Root);
+                }
+                who = _chem != null && IsInstanceValid(_chem) ? _chem : null;
+            }
+            if ((who != null || _wildPose.IsStatic) && _wildPose.Invoke(who, new object[] { body }) is string w && w != "") return w;
+        }
+        if (CityClock.Part == DayPart.Night) return "lie";
+        return (Hash(body.Name) & 1) == 0 ? "graze" : "idle";
     }
 
     /// <summary>One ecology tick at a level-frame point; returns what spawned (tests call it).</summary>
@@ -376,6 +439,14 @@ public partial class RegionKit
                 var b = new MeshInstance3D { Name = $"Wild_{p.Creature}_{EcoTicks}_{i}", Mesh = AnimalMesh, MaterialOverride = AnimalMat };
                 AddChild(b);
                 b.GlobalPosition = at + Vector3.Up * 0.45f;
+                if (LivingBodies.Animal(p.Creature) is { } look)   // v9 art: the creature's own model, in place of the block
+                {
+                    b.Mesh = null;
+                    b.AddChild(ProxyArt.Mark(look));
+                    look.Position = Vector3.Down * 0.45f;
+                    look.Rotation = new Vector3(0, _rng.NextSingle() * Mathf.Tau, 0);
+                    LivingBodies.Play(look, AnimalWord(b));
+                }
                 LevelChemistry.GiveHost(b);   // the ground's fire, water and frost reach it (LevelChemistryWild)
                 w.Body = b;
             }

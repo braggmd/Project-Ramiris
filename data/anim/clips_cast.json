@@ -2689,7 +2689,7 @@
    "file": "anim/wl_grey_wolf_anims.glb",
    "kind": "wildlife",
    "tris": 560,
-   "bytes": 101180,
+   "bytes": 134212,
    "materials": [
     "toon_c7a7a78",
     "toon_ca8a49c",
@@ -2767,6 +2767,56 @@
      "note": ""
     },
     {
+     "clip": "WL_grey_wolf_lie",
+     "seconds": 4.0,
+     "frames": 240,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Lying with the legs folded under (night)."
+    },
+    {
+     "clip": "WL_grey_wolf_hunker",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Folded down, head low and tucked, tail in: sheltering from a storm."
+    },
+    {
+     "clip": "WL_grey_wolf_stun",
+     "seconds": 0.18,
+     "frames": 11,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Shocked: legs locked stiff, shaking."
+    },
+    {
+     "clip": "WL_grey_wolf_slip",
+     "seconds": 1.0,
+     "frames": 60,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Legs splayed on ice, scrambling."
+    },
+    {
+     "clip": "WL_grey_wolf_swim",
+     "seconds": 0.8,
+     "frames": 48,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Paddling with the head up (the body sits in the water; Flounder)."
+    },
+    {
      "clip": "WL_grey_wolf_fall",
      "seconds": 1.5,
      "frames": 90,
@@ -2787,7 +2837,7 @@
    "file": "anim/wl_red_deer_anims.glb",
    "kind": "wildlife",
    "tris": 640,
-   "bytes": 107868,
+   "bytes": 140892,
    "materials": [
     "toon_c8a5a3a",
     "toon_cc8a07a",
@@ -2866,6 +2916,56 @@
      "note": ""
     },
     {
+     "clip": "WL_red_deer_lie",
+     "seconds": 4.0,
+     "frames": 240,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Lying with the legs folded under (night)."
+    },
+    {
+     "clip": "WL_red_deer_hunker",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Folded down, head low and tucked, tail in: sheltering from a storm."
+    },
+    {
+     "clip": "WL_red_deer_stun",
+     "seconds": 0.18,
+     "frames": 11,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Shocked: legs locked stiff, shaking."
+    },
+    {
+     "clip": "WL_red_deer_slip",
+     "seconds": 1.0,
+     "frames": 60,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Legs splayed on ice, scrambling."
+    },
+    {
+     "clip": "WL_red_deer_swim",
+     "seconds": 0.8,
+     "frames": 48,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Paddling with the head up (the body sits in the water; Flounder)."
+    },
+    {
      "clip": "WL_red_deer_fall",
      "seconds": 1.5,
      "frames": 90,
@@ -2886,7 +2986,7 @@
    "file": "anim/wl_boar_anims.glb",
    "kind": "wildlife",
    "tris": 584,
-   "bytes": 102904,
+   "bytes": 135888,
    "materials": [
     "toon_c4a3e34",
     "toon_c3a3028",
@@ -2965,6 +3065,56 @@
      "note": ""
     },
     {
+     "clip": "WL_boar_lie",
+     "seconds": 4.0,
+     "frames": 240,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Lying with the legs folded under (night)."
+    },
+    {
+     "clip": "WL_boar_hunker",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Folded down, head low and tucked, tail in: sheltering from a storm."
+    },
+    {
+     "clip": "WL_boar_stun",
+     "seconds": 0.18,
+     "frames": 11,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Shocked: legs locked stiff, shaking."
+    },
+    {
+     "clip": "WL_boar_slip",
+     "seconds": 1.0,
+     "frames": 60,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Legs splayed on ice, scrambling."
+    },
+    {
+     "clip": "WL_boar_swim",
+     "seconds": 0.8,
+     "frames": 48,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Paddling with the head up (the body sits in the water; Flounder)."
+    },
+    {
      "clip": "WL_boar_fall",
      "seconds": 1.5,
      "frames": 90,
@@ -2985,7 +3135,7 @@
    "file": "anim/wl_bear_anims.glb",
    "kind": "wildlife",
    "tris": 560,
-   "bytes": 101052,
+   "bytes": 134036,
    "materials": [
     "toon_c4a3424",
     "toon_c3a2a1c",
@@ -3063,6 +3213,56 @@
      "note": ""
     },
     {
+     "clip": "WL_bear_lie",
+     "seconds": 4.0,
+     "frames": 240,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Lying with the legs folded under (night)."
+    },
+    {
+     "clip": "WL_bear_hunker",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Folded down, head low and tucked, tail in: sheltering from a storm."
+    },
+    {
+     "clip": "WL_bear_stun",
+     "seconds": 0.18,
+     "frames": 11,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Shocked: legs locked stiff, shaking."
+    },
+    {
+     "clip": "WL_bear_slip",
+     "seconds": 1.0,
+     "frames": 60,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Legs splayed on ice, scrambling."
+    },
+    {
+     "clip": "WL_bear_swim",
+     "seconds": 0.8,
+     "frames": 48,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Paddling with the head up (the body sits in the water; Flounder)."
+    },
+    {
      "clip": "WL_bear_fall",
      "seconds": 1.5,
      "frames": 90,
@@ -3083,7 +3283,7 @@
    "file": "anim/wl_fox_anims.glb",
    "kind": "wildlife",
    "tris": 584,
-   "bytes": 103724,
+   "bytes": 136700,
    "materials": [
     "toon_cc86a2a",
     "toon_ce8dcc8",
@@ -3162,6 +3362,56 @@
      "note": ""
     },
     {
+     "clip": "WL_fox_lie",
+     "seconds": 4.0,
+     "frames": 240,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Lying with the legs folded under (night)."
+    },
+    {
+     "clip": "WL_fox_hunker",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Folded down, head low and tucked, tail in: sheltering from a storm."
+    },
+    {
+     "clip": "WL_fox_stun",
+     "seconds": 0.18,
+     "frames": 11,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Shocked: legs locked stiff, shaking."
+    },
+    {
+     "clip": "WL_fox_slip",
+     "seconds": 1.0,
+     "frames": 60,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Legs splayed on ice, scrambling."
+    },
+    {
+     "clip": "WL_fox_swim",
+     "seconds": 0.8,
+     "frames": 48,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Paddling with the head up (the body sits in the water; Flounder)."
+    },
+    {
      "clip": "WL_fox_fall",
      "seconds": 1.5,
      "frames": 90,
@@ -3182,7 +3432,7 @@
    "file": "anim/wl_rabbit_anims.glb",
    "kind": "wildlife",
    "tris": 584,
-   "bytes": 103532,
+   "bytes": 136536,
    "materials": [
     "toon_ca89078",
     "toon_ce0d4c0",
@@ -3260,6 +3510,56 @@
      "note": ""
     },
     {
+     "clip": "WL_rabbit_lie",
+     "seconds": 4.0,
+     "frames": 240,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Lying with the legs folded under (night)."
+    },
+    {
+     "clip": "WL_rabbit_hunker",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Folded down, head low and tucked, tail in: sheltering from a storm."
+    },
+    {
+     "clip": "WL_rabbit_stun",
+     "seconds": 0.18,
+     "frames": 11,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Shocked: legs locked stiff, shaking."
+    },
+    {
+     "clip": "WL_rabbit_slip",
+     "seconds": 1.0,
+     "frames": 60,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Legs splayed on ice, scrambling."
+    },
+    {
+     "clip": "WL_rabbit_swim",
+     "seconds": 0.8,
+     "frames": 48,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Paddling with the head up (the body sits in the water; Flounder)."
+    },
+    {
      "clip": "WL_rabbit_fall",
      "seconds": 1.5,
      "frames": 90,
@@ -3280,7 +3580,7 @@
    "file": "anim/wl_plains_bison_anims.glb",
    "kind": "wildlife",
    "tris": 640,
-   "bytes": 107552,
+   "bytes": 140616,
    "materials": [
     "toon_c5a3e2a",
     "toon_c3e2a1c",
@@ -3358,6 +3658,56 @@
      "note": ""
     },
     {
+     "clip": "WL_plains_bison_lie",
+     "seconds": 4.0,
+     "frames": 240,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Lying with the legs folded under (night)."
+    },
+    {
+     "clip": "WL_plains_bison_hunker",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Folded down, head low and tucked, tail in: sheltering from a storm."
+    },
+    {
+     "clip": "WL_plains_bison_stun",
+     "seconds": 0.18,
+     "frames": 11,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Shocked: legs locked stiff, shaking."
+    },
+    {
+     "clip": "WL_plains_bison_slip",
+     "seconds": 1.0,
+     "frames": 60,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Legs splayed on ice, scrambling."
+    },
+    {
+     "clip": "WL_plains_bison_swim",
+     "seconds": 0.8,
+     "frames": 48,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Paddling with the head up (the body sits in the water; Flounder)."
+    },
+    {
      "clip": "WL_plains_bison_fall",
      "seconds": 1.5,
      "frames": 90,
@@ -3378,7 +3728,7 @@
    "file": "anim/wl_thunderhoof_anims.glb",
    "kind": "wildlife",
    "tris": 676,
-   "bytes": 111260,
+   "bytes": 144316,
    "materials": [
     "toon_c4a3a40",
     "toon_c2e2630",
@@ -3458,6 +3808,56 @@
      "note": ""
     },
     {
+     "clip": "WL_thunderhoof_lie",
+     "seconds": 4.0,
+     "frames": 240,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Lying with the legs folded under (night)."
+    },
+    {
+     "clip": "WL_thunderhoof_hunker",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Folded down, head low and tucked, tail in: sheltering from a storm."
+    },
+    {
+     "clip": "WL_thunderhoof_stun",
+     "seconds": 0.18,
+     "frames": 11,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Shocked: legs locked stiff, shaking."
+    },
+    {
+     "clip": "WL_thunderhoof_slip",
+     "seconds": 1.0,
+     "frames": 60,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Legs splayed on ice, scrambling."
+    },
+    {
+     "clip": "WL_thunderhoof_swim",
+     "seconds": 0.8,
+     "frames": 48,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Paddling with the head up (the body sits in the water; Flounder)."
+    },
+    {
      "clip": "WL_thunderhoof_fall",
      "seconds": 1.5,
      "frames": 90,
@@ -3478,7 +3878,7 @@
    "file": "anim/wl_windstrider_anims.glb",
    "kind": "wildlife",
    "tris": 572,
-   "bytes": 102804,
+   "bytes": 135856,
    "materials": [
     "toon_cc8b898",
     "toon_ce8dcc8",
@@ -3557,6 +3957,56 @@
      "note": ""
     },
     {
+     "clip": "WL_windstrider_lie",
+     "seconds": 4.0,
+     "frames": 240,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Lying with the legs folded under (night)."
+    },
+    {
+     "clip": "WL_windstrider_hunker",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Folded down, head low and tucked, tail in: sheltering from a storm."
+    },
+    {
+     "clip": "WL_windstrider_stun",
+     "seconds": 0.18,
+     "frames": 11,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Shocked: legs locked stiff, shaking."
+    },
+    {
+     "clip": "WL_windstrider_slip",
+     "seconds": 1.0,
+     "frames": 60,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Legs splayed on ice, scrambling."
+    },
+    {
+     "clip": "WL_windstrider_swim",
+     "seconds": 0.8,
+     "frames": 48,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Paddling with the head up (the body sits in the water; Flounder)."
+    },
+    {
      "clip": "WL_windstrider_fall",
      "seconds": 1.5,
      "frames": 90,
@@ -3573,11 +4023,2023 @@
     }
    ]
   },
+  "wl_marmot": {
+   "file": "anim/wl_marmot_anims.glb",
+   "kind": "wildlife",
+   "tris": 560,
+   "bytes": 134260,
+   "materials": [
+    "toon_c8a6a48",
+    "toon_cc8a880",
+    "toon_c14100e",
+    "toon_c3a2a20"
+   ],
+   "clips": [
+    {
+     "clip": "WL_marmot_idle",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_marmot_graze",
+     "seconds": 3.2,
+     "frames": 192,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_marmot_walk",
+     "seconds": 0.9,
+     "frames": 54,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "One stride 0.9 s; drive the root from the walk speed."
+    },
+    {
+     "clip": "WL_marmot_run",
+     "seconds": 0.4,
+     "frames": 24,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Gallop cycle 0.4 s."
+    },
+    {
+     "clip": "WL_marmot_attack",
+     "seconds": 1.1,
+     "frames": 66,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "glint_start",
+       0.25
+      ],
+      [
+       "hit",
+       0.5
+      ]
+     ],
+     "note": "Snap, gore or swipe by animal; 0.6 m lunge."
+    },
+    {
+     "clip": "WL_marmot_hurt",
+     "seconds": 0.6,
+     "frames": 36,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_marmot_lie",
+     "seconds": 4.0,
+     "frames": 240,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Lying with the legs folded under (night)."
+    },
+    {
+     "clip": "WL_marmot_hunker",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Folded down, head low and tucked, tail in: sheltering from a storm."
+    },
+    {
+     "clip": "WL_marmot_stun",
+     "seconds": 0.18,
+     "frames": 11,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Shocked: legs locked stiff, shaking."
+    },
+    {
+     "clip": "WL_marmot_slip",
+     "seconds": 1.0,
+     "frames": 60,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Legs splayed on ice, scrambling."
+    },
+    {
+     "clip": "WL_marmot_swim",
+     "seconds": 0.8,
+     "frames": 48,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Paddling with the head up (the body sits in the water; Flounder)."
+    },
+    {
+     "clip": "WL_marmot_fall",
+     "seconds": 1.5,
+     "frames": 90,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "down",
+       0.5
+      ]
+     ],
+     "note": "Falls on its side. Calcification (fresh, calcifying, stone) is a material swap after this; no blood."
+    }
+   ]
+  },
+  "wl_coyote": {
+   "file": "anim/wl_coyote_anims.glb",
+   "kind": "wildlife",
+   "tris": 584,
+   "bytes": 136736,
+   "materials": [
+    "toon_ca08868",
+    "toon_cd8c8a8",
+    "toon_c14100e",
+    "toon_c3a3020",
+    "toon_c3a2e24"
+   ],
+   "clips": [
+    {
+     "clip": "WL_coyote_idle",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_coyote_graze",
+     "seconds": 3.2,
+     "frames": 192,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_coyote_walk",
+     "seconds": 0.9,
+     "frames": 54,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "One stride 0.9 s; drive the root from the walk speed."
+    },
+    {
+     "clip": "WL_coyote_run",
+     "seconds": 0.4,
+     "frames": 24,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Gallop cycle 0.4 s."
+    },
+    {
+     "clip": "WL_coyote_attack",
+     "seconds": 1.1,
+     "frames": 66,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "glint_start",
+       0.25
+      ],
+      [
+       "hit",
+       0.5
+      ]
+     ],
+     "note": "Snap, gore or swipe by animal; 0.6 m lunge."
+    },
+    {
+     "clip": "WL_coyote_hurt",
+     "seconds": 0.6,
+     "frames": 36,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_coyote_lie",
+     "seconds": 4.0,
+     "frames": 240,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Lying with the legs folded under (night)."
+    },
+    {
+     "clip": "WL_coyote_hunker",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Folded down, head low and tucked, tail in: sheltering from a storm."
+    },
+    {
+     "clip": "WL_coyote_stun",
+     "seconds": 0.18,
+     "frames": 11,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Shocked: legs locked stiff, shaking."
+    },
+    {
+     "clip": "WL_coyote_slip",
+     "seconds": 1.0,
+     "frames": 60,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Legs splayed on ice, scrambling."
+    },
+    {
+     "clip": "WL_coyote_swim",
+     "seconds": 0.8,
+     "frames": 48,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Paddling with the head up (the body sits in the water; Flounder)."
+    },
+    {
+     "clip": "WL_coyote_fall",
+     "seconds": 1.5,
+     "frames": 90,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "down",
+       0.5
+      ]
+     ],
+     "note": "Falls on its side. Calcification (fresh, calcifying, stone) is a material swap after this; no blood."
+    }
+   ]
+  },
+  "wl_lynx": {
+   "file": "anim/wl_lynx_anims.glb",
+   "kind": "wildlife",
+   "tris": 584,
+   "bytes": 136424,
+   "materials": [
+    "toon_cb8a080",
+    "toon_ce8dcc8",
+    "toon_c14100e",
+    "toon_c1a1414"
+   ],
+   "clips": [
+    {
+     "clip": "WL_lynx_idle",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_lynx_graze",
+     "seconds": 3.2,
+     "frames": 192,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_lynx_walk",
+     "seconds": 0.9,
+     "frames": 54,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "One stride 0.9 s; drive the root from the walk speed."
+    },
+    {
+     "clip": "WL_lynx_run",
+     "seconds": 0.4,
+     "frames": 24,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Gallop cycle 0.4 s."
+    },
+    {
+     "clip": "WL_lynx_attack",
+     "seconds": 1.1,
+     "frames": 66,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "glint_start",
+       0.25
+      ],
+      [
+       "hit",
+       0.5
+      ]
+     ],
+     "note": "Snap, gore or swipe by animal; 0.6 m lunge."
+    },
+    {
+     "clip": "WL_lynx_hurt",
+     "seconds": 0.6,
+     "frames": 36,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_lynx_lie",
+     "seconds": 4.0,
+     "frames": 240,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Lying with the legs folded under (night)."
+    },
+    {
+     "clip": "WL_lynx_hunker",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Folded down, head low and tucked, tail in: sheltering from a storm."
+    },
+    {
+     "clip": "WL_lynx_stun",
+     "seconds": 0.18,
+     "frames": 11,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Shocked: legs locked stiff, shaking."
+    },
+    {
+     "clip": "WL_lynx_slip",
+     "seconds": 1.0,
+     "frames": 60,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Legs splayed on ice, scrambling."
+    },
+    {
+     "clip": "WL_lynx_swim",
+     "seconds": 0.8,
+     "frames": 48,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Paddling with the head up (the body sits in the water; Flounder)."
+    },
+    {
+     "clip": "WL_lynx_fall",
+     "seconds": 1.5,
+     "frames": 90,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "down",
+       0.5
+      ]
+     ],
+     "note": "Falls on its side. Calcification (fresh, calcifying, stone) is a material swap after this; no blood."
+    }
+   ]
+  },
+  "wl_elk": {
+   "file": "anim/wl_elk_anims.glb",
+   "kind": "wildlife",
+   "tris": 640,
+   "bytes": 140696,
+   "materials": [
+    "toon_c8a6a48",
+    "toon_c4a3424",
+    "toon_c14100e",
+    "toon_cd8c8a0",
+    "toon_c2a2420"
+   ],
+   "clips": [
+    {
+     "clip": "WL_elk_idle",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_elk_graze",
+     "seconds": 3.2,
+     "frames": 192,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_elk_walk",
+     "seconds": 0.9,
+     "frames": 54,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "One stride 0.9 s; drive the root from the walk speed."
+    },
+    {
+     "clip": "WL_elk_run",
+     "seconds": 0.4,
+     "frames": 24,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Gallop cycle 0.4 s."
+    },
+    {
+     "clip": "WL_elk_attack",
+     "seconds": 1.1,
+     "frames": 66,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "glint_start",
+       0.25
+      ],
+      [
+       "hit",
+       0.5
+      ]
+     ],
+     "note": "Snap, gore or swipe by animal; 0.6 m lunge."
+    },
+    {
+     "clip": "WL_elk_hurt",
+     "seconds": 0.6,
+     "frames": 36,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_elk_lie",
+     "seconds": 4.0,
+     "frames": 240,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Lying with the legs folded under (night)."
+    },
+    {
+     "clip": "WL_elk_hunker",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Folded down, head low and tucked, tail in: sheltering from a storm."
+    },
+    {
+     "clip": "WL_elk_stun",
+     "seconds": 0.18,
+     "frames": 11,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Shocked: legs locked stiff, shaking."
+    },
+    {
+     "clip": "WL_elk_slip",
+     "seconds": 1.0,
+     "frames": 60,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Legs splayed on ice, scrambling."
+    },
+    {
+     "clip": "WL_elk_swim",
+     "seconds": 0.8,
+     "frames": 48,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Paddling with the head up (the body sits in the water; Flounder)."
+    },
+    {
+     "clip": "WL_elk_fall",
+     "seconds": 1.5,
+     "frames": 90,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "down",
+       0.5
+      ]
+     ],
+     "note": "Falls on its side. Calcification (fresh, calcifying, stone) is a material swap after this; no blood."
+    }
+   ]
+  },
+  "wl_caribou": {
+   "file": "anim/wl_caribou_anims.glb",
+   "kind": "wildlife",
+   "tris": 652,
+   "bytes": 142268,
+   "materials": [
+    "toon_c8a7a68",
+    "toon_ce8e0d0",
+    "toon_c14100e",
+    "toon_cc8b490",
+    "toon_c2a2420"
+   ],
+   "clips": [
+    {
+     "clip": "WL_caribou_idle",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_caribou_graze",
+     "seconds": 3.2,
+     "frames": 192,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_caribou_walk",
+     "seconds": 0.9,
+     "frames": 54,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "One stride 0.9 s; drive the root from the walk speed."
+    },
+    {
+     "clip": "WL_caribou_run",
+     "seconds": 0.4,
+     "frames": 24,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Gallop cycle 0.4 s."
+    },
+    {
+     "clip": "WL_caribou_attack",
+     "seconds": 1.1,
+     "frames": 66,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "glint_start",
+       0.25
+      ],
+      [
+       "hit",
+       0.5
+      ]
+     ],
+     "note": "Snap, gore or swipe by animal; 0.6 m lunge."
+    },
+    {
+     "clip": "WL_caribou_hurt",
+     "seconds": 0.6,
+     "frames": 36,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_caribou_lie",
+     "seconds": 4.0,
+     "frames": 240,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Lying with the legs folded under (night)."
+    },
+    {
+     "clip": "WL_caribou_hunker",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Folded down, head low and tucked, tail in: sheltering from a storm."
+    },
+    {
+     "clip": "WL_caribou_stun",
+     "seconds": 0.18,
+     "frames": 11,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Shocked: legs locked stiff, shaking."
+    },
+    {
+     "clip": "WL_caribou_slip",
+     "seconds": 1.0,
+     "frames": 60,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Legs splayed on ice, scrambling."
+    },
+    {
+     "clip": "WL_caribou_swim",
+     "seconds": 0.8,
+     "frames": 48,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Paddling with the head up (the body sits in the water; Flounder)."
+    },
+    {
+     "clip": "WL_caribou_fall",
+     "seconds": 1.5,
+     "frames": 90,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "down",
+       0.5
+      ]
+     ],
+     "note": "Falls on its side. Calcification (fresh, calcifying, stone) is a material swap after this; no blood."
+    }
+   ]
+  },
+  "wl_pronghorn": {
+   "file": "anim/wl_pronghorn_anims.glb",
+   "kind": "wildlife",
+   "tris": 616,
+   "bytes": 139760,
+   "materials": [
+    "toon_cc08a4a",
+    "toon_cf0e8d8",
+    "toon_c14100e",
+    "toon_c1a1414",
+    "toon_c2a2420"
+   ],
+   "clips": [
+    {
+     "clip": "WL_pronghorn_idle",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_pronghorn_graze",
+     "seconds": 3.2,
+     "frames": 192,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_pronghorn_walk",
+     "seconds": 0.9,
+     "frames": 54,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "One stride 0.9 s; drive the root from the walk speed."
+    },
+    {
+     "clip": "WL_pronghorn_run",
+     "seconds": 0.4,
+     "frames": 24,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Gallop cycle 0.4 s."
+    },
+    {
+     "clip": "WL_pronghorn_attack",
+     "seconds": 1.1,
+     "frames": 66,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "glint_start",
+       0.25
+      ],
+      [
+       "hit",
+       0.5
+      ]
+     ],
+     "note": "Snap, gore or swipe by animal; 0.6 m lunge."
+    },
+    {
+     "clip": "WL_pronghorn_hurt",
+     "seconds": 0.6,
+     "frames": 36,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_pronghorn_lie",
+     "seconds": 4.0,
+     "frames": 240,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Lying with the legs folded under (night)."
+    },
+    {
+     "clip": "WL_pronghorn_hunker",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Folded down, head low and tucked, tail in: sheltering from a storm."
+    },
+    {
+     "clip": "WL_pronghorn_stun",
+     "seconds": 0.18,
+     "frames": 11,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Shocked: legs locked stiff, shaking."
+    },
+    {
+     "clip": "WL_pronghorn_slip",
+     "seconds": 1.0,
+     "frames": 60,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Legs splayed on ice, scrambling."
+    },
+    {
+     "clip": "WL_pronghorn_swim",
+     "seconds": 0.8,
+     "frames": 48,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Paddling with the head up (the body sits in the water; Flounder)."
+    },
+    {
+     "clip": "WL_pronghorn_fall",
+     "seconds": 1.5,
+     "frames": 90,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "down",
+       0.5
+      ]
+     ],
+     "note": "Falls on its side. Calcification (fresh, calcifying, stone) is a material swap after this; no blood."
+    }
+   ]
+  },
+  "wl_moose": {
+   "file": "anim/wl_moose_anims.glb",
+   "kind": "wildlife",
+   "tris": 688,
+   "bytes": 144168,
+   "materials": [
+    "toon_c3a2a1e",
+    "toon_c5a4a3a",
+    "toon_c14100e",
+    "toon_cc8b490",
+    "toon_c2a2420"
+   ],
+   "clips": [
+    {
+     "clip": "WL_moose_idle",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_moose_graze",
+     "seconds": 3.2,
+     "frames": 192,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_moose_walk",
+     "seconds": 0.9,
+     "frames": 54,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "One stride 0.9 s; drive the root from the walk speed."
+    },
+    {
+     "clip": "WL_moose_run",
+     "seconds": 0.4,
+     "frames": 24,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Gallop cycle 0.4 s."
+    },
+    {
+     "clip": "WL_moose_attack",
+     "seconds": 1.1,
+     "frames": 66,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "glint_start",
+       0.25
+      ],
+      [
+       "hit",
+       0.5
+      ]
+     ],
+     "note": "Snap, gore or swipe by animal; 0.6 m lunge."
+    },
+    {
+     "clip": "WL_moose_hurt",
+     "seconds": 0.6,
+     "frames": 36,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_moose_lie",
+     "seconds": 4.0,
+     "frames": 240,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Lying with the legs folded under (night)."
+    },
+    {
+     "clip": "WL_moose_hunker",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Folded down, head low and tucked, tail in: sheltering from a storm."
+    },
+    {
+     "clip": "WL_moose_stun",
+     "seconds": 0.18,
+     "frames": 11,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Shocked: legs locked stiff, shaking."
+    },
+    {
+     "clip": "WL_moose_slip",
+     "seconds": 1.0,
+     "frames": 60,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Legs splayed on ice, scrambling."
+    },
+    {
+     "clip": "WL_moose_swim",
+     "seconds": 0.8,
+     "frames": 48,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Paddling with the head up (the body sits in the water; Flounder)."
+    },
+    {
+     "clip": "WL_moose_fall",
+     "seconds": 1.5,
+     "frames": 90,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "down",
+       0.5
+      ]
+     ],
+     "note": "Falls on its side. Calcification (fresh, calcifying, stone) is a material swap after this; no blood."
+    }
+   ]
+  },
+  "wl_muskox": {
+   "file": "anim/wl_muskox_anims.glb",
+   "kind": "wildlife",
+   "tris": 652,
+   "bytes": 141528,
+   "materials": [
+    "toon_c3a2e26",
+    "toon_c2a201a",
+    "toon_c14100e",
+    "toon_cd8ccb0",
+    "toon_c2a2420"
+   ],
+   "clips": [
+    {
+     "clip": "WL_muskox_idle",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_muskox_graze",
+     "seconds": 3.2,
+     "frames": 192,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_muskox_walk",
+     "seconds": 0.9,
+     "frames": 54,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "One stride 0.9 s; drive the root from the walk speed."
+    },
+    {
+     "clip": "WL_muskox_run",
+     "seconds": 0.4,
+     "frames": 24,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Gallop cycle 0.4 s."
+    },
+    {
+     "clip": "WL_muskox_attack",
+     "seconds": 1.1,
+     "frames": 66,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "glint_start",
+       0.25
+      ],
+      [
+       "hit",
+       0.5
+      ]
+     ],
+     "note": "Snap, gore or swipe by animal; 0.6 m lunge."
+    },
+    {
+     "clip": "WL_muskox_hurt",
+     "seconds": 0.6,
+     "frames": 36,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_muskox_lie",
+     "seconds": 4.0,
+     "frames": 240,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Lying with the legs folded under (night)."
+    },
+    {
+     "clip": "WL_muskox_hunker",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Folded down, head low and tucked, tail in: sheltering from a storm."
+    },
+    {
+     "clip": "WL_muskox_stun",
+     "seconds": 0.18,
+     "frames": 11,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Shocked: legs locked stiff, shaking."
+    },
+    {
+     "clip": "WL_muskox_slip",
+     "seconds": 1.0,
+     "frames": 60,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Legs splayed on ice, scrambling."
+    },
+    {
+     "clip": "WL_muskox_swim",
+     "seconds": 0.8,
+     "frames": 48,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Paddling with the head up (the body sits in the water; Flounder)."
+    },
+    {
+     "clip": "WL_muskox_fall",
+     "seconds": 1.5,
+     "frames": 90,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "down",
+       0.5
+      ]
+     ],
+     "note": "Falls on its side. Calcification (fresh, calcifying, stone) is a material swap after this; no blood."
+    }
+   ]
+  },
+  "wl_wolverine": {
+   "file": "anim/wl_wolverine_anims.glb",
+   "kind": "wildlife",
+   "tris": 560,
+   "bytes": 134272,
+   "materials": [
+    "toon_c3a2e26",
+    "toon_c8a6a48",
+    "toon_c14100e",
+    "toon_c1a1410"
+   ],
+   "clips": [
+    {
+     "clip": "WL_wolverine_idle",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_wolverine_graze",
+     "seconds": 3.2,
+     "frames": 192,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_wolverine_walk",
+     "seconds": 0.9,
+     "frames": 54,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "One stride 0.9 s; drive the root from the walk speed."
+    },
+    {
+     "clip": "WL_wolverine_run",
+     "seconds": 0.4,
+     "frames": 24,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Gallop cycle 0.4 s."
+    },
+    {
+     "clip": "WL_wolverine_attack",
+     "seconds": 1.1,
+     "frames": 66,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "glint_start",
+       0.25
+      ],
+      [
+       "hit",
+       0.5
+      ]
+     ],
+     "note": "Snap, gore or swipe by animal; 0.6 m lunge."
+    },
+    {
+     "clip": "WL_wolverine_hurt",
+     "seconds": 0.6,
+     "frames": 36,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_wolverine_lie",
+     "seconds": 4.0,
+     "frames": 240,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Lying with the legs folded under (night)."
+    },
+    {
+     "clip": "WL_wolverine_hunker",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Folded down, head low and tucked, tail in: sheltering from a storm."
+    },
+    {
+     "clip": "WL_wolverine_stun",
+     "seconds": 0.18,
+     "frames": 11,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Shocked: legs locked stiff, shaking."
+    },
+    {
+     "clip": "WL_wolverine_slip",
+     "seconds": 1.0,
+     "frames": 60,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Legs splayed on ice, scrambling."
+    },
+    {
+     "clip": "WL_wolverine_swim",
+     "seconds": 0.8,
+     "frames": 48,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Paddling with the head up (the body sits in the water; Flounder)."
+    },
+    {
+     "clip": "WL_wolverine_fall",
+     "seconds": 1.5,
+     "frames": 90,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "down",
+       0.5
+      ]
+     ],
+     "note": "Falls on its side. Calcification (fresh, calcifying, stone) is a material swap after this; no blood."
+    }
+   ]
+  },
+  "wl_beaver": {
+   "file": "anim/wl_beaver_anims.glb",
+   "kind": "wildlife",
+   "tris": 560,
+   "bytes": 134560,
+   "materials": [
+    "toon_c6a4a30",
+    "toon_c5a3e28",
+    "toon_c14100e",
+    "toon_c3a2a20",
+    "toon_c3a2e26"
+   ],
+   "clips": [
+    {
+     "clip": "WL_beaver_idle",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_beaver_graze",
+     "seconds": 3.2,
+     "frames": 192,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_beaver_walk",
+     "seconds": 0.9,
+     "frames": 54,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "One stride 0.9 s; drive the root from the walk speed."
+    },
+    {
+     "clip": "WL_beaver_run",
+     "seconds": 0.4,
+     "frames": 24,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Gallop cycle 0.4 s."
+    },
+    {
+     "clip": "WL_beaver_attack",
+     "seconds": 1.1,
+     "frames": 66,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "glint_start",
+       0.25
+      ],
+      [
+       "hit",
+       0.5
+      ]
+     ],
+     "note": "Snap, gore or swipe by animal; 0.6 m lunge."
+    },
+    {
+     "clip": "WL_beaver_hurt",
+     "seconds": 0.6,
+     "frames": 36,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_beaver_lie",
+     "seconds": 4.0,
+     "frames": 240,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Lying with the legs folded under (night)."
+    },
+    {
+     "clip": "WL_beaver_hunker",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Folded down, head low and tucked, tail in: sheltering from a storm."
+    },
+    {
+     "clip": "WL_beaver_stun",
+     "seconds": 0.18,
+     "frames": 11,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Shocked: legs locked stiff, shaking."
+    },
+    {
+     "clip": "WL_beaver_slip",
+     "seconds": 1.0,
+     "frames": 60,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Legs splayed on ice, scrambling."
+    },
+    {
+     "clip": "WL_beaver_swim",
+     "seconds": 0.8,
+     "frames": 48,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Paddling with the head up (the body sits in the water; Flounder)."
+    },
+    {
+     "clip": "WL_beaver_fall",
+     "seconds": 1.5,
+     "frames": 90,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "down",
+       0.5
+      ]
+     ],
+     "note": "Falls on its side. Calcification (fresh, calcifying, stone) is a material swap after this; no blood."
+    }
+   ]
+  },
+  "wl_otter": {
+   "file": "anim/wl_otter_anims.glb",
+   "kind": "wildlife",
+   "tris": 560,
+   "bytes": 134312,
+   "materials": [
+    "toon_c5a4030",
+    "toon_ca8906c",
+    "toon_c14100e",
+    "toon_c3a2a20"
+   ],
+   "clips": [
+    {
+     "clip": "WL_otter_idle",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_otter_graze",
+     "seconds": 3.2,
+     "frames": 192,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_otter_walk",
+     "seconds": 0.9,
+     "frames": 54,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "One stride 0.9 s; drive the root from the walk speed."
+    },
+    {
+     "clip": "WL_otter_run",
+     "seconds": 0.4,
+     "frames": 24,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Gallop cycle 0.4 s."
+    },
+    {
+     "clip": "WL_otter_attack",
+     "seconds": 1.1,
+     "frames": 66,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "glint_start",
+       0.25
+      ],
+      [
+       "hit",
+       0.5
+      ]
+     ],
+     "note": "Snap, gore or swipe by animal; 0.6 m lunge."
+    },
+    {
+     "clip": "WL_otter_hurt",
+     "seconds": 0.6,
+     "frames": 36,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_otter_lie",
+     "seconds": 4.0,
+     "frames": 240,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Lying with the legs folded under (night)."
+    },
+    {
+     "clip": "WL_otter_hunker",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Folded down, head low and tucked, tail in: sheltering from a storm."
+    },
+    {
+     "clip": "WL_otter_stun",
+     "seconds": 0.18,
+     "frames": 11,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Shocked: legs locked stiff, shaking."
+    },
+    {
+     "clip": "WL_otter_slip",
+     "seconds": 1.0,
+     "frames": 60,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Legs splayed on ice, scrambling."
+    },
+    {
+     "clip": "WL_otter_swim",
+     "seconds": 0.8,
+     "frames": 48,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Paddling with the head up (the body sits in the water; Flounder)."
+    },
+    {
+     "clip": "WL_otter_fall",
+     "seconds": 1.5,
+     "frames": 90,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "down",
+       0.5
+      ]
+     ],
+     "note": "Falls on its side. Calcification (fresh, calcifying, stone) is a material swap after this; no blood."
+    }
+   ]
+  },
+  "wl_heron": {
+   "file": "anim/wl_heron_anims.glb",
+   "kind": "wildlife",
+   "tris": 328,
+   "bytes": 89484,
+   "materials": [
+    "toon_c9aa0a8",
+    "toon_ce0e0dc",
+    "toon_cf0f0ec",
+    "toon_cd8b848",
+    "toon_c6a707a"
+   ],
+   "clips": [
+    {
+     "clip": "WL_heron_perch",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_heron_glide",
+     "seconds": 2.0,
+     "frames": 120,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_heron_flap",
+     "seconds": 0.5,
+     "frames": 30,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_heron_walk",
+     "seconds": 0.3,
+     "frames": 18,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "A hop."
+    },
+    {
+     "clip": "WL_heron_graze",
+     "seconds": 1.2,
+     "frames": 72,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Pecks at the ground."
+    },
+    {
+     "clip": "WL_heron_lie",
+     "seconds": 4.0,
+     "frames": 240,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Settled on the ground at night."
+    },
+    {
+     "clip": "WL_heron_hunker",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Fluffed and tucked against a storm."
+    },
+    {
+     "clip": "WL_heron_stun",
+     "seconds": 0.24,
+     "frames": 14,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Shocked: wings half out, twitching."
+    }
+   ]
+  },
+  "wl_condor": {
+   "file": "anim/wl_condor_anims.glb",
+   "kind": "wildlife",
+   "tris": 328,
+   "bytes": 89624,
+   "materials": [
+    "toon_c1a1a1c",
+    "toon_cf0ece0",
+    "toon_cc87a6a",
+    "toon_cd8a838",
+    "toon_c2a2a2c"
+   ],
+   "clips": [
+    {
+     "clip": "WL_condor_perch",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_condor_glide",
+     "seconds": 2.0,
+     "frames": 120,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_condor_flap",
+     "seconds": 0.5,
+     "frames": 30,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_condor_walk",
+     "seconds": 0.3,
+     "frames": 18,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "A hop."
+    },
+    {
+     "clip": "WL_condor_graze",
+     "seconds": 1.2,
+     "frames": 72,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Pecks at the ground."
+    },
+    {
+     "clip": "WL_condor_lie",
+     "seconds": 4.0,
+     "frames": 240,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Settled on the ground at night."
+    },
+    {
+     "clip": "WL_condor_hunker",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Fluffed and tucked against a storm."
+    },
+    {
+     "clip": "WL_condor_stun",
+     "seconds": 0.24,
+     "frames": 14,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Shocked: wings half out, twitching."
+    }
+   ]
+  },
+  "wl_cave_bat": {
+   "file": "anim/wl_cave_bat_anims.glb",
+   "kind": "wildlife",
+   "tris": 328,
+   "bytes": 88276,
+   "materials": [
+    "toon_c3a302c",
+    "toon_c2a2220"
+   ],
+   "clips": [
+    {
+     "clip": "WL_cave_bat_perch",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_cave_bat_glide",
+     "seconds": 2.0,
+     "frames": 120,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_cave_bat_flap",
+     "seconds": 0.5,
+     "frames": 30,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_cave_bat_walk",
+     "seconds": 0.3,
+     "frames": 18,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "A hop."
+    },
+    {
+     "clip": "WL_cave_bat_graze",
+     "seconds": 1.2,
+     "frames": 72,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Pecks at the ground."
+    },
+    {
+     "clip": "WL_cave_bat_lie",
+     "seconds": 4.0,
+     "frames": 240,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Settled on the ground at night."
+    },
+    {
+     "clip": "WL_cave_bat_hunker",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Fluffed and tucked against a storm."
+    },
+    {
+     "clip": "WL_cave_bat_stun",
+     "seconds": 0.24,
+     "frames": 14,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Shocked: wings half out, twitching."
+    }
+   ]
+  },
+  "wl_thunderbird": {
+   "file": "anim/wl_thunderbird_anims.glb",
+   "kind": "wildlife",
+   "tris": 328,
+   "bytes": 89640,
+   "materials": [
+    "toon_c2e2a40",
+    "toon_c3a3450",
+    "toon_cd8d0e8",
+    "toon_cc77dff",
+    "toon_c4a3a6a"
+   ],
+   "clips": [
+    {
+     "clip": "WL_thunderbird_perch",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_thunderbird_glide",
+     "seconds": 2.0,
+     "frames": 120,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_thunderbird_flap",
+     "seconds": 0.5,
+     "frames": 30,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_thunderbird_walk",
+     "seconds": 0.3,
+     "frames": 18,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "A hop."
+    },
+    {
+     "clip": "WL_thunderbird_graze",
+     "seconds": 1.2,
+     "frames": 72,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Pecks at the ground."
+    },
+    {
+     "clip": "WL_thunderbird_lie",
+     "seconds": 4.0,
+     "frames": 240,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Settled on the ground at night."
+    },
+    {
+     "clip": "WL_thunderbird_hunker",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Fluffed and tucked against a storm."
+    },
+    {
+     "clip": "WL_thunderbird_stun",
+     "seconds": 0.24,
+     "frames": 14,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Shocked: wings half out, twitching."
+    }
+   ]
+  },
   "wl_eagle": {
    "file": "anim/wl_eagle_anims.glb",
    "kind": "wildlife",
    "tris": 328,
-   "bytes": 56060,
+   "bytes": 89324,
    "materials": [
     "toon_c4a3424",
     "toon_cf0ece0",
@@ -3614,6 +6076,56 @@
      "weapon": null,
      "events": [],
      "note": ""
+    },
+    {
+     "clip": "WL_eagle_walk",
+     "seconds": 0.3,
+     "frames": 18,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "A hop."
+    },
+    {
+     "clip": "WL_eagle_graze",
+     "seconds": 1.2,
+     "frames": 72,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Pecks at the ground."
+    },
+    {
+     "clip": "WL_eagle_lie",
+     "seconds": 4.0,
+     "frames": 240,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Settled on the ground at night."
+    },
+    {
+     "clip": "WL_eagle_hunker",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Fluffed and tucked against a storm."
+    },
+    {
+     "clip": "WL_eagle_stun",
+     "seconds": 0.24,
+     "frames": 14,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Shocked: wings half out, twitching."
     }
    ]
   }

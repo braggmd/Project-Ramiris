@@ -237,6 +237,8 @@ public static class ProxyArt
             foreach (var t in BeastTribes) if (tag.Contains(t)) return (t, $"{t}_anims.glb");
             return ("beast_hollowhorn", "beast_hollowhorn_anims.glb");
         }
+        if (tag.StartsWith("eco:") && Remiris.Combat.CombatAnim.Section("wildlife", Remiris.AI.EnemyAI.WildArtKeyOf(tag[4..])) is { } wl && wl.TryGetProperty("set", out var ws))
+            return (ws.GetString(), $"{ws.GetString()}_anims.glb");   // art 12/04: a wild animal that fights wears its own model (combat's wildlife driver plays it)
         if (defId == "thrall_hulk" && tag.Contains("claw")) defId = "thrall_hulk_claw";
         else if (defId == "thrall_hulk" && tag.Contains("shield")) defId = "thrall_hulk_shield";
         if (!Foes.TryGetValue(defId, out var f)) return null;
