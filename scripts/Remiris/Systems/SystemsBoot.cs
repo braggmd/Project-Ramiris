@@ -20,6 +20,12 @@ public partial class SystemsBoot : Node
         Remiris.Story.EncounterStage.WardOf = f => f.WardPower.Length > 0 && Remiris.Shared.Elements.TryParse(f.WardPower, out var pol) ? pol : null;   // combat 0034 glue
         RoadEvents.Hold = () => Remiris.AI.EncounterDirector.HoldHostiles;   // quests 0022 glue: the director keeps the road quiet
         RoadEvents.Stage = (root, enc, at, p) => Remiris.Story.EncounterStage.Begin(root, enc, at, p as Remiris.Player.PlayerController);   // quests 0022 glue: road fights on the combat stage
+        RoadEvents.Scene = (parent, id, at, yaw) => Remiris.Art.ProxyProps.RoadScene(parent, id, at, yaw);   // verge art glue: the road event's scene
+        RoadEvents.Look = (scene, word) => { if (scene is Node3D n) Remiris.Art.ProxyProps.SetAll(n, word); };   // verge art glue: doused, burnt, fixed ...
+        var talkBeats = new Remiris.Levels.LevelBeats { Name = "CompanionTalkBeats", Player = () => GetTree()?.GetFirstNodeInGroup("player") as Remiris.Player.PlayerController };
+        AddChild(talkBeats);
+        CompanionTalks.Play = id => talkBeats.Play(id);   // quests 0024 glue: camp, personal-quest, romance and pair talks play as level beats
+        Remiris.Levels.RegionKit.FaunaSeen = (c, p) => Fauna.Seen(c, p as Remiris.Player.PlayerController);   // AI sea glue
         Growth.Dress = (body, id) => { if (string.IsNullOrEmpty(id)) Remiris.Art.ArmourLook.Strip(body); else Remiris.Art.ArmourLook.Wear(body, id); };   // loot art glue (quests 0018)
         ItemArt.Icon = (id, size, grade) => Remiris.UI.UiKit.IconRect("item:" + id, size, grade);   // loot art glue (quests 0018)
         GateStage.Stage = (root, gate, at, p) => Remiris.Story.GateFights.Stage(root, gate, at, p as Remiris.Player.PlayerController);   // combat: the gate guards (reckoning or the Back Way forcing fight)
