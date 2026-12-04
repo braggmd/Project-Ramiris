@@ -286,4 +286,81 @@ public partial class ScreenshotDirector
         });
         GD.Print($"[showcase] end {Engine.GetFramesDrawn()}");
     }
+
+    /// <summary>One fight beat: spawn foes (def, tag) ahead of the player, keep them up, fight with weaves, and orbit the
+    /// camera around the player for <paramref name="seconds"/>.</summary>
+    async Task Beat(Node3D level, string name, string caption, Vector3 at, Vector3 fwd, (string def, string tag, float d, float side)[] spawn,
+                    Polarity[] weaves, float seconds, float radius = 5f, float height = 3f)
+    {
+        var right = fwd.Cross(Vector3.Up);
+        P.Movement.Teleport(at, Mathf.Atan2(-fwd.X, -fwd.Z));
+        await Frames(5);
+        var foes = spawn.Select(x => EnemyAI.Spawn(level, x.def, at + fwd * x.d + right * x.side, Mathf.Atan2(fwd.X, fwd.Z), tag: x.tag)).ToList();
+        foreach (var f in foes) f.Health.GodMode = true;
+        await Frames(10);
+        Segment(name, caption);
+        var fight = Fighter(foes, weaves);
+        await Dolly(seconds, u =>
+        {
+            var pfw = -P.GlobalBasis.Z; pfw.Y = 0f; pfw = pfw.LengthSquared() > 0.01f ? pfw.Normalized() : fwd;
+            var side = pfw.Cross(Vector3.Up);
+            float a = Mathf.Lerp(-0.7f, 0.7f, u);
+            var off = (-pfw * Mathf.Cos(a) + side * Mathf.Sin(a)) * radius + Vector3.Up * height;
+            return (P.GlobalPosition + off, P.GlobalPosition + pfw * 2.5f + Vector3.Up * 1.3f);
+        }, fight);
+        foreach (var f in foes) if (IsInstanceValid(f)) f.QueueFree();
+        await Frames(3);
+    }
+
+    /// <summary>Part C, the foe roster in fights (Oriid's notes 12/03-04): a Warden and its thralls, the three Hulks, the
+    /// wasp Binder, then the Rimeback on the snow. Staged on the open south yard of the element sandbox (the Pyre rooms were
+    /// too tight for an orbiting camera). godot ... --write-movie showcase_c.avi ... -- --showcase-foes</summary>
+    async Task ShowcaseC()
+    {
+        var box = await SandboxStage();
+        var at = new Vector3(2f, 0.1f, 25f);
+        var fwd = new Vector3(0f, 0f, -1f);
+        var fire = new[] { Polarity.Thermal, Polarity.Kinetic, Polarity.Electrostatic };
+        await Beat(box, "warden", "A Warden and its thralls", at, fwd, new[] { ("thrall_warden", "", 4.5f, 0f), ("thrall", "", 6f, 1.8f), ("thrall", "", 6.5f, -1.8f) }, fire, 9f, 5.5f, 3.2f);
+        await Beat(box, "hulk", "Hulk: bare-handed", at, fwd, new[] { ("thrall_hulk", "", 4.5f, 0f) }, fire, 6f, 6f, 3.6f);
+        await Beat(box, "hulk_claw", "Hulk: the claw", at, fwd, new[] { ("thrall_hulk", "claw", 4.5f, 0f) }, fire, 6f, 6f, 3.6f);
+        await Beat(box, "hulk_shield", "Hulk: the shield", at, fwd, new[] { ("thrall_hulk", "shield", 4.5f, 0f) }, fire, 6f, 6f, 3.6f);
+        await Beat(box, "binder", "The Binder", at, fwd, new[] { ("binder", "", 4.5f, 0f), ("thrall_pack", "", 6f, 1.6f) }, fire, 8f, 5.5f, 3f);
+        await Beat(box, "rimeback", "Rimeback", new Vector3(-22f, 0.1f, 17f), fwd, new[] { ("beast", "eco:beast_rimeback", 4.5f, 0f) }, new[] { Polarity.Thermal, Polarity.Kinetic }, 7f, 5.5f, 3.2f);
+        GD.Print($"[showcase] end {Engine.GetFramesDrawn()}");
+    }
+
+    /// <summary>Loads the element sandbox at 1280x720 with the HUD, help and labels hidden and the showcase camera in place.</summary>
+    async Task<Node3D> SandboxStage()
+    {
+        var size = new Vector2I(1280, 720);
+        DisplayServer.WindowSetSize(size); GetWindow().Size = size;
+        var box = GD.Load<PackedScene>(Remiris.Debugging.ElementsSandbox.ScenePath).Instantiate<Remiris.Debugging.ElementsSandbox>();
+        AddChild(box);
+        await Frames(20);
+        P = box.Player;
+        P.HelpVisible = false; P.Health.GodMode = true;
+        if (P.Hud != null) P.Hud.Visible = false;
+        foreach (var l in box.FindChildren("*", "Label", true, false).OfType<Label>()) l.Visible = false;
+        foreach (var l in box.FindChildren("*", "Label3D", true, false).OfType<Label3D>()) l.Visible = false;
+        _sc = new Camera3D { Fov = 55f, Far = 500f };
+        box.AddChild(_sc);
+        P.Cam?.SetProcess(false);
+        P.CombatOverride = () => true;
+        foreach (var id in CombatPrompts.Text.Keys) StoryFlags.Set("prompt." + id);
+        await Frames(5);
+        return box;
+    }
+
+    /// <summary>Part D, Beast tribes in the meadow and at the pond of the element sandbox.
+    /// godot ... --write-movie showcase_d.avi ... -- --showcase-beasts</summary>
+    async Task ShowcaseD()
+    {
+        var box = await SandboxStage();
+        var west = new Vector3(-1f, 0f, 0f);
+        await Beat(box, "hollowhorn", "Hollowhorn", new Vector3(-2f, 0.1f, -3f), west, new[] { ("beast", "eco:beast_hollowhorn", 5f, 0f) }, new[] { Polarity.Thermal }, 7f, 5f, 3f);
+        await Beat(box, "stiltwing", "Stiltwing and Brinejaw at the water", new Vector3(3f, 0.1f, -2f), new Vector3(1f, 0f, -0.3f).Normalized(),
+            new[] { ("beast", "eco:beast_stiltwing", 4.5f, -1.2f), ("beast", "eco:beast_brinejaw", 3.5f, 1.8f) }, new[] { Polarity.Electrostatic, Polarity.Kinetic }, 8f, 5f, 3f);
+        GD.Print($"[showcase] end {Engine.GetFramesDrawn()}");
+    }
 }

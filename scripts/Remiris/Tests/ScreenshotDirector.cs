@@ -69,6 +69,8 @@ public partial class ScreenshotDirector : Node
         if (System.Array.IndexOf(args, "--rig-sheets") >= 0) { await RigSheets(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--showcase") >= 0) { await ShowcaseA(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--showcase-elements") >= 0) { await ShowcaseB(); GetTree().Quit(); return; }
+        if (System.Array.IndexOf(args, "--showcase-foes") >= 0) { await ShowcaseC(); GetTree().Quit(); return; }
+        if (System.Array.IndexOf(args, "--showcase-beasts") >= 0) { await ShowcaseD(); GetTree().Quit(); return; }
         _main = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<Node3D>();
         AddChild(_main);
         P = _main.GetNode<PlayerController>("Player");
