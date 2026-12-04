@@ -192,14 +192,14 @@ public partial class FieldZone : Node3D
 
     bool LineOfSight(Node3D target)
     {
-        var q = PhysicsRayQueryParameters3D.Create(GlobalPosition, target.GlobalPosition + Vector3.Up * 0.8f);
+        using var q = PhysicsRayQueryParameters3D.Create(GlobalPosition, target.GlobalPosition + Vector3.Up * 0.8f);
         var hit = GetWorld3D().DirectSpaceState.IntersectRay(q);
         return hit.Count == 0 || hit["collider"].AsGodotObject() == target;
     }
 
     IEnumerable<GodotObject> Query(float radius)
     {
-        var q = new PhysicsShapeQueryParameters3D
+        using var q = new PhysicsShapeQueryParameters3D
         {
             Shape = new SphereShape3D { Radius = radius },
             Transform = new Transform3D(Basis.Identity, GlobalPosition),

@@ -107,7 +107,7 @@ static class DrawQuery
     {
         var space = node.GetWorld3D()?.DirectSpaceState;
         if (space == null) yield break;
-        var q = new PhysicsShapeQueryParameters3D
+        using var q = new PhysicsShapeQueryParameters3D
         {
             Shape = new SphereShape3D { Radius = radius },
             Transform = new Transform3D(Basis.Identity, at),

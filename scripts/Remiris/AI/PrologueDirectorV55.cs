@@ -98,7 +98,7 @@ public partial class PrologueDirector
                     if (down.Count == 0) continue;
                     var floor = (Vector3)down["position"];
                     if (((Vector3)down["normal"]).Y < 0.8f || Mathf.Abs(floor.Y - at.Y) > 0.5f) continue;
-                    var q = new PhysicsShapeQueryParameters3D { Shape = new BoxShape3D { Size = size + new Vector3(1.4f, -0.1f, 1.4f) }, Transform = new Transform3D(Basis.Identity, floor + Vector3.Up * (h * 0.5f + 0.1f)) };
+                    using var q = new PhysicsShapeQueryParameters3D { Shape = new BoxShape3D { Size = size + new Vector3(1.4f, -0.1f, 1.4f) }, Transform = new Transform3D(Basis.Identity, floor + Vector3.Up * (h * 0.5f + 0.1f)) };
                     q.Exclude = new Godot.Collections.Array<Rid> { Child.GetRid() };
                     if (space.IntersectShape(q, 1).Count > 0) continue;
                     var body = new StaticBody3D { Name = crate ? "RouteCrate" : "RouteLowWall" };
@@ -158,7 +158,7 @@ public partial class PrologueDirector
                     if (down.Count == 0) continue;
                     var floor = (Vector3)down["position"];
                     if (((Vector3)down["normal"]).Y < 0.8f || Mathf.Abs(floor.Y - at.Y) > 1.0f) continue;
-                    var q = new PhysicsShapeQueryParameters3D { Shape = new SphereShape3D { Radius = 0.25f }, Transform = new Transform3D(Basis.Identity, floor + Vector3.Up * 0.35f) };
+                    using var q = new PhysicsShapeQueryParameters3D { Shape = new SphereShape3D { Radius = 0.25f }, Transform = new Transform3D(Basis.Identity, floor + Vector3.Up * 0.35f) };
                     if (space.IntersectShape(q, 1).Count > 0) continue;
                     var r = RockPickup.Make(floor, k);
                     _rockRoot.AddChild(r);

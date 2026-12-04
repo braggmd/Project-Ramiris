@@ -572,7 +572,7 @@ public partial class PolarityCaster : Node
         var space = _owner.GetWorld3D()?.DirectSpaceState;
         if (space != null)
         {
-            var q = PhysicsRayQueryParameters3D.Create(from, to);
+            using var q = PhysicsRayQueryParameters3D.Create(from, to);
             if (_owner is CollisionObject3D body) q.Exclude = new Godot.Collections.Array<Rid> { body.GetRid() };
             var hit = space.IntersectRay(q);
             if (hit.Count > 0) to = (Vector3)hit["position"];
@@ -1091,7 +1091,7 @@ public partial class PolarityCaster : Node
         // Potency is applied by the caller. Same-power damage is applied once here.
         dmg = ScalePower(dmg);
         int bodies = 0;
-        var q = new PhysicsShapeQueryParameters3D { Shape = new SphereShape3D { Radius = r }, Transform = new Transform3D(Basis.Identity, at), CollideWithBodies = true };
+        using var q = new PhysicsShapeQueryParameters3D { Shape = new SphereShape3D { Radius = r }, Transform = new Transform3D(Basis.Identity, at), CollideWithBodies = true };
         var seen = new HashSet<ulong>();
         foreach (var hit in _owner.GetWorld3D().DirectSpaceState.IntersectShape(q, 64))
         {
@@ -1257,7 +1257,7 @@ public partial class PolarityCaster : Node
     {
         var midFrom = from + Vector3.Up * (Constants.CapsuleHeight * 0.5f + 0.06f);
         var midTo = to + Vector3.Up * (Constants.CapsuleHeight * 0.5f + 0.06f);
-        var mq = new PhysicsShapeQueryParameters3D
+        using var mq = new PhysicsShapeQueryParameters3D
         {
             Shape = shape,
             Transform = new Transform3D(Basis.Identity, midFrom),
@@ -1273,7 +1273,7 @@ public partial class PolarityCaster : Node
             // confirm it's a wall-ish hit (not a shallow ramp): sample at unsafe
             float unsafeFrac = hit.Length >= 2 ? (float)hit[1] : (float)hit[0];
             var at = midFrom.Lerp(midTo, Mathf.Clamp(unsafeFrac, 0f, 1f));
-            var sq = new PhysicsShapeQueryParameters3D { Shape = shape, Transform = new Transform3D(Basis.Identity, at), Exclude = ex };
+            using var sq = new PhysicsShapeQueryParameters3D { Shape = shape, Transform = new Transform3D(Basis.Identity, at), Exclude = ex };
             var cols = space.IntersectShape(sq, 4);
             foreach (var col in cols)
             {
@@ -1287,7 +1287,7 @@ public partial class PolarityCaster : Node
 
     float? RayFloor(PhysicsDirectSpaceState3D space, Godot.Collections.Array<Rid> ex, Vector3 at)
     {
-        var dq = PhysicsRayQueryParameters3D.Create(at + Vector3.Up * 1.2f, at + Vector3.Down * 6f);
+        using var dq = PhysicsRayQueryParameters3D.Create(at + Vector3.Up * 1.2f, at + Vector3.Down * 6f);
         dq.Exclude = ex;
         var floor = space.IntersectRay(dq);
         if (floor.Count == 0) return null;
@@ -1349,7 +1349,7 @@ public partial class PolarityCaster : Node
         bool gotReticle = false;
         if (cam != null)
         {
-            var rq = PhysicsRayQueryParameters3D.Create(cam.GlobalPosition, cam.GlobalPosition + camDir * (range + 8f));
+            using var rq = PhysicsRayQueryParameters3D.Create(cam.GlobalPosition, cam.GlobalPosition + camDir * (range + 8f));
             rq.Exclude = ex;
             var rh = space.IntersectRay(rq);
             if (rh.Count > 0)
@@ -1380,7 +1380,7 @@ public partial class PolarityCaster : Node
         float dist = to.Length();
         var dir = dist > 0.05f ? to / dist : camDir;
         var end = eye + dir * Mathf.Max(range, dist);
-        var q = PhysicsRayQueryParameters3D.Create(eye, end);
+        using var q = PhysicsRayQueryParameters3D.Create(eye, end);
         q.Exclude = ex;
         var hit = space.IntersectRay(q);
         var look = new EyeLook { Eye = eye, Dir = dir, End = end, Normal = Vector3.Up, Reticle = reticle };
@@ -1528,7 +1528,7 @@ public partial class PolarityCaster : Node
 
     bool FeetClear(PhysicsDirectSpaceState3D space, Godot.Collections.Array<Rid> ex, CapsuleShape3D shape, float height, Vector3 feet)
     {
-        var sq = new PhysicsShapeQueryParameters3D
+        using var sq = new PhysicsShapeQueryParameters3D
         {
             Shape = shape,
             Transform = new Transform3D(Basis.Identity, feet + Vector3.Up * (height * 0.5f + 0.04f)),
@@ -1542,7 +1542,7 @@ public partial class PolarityCaster : Node
     {
         bool supported = false;
         Vector3 supportN = Vector3.Up;
-        var probe = PhysicsRayQueryParameters3D.Create(point + Vector3.Up * 0.12f, point + Vector3.Down * 0.2f);
+        using var probe = PhysicsRayQueryParameters3D.Create(point + Vector3.Up * 0.12f, point + Vector3.Down * 0.2f);
         probe.Exclude = ex;
         var near = space.IntersectRay(probe);
         if (near.Count > 0)
@@ -1557,7 +1557,7 @@ public partial class PolarityCaster : Node
         bool wantDot = mark == "air" || (mark == "out of range" && !supported);
         if (wantDot)
         {
-            var far = PhysicsRayQueryParameters3D.Create(point + Vector3.Up * 0.2f, point + Vector3.Down * 40f);
+            using var far = PhysicsRayQueryParameters3D.Create(point + Vector3.Up * 0.2f, point + Vector3.Down * 40f);
             far.Exclude = ex;
             var hit = space.IntersectRay(far);
             if (hit.Count > 0)
@@ -1611,7 +1611,7 @@ public partial class PolarityCaster : Node
 
     bool CapsuleClear(PhysicsDirectSpaceState3D space, Godot.Collections.Array<Rid> ex, CapsuleShape3D shape, Vector3 at)
     {
-        var sq = new PhysicsShapeQueryParameters3D
+        using var sq = new PhysicsShapeQueryParameters3D
         {
             Shape = shape,
             Transform = new Transform3D(Basis.Identity, at + Vector3.Up * (Constants.CapsuleHeight * 0.5f + 0.06f)),
@@ -1758,10 +1758,10 @@ public partial class PolarityCaster : Node
         for (int i = 0; i < 12; i++)
         {
             var p = dest.Lerp(from, i / 12f);
-            var dq = PhysicsRayQueryParameters3D.Create(p + Vector3.Up * 1.5f, p + Vector3.Down * 40f); dq.Exclude = ex;
+            using var dq = PhysicsRayQueryParameters3D.Create(p + Vector3.Up * 1.5f, p + Vector3.Down * 40f); dq.Exclude = ex;
             var floor = space.IntersectRay(dq);
             if (floor.Count > 0) p.Y = ((Vector3)floor["position"]).Y + 0.05f;
-            var sq = new PhysicsShapeQueryParameters3D { Shape = shape, Transform = new Transform3D(Basis.Identity, p + Vector3.Up * (Constants.CapsuleHeight * 0.5f + 0.06f)), Exclude = ex };
+            using var sq = new PhysicsShapeQueryParameters3D { Shape = shape, Transform = new Transform3D(Basis.Identity, p + Vector3.Up * (Constants.CapsuleHeight * 0.5f + 0.06f)), Exclude = ex };
             if (space.IntersectShape(sq, 1).Count == 0) return p;
         }
         return from;

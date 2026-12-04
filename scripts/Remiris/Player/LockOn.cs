@@ -71,7 +71,7 @@ public partial class LockOn : Node3D
     bool HasLineOfSight(Vector3 eye, Node3D t)
     {
         if (!Detection.CanSee(eye, t)) return false;
-        var q = PhysicsRayQueryParameters3D.Create(eye, AimPoint(t));
+        using var q = PhysicsRayQueryParameters3D.Create(eye, AimPoint(t));
         q.Exclude = new Godot.Collections.Array<Rid> { _owner.GetRid() };
         var hit = _owner.GetWorld3D().DirectSpaceState.IntersectRay(q);
         return hit.Count == 0 || hit["collider"].AsGodotObject() == t;

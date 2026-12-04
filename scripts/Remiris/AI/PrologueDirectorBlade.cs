@@ -61,7 +61,7 @@ public partial class PrologueDirector
             var down = ThrownRock.Ray(space, p + Vector3.Up * 2.5f, p + Vector3.Down * 4f, Child.GetRid());
             if (down.Count == 0) continue;
             var floor = (Vector3)down["position"];
-            var q = new PhysicsShapeQueryParameters3D { Shape = new SphereShape3D { Radius = 0.45f }, Transform = new Transform3D(Basis.Identity, floor + Vector3.Up * 0.55f) };
+            using var q = new PhysicsShapeQueryParameters3D { Shape = new SphereShape3D { Radius = 0.45f }, Transform = new Transform3D(Basis.Identity, floor + Vector3.Up * 0.55f) };
             if (space.IntersectShape(q, 1).Count > 0) continue;
             Corpse = GuardCorpse.Make(floor, Mathf.Atan2(-dir.X, -dir.Z));
             AddChild(Corpse);

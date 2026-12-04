@@ -70,7 +70,7 @@ public sealed class Perception
         if (t.Hidden) { Blocked = "hidden"; return false; }
         if (FrostMist.BlocksSight(eye, at)) { Blocked = "frost"; return false; }
         if (Detection.MistBlocks(eye, at)) { Blocked = "mist"; return false; }
-        var q = PhysicsRayQueryParameters3D.Create(eye, at);
+        using var q = PhysicsRayQueryParameters3D.Create(eye, at);
         q.Exclude = new Godot.Collections.Array<Rid> { ((CollisionObject3D)self).GetRid() };
         var hit = self.GetWorld3D().DirectSpaceState.IntersectRay(q);
         if (hit.Count > 0 && hit["collider"].AsGodotObject() != t.Body) { Blocked = "wall"; return false; }

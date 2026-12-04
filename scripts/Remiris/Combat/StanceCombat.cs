@@ -232,7 +232,7 @@ public partial class StanceCombat : Node
         _hitShape.Radius = reach * 0.5f;
         var center = _owner.GlobalPosition + Vector3.Up * 1.1f + fwd * (reach * 0.6f);
         if (_arcDeg > 0f) { _hitShape.Radius = reach; center = _owner.GlobalPosition + Vector3.Up * 1.1f; }   // maul: a ring of `reach` around you, filtered by the arc
-        var q = new PhysicsShapeQueryParameters3D
+        using var q = new PhysicsShapeQueryParameters3D
         {
             Shape = _hitShape,
             Transform = new Transform3D(Basis.Identity, center),
@@ -539,7 +539,7 @@ public partial class StanceCombat : Node
         var fwd = -_owner.GlobalBasis.Z; fwd.Y = 0f;
         if (fwd.LengthSquared() < 1e-4f) return;
         var from = _owner.GlobalPosition;
-        if (_owner.MoveAndCollide(fwd.Normalized() * step) != null) _lungeLeft = 0f;
+        using (var bump = _owner.MoveAndCollide(fwd.Normalized() * step)) if (bump != null) _lungeLeft = 0f;
         LastLungeDistance += _owner.GlobalPosition.DistanceTo(from);
     }
 

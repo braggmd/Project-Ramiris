@@ -87,7 +87,7 @@ public partial class PolarityCaster
 
     Vector3 FloorBelow(Vector3 p)
     {
-        var q = PhysicsRayQueryParameters3D.Create(p + Vector3.Up * 0.5f, p + Vector3.Down * 30f);
+        using var q = PhysicsRayQueryParameters3D.Create(p + Vector3.Up * 0.5f, p + Vector3.Down * 30f);
         q.Exclude = new Godot.Collections.Array<Rid> { _owner.GetRid() };
         var hit = _owner.GetWorld3D().DirectSpaceState.IntersectRay(q);
         return hit.Count > 0 ? (Vector3)hit["position"] : p;

@@ -292,7 +292,7 @@ public partial class PolarityCaster
         var space = _owner.GetWorld3D()?.DirectSpaceState;
         if (space != null)
         {
-            var q = PhysicsRayQueryParameters3D.Create(from + Vector3.Up, to + Vector3.Up);
+            using var q = PhysicsRayQueryParameters3D.Create(from + Vector3.Up, to + Vector3.Up);
             if (_owner is CollisionObject3D body) q.Exclude = new Godot.Collections.Array<Rid> { body.GetRid() };
             var hit = space.IntersectRay(q);
             if (hit.Count > 0 && hit["collider"].AsGodotObject() is StaticBody3D)
@@ -864,7 +864,7 @@ public partial class PolarityCaster
     {
         var space = _owner.GetWorld3D()?.DirectSpaceState;
         if (space == null) return true;
-        var q = PhysicsRayQueryParameters3D.Create(from, to);
+        using var q = PhysicsRayQueryParameters3D.Create(from, to);
         if (_owner is CollisionObject3D body) q.Exclude = new Godot.Collections.Array<Rid> { body.GetRid() };
         var hit = space.IntersectRay(q);
         return hit.Count == 0 || (hit["collider"].AsGodotObject() as Node3D)?.GlobalPosition.DistanceTo(to) < 1.2f;

@@ -206,7 +206,7 @@ public partial class PolarityCaster
     {
         var space = _owner.GetWorld3D()?.DirectSpaceState;
         if (space == null || from.DistanceSquaredTo(to) < 0.00001f) return to;
-        var query = new PhysicsShapeQueryParameters3D
+        using var query = new PhysicsShapeQueryParameters3D
         {
             Shape = new SphereShape3D { Radius = Mathf.Max(0.05f, radius) },
             Transform = new Transform3D(Basis.Identity, from),
@@ -423,7 +423,7 @@ public partial class PolarityCaster
         for (int i = 0; i < 8; i++)
         {
             if ((end - cursor).Dot(dir) < 0.05f) return range;
-            var q = PhysicsRayQueryParameters3D.Create(cursor, end);
+            using var q = PhysicsRayQueryParameters3D.Create(cursor, end);
             q.Exclude = exclude;
             var hit = space.IntersectRay(q);
             if (hit.Count == 0) return range;

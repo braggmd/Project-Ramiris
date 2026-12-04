@@ -110,7 +110,7 @@ public partial class PrologueDirector
         foreach (float along in new[] { -1f, 1f })
         {
             var p = floor + side * along * (SqueezeGap * 0.5f + SqueezeWallThick * 0.5f) + Vector3.Up * (0.15f + size.Y * 0.5f);
-            var q = new PhysicsShapeQueryParameters3D { Shape = new BoxShape3D { Size = size }, Transform = new Transform3D(new Basis(side, Vector3.Up, axis), p) };
+            using var q = new PhysicsShapeQueryParameters3D { Shape = new BoxShape3D { Size = size }, Transform = new Transform3D(new Basis(side, Vector3.Up, axis), p) };
             q.Exclude = new Godot.Collections.Array<Rid> { Child.GetRid() };
             if (space.IntersectShape(q, 1).Count > 0) return false;
         }

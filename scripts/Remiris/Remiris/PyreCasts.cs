@@ -43,7 +43,7 @@ public partial class PyreShot : Node3D
         var to = GlobalPosition + step;
         var space = GetWorld3D()?.DirectSpaceState;
         if (space == null) { QueueFree(); return; }
-        var q = PhysicsRayQueryParameters3D.Create(GlobalPosition, to);
+        using var q = PhysicsRayQueryParameters3D.Create(GlobalPosition, to);
         if (OwnerBody is CollisionObject3D body) q.Exclude = new Godot.Collections.Array<Rid> { body.GetRid() };
         var hit = space.IntersectRay(q);
         if (!VisualOnly && hit.Count > 0)
@@ -242,7 +242,7 @@ public partial class MiniNuke : Node3D
         if (OwnerBody is PlayerController owner && owner.Caster != null) dmg = owner.Caster.ScalePower(dmg);
         var space = GetWorld3D()?.DirectSpaceState;
         if (space == null) return;
-        var q = new PhysicsShapeQueryParameters3D
+        using var q = new PhysicsShapeQueryParameters3D
         {
             Shape = new SphereShape3D { Radius = radius },
             Transform = new Transform3D(Basis.Identity, GlobalPosition),

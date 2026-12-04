@@ -8,7 +8,7 @@ public static class MeleeStrike
     public static bool Clear(Node3D fromBody, Vector3 from, Vector3 to, Node target)
     {
         if (fromBody?.GetWorld3D() == null) return true;
-        var q = PhysicsRayQueryParameters3D.Create(from, to);
+        using var q = PhysicsRayQueryParameters3D.Create(from, to);
         if (fromBody is CollisionObject3D body) q.Exclude = new Godot.Collections.Array<Rid> { body.GetRid() };
         var hit = fromBody.GetWorld3D().DirectSpaceState.IntersectRay(q);
         if (hit.Count == 0) return true;

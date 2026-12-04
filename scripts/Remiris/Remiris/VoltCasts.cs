@@ -88,7 +88,7 @@ public partial class RailShot : Node3D
         var space = GetWorld3D()?.DirectSpaceState;
         if (space == null) { QueueFree(); return; }
         if (OwnerBody is CollisionObject3D owner && _through.Count == 0) _through.Add(owner.GetRid());
-        var q = PhysicsRayQueryParameters3D.Create(GlobalPosition, to);
+        using var q = PhysicsRayQueryParameters3D.Create(GlobalPosition, to);
         q.Exclude = _through;
         Godot.Collections.Dictionary hit = default;
         for (int hop = 0; hop < 4; hop++)

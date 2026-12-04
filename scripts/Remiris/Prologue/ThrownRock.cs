@@ -87,7 +87,7 @@ public partial class ThrownRock : Node3D
 
     public static Godot.Collections.Dictionary Ray(PhysicsDirectSpaceState3D space, Vector3 from, Vector3 to, Rid ignore)
     {
-        var q = PhysicsRayQueryParameters3D.Create(from, to);
+        using var q = PhysicsRayQueryParameters3D.Create(from, to);
         if (ignore.IsValid) q.Exclude = new Godot.Collections.Array<Rid> { ignore };
         q.CollideWithAreas = false;
         return space.IntersectRay(q);

@@ -237,7 +237,7 @@ public partial class RemirisEnergy : Node
         if (owner != null && owner.IsInsideTree())
         {
             var space = owner.GetWorld3D().DirectSpaceState;
-            var q = new PhysicsShapeQueryParameters3D
+            using var q = new PhysicsShapeQueryParameters3D
             {
                 Shape = new SphereShape3D { Radius = LiveTuning.OverloadDumpRadius },
                 Transform = new Transform3D(Basis.Identity, owner.GlobalPosition + Vector3.Up),
