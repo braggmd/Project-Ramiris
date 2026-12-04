@@ -17,6 +17,14 @@
   ],
   "steps": [
     {
+      "id": "fight_sq_rq_groves_blight",
+      "goal": "Dig up the censer.",
+      "done": [
+        "fight:enc_sq_rq_groves_blight"
+      ],
+      "where": "gr_blight"
+    },
+    {
       "id": "do",
       "goal": "A ring of grey trees spreading from a buried Cult censer. Dig it up and the ring stops.",
       "done": [

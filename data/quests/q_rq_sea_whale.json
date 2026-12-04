@@ -15,6 +15,13 @@
   ],
   "steps": [
     {
+      "id": "fight_sq_rq_sea_whale",
+      "goal": "Keep the Brinejaws off the whale until the tide.",
+      "done": [
+        "fight:enc_sq_rq_sea_whale"
+      ]
+    },
+    {
       "id": "do",
       "goal": "A Sky-Whale beached on a sandbar. Aqua or the tide floats it back; the Stormcallers bless the player either way.",
       "done": [

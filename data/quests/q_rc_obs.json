@@ -38,6 +38,14 @@
       ]
     },
     {
+      "id": "fight_sq_rc_obs",
+      "goal": "Deal with the men who came to collect.",
+      "done": [
+        "fight:enc_sq_rc_obs"
+      ],
+      "where": "rc_obs"
+    },
+    {
       "id": "s3",
       "goal": "Crowns chain: The Observatory's Debt, step 3.",
       "done": [

@@ -32,6 +32,13 @@
       ]
     },
     {
+      "id": "fight_sq_sq_lumen_arcade",
+      "goal": "Deal with the lender's men.",
+      "done": [
+        "fight:enc_sq_sq_lumen_arcade"
+      ]
+    },
+    {
       "id": "finish",
       "goal": "Lantern: talk the lender into a new deal. Iron: find what the lender hides (he fences Thrall horns for the Shepherd).",
       "done": [

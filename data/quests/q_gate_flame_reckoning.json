@@ -25,6 +25,13 @@
       "done": [
         "scene:gate_flame_reckoning"
       ]
+    },
+    {
+      "id": "fight_sq_gate_flame_reckoning",
+      "goal": "Get out past the knights.",
+      "done": [
+        "fight:enc_sq_gate_flame_reckoning|ws.gate.flame=sentenced|ws.gate.flame=paid_off"
+      ]
     }
   ],
   "done_sets": [

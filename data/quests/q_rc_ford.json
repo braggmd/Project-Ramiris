@@ -38,6 +38,14 @@
       ]
     },
     {
+      "id": "fight_sq_rc_ford",
+      "goal": "Take the ford back.",
+      "done": [
+        "fight:enc_sq_rc_ford"
+      ],
+      "where": "rc_ford"
+    },
+    {
       "id": "s3",
       "goal": "Reach chain: The Ford That Burned, step 3.",
       "done": [

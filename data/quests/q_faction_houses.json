@@ -47,6 +47,13 @@
       ]
     },
     {
+      "id": "fight_sq_faction_houses",
+      "goal": "Stand for the House in the yard duel.",
+      "done": [
+        "fight:enc_sq_faction_houses"
+      ]
+    },
+    {
       "id": "turn",
       "goal": "When the districts go dark, the House offers to keep its own districts lit and let the poor ones fail. Accept (evil) or spend the House's credit on the poor districts and lose the seal (good)",
       "done": [

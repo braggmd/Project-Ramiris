@@ -44,6 +44,13 @@
       ]
     },
     {
+      "id": "fight_sq_faction_veiled_flame",
+      "goal": "Find the cultist the Flame named.",
+      "done": [
+        "fight:enc_sq_faction_veiled_flame"
+      ]
+    },
+    {
       "id": "turn",
       "goal": "On the Crown path the crowned player inherits the Flame",
       "done": [

@@ -32,6 +32,13 @@
       ]
     },
     {
+      "id": "fight_sq_sq_vein_shift",
+      "goal": "Find out where the shift went.",
+      "done": [
+        "fight:enc_sq_sq_vein_shift"
+      ]
+    },
+    {
       "id": "finish",
       "goal": "Their names are on the Almoner's list, and their tools turn up in the Shepherd's convoy. Leads into the Hulk hunt and the Almoner's Stand",
       "done": [

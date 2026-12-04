@@ -32,6 +32,13 @@
       ]
     },
     {
+      "id": "fight_sq_sq_dust_lamps",
+      "goal": "Stop the men cutting Dustveil's lamps.",
+      "done": [
+        "fight:enc_sq_sq_dust_lamps"
+      ]
+    },
+    {
       "id": "finish",
       "goal": "The Tappers offer the player a cut of the lamp-credit they steal. In Act 4 Dustveil is dark unless the player kept its lamps going",
       "done": [

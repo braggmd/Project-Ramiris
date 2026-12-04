@@ -32,6 +32,13 @@
       ]
     },
     {
+      "id": "fight_sq_sq_dust_fence",
+      "goal": "Get the fence out of the Shepherd's pens.",
+      "done": [
+        "fight:enc_sq_sq_dust_fence"
+      ]
+    },
+    {
       "id": "finish",
       "goal": "Find him in the Shepherd's pens as stock for the rite. Bring him out, or bring the crews the proof and let them deal with it.",
       "done": [

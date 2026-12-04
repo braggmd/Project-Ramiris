@@ -32,6 +32,13 @@
       ]
     },
     {
+      "id": "fight_sq_sq_vein_gate",
+      "goal": "Hold the raid-gate until the winch turns.",
+      "done": [
+        "fight:enc_sq_sq_vein_gate"
+      ]
+    },
+    {
       "id": "finish",
       "goal": "Before it, help the gatekeeper fix the winch (the gate closes faster in the assault). In Act 4, the gate decides whether Veinworks keeps its power for the city",
       "done": [

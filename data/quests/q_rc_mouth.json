@@ -37,6 +37,13 @@
       ]
     },
     {
+      "id": "fight_sq_rc_mouth",
+      "goal": "Clear the river mouth.",
+      "done": [
+        "fight:enc_sq_rc_mouth"
+      ]
+    },
+    {
       "id": "s3",
       "goal": "Azure chain: The River Mouth, step 3.",
       "done": [

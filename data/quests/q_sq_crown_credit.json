@@ -32,6 +32,13 @@
       ]
     },
     {
+      "id": "fight_sq_sq_crown_credit",
+      "goal": "Finish the House's job.",
+      "done": [
+        "fight:enc_sq_sq_crown_credit"
+      ]
+    },
+    {
       "id": "finish",
       "goal": "Three jobs, one per House. The House the player helps most leads the Factor Test (Faction story lines)",
       "done": [

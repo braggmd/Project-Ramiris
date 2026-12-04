@@ -32,6 +32,13 @@
       ]
     },
     {
+      "id": "fight_sq_sq_ink_reading",
+      "goal": "Keep the fire off the reading room.",
+      "done": [
+        "fight:enc_sq_sq_ink_reading"
+      ]
+    },
+    {
       "id": "finish",
       "goal": "The Reader's people burn it in Act 3 if the player has not found the cutter. In Act 4 it becomes a shelter or stays a ruin",
       "done": [

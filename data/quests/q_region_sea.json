@@ -47,6 +47,13 @@
       ]
     },
     {
+      "id": "fight_sq_region_sea",
+      "goal": "Get to the bell before the tide.",
+      "done": [
+        "fight:enc_sq_region_sea"
+      ]
+    },
+    {
       "id": "s5",
       "goal": "An Azure Drake, sick with the Mender's sludge, has learned to follow the bell. With Aqua, cleanse it as at the Drowned Mercy; without, drive it off",
       "done": [

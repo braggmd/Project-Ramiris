@@ -29,6 +29,14 @@
       ]
     },
     {
+      "id": "fight_sq_rc_shrine",
+      "goal": "Take the shrine back.",
+      "done": [
+        "fight:enc_sq_rc_shrine"
+      ],
+      "where": "rc_shrine"
+    },
+    {
       "id": "s2",
       "goal": "Crowns chain: The Hill Shrine, step 2.",
       "done": [

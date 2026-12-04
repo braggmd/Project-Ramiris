@@ -32,6 +32,13 @@
       ]
     },
     {
+      "id": "fight_sq_sq_spine_bell",
+      "goal": "Catch who takes the bell-keeper's messages.",
+      "done": [
+        "fight:enc_sq_sq_spine_bell"
+      ]
+    },
+    {
       "id": "finish",
       "goal": "He is passing messages to someone. Lantern: learn it is his son in the Cult and help bring him out.",
       "done": [

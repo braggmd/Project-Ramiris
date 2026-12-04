@@ -47,6 +47,13 @@
       ]
     },
     {
+      "id": "fight_sq_faction_guard",
+      "goal": "Keep the caravan moving through the attack.",
+      "done": [
+        "fight:enc_sq_faction_guard"
+      ]
+    },
+    {
       "id": "turn",
       "goal": "The Guard holds the districts during the Clock. A Warden player commands one district's defense",
       "done": [

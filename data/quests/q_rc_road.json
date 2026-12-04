@@ -43,6 +43,14 @@
       ]
     },
     {
+      "id": "fight_sq_rc_road",
+      "goal": "Walk the road to its end.",
+      "done": [
+        "fight:enc_sq_rc_road"
+      ],
+      "where": "rc_road"
+    },
+    {
       "id": "s4",
       "goal": "The Unmarked Road, step 4.",
       "done": [

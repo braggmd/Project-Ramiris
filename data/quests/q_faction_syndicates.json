@@ -53,6 +53,13 @@
       "where": "dustveil"
     },
     {
+      "id": "fight_sq_faction_syndicates",
+      "goal": "Get out with the take.",
+      "done": [
+        "fight:enc_sq_faction_syndicates"
+      ]
+    },
+    {
       "id": "turn",
       "goal": "The Syndicate moves people out through the smugglers' routes while the districts go dark",
       "done": [

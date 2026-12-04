@@ -25,6 +25,13 @@
       "done": [
         "scene:gate_reefborn_reckoning"
       ]
+    },
+    {
+      "id": "fight_sq_gate_reefborn_reckoning",
+      "goal": "Get off the stilts in one piece.",
+      "done": [
+        "fight:enc_sq_gate_reefborn_reckoning|ws.gate.reefborn=sentenced|ws.gate.reefborn=paid_off"
+      ]
     }
   ],
   "done_sets": [

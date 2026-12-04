@@ -32,6 +32,13 @@
       ]
     },
     {
+      "id": "fight_sq_sq_warren_bread",
+      "goal": "Get out of the relief hall.",
+      "done": [
+        "fight:enc_sq_sq_warren_bread"
+      ]
+    },
+    {
       "id": "finish",
       "goal": "Early it is plain kindness. After her ledger is found (Act 2 to 3) the player sees who never came back.",
       "done": [

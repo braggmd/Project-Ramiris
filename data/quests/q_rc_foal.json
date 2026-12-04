@@ -29,6 +29,14 @@
       ]
     },
     {
+      "id": "fight_sq_rc_foal",
+      "goal": "Keep the Hollowhorns off the foal.",
+      "done": [
+        "fight:enc_sq_rc_foal"
+      ],
+      "where": "rc_foal"
+    },
+    {
       "id": "s2",
       "goal": "Reach chain: The Thunder Foal, step 2.",
       "done": [

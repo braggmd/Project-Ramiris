@@ -45,6 +45,14 @@
       ]
     },
     {
+      "id": "fight_sq_faction_grove_wardens",
+      "goal": "Get the Shard-carrier past the Reader's thieves.",
+      "done": [
+        "fight:enc_sq_faction_grove_wardens"
+      ],
+      "where": "inkward"
+    },
+    {
       "id": "turn",
       "goal": "The Matron offers the Shards to the city as proof of the seal's cost. Carry them to the Inkward archive so everyone can hear them (good), or sell them to the Reader for his clauses (evil).",
       "done": [

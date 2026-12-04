@@ -25,6 +25,13 @@
       "done": [
         "scene:gate_vaults_reckoning"
       ]
+    },
+    {
+      "id": "fight_sq_gate_vaults_reckoning",
+      "goal": "Get out of the Council Hall vaults.",
+      "done": [
+        "fight:enc_sq_gate_vaults_reckoning|ws.gate.vaults=sentenced|ws.gate.vaults=paid_off"
+      ]
     }
   ],
   "done_sets": [

@@ -29,6 +29,13 @@
       ]
     },
     {
+      "id": "fight_sq_rc_storm",
+      "goal": "Get the Stormcaller back.",
+      "done": [
+        "fight:enc_sq_rc_storm"
+      ]
+    },
+    {
       "id": "s2",
       "goal": "Azure chain: The Stormcaller's Ransom, step 2.",
       "done": [

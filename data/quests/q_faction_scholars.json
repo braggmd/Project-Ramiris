@@ -45,6 +45,13 @@
       ]
     },
     {
+      "id": "fight_sq_faction_scholars",
+      "goal": "Bring the fragment out of the vault.",
+      "done": [
+        "fight:enc_sq_faction_scholars"
+      ]
+    },
+    {
       "id": "turn",
       "goal": "The Scholars hold a fragment that would let anyone finish a seal. Burn it so nobody can (good), or keep it for the player (evil, and on an evil run it makes the Iron Seal cheaper)",
       "done": [

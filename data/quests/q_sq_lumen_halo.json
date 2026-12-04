@@ -32,6 +32,13 @@
       ]
     },
     {
+      "id": "fight_sq_sq_lumen_halo",
+      "goal": "Walk the Halo round past the flock.",
+      "done": [
+        "fight:enc_sq_sq_lumen_halo"
+      ]
+    },
+    {
       "id": "finish",
       "goal": "After the Chandler's lamps go false (Act 3), the same round is guarded by Skirlers. In Act 4 the halo is the last light in the centre; keep it lit for one night",
       "done": [
