@@ -131,9 +131,12 @@ public partial class CoopInteract : Node
     readonly List<(Node3D node, float left)> _markers = new();
     readonly RandomNumberGenerator _rng = new();
 
+    /// <summary>The art thread's real emote clips on the body (HumanRig.PlayEmote, data/anim/rig_clips.json HR_EM_*, 12/04).
+    /// Declared before ClipPlayer, since static fields start in text order.</summary>
+    public static readonly System.Func<HumanRig, string, float, bool> RealClips = (r, name, t) => r.PlayEmote(name, t);
     /// <summary>Plays a named HumanRig clip at a time on a rig and returns true, or false when the body has no such clip.
-    /// The art thread's clip player sets it (clips HR_EM_&lt;emote id&gt;, art thread 12/04); unset, every emote uses the code pose.</summary>
-    public static System.Func<HumanRig, string, float, bool> ClipPlayer;
+    /// Starts as <see cref="RealClips"/>; null gives every emote the code pose.</summary>
+    public static System.Func<HumanRig, string, float, bool> ClipPlayer = RealClips;
 
     /// <summary>Tests hold a seat's wheel button through this.</summary>
     public readonly bool[] ScriptedHold = new bool[2];

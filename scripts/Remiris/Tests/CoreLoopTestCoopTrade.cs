@@ -186,7 +186,7 @@ public partial class CoreLoopTest
         await Frames(30);
         ci.Choose(0, "wave");
         await Frames(20);
-        CoopInteract.ClipPlayer = null;
+        CoopInteract.ClipPlayer = CoopInteract.RealClips;
         Check(seen == "HR_EM_wave" && seenT > 0.1f, "cooptrade an emote asks the body's clip set for HR_EM_<id> first (the art thread's real clips) and keeps the code pose when there is none",
             $"asked={seen} at {seenT:0.00} s", tag);
 
