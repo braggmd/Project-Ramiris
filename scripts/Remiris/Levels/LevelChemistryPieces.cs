@@ -36,10 +36,14 @@ public partial class LevelChemistry
     {
         if (Level?.Data == null) return;
         var supports = new List<(Breakable b, string ids)>();
+        // the block-out's own chem_* objects, then the labyrinth overlay's (data/levels/labyrinth_chem.json, OPTION 12/04)
+        var all = new List<(BlockoutData.Obj o, Node3D n)>();
         foreach (var r in Level.Data.AllRooms)
             foreach (var o in r.Objects.Where(o => o.Kind.StartsWith("chem_")))
+                if (Level.Markers.TryGetValue(o.Id, out var m) && IsInstanceValid(m)) all.Add((o, m));
+        all.AddRange(OverlayMarkers());
+        foreach (var (o, n) in all)
             {
-                if (!Level.Markers.TryGetValue(o.Id, out var n) || !IsInstanceValid(n)) continue;
                 n.GetNodeOrNull("Shape")?.QueueFree();      // the loader's plain marker box; the piece draws itself
                 var size = o.Size ?? new Vector3(2f, 1f, 2f);
                 switch (o.Kind)

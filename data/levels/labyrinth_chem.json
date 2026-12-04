@@ -1,0 +1,386 @@
+{
+ "_note": "[DRAFT - Claude] OPTION 12/04, elements thread. Extra chem_* pieces for the labyrinth rooms, room-local, in the block-out's own schema (see LevelChemistryPieces.cs). Loaded by LevelChemistry next to the block-out's own pieces, so the block-out files stay their owners'. Rooms not listed keep their 12/03 chemistry (Hoarfrost, Aqua, Thrum in their block-outs) or need none. Each piece's note says what it teaches.",
+ "pyre": {
+  "pyre_r1": [
+   {
+    "id": "p1_web",
+    "kind": "chem_block",
+    "mat": "cloth",
+    "pos": [
+     -2.25,
+     -8.4,
+     26
+    ],
+    "size": [
+     0.6,
+     0.8,
+     0.1
+    ],
+    "note": "gain: lighting the left sconce sets the cobweb beside it alight. Fire spreads to what hangs by it, shown once, no text"
+   }
+  ],
+  "pyre_r2": [
+   {
+    "id": "p2_damp",
+    "kind": "chem_surface",
+    "surface": "mud",
+    "pos": [
+     2.6,
+     0,
+     11.2
+    ],
+    "size": [
+     5.2,
+     0.1,
+     1.0
+    ],
+    "outdoors": "false",
+    "note": "rule: the floor between the two root masses is damp, so the brush fire round the door roots stops short of the ceiling root"
+   },
+   {
+    "id": "p2_drip",
+    "kind": "chem_source",
+    "stimulus": "wet",
+    "pos": [
+     3.5,
+     0,
+     9
+    ],
+    "every": 4,
+    "strength": 0.6,
+    "radius": 1.0,
+    "note": "a drip keeps the ceiling root's floor wet: only a cast straight at it burns it (and drops the roof)"
+   }
+  ],
+  "pyre_r3": [
+   {
+    "id": "p3_oil",
+    "kind": "chem_surface",
+    "surface": "sludge",
+    "pos": [
+     0,
+     0,
+     8
+    ],
+    "size": [
+     17,
+     0.1,
+     0.8
+    ],
+    "outdoors": "false",
+    "note": "test: the trough holds black oil. The lit end lamp lights it and it burns along hot and smoky; a thrall standing in it is oiled and burns"
+   }
+  ],
+  "pyre_r5": [
+   {
+    "id": "p5_hang1",
+    "kind": "chem_block",
+    "mat": "cloth",
+    "pos": [
+     -3.8,
+     0,
+     11.5
+    ],
+    "size": [
+     0.1,
+     2.5,
+     1.5
+    ],
+    "note": "pressure: wall hangings by the bales. If the bale fire spreads they catch, the gallery fills faster and the walk gets shorter"
+   },
+   {
+    "id": "p5_hang2",
+    "kind": "chem_block",
+    "mat": "cloth",
+    "pos": [
+     -3.8,
+     0,
+     16.5
+    ],
+    "size": [
+     0.1,
+     2.5,
+     1.5
+    ]
+   },
+   {
+    "id": "p5_hang3",
+    "kind": "chem_block",
+    "mat": "cloth",
+    "pos": [
+     -3.8,
+     0,
+     21.5
+    ],
+    "size": [
+     0.1,
+     2.5,
+     1.5
+    ]
+   }
+  ],
+  "pyre_r6": [
+   {
+    "id": "p6_oil",
+    "kind": "chem_surface",
+    "surface": "sludge",
+    "pos": [
+     5.5,
+     0,
+     2
+    ],
+    "size": [
+     4,
+     0.1,
+     2.5
+    ],
+    "outdoors": "false",
+    "note": "hold: an oil spill runs from the sealed store. Lighting it from the ledge foot blows the store from a distance (the safe, loud way)"
+   },
+   {
+    "id": "p6_crate1",
+    "kind": "chem_block",
+    "mat": "timber",
+    "pos": [
+     2.8,
+     0,
+     1.6
+    ],
+    "size": [
+     0.9,
+     0.9,
+     0.9
+    ],
+    "note": "crates by the spill burn too"
+   },
+   {
+    "id": "p6_crate2",
+    "kind": "chem_block",
+    "mat": "timber",
+    "pos": [
+     2.8,
+     0,
+     2.8
+    ],
+    "size": [
+     0.9,
+     0.9,
+     0.9
+    ]
+   }
+  ]
+ },
+ "volt": {
+  "volt_r2": [
+   {
+    "id": "v2_thicket",
+    "kind": "chem_surface",
+    "surface": "brush",
+    "pos": [
+     16,
+     0,
+     -6
+    ],
+    "size": [
+     8,
+     0.1,
+     6
+    ],
+    "note": "mix (circuit, fuel): a dry thicket over a side path. A charged bolt (1.5+) lights it and burns the way open"
+   }
+  ],
+  "volt_r5": [
+   {
+    "id": "v5_puddle_a",
+    "kind": "chem_surface",
+    "surface": "water",
+    "pos": [
+     -3,
+     0,
+     -10.29
+    ],
+    "size": [
+     3,
+     0.1,
+     3
+    ],
+    "note": "pressure: puddles on two strike spots. The bolt charges them, and anyone standing in them; the hum warns half a beat early"
+   },
+   {
+    "id": "v5_puddle_b",
+    "kind": "chem_surface",
+    "surface": "water",
+    "pos": [
+     3,
+     0,
+     10.29
+    ],
+    "size": [
+     3,
+     0.1,
+     3
+    ]
+   },
+   {
+    "id": "v5_scrub",
+    "kind": "chem_surface",
+    "surface": "brush",
+    "pos": [
+     3,
+     0,
+     -3.43
+    ],
+    "size": [
+     3,
+     0.1,
+     3
+    ],
+    "note": "dry scrub on a strike spot: the bolt lights it, and its smoke hides you from the gallery's thralls"
+   }
+  ]
+ },
+ "thrum": {
+  "thrum_r2": [
+   {
+    "id": "t2_ironbark",
+    "kind": "chem_block",
+    "mat": "metal",
+    "pos": [
+     -14,
+     0,
+     22
+    ],
+    "size": [
+     1.2,
+     5,
+     1.2
+    ],
+    "note": "rule (sound): an iron-bark trunk. Ring it and the thrall packs on the leaf litter go to it, which opens the sound path; or burn the litter under them"
+   }
+  ]
+ },
+ "draw": {
+  "draw_r5": [
+   {
+    "id": "d5_moss1",
+    "kind": "chem_surface",
+    "surface": "grass",
+    "pos": [
+     0.9,
+     0,
+     10
+    ],
+    "size": [
+     1,
+     0.1,
+     1.5
+    ],
+    "outdoors": "false",
+    "note": "pressure (no light): dry moss on the tunnel wall. Pyre lights a patch for a few seconds of firelight (and smoke in a tight tunnel); the Listener's footfalls are still the real guide"
+   },
+   {
+    "id": "d5_moss2",
+    "kind": "chem_surface",
+    "surface": "grass",
+    "pos": [
+     -0.9,
+     0,
+     25
+    ],
+    "size": [
+     1,
+     0.1,
+     1.5
+    ],
+    "outdoors": "false"
+   },
+   {
+    "id": "d5_moss3",
+    "kind": "chem_surface",
+    "surface": "grass",
+    "pos": [
+     0.9,
+     0,
+     40
+    ],
+    "size": [
+     1,
+     0.1,
+     1.5
+    ],
+    "outdoors": "false"
+   }
+  ]
+ },
+ "dawnlight": {
+  "dawn_r5": [
+   {
+    "id": "d5w_pyre_brush",
+    "kind": "chem_surface",
+    "surface": "brush",
+    "pos": [
+     0.0,
+     0,
+     27.9
+    ],
+    "size": [
+     2.2,
+     0.1,
+     2.2
+    ],
+    "outdoors": "false",
+    "note": "every power by the world: dry brush runs to the Pyre room. Light its far end and the fire reaching the room burns its root door"
+   },
+   {
+    "id": "d5w_hoar_water",
+    "kind": "chem_surface",
+    "surface": "water",
+    "pos": [
+     24.94,
+     0,
+     14.4
+    ],
+    "size": [
+     2,
+     0.1,
+     2
+    ],
+    "outdoors": "false",
+    "note": "water at the Hoarfrost room's crack: freeze it to bridge"
+   },
+   {
+    "id": "d5w_volt_run",
+    "kind": "chem_surface",
+    "surface": "water",
+    "pos": [
+     23.38,
+     0,
+     -13.5
+    ],
+    "size": [
+     3,
+     0.1,
+     1
+    ],
+    "outdoors": "false",
+    "note": "a water run to the Volt room's circuit: charge it from its far end"
+   },
+   {
+    "id": "d5w_thrum_bell",
+    "kind": "chem_block",
+    "mat": "metal",
+    "pos": [
+     -24.94,
+     0,
+     -14.4
+    ],
+    "size": [
+     0.8,
+     1,
+     0.8
+    ],
+    "note": "an iron bell by the Thrum room: ring it"
+   }
+  ]
+ }
+}

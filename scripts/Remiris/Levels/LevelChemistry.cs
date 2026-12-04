@@ -36,6 +36,7 @@ public partial class LevelChemistry : Node
         if (Level?.Kit is RegionKit rk) WorldTick(rk, (float)delta);
         if (Level?.Kit is MoonKit mk) MoonTick(mk, (float)delta);
         if (Level?.Kit is OvertimeKit ok) OvertimeTick(ok, (float)delta);
+        LabyrinthTick((float)delta);   // the labyrinths against the world rules (OPTION 12/04)
         // the Pyre kit's burning roots and bales light the brush round them (the brush already lights them through heat)
         if (Level?.Kit is PyreKit pk && (_tick += (float)delta) >= 0.5f)
         {

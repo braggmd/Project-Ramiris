@@ -16,7 +16,7 @@ public static class ElementSmoke
 {
     public sealed class Cloud
     {
-        public Vector3 At; public float Radius, Density; public bool Indoor, Steam, Alerted; public float Age;
+        public Vector3 At; public float Radius, Density; public bool Indoor, Steam, Alerted, Harmless; public float Age;
     }
 
     public static readonly List<Cloud> Clouds = new();
@@ -84,19 +84,22 @@ public static class ElementSmoke
                 Add(b.Center + Vector3.Up * 1f, ElementTuning.SmokePerCell * 4f * dt, !b.Outdoors);
     }
 
-    static void Add(Vector3 at, float amount, bool indoor, bool steam = false)
+    /// <summary>Smoke from a source the grid doesn't burn (a kit's smoke bale). Harmless smoke hides but never chokes.</summary>
+    public static void Puff(Vector3 at, float amount, bool indoor, bool harmless = false) => Add(at, amount, indoor, false, harmless);
+
+    static void Add(Vector3 at, float amount, bool indoor, bool steam = false, bool harmless = false)
     {
         Cloud best = null; float bd = float.MaxValue;
         foreach (var c in Clouds)
         {
-            if (c.Indoor != indoor || c.Steam != steam) continue;
+            if (c.Indoor != indoor || c.Steam != steam || c.Harmless != harmless) continue;
             float d = c.At.DistanceTo(at);
             if (d < Mathf.Max(3f, c.Radius * 0.8f) && d < bd) { bd = d; best = c; }
         }
         if (best == null)
         {
             if (Clouds.Count >= ElementTuning.SmokeCap) { best = Clouds.OrderBy(c => c.At.DistanceSquaredTo(at)).First(); }
-            else { best = new Cloud { At = at, Radius = 1.2f, Indoor = indoor, Steam = steam }; Clouds.Add(best); }
+            else { best = new Cloud { At = at, Radius = 1.2f, Indoor = indoor, Steam = steam, Harmless = harmless }; Clouds.Add(best); }
         }
         best.Density = Mathf.Min(ElementTuning.SmokeMax, best.Density + amount);
         if (indoor) best.At = best.At.Lerp(at, 0.05f);   // a room's smoke sits over its fires
@@ -111,10 +114,12 @@ public static class ElementSmoke
             if (!GodotObject.IsInstanceValid(h) || h.Body == null || !h.Body.IsInsideTree() || h.Body.IsInGroup("fire_walker")) continue;
             var head = h.Body.GlobalPosition + Vector3.Up * 1.4f;
             float d = 0f;
-            foreach (var c in Clouds) if (c.Indoor && !c.Steam && head.DistanceTo(c.At) < c.Radius) d += c.Density;
+            foreach (var c in Clouds) if (c.Indoor && !c.Steam && !c.Harmless && head.DistanceTo(c.At) < c.Radius) d += c.Density;
             if (d < ElementTuning.ChokeDensity) continue;
+            var hp = HealthComponent.FindOn(h.Body);
+            if (hp == null) continue;   // a crate or a hanging in smoke doesn't choke
             Chokes++;
-            HealthComponent.FindOn(h.Body)?.Damage(ElementTuning.ChokeDps * dt, null);
+            hp.Damage(ElementTuning.ChokeDps * dt, null);
         }
     }
 

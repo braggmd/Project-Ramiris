@@ -93,6 +93,7 @@ public partial class ElementsSandbox : Node3D
         }
         if (args.Contains("--elements-more")) DemoMore();
         if (args.Contains("--elements-seven")) DemoSeven();
+        if (args.Contains("--elements-labyrinth")) DemoLabyrinth();
         if (args.Contains("--elements-demo")) Demo();
         if (args.Contains("--elements-heat")) DemoHeat();
         if (args.Contains("--elements-demo2")) Demo2();
@@ -104,7 +105,7 @@ public partial class ElementsSandbox : Node3D
         _help.AddThemeColorOverride("font_outline_color", Colors.Black);
         _help.AddThemeConstantOverride("outline_size", 6);
         layer.AddChild(_help);
-        if ((args.Contains("--elements-demo2") || args.Contains("--elements-heat") || args.Contains("--elements-more") || args.Contains("--elements-seven")) && args.Contains("--elements-nohelp")) _help.Visible = false;
+        if ((args.Contains("--elements-demo2") || args.Contains("--elements-heat") || args.Contains("--elements-more") || args.Contains("--elements-seven") || args.Contains("--elements-labyrinth")) && args.Contains("--elements-nohelp")) _help.Visible = false;
         AddChild(layer);
     }
 
@@ -289,6 +290,36 @@ public partial class ElementsSandbox : Node3D
         At(4.0f, () => ElementWorld.ApplyStimulusAt(new Vector3(-30f, 1f, 18f), Stimulus.Blast, 1f, 2f, src));
         At(5.5f, () => ElementWorld.ApplyStimulusAt(new Vector3(-24.2f, 1f, 18f), Stimulus.Blast, 1f, 0.8f, src));
         At(6.5f, () => ElementWorld.ApplyStimulusAt(new Vector3(-19.8f, 1f, 18f), Stimulus.Blast, 1f, 0.8f, src));
+        _demo.Sort((a, b) => a.at.CompareTo(b.at));
+    }
+
+    /// <summary>`--elements-labyrinth` (OPTION, 12/04): the Pyre labyrinth against the world rules, four shots. A lit sconce
+    /// lights the cobweb beside it; fire in the oil trough lights the niche lamp at its end; a burning smoke bale fills the
+    /// gallery with smoke; the oil spill lit from the ledge foot blows the sealed store.</summary>
+    void DemoLabyrinth()
+    {
+        float skip = OS.GetCmdlineUserArgs().Contains("--elements-lab-end") ? 19.9f : 0f;   // only the last shot (framing)
+        void At(float t, System.Action a) { if (t >= skip || t < 0.2f) _demo.Add((t < 0.2f ? t : t - skip, a)); }
+        var lab = Remiris.Levels.Blockout.Build(this, "pyre", new Vector3(0f, 0f, 400f), null, spawnFoes: false);
+        var cam = new Camera3D { Name = "LabCam", Current = true, Fov = 66f };
+        AddChild(cam);
+        cam.AddChild(new OmniLight3D { OmniRange = 18f, LightEnergy = 0.7f });
+        void Shot(string room, Vector3 from, Vector3 look)
+        {
+            var r = lab.Data.RoomById(room);
+            cam.GlobalPosition = lab.World(r, from);
+            cam.LookAt(lab.World(r, look), Vector3.Up);
+        }
+        Remiris.Levels.PyreKit K() => (Remiris.Levels.PyreKit)lab.Kit;
+        At(0.05f, () => { foreach (var cl in GetTree().Root.FindChildren("*", "CanvasLayer", true, false).OfType<CanvasLayer>()) cl.Visible = false; });
+        At(0.1f, () => Shot("pyre_r1", new Vector3(1.8f, -6.6f, 22.5f), new Vector3(-2f, -7.6f, 26f)));
+        At(1.0f, () => K().Light(K().Lamps.First(l => l.Id == "r1_sconce_l")));
+        At(6.0f, () => Shot("pyre_r3", new Vector3(2f, 3.6f, 0f), new Vector3(-5f, 0.5f, 8f)));
+        At(6.5f, () => ElementWorld.ApplyStimulusAt(lab.World(lab.Data.RoomById("pyre_r3"), new Vector3(-2f, 0.05f, 8f)), Stimulus.Heat, 1f, 0.6f));
+        At(13.0f, () => Shot("pyre_r5", new Vector3(2.5f, 3.5f, 5f), new Vector3(-2f, 1f, 14f)));
+        At(13.3f, () => K().Ignite(K().Fuels.First(f => f.Kind == "fuel_smoke")));
+        At(20.0f, () => Shot("pyre_r6", new Vector3(-3.5f, 5.5f, 0.6f), new Vector3(4.5f, 0.5f, 3.5f)));
+        At(20.5f, () => ElementWorld.ApplyStimulusAt(lab.World(lab.Data.RoomById("pyre_r6"), new Vector3(4f, 0.05f, 1.2f)), Stimulus.Heat, 1f, 0.6f));
         _demo.Sort((a, b) => a.at.CompareTo(b.at));
     }
 

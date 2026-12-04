@@ -5,6 +5,7 @@ using Godot;
 using Remiris.Core;
 using Remiris.Shared;
 using Remiris.Story;
+using Remiris.World;
 
 namespace Remiris.Levels;
 
@@ -127,6 +128,7 @@ public partial class DawnKit : SiteKit
             if (!InSite(id, world)) continue;
             bool lit = InLight(world);
             if (Shadow ? !lit : lit) return Vector3.Zero;
+            if (Shadow && ElementWorld.InDark(world)) return Vector3.Zero;   // a Shadow's own pool of dark is safe ground (elements thread, OPTION 12/04)
             // back toward the gate (the site's entry edge)
             var back = Level.World(Room(id), new Vector3(0, 0, -Room(id).Radius)) - world;
             return (back with { Y = 0 }).Normalized() * LevelTuning.DarkPush;
