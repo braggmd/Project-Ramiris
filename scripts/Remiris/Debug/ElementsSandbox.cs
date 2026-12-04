@@ -348,7 +348,8 @@ public partial class ElementsSandbox : Node3D
 
     /// <summary>`--elements-bosses` (OPTION, 12/04): elements in two priest arenas. The Reader's stacks: Aqua on a shelf runs
     /// its ink into the aisle, Pyre lights the slick and the fire runs the loose pages. The Chandler's substation: her
-    /// lamps_out surges both grate walks live, then a Volt cast on a main surges them again.</summary>
+    /// lamps_out surges both grate walks live; with one side's mains blown, a Volt cast on a standing main surges only the
+    /// other walk.</summary>
     void DemoBosses()
     {
         void At(float t, System.Action a) => _demo.Add((t, a));
@@ -360,15 +361,22 @@ public partial class ElementsSandbox : Node3D
         void Tag(string text, Vector3 at) => AddChild(new Label3D { Text = text, FontSize = 64, PixelSize = 0.006f, Position = at, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, OutlineSize = 12 });
         Tag("Aqua: the ink runs", rc + new Vector3(-6f, 4.2f, -2f));
         Tag("Pyre: the ink burns", rc + new Vector3(-6f, 4.2f, 4f));
-        Tag("Her lamps go out: the mains surge", cc + new Vector3(0f, 3.6f, -6f));
+        Tag("Her lamps go out: the mains surge the grate walks", cc + new Vector3(0f, 3.6f, 0f));
         At(0.05f, () => { foreach (var cl in GetTree().Root.FindChildren("*", "CanvasLayer", true, false).OfType<CanvasLayer>()) cl.Visible = false; });
         At(0.1f, () => { cam.GlobalPosition = rc + new Vector3(-1f, 9f, 9f); cam.LookAt(rc + new Vector3(-6f, 0f, -1f), Vector3.Up); });
         At(1.0f, () => ElementWorld.ApplyElementAt(rd.Shelves[1].Center, Polarity.Aqua, 1f, 0.8f, null));
         At(2.2f, () => ElementWorld.ApplyElementAt(rd.Shelves[2].Center, Polarity.Aqua, 1f, 0.8f, null));
         At(4.5f, () => ElementWorld.ApplyStimulusAt(rd.ToGlobal(new Vector3(-6f, 0.05f, 0f)), Stimulus.Heat, 1.2f, 0.8f, null));
-        At(12.0f, () => { cam.GlobalPosition = cc + new Vector3(0f, 12f, 11f); cam.LookAt(cc + new Vector3(0f, 0f, -1f), Vector3.Up); });
-        At(13.0f, () => ch.OnMove("lamps_out"));
-        At(17.5f, () => ElementWorld.ApplyElementAt(ch.Mains[3].Center, Polarity.Electrostatic, 1f, 0.6f, null));
+        At(12.0f, () => { cam.GlobalPosition = cc + new Vector3(0f, 10f, 14f); cam.LookAt(cc + new Vector3(0f, 0f, 0f), Vector3.Up); });
+        foreach (var z in new[] { -6f, 6f })   // the grate walks, drawn (the ground under them is the sandbox's)
+            AddChild(new MeshInstance3D { Mesh = new PlaneMesh { Size = new Vector2(18f, 1.5f) }, Position = cc + new Vector3(0f, 0.03f, z), MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.42f, 0.44f, 0.48f), Metallic = 0.6f } });
+        var live = new List<Label3D>();
+        void Live(bool on) { foreach (var l in live) l.QueueFree(); live.Clear(); if (!on) return; foreach (var z in new[] { -6f, 6f }) foreach (var x in new[] { -6f, 0f, 6f }) { if (!ch.LiveAt(ch.ToGlobal(new Vector3(x, 0.05f, z)))) continue; var l = new Label3D { Text = "LIVE", FontSize = 72, PixelSize = 0.006f, Modulate = new Color(0.6f, 0.9f, 1f), OutlineSize = 12, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled }; AddChild(l); l.GlobalPosition = ch.ToGlobal(new Vector3(x, 0.6f, z)); live.Add(l); } }
+        At(13.0f, () => { ch.OnMove("lamps_out"); Live(true); });
+        At(16.2f, () => Live(false));
+        At(17.0f, () => { foreach (var m in ch.Mains.Where(m => ch.ToLocal(m.Center).Z < 0f)) m.Break(); });
+        At(18.0f, () => { ElementWorld.ApplyElementAt(ch.Mains.First(m => !m.Broken).Center, Polarity.Electrostatic, 1f, 0.6f, null); Live(true); });
+        At(21.2f, () => Live(false));
         _demo.Sort((a, b) => a.at.CompareTo(b.at));
     }
 
