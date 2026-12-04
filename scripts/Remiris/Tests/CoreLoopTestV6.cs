@@ -171,6 +171,7 @@ public partial class CoreLoopTest
         if (TagOn("eco")) await EcologyTests();   // v9 living world r6: predators and prey, wildfire, beast tribe territories
         if (TagOn("complife")) await CompanionLifeTests();   // v9 living world r7: the companion out of combat
         if (TagOn("stealth")) await StealthWorldTests();   // v9 living world r7: Shroud, light at night, spotters and alarms
+        if (TagOn("stealth")) { await StealthWorldTests(); await StealthGateTests(); }   // v9 living world r7: Shroud, light at night, spotters and alarms
         FeatureFlags.OverloadSeal = true; Remiris.Skills.Skills.Reset(); SaveFlags.Reset(); Ground.Reset(); WeatherHooks.Reset();
     }
 

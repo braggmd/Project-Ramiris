@@ -239,4 +239,72 @@ public partial class CoreLoopTest
             await Frames(2);
         }
     }
+
+    /// <summary>r8: the guarded places' "slip past" back way (AI/StealthGates.cs). Tag stealth.</summary>
+    async Task StealthGateTests()
+    {
+        ReleaseAll();
+        StealthGates.Reset();
+        var home = new Vector3(-60f, 0.05f, 25f);
+        await Place(home, 0f, 10);
+        P.DebugIFrames(600f);
+        int clockWas = CityClock.Minutes;
+        string gateWas = WorldState.Get("gate.vaults"), placeWas = WorldState.Get("place");
+        var made = new List<Node>();
+        var centre = home + new Vector3(0f, 0f, -55f);
+        void Fresh() { WorldState.Set("gate.vaults", "refused"); WorldState.Set("gate.vaults.route", ""); WorldState.Set("place", ""); StoryFlags.Clear("gate.vaults.heard"); StoryFlags.Clear("gate.vaults.forced"); }
+        async Task<bool> Walk(System.Action<int> midway)
+        {
+            for (int i = 0; i <= 100; i++)
+            {
+                P.GlobalPosition = home.Lerp(centre, i / 100f) with { Y = P.GlobalPosition.Y };
+                if (i == 50) midway?.Invoke(i);
+                StealthGates.Tick("vaults", centre, P);
+                await Frame();
+            }
+            return true;
+        }
+        try
+        {
+            WorldState.Set("clock.minutes", (CityClock.Day - 1) * 1440 + 23 * 60);
+            P.DebugCrouch(true);
+            await Frames(6);
+            var guard = EnemyAI.Spawn(_main, "cultist", centre + new Vector3(9f, 0f, 0f), -Mathf.Pi / 2f);   // looking away, east
+            guard.Freeze_(true); made.Add(guard);
+            await Frames(2);
+            // clean
+            Fresh();
+            await Walk(null);
+            bool clean = WorldState.Get("place") == "council_vaults" && WorldState.Get("gate.vaults.route") == "sneak" && !StoryFlags.Has("gate.vaults.heard") && StealthGates.Clean == 1;
+            // heard: the guard grew suspicious on the way
+            Fresh(); P.GlobalPosition = home + new Vector3(0f, 0f, 200f); StealthGates.Tick("vaults", centre, P); await Frame();
+            guard.Sense.Awareness = 0f;
+            await Walk(_ => guard.Sense.Awareness = 0.7f);
+            guard.Sense.Awareness = 0f;
+            bool heard = StoryFlags.Has("gate.vaults.heard") && WorldState.Get("place") != "council_vaults" && StealthGates.Heard == 1;
+            // seen: a guard gave chase
+            Fresh(); P.GlobalPosition = home + new Vector3(0f, 0f, 200f); StealthGates.Tick("vaults", centre, P); await Frame();
+            await Walk(_ => { guard.Target = P; guard.Enter(AiState.Chase); });
+            bool seen = !StoryFlags.Has("gate.vaults.heard") && WorldState.Get("place") != "council_vaults" && StealthGates.Failed == 1;
+            guard.Enter(AiState.Idle);
+            // by day it never begins
+            Fresh(); P.GlobalPosition = home + new Vector3(0f, 0f, 200f); StealthGates.Tick("vaults", centre, P); await Frame();
+            WorldState.Set("clock.minutes", (CityClock.Day - 1) * 1440 + 12 * 60);
+            await Walk(null);
+            bool day = WorldState.Get("place") != "council_vaults" && StealthGates.Clean == 1;
+            Check(clean && heard && seen && day,
+                "stealth slip past a guarded place: sneaking in at night unnoticed is clean (the Back Way step's place, no reckoning); noticed on the way, it is heard (the reckoning follows); seen, it fails and leaves the forcing fight; by day it never starts",
+                $"clean={clean} heard={heard} seen={seen} day={day} counts={StealthGates.Clean}/{StealthGates.Heard}/{StealthGates.Failed}", "stealth");
+        }
+        finally
+        {
+            P.DebugCrouch(false);
+            WorldState.Set("clock.minutes", clockWas);
+            WorldState.Set("gate.vaults", gateWas); WorldState.Set("gate.vaults.route", ""); WorldState.Set("place", placeWas);
+            StoryFlags.Clear("gate.vaults.heard");
+            foreach (var n in made) if (IsInstanceValid(n)) n.QueueFree();
+            StealthGates.Reset();
+            await Frames(2);
+        }
+    }
 }

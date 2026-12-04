@@ -121,6 +121,7 @@ public partial class RegionKit : SliceKit
         foreach (var (gate, at) in GateSpots)
         {
             float dist = (at with { Y = 0 }).DistanceTo(local with { Y = 0 });
+            if (dist <= Remiris.AI.StealthGates.Far && Level.Player != null) Remiris.AI.StealthGates.Tick(gate, Level.ToGlobal(at), Level.Player);   // AI r8: the back way's "slip past"
             if (dist > Remiris.Systems.GateStage.Far) { _gateArmed.Add(gate); continue; }
             if (dist <= Remiris.Systems.GateStage.Near && _gateArmed.Remove(gate))
             {
