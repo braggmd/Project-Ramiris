@@ -743,7 +743,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         bool menu = MenuOpen;
         bool station = StationEngaged;
         bool typing = GetViewport()?.GuiGetFocusOwner() is LineEdit or TextEdit;
-        bool blocked = menu || station || PauseOpen || Remiris.Debugging.TestRoomPanel.IsOpen || typing || CutsceneLock;
+        bool blocked = menu || station || PauseOpen || Remiris.Debugging.TestRoomPanel.IsOpen || typing || CutsceneLock || CoopTradeOpen;   // v9 co-op: the trade window holds the body
         bool hkWheel = Hud?.Hotkeys != null && Hud.Hotkeys.IsOpen;
         bool coopWheel = CoopWheelOpen;   // v9 co-op: the interaction wheel (PlayerControllerCoop.cs)
         bool wheel = (Hud?.Picker != null && Hud.Picker.IsOpen) || hkWheel || coopWheel;

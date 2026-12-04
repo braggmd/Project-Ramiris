@@ -52,6 +52,9 @@ public sealed class ItemDefinition
     public float EffectAmount;
     public float EffectAmount2;
 
+    /// <summary>v9 co-op Trade: this item can't be handed to the other player (keepsakes, bound gear).</summary>
+    public bool NoTrade;
+
     public bool Stackable => MaxStack > 1;
 }
 
