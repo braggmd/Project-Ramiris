@@ -209,6 +209,7 @@ public partial class LevelChemistry
     void Bolt(RegionKit k, RegionKit.Wild w, Vector3 from, float seconds, bool strike = false, bool burning = false, Node cause = null, bool fire = false)
     {
         var body = w.Body;
+        if (w.Creature == "sky_whale") return;   // v9 living world: the whale glides on, far above it all (RegionKitSea.cs)
         if (w.Foe != null) { w.Foe.Spook(from, seconds); if (w.Foe.SpookedNow) Scared++; return; }
         if (IsFlyer(w.Creature)) { Flush(w, from); return; }
         burning |= Host(w)?.Has(StatusIds.Burn) == true;

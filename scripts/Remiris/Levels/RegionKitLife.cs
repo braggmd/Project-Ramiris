@@ -297,6 +297,7 @@ public partial class RegionKit
         if (_lifeT <= 0f) { _lifeT = 0.25f; LifeStep(me, 0.25f); }
         _ecoT -= d;
         if (_ecoT <= 0f) { _ecoT = EcologySpawner.TickSeconds; EcoTick(me); }
+        SeaTick(d, me);   // v9 living world: the sky whales glide on (RegionKitSea.cs)
     }
 
     /// <summary>Move the people on their schedules and give bodies to the nearest who are out (tests call it).</summary>
@@ -378,6 +379,7 @@ public partial class RegionKit
     LevelChemistry _chem; float _chemLook = -1f;
     string AnimalWord(Node3D body)
     {
+        if (body.HasMeta("creature") && body.GetMeta("creature").AsString() == "sky_whale") return "fly";   // v9 living world: always aloft
         LookPoses();
         if (_wildPose != null)
         {
@@ -416,16 +418,19 @@ public partial class RegionKit
         if (region == "") return null;
         int alive = Wilds.Count(w => w.Region == region);
         var tags = Waters.Any(x => (x.at with { Y = 0 }).DistanceTo(me with { Y = 0 }) < Mathf.Max(150f, x.r + 150f)) || Rivers.Any(r => NearLine(r, new Vector2(local.X, local.Z), 150f)) ? new[] { "water" } : Array.Empty<string>();
+        tags = SeaTags(local, tags);   // v9 living world: the Azure Expanse's places (Shallows, shore, rocks, reef breaks, the Veils, river mouth)
         bool raid = CityClock.Part == DayPart.Night && WorldTime.RaidsTonight.Any(s => Settlements.Any(x => x.Id == s && (x.At with { Y = 0 }).DistanceTo(me with { Y = 0 }) < RaidCycle.LiveRadius));
         bool cult = CultSites.Any(c => c.Region == region && !c.Cleared);
         raid |= EncounterDirector.HoldHostiles && !FreezeFoes;   // v9 AI director: a breather after a fight pauses the hostile rows, as a raid does
         var pick = EcologySpawner.Pick(WorldTime.Ecology(region, alive, 1, tags, raid, cult), _rng);
         if (pick is not { } p) return null;
-        var spot = SpawnSpot(me);
+        if (p.Creature == "sky_whale") return WhalePass(me, region) ? p : null;   // v9 living world: the whale crosses ahead, not behind (RegionKitSea.cs)
+        var spot = SpawnSpot(me, IsSwimmer(p.Creature));
         if (spot == null) return null;
         for (int i = 0; i < p.Count; i++)
         {
             var at = spot.Value + new Vector3(i % 3 * 3f, 0, i / 3 * 3f);
+            if (IsSwimmer(p.Creature) && SwimSpot(at) == null) continue;   // a school stays in the water
             var w = new Wild { Creature = p.Creature, Region = region, Home = at };
             string def = FoeDefs.TryGetValue(p.Creature, out var fd) ? fd : EnemyAI.Wildlife.TryGetValue(p.Creature, out var wd) ? wd.Def : null;   // v9 round 6: wildlife fights
             if (def != null && EnemyDefs.Table.ContainsKey(def))
@@ -433,6 +438,7 @@ public partial class RegionKit
                 w.Foe = EnemyAI.Spawn(Level, def, at, _rng.NextSingle() * Mathf.Tau, null, "eco:" + p.Creature);
                 if (FreezeFoes) w.Foe.Freeze_(true);
                 w.Body = w.Foe;
+                Mark(w.Foe, p.Creature, plain: false);
             }
             else
             {
@@ -449,6 +455,7 @@ public partial class RegionKit
                 }
                 LevelChemistry.GiveHost(b);   // the ground's fire, water and frost reach it (LevelChemistryWild)
                 w.Body = b;
+                Mark(b, p.Creature, plain: true);
             }
             Wilds.Add(w);
         }
@@ -464,7 +471,7 @@ public partial class RegionKit
     }
 
     /// <summary>90-160 m off, behind the player, on open land, never within 60 m of a waystone or settlement.</summary>
-    Vector3? SpawnSpot(Vector3 me)
+    Vector3? SpawnSpot(Vector3 me, bool swim = false)
     {
         var back = P != null && IsInstanceValid(P) ? P.GlobalBasis.Z with { Y = 0 } : Level.GlobalBasis * Vector3.Back;
         if (back.LengthSquared() < 0.01f) back = Vector3.Back;
@@ -475,15 +482,14 @@ public partial class RegionKit
             var at = me + back.Rotated(Vector3.Up, ang) * dist;
             at.Y = Level.GlobalPosition.Y;
             var l = Level.ToLocal(at);
-            if (!TreeFree(new Vector2(l.X, l.Z)) && !_waterOk(l)) continue;
+            if (swim ? !InWater(new Vector2(l.X, l.Z)) : !TreeFree(new Vector2(l.X, l.Z)) || InWater(new Vector2(l.X, l.Z))) continue;   // v9 living world: swimmers in water, the rest on land
             if (Waystones.Any(w => (w.At with { Y = 0 }).DistanceTo(at with { Y = 0 }) < EcologySpawner.KeepClearOf)) continue;
             if (Settlements.Any(s => (s.At with { Y = 0 }).DistanceTo(at with { Y = 0 }) < EcologySpawner.KeepClearOf + 40f)) continue;
             if (EdgeStorm.At(l.X, l.Z).band != EdgeStorm.Band.None) continue;
-            return at;
+            return swim ? at with { Y = Level.GlobalPosition.Y + 0.6f - SwimDepth } : at;
         }
         return null;
     }
-    bool _waterOk(Vector3 l) => false;
 
     /// <summary>Use on a shop, a home door or a gathering node. True when one took the press.</summary>
     bool UseLife()

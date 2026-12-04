@@ -109,7 +109,7 @@ public partial class LevelChemistry
     public string PoseOf(Node3D body)
     {
         if (body == null || !IsInstanceValid(body)) return "idle";
-        if (_flying.ContainsKey(body)) return "fly";
+        if (_flying.ContainsKey(body) || body.HasMeta("creature") && body.GetMeta("creature").AsString() == "sky_whale") return "fly";
         if (_bolting.ContainsKey(body)) return "run";
         var host = body.GetNodeOrNull<StatusHost>("StatusHost");
         if (host != null && (host.Has(StatusIds.Stunned) || host.Has(StatusIds.Frozen))) return "stun";
