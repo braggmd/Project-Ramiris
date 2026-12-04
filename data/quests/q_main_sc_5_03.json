@@ -1,5 +1,5 @@
+// [DRAFT - Claude] sc_5_03, Cut, Through the city. From the Act scene breakdown.
 {
-  // [DRAFT - Claude] sc_5_03, Cut, Through the city. From the Act scene breakdown.
   "id": "q_main_sc_5_03",
   "draft": true,
   "kind": "main",
@@ -40,5 +40,6 @@
   "bot": {
     "main": "do",
     "evil": "do"
-  }
+  },
+  "where": "citadel_spine"
 }

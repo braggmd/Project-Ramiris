@@ -1,5 +1,5 @@
+// [DRAFT - Claude] sc_1_05, Hub, Guard roll, Pell clerk, Vein runner, or the wall. From the Act scene breakdown.
 {
-  // [DRAFT - Claude] sc_1_05, Hub, Guard roll, Pell clerk, Vein runner, or the wall. From the Act scene breakdown.
   "id": "q_main_sc_1_05",
   "draft": true,
   "kind": "main",
@@ -40,5 +40,6 @@
   "bot": {
     "main": "do",
     "evil": "do"
-  }
+  },
+  "where": "lucendra"
 }

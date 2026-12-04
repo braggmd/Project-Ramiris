@@ -128,32 +128,14 @@ public static class RunStats
 
     /// <summary>Codex, people, Field Grammar, map, labyrinths, quests and feats. The overall line averages all but quests
     /// (some quests close others, so a full quest log is not reachable in one life).</summary>
-    public static List<Part> Completion()
-    {
-        var flags = StoryFlags.All.ToHashSet();
-        var parts = new List<Part>();
-        Codex.Load();
-        parts.Add(new Part("Foe codex", Codex.Foes.Keys.Count(id => flags.Contains(Codex.SeenPrefix + id)), Codex.Foes.Count));
-        parts.Add(new Part("People met", Codex.People.Count(id => flags.Contains(Codex.MetPrefix + id)), Codex.People.Count));
-        parts.Add(new Part("Field Grammar", GrammarNotebook.Found, GrammarNotebook.Total));
-        WorldMap.RegionById("lucendra");   // loads the map
-        var regions = WorldMap.Regions.Where(r => !r.OffMap).ToList();
-        var places = WorldMap.Places.Where(p => regions.Any(r => r.Id == p.Region)).ToList();
-        int mapGot = regions.Count(r => WorldMap.StateOf(r.Id) >= WorldMap.Known.Seen) + WorldMap.Waystones.Count(WorldMap.Lit) + places.Count(WorldMap.PlaceKnown);
-        parts.Add(new Part("Map", mapGot, regions.Count + WorldMap.Waystones.Count + places.Count));
-        var steps = new[] { "walk", "keeper", "cleared", "proving", "trial", "own_step" };
-        parts.Add(new Part("Labyrinths", Labyrinths.All.Sum(l => steps.Count(s => flags.Contains(Labyrinths.Prefix + l.Id + "." + s))), Labyrinths.All.Length * steps.Length));
-        if (!QuestLog.Loaded) QuestLog.Load(new List<string>());
-        parts.Add(new Part("Quests finished", QuestLog.All.Keys.Count(q => QuestLog.State(q) == "done"), QuestLog.All.Count));
-        var achs = Remiris.Platform.StoreAchievements.All;
-        parts.Add(new Part("Feats", achs.Count(a => Remiris.Platform.PlatformHub.Backend.IsUnlocked(a.Api)), achs.Count));
-        return parts;
-    }
+    /// <summary>The record by part. 12/04: counts this life or any earlier one (Systems/Completion), and adds bounties,
+    /// city works and endings.</summary>
+    public static List<Part> Completion() => Remiris.Systems.Completion.Parts();
 
     public static int Overall(List<Part> parts = null)
     {
         parts ??= Completion();
-        var counted = parts.Where(p => p.Label != "Quests finished" && p.Total > 0).ToList();
+        var counted = parts.Where(p => p.Total > 0).ToList();   // 12/04: quests count too (across lives every one can be done)
         return counted.Count == 0 ? 0 : (int)MathF.Floor(counted.Average(p => p.Share) * 100f);
     }
 }

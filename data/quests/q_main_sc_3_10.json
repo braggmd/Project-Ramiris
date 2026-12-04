@@ -1,5 +1,5 @@
+// [DRAFT - Claude] sc_3_10, Talk, Each companion's quest turn. From the Act scene breakdown.
 {
-  // [DRAFT - Claude] sc_3_10, Talk, Each companion's quest turn. From the Act scene breakdown.
   "id": "q_main_sc_3_10",
   "draft": true,
   "kind": "main",
@@ -38,5 +38,6 @@
   "bot": {
     "main": "do",
     "evil": "do"
-  }
+  },
+  "where": "lucendra"
 }

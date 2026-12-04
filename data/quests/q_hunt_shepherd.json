@@ -20,8 +20,7 @@
       "goal": "Sightings of Thrall pens beyond the wall. A teen-job errand finds a feed cart with no animals to feed",
       "done": [
         "ws.hunt.shepherd.step=seed"
-      ],
-      "where": "endless_reach"
+      ]
     },
     {
       "id": "trail",
@@ -35,7 +34,8 @@
       "goal": "Choke 3, the Spine gate. He walks behind the Beast assault.",
       "done": [
         "ws.hunt.shepherd.step=first_face"
-      ]
+      ],
+      "where": "citadel_spine"
     },
     {
       "id": "stand",
@@ -63,5 +63,5 @@
     "main": "do",
     "evil": "do"
   },
-  "where": "citadel_spine"
+  "where": "endless_reach"
 }

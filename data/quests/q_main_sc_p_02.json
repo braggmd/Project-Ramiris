@@ -1,5 +1,5 @@
+// [DRAFT - Claude] sc_p_02, Hub, The Ring. From the Act scene breakdown.
 {
-  // [DRAFT - Claude] sc_p_02, Hub, The Ring. From the Act scene breakdown.
   "id": "q_main_sc_p_02",
   "draft": true,
   "kind": "main",
@@ -46,5 +46,6 @@
   "bot": {
     "main": "do",
     "evil": "do"
-  }
+  },
+  "where": "lumen_ring"
 }

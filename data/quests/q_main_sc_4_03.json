@@ -1,5 +1,5 @@
+// [DRAFT - Claude] sc_4_03, Boss, Where each living priest is. From the Act scene breakdown.
 {
-  // [DRAFT - Claude] sc_4_03, Boss, Where each living priest is. From the Act scene breakdown.
   "id": "q_main_sc_4_03",
   "draft": true,
   "kind": "main",
@@ -29,5 +29,6 @@
   "bot": {
     "main": "do",
     "evil": "do"
-  }
+  },
+  "where": "lucendra"
 }

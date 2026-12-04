@@ -1,5 +1,5 @@
+// [DRAFT - Claude] sc_1_01, Hub, The overflow shelter, four doors. From the Act scene breakdown.
 {
-  // [DRAFT - Claude] sc_1_01, Hub, The overflow shelter, four doors. From the Act scene breakdown.
   "id": "q_main_sc_1_01",
   "draft": true,
   "kind": "main",
@@ -33,5 +33,6 @@
   "bot": {
     "main": "do",
     "evil": "do"
-  }
+  },
+  "where": "warrenrow"
 }

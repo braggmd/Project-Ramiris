@@ -1,5 +1,5 @@
+// [DRAFT - Claude] sc_2_13, Play, The Veinworks arteries. From the Act scene breakdown.
 {
-  // [DRAFT - Claude] sc_2_13, Play, The Veinworks arteries. From the Act scene breakdown.
   "id": "q_main_sc_2_13",
   "draft": true,
   "kind": "main",
@@ -30,5 +30,6 @@
   "bot": {
     "main": "do",
     "evil": "do"
-  }
+  },
+  "where": "veinworks"
 }

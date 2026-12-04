@@ -1,5 +1,5 @@
+// [DRAFT - Claude] sc_3_02, Play, Whispering Veil, Sunscar Depths, Abyssal Mire. From the Act scene breakdown.
 {
-  // [DRAFT - Claude] sc_3_02, Play, Whispering Veil, Sunscar Depths, Abyssal Mire. From the Act scene breakdown.
   "id": "q_main_sc_3_02",
   "draft": true,
   "kind": "main",
@@ -28,5 +28,6 @@
   "bot": {
     "main": "do",
     "evil": "do"
-  }
+  },
+  "where": "warrenrow"
 }

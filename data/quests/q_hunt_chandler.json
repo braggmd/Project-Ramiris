@@ -1,5 +1,5 @@
+// [DRAFT - Claude] Priest hunt. A step's check is the hunt value reaching it; the ending is either priest flag ('|' means either holds). The bot chases and kills on both routes.
 {
-  // [DRAFT - Claude] Priest hunt. A step's check is the hunt value reaching it; the ending is either priest flag ('|' means either holds). The bot chases and kills on both routes.
   "id": "q_hunt_chandler",
   "draft": true,
   "kind": "priest_hunt",
@@ -19,35 +19,40 @@
       "goal": "She sells crystal power on House credit at a substation yard",
       "done": [
         "ws.hunt.chandler.step=seed"
-      ]
+      ],
+      "where": "lumen_ring"
     },
     {
       "id": "trail",
       "goal": "System: ledgers and House credit. Faction: the Great Houses.",
       "done": [
         "ws.hunt.chandler.step=trail"
-      ]
+      ],
+      "where": "crown_terraces"
     },
     {
       "id": "first_face",
       "goal": "A dimmed district at night. She cuts the mains and the district's sleepers freeze in the dark.",
       "done": [
         "ws.hunt.chandler.step=first_face"
-      ]
+      ],
+      "where": "lucendra"
     },
     {
       "id": "stand",
       "goal": "At or under the Lumen Ring. A substation arena where the mains cut out and surge back.",
       "done": [
         "ws.hunt.chandler.step=stand"
-      ]
+      ],
+      "where": "lumen_ring"
     },
     {
       "id": "ending",
       "goal": "Chase: across rooftops along the tether lines. Let go: districts stay dimmer in Act 4, and the counter spends faster in them",
       "done": [
         "campaign.priest.dead.chandler|campaign.priest.spared.chandler"
-      ]
+      ],
+      "where": "lumen_ring"
     }
   ],
   "done_sets": [
@@ -60,5 +65,6 @@
   "bot": {
     "main": "do",
     "evil": "do"
-  }
+  },
+  "where": "lumen_ring"
 }

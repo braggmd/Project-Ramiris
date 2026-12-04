@@ -1,5 +1,5 @@
+// [DRAFT - Claude] Spacer A (pacing fix P4). Plays after two of Pyre, Hoarfrost, Volt Trials; opens the Aqua, Thrum and Draw Trials.
 {
-  // [DRAFT - Claude] Spacer A (pacing fix P4). Plays after two of Pyre, Hoarfrost, Volt Trials; opens the Aqua, Thrum and Draw Trials.
   "id": "q_main_sc_4_09a",
   "draft": true,
   "kind": "main",
@@ -35,5 +35,6 @@
   "bot": {
     "main": "do",
     "evil": "do"
-  }
+  },
+  "where": "lucendra"
 }

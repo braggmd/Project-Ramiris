@@ -22,6 +22,8 @@ public static class Codex
     public static readonly HashSet<string> People = new();
     /// <summary>A boss's onWin flag to its codex id (and a priest's let-go flag).</summary>
     public static readonly Dictionary<string, string> KnownOn = new();
+    /// <summary>12/04 completion: people with no speakers (the remembered dead) count as met when their first page opens.</summary>
+    public static readonly Dictionary<string, string> MetOn = new();
     static bool _loaded, _hooked;
 
     /// <summary>The enemy table ids that are codex entries under another name.</summary>
@@ -41,7 +43,7 @@ public static class Codex
 
     public static void Load(List<string> errs = null)
     {
-        Foes.Clear(); Speakers.Clear(); People.Clear(); KnownOn.Clear(); _loaded = true;
+        Foes.Clear(); Speakers.Clear(); People.Clear(); KnownOn.Clear(); MetOn.Clear(); _loaded = true;
         if (Read(FoePath, errs) is { } f)
             foreach (var x in f["entries"].AsGodotArray())
             {
@@ -64,6 +66,8 @@ public static class Codex
                 People.Add(id);
                 if (d.ContainsKey("speakers") && d["speakers"].VariantType == Variant.Type.Array)
                     foreach (var s in d["speakers"].AsGodotArray()) Speakers[s.AsString()] = id;
+                else if (d.ContainsKey("stages") && d["stages"].AsGodotArray() is { Count: > 0 } st && st[0].AsGodotDictionary() is { } s0 && s0.ContainsKey("gate"))
+                    MetOn[id] = s0["gate"].AsString();   // person -> the flag that opens their first page
             }
     }
 
@@ -107,6 +111,11 @@ public static class Codex
             Seen(id);
             if (e.Health != null) e.Health.OnDeath += _ => Known(id);
         };
-        StoryFlags.FlagSet += f => { Ensure(); if (KnownOn.TryGetValue(f, out var id)) Known(id); };
+        StoryFlags.FlagSet += f =>
+        {
+            Ensure();
+            if (KnownOn.TryGetValue(f, out var id)) Known(id);
+            foreach (var kv in MetOn) if (kv.Value == f && !StoryFlags.Has(MetPrefix + kv.Key)) StoryFlags.Set(MetPrefix + kv.Key);
+        };
     }
 }

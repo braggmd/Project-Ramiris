@@ -1,17 +1,33 @@
+// [DRAFT - Claude] quest structure thread 12/04, asked for by the story thread. Hessa's reprisal (enc_3_10).
+// Opens once any priest Stand is won (the fight: checks on enc_3_08_*). Goal lines in the Pack Law voice; story thread lints them.
 {
-  // [DRAFT - Claude] quest structure thread 12/04, asked for by the story thread. Hessa's reprisal (enc_3_10).
-  // Opens once any priest Stand is won (the fight: checks on enc_3_08_*). Goal lines in the Pack Law voice; story thread lints them.
   "id": "q_faction_hessa_reprisal",
   "draft": true,
   "kind": "faction",
   "title": "Hessa's reprisal",
-  "acts": ["3"],
-  "heard": ["fight:enc_3_08_almoner|fight:enc_3_08_chandler|fight:enc_3_08_mender|fight:enc_3_08_reader|fight:enc_3_08_shepherd"],
+  "acts": [
+    "3"
+  ],
+  "heard": [
+    "fight:enc_3_08_almoner|fight:enc_3_08_chandler|fight:enc_3_08_mender|fight:enc_3_08_reader|fight:enc_3_08_shepherd"
+  ],
   "start": [],
   "talk": [],
   "steps": [
-    { "id": "taken", "goal": "Hessa has taken them. She is waiting for you.", "done": ["fight:enc_3_10"] }
+    {
+      "id": "taken",
+      "goal": "Hessa has taken them. She is waiting for you.",
+      "done": [
+        "fight:enc_3_10"
+      ]
+    }
   ],
-  "done_sets": ["quest.faction_hessa_reprisal.done"],
-  "reward": { "xp": "M", "marks": "M" }
+  "done_sets": [
+    "quest.faction_hessa_reprisal.done"
+  ],
+  "reward": {
+    "xp": "M",
+    "marks": "M"
+  },
+  "where": "lucendra"
 }

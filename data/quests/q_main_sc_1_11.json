@@ -1,5 +1,5 @@
+// [DRAFT - Claude] sc_1_11, Talk, A wandering merchant's cart. From the Act scene breakdown.
 {
-  // [DRAFT - Claude] sc_1_11, Talk, A wandering merchant's cart. From the Act scene breakdown.
   "id": "q_main_sc_1_11",
   "draft": true,
   "kind": "main",
@@ -31,5 +31,6 @@
   "bot": {
     "main": "do",
     "evil": "do"
-  }
+  },
+  "where": "lumen_ring"
 }

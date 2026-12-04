@@ -1,5 +1,5 @@
+// [DRAFT - Claude] Spacer B (pacing fix P4). Plays after two of Aqua, Thrum, Draw Trials. No flags beyond done.
 {
-  // [DRAFT - Claude] Spacer B (pacing fix P4). Plays after two of Aqua, Thrum, Draw Trials. No flags beyond done.
   "id": "q_main_sc_4_09b",
   "draft": true,
   "kind": "main",
@@ -34,5 +34,6 @@
   "bot": {
     "main": "do",
     "evil": "skip"
-  }
+  },
+  "where": "kings_tomb"
 }

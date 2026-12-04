@@ -1,5 +1,5 @@
+// [DRAFT - Claude] sc_3_13, Talk, The Citadel bell. From the Act scene breakdown.
 {
-  // [DRAFT - Claude] sc_3_13, Talk, The Citadel bell. From the Act scene breakdown.
   "id": "q_main_sc_3_13",
   "draft": true,
   "kind": "main",
@@ -31,5 +31,6 @@
   "bot": {
     "main": "do",
     "evil": "do"
-  }
+  },
+  "where": "citadel_spine"
 }

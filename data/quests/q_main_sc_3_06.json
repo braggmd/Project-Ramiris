@@ -1,5 +1,5 @@
+// [DRAFT - Claude] sc_3_06, Play, Talk, The Frostshatter Peaks. From the Act scene breakdown.
 {
-  // [DRAFT - Claude] sc_3_06, Play, Talk, The Frostshatter Peaks. From the Act scene breakdown.
   "id": "q_main_sc_3_06",
   "draft": true,
   "kind": "main",
@@ -48,5 +48,6 @@
   "bot": {
     "main": "do",
     "evil": "do"
-  }
+  },
+  "where": "frostshatter_peaks"
 }

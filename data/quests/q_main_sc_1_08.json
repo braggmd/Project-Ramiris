@@ -1,5 +1,5 @@
+// [DRAFT - Claude] sc_1_08, Talk, A House lamp-yard. From the Act scene breakdown.
 {
-  // [DRAFT - Claude] sc_1_08, Talk, A House lamp-yard. From the Act scene breakdown.
   "id": "q_main_sc_1_08",
   "draft": true,
   "kind": "main",
@@ -31,5 +31,6 @@
   "bot": {
     "main": "do",
     "evil": "do"
-  }
+  },
+  "where": "lumen_ring"
 }

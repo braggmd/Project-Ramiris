@@ -1,5 +1,5 @@
+// [DRAFT - Claude] sc_p_01, Play, By origin: a family flat, a Dustveil stair, a Warrenrow debt-shelter. From the Act scene breakdown.
 {
-  // [DRAFT - Claude] sc_p_01, Play, By origin: a family flat, a Dustveil stair, a Warrenrow debt-shelter. From the Act scene breakdown.
   "id": "q_main_sc_p_01",
   "draft": true,
   "kind": "main",
@@ -33,5 +33,6 @@
   "bot": {
     "main": "do",
     "evil": "do"
-  }
+  },
+  "where": "lucendra"
 }

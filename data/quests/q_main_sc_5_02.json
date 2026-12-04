@@ -1,5 +1,5 @@
+// [DRAFT - Claude] sc_5_02, Boss, The door landing inside the false moon, at the top of the long ramp (Level design: the false moon). From the Act scene breakdown.
 {
-  // [DRAFT - Claude] sc_5_02, Boss, The door landing inside the false moon, at the top of the long ramp (Level design: the false moon). From the Act scene breakdown.
   "id": "q_main_sc_5_02",
   "draft": true,
   "kind": "main",
@@ -31,5 +31,6 @@
   "bot": {
     "main": "do",
     "evil": "do"
-  }
+  },
+  "where": "citadel_spine"
 }

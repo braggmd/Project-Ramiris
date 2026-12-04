@@ -1,5 +1,5 @@
+// [DRAFT - Claude] sc_e_02, Talk, The Citadel. From the Act scene breakdown.
 {
-  // [DRAFT - Claude] sc_e_02, Talk, The Citadel. From the Act scene breakdown.
   "id": "q_main_sc_e_02",
   "draft": true,
   "kind": "main",
@@ -31,5 +31,6 @@
   "bot": {
     "main": "do",
     "evil": "do"
-  }
+  },
+  "where": "civic_heart"
 }

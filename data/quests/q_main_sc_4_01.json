@@ -1,5 +1,5 @@
+// [DRAFT - Claude] sc_4_01, Cut, The bell, the core. From the Act scene breakdown.
 {
-  // [DRAFT - Claude] sc_4_01, Cut, The bell, the core. From the Act scene breakdown.
   "id": "q_main_sc_4_01",
   "draft": true,
   "kind": "main",
@@ -31,5 +31,6 @@
   "bot": {
     "main": "do",
     "evil": "do"
-  }
+  },
+  "where": "warrenrow"
 }

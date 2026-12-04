@@ -1,5 +1,5 @@
+// [DRAFT - Claude] sc_4_07, Play, The outskirts on a hover bike. From the Act scene breakdown.
 {
-  // [DRAFT - Claude] sc_4_07, Play, The outskirts on a hover bike. From the Act scene breakdown.
   "id": "q_main_sc_4_07",
   "draft": true,
   "kind": "main",
@@ -34,5 +34,6 @@
   "bot": {
     "main": "do",
     "evil": "do"
-  }
+  },
+  "where": "lucendra"
 }

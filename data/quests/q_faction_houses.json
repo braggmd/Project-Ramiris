@@ -22,7 +22,8 @@
       "goal": "Pell's household, or a clerk job in the Council Hall",
       "done": [
         "quest.faction_houses.door"
-      ]
+      ],
+      "where": "civic_heart"
     },
     {
       "id": "errand",
@@ -64,5 +65,5 @@
     "main": "do",
     "evil": "do"
   },
-  "where": "civic_heart"
+  "where": "crown_terraces"
 }

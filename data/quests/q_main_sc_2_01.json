@@ -1,5 +1,5 @@
+// [DRAFT - Claude] sc_2_01, Hub, The household, the Lattice. From the Act scene breakdown.
 {
-  // [DRAFT - Claude] sc_2_01, Hub, The household, the Lattice. From the Act scene breakdown.
   "id": "q_main_sc_2_01",
   "draft": true,
   "kind": "main",
@@ -36,5 +36,6 @@
   "bot": {
     "main": "do",
     "evil": "do"
-  }
+  },
+  "where": "lucendra"
 }

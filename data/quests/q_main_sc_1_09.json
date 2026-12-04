@@ -1,5 +1,5 @@
+// [DRAFT - Claude] sc_1_09, Talk, The household or the Guard. From the Act scene breakdown.
 {
-  // [DRAFT - Claude] sc_1_09, Talk, The household or the Guard. From the Act scene breakdown.
   "id": "q_main_sc_1_09",
   "draft": true,
   "kind": "main",
@@ -39,5 +39,6 @@
   "bot": {
     "main": "do",
     "evil": "do"
-  }
+  },
+  "where": "lucendra"
 }

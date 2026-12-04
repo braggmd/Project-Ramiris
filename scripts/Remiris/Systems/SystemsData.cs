@@ -40,7 +40,8 @@ public static class SystemsData
         errs.AddRange(Fauna.Validate());   // 12/04: the sky whale is never hunted; reef warden and behemoth never on a board
         errs.AddRange(RoadEvents.Validate());   // 12/04: roadside world events, about 3 in 5 a fight
         errs.AddRange(CompanionTalks.Validate());   // 12/04: every companion arc has its beats and a way to play them
-        errs.AddRange(CityWorks.Validate());   // 12/04: the city works cost 100,000 in all
+        errs.AddRange(CityWorks.Validate());
+        errs.AddRange(Completion.Validate());   // 12/04: nothing the record counts is out of reach   // 12/04: the city works cost 100,000 in all
         errs.AddRange(WorldCodex.Validate());
         errs.AddRange(FightDriver.Validate());
         errs.AddRange(RaidCycle.Validate());

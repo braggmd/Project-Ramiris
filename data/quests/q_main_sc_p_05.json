@@ -1,5 +1,5 @@
+// [DRAFT - Claude] sc_p_05, Play, A stall alley. From the Act scene breakdown.
 {
-  // [DRAFT - Claude] sc_p_05, Play, A stall alley. From the Act scene breakdown.
   "id": "q_main_sc_p_05",
   "draft": true,
   "kind": "main",
@@ -33,5 +33,6 @@
   "bot": {
     "main": "do",
     "evil": "do"
-  }
+  },
+  "where": "lumen_ring"
 }

@@ -1,5 +1,5 @@
+// [DRAFT - Claude] sc_5_04, Play, Unknown, then the prison's halls. From the Act scene breakdown.
 {
-  // [DRAFT - Claude] sc_5_04, Play, Unknown, then the prison's halls. From the Act scene breakdown.
   "id": "q_main_sc_5_04",
   "draft": true,
   "kind": "main",
@@ -40,5 +40,6 @@
   "bot": {
     "main": "do",
     "evil": "do"
-  }
+  },
+  "where": "citadel_spine"
 }

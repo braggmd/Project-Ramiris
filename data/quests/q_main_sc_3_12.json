@@ -1,5 +1,5 @@
+// [DRAFT - Claude] sc_3_12, Talk, Old Castle Town. From the Act scene breakdown.
 {
-  // [DRAFT - Claude] sc_3_12, Talk, Old Castle Town. From the Act scene breakdown.
   "id": "q_main_sc_3_12",
   "draft": true,
   "kind": "main",
@@ -32,5 +32,6 @@
   "bot": {
     "main": "do",
     "evil": "do"
-  }
+  },
+  "where": "w_old_castle"
 }

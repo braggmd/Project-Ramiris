@@ -1,5 +1,5 @@
+// [DRAFT - Claude] sc_2_09, Talk, Warrenrow. From the Act scene breakdown.
 {
-  // [DRAFT - Claude] sc_2_09, Talk, Warrenrow. From the Act scene breakdown.
   "id": "q_main_sc_2_09",
   "draft": true,
   "kind": "main",
@@ -32,5 +32,6 @@
   "bot": {
     "main": "do",
     "evil": "do"
-  }
+  },
+  "where": "warrenrow"
 }

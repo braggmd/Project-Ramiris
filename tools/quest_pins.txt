@@ -1,0 +1,78 @@
+# Quest pins for the quests thread's tools/gen_quest_pins.py. Story thread, 2026-12-04. Format: quest id: where (step id: where).
+# Ids are from data/world/map.json (regions, places, districts). "lucendra" means the city as a whole, used where the place
+# depends on the player's household or route. Guessed from the scene notes and the vault's place docs; correct freely.
+q_main_sc_p_01: lucendra
+q_main_sc_p_02: lumen_ring
+q_main_sc_p_03: lumen_ring
+q_main_sc_p_04: lumen_ring
+q_main_sc_p_05: lumen_ring
+q_main_sc_p_06: lumen_ring
+q_main_sc_p_07: citadel_spine
+q_main_sc_1_01: warrenrow
+q_main_sc_1_02: lucendra
+q_main_sc_1_03: warrenrow
+q_main_sc_1_04: lucendra
+q_main_sc_1_05: lucendra
+q_main_sc_1_06: lucendra (scene: w_lab_pyre once the vision is seen)
+q_main_sc_1_08: lumen_ring
+q_main_sc_1_09: lucendra (scene: w_lab_hoarfrost once named)
+q_main_sc_1_11: lumen_ring
+q_main_sc_1_12: lumen_ring
+q_main_sc_2_01: lucendra
+q_main_sc_2_02: lucendra
+q_main_sc_2_06: endless_reach
+q_main_sc_2_07: endless_reach
+q_main_sc_2_08: dustveil
+q_main_sc_2_09: warrenrow
+q_main_sc_2_10: warrenrow
+q_main_sc_2_11: lucendra
+q_main_sc_2_12: w_lab_volt
+q_main_sc_2_13: veinworks
+q_main_sc_2_14: citadel_spine
+q_main_sc_3_01: warrenrow
+q_main_sc_3_02: warrenrow
+q_main_sc_3_03: gr_kaelin
+q_main_sc_3_04: w_lab_thrum
+q_main_sc_3_05: lumen_ring
+q_main_sc_3_06: frostshatter_peaks
+q_main_sc_3_09: inkward
+q_main_sc_3_10: lucendra
+q_main_sc_3_11: crown_terraces
+q_main_sc_3_12: w_old_castle
+q_main_sc_3_13: citadel_spine
+q_main_sc_4_01: warrenrow
+q_main_sc_4_02: lucendra
+q_main_sc_4_03: lucendra
+q_main_sc_4_04: lucendra
+q_main_sc_4_05: lucendra
+q_main_sc_4_06: citadel_spine
+q_main_sc_4_07: lucendra
+q_main_sc_4_08: lucendra
+q_main_sc_4_09a: lucendra
+q_main_sc_4_09b: kings_tomb
+q_main_sc_5_02: citadel_spine
+q_main_sc_5_03: citadel_spine
+q_main_sc_5_04: citadel_spine
+q_main_sc_5_05: citadel_spine
+q_main_sc_e_01: lumen_ring
+q_main_sc_e_02: civic_heart
+q_main_sc_e_03: lucendra
+q_main_sc_e_04: warrenrow
+q_main_sc_e_05: lucendra
+q_main_sc_e_06: lumen_ring
+q_faction_hessa_reprisal: lucendra   (if the taken person is known by a flag, pin their district instead)
+q_faction_syndicates: dustveil (door: lucendra, errand: dustveil, test: crown_terraces, oath: dustveil, turn: lucendra)
+q_faction_verdant_kin: verdant_veil (door: w_lab_thrum, errand: verdant_veil, test: rc_heal, oath: w_lab_thrum, turn: verdant_veil)
+q_hunt_chandler: lumen_ring (seed: lumen_ring, trail: crown_terraces, first_face: lucendra, stand: lumen_ring, ending: lumen_ring)
+# Also missing a where, same gap:
+q_faction_grove_wardens: whispering_groves (errand: inkward, turn: inkward)
+q_faction_guard: citadel_spine (errand: endless_reach)
+q_faction_houses: crown_terraces (door: civic_heart)
+q_faction_scholars: inkward
+q_faction_sea_groups: azure_expanse (oath: w_saltmouth)
+q_faction_veiled_flame: w_old_castle (errand: warrenrow)
+q_faction_windborne: endless_reach (oath: citadel_spine)
+q_hunt_almoner: warrenrow (stand: lumen_ring, ending: dustveil)
+q_hunt_mender: warrenrow (seed: azure_expanse)
+q_hunt_reader: inkward
+q_hunt_shepherd: endless_reach (first_face: citadel_spine)

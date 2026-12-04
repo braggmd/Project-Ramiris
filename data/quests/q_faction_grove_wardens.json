@@ -20,15 +20,15 @@
       "goal": "A grove road blocked by blight. Clear it, and a Warden thanks you with a seed",
       "done": [
         "quest.faction_grove_wardens.door"
-      ],
-      "where": "gr_blight"
+      ]
     },
     {
       "id": "errand",
       "goal": "Guard a Shard-carrier from Inkward thieves (the Reader's people)",
       "done": [
         "quest.faction_grove_wardens.errand"
-      ]
+      ],
+      "where": "inkward"
     },
     {
       "id": "test",
@@ -49,7 +49,8 @@
       "goal": "The Matron offers the Shards to the city as proof of the seal's cost. Carry them to the Inkward archive so everyone can hear them (good), or sell them to the Reader for his clauses (evil).",
       "done": [
         "quest.faction_grove_wardens.turn"
-      ]
+      ],
+      "where": "inkward"
     }
   ],
   "done_sets": [

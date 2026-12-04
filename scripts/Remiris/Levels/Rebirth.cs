@@ -57,6 +57,9 @@ public static class Rebirth
         public List<string> Codex = new();
         /// <summary>Gear and map memory from GearCarry (Systems/NgPlus: smith grades, weapon quality, worn armour, regions seen).</summary>
         public string Gear = "";
+        /// <summary>12/04: everything every life finished (Systems/Completion keys); the record counts them in later lives.
+        /// Souls written before 12/04 have none: the next rebirth starts the ledger from that life.</summary>
+        public List<string> Ever = new();
     }
 
     public static readonly string[] Sexes = { "male", "female" };
@@ -119,6 +122,7 @@ public static class Rebirth
         if (last != null) foreach (var p in last.Powers.Where(p => !c.Powers.Contains(p))) c.Powers.Add(p);
         if (last != null) foreach (var s in last.Seen.Where(s => !c.Seen.Contains(s))) c.Seen.Add(s);
         c.Powers.Sort(); c.Seen.Sort();
+        c.Ever = Remiris.Systems.Completion.Gather(last?.Ever);
         return c;
     }
 
@@ -169,6 +173,7 @@ public static class Rebirth
         foreach (var s in c.Seen) StoryFlags.Set("ngplus.seen." + s);
         foreach (var p in c.Grammar ?? new()) StoryFlags.Set(Remiris.Systems.GrammarNotebook.Prefix + p);
         foreach (var f in c.Codex ?? new()) StoryFlags.Set(f);
+        Remiris.Systems.Completion.Restore(c.Ever);
         foreach (var (k, v) in c.Memory) WorldState.Set("ngplus.memory." + k, v);
         WorldState.Set("ngplus.run", c.Run);
         GearRestore?.Invoke(c.Gear ?? "");

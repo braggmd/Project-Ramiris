@@ -20,7 +20,7 @@
       "done": [
         "ws.hunt.mender.step=seed"
       ],
-      "where": "w_lab_aqua"
+      "where": "azure_expanse"
     },
     {
       "id": "trail",
@@ -62,5 +62,5 @@
     "main": "do",
     "evil": "do"
   },
-  "where": "w_menders_lab"
+  "where": "warrenrow"
 }

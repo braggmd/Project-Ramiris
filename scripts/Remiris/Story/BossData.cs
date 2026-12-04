@@ -25,6 +25,8 @@ public sealed class BossData
     /// <summary>body "none": a Keeper met as a puzzle or a talk; nothing to fight.</summary>
     public bool NoFight => Body == "none";
     public readonly List<string> OnWin = new();
+    /// <summary>12/04 completion: the items a win gives ("rewards"); nothing gave them before, so the trophy feats could not be earned.</summary>
+    public readonly List<string> Rewards = new();
     /// <summary>Marks paid on the win (systems economy), and extra health for each priest already down (the Almoner hunt).</summary>
     public int RewardMarks;
     public float HealthPerPriestDown;
@@ -72,6 +74,17 @@ public sealed class BossData
 
     static bool Power(string s, out Polarity p) => System.Enum.TryParse(s, out p) && System.Enum.IsDefined(p);
 
+    /// <summary>Every boss file under data/bosses (completion checks).</summary>
+    public static List<BossData> LoadAll()
+    {
+        var list = new List<BossData>();
+        var dir = Godot.DirAccess.Open("res://data/bosses");
+        if (dir == null) return list;
+        foreach (var f in dir.GetFiles().Where(x => x.EndsWith(".json")).OrderBy(x => x))
+            if (Load(f[..^5], new List<string>()) is { } b) list.Add(b);
+        return list;
+    }
+
     public static BossData Load(string id, List<string> errors)
     {
         var text = FileAccess.FileExists(Folder + id + ".json") ? FileAccess.GetFileAsString(Folder + id + ".json") : "";
@@ -110,6 +123,8 @@ public sealed class BossData
                     if (a.TryGetProperty("piece", out var pc) && pc.GetString() == "brazier" && a.TryGetProperty("count", out var n)) b.Braziers = n.GetInt32();
             if (r.TryGetProperty("onWin", out var win) && win.ValueKind == JsonValueKind.Array)
                 foreach (var w in win.EnumerateArray()) if (w.ValueKind == JsonValueKind.String) b.OnWin.Add(w.GetString());
+            if (r.TryGetProperty("rewards", out var rw) && rw.ValueKind == JsonValueKind.Array)
+                foreach (var w in rw.EnumerateArray()) if (w.ValueKind == JsonValueKind.String) b.Rewards.Add(w.GetString());
             if (S("edgePower") is { Length: > 0 } ep && Power(ep, out var epp)) b.EdgePower = epp;
             b.WithdrawAt = F("withdrawAt", 0f);
             b.WithdrawFlag = S("withdrawFlag") ?? "";
@@ -295,6 +310,7 @@ public partial class BossRunner : Node
             foreach (var f in Data.OnWin) Remiris.Core.StoryFlags.Set(f);
             if (Ward?.LastBreaker is Polarity lb) WorldState.Set(LastFinishKey, (int)lb + 1);
             if (Data.RewardMarks > 0) Remiris.Systems.Purse.Earn(Data.RewardMarks, "boss " + Data.Id);
+            foreach (var it in Data.Rewards) if (Remiris.Systems.Items.Known(Remiris.Systems.Pickups.Resolve(it))) Remiris.Systems.Pickups.Give(it);   // items only; tier and standing rewards are paid elsewhere   // 12/04: trophies and keepsakes (found.trophy_* for the feats)
         }
     }
 }

@@ -1,5 +1,5 @@
+// [DRAFT - Claude] sc_5_05, Boss, The prison's last room. From the Act scene breakdown.
 {
-  // [DRAFT - Claude] sc_5_05, Boss, The prison's last room. From the Act scene breakdown.
   "id": "q_main_sc_5_05",
   "draft": true,
   "kind": "main",
@@ -69,5 +69,6 @@
   "bot": {
     "main": "do",
     "evil": "do"
-  }
+  },
+  "where": "citadel_spine"
 }

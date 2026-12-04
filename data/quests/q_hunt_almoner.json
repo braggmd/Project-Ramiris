@@ -41,14 +41,16 @@
       "goal": "The great relief hall in the lower lattice. A social boss first: find the ledger of debts while she talks to the crowd.",
       "done": [
         "ws.hunt.almoner.step=stand"
-      ]
+      ],
+      "where": "lumen_ring"
     },
     {
       "id": "ending",
       "goal": "Chase: through the bread lines into the Dustveil cells, where her own people step aside or don't, depending on Compass. Let go: she writes to the player each act, asking them to understand",
       "done": [
         "campaign.priest.dead.almoner|campaign.priest.spared.almoner"
-      ]
+      ],
+      "where": "dustveil"
     }
   ],
   "done_sets": [

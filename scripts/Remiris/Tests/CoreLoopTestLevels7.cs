@@ -251,6 +251,7 @@ public partial class CoreLoopTest
         CompanionTalkTests();
         await CityWorksTests();
         QuestFlowTests();
+        CompletionTests();
         await WorldLifeTests(origin);
         await ValleyTests(origin);
         await FestivalStageTests(origin);
@@ -578,7 +579,7 @@ public partial class CoreLoopTest
         // completion and the notebook
         var parts = RunStats.Completion();
         int overall = RunStats.Overall(parts);
-        bool completion = parts.Count == 7 && parts.All(p => p.Total > 0 && p.Got <= p.Total) && overall is >= 0 and <= 100;
+        bool completion = parts.Count == 10 && parts.All(p => p.Total > 0 && p.Got <= p.Total) && overall is >= 0 and <= 100;
         var (rc, rb) = Remiris.UI.FieldBookPage.Record();
         var (fc, fb) = Remiris.UI.FieldBookPage.Feats();
         var hiddenLocked = Remiris.Platform.StoreAchievements.All.Where(d => d.Hidden && !Remiris.Platform.PlatformHub.Backend.IsUnlocked(d.Api)).ToList();
@@ -862,6 +863,45 @@ public partial class CoreLoopTest
             $"errs=[{string.Join("; ", errs)}] devalued={devalued} (near {near}/{offerNear}, far {far}/{offerFar}) posts={posts} bounty={bounty} rabbit={rabbit} ({rf.Count}) lines={lines}", "levels");
     }
 
+    void CompletionTests()
+    {
+        // ---- 12/04 100% across lives: the life ledger, the new parts, the missable warning, the earnable holes
+        var flags0 = StoryFlags.All.ToList(); string act0 = QuestLog.Act;
+        var errs = Completion.Validate();
+        // a quest done and a city work stood in an earlier life still count after a rebirth
+        WorldState.Set(QuestLog.Key("q_rf_sq_forgets"), "done");
+        WorldState.Set("works.archive.stage", 1);
+        var carry = Remiris.Levels.Rebirth.Gather("the_unmaking");
+        bool gathered = carry.Ever.Contains("quest.q_rf_sq_forgets") && carry.Ever.Contains("works.archive.1");
+        Remiris.Levels.Rebirth.Apply(carry);
+        var parts = Completion.Parts();
+        var q = parts.First(p => p.Label == "Quests finished"); var w = parts.First(p => p.Label == "City works");
+        bool ledger = gathered && QuestLog.State("q_rf_sq_forgets") != "done" && Completion.Ever("quest.q_rf_sq_forgets") && q.Got >= 1 && w.Got >= 1
+                      && parts.Any(p => p.Label == "Bounties" && p.Total > 0) && parts.Any(p => p.Label == "Endings" && p.Total == EndingTracker.All.Length)
+                      && Remiris.Levels.Rebirth.Gather("the_unmaking", null, carry).Ever.Contains("works.archive.1");   // and on into the life after
+        // the missable warning: the last main quest of Act 3 names the side quests that close with it, once
+        StoryFlags.Load(flags0);
+        string warned = ""; var warn0 = Completion.Warn; Completion.Warn = (a, t) => warned = a + ":" + string.Join(",", t);
+        var route = QuestData.LoadRoute("main", new List<string>(), new HashSet<string>(QuestLog.All.Keys))?.Quests ?? System.Array.Empty<string>();
+        var rq0 = Completion.RouteQuests; Completion.RouteQuests = () => route;
+        string last3 = route.Where(id => QuestLog.All.TryGetValue(id, out var x) && x.Kind == "main" && x.Acts.FirstOrDefault() == "3").LastOrDefault() ?? "";
+        StoryFlags.ClearPrefix(Completion.WarnedPrefix);
+        WorldState.Set(QuestLog.Key("q_rf_sq_forgets"), "active");   // acts 3-5: stays open
+        var closing = QuestLog.All.Values.FirstOrDefault(x => x.Kind != "main" && x.Acts.Length > 0 && x.Acts.Last() == "3");
+        if (closing != null) WorldState.Set(QuestLog.Key(closing.Id), "heard");
+        string line = Completion.CheckAct(last3), again = Completion.CheckAct(last3);
+        bool missable = route.Length > 0 && closing != null && (line.Length > 0 && again.Length == 0 && warned.StartsWith("3:") && warned.Contains(closing.Title) && !warned.Contains("The One Who Forgets"));
+        // the remembered dead count as met when their page opens; boss trophies are given on the win
+        Codex.Hook(); StoryFlags.Set("king_finger.names_heard");
+        bool people = StoryFlags.Has(Codex.MetPrefix + "horne") && StoryFlags.Has(Codex.MetPrefix + "arden");
+        bool trophies = BossData.LoadAll().First(b => b.Id == "hunt_thunderhoof").Rewards.Contains("trophy_thunderhoof");
+        Completion.Warn = warn0; Completion.RouteQuests = rq0; QuestLog.Act = act0;
+        StoryFlags.Load(flags0);
+        Check(errs.Count == 0 && ledger && missable && people && trophies,
+            "completion: what an earlier life finished still counts (quests, city works, labyrinths, map, bounties) so every part can reach 100% across New Game+ lives; bounties, city works and endings are parts; the last quest of an act warns once which unfinished quests will close; the remembered dead count as met; great-beast trophies are given",
+            $"errs=[{string.Join("; ", errs)}] ledger={ledger} (gathered={gathered} quests={q.Got}/{q.Total} works={w.Got}/{w.Total}) missable={missable} ({last3}: {line}) people={people} trophies={trophies}", "levels");
+    }
+
     void QuestFlowTests()
     {
         // ---- 12/04 quest-flow audit (Acts 1-5 on eb4c310): the dead ends it found, and the pins
@@ -887,7 +927,7 @@ public partial class CoreLoopTest
         QuestTracker.Track("q_hunt_mender");
         string pin2 = QuestTracker.Pin();
         var mk = WorldMap.QuestMarker();
-        bool pins = pin1 == "rc_road" && pin2 == "w_lab_aqua" && mk != null && QuestLog.All["q_comp_rhen_riders_road"].Where == "w_riders_camp";
+        bool pins = pin1 == "rc_road" && pin2 == "azure_expanse" && mk != null && QuestLog.All["q_comp_rhen_riders_road"].Where == "w_riders_camp";
         var bad = QuestLog.All.Values.SelectMany(q => q.Steps.Where(s => s.Where.Length > 0).Select(s => (q.Id, s.Where)).Append((q.Id, q.Where)))
             .Where(x => x.Item2.Length > 0 && WorldMap.Resolve(x.Item2) == null).Select(x => $"{x.Item1}:{x.Item2}").ToList();
         Remiris.Skills.Skills.Of("shock").Xp = shock0; QuestTracker.Track(""); QuestLog.Act = act0;

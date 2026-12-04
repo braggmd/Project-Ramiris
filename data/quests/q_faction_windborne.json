@@ -27,8 +27,7 @@
       "goal": "Recover a herd scattered by a Pack Hunter run. The Clans pay in a riding beast",
       "done": [
         "quest.faction_windborne.errand"
-      ],
-      "where": "w_riders_camp"
+      ]
     },
     {
       "id": "test",
@@ -42,7 +41,8 @@
       "goal": "Ride with the Clans at the Spine gate, then the Sky Sentinel ridge",
       "done": [
         "quest.faction_windborne.oath"
-      ]
+      ],
+      "where": "citadel_spine"
     },
     {
       "id": "turn",

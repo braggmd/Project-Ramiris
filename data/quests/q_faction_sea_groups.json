@@ -21,8 +21,7 @@
       "goal": "A wreck on the shore. Reefborn salvage it, Legion raid it, Stormcallers bless the dead.",
       "done": [
         "quest.faction_sea_groups.door"
-      ],
-      "where": "w_saltmouth"
+      ]
     },
     {
       "id": "errand",
@@ -43,7 +42,8 @@
       "goal": "Sworn to one group. A boat and a sea route",
       "done": [
         "quest.faction_sea_groups.oath"
-      ]
+      ],
+      "where": "w_saltmouth"
     },
     {
       "id": "turn",

@@ -29,7 +29,8 @@
       "goal": "Escort a caravan that the Shepherd's Beasts will hit (ties to the caravan scenes)",
       "done": [
         "quest.faction_guard.errand"
-      ]
+      ],
+      "where": "endless_reach"
     },
     {
       "id": "test",
@@ -64,5 +65,5 @@
     "main": "do",
     "evil": "do"
   },
-  "where": "lumen_ring"
+  "where": "citadel_spine"
 }
