@@ -1446,4 +1446,11 @@ public static class Constants
     public const float WardenLeaveSeconds = 4f;      // PROTOTYPE: s a Warden that spared the player takes to walk off with its pack
     public const float WardenSpareDown = 2.5f;       // PROTOTYPE: s the spared player stays down
     public const float WorldAutosaveMinutes = 8f;     // PROTOTYPE [GUESS]: v9 front end, the world's timed checkpoint (out of a fight)
+    // combat 12/04: Keeper daises and the Listener's pull
+    public const float KeeperDaisScale = 0.8f;        // PROTOTYPE [GUESS]: the art dais is 12.8 m across; 0.8 fits the 22-26 m Keeper halls
+    public const float KeeperDaisGap = 1.5f;          // PROTOTYPE [GUESS] m between the Keeper and the dais's outer ring
+    public const float ListenerPull = 0.2f;           // PROTOTYPE (boss file): m/s the warren room pulls a seated player off the stool
+    public const float ListenerPullPerChapter = 0.05f; // PROTOTYPE (boss file): m/s more each chapter
+    public const float ListenerSlideMax = 1.5f;       // PROTOTYPE [GUESS] m: slid this far off the stool and the talk ends early
+    public const int ListenerChapterLines = 3;        // PROTOTYPE [GUESS]: lines per chapter until the story file marks chapters
 }

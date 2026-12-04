@@ -1026,6 +1026,9 @@ public partial class Campaign : Node3D
             if (Level?.Arena is { } da && IsInstanceValid(da) && da.Which == "dawnlight") Remiris.Levels.ShadowFight.Attach(da, Keeper);
             if (Level?.Kit is Remiris.Levels.AquaKit aq && IsInstanceValid(aq)) Remiris.Levels.MercyFight.Attach(aq, aq, Keeper);   // v9 combat round 4
             if (Level?.Arena is { } ta && IsInstanceValid(ta) && ta.Which == "thrum") Remiris.Levels.BellFight.Attach(ta, Keeper);
+            if (Level?.Arena is { } pa && IsInstanceValid(pa) && pa.Which == "pyre") Remiris.Levels.PyreFight.Attach(pa, Keeper);   // combat 12/04
+            if (Level?.Arena is { } ha && IsInstanceValid(ha) && ha.Which == "hoarfrost") Remiris.Levels.RimeFight.Attach(ha, Keeper);
+            if (Level?.Arena is { } ka && IsInstanceValid(ka)) { ka.PlaceDais(at, _kid.GlobalPosition); ka.Wake(); }   // the Keeper's dais: its sigil lights
             if (i == 0) FirstSurgeWatch(g, Keeper);
             return new[] { e };
         });
@@ -1043,6 +1046,7 @@ public partial class Campaign : Node3D
             if (StoryFlags.Has("hoar_lantern_delivered")) await Scene(g, "hf_edda", "Edda Lorn");
         }
         if (!Alive(g)) return;
+        if (Level?.Arena is { } fa && IsInstanceValid(fa)) fa.Fell();   // the sigil goes out
         KeepersFought++;
         StoryFlags.Set("keeper." + data.Id);
         foreach (var f in data.OnWin) StoryFlags.Set(f);

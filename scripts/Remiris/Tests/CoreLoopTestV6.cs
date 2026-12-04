@@ -95,6 +95,7 @@ public partial class CoreLoopTest
         if (TagOn("celfight")) await CelestialFightTests();   // the whole final fight: tier 1 games and the routes
         if (TagOn("smithfx")) await SmithFxTests();   // smith works read by combat
         if (TagOn("pt4")) await Playtest4Tests();   // playtest round 4 combat fixes
+        if (TagOn("keepers4")) await Keepers4Tests();   // Keeper daises, Pyre braziers, Rime lantern, Listener pull
         if (TagOn("beastart")) await BeastArtTests();   // v9 art: Beast tribe bodies, weak points, frost and dry crust (art thread 12/04)
         if (TagOn("juice")) await JuiceTests();   // feel polish: contact stop, weave colours, rumble, finisher punch-in
         if (TagOn("ach")) await AchTests();   // v9 combat round 5: combat achievement flags

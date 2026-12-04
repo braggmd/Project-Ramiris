@@ -62,7 +62,7 @@ public partial class KeeperArena : SiteKit
                 if (UsePressed) { int i = Nearest(PlayerAt, Pieces.Where(p => p.Kind == "switch").ToList(), 2.5f); if (i >= 0) PlayerClose(i); }
                 break;
             case "dawnlight": Clock += d; if (_shaft != null) _shaft.GlobalPosition = ShaftAt + Vector3.Up * 0.03f; break;
-            case "draw": TickSeat(); break;
+            case "draw": PullTick(d); TickSeat(); break;
             case "hoarfrost": Clock += d; break;
         }
     }
@@ -98,11 +98,22 @@ public partial class KeeperArena : SiteKit
         return true;
     }
 
+    /// <summary>Put a brazier out (the Keeper fight's own brazier went dark).</summary>
+    public void PutOut(int i)
+    {
+        if (i < 0 || i >= Burning.Count || !Burning[i]) return;
+        Burning[i] = false; _bladeHits[i] = 0; _flames[i].Visible = false;
+        PieceChanged?.Invoke(i, false);
+    }
+    bool _flamesShown = true;
+    /// <summary>The fight's own braziers stand on these spots (PyreFight): the hall's flame blocks hide.</summary>
+    public void ShowFlames(bool on) { _flamesShown = on; for (int i = 0; i < _flames.Count; i++) _flames[i].Visible = on && Burning[i]; }
+
     /// <summary>The Warden's brazier_relight (or the player's own fire).</summary>
     public void Relight(int i)
     {
         if (i < 0 || i >= Burning.Count || Burning[i]) return;
-        Burning[i] = true; _flames[i].Visible = true;
+        Burning[i] = true; _flames[i].Visible = _flamesShown;
         PieceChanged?.Invoke(i, true);
     }
 
@@ -288,6 +299,45 @@ public partial class KeeperArena : SiteKit
         Block("ListenerSeat", K(seat.Pos), new Vector3(1.4f, 0.5f, 1.4f), Bark);
         Block("Listener", K(seat.Pos + new Vector3(0, 0.5f, 0.9f)), new Vector3(0.5f, 1.1f, 0.5f), Mat("#A08A70"));
         Add("k_seat", "npc_seat", K(seat.Pos), 2.5f, null);
+        // combat 12/04: the Draw dais behind her; its sigil lights while she talks and goes out when the story is carried
+        Dais = KeeperDais.Place(this, "draw", KeeperDais.Behind(K(seat.Pos + new Vector3(0, 0, 0.9f)), K(seat.Pos)), K(seat.Pos));
+    }
+
+    /// <summary>The Keeper's dais (KeeperDais). Draw's is placed with the seat; the fighting Keepers' when the fight starts.</summary>
+    public Node3D Dais { get; private set; }
+    public void PlaceDais(Vector3 keeper, Vector3 player)
+    {
+        if (Dais != null && IsInstanceValid(Dais)) Dais.QueueFree();
+        Dais = KeeperDais.Place(this, Which, KeeperDais.Behind(keeper, player), keeper);
+    }
+    public void Wake() => KeeperDais.Set(Dais, true);
+    public void Fell() => KeeperDais.Set(Dais, false);
+
+    // ------------------------------------------------------------------ draw: the room's pull (boss file "pull")
+    /// <summary>How far the room has drawn the seated player off the stool (m). Holding Use holds the stool and climbs back.</summary>
+    public float Slide { get; private set; }
+    public int LetGoes { get; private set; }
+    /// <summary>Accessibility (boss file: a toggle keeps the hold). Tests also set HeldOverride.</summary>
+    public static bool HoldToggle;
+    public System.Func<bool> HeldOverride;
+    public int LinesShown => _linesShown;
+    public int Chapter => Mathf.Min(4, _linesShown / Constants.ListenerChapterLines);
+    bool _sliding;
+    void PullTick(float d)
+    {
+        var seat = Pieces.FirstOrDefault(p => p.Id == "k_seat");
+        if (!Sitting || Story == null || Story.Done || seat == null) { Slide = 0f; _sliding = false; return; }
+        bool held = HeldOverride?.Invoke() ?? (UseHeld || HoldToggle);
+        float speed = Constants.ListenerPull + Constants.ListenerPullPerChapter * Chapter;
+        if (held) Slide = Mathf.Max(0f, Slide - speed * 2f * d);
+        else { if (!_sliding) LetGoes++; Slide += speed * d; }
+        _sliding = !held;
+        if (P != null && IsInstanceValid(P))
+        {
+            var away = seat.At - K(Keeper.Objects.First(o => o.Kind == "npc_seat").Pos + new Vector3(0, 0, 0.9f)); away.Y = 0f;
+            if (away.LengthSquared() > 0.001f) P.GlobalPosition = seat.At with { Y = P.GlobalPosition.Y } + away.Normalized() * Slide;
+        }
+        if (Slide >= Constants.ListenerSlideMax) { Say("The room draws you to the wall, and her voice goes on without you."); Leave(); Slide = 0f; }
     }
 
     StoryUi Card()
@@ -302,6 +352,7 @@ public partial class KeeperArena : SiteKit
     {
         if (Sitting || StoryFlags.Has("labyrinth.draw.keeper")) return;
         Sitting = true;
+        Wake();
         if (P != null && IsInstanceValid(P)) P.CutsceneLock = true;
         if (Story != null) { ShowLine(); return; }
         _choosing = true;
@@ -314,6 +365,7 @@ public partial class KeeperArena : SiteKit
         if (!Sitting) return;
         Sitting = false;
         Card().Close();
+        Fell();   // she stops; the sigil goes out (lights again if you sit back down)
         if (P != null && IsInstanceValid(P)) P.CutsceneLock = false;
         if (Story != null && !Story.Done && !StoryFlags.Has("labyrinth.draw.keeper"))
         {   // standing up mid-story still carries it (Keeper Fight Looks)
@@ -367,6 +419,7 @@ public partial class KeeperArena : SiteKit
         var data = Dialogue.Load("lab_draw_listener", errors);
         if (data == null || errors.Count > 0) { Heard(true); return; }
         Story = new Dialogue.Session(data, new Dictionary<string, string> { ["speaker"] = "Last Listener" });
+        Say("The room leans toward its walls. Hold Use to keep your seat.");
         ShowLine();
     }
 
@@ -395,6 +448,7 @@ public partial class KeeperArena : SiteKit
         Sitting = false;
         if (P != null && IsInstanceValid(P)) P.CutsceneLock = false;
         StoryFlags.Set("labyrinth.draw.keeper");
+        Fell();
         Level.SetState("k_seat.heard");
         if (!summary) Beats_().Play("dw_ll_stay");
         Say(summary ? "She tells it short, and it is still enough. The Listener's story is yours to carry." : "She finishes. You heard it all. The Listener's story is yours to carry.");
