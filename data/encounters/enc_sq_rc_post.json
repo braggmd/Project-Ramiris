@@ -1,0 +1,23 @@
+// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_sq_rc_post",
+  "draft": true,
+  "title": "The snow courier",
+  "act": "2",
+  "quest": "q_rc_post",
+  "order": "before",
+  "goal": "Get the courier through the pass.",
+  "win": "protect",
+  "ends_on": "Get the courier through the pass.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "beast_rimeback",
+          "count": 3
+        }
+      ]
+    }
+  ],
+  "protect": "courier"
+}

@@ -1,0 +1,23 @@
+// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_sq_rq_sea_whale",
+  "draft": true,
+  "title": "The beached whale",
+  "act": "2",
+  "quest": "q_rq_sea_whale",
+  "order": "before",
+  "goal": "Keep the Brinejaws off the whale until the tide.",
+  "win": "protect",
+  "ends_on": "Keep the Brinejaws off the whale until the tide.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "beast_brinejaw",
+          "count": 3
+        }
+      ]
+    }
+  ],
+  "protect": "whale"
+}

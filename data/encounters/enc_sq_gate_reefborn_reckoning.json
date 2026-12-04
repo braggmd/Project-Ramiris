@@ -1,0 +1,32 @@
+// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_sq_gate_reefborn_reckoning",
+  "draft": true,
+  "title": "The stilts' reckoning",
+  "act": "2",
+  "quest": "q_gate_reefborn_reckoning",
+  "order": "before",
+  "goal": "Get off the stilts in one piece.",
+  "win": "boss_down",
+  "ends_on": "Get off the stilts in one piece.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "retainer",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "foes": [
+        {
+          "kind": "retainer",
+          "count": 1,
+          "boss": true,
+          "note": "stilt warden"
+        }
+      ]
+    }
+  ]
+}

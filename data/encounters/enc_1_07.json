@@ -6,6 +6,8 @@
   "act": "1",
   "scene": "sc_1_07",
   "quest": "q_lab_pyre",
+  "order": "before",
+  "goal": "Win the fight: The Crowns and the Lamp Cellars.",
   "win": "reach",
   "teaches": "Pyre, and when fire does nothing.",
   "ends_on": "The cellar mouth cleared; the Cinder Warden is the labyrinth's Keeper fight.",

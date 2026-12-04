@@ -1,0 +1,32 @@
+// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_sq_gate_vaults_reckoning",
+  "draft": true,
+  "title": "The vaults' reckoning",
+  "act": "2",
+  "quest": "q_gate_vaults_reckoning",
+  "order": "before",
+  "goal": "Get out of the Council Hall vaults.",
+  "win": "boss_down",
+  "ends_on": "Get out of the Council Hall vaults.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "retainer",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "foes": [
+        {
+          "kind": "retainer",
+          "count": 1,
+          "boss": true,
+          "note": "vault sergeant"
+        }
+      ]
+    }
+  ]
+}

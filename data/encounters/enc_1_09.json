@@ -6,6 +6,8 @@
   "act": "1",
   "scene": "sc_1_09",
   "quest": "q_main_sc_1_09",
+  "order": "before",
+  "goal": "Spar until a guard breaks.",
   "win": "spar",
   "teaches": "Reading a parry.",
   "ends_on": "The first broken guard. No one dies.",

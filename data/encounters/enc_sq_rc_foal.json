@@ -1,0 +1,23 @@
+// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_sq_rc_foal",
+  "draft": true,
+  "title": "The thunder foal",
+  "act": "2",
+  "quest": "q_rc_foal",
+  "order": "before",
+  "goal": "Keep the Hollowhorns off the foal.",
+  "win": "protect",
+  "ends_on": "Keep the Hollowhorns off the foal.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "beast_hollowhorn",
+          "count": 2
+        }
+      ]
+    }
+  ],
+  "protect": "foal"
+}

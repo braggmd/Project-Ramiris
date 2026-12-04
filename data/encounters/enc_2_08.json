@@ -6,6 +6,8 @@
   "act": "2",
   "scene": "sc_2_08",
   "quest": "q_main_sc_2_08",
+  "order": "after",
+  "goal": "Win the fight: The handler.",
   "win": "boss_down",
   "teaches": "Both roads of Moment 2 end in a fight.",
   "ends_on": "The Adept (Mercy) or the last of the sworn (Honor).",

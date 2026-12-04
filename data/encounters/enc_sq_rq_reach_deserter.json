@@ -1,0 +1,31 @@
+// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_sq_rq_reach_deserter",
+  "draft": true,
+  "title": "The bounty men",
+  "act": "2",
+  "quest": "q_rq_reach_deserter",
+  "order": "before",
+  "goal": "Turn the bounty men away from the farm.",
+  "win": "boss_down",
+  "ends_on": "Turn the bounty men away from the farm.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "retainer",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "foes": [
+        {
+          "kind": "retainer",
+          "count": 1,
+          "boss": true
+        }
+      ]
+    }
+  ]
+}

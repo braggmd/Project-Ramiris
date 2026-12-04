@@ -1,0 +1,22 @@
+// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_sq_rq_groves_blight",
+  "draft": true,
+  "title": "The buried censer",
+  "act": "1",
+  "quest": "q_rq_groves_blight",
+  "order": "before",
+  "goal": "Dig up the censer.",
+  "win": "all_down",
+  "ends_on": "Dig up the censer.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "thrall_pack",
+          "count": 3
+        }
+      ]
+    }
+  ]
+}

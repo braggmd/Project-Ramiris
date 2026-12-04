@@ -6,6 +6,8 @@
   "act": "2",
   "scene": "sc_2_04",
   "quest": "q_lab_aqua",
+  "order": "before",
+  "goal": "Win the fight: The Shallows tide.",
   "win": "all_down",
   "teaches": "First sign of the Mender's work.",
   "ends_on": "Two Brinejaws, before the Drowned Mercy.",

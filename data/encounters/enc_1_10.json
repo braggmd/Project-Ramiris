@@ -6,6 +6,8 @@
   "act": "1",
   "scene": "sc_1_10",
   "quest": "q_lab_hoarfrost",
+  "order": "before",
+  "goal": "Win the fight: The Ice Dungeon approach.",
   "win": "all_down",
   "teaches": "Keep a wall at your back; kill the first one in.",
   "ends_on": "The wolf pack; the Rime Bride is the Keeper fight.",

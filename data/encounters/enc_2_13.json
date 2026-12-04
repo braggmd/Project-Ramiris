@@ -6,6 +6,8 @@
   "act": "2",
   "scene": "sc_2_13",
   "quest": "q_main_sc_2_13",
+  "order": "before",
+  "goal": "Win the fight: The crane line.",
   "win": "boss_down",
   "teaches": "Look up.",
   "ends_on": "The flock on the last crane, brought down by the pylons.",

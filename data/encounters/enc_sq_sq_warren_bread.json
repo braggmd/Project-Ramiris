@@ -1,0 +1,22 @@
+// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_sq_sq_warren_bread",
+  "draft": true,
+  "title": "The relief hall",
+  "act": "2",
+  "quest": "q_sq_warren_bread",
+  "order": "before",
+  "goal": "Get out of the relief hall.",
+  "win": "all_down",
+  "ends_on": "Get out of the relief hall.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "cultist",
+          "count": 4
+        }
+      ]
+    }
+  ]
+}

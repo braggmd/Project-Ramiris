@@ -6,6 +6,8 @@
   "act": "3",
   "scene": "sc_3_13",
   "quest": "q_main_sc_3_13",
+  "order": "before",
+  "goal": "Win the fight: The bell tower.",
   "win": "boss_down",
   "ends_on": "The flock at the top, then Moment 4.",
   "waves": [

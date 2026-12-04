@@ -6,6 +6,8 @@
   "act": "2",
   "scene": "sc_2_12",
   "quest": "q_main_sc_2_12",
+  "order": "before",
+  "goal": "Win the fight: Preview Chamber.",
   "win": "boss_down",
   "teaches": "Keep moving while you think: each solved polarity seals a vent.",
   "ends_on": "A Warden through the last vent.",

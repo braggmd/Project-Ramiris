@@ -6,6 +6,8 @@
   "act": "4",
   "scene": "sc_4_06",
   "quest": "q_main_sc_4_06",
+  "order": "after",
+  "goal": "Hold the plaza line.",
   "win": "boss_down",
   "teaches": "Everything.",
   "ends_on": "Ysgar's last duel, then Wade.",

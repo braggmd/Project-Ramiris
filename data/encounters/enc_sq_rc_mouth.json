@@ -1,0 +1,22 @@
+// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_sq_rc_mouth",
+  "draft": true,
+  "title": "The river mouth",
+  "act": "2",
+  "quest": "q_rc_mouth",
+  "order": "before",
+  "goal": "Clear the river mouth.",
+  "win": "all_down",
+  "ends_on": "Clear the river mouth.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "beast_brinejaw",
+          "count": 4
+        }
+      ]
+    }
+  ]
+}

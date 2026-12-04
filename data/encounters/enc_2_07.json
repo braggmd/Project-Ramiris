@@ -6,6 +6,8 @@
   "act": "2",
   "scene": "sc_2_07",
   "quest": "q_main_sc_2_07",
+  "order": "before",
+  "goal": "Win the fight: Herd rights.",
   "win": "boss_down",
   "teaches": "Keep the beasts off the windstriders.",
   "ends_on": "The Hollowhorn falls. Rhen joins after.",

@@ -1,0 +1,22 @@
+// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_sq_region_veil",
+  "draft": true,
+  "title": "The walking wood",
+  "act": "3",
+  "quest": "q_region_veil",
+  "order": "before",
+  "goal": "Clear the swarm from the Kin's camp.",
+  "win": "all_down",
+  "ends_on": "Clear the swarm from the Kin's camp.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "binder",
+          "count": 3
+        }
+      ]
+    }
+  ]
+}

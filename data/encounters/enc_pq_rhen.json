@@ -1,0 +1,33 @@
+// [DRAFT - Claude] from vault Claude/story/Companion_arcs_v2_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_pq_rhen",
+  "draft": true,
+  "title": "The Hem camp",
+  "act": "3",
+  "quest": "q_comp_rhen_riders_road",
+  "order": "before",
+  "goal": "Drive the pack off the riders' camp.",
+  "win": "boss_down",
+  "teaches": "Fight with the storm's edge at your back.",
+  "ends_on": "The Warden leading the pack that picked over the riders' camp.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "thrall_pack",
+          "count": 5
+        }
+      ]
+    },
+    {
+      "foes": [
+        {
+          "kind": "thrall_warden",
+          "count": 1,
+          "boss": true
+        }
+      ]
+    }
+  ],
+  "companion": "rhen"
+}

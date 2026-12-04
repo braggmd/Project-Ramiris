@@ -6,6 +6,8 @@
   "act": "3",
   "scene": "sc_3_11",
   "quest": "q_main_sc_3_11",
+  "order": "before",
+  "goal": "Win the fight: Warrior or Soldier drills.",
   "win": "spar",
   "teaches": "Plain martial fights, no powers in the yard.",
   "ends_on": "The drill master.",

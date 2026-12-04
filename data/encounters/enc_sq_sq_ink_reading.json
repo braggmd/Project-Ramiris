@@ -1,0 +1,32 @@
+// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_sq_sq_ink_reading",
+  "draft": true,
+  "title": "The burning room",
+  "act": "3",
+  "quest": "q_sq_ink_reading",
+  "order": "before",
+  "goal": "Keep the fire off the reading room.",
+  "win": "protect",
+  "ends_on": "Keep the fire off the reading room.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "cultist",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "foes": [
+        {
+          "kind": "cult_adept",
+          "count": 1,
+          "boss": true
+        }
+      ]
+    }
+  ],
+  "protect": "reading_room"
+}

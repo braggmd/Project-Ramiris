@@ -1,0 +1,32 @@
+// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_sq_rc_storm",
+  "draft": true,
+  "title": "The ransom",
+  "act": "2",
+  "quest": "q_rc_storm",
+  "order": "before",
+  "goal": "Get the Stormcaller back.",
+  "win": "boss_down",
+  "ends_on": "Get the Stormcaller back.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "raider",
+          "count": 5
+        }
+      ]
+    },
+    {
+      "foes": [
+        {
+          "kind": "raider",
+          "count": 1,
+          "boss": true,
+          "note": "the ransom boss"
+        }
+      ]
+    }
+  ]
+}

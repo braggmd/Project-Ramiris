@@ -1,0 +1,32 @@
+// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_sq_faction_syndicates",
+  "draft": true,
+  "title": "The first heist",
+  "act": "1",
+  "quest": "q_faction_syndicates",
+  "order": "before",
+  "goal": "Get out with the take.",
+  "win": "boss_down",
+  "ends_on": "Get out with the take.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "retainer",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "foes": [
+        {
+          "kind": "retainer",
+          "count": 1,
+          "boss": true,
+          "note": "the House's yard captain"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_sq_faction_windborne",
+  "draft": true,
+  "title": "The scattered herd",
+  "act": "2",
+  "quest": "q_faction_windborne",
+  "order": "before",
+  "goal": "Drive the Pack Hunters off the herd.",
+  "win": "boss_down",
+  "ends_on": "Drive the Pack Hunters off the herd.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "thrall_pack",
+          "count": 6
+        }
+      ]
+    },
+    {
+      "foes": [
+        {
+          "kind": "thrall_warden",
+          "count": 1,
+          "boss": true
+        }
+      ]
+    }
+  ],
+  "protect": "windstriders"
+}

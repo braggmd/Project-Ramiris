@@ -1,0 +1,22 @@
+// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_sq_rc_appr",
+  "draft": true,
+  "title": "The apprentice's pools",
+  "act": "2",
+  "quest": "q_rc_appr",
+  "order": "before",
+  "goal": "Clear the pools for the apprentice.",
+  "win": "all_down",
+  "ends_on": "Clear the pools for the apprentice.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "beast_stiltwing",
+          "count": 3
+        }
+      ]
+    }
+  ]
+}

@@ -6,6 +6,8 @@
   "act": "2",
   "scene": "sc_2_06",
   "quest": "q_main_sc_2_06",
+  "order": "before",
+  "goal": "Win the fight: The raided road.",
   "win": "boss_down",
   "teaches": "Read the left hand. A Herald's horn brings the next wave.",
   "ends_on": "The open-hand Hulk. Ysgar calls the pack off.",

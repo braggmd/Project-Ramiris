@@ -6,6 +6,8 @@
   "act": "4",
   "scene": "sc_4_03",
   "quest": "q_main_sc_4_03",
+  "order": "after",
+  "goal": "Win the fight: The leader hunts.",
   "win": "all_down",
   "teaches": "Timed hunts near the core.",
   "ends_on": "Each living priest.",

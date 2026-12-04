@@ -6,6 +6,8 @@
   "act": "4",
   "scene": "sc_4_02",
   "quest": "q_main_sc_4_02",
+  "order": "before",
+  "goal": "Win the fight: District Price: the plains gate.",
   "win": "all_down",
   "teaches": "Each gate spends the counter if lost or skipped.",
   "ends_on": "The gate held.",

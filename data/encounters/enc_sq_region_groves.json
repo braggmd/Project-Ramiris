@@ -1,0 +1,22 @@
+// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_sq_region_groves",
+  "draft": true,
+  "title": "The chime road",
+  "act": "1",
+  "quest": "q_region_groves",
+  "order": "before",
+  "goal": "Follow the chime past the wolves.",
+  "win": "all_down",
+  "ends_on": "Follow the chime past the wolves.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "wl_grey_wolf",
+          "count": 4
+        }
+      ]
+    }
+  ]
+}

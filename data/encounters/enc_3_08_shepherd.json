@@ -6,6 +6,8 @@
   "act": "3",
   "scene": "sc_3_08",
   "quest": "q_hunt_shepherd",
+  "order": "after",
+  "goal": "Win the fight: The Shepherd's Stand.",
   "win": "boss_down",
   "ends_on": "The priest's Stand (boss file in data/bosses).",
   "waves": [

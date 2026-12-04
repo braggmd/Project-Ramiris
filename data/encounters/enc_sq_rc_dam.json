@@ -1,0 +1,31 @@
+// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_sq_rc_dam",
+  "draft": true,
+  "title": "The dam",
+  "act": "2",
+  "quest": "q_rc_dam",
+  "order": "before",
+  "goal": "Hold the dam while the keepers close it.",
+  "win": "boss_down",
+  "ends_on": "Hold the dam while the keepers close it.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "beast_stiltwing",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "foes": [
+        {
+          "kind": "beast_brinejaw",
+          "count": 1,
+          "boss": true
+        }
+      ]
+    }
+  ]
+}

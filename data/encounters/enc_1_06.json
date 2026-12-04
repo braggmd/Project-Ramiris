@@ -6,6 +6,8 @@
   "act": "1",
   "scene": "sc_1_06",
   "quest": "q_main_sc_1_06",
+  "order": "after",
+  "goal": "Get home past what waits in the ditch.",
   "win": "all_down",
   "teaches": "The weapon string, the parry, the open jaw before the lunge.",
   "ends_on": "Both Pack Hunters down.",

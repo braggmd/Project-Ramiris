@@ -1,0 +1,22 @@
+// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_sq_region_sea",
+  "draft": true,
+  "title": "The drowned bell",
+  "act": "2",
+  "quest": "q_region_sea",
+  "order": "before",
+  "goal": "Get to the bell before the tide.",
+  "win": "all_down",
+  "ends_on": "Get to the bell before the tide.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "beast_brinejaw",
+          "count": 3
+        }
+      ]
+    }
+  ]
+}

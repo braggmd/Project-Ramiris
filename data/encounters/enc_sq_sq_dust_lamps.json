@@ -1,0 +1,31 @@
+// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_sq_sq_dust_lamps",
+  "draft": true,
+  "title": "The lamp-cutters",
+  "act": "2",
+  "quest": "q_sq_dust_lamps",
+  "order": "before",
+  "goal": "Stop the men cutting Dustveil's lamps.",
+  "win": "boss_down",
+  "ends_on": "Stop the men cutting Dustveil's lamps.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "cultist",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "foes": [
+        {
+          "kind": "cultist",
+          "count": 1,
+          "boss": true
+        }
+      ]
+    }
+  ]
+}

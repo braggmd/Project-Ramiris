@@ -1,0 +1,32 @@
+// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_sq_faction_grove_wardens",
+  "draft": true,
+  "title": "The Shard-carrier's road",
+  "act": "2",
+  "quest": "q_faction_grove_wardens",
+  "order": "before",
+  "goal": "Get the Shard-carrier past the Reader's thieves.",
+  "win": "protect",
+  "ends_on": "Get the Shard-carrier past the Reader's thieves.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "cultist",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "foes": [
+        {
+          "kind": "cult_adept",
+          "count": 1,
+          "boss": true
+        }
+      ]
+    }
+  ],
+  "protect": "shard_carrier"
+}

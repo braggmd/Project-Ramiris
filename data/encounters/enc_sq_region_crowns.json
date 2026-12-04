@@ -1,0 +1,22 @@
+// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_sq_region_crowns",
+  "draft": true,
+  "title": "The survey line",
+  "act": "1",
+  "quest": "q_region_crowns",
+  "order": "before",
+  "goal": "Walk the survey line to the first lamp.",
+  "win": "all_down",
+  "ends_on": "Walk the survey line to the first lamp.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "thrall_pack",
+          "count": 3
+        }
+      ]
+    }
+  ]
+}

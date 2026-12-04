@@ -20,7 +20,7 @@ public static class Encounters
     public static readonly string[] Outcomes = { "won", "lost", "spared" };
     /// <summary>Foe kinds the fight passes use that are not in EnemyDefs yet (the combat thread builds them). A kind in
     /// neither list is an error. beast_* and wl_* name the animal rigs in art/models/anim.</summary>
-    public static readonly string[] PlannedKinds = { "herald", "paviser", "thrall_hulk_claw", "thrall_hulk_shield", "cult_adept", "raider", "sparring_partner" };
+    public static readonly string[] PlannedKinds = { "herald", "paviser", "thrall_hulk_claw", "thrall_hulk_shield", "cult_adept", "raider", "sparring_partner", "retainer" };
 
     public sealed record Foe(string Kind, int Count, bool Boss, string ChainedTo, string Note);
     public sealed record Wave(List<Foe> Foes, string When, string Note);
@@ -28,6 +28,8 @@ public static class Encounters
     public sealed class Def
     {
         public string Id = "", Title = "", Act = "", Scene = "", Quest = "", Win = "", Teaches = "", EndsOn = "", Protect = "", Companion = "", Priest = "";
+        /// <summary>The journal line for the fight step, and where it sits in its quest ("before" the last talk, or "after" it).</summary>
+        public string Goal = "", Order = "before";
         public string CaptainWarden = "", CaptainRole = "", CaptainIf = "";
         public bool Crowd, Counter, Repeat, Powers = true;
         public int Moment;
@@ -91,7 +93,8 @@ public static class Encounters
             var r = doc.RootElement;
             d.Id = Str(r, "id"); d.Title = Str(r, "title"); d.Act = Str(r, "act"); d.Scene = Str(r, "scene"); d.Quest = Str(r, "quest");
             d.Win = Str(r, "win"); d.Teaches = Str(r, "teaches"); d.EndsOn = Str(r, "ends_on"); d.Protect = Str(r, "protect");
-            d.Companion = Str(r, "companion"); d.Priest = Str(r, "priest");
+            d.Companion = Str(r, "companion"); d.Priest = Str(r, "priest"); d.Goal = Str(r, "goal");
+            if (Str(r, "order") is { Length: > 0 } ord) d.Order = ord;
             d.Crowd = Bool(r, "crowd"); d.Counter = Bool(r, "counter"); d.Repeat = Bool(r, "repeat"); d.Powers = Bool(r, "powers", true);
             if (r.TryGetProperty("moment", out var m) && m.ValueKind == JsonValueKind.Number) d.Moment = m.GetInt32();
             if (r.TryGetProperty("captain", out var cap) && cap.ValueKind == JsonValueKind.Object)
@@ -112,6 +115,10 @@ public static class Encounters
             if (!QuestData.ActNames.Contains(d.Act)) errors.Add($"encounter {id}: \"act\" must be prologue, 1 to 5 or epilogue");
             if (!WinRules.Contains(d.Win)) errors.Add($"encounter {id}: win \"{d.Win}\" is not one of {string.Join(", ", WinRules)}");
             if (d.Waves.Count == 0) errors.Add($"encounter {id}: needs at least one wave");
+            if (d.Act is "prologue" or "1" && d.Waves.Concat(d.Variants.SelectMany(v => v.Waves)).SelectMany(w => w.Foes).Any(f => f.Kind.StartsWith("beast_") || f.Kind == "binder"))
+                errors.Add($"encounter {id}: Act 1 has no Beast tribe and no Binder (fight passes: both first appear in Act 2)");
+            if (d.Order is not ("before" or "after")) errors.Add($"encounter {id}: order must be before or after");
+            if (d.Goal.Length > Remiris.Shared.Constants.JournalGoalMaxChars) errors.Add($"encounter {id}: goal is longer than the HUD line");
             if (d.Win == "boss_down" && !d.Waves.Concat(d.Variants.SelectMany(v => v.Waves)).Any(w => w.Foes.Any(f => f.Boss)) && d.Priest.Length == 0 && d.CaptainRole != "duel")
                 errors.Add($"encounter {id}: win boss_down needs a foe marked \"boss\"");
             if (d.Win == "protect" && d.Protect.Length == 0) errors.Add($"encounter {id}: win protect needs \"protect\"");
@@ -215,7 +222,7 @@ public static class Encounters
         if (All.Count == 0) { errs.Add("encounters: no files in data/encounters"); return errs; }
         if (!QuestLog.Loaded) QuestLog.Load(new List<string>());
         foreach (var d in All.Values)
-            if (d.Quest.Length > 0 && !QuestLog.All.ContainsKey(d.Quest)) errs.Add($"encounter {d.Id}: quest \"{d.Quest}\" has no file");
+            if (d.Quest.Length > 0 && !QuestLog.All.ContainsKey(d.Quest)) Godot.GD.PushWarning($"[encounters] {d.Id}: quest {d.Quest} has no file yet (story thread quests.py)");
         foreach (var q in QuestLog.All.Values)
             foreach (var s in q.Steps)
                 foreach (var c in s.Done)

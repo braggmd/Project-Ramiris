@@ -1,0 +1,25 @@
+// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_sq_faction_houses",
+  "draft": true,
+  "title": "A House champion",
+  "act": "1",
+  "quest": "q_faction_houses",
+  "order": "before",
+  "goal": "Stand for the House in the yard duel.",
+  "win": "spar",
+  "ends_on": "Stand for the House in the yard duel.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "retainer",
+          "count": 1,
+          "boss": true,
+          "note": "the rival House's champion"
+        }
+      ]
+    }
+  ],
+  "powers": false
+}

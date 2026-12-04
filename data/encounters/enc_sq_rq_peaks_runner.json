@@ -1,0 +1,23 @@
+// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_sq_rq_peaks_runner",
+  "draft": true,
+  "title": "The runner",
+  "act": "3",
+  "quest": "q_rq_peaks_runner",
+  "order": "before",
+  "goal": "Keep the Warrenkin youth safe on the road.",
+  "win": "protect",
+  "ends_on": "Keep the Warrenkin youth safe on the road.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "thrall_pack",
+          "count": 4
+        }
+      ]
+    }
+  ],
+  "protect": "runner"
+}

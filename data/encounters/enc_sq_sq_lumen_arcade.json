@@ -1,0 +1,22 @@
+// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_sq_sq_lumen_arcade",
+  "draft": true,
+  "title": "The lender's men",
+  "act": "2",
+  "quest": "q_sq_lumen_arcade",
+  "order": "before",
+  "goal": "Deal with the lender's men.",
+  "win": "all_down",
+  "ends_on": "Deal with the lender's men.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "raider",
+          "count": 4
+        }
+      ]
+    }
+  ]
+}

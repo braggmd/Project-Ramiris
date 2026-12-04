@@ -1,0 +1,22 @@
+// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_sq_faction_sea_groups",
+  "draft": true,
+  "title": "The sunken vault",
+  "act": "2",
+  "quest": "q_faction_sea_groups",
+  "order": "before",
+  "goal": "Clear the sludge-fed things from the sunken vault.",
+  "win": "all_down",
+  "ends_on": "Clear the sludge-fed things from the sunken vault.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "beast_brinejaw",
+          "count": 3
+        }
+      ]
+    }
+  ]
+}

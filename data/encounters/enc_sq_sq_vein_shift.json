@@ -1,0 +1,22 @@
+// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_sq_sq_vein_shift",
+  "draft": true,
+  "title": "The short shift",
+  "act": "2",
+  "quest": "q_sq_vein_shift",
+  "order": "before",
+  "goal": "Find out where the shift went.",
+  "win": "all_down",
+  "ends_on": "Find out where the shift went.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "binder",
+          "count": 2
+        }
+      ]
+    }
+  ]
+}

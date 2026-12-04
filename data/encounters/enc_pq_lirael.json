@@ -1,0 +1,33 @@
+// [DRAFT - Claude] from vault Claude/story/Companion_arcs_v2_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_pq_lirael",
+  "draft": true,
+  "title": "The Mender's cache",
+  "act": "3",
+  "quest": "q_comp_lirael_four",
+  "order": "before",
+  "goal": "Take the Mender's cache from what guards it.",
+  "win": "boss_down",
+  "teaches": "Break holds first, again.",
+  "ends_on": "The claw Hulk sewn to guard the notebook's cache.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "binder",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "foes": [
+        {
+          "kind": "thrall_hulk_claw",
+          "count": 1,
+          "boss": true
+        }
+      ]
+    }
+  ],
+  "companion": "lirael"
+}

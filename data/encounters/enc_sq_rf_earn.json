@@ -1,0 +1,22 @@
+// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_sq_rf_earn",
+  "draft": true,
+  "title": "The Warren's errand",
+  "act": "3",
+  "quest": "q_rf_earn",
+  "order": "before",
+  "goal": "Do the Warren's errand.",
+  "win": "all_down",
+  "ends_on": "Do the Warren's errand.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "beast_rimeback",
+          "count": 2
+        }
+      ]
+    }
+  ]
+}

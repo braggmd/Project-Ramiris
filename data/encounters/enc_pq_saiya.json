@@ -1,0 +1,34 @@
+// [DRAFT - Claude] from vault Claude/story/Companion_arcs_v2_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_pq_saiya",
+  "draft": true,
+  "title": "The cleaners",
+  "act": "3",
+  "quest": "q_comp_saiya_hummer",
+  "order": "before",
+  "goal": "Keep the tank-keeper alive.",
+  "win": "protect",
+  "teaches": "Keep a frightened man alive.",
+  "ends_on": "The Adept. The Cult sent people to silence the tank-keeper before Saiya could look at him.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "cultist",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "foes": [
+        {
+          "kind": "cult_adept",
+          "count": 1,
+          "boss": true
+        }
+      ]
+    }
+  ],
+  "protect": "tank_keeper",
+  "companion": "saiya"
+}

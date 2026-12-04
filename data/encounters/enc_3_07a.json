@@ -6,6 +6,8 @@
   "act": "3",
   "scene": "sc_3_07",
   "quest": "q_lab_draw",
+  "order": "before",
+  "goal": "Win the fight: The deepest warren's entry.",
   "win": "all_down",
   "ends_on": "The Rimeback ambush (the Draw Keeper has no fight).",
   "waves": [

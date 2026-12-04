@@ -6,6 +6,8 @@
   "act": "2",
   "scene": "sc_2_09",
   "quest": "q_main_sc_2_09",
+  "order": "before",
+  "goal": "Win the fight: Under the Well.",
   "win": "all_down",
   "teaches": "Binders on fair ground: tight tunnels, no dives.",
   "ends_on": "The nest falls before the Well.",

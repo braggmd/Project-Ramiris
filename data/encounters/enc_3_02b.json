@@ -6,6 +6,8 @@
   "act": "3",
   "scene": "sc_3_02",
   "quest": "q_main_sc_3_02",
+  "order": "before",
+  "goal": "Win the fight: Sunscar Depths vault.",
   "win": "all_down",
   "teaches": "The first Hulk pair: kill the shield first, or bait the claw.",
   "ends_on": "Both Hulks.",

@@ -6,6 +6,8 @@
   "act": "5",
   "scene": "sc_5_04",
   "quest": "q_main_sc_5_04",
+  "order": "before",
+  "goal": "Win the fight: The Cult's scaffold.",
   "win": "all_down",
   "ends_on": "The scaffold cleared; the ramp after stays empty.",
   "waves": [

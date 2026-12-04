@@ -6,6 +6,8 @@
   "act": "2",
   "scene": "sc_2_06",
   "quest": "q_main_sc_2_06",
+  "order": "before",
+  "goal": "Win the fight: The trophy market.",
   "win": "boss_down",
   "teaches": "People only; they never surrender.",
   "ends_on": "The head fence, cornered.",

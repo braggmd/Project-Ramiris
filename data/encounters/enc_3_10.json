@@ -4,6 +4,8 @@
   "draft": true,
   "title": "Hessa's reprisal",
   "act": "3",
+  "order": "before",
+  "goal": "Get the captives back from Hessa's packs.",
   "win": "boss_down",
   "teaches": "A timed rescue.",
   "ends_on": "The claw Hulk.",

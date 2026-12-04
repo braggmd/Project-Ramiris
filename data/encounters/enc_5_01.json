@@ -6,6 +6,8 @@
   "act": "5",
   "scene": "sc_5_01",
   "quest": "q_lab_dawnlight",
+  "order": "before",
+  "goal": "Win the fight: The temple stair.",
   "win": "all_down",
   "ends_on": "The tomb door cleared; the King's Shadow is the Keeper fight.",
   "waves": [

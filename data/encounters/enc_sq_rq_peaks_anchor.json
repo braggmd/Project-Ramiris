@@ -1,0 +1,31 @@
+// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_sq_rq_peaks_anchor",
+  "draft": true,
+  "title": "The cracked anchor",
+  "act": "3",
+  "quest": "q_rq_peaks_anchor",
+  "order": "before",
+  "goal": "Hold the anchor stone while it is mended.",
+  "win": "boss_down",
+  "ends_on": "Hold the anchor stone while it is mended.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "beast_rimeback",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "foes": [
+        {
+          "kind": "thrall_warden",
+          "count": 1,
+          "boss": true
+        }
+      ]
+    }
+  ]
+}

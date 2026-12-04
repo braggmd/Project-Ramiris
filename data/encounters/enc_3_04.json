@@ -6,6 +6,8 @@
   "act": "3",
   "scene": "sc_3_04",
   "quest": "q_main_sc_3_04",
+  "order": "after",
+  "goal": "Win the fight: The Wound.",
   "win": "all_down",
   "teaches": "The first open-ground Binder fight, won with powers.",
   "ends_on": "The swarm.",

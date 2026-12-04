@@ -1,0 +1,22 @@
+// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_sq_sq_crown_credit",
+  "draft": true,
+  "title": "The House jobs",
+  "act": "2",
+  "quest": "q_sq_crown_credit",
+  "order": "before",
+  "goal": "Finish the House's job.",
+  "win": "all_down",
+  "ends_on": "Finish the House's job.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "retainer",
+          "count": 4
+        }
+      ]
+    }
+  ]
+}

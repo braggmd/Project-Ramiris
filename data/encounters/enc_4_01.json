@@ -6,6 +6,8 @@
   "act": "4",
   "scene": "sc_4_01",
   "quest": "q_main_sc_4_01",
+  "order": "before",
+  "goal": "Win the fight: The bell.",
   "win": "boss_down",
   "teaches": "The Clock means fights now.",
   "ends_on": "The surge's Warden.",

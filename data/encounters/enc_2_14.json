@@ -6,6 +6,8 @@
   "act": "2",
   "scene": "sc_2_14",
   "quest": "q_main_sc_2_14",
+  "order": "after",
+  "goal": "Hold the Spine gate.",
   "win": "boss_down",
   "teaches": "The act's test. Choose the line or the charge.",
   "ends_on": "Both Hulks dead and the gate held (canon: it holds either way).",

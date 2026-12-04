@@ -6,6 +6,8 @@
   "act": "3",
   "scene": "sc_3_09",
   "quest": "q_main_sc_3_09",
+  "order": "before",
+  "goal": "Win the fight: The archive.",
   "win": "boss_down",
   "teaches": "Defend the shelves.",
   "ends_on": "The Adept.",

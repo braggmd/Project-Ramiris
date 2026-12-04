@@ -6,6 +6,8 @@
   "act": "3",
   "scene": "sc_3_06",
   "quest": "q_main_sc_3_06",
+  "order": "before",
+  "goal": "Win the fight: Frostshatter.",
   "win": "boss_down",
   "teaches": "Narrow ledges; ice breaks under the heavy ones.",
   "ends_on": "The herd's biggest Rimeback.",

@@ -6,6 +6,8 @@
   "act": "1",
   "scene": "sc_1_08",
   "quest": "q_main_sc_1_08",
+  "order": "before",
+  "goal": "Win the fight: The lamp-yard.",
   "win": "boss_down",
   "teaches": "Fighting people who yield.",
   "ends_on": "The raiders' wick-man.",

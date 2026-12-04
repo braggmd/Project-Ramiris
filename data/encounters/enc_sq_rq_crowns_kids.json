@@ -1,0 +1,23 @@
+// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_sq_rq_crowns_kids",
+  "draft": true,
+  "title": "The observatory climb",
+  "act": "1",
+  "quest": "q_rq_crowns_kids",
+  "order": "before",
+  "goal": "Get the children down past the wolves.",
+  "win": "protect",
+  "ends_on": "Get the children down past the wolves.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "wl_grey_wolf",
+          "count": 3
+        }
+      ]
+    }
+  ],
+  "protect": "children"
+}

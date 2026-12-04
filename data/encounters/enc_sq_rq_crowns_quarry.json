@@ -1,0 +1,23 @@
+// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_sq_rq_crowns_quarry",
+  "draft": true,
+  "title": "The quarry",
+  "act": "1",
+  "quest": "q_rq_crowns_quarry",
+  "order": "before",
+  "goal": "Reach the trapped man.",
+  "win": "boss_down",
+  "ends_on": "Reach the trapped man.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "wl_bear",
+          "count": 1,
+          "boss": true
+        }
+      ]
+    }
+  ]
+}

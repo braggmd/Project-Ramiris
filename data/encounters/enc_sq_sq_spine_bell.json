@@ -1,0 +1,31 @@
+// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_sq_sq_spine_bell",
+  "draft": true,
+  "title": "The bell-keeper's contact",
+  "act": "2",
+  "quest": "q_sq_spine_bell",
+  "order": "before",
+  "goal": "Catch who takes the bell-keeper's messages.",
+  "win": "boss_down",
+  "ends_on": "Catch who takes the bell-keeper's messages.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "cultist",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "foes": [
+        {
+          "kind": "cultist",
+          "count": 1,
+          "boss": true
+        }
+      ]
+    }
+  ]
+}

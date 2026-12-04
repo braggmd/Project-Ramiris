@@ -1,0 +1,31 @@
+// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_sq_region_ice",
+  "draft": true,
+  "title": "The frozen toll",
+  "act": "1",
+  "quest": "q_region_ice",
+  "order": "before",
+  "goal": "Find who emptied the toll house.",
+  "win": "boss_down",
+  "ends_on": "Find who emptied the toll house.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "raider",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "foes": [
+        {
+          "kind": "raider",
+          "count": 1,
+          "boss": true
+        }
+      ]
+    }
+  ]
+}

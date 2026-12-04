@@ -6,6 +6,8 @@
   "act": "2",
   "scene": "sc_2_01",
   "quest": "q_main_sc_2_01",
+  "order": "before",
+  "goal": "Hold the gate until the Warden falls.",
   "win": "boss_down",
   "teaches": "The stance fight again, warm-up.",
   "ends_on": "The gate held until the second Warden falls.",

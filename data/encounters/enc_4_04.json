@@ -6,6 +6,8 @@
   "act": "4",
   "scene": "sc_4_04",
   "quest": "q_main_sc_4_04",
+  "order": "after",
+  "goal": "Win the fight: Unknown Pressure.",
   "win": "boss_down",
   "teaches": "Break the herd lines.",
   "ends_on": "Hessa's last duel.",

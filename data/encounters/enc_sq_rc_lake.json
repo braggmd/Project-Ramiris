@@ -1,0 +1,31 @@
+// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_sq_rc_lake",
+  "draft": true,
+  "title": "The lake under the lake",
+  "act": "2",
+  "quest": "q_rc_lake",
+  "order": "before",
+  "goal": "Get to the lake under the lake.",
+  "win": "boss_down",
+  "ends_on": "Get to the lake under the lake.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "beast_rimeback",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "foes": [
+        {
+          "kind": "beast_rimeback",
+          "count": 1,
+          "boss": true
+        }
+      ]
+    }
+  ]
+}

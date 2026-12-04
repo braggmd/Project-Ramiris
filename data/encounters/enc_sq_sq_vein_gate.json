@@ -1,0 +1,30 @@
+// [DRAFT - Claude] from vault Claude/story/Quest_structure_v1_OPTION.md (side fights). Counts are GUESSES. Built by gen_encounters.py; edit there.
+{
+  "id": "enc_sq_sq_vein_gate",
+  "draft": true,
+  "title": "The raid-gate",
+  "act": "2",
+  "quest": "q_sq_vein_gate",
+  "order": "before",
+  "goal": "Hold the raid-gate until the winch turns.",
+  "win": "survive",
+  "ends_on": "Hold the raid-gate until the winch turns.",
+  "waves": [
+    {
+      "foes": [
+        {
+          "kind": "thrall_pack",
+          "count": 6
+        }
+      ]
+    },
+    {
+      "foes": [
+        {
+          "kind": "beast_hollowhorn",
+          "count": 1
+        }
+      ]
+    }
+  ]
+}
