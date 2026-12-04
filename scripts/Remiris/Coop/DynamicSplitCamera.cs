@@ -53,6 +53,7 @@ public partial class DynamicSplitCamera : Node
     public void Bind(Node3D a, Node3D b, float yaw)
     {
         A = a; B = b; YawA = YawB = yaw;
+        CoopSeatMark.Put(a, ColA); CoopSeatMark.Put(b, ColB);   // playtest R4: seat colour at the feet and on the body
         var root = GetViewport();
         _baseScale = root.Scaling3DScale;
 
@@ -77,7 +78,10 @@ public partial class DynamicSplitCamera : Node
         (PointerA, PointerTextA) = MakePointer(layer, "PointerToP2", ColB);
         (PointerB, PointerTextB) = MakePointer(layer, "PointerToP1", ColA);
         RingA = MakeRing(A, ColB); RingB = MakeRing(B, ColA);
-        Status = new Label { Name = "CoopStatus", Position = new Vector2(16, 96) };
+        // Playtest R4: the status lines wrap inside the screen (they ran off the right edge at 1280 px).
+        Status = new Label { Name = "CoopStatus", AutowrapMode = TextServer.AutowrapMode.WordSmart, MouseFilter = Control.MouseFilterEnum.Ignore };
+        Status.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopWide);
+        Status.OffsetLeft = 16; Status.OffsetRight = -16; Status.OffsetTop = 96;
         Status.AddThemeFontSizeOverride("font_size", 16);
         Status.AddThemeColorOverride("font_outline_color", Colors.Black);
         Status.AddThemeConstantOverride("outline_size", 5);
@@ -217,7 +221,8 @@ public partial class DynamicSplitCamera : Node
         Status.Visible = ShowStatus;
         if (ShowStatus)
             Status.Text = $"CO-OP PROTOTYPE   {(f.Split ? "SPLIT (" + f.Reason + ")" : "SHARED")}   apart {f.FlatDistance:0.0} m   height gap {f.HeightGap:0.0} m   render scale {scale:0.00}\n"
-                        + $"P1: WASD move, Space jump, mouse or right stick turn, pad 1     P2: IJKL move, Enter jump, U/O turn, pad 2     hold V (P1) / N (P2) / touchpad or Xbox Share: HUD     F7 force split     pad 2 Start: join, hold to leave (F11)";
+                        + "P1: WASD move, Space jump, mouse or right stick turn, pad 1     P2: IJKL move, Enter jump, U/O turn, pad 2\n"
+                        + "Hold V (P1) / N (P2) / touchpad or Xbox Share: HUD     F7 force split     pad 2 Start: join, hold to leave (F11)";
     }
 
     // ---- v9 co-op polish: Keeper arenas and walls
@@ -266,6 +271,7 @@ public partial class DynamicSplitCamera : Node
 
     public override void _ExitTree()
     {
+        CoopSeatMark.Take(A, false); CoopSeatMark.Take(B, false);   // solo again: no seat colour
         var vp = GetViewport();
         if (vp != null) vp.Scaling3DScale = _baseScale;
     }
