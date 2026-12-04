@@ -20,6 +20,10 @@ public sealed class ElementCell
     /// <summary>Heat and voltage (OPTION, 12/04): how hot the fire here burns (0.75 ordinary; colour by <see cref="Stimuli.FireTint"/>),
     /// and the level of the last shock through it (arc colour by <see cref="Stimuli.VoltTint"/>).</summary>
     public float Temp, Volt;
+    /// <summary>Seconds left of the hum before a lightning strike (storm warning: the cell sparks, nothing is shocked yet).</summary>
+    public float Hum;
+    /// <summary>Grid time its dew was last dried off (dew comes back after ElementTuning.DewBack seconds).</summary>
+    public double DewOff = -1e9;
     /// <summary>Grid time this cell went to sleep (only its regrow or thaw timer was left, or rain keeps it wet); -1 awake.</summary>
     internal double SleptAt = -1;
     public Vector2 Push; public float PushT;   // a Force that fans this cell's fire one way
@@ -36,10 +40,10 @@ public sealed class ElementCell
     /// <summary>How far Aqua has washed this sludge (1 = clean). Cleaned: it was sludge and runs clear now.</summary>
     public float Clean;
     public bool Cleaned;
-    internal bool Idle => !Burning && Heat <= 0f && Wet <= 0f && Charge <= 0f && Steam <= 0f && IceLeft <= 0f && Regrow <= 0f && PushT <= 0f;
+    internal bool Idle => !Burning && Heat <= 0f && Wet <= 0f && Charge <= 0f && Steam <= 0f && IceLeft <= 0f && Regrow <= 0f && PushT <= 0f && Hum <= 0f;
 }
 
-public enum ElementEventKind { Ignite, BurnOut, Douse, Steam, Freeze, Thaw, Shatter, Electrify, Condense, Regrow, Fan, StructureIgnite, StructureBreak, Detonate, GlyphGlow, Brittle, Overcharge, Cleanse, Fizzle, Ember, Crush }
+public enum ElementEventKind { Ignite, BurnOut, Douse, Steam, Freeze, Thaw, Shatter, Electrify, Condense, Regrow, Fan, StructureIgnite, StructureBreak, Detonate, GlyphGlow, Brittle, Overcharge, Cleanse, Fizzle, Ember, Crush, Hum }
 
 /// <summary>Fizzle = a power stimulus landed and the built rules do nothing with it (fire on mud or metal, water on bare earth):
 /// <see cref="ElementEvent.With"/> says which, so the notebook can write the lesson down.</summary>
@@ -90,7 +94,7 @@ public sealed class ElementGrid
     static int LevelOf(float y) => Mathf.FloorToInt(y / LevelHeight);
     static int Cx(float x) => Mathf.FloorToInt(x / ElementTuning.Cell);
 
-    public void Clear() { TimeStopped = false; _held.Clear(); _sleepQ.Clear(); _rainSleep.Clear(); _now = 0; _wasRaining = false; _cells.Clear(); _byChunk.Clear(); DirtyChunks.Clear(); _active.Clear(); _regions.Clear(); _acc = 0f; MarkAll(); BurningCount = 0; CatchScale = DryScale = IceScale = 1f; Wind = Vector2.Zero; ColdAt = null; ColdEverywhere = false; _emberRng = new(9173); }
+    public void Clear() { TimeStopped = false; _held.Clear(); _sleepQ.Clear(); _rainSleep.Clear(); _now = 0; _wasRaining = false; _cells.Clear(); _byChunk.Clear(); DirtyChunks.Clear(); _active.Clear(); _regions.Clear(); _acc = 0f; MarkAll(); BurningCount = 0; CatchScale = DryScale = IceScale = 1f; Wind = Vector2.Zero; ColdAt = null; ColdEverywhere = false; Dew = 0f; _emberRng = new(9173); }
 
     /// <summary>A painted area too big to store cell by cell (open-world fields and lakes): its cells are made the first
     /// time anything touches them. Later regions win over earlier ones where they overlap.</summary>
@@ -103,6 +107,10 @@ public sealed class ElementGrid
     public float DryScale = 1f;
     /// <summary>How long outdoor ice lasts.</summary>
     public float IceScale = 1f;
+    /// <summary>Dew on outdoor grass and brush, 0..1 (the weather thread sets it: dawn and night under clear or misty skies,
+    /// any fog). A quick Pyre only dries dewy fuel (a charged one lights it), and fire spreads slower into it.</summary>
+    public float Dew;
+    public bool Dewy(ElementCell c) => Dew > 0f && c.Outdoors && !c.Burning && c.Wet <= 0f && c.Now != Surface.Planks && Stimuli.Flammable(c.Now) && _now - c.DewOff > ElementTuning.DewBack;
     /// <summary>Wind over outdoor fire: direction (x, z) times strength 0..1. Fire runs downwind.</summary>
     public Vector2 Wind;
     /// <summary>Cold country (snowy foothills): ice lasts longer and fuel is slow to catch. Null = nowhere.</summary>
@@ -233,7 +241,7 @@ public sealed class ElementGrid
             }
     }
 
-    void Wake(ElementCell c)
+    internal void Wake(ElementCell c)
     {
         if (c.SleptAt >= 0) Rouse(c);
         _active.Add(c);
@@ -415,6 +423,8 @@ public sealed class ElementGrid
                     if (c.Steam > 0f) c.Steam += 2f;
                     if (Stimuli.Flammable(c.Now) && !c.Burning)
                     {
+                        // dew on the grass: a quick cast only dries it off (a little steam); a charged one goes through
+                        if (strength < ElementTuning.DewBurn && Dewy(c)) { c.DewOff = _now; c.Steam = Mathf.Max(c.Steam, 1f); Wake(c); changed++; continue; }
                         // wet fuel has to dry first; heat this strong (a charged Pyre, lightning) boils it dry and goes on to light it
                         if (c.Wet > 0f) { c.Wet = strength >= ElementTuning.FlashDry ? 0f : Mathf.Max(0f, c.Wet - 12f * strength); c.Steam = Mathf.Max(c.Steam, 2f); Wake(c); changed++; if (strength < ElementTuning.FlashDry) continue; }
                         c.Heat += strength * 2f * Stimuli.Catch(c.Now);
@@ -594,6 +604,7 @@ public sealed class ElementGrid
 
             if (c.Wet > 0f && !RainOn(c)) c.Wet = Mathf.Max(0f, c.Wet - h * (c.Outdoors ? DryScale : 1f));
             if (c.Charge > 0f) c.Charge = Mathf.Max(0f, c.Charge - h);
+            if (c.Hum > 0f) c.Hum = Mathf.Max(0f, c.Hum - h);
             if (c.Steam > 0f) c.Steam = Mathf.Max(0f, c.Steam - h * (RainOn(c) ? 2f : 1f));
             if (c.PushT > 0f) c.PushT = Mathf.Max(0f, c.PushT - h);
             if (c.FreshIce > 0f) c.FreshIce = Mathf.Max(0f, c.FreshIce - h);
@@ -650,7 +661,7 @@ public sealed class ElementGrid
                     float along = new Vector2(dx, dz).Normalized().Dot(Wind / ws);
                     share *= Mathf.Max(0.15f, 1f + ws * (along > 0.3f ? 1.5f : along < -0.3f ? -0.8f : 0f));
                 }
-                share *= CatchScale * (Cold(n) ? 0.6f : 1f);
+                share *= CatchScale * (Cold(n) ? 0.6f : 1f) * (Dewy(n) ? 1f - ElementTuning.DewSlow * Dew : 1f);
             }
             if (n.Wet > 0f) { n.Wet = Mathf.Max(0f, n.Wet - ElementTuning.DryPerSecNearFire * share * hot * hot * h); Wake(n); continue; }
             if (RainOn(n)) continue;

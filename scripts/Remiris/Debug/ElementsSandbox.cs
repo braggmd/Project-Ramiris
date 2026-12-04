@@ -77,6 +77,14 @@ public partial class ElementsSandbox : Node3D
             cam.GlobalPosition = new Vector3(30f, 6.5f, 21f);
             cam.LookAt(new Vector3(30f, 0.6f, 34f), Vector3.Up);
         }
+        else if (args.Contains("--elements-more"))
+        {   // the additions clip's camera (smoke, steam, red-hot iron, storm warning) on the north-east corner
+            var cam = new Camera3D { Name = "MoreCam", Current = true, Fov = 62f };
+            AddChild(cam);
+            cam.GlobalPosition = new Vector3(32.5f, 8f, -19f);
+            cam.LookAt(new Vector3(32.5f, 0.8f, -33f), Vector3.Up);
+        }
+        if (args.Contains("--elements-more")) DemoMore();
         if (args.Contains("--elements-demo")) Demo();
         if (args.Contains("--elements-heat")) DemoHeat();
         if (args.Contains("--elements-demo2")) Demo2();
@@ -88,7 +96,7 @@ public partial class ElementsSandbox : Node3D
         _help.AddThemeColorOverride("font_outline_color", Colors.Black);
         _help.AddThemeConstantOverride("outline_size", 6);
         layer.AddChild(_help);
-        if ((args.Contains("--elements-demo2") || args.Contains("--elements-heat")) && args.Contains("--elements-nohelp")) _help.Visible = false;
+        if ((args.Contains("--elements-demo2") || args.Contains("--elements-heat") || args.Contains("--elements-more")) && args.Contains("--elements-nohelp")) _help.Visible = false;
         AddChild(layer);
     }
 
@@ -299,6 +307,48 @@ public partial class ElementsSandbox : Node3D
             Tag($"Volt {lv:0.0}", new Vector3(x, 1.6f, 31f));
             for (float t = 1f; t < 14f; t += 1.1f) At(t, () => ElementWorld.ApplyStimulusAt(new Vector3(x, 0.05f, 31f), Stimulus.Shock, lv, 0.6f, src));
         }
+        _demo.Sort((a, b) => a.at.CompareTo(b.at));
+    }
+
+    // smoke in a closed hut, steam off a pond, red-hot iron quenched, a warned strike on a lightning rod (OPTION 12/04)
+    void DemoMore()
+    {
+        Node src = this;
+        void At(float t, System.Action a) => _demo.Add((t, a));
+        void Tag(string text, Vector3 at) => AddChild(new Label3D { Text = text, FontSize = 64, PixelSize = 0.006f, Position = at, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, OutlineSize = 12 });
+        var wood = new Color(0.45f, 0.3f, 0.18f); var iron = new Color(0.3f, 0.3f, 0.33f);
+        // 1 smoke: a closed timber hut with a dummy inside (camera looks north, x runs left to right)
+        AddChild(new ElementSurface { Name = "HutFloor", Kind = Surface.Planks, Size = new Vector2(4f, 4f), Position = new Vector3(23f, 0f, -33f), Outdoors = false });
+        Part("MoreHutBack", StructMat.Stone, new Vector3(4.4f, 2.6f, 0.3f), new Vector3(23f, 1.3f, -35.2f), new Color(0.5f, 0.48f, 0.45f));
+        Part("MoreHutL", StructMat.Stone, new Vector3(0.3f, 2.6f, 4.4f), new Vector3(20.8f, 1.3f, -33f), new Color(0.5f, 0.48f, 0.45f));
+        Part("MoreHutR", StructMat.Stone, new Vector3(0.3f, 2.6f, 4.4f), new Vector3(25.2f, 1.3f, -33f), new Color(0.5f, 0.48f, 0.45f));
+        Dummy("SmokeDummy", new Vector3(24f, 0f, -32f));
+        Tag("smoke indoors", new Vector3(23f, 3.6f, -33f));
+        At(0.6f, () => ElementWorld.ApplyStimulusAt(new Vector3(22.5f, 0.05f, -33.5f), Stimulus.Heat, 1.5f, 1.5f, src));
+        // 2 steam: a pond with a wader, a charged Pyre on the water
+        Surf(Surface.Water, new Vector3(29f, 0f, -33f), new Vector2(4f, 4f));
+        Dummy("SteamDummy", new Vector3(29.5f, 0f, -32.5f));
+        Tag("steam burst", new Vector3(29f, 3f, -33f));
+        At(1.6f, () => ElementWorld.ApplyStimulusAt(new Vector3(28.6f, 0.05f, -33.2f), Stimulus.Heat, 1.5f, 1.5f, src));
+        At(6.5f, () => ElementWorld.ApplyStimulusAt(new Vector3(29.4f, 0.05f, -33.4f), Stimulus.Heat, 1.5f, 1.5f, src));
+        // 3 red-hot iron: brush under an iron gate, a crate against it; heat red, then white, quench, shatter
+        Surf(Surface.Brush, new Vector3(35.5f, 0f, -33f), new Vector2(4f, 2f));
+        var gate = Part("MoreIronGate", StructMat.Metal, new Vector3(3f, 2.4f, 0.2f), new Vector3(35.5f, 1.2f, -33.4f), iron);
+        Part("MoreCrate", StructMat.Timber, new Vector3(0.9f, 0.9f, 0.9f), new Vector3(36.3f, 0.45f, -32.8f), wood);
+        Tag("red-hot iron", new Vector3(35.5f, 3.4f, -33.4f));
+        At(1.0f, () => gate.Receive(Stimulus.Heat, 1.5f, src));
+        At(2.8f, () => gate.Receive(Stimulus.Heat, 1.5f, src));
+        At(7.5f, () => gate.Receive(Stimulus.Wet, 1f, src));
+        At(9.0f, () => gate.Receive(Stimulus.Force, 1f, src));
+        // 4 storm warning: an iron rod by a wet pond with dummies; the bolt aimed beside it hums, then lands on the rod
+        Surf(Surface.Water, new Vector3(42f, 0f, -33f), new Vector2(4f, 4f));
+        Part("MoreRod", StructMat.Metal, new Vector3(0.25f, 6f, 0.25f), new Vector3(43.2f, 3f, -34.2f), iron);
+        Dummy("StormDummyA", new Vector3(41.2f, 0f, -33.4f));
+        Dummy("StormDummyB", new Vector3(42.4f, 0f, -32f));
+        Tag("storm warning", new Vector3(42f, 6.8f, -33f));
+        At(3.5f, () => ElementWorld.WarnedStrike(new Vector3(40.5f, 0.05f, -32f), 1f, 1.8f));
+        At(9.5f, () => ElementWorld.WarnedStrike(new Vector3(41f, 0.05f, -33f), 1f, 1.8f));
+        At(0.05f, () => { foreach (var cl in GetTree().Root.FindChildren("*", "CanvasLayer", true, false).OfType<CanvasLayer>()) cl.Visible = false; });   // a clean clip
         _demo.Sort((a, b) => a.at.CompareTo(b.at));
     }
 

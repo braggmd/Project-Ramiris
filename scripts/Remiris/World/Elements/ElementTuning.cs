@@ -65,4 +65,32 @@ public static class ElementTuning
     public static float HotFire => G("hot_fire", 1f);               // PROTOTYPE from this temperature a fire melts snow and ice beside it and dries wet fuel fast
     public static float FlashDry => G("flash_dry", 2f);             // PROTOTYPE heat this strong boils wet fuel dry and lights it in one go (a lightning strike); a charged Pyre only dries it
     public static float WetFireScale => G("wet_fire_scale", 0.5f);  // PROTOTYPE fire damage on a wet or steaming target
+
+    // ---- smoke and steam (OPTION, 12/04)
+    public static float SmokePerCell => G("smoke_per_cell", 0.06f);   // PROTOTYPE smoke density each burning cell adds per second
+    public static float SmokeMax => G("smoke_max", 2f);               // PROTOTYPE densest a cloud gets
+    public static float SmokeDecayOutdoor => G("smoke_decay_out", 0.25f);  // PROTOTYPE per second, more in wind and rain
+    public static float SmokeDecayIndoor => G("smoke_decay_in", 0.02f);    // PROTOTYPE per second: a room's smoke lingers
+    public static float SmokeRoomRadius => G("smoke_room_r", 6f);     // PROTOTYPE how far indoor smoke spreads
+    public static float SmokeBlock => G("smoke_block", 0.6f);         // PROTOTYPE how much a metre of density-1 smoke blocks sight
+    public static int SmokeCap => (int)G("smoke_cap", 24f);           // PROTOTYPE clouds at once
+    public static float ChokeDensity => G("choke_density", 0.6f);     // PROTOTYPE indoor smoke this thick at head height chokes
+    public static float ChokeDps => G("choke_dps", 4f);               // PROTOTYPE damage per second while choking
+    public static float SteamBurst => G("steam_burst", 1.2f);         // PROTOTYPE heat this strong on open water bursts into scalding steam
+    public static float ScaldDamage => G("scald_damage", 8f);         // PROTOTYPE per unit of strength, to everyone in the burst
+
+    // ---- hot metal (OPTION, 12/04)
+    public static float MetalRedHot => G("metal_red_hot", 0.5f);      // PROTOTYPE iron this hot glows red, burns on touch, lights fuel on it
+    public static float QuenchCrack => G("quench_crack", 0.45f);      // PROTOTYPE share of its HP red-hot iron loses when quenched (per unit of heat)
+    public static float HotPlate => G("hot_plate", 0.6f);             // PROTOTYPE an iron floor cell this hot burns whoever stands on it
+
+    // ---- storm warning (OPTION, 12/04)
+    public static float HumReach => G("hum_reach", 4f);               // PROTOTYPE how far round a coming strike iron and water hum
+
+    // ---- drought and dew (OPTION, 12/04)
+    public static float DroughtPerDay => G("drought_per_day", 0.12f);   // PROTOTYPE each further day of a dry spell, fuel catches this much faster
+    public static float DampCatch => G("damp_catch", 0.85f);          // PROTOTYPE fuel catches at this in a wet spell
+    public static float DewBurn => G("dew_burn", 1.2f);               // PROTOTYPE heat under this only dries the dew off (a quick Pyre); a charged one lights
+    public static float DewSlow => G("dew_slow", 0.5f);               // PROTOTYPE full dew slows fire spread into dewy fuel by this share
+    public static float DewBack => G("dew_back", 300f);               // PROTOTYPE seconds before dried-off dew settles again
 }

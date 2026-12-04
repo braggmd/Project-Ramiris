@@ -57,10 +57,64 @@ public static class ElementWorld
         ElementSense.Raise(ElementSense.AlertKind.Strike, at, power);
         ApplyStimulusAt(at, Stimulus.Shock, 1.5f, 2f);
         ApplyStimulusAt(at, Stimulus.Heat, 1.2f, 1f);
+        foreach (var c in Grid.In(at, 3f)) if (c.Charge > 0f) c.Volt = Mathf.Max(c.Volt, 2.2f);   // a sky bolt's arcs are white-pink
         // anyone it lands on, or right beside, takes it too (the player included)
         foreach (var h in StatusHost.All.ToArray())
             if (GodotObject.IsInstanceValid(h) && h.Body != null && h.Body.IsInsideTree() && (h.Body.GlobalPosition + Vector3.Up * 0.9f).DistanceTo(at) <= 2.5f)
-                ShockBody(h, 1.5f, null);
+                ShockBody(h, 1.5f, null);   // a wet one passes it on through the wet crowd (ShockChain)
+    }
+
+    // ------------------------------------------------------------------ storm warning (OPTION, 12/04)
+    /// <summary>Where a bolt aimed near <paramref name="near"/> really lands: the top of the tallest standing iron within
+    /// <paramref name="radius"/> (a lightning rod: lure a pack round the forge's chimney), else the point itself.
+    /// The weather thread calls it before a strike.</summary>
+    public static Vector3 StrikeTarget(Vector3 near, float radius = 12f)
+    {
+        Breakable best = null; float top = near.Y + 1.5f;
+        foreach (var b in Breakable.All)
+        {
+            if (b.Broken || b.Mat != StructMat.Metal || !GodotObject.IsInstanceValid(b) || !b.IsInsideTree()) continue;
+            var bb = b.Bounds();
+            if (new Vector2(bb.GetCenter().X - near.X, bb.GetCenter().Z - near.Z).Length() > radius || bb.End.Y <= top) continue;
+            top = bb.End.Y; best = b;
+        }
+        return best == null ? near : new Vector3(best.Center.X, top, best.Center.Z);
+    }
+
+    /// <summary>The hum before a strike: for <paramref name="lead"/> seconds the iron, water and metal ground round the
+    /// spot spark and buzz (nothing is shocked yet), and the AI director hears a StrikeWarning, so the player can get
+    /// clear, or lure a pack onto it. Returns the spot (call StrikeTarget first).</summary>
+    public static Vector3 StormWarn(Vector3 at, float lead = 1.5f)
+    {
+        Wire();
+        Warnings++;
+        foreach (var c in Grid.In(at, ElementTuning.HumReach))
+            if (c.Now is Surface.Water or Surface.Metal || c.IsWet) { c.Hum = lead; Grid.Wake(c); }
+        foreach (var b in Breakable.All)
+            if (!b.Broken && b.Mat is StructMat.Metal or StructMat.Crystal && GodotObject.IsInstanceValid(b) && b.IsInsideTree() && b.DistanceTo(at) <= ElementTuning.HumReach)
+                b.Hum(lead);
+        ElementSense.Raise(ElementSense.AlertKind.StrikeWarning, at, lead);
+        Emit(new ElementEvent(ElementEventKind.Hum, at, 1));
+        return at;
+    }
+    public static int Warnings { get; private set; }
+
+    /// <summary>Raised when a warned strike is coming: (spot, seconds until it lands). The weather thread hooks its fire
+    /// pulses and sounds to the spot.</summary>
+    public static event Action<Vector3, float> StrikeWarned;
+
+    /// <summary>The one call for a weather strike (OPTION, 12/04): retargets to the tallest iron near
+    /// <paramref name="aimed"/>, hums the iron and water round it for <paramref name="lead"/> seconds, then lands the bolt
+    /// there through WeatherHooks.RequestSkyStrike. Returns the spot it will land on.</summary>
+    public static Vector3 WarnedStrike(Vector3 aimed, float charge = 1f, float lead = 1.5f, float radius = 12f)
+    {
+        var spot = StrikeTarget(aimed, radius);
+        StormWarn(spot, lead);
+        StrikeWarned?.Invoke(spot, lead);
+        if (Engine.GetMainLoop() is SceneTree tree && lead > 0f)
+            tree.CreateTimer(lead, false).Timeout += () => Remiris.Field.WeatherHooks.RequestSkyStrike(spot, charge);
+        else Remiris.Field.WeatherHooks.RequestSkyStrike(spot, charge);
+        return spot;
     }
 
     public static void Emit(ElementEvent e)
@@ -99,6 +153,7 @@ public static class ElementWorld
     {
         ElementLedger.Leave();
         ElementSense.Reset();
+        ElementSmoke.Reset();
         HeldPieces.Clear();
         Wire();
         HookSky();
@@ -133,6 +188,7 @@ public static class ElementWorld
         if (radius < 0f) radius = 0.8f + 1.0f * Mathf.Clamp(strength, 0f, 2f);
         if (s == Stimulus.Blast) return Blast(pos, radius, strength, source);
         int n = Grid.Apply(pos, s, strength, radius, dir, source);
+        if (s == Stimulus.Heat) ElementSmoke.HeatOnWater(pos, strength, radius, source);   // a strong blast on water bursts into scalding steam
         foreach (var b in Breakable.All.ToArray())
         {
             if (b.Broken || !b.IsInsideTree()) continue;
@@ -375,6 +431,7 @@ public static class ElementWorld
         _hostT += dt;
         if (_hostT >= ElementTuning.HostTick) { _hostT = 0f; Bodies(); }
         ElementSense.Tick(dt);
+        ElementSmoke.Tick(dt, Grid);
         long t3 = System.Diagnostics.Stopwatch.GetTimestamp();
         double ms = 1000.0 / System.Diagnostics.Stopwatch.Frequency;
         LastGridMs = (t1 - t0) * ms; LastPiecesMs = (t2 - t1) * ms; LastBodiesMs = (t3 - t2) * ms;
@@ -400,6 +457,8 @@ public static class ElementWorld
         var now = Weather.Now; float k = Weather.Intensity;
         (Grid.CatchScale, Grid.DryScale, Grid.IceScale) = ClimateFor(CityClock.Part, now, k);
         if (Remiris.World.Climate.SpellAt(CityClock.Day) == Spell.Dry) Grid.CatchScale *= Constants.SpellDryCatch;   // v9 weather: a dry spell's tinder
+        var (dc, dd) = ElementClimate.DroughtFor(CityClock.Day);   // drought builds day by day; a wet spell leaves it damp (OPTION 12/04)
+        Grid.CatchScale *= dc; Grid.DryScale *= dd;
         Grid.Wind = WindAt(CityClock.Day, CityClock.Hour, now) * (now == WeatherKind.Clear ? 1f : Mathf.Lerp(0.5f, 1f, k));
         Grid.ColdEverywhere = Remiris.World.Climate.IsIcy(now) && k > 0.2f;   // v9 weather: snow makes every outdoor cell cold country
     }
@@ -449,7 +508,8 @@ public static class ElementWorld
             // bodies whose origin is their middle (props, statues, CSG hosts) are looked up a metre lower too
             var c = Grid.At(h.Body.GlobalPosition) ?? Grid.At(h.Body.GlobalPosition + Vector3.Down);
             if (c == null) continue;
-            if (c.Burning && !h.IsAlly && !h.Body.IsInGroup("fire_walker")) h.Apply(StatusIds.HeatWrite, 1);   // v9 combat: a fire-born boss walks its own fire
+            if (c.Burning && !h.IsAlly && !h.Body.IsInGroup("fire_walker")) h.Apply(StatusIds.HeatWrite, 1);
+            else if (c.Now == Surface.Metal && c.Heat >= ElementTuning.HotPlate && !h.Body.IsInGroup("fire_walker")) h.Apply(StatusIds.HeatWrite, 1);   // a red-hot iron floor burns feet   // v9 combat: a fire-born boss walks its own fire
             if (c.Charge > 0f && (c.Now is Surface.Water or Surface.Metal || c.Wet > 0f) && !h.IsAlly) ShockBody(h, 1f, null);
             // water that freezes round someone wading in it locks them in place (Thralls, statues, a Keeper)
             if (c.Now == Surface.Ice && c.FreshIce > 0f && c.Base == Surface.Water && !h.IsAlly && !h.Has(StatusIds.Frozen))

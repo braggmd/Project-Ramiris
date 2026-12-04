@@ -41,7 +41,7 @@ public partial class ElementView : Node3D
         return pick;
     }
     public static ElementView Instance { get; private set; }
-    MultiMeshInstance3D _tufts, _ash, _ice, _mud, _flames, _steam, _sparks, _wet;
+    MultiMeshInstance3D _tufts, _ash, _ice, _mud, _flames, _steam, _sparks, _wet, _smoke;
     StaticBody3D _iceBody;
     readonly Dictionary<ElementCell, CollisionShape3D> _iceShapes = new();
     readonly List<RigidBody3D> _debris = new();
@@ -90,6 +90,7 @@ public partial class ElementView : Node3D
         _wet = Layer("Wet", new BoxMesh { Size = new Vector3(1f, 0.02f, 1f) }, new Color(1, 1, 1, 0.5f), true);
         _flames = Layer("Flames", new QuadMesh { Size = new Vector2(1.1f, 1.6f), CenterOffset = new Vector3(0, 0.7f, 0) }, new Color(1, 0.55f, 0.15f, 0.95f), true, true, 0.6f, true);   // fire refinement: low glow so the flame colours (and the red of dying embers) read, not white
         _steam = Layer("Steam", new QuadMesh { Size = new Vector2(1.4f, 1.4f) }, new Color(1, 1, 1, 0.45f), true, true, 0f, true);
+        _smoke = Layer("Smoke", new SphereMesh { Radius = 1f, Height = 2f, RadialSegments = 12, Rings = 6 }, new Color(1, 1, 1, 0.5f), true, false, 0f, true);   // smoke and steam clouds
         _sparks = Layer("Sparks", new BoxMesh { Size = new Vector3(0.08f, 0.08f, 0.5f) }, new Color(0.6f, 0.95f, 1f), true, false, 3f);
         _iceBody = new StaticBody3D { Name = "IceSheets" };
         AddChild(_iceBody);
@@ -317,6 +318,11 @@ public partial class ElementView : Node3D
                 steam.Add((At(p + Vector3.Up * rise, 1f, 0f, 0.8f + rise * 0.5f), new Color(1, 1, 1, a)));
                 if (FarFromAll(steamAt, p, 2.5f)) steamAt.Add(p);
             }
+            if (c.Hum > 0f && c.Charge <= 0f && ((int)(_t * 14f) + seed) % 4 == 0)   // the hum before a strike: a few violet sparks
+            {
+                float rot = ((seed + (int)(_t * 30f)) % 628) / 100f;
+                sparks.Add((At(p + new Vector3(((seed >> 5) & 7) / 10f - 0.35f, 0.15f, ((seed >> 9) & 7) / 10f - 0.35f), 1f, rot, 0.6f), new Color(0.75f, 0.55f, 1f)));
+            }
             if (c.Charge > 0f && ((int)(_t * 20f) + seed) % 3 != 0)
             {
                 float rot = ((seed + (int)(_t * 30f)) % 628) / 100f;
@@ -331,6 +337,15 @@ public partial class ElementView : Node3D
                 wet.Add((At(p + Vector3.Up * 0.025f), new Color(0.05f, 0.1f, 0.18f, 0.45f)));
         }
         Fill(_flames, flames); Fill(_steam, steam); Fill(_sparks, sparks); Fill(_wet, wet);
+        // smoke and steam clouds (OPTION, 12/04): dark and thickening indoors, grey and thinning outdoors, steam white
+        var smoke = new List<(Transform3D, Color)>();
+        foreach (var sc in ElementSmoke.Clouds)
+        {
+            float a = Mathf.Clamp(sc.Density * (sc.Steam ? 0.3f : 0.35f), 0.04f, sc.Indoor ? 0.75f : 0.55f);
+            var col = sc.Steam ? new Color(0.95f, 0.97f, 1f, a) : sc.Indoor ? new Color(0.16f, 0.15f, 0.15f, a) : new Color(0.32f, 0.31f, 0.3f, a);
+            smoke.Add((At(sc.At, 0.7f, 0f, sc.Radius), col));
+        }
+        Fill(_smoke, smoke);
         Effects(fires, steamAt, liveWater, liveMetal);
     }
 

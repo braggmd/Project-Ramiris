@@ -37,7 +37,49 @@ public partial class Breakable : Node
     public float Charged { get; private set; }
     public float Overcharge { get; private set; }
     public float Glow { get; private set; }
-    public bool Hot => Mat == StructMat.Metal && Heat > 0.5f;
+    public bool Hot => Mat == StructMat.Metal && Heat > ElementTuning.MetalRedHot;
+    /// <summary>White-hot iron (heat 1+): it glows near white and lights fuel faster.</summary>
+    public bool WhiteHot => Mat == StructMat.Metal && Heat >= 1f;
+    public static int Quenches { get; private set; }
+    /// <summary>Seconds left of the hum before a strike (storm warning): it sparks violet, nothing is shocked yet.</summary>
+    public float Humming { get; private set; }
+    public void Hum(float seconds) { Humming = Mathf.Max(Humming, seconds); Refresh(); }
+    float _touchT;
+
+    /// <summary>Red-hot iron meeting water or frost: it cracks (a big share of its HP), goes brittle and bursts into steam.</summary>
+    void Quench(Node source)
+    {
+        Quenches++;
+        float crack = MaxHp * ElementTuning.QuenchCrack * Mathf.Clamp(Heat, 0.5f, 1.5f);
+        Heat = 0f; Brittle = ElementTuning.BrittleSeconds;
+        ElementSmoke.SteamPuff(Center, 1f);
+        ElementWorld.Emit(new ElementEvent(ElementEventKind.Steam, Center, 1, source, this));
+        ElementWorld.Emit(new ElementEvent(ElementEventKind.Brittle, Center, 1, source, this));
+        Damage(crack, source);
+    }
+
+    /// <summary>Hot iron (OPTION, 12/04) lights dry fuel under and against it and burns whoever touches it.</summary>
+    void HotTick(float dt, ElementGrid grid, Aabb b)
+    {
+        float rate = WhiteHot ? 1.2f : 0.6f;
+        var foot = new Vector3(b.GetCenter().X, b.Position.Y, b.GetCenter().Z);
+        if (grid != null)
+            foreach (var c in grid.In(foot, Mathf.Max(b.Size.X, b.Size.Z) * 0.5f + 0.3f))
+                if (Stimuli.Flammable(c.Now) && !c.Burning && !c.IsWet) { c.Heat += rate * dt; if (c.Heat >= 1f) grid.Ignite(c, _lastSource); }
+        var touch = b.Grow(0.25f);
+        foreach (var o in All)
+            if (o != this && !o.Broken && !o.Burning && Flammable(o.Mat) && o.Wet <= 0f && touch.Intersects(o.Bounds()))
+            { o.Heat += rate * CatchOf(o.Mat) * dt; if (o.Heat >= 1f) o.Ignite(_lastSource); }
+        if ((_touchT += dt) < 0.5f) return;
+        _touchT = 0f;
+        var reach = b.Grow(0.45f);
+        foreach (var h in StatusHost.All.ToArray())
+        {
+            if (!IsInstanceValid(h) || h.Body == null || !h.Body.IsInsideTree() || h.Body.IsInGroup("fire_walker")) continue;
+            var p = h.Body.GlobalPosition + Vector3.Up * 0.5f;
+            if (reach.HasPoint(p)) h.Apply(StatusIds.HeatWrite, 1);
+        }
+    }
     /// <summary>How hot its fire burns (OPTION, 12/04): set by the heat that lit it, then settles to the material's (0.75 = orange).</summary>
     public float Temp { get; private set; }
     float _heatIn;
@@ -170,11 +212,18 @@ public partial class Breakable : Node
                         Heat = Mathf.Min(1.5f, Heat + strength * 0.6f); Brittle = 0f;
                         ElementWorld.Emit(new ElementEvent(ElementEventKind.Fizzle, Center, 1, source, this, Stimulus.Heat));
                         break;
+                    // red-hot iron quenched by frost or water cracks (and bursts into steam); cold iron just goes brittle
+                    case Stimulus.Cold or Stimulus.Wet when Heat >= ElementTuning.MetalRedHot:
+                        Quench(source);
+                        break;
                     case Stimulus.Cold:
                         Heat = 0f; Brittle = ElementTuning.BrittleSeconds;
                         ElementWorld.Emit(new ElementEvent(ElementEventKind.Brittle, Center, 1, source, this));
                         break;
-                    case Stimulus.Shock: Conduct(strength, source, new HashSet<Breakable>()); break;
+                    case Stimulus.Shock:
+                        Conduct(strength, source, new HashSet<Breakable>());
+                        if (strength >= 1.5f) Heat = Mathf.Min(1.5f, Heat + 0.35f * strength);   // a heavy bolt heats the iron it runs through
+                        break;
                     case Stimulus.Force or Stimulus.Sound when Brittle > 0f && strength >= 0.5f: Damage(Hp + 1f, source); break;
                     case Stimulus.Blast: Damage(Brittle > 0f ? Hp + 1f : 25f * strength, source); break;
                 }
@@ -288,6 +337,7 @@ public partial class Breakable : Node
         if (Wet > 0f && !(ElementWorld.Raining && Outdoors)) Wet = Mathf.Max(0f, Wet - dt);
         if (ElementWorld.Raining && Outdoors && Flammable(Mat)) Wet = Mathf.Max(Wet, 1f);
         if (Brittle > 0f) Brittle = Mathf.Max(0f, Brittle - dt);
+        if (Humming > 0f) { Humming = Mathf.Max(0f, Humming - dt); if (Humming <= 0f) Refresh(); }
         if (Charged > 0f) Charged = Mathf.Max(0f, Charged - dt);
         if (Glow > 0f) Glow = Mathf.Max(0f, Glow - dt);
         if (!Burning && Heat > 0f && Mat != StructMat.Metal) Heat = Mathf.Max(0f, Heat - ElementTuning.CoolPerSec * dt);
@@ -309,6 +359,7 @@ public partial class Breakable : Node
             var under = grid.At(foot);
             if (under != null && under.Burning) { Heat += 0.8f * CatchOf(Mat) * dt; if (Heat >= 1f) Ignite(under.By); }
         }
+        if (Hot) HotTick(dt, grid, b);
         if (Burning)
         {
             _burnT += dt;
@@ -439,14 +490,15 @@ public partial class Breakable : Node
         else if (Mat == StructMat.Crystal && Overcharge > 0.05f) c = new Color(0.4f, 0.95f, 1f, Mathf.Clamp(Overcharge, 0.15f, 0.85f));
         else if (Glow > 0f) c = new Color(0.45f, 0.95f, 1f, 0.55f * Mathf.Clamp(Glow, 0f, 1f));   // Inheritance seams glow cyan (art kit)
         else if (Charged > 0f) c = new Color(0.55f, 0.85f, 1f, 0.5f);
+        else if (Humming > 0f) c = new Color(0.7f, 0.5f, 1f, 0.45f);   // the hum before a strike
         else if (Brittle > 0f) c = new Color(0.85f, 0.95f, 1f, 0.5f);
-        else if (Hot) c = new Color(1f, 0.25f, 0.1f, 0.4f * Mathf.Clamp(Heat, 0f, 1f));
+        else if (Hot) c = new Color(1f, 0.25f, 0.1f).Lerp(new Color(1f, 0.95f, 0.82f), Mathf.Clamp((Heat - 0.5f) / 1f, 0f, 1f)) with { A = Mathf.Clamp(0.25f + 0.45f * Heat, 0f, 0.85f) };   // red-hot to white-hot
         else if (Wet > 0f) c = new Color(0.1f, 0.18f, 0.3f, 0.35f);
         else if (Heat > 0.2f && Mat == StructMat.Stone) c = new Color(0.1f, 0.08f, 0.06f, 0.3f * Heat);
         else if (Stage > 0 && Mat is StructMat.Stone or StructMat.Timber) c = new Color(0.12f, 0.1f, 0.08f, 0.15f * Stage);   // placeholder until the s1-s3 meshes
         if (Mat == StructMat.Ice && MaxHp > 0f) c = c.A > 0f ? c : new Color(0.8f, 0.95f, 1f, 0.25f * (1f - Hp / MaxHp));
         _overlay.AlbedoColor = c;
-        _overlay.EmissionEnabled = c.A > 0f && (Burning || Glow > 0f || Overcharge > 0.05f || Charged > 0f || Hot);
+        _overlay.EmissionEnabled = c.A > 0f && (Burning || Glow > 0f || Overcharge > 0.05f || Charged > 0f || Hot || Humming > 0f);
         _overlay.Emission = new Color(c.R, c.G, c.B);
         _overlay.EmissionEnergyMultiplier = Burning ? 2.5f : 1.5f;
         // the building fire is the VFX director's fx_fire_l (ElementView.Effects); the old emitter stays only without one
