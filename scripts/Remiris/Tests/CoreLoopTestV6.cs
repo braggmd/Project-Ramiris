@@ -71,6 +71,7 @@ public partial class CoreLoopTest
         if (TagOn("livingbodies")) await LivingBodiesTests();   // v9 art: townsfolk and wildlife bodies (art thread 12/04)
         if (TagOn("uiart")) await UiArtTests();   // v9 art: Workshop UI skin, icons, HUD bars (art thread 12/04)
         if (TagOn("lootart")) await LootArtTests();   // v9 art: loot icons, weapons and worn armour (art thread 12/04)
+        if (TagOn("frontart")) await FrontArtTests();   // v9 art: front-end art - floating menus, the live dusk title (art thread 12/04)
         if (TagOn("wild")) await WildTests();   // v9 combat round 6: wildlife tempers and fights, the Thunderhoof hunt, the Windstrider
         if (TagOn("arenafight")) await ArenaFightTests();   // v9 combat round 6: the big fights read their arena chemistry
         if (TagOn("elite")) await EliteTests();   // Oriid 12/03-04: Wardens as proud leaders
