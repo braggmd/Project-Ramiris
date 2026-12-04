@@ -37,18 +37,12 @@
     {
       "id": "stay",
       "who": "Narration",
-      "line": "The fire burns down. Neither of you moves to fix it."
+      "line": "The fire burns down. She banks the last coals with a stick and leaves one glowing."
     },
     {
       "id": "bye",
       "who": "Lirael Mossvein",
-      "line": "Goodnight.",
-      "next": "bye_p2"
-    },
-    {
-      "id": "bye_p2",
-      "who": "Narration",
-      "line": "Neither of you says it like it's the end of anything."
+      "line": "Sleep. It will all still be here. So will I."
     }
   ]
 }

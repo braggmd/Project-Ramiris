@@ -43,18 +43,18 @@
     {
       "id": "stay",
       "who": "Narration",
-      "line": "The fire burns down. Neither of you moves to fix it."
+      "line": "The fire burns down. She quotes you a price for the evening.",
+      "next": "stay_s2"
+    },
+    {
+      "id": "stay_s2",
+      "who": "Narration",
+      "line": "Then she laughs at herself and takes it back."
     },
     {
       "id": "bye",
       "who": "Saiya",
-      "line": "Goodnight.",
-      "next": "bye_p2"
-    },
-    {
-      "id": "bye_p2",
-      "who": "Narration",
-      "line": "Neither of you says it like it's the end of anything."
+      "line": "Goodnight. No charge."
     }
   ]
 }

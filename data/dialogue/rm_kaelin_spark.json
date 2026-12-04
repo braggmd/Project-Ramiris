@@ -37,18 +37,12 @@
     {
       "id": "stay",
       "who": "Narration",
-      "line": "The fire burns down. Neither of you moves to fix it."
+      "line": "The fire burns down. She listens to it go."
     },
     {
       "id": "bye",
-      "who": "Kaelin Windreed",
-      "line": "Goodnight.",
-      "next": "bye_p2"
-    },
-    {
-      "id": "bye_p2",
       "who": "Narration",
-      "line": "Neither of you says it like it's the end of anything."
+      "line": "She says your name quietly once, as if checking it's still there."
     }
   ]
 }

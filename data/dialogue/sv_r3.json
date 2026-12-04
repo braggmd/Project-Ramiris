@@ -1,5 +1,5 @@
 {
-  // [DRAFT - Claude] The Order Board. Five switches in order; the wrong one resets all five. The plaque gives the order in the Fifth King's hand.
+  // [DRAFT - Claude] The Order Board. Five switches in order; the wrong one resets all five. The plaque gives the order 3, 1, 4, 2, 5 in the Fifth King's hand (matches the build).
   "id": "sv_r3",
   "draft": true,
   "start": "a",
@@ -31,13 +31,19 @@
     {
       "id": "read",
       "who": "Wall plaque",
-      "line": "3 . 1 . 4 . 2 . 5",
+      "line": "THE MIDDLE FIRST, THEN THE FAR LEFT.",
       "next": "read_s2"
     },
     {
       "id": "read_s2",
       "who": "Wall plaque",
-      "line": "TEST EACH TWICE.",
+      "line": "THEN THE FOURTH AND THE SECOND, COUNTING FROM THE LEFT. THE FAR RIGHT LAST.",
+      "next": "read_s3"
+    },
+    {
+      "id": "read_s3",
+      "who": "Wall plaque",
+      "line": "CHECK EACH ONE TWICE.",
       "next": "after"
     },
     {

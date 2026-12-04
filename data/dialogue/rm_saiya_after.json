@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Rhen Windmane",
-      "line": "Saiya's humming.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Rhen Windmane",
-      "line": "I've ridden with her a long while and I've never once heard her hum.",
+      "line": "Saiya's humming. I've ridden with her a long while and she's never once hummed.",
       "next": "n1"
     },
     {
