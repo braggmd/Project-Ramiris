@@ -217,6 +217,121 @@ public static class ElementWorld
         StatusRules.Apply(h, StatusIds.Charged, 1);
         if (h.Living) h.EnsureStun(0.6f);
         HealthComponent.FindOn(h.Body)?.Damage(6f * Mathf.Max(0.5f, strength), source, DamageKind.Shock);
+        ChainFrom(h, strength, source);
+    }
+
+    // ------------------------------------------------------------------ lightning refinement (OPTION, 12/04)
+    /// <summary>Arcs made by <see cref="ShockChain"/> (all time).</summary>
+    public static int Arcs { get; private set; }
+    static bool _chaining;
+
+    static bool Conducts(StatusHost h) => h.Has(StatusIds.Wet) || h.Material == MaterialKind.Metal
+        || Grid.At(h.Body.GlobalPosition) is { IsWet: true } || Grid.At(h.Body.GlobalPosition + Vector3.Down) is { IsWet: true };
+
+    static void ChainFrom(StatusHost h, float strength, Node source)
+    {
+        if (_chaining || !Conducts(h)) return;
+        ShockChain(h, strength, source);
+    }
+
+    /// <summary>A shock on a wet (or metal-clad) body arcs on to every other wet or metal-clad body within
+    /// ElementTuning.ArcReach of it, link by link, up to ArcLinks links, losing a fifth of its strength each link. Dry
+    /// bodies stop it. Allies of the source are skipped. Returns the bodies it reached (the combat thread can call this
+    /// for a Volt hit on a wet foe).</summary>
+    public static List<StatusHost> ShockChain(StatusHost first, float strength, Node source)
+    {
+        var hit = new List<StatusHost>();
+        if (first == null || _chaining) return hit;
+        _chaining = true;
+        try
+        {
+            var seen = new HashSet<StatusHost> { first };
+            var front = new List<(StatusHost h, float s)> { (first, strength) };
+            for (int link = 0; link < ElementTuning.ArcLinks && front.Count > 0; link++)
+            {
+                var next = new List<(StatusHost, float)>();
+                foreach (var (from, s) in front)
+                {
+                    float ns = s * 0.8f;
+                    if (ns < 0.3f) continue;
+                    foreach (var o in StatusHost.All.ToArray())
+                    {
+                        if (seen.Contains(o) || !GodotObject.IsInstanceValid(o) || o.Body == null || !o.Body.IsInsideTree() || o.IsAlly) continue;
+                        if (o.Body.GlobalPosition.DistanceTo(from.Body.GlobalPosition) > ElementTuning.ArcReach || !Conducts(o)) continue;
+                        seen.Add(o);
+                        ShockBody(o, ns, source);
+                        Arcs++;
+                        Emit(new ElementEvent(ElementEventKind.Electrify, (o.Body.GlobalPosition + from.Body.GlobalPosition) * 0.5f + Vector3.Up, 1, source, o));
+                        hit.Add(o);
+                        next.Add((o, ns));
+                    }
+                }
+                front = next;
+            }
+        }
+        finally { _chaining = false; }
+        return hit;
+    }
+
+    // ------------------------------------------------------------------ structure refinement (OPTION, 12/04)
+    /// <summary>A heavy body charging into structures (the Hulk's rampage, a stampede, a boulder): every piece within
+    /// <paramref name="reach"/> of the point a metre ahead takes a heavy hit of <paramref name="force"/> (by material:
+    /// timber splinters, stone cracks first and then gives, metal shrugs it off unless brittle). Returns the pieces hit.</summary>
+    public static int Ram(Vector3 at, Vector3 dir, float force, Node source = null, float reach = 1.6f)
+    {
+        dir.Y = 0f;
+        if (dir.LengthSquared() < 0.0001f) return 0;
+        var p = at + dir.Normalized() * 0.9f + Vector3.Up * 0.9f;
+        int n = 0;
+        foreach (var b in Breakable.All.ToArray())
+        {
+            if (b.Broken || !GodotObject.IsInstanceValid(b) || !b.IsInsideTree() || b.DistanceTo(p) > reach) continue;
+            b.Strike(force, true, source);
+            n++;
+        }
+        if (n > 0) Rams++;
+        return n;
+    }
+    public static int Rams { get; private set; }
+    public static int Crushes { get; private set; }
+
+    public static float Density(StructMat m) => m switch
+    {
+        StructMat.Stone or StructMat.Ancient => 2.4f, StructMat.Metal => 3f, StructMat.Ice => 0.9f, StructMat.Timber => 0.6f,
+        StructMat.Crystal or StructMat.Glass => 1.5f, _ => 0.15f,
+    };
+
+    /// <summary>A piece that lost its support falls: it lands on the highest piece under it (which takes its weight as
+    /// damage, so a falling tower top can bring down what it lands on) and on anyone standing under it (hurt and knocked
+    /// flat for a second).</summary>
+    public static void Crush(Aabb box, StructMat mat, Node source)
+    {
+        float mass = box.Size.X * box.Size.Y * box.Size.Z * Density(mat);
+        if (mass < 0.05f) return;
+        float bottom = box.Position.Y;
+        var foot = new Rect2(box.Position.X, box.Position.Z, box.Size.X, box.Size.Z);
+        Breakable under = null; float top = float.MinValue;
+        foreach (var b in Breakable.All)
+        {
+            if (b.Broken || !GodotObject.IsInstanceValid(b) || !b.IsInsideTree()) continue;
+            var bb = b.Bounds();
+            if (!foot.Intersects(new Rect2(bb.Position.X, bb.Position.Z, bb.Size.X, bb.Size.Z))) continue;
+            float t = bb.End.Y;
+            if (t > bottom + 0.25f || t < bottom - 8f) continue;
+            if (t > top) { top = t; under = b; }
+        }
+        Crushes++;
+        if (under != null) under.Damage(ElementTuning.CrushDamage * mass, source);
+        float floor = under != null ? top : bottom - 8f;
+        foreach (var h in StatusHost.All.ToArray())
+        {
+            if (!GodotObject.IsInstanceValid(h) || h.Body == null || !h.Body.IsInsideTree()) continue;
+            var q = h.Body.GlobalPosition;
+            if (!foot.Grow(0.3f).HasPoint(new Vector2(q.X, q.Z)) || q.Y > bottom + 0.3f || q.Y < floor - 0.5f) continue;
+            HealthComponent.FindOn(h.Body)?.Damage(Mathf.Min(30f, 8f * mass), source);
+            if (h.Living) h.EnsureStun(1f);
+        }
+        Emit(new ElementEvent(ElementEventKind.Crush, new Vector3(box.GetCenter().X, floor, box.GetCenter().Z), 1, source, under));
     }
 
     // ------------------------------------------------------------------ time
@@ -316,6 +431,15 @@ public static class ElementWorld
                 if (h.Has(StatusIds.Burn)) FieldChemistry.Douse(h);
                 else if (!h.Has(StatusIds.Wet)) h.SetTimed(StatusIds.Wet, 1, ElementTuning.WetSeconds);
             }
+            // ice refinement (OPTION, 12/04): pond ice that shatters or thaws under someone drops them into the water
+            if (c.Now == Surface.Ice && c.Base == Surface.Water) _onIce.Add(h);
+            else if (_onIce.Remove(h) && c.Now == Surface.Water)
+            {
+                Plunges++;
+                if (!h.Has(StatusIds.Wet)) h.SetTimed(StatusIds.Wet, 1, ElementTuning.WetSeconds);
+                if (h.Living) h.EnsureStun(0.8f);
+                Emit(new ElementEvent(ElementEventKind.Douse, h.Body.GlobalPosition, 1, null, h));
+            }
             // fire refinement (OPTION, 12/04): standing beside a fire dries a wet body, warms off a chill and thaws a frozen one
             if (Grid.BurningCount > 0 && !c.Burning && (h.Has(StatusIds.Wet) || h.Has(StatusIds.Chilled) || h.Has(StatusIds.Frozen)) && NearFire(h.Body.GlobalPosition))
             {
@@ -327,6 +451,10 @@ public static class ElementWorld
             if (h.Has(StatusIds.Burn) && Stimuli.Flammable(c.Now) && !c.Burning && !c.IsWet) Grid.Ignite(c, h.Body);
         }
     }
+
+    static readonly HashSet<StatusHost> _onIce = new();
+    /// <summary>Bodies dropped into water when the ice under them broke or melted (all time).</summary>
+    public static int Plunges { get; private set; }
 
     static bool NearFire(Vector3 p)
     {

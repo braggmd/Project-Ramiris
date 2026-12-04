@@ -35,6 +35,9 @@ public static class ElementTuning
     public static float EmberRate => G("ember_rate", 0.05f);        // PROTOTYPE embers per second per burning cell at EmberWind (scales with wind)
     public static float EmberMin => G("ember_min", 2f);             // PROTOTYPE metres an ember flies, least
     public static float EmberMax => G("ember_max", 5f);             // PROTOTYPE ... and most (in a strong wind)
+    public static float ArcReach => G("arc_reach", 3f);             // PROTOTYPE a shock arcs to a wet or metal-clad body this close
+    public static int ArcLinks => (int)G("arc_links", 5f);            // PROTOTYPE ... this many links at most
+    public static float CrushDamage => G("crush_damage", 40f);      // PROTOTYPE damage a falling piece deals per unit of mass (m^3 x density)
     public static float UphillShare => G("uphill", 1.8f);           // PROTOTYPE fire spreads to a cell above it this much faster
     public static float DownhillShare => G("downhill", 0.6f);       // PROTOTYPE ... and to a cell below it this much slower
     public static float WarmReach => G("warm_reach", 1.6f);         // PROTOTYPE a body this close to fire dries, warms and thaws

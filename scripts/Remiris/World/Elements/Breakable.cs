@@ -269,6 +269,8 @@ public partial class Breakable : Node
         if (Broken || Mat == StructMat.Ancient || amount <= 0f) return;
         Hp -= amount;
         if (source != null) _lastSource = source;
+        // stone cracks before it gives: past half its strength it shows cracks (and Thrum's ring can finish it)
+        if (Mat == StructMat.Stone && !Cracked && Hp > 0f && Hp < MaxHp * 0.5f) { Cracked = true; Refresh(); }
         if (Hp <= 0f) Break();
     }
 
@@ -353,7 +355,35 @@ public partial class Breakable : Node
                 o.CallDeferred(MethodName.Collapse);
     }
 
-    void Collapse() { if (!Broken) { Hp = 0f; Break(); } }
+    void Collapse()
+    {
+        if (Broken) return;
+        var box = Bounds();
+        Hp = 0f; Break();
+        ElementWorld.Crush(box, Mat, _lastSource);   // it falls: onto what is under it, and anyone there
+    }
+
+    /// <summary>Structure refinement (OPTION, 12/04): pieces that rest on others (bottom within 0.2 m of another's top,
+    /// footprints overlapping) are supported by them, so a level only has to place its pieces. Existing supports stay.</summary>
+    public static int AutoSupport(IEnumerable<Breakable> pieces)
+    {
+        var list = pieces.Where(b => b != null && IsInstanceValid(b)).ToList();
+        int n = 0;
+        foreach (var a in list)
+        {
+            var ab = a.Bounds();
+            if (ab.Position.Y < 0.3f + list.Min(x => x.Bounds().Position.Y)) continue;   // on the ground
+            foreach (var b in list)
+            {
+                if (a == b || a.SupportedBy.Contains(b)) continue;
+                var bb = b.Bounds();
+                if (Mathf.Abs(ab.Position.Y - bb.End.Y) > 0.2f) continue;
+                if (!new Rect2(ab.Position.X, ab.Position.Z, ab.Size.X, ab.Size.Z).Intersects(new Rect2(bb.Position.X, bb.Position.Z, bb.Size.X, bb.Size.Z))) continue;
+                a.SupportedBy.Add(b); n++;
+            }
+        }
+        return n;
+    }
 
     /// <summary>A save put back: broken (burnt down or not), quietly. No debris, no events, no law, nothing falls.</summary>
     public void LoadBroken(bool burnt)

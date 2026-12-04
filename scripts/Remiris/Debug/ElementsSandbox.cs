@@ -44,11 +44,12 @@ public partial class ElementsSandbox : Node3D
         BuildPond();
         BuildWorks();
         BuildWalls();
+        BuildYard();
 
         var args = OS.GetCmdlineUserArgs();
         _shot = args.FirstOrDefault(a => a.StartsWith("--elements-shot="))?["--elements-shot=".Length..];
         if (args.FirstOrDefault(a => a.StartsWith("--elements-wait=")) is { } w) _wait = float.Parse(w["--elements-wait=".Length..], CultureInfo.InvariantCulture);
-        if (_shot == null || args.Contains("--elements-player"))
+        if (_shot == null && !args.Contains("--elements-demo2") || args.Contains("--elements-player"))
         {
             Player = GD.Load<PackedScene>("res://scenes/player.tscn").Instantiate<PlayerController>();
             Player.Name = "Player";
@@ -62,7 +63,15 @@ public partial class ElementsSandbox : Node3D
             cam.GlobalPosition = Vec(args, "--elements-cam=", new Vector3(2f, 24f, 22f));
             cam.LookAt(Vec(args, "--elements-look=", new Vector3(0f, 0f, -4f)), Vector3.Up);
         }
+        else if (args.Contains("--elements-demo2"))
+        {   // the clip's camera on the destruction yard (with --write-movie)
+            var cam = new Camera3D { Name = "ClipCam", Current = true, Fov = 68f };
+            AddChild(cam);
+            cam.GlobalPosition = new Vector3(-43f, 8.5f, 16f);
+            cam.LookAt(new Vector3(-23f, 1f, 23f), Vector3.Up);
+        }
         if (args.Contains("--elements-demo")) Demo();
+        if (args.Contains("--elements-demo2")) Demo2();
         if (args.Contains("--rain")) ElementWorld.Raining = true;
 
         var layer = new CanvasLayer { Name = "SandboxHelp" };
@@ -71,6 +80,7 @@ public partial class ElementsSandbox : Node3D
         _help.AddThemeColorOverride("font_outline_color", Colors.Black);
         _help.AddThemeConstantOverride("outline_size", 6);
         layer.AddChild(_help);
+        if (args.Contains("--elements-demo2") && args.Contains("--elements-nohelp")) _help.Visible = false;
         AddChild(layer);
     }
 
@@ -198,13 +208,75 @@ public partial class ElementsSandbox : Node3D
         Block("WindowSill", new Vector3(2f, 1.8f, 0.8f), new Vector3(-12f, 0.9f, -18f), stone);
     }
 
-    void Dummy(string name, Vector3 at)
+    TrainingDummy Dummy(string name, Vector3 at)
     {
         var d = GD.Load<PackedScene>("res://scenes/dummy.tscn").Instantiate<TrainingDummy>();
         d.Name = name;
         d.Position = at;
         d.RespawnDelay = 2f;
         AddChild(d);
+        return d;
+    }
+
+    // ------------------------------------------------------------------ the destruction yard (structure refinement, 12/04)
+    readonly List<TrainingDummy> _chain = new();
+    MeshInstance3D _boulder;
+
+    /// <summary>A watchtower on brush, a bridge with a stone deck over a cart, a fence and a stone wall in a boulder's path,
+    /// and a line of dummies with a puddle under the first (Aqua them, Volt the puddle: the shock arcs down the line).</summary>
+    void BuildYard()
+    {
+        var wood = new Color(0.45f, 0.3f, 0.18f); var stone = new Color(0.55f, 0.53f, 0.5f);
+        var tower = new List<Breakable>();
+        Surf(Surface.Brush, new Vector3(-30f, 0f, 18f), new Vector2(5f, 5f));
+        foreach (var (x, z) in new[] { (-1f, -1f), (1f, -1f), (-1f, 1f), (1f, 1f) })
+        {
+            tower.Add(Part($"TowerLeg{x}{z}", StructMat.Timber, new Vector3(0.3f, 3f, 0.3f), new Vector3(-30f + x, 1.5f, 18f + z), wood));
+            tower.Add(Part($"TowerPost{x}{z}", StructMat.Timber, new Vector3(0.2f, 1.9f, 0.2f), new Vector3(-30f + x * 1.1f, 4.25f, 18f + z * 1.1f), wood));
+        }
+        tower.Add(Part("TowerFloor", StructMat.Timber, new Vector3(2.8f, 0.3f, 2.8f), new Vector3(-30f, 3.15f, 18f), wood.Lightened(0.1f)));
+        tower.Add(Part("TowerRoof", StructMat.Cloth, new Vector3(3f, 0.2f, 3f), new Vector3(-30f, 5.3f, 18f), new Color(0.6f, 0.2f, 0.15f)));
+        Breakable.AutoSupport(tower);
+        var bridge = new List<Breakable>
+        {
+            Part("BridgePillarA", StructMat.Timber, new Vector3(0.6f, 3f, 0.6f), new Vector3(-24.2f, 1.5f, 18f), wood),
+            Part("BridgePillarB", StructMat.Timber, new Vector3(0.6f, 3f, 0.6f), new Vector3(-19.8f, 1.5f, 18f), wood),
+            Part("BridgeDeck", StructMat.Stone, new Vector3(5.2f, 0.5f, 2f), new Vector3(-22f, 3.25f, 18f), stone),
+            Part("BridgeCart", StructMat.Timber, new Vector3(1.5f, 1f, 1f), new Vector3(-22f, 0.5f, 18f), wood.Lightened(0.2f)),
+        };
+        Breakable.AutoSupport(bridge);
+        Part("YardFence", StructMat.Timber, new Vector3(3f, 1.2f, 0.2f), new Vector3(-31f, 0.6f, 28.1f), wood);
+        Part("YardWall", StructMat.Stone, new Vector3(4f, 3f, 0.8f), new Vector3(-24f, 1.5f, 28.4f), stone);
+        Surf(Surface.Water, new Vector3(-17f, 0f, 24f), new Vector2(2f, 2f));
+        for (int i = 0; i < 4; i++) _chain.Add(Dummy($"ChainDummy{i}", new Vector3(-17f + i * 2.4f, 0f, 24f)));
+    }
+
+    /// <summary>`--elements-demo2`: the destruction yard's scripted run (for the clip).</summary>
+    void Demo2()
+    {
+        Node src = this;
+        void At(float t, System.Action a) => _demo.Add((t, a));
+        _boulder = new MeshInstance3D { Name = "Boulder", Mesh = new SphereMesh { Radius = 0.9f, Height = 1.8f }, MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.4f, 0.38f, 0.36f) } };
+        AddChild(_boulder);
+        _boulder.GlobalPosition = new Vector3(-40f, 0.9f, 27.6f);
+        At(0.3f, () => { ElementWorld.ApplyElementAt(new Vector3(-13.4f, 0.1f, 24f), Polarity.Aqua, 1.5f, 5f, src); foreach (var d in _chain) d.GetNodeOrNull<StatusHost>("StatusHost")?.SetTimed(StatusIds.Wet, 1, 20f); });
+        At(1.0f, () => ElementWorld.ApplyElementAt(new Vector3(-30f, 0.1f, 18f), Polarity.Thermal, 1.5f, 2.5f, src));
+        At(2.2f, () => ElementWorld.ApplyElementAt(new Vector3(-17f, 0.1f, 24f), Polarity.Electrostatic, 1.5f, 1f, src));
+        At(4.0f, () => ElementWorld.ApplyStimulusAt(new Vector3(-30f, 1f, 18f), Stimulus.Blast, 1f, 2f, src));
+        At(5.5f, () => ElementWorld.ApplyStimulusAt(new Vector3(-24.2f, 1f, 18f), Stimulus.Blast, 1f, 0.8f, src));
+        At(6.5f, () => ElementWorld.ApplyStimulusAt(new Vector3(-19.8f, 1f, 18f), Stimulus.Blast, 1f, 0.8f, src));
+        _demo.Sort((a, b) => a.at.CompareTo(b.at));
+    }
+
+    float _rollT;
+    void Roll(float d)
+    {
+        if (_boulder == null || _t < 0.5f || _boulder.GlobalPosition.X > -14f) return;
+        // it rolls on while nothing stands in front of it, and rams what does twice a second
+        var ahead = _boulder.GlobalPosition + Vector3.Right * 1.2f;
+        bool blocked = Parts.Values.Any(b => !b.Broken && b.DistanceTo(ahead with { Y = 0.9f }) < 0.6f);
+        if (!blocked) { _boulder.GlobalPosition += Vector3.Right * 5f * d; _boulder.RotateZ(-5f * d / 0.9f); }
+        if ((_rollT -= d) <= 0f) { _rollT = 0.4f; ElementWorld.Ram(_boulder.GlobalPosition with { Y = 0f }, Vector3.Right, 60f, this); }
     }
 
     // ------------------------------------------------------------------ scripted demo (pictures and clips)
@@ -233,6 +305,7 @@ public partial class ElementsSandbox : Node3D
     {
         _t += (float)delta;
         while (_demo.Count > 0 && _demo[0].at <= _t) { var a = _demo[0].act; _demo.RemoveAt(0); a(); }
+        Roll((float)delta);
         bool f9 = Input.IsKeyPressed(Key.F9), f10 = Input.IsKeyPressed(Key.F10);
         if (f9 && !_f9) ElementWorld.RestoreAll();
         if (f10 && !_f10) ElementWorld.Raining = !ElementWorld.Raining;

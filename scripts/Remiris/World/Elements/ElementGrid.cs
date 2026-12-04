@@ -36,7 +36,7 @@ public sealed class ElementCell
     internal bool Idle => !Burning && Heat <= 0f && Wet <= 0f && Charge <= 0f && Steam <= 0f && IceLeft <= 0f && Regrow <= 0f && PushT <= 0f;
 }
 
-public enum ElementEventKind { Ignite, BurnOut, Douse, Steam, Freeze, Thaw, Shatter, Electrify, Condense, Regrow, Fan, StructureIgnite, StructureBreak, Detonate, GlyphGlow, Brittle, Overcharge, Cleanse, Fizzle, Ember }
+public enum ElementEventKind { Ignite, BurnOut, Douse, Steam, Freeze, Thaw, Shatter, Electrify, Condense, Regrow, Fan, StructureIgnite, StructureBreak, Detonate, GlyphGlow, Brittle, Overcharge, Cleanse, Fizzle, Ember, Crush }
 
 /// <summary>Fizzle = a power stimulus landed and the built rules do nothing with it (fire on mud or metal, water on bare earth):
 /// <see cref="ElementEvent.With"/> says which, so the notebook can write the lesson down.</summary>
