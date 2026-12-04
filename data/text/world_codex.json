@@ -8,7 +8,7 @@
    "id": "old_castle",
    "name": "The Old Castle",
    "tip": "The royal town and the knights' halls",
-   "land": "West of the wall on its raised hill, the Old Castle looks down on a town that grew up around its feet. A spire stands out in the castle pond, reached by one causeway.",
+   "land": "Outside the wall on its raised hill, the Old Castle looks down on a town that grew up around its feet. A spire stands out in the castle pond, reached by one causeway.",
    "people": "Royal townsfolk who think the city below is new money. The knights of the old halls, who keep their own counsel and their own doors.",
    "danger": "Low on the roads. The knight halls are another matter: they don't arrest trespassers. They remember them.",
    "rumours": [
@@ -92,7 +92,7 @@
    "id": "kings_tomb",
    "name": "The First King's tomb",
    "tip": "A sealed tomb, older than the city",
-   "land": "Beside the north lakes the ground rises to the temple where children put their hands on the stone, and beyond it a tomb that was sealed before Lucendra had a name.",
+   "land": "Beside the twin lakes the ground rises to the temple where children put their hands on the stone, and beyond it a tomb that was sealed before Lucendra had a name.",
    "people": "Nobody lives there. Pilgrims come to the temple on Stone Day. Nobody comes to the tomb.",
    "danger": "The temple road is safe. The tomb is shut, and the city keeps it that way.",
    "rumours": [
@@ -120,7 +120,7 @@
    "id": "whispering_groves",
    "name": "The Whispering Groves",
    "tip": "Pale bark, mist and chimes",
-   "land": "A buffer of pale woodland north of the city. Chimes hang in the branches, and when the Chime Storms come the trees ring in patterns that mean something.",
+   "land": "A buffer of pale woodland between the city and the lakes. Chimes hang in the branches, and when the Chime Storms come the trees ring in patterns that mean something.",
    "people": "The Grove Wardens and their Matron, Silverwhisper. They keep the old roads clear and the Whisper Shards safe. Sorrel tracks the storms.",
    "danger": "Low to middling. Grey wolves follow the chime. A grey ring of dead trees spreads from something buried at its middle.",
    "rumours": [
@@ -145,8 +145,8 @@
   {
    "id": "twin_mirrors",
    "name": "The Twin Mirrors",
-   "tip": "The great lake north of the city",
-   "land": "Two still lakes north of the walls, joined by a dam the First War built. On calm days they hold the sky so well that the boats seem to float on nothing.",
+   "tip": "The great lakes past the wall",
+   "land": "Two still lakes beyond the walls, joined by a dam the First War built. On calm days they hold the sky so well that the boats seem to float on nothing.",
    "people": "Dam keepers who have watched the same sluice for three generations, fishers on the shore, and a grove road running along the bank.",
    "danger": "Quiet water hides deep cold. Somebody holds the cliff caves on the lake shore and doesn't welcome visitors.",
    "rumours": [
@@ -156,7 +156,7 @@
     },
     {
      "who": "Dam keeper's boy",
-     "line": "The north lake's that still, you can see two of everything."
+     "line": "The upper lake's that still, you can see two of everything."
     }
    ],
    "act4": "The keepers hold the sluice shut against the flood from the hills, and the lakes have stopped mirroring anything at all.",
@@ -174,7 +174,7 @@
    "id": "endless_reach",
    "name": "The Endless Reach",
    "tip": "Grass sea, herds and raiders",
-   "land": "A golden grass sea north-east of the wall, broken by craters from the First War and crossed by Herd's Highway. Over all of it stands Thunder's Crown, where the storms are born.",
+   "land": "A golden grass sea beyond the lakes and the wall, broken by craters from the First War and crossed by Herd's Highway. Over all of it stands Thunder's Crown, where the storms are born.",
    "people": "The Windborne Clans under Khaness Stormrider, farm towns like Kettle Ford and Two Wells, and the Thunderhoof herds that the Clans follow.",
    "danger": "Middling and open. Thunderstep storms charge the craters. Pack Hunters run the caravans, and bandit camps sit in the tall grass.",
    "rumours": [
@@ -201,14 +201,14 @@
   {
    "id": "east_farms",
    "name": "The farms",
-   "tip": "Farms, the aqueduct and the east road",
-   "land": "Fields and orchards east of the wall, cut by the aqueduct and the east road. Most of what the city eats grows here, within sight of the gate.",
-   "people": "Farm families who sell at the Ring market before dawn, and carters who know every rut of the east road.",
+   "tip": "Farms, the aqueduct and the farm road",
+   "land": "Fields and orchards outside the gate, cut by the aqueduct and the farm road. Most of what the city eats grows here, within sight of the gate.",
+   "people": "Farm families who sell at the Ring market before dawn, and carters who know every rut of the farm road.",
    "danger": "The healing band: a fall here is a bruise. Lately, things come out of the ditches at dusk.",
    "rumours": [
     {
      "who": "Carter",
-     "line": "The east road's quiet now. Too quiet for harvest."
+     "line": "The farm road's quiet now. Too quiet for harvest."
     },
     {
      "who": "Market farmer",
@@ -258,7 +258,7 @@
    "id": "azure_expanse",
    "name": "The Azure Expanse",
    "tip": "Warm reef water and the deep beyond",
-   "land": "The sea south of the city in three depths. The warm Shallows ring the reef, the Veils drop beyond, and below them lies the Abyssal Graveyard. Saltmouth sits where the river meets it.",
+   "land": "The sea below the city in three depths. The warm Shallows ring the reef, the Veils drop beyond, and below them lies the Abyssal Graveyard. Saltmouth sits where the river meets it.",
    "people": "The Reefborn on their stilt villages, the Drowned Legion and their ships, and the Stormcallers, who bless the drowned and rob the living.",
    "danger": "The Shallows are middling. The deeps are not. War-Currents can carry a boat out past rescue in an hour.",
    "rumours": [
@@ -317,7 +317,7 @@
    "name": "The Old Castle",
    "kind": "landmark",
    "region": "old_castle",
-   "codex": "The Old Castle on its raised hill, west of the wall. The kings lived here before the Citadel was built, and the knights never left.",
+   "codex": "The Old Castle on its raised hill, outside the wall. The kings lived here before the Citadel was built, and the knights never left.",
    "rumour": null,
    "gates": {
     "rumour": "map.w_old_castle=heard",

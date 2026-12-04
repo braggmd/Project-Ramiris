@@ -134,7 +134,34 @@ public partial class StoryUi : CanvasLayer
         _bossBar.Value = frac;
     }
 
-    public void Subtitle(string line) { _subtitle.Text = line; _subT = Remiris.Shared.Constants.SubtitleSeconds; }
+    /// <summary>A spoken line at the bottom of the screen. 12/04 accessibility: the Subtitles option hides it, and the
+    /// ACCESS tab sets its size, its backing and whether the speaker's name shows ("Name: line").</summary>
+    public void Subtitle(string line)
+    {
+        if (!Remiris.Core.GameOptions.Subtitles) { _subtitle.Text = ""; return; }
+        StyleSubtitle();
+        _subtitle.Text = Remiris.Core.AccessOptions.SpeakerNames ? line : StripSpeaker(line);
+        _subT = Remiris.Shared.Constants.SubtitleSeconds;
+    }
+
+    /// <summary>"Holm: \"Up.\"" becomes "\"Up.\"" when speaker names are off.</summary>
+    public static string StripSpeaker(string line)
+    {
+        if (string.IsNullOrEmpty(line)) return line ?? "";
+        int i = line.IndexOf(": ", System.StringComparison.Ordinal);
+        return i > 0 && i < 40 && !line[..i].Contains('"') ? line[(i + 2)..] : line;
+    }
+
+    public float SubtitleFontSize { get; private set; } = 22;
+    void StyleSubtitle()
+    {
+        SubtitleFontSize = Mathf.Round(22 * Remiris.Core.AccessOptions.SubtitleScale);
+        _subtitle.AddThemeFontSizeOverride("font_size", (int)SubtitleFontSize);
+        float a = Mathf.Clamp(Remiris.Core.AccessOptions.SubtitleBackground, 0f, 1f);
+        var sb = new StyleBoxFlat { BgColor = new Color(0.02f, 0.02f, 0.03f, a * 0.85f) };
+        sb.SetContentMarginAll(6); sb.SetCornerRadiusAll(4);
+        _subtitle.AddThemeStyleboxOverride("normal", sb);
+    }
 
     static Label L(int size, Color c, int outline)
     {

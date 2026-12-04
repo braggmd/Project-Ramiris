@@ -125,7 +125,7 @@ def main():
             "hoursPerKm": 1, "minHours": 1,
             "stationsFrom": "the district's station lights the first time you walk the district; city stations only reach city stations",
             "refuseIn": ["Blizzard"],
-            "extraHours": {"Storm": 1, "Snow": 1, "Rain": 0},
+            "extraHours": {"Storm": 1, "Snow": 1, "HeavySnow": 1, "Sleet": 1, "Gale": 1, "Rain": 0},
             "never": ["wanted 2+", "in a fight", "in a raid", "inside a labyrinth"],
         },
         "cartographers": [

@@ -74,6 +74,32 @@ public partial class AccessibilityTest : Node
             bool a3 = HoldToggle.Resolve("t", true, false, false, stop: true);
             if (!a1 || !a2 || a3) errs.Add($"toggle over frames: {a1} {a2} {a3}");
 
+            // 12/04: subtitles obey the options; the colour filter drives the tell colours; the modes move margins only
+            var ui = new Remiris.Story.StoryUi(); AddChild(ui);
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            GameOptions.Subtitles = true; AccessOptions.SpeakerNames = false; AccessOptions.SubtitleSize = 3;
+            ui.Subtitle("Holm: \"Up.\"");
+            if (ui.SubtitleText != "\"Up.\"" || ui.SubtitleFontSize < 30) errs.Add($"subtitle options not applied ({ui.SubtitleText} / {ui.SubtitleFontSize})");
+            AccessOptions.SpeakerNames = true; ui.Subtitle("Holm: \"Up.\"");
+            if (ui.SubtitleText != "Holm: \"Up.\"") errs.Add("speaker names on lost the name");
+            GameOptions.Subtitles = false; ui.Subtitle("Holm: \"Up.\"");
+            if (ui.SubtitleText != "") errs.Add("subtitles off still showed a line");
+            GameOptions.Subtitles = true; AccessOptions.SubtitleSize = 1;
+            ui.QueueFree();
+            int cs0 = CombatAssists.ColourSet; CombatAssists.ColourSet = 0;
+            var defOrd = CombatAssists.Ordinary; AccessOptions.ColourMode = 2;
+            if (CombatAssists.EffectiveSet != 1 || CombatAssists.Perilous == new Color("b0182c")) errs.Add("a green-weak filter did not switch the tell colours");
+            CombatAssists.ColourSet = 3;
+            if (CombatAssists.EffectiveSet != 3) errs.Add("the COMBAT tab's own tell colours should win over the filter");
+            CombatAssists.ColourSet = cs0; AccessOptions.ColourMode = 0;
+            var harsh = Remiris.AI.StealthTuning.Difficulties[0].Id; var mode0 = Remiris.AI.StealthTuning.Mode;
+            Remiris.AI.StealthTuning.Mode = harsh;
+            float dH = Remiris.Systems.DifficultyRows.FoeDamageMult(), pH = Remiris.Systems.DifficultyRows.PostureDealtMult, rH = Remiris.Systems.DifficultyRows.DirectorPressure;
+            Remiris.AI.StealthTuning.Mode = Remiris.AI.StealthTuning.Difficulties[1].Id;
+            float dE = Remiris.Systems.DifficultyRows.FoeDamageMult(), pE = Remiris.Systems.DifficultyRows.PostureDealtMult, rE = Remiris.Systems.DifficultyRows.DirectorPressure;
+            Remiris.AI.StealthTuning.Mode = mode0;
+            if (!(dE < dH && pE > pH && rE < rH)) errs.Add($"Easier should take less damage, break guards sooner and ease the director (dmg {dH}/{dE} posture {pH}/{pE} pressure {rH}/{rE})");
+
             // reset row
             sm.Widgets.TryGetValue("acc_toggle_sprint", out _);
             GameOptions.Set(() => AccessOptions.ResetDefaults());

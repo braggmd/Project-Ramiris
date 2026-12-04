@@ -807,6 +807,9 @@
   "extraHours": {
    "Storm": 1,
    "Snow": 1,
+   "HeavySnow": 1,
+   "Sleet": 1,
+   "Gale": 1,
    "Rain": 0
   },
   "never": [

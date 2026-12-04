@@ -59,8 +59,7 @@ public partial class TraderPage : CanvasLayer
     public void Open(Remiris.Player.PlayerController p, Func<string, string> supplyOf = null)
     {
         _p = p; if (supplyOf != null) SupplyOf = supplyOf;
-        LastSay = Verge ? "\"City cloth? City metal? Let's see what you hauled out here.\" [DRAFT - Claude]"
-                        : "\"Loads for the Verge. Mind the roads, and mind your cart.\" [DRAFT - Claude]";
+        LastSay = "\"" + Greet() + "\"";
         Fill(); _say.Text = LastSay;
         _root.Visible = true;
         if (p != null) p.CutsceneLock = true;
@@ -83,7 +82,7 @@ public partial class TraderPage : CanvasLayer
         {
             foreach (var c in Wealth.Cargo.Where(c => Wealth.Held(c.Id) > 0))
                 Row($"Sell {Wealth.Held(c.Id)} {c.Name}  ·  {Wealth.VergePrice(c.Id, SupplyOf(c.Good))} each{Word(SupplyOf(c.Good))}", "sell", c.Id);
-            if (Rows.Count == 0) { var none = Ink(17, "#3A2A1A"); none.Text = "You carry nothing this trader wants."; _list.AddChild(none); }
+            if (Rows.Count == 0) { var none = Ink(17, "#3A2A1A"); none.Text = TradeLines.Why("nothing_wanted"); _list.AddChild(none); }
         }
         else
         {
@@ -94,8 +93,19 @@ public partial class TraderPage : CanvasLayer
         Callable.From(() => { if (_list.GetChildCount() > 0 && _list.GetChild(0) is Button b0 && IsInstanceValid(b0)) b0.GrabFocus(); }).CallDeferred();
     }
 
+    /// <summary>The story thread's greeting: a purse tier line once that flag is set, a "we're short" line in a short Verge
+    /// settlement, else a random plain one.</summary>
+    string Greet()
+    {
+        string side = Verge ? "verge" : "city";
+        foreach (var tier in new[] { "kingly", "rich", "wealthy" })
+            if (Remiris.Core.StoryFlags.Has("purse." + tier) && TradeLines.Has($"greet.{side}.purse.{tier}")) return TradeLines.Get($"greet.{side}.purse.{tier}");
+        if (Verge && Wealth.Cargo.Any(c => SupplyOf(c.Good) is "short" or "scarce") && TradeLines.Has("greet.verge.short")) return TradeLines.Get("greet.verge.short");
+        return TradeLines.Get("greet." + side, Verge ? "Let's see what you hauled out here." : "Loads for the Verge.");
+    }
+
     static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
-    static string Word(string supply) => supply switch { "short" => "  (they're short)", "scarce" => "  (scarce here)", "cut_off" => "  (none to be had)", "glut" => "  (plenty here)", _ => "" };
+    static string Word(string supply) => supply is "normal" or "" or null ? "" : $"  ({TradeLines.Get("supply." + supply, supply)})";
 
     void Row(string text, string kind, string id)
     {
@@ -116,9 +126,9 @@ public partial class TraderPage : CanvasLayer
         bool ok; string why;
         switch (kind)
         {
-            case "buy": ok = Wealth.BuyCargo(id, 1, SupplyOf(c?.Good ?? ""), out why); LastSay = ok ? $"One load of {c.Name.ToLowerInvariant()}, on your cart." : why; break;
-            case "sell": int got = Wealth.SellCargo(id, Wealth.Held(id), SupplyOf(c?.Good ?? ""), out why); ok = got > 0; LastSay = ok ? $"\"Done.\" {got} marks." : why; break;
-            case "cart": ok = Wealth.BuyCart(out why); LastSay = ok ? $"Your {Wealth.CartNow.Id} is waiting at the yard gate." : why; break;
+            case "buy": ok = Wealth.BuyCargo(id, 1, SupplyOf(c?.Good ?? ""), out why); LastSay = ok ? "\"" + TradeLines.Get("buy." + id, $"One load of {c.Name.ToLowerInvariant()}, on your cart.") + "\"" : why; break;
+            case "sell": int got = Wealth.SellCargo(id, Wealth.Held(id), SupplyOf(c?.Good ?? ""), out why); ok = got > 0; LastSay = ok ? "\"" + TradeLines.Get("sell." + id, "Done. {marks} marks.", got) + "\"" : why; break;
+            case "cart": ok = Wealth.BuyCart(out why); LastSay = ok ? "\"" + TradeLines.Get("cart." + Wealth.CartNow.Id, $"Your {Wealth.CartNow.Id} is at the yard gate.") + "\"" : why; break;
             default: return false;
         }
         Fill(); _say.Text = LastSay;

@@ -1,0 +1,69 @@
+{
+ "draft": true,
+ "about": "Trade page lines [DRAFT - Claude 2026-12-04] for UI/TraderPage.cs. greet.<city|verge> (+ .purse.<tier> once the purse flag is set; verge.short when the settlement is short); buy/sell/cart keyed by cargo or cart id; {marks} is filled by the page; why.* replace the refusal strings; supply.* replace Word().",
+ "lines": {
+  "greet": {
+   "city": [
+    "Loads for the Verge. Mind the roads, and mind your cart.",
+    "Grain's cheap this week. Out past the wall it won't be.",
+    "Buying to sell outside? Smart. Half the yard's doing it."
+   ],
+   "city.purse.wealthy": [
+    "Back again. You're keeping my yard in business."
+   ],
+   "city.purse.rich": [
+    "Good to see you. I put the best loads aside, just in case."
+   ],
+   "city.purse.kingly": [
+    "Whatever you want. I'll have the boys load it for you."
+   ],
+   "verge": [
+    "City cloth? City metal? Let's see what you hauled out here.",
+    "Came up the road with a full cart? Brave. Show me.",
+    "Your city marks spend thin out here. Your cargo doesn't."
+   ],
+   "verge.purse.rich": [
+    "You again. Word is you buy half the city's yards."
+   ],
+   "verge.short": [
+    "We've gone without for weeks. Whatever you've brought, I'll pay well."
+   ]
+  },
+  "buy": {
+   "grain_sacks": "Grain, on your cart. Keep it dry.",
+   "cloth_bolts": "Cloth, on your cart. Out there they patch their patches.",
+   "metal_ingots": "Ingots, on your cart. Heavy. Mind the axle.",
+   "medicine_chest": "Medicine, on your cart. Don't let it freeze.",
+   "crystal_crate": "A crystal crate, on your cart. Pad it well."
+  },
+  "sell": {
+   "grain_sacks": "Bread for a month. Done. {marks} marks.",
+   "cloth_bolts": "New coats before the cold. Done. {marks} marks.",
+   "metal_ingots": "Nails at last. Done. {marks} marks.",
+   "medicine_chest": "You've no idea what this is worth here. Well, {marks} marks.",
+   "crystal_crate": "Light for the long nights. Done. {marks} marks."
+  },
+  "cart": {
+   "mule": "Your mule's at the yard gate. She bites.",
+   "cart": "Your cart's at the yard gate. Grease the wheels.",
+   "caravan": "Your caravan's at the yard gate. You'll want guards."
+  },
+  "why": {
+   "no_cargo": "I don't deal in that.",
+   "verge_buy": "Buy cargo in the city. Out here you sell it.",
+   "cart_full": "Your cart can't take that much.",
+   "too_poor": "That's {marks} marks. Come back when you have it.",
+   "city_sell": "City yards won't pay Verge prices. Take it out past the wall.",
+   "none_held": "You carry none of that.",
+   "have_caravan": "You already run a caravan. There's nothing bigger.",
+   "carts_city": "Carts are sold in the city.",
+   "nothing_wanted": "You carry nothing I want."
+  },
+  "supply": {
+   "short": "they're short",
+   "scarce": "scarce here",
+   "cut_off": "none to be had",
+   "glut": "plenty here"
+  }
+ }
+}

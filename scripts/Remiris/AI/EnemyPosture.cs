@@ -73,6 +73,7 @@ public partial class EnemyAI
         float mult = Kind == ThrallKind.Warden && Stance == WardenStance.Defense ? 0.7f : 1f;   // a braced Warden soaks some
         mult *= BrutePostureMult(source);
         mult *= RankPostureMult(source);   // a Paviser's pavise keeps its break bar from the front   // a Hulk's armoured front shrugs it off; its back and a winded Hulk take more
+        if (source is Remiris.Player.PlayerController) mult *= Remiris.Systems.DifficultyRows.PostureDealtMult;   // 12/04: Easier breaks guards sooner
         Posture = Mathf.Min(PostureMax, Posture + amount * mult);
         if (Posture >= PostureMax)
         {

@@ -23,7 +23,7 @@ public static class DifficultyRows
     public sealed class Row
     {
         public string Id;
-        public float ParryWindow = 0.2f, DamageTakenAdult = 1f, WardReformSeconds = 7f, BossStaggerSeconds = 4f, BladeWardWear = 1f, GuestXp = 0.4f, BreakTime = 2.2f;
+        public float ParryWindow = 0.2f, DamageTakenAdult = 1f, PostureDealt = 1f, DirectorPressure = 1f, WardReformSeconds = 7f, BossStaggerSeconds = 4f, BladeWardWear = 1f, GuestXp = 0.4f, BreakTime = 2.2f;
         public int AttackTokens = 2, RetryHintAfterDeaths = 2;
     }
 
@@ -47,7 +47,7 @@ public static class DifficultyRows
                     var r = new Row { Id = kv.Key.AsString() };
                     r.ParryWindow = F("parryWindow", r.ParryWindow); r.DamageTakenAdult = F("damageTakenAdult", r.DamageTakenAdult);
                     r.WardReformSeconds = F("wardReformSeconds", r.WardReformSeconds); r.BossStaggerSeconds = F("bossStaggerSeconds", r.BossStaggerSeconds);
-                    r.BladeWardWear = F("bladeWardWear", r.BladeWardWear); r.BreakTime = F("breakTime", r.BreakTime); r.GuestXp = F("guestXp", r.GuestXp);
+                    r.BladeWardWear = F("bladeWardWear", r.BladeWardWear); r.PostureDealt = F("postureDealt", r.PostureDealt); r.DirectorPressure = F("directorPressure", r.DirectorPressure); r.BreakTime = F("breakTime", r.BreakTime); r.GuestXp = F("guestXp", r.GuestXp);
                     r.AttackTokens = (int)F("attackTokens", r.AttackTokens); r.RetryHintAfterDeaths = (int)F("retryHintAfterDeaths", r.RetryHintAfterDeaths);
                     Rows[r.Id] = r;
                 }
@@ -104,9 +104,19 @@ public static class DifficultyRows
     /// <summary>Foe damage multiplier (New Game+ steps x the mode's damage taken, adults only).</summary>
     public static float FoeDamageMult(bool adult = true) => (1f + Step(Run).Damage / 100f) * (adult ? Current.DamageTakenAdult : 1f);
 
+    /// <summary>Posture your hits deal (the mode's postureDealt). Tell timing is not a mode's: see CombatAssists.TellLead.</summary>
+    public static float PostureDealtMult => Current.PostureDealt;
+    /// <summary>How hard the AI director pushes (raids, ambushes, fresh waves): 1 on Harsh, less on Easier.</summary>
+    public static float DirectorPressure => Current.DirectorPressure;
+
     public static List<string> Validate()
     {
         var errs = Load();
+        foreach (var r in Rows.Values)
+            if (r.PostureDealt <= 0f || r.DirectorPressure <= 0f || r.DamageTakenAdult <= 0f) errs.Add($"{DataPath}: {r.Id} has a zero or negative multiplier");
+        if (Rows.TryGetValue("Harsh", out var h) && Rows.TryGetValue("Easier", out var e)
+            && (e.DamageTakenAdult > h.DamageTakenAdult || e.PostureDealt < h.PostureDealt || e.DirectorPressure > h.DirectorPressure || e.BreakTime < h.BreakTime))
+            errs.Add($"{DataPath}: Easier should never be harder than Harsh on any row");
         var saved = StoryFlags.All.ToList();
         try
         {

@@ -843,7 +843,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         if (to.Length() <= ReachNow + 0.6f && ang <= (CurMove?.Peril == Peril.Sweep ? 80f : 50f))
         {
             Hits++;
-            float dmg = Def.AttackDamage * (CurMove?.DmgMult ?? 1f);
+            float dmg = Def.AttackDamage * (CurMove?.DmgMult ?? 1f) * Remiris.Systems.DifficultyRows.FoeDamageMult(Target is not Remiris.Player.PlayerController pc || !pc.ChildMode);   // 12/04: the mode and NG+ on every foe, not only bosses
             var knock = to.Normalized() * Def.AttackKnockback * (CurMove?.KnockMult ?? 1f) + Vector3.Up * 1.5f;
             var hpOf = (Target.Body as Remiris.Player.PlayerController)?.Health;
             float hp0 = hpOf?.Current ?? 0f;

@@ -3,6 +3,7 @@
   "status": "DRAFT",
   "source": "Difficulty_and_accessibility_v1_OPTION.md",
   "notes": "New rows for StealthTuning.Difficulties. Parry window is built and canon. Ward rules, puzzles, prices, placement, endings and rewards never change with difficulty.",
+  "modesNote": "[DRAFT - Claude] 12/04: what a mode moves. Foe damage (damageTakenAdult, now on every foe hit, not only bosses), posture you deal (postureDealt), the break time, the attack-token cap and the AI director's pressure (directorPressure: how hard it pushes raids, ambushes and fresh waves; the director reads it). Tell timing never changes with a mode (canon); the Tell lead time assist covers it.",
   "rows": {
     "Harsh": {
       "parryWindow": 0.2,
@@ -13,7 +14,9 @@
       "breakTime": 2.2,
       "bladeWardWear": 1.0,
       "retryHintAfterDeaths": 2,
-      "guestXp": 0.5
+      "guestXp": 0.5,
+      "postureDealt": 1.0,
+      "directorPressure": 1.0
     },
     "Easier": {
       "parryWindow": 0.3,
@@ -24,7 +27,9 @@
       "breakTime": 2.6,
       "bladeWardWear": 1.5,
       "retryHintAfterDeaths": 2,
-      "guestXp": 0.5
+      "guestXp": 0.5,
+      "postureDealt": 1.25,
+      "directorPressure": 0.75
     }
   },
   "changeAnyTimeOutsideFight": true,

@@ -56,11 +56,14 @@ public static class CombatAssists
     };
 
     /// <summary>The tell colours of the current set (ordinary, perilous). Shape and sound carry the meaning first.</summary>
-    public static Color Ordinary => ColourSet switch
+    /// <summary>12/04: the tell set in force. The COMBAT tab's own choice wins; left on Default, the ACCESS tab's colour
+    /// filter picks one (red-weak and green-weak to Red-green, blue-weak to Blue-yellow), so one setting covers both.</summary>
+    public static int EffectiveSet => ColourSet != 0 ? ColourSet : AccessOptions.ColourMode switch { 1 or 2 => 1, 3 => 2, _ => 0 };
+    public static Color Ordinary => EffectiveSet switch
     {
         2 => new Color("f4e6c4"), 3 => Colors.White, _ => new Color("f5d76e"),
     };
-    public static Color Perilous => ColourSet switch
+    public static Color Perilous => EffectiveSet switch
     {
         1 => new Color("a3147e"), 3 => new Color("1a1a1a"), _ => new Color("b0182c"),
     };

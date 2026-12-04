@@ -119,7 +119,7 @@ public static class Wealth
     public static bool BuyCart(out string why)
     {
         var next = NextCart;
-        why = next == null ? "You already run a caravan." : InVerge?.Invoke() == true ? "Carts are sold in the city." : !Purse.CanPay(next.Price) ? $"A {next.Id} is {next.Price} marks." : "";
+        why = next == null ? TradeLines.Why("have_caravan") : InVerge?.Invoke() == true ? TradeLines.Why("carts_city") : !Purse.CanPay(next.Price) ? TradeLines.Why("too_poor", next.Price) : "";
         if (why.Length > 0) return false;
         Purse.Pay(next.Price, "cart " + next.Id);
         WorldState.Set(CartKey, next.Id);
@@ -145,7 +145,7 @@ public static class Wealth
     public static bool BuyCargo(string id, int n, string supply, out string why)
     {
         var c = CargoOf(id); int cost = CityPrice(id, supply) * n;
-        why = c == null ? "No such cargo." : InVerge?.Invoke() == true ? "Buy cargo in the city; out here you sell it." : c.Price * n > Room ? "Your cart can't take that much." : !Purse.CanPay(cost) ? $"That's {cost} marks." : "";
+        why = c == null ? TradeLines.Why("no_cargo") : InVerge?.Invoke() == true ? TradeLines.Why("verge_buy") : c.Price * n > Room ? TradeLines.Why("cart_full") : !Purse.CanPay(cost) ? TradeLines.Why("too_poor", cost) : "";
         if (why.Length > 0) return false;
         Purse.Pay(cost, "cargo " + id);
         WorldState.Add(CargoPrefix + id, n);
@@ -155,7 +155,7 @@ public static class Wealth
     public static int SellCargo(string id, int n, string supply, out string why)
     {
         n = Math.Min(n, Held(id));
-        why = InVerge?.Invoke() != true ? "City yards won't pay Verge prices. Take it out past the wall." : n <= 0 ? "You carry none of that." : "";
+        why = InVerge?.Invoke() != true ? TradeLines.Why("city_sell") : n <= 0 ? TradeLines.Why("none_held") : "";
         if (why.Length > 0) return 0;
         int pay = VergePrice(id, supply) * n;
         WorldState.Add(CargoPrefix + id, -n);
@@ -207,4 +207,48 @@ public static class Wealth
         finally { StoryFlags.Load(saved); InVerge = verge; Purse.PlaceMult = pm; }
         return errs;
     }
+}
+
+/// <summary>The story thread's trade page lines (data/text/trade_lines.json, vault Claude/scripts/text/trade_lines.json).
+/// Keys: greet.city|verge (+ .purse.tier, verge.short), buy.cargo, sell.cargo {marks}, cart.id, why.code {marks}, supply.word.</summary>
+public static class TradeLines
+{
+    public const string Path = "res://data/text/trade_lines.json";
+    static readonly Dictionary<string, string[]> _lines = new();
+    static bool _loaded;
+    static readonly Random _rng = new();
+
+    static void Ensure()
+    {
+        if (_loaded) return;
+        _loaded = true;
+        if (!Godot.FileAccess.FileExists(Path)) return;
+        try
+        {
+            using var doc = JsonDocument.Parse(Godot.FileAccess.GetFileAsString(Path));
+            void Walk(JsonElement e, string key)
+            {
+                switch (e.ValueKind)
+                {
+                    case JsonValueKind.Object: foreach (var p in e.EnumerateObject()) Walk(p.Value, key.Length == 0 ? p.Name : key + "." + p.Name); break;
+                    case JsonValueKind.Array: _lines[key] = e.EnumerateArray().Where(x => x.ValueKind == JsonValueKind.String).Select(x => x.GetString()).ToArray(); break;
+                    case JsonValueKind.String: _lines[key] = new[] { e.GetString() }; break;
+                }
+            }
+            Walk(doc.RootElement.GetProperty("lines"), "");
+        }
+        catch (Exception ex) when (ex is JsonException or KeyNotFoundException or InvalidOperationException) { Godot.GD.PushWarning("[trade lines] " + ex.Message); }
+    }
+
+    public static bool Has(string key) { Ensure(); return _lines.TryGetValue(key, out var v) && v.Length > 0; }
+
+    /// <summary>A line for the key ({marks} filled), one at random when there are several; the fallback when missing.</summary>
+    public static string Get(string key, string fallback = "", int marks = 0)
+    {
+        Ensure();
+        string s = _lines.TryGetValue(key, out var v) && v.Length > 0 ? v[_rng.Next(v.Length)] : fallback;
+        return s.Replace("{marks}", marks.ToString());
+    }
+
+    public static string Why(string code, int marks = 0) => Get("why." + code, code.Replace('_', ' '), marks);
 }
