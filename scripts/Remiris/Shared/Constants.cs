@@ -1254,4 +1254,10 @@ public static class Constants
     public const float WardenRushWindup = 0.8f, WardenRushSeconds = 0.9f, WardenRushSpeed = 10f, WardenRushAccel = 40f, WardenRushDamage = 24f;   // PROTOTYPE
     public const float BruteStampWindup = 0.45f, BruteStampRadius = 2.4f, BruteStampDamage = 18f;   // PROTOTYPE: the stamp after a missed swing
     public const float BinderBoundSeconds = 1.2f, BinderBoundSlow = 0.35f;   // PROTOTYPE: the sting binds (legs barely answer)
+    // ---- Oriid 12/04: the Hulk's left hand (open hand, crushing claw, shield): EnemyAIBrute.cs
+    public const float HulkHandRange = 2.8f, HulkHandCooldown = 3.5f;   // PROTOTYPE
+    public const float HulkGrabWindup = 0.7f, HulkThrowDamage = 26f, HulkThrowKnock = 12f, HulkGrabMissPause = 1.4f;   // PROTOTYPE: open hand
+    public const float HulkClawWindup = 0.9f, HulkSnapDamage = 30f, HulkClawJam = 1.8f;   // PROTOTYPE: claw (two clacks, then the snap)
+    public const float HulkBashWindup = 0.6f, HulkBashDamage = 14f, HulkBashKnock = 7f;    // PROTOTYPE: shield bash (scrape-back first)
+    public const float HulkShieldFrontMult = 0.05f, HulkShieldFrontPosture = 0.1f;       // PROTOTYPE: the shield is a wall from the front
 }

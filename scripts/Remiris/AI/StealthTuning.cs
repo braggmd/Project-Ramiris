@@ -299,6 +299,15 @@ public static class EnemyDefs
             12f, 50f, 2.0f, 2.0f, 0.4f, 0.9f, 0.8f, 0.3f, 0.3f, 2.0f, 6f,
             1.7f, 2.4f, 4.0f, 10f,
             0f, 0f, 0f, 2.0f, 0f, 11f, 0.9f, 0.2f, 0.9f, 0f, 0f),   // 0.9 s readable windup (instant kill)
+        // Oriid 12/04: the Hulk's left hand changes the fight (open hand = thrall_hulk, crushing claw, shield); EnemyAIBrute.cs
+        ["thrall_hulk_claw"] = new("thrall_hulk_claw", "Thrall Hulk (claw)", true, 520f, 320f, 0.75f, 1.3f, "#2B2433", Remiris.Shared.MaterialKind.Sludge, true,
+            12f, 50f, 2.0f, 2.0f, 0.4f, 0.9f, 0.8f, 0.3f, 0.3f, 2.0f, 6f,
+            1.7f, 2.4f, 4.0f, 10f,
+            0f, 0f, 0f, 2.0f, 0f, 11f, 0.9f, 0.2f, 0.9f, 0f, 0f),   // 0.9 s readable windup (instant kill)
+        ["thrall_hulk_shield"] = new("thrall_hulk_shield", "Thrall Hulk (shield)", true, 520f, 320f, 0.75f, 1.3f, "#2B2433", Remiris.Shared.MaterialKind.Sludge, true,
+            12f, 50f, 2.0f, 2.0f, 0.4f, 0.9f, 0.8f, 0.3f, 0.3f, 2.0f, 6f,
+            1.7f, 2.4f, 4.0f, 10f,
+            0f, 0f, 0f, 2.0f, 0f, 11f, 0.9f, 0.2f, 0.9f, 0f, 0f),   // 0.9 s readable windup (instant kill)
         // v5.4 low-ranking cult handler: escorts a Thrall group, slower, spots the kid and alerts its Thralls (no attack)
         ["handler"] = new("handler", "Cult handler", false, 60f, 70f, 0.35f, 1.75f, "#5A2E2E", Remiris.Shared.MaterialKind.Timber, true,
             15f, 55f, 1.8f, 2.0f, 0.5f, 0.9f, 0.9f, 0.3f, 0.3f, 2.5f, 5f,

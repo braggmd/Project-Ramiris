@@ -188,7 +188,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         "thrall" => ThrallKind.Basic,
         "thrall_warden" => ThrallKind.Warden,
         "thrall_pack" => ThrallKind.PackHunter,
-        "thrall_hulk" => ThrallKind.Hulk,
+        "thrall_hulk" or "thrall_hulk_claw" or "thrall_hulk_shield" => ThrallKind.Hulk,   // Oriid 12/04: three left hands
         _ => ThrallKind.None,
     };
     /// <summary>Warden: times it was provoked by the kid inside its provoke radius (10 m sprinting, 4 m otherwise).</summary>
@@ -240,7 +240,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         var dripMat = new StandardMaterial3D { AlbedoColor = new Color(0.32f, 0.16f, 0.48f), Roughness = 0.1f, Metallic = 0.2f, EmissionEnabled = true, Emission = new Color(0.45f, 0.2f, 0.75f), EmissionEnergyMultiplier = 0.9f };   // violet shimmer
         var coatMat = new StandardMaterial3D { AlbedoColor = new Color(0.08f, 0.075f, 0.1f), Roughness = 0.9f };     // Warden's long coat
         var ironMat = new StandardMaterial3D { AlbedoColor = new Color(0.22f, 0.22f, 0.24f), Metallic = 0.8f, Roughness = 0.45f };
-        var kind = def.Id switch { "thrall_pack" => ThrallKind.PackHunter, "thrall_hulk" => ThrallKind.Hulk, "thrall_warden" => ThrallKind.Warden, _ => ThrallKind.Basic };
+        var kind = def.Id switch { "thrall_pack" => ThrallKind.PackHunter, "thrall_hulk" or "thrall_hulk_claw" or "thrall_hulk_shield" => ThrallKind.Hulk, "thrall_warden" => ThrallKind.Warden, _ => ThrallKind.Basic };
         bool hulk = kind == ThrallKind.Hulk, pack = kind == ThrallKind.PackHunter;
         Node3D Build(string name, bool four)
         {

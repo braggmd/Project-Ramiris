@@ -15,7 +15,22 @@ namespace Remiris.AI;
 /// </summary>
 public partial class EnemyAI
 {
-    public enum BrutePhase { Off, Advance, SmashWind, Smash, StampWind, ChargeWind, Charge, Winded }
+    public enum BrutePhase { Off, Advance, SmashWind, Smash, StampWind, ChargeWind, Charge, Winded, HandWind, Jammed }
+    /// <summary>Oriid 12/04: what the left hand holds changes the fight (the codex: read the left hand first).</summary>
+    public enum HulkHand { Bare, Claw, Shield }
+    public HulkHand Hand => Def.Id switch { "thrall_hulk_claw" => HulkHand.Claw, "thrall_hulk_shield" => HulkHand.Shield, _ => HulkHand.Bare };
+    /// <summary>Pyre heated the shield's iron until it let go.</summary>
+    public bool ShieldDropped { get; private set; }
+    public bool ShieldUp => Hand == HulkHand.Shield && !ShieldDropped && Brute != BrutePhase.Smash;   // a ball swing pulls the shield aside
+    public int HandMoves { get; private set; }
+    public int Throws { get; private set; }
+    public int Snaps { get; private set; }
+    public int Jams { get; private set; }
+    public int Bashes { get; private set; }
+    public int ShieldBlocks { get; private set; }
+    float _handCd, _clackAt;
+    /// <summary>Tests: hold off the left hand's move.</summary>
+    public void DebugHandCooldown(float s) => _handCd = s;
     public BrutePhase Brute { get; private set; }
     public int BruteSmashes { get; private set; }
     public int BruteCharges { get; private set; }
@@ -30,8 +45,8 @@ public partial class EnemyAI
     bool _bruteHitDone, _bruteHooked;
 
     /// <summary>The brute fights the grown player only (the Prologue's Hulk stays the child's instant end).</summary>
-    bool BruteOn => Kind == ThrallKind.Hulk && !Unleashed && Target?.Body is Remiris.Player.PlayerController p && !p.ChildMode && !Blind;
-    public bool BruteOpen => Brute == BrutePhase.Winded || PostureBroken;
+    bool BruteOn => Kind == ThrallKind.Hulk && !Unleashed && GetNodeOrNull("BossRunner") == null && Target?.Body is Remiris.Player.PlayerController p && !p.ChildMode && !Blind;
+    public bool BruteOpen => Brute is BrutePhase.Winded or BrutePhase.Jammed || PostureBroken;
 
     /// <summary>Front, side or back, from where the hit came: 1 front, 0 side, -1 back.</summary>
     int SideOf(Node source)
@@ -49,13 +64,16 @@ public partial class EnemyAI
     {
         if (!BruteOn || source == null) return 1f;
         if (BruteOpen) return Constants.BruteOpenMult;
-        return SideOf(source) switch { 1 => Constants.BruteFrontMult, -1 => Constants.BruteBackMult, _ => 1f };
+        int side = SideOf(source);
+        if (side == 1 && ShieldUp) return Constants.HulkShieldFrontMult;   // from the front the shield is a wall
+        return side switch { 1 => Constants.BruteFrontMult, -1 => Constants.BruteBackMult, _ => 1f };
     }
 
     float BrutePostureMult(Node3D source)
     {
         if (Kind != ThrallKind.Hulk || !BruteOn) return 1f;
-        if (Brute == BrutePhase.Winded) return Constants.BruteWindedPosture;
+        if (Brute is BrutePhase.Winded or BrutePhase.Jammed) return Constants.BruteWindedPosture;
+        if (ShieldUp && SideOf(source) == 1) return Constants.HulkShieldFrontPosture;
         return SideOf(source) switch { 1 => Constants.BruteFrontPosture, -1 => Constants.BruteBackPosture, _ => 1f };
     }
 
@@ -69,7 +87,8 @@ public partial class EnemyAI
             if (!BruteOn || amt <= 0f || src == null) return;
             if (BruteOpen) return;
             int side = SideOf(src);
-            if (side == 1) { ArmourDeflects++; Remiris.Feedback.DamageNumber.SpawnText(GetParent(), GlobalPosition + Vector3.Up * (Def.Height + 0.9f), "CLANG", new Color("#B8BCC4")); }
+            if (side == 1 && ShieldUp) { ShieldBlocks++; ArmourDeflects++; Remiris.Feedback.DamageNumber.SpawnText(GetParent(), GlobalPosition + Vector3.Up * (Def.Height + 0.9f), "SHIELD", new Color("#B8BCC4")); }
+            else if (side == 1) { ArmourDeflects++; Remiris.Feedback.DamageNumber.SpawnText(GetParent(), GlobalPosition + Vector3.Up * (Def.Height + 0.9f), "CLANG", new Color("#B8BCC4")); }
             else if (side == -1) { WeakSpotHits++; Remiris.Feedback.DamageNumber.SpawnText(GetParent(), GlobalPosition + Vector3.Up * (Def.Height + 0.9f), "WEAK SPOT", new Color("#F2C14E")); }
         };
     }
@@ -95,6 +114,12 @@ public partial class EnemyAI
     {
         if (Kind != ThrallKind.Hulk) return false;
         BruteHook();
+        if (Hand == HulkHand.Shield && !ShieldDropped && (Host.Has(Remiris.World.StatusIds.Burn) || Host.Has(Remiris.World.StatusIds.Heated) || Host.Has(Remiris.World.StatusIds.Scorch)))
+        {   // Pyre heats the iron until it lets go
+            ShieldDropped = true;
+            GetNodeOrNull<Node3D>("Look")?.GetNodeOrNull<Node3D>("Shield")?.Hide();
+            Remiris.Feedback.DamageNumber.SpawnText(GetParent(), GlobalPosition + Vector3.Up * (Def.Height + 1.0f), "The hot shield drops", new Color("#F2C14E"));
+        }
         bool engaged = BruteOn && State is AiState.Chase or AiState.Circle or AiState.Approach or AiState.Windup or AiState.Strike or AiState.Recover;
         if (!engaged || State is AiState.Dead or AiState.Stunned or AiState.Staggered || PostureBroken)
         {
@@ -108,7 +133,7 @@ public partial class EnemyAI
         var to = Flat(tb.GlobalPosition - GlobalPosition);
         float dist = to.Length();
         Sense.Awareness = 1f; Sense.LastKnown = tb.GlobalPosition; Sense.HasLastKnown = true; Sense.SinceSeen = 0f;
-        _bruteSmashCd -= d; _bruteChargeCd -= d;
+        _bruteSmashCd -= d; _bruteChargeCd -= d; _handCd -= d;
         _drive = true;
         AccelOverride = Brute == BrutePhase.Charge ? Constants.BruteChargeAccel : 0f;
         switch (Brute)
@@ -116,7 +141,15 @@ public partial class EnemyAI
             case BrutePhase.Advance:
                 BruteTurn(tb.GlobalPosition, Constants.BruteTurnRate, d);
                 _desired = dist > Constants.BruteSmashRange * 0.8f ? Forward * Constants.BruteWalkSpeed * sf : Vector3.Zero;
-                if (dist <= Constants.BruteSmashRange && _bruteSmashCd <= 0f && Forward.Dot(to.Normalized()) > 0.5f)
+                bool handReady = _handCd <= 0f && !(Hand == HulkHand.Shield && ShieldDropped) && dist <= Constants.HulkHandRange && Forward.Dot(to.Normalized()) > 0.5f;
+                if (handReady)
+                {   // the left hand's move: spread and crack (open hand), two clacks (claw), the shield drawn back (bash)
+                    Brute = BrutePhase.HandWind; HandMoves++;
+                    _bruteT = Hand switch { HulkHand.Claw => Constants.HulkClawWindup, HulkHand.Shield => Constants.HulkBashWindup, _ => Constants.HulkGrabWindup };
+                    _clackAt = _bruteT * 0.5f;
+                    Remiris.Audio.AudioHooks.Play(Hand switch { HulkHand.Claw => "hulk_claw_clack", HulkHand.Shield => "hulk_shield_scrape", _ => "hulk_fingers_crack" }, GlobalPosition);
+                }
+                else if (dist <= Constants.BruteSmashRange && _bruteSmashCd <= 0f && Forward.Dot(to.Normalized()) > 0.5f)
                 { Brute = BrutePhase.SmashWind; _bruteT = Constants.BruteSmashWindup; BruteSmashes++; Remiris.Audio.AudioHooks.Play("hulk_roar", GlobalPosition); }
                 else if (dist >= Constants.BruteChargeMin && dist <= Constants.BruteChargeMax && _bruteChargeCd <= 0f)
                 { Brute = BrutePhase.ChargeWind; _bruteT = Constants.BruteChargeWindup; BruteCharges++; Remiris.Audio.AudioHooks.Play("hulk_scrape", GlobalPosition); }   // the glove scrapes stone, a snort
@@ -147,6 +180,23 @@ public partial class EnemyAI
                     Brute = BrutePhase.Smash; _bruteT = Constants.BruteSmashRecover;
                 }
                 break;
+            case BrutePhase.HandWind:
+            {
+                _desired = Vector3.Zero;
+                BruteTurn(tb.GlobalPosition, Constants.BruteTurnRate * 0.5f, d);
+                float total = Hand switch { HulkHand.Claw => Constants.HulkClawWindup, HulkHand.Shield => Constants.HulkBashWindup, _ => Constants.HulkGrabWindup };
+                float was = _bruteT;
+                _bruteT -= d;
+                if (Hand == HulkHand.Claw && was > _clackAt && _bruteT <= _clackAt) Remiris.Audio.AudioHooks.Play("hulk_claw_clack", GlobalPosition);   // the second clack
+                BruteTell(_bruteT, total, Hand == HulkHand.Shield ? Peril.None : Peril.Grab);
+                if (_bruteT <= 0f) { BruteTellOff(); HandStrike(to, dist); }
+                break;
+            }
+            case BrutePhase.Jammed:
+                _desired = Vector3.Zero;
+                _bruteT -= d;
+                if (_bruteT <= 0f) Brute = BrutePhase.Advance;
+                break;
             case BrutePhase.ChargeWind:
                 _desired = Vector3.Zero;
                 _bruteT -= d;
@@ -173,6 +223,56 @@ public partial class EnemyAI
                 break;
         }
         return true;
+    }
+
+    /// <summary>The left hand lands (or not). Open hand: a grab and throw (no guard stops it; it reaches from its left, so a
+    /// dodge to its left side slips it), then a pause. Claw: a snap that crushes any guard; a missed snap jams it, open.
+    /// Shield: a bash (amber, blockable) that shoves and staggers.</summary>
+    void HandStrike(Vector3 to, float dist)
+    {
+        _handCd = Constants.HulkHandCooldown;
+        var pl = Target.Body as Remiris.Player.PlayerController;
+        bool inFront = dist <= Constants.HulkHandRange + 0.4f && Forward.AngleTo(to) <= Mathf.DegToRad(75f);
+        // its left side, from where the hand comes: a player who went there is outside the reach
+        bool toItsLeft = Forward.Cross(Vector3.Up).Dot(to.Normalized()) < -0.35f;
+        bool dodged = pl != null && pl.Invulnerable;
+        switch (Hand)
+        {
+            case HulkHand.Bare:
+                if (inFront && !toItsLeft && !dodged)
+                {
+                    Throws++; BruteHits++;
+                    BossPeril = Peril.Grab;
+                    Target.TakeHit(Constants.HulkThrowDamage, to.Normalized() * Constants.HulkThrowKnock + Vector3.Up * 6f, this);
+                    BossPeril = Peril.None;
+                    Brute = BrutePhase.Smash; _bruteT = Constants.BruteSmashRecover;
+                }
+                else { Brute = BrutePhase.Winded; _bruteT = Constants.HulkGrabMissPause; }   // the pause after a miss
+                break;
+            case HulkHand.Claw:
+                Snaps++;
+                if (inFront && !dodged)
+                {
+                    BruteHits++;
+                    bool guarded = pl != null && pl.IsBlocking;
+                    BossPeril = Peril.Grab;
+                    Target.TakeHit(Constants.HulkSnapDamage, to.Normalized() * 4f, this);
+                    BossPeril = Peril.None;
+                    if (guarded && pl != null) { GuardsBroken++; pl.BreakGuard(); }   // it crushes any guard
+                    Brute = BrutePhase.Smash; _bruteT = Constants.BruteSmashRecover;
+                }
+                else { Jams++; Brute = BrutePhase.Jammed; _bruteT = Constants.HulkClawJam; Remiris.Feedback.DamageNumber.SpawnText(GetParent(), GlobalPosition + Vector3.Up * (Def.Height + 0.9f), "The claw sticks", new Color("#F2C14E")); }
+                break;
+            case HulkHand.Shield:
+                if (inFront && !dodged)
+                {
+                    Bashes++; BruteHits++;
+                    Target.TakeHit(Constants.HulkBashDamage, to.Normalized() * Constants.HulkBashKnock + Vector3.Up * 2f, this);
+                    if (pl != null && !pl.IsBlocking) pl.Stagger(0.5f, Vector3.Zero);
+                }
+                Brute = BrutePhase.Smash; _bruteT = Constants.BruteSmashRecover * 0.7f;
+                break;
+        }
     }
 
     /// <summary>The glove swing (amber, blockable). Two blocked in a row break the guard. False = it missed.</summary>

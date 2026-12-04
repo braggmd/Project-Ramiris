@@ -24,7 +24,7 @@ public partial class CoreLoopTest
         // ---- armour: the front plate turns most of a hit, the back core takes extra
         var h = Hulk(new Vector3(0f, 0f, -2.5f));
         await Frames(3);
-        h.Target = P; h.Enter(AiState.Chase);
+        h.Target = P; h.Enter(AiState.Chase); h.DebugHandCooldown(999f);
         h.Freeze_(true);
         await Frames(2);
         float m0 = h.Health.Current;
@@ -54,7 +54,7 @@ public partial class CoreLoopTest
         P.Health.SetCurrent(P.Health.MaxHealth);
         h = Hulk(new Vector3(0f, 0f, -2.2f));
         await Frames(3);
-        h.Target = P; h.Enter(AiState.Chase);
+        h.Target = P; h.Enter(AiState.Chase); h.DebugHandCooldown(999f);
         for (int i = 0; i < 60 && h.Brute != EnemyAI.BrutePhase.SmashWind; i++) { await Frame(); }
         await Frames(3);
         bool ordinary = h.Brute == EnemyAI.BrutePhase.SmashWind && h.TellsShown > 0 && !h.PerilTellShown;
@@ -70,7 +70,7 @@ public partial class CoreLoopTest
         P.Health.SetCurrent(P.Health.MaxHealth);
         h = Hulk(new Vector3(0f, 0f, -2.2f));
         await Frames(3);
-        h.Target = P; h.Enter(AiState.Chase);
+        h.Target = P; h.Enter(AiState.Chase); h.DebugHandCooldown(999f);
         int gb0 = P.GuardBreaks;
         Input.ActionPress(Remiris.Core.InputActions.Stealth);   // hold the guard (in combat the context button blocks)
         for (int i = 0; i < 420 && h.GuardsBroken == 0; i++) { P.GlobalPosition = home; await Frame(); }
@@ -90,7 +90,7 @@ public partial class CoreLoopTest
         P.Health.SetCurrent(P.Health.MaxHealth);
         h = Hulk(new Vector3(0f, 0f, -10f));
         await Frames(3);
-        h.Target = P; h.Enter(AiState.Chase);
+        h.Target = P; h.Enter(AiState.Chase); h.DebugHandCooldown(999f);
         for (int i = 0; i < 300 && h.Brute != EnemyAI.BrutePhase.ChargeWind; i++) { await Frame(); }
         await Frames(3);
         bool peril = h.Brute == EnemyAI.BrutePhase.ChargeWind && h.PerilTellShown;

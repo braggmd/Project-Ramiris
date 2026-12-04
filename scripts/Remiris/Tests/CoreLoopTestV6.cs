@@ -68,6 +68,7 @@ public partial class CoreLoopTest
         if (TagOn("wild")) await WildTests();   // v9 combat round 6: wildlife tempers and fights, the Thunderhoof hunt, the Windstrider
         if (TagOn("arenafight")) await ArenaFightTests();   // v9 combat round 6: the big fights read their arena chemistry
         if (TagOn("elite")) await EliteTests();   // Oriid 12/03-04: Wardens as proud leaders
+        if (TagOn("hulkhands")) await HulkHandTests();   // Oriid 12/04: three left hands
         if (TagOn("brute")) await BruteTests();   // Oriid 12/03: the Hulk as an armoured brute
         if (TagOn("wasp")) await WaspTests();   // Oriid 12/03: the Binder as a wasp
         if (TagOn("facing")) await FacingTests();   // v9 movement feel: free look / follow look, soft start

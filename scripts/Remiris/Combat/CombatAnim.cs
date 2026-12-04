@@ -34,6 +34,7 @@ public static class CombatAnim
     {
         ["cultist"] = "cultist", ["handler"] = "handler", ["skirler"] = "skirler", ["binder"] = "binder",
         ["thrall"] = "thrall", ["thrall_warden"] = "warden", ["thrall_pack"] = "hunter", ["thrall_hulk"] = "hulk", ["adept"] = "adept",
+        ["thrall_hulk_claw"] = "hulk_claw", ["thrall_hulk_shield"] = "hulk_shield",   // Oriid 12/04 left-hand variants (art: cult_hulk_claw, cult_hulk_shield)
     };
     /// <summary>The model file of each family (the pack hunter's file keeps its long name).</summary>
     public static string FileOf(string family) => family == "hunter" ? "cult_pack_hunter_anims.glb" : $"cult_{family}_anims.glb";
