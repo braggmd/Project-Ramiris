@@ -90,6 +90,14 @@ public partial class SmithPage : CanvasLayer
             var line = Smith.LineOf(it.Def) == Smith.Line.Armor ? SmithLine.Armor : SmithLine.Weapon;
             Rows.Add((it.Def.Id, it.Def.Name, line));
         }
+        // 12/04 loot: body armour and Keeper weapons carried in the pack go to the smith too
+        foreach (var (pid, _) in Remiris.Systems.Items.All().ToList())
+        {
+            var pd = Remiris.Systems.Items.Get(pid);
+            if (pd == null || !seen.Add(pid)) continue;
+            if (pd.Slot == "body") Rows.Add((pid, pd.Name, SmithLine.Armor));
+            else if (pd.Kind == "weapon" && pd.FromLoot) Rows.Add((pid, pd.Name, SmithLine.Weapon));
+        }
         for (int i = 0; i < Rows.Count; i++)
         {
             var (id, name, ln) = Rows[i];
@@ -97,7 +105,8 @@ public partial class SmithPage : CanvasLayer
             int g = Smith.Grade(id);
             var next = Smith.Next(id, sl);
             string price = next == null ? "top grade" : $"{next.Marks} marks, " + string.Join(", ", next.Materials.Select(m => $"{m.Value} {Remiris.Systems.Items.Get(m.Key)?.Name ?? m.Key}"));
-            var b = new Button { Text = $"{name}  ·  {Smith.GradeName(g)}  →  {price}", Alignment = HorizontalAlignment.Left, Flat = true, FocusMode = Control.FocusModeEnum.All };
+            string worked = SmithWork.WorkOn(id) is { } wk ? $"  ·  {wk.Name}" : "";
+            var b = new Button { Text = $"{name}{worked}  ·  {Smith.GradeName(g)}  →  {price}", Alignment = HorizontalAlignment.Left, Flat = true, FocusMode = Control.FocusModeEnum.All };
             b.AddThemeFontSizeOverride("font_size", 17);
             b.AddThemeColorOverride("font_color", new Color("#3A2A1A"));
             b.AddThemeColorOverride("font_focus_color", new Color("#8A4A12"));
@@ -115,6 +124,15 @@ public partial class SmithPage : CanvasLayer
                 string mats = string.Join(", ", r.Materials.Select(m => $"{m.Value} {Remiris.Systems.Items.Get(m.Key)?.Name ?? m.Key}"));
                 AddExtra($"Reforge {name}: {QualityName(Growth.Quality(id))} to {QualityName(r.To)}  ·  {r.Marks} marks{(mats.Length > 0 ? ", " + mats : "")}", "reforge", id);
             }
+            var sl2 = ln == SmithLine.Armor ? Smith.Line.Armor : Smith.Line.Weapon;
+            if (Smith.Next(id, sl2) is { Alt: { } alt } nx)
+                AddExtra($"Raise {name} with foe parts instead  ·  {nx.Marks} marks, {Mats(alt)}", "alt", id);
+            if (ln == SmithLine.Weapon && Growth.NextReforge(id) is { Alt: { } ralt } r2)
+                AddExtra($"Reforge {name} with foe parts instead  ·  {r2.Marks} marks, {Mats(ralt)}", "reforge_alt", id);
+            // the smith's work: a foe part worked into this piece (only the works you hold a part for)
+            foreach (var w in SmithWork.For(id, Growth.ActNum))
+                if (SmithWork.On(id) != w.Id && w.Parts.Keys.Any(k => Remiris.Systems.Items.Count(k) > 0))
+                    AddExtra($"Work in: {w.Name}  ·  {SmithWork.Price(w)} marks, {Mats(w.Parts)}\n    {w.Text}{(SmithWork.On(id).Length > 0 ? " (replaces " + SmithWork.WorkOn(id)?.Name + ")" : "")}", "work:" + w.Id, id);
             if (ln == SmithLine.Armor)
                 AddExtra(Growth.WornOf(SeatNow) == id ? $"Wearing {name}  ·  guard {Mathf.RoundToInt(Growth.GuardOf(SeatNow) * 100)}%" : $"Wear {name}", "wear", id);
         }
@@ -134,15 +152,46 @@ public partial class SmithPage : CanvasLayer
         b.AddThemeColorOverride("font_color", new Color("#5A3A1A"));
         b.AddThemeColorOverride("font_focus_color", new Color("#8A4A12"));
         b.AddThemeColorOverride("font_hover_color", new Color("#8A4A12"));
-        b.Pressed += () => { if (kind == "reforge") Reforge(id); else WearArmor(id); };
+        b.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        b.Pressed += () => DoExtra(kind, id);
         _list.AddChild(b);
         ExtraRows.Add((kind, id));
     }
 
-    /// <summary>Reforge a weapon to its next quality. Tests call it.</summary>
-    public bool Reforge(string id)
+    static string Mats(IReadOnlyDictionary<string, int> m) => string.Join(", ", m.Select(x => $"{x.Value} {Remiris.Systems.Items.Get(x.Key)?.Name ?? x.Key}"));
+
+    /// <summary>Press an extra row (reforge, foe-part grade or reforge, a work, wear). Tests call it.</summary>
+    public bool DoExtra(string kind, string id)
     {
-        bool ok = Growth.TryReforge(id, out var why);
+        if (kind == "reforge") return Reforge(id);
+        if (kind == "reforge_alt") return Reforge(id, alt: true);
+        if (kind == "alt") return UpgradeId(id, alt: true);
+        if (kind.StartsWith("work:")) return WorkIn(id, kind["work:".Length..]);
+        return WearArmor(id);
+    }
+
+    /// <summary>Work a foe part into a piece. Tests call it.</summary>
+    public bool WorkIn(string id, string workId)
+    {
+        bool ok = SmithWork.TryWork(id, workId, Growth.ActNum, out var why);
+        string name = Remiris.Systems.Items.Get(id)?.Name ?? Rows.FirstOrDefault(r => r.Id == id).Name ?? id;
+        LastSay = ok ? $"\"{SmithWork.Get(workId)?.Name}. Your {name} won't forget what it was made from.\" [DRAFT - Claude]" : why;
+        if (ok && _p != null && IsInstanceValid(_p)) { Growth.Apply(_p); if (_p.Combat.Weapon?.Id == id) _p.Combat.ApplyWeapon(_p.Combat.Weapon); }
+        Fill(); _say.Text = LastSay;
+        return ok;
+    }
+
+    /// <summary>Raise a grade by item id (alt = pay in foe parts). Tests call it.</summary>
+    public bool UpgradeId(string id, bool alt = false)
+    {
+        int i = Rows.FindIndex(r => r.Id == id);
+        return i >= 0 && Upgrade(i, alt);
+    }
+
+    /// <summary>Reforge a weapon to its next quality. Tests call it.</summary>
+    public bool Reforge(string id, bool alt = false)
+    {
+        bool ok = Growth.TryReforge(id, out var why, alt);
         string name = Remiris.Systems.Items.Get(id)?.Name ?? id;
         LastSay = ok ? $"\"{name}. {QualityName(Growth.Quality(id))} now. It'll take more than it could.\" [DRAFT - Claude]" : why;
         Fill(); _say.Text = LastSay;
@@ -161,12 +210,12 @@ public partial class SmithPage : CanvasLayer
     }
 
     /// <summary>Upgrade row i. Tests call it.</summary>
-    public bool Upgrade(int i)
+    public bool Upgrade(int i, bool alt = false)
     {
         if (i < 0 || i >= Rows.Count) return false;
         var (id, name, ln) = Rows[i];
         var sl = ln == SmithLine.Armor ? Smith.Line.Armor : Smith.Line.Weapon;
-        bool ok = Smith.TryUpgrade(id, sl, out var why);
+        bool ok = Smith.TryUpgrade(id, sl, out var why, alt);
         LastSay = ok ? $"\"There. {name}, {Smith.GradeName(Smith.Grade(id))}.\"" : why;
         if (ok && _p != null && IsInstanceValid(_p) && _p.Combat.Weapon?.Id == id) _p.Combat.ApplyWeapon(_p.Combat.Weapon);
         Fill();

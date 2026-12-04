@@ -140,7 +140,7 @@ public static class NgPlus
     }
 
     // ---------------------------------------------------------------- carry
-    static readonly string[] CarryValues = { Smith.GradeKey, Growth.QualityKey, Growth.WornKey, Growth.WornKeyP2 };
+    static readonly string[] CarryValues = { Smith.GradeKey, Growth.QualityKey, Growth.WornKey, Growth.WornKeyP2, SmithWork.Key };
     sealed class CarryData
     {
         public Dictionary<string, string> Values { get; set; } = new();

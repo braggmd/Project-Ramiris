@@ -123,7 +123,15 @@
       "twin_stilettos": "fine",
       "solari_sunsabre": "master",
       "shock_baton": "master",
-      "veyra_ore_hammer": "master"
+      "veyra_ore_hammer": "master",
+      "cinder_brand": "relic",
+      "rime_needle": "relic",
+      "linesman_hook_pike": "relic",
+      "mercy_oar_blade": "relic",
+      "bell_clapper": "relic",
+      "listener_staff": "relic",
+      "shadow_kings_blade": "relic",
+      "ysgar_cleaver": "relic"
     },
     "reforge": [
       {
@@ -133,6 +141,9 @@
         "marks": 450,
         "materials": {
           "ore_fine": 1
+        },
+        "alt": {
+          "warden_blade_shard": 2
         }
       },
       {
@@ -143,6 +154,11 @@
         "materials": {
           "ore_fine": 2,
           "veilshard": 1
+        },
+        "alt": {
+          "warden_honour_cord": 1,
+          "hulk_core": 1,
+          "ore_fine": 1
         }
       }
     ]

@@ -244,6 +244,7 @@ public partial class CoreLoopTest
         await RunStatsTests(origin);
         await LootTests(origin);
         await LootArtHookTests();
+        await SmithWorkTests();
         await WorldLifeTests(origin);
         await ValleyTests(origin);
         await FestivalStageTests(origin);
@@ -693,6 +694,52 @@ public partial class CoreLoopTest
         Check(grades && twin && counterIcons && seat2 && off && rows && wore && hand,
             "loot art hooks: icons with grade rims (relic for Keeper and captain uniques) on the counter and in the pack, Keeper weapons have a hands' twin, seat 2 wears its own armour and guard, worn armour can't be sold, wearing dresses the body, a Keeper weapon goes into the hands' kit",
             $"grades={grades} twin={twin} counterIcons={counterIcons} seat2={seat2} off={off} rows={rows} wore={wore} hand={hand} (handed={handed} say={pack.LastSay})", "levels");
+    }
+
+    async Task SmithWorkTests()
+    {
+        // ---- 12/04 smith work: foe parts feed the smith (works, foe-part grades and reforges), loot gear at the smith
+        var flags0 = StoryFlags.All.ToList(); string act0 = QuestLog.Act;
+        var errs = SmithWork.Validate().Concat(Smith.Load()).Concat(Growth.Validate()).ToList(); string w1 = "", w2 = "", w3 = "", w4 = "";
+        Smith.Reload();
+        QuestLog.Act = "3";
+        Purse.Earn(20000, "test");
+        Remiris.Systems.Items.Give("scale_hauberk", 1); Remiris.Systems.Items.Give("hulk_plate", 3);
+        Growth.Wear("scale_hauberk");
+        float g0 = Growth.GuardOf(0);
+        int m0 = Purse.Marks;
+        bool armour = SmithWork.TryWork("scale_hauberk", "shell_plate", 3, out w1) && Remiris.Systems.Items.Count("hulk_plate") == 0
+                      && Mathf.Abs(Growth.GuardOf(0) - g0 - 0.04f) < 0.001f && Purse.Marks == m0 - SmithWork.Price(SmithWork.Get("shell_plate"))
+                      && SmithWork.WornValue("guard") > 0f;
+        Remiris.Systems.Items.Give("cinder_brand", 1); Remiris.Systems.Items.Give("warden_blade_shard", 3); Remiris.Systems.Items.Give("thrall_sludge", 4); Remiris.Systems.Items.Give("thrall_tooth", 3);
+        var brand = Remiris.Items.ItemDatabase.Get("cinder_brand");
+        float d0 = Growth.StatDamageMult(brand);
+        bool weapon = SmithWork.TryWork("cinder_brand", "shard_edge", 3, out w2) && Mathf.Abs(Growth.StatDamageMult(brand) / d0 - 1.06f) < 0.001f
+                      && !SmithWork.TryWork("scale_hauberk", "shard_edge", 3, out var wrong) && wrong.Contains("weapon")
+                      && SmithWork.TryWork("cinder_brand", "sludge_quench", 3, out _) && SmithWork.On("cinder_brand") == "sludge_quench"
+                      && !SmithWork.TryWork("cinder_brand", "queen_stinger", 3, out var early) && early.Contains("yet")
+                      && Growth.Quality("cinder_brand") == "relic";
+        // a grade and a reforge paid in foe parts
+        WorldState.Set(Smith.GradeKey + "scale_hauberk", 1);
+        Remiris.Systems.Items.Give("binder_chitin", 2); int ore = Remiris.Systems.Items.Count("ore_scrap");
+        bool altGrade = Smith.Next("scale_hauberk", Smith.Line.Armor)?.Alt != null && Smith.TryUpgrade("scale_hauberk", Smith.Line.Armor, out w3, alt: true)
+                        && Smith.Grade("scale_hauberk") == 2 && Remiris.Systems.Items.Count("binder_chitin") == 0 && Remiris.Systems.Items.Count("ore_scrap") == ore;
+        WorldState.Set(Growth.QualityKey + "street_cleaver", "");
+        Remiris.Systems.Items.Give("warden_blade_shard", 2); int shards = Remiris.Systems.Items.Count("warden_blade_shard");
+        bool altReforge = Growth.TryReforge("street_cleaver", out w4, alt: true) && Growth.Quality("street_cleaver") == "fine" && Remiris.Systems.Items.Count("warden_blade_shard") == shards - 2;
+        // the smith page lists pack armour and offers the works you hold parts for
+        Remiris.Systems.Items.Give("rimeback_frost_hide", 2);
+        var page = new Remiris.UI.SmithPage(); AddChild(page); await Frames(1);
+        page.Open(P); await Frames(1);
+        bool listed = page.Rows.Any(r => r.Id == "scale_hauberk") && page.Rows.Any(r => r.Id == "cinder_brand")
+                      && page.ExtraRows.Contains(("work:frost_lined", "scale_hauberk")) && !page.ExtraRows.Any(r => r.Kind == "work:slab_backed");
+        bool pressed = page.DoExtra("work:frost_lined", "scale_hauberk") && SmithWork.On("scale_hauberk") == "frost_lined" && SmithWork.WornValue("chill_resist") > 0.3f;
+        page.Close(); page.QueueFree();
+        QuestLog.Act = act0;
+        StoryFlags.Load(flags0);
+        Check(errs.Count == 0 && armour && weapon && altGrade && altReforge && listed && pressed,
+            "smith work: foe parts worked into armour (guard) and weapons (damage), one work an item and a new one replaces it, works open by act and go on their line, grades and reforges can be paid in foe parts, Keeper weapons are relics, and the smith page takes pack armour and offers the works you hold parts for",
+            $"errs=[{string.Join("; ", errs)}] armour={armour} ({w1}) weapon={weapon} ({w2}) altGrade={altGrade} ({w3}) altReforge={altReforge} ({w4} q={Growth.Quality("street_cleaver")} shards={Remiris.Systems.Items.Count("warden_blade_shard")}) listed={listed} pressed={pressed}", "levels");
     }
 
     async Task MenusV9Tests()

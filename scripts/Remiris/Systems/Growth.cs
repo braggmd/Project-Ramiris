@@ -42,7 +42,10 @@ public static class Growth
     public static string DefaultQuality = "common";
     public static readonly Dictionary<string, int> QualityCaps = new() { ["common"] = 3, ["fine"] = 4, ["master"] = 5, ["relic"] = 5 };
     public static readonly Dictionary<string, string> WeaponQuality = new();
-    public sealed record Reforge(string From, string To, int Act, int Marks, IReadOnlyDictionary<string, int> Materials);
+    public sealed record Reforge(string From, string To, int Act, int Marks, IReadOnlyDictionary<string, int> Materials, IReadOnlyDictionary<string, int> Alt = null)
+    {
+        public IReadOnlyDictionary<string, int> Mats(bool alt) => alt && Alt != null ? Alt : Materials;
+    }
     public static readonly List<Reforge> Reforges = new();
     public static readonly Dictionary<string, float> BaseGuard = new();
     public static float GuardCap = 0.5f;
@@ -89,7 +92,8 @@ public static class Growth
             Reforges.Clear();
             foreach (var x in q.GetProperty("reforge").EnumerateArray())
                 Reforges.Add(new Reforge(x.GetProperty("from").GetString(), x.GetProperty("to").GetString(), x.GetProperty("act").GetInt32(), x.GetProperty("marks").GetInt32(),
-                    x.GetProperty("materials").EnumerateObject().ToDictionary(m => m.Name, m => m.Value.GetInt32())));
+                    x.GetProperty("materials").EnumerateObject().ToDictionary(m => m.Name, m => m.Value.GetInt32()),
+                    x.TryGetProperty("alt", out var al) ? al.EnumerateObject().ToDictionary(m => m.Name, m => m.Value.GetInt32()) : null));
             var ar = r.GetProperty("armor");
             BaseGuard.Clear(); foreach (var kv in ar.GetProperty("baseGuard").EnumerateObject()) BaseGuard[kv.Name] = (float)kv.Value.GetDouble();
             GuardCap = (float)ar.GetProperty("guardCap").GetDouble();
@@ -145,7 +149,7 @@ public static class Growth
         return true;
     }
 
-    static int ActNum => int.TryParse(QuestLog.Act, out int n) ? Math.Clamp(n, 1, 5) : QuestLog.Act == "epilogue" ? 5 : 1;
+    public static int ActNum => int.TryParse(QuestLog.Act, out int n) ? Math.Clamp(n, 1, 5) : QuestLog.Act == "epilogue" ? 5 : 1;
     /// <summary>True when the player stands at a shrine, where the skills page offers the respec. Default: within
     /// ShrineReach metres of a lit waystone (the waystones are the road shrines; a guess until the world names shrines).</summary>
     public static Func<bool> AtShrine = () => WorldMap.PlayerAt?.Invoke() is { } p
@@ -168,7 +172,7 @@ public static class Growth
 
     static int Above(Attr a) => Math.Max(0, Remiris.Skills.Skills.Attrs.Combined(a) - AttrStart);
     /// <summary>Damage from the current weapon's stat (Oriid's card sets the rate).</summary>
-    public static float StatDamageMult(ItemDefinition w) { Ensure(); return 1f + DamagePerPoint * Above(WeaponStat.GetValueOrDefault(w?.Class ?? WeaponClass.None, Attr.Might)); }
+    public static float StatDamageMult(ItemDefinition w) { Ensure(); return (1f + DamagePerPoint * Above(WeaponStat.GetValueOrDefault(w?.Class ?? WeaponClass.None, Attr.Might))) * SmithWork.DamageMult(w?.Id); }
     public static float PresenceDiscount { get { Ensure(); return Math.Min(PresenceCap, PresencePer * Above(Attr.Presence)); } }
 
     // ---------------------------------------------------------------- weapons: quality, reforge, strings
@@ -180,17 +184,17 @@ public static class Growth
     }
     public static Reforge NextReforge(string itemId) { string q = Quality(itemId); return Reforges.FirstOrDefault(r => r.From == q); }
     /// <summary>The smith raises a weapon's quality (its grade ceiling). Opens by act; marks plus materials.</summary>
-    public static bool TryReforge(string itemId, out string why)
+    public static bool TryReforge(string itemId, out string why, bool alt = false)
     {
         var r = NextReforge(itemId);
-        why = r == null ? "It's as fine as it can be made." : ActNum < r.Act ? "Garrow can't do that work yet." : "";
+        why = r == null ? "It's as fine as it can be made." : ActNum < r.Act ? "Garrow can't do that work yet." : alt && r.Alt == null ? "There's no other way to pay for that work." : "";
         if (why.Length > 0) return false;
         var need = new List<string>();
         if (!Purse.CanPay(r.Marks)) need.Add($"{r.Marks - Purse.Marks} more marks");
-        foreach (var (id, n) in r.Materials) if (Items.Count(id) < n) need.Add($"{n - Items.Count(id)} {Items.Get(id)?.Name ?? id}");
+        foreach (var (id, n) in r.Mats(alt)) if (Items.Count(id) < n) need.Add($"{n - Items.Count(id)} {Items.Get(id)?.Name ?? id}");
         if (need.Count > 0) { why = "Needs " + string.Join(", ", need) + "."; return false; }
         Purse.Pay(r.Marks, "reforge." + itemId);
-        foreach (var (id, n) in r.Materials) Items.Take(id, n);
+        foreach (var (id, n) in r.Mats(alt)) Items.Take(id, n);
         WorldState.Set(QualityKey + itemId, r.To);
         Remiris.Playtest.PlaytestLog.Ev("smith.reforge", ("item", itemId), ("quality", r.To));
         return true;
@@ -233,7 +237,7 @@ public static class Growth
     public static Action<Godot.Node3D, string> Dress;
     /// <summary>Share of incoming damage the worn body armour takes off: its base guard plus the smith's armour grade.</summary>
     public static float Guard => GuardOf(0);
-    public static float GuardOf(int seat) { Ensure(); var w = WornOf(seat); return w.Length == 0 ? 0f : Math.Min(GuardCap, BaseGuard.GetValueOrDefault(w, Items.Get(w)?.Guard ?? 0f) + Smith.GuardFor(w)); }
+    public static float GuardOf(int seat) { Ensure(); var w = WornOf(seat); return w.Length == 0 ? 0f : Math.Min(GuardCap, BaseGuard.GetValueOrDefault(w, Items.Get(w)?.Guard ?? 0f) + Smith.GuardFor(w) + SmithWork.Value(w, "guard")); }
 
     static void OnWorldChanged(string key, string value)
     {
@@ -293,7 +297,7 @@ public static class Growth
         foreach (var r in Reforges)
         {
             if (!QualityCaps.ContainsKey(r.From) || !QualityCaps.ContainsKey(r.To)) errs.Add($"growth: reforge {r.From}->{r.To} names an unknown quality");
-            foreach (var m in r.Materials.Keys) if (!Items.Known(m)) errs.Add($"growth: reforge material {m} is not an item");
+            foreach (var m in r.Materials.Keys.Concat(r.Alt?.Keys ?? Enumerable.Empty<string>())) if (!Items.Known(m)) errs.Add($"growth: reforge material {m} is not an item");
         }
         if (ExtraHitAt < 1 || LinkAt <= ExtraHitAt) errs.Add("growth: the extra hit must come at a grade before the finisher link");
         foreach (var t in TrustAt) if (!TrustPerk.ContainsKey(t.ToString())) errs.Add($"growth: trust {t} has no payoff");

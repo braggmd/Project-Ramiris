@@ -36,6 +36,7 @@ public static class SystemsData
         errs.AddRange(LabyrinthPlan.Validate());
         errs.AddRange(Loot.Validate());
         errs.AddRange(Merchants.Validate());
+        errs.AddRange(SmithWork.Validate());   // 12/04: the smith's work with foe parts
         errs.AddRange(WorldCodex.Validate());
         errs.AddRange(FightDriver.Validate());
         errs.AddRange(RaidCycle.Validate());

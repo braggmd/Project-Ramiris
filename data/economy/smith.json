@@ -2,6 +2,8 @@
   // [DRAFT - Claude] Smith upgrades. Oriid's card 12/03/2026: no crafting; ore, timber and hides plus marks pay a smith to
   // raise a weapon or armor grade. No recipes: the smith reads the grade and asks for the next step's price.
   // Numbers are PROTOTYPE [GUESS]: Moddz and Oriid's first playtest set the real ones.
+  // 12/04 smith work (quests thread): "alt" = the same step paid in foe parts instead of the ore, timber and hide (same marks),
+  // so hunting feeds the smith as well as the purse. Works (a foe part worked into one item) live in smith_work.json.
   "schemaVersion": 1,
   "status": "DRAFT",
   "smith": { "name": "Garrow", "role": "Ring smith" },
@@ -11,19 +13,19 @@
     "steps": [
       { "marks": 30,  "materials": { "ore_scrap": 2, "timber_green": 1 } },
       { "marks": 80,  "materials": { "ore_iron": 2, "timber_seasoned": 1 } },
-      { "marks": 180, "materials": { "ore_iron": 3, "cloth_and_hide_rough": 1 } },
-      { "marks": 400, "materials": { "ore_fine": 2, "timber_heartwood": 1 } },
-      { "marks": 900, "materials": { "ore_fine": 3, "veilshard": 1 } }
+      { "marks": 180, "materials": { "ore_iron": 3, "cloth_and_hide_rough": 1 }, "alt": { "warden_blade_shard": 1, "ore_iron": 1 } },
+      { "marks": 400, "materials": { "ore_fine": 2, "timber_heartwood": 1 }, "alt": { "warden_blade_shard": 2, "hulk_core": 1 } },
+      { "marks": 900, "materials": { "ore_fine": 3, "veilshard": 1 }, "alt": { "binder_queen_stinger": 1, "ore_fine": 2 } }
     ]
   },
   "armor": {
     "guardPerGrade": 0.08,
     "steps": [
       { "marks": 30,  "materials": { "cloth_and_hide_rough": 2 } },
-      { "marks": 80,  "materials": { "cloth_and_hide_rough": 2, "ore_scrap": 1 } },
-      { "marks": 180, "materials": { "cloth_and_hide_woven": 2, "ore_iron": 1 } },
-      { "marks": 400, "materials": { "cloth_and_hide_oiled": 2, "ore_iron": 2 } },
-      { "marks": 900, "materials": { "cloth_and_hide_oiled": 2, "ore_fine": 2 } }
+      { "marks": 80,  "materials": { "cloth_and_hide_rough": 2, "ore_scrap": 1 }, "alt": { "binder_chitin": 2 } },
+      { "marks": 180, "materials": { "cloth_and_hide_woven": 2, "ore_iron": 1 }, "alt": { "hulk_plate": 2, "binder_chitin": 1 } },
+      { "marks": 400, "materials": { "cloth_and_hide_oiled": 2, "ore_iron": 2 }, "alt": { "hulk_plate": 3, "rimeback_frost_hide": 1 } },
+      { "marks": 900, "materials": { "cloth_and_hide_oiled": 2, "ore_fine": 2 }, "alt": { "hulk_shield_slab": 1, "hulk_plate": 2 } }
     ]
   }
 }

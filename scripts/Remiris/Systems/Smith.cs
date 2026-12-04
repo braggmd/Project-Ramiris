@@ -15,7 +15,11 @@ public static class Smith
 {
     public const string DataPath = "res://data/economy/smith.json";
     public const string GradeKey = "smith.grade.";
-    public sealed record Step(int Marks, IReadOnlyDictionary<string, int> Materials);
+    public sealed record Step(int Marks, IReadOnlyDictionary<string, int> Materials, IReadOnlyDictionary<string, int> Alt = null)
+    {
+        /// <summary>12/04 smith work: the materials for this way of paying (alt = the foe-part price, when the step has one).</summary>
+        public IReadOnlyDictionary<string, int> Mats(bool alt) => alt && Alt != null ? Alt : Materials;
+    }
     public enum Line { Weapon, Armor }
 
     public static string Name = "Garrow", Role = "Ring smith";
@@ -54,7 +58,18 @@ public static class Smith
                     if (Items.Get(id) == null) errs.Add($"{DataPath}: {key} step asks for unknown item {id}");
                     mats[id] = (int)kv.Value.AsDouble();
                 }
-                _steps[line].Add(new Step((int)sd["marks"].AsDouble(), mats));
+                Dictionary<string, int> alt = null;
+                if (sd.ContainsKey("alt"))
+                {
+                    alt = new();
+                    foreach (var kv in sd["alt"].AsGodotDictionary())
+                    {
+                        string id = kv.Key.AsString();
+                        if (Items.Get(id) == null) errs.Add($"{DataPath}: {key} step alt asks for unknown item {id}");
+                        alt[id] = (int)kv.Value.AsDouble();
+                    }
+                }
+                _steps[line].Add(new Step((int)sd["marks"].AsDouble(), mats, alt));
             }
         }
         return errs;
@@ -90,17 +105,18 @@ public static class Smith
         if (g >= Cap(itemId, line)) return null;
         var st = _steps[line][g];
         int marks = FreeGrades > 0 ? 0 : (int)Math.Round(st.Marks * (PriceMult?.Invoke() ?? 1f));
-        return marks == st.Marks ? st : new Step(marks, st.Materials);
+        return marks == st.Marks ? st : new Step(marks, st.Materials, st.Alt);
     }
 
     /// <summary>What is missing for the next grade, in words ("" = nothing; the player can pay).</summary>
-    public static string Missing(string itemId, Line line)
+    public static string Missing(string itemId, Line line, bool alt = false)
     {
         var st = Next(itemId, line);
         if (st == null) return Grade(itemId) < MaxGrade(line) ? "Its make holds it here. A reforge would let it go higher." : "It can't go any higher.";
         var need = new List<string>();
         if (!Purse.CanPay(st.Marks)) need.Add($"{st.Marks - Purse.Marks} more marks");
-        foreach (var (id, n) in st.Materials)
+        if (alt && st.Alt == null) return "There's no other way to pay for this grade.";
+        foreach (var (id, n) in st.Mats(alt))
         {
             int have = Items.Count(id);
             if (have < n) need.Add($"{n - have} {Items.Get(id)?.Name ?? id}");
@@ -109,13 +125,13 @@ public static class Smith
     }
 
     /// <summary>Materials live in the pack store (Items, gathered and hunted ids). Pay the marks and the materials and raise the grade. Changes nothing and returns false if anything is short.</summary>
-    public static bool TryUpgrade(string itemId, Line line, out string why)
+    public static bool TryUpgrade(string itemId, Line line, out string why, bool alt = false)
     {
-        why = Missing(itemId, line);
+        why = Missing(itemId, line, alt);
         if (why.Length > 0) return false;
         var st = Next(itemId, line);
         if (!Purse.Pay(st.Marks, "smith." + itemId)) { why = "Not enough marks."; return false; }
-        foreach (var (id, n) in st.Materials) Items.Take(id, n);
+        foreach (var (id, n) in st.Mats(alt)) Items.Take(id, n);
         if (st.Marks == 0 && FreeGrades > 0) WorldState.Add(FreeKey, -1);
         int g = Grade(itemId) + 1;
         WorldState.Set(GradeKey + itemId, g);

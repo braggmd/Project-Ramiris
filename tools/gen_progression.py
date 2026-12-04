@@ -48,10 +48,14 @@ DAYS = [5, 8, 10, 7, 2]
 LIVING, LIVING_HOME = 16, 6
 HOMES = {2: ("flat", 800), 3: ("townhouse", 3000)}
 RESPEC_FEE = [60, 120, 200, 300, 300]
-REFORGE = [  # quality step: marks, act it is first offered
-    {"from": "common", "to": "fine", "act": 3, "marks": 450, "materials": {"ore_fine": 1}},
-    {"from": "fine", "to": "master", "act": 4, "marks": 1400, "materials": {"ore_fine": 2, "veilshard": 1}},
+REFORGE = [  # quality step: marks, act it is first offered; "alt" = the same step paid in foe parts instead (12/04 smith work)
+    {"from": "common", "to": "fine", "act": 3, "marks": 450, "materials": {"ore_fine": 1}, "alt": {"warden_blade_shard": 2}},
+    {"from": "fine", "to": "master", "act": 4, "marks": 1400, "materials": {"ore_fine": 2, "veilshard": 1},
+     "alt": {"warden_honour_cord": 1, "hulk_core": 1, "ore_fine": 1}},
 ]
+# 12/04 loot: the Keepers' weapons and Ysgar's cleaver are relics (every smith grade open, no reforge)
+RELICS = ["cinder_brand", "rime_needle", "linesman_hook_pike", "mercy_oar_blade", "bell_clapper", "listener_staff",
+          "shadow_kings_blade", "ysgar_cleaver"]
 QUALITY_CAP = {"common": 3, "fine": 4, "master": 5, "relic": 5}   # highest smith grade (0 Plain .. 5 Storied)
 
 
@@ -227,6 +231,7 @@ def main():
                 "knights_sword": "fine", "guard_flechette": "fine", "iron_maul": "fine", "lamplighters_hookblade": "fine",
                 "clan_sickle_sword": "fine", "thalor_boarding_spear": "fine", "shadow_needle": "fine", "twin_stilettos": "fine",
                 "solari_sunsabre": "master", "shock_baton": "master", "veyra_ore_hammer": "master",
+                **{r: "relic" for r in RELICS},
             },
             "reforge": REFORGE,
         },
