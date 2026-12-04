@@ -1,0 +1,70 @@
+// [DRAFT - Claude] the Proving (quests thread 12/04). Built by tools/gen_labyrinth_plan.py; edit there.
+{
+  "id": "enc_lab_pyre_proving",
+  "draft": true,
+  "title": "The Proving: the Lamp Cellars",
+  "act": "1",
+  "scene": "lab_pyre_cellars",
+  "quest": "",
+  "order": "after",
+  "goal": "Win the Proving with Pyre.",
+  "win": "all_down",
+  "teaches": "Pyre in a fight: the wards it breaks (Hoarfrost, Dawnlight), two at once, and the one it cannot.",
+  "ends_on": "The last of the third wave down.",
+  "repeat": true,
+  "powers": true,
+  "waves": [
+    {
+      "note": "The lesson: a Hoarfrost ward, which Pyre breaks.",
+      "foes": [
+        {
+          "kind": "thrall",
+          "count": 3
+        },
+        {
+          "kind": "cult_adept",
+          "count": 1,
+          "ward": "Kinetic"
+        }
+      ]
+    },
+    {
+      "note": "Two wards at once (Hoarfrost and Dawnlight): mark both, then the blade.",
+      "foes": [
+        {
+          "kind": "thrall_pack",
+          "count": 2
+        },
+        {
+          "kind": "cult_adept",
+          "count": 1,
+          "ward": "Kinetic"
+        },
+        {
+          "kind": "cult_adept",
+          "count": 1,
+          "ward": "Luminous"
+        },
+        {
+          "kind": "thrall",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "note": "A Pyre ward: your new power does not answer itself. Swap to Aqua or Hoarfrost, parry close, or wear it down with the blade.",
+      "foes": [
+        {
+          "kind": "cult_adept",
+          "count": 1,
+          "boss": true,
+          "ward": "Thermal"
+        },
+        {
+          "kind": "thrall_pack",
+          "count": 2
+        }
+      ]
+    }
+  ]
+}

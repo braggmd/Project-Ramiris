@@ -1,0 +1,70 @@
+// [DRAFT - Claude] the Proving (quests thread 12/04). Built by tools/gen_labyrinth_plan.py; edit there.
+{
+  "id": "enc_lab_aqua_proving",
+  "draft": true,
+  "title": "The Proving: the Azure Shallows",
+  "act": "2",
+  "scene": "lab_aqua_shallows",
+  "quest": "",
+  "order": "after",
+  "goal": "Win the Proving with Aqua.",
+  "win": "all_down",
+  "teaches": "Aqua in a fight: the wards it breaks (Pyre, Volt), two at once, and the one it cannot.",
+  "ends_on": "The last of the third wave down.",
+  "repeat": true,
+  "powers": true,
+  "waves": [
+    {
+      "note": "The lesson: a Pyre ward, which Aqua breaks.",
+      "foes": [
+        {
+          "kind": "thrall",
+          "count": 4
+        },
+        {
+          "kind": "cult_adept",
+          "count": 1,
+          "ward": "Thermal"
+        }
+      ]
+    },
+    {
+      "note": "Two wards at once (Pyre and Volt): mark both, then the blade.",
+      "foes": [
+        {
+          "kind": "thrall_pack",
+          "count": 2
+        },
+        {
+          "kind": "cult_adept",
+          "count": 1,
+          "ward": "Thermal"
+        },
+        {
+          "kind": "cult_adept",
+          "count": 1,
+          "ward": "Electrostatic"
+        },
+        {
+          "kind": "skirler",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "note": "A Aqua ward: your new power does not answer itself. Swap to Hoarfrost or Volt, parry close, or wear it down with the blade.",
+      "foes": [
+        {
+          "kind": "cult_adept",
+          "count": 1,
+          "boss": true,
+          "ward": "Aqua"
+        },
+        {
+          "kind": "thrall_pack",
+          "count": 3
+        }
+      ]
+    }
+  ]
+}

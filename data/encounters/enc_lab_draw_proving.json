@@ -1,0 +1,70 @@
+// [DRAFT - Claude] the Proving (quests thread 12/04). Built by tools/gen_labyrinth_plan.py; edit there.
+{
+  "id": "enc_lab_draw_proving",
+  "draft": true,
+  "title": "The Proving: the Deep Warren",
+  "act": "3",
+  "scene": "lab_draw_warren",
+  "quest": "",
+  "order": "after",
+  "goal": "Win the Proving with Draw.",
+  "win": "all_down",
+  "teaches": "Draw in a fight: the wards it breaks (Volt, Thrum, Dawnlight), two at once, and the one it cannot.",
+  "ends_on": "The last of the third wave down.",
+  "repeat": true,
+  "powers": true,
+  "waves": [
+    {
+      "note": "The lesson: a Volt ward, which Draw breaks.",
+      "foes": [
+        {
+          "kind": "thrall",
+          "count": 5
+        },
+        {
+          "kind": "cult_adept",
+          "count": 1,
+          "ward": "Electrostatic"
+        }
+      ]
+    },
+    {
+      "note": "Two wards at once (Volt and Thrum): mark both, then the blade.",
+      "foes": [
+        {
+          "kind": "thrall_pack",
+          "count": 2
+        },
+        {
+          "kind": "cult_adept",
+          "count": 1,
+          "ward": "Electrostatic"
+        },
+        {
+          "kind": "cult_adept",
+          "count": 1,
+          "ward": "Resonant"
+        },
+        {
+          "kind": "skirler",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "note": "A Draw ward: your new power does not answer itself. Swap to Thrum or Volt, parry close, or wear it down with the blade.",
+      "foes": [
+        {
+          "kind": "thrall_warden",
+          "count": 1,
+          "boss": true,
+          "ward": "Gravitational"
+        },
+        {
+          "kind": "thrall_pack",
+          "count": 4
+        }
+      ]
+    }
+  ]
+}

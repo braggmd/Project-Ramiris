@@ -19,5 +19,6 @@ public partial class SystemsBoot : Node
         GateStage.Stage = (root, gate, at, p) => Remiris.Story.GateFights.Stage(root, gate, at, p as Remiris.Player.PlayerController);   // combat: the gate guards (reckoning or the Back Way forcing fight)
         Remiris.Coop.GuestSaves.Seat2Marks = () => Remiris.Coop.CoopPurse.Marks(1);   // quests 0012 glue: seat 2 purse in saves
         Remiris.Coop.GuestSaves.SetSeat2Marks = m => { if (Remiris.Coop.CoopPurse.Guest != null) Remiris.Coop.CoopPurse.Guest.Marks = m; else Remiris.Coop.CoopPurse.SetLoose(m); };
+        LabyrinthPlan.Install();   // 12/04: the labyrinth Provings pay on their first win
     }
 }

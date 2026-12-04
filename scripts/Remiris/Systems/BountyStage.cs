@@ -52,7 +52,9 @@ public partial class BountyStage : Node
                 float a = i * 2.39996f, r = 4f + 1.2f * i;   // a loose spiral round the site
                 var feet = At + new Vector3(Mathf.Cos(a) * r, 0.5f, Mathf.Sin(a) * r);
                 var e = EnemyAI.Spawn(GetParent(), DefFor(f.Kind), feet, a + Mathf.Pi, tag: "bounty");
-                if (e != null) Live.Add(e);
+                if (e == null) continue;
+                if (f.WardPower.Length > 0 && Remiris.Shared.Elements.TryParse(f.WardPower, out var pol)) EnemyWard.Attach(e, pol, 2);
+                Live.Add(e);
             }
     }
 

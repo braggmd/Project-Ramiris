@@ -240,6 +240,7 @@ public partial class CoreLoopTest
         await LooseEndsTests(origin);
         await FrontEndTests(origin);
         await BountyTests(origin);
+        await LabyrinthPlanTests(origin);
         await WorldLifeTests(origin);
         await ValleyTests(origin);
         await FestivalStageTests(origin);
@@ -486,6 +487,50 @@ public partial class CoreLoopTest
         Check(errs.Count == 0 && posted && listed && took && stagedOnce && spawned && won && collected && rats,
             "work board: bounties go up at dawn in every region (the director's seed is marked urgent with its reason), the Guard post lists them all, a taken one stages once near its site, the fight's win makes it collectable and the board pays it (work.first_paid), and Holm's first notice takes the canal rats",
             $"errs=[{string.Join("; ", errs)}] posted={posted} listed={listed} took={took} staged={stagedOnce} ({sname}) spawned={spawned} won={won} collected={collected} ({pay}) rats={rats}", "levels");
+    }
+
+    async Task LabyrinthPlanTests(Vector3 origin)
+    {
+        // ---- 12/04 the seven labyrinths as one structure: plan + ward lessons + the Proving + map states
+        var errs = LabyrinthPlan.Validate();
+        LabyrinthPlan.Install();
+        var flags0 = StoryFlags.All.ToList(); int m0 = Purse.Marks; var stage0 = Bounties.Stage;
+        Bounties.Stage = null;
+        bool seven = LabyrinthPlan.All.Count == 7 && LabyrinthPlan.All.All(e => e.Rooms.Count == 6 && e.LessonRoom != "")
+                     && LabyrinthPlan.Of("dawnlight").LessonWard == "Resonant";
+        StoryFlags.ClearPrefix("labyrinth.aqua.");
+        bool unknown = LabyrinthPlan.StateOf("aqua") is LabyrinthPlan.State.Unknown or LabyrinthPlan.State.Rumoured or LabyrinthPlan.State.Found;
+        // the block-out's "Pyre" ward now reads (it was dropped before: only internal names parsed)
+        var lv = Blockout.Build(this, "aqua", origin + new Vector3(0, 0, 400), null, spawnFoes: true);
+        await Frames(4);
+        bool lesson = lv.FoesByRoom.TryGetValue("aqua_r2", out var r2) && r2.Any(e => Remiris.AI.EnemyWard.Of(e) is { Power: Polarity.Thermal });
+        var kit = lv.Proving;
+        bool shut = kit != null && !kit.Begin();
+        StoryFlags.Set("labyrinth.aqua.walk"); StoryFlags.Set("labyrinth.aqua.cleared");
+        bool cleared = LabyrinthPlan.StateOf("aqua") == LabyrinthPlan.State.Cleared && LabyrinthPlan.MapLine("aqua").Contains("Proving");
+        bool began = kit != null && kit.Begin() && kit.Running is BountyStage;
+        var bs = kit?.Running as BountyStage;
+        await Frames(2);
+        bool warded = bs != null && bs.Live.Any(e => Remiris.AI.EnemyWard.Of(e) is { Power: Polarity.Thermal });
+        bool once = kit != null && !kit.Begin();
+        int before = Purse.Marks;
+        for (int i = 0; i < 5 && bs != null && IsInstanceValid(bs) && !bs.Ended; i++) { bs.KillAll(); await Frames(3); }
+        bool paid = StoryFlags.Has("labyrinth.aqua.proving") && Purse.Marks == before + LabyrinthPlan.Of("aqua").ProvingMarks
+                    && LabyrinthPlan.StateOf("aqua") == LabyrinthPlan.State.Proven;
+        before = Purse.Marks;
+        bool again = kit != null && kit.Begin();
+        var bs2 = kit?.Running as BountyStage;
+        for (int i = 0; i < 5 && bs2 != null && IsInstanceValid(bs2) && !bs2.Ended; i++) { bs2.KillAll(); await Frames(3); }
+        bool practice = again && Purse.Marks == before;
+        StoryFlags.Set("labyrinth.aqua.trial"); StoryFlags.Set("labyrinth.aqua.own_step");
+        bool mastered = LabyrinthPlan.StateOf("aqua") == LabyrinthPlan.State.Mastered;
+        lv.QueueFree();
+        foreach (var n in GetChildren().OfType<Remiris.AI.EnemyAI>().ToList()) n.QueueFree();
+        await Frames(2);
+        Bounties.Stage = stage0; StoryFlags.Load(flags0);
+        Check(errs.Count == 0 && seven && unknown && lesson && shut && cleared && began && warded && once && paid && practice && mastered,
+            "labyrinths: the plan joins all seven (six rooms in the pattern, a room whose fight teaches a ward the power breaks), the Proving stone in the Keeper hall is dark until cleared, runs three waves with wards, pays once then runs as practice, and the map state follows the flags",
+            $"errs=[{string.Join("; ", errs)}] seven={seven} unknown={unknown} lesson={lesson} shut={shut} cleared={cleared} began={began} warded={warded} once={once} paid={paid} practice={practice} mastered={mastered} marks0={m0}", "levels");
     }
 
     async Task MenusV9Tests()

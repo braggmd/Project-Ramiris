@@ -53,6 +53,15 @@ public static class Elements
     public static int WheelSlots => WheelOrder.Length;
 
     public static ElementInfo Get(Polarity p) => Table[p];
+    /// <summary>12/04: a power from data, by its internal id or the name the player reads ("Thermal" or "Pyre").</summary>
+    public static bool TryParse(string s, out Polarity p)
+    {
+        p = default;
+        if (string.IsNullOrWhiteSpace(s)) return false;
+        if (System.Enum.TryParse(s.Trim(), true, out p) && System.Enum.IsDefined(p)) return true;
+        foreach (var (id, e) in Table) if (string.Equals(e.DisplayName, s.Trim(), System.StringComparison.OrdinalIgnoreCase)) { p = id; return true; }
+        return false;
+    }
     public static string Name(Polarity p) => Table[p].DisplayName;
     public static string Role(Polarity p) => Table[p].Role;
     public static string Verb(Polarity p) => Table[p].Verb;

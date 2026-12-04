@@ -213,6 +213,8 @@ public partial class Blockout : Node3D
     public LevelChemistry Chemistry { get; private set; }
     /// <summary>The Keeper arena's pieces and hooks (null when the file has no Keeper).</summary>
     public KeeperArena Arena { get; private set; }
+    /// <summary>The Proving stone (null outside a labyrinth with a Keeper).</summary>
+    public ProvingKit Proving { get; private set; }
     /// <summary>The King's Trial and the Awakening step, where the file has them built (Draw, Dawnlight).</summary>
     public SidesKit Sides { get; private set; }
     /// <summary>One Echo walker per room that has an Echo.</summary>
@@ -225,6 +227,7 @@ public partial class Blockout : Node3D
         if (Kits.TryGetValue(Data.Labyrinth != "" ? Data.Labyrinth : Data.Name, out var kit)) Kit = kit(this);
         Chemistry = LevelChemistry.Attach(this);   // v9 world chemistry (OPTION): burnable fields, freezable water, breakable camps
         Arena = KeeperArena.Attach(this);
+        Proving = ProvingKit.AttachTo(this);   // 12/04: the Proving stone in the Keeper's hall (quests thread)
         if (SidesKit.For.TryGetValue(Data.Labyrinth, out var sides)) { Sides = sides(this); Sides.Beasts = TrialBeasts.Attach(Sides); }
         if (SpawnFoes && Course == null) CallDeferred(MethodName.Spawn);
         if (Course == null) Echoes = EchoWalker.AttachAll(this);
@@ -693,7 +696,7 @@ public partial class Blockout : Node3D
                 var at = World(r, f.Pos);
                 IEnumerable<Vector3> loop = f.Behaviour == "patrol" ? new[] { at, World(r, f.Pos + new Vector3(0, 0, Mathf.Min(6f, r.L - f.Pos.Z - 1f))) } : null;
                 var e = EnemyAI.Spawn(this, BodyDef(f.Body), at, Mathf.Pi + GlobalRotation.Y, loop, "blockout:" + f.Id);
-                if (f.Ward != "" && Enum.TryParse<Polarity>(f.Ward, true, out var pol)) EnemyWard.Attach(e, pol, Mathf.Max(2, f.Tier));
+                if (f.Ward != "" && Elements.TryParse(f.Ward, out var pol)) EnemyWard.Attach(e, pol, Mathf.Max(2, f.Tier));
                 list.Add(e);
             }
         }

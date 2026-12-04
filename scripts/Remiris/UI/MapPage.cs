@@ -69,6 +69,8 @@ public partial class MapPage : Control
         var me = WorldMap.PlayerAt?.Invoke();
         var reg = me is { } m ? WorldMap.RegionAt(m.x, m.z) : null;
         _about.Text = reg != null && reg.Id != "lucendra" ? WorldCodex.About(reg.Id) : "";
+        if (reg != null) foreach (var lab in LabyrinthPlan.All.Where(l => l.Region == reg.Id))
+            { string line = LabyrinthPlan.MapLine(lab.Id); if (line.Length > 0) _about.Text = (_about.Text.Length > 0 ? _about.Text + "\n" : "") + line; }
         _where.Text = me == null ? "You can't see the map from here." : reg != null ? "You are in " + reg.Name + "." : "You are on the open road.";
         var mk = WorldMap.QuestMarker();
         var near = WorldMap.NearestToQuest();
@@ -166,7 +168,7 @@ public partial class MapPage : Control
             foreach (var p in WorldMap.Places.Where(WorldMap.PlaceKnown))
             {
                 var c = ToPx(p.X, p.Z);
-                if (p.Kind == "labyrinth") DrawRect(new Rect2(c - new Vector2(5, 5), new Vector2(10, 10)), InkC);
+                if (p.Kind == "labyrinth") DrawLabyrinth(p, c);
                 else if (p.Kind == "camp") DrawLine(c - new Vector2(5, 5), c + new Vector2(5, 5), Pin, 2f);
                 else DrawCircle(c, 3.5f, InkC);
             }
@@ -189,6 +191,30 @@ public partial class MapPage : Control
             {
                 var c = ToPx(me.x, me.z);
                 DrawColoredPolygon(new[] { c + new Vector2(0, -9), c + new Vector2(6, 7), c + new Vector2(-6, 7) }, You);
+            }
+        }
+
+        /// <summary>12/04: a labyrinth's square shows how far the player is in it (<see cref="LabyrinthPlan.State"/>).</summary>
+        void DrawLabyrinth(WorldMap.Place p, Vector2 c)
+        {
+            var lab = LabyrinthPlan.ByPlace(p.Id);
+            var st = lab == null ? LabyrinthPlan.State.Cleared : LabyrinthPlan.StateOf(lab.Id);
+            var box = new Rect2(c - new Vector2(5, 5), new Vector2(10, 10));
+            var gold = new Color("#B8862E");
+            switch (st)
+            {
+                case LabyrinthPlan.State.Unknown or LabyrinthPlan.State.Rumoured or LabyrinthPlan.State.Found:
+                    DrawRect(box, InkC, false, 1.5f); break;
+                case LabyrinthPlan.State.Walked:
+                    DrawRect(box, InkC, false, 1.5f); DrawRect(new Rect2(box.Position + new Vector2(0, 5), new Vector2(10, 5)), InkC); break;
+                case LabyrinthPlan.State.Cleared:
+                    DrawRect(box, InkC); break;
+                case LabyrinthPlan.State.Proven:
+                    DrawRect(box, InkC); DrawArc(c, 9f, 0f, Mathf.Tau, 24, InkC, 1.5f); break;
+                case LabyrinthPlan.State.Trialled:
+                    DrawRect(box, InkC); DrawRect(box.Grow(2f), gold, false, 2f); break;
+                default:
+                    DrawRect(box, gold); DrawRect(box.Grow(2f), InkC, false, 1.5f); break;
             }
         }
 
