@@ -46,7 +46,7 @@ public static class CombatBarks
         Read("res://data/text/boss_fight_lines.json", r => Fill(r, "keepers", _keepers));
     }
 
-    static void Read(string path, System.Action<JsonElement> use)
+    internal static void Read(string path, System.Action<JsonElement> use)
     {
         using var f = FileAccess.Open(path, FileAccess.ModeFlags.Read);
         if (f == null) return;
@@ -147,7 +147,8 @@ public static class CombatBarks
                     var set = new Dictionary<string, string[]>();
                     if (c.Value.TryGetProperty("lines", out var ls))
                         foreach (var l in ls.EnumerateObject())
-                            set[l.Name] = l.Value.EnumerateArray().Select(x => x.GetString()).Where(x => !string.IsNullOrEmpty(x)).ToArray();
+                            set[l.Name] = l.Value.ValueKind == JsonValueKind.String ? new[] { l.Value.GetString() }   // v2: a single line may be a plain string
+                                : l.Value.ValueKind == JsonValueKind.Array ? l.Value.EnumerateArray().Select(x => x.GetString()).Where(x => !string.IsNullOrEmpty(x)).ToArray() : System.Array.Empty<string>();
                     _callouts[c.Name] = set;
                 }
             });
@@ -159,7 +160,7 @@ public static class CombatBarks
         return Say("call:" + who, lines, ev, over, Constants.CompanionCalloutGap * Remiris.Core.CombatAssists.ChatterGapMult, false);
     }
 
-    static bool Say(string speaker, Dictionary<string, string[]> set, string ev, Node3D over, float gap, bool subtitle)
+    internal static bool Say(string speaker, Dictionary<string, string[]> set, string ev, Node3D over, float gap, bool subtitle)
     {
         if (!set.TryGetValue(ev, out var lines) || lines.Length == 0) return false;
         double now = Now;

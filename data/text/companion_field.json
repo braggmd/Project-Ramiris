@@ -1,0 +1,142 @@
+{
+ "schemaVersion": 1,
+ "draft": true,
+ "about": "Companion field lines. region.<map region id>: said once on first entering that region with this companion. weather.<id>: said at most once per weather change, out of combat. Wade's lines are gestures (narration, never recorded). Ids: map.json regions; weather ids from the weather thread (chime_storm, thunderstep, veil_storm, war_currents are region weathers).",
+ "companions": {
+  "saiya": {
+   "region": {
+    "old_castle": "Knights. They never pay for anything. They just remember you.",
+    "verdant_crowns": "Quarry crews always want salt. I should bring a cart up.",
+    "ice_range": "Cold enough to sell ice to the ice-cutters. Almost.",
+    "kings_tomb": "Don't knock on the tomb door. I mean it.",
+    "whispering_groves": "Trees that ring. Lovely. Can we go?",
+    "twin_mirrors": "Still water. I don't like things I can see myself in.",
+    "endless_reach": "So much grass, and not one buyer in it.",
+    "east_farms": "Farmers haggle worse than anyone. I love farmers.",
+    "verdant_veil": "It's dark at noon in here. That's a dealer's kind of light.",
+    "azure_expanse": "Saltmouth sells everything. Even things that aren't for sale.",
+    "frostshatter_peaks": "Nobody comes up here. Which means nobody's selling anything. Which means why are we here?"
+   },
+   "weather": {
+    "rain": "Rain's bad for business. Good for sneaking.",
+    "storm": "If lightning hits you, I'm not carrying you.",
+    "snow": "Snow. My boots were not made for snow.",
+    "fog": "Fog. Keep a hand on your purse.",
+    "heat": "Too hot to haggle.",
+    "wind": "Wind's taking my good mood with it.",
+    "chime_storm": "The trees are singing again. I hate it when they're in tune.",
+    "thunderstep": "Stand away from anything tall and wet. I've seen what this does.",
+    "veil_storm": "The trees moved. I want that noted.",
+    "war_currents": "The sea's angry. Let it be angry without us."
+   }
+  },
+  "rhen": {
+   "region": {
+    "old_castle": "Old stone and older men. The Clans never needed a castle.",
+    "verdant_crowns": "Good hills. Bad wind. Fair trade.",
+    "ice_range": "The cold here is honest. It tells you it'll kill you.",
+    "kings_tomb": "The tomb... my people sing about a King who went in. They don't sing about him coming out.",
+    "whispering_groves": "The Groves talk too much. Give me grass that keeps its mouth shut.",
+    "twin_mirrors": "Two lakes and a wall of stone between them. Horses won't drink there.",
+    "endless_reach": "Home. Smell that. Grass and storm.",
+    "east_farms": "Fenced and tame. The horses are bored.",
+    "verdant_veil": "No sky in here. I don't trust a place without sky.",
+    "azure_expanse": "The sea's the Reach with water instead of grass. I still don't like it.",
+    "frostshatter_peaks": "The White Wall's close. My bones know it."
+   },
+   "weather": {
+    "rain": "Rain on the grass. The herds will be happy.",
+    "storm": "Thunder's Crown is talking tonight.",
+    "snow": "Snow. The horses hate it more than I do.",
+    "fog": "Can't see the ground in this. Ride slow.",
+    "heat": "Heat like this, the grass catches fire on its own.",
+    "wind": "Good wind. Ride faster.",
+    "chime_storm": "Chimes. Like a hundred tiny bells on a hundred tiny horses.",
+    "thunderstep": "The storm's charging the craters. Stay off them.",
+    "veil_storm": "The trees are walking. I didn't think I'd ever say that.",
+    "war_currents": "Currents like these took my great-uncle. Let's not go out."
+   }
+  },
+  "kaelin": {
+   "region": {
+    "old_castle": "The knights listen better than they talk. I like them.",
+    "verdant_crowns": "The Observatory hums when the sun goes down. Can you hear it?",
+    "ice_range": "The ice is old. It remembers being water.",
+    "kings_tomb": "Something under the tomb is listening. Not unkindly. Just listening.",
+    "whispering_groves": "Home. The chimes are glad you came.",
+    "twin_mirrors": "The lakes are holding their breath.",
+    "endless_reach": "The grass hums when the storms come. Rhen calls it singing.",
+    "east_farms": "The ground here is tired. Good tired.",
+    "verdant_veil": "The trees here have voices so deep I feel them in my teeth.",
+    "azure_expanse": "The sea has too many voices. I can't hear any of them clearly.",
+    "frostshatter_peaks": "It's very quiet up here. Too quiet. Something is holding the noise in."
+   },
+   "weather": {
+    "rain": "Rain makes the stones talk.",
+    "storm": "The storm's loud. I can't hear anything else.",
+    "snow": "Snow muffles everything. I like it.",
+    "fog": "Fog. The Groves get loud in fog.",
+    "heat": "Heat makes the stone ring sharp.",
+    "wind": "The wind's carrying voices from far off.",
+    "chime_storm": "Listen. The chimes are saying something.",
+    "thunderstep": "The storm is full of noise. Stay close.",
+    "veil_storm": "The trees are moving. They're not angry. They're looking for something.",
+    "war_currents": "The sea is shouting today."
+   }
+  },
+  "lirael": {
+   "region": {
+    "old_castle": "Old walls. They keep the healers out as well as the trouble.",
+    "verdant_crowns": "The quarry dust gets in the lungs. I'd like to bring them masks.",
+    "ice_range": "Frostbite starts in the fingers. Keep your hands moving.",
+    "kings_tomb": "It's still here. The tomb. It feels like a held breath.",
+    "whispering_groves": "The Wardens make good salve. I'll trade with them.",
+    "twin_mirrors": "Clean water. Do you know how rare that is now?",
+    "endless_reach": "The Clans patch their wounds with grass and stubbornness. It works, mostly.",
+    "east_farms": "The farms feed everyone. Nobody remembers to feed the farms.",
+    "verdant_veil": "Home. Breathe it in. Slowly. Something's wrong with the air.",
+    "azure_expanse": "The sea. I've never... Ash wants to see it. I'll tell her what it's like.",
+    "frostshatter_peaks": "The cold up here would stop a heart. Keep moving."
+   },
+   "weather": {
+    "rain": "Good rain. The roots are drinking.",
+    "storm": "Get under something. Lightning doesn't care who you are.",
+    "snow": "Snow's lovely until your feet are wet.",
+    "fog": "Fog keeps the fever in. Breathe through cloth.",
+    "heat": "Drink water. More than that.",
+    "wind": "The wind's carrying seeds. Spring is coming somewhere.",
+    "chime_storm": "The chimes always make me feel better. I don't know why.",
+    "thunderstep": "Stay out of the craters. I've seen what the storm does to people.",
+    "veil_storm": "The trees are moving. Hold my hand if you need to.",
+    "war_currents": "The water's pulling hard. Stay on the shore."
+   }
+  },
+  "wade": {
+   "region": {
+    "old_castle": "He looks up at the castle a long time, then away.",
+    "verdant_crowns": "He rests his hand on a quarry stone and nods, as if greeting it.",
+    "ice_range": "He doesn't seem to feel the cold.",
+    "kings_tomb": "He stops at the edge of the tomb road and won't go further for a moment.",
+    "whispering_groves": "He flicks a chime with one finger and listens to it ring.",
+    "twin_mirrors": "He looks at his own face in the still lake, then breaks it with a stone.",
+    "endless_reach": "He stands in the grass with his eyes closed, letting the wind push at him.",
+    "east_farms": "He picks up a dropped apple and puts it back on the cart.",
+    "verdant_veil": "He keeps his hand on his sword the whole time.",
+    "azure_expanse": "He watches the sea without blinking.",
+    "frostshatter_peaks": "He looks out from the peak a long time, then holds out a hand to help the player up."
+   },
+   "weather": {
+    "rain": "He tips his face up into the rain.",
+    "storm": "He watches the lightning, counting under his breath.",
+    "snow": "He brushes snow off the player's shoulder without a word.",
+    "fog": "He walks closer in the fog.",
+    "heat": "He takes off his gauntlet and wipes his brow.",
+    "wind": "He leans into the wind.",
+    "chime_storm": "He tilts his head at the chimes.",
+    "thunderstep": "He steps between the player and the tallest tree.",
+    "veil_storm": "He watches the trees move, sword half drawn.",
+    "war_currents": "He stands at the waterline and won't go further."
+   }
+  }
+ }
+}

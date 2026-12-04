@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using Remiris.AI;
+using Remiris.Audio;
 using Remiris.Core;
 using Remiris.Player;
 using Remiris.Shared;
@@ -74,11 +75,13 @@ public partial class CompanionCombat : Node
     public override void _Ready()
     {
         if (_p?.Combat != null) _p.Combat.OnHitDetail += OnPlayerHit;
+        AudioHooks.Played += OnSfx;   // callouts v2: the AI director's ai.sfx cues
     }
 
     public override void _ExitTree()
     {
         if (_p != null && IsInstanceValid(_p) && _p.Combat != null) _p.Combat.OnHitDetail -= OnPlayerHit;
+        AudioHooks.Played -= OnSfx;
     }
 
     PlayerController Player => PlayerNear?.Invoke(Me) ?? _p;
@@ -120,11 +123,13 @@ public partial class CompanionCombat : Node
         Target = PickTarget();
         if (Target == null)
         {
-            if (_wasFighting) { _wasFighting = false; Say("fight_won"); _mended = false; _salted = false; }
+            if (_wasFighting) { _wasFighting = false; Say("fight_won"); _mended = false; _salted = false; ResetFightCallouts(); }
+            FieldTick(d);   // out of combat: region and weather lines (CompanionField.cs)
             return false;
         }
         _wasFighting = true;
         Watch(p);
+        WatchV2(p, d);   // callouts v2 (CompanionCombatCallouts.cs)
         if (StepInTick(p, d)) return true;
         var me = Me.GlobalPosition;
         var t = Target;
@@ -261,7 +266,7 @@ public partial class CompanionCombat : Node
             if (e.State != AiState.Windup || e.Target != (Node)p) continue;
             var rel = Flat(e.GlobalPosition - p.GlobalPosition);
             if (rel.Length() > 6f) continue;
-            if (e.CurrentPeril != Peril.None) { Say("unblockable_tell"); break; }
+            if (e.CurrentPeril != Peril.None) { SayPeril(e.CurrentPeril); break; }
             var fwd = Flat(-p.GlobalBasis.Z);
             if (rel.Length() < 4f && fwd.LengthSquared() > 0.01f && rel.Normalized().Dot(fwd.Normalized()) < -0.3f) { Say("behind_you"); break; }
         }

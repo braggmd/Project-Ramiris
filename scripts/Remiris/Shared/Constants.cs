@@ -1133,6 +1133,7 @@ public static class Constants
     public const float EncounterSparLoseAt = 0.15f;      // PROTOTYPE: a spar is lost under this share of health (no death)
     public const float EncounterSparWinAt = 0.4f;        // PROTOTYPE: a sparring partner yields under this share (or its guard broken)
     public const float EncounterReachRadius = 3f;        // PROTOTYPE m
+    public const float CompanionSetupScan = 0.5f;        // PROTOTYPE s: how often a companion looks for an element setup to call
     public const float PostureBreakTime = 2.2f;        // PROTOTYPE [GUESS]: s a broken foe reels (open, takes more weapon damage)
     public const float PostureBrokenDamageMult = 1.5f; // PROTOTYPE [GUESS]: weapon damage on a broken foe
     public const float PostureCrushMult = 2.5f;        // PROTOTYPE [GUESS]: a finisher or heavy on a broken foe (ends the break)
