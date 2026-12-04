@@ -84,6 +84,21 @@ public partial class CoreLoopTest
             "hulkhands Shield: from the front it is a wall, the open side takes the hit, and Pyre heats the iron until it drops",
             $"front={front:0} side={side:0} blocks={s.ShieldBlocks} dropped={dropped} host={string.Join(",", sh?.Active.Keys ?? (System.Collections.Generic.IEnumerable<string>)new string[0])}", "hulkhands");
         s.QueueFree(); await Frames(2);
+
+        // ---- Oriid 12/04: the Cult's corruption keeps its beasts off cultists: a masterless Hulk rams a thrall, never a cultist
+        await Place(home + new Vector3(0f, 0f, 60f), 0f, 2);
+        var loose = EnemyAI.Spawn(_main, "thrall_hulk", home + new Vector3(0f, 0f, -20f), 0f);
+        var cultist = EnemyAI.Spawn(_main, "cultist", home + new Vector3(1.5f, 0f, -22f), 0f);
+        var thrall = EnemyAI.Spawn(_main, "thrall", home + new Vector3(-6f, 0f, -24f), 0f);
+        await Frames(3);
+        cultist.Freeze_(true); thrall.Freeze_(true);
+        loose.SnapLeash();
+        await Frames(10);
+        bool kin = cultist.CultKin && !thrall.CultKin && loose.RampageTarget == thrall;
+        Check(kin, "hulkhands A masterless Hulk never turns on a cultist (the Cult's corruption), only on thralls or the player",
+            $"target={(loose.RampageTarget as Node)?.Name} cultist={cultist.Name} thrall={thrall.Name}", "hulkhands");
+        foreach (var e in new[] { loose, cultist, thrall }) e.QueueFree();
+        await Frames(2);
         P.Health.SetCurrent(P.Health.MaxHealth);
     }
 }
