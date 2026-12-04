@@ -15,6 +15,7 @@ public partial class CoreLoopTest
         ReleaseAll();
         var home = new Vector3(30f, 0.05f, -55f);
         await Place(home, 0f, 8);
+        var floor = EliteFloor(home, 60f);   // a floor under the test spot, so no foe falls out of the world mid-check (AI thread's fall guard, 12/04)
         P.Health.SetCurrent(P.Health.MaxHealth);
         CombatBarks.ResetTimers();
         var w = EnemyAI.Spawn(_main, "thrall_warden", home + new Vector3(0f, 0f, -7f), Mathf.Pi);
@@ -71,6 +72,9 @@ public partial class CoreLoopTest
         Check(rage && peril && w.RageRushHits == 1 && P.Health.Current < hp0, "elite Under half health it rages: the duel ends, it slips its Hulk's chain, and it rushes with a perilous tell",
             $"rage={w.Raging} duel={w.Dueling} rushes={w.RageRushes} event={CombatBarks.LastEvent} hulkFree={hulk.ChainedTo == null} peril={peril} rushHits={w.RageRushHits} dmg={hp0 - P.Health.Current:0}", "elite");
 
+        bool grounded = new[] { w, h1, h2, hulk }.Where(IsInstanceValid).All(e => e.GlobalPosition.Y > home.Y - 2f);
+        Check(grounded, "elite every foe in the Warden fight stayed on the ground (no check read a foe mid-fall)",
+            string.Join(" ", new[] { w, h1, h2, hulk }.Where(IsInstanceValid).Select(e => $"{e.Name}:y={e.GlobalPosition.Y:0.0}")), "elite");
         foreach (var e in new[] { w, h1, h2, hulk }) if (IsInstanceValid(e)) e.QueueFree();
         await Frames(3);
         P.Health.SetCurrent(P.Health.MaxHealth);
@@ -156,5 +160,14 @@ public partial class CoreLoopTest
         P.SetChildMode(false);
         Remiris.Core.StoryFlags.ClearPrefix("warden.test_");
         P.Health.SetCurrent(P.Health.MaxHealth);
+        floor.QueueFree();
+    }
+
+    StaticBody3D EliteFloor(Vector3 at, float size)
+    {
+        var b = new StaticBody3D { Name = "EliteFloor" };
+        b.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(size, 1f, size) } });
+        _main.AddChild(b); b.GlobalPosition = new Vector3(at.X, at.Y - 0.55f, at.Z);
+        return b;
     }
 }
