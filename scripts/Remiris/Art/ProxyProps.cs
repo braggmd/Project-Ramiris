@@ -49,7 +49,104 @@ public static class ProxyProps
         return p;
     }
 
-    static readonly string[] Alt = { "smoke", "ash", "charred", "collapsed", "burnt", "crack", "spill", "heat", "arc", "rings", "glow", "sigil", "stair", "lit", "dark" };
+    static readonly string[] Alt = { "smoke", "ash", "charred", "collapsed", "burnt", "crack", "spill", "heat", "arc", "rings", "glow", "sigil", "stair", "lit", "dark",
+        // boss arenas (art 12/04): alternate phase states
+        "overturned", "found", "lifted", "torn", "broken", "loosed", "cleansed", "smashed", "run", "surge", "dim", "floodline", "rising", "open", "rubble" };
+
+    /// <summary>Boss id -> assembled arena piece (pieces/AR_*.glb, about 32 x 32 m, boss at the centre, the way in at -Z).</summary>
+    public static readonly Dictionary<string, string> Arenas = new()
+    {
+        ["hunt_almoner"] = "AR_almoner_arena", ["hunt_shepherd"] = "AR_shepherd_arena", ["hunt_mender"] = "AR_mender_arena",
+        ["hunt_reader"] = "AR_reader_arena", ["hunt_chandler"] = "AR_chandler_arena", ["archon_cassius"] = "AR_cassius_landing",
+    };
+
+    /// <summary>Places a boss's assembled arena under <paramref name="parent"/> at its start state (every alternate-state node
+    /// hidden). Arena pieces keep their names (AR_alm_hostage_17...), so a fight finds them with FindChild and calls SetState.</summary>
+    public static Node3D Arena(Node3D parent, string bossId)
+    {
+        if (parent == null || !Arenas.TryGetValue(bossId ?? "", out var id) || !ProxyArt.On || !ProxyArt.Has($"pieces/{id}.glb")) return null;
+        var a = ProxyArt.Make($"pieces/{id}.glb");
+        if (a == null) return null;
+        a.Name = "ArenaLook"; ProxyArt.Mark(a); parent.AddChild(a); Rest(a);
+        return a;
+    }
+
+    /// <summary>BossArenaChemistry stand-in box name -> arena piece (combat 12/04). Pillar picks the moon pillar in Cassius's landing.</summary>
+    public static readonly Dictionary<string, string> Boxes = new()
+    {
+        ["Pillar"] = "AR_alm_pillar", ["ReliefTable"] = "AR_alm_table", ["Cauldron"] = "AR_alm_cauldron", ["Awning"] = "AR_shp_awning",
+        ["Bale"] = "AR_shp_bale", ["Watchtower"] = "AR_shp_watchtower", ["ShieldRow"] = "AR_wade_shield_row", ["SludgeTank"] = "AR_mnd_vat",
+        ["Shelf"] = "AR_rdr_shelf", ["CrystalMain"] = "AR_chd_mains_lamp",
+    };
+
+    /// <summary>Dresses one of combat's named CsgBox3D stand-ins with its arena piece: the box keeps its collision and its Breakable,
+    /// only its render is switched off, and the piece (child "PropLook") is turned and scaled to fill the box. Returns the piece.</summary>
+    public static Node3D SwapBox(CsgBox3D box, string bossId = null)
+    {
+        if (box == null || !Boxes.TryGetValue(box.Name, out var id)) return null;
+        if (id == "AR_alm_pillar" && bossId == "archon_cassius") id = "AR_cas_pillar";
+        if (box.GetNodeOrNull<Node3D>("PropLook") is { } had) return had;
+        if (!ProxyArt.On || !ProxyArt.Has($"pieces/{id}.glb")) return null;
+        var look = ProxyArt.Make($"pieces/{id}.glb");
+        if (look == null) return null;
+        look.Name = "PropLook"; ProxyArt.Mark(look); box.AddChild(look); Rest(look);
+        var bb = Bounds(look); var size = box.Size;
+        bool turn = (bb.Size.X > bb.Size.Z) != (size.X > size.Z) && Mathf.Abs(size.X - size.Z) > 0.2f;   // long side along the box's long side
+        var fit = turn ? new Vector3(bb.Size.Z, bb.Size.Y, bb.Size.X) : bb.Size;
+        var k = new Vector3(size.X / Mathf.Max(fit.X, 0.01f), size.Y / Mathf.Max(fit.Y, 0.01f), size.Z / Mathf.Max(fit.Z, 0.01f));
+        look.Basis = (turn ? new Basis(Vector3.Up, Mathf.Pi / 2f) : Basis.Identity) * Basis.FromScale(turn ? new Vector3(k.Z, k.Y, k.X) : k);
+        look.Position = new Vector3(0, -size.Y * 0.5f - bb.Position.Y * k.Y, 0);   // the box is centred, the piece stands on its floor
+        box.MaterialOverride = null; box.Visible = true; box.Layers = 0;   // collision stays, the grey render goes
+        return look;
+    }
+
+    /// <summary>Dresses every named stand-in under an arena node. Returns how many boxes got a piece.</summary>
+    public static int SwapBoxes(Node arena, string bossId)
+    {
+        int n = 0;
+        if (arena != null) foreach (var c in arena.GetChildren()) if (c is CsgBox3D b && SwapBox(b, bossId) != null) n++;
+        return n;
+    }
+
+    static Aabb Bounds(Node3D root)
+    {
+        Aabb? a = null;
+        foreach (var n in root.FindChildren("*", "MeshInstance3D", true, false))
+            if (n is MeshInstance3D m && m.Mesh != null)
+            {
+                var t = Transform3D.Identity; bool shown = true;
+                for (Node x = m; x != null && x != root; x = x.GetParent()) if (x is Node3D d) { t = d.Transform * t; shown &= d.Visible; }
+                if (!shown) continue;
+                var b = t * m.GetAabb(); a = a == null ? b : a.Value.Merge(b);
+            }
+        return a ?? new Aabb(Vector3.Zero, Vector3.One);
+    }
+
+    /// <summary>Hides every alternate-state node under <paramref name="root"/> (and the Cassius priest lights): the start state.</summary>
+    public static void Rest(Node root)
+    {
+        if (root == null) return;
+        foreach (var n in root.FindChildren("*", "", true, false))
+            if (n is Node3D d && (System.Array.IndexOf(Alt, d.Name.ToString()) >= 0 && d.Name != "lit" && d.Name != "dark" || d.Name.ToString().StartsWith("light_"))) d.Visible = false;
+    }
+
+    /// <summary>The five fingers in brazier order round Cassius's landing (brazier k burns for priest k).</summary>
+    public static readonly string[] Priests = { "almoner", "shepherd", "mender", "reader", "chandler" };
+
+    /// <summary>Cassius's priest braziers: brazier k shows priest k's colour while that priest lives, and goes dark when spent.
+    /// Returns how many lights changed (1 per arena).</summary>
+    public static int PriestLight(Node root, string priest, bool on)
+    {
+        int k = System.Array.IndexOf(Priests, priest), n = 0;
+        if (root == null || k < 0) return 0;
+        var braziers = new List<Node>();
+        foreach (var x in root.FindChildren("AR_cas_priest_light*", "", true, false)) braziers.Add(x);
+        braziers.Sort((a, b) => string.CompareOrdinal(a.Name, b.Name));
+        if (k >= braziers.Count) return 0;
+        foreach (var x in braziers[k].FindChildren("light_*", "", true, false))
+            if (x is Node3D d && d.Name.ToString().StartsWith("light_" + priest)) { d.Visible = on; n++; }
+        return n;
+    }
 
     /// <summary>Shows a state on a dressed piece (or a prop holding one). Words: idle, unlit, lit, relit, doused, burning,
     /// smouldering, burnt, ash, charred, gone, collapsed, heating, blown, dead, live, charged, ringing, glowing, cracked, dropped,
@@ -83,7 +180,31 @@ public static class ProxyProps
             case "cracked" or "dropped": Show("crack", true); break;
             case "built": Show("heap", false); Show("stair", true); break;
             case "open": Show("leaf", false); break;
-            case "shut" or "idle": Show("leaf", true); Show("heap", true); break;
+            case "shut" or "idle": Show("leaf", true); Show("heap", true); Show("set", true); Show("figure", true); Show("coil", true); Show("chain", true); Show("bar", true); break;
+            // boss arenas (art 12/04)
+            case "found": Show("found", true); Show("book", false); break;
+            case "freed": Show("figure", false); Show("coil", false); break;
+            case "overturned": Show("set", false); Show("overturned", true); break;
+            case "lifted": Show("lifted", true); break;
+            case "torn": Show("cloth", false); Show("torn", true); break;
+            case "unbarred" or "released": Show("bar", false); Show("leaf", false); break;
+            case "loosed": Show("chain", false); Show("loosed", true); break;
+            case "cleansed": Show("sludge", false); Show("cleansed", true); break;
+            case "smashed": Show("rack", false); Show("smashed", true); break;
+            case "running": Show("run", true); break;
+            case "rubbed": Show("spines", false); Show("run", false); break;
+            case "read_back": Show("clause", false); Show("broken", true); break;
+            case "written": Show("glow", true); break;
+            case "dying" or "out": Show("lamp", false); Show("hum", false); break;
+            case "surging": Show("lamp", false); Show("surge", true); Show("arc", true); break;
+            case "drunk": Show("flame", false); Show("dim", true); break;
+            case "pulling": Show("floodline", true); break;
+            case "rising": Show("rising", true); break;
+            case "mantle": Show("open", true); Show("closed", false); break;
+            case "kneeling": Show("glow", true); break;
+            case "broken": foreach (var m in new[] { "pillar", "pot", "awning", "bale", "tower", "row", "rack", "lamp", "set" }) Show(m, false); Show("rubble", true); Show("broken", true); break;
+            case "dark": if (!dawnLit) { Show("lamp", false); Show("flame", false); Show("hum", false); } break;
+            case "ink-run" or "ink_run": Show("run", true); break;
         }
         return true;
     }

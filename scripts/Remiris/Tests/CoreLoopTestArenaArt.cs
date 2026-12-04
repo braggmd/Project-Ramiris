@@ -1,0 +1,64 @@
+using System.Linq;
+using System.Threading.Tasks;
+using Godot;
+using Remiris.Art;
+
+namespace Remiris.Tests;
+
+/// <summary>v9 boss arenas (DRAFT, art thread 12/04): each priest and Cassius has an assembled arena that starts at rest, and its
+/// pieces show the fight's phase states. Tag: arenaart.</summary>
+public partial class CoreLoopTest
+{
+    async Task ArenaArtTests()
+    {
+        const string tag = "arenaart";
+        ReleaseAll();
+        var bosses = new[] { "hunt_almoner", "hunt_shepherd", "hunt_mender", "hunt_reader", "hunt_chandler", "archon_cassius" };
+        bool all = bosses.All(b => ProxyProps.Arenas.ContainsKey(b) && FileAccess.FileExists($"res://data/bosses/{b}.json"));
+        Check(all, "arenaart the five priests and Cassius each have an arena", $"mapped={bosses.Count(ProxyProps.Arenas.ContainsKey)}/6", tag);
+
+        bool built = true, phases = true; string bs = "no proxy set", ps = "no proxy set";
+        if (ProxyArt.On && ProxyArt.Has("pieces/AR_almoner_arena.glb"))
+        {
+            var root = new Node3D(); _main.AddChild(root);
+            var miss = bosses.Where(b => ProxyProps.Arena(root, b) == null).ToList(); await Frames(1);
+            var alm = root.GetChildren().OfType<Node3D>().First();
+            bool rest = alm.FindChildren("overturned", "", true, false).All(n => !((Node3D)n).Visible) && alm.FindChildren("lifted", "", true, false).All(n => !((Node3D)n).Visible);
+            built = miss.Count == 0 && rest; bs = $"missing=[{string.Join(", ", miss)}] atRest={rest}";
+            // phase states on a few pieces: a hostage freed, the mains surge, the seal pulls, Cassius's living fingers lit
+            var host = alm.FindChild("AR_alm_hostage_*", true, false) as Node3D;
+            ProxyProps.SetState(host, "freed"); bool freed = host.FindChild("figure", true, false) is Node3D f && !f.Visible;
+            var cas = root.GetChildren().OfType<Node3D>().Last();
+            var door = cas.FindChild("AR_cas_door_seal_*", true, false) as Node3D; ProxyProps.SetState(door, "pulling");
+            bool pull = door.FindChild("floodline", true, false) is Node3D fl && fl.Visible;
+            int lit = ProxyProps.PriestLight(cas, "almoner", true);
+            var lamp = ProxyArt.Make("pieces/AR_chd_mains_lamp.glb"); root.AddChild(lamp); ProxyProps.Rest(lamp); ProxyProps.SetState(lamp, "surging");
+            bool surge = lamp.FindChild("surge", true, false) is Node3D sg && sg.Visible && lamp.FindChild("lamp", true, false) is Node3D lp && !lp.Visible;
+            phases = freed && pull && lit == 1 && surge; ps = $"freed={freed} sealPull={pull} almonerLights={lit} surge={surge}";
+            root.QueueFree(); await Frames(1);
+        }
+        // combat's named stand-ins (BossArenaChemistry): each box name has a piece, the box keeps its Breakable and collision
+        bool swap = Boxes(); string ws = "no proxy set";
+        if (ProxyArt.On && ProxyArt.Has("pieces/AR_wade_shield_row.glb"))
+        {
+            var holder = new Node3D(); _main.AddChild(holder);
+            foreach (var (n, sz) in new[] { ("ShieldRow", new Vector3(0.4f, 2f, 2.6f)), ("Pillar", new Vector3(1.6f, 5f, 1.6f)), ("CrystalMain", new Vector3(1f, 2.4f, 1f)) })
+            { var b = new CsgBox3D { Name = n, Size = sz, UseCollision = true }; b.AddChild(new Node { Name = "Breakable" }); holder.AddChild(b); }
+            int got = ProxyProps.SwapBoxes(holder, "archon_cassius"); await Frames(1);
+            var row = holder.GetNode<CsgBox3D>("ShieldRow"); var look = row.GetNode<Node3D>("PropLook");
+            bool kept = row.GetNodeOrNull("Breakable") != null && row.UseCollision && row.Layers == 0;
+            bool turned = Mathf.Abs(look.Basis.X.Z) > 0.01f;   // the long shield row runs along the box's long Z side
+            ProxyProps.SetState(row, "broken"); bool broke = look.FindChild("broken", true, false) is Node3D bk && bk.Visible && look.FindChild("row", true, false) is Node3D rw && !rw.Visible;
+            var main = holder.GetNode<CsgBox3D>("CrystalMain"); ProxyProps.SetState(main, "dark");
+            bool dark = main.GetNode<Node3D>("PropLook").FindChild("lamp", true, false) is Node3D lp && !lp.Visible;
+            swap = got == 3 && kept && turned && broke && dark; ws = $"swapped={got}/3 keptBreakable={kept} turned={turned} broken={broke} mainsDark={dark}";
+            holder.QueueFree(); await Frames(1);
+        }
+        else ws = $"names={swap}";
+        Check(swap, "arenaart combat's named stand-in boxes (Pillar, ShieldRow, Mains...) swap to arena pieces and keep their Breakable", ws, tag);
+        Check(built, "arenaart each arena builds at rest, every alternate phase state hidden (when the proxy set is unpacked)", bs, tag);
+        Check(phases, "arenaart arena pieces show the fight's phases: a hostage freed, the seal door pulling, the almoner's brazier lit, the mains surging (when unpacked)", ps, tag);
+    }
+
+    static bool Boxes() => new[] { "Pillar", "ShieldRow", "ReliefTable", "Awning", "Cauldron", "Bale", "SludgeTank", "Shelf", "CrystalMain", "Watchtower" }.All(ProxyProps.Boxes.ContainsKey);
+}

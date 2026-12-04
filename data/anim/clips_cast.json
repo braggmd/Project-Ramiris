@@ -887,7 +887,7 @@
    "file": "anim/priest_almoner_anims.glb",
    "kind": "boss",
    "tris": 836,
-   "bytes": 135656,
+   "bytes": 148376,
    "materials": [
     "toon_c4a3a2e",
     "toon_c7a5a40",
@@ -943,6 +943,40 @@
      "weapon": null,
      "events": [],
      "note": "The withdraw at a quarter health (the chase starts), or the fall: steps back, props close to the body."
+    },
+    {
+     "clip": "BS_almoner_kneel",
+     "seconds": 2.0,
+     "frames": 120,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "knees_down",
+       0.9
+      ]
+     ],
+     "note": "Spent: Cassius takes the spared priest. They kneel and bow, props dropped. Hold the last frame until ash_fade."
+    },
+    {
+     "clip": "BS_almoner_ash_fade",
+     "seconds": 2.4,
+     "frames": 144,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "ash_start",
+       0.3
+      ],
+      [
+       "ash_done",
+       2.4
+      ]
+     ],
+     "note": "Spent: slumps forward as they burn to ash from the edges (the dissolve is VFX/material, from ash_start to ash_done). No gore."
     },
     {
      "clip": "BS_almoner_purse_strike",
@@ -1037,7 +1071,7 @@
    "file": "anim/priest_shepherd_anims.glb",
    "kind": "boss",
    "tris": 1052,
-   "bytes": 148492,
+   "bytes": 161216,
    "materials": [
     "toon_c3a3428",
     "toon_c5a5434",
@@ -1090,6 +1124,40 @@
      "weapon": null,
      "events": [],
      "note": "The withdraw at a quarter health (the chase starts), or the fall: steps back, props close to the body."
+    },
+    {
+     "clip": "BS_shepherd_kneel",
+     "seconds": 2.0,
+     "frames": 120,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "knees_down",
+       0.9
+      ]
+     ],
+     "note": "Spent: Cassius takes the spared priest. They kneel and bow, props dropped. Hold the last frame until ash_fade."
+    },
+    {
+     "clip": "BS_shepherd_ash_fade",
+     "seconds": 2.4,
+     "frames": 144,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "ash_start",
+       0.3
+      ],
+      [
+       "ash_done",
+       2.4
+      ]
+     ],
+     "note": "Spent: slumps forward as they burn to ash from the edges (the dissolve is VFX/material, from ash_start to ash_done). No gore."
     },
     {
      "clip": "BS_shepherd_crook_swing",
@@ -1180,7 +1248,7 @@
    "file": "anim/priest_mender_anims.glb",
    "kind": "boss",
    "tris": 796,
-   "bytes": 132188,
+   "bytes": 144904,
    "materials": [
     "toon_c2a3030",
     "toon_cd8d0c0",
@@ -1236,6 +1304,40 @@
      "weapon": null,
      "events": [],
      "note": "The withdraw at a quarter health (the chase starts), or the fall: steps back, props close to the body."
+    },
+    {
+     "clip": "BS_mender_kneel",
+     "seconds": 2.0,
+     "frames": 120,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "knees_down",
+       0.9
+      ]
+     ],
+     "note": "Spent: Cassius takes the spared priest. They kneel and bow, props dropped. Hold the last frame until ash_fade."
+    },
+    {
+     "clip": "BS_mender_ash_fade",
+     "seconds": 2.4,
+     "frames": 144,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "ash_start",
+       0.3
+      ],
+      [
+       "ash_done",
+       2.4
+      ]
+     ],
+     "note": "Spent: slumps forward as they burn to ash from the edges (the dissolve is VFX/material, from ash_start to ash_done). No gore."
     },
     {
      "clip": "BS_mender_scalpel_cut",
@@ -1326,7 +1428,7 @@
    "file": "anim/priest_reader_anims.glb",
    "kind": "boss",
    "tris": 784,
-   "bytes": 129580,
+   "bytes": 142296,
    "materials": [
     "toon_c1a1a2a",
     "toon_c2a2a44",
@@ -1380,6 +1482,40 @@
      "weapon": null,
      "events": [],
      "note": "The withdraw at a quarter health (the chase starts), or the fall: steps back, props close to the body."
+    },
+    {
+     "clip": "BS_reader_kneel",
+     "seconds": 2.0,
+     "frames": 120,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "knees_down",
+       0.9
+      ]
+     ],
+     "note": "Spent: Cassius takes the spared priest. They kneel and bow, props dropped. Hold the last frame until ash_fade."
+    },
+    {
+     "clip": "BS_reader_ash_fade",
+     "seconds": 2.4,
+     "frames": 144,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "ash_start",
+       0.3
+      ],
+      [
+       "ash_done",
+       2.4
+      ]
+     ],
+     "note": "Spent: slumps forward as they burn to ash from the edges (the dissolve is VFX/material, from ash_start to ash_done). No gore."
     },
     {
      "clip": "BS_reader_page_cut",
@@ -1466,7 +1602,7 @@
    "file": "anim/priest_chandler_anims.glb",
    "kind": "boss",
    "tris": 828,
-   "bytes": 134116,
+   "bytes": 146840,
    "materials": [
     "toon_c2a2018",
     "toon_c2a1e16",
@@ -1521,6 +1657,40 @@
      "weapon": null,
      "events": [],
      "note": "The withdraw at a quarter health (the chase starts), or the fall: steps back, props close to the body."
+    },
+    {
+     "clip": "BS_chandler_kneel",
+     "seconds": 2.0,
+     "frames": 120,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "knees_down",
+       0.9
+      ]
+     ],
+     "note": "Spent: Cassius takes the spared priest. They kneel and bow, props dropped. Hold the last frame until ash_fade."
+    },
+    {
+     "clip": "BS_chandler_ash_fade",
+     "seconds": 2.4,
+     "frames": 144,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "ash_start",
+       0.3
+      ],
+      [
+       "ash_done",
+       2.4
+      ]
+     ],
+     "note": "Spent: slumps forward as they burn to ash from the edges (the dissolve is VFX/material, from ash_start to ash_done). No gore."
     },
     {
      "clip": "BS_chandler_wick_lash",
