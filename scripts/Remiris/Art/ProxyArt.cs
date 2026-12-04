@@ -269,7 +269,7 @@ public static class ProxyArt
     public static readonly Dictionary<string, (string wall, string floor, string pit)> Kits = new()
     {
         ["hoarfrost"] = ("HF_wall_stone", "HF_floor_snow", "HF_floor_ice"),
-        ["pyre"] = ("PY_wall_basalt", "PY_floor_flag", "PY_floor_grate"),
+        ["pyre"] = ("PY_wall_brick", "PY_floor_brick", "PY_floor_grate"),   // art 12/04: the Lamp Cellars are low brick vaults (v1 basalt kept for the furnace hall)
         ["aqua"] = ("AQ_wall_reef", null, null),
         ["thrum"] = ("TH_wall_root", "TH_floor_moss", null),
         ["draw"] = (null, "DW_floor_earth", null),
@@ -279,7 +279,7 @@ public static class ProxyArt
     public static readonly Dictionary<string, Vector3> PieceSize = new()
     {
         ["HF_wall_stone"] = new(4f, 6f, 0.8f), ["HF_floor_snow"] = new(2f, 0.2f, 2f), ["HF_floor_ice"] = new(2f, 0.2f, 2f),
-        ["PY_wall_basalt"] = new(4f, 6f, 0.8f), ["PY_floor_flag"] = new(2f, 0.2f, 2f), ["PY_floor_grate"] = new(2f, 0.2f, 2f),
+        ["PY_wall_basalt"] = new(4f, 6f, 0.8f), ["PY_floor_flag"] = new(2f, 0.2f, 2f), ["PY_wall_brick"] = new(4f, 4.5f, 0.6f), ["PY_floor_brick"] = new(2f, 0.12f, 2f), ["PY_floor_grate"] = new(2f, 0.2f, 2f),
         ["AQ_wall_reef"] = new(6f, 5.67f, 2f), ["TH_wall_root"] = new(6f, 5f, 1.1f), ["TH_floor_moss"] = new(10f, 0.5f, 10f),
         ["DW_floor_earth"] = new(10f, 0.4f, 10f), ["DN_floor_temple"] = new(16f, 1.8f, 16f),
         ["MH_wall_pale"] = new(4f, 8f, 1f), ["MH_floor_pale"] = new(4f, 0.3f, 4f), ["MH_floor_black"] = new(4f, 0.3f, 4f),
