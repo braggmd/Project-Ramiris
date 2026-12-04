@@ -63,6 +63,7 @@ public partial class BossMoves
         LastTell = "he lays a hand on " + next.Name;
         LastBark = $"Thank you, {next.Name.Split(' ')[0]}.";
         _p?.Post("Cassius Thorne: " + LastBark);
+        if (Remiris.Levels.BossArenaChemistry.Active is { } arena) Remiris.Levels.BossArenaChemistry.PriestLight?.Invoke(arena, next.Id, false);   // her brazier on the landing goes out
         PriestSpent?.Invoke(next.Id);
     }
 

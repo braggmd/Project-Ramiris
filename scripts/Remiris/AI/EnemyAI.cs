@@ -850,7 +850,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
             if (pull) { PullOuts++; Sense.SawHide = null; Target.DragOut(GlobalPosition); }   // v5.5: dragged out of the hide spot
             OnAttackLanded?.Invoke(this, LastAttackKind);
             if (OnAttackLanded == null && LastAttackKind == ThrallAttack.Grab && Kind == ThrallKind.Warden) { Target.TakeHit(0f, Vector3.Zero, this); OnCaught?.Invoke(this); }
-            else if (OnAttackLanded == null) { Target.TakeHit(MercyDamage(EliteStrikeDamage), to.Normalized() * Def.AttackKnockback + Vector3.Up * 2f, this); OnCaught?.Invoke(this); }
+            else if (OnAttackLanded == null) { Target.TakeHit(MercyDamage(EliteStrikeDamage * Remiris.Systems.DifficultyRows.FoeDamageMult(Target.Body is not Remiris.Player.PlayerController epc || !epc.ChildMode)), to.Normalized() * Def.AttackKnockback + Vector3.Up * 2f, this); OnCaught?.Invoke(this); }
             return;
         }
         float ang = Mathf.RadToDeg(Forward.AngleTo(to));

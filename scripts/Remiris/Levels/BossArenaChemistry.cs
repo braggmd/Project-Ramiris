@@ -140,7 +140,16 @@ public partial class BossArenaChemistry : Node3D
             case "hunt_chandler": Chandler(); break;
             case "celestial": if (Part == "tier1") Window(); else if (Part == "tier2") Sky(); else Crater(); break;
         }
+        Dress?.Invoke(this, BossId);   // the art thread's pieces over the stand-in boxes (ProxyProps.SwapBoxes)
     }
+
+    /// <summary>Art hook-up, set at boot where the art code is in (art thread 12/04):
+    /// Dress = Remiris.Art.ProxyProps.SwapBoxes dresses every named box (keeps its collision and Breakable);
+    /// PriestLight = Remiris.Art.ProxyProps.PriestLight darkens a priest's brazier on Cassius's landing when he spends them;
+    /// SetState = Remiris.Art.ProxyProps.SetState for broken / lit / dark / ink-run / burning / ash.</summary>
+    public static System.Action<Node, string> Dress;
+    public static System.Action<Node, string, bool> PriestLight;
+    public static System.Action<Node, string> SetState;
 
     /// <summary>The door landing (28 m round, moon stone; the door's arc is Inheritance stone). Two runnels weep from the
     /// door: Aqua widens them, Volt in them shocks whoever stands there (him too), and Hoarfrost freezes them into ice that
