@@ -253,14 +253,6 @@ public static class Constants
     public const float AiFireTension = 0.1f;       // PROTOTYPE: a growing fire near the lead seat adds this tension
     public const float AiFireTensionReach = 25f;   // PROTOTYPE
     public const float LifeHazardReach = 4f;       // PROTOTYPE: people and animals this near fire or live water move off it (m)
-    // v9 AI companion head (12/04, Story/CompanionTactics.cs)
-    public const float CompanionStandOff = 6f;        // PROTOTYPE m: how far back from an honour duel the companion stands
-    public const float CompanionTargetHold = 1.5f;    // PROTOTYPE s: a pick is held this long before the role picks again
-    public const float CompanionThreatReach = 5f;     // PROTOTYPE m: a foe winding up on the player this close comes first
-    public const float CompanionSwingClear = 2.4f;    // PROTOTYPE m: the player's swing cone the companion stays out of
-    public const float CompanionSetupEvery = 8f;      // PROTOTYPE s: a sprung set-up, then this long before the next
-    public const float CompanionSetupCallGap = 10f;   // PROTOTYPE s: between set-up calls to the player
-    public const float CompanionShockReach = 3f;      // PROTOTYPE m: Rhen's Volt into water
     public const float AiWitnessSeconds = 8f;          // PROTOTYPE s. Witnessed-threat buffer.
     public const float GrabAssistZone = 30f;           // PROTOTYPE deg. Added to the escape zone only while the assist is on.
     public const bool GrabAssistOnHarsh = false;      // PROTOTYPE. One-line flip. Off on Harsh.

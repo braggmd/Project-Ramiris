@@ -160,18 +160,6 @@ public static partial class CombatBarks
                     _callouts[c.Name] = set;
                 }
             });
-            // v9 AI (12/04): the companion head's calls (stand off, set-ups) from their own file; never over the story thread's
-            Read("res://data/text/companion_tactics.json", r =>
-            {
-                if (!r.TryGetProperty("companions", out var cs)) return;
-                foreach (var c in cs.EnumerateObject())
-                {
-                    if (!_callouts.TryGetValue(c.Name, out var set)) _callouts[c.Name] = set = new Dictionary<string, string[]>();
-                    if (c.Value.TryGetProperty("lines", out var ls))
-                        foreach (var l in ls.EnumerateObject())
-                            if (!set.ContainsKey(l.Name)) set[l.Name] = l.Value.EnumerateArray().Select(x => x.GetString()).Where(x => !string.IsNullOrEmpty(x)).ToArray();
-                }
-            });
         }
         if (!_callouts.TryGetValue(who, out var lines)) return false;
         if (who == "wade" && lines.TryGetValue(ev, out var g) && g.Length > 0 && !g[0].StartsWith("["))
