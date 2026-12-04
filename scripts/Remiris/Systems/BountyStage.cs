@@ -56,6 +56,7 @@ public partial class BountyStage : Node
                 if (f.Kind.StartsWith("thrall_hulk_")) e.SetMeta("hulk_hand", f.Kind["thrall_hulk_".Length..]);   // the fight record reads the left hand
                 e.SetMeta("kind", f.Kind);   // 12/04 loot: a beast tribe or a cult adept keeps its own drop table
                 if (f.Boss) e.SetMeta("boss", "true");
+                e.TakesTurns = !e.Def.IsThrall && !f.Boss;   // v10 polish: take turns like the campaign (a boss never waits)
                 if (f.WardPower.Length > 0 && Remiris.Shared.Elements.TryParse(f.WardPower, out var pol)) EnemyWard.Attach(e, pol, 2);
                 Live.Add(e);
             }

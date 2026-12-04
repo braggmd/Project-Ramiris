@@ -696,6 +696,7 @@ public partial class Blockout : Node3D
                 var at = World(r, f.Pos);
                 IEnumerable<Vector3> loop = f.Behaviour == "patrol" ? new[] { at, World(r, f.Pos + new Vector3(0, 0, Mathf.Min(6f, r.L - f.Pos.Z - 1f))) } : null;
                 var e = EnemyAI.Spawn(this, BodyDef(f.Body), at, Mathf.Pi + GlobalRotation.Y, loop, "blockout:" + f.Id);
+                e.TakesTurns = !e.Def.IsThrall;   // v10 polish: level foes take turns like the campaign's (thralls share the attack token)
                 if (f.Ward != "" && Elements.TryParse(f.Ward, out var pol)) EnemyWard.Attach(e, pol, Mathf.Max(2, f.Tier));
                 list.Add(e);
             }
