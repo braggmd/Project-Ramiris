@@ -81,6 +81,7 @@ public partial class ScreenshotDirector : Node
         if (System.Array.IndexOf(args, "--showcase-elements") >= 0) { await ShowcaseB(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--showcase-foes") >= 0) { await ShowcaseC(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--showcase-beasts") >= 0) { await ShowcaseD(); GetTree().Quit(); return; }
+        if (System.Array.IndexOf(args, "--showcase-ai") >= 0) { await ShowcaseAi(); GetTree().Quit(); return; }   // v9 AI r10
         _main = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<Node3D>();
         AddChild(_main);
         P = _main.GetNode<PlayerController>("Player");
