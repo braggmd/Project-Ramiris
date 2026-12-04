@@ -10,6 +10,7 @@
   "goal": "Win the fight: Sunscar Depths vault.",
   "win": "all_down",
   "teaches": "The first Hulk pair: kill the shield first, or bait the claw.",
+  "sets": ["vault.sunscar.cleared"],
   "ends_on": "Both Hulks.",
   "waves": [
     {

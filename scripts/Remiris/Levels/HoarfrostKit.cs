@@ -183,7 +183,7 @@ public partial class HoarfrostKit : Node3D
     static bool Hot(StatusHost h) => h != null && (h.Has(StatusIds.Heated) || h.Has(StatusIds.Smolder) || h.Has(StatusIds.Burn));
     static void Clear(StatusHost h) { foreach (var id in h.Active.Keys.ToList()) h.Remove(id); }
 
-    public override void _PhysicsProcess(double delta) => Step((float)delta);
+    public override void _PhysicsProcess(double delta) => Step((float)delta * Remiris.Core.AccessOptions.PuzzleTimeScale);   // 12/04: puzzle timing assist
 
     /// <summary>One slice of puzzle time (tests call it).</summary>
     public void Step(float d)

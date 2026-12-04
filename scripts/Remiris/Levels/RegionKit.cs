@@ -107,7 +107,44 @@ public partial class RegionKit : SliceKit
     }
 
     // ------------------------------------------------------------------ the world map (Systems/WorldMap, world map thread 12/04)
-    float _mapT;
+    float _mapT, _gateT;
+    /// <summary>12/04: the four gates' spots (local), filled at build from settlements, sites and the district ring.</summary>
+    public readonly System.Collections.Generic.Dictionary<string, Vector3> GateSpots = new();
+    readonly System.Collections.Generic.HashSet<string> _gateArmed = new();
+    public System.Collections.Generic.List<string> GatesStaged = new();
+    void GateTick(Vector3 local)
+    {
+        if (GateSpots.Count == 0) FindGates();
+        foreach (var (gate, at) in GateSpots)
+        {
+            float dist = (at with { Y = 0 }).DistanceTo(local with { Y = 0 });
+            if (dist > Remiris.Systems.GateStage.Far) { _gateArmed.Add(gate); continue; }
+            if (dist <= Remiris.Systems.GateStage.Near && _gateArmed.Remove(gate))
+            {
+                GatesStaged.Add(gate);
+                Remiris.Systems.GateStage.Call(Level, gate, Level.ToGlobal(at), Level.Player);
+            }
+        }
+    }
+    /// <summary>12/04 ACCESS auto pick-up: ready gathering nodes within reach are taken without pressing Use.</summary>
+    public int AutoPicked { get; private set; }
+    void AutoPick(Vector3 me)
+    {
+        if (!Remiris.Core.AccessOptions.AutoPickUp) return;
+        foreach (var n in Nodes.Where(n => NodeReady(n) && (n.At with { Y = 0 }).DistanceTo(me with { Y = 0 }) <= Remiris.Core.AccessOptions.AutoPickUpReach).ToList())
+            if (Gather(n)) AutoPicked++;
+    }
+    void FindGates()
+    {
+        foreach (var (gate, site) in Remiris.Systems.GateStage.Places)
+        {
+            if (DistrictAt.TryGetValue(site, out var da)) { GateSpots[gate] = Level.ToLocal(da.Item1); continue; }
+            if (Settlements.FirstOrDefault(x => x.Id == site) is { } st) { GateSpots[gate] = Level.ToLocal(st.At); continue; }
+            if (Remiris.Systems.WorldMap.Places.FirstOrDefault(p => p.Id == site) is { } pl) { GateSpots[gate] = new Vector3(pl.X, 0, pl.Z); continue; }
+            if (DistrictRing.FirstOrDefault(x => x.id == site) is { id.Length: > 0 } dr) { float a = Mathf.DegToRad(dr.angle); GateSpots[gate] = new Vector3(Mathf.Cos(a) * dr.r, 0, -Mathf.Sin(a) * dr.r); }
+        }
+        foreach (var g in GateSpots.Keys) _gateArmed.Add(g);
+    }
     bool _mapHooked;
     /// <summary>The world level (it has the waystones) feeds the map: where the player is, how travel moves them, and what
     /// refuses it. Map metres are this level's local x and z.</summary>
@@ -420,6 +457,7 @@ public partial class RegionKit : SliceKit
         bool real = me.X < 9e5f;
         if (CellSize > 0f && real) { _streamT -= d; if (_streamT <= 0f) { _streamT = 0.5f; StreamAt(Level.ToLocal(me)); } }
         if (_mapHooked && real) { _mapT -= d; if (_mapT <= 0f) { _mapT = 0.5f; var ml = Level.ToLocal(me); Remiris.Systems.WorldMap.Visit(ml.X, ml.Z); } }
+        if (real) { _gateT -= d; if (_gateT <= 0f) { _gateT = 0.5f; GateTick(Level.ToLocal(me)); AutoPick(me); } }
         if (_doorCooldown > 0f) _doorCooldown -= d;
         bool storm = real && _storms.Any(x => (x.at with { Y = 0 }).DistanceTo(me with { Y = 0 }) < x.r);
         if (storm != ChimeStorm) { ChimeStorm = storm; if (storm) Say("The trees start to ring. A Chime Storm: every voice in the grove sounds like someone you lost."); }

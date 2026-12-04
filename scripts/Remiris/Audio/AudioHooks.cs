@@ -18,6 +18,8 @@ public partial class AudioHooks : Node
     public static int Missing { get; private set; }
     public static int TotalPlays { get; private set; }
     public static event Action<string> Played;
+    /// <summary>12/04: a sound with where it played (null: not positional), for the sound captions.</summary>
+    public static event Action<string, Vector3?> PlayedAt;
 
     readonly List<AudioStreamPlayer> _p2 = new();
     readonly List<AudioStreamPlayer3D> _p3 = new();
@@ -55,6 +57,7 @@ public partial class AudioHooks : Node
         if (!AudioCatalog.Tones.TryGetValue(id, out var spec)) { Missing++; GD.PushWarning($"AudioHooks: no catalog entry '{id}'"); return; }
         PlayCount[id] = Count(id) + 1; LastId = id; TotalPlays++; LastBus = BusFor(spec);
         Played?.Invoke(id);
+        PlayedAt?.Invoke(id, at);
         if (!IsInstanceValid(_inst) || !_inst.IsInsideTree()) return;
         var stream = Stream(id);
         float vol = spec.VolumeDb;

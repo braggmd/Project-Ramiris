@@ -10,6 +10,7 @@
   "goal": "Win the fight: Whispering Veil vault.",
   "win": "boss_down",
   "teaches": "Fight under the trees.",
+  "sets": ["vault.veil.cleared"],
   "ends_on": "The roost's Warden.",
   "waves": [
     {

@@ -31,6 +31,8 @@ public static class Encounters
         public string Id = "", Title = "", Act = "", Scene = "", Quest = "", Win = "", Teaches = "", EndsOn = "", Protect = "", Companion = "", Priest = "";
         /// <summary>The journal line for the fight step, and where it sits in its quest ("before" the last talk, or "after" it).</summary>
         public string Goal = "", Order = "before";
+        /// <summary>Flags the fight sets when it ends won or spared (12/04: the vaults set vault.&lt;id&gt;.cleared).</summary>
+        public string[] Sets = System.Array.Empty<string>();
         public string CaptainWarden = "", CaptainRole = "", CaptainIf = "";
         public bool Crowd, Counter, Repeat, Powers = true;
         public int Moment;
@@ -96,6 +98,7 @@ public static class Encounters
             d.Win = Str(r, "win"); d.Teaches = Str(r, "teaches"); d.EndsOn = Str(r, "ends_on"); d.Protect = Str(r, "protect");
             d.Companion = Str(r, "companion"); d.Priest = Str(r, "priest"); d.Goal = Str(r, "goal");
             if (Str(r, "order") is { Length: > 0 } ord) d.Order = ord;
+            if (r.TryGetProperty("sets", out var st) && st.ValueKind == JsonValueKind.Array) d.Sets = st.EnumerateArray().Select(x => x.GetString() ?? "").Where(x => x.Length > 0).ToArray();
             d.Crowd = Bool(r, "crowd"); d.Counter = Bool(r, "counter"); d.Repeat = Bool(r, "repeat"); d.Powers = Bool(r, "powers", true);
             if (r.TryGetProperty("moment", out var m) && m.ValueKind == JsonValueKind.Number) d.Moment = m.GetInt32();
             if (r.TryGetProperty("captain", out var cap) && cap.ValueKind == JsonValueKind.Object)
@@ -188,6 +191,7 @@ public static class Encounters
         StoryFlags.Clear(Flag(id, "lost"));
         StoryFlags.Set(Flag(id, outcome));
         if (outcome == "won") WorldState.Add("encounter.wins");
+        if (Get(id) is { Sets.Length: > 0 } sd) foreach (var f in sd.Sets) StoryFlags.Set(f);
         Ended?.Invoke(id, outcome);
         Remiris.Systems.QuestCampaign.Poke();
     }

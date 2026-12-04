@@ -13,6 +13,7 @@ public partial class SystemsBoot : Node
         Shelter.AutoBuild();
         Growth.Install();   // v9 progression: level table, string growth, smith caps, trust payoffs
         NgPlus.Install();   // v9 NG+: encounter remix and the gear and map carry
-        Wealth.Install();   // v9 money scale: rich 20,000, the king 100,000; the Verge mark
+        Wealth.Install();
+        Remiris.UI.AccessOverlay.Install(this);   // 12/04: sound captions, the beat ring, text size   // v9 money scale: rich 20,000, the king 100,000; the Verge mark
     }
 }

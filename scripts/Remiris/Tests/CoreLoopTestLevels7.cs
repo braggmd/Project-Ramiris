@@ -237,6 +237,7 @@ public partial class CoreLoopTest
         await WorldTests(origin);
         await WorldMapTests(origin);
         await MenusV9Tests();
+        await LooseEndsTests(origin);
         await WorldLifeTests(origin);
         await ValleyTests(origin);
         await FestivalStageTests(origin);
@@ -295,6 +296,53 @@ public partial class CoreLoopTest
         Check(built && labs && pyreWest && insideStorm && door && stream && treesFree && stones && refusedUnlit && lit && refusedWanted && went && clock && roads && groves && storm,
             "levels (world): the whole overworld is one level on map v3: the walled city with five gates, the Old Castle and the lake where overworld.json now has them, the seven labyrinth entrances at their sites (Pyre in the west Crowns) each loading its block-out, the ring tower's door, woods streamed by cell near the player, eight waystones lit by Use with travel costing an hour a km and refused when wanted, the roads and the river to the sea, the Groves' clearings and Chime Storm",
             $"built={built} ({lv.Data.Errors.Count}/{k.Settlements.Count}/{k.Camps.Count}/{k.Gates.Count}/{k.Rivers.Count}) labs={labs} pyre={pyreWest} inside={insideStorm} door={door} stream={stream} ({nearCity}/{k.Loaded.Count}/{k.TotalCells}/{k.Trees}) clear={treesFree} stones={stones} travel={refusedUnlit}/{lit}/{refusedWanted}/{went} clock={clock} ({hours}/{km}) roads={roads} groves={groves} storm={storm}", "levels");
+    }
+
+    async Task LooseEndsTests(Vector3 origin)
+    {
+        // ---- 12/04: the vaults set their cleared flags; the gates stage their guards; the ACCESS options are read
+        StoryFlags.ClearPrefix("vault."); StoryFlags.ClearPrefix("encounter.enc_3_02");
+        Encounters.Report("enc_3_02a", "won"); Encounters.Report("enc_3_02b", "spared"); Encounters.Report("enc_3_02c", "lost");
+        bool vaults = StoryFlags.Has("vault.veil.cleared") && StoryFlags.Has("vault.sunscar.cleared") && !StoryFlags.Has("vault.mire.cleared");
+        StoryFlags.ClearPrefix("vault."); StoryFlags.ClearPrefix("encounter.enc_3_02");
+        // gates: walking up to the Windborne camp calls the stage once; leaving and coming back calls it again
+        var staged = new List<string>(); var stage0 = Remiris.Systems.GateStage.Stage;
+        Remiris.Systems.GateStage.Stage = (root, gate, at, pl) => { staged.Add(gate); return null; };
+        var lv = Blockout.Build(this, "world", origin, null, spawnFoes: false);
+        await Frames(3);
+        var k = (RegionKit)lv.Kit;
+        k.Feet = lv.ToGlobal(Vector3.Zero); k.Step(0.6f);
+        var camp = new { At = lv.ToGlobal(k.GateSpots["windborne"]) };
+        k.Feet = camp.At + new Vector3(20, 0, 0); k.Step(0.6f); k.Step(0.6f);
+        int first = staged.Count(g => g == "windborne");
+        k.Feet = camp.At + new Vector3(300, 0, 0); k.Step(0.6f);
+        k.Feet = camp.At; k.Step(0.6f);
+        bool gates = first == 1 && staged.Count(g => g == "windborne") == 2 && k.GateSpots.Count == 4;
+        // auto pick-up takes a ready node in reach
+        Remiris.Core.AccessOptions.AutoPickUp = true;
+        var node = k.Nodes.FirstOrDefault(n => k.NodeReady(n));
+        bool picked = true;
+        if (node != null) { k.Feet = node.At; k.Step(0.6f); picked = k.AutoPicked > 0 && !k.NodeReady(node); }
+        Remiris.Core.AccessOptions.AutoPickUp = false;
+        k.Feet = null; lv.QueueFree(); await Frames(2);
+        Remiris.Systems.GateStage.Stage = stage0;
+        // captions and the beat ring
+        Remiris.UI.AccessOverlay.Install(this); await Frames(2);
+        Remiris.Core.AccessOptions.SoundCaptions = true; Remiris.UI.AccessOverlay.Lines.Clear();
+        Remiris.Audio.AudioHooks.Play("hulk_roar"); Remiris.Audio.AudioHooks.Play("ui_move");
+        bool captions = Remiris.UI.AccessOverlay.Lines.Count == 1 && Remiris.UI.AccessOverlay.Lines[0].Text.StartsWith("[roar");
+        Remiris.Core.AccessOptions.SoundCaptions = false; Remiris.UI.AccessOverlay.Lines.Clear();
+        Remiris.Core.AccessOptions.VisualBeatRing = true; int b0 = Remiris.UI.AccessOverlay.Beats; Remiris.UI.AccessOverlay.Beat();
+        bool beat = Remiris.UI.AccessOverlay.Beats == b0 + 1 && Remiris.UI.AccessOverlay.BeatLeft > 0f;
+        Remiris.Core.AccessOptions.VisualBeatRing = false;
+        Remiris.Core.AccessOptions.PuzzleTimingAssist = true; float slow = Remiris.Core.AccessOptions.PuzzleTimeScale; Remiris.Core.AccessOptions.PuzzleTimingAssist = false;
+        Remiris.Core.AccessOptions.AimHelp = true; float aim = Remiris.Core.AccessOptions.LockAimDamping(0.2f); Remiris.Core.AccessOptions.AimHelp = false;
+        Remiris.Core.AccessOptions.TextSize = 2; await Frames(2);
+        bool text = Mathf.IsEqualApprox(GetTree().Root.ContentScaleFactor, 1.5f);
+        Remiris.Core.AccessOptions.TextSize = 0; await Frames(2);
+        Check(vaults && gates && picked && captions && beat && slow < 1f && aim > 0.2f && text,
+            "levels (loose ends 12/04): a vault fight won or spared sets its vault.<id>.cleared; coming within reach of a gate calls the gate stage once per visit; auto pick-up gathers a ready node in reach; captions name a sound with its side and skip uncaptioned ones; the beat ring pulses; puzzle time slows, aim help rises and text size scales the interface",
+            $"vaults={vaults} gates={gates} ({string.Join(",", staged)}) picked={picked} captions={captions} beat={beat} slow={slow} aim={aim} text={text}", "levels");
     }
 
     async Task MenusV9Tests()

@@ -254,6 +254,7 @@ public partial class KeeperArena : SiteKit
         _answerLeft = LevelTuning.AnswerWindow;
         _beatLeft = LevelTuning.BellBeat;
         Ring?.Invoke(_ringing);
+        Remiris.UI.AccessOverlay.Beat();   // 12/04: the beat ring (ACCESS) for players who can't hear the bells
         if (KaelinHums && _pattern.Count > 0) RingSoon?.Invoke(_pattern.Peek());
     }
 

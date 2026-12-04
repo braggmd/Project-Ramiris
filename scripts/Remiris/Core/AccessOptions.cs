@@ -29,29 +29,38 @@ public static class AccessOptions
     public static float SubtitleBackground = 0.6f; // 0 = none, 1 = solid
     public static bool SpeakerNames = true;
     public static bool SoundCaptions;              // "[growl, left]", "[bells: warrant 2]"
-    public static bool SoundDirectionMarks;        // off-screen attacks and alarms
+    // (12/04 pruned: sound direction marks; sound captions say the side, and the COMBAT tab has off-screen tells)
     public static bool VisualBeatRing;             // the Bellwright's rhythm as a ring
     public static float VolVoice = 0.9f, VolInterface = 0.7f;
     // ---- Moving and timing
     public static bool ToggleSprint, ToggleAim, ToggleCrouch;   // block and wheels stay GameOptions.HoldBlock / HoldWheels
     public static bool SlowOnPerfectParry, AimHelp, AutoPickUp;
     public static bool PuzzleTimingAssist;         // timing rooms run slower, same answer
-    public static bool OneHandLayout;              // a preset on top of rebinding
+    // (12/04 pruned: the one-hand layout; the remap screen and hold-or-toggle cover it)
     public static bool CardDiceTimersOff, FishingHoldOnly;      // side activities
     // ---- Thinking and reading
-    public static bool PuzzleOutlines;
+    // (12/04 pruned: puzzle outlines; every puzzle piece already glows by its power)
     public static bool QuestPinAlways = true;
 
     public static event Action Changed;
 
+    // ---- 12/04 read points (Systems wiring: UI/AccessOverlay, RegionKit, OpenKits, PlayerController)
+    /// <summary>Puzzle time runs at this rate with the timing assist on: the same answer, more time to give it.</summary>
+    public static float PuzzleTimeScale => PuzzleTimingAssist ? 0.67f : 1f;
+    /// <summary>Mouse yaw damping toward a locked foe (built 0.2); aim help raises it.</summary>
+    public static float LockAimDamping(float built) => AimHelp ? Math.Max(built, 0.5f) : built;
+    public const float AutoPickUpReach = 2.5f;
+    /// <summary>Tell listeners an option changed (the menu calls it after a row writes).</summary>
+    public static void NotifyChanged() => Changed?.Invoke();
+
     public static void ResetDefaults()
     {
         ColourMode = 0; HighContrastTells = false; ElementShapes = true; TextSize = 0;
-        SubtitleSize = 1; SubtitleBackground = 0.6f; SpeakerNames = true; SoundCaptions = SoundDirectionMarks = VisualBeatRing = false;
+        SubtitleSize = 1; SubtitleBackground = 0.6f; SpeakerNames = true; SoundCaptions = VisualBeatRing = false;
         VolVoice = 0.9f; VolInterface = 0.7f;
         ToggleSprint = ToggleAim = ToggleCrouch = false; SlowOnPerfectParry = AimHelp = AutoPickUp = false;
-        PuzzleTimingAssist = OneHandLayout = CardDiceTimersOff = FishingHoldOnly = false;
-        PuzzleOutlines = false; QuestPinAlways = true;
+        PuzzleTimingAssist = CardDiceTimersOff = FishingHoldOnly = false;
+        QuestPinAlways = true;
         Changed?.Invoke();
     }
 
@@ -61,13 +70,13 @@ public static class AccessOptions
         S("version", Version);
         S("colour_mode", ColourMode); S("high_contrast_tells", HighContrastTells); S("element_shapes", ElementShapes); S("text_size", TextSize);
         S("subtitle_size", SubtitleSize); S("subtitle_background", SubtitleBackground); S("speaker_names", SpeakerNames);
-        S("sound_captions", SoundCaptions); S("sound_direction_marks", SoundDirectionMarks); S("visual_beat_ring", VisualBeatRing);
+        S("sound_captions", SoundCaptions); S("visual_beat_ring", VisualBeatRing);
         S("vol_voice", VolVoice); S("vol_interface", VolInterface);
         S("toggle_sprint", ToggleSprint); S("toggle_aim", ToggleAim); S("toggle_crouch", ToggleCrouch);
         S("slow_on_perfect_parry", SlowOnPerfectParry); S("aim_help", AimHelp); S("auto_pick_up", AutoPickUp);
-        S("puzzle_timing_assist", PuzzleTimingAssist); S("one_hand_layout", OneHandLayout);
+        S("puzzle_timing_assist", PuzzleTimingAssist);
         S("card_dice_timers_off", CardDiceTimersOff); S("fishing_hold_only", FishingHoldOnly);
-        S("puzzle_outlines", PuzzleOutlines); S("quest_pin_always", QuestPinAlways);
+        S("quest_pin_always", QuestPinAlways);
     }
 
     /// <summary>Reads the "access" section. A missing key keeps its default; out-of-range values are clamped, so an old
@@ -81,13 +90,13 @@ public static class AccessOptions
         ElementShapes = B("element_shapes", true); TextSize = I("text_size", 0, TextSizes.Length - 1);
         SubtitleSize = I("subtitle_size", 1, SubtitleSizes.Length - 1); SubtitleBackground = F("subtitle_background", 0.6f);
         SpeakerNames = B("speaker_names", true); SoundCaptions = B("sound_captions", false);
-        SoundDirectionMarks = B("sound_direction_marks", false); VisualBeatRing = B("visual_beat_ring", false);
+        VisualBeatRing = B("visual_beat_ring", false);
         VolVoice = F("vol_voice", 0.9f); VolInterface = F("vol_interface", 0.7f);
         ToggleSprint = B("toggle_sprint", false); ToggleAim = B("toggle_aim", false); ToggleCrouch = B("toggle_crouch", false);
         SlowOnPerfectParry = B("slow_on_perfect_parry", false); AimHelp = B("aim_help", false); AutoPickUp = B("auto_pick_up", false);
-        PuzzleTimingAssist = B("puzzle_timing_assist", false); OneHandLayout = B("one_hand_layout", false);
+        PuzzleTimingAssist = B("puzzle_timing_assist", false);
         CardDiceTimersOff = B("card_dice_timers_off", false); FishingHoldOnly = B("fishing_hold_only", false);
-        PuzzleOutlines = B("puzzle_outlines", false); QuestPinAlways = B("quest_pin_always", true);
+        QuestPinAlways = B("quest_pin_always", true);
         Changed?.Invoke();
     }
 

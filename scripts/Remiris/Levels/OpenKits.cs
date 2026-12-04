@@ -109,7 +109,7 @@ public abstract partial class SiteKit : Node3D
         bool use = InputMap.HasAction(InputActions.Use) && Input.IsActionPressed(InputActions.Use)
                    || Remiris.Coop.CoopWorld.OtherSeatUse(GetTree());   // v9 co-op: either player works a piece
         HookSeatCasts();
-        Step((float)delta, use);
+        Step((float)delta * Remiris.Core.AccessOptions.PuzzleTimeScale, use);   // 12/04: the puzzle timing assist
     }
 
     /// <summary>One step (tests drive it with their own Use state).</summary>

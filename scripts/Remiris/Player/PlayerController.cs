@@ -488,7 +488,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
             float ms = MouseSensitivity * GameOptions.MouseSens;   // v5.6 Settings > Camera (mouse sensitivity, invert Y)
             if (Lock.Locked) LockMouseAccum += mm.Relative;   // v6: a hard mouse move switches the lock
             if (CoopYaw != null) CoopLookMouse(mm.Relative.X * ms);   // C1: the co-op camera owns the heading
-            else RotateY(-mm.Relative.X * ms * (Lock.Locked ? 1f - LiveTuning.LockAimAssist : 1f));
+            else RotateY(-mm.Relative.X * ms * (Lock.Locked ? 1f - Remiris.Core.AccessOptions.LockAimDamping(LiveTuning.LockAimAssist) : 1f));
             Cam.AddPitch(-mm.Relative.Y * ms * (GameOptions.InvertYMouse ? -1f : 1f));
         }
         else if (e is InputEventMouseButton mb && mb.Pressed && !MenuOpen && !roomMenu && Input.MouseMode != Input.MouseModeEnum.Captured && CanCaptureNow)

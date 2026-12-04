@@ -328,7 +328,6 @@ public partial class SettingsMenu : CanvasLayer
         Slider(p, "acc_subtitle_bg", "Subtitle background", "0 = none, 100 = solid.", 0f, 1f, 0.05f, () => AccessOptions.SubtitleBackground, v => AccessOptions.SubtitleBackground = v, Pct);
         Toggle_(p, "acc_speaker_names", "Speaker names", "Who is talking, before each line.", () => AccessOptions.SpeakerNames, v => AccessOptions.SpeakerNames = v);
         Toggle_(p, "acc_sound_captions", "Sound captions", "Important sounds as text: [growl, left], [bells: warrant 2].", () => AccessOptions.SoundCaptions, v => AccessOptions.SoundCaptions = v);
-        Toggle_(p, "acc_sound_marks", "Sound direction marks", "Marks at the screen edge for off-screen attacks and alarms.", () => AccessOptions.SoundDirectionMarks, v => AccessOptions.SoundDirectionMarks = v);
         Toggle_(p, "acc_beat_ring", "Visual beat ring", "Shows a rhythm as a ring (the Bellwright's fight).", () => AccessOptions.VisualBeatRing, v => AccessOptions.VisualBeatRing = v);
         Slider(p, "vol_voice", "Voice volume", "Spoken lines and barks.", 0f, 1f, 0.05f, () => AccessOptions.VolVoice, v => AccessOptions.VolVoice = v, Pct);
         Slider(p, "vol_interface", "Interface volume", "Menu moves, confirms, saves and quest stings.", 0f, 1f, 0.05f, () => AccessOptions.VolInterface, v => AccessOptions.VolInterface = v, Pct);
@@ -340,12 +339,10 @@ public partial class SettingsMenu : CanvasLayer
         Toggle_(p, "acc_aim_help", "Aim help", "Throws and casts bend a little toward the target.", () => AccessOptions.AimHelp, v => AccessOptions.AimHelp = v);
         Toggle_(p, "acc_auto_pickup", "Auto pick-up", "Walk over loot to take it.", () => AccessOptions.AutoPickUp, v => AccessOptions.AutoPickUp = v);
         Toggle_(p, "acc_puzzle_timing", "Puzzle timing assist", "Timing rooms run slower. Same answer.", () => AccessOptions.PuzzleTimingAssist, v => AccessOptions.PuzzleTimingAssist = v);
-        Toggle_(p, "acc_one_hand", "One-hand layout", "A preset on top of your bindings.", () => AccessOptions.OneHandLayout, v => AccessOptions.OneHandLayout = v);
         Toggle_(p, "acc_card_timers_off", "No timers in card and dice games", "Tavern games wait for you.", () => AccessOptions.CardDiceTimersOff, v => AccessOptions.CardDiceTimersOff = v);
         Toggle_(p, "acc_fishing_hold", "Fishing: hold only", "No button mashing when reeling.", () => AccessOptions.FishingHoldOnly, v => AccessOptions.FishingHoldOnly = v);
         p.AddChild(UiKit.Text("Pad triggers can be rebound on the CONTROLS tab: select an action, then pull the trigger.", 16, UiKit.Muted));
         Header(p, "THINKING AND READING");
-        Toggle_(p, "acc_puzzle_outlines", "Puzzle outlines", "Outlines the parts of a puzzle you can use.", () => AccessOptions.PuzzleOutlines, v => AccessOptions.PuzzleOutlines = v);
         Toggle_(p, "acc_quest_pin", "Always show the pinned quest", "Keeps the current step on screen.", () => AccessOptions.QuestPinAlways, v => AccessOptions.QuestPinAlways = v);
         var reset = UiKit.MenuButton("RESET ACCESSIBILITY", new Vector2(340, 52), 18);
         reset.Pressed += () => GameOptions.Set(() => { AccessOptions.ResetDefaults(); HoldToggle.ClearAll(); });
@@ -475,11 +472,11 @@ public partial class SettingsMenu : CanvasLayer
         S("brightness", GameOptions.Brightness);
         S("vol_voice", AccessOptions.VolVoice); S("vol_interface", AccessOptions.VolInterface); S("acc_subtitle_bg", AccessOptions.SubtitleBackground);
         foreach (var (id, v) in new[] { ("acc_high_contrast", AccessOptions.HighContrastTells), ("acc_element_shapes", AccessOptions.ElementShapes), ("acc_speaker_names", AccessOptions.SpeakerNames),
-            ("acc_sound_captions", AccessOptions.SoundCaptions), ("acc_sound_marks", AccessOptions.SoundDirectionMarks), ("acc_beat_ring", AccessOptions.VisualBeatRing),
+            ("acc_sound_captions", AccessOptions.SoundCaptions), ("acc_beat_ring", AccessOptions.VisualBeatRing),
             ("acc_toggle_sprint", AccessOptions.ToggleSprint), ("acc_toggle_aim", AccessOptions.ToggleAim), ("acc_toggle_crouch", AccessOptions.ToggleCrouch),
             ("acc_slow_parry", AccessOptions.SlowOnPerfectParry), ("acc_aim_help", AccessOptions.AimHelp), ("acc_auto_pickup", AccessOptions.AutoPickUp),
-            ("acc_puzzle_timing", AccessOptions.PuzzleTimingAssist), ("acc_one_hand", AccessOptions.OneHandLayout), ("acc_card_timers_off", AccessOptions.CardDiceTimersOff),
-            ("acc_fishing_hold", AccessOptions.FishingHoldOnly), ("acc_puzzle_outlines", AccessOptions.PuzzleOutlines), ("acc_quest_pin", AccessOptions.QuestPinAlways) }) T(id, v);
+            ("acc_puzzle_timing", AccessOptions.PuzzleTimingAssist), ("acc_card_timers_off", AccessOptions.CardDiceTimersOff),
+            ("acc_fishing_hold", AccessOptions.FishingHoldOnly), ("acc_quest_pin", AccessOptions.QuestPinAlways) }) T(id, v);
         void C(string id, int i) { if (Widgets.TryGetValue(id, out var w) && w is UiSelector s) s.SetIndex(i); }
         C("cb_timing_window", CombatAssists.TimingWindow); C("cb_tell_lead", CombatAssists.TellLead); C("cb_slow_perilous", CombatAssists.SlowOnPerilous ? 1 : 0);
         C("cb_input_buffer", CombatAssists.InputBuffer); C("cb_repeat_string", CombatAssists.RepeatString ? 1 : 0); C("cb_tell_colours", CombatAssists.ColourSet);

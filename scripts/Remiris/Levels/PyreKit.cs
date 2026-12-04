@@ -168,7 +168,7 @@ public partial class PyreKit : Node3D
         if (cages.Count > 0 && cages.All(c => c.Count(l => l.Lit) == 1)) Level.OpenDoor(_sealDoor);
     }
 
-    public override void _PhysicsProcess(double delta) => Step((float)delta);
+    public override void _PhysicsProcess(double delta) => Step((float)delta * Remiris.Core.AccessOptions.PuzzleTimeScale);   // 12/04: puzzle timing assist
 
     /// <summary>One slice of puzzle time (tests call it).</summary>
     public void Step(float d)

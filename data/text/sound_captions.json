@@ -1,0 +1,31 @@
+{
+  "_comment": "[DRAFT - Claude] 12/04: sound captions (ACCESS tab). Sound id (Audio/AudioCatalog) to the words shown. The page adds the side (left, right, behind) for sounds that play somewhere. Sounds not listed get no caption. Story text owners may reword.",
+  "captions": {
+    "thrall_growl": "growl",
+    "thrall_snarl": "snarl",
+    "hulk_roar": "roar",
+    "hulk_step": "heavy steps",
+    "thrall_step": "footsteps",
+    "thrall_sniff": "sniffing",
+    "perilous_horn": "a horn: an unblockable strike",
+    "enemy_tell": "a strike winding up",
+    "guard_clash": "blades clash",
+    "scream_far": "a scream, far off",
+    "scream_near": "a scream",
+    "lockdown_horn": "the lockdown horn",
+    "nomad_whistle": "a whistle",
+    "sting_seen": "you've been seen",
+    "sting_chase": "they're chasing you",
+    "sting_search": "they're searching",
+    "spotted_sting": "spotted",
+    "heartbeat": "your heartbeat",
+    "overload_warning": "your power strains",
+    "overload_critical": "your power is about to break",
+    "lamp_shatter": "glass shatters",
+    "conduit_ring": "a conduit rings",
+    "equinox_chime": "a chime",
+    "boss_phase": "the fight turns",
+    "crowd_murmur": "a crowd murmurs",
+    "rock_impact": "a stone lands"
+  }
+}
