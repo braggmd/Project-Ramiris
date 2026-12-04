@@ -2470,39 +2470,67 @@
   "beast_hollowhorn": {
    "file": "anim/beast_hollowhorn_anims.glb",
    "rig": "foes/beast_hollowhorn.glb",
-   "tris": 1372,
-   "bytes": 159688,
+   "tris": 1444,
+   "bytes": 199328,
    "materials": [
     "toon_hh_hide",
-    "toon_hh_mane",
+    "toon_bruise",
     "toon_stitch",
     "toon_chain",
+    "toon_hh_mane",
     "toon_goo",
-    "toon_bruise",
-    "toon_bone_dull",
+    "toon_hh_horn",
     "toon_eye_milk",
-    "toon_strings"
+    "toon_bone_dull",
+    "toon_hulk_dk"
    ],
+   "height_m": 2.3,
+   "length_m": 4.02,
+   "note": "Plains and roads. Sidestep the drag-hoof charge and its forward-hooked horns bury in the ground (stuck). Hoarfrost trips it.",
    "clips": [
     {
      "clip": "EN_beast_hollowhorn_idle",
      "family": "beast_hollowhorn",
      "model": "beast_hollowhorn",
      "state": "idle",
-     "seconds": 1.4,
-     "frames": 84,
+     "seconds": 1.8,
+     "frames": 108,
      "fps": 60,
      "events": [],
      "loop": true,
-     "note": "Breathing loop. Puppets hang forward with the head lolled."
+     "note": "Breathing loop: head low, slack jaw working, lurching on the short leg."
+    },
+    {
+     "clip": "EN_beast_hollowhorn_walk",
+     "family": "beast_hollowhorn",
+     "model": "beast_hollowhorn",
+     "state": "walk",
+     "seconds": 1.1,
+     "frames": 66,
+     "fps": 60,
+     "events": [],
+     "loop": true,
+     "note": "A lurching walk (one hind leg short)."
+    },
+    {
+     "clip": "EN_beast_hollowhorn_run",
+     "family": "beast_hollowhorn",
+     "model": "beast_hollowhorn",
+     "state": "run",
+     "seconds": 0.5,
+     "frames": 30,
+     "fps": 60,
+     "events": [],
+     "loop": true,
+     "note": "Chase gallop, head down."
     },
     {
      "clip": "EN_beast_hollowhorn_windup",
      "family": "beast_hollowhorn",
      "model": "beast_hollowhorn",
      "state": "windup",
-     "seconds": 1.438,
-     "frames": 86,
+     "seconds": 1.15,
+     "frames": 69,
      "fps": 60,
      "events": [
       [
@@ -2519,28 +2547,36 @@
       ],
       [
        "recover",
-       0.538
+       0.73
       ]
      ],
      "loop": false,
-     "note": "Idle to the windup pose over 0.32 s, the swing through (0.22 s), recover (0.90 s). Glint on the weapon socket for the last 6 frames of the windup."
+     "note": "Two-throat butt and horn hook: rears the head back, then drives it down and in."
     },
     {
      "clip": "EN_beast_hollowhorn_perilous",
      "family": "beast_hollowhorn",
      "model": "beast_hollowhorn",
      "state": "perilous",
-     "seconds": 1.888,
-     "frames": 113,
+     "seconds": 2.5,
+     "frames": 150,
      "fps": 60,
      "events": [
       [
-       "glint_start",
-       0.8
-      ],
-      [
        "tell_perilous",
        0
+      ],
+      [
+       "hoof_drag",
+       0.27
+      ],
+      [
+       "hoof_drag",
+       0.78
+      ],
+      [
+       "glint_start",
+       0.8
       ],
       [
        "hit",
@@ -2548,28 +2584,62 @@
       ],
       [
        "recover",
-       0.988
+       1.8
       ]
      ],
      "loop": false,
-     "note": "Idle to the perilous pose over 0.77 s, the swing through (0.22 s), recover (0.90 s). Glint on the weapon socket for the last 6 frames of the windup."
+     "note": "Drag-hoof charge: the front hoof drags twice, then it drops its head and charges horns-first (the AI moves the body)."
     },
     {
      "clip": "EN_beast_hollowhorn_strike",
      "family": "beast_hollowhorn",
      "model": "beast_hollowhorn",
      "state": "strike",
-     "seconds": 1.12,
-     "frames": 67,
+     "seconds": 0.8,
+     "frames": 48,
      "fps": 60,
      "events": [
       [
        "hit",
-       0.132
+       0.12
       ]
      ],
      "loop": false,
-     "note": "From a held windup straight into the swing; use after a delayed windup."
+     "note": ""
+    },
+    {
+     "clip": "EN_beast_hollowhorn_stuck",
+     "family": "beast_hollowhorn",
+     "model": "beast_hollowhorn",
+     "state": "stuck",
+     "seconds": 1.55,
+     "frames": 93,
+     "fps": 60,
+     "events": [
+      [
+       "horns_stuck",
+       0.15
+      ]
+     ],
+     "loop": true,
+     "note": "HORNS STUCK: horns buried in the ground, hind legs scrabbling to pull free. Loop it for the recovery (BeastTribe.Stuck); the opening to punish."
+    },
+    {
+     "clip": "EN_beast_hollowhorn_trip",
+     "family": "beast_hollowhorn",
+     "model": "beast_hollowhorn",
+     "state": "trip",
+     "seconds": 1.6,
+     "frames": 96,
+     "fps": 60,
+     "events": [
+      [
+       "trip",
+       0.2
+      ]
+     ],
+     "loop": false,
+     "note": "Chilled by Hoarfrost, it trips over its own uneven legs mid-charge and goes down on its knees."
     },
     {
      "clip": "EN_beast_hollowhorn_broken",
@@ -2582,7 +2652,7 @@
      "events": [
       [
        "broken_open",
-       0.2
+       0.15
       ],
       [
        "broken_close",
@@ -2590,7 +2660,7 @@
       ]
      ],
      "loop": false,
-     "note": "Broken posture: 2.2 s finisher window, weapon arm low. Puppets drop like cut strings."
+     "note": "Broken posture: 2.2 s finisher window; it sags, head in reach."
     },
     {
      "clip": "EN_beast_hollowhorn_finisher",
@@ -2611,47 +2681,73 @@
       ]
      ],
      "loop": false,
-     "note": "Receiving the player finisher: a jolt on impact, then down to the knees. No gore; the light-line flash is VFX."
+     "note": "Receiving the finisher: a jolt, then it goes down. No gore; the light-line flash is VFX."
     }
    ]
   },
   "beast_stiltwing": {
    "file": "anim/beast_stiltwing_anims.glb",
    "rig": "foes/beast_stiltwing.glb",
-   "tris": 1076,
-   "bytes": 138768,
+   "tris": 1508,
+   "bytes": 204036,
    "materials": [
     "toon_sw_feather",
+    "toon_bone_dull",
+    "toon_sw_dk",
     "toon_stitch",
     "toon_goo",
-    "toon_sw_dk",
     "toon_bruise",
     "toon_chain",
     "toon_sw_leg",
-    "toon_eye_milk",
-    "toon_strings",
-    "toon_bone_dull"
+    "toon_eye_milk"
    ],
+   "height_m": 2.7,
+   "length_m": 2.12,
+   "note": "Marsh. Two long stilt legs wired at the knee. Close in under the legs, where it can only kick. Thrum buckles the knees.",
    "clips": [
     {
      "clip": "EN_beast_stiltwing_idle",
      "family": "beast_stiltwing",
      "model": "beast_stiltwing",
      "state": "idle",
+     "seconds": 3.2,
+     "frames": 192,
+     "fps": 60,
+     "events": [],
+     "loop": true,
+     "note": "Stands like a dead tree; the head jerks round on the folded neck like a rod puppet."
+    },
+    {
+     "clip": "EN_beast_stiltwing_walk",
+     "family": "beast_stiltwing",
+     "model": "beast_stiltwing",
+     "state": "walk",
      "seconds": 1.4,
      "frames": 84,
      "fps": 60,
      "events": [],
      "loop": true,
-     "note": "Breathing loop. Puppets hang forward with the head lolled."
+     "note": "Stilting: one long leg lifted high at a time."
+    },
+    {
+     "clip": "EN_beast_stiltwing_run",
+     "family": "beast_stiltwing",
+     "model": "beast_stiltwing",
+     "state": "run",
+     "seconds": 0.7,
+     "frames": 42,
+     "fps": 60,
+     "events": [],
+     "loop": true,
+     "note": "Long loping strides, wings half out."
     },
     {
      "clip": "EN_beast_stiltwing_windup",
      "family": "beast_stiltwing",
      "model": "beast_stiltwing",
      "state": "windup",
-     "seconds": 1.21,
-     "frames": 73,
+     "seconds": 1.0,
+     "frames": 60,
      "fps": 60,
      "events": [
       [
@@ -2668,28 +2764,28 @@
       ],
       [
        "recover",
-       0.51
+       0.67
       ]
      ],
      "loop": false,
-     "note": "Idle to the windup pose over 0.36 s, the swing through (0.15 s), recover (0.70 s). Glint on the weapon socket for the last 6 frames of the windup."
+     "note": "Beak jab: draws the folded neck back, then stabs."
     },
     {
      "clip": "EN_beast_stiltwing_perilous",
      "family": "beast_stiltwing",
      "model": "beast_stiltwing",
      "state": "perilous",
-     "seconds": 1.66,
-     "frames": 100,
+     "seconds": 2.3,
+     "frames": 138,
      "fps": 60,
      "events": [
       [
-       "glint_start",
-       0.8
-      ],
-      [
        "tell_perilous",
        0
+      ],
+      [
+       "glint_start",
+       0.8
       ],
       [
        "hit",
@@ -2697,28 +2793,74 @@
       ],
       [
        "recover",
-       0.96
+       1.4
       ]
      ],
      "loop": false,
-     "note": "Idle to the perilous pose over 0.81 s, the swing through (0.15 s), recover (0.70 s). Glint on the weapon socket for the last 6 frames of the windup."
+     "note": "Down-strike: rears its head high with the wings spread, then drives both beaks down from its full height."
     },
     {
      "clip": "EN_beast_stiltwing_strike",
      "family": "beast_stiltwing",
      "model": "beast_stiltwing",
      "state": "strike",
-     "seconds": 0.85,
-     "frames": 51,
+     "seconds": 0.7,
+     "frames": 42,
      "fps": 60,
      "events": [
       [
        "hit",
-       0.09
+       0.1
       ]
      ],
      "loop": false,
-     "note": "From a held windup straight into the swing; use after a delayed windup."
+     "note": ""
+    },
+    {
+     "clip": "EN_beast_stiltwing_kick",
+     "family": "beast_stiltwing",
+     "model": "beast_stiltwing",
+     "state": "kick",
+     "seconds": 0.7,
+     "frames": 42,
+     "fps": 60,
+     "events": [
+      [
+       "glint_start",
+       0.2
+      ],
+      [
+       "hit",
+       0.3
+      ]
+     ],
+     "loop": false,
+     "note": "Knee kick: all it can do to someone under its legs. It looks down between its legs first."
+    },
+    {
+     "clip": "EN_beast_stiltwing_buckle",
+     "family": "beast_stiltwing",
+     "model": "beast_stiltwing",
+     "state": "buckle",
+     "seconds": 2.2,
+     "frames": 132,
+     "fps": 60,
+     "events": [
+      [
+       "buckle",
+       0.12
+      ],
+      [
+       "down",
+       0.45
+      ],
+      [
+       "up",
+       2.0
+      ]
+     ],
+     "loop": false,
+     "note": "Thrum buckles the wired knees: the stilts fold and it crashes down to the ground, head in reach."
     },
     {
      "clip": "EN_beast_stiltwing_broken",
@@ -2731,7 +2873,7 @@
      "events": [
       [
        "broken_open",
-       0.2
+       0.15
       ],
       [
        "broken_close",
@@ -2739,7 +2881,7 @@
       ]
      ],
      "loop": false,
-     "note": "Broken posture: 2.2 s finisher window, weapon arm low. Puppets drop like cut strings."
+     "note": "Broken posture: 2.2 s finisher window; it sags, head in reach."
     },
     {
      "clip": "EN_beast_stiltwing_finisher",
@@ -2760,47 +2902,74 @@
       ]
      ],
      "loop": false,
-     "note": "Receiving the player finisher: a jolt on impact, then down to the knees. No gore; the light-line flash is VFX."
+     "note": "Receiving the finisher: a jolt, then it goes down. No gore; the light-line flash is VFX."
     }
    ]
   },
   "beast_rimeback": {
    "file": "anim/beast_rimeback_anims.glb",
    "rig": "foes/beast_rimeback.glb",
-   "tris": 1624,
-   "bytes": 178764,
+   "tris": 2154,
+   "bytes": 238124,
    "materials": [
-    "toon_rb_fur",
+    "toon_rb_raw",
+    "toon_bruise",
+    "toon_stitch",
     "toon_bone_dull",
     "toon_chain",
-    "toon_rb_frost",
-    "toon_stitch",
-    "toon_goo",
-    "toon_hulk_dk",
-    "toon_eye_dull",
+    "toon_rb_fur",
     "toon_eye_milk",
-    "toon_strings"
+    "toon_goo",
+    "toon_rb_frost",
+    "toon_hulk_dk"
    ],
+   "height_m": 2.68,
+   "length_m": 3.48,
+   "note": "Cold hills. Frost crusts its front (Pyre melts it); its back half is raw and soft, but the antlers wired down its spine rattle at anyone lingering there.",
    "clips": [
     {
      "clip": "EN_beast_rimeback_idle",
      "family": "beast_rimeback",
      "model": "beast_rimeback",
      "state": "idle",
-     "seconds": 1.4,
-     "frames": 84,
+     "seconds": 2.0,
+     "frames": 120,
      "fps": 60,
      "events": [],
      "loop": true,
-     "note": "Breathing loop. Puppets hang forward with the head lolled."
+     "note": "Heavy breathing; the frosted head low."
+    },
+    {
+     "clip": "EN_beast_rimeback_walk",
+     "family": "beast_rimeback",
+     "model": "beast_rimeback",
+     "state": "walk",
+     "seconds": 1.3,
+     "frames": 78,
+     "fps": 60,
+     "events": [],
+     "loop": true,
+     "note": "Slow, heavy walk; slow to turn."
+    },
+    {
+     "clip": "EN_beast_rimeback_run",
+     "family": "beast_rimeback",
+     "model": "beast_rimeback",
+     "state": "run",
+     "seconds": 0.6,
+     "frames": 36,
+     "fps": 60,
+     "events": [],
+     "loop": true,
+     "note": ""
     },
     {
      "clip": "EN_beast_rimeback_windup",
      "family": "beast_rimeback",
      "model": "beast_rimeback",
      "state": "windup",
-     "seconds": 1.538,
-     "frames": 92,
+     "seconds": 1.15,
+     "frames": 69,
      "fps": 60,
      "events": [
       [
@@ -2817,28 +2986,28 @@
       ],
       [
        "recover",
-       0.538
+       0.73
       ]
      ],
      "loop": false,
-     "note": "Idle to the windup pose over 0.32 s, the swing through (0.22 s), recover (1.00 s). Glint on the weapon socket for the last 6 frames of the windup."
+     "note": "Swipe: a frosted foreleg raked across its front."
     },
     {
      "clip": "EN_beast_rimeback_perilous",
      "family": "beast_rimeback",
      "model": "beast_rimeback",
      "state": "perilous",
-     "seconds": 1.988,
-     "frames": 119,
+     "seconds": 2.3,
+     "frames": 138,
      "fps": 60,
      "events": [
       [
-       "glint_start",
-       0.8
-      ],
-      [
        "tell_perilous",
        0
+      ],
+      [
+       "glint_start",
+       0.8
       ],
       [
        "hit",
@@ -2846,28 +3015,81 @@
       ],
       [
        "recover",
-       0.988
+       1.5
       ]
      ],
      "loop": false,
-     "note": "Idle to the perilous pose over 0.77 s, the swing through (0.22 s), recover (1.00 s). Glint on the weapon socket for the last 6 frames of the windup."
+     "note": "Rear slam: rears onto its hind legs, frost cracking, and drops its whole front on you."
     },
     {
      "clip": "EN_beast_rimeback_strike",
      "family": "beast_rimeback",
      "model": "beast_rimeback",
      "state": "strike",
-     "seconds": 1.22,
-     "frames": 73,
+     "seconds": 0.9,
+     "frames": 54,
      "fps": 60,
      "events": [
       [
        "hit",
-       0.132
+       0.14
       ]
      ],
      "loop": false,
-     "note": "From a held windup straight into the swing; use after a delayed windup."
+     "note": ""
+    },
+    {
+     "clip": "EN_beast_rimeback_rattle",
+     "family": "beast_rimeback",
+     "model": "beast_rimeback",
+     "state": "rattle",
+     "seconds": 1.4,
+     "frames": 84,
+     "fps": 60,
+     "events": [
+      [
+       "tell_perilous",
+       0
+      ],
+      [
+       "rattle_start",
+       0.3
+      ],
+      [
+       "glint_start",
+       0.35
+      ],
+      [
+       "hit",
+       0.45
+      ],
+      [
+       "hit",
+       0.75
+      ],
+      [
+       "hit",
+       1.05
+      ],
+      [
+       "recover",
+       1.05
+      ]
+     ],
+     "loop": false,
+     "note": "Spine rattle: it hunches and shakes its whole back, the wired antlers sweeping all round (a perilous sweep for anyone lingering behind)."
+    },
+    {
+     "clip": "EN_beast_rimeback_turn",
+     "family": "beast_rimeback",
+     "model": "beast_rimeback",
+     "state": "turn",
+     "seconds": 1.2,
+     "frames": 72,
+     "fps": 60,
+     "events": [],
+     "loop": false,
+     "note": "The slow turn: head first, then the body (read it as the window to get behind)."
     },
     {
      "clip": "EN_beast_rimeback_broken",
@@ -2880,7 +3102,7 @@
      "events": [
       [
        "broken_open",
-       0.2
+       0.15
       ],
       [
        "broken_close",
@@ -2888,7 +3110,7 @@
       ]
      ],
      "loop": false,
-     "note": "Broken posture: 2.2 s finisher window, weapon arm low. Puppets drop like cut strings."
+     "note": "Broken posture: 2.2 s finisher window; it sags, head in reach."
     },
     {
      "clip": "EN_beast_rimeback_finisher",
@@ -2909,46 +3131,75 @@
       ]
      ],
      "loop": false,
-     "note": "Receiving the player finisher: a jolt on impact, then down to the knees. No gore; the light-line flash is VFX."
+     "note": "Receiving the finisher: a jolt, then it goes down. No gore; the light-line flash is VFX."
     }
    ]
   },
   "beast_brinejaw": {
    "file": "anim/beast_brinejaw_anims.glb",
    "rig": "foes/beast_brinejaw.glb",
-   "tris": 1560,
-   "bytes": 165780,
+   "tris": 2460,
+   "bytes": 264044,
    "materials": [
-    "toon_bj_skin",
-    "toon_bj_fin",
+    "toon_bj_wet",
+    "toon_bj_belly",
     "toon_stitch",
     "toon_barnacle",
-    "toon_bj_belly",
-    "toon_goo",
-    "toon_bone_dull",
     "toon_eye_milk",
-    "toon_strings"
+    "toon_bone_dull",
+    "toon_rb_raw",
+    "toon_goo",
+    "toon_bj_dry",
+    "toon_bj_fin",
+    "toon_bj_salt"
    ],
+   "height_m": 1.03,
+   "length_m": 4.07,
+   "note": "Coast. Wet black seal-eel with an unhinged jaw. As it dries, salt crust shows in three stages and it slows. Volt drops it.",
    "clips": [
     {
      "clip": "EN_beast_brinejaw_idle",
      "family": "beast_brinejaw",
      "model": "beast_brinejaw",
      "state": "idle",
-     "seconds": 1.4,
-     "frames": 84,
+     "seconds": 2.0,
+     "frames": 120,
      "fps": 60,
      "events": [],
      "loop": true,
-     "note": "Breathing loop. Puppets hang forward with the head lolled."
+     "note": "Propped on its finned arms, jaw hanging and working, the eel tail swishing."
+    },
+    {
+     "clip": "EN_beast_brinejaw_walk",
+     "family": "beast_brinejaw",
+     "model": "beast_brinejaw",
+     "state": "walk",
+     "seconds": 1.0,
+     "frames": 60,
+     "fps": 60,
+     "events": [],
+     "loop": true,
+     "note": "Drags itself on both fins at once, the tail swishing. Play slower as it dries (BeastTribe.Dryness)."
+    },
+    {
+     "clip": "EN_beast_brinejaw_run",
+     "family": "beast_brinejaw",
+     "model": "beast_brinejaw",
+     "state": "run",
+     "seconds": 0.6,
+     "frames": 36,
+     "fps": 60,
+     "events": [],
+     "loop": true,
+     "note": "The wet scramble: fast while wet."
     },
     {
      "clip": "EN_beast_brinejaw_windup",
      "family": "beast_brinejaw",
      "model": "beast_brinejaw",
      "state": "windup",
-     "seconds": 1.322,
-     "frames": 79,
+     "seconds": 0.95,
+     "frames": 57,
      "fps": 60,
      "events": [
       [
@@ -2965,57 +3216,106 @@
       ],
       [
        "recover",
-       0.522
+       0.65
       ]
      ],
      "loop": false,
-     "note": "Idle to the windup pose over 0.34 s, the swing through (0.18 s), recover (0.80 s). Glint on the weapon socket for the last 6 frames of the windup."
+     "note": "Snap: a quick bite."
     },
     {
      "clip": "EN_beast_brinejaw_perilous",
      "family": "beast_brinejaw",
      "model": "beast_brinejaw",
      "state": "perilous",
-     "seconds": 1.772,
-     "frames": 106,
+     "seconds": 2.5,
+     "frames": 150,
      "fps": 60,
      "events": [
       [
-       "glint_start",
-       0.8
-      ],
-      [
        "tell_perilous",
        0
+      ],
+      [
+       "jaw_hiss",
+       0.5
+      ],
+      [
+       "glint_start",
+       0.8
       ],
       [
        "hit",
        0.9
       ],
       [
+       "grab",
+       0.9
+      ],
+      [
        "recover",
-       0.972
+       1.8
       ]
      ],
      "loop": false,
-     "note": "Idle to the perilous pose over 0.79 s, the swing through (0.18 s), recover (0.80 s). Glint on the weapon socket for the last 6 frames of the windup."
+     "note": "Unhinged bite: the jaw drops back to its neck with a hiss, then it lunges and clamps (a perilous grab)."
     },
     {
      "clip": "EN_beast_brinejaw_strike",
      "family": "beast_brinejaw",
      "model": "beast_brinejaw",
      "state": "strike",
-     "seconds": 0.98,
-     "frames": 59,
+     "seconds": 0.7,
+     "frames": 42,
      "fps": 60,
      "events": [
       [
        "hit",
-       0.108
+       0.1
       ]
      ],
      "loop": false,
-     "note": "From a held windup straight into the swing; use after a delayed windup."
+     "note": ""
+    },
+    {
+     "clip": "EN_beast_brinejaw_tail_lash",
+     "family": "beast_brinejaw",
+     "model": "beast_brinejaw",
+     "state": "tail_lash",
+     "seconds": 1.6,
+     "frames": 96,
+     "fps": 60,
+     "events": [
+      [
+       "tell_perilous",
+       0
+      ],
+      [
+       "glint_start",
+       0.65
+      ],
+      [
+       "hit",
+       0.75
+      ],
+      [
+       "recover",
+       1.1
+      ]
+     ],
+     "loop": false,
+     "note": "Tail lash: winds the eel tail round and sweeps it across (a perilous sweep)."
+    },
+    {
+     "clip": "EN_beast_brinejaw_dry",
+     "family": "beast_brinejaw",
+     "model": "beast_brinejaw",
+     "state": "dry",
+     "seconds": 3.2,
+     "frames": 192,
+     "fps": 60,
+     "events": [],
+     "loop": true,
+     "note": "Bone dry: slumped, gasping with the jaw hanging. The idle once BeastTribe.Dryness passes about 0.7."
     },
     {
      "clip": "EN_beast_brinejaw_broken",
@@ -3028,7 +3328,7 @@
      "events": [
       [
        "broken_open",
-       0.2
+       0.15
       ],
       [
        "broken_close",
@@ -3036,7 +3336,7 @@
       ]
      ],
      "loop": false,
-     "note": "Broken posture: 2.2 s finisher window, weapon arm low. Puppets drop like cut strings."
+     "note": "Broken posture: 2.2 s finisher window; it sags, head in reach."
     },
     {
      "clip": "EN_beast_brinejaw_finisher",
@@ -3057,7 +3357,7 @@
       ]
      ],
      "loop": false,
-     "note": "Receiving the player finisher: a jolt on impact, then down to the knees. No gore; the light-line flash is VFX."
+     "note": "Receiving the finisher: a jolt, then it goes down. No gore; the light-line flash is VFX."
     }
    ]
   },
