@@ -52,7 +52,9 @@ public partial class SliceKit : ActKit
                         var pillar = Block("Speaker_" + o.Id, at, new Vector3(0.6f, 1.8f, 0.6f), Mat(s.When == "night" ? "#4A4A6A" : "#C8A070", 0.2f), false);
                         s.Body = pillar;
                         Spots.Add(s);
-                        DressSpot(s, pillar);
+                        DressSpot(s, pillar);   // a spot with its own look (act 2 art)
+                        if (pillar.Layers != 0 && DressSpeaker(pillar, r.Id, o.Id) && Level.Markers.TryGetValue(o.Id, out var tm))   // v10 art: else a townsperson in place of the grey post
+                            foreach (var g in tm.GetChildren().OfType<GeometryInstance3D>()) g.Layers = 0;   // and the spot's own marker cube
                         break;
                     case "cot_row":
                         CotsAt = at;
@@ -91,6 +93,42 @@ public partial class SliceKit : ActKit
     }
 
     /// <summary>v10 art (12/04): a kit piece over a block, scaled to it (the block keeps its collision and stops drawing).</summary>
+    /// <summary>v10 review pass (12/04): who stands at a talk spot, by room: the town's own people (LivingBodies.Folk),
+    /// varied by the spot id, facing the room's door. The grey post keeps its node and its show/hide (talks and night
+    /// spots toggle it), only its own drawing stops.</summary>
+    static readonly System.Collections.Generic.Dictionary<string, (string place, string[] jobs)> SpeakerFolk = new()
+    {
+        ["sl_shelter"] = ("lumen_ring", new[] { "yard_keeper", "bread_seller", "sweeper" }),
+        ["sl_muster"] = ("civic_heart", new[] { "guard", "clerk", "letter_runner", "sweeper" }),
+        ["sl_relief_hall"] = ("lumen_ring", new[] { "bread_seller", "stall_keeper" }),
+        ["sl_shrine"] = ("lumen_ring", new[] { "lamp_trimmer" }),
+        ["a2_household"] = ("dustveil", new[] { "stall_keeper", "beggar", "busker" }),
+        ["a2_wall_gate"] = ("outskirts", new[] { "guard" }),
+        ["a2_trophy_market"] = ("dustveil", new[] { "fence", "stall_keeper" }),
+        ["a2_reach_camp"] = ("outskirts", new[] { "settler", "stable_hand" }),
+        ["a2_dustveil_cells"] = ("dustveil", new[] { "beggar" }),
+        ["a2_tavern"] = ("dustveil", new[] { "busker", "dock_porter" }),
+        ["a2_crane_line"] = ("dustveil", new[] { "dock_porter" }),
+        ["a2_spine_gate"] = ("outskirts", new[] { "guard" }),
+        ["a2_listening_well"] = ("dustveil", new[] { "beggar", "busker" }),
+        ["a2_mender_lab"] = ("civic_heart", new[] { "clerk" }),
+        ["a2_preview"] = ("civic_heart", new[] { "clerk", "guard" }),
+    };
+
+    static bool DressSpeaker(CsgBox3D block, string room, string id)
+    {
+        if (block == null || !Remiris.Art.ProxyArt.On || !SpeakerFolk.TryGetValue(room, out var who)) return false;
+        int seed = (int)(id.Hash() & 0x7fffffff);
+        if (Remiris.Art.LivingBodies.Folk(who.jobs[seed % who.jobs.Length], who.place, seed) is not { } folk) return false;
+        Remiris.Art.LivingBodies.Play(folk, "idle");
+        Remiris.Art.ProxyArt.Mark(folk);
+        block.AddChild(folk);
+        folk.Position = Vector3.Down * block.Size.Y * 0.5f;
+        folk.Rotation = new Vector3(0f, Mathf.Pi, 0f);   // toward the room's door
+        block.Layers = 0; block.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
+        return true;
+    }
+
     static void DressAs(CsgBox3D block, string id, Vector3 unit)
     {
         if (block == null || !Remiris.Art.ProxyArt.Has($"pieces/{id}.glb") || Remiris.Art.ProxyArt.Make($"pieces/{id}.glb") is not { } p) return;
