@@ -174,7 +174,7 @@ public static class StealthWorld
             if (hunting && !was)
             {
                 _hunting.Add(e);
-                if (IsSpotter(e) && !_horn.ContainsKey(e) && LevelAt(e.GlobalPosition, Factions.Of(e)) < Level.Alarm) { _horn[e] = AlarmDelay; AiDecisionLog.Note(e.Def.Id, "alarm wind-up"); }
+                if (IsSpotter(e) && !Staged(e) && !_horn.ContainsKey(e) && LevelAt(e.GlobalPosition, Factions.Of(e)) < Level.Alarm) { _horn[e] = AlarmDelay; AiDecisionLog.Note(e.Def.Id, "alarm wind-up"); }
             }
             else if (!hunting && was)
             {
@@ -193,6 +193,10 @@ public static class StealthWorld
         }
         _hunting.RemoveWhere(e => !GodotObject.IsInstanceValid(e));
     }
+
+    /// <summary>r9: a foe set into a fight already declared (an encounter wave, a captain, a boss, a priest's summons) has no
+    /// alarm to raise: everyone there already knows.</summary>
+    public static bool Staged(EnemyAI e) => e.HasMeta("kind") || e.HasMeta("boss") || e.Tag is "summoned" or "captain" || e.GetNodeOrNull("BossRunner") != null;
 
     static bool _pausedNow;
     static bool PausedNow => _pausedNow;

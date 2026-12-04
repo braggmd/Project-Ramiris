@@ -49,6 +49,8 @@ public static class Squads
     public static int Routs { get; private set; }
     public static int Escaped { get; private set; }
     public static int Berserks { get; private set; }
+    /// <summary>r9: hunters that fell in behind another Warden when theirs fell.</summary>
+    public static int Rallied { get; private set; }
     public static int CalloutsHeard { get; private set; }
     public static int CorpseFinds { get; private set; }
 
@@ -61,7 +63,7 @@ public static class Squads
     public static void Reset()
     {
         All.Clear(); _of.Clear(); _feral.Clear(); _routed.Clear(); _watchedDeath.Clear(); _ledBy.Clear(); Corpses.Clear();
-        Formed = WardenFalls = Routs = Escaped = Berserks = CalloutsHeard = CorpseFinds = 0;
+        Formed = WardenFalls = Routs = Escaped = Berserks = CalloutsHeard = CorpseFinds = Rallied = 0;
         _rebuildT = 0f;
     }
 
@@ -269,6 +271,23 @@ public static class Squads
         foreach (var n in warden.GetTree().GetNodesInGroup("enemy"))
             if (n is EnemyAI e && GodotObject.IsInstanceValid(e) && (e.Lead == warden || e.ChainedTo == warden) && !pack.Contains(e)) pack.Add(e);
         pack.RemoveAll(e => e == warden || !GodotObject.IsInstanceValid(e) || e.Health == null || e.Health.IsDead || Factions.Of(e) != WorldSide.Corrupted || Factions.IsWarden(e));
+        // AI r9: another Warden still standing with them keeps the pack: the hunters fall in behind it (no break, no rout);
+        // only a Hulk chained to the fallen one loses its chain and goes berserk
+        var other = s?.Members.FirstOrDefault(m => m != warden && GodotObject.IsInstanceValid(m) && m.Health != null && !m.Health.IsDead && Factions.IsWarden(m)
+                                                   && Flat(m.GlobalPosition - warden.GlobalPosition).Length() <= Constants.AiSquadRadius * 2f);
+        if (other != null)
+        {
+            foreach (var e in pack.ToList())
+            {
+                bool chained = e.ChainedTo == warden || e.Lead == warden || Morale.Of(e).Warden == warden;
+                if ((e.Kind == EnemyAI.ThrallKind.Hulk || e.Def.Id == "thrall_hulk") && chained) continue;   // its own chain broke
+                pack.Remove(e);
+                if (Morale.Of(e).Warden == warden) Morale.Link(e, other);
+                if (e.Lead == warden) e.Lead = other;
+                Rallied++;
+            }
+            AiDecisionLog.Note("warden", $"fell; {other.Def.Id} keeps the pack");
+        }
         if (pack.Count == 0) return;
         AiDecisionLog.Note("warden", "fell; pack of " + pack.Count + " leaderless");
         Remiris.Audio.AiSfx.Play("warden", "falls");   // the music's sting_pack_breaks

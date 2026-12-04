@@ -693,6 +693,13 @@ public partial class BossMoves
             e.Target = SummonTarget(i);   // v9 co-op: the called foes split over the players (BossMovesCoop.cs)
             Summoned.Add(e);
         }
+        // AI r9: the pens' thralls follow the Warden released with them (its death breaks the pack and unchains the Hulk);
+        // the priest is never their leader (no beast works with humans)
+        var lead = Summoned.FirstOrDefault(x => IsInstanceValid(x) && !x.Health.IsDead && Remiris.AI.Factions.IsWarden(x));
+        if (lead != null)
+            foreach (var x in Summoned)
+                if (x != lead && IsInstanceValid(x) && !x.Health.IsDead && !Remiris.AI.Factions.IsWarden(x) && x.Lead == null && Remiris.AI.Factions.Of(x) == Remiris.AI.WorldSide.Corrupted)
+                Remiris.AI.Morale.Link(x, lead);
         LastTell = $"{s.Count} {s.Foe.Replace('_', ' ')}";
     }
 
