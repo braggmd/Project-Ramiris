@@ -594,6 +594,9 @@ public sealed class ElementGrid
             if (n.Now == Surface.Ice) { n.IceLeft -= h * 3f; Wake(n); continue; }   // fire melts ice beside it
             if (!Stimuli.Flammable(n.Now) || n.Burning) continue;
             float share = diag ? ElementTuning.DiagonalShare : 1f;
+            // fire refinement (OPTION, 12/04): flames lean into the slope above them, so fire runs uphill and creeps down
+            float rise = n.Top - c.Top;
+            if (rise > 0.2f) share *= ElementTuning.UphillShare; else if (rise < -0.2f) share *= ElementTuning.DownhillShare;
             if (c.PushT > 0f)
             {
                 float along = new Vector2(dx, dz).Normalized().Dot(c.Push);

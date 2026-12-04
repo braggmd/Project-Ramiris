@@ -46,6 +46,24 @@ public partial class CoreLoopTest
                 "elements fire in a strong wind throws embers downwind that jump a 3 m road and light the grass beyond; upwind or in still air the road holds",
                 $"downwind={downwind} embers={embers} upwind={upwind} still={still}", "chem");
 
+            // ---- slopes: a fire lit at the foot of a slope climbs it faster than it crosses the flat or runs down
+            ElementWorld.Reset();
+            ElementWorld.Grid.Wind = Vector2.Zero;
+            var hs = new Vector3(-30000f, 0f, 30400f);
+            for (int x = -12; x <= 12; x++)   // flat to the west, a 0.4 m-a-metre slope to the east
+                ElementWorld.Grid.Paint(hs + new Vector3(x, x > 0 ? x * 0.4f : 0f, 0f), new Vector2(1f, 5f), Surface.Grass, true);
+            ElementWorld.ApplyStimulusAt(hs + new Vector3(0f, 0.05f, 0f), Stimulus.Heat, 1.5f, 0.6f);
+            float upT = -1f, flatT = -1f;
+            for (int i = 0; i < 600 && (upT < 0f || flatT < 0f); i++)
+            {
+                ElementWorld.Step(0.1f);
+                if (upT < 0f && ElementWorld.Grid.All.Any(c => c.X == ElementWorld.CellAt(hs + new Vector3(8f, 3.25f, 0f))?.X && (c.Burning || c.Now == Surface.Ash))) upT = i * 0.1f;
+                if (flatT < 0f && ElementWorld.CellAt(hs + new Vector3(-8f, 0.05f, 0f)) is { Burning: true } or { Now: Surface.Ash }) flatT = i * 0.1f;
+            }
+            Check(upT > 0f && flatT > 0f && upT < flatT * 0.8f,
+                "elements fire runs uphill faster than it crosses flat ground",
+                $"8 m uphill={upT:0.0}s 8 m flat={flatT:0.0}s", "chem");
+
             // ---- a fire dries, warms and thaws whoever stands beside it
             ElementWorld.Reset();
             ElementWorld.Grid.Wind = Vector2.Zero;
