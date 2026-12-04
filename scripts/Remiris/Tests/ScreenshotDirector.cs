@@ -64,6 +64,7 @@ public partial class ScreenshotDirector : Node
         if (System.Array.IndexOf(args, "--combat-clip") >= 0) { await CombatClip(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--foe-clip") >= 0) { await FoeClip(); GetTree().Quit(); return; }
         if (System.Array.Exists(args, a => a.StartsWith("--keeper-clip"))) { await KeeperClip(); GetTree().Quit(); return; }
+        if (System.Array.Exists(args, a => a.StartsWith("--boss-lines-clip"))) { await BossLinesClip(); GetTree().Quit(); return; }
         if (System.Array.Exists(args, a => a.StartsWith("--boss-clip"))) { await BossClip(); GetTree().Quit(); return; }   // playtest r2 R5
         if (System.Array.Exists(args, a => a == "--feel-clip")) { await FeelClip(); GetTree().Quit(); return; }   // v9 movement feel
         if (System.Array.Exists(args, a => a == "--juice-clip")) { await JuiceClip(); GetTree().Quit(); return; }   // combat feel polish
