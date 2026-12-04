@@ -89,7 +89,7 @@ public partial class CoreLoopTest
         if (TagOn("feel2")) await Feel2Tests();   // v9 feel pass
         if (TagOn("foecast")) await FoeCastTests();
         if (TagOn("m1")) await M1Tests();
-        if (TagOn("aidir")) await AiDirectorTests();   // v9 AI director and living world
+        if (TagOn("aidir")) await AiDirectorTests(); if (TagOn("aidir")) await AiDirectorRound3Tests();   // v9 AI director and living world
         if (TagOn("coop")) { await CoopSplitTests(); await CoopSeatTests(); await CoopGuestTests(); await CoopCompanionTests(); await CoopAct2Tests(); await CoopRemotePlayTests(); await CoopReviveTests(); await BatchBenchTests(); }
         if (TagOn("coopsplit")) await CoopSplitPolishTests();   // v9 co-op split-screen polish
         if (TagOn("coopqa")) await CoopRouteTests();   // v9 co-op QA routes (data/tests/routes/coop_*.json)

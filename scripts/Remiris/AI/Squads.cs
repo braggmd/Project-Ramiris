@@ -67,6 +67,8 @@ public static class Squads
 
     // ------------------------------------------------------------------ the frame
     /// <summary>Called by every foe at the top of its physics tick; the first call each physics frame runs the layer.</summary>
+    static readonly List<EnemyAI> _foes = new();
+
     public static void Frame(EnemyAI caller, float d)
     {
         caller?.SquadTick(d);
@@ -74,8 +76,11 @@ public static class Squads
         if (f == _frame || caller == null || !caller.IsInsideTree()) return;
         _frame = f;
         var tree = caller.GetTree();
-        var foes = tree.GetNodesInGroup("enemy").OfType<EnemyAI>().Where(e => GodotObject.IsInstanceValid(e) && e.IsInsideTree()).ToList();
-        foreach (var e in foes) Watch(e);
+        // r3 (weather thread's perf pass): one reused list, no per-frame LINQ
+        var foes = _foes;
+        foes.Clear();
+        foreach (var n in tree.GetNodesInGroup("enemy"))
+            if (n is EnemyAI e && GodotObject.IsInstanceValid(e) && e.IsInsideTree()) { foes.Add(e); Watch(e); }
         _feral.RemoveWhere(e => !GodotObject.IsInstanceValid(e));
         _routed.RemoveWhere(e => !GodotObject.IsInstanceValid(e));
         WorldStimuli.Tick(d);
@@ -86,8 +91,9 @@ public static class Squads
         if (_fightT <= 0f)
         {   // the noise of a fight, for townsfolk and wildlife (WorldStimuli)
             _fightT = 0.5f;
-            foreach (var e in foes.Where(e => e.State == AiState.Strike).Take(4))
-                WorldStimuli.Emit(StimKind.Fight, e.GlobalPosition, 15f, e);
+            int loud = 0;
+            foreach (var e in foes)
+                if (e.State == AiState.Strike && loud++ < 4) WorldStimuli.Emit(StimKind.Fight, e.GlobalPosition, 15f, e);
         }
         _rebuildT -= d;
         if (_rebuildT > 0f) return;

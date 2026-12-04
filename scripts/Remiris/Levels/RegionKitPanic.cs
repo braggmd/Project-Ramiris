@@ -30,6 +30,9 @@ public partial class RegionKit
     public int Panics { get; private set; }
     public int Cries { get; private set; }
     public int GuardCalls { get; private set; }
+    public int ArsonCalls { get; private set; }
+    public int HazardFrights { get; private set; }
+    float _hazLook;
     public int Sheltering { get; private set; }
     public string LastLine { get; private set; } = "";
 
@@ -49,6 +52,8 @@ public partial class RegionKit
         StimKind.Lightning => "lightning",
         StimKind.PowerCast => "cast",
         StimKind.Scream => "scream",
+        StimKind.Stampede => "scream",
+        StimKind.LiveGround => "lightning",
         _ => "fight",
     };
 
@@ -73,6 +78,8 @@ public partial class RegionKit
             .Select(e => (at: e.GlobalPosition, corrupt: Factions.Of(e) == WorldSide.Corrupted)).ToList();
         double since = _stimSince;
         _stimSince = WorldStimuli.Now;
+        bool hazLook = (_hazLook -= d) <= 0f;
+        if (hazLook) _hazLook = 0.5f;
         foreach (var n in Npcs)
         {
             if (n.Body == null) continue;
@@ -84,15 +91,22 @@ public partial class RegionKit
                 Frighten(n, surge?.At ?? at + Vector3.Back, true, "storm");
                 continue;
             }
-            var s = WorldStimuli.Reaching(at, since, 1f, StimKind.Fire, StimKind.Blast, StimKind.Fight, StimKind.Corpse, StimKind.Scream, StimKind.Lightning, StimKind.PowerCast);
+            var s = WorldStimuli.Reaching(at, since, 1f, StimKind.Fire, StimKind.Blast, StimKind.Fight, StimKind.Corpse, StimKind.Scream, StimKind.Lightning, StimKind.PowerCast, StimKind.Stampede, StimKind.LiveGround);
             if (s is { } st && st.Source != n.Body)
             {
+                if (guard && st.Kind == StimKind.Fire && PropertyLaw.ByPlayer(st.Source)) { GuardCall(n, "player"); ArsonCalls++; continue; }   // r3: the Guard calls out an arsonist
                 if (guard && st.Kind is StimKind.Fight or StimKind.Corpse or StimKind.Scream or StimKind.PowerCast or StimKind.Lightning)
                     GuardCall(n, st.Kind == StimKind.Corpse ? "body" : "fight");
                 else Frighten(n, st.At, st.Kind != StimKind.Scream, Word(st.Kind));
                 continue;
             }
             if (Panicking(n)) continue;
+            if (hazLook && ElementSense.Nearest(at, Constants.LifeHazardReach) is { } hz)
+            {   // r3: standing by fire, live water or steam (the magic thread's ElementSense): get away from it, Guard too
+                Frighten(n, hz.at, !guard, (hz.kind & ElementSense.Hazards.Fire) != 0 ? "fire" : "lightning");
+                HazardFrights++;
+                continue;
+            }
             foreach (var (p, corrupt) in foes)
             {
                 if (((p - at) with { Y = 0 }).Length() > FoeReach) continue;
@@ -133,13 +147,23 @@ public partial class RegionKit
         Remiris.Feedback.DamageNumber.SpawnText(this, n.Body.GlobalPosition + Vector3.Up * 1.4f, line, new Color("#E8D9C0"));
     }
 
-    /// <summary>Where a frightened person runs: straight away from what frightened them.</summary>
+    /// <summary>Where a frightened person runs: away from what frightened them, and (r3) bending away from any fire,
+    /// live water or steam close by (ElementSense.AwayFrom), so nobody runs from a fight into a burning street.</summary>
     Vector3? PanicTarget(Npc n)
     {
         if (!Panicking(n)) return null;
         var away = (n.Pos - _fright[n].From) with { Y = 0 };
         if (away.LengthSquared() < 0.01f) away = Vector3.Forward;
-        return n.Pos + away.Normalized() * 8f;
+        away = away.Normalized();
+        var hz = ElementSense.AwayFrom(n.Pos, 8f);
+        if (hz != Vector3.Zero)
+        {   // never toward the hazard: drop the part of the run that heads into it, then lean away from it
+            float into = away.Dot(hz);
+            if (into < 0f) { away -= hz * into; if (away.LengthSquared() < 0.01f) away = hz.Rotated(Vector3.Up, Mathf.Pi / 2f); }
+            away = (away.Normalized() + hz * 0.5f) with { Y = 0 };
+            away = away.Normalized();
+        }
+        return n.Pos + away * 8f;
     }
 
     /// <summary>Tests: frighten a person from a point.</summary>

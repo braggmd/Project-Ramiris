@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using Remiris.AI;
+using Remiris.Shared;
 using Remiris.World;
 
 namespace Remiris.Levels;
@@ -23,6 +24,7 @@ public partial class LevelChemistry
     public int Grazing { get; private set; }
     public int Sheltered { get; private set; }
     public int SurgeBolts { get; private set; }
+    public int HazardBolts { get; private set; }
     double _lifeSince;
     float _lifeT;
     readonly Dictionary<Node3D, (Vector3 spot, float t)> _graze = new();
@@ -47,6 +49,16 @@ public partial class LevelChemistry
 
         if ((_lifeT += d) < 0.5f) { GrazeStep(k, d); return; }
         _lifeT = 0f;
+        // r3: off fire and steam close by (shock and live water stay with the magic thread's beasts) (the magic thread's ElementSense); a hunter only circles a fire it is not on
+        foreach (var w in k.Wilds.ToList())
+        {
+            if (!Live(w) || w.Foe != null || _bolting.ContainsKey(w.Body) || _flying.ContainsKey(w.Body)) continue;
+            if (ModeOf(w.Body) != BeastMode.Calm) continue;   // a beast already shocked, slipping or hunting is the magic thread's (LevelChemistryBeasts)
+            if (ElementSense.Nearest(w.Body.GlobalPosition, Constants.LifeHazardReach, ElementSense.Hazards.Fire | ElementSense.Hazards.Steam) is not { } hz) continue;
+            bool fire = (hz.kind & ElementSense.Hazards.Fire) != 0;
+            if (fire && IsHunter(w.Creature) && hz.dist > 1f) continue;
+            Bolt(k, w, hz.at, 4f, fire: fire); HazardBolts++;
+        }
         // fear of the Corrupted
         if (IsInsideTree())
         {

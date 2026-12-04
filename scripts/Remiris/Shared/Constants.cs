@@ -208,8 +208,8 @@ public static class Constants
     public const float RamiriHealHp = 20f;             // PROTOTYPE HP. One ramiri heal. Closes the nearest wound only.
     // AI v4.1 P0-P3. PROTOTYPE guesses. The kid's attack token cap is always 1 and is not a slider.
     public const float AiCellSize = 8f;                // PROTOTYPE m. Spatial hash cell.
-    public const float AiAttackTokenCap = 1f;          // PROTOTYPE. Adult Harsh. As-built one attacker. Easier reads the other row.
-    public const float AiAttackTokenCapEasier = 2f;    // PROTOTYPE. Adult Easier.
+    public const float AiAttackTokenCap = 1f;          // PROTOTYPE. Adult Harsh. As-built one attacker (the older thrall token; the weighted AttackTickets budget sits on top).
+    public const float AiAttackTokenCapEasier = 1f;    // PROTOTYPE. Adult Easier. v9 AI r3: was 2 (Easier let more swing than Harsh, inverted); never more than Harsh.
     public const float AiRingRadius = 2.6f;            // PROTOTYPE m. Front-arc wait.
     public const float AiRingArc = 120f;               // PROTOTYPE deg.
     public const float AiClaimSeconds = 10f;           // PROTOTYPE s. A noise claim then expires.
@@ -226,7 +226,7 @@ public static class Constants
     public const float AiLapseLost = 3f;               // PROTOTYPE s without a controller before the stall starts.
     // v9 AI director and living world (AI/Squads.cs, AI/AttackTickets.cs, AI/EncounterDirector.cs, AI/WorldStimuli.cs)
     public const float AiTicketBudget = 2f;            // PROTOTYPE. Attack weight that may come at one target at once (cultist 1, Hulk 2, Skirler 0.5).
-    public const float AiTicketBudgetEasier = 1.5f;    // PROTOTYPE. The same on Easier.
+    public const float AiTicketBudgetEasier = 1f;      // PROTOTYPE. The same on Easier (difficulty.json attackTokens Easier 1).
     public const float AiSlackSeconds = 2f;            // PROTOTYPE. Oriid card 12/04: a pack whose Warden dies stands slack this long, then fights feral.
     public const float AiPackPanicSeconds = 1.2f;      // PROTOTYPE [GUESS] s. Oriid 12/04 (Halo Grunts): leaderless Pack Hunters panic this long, then break away.
     public const int AiPackRoutAtOrBelow = 2;          // PROTOTYPE [GUESS]. Leaderless Pack Hunters this few (or fewer) together run for it.
@@ -247,6 +247,12 @@ public static class Constants
     public const float LifePanicSeconds = 6f;          // PROTOTYPE [GUESS] s. A frightened townsperson runs this long, then goes on shaken.
     public const float LifePanicSpeed = 4.2f;          // PROTOTYPE [GUESS] m/s.
     public const float LifeScreamReach = 10f;          // PROTOTYPE [GUESS] m. A running, screaming person frightens others this close.
+    // v9 AI round 3 (12/04, on the magic thread's ElementSense)
+    public const float AiHazardLook = 0.4f;        // PROTOTYPE: a cultist checks its footing this often (s)
+    public const float AiSetupWary = 12f;          // PROTOTYPE: a hunting cultist leaves a set-up when its prey is this close (m)
+    public const float AiFireTension = 0.1f;       // PROTOTYPE: a growing fire near the lead seat adds this tension
+    public const float AiFireTensionReach = 25f;   // PROTOTYPE
+    public const float LifeHazardReach = 4f;       // PROTOTYPE: people and animals this near fire or live water move off it (m)
     public const float AiWitnessSeconds = 8f;          // PROTOTYPE s. Witnessed-threat buffer.
     public const float GrabAssistZone = 30f;           // PROTOTYPE deg. Added to the escape zone only while the assist is on.
     public const bool GrabAssistOnHarsh = false;      // PROTOTYPE. One-line flip. Off on Harsh.

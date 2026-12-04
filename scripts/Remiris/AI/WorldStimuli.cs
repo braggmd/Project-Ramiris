@@ -6,7 +6,7 @@ using Remiris.World;
 
 namespace Remiris.AI;
 
-public enum StimKind { Fire, Blast, Fight, Corpse, Scream, Lightning, PowerCast }
+public enum StimKind { Fire, Blast, Fight, Corpse, Scream, Lightning, PowerCast, Stampede, LiveGround }
 
 /// <summary>Something happened at a point that the living world can notice (heard, seen or smelled within Radius).</summary>
 public readonly record struct Stim(StimKind Kind, Vector3 At, float Radius, Node Source, double Time);
@@ -66,6 +66,7 @@ public static class WorldStimuli
         ElementWorld.Cast -= OnCast; ElementWorld.Cast += OnCast;
         Remiris.Field.WeatherHooks.SkyStrike -= OnSky; Remiris.Field.WeatherHooks.SkyStrike += OnSky;
         Weather.Lightning -= OnBolt; Weather.Lightning += OnBolt;
+        ElementSense.Alert -= OnAlert; ElementSense.Alert += OnAlert;   // r3: the magic thread's director alerts
     }
 
     static void OnElement(ElementEvent e)
@@ -80,6 +81,25 @@ public static class WorldStimuli
                 break;
         }
     }
+
+    /// <summary>r3: a blaze or a fire at the houses carries further than a first flame; a stampede, a live pool and a
+    /// collapse reach the bus too. The same thing within a second is one stimulus.</summary>
+    static void OnAlert(ElementSense.AlertInfo a)
+    {
+        Alerts++;
+        switch (a.Kind)
+        {
+            case ElementSense.AlertKind.FireStarted or ElementSense.AlertKind.AnimalFire: Once(StimKind.Fire, a.At, 12f, a.Cause); break;
+            case ElementSense.AlertKind.FireNearProperty: Emit(StimKind.Fire, a.At, 18f, a.Cause); break;
+            case ElementSense.AlertKind.Blaze: Emit(StimKind.Fire, a.At, 24f, a.Cause); break;
+            case ElementSense.AlertKind.StructureCollapse: Once(StimKind.Blast, a.At, 25f, a.Cause); break;
+            case ElementSense.AlertKind.Stampede: Emit(StimKind.Stampede, a.At, 20f, a.Cause); break;
+            case ElementSense.AlertKind.PoolLive: Emit(StimKind.LiveGround, a.At, 8f, a.Cause); break;
+            case ElementSense.AlertKind.Strike: OnBolt(a.At); break;
+        }
+    }
+    static void Once(StimKind k, Vector3 at, float r, Node src) { if (Reaching(at, Now - 1.0, 0.5f, k) == null) Emit(k, at, r, src); }
+    public static int Alerts { get; private set; }
 
     static void OnCast(Vector3 at, Polarity element, Node source) => Emit(StimKind.PowerCast, at, 8f, source);
     static void OnSky(Vector3 at, float power) => OnBolt(at);

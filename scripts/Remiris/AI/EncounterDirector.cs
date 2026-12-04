@@ -24,9 +24,15 @@ public static class EncounterDirector
     public static bool Enabled => LiveTuning.Get("ai.director", 1f) >= 0.5f;
     public static Phase Now { get; private set; } = Phase.Calm;
     public static float Tension { get; private set; }
+    /// <summary>r3: the mode's push (difficulty.json directorPressure: Harsh 1, Easier 0.75). Scales the Peak's extra
+    /// ticket and the fog ambush's size, and lengthens the quiet after a fight and how often a breather may come.</summary>
+    public static float Pressure { get { try { return Mathf.Clamp(Remiris.Systems.DifficultyRows.DirectorPressure, 0.25f, 2f); } catch { return 1f; } } }
+    /// <summary>r3: a growing fire within AiFireTensionReach of the lead seat.</summary>
+    public static bool FireNear { get; private set; }
+    static float _fireLook; static bool _fireNearCache;
     public static float TicketDelta => !Enabled ? 0f : Now switch
     {
-        Phase.Peak => Constants.AiDirectorPeakBonus,
+        Phase.Peak => Constants.AiDirectorPeakBonus * Pressure,
         Phase.Lull => -0.5f,
         Phase.Breather => -1f,
         _ => 0f,
@@ -48,7 +54,7 @@ public static class EncounterDirector
 
     public static void Reset()
     {
-        Now = Phase.Calm; Tension = 0f; _phaseT = _fightT = _calmT = _mercyCd = _recentDmg = 0f;
+        Now = Phase.Calm; Tension = 0f; _phaseT = _fightT = _calmT = _mercyCd = _recentDmg = 0f; _fireLook = 0f; _fireNearCache = false; FireNear = false;
         Peaks = Breathers = Fights = Ambushes = 0; Why = "calm"; _watched.Clear(); _usedEvents.Clear(); Whiteout = false;
     }
 
@@ -71,13 +77,14 @@ public static class EncounterDirector
                 && e.Health != null && !e.Health.IsDead && e.Target?.Body is Remiris.Player.PlayerController)
                 _engagedW += AttackTickets.Weight(e);
         _recentDmg = Mathf.Max(0f, _recentDmg - d * maxHp * 0.04f);   // forget about 4% of max health a second
-        var lead = Remiris.Coop.PlayableRoster.All.Select(a => a?.Body).FirstOrDefault(b => b != null && GodotObject.IsInstanceValid(b));
+        Node3D lead = null;
+        foreach (var a in Remiris.Coop.PlayableRoster.All) if (a?.Body != null && GodotObject.IsInstanceValid(a.Body)) { lead = a.Body; break; }
         float sky = 0f;
         Whiteout = false;
         if (Remiris.World.Weather.Active && lead != null)
         {   // the weather thread's sky: storms and night lift the floor of tension; a whiteout is a breather; fog is an ambush
             var w = Remiris.World.Weather.StateAt(lead.GlobalPosition);
-            if (w.Kind is Remiris.World.WeatherKind.Storm or Remiris.World.WeatherKind.Blizzard || w.IsNight) sky = Constants.AiStormTension;
+            if (Remiris.World.Climate.Base(w.Kind) is Remiris.World.WeatherKind.Storm or Remiris.World.WeatherKind.Blizzard || w.Kind is Remiris.World.WeatherKind.Gale or Remiris.World.WeatherKind.HeavySnow || w.IsNight) sky = Constants.AiStormTension;   // r3: the new kinds through Climate.Base
             foreach (var ev in Remiris.World.WeatherEvents.Active)
             {
                 bool here = Flat(ev.At - lead.GlobalPosition).Length() <= ev.Radius;
@@ -86,7 +93,15 @@ public static class EncounterDirector
                     Ambush(foes, lead.GlobalPosition);
             }
         }
-        Tension = Mathf.Clamp(_engagedW * 0.12f + _recentDmg / Mathf.Max(1f, maxHp) * 1.5f + (1f - hp) * 0.5f + sky, 0f, 1f);
+        // r3: a growing fire near the lead seat (the magic thread's fire clusters) lifts the floor of tension too
+        FireNear = false;
+        if (lead != null && (_fireLook -= d) <= 0f)
+        {
+            _fireLook = 0.5f;
+            _fireNearCache = Remiris.World.ElementSense.Fires().Any(f => (f.Growing || f.Cells >= 6) && Flat(f.Centre - lead.GlobalPosition).Length() <= Constants.AiFireTensionReach);
+        }
+        FireNear = lead != null && _fireNearCache;
+        Tension = Mathf.Clamp(_engagedW * 0.12f + _recentDmg / Mathf.Max(1f, maxHp) * 1.5f + (1f - hp) * 0.5f + sky + (FireNear ? Constants.AiFireTension : 0f), 0f, 1f);
         if (_mercyCd > 0f) _mercyCd -= d;
         _phaseT -= d;
 
@@ -95,12 +110,12 @@ public static class EncounterDirector
 
         var was = Now;
         if (fighting && hp < Constants.AiDirectorMercyHp && _mercyCd <= 0f && Now != Phase.Breather)
-        { Set(Phase.Breather, Constants.AiDirectorMercySeconds, "low health"); _mercyCd = 20f; Breathers++; }
+        { Set(Phase.Breather, Constants.AiDirectorMercySeconds, "low health"); _mercyCd = 20f * Pressure; Breathers++; }
         else if (Now == Phase.Breather && _phaseT > 0f) { }
         else if (!fighting)
         {
             if (Now is Phase.Build or Phase.Peak or Phase.Lull or Phase.Breather)
-            { Set(Phase.Relax, Constants.AiDirectorRelaxSeconds, "fight over"); _fightT = 0f; }
+            { Set(Phase.Relax, Constants.AiDirectorRelaxSeconds / Mathf.Max(0.25f, Pressure), "fight over"); _fightT = 0f; }
             else if (Now == Phase.Relax && _phaseT <= 0f) Set(Phase.Calm, 0f, "calm");
         }
         else if (Now is Phase.Calm or Phase.Relax) { Set(Phase.Build, 0f, "fight on"); Fights++; }
@@ -125,7 +140,7 @@ public static class EncounterDirector
         if (near.Count == 0) return 0;
         var side = Factions.Of(near[0]);
         int sent = 0;
-        foreach (var e in near.Where(e => Factions.Of(e) == side).Take(Constants.AiFogAmbushMax)) { e.HearCallout(at); sent++; }
+        foreach (var e in near.Where(e => Factions.Of(e) == side).Take(Mathf.Max(1, Mathf.RoundToInt(Constants.AiFogAmbushMax * Pressure)))) { e.HearCallout(at); sent++; }
         if (sent > 0) { Ambushes++; AiDecisionLog.Note("director", "fog ambush: " + sent + " " + side); }
         return sent;
     }
@@ -137,5 +152,5 @@ public static class EncounterDirector
         h.OnDamaged += (amt, _) => { if (amt > 0f) _recentDmg += amt; };
     }
 
-    public static string Readout => $"director {Now} tension {Tension:0.00} tickets {TicketDelta:+0.0;-0.0;0} ({Why}){(Whiteout ? " WHITEOUT" : "")}";
+    public static string Readout => $"director {Now} tension {Tension:0.00} tickets {TicketDelta:+0.0;-0.0;0} ({Why}){(Whiteout ? " WHITEOUT" : "")}{(FireNear ? " FIRE" : "")}";
 }

@@ -581,6 +581,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
             if (State is AiState.Chase or AiState.Approach or AiState.Circle or AiState.Windup or AiState.Strike)
                 Enter(AiState.Idle);
         }
+        if (HazardTick((float)delta)) { UpdateLook(); return; }   // v9 AI r3: a cultist steps off bad ground (EnemyAIHazard.cs)
         if (LiveBrain.Enabled && Temper == WildTemper.None && LiveBrain.TryOwn(this, (float)delta))   // wildlife keeps its own temper (EnemyAIWild)
         {
             UpdateLook();
