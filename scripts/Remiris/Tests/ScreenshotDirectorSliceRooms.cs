@@ -14,7 +14,8 @@ public partial class ScreenshotDirector
         int at = System.Array.IndexOf(args, "--slice-rooms");
         string dir = at + 1 < args.Length && !args[at + 1].StartsWith("--") ? args[at + 1] : ProjectSettings.GlobalizePath("user://slice_rooms");
         DirAccess.MakeDirRecursiveAbsolute(dir);
-        var lv = Blockout.Build(this, "slice_spaces", Vector3.Up * 80f, null, false);
+        string file = System.Array.Find(args, a => a.StartsWith("--rooms-file="))?.Substring("--rooms-file=".Length) ?? "slice_spaces";
+        var lv = Blockout.Build(this, file, Vector3.Up * 80f, null, false);
         AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-50f, 30f, 0f), LightEnergy = 0.8f });
         var cam = new Camera3D { Fov = 70f, Current = true };
         AddChild(cam);

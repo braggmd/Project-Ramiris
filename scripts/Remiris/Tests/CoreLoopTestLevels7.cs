@@ -205,7 +205,7 @@ public partial class CoreLoopTest
             bool posted = kit?.FindChildren("Post_*", "", true, false).OfType<CsgBox3D>().All(c => c.Layers == 0) ?? false;
             bool stone = kit?.FindChild("AwakenStone", true, false) is CsgBox3D st && st.Layers == 0 && st.UseCollision;
             bool oven = lv.Doors.TryGetValue("sl_oven_door", out var od) && od.Body != null && od.Body.Layers == 0 && od.Body.UseCollision;
-            Check(dressed >= 20 && holed >= 6 && doorOpen && cots >= 8 && ceilings == lv.Data.Rooms.Count && posted && stone && oven,
+            Check(dressed >= 20 && holed >= 6 && doorOpen && cots >= 8 && ceilings == lv.Data.Rooms.Count(r => SliceKit.Indoors(r.Id)) && posted && stone && oven,
                 "levels (Act 1 rooms): the city rooms wear timber walls, brick floors and timber ceilings; end walls are dressed round their doors and the doorways stay open; the cots, the Muster post, the waking stone and the oven door are models (blocks keep their collision)",
                 $"{dressed} walls dressed, {holed} with a door, doorways open {doorOpen}, {cots} cots, {ceilings} ceilings, post {posted}, stone {stone}, oven door {oven}", "levels");
             lv.QueueFree(); await Frames(2);

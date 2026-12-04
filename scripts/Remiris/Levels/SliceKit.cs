@@ -114,6 +114,11 @@ public partial class SliceKit : ActKit
             }
     }
 
+    /// <summary>Rooms under a roof: all of Act 1's city rooms; in Act 2 the household, the cells, the lab, the tavern and
+    /// the Preview Chamber.</summary>
+    public static bool Indoors(string room) =>
+        room.StartsWith("sl_") || room is "a2_household" or "a2_dustveil_cells" or "a2_mender_lab" or "a2_tavern" or "a2_preview";
+
     /// <summary>v10 art (12/04): the city rooms get ceilings: timber boards on cross beams at the room's height. They do
     /// not collide and cast no shadow, so the rooms keep their light and nothing in play changes.</summary>
     void Ceilings()
@@ -122,6 +127,7 @@ public partial class SliceKit : ActKit
         var boards = Mat("#4A3626"); var beams = Mat("#2E2118");
         foreach (var r in Level.Data.Rooms)
         {
+            if (!Indoors(r.Id)) continue;   // the wall gate, the market, the camp, the well, the crane line and the Spine gate are open sky
             var node = new Node3D { Name = "Ceiling_" + r.Id };
             AddChild(node);
             node.GlobalTransform = new Transform3D(Level.GlobalBasis, Level.World(r, new Vector3(0f, r.H, r.L * 0.5f)));
