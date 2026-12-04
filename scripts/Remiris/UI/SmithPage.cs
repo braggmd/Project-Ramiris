@@ -104,7 +104,7 @@ public partial class SmithPage : CanvasLayer
             b.AddThemeColorOverride("font_hover_color", new Color("#8A4A12"));
             int idx = i;
             b.Pressed += () => Upgrade(idx);
-            _list.AddChild(b);
+            _list.AddChild(MerchantPage.WithIcon(b, id, 36));   // 12/04 loot art: the icon with its grade rim, when bound
         }
         // v9 progression (12/04): reforge raises a weapon's quality (its grade ceiling); armour can be worn from here
         ExtraRows.Clear();
@@ -116,13 +116,14 @@ public partial class SmithPage : CanvasLayer
                 AddExtra($"Reforge {name}: {QualityName(Growth.Quality(id))} to {QualityName(r.To)}  ·  {r.Marks} marks{(mats.Length > 0 ? ", " + mats : "")}", "reforge", id);
             }
             if (ln == SmithLine.Armor)
-                AddExtra(Growth.Worn == id ? $"Wearing {name}  ·  guard {Mathf.RoundToInt(Growth.Guard * 100)}%" : $"Wear {name}", "wear", id);
+                AddExtra(Growth.WornOf(SeatNow) == id ? $"Wearing {name}  ·  guard {Mathf.RoundToInt(Growth.GuardOf(SeatNow) * 100)}%" : $"Wear {name}", "wear", id);
         }
         if (Rows.Count == 0) { var none = Ink(17, "#3A2A1A"); none.Text = "Nothing here a smith can raise."; _list.AddChild(none); }
-        else Callable.From(() => { if (_list.GetChildCount() > 0 && _list.GetChild(0) is Button b0 && IsInstanceValid(b0)) b0.GrabFocus(); }).CallDeferred();
+        else Callable.From(() => { if (MerchantPage.FirstButton(_list) is { } b0) b0.GrabFocus(); }).CallDeferred();
     }
 
     public readonly List<(string Kind, string Id)> ExtraRows = new();
+    int SeatNow => _p != null && IsInstanceValid(_p) ? _p.Seat : 0;
 
     public static string QualityName(string q) => q switch { "fine" => "Fine", "master" => "Master-made", "relic" => "Relic", _ => "Common" };
 
@@ -152,7 +153,7 @@ public partial class SmithPage : CanvasLayer
     public bool WearArmor(string id)
     {
         if (!Rows.Any(r => r.Id == id && r.Line == SmithLine.Armor)) return false;
-        Growth.Wear(id);
+        Growth.Wear(id, SeatNow);
         if (_p != null && IsInstanceValid(_p)) Growth.Apply(_p);
         LastSay = $"\"Sits right on you.\" [DRAFT - Claude]";
         Fill(); _say.Text = LastSay;

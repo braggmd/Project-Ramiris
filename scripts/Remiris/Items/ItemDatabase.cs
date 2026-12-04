@@ -1,3 +1,4 @@
+using Godot;
 using System.Collections.Generic;
 using Remiris.Shared;
 
@@ -173,6 +174,7 @@ public static class ItemDatabase
             EffectAmount = Constants.HealCommitAmount
         });
         AddV55();
+        AddLootWeapons();
     }
 
     static void AddV55()
@@ -203,4 +205,30 @@ public static class ItemDatabase
     }
 
     static void Add(ItemDefinition d) { d.Name = Remiris.Systems.ItemText.Name(d.Id, d.Name); _defs[d.Id] = d; }
+    public static bool Has(string id) { Initialize(); return id != null && _defs.ContainsKey(id); }
+
+    /// <summary>[DRAFT - Claude] quests thread 12/04: the loot weapons (labyrinth Keepers' weapons, Ysgar's cleaver) get a twin
+    /// here with the same id, so the pack can put one in hand and the smith grades it under that id. A Keeper's weapon hits a
+    /// quarter harder than the shop weapon of its family (one-handed, even the blunt ones); a heavy one swings slower.</summary>
+    static void AddLootWeapons()
+    {
+        foreach (var d in Remiris.Systems.Items.Defs.Values)
+        {
+            if (!d.FromLoot || d.Kind != "weapon" || _defs.ContainsKey(d.Id)) continue;
+            var (cls, dmg, size) = d.Family switch
+            {
+                "pierce" => (WeaponClass.Pierce, 21f, new Vector2I(1, 4)),
+                "jab" => (WeaponClass.Jab, 15f, new Vector2I(1, 2)),
+                "blunt" => (WeaponClass.Blunt, 30f, new Vector2I(1, 3)),
+                _ => (WeaponClass.Slash, 25f, new Vector2I(1, 3)),
+            };
+            bool heavy = d.Weight >= 4f;
+            Add(new()
+            {
+                Id = d.Id, Name = d.Name, Short = d.Name.Split(' ')[^1], Category = ItemCategory.Weapon, Class = cls, Size = size,
+                Weight = d.Weight, Damage = heavy ? dmg * 1.2f : dmg, SwingTimeMult = heavy ? 1.2f : 1f, ReachMult = d.Family == "pierce" ? 1.2f : 1f,
+                Magnetic = d.Family != "blunt",
+            });
+        }
+    }
 }

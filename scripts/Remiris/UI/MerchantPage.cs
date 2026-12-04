@@ -96,7 +96,7 @@ public partial class MerchantPage : CanvasLayer
                 foreach (var (id, n) in mine) Row($"{Inv.Get(id).Name} ×{n}  ·  {Merchants.OfferFor(District, id):N0} marks each", "sell", id);
             }
         }
-        Callable.From(() => { foreach (var c in _list.GetChildren()) if (c is Button b0 && IsInstanceValid(b0)) { b0.GrabFocus(); break; } }).CallDeferred();
+        Callable.From(() => { if (FirstButton(_list) is { } b0) b0.GrabFocus(); }).CallDeferred();
         _say.Text = LastSay;
     }
 
@@ -108,8 +108,30 @@ public partial class MerchantPage : CanvasLayer
         b.AddThemeColorOverride("font_focus_color", new Color("#8A4A12"));
         b.AddThemeColorOverride("font_hover_color", new Color("#8A4A12"));
         b.Pressed += () => Act(kind, id);
-        _list.AddChild(b);
+        _list.AddChild(WithIcon(b, id, 40));
         Rows.Add((kind, id));
+    }
+
+    /// <summary>12/04 loot art: the item's icon (with its grade rim) left of the row, when the art is bound (<see cref="ItemArt"/>).</summary>
+    public static Control WithIcon(Button b, string id, float size)
+    {
+        if (ItemArt.Make(id, size) is not { } icon) return b;
+        var row = new HBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        row.AddThemeConstantOverride("separation", 10);
+        icon.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+        b.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        row.AddChild(icon); row.AddChild(b);
+        return row;
+    }
+
+    public static Button FirstButton(Node n)
+    {
+        foreach (var c in n.GetChildren())
+        {
+            if (c is Button b && IsInstanceValid(b)) return b;
+            if (c is HBoxContainer && FirstButton(c) is { } inner) return inner;
+        }
+        return null;
     }
 
     /// <summary>Buy or sell one. Tests call it.</summary>

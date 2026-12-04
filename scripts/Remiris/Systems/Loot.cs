@@ -36,7 +36,7 @@ public static class Loot
     public static Drop Last { get; private set; }
     static bool _loaded, _installed;
 
-    static void Ensure() { if (!_loaded) Load(); }
+    internal static void Ensure() { if (!_loaded) Load(); }
 
     public static List<string> Load(string path = DataPath)
     {

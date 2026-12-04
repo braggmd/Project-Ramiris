@@ -113,7 +113,7 @@ public static class Growth
         WeaponMovesets.Extend = ExtendString;
         Smith.GradeCap = (id, line) => line == Smith.Line.Weapon ? QualityCaps.GetValueOrDefault(Quality(id), Smith.MaxGrade(line)) : Smith.MaxGrade(line);
         Smith.PriceMult = () => 1f - PresenceDiscount;
-        if (!_installed) { CompanionRules.TrackChanged += OnTrack; _installed = true; }
+        if (!_installed) { CompanionRules.TrackChanged += OnTrack; WorldState.Changed += OnWorldChanged; _installed = true; }
     }
 
     // ---------------------------------------------------------------- soul level and attribute points
@@ -221,22 +221,41 @@ public static class Growth
     }
 
     // ---------------------------------------------------------------- armour
-    public static string Worn => WorldState.Get(WornKey);
-    public static void Wear(string itemId) { WorldState.Set(WornKey, itemId ?? ""); Worn_Changed?.Invoke(itemId ?? ""); }
-    /// <summary>Integration glue (12/04): SystemsBoot points this at ArmourLook so the body slot shows on the player.</summary>
-    public static System.Action<string> Worn_Changed;
+    /// <summary>12/04 loot art: seat 2 (the co-op partner) wears its own body armour, kept in the host's world like the seat 2 purse.</summary>
+    public const string WornKeyP2 = "gear.worn.body.p2";
+    public static string WornKeyOf(int seat) => seat == 1 ? WornKeyP2 : WornKey;
+    public static string Worn => WornOf(0);
+    public static string WornOf(int seat) => WorldState.Get(WornKeyOf(seat));
+    public static void Wear(string itemId, int seat = 0) => WorldState.Set(WornKeyOf(seat), itemId ?? "");
+    /// <summary>Raised when a seat's body armour changes (a wear, a strip, a load): (seat, item id or "").</summary>
+    public static event Action<int, string> WornChanged;
+    /// <summary>Puts the worn armour's look on a body ("" = strip it). Empty here; the art glue binds it to ArmourLook.Wear/Strip.</summary>
+    public static Action<Godot.Node3D, string> Dress;
     /// <summary>Share of incoming damage the worn body armour takes off: its base guard plus the smith's armour grade.</summary>
-    public static float Guard { get { Ensure(); var w = Worn; return w.Length == 0 ? 0f : Math.Min(GuardCap, BaseGuard.GetValueOrDefault(w, Items.Get(w)?.Guard ?? 0f) + Smith.GuardFor(w)); } }
+    public static float Guard => GuardOf(0);
+    public static float GuardOf(int seat) { Ensure(); var w = WornOf(seat); return w.Length == 0 ? 0f : Math.Min(GuardCap, BaseGuard.GetValueOrDefault(w, Items.Get(w)?.Guard ?? 0f) + Smith.GuardFor(w)); }
+
+    static void OnWorldChanged(string key, string value)
+    {
+        int seat = key == WornKey ? 0 : key == WornKeyP2 ? 1 : -1;
+        if (seat < 0) return;
+        WornChanged?.Invoke(seat, value ?? "");
+        if (Dress == null || Godot.Engine.GetMainLoop() is not Godot.SceneTree tree) return;
+        foreach (var n in tree.GetNodesInGroup("player"))
+            if (n is Remiris.Player.PlayerController p && p.Seat == seat && Godot.GodotObject.IsInstanceValid(p)) Dress(p, value ?? "");
+    }
 
     /// <summary>Wraps the player's damage and incoming multipliers once (like Story/Upgrades). Safe to call again.</summary>
     public static void Apply(Remiris.Player.PlayerController p)
     {
         Install();
-        if (p == null || !Godot.GodotObject.IsInstanceValid(p) || p.Health == null || p.Combat == null || !_applied.Add(p.GetInstanceId())) return;
+        if (p == null || !Godot.GodotObject.IsInstanceValid(p)) return;
+        Dress?.Invoke(p, WornOf(p.Seat));   // the armour's look, every time (a wear, a load, a seat joining)
+        if (p.Health == null || p.Combat == null || !_applied.Add(p.GetInstanceId())) return;
         var dmg = p.Combat.ExtraDamageMult;
         p.Combat.ExtraDamageMult = () => (dmg?.Invoke() ?? 1f) * StatDamageMult(p.Combat.Weapon);
         var inc = p.Health.IncomingMultiplier;
-        p.Health.IncomingMultiplier = () => (inc?.Invoke() ?? 1f) * (1f - Guard);
+        p.Health.IncomingMultiplier = () => (inc?.Invoke() ?? 1f) * (1f - GuardOf(p.Seat));
     }
 
     // ---------------------------------------------------------------- trust payoffs

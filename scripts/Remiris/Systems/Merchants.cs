@@ -140,6 +140,7 @@ public static class Merchants
         var d = Of(district); var it = Items.Get(item);
         if (d == null || it == null || it.Unsellable || it.Price <= 0) return 0;
         if (it.FenceOnly && !d.Fence) return 0;
+        if (PackGear.HeldByWear(item)) return 0;   // the armour on your back is not for sale
         if (d.Buys.Contains(item)) return Math.Max(1, (int)MathF.Round(it.Price * SpecialistRate));
         return Purse.SellPrice(it.Price, fence: d.Fence);
     }

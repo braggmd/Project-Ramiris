@@ -15,10 +15,11 @@ public partial class PauseMenu : CanvasLayer
     public int DesktopQuits { get; private set; }
     public SaveSlotsScreen Slots { get; private set; }
     public SkillsPage SkillsUi { get; private set; }
-    public Button SkillsButton, TestGrounds, NotebookButton, MapButton, BoardButton, MerchantButton;
+    public Button SkillsButton, TestGrounds, NotebookButton, MapButton, BoardButton, MerchantButton, PackButton;
     /// <summary>12/04: the work board (bounties), offered at a board (the Guard post by the Ring or a lit waystone).</summary>
     public WorkBoardPage BoardUi { get; private set; }
     public MerchantPage MerchantUi { get; private set; }
+    public PackPage PackUi { get; private set; }
     public MapPage MapUi { get; private set; }
     public FieldBookPage NotebookUi { get; private set; }
     public Label TipLine { get; private set; }
@@ -52,6 +53,7 @@ public partial class PauseMenu : CanvasLayer
         NotebookButton = Add("NOTEBOOK", () => NotebookUi?.Open());   // v9: Field Grammar, Foe Codex, People
         MapButton = Add("MAP", () => MapUi?.Open());   // v9 world map thread 12/04: the drawn map and travel (M opens it)
         BoardButton = Add("WORK BOARD", OpenBoard);   // 12/04: bounties, at a board only
+        PackButton = Add("PACK", OpenPack);   // 12/04: foe parts, armour to wear, trinkets
         MerchantButton = Add("TRADE", OpenMerchant);   // 12/04: the district's merchant, in a district only
         TestGrounds = Add("TEST GROUNDS", () => { _root.Visible = false; GetTree().Paused = false; SceneSwitcher.GoTestGrounds(GetTree()); });   // v6.2.1 (Oriid t97u)
         Settings = Add("SETTINGS", () => SettingsUi?.Open());
@@ -99,6 +101,8 @@ public partial class PauseMenu : CanvasLayer
         AddChild(BoardUi);
         MerchantUi = new MerchantPage { Name = "Merchant" };
         AddChild(MerchantUi);
+        PackUi = new PackPage { Name = "Pack" };
+        AddChild(PackUi);
         var args = OS.GetCmdlineUserArgs();
         if (System.Array.IndexOf(args, "--open-map") >= 0)   // dev and shots: open the map once the world level has hooked it
             GetTree().CreateTimer(1.5, true, false, true).Timeout += () =>
@@ -135,6 +139,12 @@ public partial class PauseMenu : CanvasLayer
     {
         Close();
         BoardUi?.Open(GetParent() as Remiris.Player.PlayerController);
+    }
+
+    public void OpenPack()
+    {
+        Close();
+        PackUi?.Open(GetParent() as Remiris.Player.PlayerController);
     }
 
     public void OpenMerchant()

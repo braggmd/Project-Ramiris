@@ -30,6 +30,9 @@ public static class Items
         /// <summary>12/04 loot (data/items/loot_items.json): worn slot ("body", "trinket"), body armour's guard, the act it
         /// is meant for, what it does, where it comes from, and whether only a fence will buy it.</summary>
         public string Slot = "", Does = "", Source = "";
+        /// <summary>A weapon's family (slash, pierce, jab, blunt); FromLoot = read from loot_items.json (its weapons get a grid twin, see ItemDatabase).</summary>
+        public string Family = "";
+        public bool FromLoot;
         public float Guard;
         public int Act;
         public bool FenceOnly;
@@ -52,11 +55,11 @@ public static class Items
         _defs = new();
         if (!FileAccess.FileExists(DataPath)) { errs.Add($"{DataPath}: missing (items work, but every id is unknown)"); return errs; }
         ReadFile(DataPath, errs);
-        foreach (var x in ExtraPaths) if (FileAccess.FileExists(x)) ReadFile(x, errs);
+        foreach (var x in ExtraPaths) if (FileAccess.FileExists(x)) ReadFile(x, errs, loot: true);
         return errs;
     }
 
-    static void ReadFile(string DataPath, List<string> errs)
+    static void ReadFile(string DataPath, List<string> errs, bool loot = false)
     {
         var v = Json.ParseString(string.Join("\n", FileAccess.GetFileAsString(DataPath).Split('\n').Where(l => !l.TrimStart().StartsWith("//"))));
         if (v.VariantType != Variant.Type.Dictionary || !v.AsGodotDictionary().ContainsKey("items")) { errs.Add($"{DataPath}: no items list"); return; }
@@ -76,7 +79,7 @@ public static class Items
                 QuestItem = o.ContainsKey("questItem") && o["questItem"].AsBool(),
                 NoSale = o.ContainsKey("unsellable") && o["unsellable"].AsBool(),
                 NgPlusRun = o.ContainsKey("ngplusRun") && o["ngplusRun"].VariantType is Variant.Type.Int or Variant.Type.Float ? (int)o["ngplusRun"].AsDouble() : 0,
-                Slot = S("slot"), Does = S("does"), Source = S("source"),
+                Slot = S("slot"), Does = S("does"), Source = S("source"), Family = S("family"), FromLoot = loot,
                 Guard = o.ContainsKey("guard") && o["guard"].VariantType is Variant.Type.Int or Variant.Type.Float ? (float)o["guard"].AsDouble() : 0f,
                 Act = o.ContainsKey("act") && o["act"].VariantType is Variant.Type.Int or Variant.Type.Float ? (int)o["act"].AsDouble() : 0,
                 FenceOnly = o.ContainsKey("fenceOnly") && o["fenceOnly"].AsBool(),

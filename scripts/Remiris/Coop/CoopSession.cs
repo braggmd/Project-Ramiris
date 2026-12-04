@@ -194,6 +194,7 @@ public partial class CoopSession : Node
         P1.GetParent().AddChild(p2);
         p2.GlobalPosition = Beside();
         P2 = p2;
+        Remiris.Systems.Growth.Apply(p2);   // 12/04 loot art: the partner's own body armour, its guard and its look
         p2.DeathOverride = () => { _down[1] = Constants.CoopP2Respawn; _hold[1] = 0f; _p2Down = 0f; P2Downs++; P1.Post(CoopText.PartnerDown(CoopText.P2)); return true; };
         P1.DeathOverride = () =>
         {

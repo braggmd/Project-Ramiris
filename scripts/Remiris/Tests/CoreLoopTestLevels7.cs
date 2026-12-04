@@ -243,6 +243,7 @@ public partial class CoreLoopTest
         await LabyrinthPlanTests(origin);
         await RunStatsTests(origin);
         await LootTests(origin);
+        await LootArtHookTests();
         await WorldLifeTests(origin);
         await ValleyTests(origin);
         await FestivalStageTests(origin);
@@ -645,6 +646,53 @@ public partial class CoreLoopTest
         Check(errs.Count == 0 && keys && rolls && captain && death && lab && luxury && guard && sells && pageOk && scale,
             "loot: drop tables key Hulks by hand and Binder queens, only the Cult drops marks, shards grade by act, a captain's mark drops once, a death pays into the pack, labyrinth rewards come once, the Terraces sell 24,000-mark plate to the comfortable only, armour guard reads its item, specialists pay more and only a fence takes cult rings, and the counter page buys and sells",
             $"errs=[{string.Join("; ", errs)}] keys={keys} rolls={rolls} captain={captain} death={death} ({Loot.Last?.Key}) lab={lab} luxury={luxury} ({price}) guard={guard} ({Growth.Guard}) sells={sells} page={pageOk} scale={scale}", "levels");
+    }
+
+    async Task LootArtHookTests()
+    {
+        // ---- 12/04 loot art hooks: icons with grade rims on the counter, the pack page, armour worn per seat and dressed on the body
+        var flags0 = StoryFlags.All.ToList(); var icon0 = ItemArt.Icon; var dress0 = Growth.Dress;
+        Growth.Install();
+        var dressed = new List<(Node3D Body, string Item)>();
+        ItemArt.Icon = (id, size, grade) => new ColorRect { Name = "icon_" + (grade ?? "none"), CustomMinimumSize = new Vector2(size, size) };
+        Growth.Dress = (b, it) => dressed.Add((b, it));
+        var seen = new List<(int, string)>(); System.Action<int, string> onWorn = (s, it) => seen.Add((s, it)); Growth.WornChanged += onWorn;
+        bool grades = ItemArt.GradeOf("cinder_brand") == "relic" && ItemArt.GradeOf("ysgar_cleaver") == "relic" && ItemArt.GradeOf("hulk_plate") == null
+                      && ItemArt.GradeOf("scale_hauberk") == Smith.GradeName(Smith.Grade("scale_hauberk")).ToLowerInvariant();
+        bool twin = Remiris.Items.ItemDatabase.Has("cinder_brand") && Remiris.Items.ItemDatabase.Get("cinder_brand").Damage > Remiris.Shared.Constants.BaseWeaponDamage
+                    && Remiris.Items.ItemDatabase.Get("ysgar_cleaver").SwingTimeMult > 1f && !Remiris.Items.ItemDatabase.Has("hulk_plate");
+        var page = new Remiris.UI.MerchantPage(); AddChild(page); await Frames(1);
+        Remiris.Systems.Items.Give("hulk_plate", 1);
+        page.Open(null, "veinworks"); await Frames(1);
+        bool counterIcons = page.FindChildren("icon_*", "", true, false).Count > 0;
+        page.Close(); page.QueueFree();
+        // seat 2 wears its own armour; the guard reads per seat; worn armour can't be sold out from under you
+        Remiris.Systems.Items.Give("scale_hauberk", 1);
+        string w0 = Growth.WornOf(0);
+        bool seat2 = PackGear.Wear("scale_hauberk", 1) == "" && Growth.WornOf(1) == "scale_hauberk" && Growth.WornOf(0) == w0
+                     && seen.Contains((1, "scale_hauberk")) && Growth.GuardOf(1) > 0f
+                     && Merchants.OfferFor("outskirts", "scale_hauberk") == 0 && Merchants.Sell("outskirts", "scale_hauberk") == 0;
+        bool off = PackGear.Wear("scale_hauberk", 1) == "" && Growth.WornOf(1) == "" && Merchants.OfferFor("outskirts", "scale_hauberk") > 0;
+        // the pack page on the player's seat: wear dresses the body, a Keeper's weapon goes into the hands' kit
+        Remiris.Systems.Items.Give("cinder_brand", 1);
+        var pack = new Remiris.UI.PackPage(); AddChild(pack); await Frames(1);
+        pack.Open(P); await Frames(1);
+        bool rows = pack.Rows.Contains(("wear", "scale_hauberk")) && pack.Rows.Contains(("hand", "cinder_brand")) && pack.Rows.Any(r => r.Id == "hulk_plate")
+                    && pack.FindChildren("icon_*", "", true, false).Count >= 3;
+        dressed.Clear();
+        bool wore = pack.Act("wear", "scale_hauberk") && Growth.WornOf(P.Seat) == "scale_hauberk" && dressed.Any(d => d.Body == P && d.Item == "scale_hauberk");
+        int brands = Remiris.Systems.Items.Count("cinder_brand");
+        bool handed = pack.Act("hand", "cinder_brand");
+        bool hand = handed ? Remiris.Systems.Items.Count("cinder_brand") == brands - 1 && P.Inventory.TakeOne("cinder_brand")
+                           : Remiris.Systems.Items.Count("cinder_brand") == brands && pack.LastSay.Length > 0;
+        pack.Close(); pack.QueueFree();
+        Growth.WornChanged -= onWorn; ItemArt.Icon = icon0;
+        StoryFlags.Load(flags0);
+        Growth.Dress = dress0;
+        Growth.Apply(P);
+        Check(grades && twin && counterIcons && seat2 && off && rows && wore && hand,
+            "loot art hooks: icons with grade rims (relic for Keeper and captain uniques) on the counter and in the pack, Keeper weapons have a hands' twin, seat 2 wears its own armour and guard, worn armour can't be sold, wearing dresses the body, a Keeper weapon goes into the hands' kit",
+            $"grades={grades} twin={twin} counterIcons={counterIcons} seat2={seat2} off={off} rows={rows} wore={wore} hand={hand} (handed={handed} say={pack.LastSay})", "levels");
     }
 
     async Task MenusV9Tests()
