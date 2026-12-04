@@ -55,6 +55,8 @@ public static class Rebirth
         public List<string> Grammar = new();
         /// <summary>Foe Codex and People codex flags (codex.seen/known.&lt;id&gt;, people.met.&lt;id&gt;): both carry.</summary>
         public List<string> Codex = new();
+        /// <summary>Gear and map memory from GearCarry (Systems/NgPlus: smith grades, weapon quality, worn armour, regions seen).</summary>
+        public string Gear = "";
     }
 
     public static readonly string[] Sexes = { "male", "female" };
@@ -89,6 +91,7 @@ public static class Rebirth
             LastEnding = string.IsNullOrEmpty(endingId) ? Remiris.Story.EndingRun.Cycle : endingId,
             Body = body?.Copy() ?? last?.Body?.Copy() ?? CurrentBody(),
             Marks = Mathf.Min(MarksCap, WorldState.GetInt(Remiris.Systems.Purse.MoneyKey)),
+            Gear = GearCarry?.Invoke() ?? "",
         };
         foreach (var (id, st) in SkillBook.State) { c.SkillXp[id] = st.Xp; if (st.Learned) c.Learned.Add(id); }
         c.StoryUnlocked.AddRange(SkillBook.StoryUnlocked);
@@ -168,6 +171,7 @@ public static class Rebirth
         foreach (var f in c.Codex ?? new()) StoryFlags.Set(f);
         foreach (var (k, v) in c.Memory) WorldState.Set("ngplus.memory." + k, v);
         WorldState.Set("ngplus.run", c.Run);
+        GearRestore?.Invoke(c.Gear ?? "");
         WakeFlags(c);
         WorldState.Set(Remiris.Systems.Purse.MoneyKey, c.Marks);
         WorldState.Set("body.build", c.Body.Build);

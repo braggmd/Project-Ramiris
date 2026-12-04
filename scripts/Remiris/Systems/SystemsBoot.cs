@@ -11,5 +11,7 @@ public partial class SystemsBoot : Node
         HeartBands.Hook();
         Virtues.Hook();
         Shelter.AutoBuild();
+        Growth.Install();   // v9 progression: level table, string growth, smith caps, trust payoffs
+        NgPlus.Install();   // v9 NG+: encounter remix and the gear and map carry
     }
 }

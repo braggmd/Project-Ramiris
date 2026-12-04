@@ -674,6 +674,26 @@
   "childs_wooden_sword": {
    "name": "A Child's Wooden Sword",
    "desc": "Your old toy sword from the bedroom. It hits far harder than it should. Nobody here will laugh."
+  },
+  "keepsake_saiya_coin": {
+   "name": "The Overcharged Coin",
+   "desc": "The first coin she ever overcharged you, with a notch cut in it. She calls it a receipt."
+  },
+  "keepsake_rhen_bead": {
+   "name": "Storm-glass Bead",
+   "desc": "One bead from Rhen's braid. Riders give these only to riders."
+  },
+  "keepsake_kaelin_shard": {
+   "name": "A Quiet Shard",
+   "desc": "A Whisper Shard with nothing in it yet. She says it will keep whatever you give it."
+  },
+  "keepsake_lirael_seed": {
+   "name": "Mossvein Seed",
+   "desc": "A seed in a twist of moss. Keep one green thing alive for her. This is it."
+  },
+  "keepsake_wade_whetstone": {
+   "name": "Wade's Whetstone",
+   "desc": "Worn to a curve. He set it beside your kit and said nothing."
   }
  },
  "grades": {

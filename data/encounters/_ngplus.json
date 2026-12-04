@@ -1,0 +1,43 @@
+{
+  // [DRAFT - Claude] endings and NG+ thread 12/04. How New Game+ remixes the staged fights (Story/Encounters.Plan).
+  // Oriid: "a little harder each run" and "one or two new things each run, so it never goes stale" (World_after_and_New_Game_plus_v1).
+  // Health and damage scaling stay in data/progression/ngplus.json (DifficultyRows); this file only changes what is staged.
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  // codex tiers (data/text/foe_codex.json) for the encounter kinds; a kind not listed is tier 1
+  "tiers": {
+    "thrall_pack": 1, "thrall_warden": 1, "thrall": 1, "skirler": 1, "cultist": 1, "raider": 1, "retainer": 1, "herald": 1, "paviser": 1,
+    "binder": 2, "thrall_hulk": 2, "thrall_hulk_claw": 2, "thrall_hulk_shield": 2, "cult_adept": 2, "beast_rimeback": 2,
+    "beast_hollowhorn": 1, "beast_stiltwing": 1, "beast_brinejaw": 1
+  },
+  // the Cult kinds (run 3's "tier 1 Cult foes warded")
+  "cult": ["thrall_pack", "thrall_warden", "thrall", "skirler", "cultist", "binder", "herald", "paviser", "thrall_hulk", "thrall_hulk_claw", "thrall_hulk_shield", "cult_adept"],
+  // ngplus.json's per-run rules as switches other code reads (NgPlus.Rule); "from" is the first run they hold
+  "rules": [
+    { "id": "ward_tier2", "from": 1, "ward": 1, "tiers": [2], "note": "Regressor tier: tier 2 foes get an adapting ward with 1 re-form" },
+    { "id": "reform_tier3", "from": 1, "note": "tier 3 get reformMax +1 (bosses; boss code reads the rule)" },
+    { "id": "keeper_ward_last_power", "from": 1, "note": "Keepers start warded against the last finishing power (boss code)" },
+    { "id": "ward_tier1_cult", "from": 3, "ward": 1, "tiers": [1], "cultOnly": true, "note": "tier 1 Cult foes warded" },
+    { "id": "stand_extra_pattern", "from": 4, "note": "priests start their Stands with one extra pattern (boss code)" },
+    { "id": "keeper_extra_phase", "from": 5, "note": "Keepers gain one extra phase move (boss code)" },
+    { "id": "cassius_all_patterns", "from": 6, "note": "Cassius starts with every priest pattern (boss code)" },
+    { "id": "celestial_all_games", "from": 7, "note": "the Celestial's tier 1 plays every game at once (boss code)" },
+    { "id": "carried_powers_ward", "carriedAtLeast": 4, "ward": 1, "tiers": [1], "cultOnly": true, "note": "ending_cycle.json: four or more carried powers ward tier 1 Cult foes" }
+  ],
+  // remixes: deterministic per run and encounter (a hash), so a run is the same on reload and different next run
+  "remix": {
+    "skipWin": ["spar", "protect", "reach"],
+    "skipIfMoment": true,
+    "skipPriestStands": true,
+    // run 2 on: the left hands rotate (Oriid's three Hulk variants): a plain or claw Hulk may come with the shield, and so on
+    "hulkRotate": { "from": 2, "share": 0.5, "kinds": ["thrall_hulk", "thrall_hulk_claw", "thrall_hulk_shield"] },
+    // run 2 on: a wave with a herald plays it first, so its horn calls the rest early
+    "heraldFirst": { "from": 2, "share": 0.5 },
+    // each run's fresh foe (ngplus.json freshPerRun) joins some fights as a last wave, from its act on
+    "freshJoins": [
+      { "run": 2, "kind": "echo_thrall", "count": 2, "fromAct": 2, "share": 0.25, "joinsWith": ["thrall_pack", "thrall_warden", "skirler", "cultist"] },
+      { "run": 3, "kind": "thunderhoof_bull_2", "count": 1, "fromAct": 2, "share": 0.5, "joinsWith": ["beast_hollowhorn"] },
+      { "run": 5, "kind": "celestial_shard", "count": 1, "fromAct": 1, "share": 0.15, "joinsWith": ["beast_rimeback", "beast_hollowhorn", "beast_stiltwing", "beast_brinejaw", "raider"] }
+    ]
+  }
+}

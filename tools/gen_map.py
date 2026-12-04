@@ -37,7 +37,7 @@ REGIONS = {
 }
 # the built world wins where overworld.json's sketch and the block-out disagree (the block-out is what the player walks)
 REGION_AT = {
-    "ice_range": ((-2150, 1000), 650),          # block-out: the Hoarfrost door and the ice waystone
+    "ice_range": ((-1600, 1000), 680),          # block-out: the snow hills (x -1650/-1370), the Hoarfrost door, the ice waystone; inside the weather IceRange band
     "twin_mirrors": ((50, -1500), 650),         # the lake from the dam (z -925) up the long ellipse
     "azure_expanse": ((250, 2600), 1100),       # block-out: Saltmouth, the Shallows door, the reef
     "frostshatter_peaks": ((3500, 2400), 700),  # block-out: the warren falls and the Draw door (past the edge)

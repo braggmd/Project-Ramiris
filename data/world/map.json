@@ -54,10 +54,10 @@
    "id": "ice_range",
    "name": "The ice range",
    "at": [
-    -2150,
+    -1600,
     1000
    ],
-   "radius": 650,
+   "radius": 680,
    "climate": "IceRange",
    "offMap": false,
    "labyrinths": [

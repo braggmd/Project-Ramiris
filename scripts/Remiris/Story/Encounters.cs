@@ -22,7 +22,8 @@ public static class Encounters
     /// neither list is an error. beast_* and wl_* name the animal rigs in art/models/anim.</summary>
     public static readonly string[] PlannedKinds = { "herald", "paviser", "thrall_hulk_claw", "thrall_hulk_shield", "cult_adept", "raider", "sparring_partner", "retainer" };
 
-    public sealed record Foe(string Kind, int Count, bool Boss, string ChainedTo, string Note);
+    /// <summary>Ward: re-forms of an adapting ward NG+ puts on this foe (0 = none; Systems/NgPlus).</summary>
+    public sealed record Foe(string Kind, int Count, bool Boss, string ChainedTo, string Note, int Ward = 0);
     public sealed record Wave(List<Foe> Foes, string When, string Note);
     public sealed record Variant(string If, List<Wave> Waves, string Protect, bool? Crowd, string Note);
     public sealed class Def
@@ -163,8 +164,13 @@ public static class Encounters
         if (d == null) return new();
         var v = VariantNow(d);
         var waves = v != null && v.Waves.Count > 0 ? v.Waves : d.Waves;
-        return waves.Where(w => w.When.Length == 0 || IsCue(w.When) || QuestCheck.Holds(w.When)).ToList();
+        var plan = waves.Where(w => w.When.Length == 0 || IsCue(w.When) || QuestCheck.Holds(w.When)).ToList();
+        return Remix != null ? Remix(d, plan) ?? plan : plan;
     }
+
+    /// <summary>v9 NG+ (Systems/NgPlus): remixes the staged waves on a New Game+ run (wards, rotated Hulks, fresh foes).
+    /// Null = waves as written.</summary>
+    public static Func<Def, List<Wave>, List<Wave>> Remix;
 
     public static bool IsCue(string when) => !(when.Contains(':') || when.Contains('.') || when.Contains('=') || when.StartsWith('!'));
 
