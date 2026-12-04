@@ -27,7 +27,7 @@ public partial class CoreLoopTest
     {
         if (OS.GetCmdlineUserArgs().Contains("--pocket")) { await StuckPocketTest(); await NavPocketTest(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--crowd")) { await CrowdCostTest(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--navlevel")) { await NavLevelTest(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--navlevel")) { await NavLevelTest(); await NavCompanionTest(); return; }
         ReleaseAll();
         ElementWorld.Reset();
         var home = new Vector3(-80f, 0.05f, 140f);
@@ -81,6 +81,7 @@ public partial class CoreLoopTest
         await StuckPocketTest();
         await NavPocketTest();
         await NavLevelTest();
+        await NavCompanionTest();
         await CrowdCostTest();
     }
 
@@ -213,6 +214,52 @@ public partial class CoreLoopTest
         {
             AiNav.Forget(lv);
             lv.QueueFree();
+            await Frames(3);
+        }
+    }
+
+    /// <summary>With a mesh baked, the companion walks round a wall to the player instead of through it.</summary>
+    async Task NavCompanionTest()
+    {
+        ReleaseAll();
+        var home = new Vector3(-80f, 0.05f, 140f);
+        var made = new List<Node>();
+        var geo = new Node3D { Name = "NavCompGeometry" }; _main.AddChild(geo); made.Add(geo);
+        void Box(Vector3 at, Vector3 size)
+        {
+            var b = new StaticBody3D();
+            b.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = size } });
+            geo.AddChild(b); b.GlobalPosition = at;
+        }
+        bool wasRecruited = Remiris.Core.StoryFlags.Has(Remiris.Story.Companion.FlagRecruited);
+        try
+        {
+            Box(new Vector3(home.X, -0.5f, home.Z), new Vector3(40f, 1f, 40f));
+            Box(home + new Vector3(0f, 1.5f, 0f), new Vector3(12f, 3f, 0.6f));   // a wall across, 12 m wide
+            AiNav.Bake(geo, geo);
+            await Place(home + new Vector3(0f, 0f, -4f), 0f, 10);
+            Remiris.Core.StoryFlags.Set(Remiris.Story.Companion.FlagRecruited);
+            Remiris.Core.StoryFlags.ClearPrefix(Remiris.Story.Companion.FlagDead); Remiris.Core.StoryFlags.ClearPrefix(Remiris.Story.Companion.FlagSoul);
+            if (Remiris.Story.Companion.Instance != null && IsInstanceValid(Remiris.Story.Companion.Instance)) { Remiris.Story.Companion.Instance.QueueFree(); await Frames(2); }
+            var c = Remiris.Story.Companion.SpawnBeside(_main, P);
+            made.Add(c);
+            await Frames(3);
+            c.GlobalPosition = home + new Vector3(0f, 0.05f, 4f);   // the far side of the wall
+            bool through = false, reached = false; int frames = 0;
+            for (; frames < 600 && !reached; frames++)
+            {
+                await Frame();
+                var o = c.GlobalPosition - home;
+                if (Mathf.Abs(o.Z) < 0.4f && Mathf.Abs(o.X) < 5.8f) through = true;
+                reached = (c.GlobalPosition - P.GlobalPosition).Length() < 3.5f && o.Z < -0.5f;
+            }
+            Check(reached && !through && c.NavRepaths > 0, "aiperf with a mesh baked, the companion walks round a wall to the player, never through it",
+                $"reached={reached} through={through} after={frames / 60f:0.0}s repaths={c.NavRepaths}", "aiperf");
+        }
+        finally
+        {
+            if (!wasRecruited) Remiris.Core.StoryFlags.Clear(Remiris.Story.Companion.FlagRecruited);
+            foreach (var n in made) if (IsInstanceValid(n)) n.QueueFree();
             await Frames(3);
         }
     }

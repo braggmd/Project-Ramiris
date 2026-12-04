@@ -122,4 +122,24 @@ public static class AiNav
         Look(any.GetTree().Root, 3);
         return bd < 5000f ? best : null;
     }
+
+    /// <summary>A small path follower for bodies that move themselves (companions): the next point to head for on the
+    /// mesh toward a goal, or the goal itself when there is no mesh, the goal is close, or the body is off the mesh.</summary>
+    public sealed class Follower
+    {
+        Vector3[] _path = System.Array.Empty<Vector3>(); int _i; Vector3 _goal; float _t;
+        public int Repaths { get; private set; }
+        public Vector3 Next(Node3D body, Vector3 goal, float d, float near = 3f)
+        {
+            var w = body.GetWorld3D();
+            var at = body.GlobalPosition;
+            if (!Ready(w) || Flat(goal - at).Length() < near) return goal;
+            if ((_t -= d) <= 0f || Flat(goal - _goal).Length() > 1.5f || _i >= _path.Length)
+            { _t = Repath; _goal = goal; _path = PathOf(w, at, goal); _i = 1; Repaths++; }
+            while (_i < _path.Length - 1 && Flat(_path[_i] - at).Length() < CornerReach) _i++;
+            if (_path.Length < 2 || _i >= _path.Length - 1 || Flat(_path[0] - at).Length() > 2f) return goal;
+            return _path[_i] with { Y = goal.Y };
+        }
+        static Vector3 Flat(Vector3 v) => new(v.X, 0f, v.Z);
+    }
 }

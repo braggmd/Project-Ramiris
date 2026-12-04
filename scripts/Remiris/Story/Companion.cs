@@ -96,7 +96,9 @@ public partial class Companion : CompanionActor
         if (Foe != null) { goal = Foe.GlobalPosition; stop = Constants.CompanionReach; }
         else if (Combat != null) { goal = Combat.LifeGoal(d, out pace); stop = 0.3f; }   // v9 living world r7: sneak, fires, shelter, towns, idle (CompanionLife.cs)
         else { goal = _p.GlobalPosition; stop = Constants.CompanionFollow; }
-        var to = Flat(goal - GlobalPosition);
+        var aim = Foe == null ? _nav.Next(this, goal, d) : goal;   // v9 AI r10: round walls on a baked mesh, not through them
+        var to = Flat(aim - GlobalPosition);
+        if (aim != goal && to.Length() <= stop) to = Flat(goal - GlobalPosition);
         if (to.Length() > stop)
         {
             var step = to.Normalized() * Mathf.Min(to.Length() - stop, Constants.CompanionSpeed * pace * d);
@@ -114,6 +116,9 @@ public partial class Companion : CompanionActor
             if (_rng.Randf() < Constants.CompanionHitBackChance) TakeHit(Foe.Def.AttackDamage * Constants.CompanionHitBackShare, Vector3.Zero, Foe);
         }
     }
+
+    readonly Remiris.AI.AiNav.Follower _nav = new();
+    public int NavRepaths => _nav.Repaths;
 
     EnemyAI NearestFoe()
     {
