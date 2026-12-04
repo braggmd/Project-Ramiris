@@ -533,8 +533,9 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         // v5.7 hotkeys 1-9: hover (inventory / power wheel) + number = set; otherwise use
         for (int n = 1; n <= Constants.HotkeyCount; n++)
             if (e.IsActionPressed(InputActions.Hotkey(n)) && !e.IsEcho() && !DebugMenuOpen && !SettingsOpen && TuningStation.Active == null) { HotkeyKey(n); GetViewport().SetInputAsHandled(); return; }
-        if (e.IsActionReleased(A(InputActions.PolarityRadial)))
+        if (e.IsActionReleased(A(InputActions.PolarityRadial)) && (GameOptions.HoldWheels || !pickerOpen || _wheelToggleShut))   // 12/04: toggle mode closes on the second press
         {
+            _wheelToggleShut = false;
             // Clear the latch even when a menu is open. L1+Triangle closes the wheel first, so this release
             // often arrives with the picker already shut and must not be left for the next wheel.
             if (pickerOpen)
@@ -549,7 +550,8 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
             _suppressWheelSelect = false;
         }
         if (MenuOpen) return;   // W2D1-03: no element / help hotkeys while a panel is open
-        if (e.IsActionPressed(A(InputActions.HotkeyRadial)) && Hud?.Hotkeys != null && !pickerOpen) Hud.Hotkeys.Open();
+        if (e.IsActionPressed(A(InputActions.HotkeyRadial)) && Hud?.Hotkeys != null && !pickerOpen && !GameOptions.HoldWheels && Hud.Hotkeys.IsOpen) _hotkeyToggleShut = true;   // 12/04: toggle mode
+        else if (e.IsActionPressed(A(InputActions.HotkeyRadial)) && Hud?.Hotkeys != null && !pickerOpen) Hud.Hotkeys.Open();
         // v6 (Oriid t75u): D-pad up TOGGLES the hotkey wheel (press = open, press again = close); A / RT / LMB picks + closes
         if (e.IsActionPressed(A(InputActions.HotkeyWheelToggle)) && Hud?.Hotkeys != null && !pickerOpen)
         {
@@ -561,11 +563,15 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
             int k = Hud.Hotkeys.Close(); HotkeyToggleOpen = false; if (k >= 0) ActivateHotkey(k + 1);
             GetViewport().SetInputAsHandled(); return;
         }
-        if (e.IsActionReleased(A(InputActions.HotkeyRadial)) && Hud?.Hotkeys != null && Hud.Hotkeys.IsOpen) { int k = Hud.Hotkeys.Close(); if (k >= 0) ActivateHotkey(k + 1); }
+        if (e.IsActionReleased(A(InputActions.HotkeyRadial)) && Hud?.Hotkeys != null && Hud.Hotkeys.IsOpen && (GameOptions.HoldWheels || _hotkeyToggleShut)) { _hotkeyToggleShut = false; int k = Hud.Hotkeys.Close(); if (k >= 0) ActivateHotkey(k + 1); }
         if (e.IsActionPressed(A(InputActions.PolarityRadial)) && JoyDown(JoyButton.RightShoulder))
         {
             GetViewport().SetInputAsHandled();
             return;
+        }
+        if (e.IsActionPressed(A(InputActions.PolarityRadial)) && !GameOptions.HoldWheels && pickerOpen)
+        {   // 12/04 hold or toggle: the wheel was toggled open; this press shuts it, and its release does the picking
+            _wheelToggleShut = true; GetViewport().SetInputAsHandled(); return;
         }
         if (e.IsActionPressed(A(InputActions.PolarityRadial)) && Hud?.Picker != null && !Caster.IsCharging && PowersAllowed)
         {
@@ -876,6 +882,13 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
             bool was = Lock.Locked;
             bool on = Lock.Toggle();   // v5.7: the kid can lock on too (same scheme)
             Post(on ? $"Locked on {Lock.Target.Name}" : was ? "Lock released" : "No target in view to lock");
+            if (was && !on) SimpleLockReleased();
+            _lockByHold = on && !Remiris.Core.CombatAssists.IsToggle("lock_on");
+        }
+        if (_lockByHold && (!Held(InputActions.LockOn) || !Lock.Locked))
+        {   // 12/04 hold or toggle: in hold mode the lock lasts while the input is held
+            _lockByHold = false;
+            if (Lock.Locked) { Lock.Release("let go"); Post("Lock released"); SimpleLockReleased(); }
         }
         bool aquaHeld = Caster != null && (
             (Held(InputActions.HandLeft) && Caster.CastPower(Hand.Left) == Polarity.Aqua)
@@ -886,6 +899,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
             && (Caster.CastPower(Hand.Left) == Polarity.Electrostatic || Caster.CastPower(Hand.Right) == Polarity.Electrostatic);
         Lock.Tick(d);
         LockSwitchTick(d, blocked || wheel);
+        SimpleControlsTick(d, blocked || wheel);
         if (Lock.Locked && !menu && !wheel && !DebugSettings.Noclip) SoftFace(Lock.Target, d);
 
         // ---- element selection (always the primary hand in v5.1; Alt + wheel picks for the secondary)

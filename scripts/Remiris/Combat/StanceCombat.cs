@@ -445,6 +445,12 @@ public partial class StanceCombat : Node
     /// release = charged light. A tap during recovery goes through TryAttack (cancel window / buffer / Tight combo).</summary>
     public bool LightInput(bool held)
     {
+        if (held && Remiris.Core.CombatAssists.RepeatOn)
+        {   // 12/04 "Hold to continue a string" / simple controls: holding swings each beat, with no charge
+            LightCharging = false; LightCharge = 0f; _lightWasHeld = false;
+            if (!TryAttack()) return false;
+            RepeatSwings++; return true;
+        }
         if (held)
         {
             if (!LightCharging && !MaulCharging && Phase == CombatPhase.Idle && SwitchLock <= 0f) { LightCharging = true; LightCharge = 0f; _lightWasHeld = true; }
@@ -463,6 +469,9 @@ public partial class StanceCombat : Node
         return ok;
     }
     bool _lightWasHeld;
+    public int RepeatSwings { get; private set; }
+    /// <summary>The swing under way is the last step of its string (simple controls weave here).</summary>
+    public bool NextIsLast => Weapon != null && Grip == Grip.Loose && WeaponMovesets.For(Weapon).Length > 1 && (ComboStep + 1 >= WeaponMovesets.For(Weapon).Length - 1 || WeaponMovesets.Step(Weapon, ComboStep + 1).Finisher);
 
     // ---------- v9 combat pass [DRAFT - Claude]: per-class strings, posture, lunges, backstabs ----------
     public int ComboStep { get; private set; }

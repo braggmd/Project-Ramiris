@@ -1334,6 +1334,34 @@ public partial class PolarityCaster : Node
     /// The reticle picks a world point. The gameplay ray starts at the head and goes toward that point.
     /// A floor hit under the feet is the ground the body is standing on, not a target, so it is skipped.
     /// </summary>
+    /// <summary>The foe a cast bent onto last (power aim assist), or null.</summary>
+    public Node3D LastAimBent { get; private set; }
+    /// <summary>Tests: where a cast of this reach would aim now (lock and power aim assist applied).</summary>
+    public Vector3 DebugAim(float range) => LookFromEye(range, assistLock: true).Reticle;
+
+    /// <summary>The living foe nearest the view centre inside the cone and the cast's reach, in clear sight.</summary>
+    Node3D PowerAimPick(Vector3 camPos, Vector3 camDir, float range, float coneDeg)
+    {
+        float cone = Mathf.DegToRad(coneDeg);
+        Node3D best = null; float bestA = cone;
+        var space = _owner.GetWorld3D().DirectSpaceState;
+        foreach (var h in StatusHost.All.ToArray())
+        {
+            if (h == null || !IsInstanceValid(h) || !h.IsInsideTree() || h.IsAlly || h.Body == null || h.Body == _owner) continue;
+            if (HealthComponent.FindOn(h.Body) is not { IsDead: false }) continue;
+            var to = LockOn.AimPoint(h.Body) - camPos;
+            if (to.Length() > range + 2f) continue;
+            float a = camDir.AngleTo(to);
+            if (a > bestA) continue;
+            using var q = PhysicsRayQueryParameters3D.Create(EyeOrigin(), LockOn.AimPoint(h.Body));
+            q.Exclude = AimExclude();
+            var hit = space.IntersectRay(q);
+            if (hit.Count > 0 && hit["collider"].AsGodotObject() != h.Body) continue;
+            best = h.Body; bestA = a;
+        }
+        return best;
+    }
+
     EyeLook LookFromEye(float range, bool assistLock)
     {
         var eye = EyeOrigin();
@@ -1374,6 +1402,17 @@ public partial class PolarityCaster : Node
             {
                 var aim = LockOn.AimPoint(lockT);
                 if (eye.DistanceTo(aim) <= range) { reticle = aim; reticleBody = lockT; gotReticle = true; LastAimedAtLock = true; }
+            }
+        }
+        LastAimBent = null;
+        if (assistLock && !LastAimedAtLock && cam != null && Remiris.Core.CombatAssists.PowerAimCone > 0f)
+        {   // combat accessibility 12/04: power aim assist. A cast aimed near a foe bends onto them; a foe already under the reticle stays
+            bool onFoe = reticleBody is Node rn && StatusHost.FindOn(rn) is { IsAlly: false } && HealthComponent.FindOn(rn) is { IsDead: false };
+            var bent = onFoe ? null : PowerAimPick(cam.GlobalPosition, camDir, range, Remiris.Core.CombatAssists.PowerAimCone);
+            if (bent != null)
+            {
+                reticle = LockOn.AimPoint(bent); reticleBody = bent; gotReticle = true;
+                LastAimBent = bent; Remiris.Core.CombatAssists.PowerAimBends++;
             }
         }
         var to = reticle - eye;

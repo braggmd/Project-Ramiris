@@ -78,7 +78,7 @@ public partial class LinesmanFight : Node
     public override void _PhysicsProcess(double delta) => Step((float)delta);
 
     /// <summary>Playtest r4: the ring surge's crimson tell along every live rail while it winds up (unblockable).</summary>
-    static readonly Color PerilCrimson = new("#b0182c");
+    static Color PerilCrimson => Remiris.Core.CombatAssists.Perilous;   // 12/04: follows the tell colour set
     readonly List<MeshInstance3D> _railTell = new();
     StandardMaterial3D _railMat;
     public int RailTellsShown => _railTell.Count(m => IsInstanceValid(m) && m.Visible);
@@ -108,7 +108,7 @@ public partial class LinesmanFight : Node
             }
         }
         float k = mv.Now == BossMoves.Step.Windup ? 0.45f + 0.35f * Mathf.Abs(Mathf.Sin(Time.GetTicksMsec() / 120f)) : 0.9f;
-        _railMat.AlbedoColor = new Color(PerilCrimson, k);
+        _railMat.AlbedoColor = new Color(PerilCrimson, k); _railMat.Emission = PerilCrimson;
     }
 
     public void Step(float d)

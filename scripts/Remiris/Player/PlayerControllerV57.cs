@@ -363,6 +363,8 @@ public partial class PlayerController
                 }
                 else
                 {
+                    // 12/04 hold or toggle: in toggle mode a press starts the charge and the next press lets it fly
+                    held = Remiris.Core.HoldToggle.Resolve("heavy." + h, Remiris.Core.CombatAssists.IsToggle("heavy_charge"), pressed, held, blocked);
                     if (Combat.MaulCharging && !held && Lock.Locked) { FaceNow(Lock.Target); LockFacings++; }
                     if (Combat.MaulHeavyInput(held)) LastSwingHand = h;
                 }

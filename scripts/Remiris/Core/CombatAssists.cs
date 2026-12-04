@@ -30,6 +30,16 @@ public static class CombatAssists
     /// <summary>Camera follow: 0 Off, 1 Gentle, 2 Strong. In a fight without lock-on, the view turns toward the nearest foe
     /// that has gone out of view (the look stick still adds on top).</summary>
     public static int CameraFollow;
+    /// <summary>Power aim assist (12/04): 0 Off, 1 Gentle, 2 Strong. A cast aimed near a foe bends onto them (PolarityCaster).</summary>
+    public static int PowerAim;
+    /// <summary>Simple controls (12/04, the lighter input mode): holding attack runs the string, the last step weaves the
+    /// other hand's power by itself, and the nearest foe is locked when a fight starts. Turns on Gentle power aim too.</summary>
+    public static bool SimpleControls;
+    public static bool RepeatOn => RepeatString || SimpleControls;
+    public static int PowerAimNow => SimpleControls ? Math.Max(PowerAim, 1) : PowerAim;
+    public static float PowerAimCone => PowerAimNow switch { 2 => Constants.PowerAimConeStrong, 1 => Constants.PowerAimConeGentle, _ => 0f };
+    public static int PowerAimBends;
+    public static readonly string[] PowerAimLevels = { "Off", "Gentle", "Strong" };
     public static readonly string[] TellSoundIds = { "enemy_tell", "perilous_horn" };
     public static float ChatterGapMult => FightChatter == 1 ? 2.5f : 1f;
     public static readonly string[] ColourSets = { "Default", "Red-green", "Blue-yellow", "Single shade" };
@@ -52,6 +62,7 @@ public static class CombatAssists
         "sprint" => AccessOptions.ToggleSprint,
         "aim" => AccessOptions.ToggleAim,
         "crouch" => AccessOptions.ToggleCrouch,
+        "embodiment" => GameSettings.EmbodiedMode == ActivationMode.Toggle,   // 12/04: the embodiment row sets the game's own mode
         _ => Toggles.TryGetValue(input, out var t) && t,
     };
 
@@ -90,7 +101,7 @@ public static class CombatAssists
     {
         TimingWindow = TellLead = ColourSet = TellSize = 0; InputBuffer = 1; OffscreenTells = 1;
         SlowOnPerilous = TellRumble = RepeatString = false;
-        TellSounds = 1f; FightChatter = 0; CameraFollow = 0;
+        TellSounds = 1f; FightChatter = 0; CameraFollow = 0; PowerAim = 0; SimpleControls = false;
         Toggles["heavy_charge"] = false; Toggles["embodiment"] = true; Toggles["lock_on"] = true;
     }
 
@@ -100,6 +111,7 @@ public static class CombatAssists
         S("timing_window", TimingWindow); S("tell_lead", TellLead); S("input_buffer", InputBuffer); S("colour_set", ColourSet);
         S("tell_size", TellSize); S("offscreen_tells", OffscreenTells); S("slow_on_perilous", SlowOnPerilous); S("tell_rumble", TellRumble);
         S("repeat_string", RepeatString); S("tell_sounds", TellSounds); S("fight_chatter", FightChatter); S("camera_follow", CameraFollow);
+        S("power_aim", PowerAim); S("simple_controls", SimpleControls);
         foreach (var kv in Toggles) S("toggle_" + kv.Key, kv.Value);
     }
 
@@ -112,6 +124,7 @@ public static class CombatAssists
         SlowOnPerilous = B("slow_on_perilous", false); TellRumble = B("tell_rumble", false); RepeatString = B("repeat_string", false);
         TellSounds = cfg.HasSectionKey(Section, "tell_sounds") ? Math.Clamp((float)cfg.GetValue(Section, "tell_sounds").AsDouble(), 0f, 1.5f) : 1f;
         FightChatter = I("fight_chatter", 0, 2); CameraFollow = I("camera_follow", 0, 2);
+        PowerAim = I("power_aim", 0, 2); SimpleControls = B("simple_controls", false);
         foreach (var k in new List<string>(Toggles.Keys)) Toggles[k] = B("toggle_" + k, Toggles[k]);
     }
 }

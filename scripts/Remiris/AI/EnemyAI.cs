@@ -361,7 +361,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         {
             _upright.Scale = State == AiState.Windup ? new Vector3(1.1f, 1.18f, 1.1f) : Vector3.One;
             _tell.Visible = State == AiState.Windup;
-            if (_tell.Visible) _tellMat.AlbedoColor = new Color(1f, 0.1f, 0.05f, 0.25f + 0.2f * Mathf.Sin(StateTime * 18f));
+            if (_tell.Visible) _tellMat.AlbedoColor = (CurrentPeril != Remiris.AI.Peril.None ? Remiris.Core.CombatAssists.Perilous : Remiris.Core.CombatAssists.Ordinary) with { A = 0.25f + 0.2f * Mathf.Sin(StateTime * 18f) };   // 12/04: follows the tell colour set
             _looseChain.Visible = Unleashed;
             _chain.Visible = Leashed;
             if (Leashed)

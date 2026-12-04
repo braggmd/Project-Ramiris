@@ -164,6 +164,7 @@ public partial class CoreLoopTest
         if (TagOn("frontart")) await FrontArtTests();   // v9 art: front-end art - floating menus, the live dusk title (art thread 12/04)
         if (TagOn("pt5")) await Playtest5Tests();   // playtest round 5 combat fixes
         if (TagOn("roster")) await RosterTests();   // enemy roster combat pass
+        if (TagOn("access")) await AccessTests();   // combat accessibility 12/04
         FeatureFlags.OverloadSeal = true; Remiris.Skills.Skills.Reset(); SaveFlags.Reset(); Ground.Reset(); WeatherHooks.Reset();
     }
 

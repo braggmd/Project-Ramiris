@@ -1477,4 +1477,8 @@ public static class Constants
     // roster pass 12/04: tells are never shorter than these (before the Tell lead assist); hits are capped by the roster test
     public const float FoeTellMin = 0.30f;            // PROTOTYPE s: an ordinary tell
     public const float FoePerilTellMin = 0.50f;       // PROTOTYPE s: a perilous tell
+
+    // ---- combat accessibility 12/04: power aim assist and simple controls ----
+    public const float PowerAimConeGentle = 7f, PowerAimConeStrong = 14f;   // PROTOTYPE: degrees off the view centre a cast may bend
+    public const float SimpleLockGap = 0.4f;                                // PROTOTYPE: seconds between simple-controls lock tries
 }

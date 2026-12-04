@@ -298,6 +298,8 @@ public partial class SettingsMenu : CanvasLayer
         C("cb_slow_perilous", "slow_on_perilous", "Slow on perilous", new[] { "Off", "On" }, () => CombatAssists.SlowOnPerilous ? 1 : 0, v => CombatAssists.SlowOnPerilous = v == 1);
         C("cb_input_buffer", "input_buffer", "Input buffer", new[] { "Short", "Normal", "Long" }, () => CombatAssists.InputBuffer, v => CombatAssists.InputBuffer = v);
         C("cb_repeat_string", "repeat_string", "Hold to continue a string", new[] { "Off", "On" }, () => CombatAssists.RepeatString ? 1 : 0, v => CombatAssists.RepeatString = v == 1);
+        C("cb_simple_controls", "simple_controls", "Simple controls", new[] { "Off", "On" }, () => CombatAssists.SimpleControls ? 1 : 0, v => CombatAssists.SimpleControls = v == 1);
+        C("cb_power_aim", "power_aim", "Power aim assist", CombatAssists.PowerAimLevels, () => CombatAssists.PowerAim, v => CombatAssists.PowerAim = v);
         Header(p, "TELLS");
         C("cb_tell_colours", "tell_colours", "Tell colours", CombatAssists.ColourSets, () => CombatAssists.ColourSet, v => CombatAssists.ColourSet = v);
         C("cb_tell_size", "tell_size", "Tell size", new[] { "Normal", "Large", "Largest" }, () => CombatAssists.TellSize, v => CombatAssists.TellSize = v);
@@ -311,7 +313,9 @@ public partial class SettingsMenu : CanvasLayer
         Header(p, "HOLD OR TOGGLE");
         string[] ht = { "Hold", "Toggle" };
         C("cb_guard", "guard", "Guard", ht, () => GameOptions.HoldBlock ? 0 : 1, v => GameOptions.HoldBlock = v == 0);
-        foreach (var (id, key, label) in new[] { ("heavy_charge", "heavy_charge", "Heavy charge"), ("embodiment", "embody", "Embodiment"), ("lock_on", "lock_on", "Lock on") })
+        C("cb_embodiment", "embody", "Embodiment", ht, () => GameSettings.EmbodiedMode == ActivationMode.Toggle ? 1 : 0, v => GameSettings.EmbodiedMode = v == 1 ? ActivationMode.Toggle : ActivationMode.Hold);   // 12/04: was a dead row
+        C("cb_power_wheel", "power_wheel", "Power wheel", ht, () => GameOptions.HoldWheels ? 0 : 1, v => GameOptions.HoldWheels = v == 0);
+        foreach (var (id, key, label) in new[] { ("heavy_charge", "heavy_charge", "Heavy charge"), ("lock_on", "lock_on", "Lock on") })
             C("cb_" + id, key, label, ht, () => CombatAssists.Toggles[id] ? 1 : 0, v => CombatAssists.Toggles[id] = v == 1);
         if (text.TryGetValue("$tip", out var tip)) p.AddChild(UiKit.Text(tip.desc, 18, UiKit.Muted));
     }
@@ -485,10 +489,11 @@ public partial class SettingsMenu : CanvasLayer
             ("acc_fishing_hold", AccessOptions.FishingHoldOnly), ("acc_quest_pin", AccessOptions.QuestPinAlways) }) T(id, v);
         void C(string id, int i) { if (Widgets.TryGetValue(id, out var w) && w is UiSelector s) s.SetIndex(i); }
         C("cb_timing_window", CombatAssists.TimingWindow); C("cb_tell_lead", CombatAssists.TellLead); C("cb_slow_perilous", CombatAssists.SlowOnPerilous ? 1 : 0);
-        C("cb_input_buffer", CombatAssists.InputBuffer); C("cb_repeat_string", CombatAssists.RepeatString ? 1 : 0); C("cb_tell_colours", CombatAssists.ColourSet);
+        C("cb_input_buffer", CombatAssists.InputBuffer); C("cb_repeat_string", CombatAssists.RepeatString ? 1 : 0); C("cb_simple_controls", CombatAssists.SimpleControls ? 1 : 0); C("cb_power_aim", CombatAssists.PowerAim); C("cb_tell_colours", CombatAssists.ColourSet);
         C("cb_tell_size", CombatAssists.TellSize); C("cb_offscreen_tells", CombatAssists.OffscreenTells); C("cb_tell_rumble", CombatAssists.TellRumble ? 1 : 0);
         C("cb_guard", GameOptions.HoldBlock ? 0 : 1);
-        foreach (var k in CombatAssists.Toggles.Keys) C("cb_" + k, CombatAssists.Toggles[k] ? 1 : 0);
+        foreach (var k in CombatAssists.Toggles.Keys) if (k != "embodiment") C("cb_" + k, CombatAssists.Toggles[k] ? 1 : 0);
+        C("cb_embodiment", GameSettings.EmbodiedMode == ActivationMode.Toggle ? 1 : 0); C("cb_power_wheel", GameOptions.HoldWheels ? 0 : 1);
         C("acc_colour_mode", AccessOptions.ColourMode); C("acc_text_size", AccessOptions.TextSize); C("acc_subtitle_size", AccessOptions.SubtitleSize);
         T("invert_mouse", GameOptions.InvertYMouse); T("invert_pad", GameOptions.InvertYPad); T("vsync", GameOptions.VSync); T("autosave", GameOptions.AutoSave);
         T("motion_blur", GameOptions.MotionBlur);

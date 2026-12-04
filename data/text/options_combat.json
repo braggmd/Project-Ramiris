@@ -119,6 +119,17 @@
      "tuning": "assist.repeat_string"
     },
     {
+     "key": "simple_controls",
+     "label": "Simple controls",
+     "desc": "One input does more. Hold attack to run the whole string, the last step weaves your other hand's power on its own when you have the energy, and you lock on to the nearest foe when a fight starts. Every move is still yours to make by hand.",
+     "values": [
+      "Off",
+      "On"
+     ],
+     "default": "Off",
+     "tuning": "assist.simple_controls"
+    },
+    {
      "key": "grab_escape",
      "label": "Grab escape",
      "desc": "Break a hold by holding one input instead of mashing.",
@@ -139,6 +150,18 @@
      ],
      "default": "Off",
      "extends": "aim_help"
+    },
+    {
+     "key": "power_aim",
+     "label": "Power aim assist",
+     "desc": "A cast aimed near a foe bends onto them. Strong reaches further from the centre of the view. A foe you have locked on to always wins.",
+     "values": [
+      "Off",
+      "Gentle",
+      "Strong"
+     ],
+     "default": "Off",
+     "tuning": "assist.power_aim"
     }
    ]
   },
