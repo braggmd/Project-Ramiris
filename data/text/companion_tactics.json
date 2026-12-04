@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT - Claude (AI thread, 12/04). The companion head's new calls; the story thread may rewrite every line. Wade's are gestures (shown in brackets).",
+  "companions": {
+    "saiya": { "lines": {
+      "duel_stand_off": ["Your fight. I'll watch its friends.", "Go on. I won't cut in."],
+      "setup_burn": ["That brush is dry as bone. Light it.", "It's standing in oil. Burn it."],
+      "setup_shock": ["They're all in the water. Give it your storm."],
+      "setup_drop": ["Look up. That beam won't hold much longer."],
+      "setup_freeze": ["It's soaked. Freeze it where it stands."],
+      "setup_sprung": ["Ha. That worked."]
+    } },
+    "rhen": { "lines": {
+      "duel_stand_off": ["I'll hold here. Win it.", "Not my fight. I'm watching the rest."],
+      "setup_burn": ["Grass is dry. Fire would do the rest."],
+      "setup_shock": ["Water's full of them. Want my storm or yours?"],
+      "setup_drop": ["That span's cracked. Bring it down."],
+      "setup_freeze": ["Wet through. Freeze them."],
+      "setup_sprung": ["Lit the pool. Stay out of it!", "Water and Volt. Never fails."]
+    } },
+    "kaelin": { "lines": {
+      "duel_stand_off": ["I'll stand off. Make it count.", "Your duel. I'm not touching it."],
+      "setup_burn": ["Dry brush under them. Burn it."],
+      "setup_shock": ["They're standing in water. Shock it."],
+      "setup_drop": ["Cracked stone overhead. One knock."],
+      "setup_freeze": ["They're soaked. Ice them."],
+      "setup_sprung": ["Down it comes!", "Mind your feet, that's ice."]
+    } },
+    "lirael": { "lines": {
+      "duel_stand_off": ["I'm here if it goes wrong. Go.", "I'll keep back. Honour it."],
+      "setup_burn": ["The grass will catch. Careful with the wind."],
+      "setup_shock": ["They're in the water. One spark."],
+      "setup_drop": ["The beam above them is weak."],
+      "setup_freeze": ["They're wet. Frost will hold them."],
+      "setup_sprung": ["There. Now finish it."]
+    } },
+    "wade": { "lines": {
+      "duel_stand_off": ["He plants his sword point-down and stands back, watching the pack, not the duel."],
+      "setup_burn": ["He kicks the dry brush at the foe's feet and looks at your fire hand."],
+      "setup_shock": ["He points his sword at the water round their feet, then at your storm hand."],
+      "setup_drop": ["He points up at the cracked span over them."],
+      "setup_freeze": ["He taps the soaked foe's shoulder with the flat of his blade and looks at you."],
+      "setup_sprung": ["He nods once."]
+    } }
+  }
+}

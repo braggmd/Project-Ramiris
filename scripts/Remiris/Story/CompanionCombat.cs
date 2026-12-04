@@ -93,13 +93,15 @@ public partial class CompanionCombat : Node
     {
         var p = Player;
         foreach (var n in GetTree().GetNodesInGroup("enemy"))
-            if (n is EnemyAI e && Live(e) && e.Target != null && Flat(e.GlobalPosition - p.GlobalPosition).Length() <= Constants.CompanionSight) yield return e;
+            if (n is EnemyAI e && Live(e) && e.Target != null && !Excluded(e) && Flat(e.GlobalPosition - p.GlobalPosition).Length() <= Constants.CompanionSight) yield return e;   // v9 AI: honour, the spared and the routed are left alone
     }
 
     /// <summary>The foe this companion goes for, by role.</summary>
-    public EnemyAI PickTarget()
+    public EnemyAI PickTarget() => RolePick(Foes().ToList());
+
+    /// <summary>The role's pick among <paramref name="foes"/> (CompanionTactics holds it and lets threats come first).</summary>
+    public EnemyAI RolePick(List<EnemyAI> foes)
     {
-        var foes = Foes().ToList();
         if (foes.Count == 0) return null;
         var p = Player.GlobalPosition;
         EnemyAI nearP() => foes.OrderBy(e => e.GlobalPosition.DistanceTo(p)).First();
@@ -120,13 +122,15 @@ public partial class CompanionCombat : Node
         if (p == null || !IsInstanceValid(p)) return false;
         _swing -= d; _power -= d; _parryCd -= d; _guardCd -= d;
         PruneMarks();
-        Target = PickTarget();
+        Target = ChooseTarget(p, d);   // v9 AI: held role pick, threats first (CompanionTactics)
         if (Target == null)
         {
-            if (_wasFighting) { _wasFighting = false; Say("fight_won"); _mended = false; _salted = false; ResetFightCallouts(); }
+            if (_wasFighting && DuelNear(p) == null) { _wasFighting = false; Say("fight_won"); _mended = false; _salted = false; ResetFightCallouts(); }
+            if (StandOffTick(p, d)) return true;   // an honour duel: stand off, never fall back on the nearest foe
             FieldTick(d);   // out of combat: region and weather lines (CompanionField.cs)
             return false;
         }
+        StandingOff = false;
         _wasFighting = true;
         Watch(p);
         WatchV2(p, d);   // callouts v2 (CompanionCombatCallouts.cs)
@@ -141,15 +145,12 @@ public partial class CompanionCombat : Node
         else if (Who == "saiya") { var back = Flat(t.GlobalBasis.Z); goal = t.GlobalPosition + (back.LengthSquared() > 0.01f ? back.Normalized() : away.Normalized()) * R.Reach; }
         else if (Who == "wade") { var toP = Flat(p.GlobalPosition - t.GlobalPosition); goal = t.GlobalPosition + (toP.LengthSquared() > 0.01f ? toP.Normalized() : away.Normalized()) * R.Reach; }
         else goal = t.GlobalPosition + away.Normalized() * R.Reach;
-        var to = Flat(goal - me);
-        if (to.Length() > 0.15f)
-        {
-            var step = to.Normalized() * Mathf.Min(to.Length(), Constants.CompanionSpeed * (Who == "saiya" ? 1.25f : 1f) * d);
-            Me.GlobalPosition = new Vector3(me.X + step.X, Mathf.Lerp(me.Y, goal.Y, Mathf.Min(1f, d * 6f)), me.Z + step.Z);
-        }
+        goal = PlaceGoal(goal, p);   // v9 AI: out of the player's swing, off hazards, on the leash
+        MoveToward(goal, d, Who == "saiya" ? 1.25f : 1f);
         var face = Flat(t.GlobalPosition - Me.GlobalPosition);
         if (face.LengthSquared() > 0.01f) Me.LookAt(Me.GlobalPosition + face.Normalized(), Vector3.Up);
         if (Who == "wade") WadeGuard(p);
+        SetupTick(p, d);   // v9 AI: the world's set-ups (CompanionTactics)
         if (_power <= 0f && R.PowerEvery > 0f) UsePower(p);
         float dist = Flat(t.GlobalPosition - Me.GlobalPosition).Length();
         if (!dodging && dist <= R.Reach + 0.5f && _swing <= 0f) Strike(t);
@@ -199,7 +200,7 @@ public partial class CompanionCombat : Node
             }
             case "kaelin":
             {
-                var t = foes.OrderBy(e => e.GlobalPosition.DistanceTo(p.GlobalPosition)).First();
+                var t = PlayerFocusOr(p, foes.OrderBy(e => e.GlobalPosition.DistanceTo(p.GlobalPosition)).First());   // v9 AI: the player's lock first
                 SetMark(t); Powers++;
                 break;
             }
@@ -281,7 +282,7 @@ public partial class CompanionCombat : Node
         bool had = MarkOf(e).Length > 0;
         Marks[e] = new MarkInfo { Kind = R.Mark, Until = Now + R.MarkSeconds, By = Who };
         MarksSet++;
-        if (!had) Say("tandem_ready");
+        if (!had && PlayerCanWeave(Player)) Say("tandem_ready");   // v9 AI: only when the player can weave
     }
 
     static void PruneMarks()

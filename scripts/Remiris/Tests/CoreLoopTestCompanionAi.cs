@@ -1,0 +1,171 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Godot;
+using Remiris.AI;
+using Remiris.Core;
+using Remiris.Shared;
+using Remiris.Story;
+using Remiris.World;
+
+namespace Remiris.Tests;
+
+/// <summary>v9 AI (12/04): the companion head (Story/CompanionTactics.cs). Tags aidir and compai.</summary>
+public partial class CoreLoopTest
+{
+    async Task CompanionAiTests()
+    {
+        ReleaseAll();
+        bool keepAuto = ElementWorld.AutoStep, keepClimate = ElementWorld.ClimateOn;
+        ElementWorld.AutoStep = false; ElementWorld.ClimateOn = false;
+        ElementWorld.Reset();
+        var home = new Vector3(30f, 0.05f, -55f);
+        await Place(home, 0f, 10);
+        P.Health.SetCurrent(P.Health.MaxHealth);
+        P.DebugIFrames(600f);
+        bool wasRecruited = StoryFlags.Has(Companion.FlagRecruited);
+        StoryFlags.Set(Companion.FlagRecruited);
+        StoryFlags.ClearPrefix(Companion.FlagDead); StoryFlags.ClearPrefix(Companion.FlagSoul);
+        StoryFlags.ClearPrefix("warden.test_comp");
+        if (Companion.Instance != null && IsInstanceValid(Companion.Instance)) { Companion.Instance.QueueFree(); await Frames(2); }
+        var c = Companion.SpawnBeside(_main, P);
+        await Frames(3);
+        var cc = c.Combat;
+        CombatBarks.ResetTimers();
+        var made = new List<EnemyAI>();
+        EnemyAI Foe(string def, Vector3 off, bool freeze = true, float hp = 2000f)
+        {
+            var e = EnemyAI.Spawn(_main, def, home + off, Mathf.Pi);
+            e.Health.MaxHealth = hp; e.Health.Heal(hp);
+            e.Target = P; if (freeze) e.Freeze_(true);
+            made.Add(e);
+            return e;
+        }
+        async Task Clear() { foreach (var e in made) if (IsInstanceValid(e)) e.QueueFree(); made.Clear(); CompanionCombat.Marks.Clear(); await Frames(3); CombatBarks.ResetTimers(); }
+        var g = ElementWorld.Grid;
+        g.Paint(home, new Vector2(40f, 40f), Surface.Grass, true);
+
+        try
+        {
+            // ---- honour: a Warden's honour duel; the companion stands off and never touches it or its pack; a cultist is fair game
+            c.Who = "kaelin";
+            var w = Foe("thrall_warden", new Vector3(0f, 0f, -3.5f), false);
+            var pa = Foe("thrall_pack", new Vector3(-2.6f, 0f, -3.5f), false);
+            await Frames(2);
+            Morale.Link(pa, w); w.WardenId = "test_comp"; w.Enter(AiState.Chase); pa.Enter(AiState.Chase);
+            w.BeginTalk(0.3f);
+            float wHp = w.Health.Current, pHp = pa.Health.Current;
+            int s0 = cc.Strikes;
+            bool stoodOff = false;
+            for (int i = 0; i < 60 * 4; i++) { P.Health.SetCurrent(P.Health.MaxHealth); await Frame(); stoodOff |= cc.StandingOff; }
+            bool honour = w.HonourDuel && (w.Dueling || w.Talking) && cc.Strikes == s0 && w.Health.Current >= wHp && pa.Health.Current >= pHp && stoodOff && cc.StandOffs == 1
+                          && c.GlobalPosition.DistanceTo(w.GlobalPosition) >= 3.5f;
+            var cult = Foe("cultist", new Vector3(5f, 0f, 3f));
+            for (int i = 0; i < 90; i++) { P.Health.SetCurrent(P.Health.MaxHealth); await Frame(); }
+            bool fair = cc.Target == cult && w.HonourDuel;
+            Check(honour && fair,
+                "compai in a Warden's honour duel the companion stands off and never strikes the Warden or its pack (that would end the duel); a cultist outside the duel is fair game",
+                $"honour={honour} (duel={w.HonourDuel} strikes={cc.Strikes - s0} standOffs={cc.StandOffs} line={cc.LastCallout} dist={c.GlobalPosition.DistanceTo(w.GlobalPosition):0.0}) fair={fair} target={cc.Target?.Def.Id}", "compai");
+            await Clear();
+            P.Health.SetCurrent(P.Health.MaxHealth);
+
+            // ---- targets: held, and a foe winding up on the player close by comes first
+            c.Who = "kaelin";
+            var t1 = Foe("cultist", new Vector3(-3f, 0f, -4f)); var t2 = Foe("cultist", new Vector3(3f, 0f, -4f));
+            t2.DebugSetPosture(t2.PostureMax * 0.6f);   // Kaelin's role wants the fuller break bar
+            await Frames(30);
+            bool rolePick = cc.Target == t2;
+            int sw0 = cc.TargetSwitches;
+            await Frames(60);
+            bool held = cc.TargetSwitches == sw0;
+            t1.GlobalPosition = P.GlobalPosition + new Vector3(-1.2f, 0f, -1.2f);
+            c.GlobalPosition = t1.GlobalPosition + new Vector3(-2.8f, 0f, 0f);
+            await Frames(2);
+            t1.Target = P;
+            t1.DebugForceWindup();
+            await Frames(3);
+            bool threat = cc.Target == t1;
+            Check(rolePick && held && threat,
+                "compai the companion picks by role and holds the pick, but a foe winding up on the player close to it comes first",
+                $"role={rolePick} held={held} switches={cc.TargetSwitches - sw0} threat={threat} target={(cc.Target == t1 ? "t1" : cc.Target == t2 ? "t2" : "-")} t1={t1.State} d={c.GlobalPosition.DistanceTo(t1.GlobalPosition):0.0} tgt={t1.Target?.Body?.Name}", "compai");
+            await Clear();
+
+            // ---- place: out of the player's swing cone, off the fire; out of a fight, beside and behind
+            c.Who = "kaelin";
+            var front = Foe("cultist", new Vector3(0f, 0f, -2.6f));
+            var fwd = P.FacingForward;
+            ElementWorld.ApplyStimulusAt(c.GlobalPosition + new Vector3(0f, 0.05f, 0f), Stimulus.Heat, 1.5f, 1.2f);
+            bool inCone = false;
+            for (int i = 0; i < 150; i++)
+            {
+                await Frame();
+                if (i < 30) continue;
+                var rel = c.GlobalPosition - P.GlobalPosition; rel.Y = 0f;
+                if (rel.Length() < Constants.CompanionSwingClear - 0.3f && rel.Normalized().Dot(fwd) > 0.6f) inCone = true;
+            }
+            bool offFire = (ElementSense.HazardsAt(c.GlobalPosition) & ElementSense.Harmful) == 0;
+            await Clear();
+            ElementWorld.Reset(); g.Paint(home, new Vector2(40f, 40f), Surface.Grass, true);
+            for (int i = 0; i < 120; i++) await Frame();
+            var slot = cc.FollowSlot();
+            bool follows = (c.GlobalPosition - slot).Length() < 1f && (c.GlobalPosition - P.GlobalPosition).Normalized().Dot(fwd) < 0f;
+            Check(!inCone && offFire && follows,
+                "compai the companion keeps out of the player's swing cone and off burning ground, and out of a fight walks a slot beside and behind the player",
+                $"inCone={inCone} offFire={offFire} at={c.GlobalPosition - home} haz={ElementSense.HazardsAt(c.GlobalPosition)} follows={follows} (toSlot={(c.GlobalPosition - slot).Length():0.0})", "compai");
+
+            // ---- set-ups: Rhen shocks a pack standing in water (never with the player in it); Saiya calls a set-up she can't spring
+            c.Who = "rhen";
+            var pool = home + new Vector3(6f, 0f, -6f);
+            g.Paint(pool, new Vector2(5f, 5f), Surface.Water, true);
+            var r1 = Foe("cultist", new Vector3(5.5f, 0f, -6f)); var r2 = Foe("cultist", new Vector3(6.8f, 0f, -6.3f));
+            // first with the player standing in the same water
+            await Place(pool + new Vector3(1.5f, 0f, 1.5f), 0f, 2);
+            P.DebugIFrames(600f);
+            for (int i = 0; i < 90; i++) await Frame();
+            bool spared = cc.SetupsSprung == 0;
+            await Place(home, 0f, 2);
+            P.DebugIFrames(600f);
+            for (int i = 0; i < 150 && cc.SetupsSprung == 0; i++) await Frame();
+            bool sprung = cc.SetupsSprung > 0 && cc.LastSetup == "shock_water" && (StatusHost.FindOn(r1)?.Has(StatusIds.Stunned) ?? false);
+            await Clear();
+            ElementWorld.Reset(); g.Paint(home, new Vector2(40f, 40f), Surface.Stone, true);   // bare stone: no dry-fuel call from the story's v2 callouts
+            c.Who = "saiya";
+            var root = new Node3D { Name = "CompAiProps" }; AddChild(root);
+            CombatBarks.ResetTimers();
+            var sf = Foe("cultist", new Vector3(-4f, 0f, -5f));
+            var crystal = ElemPart(root, "CompAiCrystal", StructMat.Crystal, new Vector3(0.6f, 0.8f, 0.6f), sf.GlobalPosition + new Vector3(1.5f, 0.4f, 0f) - ElemO);
+            await Frames(2);
+            for (int i = 0; i < 150 && cc.SetupCalls == 0; i++) await Frame();
+            bool called = cc.SetupCalls > 0 && cc.LastSetup == "setup_drop" && cc.SaidThisFight.Contains("setup_drop") && cc.SaidThisFight.Count(x => x.StartsWith("setup_")) == cc.SaidThisFight.Distinct().Count(x => x.StartsWith("setup_"));
+            root.QueueFree();
+            Check(spared && sprung && called,
+                "compai Rhen shocks a pack standing in water with his Volt (never while the player is in the same water); Saiya, with no power, calls a span or crystal over the foe (the player's own set-ups are the story thread's calls, one owner each)",
+                $"spared={spared} sprung={sprung} ({cc.LastSetup}) called={called} calls={cc.SetupCalls} exp={string.Join(",", ElementSense.Exploits(sf.GlobalPosition, 6f).Select(x => x.Kind))} tgt={cc.Target?.Name} crystal={crystal.IsInsideTree()}", "compai");
+            await Clear();
+
+            // ---- tandem: Kaelin rattles the player's lock target, and only calls it ready when the player can weave
+            c.Who = "kaelin";
+            var near = Foe("cultist", new Vector3(0f, 0f, -3f)); var locked = Foe("cultist", new Vector3(5f, 0f, -6f));
+            P.Lock.Targets.Clear(); P.Lock.Targets.Add(locked);
+            P.Energy.DebugRefill();
+            for (int i = 0; i < 60 * 16 && CompanionCombat.MarkOf(locked) == ""; i++) await Frame();
+            bool onLock = CompanionCombat.MarkOf(locked) == "rattled" && CompanionCombat.MarkOf(near) == "";
+            bool canWeave = CompanionCombat.PlayerCanWeave(P);
+            P.Lock.Targets.Clear();
+            Check(onLock && canWeave,
+                "compai Kaelin's Thrum rattles the player's lock target (not merely the nearest foe), setting up the player's weave art",
+                $"onLock={onLock} near={CompanionCombat.MarkOf(near)} canWeave={canWeave}", "compai");
+            await Clear();
+        }
+        finally
+        {
+            await Clear();
+            if (Companion.Instance != null && IsInstanceValid(Companion.Instance)) Companion.Instance.QueueFree();
+            if (!wasRecruited) StoryFlags.Clear(Companion.FlagRecruited);
+            ElementWorld.Reset();
+            ElementWorld.AutoStep = keepAuto; ElementWorld.ClimateOn = keepClimate;
+            P.DebugIFrames(0f);
+            P.Health.SetCurrent(P.Health.MaxHealth);
+        }
+    }
+}
