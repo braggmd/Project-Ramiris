@@ -62,6 +62,23 @@ public partial class CoreLoopTest
         bool fin = P.Cam.FinisherPunches > f0 && punch > 0f && CombatJuice.LastRumble is "finisher" or "break" or "weave";
         Check(stop && wq && arc && fin, "juice A hit holds and rumbles; a Volt weave throws an arc and stutters; the finisher punches the view in without turning the camera",
             $"stop={CombatJuice.LastStop:0.000} rumbles={CombatJuice.Rumbles - r0} weave={wq} arcs={CombatJuice.Arcs - a0} stutters={CombatJuice.Stutters - s0} punches={P.Cam.FinisherPunches - f0} fov={punch:0.0} last={CombatJuice.LastRumble}", "juice");
+        // ---- the elements thread's glue: weave colours are the world's own ramps; a Flame arc does half on a wet foe
+        bool same = CombatJuice.FireTint(1.2f) == Stimuli.FireTint(1.2f) && CombatJuice.VoltTint(1.4f) == Stimuli.VoltTint(1.4f);
+        float maxHit = 0f;
+        foe.Health.OnDamaged += (amt, src) => { if (src == P && P.Combat.CurrentWeave == Polarity.Thermal) maxHit = Mathf.Max(maxHit, amt); };
+        async Task<float> FlameArc(bool wet)
+        {
+            await WaitPhase(CombatPhase.Idle, 200); await Frames(40);
+            foe.Host.ClearAll(); if (wet) foe.Host.SetTimed(StatusIds.Wet, 1, 30f);
+            foe.Health.SetCurrent(foe.Health.MaxHealth); maxHit = 0f;
+            P.Combat.TryAttack(); await Frames(3);
+            P.Combat.QueueWeave(Polarity.Thermal);
+            await WaitPhase(CombatPhase.Idle, 200);
+            return maxHit;
+        }
+        float dryArc = await FlameArc(false), wetArc = await FlameArc(true);
+        Check(same && dryArc > 0f && wetArc < dryArc * 0.75f, "juice Weave colours use the world's fire and Volt ramps; a Flame arc does half on a wet foe",
+            $"same={same} dry={dryArc:0.0} wet={wetArc:0.0}", "juice");
         foe.QueueFree();
         await Frames(3);
         P.Health.GodMode = false;

@@ -58,25 +58,13 @@ public static class CombatJuice
     public static Color FireTint(float temp)
     {
         if (Tint?.Invoke(Polarity.Thermal, temp) is Color c) return c;
-        Color[] stops = { new(0.55f, 0.08f, 0.04f), new(1f, 0.42f, 0.08f), new(1f, 0.82f, 0.25f), new(1f, 0.97f, 0.88f), new(0.75f, 0.85f, 1f) };
-        float[] at = { 0.35f, 0.75f, 1.05f, 1.35f, 1.7f };
-        return Ramp(stops, at, temp);
+        return Remiris.World.Stimuli.FireTint(temp);   // the elements thread's ramp: the same colours as fire in the world
     }
 
     public static Color VoltTint(float level)
     {
         if (Tint?.Invoke(Polarity.Electrostatic, level) is Color c) return c;
-        Color[] stops = { new(0.6f, 0.78f, 1f), new(0.75f, 1f, 1f), new(0.72f, 0.5f, 1f), new(1f, 0.85f, 0.95f) };
-        float[] at = { 0.6f, 1.2f, 1.6f, 2.2f };
-        return Ramp(stops, at, level);
-    }
-
-    static Color Ramp(Color[] stops, float[] at, float v)
-    {
-        if (v <= at[0]) return stops[0];
-        for (int i = 1; i < at.Length; i++)
-            if (v <= at[i]) return stops[i - 1].Lerp(stops[i], (v - at[i - 1]) / (at[i] - at[i - 1]));
-        return stops[^1];
+        return Remiris.World.Stimuli.VoltTint(level);   // the elements thread's ramp: the same colours as Volt in the world
     }
 
     public static int WeaveLooks { get; private set; }

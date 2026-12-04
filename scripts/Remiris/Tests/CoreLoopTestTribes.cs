@@ -147,6 +147,33 @@ public partial class CoreLoopTest
         cu.QueueFree();
         Check(rakeOpen && covered && reel, "tribes Skirlers rake and dive from above, but not at a fighter under a roof; a parried Cultist reels wide open",
             $"rakeOpen={rakeOpen} covered={covered} reel={reel}", "tribes");
+        // ---- bounty kinds (quests thread 0013) all have a fighting body; a plain boss body stands tougher
+        string[] bountyKinds = { "thrall_hulk", "thrall_hulk_claw", "thrall_hulk_shield", "binder", "skirler", "thrall_pack", "thrall_warden", "cultist",
+            "cult_adept", "beast_rimeback", "beast_stiltwing", "beast_hollowhorn", "beast_brinejaw", "wl_grey_wolf", "wl_rat" };
+        var missing = bountyKinds.Where(k => !EnemyDefs.Table.ContainsKey(Remiris.Story.EncounterStage.BodyFor(k).def)).ToList();
+        bool ratKit = FoeMoves.Table.ContainsKey("wl_rat");
+        Check(missing.Count == 0 && ratKit, "tribes Every bounty kind has a fighting body (canal rats included, with a bite and a leap)",
+            $"missing={string.Join(",", missing)} ratKit={ratKit}", "tribes");
+        // ---- the Workshop tell art (art thread's UI pass): an ordinary windup shows the amber ring plate and mark, a perilous one the crimson
+        var tf = EnemyAI.Spawn(_main, "cultist", P.GlobalPosition + fwd * 2.2f, Mathf.Pi);
+        await Frames(3);
+        tf.DebugClearMoveCooldowns(); tf.ForceMoveId = "slash"; tf.Enter(AiState.Windup);
+        await Frames(4);
+        var artRing = tf.GetNodeOrNull<MeshInstance3D>("FeelTellArt");
+        var mark = tf.GetNodeOrNull<Sprite3D>("FeelMark");
+        var disc = tf.GetNodeOrNull<MeshInstance3D>("FeelTell");
+        bool ordArt = artRing != null && artRing.Visible && mark != null && mark.Visible && disc != null && !disc.Visible
+            && (artRing.MaterialOverride as StandardMaterial3D)?.AlbedoTexture?.ResourcePath.EndsWith("tell_ring_ordinary_256.png") == true;
+        for (int i = 0; i < 90 && tf.State != AiState.Recover; i++) await Frame();
+        for (int i = 0; i < 120 && tf.State != AiState.Circle && tf.State != AiState.Chase; i++) await Frame();
+        tf.DebugClearMoveCooldowns(); tf.ForceMoveId = "thrust"; tf.Enter(AiState.Windup);
+        await Frames(4);
+        bool perArt = artRing != null && artRing.Visible && (artRing.MaterialOverride as StandardMaterial3D)?.AlbedoTexture?.ResourcePath.EndsWith("tell_ring_perilous_256.png") == true
+            && mark?.Texture?.ResourcePath.EndsWith("tell_mark_perilous_64.png") == true;
+        tf.QueueFree();
+        bool artIn = ResourceLoader.Exists(EnemyAI.TellArtDir + "tell_ring_ordinary_256.png");
+        Check(!artIn || ordArt && perArt, "tribes With the Workshop tell art in the build, windups show its amber ring and mark, perilous ones the crimson double ring and diamond",
+            $"artIn={artIn} ordinary={ordArt} perilous={perArt}", "tribes");
         await Frames(3);
         P.Health.GodMode = false;
     }

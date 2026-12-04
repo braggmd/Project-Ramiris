@@ -14,6 +14,15 @@ public partial class EnemyAI
     StandardMaterial3D _feelRingMat, _feelRimMat;
     Label3D _feelBang;
     MeshInstance3D _feelEdge;
+    // Workshop tell art (art thread's UI pass): a textured ring plane and a billboard mark. Used when the textures are in
+    // the build; until then the drawn discs and the "!" label stand in.
+    MeshInstance3D _feelArt;
+    StandardMaterial3D _feelArtMat;
+    Sprite3D _feelMark;
+    public bool TellArtOn => _feelArt != null;
+    public const string TellArtDir = "res://textures/ui/workshop/";
+    static Texture2D TellTex(string file) { var path = TellArtDir + file; return ResourceLoader.Exists(path) ? GD.Load<Texture2D>(path) : null; }
+    static Texture2D _ringOrd, _ringPer, _markOrd, _markPer; static bool _tellArtLooked;
     public float TellEdgeScaleNow => _feelEdge?.Scale.X ?? 0f;
     OmniLight3D _hurtFlash;
     float _hurtT;
@@ -44,6 +53,7 @@ public partial class EnemyAI
             _feelRim.Visible = tell;
             _feelEdge.Visible = tell;
             _feelBang.Visible = tell;
+            if (_feelArt != null && !tell) { _feelArt.Visible = false; _feelMark.Visible = false; }
             if (tell)
             {
                 float wind = bossTell ? BossTellTotal : WindupTimeNow;
@@ -68,6 +78,19 @@ public partial class EnemyAI
                 _feelBang.Text = peril ? "\u25C6" : "!";
                 _feelBang.Modulate = peril ? Colors.White : glint ? new Color(1f, 0.91f, 0.69f) : col;
                 _feelBang.Scale = Vector3.One * Remiris.Core.CombatAssists.TellScale;
+                bool art = _feelArt != null && Remiris.Core.CombatAssists.EffectiveSet == 0;   // the art is drawn in the default amber and crimson; other colour sets keep the drawn discs
+                if (_feelArt != null) { _feelArt.Visible = _feelMark.Visible = art; }
+                if (art)
+                {   // the art carries its own white rim and dark edge, so the drawn discs stay hidden
+                    _feelRing.Visible = _feelRim.Visible = _feelEdge.Visible = _feelBang.Visible = false;
+                    _feelArt.Visible = _feelMark.Visible = true;
+                    _feelArtMat.AlbedoTexture = peril ? _ringPer : _ringOrd;
+                    _feelArtMat.AlbedoColor = new Color(1f, 1f, 1f, peril ? 0.6f + 0.4f * k : 0.5f + 0.5f * k);
+                    _feelArt.Scale = new Vector3(sz, 1f, sz);
+                    _feelMark.Texture = peril ? _markPer : _markOrd;
+                    _feelMark.Modulate = glint ? new Color(1.25f, 1.2f, 1.05f) : Colors.White;   // the cream glint brightens the mark for the last frames
+                    _feelMark.Scale = Vector3.One * Remiris.Core.CombatAssists.TellScale;
+                }
                 TellColourNow = peril ? col : _feelRingMat.AlbedoColor;
                 PerilTellShown |= peril;
                 if (!_tellPlayed) { _tellPlayed = true; TellsShown++; Remiris.Audio.AudioHooks.Play("enemy_tell", GlobalPosition); }
@@ -130,6 +153,22 @@ public partial class EnemyAI
             Position = new Vector3(0, Def.Height + 0.55f, 0),
         };
         AddChild(_feelBang);
+        if (!_tellArtLooked)
+        {
+            _tellArtLooked = true;
+            _ringOrd = TellTex("tell_ring_ordinary_256.png"); _ringPer = TellTex("tell_ring_perilous_256.png");
+            _markOrd = TellTex("tell_mark_ordinary_64.png"); _markPer = TellTex("tell_mark_perilous_64.png");
+        }
+        if (_ringOrd != null && _ringPer != null && _markOrd != null && _markPer != null)
+        {
+            _feelArtMat = new StandardMaterial3D { Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, CullMode = BaseMaterial3D.CullModeEnum.Disabled, AlbedoTexture = _ringOrd };
+            _feelArt = new MeshInstance3D { Name = "FeelTellArt", Visible = false, MaterialOverride = _feelArtMat, Position = new Vector3(0, 0.07f, 0),
+                Mesh = new PlaneMesh { Size = new Vector2(r * 2f, r * 2f) * Constants.TellArtFit }, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+            AddChild(_feelArt);
+            _feelMark = new Sprite3D { Name = "FeelMark", Visible = false, Texture = _markOrd, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, NoDepthTest = true,
+                PixelSize = 0.0075f, Position = new Vector3(0, Def.Height + 0.55f, 0) };
+            AddChild(_feelMark);
+        }
         _hurtFlash = new OmniLight3D { Name = "HurtFlash", LightColor = Colors.White, LightEnergy = 0f, OmniRange = 2.2f, Position = new Vector3(0, Def.Height * 0.6f, 0) };
         AddChild(_hurtFlash);
         Health.OnDamaged += (amt, src) =>

@@ -173,15 +173,30 @@ public partial class EncounterStage : Node
                 n++;
                 var e = EnemyAI.Spawn(GetParent(), def, at, 0f, null, tag);
                 Spawned.Add(e); made.Add(e);
-                if (f.Boss) Bosses.Add(e);
+                if (f.Boss) { Bosses.Add(e); BossScale(e); }
                 if (f.ChainedTo.Length > 0) Chain(e, f.ChainedTo);
-                if (f.Ward > 0 && !f.Boss) GiveWard(e, f.Ward, n);
+                if (WardOf?.Invoke(f) is Polarity wp) EnemyWard.Attach(e, wp, 2);   // a ward named in the encounter file (quests thread: Provings, bounties)
+                else if (f.Ward > 0 && !f.Boss) GiveWard(e, f.Ward, n);
                 Engage(e);
             }
         // a wave's Warden ranks lead its plain thralls (the pack link; thralls never flee)
         var lead = made.FirstOrDefault(e => e.Kind == EnemyAI.ThrallKind.Warden);
         if (lead != null) foreach (var e in made.Where(e => e != lead && e.Kind == EnemyAI.ThrallKind.PackHunter)) Morale.Link(e, lead);
         return made;
+    }
+
+    /// <summary>The power an encounter file names as this foe's ward ("ward": "&lt;power&gt;"), wired by the quests glue to
+    /// Encounters.Foe.WardPower. Null: none named.</summary>
+    public static Func<Encounters.Foe, Polarity?> WardOf;
+
+    /// <summary>A plain body standing as a fight's boss (a bounty's nest mother or queen) is tougher and bigger. The story
+    /// bosses have their own runners and are left alone.</summary>
+    static void BossScale(EnemyAI e)
+    {
+        if (e.GetNodeOrNull("BossRunner") != null) return;
+        e.Health.Rescale(e.Health.MaxHealth * Constants.EncounterBossHealth);
+        if (e.GetNodeOrNull<Node3D>("Look") is { } look) look.Scale *= Constants.EncounterBossSize;
+        e.AddToGroup("encounter_boss");
     }
 
     /// <summary>NG+ (quests thread, Encounters.Remix): Ward 1 = one fixed shell; more = an adapting ward that re-forms

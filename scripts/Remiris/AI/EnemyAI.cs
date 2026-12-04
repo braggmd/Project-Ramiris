@@ -487,6 +487,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         SetupWounds();
         EnemyRole.AttachFor(this);
         BeastTribe.AttachFor(this);
+        if (Hand != HulkHand.Bare) SetMeta("hulk_hand", Hand == HulkHand.Claw ? "claw" : "shield");   // quests thread RunStats: the Hulk's left hand
         Target ??= ChooseTarget();
         if (Loop.Count == 0) Loop.Add(GlobalPosition);
         _wp = 0;

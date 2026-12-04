@@ -348,6 +348,11 @@ public static class EnemyDefs
             18f, 80f, 3.0f, 3.0f, 0.8f, 1.6f, 1.4f, 0.3f, 0.3f, 2.0f, 3f,
             1.2f, 2.0f, 7.5f, 30f,
             0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f),
+        // 12/04 bounties (quests thread): canal rats the size of cats, in a swarm round a nest mother (boss scale in EncounterStage)
+        ["wl_rat"] = new("wl_rat", "Canal rat", false, 22f, 10f, 0.25f, 0.45f, "#4A3E36", Remiris.Shared.MaterialKind.Timber, true,
+            16f, 80f, 3.0f, 3.0f, 0.8f, 1.6f, 1.4f, 0.3f, 0.3f, 2.0f, 4f,
+            1.6f, 3.0f, 7.0f, 34f,
+            4f, 2.2f, 4.0f, 1.0f, 4f, 1.5f, 0.3f, 0.1f, 0.5f, 0.8f, 1.8f),
         ["wl_deer"] = new("wl_deer", "Deer", false, 70f, 90f, 0.4f, 1.4f, "#8A5A3A", Remiris.Shared.MaterialKind.Timber, true,
             24f, 80f, 3.0f, 2.6f, 0.7f, 1.5f, 1.3f, 0.3f, 0.3f, 2.0f, 3f,
             1.4f, 2.4f, 8.2f, 26f,

@@ -1170,6 +1170,8 @@ public static class Constants
     public const float BrinejawWetSpeed = 1.2f, BrinejawDrySpeed = 0.55f, BrinejawDryRecover = 1.8f;   // PROTOTYPE
     public const float BrinejawShockStun = 1.6f;          // PROTOTYPE s Volt drops it
     public const float CultistParryReel = 1.6f;           // PROTOTYPE x stagger on a parried Cultist
+    public const float TellArtFit = 1.12f;   // PROTOTYPE the ring texture's ring sits a little inside its square: the plane is this much wider than the reach
+    public const float EncounterBossHealth = 2.5f, EncounterBossSize = 1.35f;   // PROTOTYPE a plain body standing as a fight's boss (bounty nest mothers)
     public const float SkirlerRoofCheck = 8f;             // PROTOTYPE m a roof this close overhead stops the rake and dive
     public const float CompanionSetupScan = 0.5f;        // PROTOTYPE s: how often a companion looks for an element setup to call
     public const float PostureBreakTime = 2.2f;        // PROTOTYPE [GUESS]: s a broken foe reels (open, takes more weapon damage)

@@ -64,6 +64,11 @@ public static class FoeMoves
             new("antler_rake", "Antler rake", 0f,    0f,    0f,    0.0f, 1.0f, 1.4f, Peril.None,  0.3f, 0, 0f,   3f, 0f),
             new("fore_strike", "Fore strike", 0.55f, 0.15f, 0.80f, 0.2f, 1.2f, 1.0f, Peril.None,  0.2f, 1, 0f,   1.5f, 4f),
         },
+        ["wl_rat"] = new FoeMove[]
+        {   // a swarm: each bite is small, they come from every side; the nest mother's leap is the one to dodge
+            new("bite",  "Bite",  0f,    0f,    0f,    0.0f, 1.0f, 0.3f, Peril.None, 0.3f, 1, 0f,   3f, 0f),
+            new("leap",  "Leap",  0.40f, 0.20f, 0.60f, 1.2f, 1.4f, 0.6f, Peril.None, 2.0f, 0, 1.4f, 1.5f, 3f),
+        },
         ["wl_wolf"] = new FoeMove[]
         {
             new("snap",     "Snap",      0f,    0f,    0f,    0.0f, 1.0f, 0.8f, Peril.None,  0.3f, 1, 0f,   3f, 0f),
