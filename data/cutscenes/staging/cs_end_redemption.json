@@ -1,0 +1,425 @@
+// [DRAFT - art thread 12/04] staging for cs_end_redemption (stage_cutscenes.py in the vault). Words stay in ../cs_end_redemption.json.
+{
+ "id": "cs_end_redemption",
+ "light": "moon_window",
+ "set": [
+  {
+   "piece": "AR_cas_floor",
+   "at": [
+    -16,
+    0,
+    -16
+   ]
+  },
+  {
+   "piece": "AR_cas_floor",
+   "at": [
+    -16,
+    0,
+    -8
+   ]
+  },
+  {
+   "piece": "AR_cas_floor",
+   "at": [
+    -16,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "AR_cas_floor",
+   "at": [
+    -16,
+    0,
+    8
+   ]
+  },
+  {
+   "piece": "AR_cas_floor",
+   "at": [
+    -16,
+    0,
+    16
+   ]
+  },
+  {
+   "piece": "AR_cas_floor",
+   "at": [
+    -16,
+    0,
+    24
+   ]
+  },
+  {
+   "piece": "AR_cas_floor",
+   "at": [
+    -8,
+    0,
+    -16
+   ]
+  },
+  {
+   "piece": "AR_cas_floor",
+   "at": [
+    -8,
+    0,
+    -8
+   ]
+  },
+  {
+   "piece": "AR_cas_floor",
+   "at": [
+    -8,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "AR_cas_floor",
+   "at": [
+    -8,
+    0,
+    8
+   ]
+  },
+  {
+   "piece": "AR_cas_floor",
+   "at": [
+    -8,
+    0,
+    16
+   ]
+  },
+  {
+   "piece": "AR_cas_floor",
+   "at": [
+    -8,
+    0,
+    24
+   ]
+  },
+  {
+   "piece": "AR_cas_floor",
+   "at": [
+    0,
+    0,
+    -16
+   ]
+  },
+  {
+   "piece": "AR_cas_floor",
+   "at": [
+    0,
+    0,
+    -8
+   ]
+  },
+  {
+   "piece": "AR_cas_floor",
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "AR_cas_floor",
+   "at": [
+    0,
+    0,
+    8
+   ]
+  },
+  {
+   "piece": "AR_cas_floor",
+   "at": [
+    0,
+    0,
+    16
+   ]
+  },
+  {
+   "piece": "AR_cas_floor",
+   "at": [
+    0,
+    0,
+    24
+   ]
+  },
+  {
+   "piece": "AR_cas_floor",
+   "at": [
+    8,
+    0,
+    -16
+   ]
+  },
+  {
+   "piece": "AR_cas_floor",
+   "at": [
+    8,
+    0,
+    -8
+   ]
+  },
+  {
+   "piece": "AR_cas_floor",
+   "at": [
+    8,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "AR_cas_floor",
+   "at": [
+    8,
+    0,
+    8
+   ]
+  },
+  {
+   "piece": "AR_cas_floor",
+   "at": [
+    8,
+    0,
+    16
+   ]
+  },
+  {
+   "piece": "AR_cas_floor",
+   "at": [
+    8,
+    0,
+    24
+   ]
+  },
+  {
+   "piece": "AR_cas_floor",
+   "at": [
+    16,
+    0,
+    -16
+   ]
+  },
+  {
+   "piece": "AR_cas_floor",
+   "at": [
+    16,
+    0,
+    -8
+   ]
+  },
+  {
+   "piece": "AR_cas_floor",
+   "at": [
+    16,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "AR_cas_floor",
+   "at": [
+    16,
+    0,
+    8
+   ]
+  },
+  {
+   "piece": "AR_cas_floor",
+   "at": [
+    16,
+    0,
+    16
+   ]
+  },
+  {
+   "piece": "AR_cas_floor",
+   "at": [
+    16,
+    0,
+    24
+   ]
+  },
+  {
+   "piece": "CE_window_bay",
+   "at": [
+    -24,
+    0,
+    30
+   ],
+   "clear": [
+    "toon_c3a3448"
+   ]
+  },
+  {
+   "piece": "CE_window_bay",
+   "at": [
+    -12,
+    0,
+    30
+   ],
+   "clear": [
+    "toon_c3a3448"
+   ]
+  },
+  {
+   "piece": "CE_window_bay",
+   "at": [
+    0,
+    0,
+    30
+   ],
+   "clear": [
+    "toon_c3a3448"
+   ]
+  },
+  {
+   "piece": "CE_window_bay",
+   "at": [
+    12,
+    0,
+    30
+   ],
+   "clear": [
+    "toon_c3a3448"
+   ]
+  },
+  {
+   "piece": "CE_window_bay",
+   "at": [
+    24,
+    0,
+    30
+   ],
+   "clear": [
+    "toon_c3a3448"
+   ]
+  },
+  {
+   "piece": "CE_rib",
+   "at": [
+    -22,
+    0,
+    -10
+   ]
+  },
+  {
+   "piece": "CE_rib",
+   "at": [
+    -22,
+    0,
+    4
+   ]
+  },
+  {
+   "piece": "CE_rib",
+   "at": [
+    -22,
+    0,
+    18
+   ]
+  },
+  {
+   "piece": "CE_rib",
+   "at": [
+    22,
+    0,
+    -10
+   ],
+   "yaw": 180
+  },
+  {
+   "piece": "CE_rib",
+   "at": [
+    22,
+    0,
+    4
+   ],
+   "yaw": 180
+  },
+  {
+   "piece": "CE_rib",
+   "at": [
+    22,
+    0,
+    18
+   ],
+   "yaw": 180
+  },
+  {
+   "piece": "CE_planet_view",
+   "at": [
+    -4,
+    -18,
+    84
+   ],
+   "yaw": 180,
+   "scale": 1.9
+  },
+  {
+   "piece": "CE_tether_anchor",
+   "at": [
+    -9,
+    0,
+    27
+   ],
+   "state": "lit"
+  },
+  {
+   "piece": "CE_seal_stone",
+   "at": [
+    0,
+    0,
+    1.4
+   ],
+   "yaw": 180,
+   "state": "held",
+   "name": "stone"
+  }
+ ],
+ "lamps": [
+  {
+   "at": [
+    0,
+    5,
+    4
+   ],
+   "color": "#b8b0e0",
+   "energy": 2.2,
+   "range": 16
+  }
+ ],
+ "cast": {
+  "player": {
+   "clip": "HR_ST_stand_still"
+  }
+ },
+ "beats": [
+  {
+   "shot": 2,
+   "at": 0.1,
+   "actor": "player",
+   "clip": "HR_ST_bow_head"
+  },
+  {
+   "shot": 4,
+   "at": 0,
+   "actor": "player",
+   "clip": "HR_ST_look_back"
+  },
+  {
+   "shot": 3,
+   "at": 0.5,
+   "piece": "stone",
+   "state": "quiet"
+  },
+  {
+   "shot": 4,
+   "at": 0,
+   "light": "ash_grey"
+  }
+ ]
+}

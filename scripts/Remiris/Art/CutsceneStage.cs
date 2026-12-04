@@ -32,7 +32,7 @@ public partial class CutsceneStage : Node3D
     public static readonly Dictionary<string, Light> Presets = new()
     {
         // Stone Day: a clear mountain morning at the First King's temple, the sun low in the east over the city
-        ["temple_morning"] = new(new("#4a74b8"), new("#e2c9a4"), new("#5a5246"), new("#7a8298"), 0.32f, new("#ffd9a0"), 1.05f, -16f, 60f, new("#b8bfcc"), 0.004f, 0.25f),
+        ["temple_morning"] = new(new("#3a64a8"), new("#d8b48a"), new("#4a4238"), new("#5a6078"), 0.22f, new("#ffc98a"), 0.95f, -14f, 70f, new("#7a8094"), 0.0015f, 0.15f),
         // the Council Hall, the morning after the gate: grey light from high windows
         ["hall_morning"] = new(new("#6e7a8c"), new("#b9b4a8"), new("#3a3630"), new("#7d7a74"), 0.6f, new("#e8e2d4"), 0.9f, -48f, 30f, new("#9a968c"), 0.01f),
         // the relief hall: dim, dust in the shafts from the high arched window
@@ -46,7 +46,7 @@ public partial class CutsceneStage : Node3D
         // the Chandler's substation with the mains dead
         ["substation_dark"] = new(new("#0c0e14"), new("#1e2230"), new("#0a0a0c"), new("#2a3040"), 0.28f, new("#8aa8ff"), 0.7f, -55f, 120f, new("#1a1e28"), 0.02f),
         // the false moon's door landing: pale gold stone, a cold white key from above, black sky
-        ["moon_landing"] = new(new("#05060a"), new("#1a1820"), new("#0a0a0c"), new("#6a6458"), 0.45f, new("#f4f0ff"), 1.5f, -62f, 160f, new("#14121a"), 0.006f, 0.55f),
+        ["moon_landing"] = new(new("#05060a"), new("#1a1820"), new("#0a0a0c"), new("#6a6458"), 0.4f, new("#f4f0ff"), 1.1f, -62f, 160f, new("#14121a"), 0.006f, 0.55f),
         // the great window: the hall dark, a violet-grey spill off the dead world below
         ["moon_window"] = new(new("#06060c"), new("#2a2236"), new("#05050a"), new("#3a3450"), 0.4f, new("#b8b0e0"), 1.1f, -18f, 180f, new("#140f1c"), 0.004f, 0.6f),
         // endings
@@ -277,13 +277,16 @@ public partial class CutsceneStage : Node3D
         foreach (var (actor, list) in _bodies)
         {
             string want = Data.Cast.TryGetValue(actor, out var c) ? c.clip : "";
-            foreach (var b in Data.Beats) if (b.Actor == actor && b.Clip.Length > 0 && (b.Shot < shot || b.Shot == shot && b.At <= frac)) want = b.Clip;
+            int fromShot = 1; float fromAt = 0f;
+            foreach (var b in Data.Beats) if (b.Actor == actor && b.Clip.Length > 0 && (b.Shot < shot || b.Shot == shot && b.At <= frac)) { want = b.Clip; fromShot = b.Shot; fromAt = b.At; }
             if (!Playing.TryGetValue(actor, out var now) || now != want)
             {
-                Playing[actor] = want; _clipT[actor] = 0f;
+                // start the clip as far in as the scene is past its beat, so a held still shows the pose, not the clip's first frame
+                float since = Since(fromShot, fromAt, shot, frac);
+                Playing[actor] = want; _clipT[actor] = since;
                 foreach (var (body, ap, rig) in list)
                 {
-                    if (ap != null && want.Length > 0 && ap.HasAnimation(want)) ap.Play(want, 0.25);
+                    if (ap != null && want.Length > 0 && ap.HasAnimation(want)) { ap.Play(want, since > 0.05f ? 0 : 0.25); if (since > 0.05f) ap.Seek(Mathf.Min(since, (float)ap.GetAnimation(want).Length), true); }
                     if (rig != null)
                     {
                         string clip = want; var self = this; string a = actor;
@@ -293,5 +296,15 @@ public partial class CutsceneStage : Node3D
             }
             _clipT[actor] = _clipT.TryGetValue(actor, out var tt) ? tt + dt : dt;
         }
+    }
+
+    /// <summary>Seconds of the cutscene between a beat (shot, fraction) and now.</summary>
+    float Since(int fromShot, float fromAt, int shot, float frac)
+    {
+        var shots = _cs.Data.Shots;
+        float Sec(int n) => n >= 1 && n <= shots.Count ? shots[n - 1].Seconds : 0f;
+        float t = frac * Sec(shot) - fromAt * Sec(fromShot);
+        for (int n = fromShot; n < shot; n++) t += Sec(n);
+        return Mathf.Max(0f, t);
     }
 }

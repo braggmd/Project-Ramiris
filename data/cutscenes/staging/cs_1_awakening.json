@@ -1,0 +1,292 @@
+// [DRAFT - art thread 12/04] staging for cs_1_awakening (stage_cutscenes.py in the vault). Words stay in ../cs_1_awakening.json.
+{
+ "id": "cs_1_awakening",
+ "light": "temple_morning",
+ "set": [
+  {
+   "piece": "DN_floor_temple",
+   "at": [
+    -2.2,
+    0,
+    -4.699999999999999
+   ],
+   "scale": 1.25
+  },
+  {
+   "piece": "DN_floor_temple",
+   "at": [
+    -2.2,
+    0,
+    -24.7
+   ],
+   "scale": 1.25
+  },
+  {
+   "piece": "DN_floor_temple",
+   "at": [
+    -2.2,
+    0,
+    15.3
+   ],
+   "scale": 1.25
+  },
+  {
+   "piece": "DN_light_edge",
+   "at": [
+    -2.2,
+    0,
+    18.3
+   ],
+   "scale": 2.4
+  },
+  {
+   "piece": "DN_door_wait",
+   "at": [
+    -2.2,
+    0,
+    16.7
+   ],
+   "scale": 1.9
+  },
+  {
+   "piece": "DN_pillar",
+   "at": [
+    -13.2,
+    0,
+    14.8
+   ],
+   "scale": 1.7
+  },
+  {
+   "piece": "DN_pillar",
+   "at": [
+    -9.2,
+    0,
+    14.8
+   ],
+   "scale": 1.7
+  },
+  {
+   "piece": "DN_pillar",
+   "at": [
+    4.8,
+    0,
+    14.8
+   ],
+   "scale": 1.7
+  },
+  {
+   "piece": "DN_pillar",
+   "at": [
+    8.8,
+    0,
+    14.8
+   ],
+   "scale": 1.7
+  },
+  {
+   "piece": "DN_hand_echo",
+   "at": [
+    -8.7,
+    0,
+    8.3
+   ],
+   "scale": 1.6
+  },
+  {
+   "piece": "DN_hand_echo",
+   "at": [
+    4.3,
+    0,
+    8.3
+   ],
+   "scale": 1.6
+  },
+  {
+   "piece": "DN_station_light",
+   "at": [
+    -7.4,
+    0,
+    -9.7
+   ]
+  },
+  {
+   "piece": "DN_station_light",
+   "at": [
+    -7.4,
+    0,
+    -3.6999999999999993
+   ]
+  },
+  {
+   "piece": "DN_station_light",
+   "at": [
+    -7.4,
+    0,
+    2.3000000000000007
+   ]
+  },
+  {
+   "piece": "RG_crowns_quarry_face",
+   "at": [
+    -24.2,
+    0,
+    33.3
+   ],
+   "yaw": 15,
+   "scale": 4.5
+  },
+  {
+   "piece": "RG_crowns_quarry_face",
+   "at": [
+    17.8,
+    0,
+    37.3
+   ],
+   "yaw": -10,
+   "scale": 5
+  },
+  {
+   "piece": "RG_crowns_quarry_face",
+   "at": [
+    -2.2,
+    0,
+    49.3
+   ],
+   "scale": 7
+  },
+  {
+   "piece": "RG_crowns_beech",
+   "at": [
+    10.8,
+    0,
+    -10.7
+   ],
+   "scale": 1.2
+  },
+  {
+   "piece": "RG_crowns_beech",
+   "at": [
+    12.8,
+    0,
+    3.3000000000000007
+   ],
+   "scale": 1.5
+  },
+  {
+   "piece": "RG_groves_road_stone",
+   "at": [
+    0,
+    0,
+    0.9
+   ],
+   "yaw": 180,
+   "scale": 1.25
+  },
+  {
+   "piece": "RG_crowns_quarry_face",
+   "at": [
+    -74,
+    0,
+    38
+   ],
+   "yaw": 80,
+   "scale": 6
+  },
+  {
+   "piece": "CT_tower_round",
+   "at": [
+    -72,
+    16,
+    40
+   ],
+   "scale": 0.8
+  },
+  {
+   "piece": "CE_held_flame",
+   "at": [
+    0,
+    1.1,
+    5.6
+   ],
+   "scale": 0.35,
+   "state": "held"
+  }
+ ],
+ "lamps": [
+  {
+   "at": [
+    0,
+    1.4,
+    5.6
+   ],
+   "color": "#ff9a4a",
+   "energy": 2.6,
+   "range": 5
+  }
+ ],
+ "cast": {
+  "teen": {
+   "clip": "HR_ST_reach_glass"
+  },
+  "keeper": {
+   "clip": "HR_ST_stand_still"
+  },
+  "king_hand": {
+   "clip": "HR_ST_stand_still",
+   "pos": [
+    0,
+    -60,
+    6
+   ]
+  }
+ },
+ "beats": [
+  {
+   "shot": 3,
+   "at": 0,
+   "actor": "teen",
+   "clip": "HR_ST_look_up"
+  },
+  {
+   "shot": 5,
+   "at": 0,
+   "actor": "teen",
+   "clip": "HR_ST_look_back"
+  },
+  {
+   "shot": 5,
+   "at": 0,
+   "actor": "keeper",
+   "clip": "HR_ST_bow_head"
+  }
+ ],
+ "shots": {
+  "3": {
+   "from": [
+    0,
+    1.4,
+    2
+   ],
+   "look": [
+    0,
+    1.5,
+    5.6
+   ],
+   "fov": 40
+  },
+  "4": {
+   "from": [
+    -9,
+    3.5,
+    -14
+   ],
+   "look": [
+    -72,
+    22,
+    40
+   ],
+   "fov": 32
+  }
+ }
+}

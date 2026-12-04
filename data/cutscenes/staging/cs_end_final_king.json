@@ -1,0 +1,490 @@
+// [DRAFT - art thread 12/04] staging for cs_end_final_king (stage_cutscenes.py in the vault). Words stay in ../cs_end_final_king.json.
+{
+ "id": "cs_end_final_king",
+ "light": "moon_window",
+ "set": [
+  {
+   "piece": "AR_cas_floor",
+   "at": [
+    -16,
+    0,
+    -16
+   ]
+  },
+  {
+   "piece": "AR_cas_floor",
+   "at": [
+    -16,
+    0,
+    -8
+   ]
+  },
+  {
+   "piece": "AR_cas_floor",
+   "at": [
+    -16,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "AR_cas_floor",
+   "at": [
+    -16,
+    0,
+    8
+   ]
+  },
+  {
+   "piece": "AR_cas_floor",
+   "at": [
+    -16,
+    0,
+    16
+   ]
+  },
+  {
+   "piece": "AR_cas_floor",
+   "at": [
+    -16,
+    0,
+    24
+   ]
+  },
+  {
+   "piece": "AR_cas_floor",
+   "at": [
+    -8,
+    0,
+    -16
+   ]
+  },
+  {
+   "piece": "AR_cas_floor",
+   "at": [
+    -8,
+    0,
+    -8
+   ]
+  },
+  {
+   "piece": "AR_cas_floor",
+   "at": [
+    -8,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "AR_cas_floor",
+   "at": [
+    -8,
+    0,
+    8
+   ]
+  },
+  {
+   "piece": "AR_cas_floor",
+   "at": [
+    -8,
+    0,
+    16
+   ]
+  },
+  {
+   "piece": "AR_cas_floor",
+   "at": [
+    -8,
+    0,
+    24
+   ]
+  },
+  {
+   "piece": "AR_cas_floor",
+   "at": [
+    0,
+    0,
+    -16
+   ]
+  },
+  {
+   "piece": "AR_cas_floor",
+   "at": [
+    0,
+    0,
+    -8
+   ]
+  },
+  {
+   "piece": "AR_cas_floor",
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "AR_cas_floor",
+   "at": [
+    0,
+    0,
+    8
+   ]
+  },
+  {
+   "piece": "AR_cas_floor",
+   "at": [
+    0,
+    0,
+    16
+   ]
+  },
+  {
+   "piece": "AR_cas_floor",
+   "at": [
+    0,
+    0,
+    24
+   ]
+  },
+  {
+   "piece": "AR_cas_floor",
+   "at": [
+    8,
+    0,
+    -16
+   ]
+  },
+  {
+   "piece": "AR_cas_floor",
+   "at": [
+    8,
+    0,
+    -8
+   ]
+  },
+  {
+   "piece": "AR_cas_floor",
+   "at": [
+    8,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "AR_cas_floor",
+   "at": [
+    8,
+    0,
+    8
+   ]
+  },
+  {
+   "piece": "AR_cas_floor",
+   "at": [
+    8,
+    0,
+    16
+   ]
+  },
+  {
+   "piece": "AR_cas_floor",
+   "at": [
+    8,
+    0,
+    24
+   ]
+  },
+  {
+   "piece": "AR_cas_floor",
+   "at": [
+    16,
+    0,
+    -16
+   ]
+  },
+  {
+   "piece": "AR_cas_floor",
+   "at": [
+    16,
+    0,
+    -8
+   ]
+  },
+  {
+   "piece": "AR_cas_floor",
+   "at": [
+    16,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "AR_cas_floor",
+   "at": [
+    16,
+    0,
+    8
+   ]
+  },
+  {
+   "piece": "AR_cas_floor",
+   "at": [
+    16,
+    0,
+    16
+   ]
+  },
+  {
+   "piece": "AR_cas_floor",
+   "at": [
+    16,
+    0,
+    24
+   ]
+  },
+  {
+   "piece": "CE_window_bay",
+   "at": [
+    -24,
+    0,
+    30
+   ],
+   "clear": [
+    "toon_c3a3448"
+   ]
+  },
+  {
+   "piece": "CE_window_bay",
+   "at": [
+    -12,
+    0,
+    30
+   ],
+   "clear": [
+    "toon_c3a3448"
+   ]
+  },
+  {
+   "piece": "CE_window_bay",
+   "at": [
+    0,
+    0,
+    30
+   ],
+   "clear": [
+    "toon_c3a3448"
+   ]
+  },
+  {
+   "piece": "CE_window_bay",
+   "at": [
+    12,
+    0,
+    30
+   ],
+   "clear": [
+    "toon_c3a3448"
+   ]
+  },
+  {
+   "piece": "CE_window_bay",
+   "at": [
+    24,
+    0,
+    30
+   ],
+   "clear": [
+    "toon_c3a3448"
+   ]
+  },
+  {
+   "piece": "CE_rib",
+   "at": [
+    -22,
+    0,
+    -10
+   ]
+  },
+  {
+   "piece": "CE_rib",
+   "at": [
+    -22,
+    0,
+    4
+   ]
+  },
+  {
+   "piece": "CE_rib",
+   "at": [
+    -22,
+    0,
+    18
+   ]
+  },
+  {
+   "piece": "CE_rib",
+   "at": [
+    22,
+    0,
+    -10
+   ],
+   "yaw": 180
+  },
+  {
+   "piece": "CE_rib",
+   "at": [
+    22,
+    0,
+    4
+   ],
+   "yaw": 180
+  },
+  {
+   "piece": "CE_rib",
+   "at": [
+    22,
+    0,
+    18
+   ],
+   "yaw": 180
+  },
+  {
+   "piece": "CE_planet_view",
+   "at": [
+    -4,
+    -18,
+    84
+   ],
+   "yaw": 180,
+   "scale": 1.9
+  },
+  {
+   "piece": "CE_tether_anchor",
+   "at": [
+    -9,
+    0,
+    27
+   ],
+   "state": "lit"
+  },
+  {
+   "piece": "CE_stair_step",
+   "at": [
+    0,
+    0.0,
+    6.0
+   ],
+   "yaw": 180,
+   "state": "lit"
+  },
+  {
+   "piece": "CE_stair_step",
+   "at": [
+    0,
+    1.44,
+    8.1
+   ],
+   "yaw": 180,
+   "state": "lit"
+  },
+  {
+   "piece": "CE_stair_step",
+   "at": [
+    0,
+    2.88,
+    10.2
+   ],
+   "yaw": 180,
+   "state": "lit"
+  },
+  {
+   "piece": "CE_stair_step",
+   "at": [
+    0,
+    4.32,
+    12.3
+   ],
+   "yaw": 180,
+   "state": "lit"
+  },
+  {
+   "piece": "CE_stair_step",
+   "at": [
+    0,
+    5.76,
+    14.4
+   ],
+   "yaw": 180,
+   "state": "lit"
+  },
+  {
+   "piece": "CE_stair_step",
+   "at": [
+    0,
+    7.199999999999999,
+    16.5
+   ],
+   "yaw": 180,
+   "state": "lit"
+  },
+  {
+   "piece": "CE_stair_step",
+   "at": [
+    0,
+    8.64,
+    18.6
+   ],
+   "yaw": 180,
+   "state": "lit"
+  },
+  {
+   "piece": "CE_membrane",
+   "at": [
+    0,
+    10.1,
+    19.5
+   ],
+   "yaw": 180,
+   "state": "open"
+  },
+  {
+   "piece": "CE_light_column",
+   "at": [
+    0,
+    10.1,
+    19.5
+   ]
+  }
+ ],
+ "lamps": [
+  {
+   "at": [
+    0,
+    5,
+    4
+   ],
+   "color": "#b8b0e0",
+   "energy": 2.2,
+   "range": 16
+  }
+ ],
+ "cast": {
+  "player": {
+   "clip": "HR_ST_look_up"
+  }
+ },
+ "beats": [
+  {
+   "shot": 7,
+   "at": 0,
+   "actor": "player",
+   "clip": "HR_ST_stand_still"
+  },
+  {
+   "shot": 5,
+   "at": 0,
+   "light": "dawn_gold"
+  }
+ ]
+}
