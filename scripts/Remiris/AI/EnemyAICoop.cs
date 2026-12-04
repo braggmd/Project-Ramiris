@@ -18,6 +18,7 @@ public partial class EnemyAI
         if (Target is Remiris.Coop.IPlayableActor && (Target.Body == null || !IsInstanceValid(Target.Body)) && Remiris.Coop.PlayableRoster.Nearest(GlobalPosition) is { } left)
         { Target = left; LostTargets++; if (State is AiState.Windup or AiState.Strike) Enter(AiState.Recover); return; }
         if (Target == null || Remiris.Coop.PlayableRoster.All.Count < 2) return;
+        if (ThreatTick(d)) return;   // AI r8: the one who hurt it most, or the one kneeling to revive (EnemyAICoopThreat, CoopAi)
         _retargetT -= d;
         if (_retargetT > 0f) return;
         _retargetT = Constants.CoopRetargetEvery;
@@ -28,7 +29,7 @@ public partial class EnemyAI
         float now = GlobalPosition.DistanceTo(Target.Body.GlobalPosition), other = GlobalPosition.DistanceTo(near.Body.GlobalPosition);
         if (!Target.ValidTargetSafe()) { Target = near; Retargets++; return; }
         // v9 co-op round 2: the nearer player wins unless that would pile one more foe onto an already crowded player
-        if (other + Constants.CoopRetargetMargin < now && Crowd(near.Body) - Crowd(Target.Body) < Remiris.Coop.CoopTuning.PackSpreadExcess) { Target = near; Retargets++; }
+        if (other + Constants.CoopRetargetMargin < now && ThreatOf(Target.Body) < CoopAi.ThreatFloor && Crowd(near.Body) - Crowd(Target.Body) < Remiris.Coop.CoopTuning.PackSpreadExcess) { Target = near; Retargets++; }
         else Spread(now);
     }
 

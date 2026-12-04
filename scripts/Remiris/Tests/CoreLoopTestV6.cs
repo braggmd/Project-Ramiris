@@ -172,6 +172,7 @@ public partial class CoreLoopTest
         if (TagOn("complife")) await CompanionLifeTests();   // v9 living world r7: the companion out of combat
         if (TagOn("stealth")) await StealthWorldTests();   // v9 living world r7: Shroud, light at night, spotters and alarms
         if (TagOn("stealth")) { await StealthWorldTests(); await StealthGateTests(); }   // v9 living world r7: Shroud, light at night, spotters and alarms
+        if (TagOn("coopai")) await CoopAiTests();   // v9 living world r8: AI for two players
         FeatureFlags.OverloadSeal = true; Remiris.Skills.Skills.Reset(); SaveFlags.Reset(); Ground.Reset(); WeatherHooks.Reset();
     }
 

@@ -131,13 +131,20 @@ public partial class CompanionCombat
     }
 
     /// <summary>Out of a fight: a slot beside and a little behind the player (Wade on the right, the rest on the left).</summary>
+    public int SlotYields { get; private set; }
+
     public Vector3 FollowSlot()
     {
         var p = Player;
         if (p == null || !IsInstanceValid(p)) return Me.GlobalPosition;
         var fwd = p.FacingForward; var right = -fwd.Cross(Vector3.Up);
         float side = Who == "wade" ? 1f : -1f;
-        return Clean(p.GlobalPosition + right * side * 1.6f - fwd * 1.1f);
+        var slot = p.GlobalPosition + right * side * 1.6f - fwd * 1.1f;
+        // r8 co-op: the other player standing in her slot: she takes the other side
+        foreach (var a in Remiris.Coop.PlayableRoster.All)
+            if (a?.Body is PlayerController o && o != p && IsInstanceValid(o) && Flat(o.GlobalPosition - slot).Length() < 1.4f)
+            { slot = p.GlobalPosition - right * side * 1.6f - fwd * 1.1f; SlotYields++; break; }
+        return Clean(slot);
     }
 
     void MoveToward(Vector3 goal, float d, float speedMult)

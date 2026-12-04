@@ -103,7 +103,10 @@ public static class EncounterDirector
             _fireNearCache = Remiris.World.ElementSense.Fires().Any(f => (f.Growing || f.Cells >= 6) && Flat(f.Centre - lead.GlobalPosition).Length() <= Constants.AiFireTensionReach);
         }
         FireNear = lead != null && _fireNearCache;
-        Tension = Mathf.Clamp(_engagedW * 0.12f + _recentDmg / Mathf.Max(1f, maxHp) * 1.5f + (1f - hp) * 0.5f + sky + (FireNear ? Constants.AiFireTension : 0f) + StealthWorld.Tension(lead?.GlobalPosition), 0f, 1f);   // r7: an alarm up near the players
+        // r8 co-op: the foes on the team over the players standing; the standing players' average health (CoopAi)
+        bool coop = CoopAi.Players >= 2;
+        var team = coop ? CoopAi.Team(tree) : (avg: hp, min: hp, downed: false, standing: 1);
+        Tension = Mathf.Clamp(_engagedW * 0.12f / Mathf.Max(1, team.standing) + _recentDmg / Mathf.Max(1f, maxHp) * 1.5f + (1f - team.avg) * 0.5f + sky + (FireNear ? Constants.AiFireTension : 0f) + StealthWorld.Tension(lead?.GlobalPosition), 0f, 1f);   // r7: an alarm up near the players
         if (_mercyCd > 0f) _mercyCd -= d;
         _phaseT -= d;
 
@@ -111,8 +114,8 @@ public static class EncounterDirector
         if (fighting) { _fightT += d; _calmT = 0f; } else { _calmT += d; }
 
         var was = Now;
-        if (fighting && hp < Constants.AiDirectorMercyHp && _mercyCd <= 0f && Now != Phase.Breather)
-        { Set(Phase.Breather, Constants.AiDirectorMercySeconds, "low health"); _mercyCd = 20f * Pressure; Breathers++; }
+        if (fighting && (coop ? CoopAi.Mercy(tree, Constants.AiDirectorMercyHp) : hp < Constants.AiDirectorMercyHp) && _mercyCd <= 0f && Now != Phase.Breather)
+        { Set(Phase.Breather, Constants.AiDirectorMercySeconds, coop && team.downed ? "partner down" : "low health"); _mercyCd = 20f * Pressure; Breathers++; }
         else if (Now == Phase.Breather && _phaseT > 0f) { }
         else if (!fighting)
         {
