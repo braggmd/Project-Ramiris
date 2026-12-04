@@ -79,6 +79,7 @@ public partial class CoreLoopTest
         if (TagOn("ranks")) await RankTests();   // story fight passes: the Paviser and the Herald
         if (TagOn("stepin")) await StepInTests();   // trust 30: the companion steps in when the player is down
         if (TagOn("stage")) await StageTests();   // quest thread: staging the enc_*.json encounters
+        if (TagOn("onboard")) await OnboardTests();   // story thread: combat onboarding v2 (glyph cards, new hooks, MOVES page)
         if (TagOn("ach")) await AchTests();   // v9 combat round 5: combat achievement flags
         if (TagOn("anim")) await AnimTests();   // v9 combat round 5: animation clips mapped to combat timings
         if (TagOn("barks")) await BarkTests();   // v9 combat voice

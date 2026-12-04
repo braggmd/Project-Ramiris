@@ -1,0 +1,661 @@
+{
+ "schemaVersion": 1,
+ "draft": true,
+ "status": "DRAFT, story thread (Claude) 2026-12-04",
+ "about": "The in-game move list (pause > Moves). Rows show in their section, in order, with the glyphs of 'inputs' drawn from InputGlyphs.For. A row with 'gate' shows once the gate is met (a weapon family held, a power owned, a Tandem seen). 'build' is for the team, never shown.",
+ "sections": [
+  {
+   "id": "basics",
+   "title": "Moving and guarding"
+  },
+  {
+   "id": "strings",
+   "title": "Weapon strings"
+  },
+  {
+   "id": "weaves",
+   "title": "Weaves"
+  },
+  {
+   "id": "tells",
+   "title": "Reading a blow"
+  },
+  {
+   "id": "break",
+   "title": "The break"
+  },
+  {
+   "id": "tandem",
+   "title": "Tandem arts"
+  }
+ ],
+ "rows": [
+  {
+   "section": "basics",
+   "id": "ml_swing",
+   "name": "Swing",
+   "inputs": [
+    "hand:weapon"
+   ],
+   "text": "Each hand swings what it holds. Swing again before a swing ends to keep the string going."
+  },
+  {
+   "section": "basics",
+   "id": "ml_charge",
+   "name": "Charged swing",
+   "inputs": [
+    "hand:weapon"
+   ],
+   "text": "Hold a swing to charge it, then let go. A tap is an ordinary swing."
+  },
+  {
+   "section": "basics",
+   "id": "ml_grip",
+   "name": "Two-hand grip",
+   "inputs": [
+    "Dodge+hand:weapon"
+   ],
+   "text": "Hold the dodge and swing to grip with both hands. One hand swings light, the other holds a heavy that charges."
+  },
+  {
+   "section": "basics",
+   "id": "ml_lock",
+   "name": "Lock on",
+   "inputs": [
+    "LockOn"
+   ],
+   "text": "Keep one foe in view. Lock again to let go."
+  },
+  {
+   "section": "basics",
+   "id": "ml_dodge",
+   "name": "Dodge",
+   "inputs": [
+    "Dodge"
+   ],
+   "text": "Dodge with a direction. You can't be touched for a breath at its start.",
+   "build": "DodgeIFrames 0.30 s by default, +0.05 s per step of the Timing window assist"
+  },
+  {
+   "section": "basics",
+   "id": "ml_block",
+   "name": "Block",
+   "inputs": [
+    "Stealth"
+   ],
+   "text": "Hold to guard. An ordinary hit only lands a quarter as hard. A perilous one breaks through.",
+   "build": "DefenseBlockMult 0.25"
+  },
+  {
+   "section": "basics",
+   "id": "ml_parry",
+   "name": "Parry",
+   "inputs": [
+    "Stealth"
+   ],
+   "text": "Tap the guard just as the blow lands. The foe staggers, open to a counter, and its break bar jumps.",
+   "build": "parry window 0.2 s (harsh) / 0.3 s (easier); ParryStagger 1.5 s"
+  },
+  {
+   "section": "basics",
+   "id": "ml_parry_cast",
+   "name": "Parry into a cast",
+   "inputs": [
+    "Stealth",
+    "hand:power"
+   ],
+   "text": "After a clean parry your next cast is free for a moment. The parry also cracks wards nearby.",
+   "gate": "first power",
+   "build": "ParryCastWindow 2.5 s; ParryWardBreakRadius 5 m"
+  },
+  {
+   "section": "strings",
+   "id": "ml_str_slash",
+   "name": "Slash",
+   "inputs": [
+    "hand:weapon"
+   ],
+   "text": "Rising cut > Return cut, then Cleave. A wide sweep, then a wider one. The Cleave shoves foes back.",
+   "gate": "a slash weapon",
+   "build": "WeaponMovesets.Strings[Slash]; finisher x1.6"
+  },
+  {
+   "section": "strings",
+   "id": "ml_str_pierce",
+   "name": "Pierce",
+   "inputs": [
+    "hand:weapon"
+   ],
+   "text": "Thrust > Twin thrust, then Driving lunge. Long reach. The Driving lunge closes two strides at once.",
+   "gate": "a pierce weapon",
+   "build": "WeaponMovesets.Strings[Pierce]; finisher x1.7"
+  },
+  {
+   "section": "strings",
+   "id": "ml_str_jab",
+   "name": "Jab",
+   "inputs": [
+    "hand:weapon"
+   ],
+   "text": "Jab > Jab > Jab, then Gut stab. The quickest string. Twice the harm from behind.",
+   "gate": "a jab weapon",
+   "build": "WeaponMovesets.Strings[Jab]; finisher x1.5"
+  },
+  {
+   "section": "strings",
+   "id": "ml_str_blunt",
+   "name": "Blunt",
+   "inputs": [
+    "hand:weapon"
+   ],
+   "text": "Bash > Backhand, then Overhead. Slow and heavy. Breaks a guard fastest of all.",
+   "gate": "a blunt weapon",
+   "build": "WeaponMovesets.Strings[Blunt]; finisher x1.9"
+  },
+  {
+   "section": "strings",
+   "id": "ml_str_unarmed",
+   "name": "Unarmed",
+   "inputs": [
+    "hand:weapon"
+   ],
+   "text": "Punch > Cross, then Kick. For empty hands. The Kick knocks a foe back.",
+   "build": "WeaponMovesets.Strings[Unarmed]; finisher x1.4"
+  },
+  {
+   "section": "strings",
+   "id": "ml_str_two_hand",
+   "name": "Two-handed",
+   "inputs": [
+    "Dodge+hand:weapon"
+   ],
+   "text": "Light blows chain from one hand. The other hand holds a heavy blow that charges. A short charge does no harm.",
+   "build": "Tight grip: MaulLight chain, MaulHeavy; MaulHeavyMinCharge"
+  },
+  {
+   "section": "strings",
+   "id": "ml_finisher",
+   "name": "Finisher",
+   "inputs": [
+    "hand:weapon"
+   ],
+   "text": "The last swing of a string is the finisher. On a reeling foe it hits hardest of all and ends the break."
+  },
+  {
+   "section": "weaves",
+   "id": "ml_weave_pyre",
+   "name": "Flame arc",
+   "inputs": [
+    "hand:weapon",
+    "hand:power"
+   ],
+   "text": "Cast Pyre mid-string and the next swing is the Flame arc. A burning sweep. Every foe in the arc catches fire.",
+   "gate": "power.pyre",
+   "build": "WeaveArts.Table[Thermal]"
+  },
+  {
+   "section": "weaves",
+   "id": "ml_weave_hoarfrost",
+   "name": "Shatter slam",
+   "inputs": [
+    "hand:weapon",
+    "hand:power"
+   ],
+   "text": "Cast Hoarfrost mid-string and the next swing is the Shatter slam. Frost bursts round you. A chilled foe's guard cracks.",
+   "gate": "power.hoarfrost",
+   "build": "WeaveArts.Table[Kinetic]"
+  },
+  {
+   "section": "weaves",
+   "id": "ml_weave_volt",
+   "name": "Lightning lunge",
+   "inputs": [
+    "hand:weapon",
+    "hand:power"
+   ],
+   "text": "Cast Volt mid-string and the next swing is the Lightning lunge. You cross the gap in a flash. The foe is left charged and stunned.",
+   "gate": "power.volt",
+   "build": "WeaveArts.Table[Electrostatic]"
+  },
+  {
+   "section": "weaves",
+   "id": "ml_second_load",
+   "name": "Load",
+   "inputs": [
+    "Duck",
+    "hand:power"
+   ],
+   "text": "Cast Volt while crouched. Lay a quiet charge on a target. Set it off later.",
+   "gate": "Volt tier 1"
+  },
+  {
+   "section": "weaves",
+   "id": "ml_weave_aqua",
+   "name": "Undertow",
+   "inputs": [
+    "hand:weapon",
+    "hand:power"
+   ],
+   "text": "Cast Aqua mid-string and the next swing is the Undertow. A flowing cut that soaks foes and mends you a little.",
+   "gate": "power.aqua",
+   "build": "WeaveArts.Table[Aqua]"
+  },
+  {
+   "section": "weaves",
+   "id": "ml_weave_thrum",
+   "name": "Ringing blow",
+   "inputs": [
+    "hand:weapon",
+    "hand:power"
+   ],
+   "text": "Cast Thrum mid-string and the next swing is the Ringing blow. A heavy note through the steel. Breaks a guard faster than anything.",
+   "gate": "power.thrum",
+   "build": "WeaveArts.Table[Resonant]"
+  },
+  {
+   "section": "weaves",
+   "id": "ml_second_weld",
+   "name": "Weld prop",
+   "inputs": [
+    "Duck",
+    "hand:power"
+   ],
+   "text": "Cast Thrum while crouched. A loose thing stays put. A foe stays put too, briefly.",
+   "gate": "Thrum tier 1"
+  },
+  {
+   "section": "weaves",
+   "id": "ml_weave_draw",
+   "name": "Reeling hook",
+   "inputs": [
+    "hand:weapon",
+    "hand:power"
+   ],
+   "text": "Cast Draw mid-string and the next swing is the Reeling hook. A long hooking cut that drags the foe in to you.",
+   "gate": "power.draw",
+   "build": "WeaveArts.Table[Gravitational]"
+  },
+  {
+   "section": "weaves",
+   "id": "ml_weave_dawnlight",
+   "name": "Dawn cut",
+   "inputs": [
+    "hand:weapon",
+    "hand:power"
+   ],
+   "text": "Cast Dawnlight mid-string and the next swing is the Dawn cut. A cut of light. It dazzles foes and shows what hides.",
+   "gate": "power.dawnlight",
+   "build": "WeaveArts.Table[Luminous]"
+  },
+  {
+   "section": "weaves",
+   "id": "ml_second_shroud",
+   "name": "Shroud",
+   "inputs": [
+    "Duck",
+    "hand:power"
+   ],
+   "text": "Cast Dawnlight while crouched. A pool of dark that hides whoever stands in it.",
+   "gate": "Dawnlight tier 1"
+  },
+  {
+   "section": "weaves",
+   "id": "ml_weave_finisher",
+   "name": "Woven finisher",
+   "inputs": [
+    "hand:power"
+   ],
+   "text": "Weave on the last swing of a string. The art keeps the finisher's weight."
+  },
+  {
+   "section": "tells",
+   "id": "ml_tell_amber",
+   "name": "Amber tell",
+   "inputs": [
+    "Stealth",
+    "Dodge"
+   ],
+   "text": "A pale amber ring and a mark over the head. An ordinary blow. A block holds it, and a parry turns it.",
+   "build": "CombatAssists.Ordinary #f5d76e, thin white rim, '!' with a cream glint 0.1 s before the strike"
+  },
+  {
+   "section": "tells",
+   "id": "ml_tell_crimson",
+   "name": "Crimson tell",
+   "inputs": [
+    "Dodge"
+   ],
+   "text": "A thick dark red ring, a white diamond and a horn. A perilous blow. Read which kind before you answer.",
+   "build": "CombatAssists.Perilous #b0182c, double ring, diamond, horn"
+  },
+  {
+   "section": "tells",
+   "id": "ml_peril_thrust",
+   "name": "Perilous thrust",
+   "inputs": [
+    "Stealth",
+    "Dodge"
+   ],
+   "text": "Smashes through a block. Parry it, and the parry rocks the foe. Or dodge.",
+   "build": "Peril.Thrust"
+  },
+  {
+   "section": "tells",
+   "id": "ml_peril_sweep",
+   "name": "Perilous sweep",
+   "inputs": [
+    "Dodge"
+   ],
+   "text": "Goes under a block and past a parry. Dodge, or be out of reach.",
+   "build": "Peril.Sweep"
+  },
+  {
+   "section": "tells",
+   "id": "ml_peril_grab",
+   "name": "Perilous grab",
+   "inputs": [
+    "Dodge"
+   ],
+   "text": "Only a dodge or distance beats it. If it lands, it holds you a moment.",
+   "build": "Peril.Grab"
+  },
+  {
+   "section": "break",
+   "id": "ml_bar",
+   "name": "Break bar",
+   "inputs": [],
+   "text": "Clean hits and parries fill a foe's break bar. Heavy blows and Thrum fill it fastest.",
+   "build": "EnemyPosture: the posture meter, on screen as the break bar"
+  },
+  {
+   "section": "break",
+   "id": "ml_bar_drain",
+   "name": "Keep the pressure",
+   "inputs": [],
+   "text": "Leave a foe alone for a moment and its bar drains away.",
+   "build": "PostureRegenDelay 1.4 s, then 18% a second"
+  },
+  {
+   "section": "break",
+   "id": "ml_reel",
+   "name": "Reeling",
+   "inputs": [
+    "hand:weapon"
+   ],
+   "text": "A full bar breaks the guard. The foe reels for a moment and takes more from your weapon.",
+   "build": "PostureBreakTime 2.2 s"
+  },
+  {
+   "section": "break",
+   "id": "ml_crush",
+   "name": "Crushing blow",
+   "inputs": [
+    "hand:weapon"
+   ],
+   "text": "A finisher or a charged heavy on a reeling foe. The hardest blow there is."
+  },
+  {
+   "section": "tandem",
+   "id": "ml_tandem",
+   "name": "Tandem arts",
+   "inputs": [
+    "hand:power"
+   ],
+   "text": "In co-op, both of you weave on the same foe close together. The two arts meet in a Tandem art.",
+   "gate": "co-op",
+   "build": "CoopTuning.TandemWindow 0.8 s, once per foe per TandemCooldown"
+  },
+  {
+   "section": "tandem",
+   "id": "ml_tandem_steam_crack",
+   "name": "Steam crack",
+   "inputs": [],
+   "text": "Fire on frost. A burst of steam cracks the guard deep.",
+   "gate": "co-op, seen once",
+   "build": "Pyre + Hoarfrost"
+  },
+  {
+   "section": "tandem",
+   "id": "ml_tandem_arc_bloom",
+   "name": "Arc bloom",
+   "inputs": [],
+   "text": "The charge catches the flame. Foes close by are thrown and set alight.",
+   "gate": "co-op, seen once",
+   "build": "Pyre + Volt"
+  },
+  {
+   "section": "tandem",
+   "id": "ml_tandem_scald_veil",
+   "name": "Scald veil",
+   "inputs": [],
+   "text": "A cloud of steam that soaks and blinds foes near.",
+   "gate": "co-op, seen once",
+   "build": "Pyre + Aqua"
+  },
+  {
+   "section": "tandem",
+   "id": "ml_tandem_bellows",
+   "name": "Bellows",
+   "inputs": [],
+   "text": "The note fans the flame. Fire runs round the foe and it reels.",
+   "gate": "co-op, seen once",
+   "build": "Pyre + Thrum"
+  },
+  {
+   "section": "tandem",
+   "id": "ml_tandem_ember_tether",
+   "name": "Ember tether",
+   "inputs": [],
+   "text": "The hook drags the burning foe into the others. They all catch.",
+   "gate": "co-op, seen once",
+   "build": "Pyre + Draw"
+  },
+  {
+   "section": "tandem",
+   "id": "ml_tandem_sunfire",
+   "name": "Sunfire",
+   "inputs": [],
+   "text": "Dawn and flame together. Foes near are dazzled as they burn.",
+   "gate": "co-op, seen once",
+   "build": "Pyre + Dawnlight"
+  },
+  {
+   "section": "tandem",
+   "id": "ml_tandem_glass_shock",
+   "name": "Glass shock",
+   "inputs": [],
+   "text": "Frozen and charged. The foe goes rigid and its guard shatters.",
+   "gate": "co-op, seen once",
+   "build": "Hoarfrost + Volt"
+  },
+  {
+   "section": "tandem",
+   "id": "ml_tandem_deep_freeze",
+   "name": "Deep freeze",
+   "inputs": [],
+   "text": "Soaked and chilled at once. The foe freezes solid on iced ground.",
+   "gate": "co-op, seen once",
+   "build": "Hoarfrost + Aqua"
+  },
+  {
+   "section": "tandem",
+   "id": "ml_tandem_shatterbell",
+   "name": "Shatterbell",
+   "inputs": [],
+   "text": "The note finds the frost. The guard breaks outright.",
+   "gate": "co-op, seen once",
+   "build": "Hoarfrost + Thrum"
+  },
+  {
+   "section": "tandem",
+   "id": "ml_tandem_ice_anchor",
+   "name": "Ice anchor",
+   "inputs": [],
+   "text": "The hook pins the frozen foe where it stands.",
+   "gate": "co-op, seen once",
+   "build": "Hoarfrost + Draw"
+  },
+  {
+   "section": "tandem",
+   "id": "ml_tandem_frost_prism",
+   "name": "Frost prism",
+   "inputs": [],
+   "text": "Light splits through the ice. Every foe near is dazzled.",
+   "gate": "co-op, seen once",
+   "build": "Hoarfrost + Dawnlight"
+  },
+  {
+   "section": "tandem",
+   "id": "ml_tandem_live_tide",
+   "name": "Live tide",
+   "inputs": [],
+   "text": "The soak carries the charge. Foes standing near are shocked still.",
+   "gate": "co-op, seen once",
+   "build": "Volt + Aqua"
+  },
+  {
+   "section": "tandem",
+   "id": "ml_tandem_thunderclap",
+   "name": "Thunderclap",
+   "inputs": [],
+   "text": "Charge and note go off together. A clap throws every foe close by.",
+   "gate": "co-op, seen once",
+   "build": "Volt + Thrum"
+  },
+  {
+   "section": "tandem",
+   "id": "ml_tandem_lightning_reel",
+   "name": "Lightning reel",
+   "inputs": [],
+   "text": "The hook runs down the charge and reels in every foe near.",
+   "gate": "co-op, seen once",
+   "build": "Volt + Draw"
+  },
+  {
+   "section": "tandem",
+   "id": "ml_tandem_sunbolt",
+   "name": "Sunbolt",
+   "inputs": [],
+   "text": "A white bolt. Foes near are stunned and shown.",
+   "gate": "co-op, seen once",
+   "build": "Volt + Dawnlight"
+  },
+  {
+   "section": "tandem",
+   "id": "ml_tandem_riptide_ring",
+   "name": "Riptide ring",
+   "inputs": [],
+   "text": "The note rolls the water out. Foes near are soaked and knocked back.",
+   "gate": "co-op, seen once",
+   "build": "Aqua + Thrum"
+  },
+  {
+   "section": "tandem",
+   "id": "ml_tandem_drowning_knot",
+   "name": "Drowning knot",
+   "inputs": [],
+   "text": "Current and hook drag every foe near into one knot.",
+   "gate": "co-op, seen once",
+   "build": "Aqua + Draw"
+  },
+  {
+   "section": "tandem",
+   "id": "ml_tandem_dawn_spring",
+   "name": "Dawn spring",
+   "inputs": [],
+   "text": "Water and light mend you both.",
+   "gate": "co-op, seen once",
+   "build": "Aqua + Dawnlight"
+  },
+  {
+   "section": "tandem",
+   "id": "ml_tandem_hammer_and_anvil",
+   "name": "Hammer and anvil",
+   "inputs": [],
+   "text": "Pulled onto the note. A huge blow to the guard.",
+   "gate": "co-op, seen once",
+   "build": "Thrum + Draw"
+  },
+  {
+   "section": "tandem",
+   "id": "ml_tandem_clarion",
+   "name": "Clarion",
+   "inputs": [],
+   "text": "A ringing light. Foes near are shown and shaken.",
+   "gate": "co-op, seen once",
+   "build": "Thrum + Dawnlight"
+  },
+  {
+   "section": "tandem",
+   "id": "ml_tandem_blinding_hook",
+   "name": "Blinding hook",
+   "inputs": [],
+   "text": "The dazzled foe is dragged out of its stance.",
+   "gate": "co-op, seen once",
+   "build": "Draw + Dawnlight"
+  },
+  {
+   "section": "tandem",
+   "id": "ml_twin_pyre",
+   "name": "Twin flame arc",
+   "inputs": [],
+   "text": "You both weave Pyre. The art lands twice as hard on the guard.",
+   "gate": "co-op, seen once",
+   "build": "TandemArts.Echo(Thermal)"
+  },
+  {
+   "section": "tandem",
+   "id": "ml_twin_hoarfrost",
+   "name": "Twin shatter slam",
+   "inputs": [],
+   "text": "You both weave Hoarfrost. The art lands twice as hard on the guard.",
+   "gate": "co-op, seen once",
+   "build": "TandemArts.Echo(Kinetic)"
+  },
+  {
+   "section": "tandem",
+   "id": "ml_twin_volt",
+   "name": "Twin lightning lunge",
+   "inputs": [],
+   "text": "You both weave Volt. The art lands twice as hard on the guard.",
+   "gate": "co-op, seen once",
+   "build": "TandemArts.Echo(Electrostatic)"
+  },
+  {
+   "section": "tandem",
+   "id": "ml_twin_aqua",
+   "name": "Twin undertow",
+   "inputs": [],
+   "text": "You both weave Aqua. The art lands twice as hard on the guard.",
+   "gate": "co-op, seen once",
+   "build": "TandemArts.Echo(Aqua)"
+  },
+  {
+   "section": "tandem",
+   "id": "ml_twin_thrum",
+   "name": "Twin ringing blow",
+   "inputs": [],
+   "text": "You both weave Thrum. The art lands twice as hard on the guard.",
+   "gate": "co-op, seen once",
+   "build": "TandemArts.Echo(Resonant)"
+  },
+  {
+   "section": "tandem",
+   "id": "ml_twin_draw",
+   "name": "Twin reeling hook",
+   "inputs": [],
+   "text": "You both weave Draw. The art lands twice as hard on the guard.",
+   "gate": "co-op, seen once",
+   "build": "TandemArts.Echo(Gravitational)"
+  },
+  {
+   "section": "tandem",
+   "id": "ml_twin_dawnlight",
+   "name": "Twin dawn cut",
+   "inputs": [],
+   "text": "You both weave Dawnlight. The art lands twice as hard on the guard.",
+   "gate": "co-op, seen once",
+   "build": "TandemArts.Echo(Luminous)"
+  }
+ ]
+}

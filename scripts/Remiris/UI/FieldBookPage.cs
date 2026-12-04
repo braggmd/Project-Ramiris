@@ -13,7 +13,7 @@ namespace Remiris.UI;
 /// off the list until found. Read-only; it changes no flag.</summary>
 public partial class FieldBookPage : Control
 {
-    public static readonly string[] TabNames = { "FIELD GRAMMAR", "FOES", "PEOPLE", "ROADS" };
+    public static readonly string[] TabNames = { "FIELD GRAMMAR", "FOES", "PEOPLE", "ROADS", "MOVES" };
     public event System.Action Back;
     public int TabIndex { get; private set; }
     public string Body => _body?.Text ?? "";
@@ -60,7 +60,7 @@ public partial class FieldBookPage : Control
     {
         TabIndex = Mathf.PosMod(i, TabNames.Length);
         for (int k = 0; k < _tabs.Count; k++) _tabs[k].Modulate = k == TabIndex ? Colors.White : new Color(1, 1, 1, 0.6f);
-        var (count, body) = TabIndex switch { 0 => Grammar(), 1 => Foes(), 2 => People(), _ => EndingTracker.Roads() };
+        var (count, body) = TabIndex switch { 0 => Grammar(), 1 => Foes(), 2 => People(), 3 => EndingTracker.Roads(), _ => MoveList.Page() };
         if (_count != null) _count.Text = count;
         if (_body != null) { _body.Text = body; _body.ScrollToLine(0); }
     }

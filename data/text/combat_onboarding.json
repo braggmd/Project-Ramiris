@@ -1,50 +1,66 @@
 {
- "schemaVersion": 1,
+ "schemaVersion": 2,
  "draft": true,
- "status": "DRAFT, story thread (Claude) 2026-12-03",
- "about": "Combat and world onboarding prompts. Each card shows once, with the player's control glyph beside it (never a button name in the text). Cards never block: no pause, they fade after 6 s or on the action. The spoken lessons are in scripts/onboarding/ (Sergeant Holm's yard on Stone Day).",
+ "status": "DRAFT, story thread (Claude) 2026-12-04, v2 (inputs from v9-integration f90cf5d)",
+ "about": "Combat and world onboarding cards. Each card shows once, never blocks, and fades after 6 s or on the action. 'inputs' lists InputMap actions; the card draws InputGlyphs.For(action) beside the text, in order. 'hand:weapon' and 'hand:power' resolve to HandLeft or HandRight by what that hand holds. 'A+B' means hold A, then use B. 'hook' says what fires a new card (cards without one keep v1's watcher).",
  "prompts": [
   {
    "id": "tp_string",
    "where": "temple yard, or the first fight anywhere if skipped",
    "trigger": "first swing",
    "text": "Swing again before the swing ends to keep the string going. The last swing lands heavy.",
-   "teaches": "weapon strings"
+   "teaches": "weapon strings",
+   "inputs": [
+    "hand:weapon"
+   ]
   },
   {
    "id": "tp_parry",
    "where": "temple yard, or the first foe windup if skipped",
    "trigger": "foe windup in range",
-   "text": "Guard right as the blow lands to parry it.",
-   "teaches": "parry"
+   "text": "Guard just as the blow lands to parry it. Hold the guard instead to block.",
+   "teaches": "parry",
+   "inputs": [
+    "Stealth"
+   ]
   },
   {
    "id": "tp_break",
    "where": "temple yard, or the first full break bar",
    "trigger": "foe's break bar shows",
    "text": "Clean hits and parries wear a foe's guard down. When it breaks, they reel.",
-   "teaches": "the break"
+   "teaches": "the break",
+   "inputs": []
   },
   {
    "id": "tp_finish",
    "where": "temple yard, or the first broken foe",
    "trigger": "a foe reels",
    "text": "Finish a reeling foe with the end of your string or a heavy blow.",
-   "teaches": "finishers"
+   "teaches": "finishers",
+   "inputs": [
+    "hand:weapon"
+   ]
   },
   {
    "id": "tp_wall",
    "where": "temple yard, or the first cracked wall",
    "trigger": "near a cracked rebuilt-stone wall",
    "text": "Cracked rebuilt stone gives way to a heavy blow. Old grey stone never does.",
-   "teaches": "breaking walls"
+   "teaches": "breaking walls",
+   "inputs": [
+    "hand:weapon"
+   ]
   },
   {
    "id": "tp_grip",
    "where": "after the yard",
    "trigger": "two-hand grip first used",
-   "text": "Grip with both hands for heavier, slower blows. Hold the blow to charge it.",
-   "teaches": "the two-hand grip"
+   "text": "Hold the dodge and swing to take the weapon in both hands. Slower blows, and the heavy one charges while held.",
+   "teaches": "the two-hand grip",
+   "inputs": [
+    "Dodge+hand:weapon"
+   ]
   },
   {
    "id": "pp_cast",
@@ -52,203 +68,429 @@
    "trigger": "the flame moves into the player's hands",
    "text": "Cast to throw fire. Hold the cast to charge it.",
    "teaches": "casting",
-   "after": "r1 hint after 45 s: The lamp at the bottom of the stair is cold. So are your hands."
+   "after": "r1 hint after 45 s: The lamp at the bottom of the stair is cold. So are your hands.",
+   "inputs": [
+    "hand:power"
+   ]
   },
   {
    "id": "pp_spread",
    "where": "Pyre r2, Root Door",
    "trigger": "first fire on dry fuel",
    "text": "Fire runs along anything dry. A blade cuts rope.",
-   "teaches": "fire spreading"
+   "teaches": "fire spreading",
+   "inputs": []
   },
   {
    "id": "pp_wet",
    "where": "Pyre r2, the drip under the vault",
    "trigger": "fire meets the wet stones",
    "text": "Wet things don't catch. Dry them first, or go round.",
-   "teaches": "wet stops fire"
+   "teaches": "wet stops fire",
+   "inputs": []
   },
   {
    "id": "pp_weave",
    "where": "Pyre r3, Oil Channel, the first power fight",
    "trigger": "the second swing of a string with energy to spare",
    "text": "Cast with your free hand mid-string. The next swing carries the fire: Flame arc.",
-   "teaches": "weave arts"
+   "teaches": "weave arts",
+   "inputs": [
+    "hand:weapon",
+    "hand:power"
+   ]
   },
   {
    "id": "pp_burning",
    "where": "Pyre r3",
    "trigger": "first foe set on fire",
    "text": "Burning foes break and run. Thralls don't run. They burn walking.",
-   "teaches": "fire on foes"
+   "teaches": "fire on foes",
+   "inputs": []
   },
   {
    "id": "pp_count",
    "where": "Pyre r4, the Cold Lamps",
    "trigger": "first lamp lit",
    "text": "A blade strike puts a lamp out. Count before you burn.",
-   "teaches": "putting fire out"
+   "teaches": "putting fire out",
+   "inputs": []
   },
   {
    "id": "pp_smoke",
    "where": "Pyre r5, Smoke Gallery",
    "trigger": "first bale burned",
    "text": "Smoke hides you from eyes. It won't hide you from ears.",
-   "teaches": "smoke as cover"
+   "teaches": "smoke as cover",
+   "inputs": []
   },
   {
    "id": "pp_ward",
    "where": "Pyre r5, the adept on the balcony",
    "trigger": "first ward seen",
    "text": "A ward turns aside one kind of power. Find the one that cracks it.",
-   "teaches": "wards"
+   "teaches": "wards",
+   "inputs": []
   },
   {
    "id": "pp_blade_ward",
    "where": "Pyre, the Cinder Warden, phase 2",
    "trigger": "the Warden drinks a cast",
    "text": "Your fire feeds it now. Use the blade, or parry it open.",
-   "teaches": "blade-only wards"
+   "teaches": "blade-only wards",
+   "inputs": [
+    "Stealth"
+   ]
   },
   {
    "id": "pp_crush",
    "where": "Pyre, the Cinder Warden",
    "trigger": "the Warden is broken",
    "text": "A finisher on a reeling foe hits hardest of all.",
-   "teaches": "crushing blows"
+   "teaches": "crushing blows",
+   "inputs": []
   },
   {
    "id": "hp_freeze",
    "where": "Hoarfrost, first water",
    "trigger": "first frost cast near water",
    "text": "Frost turns water into ice you can walk on. It thaws in under a minute.",
-   "teaches": "freezing water"
+   "teaches": "freezing water",
+   "inputs": []
   },
   {
    "id": "hp_brittle",
    "where": "Hoarfrost, first metal gate",
    "trigger": "first frost on metal",
    "text": "Frozen metal turns brittle. Any hit shatters it, for a few breaths.",
-   "teaches": "brittle metal"
+   "teaches": "brittle metal",
+   "inputs": []
   },
   {
    "id": "hp_weave",
    "where": "Hoarfrost, first fight",
    "trigger": "first weave with frost",
    "text": "Weave frost into your string: Shatter slam chills everything round you.",
-   "teaches": "Shatter slam"
+   "teaches": "Shatter slam",
+   "inputs": [
+    "hand:power"
+   ]
   },
   {
    "id": "vp_pool",
    "where": "Volt, first pool",
    "trigger": "first shock cast into water",
    "text": "Shock fills the whole pool. Anything standing in it feels it, you too.",
-   "teaches": "shock in pools"
+   "teaches": "shock in pools",
+   "inputs": []
   },
   {
    "id": "vp_metal",
    "where": "Volt, first metal floor",
    "trigger": "first shock on metal",
    "text": "Metal carries shock to every metal thing touching it.",
-   "teaches": "metal conducts"
+   "teaches": "metal conducts",
+   "inputs": []
   },
   {
    "id": "vp_crystal",
    "where": "Volt, first crystal",
    "trigger": "first charge into a crystal",
    "text": "Crystal stores charge. Overfill it and it blows, and sets off its neighbours.",
-   "teaches": "crystals"
+   "teaches": "crystals",
+   "inputs": []
   },
   {
    "id": "vp_weave",
    "where": "Volt, first fight",
    "trigger": "first weave with shock",
    "text": "Weave shock into your string: Lightning lunge closes the gap in a heartbeat.",
-   "teaches": "Lightning lunge"
+   "teaches": "Lightning lunge",
+   "inputs": [
+    "hand:power"
+   ]
   },
   {
    "id": "vp_load",
    "where": "Volt, after the Keeper",
    "trigger": "Volt tier 1",
    "text": "Cast while crouched to Load: lay a quiet charge on a target, then set it off later.",
-   "teaches": "Load"
+   "teaches": "Load",
+   "inputs": [
+    "Duck",
+    "hand:power"
+   ]
   },
   {
    "id": "ap_steam",
    "where": "Aqua, first fire",
    "trigger": "first water on fire",
    "text": "Water on fire makes steam. Steam hides you, and blocks your sight too.",
-   "teaches": "steam"
+   "teaches": "steam",
+   "inputs": []
   },
   {
    "id": "ap_weave",
    "where": "Aqua, first fight",
    "trigger": "first weave with water",
    "text": "Weave water into your string: Undertow soaks them and mends you a little.",
-   "teaches": "Undertow"
+   "teaches": "Undertow",
+   "inputs": [
+    "hand:power"
+   ]
   },
   {
    "id": "tp_ring",
    "where": "Thrum, first cracked wall",
    "trigger": "first push on cracked stone",
    "text": "A charged push rings cracked stone apart. Ice and glass shatter too.",
-   "teaches": "breaking walls with Thrum"
+   "teaches": "breaking walls with Thrum",
+   "inputs": [
+    "hand:power"
+   ]
   },
   {
    "id": "tp_weave",
    "where": "Thrum, first fight",
    "trigger": "first weave with Thrum",
    "text": "Weave the ring into your string: Ringing blow breaks a guard faster than anything.",
-   "teaches": "Ringing blow"
+   "teaches": "Ringing blow",
+   "inputs": [
+    "hand:power"
+   ]
   },
   {
    "id": "tp_weld",
    "where": "Thrum, after the Keeper",
    "trigger": "Thrum tier 1",
    "text": "Cast while crouched to Weld: a loose thing stays put. A foe stays put too, briefly.",
-   "teaches": "Weld prop"
+   "teaches": "Weld prop",
+   "inputs": [
+    "Duck",
+    "hand:power"
+   ]
   },
   {
    "id": "dp_pull",
    "where": "Draw, first loose prop",
    "trigger": "first pull",
    "text": "Draw pulls whatever it catches toward you.",
-   "teaches": "pulling"
+   "teaches": "pulling",
+   "inputs": [
+    "hand:power"
+   ]
   },
   {
    "id": "dp_weave",
    "where": "Draw, first fight",
    "trigger": "first weave with Draw",
    "text": "Weave Draw into your string: Reeling hook drags a foe into reach.",
-   "teaches": "Reeling hook"
+   "teaches": "Reeling hook",
+   "inputs": [
+    "hand:power"
+   ]
   },
   {
    "id": "lp_glyph",
    "where": "Dawnlight, first ancient stone",
    "trigger": "Dawnlight near ancient stone",
    "text": "Old grey stone never breaks, but its marks glow under Dawnlight.",
-   "teaches": "glyphs"
+   "teaches": "glyphs",
+   "inputs": []
   },
   {
    "id": "lp_weave",
    "where": "Dawnlight, first fight",
    "trigger": "first weave with Dawnlight",
    "text": "Weave light into your string: Dawn cut dazzles and shows what hides.",
-   "teaches": "Dawn cut"
+   "teaches": "Dawn cut",
+   "inputs": [
+    "hand:power"
+   ]
   },
   {
    "id": "lp_shroud",
    "where": "Dawnlight, after the tomb",
    "trigger": "Dawnlight tier 1",
    "text": "Cast while crouched to Shroud: a pool of dark that hides whoever stands in it.",
-   "teaches": "Shroud"
+   "teaches": "Shroud",
+   "inputs": [
+    "Duck",
+    "hand:power"
+   ]
   },
   {
    "id": "lp_flare",
    "where": "Dawnlight, first full-charge Mend",
    "trigger": "the first full-charge Mend",
    "text": "Mend at full charge and the light gets in your own eyes for a moment. That's Careless flare.",
-   "teaches": "Careless flare"
+   "teaches": "Careless flare",
+   "inputs": [
+    "hand:power"
+   ]
+  },
+  {
+   "id": "tp_lock",
+   "where": "temple yard, or the first fight",
+   "trigger": "first foe in reach",
+   "text": "Lock on to keep your eyes on one foe. Lock again to let go.",
+   "teaches": "lock-on",
+   "inputs": [
+    "LockOn"
+   ],
+   "hook": "watch: first foe within 6 m"
+  },
+  {
+   "id": "tp_dodge",
+   "where": "temple yard, or the first hit taken",
+   "trigger": "first hit taken",
+   "text": "Dodge with a direction. For a breath at the start, nothing touches you.",
+   "teaches": "dodge",
+   "inputs": [
+    "Dodge"
+   ],
+   "hook": "watch: first Health.Damage from a foe"
+  },
+  {
+   "id": "tp_block",
+   "where": "temple yard, or the first blocked hit",
+   "trigger": "first blocked hit",
+   "text": "Blocking stops most of an ordinary hit. A parry stops all of it and staggers the foe.",
+   "teaches": "block",
+   "inputs": [
+    "Stealth"
+   ],
+   "hook": "watch: first 'Guarded'"
+  },
+  {
+   "id": "tp_charge",
+   "where": "after the yard",
+   "trigger": "first swing held",
+   "text": "Hold a swing to charge it. Let go to strike.",
+   "teaches": "charged swings",
+   "inputs": [
+    "hand:weapon"
+   ],
+   "hook": "watch: StanceCombat.ChargedLights or MaulCharge first above 0"
+  },
+  {
+   "id": "tp_amber",
+   "where": "temple yard, or the first ordinary tell",
+   "trigger": "first amber tell on the player",
+   "text": "A pale ring and a mark over the head: an ordinary blow. A block holds it, and a parry turns it.",
+   "teaches": "the amber tell",
+   "inputs": [
+    "Stealth",
+    "Dodge"
+   ],
+   "hook": "watch: TellColourNow, peril None, target = player"
+  },
+  {
+   "id": "tp_crimson",
+   "where": "the first perilous move (Act 1)",
+   "trigger": "first crimson tell on the player",
+   "text": "A dark red ring and a white diamond, with a horn: a perilous blow. A block won't hold it.",
+   "teaches": "the crimson tell",
+   "inputs": [
+    "Dodge"
+   ],
+   "hook": "watch: PerilTellShown"
+  },
+  {
+   "id": "tp_peril_thrust",
+   "where": "the first perilous thrust",
+   "trigger": "first Peril.Thrust windup",
+   "text": "A perilous thrust smashes through a block. Parry it or dodge.",
+   "teaches": "perilous thrust",
+   "inputs": [
+    "Stealth",
+    "Dodge"
+   ],
+   "hook": "watch: CurrentPeril == Thrust"
+  },
+  {
+   "id": "tp_peril_sweep",
+   "where": "the first perilous sweep",
+   "trigger": "first Peril.Sweep windup",
+   "text": "A perilous sweep goes under a block and past a parry. Dodge, or be somewhere else.",
+   "teaches": "perilous sweep",
+   "inputs": [
+    "Dodge"
+   ],
+   "hook": "watch: CurrentPeril == Sweep"
+  },
+  {
+   "id": "tp_peril_grab",
+   "where": "the first perilous grab",
+   "trigger": "first Peril.Grab windup",
+   "text": "A perilous grab can only be dodged. If it lands, it holds you a moment.",
+   "teaches": "perilous grab",
+   "inputs": [
+    "Dodge"
+   ],
+   "hook": "watch: CurrentPeril == Grab"
+  },
+  {
+   "id": "tp_reel",
+   "where": "temple yard, or the first break bar that drains",
+   "trigger": "a foe's break bar starts draining",
+   "text": "Give a foe a moment and its break bar drains. Keep the pressure on.",
+   "teaches": "the bar drains",
+   "inputs": [],
+   "hook": "watch: posture regen starts on a foe the player hit"
+  },
+  {
+   "id": "tp_parry_cast",
+   "where": "the first ward after Pyre",
+   "trigger": "first clean parry with a power in hand",
+   "text": "A clean parry readies a free cast for a moment. It cracks nearby wards too.",
+   "teaches": "parry feeds a cast",
+   "inputs": [
+    "Stealth",
+    "hand:power"
+   ],
+   "hook": "watch: EnemyWard.FreeCastReady first true"
+  },
+  {
+   "id": "tp_switch",
+   "where": "after the second power",
+   "trigger": "second power owned",
+   "text": "Hold the power wheel to choose a power for each hand. Scroll to step through them.",
+   "teaches": "choosing powers",
+   "inputs": [
+    "PolarityRadial",
+    "PairNext"
+   ],
+   "hook": "watch: owned powers == 2"
+  },
+  {
+   "id": "cp_tandem",
+   "where": "co-op, the first fight with two players",
+   "trigger": "both players own a power",
+   "text": "Weave on the same foe as your partner within a heartbeat. The two arts meet in a Tandem art.",
+   "teaches": "Tandem arts",
+   "inputs": [
+    "hand:power"
+   ],
+   "hook": "watch: coop on, both seats Weaves > 0"
+  },
+  {
+   "id": "cp_tandem_went",
+   "where": "co-op",
+   "trigger": "first Tandem art goes off",
+   "text": "Every pair of powers has its own Tandem art. The same power twice lands twice as hard.",
+   "teaches": "Tandem pairs",
+   "inputs": [],
+   "hook": "watch: TandemArts.Went first time"
+  },
+  {
+   "id": "cp_tandem_call",
+   "where": "co-op",
+   "trigger": "first Tandem art goes off, after cp_tandem_went",
+   "text": "Call 'Tandem now' from the signals to tell your partner you're ready.",
+   "teaches": "calling a Tandem",
+   "inputs": [],
+   "hook": "show after cp_tandem_went; the call id is tandem_now (text/coop_wheel.json)"
   }
  ]
 }
