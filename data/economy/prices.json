@@ -73,9 +73,9 @@
   "loans": {
     "capByAct": [
       500,
-      500,
-      1500,
-      4000
+      1000,
+      5000,
+      15000
     ],
     "weeklyInterest": 0.1
   },
@@ -83,5 +83,72 @@
     "bundleWorth": 60,
     "chargedCrystalWorth": 25
   },
-  "deathCost": 0
+  "deathCost": 0,
+  "wealth": {
+    "source": "[Oriid Direct - 20:44 - 12/03/2026] rich = 20,000, the king about 100,000; the city's gold is one universal coin, worth less in the Verge",
+    "tiers": [
+      {
+        "id": "poor",
+        "from": 0
+      },
+      {
+        "id": "getting_by",
+        "from": 500
+      },
+      {
+        "id": "comfortable",
+        "from": 3000,
+        "flag": "purse.comfortable"
+      },
+      {
+        "id": "wealthy",
+        "from": 8000,
+        "flag": "purse.wealthy"
+      },
+      {
+        "id": "rich",
+        "from": 20000,
+        "flag": "purse.rich"
+      },
+      {
+        "id": "kingly",
+        "from": 100000,
+        "flag": "purse.kingly"
+      }
+    ],
+    "netWorth": "marks + owned property at its sell value (60%) - debts",
+    "flagsNote": "each flag is set the first time net worth crosses its tier and stays set (the story thread's merchant text reads them)"
+  },
+  "verge": {
+    "source": "[Oriid Direct - 20:44 - 12/03/2026] rich = 20,000, the king about 100,000; the city's gold is one universal coin, worth less in the Verge",
+    "markWorth": 0.667,
+    "what": "Outside the city (the Verge) a city mark buys less: sellers there ask price / markWorth, and pay price / markWorth for what you sell. Same coin everywhere.",
+    "traderBuyRate": 0.85,
+    "traderKinds": [
+      "trade_good"
+    ],
+    "carts": [
+      {
+        "id": "pack",
+        "price": 0,
+        "carries": 300
+      },
+      {
+        "id": "mule",
+        "price": 400,
+        "carries": 1500
+      },
+      {
+        "id": "cart",
+        "price": 2500,
+        "carries": 6000
+      },
+      {
+        "id": "caravan",
+        "price": 10000,
+        "carries": 20000
+      }
+    ],
+    "tradeRun": "Carry city goods (food, crystal, metal, cloth, medicine) to a Verge trader: they pay traderBuyRate x price / markWorth x their supply mult, so short or scarce goods there are the profit (model about 25% a run net of risk)."
+  }
 }

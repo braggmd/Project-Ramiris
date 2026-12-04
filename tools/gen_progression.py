@@ -164,6 +164,37 @@ def money(q_marks):
     return rows
 
 
+MERCHANT_DAYS = {"keen (+8 days an act)": [0, 8, 8, 8, 4], "devoted (+20 days an act)": [0, 20, 20, 20, 8]}
+PROP = load(os.path.join(ROOT, "data/home/property.json"))
+PRICES = load(os.path.join(ROOT, "data/economy/prices.json"))
+
+
+def merchant(median_rows, extra_days):
+    """Oriid's scale (12/03 8:44 PM ET): rich 20,000, the king about 100,000. A money-minded player on top of the median run:
+    keeps 60% of the median's income, runs city goods to the Verge every second day from Act 2 (about 25% a run net of risk,
+    capped by the cart), buys carts and businesses when the bank is 1.3x the price, and plays extra_days[a] more days per act.
+    Returns (act, days, bank, net worth, businesses, cart) rows. Net worth counts property at its 60% sell value."""
+    bus = [(b["id"], b["price"], sum(b["incomeWeek"]) / 2, b.get("upkeepWeek", 0)) for b in PROP["businesses"]]
+    carts = [(c["price"], c["carries"]) for c in PRICES["verge"]["carts"]]
+    margin = 0.25
+    bank, owned, cart, day, rows = 50.0, [], 0, 0, []
+    for a in range(5):
+        days = DAYS[a] + extra_days[a]
+        per_day = median_rows[a]["income"] / DAYS[a] * 0.6 - LIVING
+        for d in range(days):
+            day += 1
+            bank += per_day
+            if a >= 1 and d % 2 == 1: bank += min(bank * 0.8, carts[cart][1]) * margin
+            if day % 7 == 0: bank += sum(inc - up for i, p, inc, up in bus if i in owned)
+            if a >= 1:
+                while cart + 1 < len(carts) and bank > carts[cart + 1][0] * 1.5: bank -= carts[cart + 1][0]; cart += 1
+                for i, p, inc, up in bus:
+                    if i not in owned and bank > p * 1.3 and (i != "counting_house" or a >= 3): bank -= p; owned.append(i)
+        worth = bank + sum(p * 0.6 for i, p, inc, up in bus if i in owned)
+        rows.append({"act": ACTS[a], "days": days, "bank": int(bank), "netWorth": int(worth), "businesses": list(owned), "cart": PRICES["verge"]["carts"][cart]["id"]})
+    return rows
+
+
 def main():
     q_xp, q_marks = quest_income()
     share, table, at_end, qshare = fit_curve(q_xp)
@@ -180,9 +211,9 @@ def main():
             "respecFeeByAct": RESPEC_FEE,
             "respecsPerAct": 1,
         },
-        # Oriid's card (12/04) sets damagePerPoint: "a little" 0.007 (about +30% at L45, half the points in the weapon's stat), "barely" 0, "a lot" 0.018.
+        # Oriid chose "A lot" on the card (12/03 8:46 PM ET): damagePerPoint 0.018, about +80% at L45. Other options were 0.007 and 0.
         "attributes": {
-            "damagePerPoint": 0.007,
+            "damagePerPoint": 0.018,
             "weaponStat": {"Slash": "Might", "Blunt": "Might", "Pierce": "Precision", "Jab": "Agility", "None": "Might"},
             "presenceDiscountPerPoint": 0.002, "presenceDiscountCap": 0.15,
         },
@@ -214,6 +245,8 @@ def main():
             "hoursByAct": HOURS, "hitsPerHour": HITS_PER_HOUR, "questXpByAct": [round(x) for x in q_xp],
             "questMarksByAct": [round(x) for x in q_marks], "soulAtActEnd": [{"xp": int(x), "level": l} for x, l in at_end],
             "questShareOfSoul": round(qshare, 2), "money": rows,
+            "wealthScale": "rich 20,000, kingly 100,000 [Oriid Direct - 20:44 - 12/03/2026]",
+            "merchant": {k: merchant(rows, v) for k, v in MERCHANT_DAYS.items()},
         },
     }
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
@@ -222,6 +255,8 @@ def main():
         print(f"use share {share}  quest share of soul {qshare:.0%}")
         for a, (x, l) in enumerate(at_end): print(f"  act {ACTS[a]}: soul xp {int(x):6d}  level {l:2d} (target {LEVEL_TARGET[a + 1]})")
         for r in rows: print("  ", r)
+        for k, v in MERCHANT_DAYS.items():
+            print(f"  merchant {k}:", [(r['act'], r['netWorth']) for r in merchant(rows, v)])
 
 
 if __name__ == "__main__":

@@ -80,7 +80,7 @@
     "respecsPerAct": 1
   },
   "attributes": {
-    "damagePerPoint": 0.007,
+    "damagePerPoint": 0.018,
     "weaponStat": {
       "Slash": "Might",
       "Blunt": "Might",
@@ -285,6 +285,128 @@
         "secondWeaponGrade": 4,
         "home": "townhouse"
       }
-    ]
+    ],
+    "wealthScale": "rich 20,000, kingly 100,000 [Oriid Direct - 20:44 - 12/03/2026]",
+    "merchant": {
+      "keen (+8 days an act)": [
+        {
+          "act": "1",
+          "days": 5,
+          "bank": 386,
+          "netWorth": 386,
+          "businesses": [],
+          "cart": "pack"
+        },
+        {
+          "act": "2",
+          "days": 16,
+          "bank": 2605,
+          "netWorth": 2965,
+          "businesses": [
+            "market_stall"
+          ],
+          "cart": "mule"
+        },
+        {
+          "act": "3",
+          "days": 18,
+          "bank": 2359,
+          "netWorth": 7219,
+          "businesses": [
+            "market_stall",
+            "workshop",
+            "tavern"
+          ],
+          "cart": "cart"
+        },
+        {
+          "act": "4",
+          "days": 15,
+          "bank": 8074,
+          "netWorth": 12934,
+          "businesses": [
+            "market_stall",
+            "workshop",
+            "tavern"
+          ],
+          "cart": "caravan"
+        },
+        {
+          "act": "5",
+          "days": 6,
+          "bank": 7095,
+          "netWorth": 19155,
+          "businesses": [
+            "market_stall",
+            "workshop",
+            "tavern",
+            "trading_house"
+          ],
+          "cart": "caravan"
+        }
+      ],
+      "devoted (+20 days an act)": [
+        {
+          "act": "1",
+          "days": 5,
+          "bank": 386,
+          "netWorth": 386,
+          "businesses": [],
+          "cart": "pack"
+        },
+        {
+          "act": "2",
+          "days": 28,
+          "bank": 3448,
+          "netWorth": 5308,
+          "businesses": [
+            "market_stall",
+            "workshop"
+          ],
+          "cart": "mule"
+        },
+        {
+          "act": "3",
+          "days": 30,
+          "bank": 11925,
+          "netWorth": 16785,
+          "businesses": [
+            "market_stall",
+            "workshop",
+            "tavern"
+          ],
+          "cart": "caravan"
+        },
+        {
+          "act": "4",
+          "days": 27,
+          "bank": 28310,
+          "netWorth": 58370,
+          "businesses": [
+            "market_stall",
+            "workshop",
+            "tavern",
+            "trading_house",
+            "shipping_charter"
+          ],
+          "cart": "caravan"
+        },
+        {
+          "act": "5",
+          "days": 10,
+          "bank": 15695,
+          "netWorth": 75755,
+          "businesses": [
+            "market_stall",
+            "workshop",
+            "tavern",
+            "trading_house",
+            "shipping_charter",
+            "counting_house"
+          ],
+          "cart": "caravan"
+        }
+      ]
+    }
   }
 }

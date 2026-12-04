@@ -309,14 +309,15 @@ public static class Property
             WorldState.Set("act", 2);
             if (!Buy("flat", "parkside") || !Owns("flat", "parkside") || Purse.Marks != 19200) errs.Add("property self-test: buying a flat outright failed");
             if (Buy("flat", "dustveil")) errs.Add("property self-test: a flat sold where flats are not sold");
-            if (!Buy("estate", "crown_terraces", loan: true) || Debt("estate", "crown_terraces") != 8000 || Purse.Marks != 17200) errs.Add("property self-test: an estate on a loan did not take a fifth down");
+            int est = Get("estate").Price, down = est / 5, loanWk = (int)MathF.Ceiling((est - down) / (float)LoanWeeks);
+            if (!Buy("estate", "crown_terraces", loan: true) || Debt("estate", "crown_terraces") != est - down || Purse.Marks != 19200 - down) errs.Add("property self-test: an estate on a loan did not take a fifth down");
             if (!Buy("tavern", "dustveil") || !Buy("rented_room", "lumen_ring")) errs.Add("property self-test: tavern or room purchase failed");
             // a week with money
             var l = Week(8, _ => "normal", raidsThisWeek: 1, rng: new Random(2));
             var tav = Get("tavern");
             if (l.Income < tav.IncomeMin / 2 || l.Income > tav.IncomeMax / 2 + 1) errs.Add($"property self-test: a raided tavern earned {l.Income}, wanted half of {tav.IncomeMin}-{tav.IncomeMax}");
             if (l.Upkeep != Get("flat").UpkeepWeek + Get("estate").UpkeepWeek + tav.UpkeepWeek || l.Rent != 50) errs.Add("property self-test: upkeep or rent is off");
-            if (l.LoanPaid != 800 || Debt("estate", "crown_terraces") != 8000) errs.Add($"property self-test: a loan week paid {l.LoanPaid}, owed {Debt("estate", "crown_terraces")} (wanted 800 / 8000)");
+            if (l.LoanPaid != loanWk || Debt("estate", "crown_terraces") != (int)MathF.Ceiling((est - down) * (1f + WeeklyInterest)) - loanWk) errs.Add($"property self-test: a loan week paid {l.LoanPaid}, owed {Debt("estate", "crown_terraces")} (wanted {loanWk})");
             // broke: rent lapses, three missed payments seize the estate, never the shelter
             Purse.Pay(Purse.Marks, "test");
             for (int w = 0; w < 3; w++) l = Week(15 + 7 * w, _ => "cut_off");

@@ -34,7 +34,7 @@ public static class Growth
     public static int[] Levels = Array.Empty<int>();
     public static int PointsPerLevel = 2, AttrStart = 10, AttrSoft = 75, AttrCap = 90;
     public static int[] RespecFee = { 60, 120, 200, 300, 300 };
-    public static float DamagePerPoint = 0.007f, PresencePer = 0.002f, PresenceCap = 0.15f;
+    public static float DamagePerPoint = 0.018f, PresencePer = 0.002f, PresenceCap = 0.15f;
     public static readonly Dictionary<WeaponClass, Attr> WeaponStat = new()
     { [WeaponClass.Slash] = Attr.Might, [WeaponClass.Blunt] = Attr.Might, [WeaponClass.Pierce] = Attr.Precision, [WeaponClass.Jab] = Attr.Agility, [WeaponClass.None] = Attr.Might };
     public static int ExtraHitAt = 2, LinkAt = 4;

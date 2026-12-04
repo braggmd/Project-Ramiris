@@ -25,6 +25,8 @@ public static class Purse
     static bool _loaded;
 
     public static event Action<int> Changed;
+    /// <summary>Where-you-are price factor (Systems/Wealth: the Verge's devalued mark). Null or 1 in the city.</summary>
+    public static Func<float> PlaceMult;
 
     public static List<string> Load()
     {
@@ -101,7 +103,7 @@ public static class Purse
         if (!StandingMult.TryGetValue(standing ?? "neutral", out var sm)) sm = 1f;
         if (sm == null) return null;
         float su = SupplyMult.TryGetValue(supply ?? "normal", out var x) ? x : 1f;
-        return Math.Max(1, Mathf.RoundToInt(basePrice * su * sm.Value));
+        return Math.Max(1, Mathf.RoundToInt(basePrice * su * sm.Value * (PlaceMult?.Invoke() ?? 1f)));
     }
 
     /// <summary>What a shop (or a fence) pays. Bought back the same day loses a further 10%. Never below the floor.</summary>
@@ -112,7 +114,7 @@ public static class Purse
         float r = fence ? FenceBuyRate : ShopBuyRate;
         if (sameDay) r -= SameDayResaleDrop;
         r = Math.Max(r, ResaleFloor);
-        return Math.Max(1, Mathf.RoundToInt(basePrice * r));
+        return Math.Max(1, Mathf.RoundToInt(basePrice * r * (PlaceMult?.Invoke() ?? 1f)));
     }
 
     /// <summary>Buys an item: pays and gives it. False (nothing changes) if the price can't be paid or the stack is full.</summary>

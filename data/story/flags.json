@@ -568,6 +568,12 @@
    "type": "value",
    "setBy": "Systems/WorldMap.cs",
    "note": "map.fog: the revealed fog cells, a base64 bitset (world map thread 12/04)"
+  },
+  {
+   "prefix": "purse.",
+   "type": "flag",
+   "setBy": "Systems/Wealth.cs (Note)",
+   "note": "purse.comfortable / wealthy / rich / kingly: net worth first crossed 3,000 / 8,000 / 20,000 / 100,000 (Oriid 12/03)"
   }
  ],
  "renames": [
@@ -593,6 +599,54 @@
   }
  ],
  "flags": [
+  {
+   "name": "act4.districts_dark",
+   "type": "flag",
+   "set_by": [
+    "quest_talk"
+   ],
+   "read_by": [],
+   "from": [
+    "story"
+   ],
+   "note": "Act 4 District Price: the Ring districts have gone dark (story thread quest talk)"
+  },
+  {
+   "name": "almoner.ledger.found",
+   "type": "flag",
+   "set_by": [
+    "quest_talk"
+   ],
+   "read_by": [],
+   "from": [
+    "story"
+   ],
+   "note": "the Almoner's ledger found (story thread quest talk)"
+  },
+  {
+   "name": "companion.rhen.herd_rights",
+   "type": "flag",
+   "set_by": [
+    "quest_talk"
+   ],
+   "read_by": [],
+   "from": [
+    "story"
+   ],
+   "note": "Rhen's companion test: herd rights (story thread quest talk)"
+  },
+  {
+   "name": "companion.kaelin.shard_test",
+   "type": "flag",
+   "set_by": [
+    "quest_talk"
+   ],
+   "read_by": [],
+   "from": [
+    "story"
+   ],
+   "note": "Kaelin's companion test: the shard (story thread quest talk)"
+  },
   {
    "name": "aging.adult",
    "type": "flag",

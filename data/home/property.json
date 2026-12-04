@@ -316,7 +316,7 @@
     {
       "id": "estate",
       "kind": "home",
-      "price": 10000,
+      "price": 20000,
       "usuallyLoan": true,
       "gives": [
         "house_standing",
@@ -326,7 +326,7 @@
       "districts": [
         "crown_terraces"
       ],
-      "upkeepWeek": 100
+      "upkeepWeek": 200
     }
   ],
   "businesses": [
@@ -353,8 +353,8 @@
       "kind": "business",
       "price": 2500,
       "incomeWeek": [
-        80,
-        150
+        150,
+        250
       ],
       "dependsOn": {
         "supply": "metal",
@@ -371,8 +371,8 @@
       "kind": "business",
       "price": 5000,
       "incomeWeek": [
-        120,
-        200
+        300,
+        500
       ],
       "dependsOn": {
         "calmStreets": true,
@@ -386,6 +386,62 @@
         "old_castle_town"
       ],
       "upkeepWeek": 50
+    },
+    {
+      "id": "trading_house",
+      "kind": "business",
+      "price": 12000,
+      "incomeWeek": [
+        800,
+        1200
+      ],
+      "dependsOn": {
+        "supply": "cloth",
+        "raidsCut": 0.3
+      },
+      "districts": [
+        "inkward",
+        "civic_heart"
+      ],
+      "upkeepWeek": 100,
+      "note": "buys and sells for the Verge; its caravans need the roads"
+    },
+    {
+      "id": "shipping_charter",
+      "kind": "business",
+      "price": 30000,
+      "incomeWeek": [
+        2000,
+        3000
+      ],
+      "dependsOn": {
+        "supply": "crystal",
+        "raidsCut": 0.5
+      },
+      "districts": [
+        "veinworks",
+        "old_castle_town"
+      ],
+      "upkeepWeek": 250,
+      "note": "a share in the Saltmouth boats; raids and storms cut it"
+    },
+    {
+      "id": "counting_house",
+      "kind": "business",
+      "price": 50000,
+      "incomeWeek": [
+        3000,
+        4000
+      ],
+      "dependsOn": {
+        "act4Cut": 0.5
+      },
+      "districts": [
+        "civic_heart",
+        "crown_terraces"
+      ],
+      "upkeepWeek": 400,
+      "note": "lends to the city's houses; the king's own bankers sit here"
     }
   ],
   "incomeScale": {
@@ -411,5 +467,6 @@
     "owned": "home.owned.<id>.<district>",
     "debt": "ws.debt.<house>",
     "income": "ws.home.income_week"
-  }
+  },
+  "economyScale": "[Oriid Direct - 20:44 - 12/03/2026] rich = 20,000, the king about 100,000; the city's gold is one universal coin, worth less in the Verge. Estate 20,000 (rich). Business tiers run to the counting house at 50,000, so a money player can reach the king's 100,000 (model: tools/gen_progression.py merchant())."
 }
