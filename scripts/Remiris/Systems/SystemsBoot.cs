@@ -28,5 +28,7 @@ public partial class SystemsBoot : Node
         Loot.Install();   // 12/04: foe drops to the pack, labyrinth rewards on their flags
         Fauna.Install();   // 12/04 Azure Expanse: charged fauna seen, calmed and killed (quest steps, the sky whale wonder)
         AddChild(new FaunaWatch { Name = "FaunaWatch" });
+        RoadEvents.Install();   // 12/04: roadside world events (caravans, migrations, Cult patrols, weather)
+        AddChild(new RoadWatch { Name = "RoadWatch" });
     }
 }

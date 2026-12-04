@@ -37,7 +37,8 @@ public static class SystemsData
         errs.AddRange(Loot.Validate());
         errs.AddRange(Merchants.Validate());
         errs.AddRange(SmithWork.Validate());
-        errs.AddRange(Fauna.Validate());   // 12/04: the sky whale is never hunted; reef warden and behemoth never on a board   // 12/04: the smith's work with foe parts
+        errs.AddRange(Fauna.Validate());   // 12/04: the sky whale is never hunted; reef warden and behemoth never on a board
+        errs.AddRange(RoadEvents.Validate());   // 12/04: roadside world events, about 3 in 5 a fight
         errs.AddRange(WorldCodex.Validate());
         errs.AddRange(FightDriver.Validate());
         errs.AddRange(RaidCycle.Validate());

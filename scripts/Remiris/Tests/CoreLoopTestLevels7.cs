@@ -246,6 +246,7 @@ public partial class CoreLoopTest
         await LootArtHookTests();
         await SmithWorkTests();
         FaunaTests();
+        RoadEventTests();
         await WorldLifeTests(origin);
         await ValleyTests(origin);
         await FestivalStageTests(origin);
@@ -772,6 +773,49 @@ public partial class CoreLoopTest
         Check(errs.Count == 0 && bounty && drops && quests && calmed && whale && lure,
             "azure expanse: sea creatures drop parts the smith works, the siren fleet goes on the board in act 3, the reef warden is calmed with Aqua (or put down) for its quest, the siren's lure always comes for its quest, and the sky whale is a wonder that is never hunted",
             $"errs=[{string.Join("; ", errs)}] bounty={bounty} drops={drops} quests={quests} calmed={calmed} whale={whale} lure={lure}", "levels");
+    }
+
+    void RoadEventTests()
+    {
+        // ---- 12/04 roadside world events: by region, act, day part and weather; about 3 in 5 a fight; the director can hold the road
+        var flags0 = StoryFlags.All.ToList(); int m0 = Purse.Marks; var hold0 = RoadEvents.Hold; var stage0 = RoadEvents.Stage;
+        var errs = RoadEvents.Validate();
+        RoadEvents.Reset();
+        StoryFlags.ClearPrefix(WorldState.ValuePrefix + RoadEvents.Prefix);
+        var clear = RoadEvents.Eligible("endless_reach", 3, "day", "clear", 100).Select(d => d.Id).ToList();
+        bool eligible = clear.Contains("caravan_hollowhorns") && clear.Contains("dry_grassfire") && !clear.Contains("storm_fire") && !clear.Contains("cult_patrol_passing")
+                        && RoadEvents.Eligible("endless_reach", 3, "day", "storm", 100).Any(d => d.Id == "storm_fire")
+                        && !RoadEvents.Eligible("ice_range", 1, "day", "clear", 100).Any(d => d.Waves.Count > 0);
+        var burned = RaidCycle.Settlements.FirstOrDefault(s => RoadEvents.Get("refugees_hunted").Regions.Contains(s.Region));
+        bool refugees = burned != null && !RoadEvents.Eligible(burned.Region, 3, "day", "clear", 100).Any(d => d.Id == "refugees_hunted");
+        if (burned != null) WorldState.Set("settle." + burned.Id + ".state", "burned");
+        refugees &= burned != null && RoadEvents.Eligible(burned.Region, 3, "day", "clear", 100).Any(d => d.Id == "refugees_hunted");
+        var rng = new System.Random(7);
+        RoadEvents.SinceLast = 9999f; RoadEvents.Hold = () => true;
+        bool held = Enumerable.Range(0, 50).All(_ => !RoadEvents.Roll(rng));
+        RoadEvents.Hold = () => false;
+        held &= Enumerable.Range(0, 200).Any(_ => RoadEvents.Roll(rng));
+        // a fight: staged as enc_road_<id>, paid when won
+        string staged = "";
+        RoadEvents.Stage = (root, enc, at, pl) => { staged = enc; return null; };
+        RoadEvents.Start("caravan_tithe", this, P.GlobalPosition + new Vector3(60, 0, 0), P, 3, 100);
+        int before = Purse.Marks;
+        bool fight = staged == "enc_road_caravan_tithe" && Encounters.Get(staged) is { } ed && ed.Waves.Count > 0 && ed.Protect == "merchant" && !RoadEvents.Roll(rng);
+        Encounters.Report(staged, "won");
+        fight &= RoadEvents.Live == "" && Purse.Marks == before + RoadEvents.Get("caravan_tithe").Marks[2] && RoadEvents.Count("caravan_tithe") == 1
+                 && !RoadEvents.Eligible("verdant_crowns", 3, "day", "clear", 100).Any(d => d.Id == "caravan_tithe")
+                 && !RoadEvents.Roll(rng);   // the gap after an event
+        // peaceful: stay and help; a fire is doused
+        RoadEvents.Start("caravan_axle", this, P.GlobalPosition, P, 3, 100);
+        before = Purse.Marks;
+        bool help = !RoadEvents.HelpTick(1f, false) && Enumerable.Range(0, 10).Any(_ => RoadEvents.HelpTick(1f, false)) && RoadEvents.Live == "" && Purse.Marks == before + RoadEvents.Get("caravan_axle").Marks[2];
+        RoadEvents.Start("storm_fire", this, P.GlobalPosition, P, 3, 100);
+        help &= !RoadEvents.Douse(P.GlobalPosition + new Vector3(200, 0, 0)) && RoadEvents.Douse(P.GlobalPosition) && RoadEvents.Live == "";
+        RoadEvents.Hold = hold0; RoadEvents.Stage = stage0; RoadEvents.Reset();
+        StoryFlags.Load(flags0); WorldState.Set(Purse.MoneyKey, m0);
+        Check(errs.Count == 0 && eligible && refugees && held && fight && help,
+            "road events: caravans, migrations, Cult patrols and weather events by region, act, day part and weather; about 3 in 5 a fight; refugees only after a burning; the director's hold keeps the road quiet; fights are staged and paid when won, a peaceful event is helped or doused",
+            $"errs=[{string.Join("; ", errs)}] eligible={eligible} ({string.Join(",", clear)}) refugees={refugees} held={held} fight={fight} ({staged}) help={help}", "levels");
     }
 
     async Task MenusV9Tests()
