@@ -30,7 +30,7 @@ public partial class CombatFeedback : Node
         p.Caster.OnCastRefused += _ => AudioHooks.Play("cast_refused");
         p.Energy.OnOverloadStateChanged += s => { var id = FeedbackCatalog.OverloadAudio(s); if (id != null) AudioHooks.Play(id); };
         p.Energy.OnOverloadDump += () => p.Cam.AddTrauma(FeedbackCatalog.OverloadDumpTrauma);
-        p.Health.OnDamaged += (amt, src) => { p.Cam.AddTrauma(FeedbackCatalog.PlayerHurtTrauma); AudioHooks.Play("player_hurt"); };
+        p.Health.OnDamaged += (amt, src) => { p.Cam.AddTrauma(FeedbackCatalog.PlayerHurtTrauma); AudioHooks.Play("player_hurt"); if (amt > 0f) CombatJuice.Rumble(p, "hurt"); };
         p.Inventory.WeaponChanged += _ => AudioHooks.Play("equip");
         p.Inventory.MagazineChanged += _ => AudioHooks.Play("equip");
         p.Inventory.ConsumableUsed += (_, _) => AudioHooks.Play("consume");
@@ -47,12 +47,27 @@ public partial class CombatFeedback : Node
         if (heavy) AudioHooks.Play("hit_heavy");
         LastHitstop = FeedbackCatalog.HitstopFor(cls, dmg);
         if (_p.Combat.LastHitWasFinisher) LastHitstop = Mathf.Max(LastHitstop, FeedbackCatalog.HitstopBase);
-        if (_p.Combat.CurrentWeave is Polarity wp) HitFx.PolarityImpact(World, point, -dir, wp, false, 0.6f);   // the weave's element at the blade
+        bool fin = _p.Combat.LastHitWasFinisher;
+        if (_p.Combat.CurrentWeave is Polarity wp)
+        {   // feel polish: the weave's element at the blade, hotter (fire) or brighter (Volt) the further into the string
+            int len = _p.Combat.Weapon != null ? Remiris.Combat.WeaponMovesets.For(_p.Combat.Weapon).Length : 1;
+            float t = fin ? 1f : len <= 1 ? 0f : Mathf.Clamp(_p.Combat.ComboStep / (float)(len - 1), 0f, 1f);
+            CombatJuice.WeaveImpact(World, point, dir, wp, t);
+            CombatJuice.Rumble(_p, "weave");
+        }
         if (LastHitstop > 0f) Hitstop.Trigger(GetTree(), LastHitstop);
-        Remiris.Combat.HitStop.BeginKind(heavy ? "heavy" : "light");   // v9 feel pass: every contact holds the swing 2 to 3 frames
+        CombatJuice.Contact(GetTree(), cls, heavy, fin, _p.Combat.CurrentWeave);   // feel polish: contact stop per weapon class and weave element
+        CombatJuice.Rumble(_p, fin ? "finisher" : heavy ? "heavy" : "hit_" + cls.ToString().ToLowerInvariant());
+        if (fin) _p.Cam.FinisherPunch();
+        if ((target as Remiris.AI.EnemyAI ?? target?.GetParentOrNull<Remiris.AI.EnemyAI>()) is { PostureBroken: true } broke && broke.GetInstanceId() != _lastBroken)
+        {   // the guard gave: a deeper thump
+            _lastBroken = broke.GetInstanceId();
+            CombatJuice.Rumble(_p, "break");
+        }
         ContactStops++;
     }
     public int ContactStops { get; private set; }
+    ulong _lastBroken;
 
     void OnCast(Polarity p, float charge, Vector3 end, Vector3 normal, bool hit)
     {

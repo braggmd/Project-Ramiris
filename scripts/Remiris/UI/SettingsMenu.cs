@@ -141,6 +141,7 @@ public partial class SettingsMenu : CanvasLayer
         Slider(p, "stick_sens", "Controller sensitivity", "Right-stick look speed (x0.25 - x3). Separate from the mouse.", GameOptions.SensMin, GameOptions.SensMax, 0.05f, () => GameOptions.StickSens, v => GameOptions.StickSens = v, v => $"{v:0.00}");
         Toggle_(p, "invert_mouse", "Invert Y (mouse)", "Mouse up looks down.", () => GameOptions.InvertYMouse, v => GameOptions.InvertYMouse = v);
         Toggle_(p, "invert_pad", "Invert Y (controller)", "Stick up looks down.", () => GameOptions.InvertYPad, v => GameOptions.InvertYPad = v);
+        Toggle_(p, "rumble", "Controller rumble", "A pulse on hits, parries, breaks and finishers.", () => Remiris.Feedback.FeedbackSettings.RumbleEnabled, v => Remiris.Feedback.FeedbackSettings.RumbleEnabled = v);
         ControlsNote = UiKit.Text("Crouch (C, or double tap RB (R1)) is the quiet move. In combat, Left Ctrl / RB (R1): hold = block, tap = parry. Tap while charging = cancel.", 18, UiKit.Muted);
         p.AddChild(ControlsNote);
         StanceButton = UiKit.MenuButton(StanceLabel(), new Vector2(280, 50), 16);

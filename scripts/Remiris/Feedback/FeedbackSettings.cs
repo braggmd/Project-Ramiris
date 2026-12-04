@@ -15,6 +15,9 @@ public static class FeedbackSettings
     public static bool ShakeEnabled { get { Load(); return _shake; } set { Load(); _shake = value; Save(); } }
     public static float ShakeIntensity = 1f;     // 0..1 scale, PROTOTYPE
     public static bool HitstopEnabled = true;
+    static bool _rumble = true;
+    /// <summary>Controller rumble on hits, parries, breaks and finishers (Controls tab). Saved.</summary>
+    public static bool RumbleEnabled { get { Load(); return _rumble; } set { Load(); _rumble = value; Save(); } }
     public static bool DamageNumbers = true;
 
     static void Load()
@@ -22,7 +25,7 @@ public static class FeedbackSettings
         if (_loaded) return;
         _loaded = true;
         var cf = new ConfigFile();
-        if (cf.Load(Path) == Error.Ok) _shake = (bool)cf.GetValue("accessibility", "camera_shake", true);
+        if (cf.Load(Path) == Error.Ok) { _shake = (bool)cf.GetValue("accessibility", "camera_shake", true); _rumble = (bool)cf.GetValue("accessibility", "rumble", true); }
     }
 
     static void Save()
@@ -30,6 +33,7 @@ public static class FeedbackSettings
         var cf = new ConfigFile();
         cf.Load(Path);
         cf.SetValue("accessibility", "camera_shake", _shake);
+        cf.SetValue("accessibility", "rumble", _rumble);
         cf.Save(Path);
     }
 

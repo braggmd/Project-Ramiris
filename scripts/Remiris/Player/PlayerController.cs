@@ -116,13 +116,14 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         if (peril != Peril.None) PerilousTaken++;
         if (ParryReady && InCombat && peril is Peril.Sweep or Peril.Grab) PerilParryFails++;   // a sweep or grab goes past a parry
         else if (ParryReady && InCombat) { Parries++; SinceBlockPress = 99f; NoteParryLanded(); NoteDeflectAchievement(peril); AudioHooks.Play("parry"); Post(peril == Peril.Thrust ? "DEFLECT!" : "PARRY!");
-            if (peril == Peril.Thrust && source is EnemyAI defl) { Deflects++; defl.AddPosture(defl.PostureMax * Constants.FoeDeflectPostureShare, this); } HitStop.BeginKind("parry"); (source as EnemyAI)?.Parried(StealthTuning.ParryStagger); if (!Remiris.Story.CombatBarks.Foe(source as EnemyAI, "player_parry")) Remiris.Story.CombatBarks.Companion("player_parry"); return; }
+            if (peril == Peril.Thrust && source is EnemyAI defl) { Deflects++; defl.AddPosture(defl.PostureMax * Constants.FoeDeflectPostureShare, this); } HitStop.BeginKind("parry"); Remiris.Feedback.CombatJuice.Rumble(this, "parry"); (source as EnemyAI)?.Parried(StealthTuning.ParryStagger); if (!Remiris.Story.CombatBarks.Foe(source as EnemyAI, "player_parry")) Remiris.Story.CombatBarks.Companion("player_parry"); return; }
         if (IsBlocking && peril != Peril.None) { PerilBlockFails++; Post(peril == Peril.Thrust ? "Smashed through your guard!" : peril == Peril.Grab ? "Seized!" : "Swept under your guard!"); }
         else if (IsBlocking)
         {
             GuardBlocks++;   // v9 M1: block stamina is dropped (Oriid 11/30). A block costs nothing; BreakGuard is the only way a guard opens.
             damage *= Constants.DefenseBlockMult; knockback *= 0.4f; AudioHooks.Play("block"); Post("Guarded");
             HitStop.BeginKind("light");
+            Remiris.Feedback.CombatJuice.Rumble(this, "block");
         }
         if (Embodied.StopsProjectiles) damage *= Embodied.MeleeTakenMult;
         Health.Damage(damage, source);

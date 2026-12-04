@@ -19,6 +19,27 @@ public partial class RemirisCamera : Node3D
     public float ShakeOffset => Camera == null ? 0f : new Vector2(Camera.HOffset, Camera.VOffset).Length();
     float _shakeT;
 
+    float _punchT;
+    public int FinisherPunches { get; private set; }
+    /// <summary>Degrees the finisher punch takes off the field of view now: in fast, out slow. It only narrows the
+    /// view; yaw and pitch stay with the player and follow look, so the punch never swings the camera.</summary>
+    public float FovPunch
+    {
+        get
+        {
+            if (_punchT <= 0f) return 0f;
+            float total = Remiris.Shared.Constants.JuiceFinisherFovSeconds, k = 1f - _punchT / total;
+            float shape = k < 0.2f ? k / 0.2f : 1f - (k - 0.2f) / 0.8f;
+            return Remiris.Shared.Constants.JuiceFinisherFov * Mathf.Clamp(shape, 0f, 1f);
+        }
+    }
+    /// <summary>A finisher lands: a short punch-in. Off with camera shake (reduced motion).</summary>
+    public void FinisherPunch()
+    {
+        if (!Remiris.Feedback.FeedbackSettings.ShakeEnabled || Remiris.Core.GameOptions.ShakeAmount <= 0f) return;
+        _punchT = Remiris.Shared.Constants.JuiceFinisherFovSeconds; FinisherPunches++;
+    }
+
     public void AddTrauma(float amount)
     {
         LastTraumaAdded = amount;
@@ -29,7 +50,8 @@ public partial class RemirisCamera : Node3D
     public override void _Process(double delta)
     {
         if (Camera == null) return;
-        Camera.Fov = Remiris.Core.GameOptions.Fov;   // v5.6 Settings > Camera > Field of view (default 72)
+        if (_punchT > 0f) _punchT = Mathf.Max(0f, _punchT - (float)delta);
+        Camera.Fov = Remiris.Core.GameOptions.Fov - FovPunch;   // v5.6 Settings > Camera > Field of view (default 72); feel polish: a finisher's punch-in
         if (Remiris.Combat.HitStop.Left > 0f) return;
         TickChildView((float)delta);
         if (!Remiris.Feedback.FeedbackSettings.ShakeEnabled) Trauma = 0f;
