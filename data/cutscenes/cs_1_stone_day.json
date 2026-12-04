@@ -1,0 +1,106 @@
+{
+  // [DRAFT - Claude] sc_1_06. Canon A9 (Oriid 12/03): Act 1 opens at the temple. Establishes the yard so at1_queue and cs_1_awakening have a place.
+  "id": "cs_1_stone_day",
+  "title": "Stone Day",
+  "draft": true,
+  "anchor": "player",
+  "actors": [
+    {
+      "id": "teen",
+      "kind": "human",
+      "height": 1.6,
+      "shirt": "#7A5A3A",
+      "pants": "#3A3A3A",
+      "hair": "#4A3020",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "queue",
+      "kind": "human",
+      "height": 1.6,
+      "shirt": "#7A5A3A",
+      "pants": "#3A3A3A",
+      "hair": "#4A3020",
+      "pos": [
+        -3,
+        0,
+        6
+      ],
+      "yaw": 90,
+      "count": 8,
+      "step": [
+        0,
+        0,
+        1.2
+      ],
+      "label": ""
+    },
+    {
+      "id": "keeper",
+      "kind": "human",
+      "height": 1.72,
+      "shirt": "#8A7A62",
+      "pants": "#4A4038",
+      "hair": "#3A2A1A",
+      "pos": [
+        2,
+        0,
+        12
+      ],
+      "yaw": 180,
+      "label": "Temple keeper"
+    }
+  ],
+  "shots": [
+    {
+      "seconds": 5,
+      "fov": 75,
+      "from": [
+        0,
+        6,
+        -14
+      ],
+      "look": [
+        0,
+        8,
+        30
+      ],
+      "line": "The First King's temple, on the mountain side above the city, older than anything in it."
+    },
+    {
+      "seconds": 4,
+      "fov": 45,
+      "from": [
+        -6,
+        1.6,
+        3
+      ],
+      "look": [
+        -3,
+        1.2,
+        9
+      ],
+      "line": "Stone Day. Everyone who came of age this year waits in one long, nervous line."
+    },
+    {
+      "seconds": 4,
+      "fov": 35,
+      "from": [
+        1,
+        1.6,
+        8
+      ],
+      "look": [
+        2,
+        1,
+        12
+      ],
+      "line": "At the end of it, a plain grey stone. Most people feel nothing. Most people go home."
+    }
+  ]
+}

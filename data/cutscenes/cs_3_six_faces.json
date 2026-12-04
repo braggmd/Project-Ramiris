@@ -1,0 +1,112 @@
+{
+  // [DRAFT - Claude] sc_3_01. Act 3, the open board, starts here. 'Breathing, if you can' sets up the take-or-kill choice each hunt ends on.
+  "id": "cs_3_six_faces",
+  "title": "Six faces",
+  "draft": true,
+  "anchor": "world",
+  "actors": [
+    {
+      "id": "adult",
+      "kind": "human",
+      "height": 1.78,
+      "shirt": "#5A4632",
+      "pants": "#2E2A26",
+      "hair": "#4A3020",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "aldric",
+      "kind": "human",
+      "height": 1.86,
+      "shirt": "#D4AF37",
+      "pants": "#8B1A1A",
+      "hair": "#8A8A8A",
+      "pos": [
+        1.5,
+        0,
+        2.5
+      ],
+      "yaw": 210
+    },
+    {
+      "id": "crowd",
+      "kind": "human",
+      "height": 1.72,
+      "shirt": "#8A7A62",
+      "pants": "#4A4038",
+      "hair": "#3A2A1A",
+      "pos": [
+        -6,
+        0,
+        1
+      ],
+      "yaw": 60,
+      "count": 8,
+      "step": [
+        0,
+        0,
+        1.2
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "seconds": 4,
+      "fov": 60,
+      "from": [
+        0,
+        4,
+        -8
+      ],
+      "look": [
+        0,
+        2,
+        4
+      ],
+      "line": "The gate held. The morning after, the Council Hall's board is covered in paper."
+    },
+    {
+      "seconds": 5,
+      "fov": 30,
+      "from": [
+        0,
+        1.8,
+        2
+      ],
+      "look": [
+        0,
+        1.8,
+        4.2
+      ],
+      "line": "Six faces, drawn by people who saw them close. Five hands, and the man who moves them."
+    },
+    {
+      "seconds": 5,
+      "fov": 40,
+      "from": [
+        2.5,
+        1.7,
+        0.5
+      ],
+      "look_actor": "aldric",
+      "who": "Aldric",
+      "line": "Bring me any of them. Breathing, if you can. The city wants to see them answer."
+    },
+    {
+      "seconds": 4,
+      "fov": 45,
+      "from": [
+        1,
+        1.6,
+        -2
+      ],
+      "look_actor": "adult",
+      "line": "The whole board is yours now. The roads are open."
+    }
+  ]
+}

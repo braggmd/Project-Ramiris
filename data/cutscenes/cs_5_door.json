@@ -1,5 +1,5 @@
 {
-  // [DRAFT - Claude] sc_5_02. The priest row's count is the number of living priests (0 to 6); the game sets it before the cut.
+  // [DRAFT - Claude] sc_5_02. The priest row's count is the number of living priests (0 to 5: the five fingers, the Vestal is cut); the game sets it before the cut.
   "id": "cs_5_door",
   "title": "The door",
   "draft": true,
@@ -28,7 +28,7 @@
         14
       ],
       "yaw": 180,
-      "count": 6,
+      "count": 5,
       "step": [
         1.6,
         0,

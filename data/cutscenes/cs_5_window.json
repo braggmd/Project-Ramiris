@@ -1,0 +1,81 @@
+{
+  // [DRAFT - Claude] sc_5_05. Oriid 16:15 12/02: the final room has a giant window showing the planet, dead and black except the one green haven. The player did not know they had gone to a moon until now.
+  "id": "cs_5_window",
+  "title": "The window",
+  "draft": true,
+  "anchor": "world",
+  "actors": [
+    {
+      "id": "adult",
+      "kind": "human",
+      "height": 1.78,
+      "shirt": "#5A4632",
+      "pants": "#2E2A26",
+      "hair": "#4A3020",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "yaw": 0
+    }
+  ],
+  "shots": [
+    {
+      "seconds": 5,
+      "fov": 85,
+      "from": [
+        0,
+        3,
+        -6
+      ],
+      "look": [
+        0,
+        12,
+        60
+      ],
+      "line": "The last hall is one great room, and one whole wall of it is window."
+    },
+    {
+      "seconds": 6,
+      "fov": 70,
+      "from": [
+        0,
+        2,
+        10
+      ],
+      "look": [
+        0,
+        -40,
+        400
+      ],
+      "line": "Through it, a world. It is black from edge to edge, still and wet, like a burned page."
+    },
+    {
+      "seconds": 6,
+      "fov": 30,
+      "from": [
+        0,
+        1.8,
+        12
+      ],
+      "look": [
+        -20,
+        -60,
+        400
+      ],
+      "line": "Except one small green place, lit like a coal in ash. You know its shape. It's home."
+    },
+    {
+      "seconds": 4,
+      "fov": 45,
+      "from": [
+        1.2,
+        1.6,
+        -1
+      ],
+      "look_actor": "adult",
+      "line": "Behind you, something very large turns its attention toward you. Only slightly."
+    }
+  ]
+}

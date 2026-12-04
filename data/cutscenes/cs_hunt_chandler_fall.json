@@ -1,0 +1,92 @@
+{
+  // [DRAFT - Claude] the chandler hunt. A priest kneels when beaten (Cassius later spends kneeling spared priests). The take-or-kill choice is the talk after; the last shot holds on the player for it. Never shows a wound (Oriid 12/02).
+  "id": "cs_hunt_chandler_fall",
+  "title": "The Chandler falls",
+  "draft": true,
+  "anchor": "player",
+  "actors": [
+    {
+      "id": "adult",
+      "kind": "human",
+      "height": 1.78,
+      "shirt": "#5A4632",
+      "pants": "#2E2A26",
+      "hair": "#4A3020",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "priest",
+      "kind": "robed",
+      "height": 1.8,
+      "shirt": "#4A3A3A",
+      "pants": "#2A2020",
+      "hair": "#5A4A3A",
+      "pos": [
+        0,
+        0,
+        4
+      ],
+      "yaw": 180,
+      "label": "Mathilde Saur, the Chandler"
+    }
+  ],
+  "shots": [
+    {
+      "seconds": 4,
+      "fov": 55,
+      "from": [
+        3,
+        2.5,
+        -3
+      ],
+      "look": [
+        0,
+        0.8,
+        4
+      ],
+      "line": "The Chandler's hand falls from the valve. One by one, the lights she rationed come back up."
+    },
+    {
+      "seconds": 5,
+      "fov": 35,
+      "from": [
+        0.8,
+        1.2,
+        2.5
+      ],
+      "look": [
+        0,
+        0.6,
+        4.2
+      ],
+      "line": "She watches them brighten, counting under her breath, as if they still cost her."
+    },
+    {
+      "seconds": 4,
+      "fov": 40,
+      "from": [
+        0,
+        1.4,
+        2.2
+      ],
+      "look_actor": "priest",
+      "who": "Mathilde Saur",
+      "line": "Wasteful. All of it. Do you know what that light costs?"
+    },
+    {
+      "seconds": 3,
+      "fov": 45,
+      "from": [
+        -1.5,
+        1.6,
+        -1.5
+      ],
+      "look_actor": "adult"
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  // [DRAFT - Claude] sc_5_02. Cassius falls in every ending; every Warden still alive falls with him (Warden rivals v1). Shot 3 is any living Warden's spot in the world; with none alive the game skips it.
+  "id": "cs_5_cassius_falls",
+  "title": "Cassius falls",
+  "draft": true,
+  "anchor": "world",
+  "actors": [
+    {
+      "id": "cassius",
+      "kind": "robed",
+      "height": 1.92,
+      "shirt": "#3A1418",
+      "pants": "#1E0C0E",
+      "hair": "#C8C8C8",
+      "pos": [
+        0,
+        0,
+        10
+      ],
+      "yaw": 180
+    },
+    {
+      "id": "adult",
+      "kind": "human",
+      "height": 1.78,
+      "shirt": "#5A4632",
+      "pants": "#2E2A26",
+      "hair": "#4A3020",
+      "pos": [
+        0,
+        0,
+        6
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "warden",
+      "kind": "thrall",
+      "height": 2.2,
+      "pos": [
+        0,
+        30,
+        200
+      ],
+      "yaw": 180,
+      "label": ""
+    }
+  ],
+  "shots": [
+    {
+      "seconds": 5,
+      "fov": 40,
+      "from": [
+        2,
+        1.2,
+        8
+      ],
+      "look_actor": "cassius",
+      "line": "Nine hundred years. He goes down slowly, as if he has to remember how."
+    },
+    {
+      "seconds": 4,
+      "fov": 30,
+      "from": [
+        0,
+        1.0,
+        7.5
+      ],
+      "look": [
+        0,
+        0.9,
+        10
+      ],
+      "line": "His candle gutters. Nothing feeds it now."
+    },
+    {
+      "seconds": 5,
+      "fov": 70,
+      "from": [
+        0,
+        32,
+        190
+      ],
+      "look_actor": "warden",
+      "line": "Far off, on a wall nobody watches, a Warden stands very still. Then the strings let go, and it falls with him."
+    },
+    {
+      "seconds": 4,
+      "fov": 45,
+      "from": [
+        1,
+        1.6,
+        4
+      ],
+      "look_actor": "adult",
+      "line": "The door behind him is open. It always was."
+    }
+  ]
+}
