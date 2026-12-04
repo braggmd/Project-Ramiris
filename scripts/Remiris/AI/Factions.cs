@@ -52,6 +52,7 @@ public static class Factions
 
     public static bool IsWarden(EnemyAI e) => e != null && (e.Kind == EnemyAI.ThrallKind.Warden || e.Def?.Id == "thrall_warden");
 
-    /// <summary>Wardens never flee, turn or surrender (Oriid 11/25, 12/04). Thralls are mindless and never flee either.</summary>
+    /// <summary>Wardens never flee, turn or surrender (Oriid 11/25, 12/04). Thralls are mindless and do not flee by morale; the one exception is a
+    /// leaderless Pack Hunter pack thinned to a few, which runs (Oriid 12/04, AI/Squads.cs runs that rout, not this check).</summary>
     public static bool MayFlee(EnemyAI e) => e != null && Of(e) == WorldSide.Cult;
 }

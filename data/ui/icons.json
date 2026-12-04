@@ -412,6 +412,11 @@
 0,
 5
 ],
+"item:ysgar_cloth": [
+"items",
+0,
+5
+],
 "item:cloth_and_hide_oiled": [
 "items",
 1,
@@ -1698,6 +1703,11 @@
 2
 ],
 "signal:tandem_now": [
+"marks",
+5,
+2
+],
+"signal:combo": [
 "marks",
 5,
 2

@@ -23,7 +23,7 @@ public partial class CoreLoopTest
         await Place(home, 0f, 6);
         float maxHp = P.Health.MaxHealth;
         var fwd = (-P.GlobalBasis.Z with { Y = 0f }).Normalized();
-        var ids = EnemyDefs.Table.Keys.Where(k => k != "wl_small").ToList();
+        var ids = EnemyDefs.Table.Keys.Where(k => k != "wl_small" && k != "wl_trench_behemoth").ToList();   // the behemoth is a set piece (its own fight), as the note below says
         if (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--only=")) is string only) ids = only[7..].Split(',').ToList();
         var md = new StringBuilder("| foe | hits | shortest tell (s) | shortest perilous (s) | untold | worst hit (share) | worst 1 s burst | flags |\n|---|---|---|---|---|---|---|---|\n");
         var outliers = new List<string>();

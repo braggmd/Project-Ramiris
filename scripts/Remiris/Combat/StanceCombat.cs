@@ -30,7 +30,7 @@ public partial class StanceCombat : Node
         if (w != Weapon) { CancelMaulCharge(); _maulBuffered = false; _lastMaulWasLight = false; _sinceMaulStrike = 99f; }
         Weapon = w;
         if (w == null) { BaseDamage = Constants.UnarmedDamage; SwingTimeMult = 0.8f; ReachMult = 0.6f; WeaponName = "Unarmed (PROTOTYPE stats)"; return; }
-        BaseDamage = w.Damage * Remiris.Systems.Smith.DamageMult(w.Id); SwingTimeMult = w.SwingTimeMult * (1f - SmithHooks.Of(w, "swing"));   // smith work: a lighter balance ReachMult = w.ReachMult;   // the smith's grade (Oriid card 12/03)
+        BaseDamage = w.Damage * Remiris.Systems.Smith.DamageMult(w.Id); SwingTimeMult = w.SwingTimeMult * (1f - SmithHooks.Of(w, "swing")); ReachMult = w.ReachMult;   // the smith's grade (Oriid card 12/03); smith work: a lighter balance
         WeaponName = $"{w.Name} ({w.Class}, PROTOTYPE stats)";
     }
 

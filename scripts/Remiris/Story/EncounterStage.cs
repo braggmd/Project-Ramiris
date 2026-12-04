@@ -191,7 +191,7 @@ public partial class EncounterStage : Node
         // a wave's Warden ranks lead its plain thralls (the pack link; thralls never flee)
         // AI r9: a captain's own pack follows the captain when the wave has no Warden of its own; Hulks are led too (a fallen
         // leader unchains them: berserk)
-        var lead = made.FirstOrDefault(e => e.Kind == EnemyAI.ThrallKind.Warden)
+        var lead = made.FirstOrDefault(e => e.Kind == EnemyAI.ThrallKind.Warden && e != Captain)   // a Herald leads before the captain
                    ?? (Captain != null && IsInstanceValid(Captain) && !Captain.Health.IsDead ? Captain : null);
         if (lead != null)
             foreach (var e in made.Where(e => e != lead && e.Kind is EnemyAI.ThrallKind.PackHunter or EnemyAI.ThrallKind.Hulk))

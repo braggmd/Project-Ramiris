@@ -32,7 +32,7 @@ public partial class CoreLoopTest
             var spawned = stage.Spawned.Where(IsInstanceValid).ToList();
             foreach (var e in spawned) e.Freeze_(true);
             var captain = stage.Captain;
-            var herald = spawned.FirstOrDefault(e => e.Def.Id == "thrall_herald");
+            var herald = spawned.FirstOrDefault(e => e.Def.Id == "thrall_herald" && e != captain);   // Hessa herself wears a Herald body (combat 12/04)
             var pack = spawned.Where(e => e.Kind == EnemyAI.ThrallKind.PackHunter).ToList();
             int a0 = StealthWorld.Alarms;
             if (captain != null && herald != null) captain.GlobalPosition = herald.GlobalPosition + new Vector3(2f, 0f, 0f);

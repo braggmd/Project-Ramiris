@@ -62,7 +62,8 @@ public sealed class Morale
         foreach (var h in hunters)
         {
             if (hold) continue;
-            // Pack Hunters are thralls: they lose the Warden's leash but never flee (Oriid 11/25, card 12/03).
+            // Pack Hunters are thralls: morale never makes them run. Losing the Warden can (Oriid 12/04): AI/Squads.cs breaks them
+            // away and runs the few that are left.
         }
         foreach (var h in linked.Where(m => m.Owner.Kind == EnemyAI.ThrallKind.Hulk))
         {
