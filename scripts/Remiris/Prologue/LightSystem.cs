@@ -85,7 +85,7 @@ public static class LightSystem
     {
         Statics.Clear(); ShadowPools.Clear(); Luminous.Clear();
         Root = null;
-        Perception.LightLevelAt = _ => 1f;
+        Perception.LightLevelAt = Perception.NoLight;   // the shared default (a new lambda here read as a level's own light and paused the open-world stealth)
     }
 
     public static bool InShadowPool(Vector3 p) => ShadowPools.Any(s => Flat(p - s.at).Length() <= s.r);

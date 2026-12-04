@@ -120,6 +120,7 @@ public partial class CoreLoopTest
         }
         finally
         {
+            P.DebugIFrames(0f);   // elements thread 12/04: the 600 s of i-frames leaked into later combat checks
             WorldMap.PlayerAt = playerAtWas;
             CompanionCombat.IdleAfter = idleWas; CompanionCombat.RestAfter = restWas; CompanionCombat.PlaceKindNear = kindWas;
             Weather.Active = activeWas; Weather.Forced = forcedWas;
@@ -237,6 +238,7 @@ public partial class CoreLoopTest
         }
         finally
         {
+            P.DebugIFrames(0f);   // elements thread 12/04: the 600 s of i-frames leaked into later combat checks
             StealthWorld.SearchSeconds = searchWas; StealthWorld.WarySeconds = waryWas;
             Weather.Active = activeWas; Weather.Forced = forcedWas;
             WorldState.Set("clock.minutes", clockWas);
@@ -304,6 +306,7 @@ public partial class CoreLoopTest
         }
         finally
         {
+            P.DebugIFrames(0f);   // elements thread 12/04: the 600 s of i-frames leaked into later combat checks
             P.DebugCrouch(false);
             WorldState.Set("clock.minutes", clockWas);
             WorldState.Set("gate.vaults", gateWas); WorldState.Set("gate.vaults.route", ""); WorldState.Set("place", placeWas);

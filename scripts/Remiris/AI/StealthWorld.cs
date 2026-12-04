@@ -61,8 +61,8 @@ public static class StealthWorld
         get
         {
             if (PrologueDirector.Instance is { } pd && GodotObject.IsInstanceValid(pd) && pd.IsInsideTree()) return true;
-            var t = Perception.LightLevelAt?.Method.DeclaringType;
-            if (t != null && t != typeof(Perception) && t.DeclaringType != typeof(Perception)) return true;
+            var l = Perception.LightLevelAt;   // a level's own light (the prologue's LightSystem, the festival course)
+            if (l != null && l != Perception.NoLight && l.Method.DeclaringType is { } t && t != typeof(Perception) && t.DeclaringType != typeof(Perception)) return true;
             foreach (var a in Remiris.Coop.PlayableRoster.All)
                 if (a?.Body is Remiris.Player.PlayerController p && GodotObject.IsInstanceValid(p) && p.ChildMode) return true;
             return false;

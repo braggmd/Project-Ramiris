@@ -48,9 +48,11 @@ public sealed class Perception
     public bool HearingMovesTrack = true;
     /// <summary>v5.6 light level 0 (dark) .. 1 (lit) at a point (LightSystem.LevelAt in the plaza; 1.0 elsewhere). Dark = sight
     /// range x StealthTuning.DarknessSightRangeMult on that target.</summary>
-    public static System.Func<Vector3, float> LightLevelAt = _ => 1f;
+    /// <summary>The default: everywhere lit. Restore to this one (StealthWorld.Paused tells it from a level's own light).</summary>
+    public static readonly System.Func<Vector3, float> NoLight = _ => 1f;
+    public static System.Func<Vector3, float> LightLevelAt = NoLight;
     /// <summary>Back to plain daylight everywhere (a level that set its own light and was not torn down cleanly).</summary>
-    public static void ResetLight() => LightLevelAt = _ => 1f;
+    public static void ResetLight() => LightLevelAt = NoLight;
     /// <summary>v9 living world r7: the open world's light and dark on one target (StealthWorld.WorldSight: Shroud, lamps and
     /// fires at night, spotters). Null = 1.</summary>
     public static System.Func<Node3D, Vector3, Remiris.World.StatusHost, float> WorldSight;

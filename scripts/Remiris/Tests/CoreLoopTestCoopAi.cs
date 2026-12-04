@@ -114,6 +114,7 @@ public partial class CoreLoopTest
         }
         finally
         {
+            P.DebugIFrames(0f); if (IsInstanceValid(p2)) p2.DebugIFrames(0f);   // elements thread 12/04: i-frames leaked into later combat checks
             CoopAi.Reviver = reviverWas; CoopAi.DownedNow = downedWas;
             foreach (var n in made) if (IsInstanceValid(n)) n.QueueFree();
             session.RequestLeave(); await Frames(3); session.QueueFree();

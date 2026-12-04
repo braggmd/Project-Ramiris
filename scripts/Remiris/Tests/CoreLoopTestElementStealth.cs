@@ -65,7 +65,7 @@ public partial class CoreLoopTest
             bool back = !ElementWorld.InDark(P.GlobalPosition) && See();
             Check(pooled && hid && back,
                 "element stealth a Shadow's pool of dark on the ground hides the player like a Shroud; Dawnlight clears it and they are seen again",
-                $"pooled={pooled} hid={hid} back={back} blocked={eye.Sense.Blocked} cell={ElementWorld.CellAt(P.GlobalPosition)?.Now} feet={P.GlobalPosition}", "chem");
+                $"paused={StealthWorld.Paused} light={Perception.LightLevelAt?.Method.DeclaringType?.Name} pooled={pooled} hid={hid} back={back} blocked={eye.Sense.Blocked} cell={ElementWorld.CellAt(P.GlobalPosition)?.Now} feet={P.GlobalPosition}", "chem");
 
             // ---- at night a burning house lights its yard and a lit field lamp its pool; doused, both go dark
             WorldState.Set("clock.minutes", (CityClock.Day - 1) * 1440 + 23 * 60);
@@ -142,6 +142,7 @@ public partial class CoreLoopTest
             ElementWorld.Reset();
             ElementWorld.AutoStep = keepAuto;
             StealthWorld.Reset();
+            P.DebugIFrames(0f);   // 600 s of i-frames leaking out made later combat checks see no damage
             await Frames(2);
         }
     }
