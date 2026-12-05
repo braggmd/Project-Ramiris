@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
@@ -45,13 +46,20 @@ public partial class CoreLoopTest
             // the people: every Person has a body (Look) and its cylinder hidden but still colliding; nobody is merged as scenery
             var people = c.Pieces.Values.Where(p => p.HasMeta("kind") && (string)p.GetMeta("kind") == "npc").ToList();
             bool bodies = people.Count >= 10 && people.All(p => p.GetNodeOrNull<Node3D>("Look") != null && p.IsInGroup("no_batch") && p.GetNodeOrNull<CsgCylinder3D>("Body") is { Layers: 0, UseCollision: true });
-            bool one = dressed && hasArt && stalls && gate && tally && bodies && c.RoomPieces > 40;
-            why.Append($"{o}={one}(dressed {dressed}, walls {hasArt}, stalls {stalls}, gate {gate}, tally {tally}, people {people.Count}/{bodies} ({c.PeopleDressed} with actors), pieces {c.RoomPieces}) ");
+            // the last grey boxes (12/04 night): stall backs, alley wall, cart, stair foot, the runner's frame and satchel; each still collides
+            bool Art(Node n) => n != null && n.GetChildren().Any(k => k.HasMeta(Remiris.Art.ProxyArt.ProxyMeta));
+            var frame = c.Pieces.GetValueOrDefault("spare_frame")?.GetNodeOrNull<CsgBox3D>("Frame");
+            bool left = geo.GetNodeOrNull<CsgBox3D>("StallBacks") is { Layers: 0, UseCollision: true } && geo.GetNodeOrNull<CsgBox3D>("CartDeck") is { Layers: 0, UseCollision: true }
+                && geo.GetNodeOrNull<CsgBox3D>("HaloStairStep") is { Layers: 0, UseCollision: true } && geo.GetNodeOrNull<GeometryInstance3D>("AlleyWall") is { Layers: 0 }
+                && frame is { Layers: 0, UseCollision: true } && Art(frame) && Art(c.Pieces.GetValueOrDefault("spare_satchel"))
+                && geo.GetChildren().OfType<CsgBox3D>().Count(b => b.Layers != 0 && b.Size.X < 0.2f && Mathf.IsEqualApprox(b.Size.Y, 0.8f) && b.Position.DistanceTo(FestivalCourse.F(35f, -20f) with { Y = 0.4f }) < 1.3f) == 0;
+            bool one = dressed && hasArt && stalls && gate && tally && bodies && left && c.RoomPieces > 40;
+            why.Append($"{o}={one}(dressed {dressed}, walls {hasArt}, stalls {stalls}, gate {gate}, tally {tally}, people {people.Count}/{bodies} ({c.PeopleDressed} with actors), leftovers {left}, pieces {c.RoomPieces}) ");
             ok &= one;
             lv.QueueFree(); await Frames(2);
         }
         WorldState.Set("origin", was);
-        Check(ok, "festart the Festival's start rooms (flat, shelter yard, hiding room), the six plaza stalls and the gate room wear art; every box keeps its collision and name, the stall roofs stay 1.1 m ledges, the tally still shows; every person wears a body over a hidden cylinder that still collides",
+        Check(ok, "festart the Festival's start rooms (flat, shelter yard, hiding room), the six plaza stalls and the gate room wear art; every box keeps its collision and name, the stall roofs stay 1.1 m ledges, the alley cart, stall backs, stair foot and the runner's frame wear models and still collide, the tally still shows; every person wears a body over a hidden cylinder that still collides",
             why.ToString(), tag);
         await Act1PeopleTests(tag);
     }

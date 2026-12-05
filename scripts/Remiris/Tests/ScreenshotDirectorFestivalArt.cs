@@ -45,6 +45,7 @@ public partial class ScreenshotDirector
                 ("q1_bell_game_props", new(9.5f, -8.5f, 2.2f), new(9f, -12.2f, 1.2f)),
                 ("q2_speech_gallery", new(-14f, -9f, 2.4f), new(-22.5f, 2f, 3.6f)),
                 ("q3_lamp_row_bell", new(98f, 1.5f, 2.2f), new(103f, -3f, 2f)),
+                ("p9_hooded_alley_cart", new(30.2f, -19.6f, 1.7f), new(35f, -20.2f, 0.6f)),
                 ("p7_gate_katrina", new(232.5f, -73f, 3.9f), new(237f, -77.5f, 3.1f)),
             }),
             ("orphan", new (string, Vector3, Vector3)[] { ("5_orphan_yard", new(55f, 7f, 3.6f), new(63f, 11.5f, 0.6f)), ("6_orphan_names", new(60f, 11.5f, 1.8f), new(57.4f, 6f, 1.1f)), ("p8_shelter_kid", new(59.5f, 11.5f, 1.4f), new(61f, 8f, 0.8f)) }),

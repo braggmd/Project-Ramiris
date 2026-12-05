@@ -148,6 +148,7 @@ public partial class FestivalCourse
         }
 
         DressPlazaProps(geo);
+        DressLeftovers(geo);
 
         // the Lockdown gate room on the Spine landing
         WallArt(geo, "GateWallN", "basalt");
@@ -189,5 +190,24 @@ public partial class FestivalCourse
             for (int k = 0; k < 2; k++)
                 if (geo.GetNodeOrNull<CsgBox3D>($"BalconyPost{side}{k}") is { } post && Art(post, "FE_balcony_post", Vector3.Down * post.Size.Y * 0.5f, 0f, new Vector3(1f, post.Size.Y / 3.8f, 1f)) != null) Unseen(post);
         }
+    }
+
+    /// <summary>The course's last grey boxes (v10, 12/04 night; the first-two-hours review): the hooded alley's stall backs, back wall
+    /// and the cart over its crawl space (seen past the bell game), the halo stair's foot by the lamp tender, and the collapsed
+    /// stall frame over the pinned runner with his satchel. Boxes keep their collision; the frame's piece rides the frame,
+    /// so lifting it still lifts the boards.</summary>
+    void DressLeftovers(Node geo)
+    {
+        float alongX = Mathf.Pi * 0.5f;   // these pieces run along Z; the boxes run along the file's x
+        if (geo.GetNodeOrNull<CsgBox3D>("StallBacks") is { } backs && Art(geo, "FE_stall_backs", F(35f, -18.35f), alongX, new Vector3(1f, 1f, backs.Size.X / 14f)) != null) Unseen(backs);
+        WallArt(geo, "AlleyWall", "sinter");
+        if (Art(geo, "FE_hand_cart", F(35f, -20f), alongX) != null)
+        {   // the deck, and the four wheel posts (same-named boxes get renamed, so found by where they stand)
+            var cart = F(35f, -20f);
+            foreach (var n in geo.GetChildren().OfType<CsgBox3D>().Where(g => g.Name == "CartDeck" || g.Position.DistanceTo(cart with { Y = 0.4f }) < 1.3f && g.Size.X < 0.2f && Mathf.IsEqualApprox(g.Size.Y, 0.8f))) Unseen(n);
+        }
+        if (geo.GetNodeOrNull<CsgBox3D>("HaloStairStep") is { } step && Art(geo, "FE_stair_foot", F(20f, 27.75f), -alongX) != null) Unseen(step);
+        if (_frame?.GetNodeOrNull<CsgBox3D>("Frame") is { } frame && Art(frame, "FE_fallen_frame", Vector3.Zero) != null) Unseen(frame);
+        if (_satchel?.GetNodeOrNull<GeometryInstance3D>("Satchel") is { } bag && Art(_satchel, "FE_satchel", Vector3.Zero) != null) Unseen(bag);
     }
 }
