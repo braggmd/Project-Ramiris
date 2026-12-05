@@ -130,7 +130,8 @@ def set_in_play(flag, qid):
         return flag.split(":", 1)[1] in talks   # QuestCampaign sets scene.<id> when the talk ends
     if flag.startswith("has:"):
         item = flag[4:]
-        return item in gives or ("item." + item) in exact
+        # Items.Give -> Set -> StoryFlags.Set(FlagPrefix + id). FlagPrefix is "item.", so a give writes item.<id>, which QuestCheck reads for has:<id>.
+        return item in gives or ("item." + item) in exact or "item." in prefixes
     if flag.startswith("ws."):
         body = flag[3:]
         ge = body.find(">=")
