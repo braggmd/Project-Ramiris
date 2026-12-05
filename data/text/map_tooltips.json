@@ -118,7 +118,7 @@
    "tip_when": "map.civic_heart>=seen",
    "rumour": "The Hall does the city's real business. The Citadel only rings the bell.",
    "rumour_when": "map.civic_heart=heard",
-   "lore": "The Council sits here: hearings, permits and city politics, with a covered bridge across to the Citadel.",
+   "lore": "The Council sits here: hearings, permits and city politics.",
    "lore_when": "map.civic_heart>=visited"
   },
   {

@@ -259,7 +259,7 @@
    "stages": [
     {
      "gate": "people.met.katrina",
-     "text": "The Guard clerk who carried you up the Citadel stair on Festival night."
+     "text": "The Guard clerk who got you up the Citadel stair on Festival night."
     },
     {
      "gate": "wade.thread",
