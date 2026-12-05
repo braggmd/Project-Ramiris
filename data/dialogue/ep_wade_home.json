@@ -1,13 +1,13 @@
 {
-  // [DRAFT - Claude] Loose ends. Wade's only line in the game.
+  // [DRAFT - Claude] Loose ends. Wade never speaks (Oriid 12/05): his homecoming is a gesture card.
   "id": "ep_wade_home",
   "draft": true,
   "start": "door",
   "nodes": [
     {
       "id": "door",
-      "who": "Wade Merrick",
-      "line": "I'm home.",
+      "who": "Wade Merrick (gesture card)",
+      "line": "Wade steps inside and sets his helm on the hook by the door, where it used to hang.",
       "options": [
         {
           "text": "Leave them alone.",

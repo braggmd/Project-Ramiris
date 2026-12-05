@@ -1921,12 +1921,12 @@
     {
      "n": 4,
      "seconds": 5,
-     "caption": "I'm home.",
-     "who": "Wade",
+     "caption": "He hangs his helm on the hook by the door, where it used to hang.",
+     "who": null,
      "camera": "long 35 deg, eye level, locked, on wade",
      "light": "Close on Wade's face; warm side light",
-     "block": "He speaks",
-     "sfx": "'I'm home.' No music, drone out on the first word",
+     "block": "He lifts the helm onto the hook and lets go of it",
+     "sfx": "The helm settles on the hook. No music, drone out as it settles",
      "music": "drone out"
     }
    ]
