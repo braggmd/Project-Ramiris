@@ -308,6 +308,7 @@ void fragment() {
                 for (int i = 0; i < mesh.GetSurfaceCount(); i++)
                 {
                     var (key, mat, tint, colour) = Shared(mats[i]);
+                    mat ??= NoMaterial;   // a surface with no material at all draws with Godot's default; the overlay path duplicates it
                     int ov = 0, pal = -1;
                     if (s.Overlay == null && !tint && !NoPalette && BodyMerge.ToonPalette.Fits(mats[i]))
                     {
@@ -358,6 +359,8 @@ void fragment() {
     }
 
     /// <summary>Copies one surface into the tool, moved to world space; a shared tint material gets the colour per vertex.</summary>
+    static readonly StandardMaterial3D NoMaterial = new();
+
     internal static void Append(SurfaceTool st, Mesh mesh, int surface, Transform3D xf, Color? colour, int slot = 0, bool slotAlways = false)
     {
         var a = mesh.SurfaceGetArrays(surface);
