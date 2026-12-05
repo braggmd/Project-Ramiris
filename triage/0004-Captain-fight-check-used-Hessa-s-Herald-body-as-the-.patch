@@ -1,0 +1,27 @@
+From af2be57d91d64ee43f98a8d1f7fb4bed95707a39 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 5 Dec 2026 01:02:35 +0000
+Subject: [PATCH] Captain-fight check used Hessa's Herald body as the pack
+ horn; the wave Herald is the other one (boss adds captain pack).
+
+Co-authored-by: Oriid <braggmd@users.noreply.github.com>
+---
+ scripts/Remiris/Tests/CoreLoopTestBossAdds.cs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/scripts/Remiris/Tests/CoreLoopTestBossAdds.cs b/scripts/Remiris/Tests/CoreLoopTestBossAdds.cs
+index 7d52d8a5..cf59b600 100644
+--- a/scripts/Remiris/Tests/CoreLoopTestBossAdds.cs
++++ b/scripts/Remiris/Tests/CoreLoopTestBossAdds.cs
+@@ -32,7 +32,7 @@ public partial class CoreLoopTest
+             var spawned = stage.Spawned.Where(IsInstanceValid).ToList();
+             foreach (var e in spawned) e.Freeze_(true);
+             var captain = stage.Captain;
+-            var herald = spawned.FirstOrDefault(e => e.Def.Id == "thrall_herald");
++            var herald = spawned.FirstOrDefault(e => e != captain && e.Def.Id == "thrall_herald");   // Hessa's body is a Herald too; the pack's horn is the other one
+             var pack = spawned.Where(e => e.Kind == EnemyAI.ThrallKind.PackHunter).ToList();
+             int a0 = StealthWorld.Alarms;
+             if (captain != null && herald != null) captain.GlobalPosition = herald.GlobalPosition + new Vector3(2f, 0f, 0f);
+-- 
+2.43.0
+
