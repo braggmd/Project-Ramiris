@@ -40,7 +40,7 @@
     },
     {
       "id": "finish",
-      "goal": "The Tappers offer the player a cut of the lamp-credit they steal. In Act 4 Dustveil is dark unless the player kept its lamps going",
+      "goal": "The Tappers offer you a cut of their lamp-credit. Keep Dustveil lit.",
       "done": [
         "quest.sq_dust_lamps.finish"
       ]

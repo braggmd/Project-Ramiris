@@ -3,7 +3,7 @@
   "id": "q_hunt_reader",
   "draft": true,
   "kind": "priest_hunt",
-  "title": "Konstantin Ruhl, the Reader (Diligence)",
+  "title": "Konstantin Ruhl, the Reader",
   "acts": [
     "2",
     "3"
@@ -23,7 +23,7 @@
     },
     {
       "id": "trail",
-      "goal": "System: Inkward fragments. Faction: the Scholars.",
+      "goal": "Follow the cut fragments through Inkward.",
       "done": [
         "ws.hunt.reader.step=trail"
       ]
@@ -37,14 +37,14 @@
     },
     {
       "id": "stand",
-      "goal": "The deep stacks under Inkward, where the Scholars' fragments are kept. A puzzle boss: he casts with stolen clauses, and the player must read them back to break them",
+      "goal": "Go down into the deep stacks under Inkward. Read his clauses back to him.",
       "done": [
         "ws.hunt.reader.step=stand"
       ]
     },
     {
       "id": "ending",
-      "goal": "Chase: through shelves that rearrange as he writes. Let go: he finishes his clause, and the seal-break in Act 4 starts one step further along",
+      "goal": "Chase him through the moving shelves, or let him go.",
       "done": [
         "campaign.priest.dead.reader|campaign.priest.spared.reader"
       ]

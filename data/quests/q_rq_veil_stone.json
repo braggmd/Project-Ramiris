@@ -3,7 +3,7 @@
   "id": "q_rq_veil_stone",
   "draft": true,
   "kind": "district",
-  "title": "Stone",
+  "title": "Carry Him Home",
   "acts": [
     "3"
   ],
@@ -16,7 +16,7 @@
   "steps": [
     {
       "id": "do",
-      "goal": "A calcified Kin scout. The Kin want the player to carry the stone home, which is heavy and slow.",
+      "goal": "A Kin scout turned to stone. Carry the stone home.",
       "done": [
         "scene:rq_veil_stone"
       ]

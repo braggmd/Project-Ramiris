@@ -40,7 +40,7 @@
     },
     {
       "id": "finish",
-      "goal": "Early it is plain kindness. After her ledger is found the player sees who never came back.",
+      "goal": "Carry the bread, and see who comes back for it.",
       "done": [
         "quest.sq_warren_bread.finish"
       ]

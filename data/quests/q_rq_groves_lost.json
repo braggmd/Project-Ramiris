@@ -3,7 +3,7 @@
   "id": "q_rq_groves_lost",
   "draft": true,
   "kind": "district",
-  "title": "Lost",
+  "title": "A Sister's Voice",
   "acts": [
     "1",
     "2",
@@ -18,7 +18,7 @@
   "steps": [
     {
       "id": "do",
-      "goal": "A pilgrim is lost in a Chime Storm, following a Shard's voice that sounds like her dead sister. Lead her out, or let her hear it to the end.",
+      "goal": "A pilgrim is lost in a Chime Storm. Lead her out, or let her listen.",
       "done": [
         "scene:rq_groves_lost"
       ]

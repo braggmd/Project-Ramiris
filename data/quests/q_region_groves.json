@@ -22,7 +22,7 @@
   "steps": [
     {
       "id": "s1",
-      "goal": "A Warden called Sorrel tracks the wrong chime. She asks the player to stand in the next storm and point where it comes from",
+      "goal": "Stand in the next Chime Storm and point where the wrong chime comes from.",
       "done": [
         "scene:rq_groves_1"
       ]
@@ -36,14 +36,14 @@
     },
     {
       "id": "s3",
-      "goal": "A First War post: a shaft cut by the Warren Corps. A Shard here plays a Listener's voice warning of an attack from below.",
+      "goal": "Find the old shaft and hear the Shard inside it.",
       "done": [
         "scene:rq_groves_3"
       ]
     },
     {
       "id": "s4",
-      "goal": "Inkward thieves (the Reader's people) are digging Shards out with Cult tools that crack them. Drive them off, or follow them to the Reader's buyer",
+      "goal": "Thieves are digging Shards out with tools that crack them. Drive them off, or follow them.",
       "done": [
         "scene:rq_groves_4"
       ]

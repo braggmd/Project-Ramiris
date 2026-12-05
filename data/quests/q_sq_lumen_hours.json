@@ -32,7 +32,7 @@
     },
     {
       "id": "finish",
-      "goal": "Read the shadow marks for her for a day. She teaches the child the hour-marks, which later tells the player when the halo lights change",
+      "goal": "Read the shadow marks for her for a day.",
       "done": [
         "quest.sq_lumen_hours.finish"
       ]

@@ -20,7 +20,7 @@
   "steps": [
     {
       "id": "s1",
-      "goal": "Mattis asks the player to walk the survey line with him. He counts the lights from the road; there are seven, and the map says none",
+      "goal": "Walk the survey line with Mattis and count the lights.",
       "done": [
         "scene:rq_crowns_1"
       ]

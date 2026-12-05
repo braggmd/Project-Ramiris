@@ -28,7 +28,7 @@
     },
     {
       "id": "s2",
-      "goal": "Old war craters full of rainwater. During a Thunderstep storm they charge; Volt or the storm itself powers a dead pylon that opens a ruin door.",
+      "goal": "Wait for a Thunderstep storm and power the dead pylon to open the ruin door.",
       "done": [
         "scene:rq_reach_2"
       ]

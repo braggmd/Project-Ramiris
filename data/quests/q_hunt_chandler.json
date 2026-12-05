@@ -3,7 +3,7 @@
   "id": "q_hunt_chandler",
   "draft": true,
   "kind": "priest_hunt",
-  "title": "Mathilde Saur, the Chandler (Temperance)",
+  "title": "Mathilde Saur, the Chandler",
   "acts": [
     "1",
     "3"
@@ -24,7 +24,7 @@
     },
     {
       "id": "trail",
-      "goal": "System: ledgers and House credit. Faction: the Great Houses.",
+      "goal": "Follow the ledgers and the House credit.",
       "done": [
         "ws.hunt.chandler.step=trail"
       ],
@@ -48,7 +48,7 @@
     },
     {
       "id": "ending",
-      "goal": "Chase: across rooftops along the tether lines. Let go: districts stay dimmer in Act 4, and the counter spends faster in them",
+      "goal": "Chase her across the rooftops, or let her go.",
       "done": [
         "campaign.priest.dead.chandler|campaign.priest.spared.chandler"
       ],

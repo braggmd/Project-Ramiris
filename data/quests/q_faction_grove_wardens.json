@@ -32,7 +32,7 @@
     },
     {
       "id": "test",
-      "goal": "Kaelin's shard test. Without Kaelin, the Matron asks the player to keep a Shard safe overnight while it plays",
+      "goal": "Keep a Whisper Shard safe overnight while it plays.",
       "done": [
         "quest.faction_grove_wardens.test"
       ]
@@ -54,7 +54,7 @@
     },
     {
       "id": "turn",
-      "goal": "The Matron offers the Shards to the city as proof of the seal's cost. Carry them to the Inkward archive so everyone can hear them (good), or sell them to the Reader for his clauses (evil).",
+      "goal": "Decide what happens to the Shards: the Inkward archive, or the Reader's buyers.",
       "done": [
         "quest.faction_grove_wardens.turn"
       ],

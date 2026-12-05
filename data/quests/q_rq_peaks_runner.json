@@ -3,7 +3,7 @@
   "id": "q_rq_peaks_runner",
   "draft": true,
   "kind": "district",
-  "title": "Runner",
+  "title": "The Young Runner",
   "acts": [
     "3",
     "4",
@@ -26,7 +26,7 @@
     },
     {
       "id": "do",
-      "goal": "A Warrenkin youth wants to see the city. Take him and keep him hidden (good), leave him (neither), or show him in the Daymarket for coin (evil).",
+      "goal": "A Warrenkin youth wants to see the city. Decide what to do with him.",
       "done": [
         "scene:rq_peaks_runner"
       ]

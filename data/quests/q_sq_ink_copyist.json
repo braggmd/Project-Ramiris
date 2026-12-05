@@ -33,7 +33,7 @@
     },
     {
       "id": "finish",
-      "goal": "The player copies three fragments for her, one per visit. The third is in the First King's script, and the player can read it.",
+      "goal": "Copy three fragments for her, one per visit.",
       "done": [
         "quest.sq_ink_copyist.finish"
       ]

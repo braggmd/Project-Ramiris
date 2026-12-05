@@ -3,7 +3,7 @@
   "id": "q_main_sc_1_09",
   "draft": true,
   "kind": "main",
-  "title": "Named after Lockdown",
+  "title": "A door in the ice",
   "acts": [
     "1"
   ],
@@ -19,7 +19,7 @@
   "steps": [
     {
       "id": "scene",
-      "goal": "Someone the player trusts names the Ice Dungeon",
+      "goal": "Someone you trust knows where the ice door is.",
       "done": [
         "scene:a1_named_brin",
         "scene:a1_named_pell",

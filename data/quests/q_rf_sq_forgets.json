@@ -22,7 +22,7 @@
   "steps": [
     {
       "id": "met",
-      "goal": "Old Tamsin lost the word for 'mother' last winter and the word for 'snow' the one before. His granddaughter wants his story heard while he can still tell it.",
+      "goal": "Old Tamsin is losing his words. Hear his story while he can tell it.",
       "done": [
         "quest.rf_sq_forgets.met"
       ]

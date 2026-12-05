@@ -32,7 +32,7 @@
     },
     {
       "id": "finish",
-      "goal": "Tovik's household child can learn them; anyone else learns three. Used later in the Volt crane-line fight to warn workers",
+      "goal": "Learn the crane whistles.",
       "done": [
         "quest.sq_vein_whistle.finish"
       ]

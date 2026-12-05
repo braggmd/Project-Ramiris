@@ -20,7 +20,7 @@
   "steps": [
     {
       "id": "s1",
-      "goal": "A Reefborn diver, Maren Shoal, wants to find the bell before the Legion does. She has the skiff; the player has the nerve",
+      "goal": "Help Maren Shoal find the bell before the Legion does.",
       "done": [
         "scene:rq_sea_1"
       ]
@@ -41,7 +41,7 @@
     },
     {
       "id": "s4",
-      "goal": "The Legion wants the bell to call their dead. Give it to them (good), give it to the Stormcallers to silence it (neither), or sell it to the Chandler's buyers, who want old bells for lamps (evil)",
+      "goal": "Decide who gets the bell.",
       "done": [
         "scene:rq_sea_4"
       ]
@@ -55,7 +55,7 @@
     },
     {
       "id": "s5",
-      "goal": "An Azure Drake, sick with the Mender's sludge, has learned to follow the bell. With Aqua, cleanse it as at the Drowned Mercy; without, drive it off",
+      "goal": "A sick Azure Drake follows the bell. Cleanse it, or drive it off.",
       "done": [
         "scene:rq_sea_5"
       ]

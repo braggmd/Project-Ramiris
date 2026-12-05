@@ -40,7 +40,7 @@
     },
     {
       "id": "finish",
-      "goal": "Find him in the Shepherd's pens as stock for the rite. Bring him out, or bring the crews the proof and let them deal with it.",
+      "goal": "Find the fence in the Shepherd's pens.",
       "done": [
         "quest.sq_dust_fence.finish"
       ]

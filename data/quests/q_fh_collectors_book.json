@@ -19,7 +19,7 @@
   "steps": [
     {
       "id": "book",
-      "goal": "Saiya gives the player a blank collector's book",
+      "goal": "Saiya has given you a blank collector's book. Start filling it.",
       "done": [
         "item.collectors_book"
       ]

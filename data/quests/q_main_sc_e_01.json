@@ -3,7 +3,7 @@
   "id": "q_main_sc_e_01",
   "draft": true,
   "kind": "main",
-  "title": "Afterlight (Q46)",
+  "title": "Afterlight",
   "acts": [
     "epilogue"
   ],
@@ -17,7 +17,7 @@
   "steps": [
     {
       "id": "scene",
-      "goal": "Relight the Ring with the people the player chose",
+      "goal": "Relight the Ring with the people you chose.",
       "done": [
         "scene:ep_afterlight",
         "scene:ep_afterlight_cold",

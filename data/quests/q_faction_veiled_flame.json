@@ -31,7 +31,7 @@
     },
     {
       "id": "test",
-      "goal": "The Flame asks the player to kill a cultist who has surrendered and knows nothing. Refuse (good) or do it (evil)",
+      "goal": "The Flame wants a surrendered cultist dead. Decide.",
       "done": [
         "quest.faction_veiled_flame.test"
       ]

@@ -22,7 +22,7 @@
   "steps": [
     {
       "id": "door",
-      "goal": "Rook's household, or a Notorious name. A pickpocket tries the player and then offers a job instead",
+      "goal": "A pickpocket tried you, then offered you a job. Hear the offer.",
       "done": [
         "quest.faction_syndicates.door"
       ],

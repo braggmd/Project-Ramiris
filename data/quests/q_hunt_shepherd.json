@@ -3,7 +3,7 @@
   "id": "q_hunt_shepherd",
   "draft": true,
   "kind": "priest_hunt",
-  "title": "Radomir Kessel, the Shepherd (Humility)",
+  "title": "Radomir Kessel, the Shepherd",
   "acts": [
     "1",
     "2",
@@ -24,7 +24,7 @@
     },
     {
       "id": "trail",
-      "goal": "System: the trophy market and the Lattice. Faction: the Syndicates.",
+      "goal": "Follow the trophy market through the Lattice.",
       "done": [
         "ws.hunt.shepherd.step=trail"
       ]
@@ -39,14 +39,14 @@
     },
     {
       "id": "stand",
-      "goal": "The pens on the Reach edge, near the Veinworks raid-gate. He fights with a crook that binds, a Warden and a chained Hulk.",
+      "goal": "Find his pens on the Reach edge, near the Veinworks raid-gate.",
       "done": [
         "ws.hunt.shepherd.step=stand"
       ]
     },
     {
       "id": "ending",
-      "goal": "Chase: on foot through the pens while the freed or broken Thralls scatter. Let go: he keeps the Rabbit Folk hunt alive, and the Warrenkin pay for it in Act 4",
+      "goal": "Chase him through the pens, or let him go.",
       "done": [
         "campaign.priest.dead.shepherd|campaign.priest.spared.shepherd"
       ]

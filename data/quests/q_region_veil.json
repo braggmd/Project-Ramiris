@@ -20,14 +20,14 @@
   "steps": [
     {
       "id": "s1",
-      "goal": "Bryn leads the player in. Every Veil Storm moves the trees and the path changes.",
+      "goal": "Follow Bryn in. The path changes with every storm.",
       "done": [
         "scene:rq_veil_1"
       ]
     },
     {
       "id": "s2",
-      "goal": "Re-tie the cut ropes high in the canopy. Hoarfrost freezes a swinging line, Volt runs a dead lift",
+      "goal": "Re-tie the cut ropes high in the canopy.",
       "done": [
         "scene:rq_veil_2"
       ]
@@ -56,7 +56,7 @@
     },
     {
       "id": "s5",
-      "goal": "The Wound stops growing for a while. Lirael's test is here if she is with the player",
+      "goal": "The Wound has stopped growing, for now.",
       "done": [
         "scene:rq_veil_5"
       ]

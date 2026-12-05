@@ -3,7 +3,7 @@
   "id": "q_rq_crowns_kids",
   "draft": true,
   "kind": "district",
-  "title": "Kids",
+  "title": "Past the Wolves",
   "acts": [
     "1"
   ],
@@ -24,7 +24,7 @@
     },
     {
       "id": "do",
-      "goal": "Scholar children have climbed to the observatory to see the moon close up and cannot get down. Bring them down one at a time, or show them the long path.",
+      "goal": "Scholar children are stuck up at the observatory. Bring them down.",
       "done": [
         "scene:rq_crowns_kids"
       ]

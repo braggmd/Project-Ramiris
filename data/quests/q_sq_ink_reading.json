@@ -40,7 +40,7 @@
     },
     {
       "id": "finish",
-      "goal": "The Reader's people burn it in Act 3 if the player has not found the cutter. In Act 4 it becomes a shelter or stays a ruin",
+      "goal": "Find who is cutting the pages before the reading room burns.",
       "done": [
         "quest.sq_ink_reading.finish"
       ]

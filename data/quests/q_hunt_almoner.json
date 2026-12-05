@@ -3,7 +3,7 @@
   "id": "q_hunt_almoner",
   "draft": true,
   "kind": "priest_hunt",
-  "title": "Ysolde Varn, the Almoner (Charity)",
+  "title": "Ysolde Varn, the Almoner",
   "acts": [
     "1",
     "2",
@@ -17,21 +17,21 @@
   "steps": [
     {
       "id": "seed",
-      "goal": "Her relief hall feeds the Lockdown shelter. She remembers the player's name years later",
+      "goal": "The relief hall feeds the shelter. Its keeper remembers every name.",
       "done": [
         "ws.hunt.almoner.step=seed"
       ]
     },
     {
       "id": "trail",
-      "goal": "System: Standing and letters. Faction: City Guard.",
+      "goal": "Follow the letters. The City Guard may help.",
       "done": [
         "ws.hunt.almoner.step=trail"
       ]
     },
     {
       "id": "first_face",
-      "goal": "The player brings proof to her hall. She does not deny it.",
+      "goal": "Bring your proof to her hall.",
       "done": [
         "ws.hunt.almoner.step=first_face"
       ]
@@ -46,7 +46,7 @@
     },
     {
       "id": "ending",
-      "goal": "Chase: through the bread lines into the Dustveil cells, where her own people step aside or don't, depending on Compass. Let go: she writes to the player each act, asking them to understand",
+      "goal": "Catch her in the bread lines, or let her go.",
       "done": [
         "campaign.priest.dead.almoner|campaign.priest.spared.almoner"
       ],

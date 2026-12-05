@@ -55,7 +55,7 @@
     },
     {
       "id": "turn",
-      "goal": "When the districts go dark, the House offers to keep its own districts lit and let the poor ones fail. Accept (evil) or spend the House's credit on the poor districts and lose the seal (good)",
+      "goal": "The districts are going dark. Decide what the House's credit buys.",
       "done": [
         "quest.faction_houses.turn"
       ]

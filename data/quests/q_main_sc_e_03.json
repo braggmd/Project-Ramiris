@@ -3,7 +3,7 @@
   "id": "q_main_sc_e_03",
   "draft": true,
   "kind": "main",
-  "title": "Loose ends (Q48, Q50)",
+  "title": "Loose ends",
   "acts": [
     "epilogue"
   ],
@@ -22,7 +22,7 @@
   "steps": [
     {
       "id": "scene",
-      "goal": "Those closest to the player: the household and Katrina with Wade. Then Saiya and the bond the player chose",
+      "goal": "See the people closest to you, one last evening.",
       "done": [
         "scene:ep_wade_home",
         "scene:ep_evening",

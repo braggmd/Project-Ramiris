@@ -53,7 +53,7 @@
     },
     {
       "id": "turn",
-      "goal": "The Scholars hold a fragment that would let anyone finish a seal. Burn it so nobody can (good), or keep it for the player (evil, and on an evil run it makes the Iron Seal cheaper)",
+      "goal": "Decide what becomes of the Scholars' seal fragment: burn it, or keep it.",
       "done": [
         "quest.faction_scholars.turn"
       ]

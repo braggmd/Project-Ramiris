@@ -3,7 +3,7 @@
   "id": "q_rq_ice_statue",
   "draft": true,
   "kind": "district",
-  "title": "Statue",
+  "title": "The Climber's Last Words",
   "acts": [
     "1"
   ],
@@ -16,7 +16,7 @@
   "steps": [
     {
       "id": "do",
-      "goal": "A calcified climber halfway up a face, white stone. His family wants his last words, which the Scholars can read from a Shard in his pack.",
+      "goal": "A climber turned to stone. Bring his family his last words.",
       "done": [
         "scene:rq_ice_statue"
       ]

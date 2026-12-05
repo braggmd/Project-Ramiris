@@ -21,7 +21,7 @@
   "steps": [
     {
       "id": "met",
-      "goal": "Hobb, the Warren's storekeeper, shares the winter food out by how human you look. He hates it. The stores are short anyway.",
+      "goal": "The winter stores are short, and Hobb shares them unfairly. Help.",
       "done": [
         "quest.rf_sq_stores.met"
       ]

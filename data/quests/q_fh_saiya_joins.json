@@ -19,7 +19,7 @@
   "steps": [
     {
       "id": "join",
-      "goal": "Saiya asks to walk outside the wall with the player",
+      "goal": "Saiya wants to walk outside the wall with you.",
       "done": [
         "companion.saiya.joined"
       ],

@@ -3,7 +3,7 @@
   "id": "q_rq_reach_deserter",
   "draft": true,
   "kind": "district",
-  "title": "Deserter",
+  "title": "The Deserter's Farm",
   "acts": [
     "2"
   ],
@@ -24,7 +24,7 @@
     },
     {
       "id": "do",
-      "goal": "A city Guard deserter living with a Clan family. He asks the player not to say.",
+      "goal": "A Guard deserter lives with a Clan family. He asks you not to tell.",
       "done": [
         "scene:rq_reach_deserter"
       ]

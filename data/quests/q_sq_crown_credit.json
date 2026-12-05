@@ -40,7 +40,7 @@
     },
     {
       "id": "finish",
-      "goal": "Three jobs, one per House. The House the player helps most leads the Factor Test",
+      "goal": "Do one job for each House. The one you help most will remember.",
       "done": [
         "quest.sq_crown_credit.finish"
       ]

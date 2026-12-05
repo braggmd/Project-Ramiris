@@ -29,14 +29,14 @@
   "steps": [
     {
       "id": "s1",
-      "goal": "A hooded child pulls the player into a crawl-gap before the Thralls arrive. No face",
+      "goal": "Someone small pulled you into a crawl-gap. Stay still.",
       "done": [
         "scene:pro_hooded"
       ]
     },
     {
       "id": "s2",
-      "goal": "Small slips for a sharp player: a stall-keeper who hears a coin drop from two streets away, doors with too many exits. Hesper at the Well",
+      "goal": "Watch for small slips: sharp ears, doors with too many exits.",
       "done": [
         "quest.rq_rf_2.done"
       ]
@@ -50,21 +50,21 @@
     },
     {
       "id": "s4",
-      "goal": "Open: Elder Irena Havel's people lead the player down to the Aurora Warren hub. Closed: the stair is barred and the player finds a Scholar's way round in Act 3",
+      "goal": "Find the way down to the Aurora Warren.",
       "done": [
         "quest.rq_rf_4.done"
       ]
     },
     {
       "id": "s5",
-      "goal": "The Cult's made monsters under the King's made people. Open: Listeners guide the player through the dark.",
+      "goal": "Cross the dark under the Warren.",
       "done": [
         "quest.rq_rf_5.done"
       ]
     },
     {
       "id": "s6",
-      "goal": "The Peaks are the hardest climb in the game. A blizzard hides the player from Pack Hunters the Shepherd sent after them.",
+      "goal": "Climb the Peaks. Let the blizzard hide you.",
       "done": [
         "quest.rq_rf_6.done"
       ]
@@ -85,7 +85,7 @@
     },
     {
       "id": "s9",
-      "goal": "The Cult moves toward the core through the Corps' tunnels. Open: the Rabbit Folk hold them and the plot-action counter slows.",
+      "goal": "Hold the old tunnels against the Cult.",
       "done": [
         "quest.rq_rf_9.done"
       ]
@@ -99,7 +99,7 @@
     },
     {
       "id": "s11",
-      "goal": "Their change is permanent; only an Ascension wielder understands it. On Best, the ascender explains the King's work to the elders",
+      "goal": "Hear what the elders have to say about the change.",
       "done": [
         "quest.rq_rf_11.done"
       ]

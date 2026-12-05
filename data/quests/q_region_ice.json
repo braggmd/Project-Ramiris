@@ -56,7 +56,7 @@
     },
     {
       "id": "s5",
-      "goal": "The old debt. Pay Brannoch's toll from your own goods (good), let the cutters argue it out (neither), or take the cutters' ice and sell it in the city (evil)",
+      "goal": "Settle Brannoch's old debt one way or another.",
       "done": [
         "scene:rq_ice_5"
       ]

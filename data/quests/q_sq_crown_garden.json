@@ -33,7 +33,7 @@
     },
     {
       "id": "finish",
-      "goal": "Early, a game of tag and a gardener who looks away. In Act 4, the House closes the gate on people fleeing the dark districts.",
+      "goal": "Watch the garden gate.",
       "done": [
         "quest.sq_crown_garden.finish"
       ]

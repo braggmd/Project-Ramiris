@@ -3,7 +3,7 @@
   "id": "q_hunt_mender",
   "draft": true,
   "kind": "priest_hunt",
-  "title": "Baltasar Ondrák, the Mender (Kindness)",
+  "title": "Baltasar Ondrák, the Mender",
   "acts": [
     "2",
     "3"
@@ -24,14 +24,14 @@
     },
     {
       "id": "trail",
-      "goal": "System: the Warrenrow digs. Faction: the Rabbit Folk.",
+      "goal": "Follow the digs under Warrenrow.",
       "done": [
         "ws.hunt.mender.step=trail"
       ]
     },
     {
       "id": "first_face",
-      "goal": "The lab's outer room, found with the Rabbit Folk if Open or alone if Closed. He is gentle at a sickbed full of half-made hybrids.",
+      "goal": "Find the outer room of the lab.",
       "done": [
         "ws.hunt.mender.step=first_face"
       ]

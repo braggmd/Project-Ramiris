@@ -3,7 +3,7 @@
   "id": "q_main_sc_1_12",
   "draft": true,
   "kind": "main",
-  "title": "Choke 2: The Second Cascade (Q10, Q11)",
+  "title": "The Second Cascade",
   "acts": [
     "1"
   ],
@@ -20,7 +20,7 @@
   "steps": [
     {
       "id": "scene",
-      "goal": "A Warden drives a bigger wave. The household stands with the player.",
+      "goal": "The grates are lifting again. Stand with your household.",
       "done": [
         "scene:a1_choke2_brin",
         "scene:a1_choke2_pell",

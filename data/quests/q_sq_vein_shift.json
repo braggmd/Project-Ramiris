@@ -40,7 +40,7 @@
     },
     {
       "id": "finish",
-      "goal": "Their names are on the Almoner's list, and their tools turn up in the Shepherd's convoy. Leads into the Hulk hunt and the Almoner's Stand",
+      "goal": "Find out where the missing shift went.",
       "done": [
         "quest.sq_vein_shift.finish"
       ]

@@ -32,7 +32,7 @@
     },
     {
       "id": "test",
-      "goal": "The three groups meet over one wreck. Broker a truce that shares it (good), or sell the other two to the Legion's guns (evil).",
+      "goal": "Settle the wreck between the three sea groups, one way or another.",
       "done": [
         "quest.faction_sea_groups.test"
       ]

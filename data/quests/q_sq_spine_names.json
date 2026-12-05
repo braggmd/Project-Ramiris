@@ -32,7 +32,7 @@
     },
     {
       "id": "finish",
-      "goal": "The player can add names they lost. Wade's name is not there; Katrina asks the player in Act 3 whether to carve it.",
+      "goal": "Add the names you lost to the stair.",
       "done": [
         "quest.sq_spine_names.finish"
       ]

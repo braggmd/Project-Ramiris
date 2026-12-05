@@ -22,7 +22,7 @@
   "steps": [
     {
       "id": "met",
-      "goal": "Some Warrenkin went down to the human villages for work, hoods up. Word came back that a Cult crew took them. The Warren says they chose to leave.",
+      "goal": "Some Warrenkin who went to the villages never came back. Find out why.",
       "done": [
         "quest.rf_sq_left.met"
       ]
