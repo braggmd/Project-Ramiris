@@ -60,9 +60,12 @@ public static class StealthWorld
     {
         get
         {
-            if (PrologueDirector.Instance is { } pd && GodotObject.IsInstanceValid(pd) && pd.IsInsideTree()) return true;
+            // The plaza scene keeps the Prologue node in the tree, and its ready builds LightSystem for the lamps,
+            // even while the prologue run is not going. Only a running prologue (or the festival's own light) stands this layer aside.
+            if (PrologueDirector.Instance is { } pd && GodotObject.IsInstanceValid(pd) && pd.IsInsideTree() && pd.Active) return true;
             var t = Perception.LightLevelAt?.Method.DeclaringType;
-            if (t != null && t != typeof(Perception) && t.DeclaringType != typeof(Perception)) return true;
+            bool plazaLamps = t == typeof(LightSystem) || t?.DeclaringType == typeof(LightSystem);
+            if (t != null && t != typeof(Perception) && t.DeclaringType != typeof(Perception) && !plazaLamps) return true;
             foreach (var a in Remiris.Coop.PlayableRoster.All)
                 if (a?.Body is Remiris.Player.PlayerController p && GodotObject.IsInstanceValid(p) && p.ChildMode) return true;
             return false;
