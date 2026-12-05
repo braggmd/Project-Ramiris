@@ -12,7 +12,7 @@
     },
     {
       "id": "choose",
-      "who": "{speaker}",
+      "who": "Narration",
       "line": "The infection has a whole street. People are still in the houses.",
       "options": [
         {
@@ -48,17 +48,17 @@
     },
     {
       "id": "cleanse",
-      "who": "{speaker}",
+      "who": "Narration",
       "line": "It takes all night. By dawn the street is grey and quiet and alive."
     },
     {
       "id": "burn_after",
-      "who": "{speaker}",
+      "who": "Narration",
       "line": "The last family is out when the first roof catches."
     },
     {
       "id": "burn_now",
-      "who": "{speaker}",
+      "who": "Narration",
       "line": "It's quick. The infection stops at the firebreak. So does everything else."
     }
   ]

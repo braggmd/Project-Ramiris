@@ -12,7 +12,7 @@
     },
     {
       "id": "after",
-      "who": "Radomir Kessel",
+      "who": "Narration",
       "line": "The fight is over. What is left is the choice.",
       "options": [
         {
@@ -48,17 +48,17 @@
     },
     {
       "id": "freed",
-      "who": "Radomir Kessel",
+      "who": "Narration",
       "line": "The strung things fall where they stand. The pens go quiet."
     },
     {
       "id": "asset",
-      "who": "Radomir Kessel",
+      "who": "Narration",
       "line": "The pens go under guard. Somebody has to feed them."
     },
     {
       "id": "sold",
-      "who": "Radomir Kessel",
+      "who": "Narration",
       "line": "Kessel's buyers are already at the gate."
     }
   ]

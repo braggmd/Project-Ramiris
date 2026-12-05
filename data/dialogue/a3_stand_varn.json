@@ -12,7 +12,7 @@
     },
     {
       "id": "after",
-      "who": "Ysolde Varn",
+      "who": "Narration",
       "line": "The fight is over. What is left is the choice.",
       "options": [
         {
@@ -53,12 +53,12 @@
     },
     {
       "id": "kept",
-      "who": "Ysolde Varn",
+      "who": "Narration",
       "line": "The ledger is yours. Her people look at you and wait."
     },
     {
       "id": "owned",
-      "who": "Ysolde Varn",
+      "who": "Narration",
       "line": "Every debt in the lower lattice is yours to call."
     }
   ]

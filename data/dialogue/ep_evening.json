@@ -6,7 +6,7 @@
   "nodes": [
     {
       "id": "who",
-      "who": "{speaker}",
+      "who": "Narration",
       "line": "The city is lit. There's one evening left before the work starts again.",
       "options": [
         {
@@ -98,13 +98,13 @@
     },
     {
       "id": "kg",
-      "who": "Kaelin Windreed",
+      "who": "Narration",
       "line": "She plays you a song she remembers without a Shard to hold it.",
       "next": "kg_s2"
     },
     {
       "id": "kg_s2",
-      "who": "Kaelin Windreed",
+      "who": "Narration",
       "line": "She misses a note and doesn't mind."
     },
     {
@@ -114,7 +114,7 @@
     },
     {
       "id": "h",
-      "who": "{household}",
+      "who": "Narration",
       "line": "Supper is late, and nobody minds."
     }
   ]

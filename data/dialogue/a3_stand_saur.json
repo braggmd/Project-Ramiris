@@ -12,7 +12,7 @@
     },
     {
       "id": "after",
-      "who": "Mathilde Saur",
+      "who": "Narration",
       "line": "The fight is over. What is left is the choice.",
       "options": [
         {
@@ -53,12 +53,12 @@
     },
     {
       "id": "seized",
-      "who": "Mathilde Saur",
+      "who": "Narration",
       "line": "Every crystal line in the city answers to you now."
     },
     {
       "id": "kept",
-      "who": "Mathilde Saur",
+      "who": "Narration",
       "line": "The city stays dim, and now the savings are yours."
     }
   ]

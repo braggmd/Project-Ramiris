@@ -12,7 +12,7 @@
     },
     {
       "id": "after",
-      "who": "Baltasar Ondrák",
+      "who": "Narration",
       "line": "The fight is over. What is left is the choice.",
       "options": [
         {
@@ -48,12 +48,12 @@
     },
     {
       "id": "cleansed",
-      "who": "Baltasar Ondrák",
+      "who": "Narration",
       "line": "The tanks run clear, one by one."
     },
     {
       "id": "locked",
-      "who": "Baltasar Ondrák",
+      "who": "Narration",
       "line": "The pages go into a box no one will open."
     },
     {

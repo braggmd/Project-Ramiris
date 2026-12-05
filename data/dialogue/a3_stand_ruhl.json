@@ -12,7 +12,7 @@
     },
     {
       "id": "after",
-      "who": "Konstantin Ruhl",
+      "who": "Narration",
       "line": "The fight is over. What is left is the choice.",
       "options": [
         {
@@ -48,17 +48,17 @@
     },
     {
       "id": "returned",
-      "who": "Konstantin Ruhl",
+      "who": "Narration",
       "line": "The stolen pages go home, one shelf at a time."
     },
     {
       "id": "sealed",
-      "who": "Konstantin Ruhl",
+      "who": "Narration",
       "line": "The vault shuts on them."
     },
     {
       "id": "kept",
-      "who": "Konstantin Ruhl",
+      "who": "Narration",
       "line": "The clauses are yours. They read differently in your hand."
     }
   ]
