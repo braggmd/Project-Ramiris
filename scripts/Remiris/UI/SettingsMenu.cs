@@ -520,7 +520,7 @@ public static class CombatOptionText
     /// <summary>The options_combat.json rows the COMBAT tab shows (its logic is built).</summary>
     public static readonly string[] Shown =
     {
-        "parry_window", "break_time", "same_tells", "timing_window", "tell_lead", "slow_on_perilous", "input_buffer", "repeat_string",
+        "parry_window", "break_time", "same_tells", "timing_window", "tell_lead", "slow_on_perilous", "input_buffer", "repeat_string", "simple_controls", "power_aim",
         "tell_colours", "tell_size", "offscreen_tells", "tell_rumble", "tell_sounds", "reduce_flashes", "guard", "heavy_charge", "embody",
         "lock_on", "camera_follow", "fight_chatter",
     };
