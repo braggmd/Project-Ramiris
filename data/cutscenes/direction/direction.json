@@ -310,11 +310,11 @@
     {
      "n": 4,
      "seconds": 6,
-     "caption": "The moon has not moved. You have.",
+     "caption": "The streets are the same. You are not.",
      "who": null,
      "camera": "normal 45 deg, eye level, slow drift 1.0 m over 6 s, on teen",
      "light": "Teen in lamplight, a hint of the observatory ridge behind",
-     "block": "The teen looks up at the moon and does not look away",
+     "block": "The teen looks down the lamp row, the same streets, and walks on",
      "sfx": "Quiet room tone; the flute line resolves a step flat"
     }
    ]
