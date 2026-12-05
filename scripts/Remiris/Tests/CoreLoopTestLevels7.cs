@@ -1041,6 +1041,7 @@ public partial class CoreLoopTest
         CompanionTalks.Play = id => { handed.Add(id); StoryFlags.Set("scene." + id); return true; };
         string said = ""; CityWorks.Say = (c, l) => said = c + ": " + l;
         var spots = CityWorks.Spots().ToList();
+        StoryFlags.Clear("scene.cw_clerk_intro"); StoryFlags.Clear("scene.cw_clerk_first_gift"); StoryFlags.Clear("scene.cw_clerk_patron");   // an earlier hand must not count as this visit
         string hall = CityWorks.OnArrive("civic_heart");   // first gift already made: the clerk's thanks first
         string hall2 = CityWorks.OnArrive("civic_heart");  // then the market's stall-keeper thanks you for stage 1
         string ring = CityWorks.OnArrive("lumen_ring");
