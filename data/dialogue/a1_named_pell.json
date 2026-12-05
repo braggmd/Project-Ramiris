@@ -19,7 +19,7 @@
     {
       "id": "known",
       "who": "Esen Pell",
-      "line": "West, up in the hills past the Old Castle. You'll know it by the cold.",
+      "line": "West, in the hills past the Old Castle. The old survey marks it in blue ink.",
       "options": [
         {
           "text": "I'll go.",
@@ -33,7 +33,7 @@
     {
       "id": "end_ok",
       "who": "Esen Pell",
-      "line": "Take a coat."
+      "line": "Take a coat. And bring it back."
     }
   ]
 }

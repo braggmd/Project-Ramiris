@@ -41,23 +41,23 @@
     },
     {
       "id": "hold",
-      "who": "{speaker}",
+      "who": "Narration",
       "line": "The stair holds. People pour past you into the dark streets."
     },
     {
       "id": "break",
-      "who": "{speaker}",
+      "who": "Narration",
       "line": "The Warden falls and the line breaks with it."
     },
     {
       "id": "shield",
-      "who": "{speaker}",
+      "who": "Narration",
       "line": "It works. The Warden's charge stops in the crowd.",
       "next": "shield_s2"
     },
     {
       "id": "shield_s2",
-      "who": "{speaker}",
+      "who": "Narration",
       "line": "Nobody who was there forgets who pushed them."
     }
   ]

@@ -19,7 +19,7 @@
     {
       "id": "known",
       "who": "Brin Calder",
-      "line": "West, up in the hills past the Old Castle. You'll know it by the cold.",
+      "line": "West, past the Old Castle and up into the hills. March till your breath shows.",
       "options": [
         {
           "text": "I'll go.",
@@ -33,7 +33,7 @@
     {
       "id": "end_ok",
       "who": "Brin Calder",
-      "line": "Take a coat."
+      "line": "Take a coat. That's an order."
     }
   ]
 }

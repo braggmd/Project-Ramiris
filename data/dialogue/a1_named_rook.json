@@ -7,7 +7,7 @@
     {
       "id": "name",
       "who": "Rook Vane",
-      "line": "There's a rumor about an ice door out west, in the hills. For you, family price.",
+      "line": "There's a rumour about an ice door out west, in the hills. For you, family price.",
       "next": "name_s2"
     },
     {
@@ -19,7 +19,7 @@
     {
       "id": "known",
       "who": "Rook Vane",
-      "line": "West, up in the hills past the Old Castle. You'll know it by the cold.",
+      "line": "West, in the hills past the Old Castle. Follow the cold. Hard to miss, isn't it?",
       "options": [
         {
           "text": "I'll go.",
@@ -33,7 +33,7 @@
     {
       "id": "end_ok",
       "who": "Rook Vane",
-      "line": "Take a coat."
+      "line": "Take a coat. A plain one."
     }
   ]
 }

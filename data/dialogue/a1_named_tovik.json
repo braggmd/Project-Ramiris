@@ -19,7 +19,7 @@
     {
       "id": "known",
       "who": "Tovik Reed",
-      "line": "West, up in the hills past the Old Castle. You'll know it by the cold.",
+      "line": "This is it. Come home the same way.",
       "options": [
         {
           "text": "I'll go.",
@@ -33,7 +33,7 @@
     {
       "id": "end_ok",
       "who": "Tovik Reed",
-      "line": "Take a coat."
+      "line": "Here. Take my coat."
     }
   ]
 }
