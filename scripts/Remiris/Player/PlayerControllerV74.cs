@@ -142,9 +142,9 @@ public partial class PlayerController
     public void GiveRamirisCrystal(bool child = false)
     {
         string id = child ? ItemDatabase.RamirisChild : ItemDatabase.RamirisMax;
-        if (Inventory.CountOf(id) > 0) { Post("That Ramiris crystal is already carried"); return; }
+        if (Inventory.CountOf(id) > 0) { Post("That Ramiri crystal is already carried"); return; }
         if (!Inventory.TryAdd(ItemDatabase.Create(id))) Post(Inventory.LastFail);
-        else Post(child ? "Child Ramiris Crystal added" : "Max Ramiris Crystal added");
+        else Post(child ? "Child Ramiri Crystal added" : "Max Ramiri Crystal added");
     }
 
     public void GiveBandages(int n = 3)

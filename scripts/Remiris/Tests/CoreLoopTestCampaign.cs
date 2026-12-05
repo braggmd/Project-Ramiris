@@ -177,12 +177,12 @@ public partial class CoreLoopTest
         await Frames(2);
         Remiris.UI.RemirisHud.HideVitals = true;
         await Frames(2);
-        bool stackOff = !P.Hud.VitalRowVisible("Health") && !P.Hud.VitalRowVisible("Ramiris") && !P.Hud.VitalRowVisible("Magazine")
+        bool stackOff = !P.Hud.VitalRowVisible("Health") && !P.Hud.VitalRowVisible("Ramiri") && !P.Hud.VitalRowVisible("Magazine")
             && !P.Hud.VitalRowVisible("Overload") && !P.Hud.VitalRowVisible("Embodied") && !P.Hud.VitalRowVisible("Body temp")
             && !P.Hud.EmbodiedNameVisible && P.Hud.ChargeRowVisible;
         Remiris.UI.RemirisHud.HideVitals = false;
         await Frames(2);
-        bool stackOn = P.Hud.VitalRowVisible("Health") && P.Hud.VitalRowVisible("Ramiris") && P.Hud.VitalRowVisible("Magazine")
+        bool stackOn = P.Hud.VitalRowVisible("Health") && P.Hud.VitalRowVisible("Ramiri") && P.Hud.VitalRowVisible("Magazine")
             && P.Hud.VitalRowVisible("Embodied") && P.Hud.VitalRowVisible("Body temp");
         Remiris.Shared.DebugSettings.DebugHud = wasDbg;
         P.SetChildMode(wasChild);

@@ -380,7 +380,7 @@ public partial class CoreLoopTest
         await Frames(3);
         Input.ActionRelease(InputActions.HandLeft);
         await Frames(4);
-        bool wellRefused = P.Caster.CastsFired == wellCasts && P.LastMessage.Contains("Ramiris pool") && P.LastMessage.Contains("Well");
+        bool wellRefused = P.Caster.CastsFired == wellCasts && P.LastMessage.Contains("Ramiri pool") && P.LastMessage.Contains("Well");
         bool maxMeets = inv.Equip(max) && P.Energy.MaxEnergy + 0.01f >= Constants.PoolReqWell
                         && P.Energy.MaxEnergy + 0.01f >= Constants.PoolReqIgnite
                         && P.Energy.MaxEnergy + 0.01f >= Constants.PoolReqRepel

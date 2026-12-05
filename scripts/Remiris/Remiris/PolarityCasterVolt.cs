@@ -536,7 +536,7 @@ public partial class PolarityCaster
         if (!DebugSettings.UnlimitedPowers && !_energy.TrySpendEnergy(Constants.EnergyMax * (pct / 100f) * d))
         {
             StopFlame();
-            Say("Force lightning stops. Not enough Ramiris.");
+            Say("Force lightning stops. Not enough Ramiri.");
             return;
         }
         _flameT += d;

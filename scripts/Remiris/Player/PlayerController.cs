@@ -324,7 +324,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
             if (m.Def.KeepsPolarity)
             {
                 Energy.ClampToMax();
-                Post(m.Def.Ramiris ? $"Crystal: {m.Def.Name}. Ramiris capacity {Energy.MaxEnergy:0}." : $"Crystal: {m.Def.Name}.");
+                Post(m.Def.Ramiris ? $"Crystal: {m.Def.Name}. Ramiri capacity {Energy.MaxEnergy:0}." : $"Crystal: {m.Def.Name}.");
                 return;
             }
             Caster.Select(m.Def.MagazinePolarity);

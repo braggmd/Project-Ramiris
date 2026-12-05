@@ -119,8 +119,8 @@ public static class ItemDatabase
         Add(new()
         {
             Id = RamirisMax,
-            Name = "Max Ramiris Crystal",
-            Short = "Ramiris+",
+            Name = "Max Ramiri Crystal",
+            Short = "Ramiri+",
             Category = ItemCategory.Magazine,
             Weight = 0.5f,
             KeepsPolarity = true,
@@ -130,8 +130,8 @@ public static class ItemDatabase
         Add(new()
         {
             Id = RamirisChild,
-            Name = "Child Ramiris Crystal",
-            Short = "Ramiris-",
+            Name = "Child Ramiri Crystal",
+            Short = "Ramiri-",
             Category = ItemCategory.Magazine,
             Weight = 0.4f,
             KeepsPolarity = true,

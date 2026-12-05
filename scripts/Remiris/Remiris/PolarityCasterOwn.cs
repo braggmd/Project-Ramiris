@@ -650,7 +650,7 @@ public partial class PolarityCaster
         if (!DebugSettings.UnlimitedPowers && !_energy.TrySpendEnergy(Constants.EnergyMax * (pct / 100f) * d))
         {
             StopFlame();
-            Say(_flameCold ? "Frost thrower stops. Not enough Ramiris." : "Flamethrower stops. Not enough Ramiris.");
+            Say(_flameCold ? "Frost thrower stops. Not enough Ramiri." : "Flamethrower stops. Not enough Ramiri.");
             return;
         }
         _flameT += d;

@@ -278,8 +278,8 @@ public partial class InventoryPanel : Control
         {
             float cap = Remiris.Tuning.LiveTuning.Get(d.Id == ItemDatabase.RamirisChild ? "crystal.ramiris_child" : "crystal.ramiris_max", d.MagazineCapacity);
             s += d.Id == ItemDatabase.RamirisChild
-                ? $"\nPROTOTYPE stand-in. Ramiris pool {cap:0}, for tuning a child's abilities later. Does not grant powers."
-                : $"\nPROTOTYPE ceiling. Ramiris pool {cap:0}. Does not grant powers.";
+                ? $"\nPROTOTYPE stand-in. Ramiri pool {cap:0}, for tuning a child's abilities later. Does not grant powers."
+                : $"\nPROTOTYPE ceiling. Ramiri pool {cap:0}. Does not grant powers.";
         }
         else if (d.Category == ItemCategory.Magazine) s += $"\n{Elements.Label(d.MagazinePolarity)} crystal, {d.MagazineCapacity:0} charge";
         if (d.TwoHanded) s += "\nHeavy: poor one-handed, better dual wielded, best two-handed (hold B / Q + trigger).";

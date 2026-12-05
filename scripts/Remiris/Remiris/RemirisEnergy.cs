@@ -17,7 +17,7 @@ namespace Remiris.Field;
 public partial class RemirisEnergy : Node
 {
     public float Energy { get; private set; } = Constants.EnergyMax;
-    /// <summary>No Ramiris crystal: the tuned energy max (baseline 100). A Ramiris crystal replaces that with its capacity.</summary>
+    /// <summary>No Ramiri crystal: the tuned energy max (baseline 100). A Ramiri crystal replaces that with its capacity.</summary>
     public float MaxEnergy
     {
         get
@@ -71,7 +71,7 @@ public partial class RemirisEnergy : Node
         if (!MagazineInstalled) { LastFail = "No crystal magazine installed (E)"; return false; }
         if (!RamirisCrystalEquipped() && RackCharge(p) < cost) { LastFail = $"{Elements.Name(p)} magazine empty - press E to install a fresh one"; return false; }
         float pool = PoolCost(cost);
-        if (Energy < pool) { LastFail = RamirisCrystalEquipped() ? $"Not enough Ramiris. Pool {Energy:0}/{MaxEnergy:0}, this cast needs {pool:0}." : "Not enough Remiris energy"; return false; }
+        if (Energy < pool) { LastFail = RamirisCrystalEquipped() ? $"Not enough Ramiri. Pool {Energy:0}/{MaxEnergy:0}, this cast needs {pool:0}." : "Not enough Ramiri."; return false; }
         LastFail = "";
         return true;
     }
@@ -97,7 +97,7 @@ public partial class RemirisEnergy : Node
         if (!ramiris && RackCharge(a) < ca) { LastFail = $"{Elements.Name(a)} magazine empty - press E to install a fresh one"; return false; }
         if (!ramiris && RackCharge(b) < cb) { LastFail = $"{Elements.Name(b)} magazine empty - press E to install a fresh one"; return false; }
         float pool = PoolCost(ca + cb);
-        if (Energy < pool) { LastFail = ramiris ? $"Not enough Ramiris. Pool {Energy:0}/{MaxEnergy:0}, this cast needs {pool:0}." : "Not enough Remiris energy"; return false; }
+        if (Energy < pool) { LastFail = ramiris ? $"Not enough Ramiri. Pool {Energy:0}/{MaxEnergy:0}, this cast needs {pool:0}." : "Not enough Ramiri."; return false; }
         if (!ramiris)
         {
             if (a == MagazinePolarity) MagazineCharge -= ca; else _rack[a] = RackCharge(a) - ca;
@@ -112,7 +112,7 @@ public partial class RemirisEnergy : Node
     {
         if (DebugSettings.UnlimitedPowers) return true;
         float pool = PoolCost(cost);
-        if (Energy < pool) { LastFail = "Not enough Remiris energy"; return false; }
+        if (Energy < pool) { LastFail = "Not enough Ramiri."; return false; }
         Energy -= pool;
         return true;
     }
@@ -162,7 +162,7 @@ public partial class RemirisEnergy : Node
     /// <summary>Consumable refill (echo vial — PROTOTYPE effect).</summary>
     public void Restore(float amount) => Energy = Mathf.Min(MaxEnergy, Energy + amount);
 
-    /// <summary>A spare magazine quickly restores a percent of the Ramiris pool. Only while a Ramiris crystal sets that pool.
+    /// <summary>A spare magazine quickly restores a percent of the Ramiri pool. Only while a Ramiri crystal sets that pool.
     /// With no crystal, install still only refreshes the element magazine, which is the baseline.</summary>
     void RefillPoolFromMagazine()
     {
@@ -272,7 +272,7 @@ public partial class RemirisEnergy : Node
     }
 }
 
-/// <summary>How large a Ramiris pool a power needs. The crystal sets the pool. It does not grant the power.</summary>
+/// <summary>How large a Ramiri pool a power needs. The crystal sets the pool. It does not grant the power.</summary>
 public static class RamirisPools
 {
     public static float Required(string abilityId) => abilityId switch

@@ -146,8 +146,8 @@ public partial class DebugMenu : CanvasLayer
         Row(vb, ("Debug Godmode", () => ToggleGodmode(), "godmode"), ("Refill", () => _p?.DebugRefill(), "refill"),
             ("Reset player", () => ResetPlayer(), "resetplayer"), ("Reset bots", () => ResetBots(), "resetbots"), ("Reset world", () => ResetWorld(), "resetworld"));
         Row(vb, ("Roster", () => Remiris.AI.YardActor.PlaceRoster(LevelRoot, _p), "yard74"), ("Bandages", () => _p?.GiveBandages(), "bandage74"),
-            ("Max Ramiris Crystal", () => _p?.GiveRamirisCrystal(), "ramiris"),
-            ("Child Ramiris Crystal", () => _p?.GiveRamirisCrystal(true), "ramiris_child"),
+            ("Max Ramiri Crystal", () => _p?.GiveRamirisCrystal(), "ramiris"),
+            ("Child Ramiri Crystal", () => _p?.GiveRamirisCrystal(true), "ramiris_child"),
             ("God mode", () => SetGod(!DebugSettings.GodMode), "god"), ("Unlimited powers", () => SetUnlimited(!DebugSettings.UnlimitedPowers), "powers"),
             ("Infinite stamina", () => SetInfiniteStamina(!DebugSettings.InfiniteStamina), "stamina"), ("Noclip / fly", () => SetNoclip(!DebugSettings.Noclip), "noclip"));
         Row(vb, ("Child mode", () => SetChildMode(!(_p?.ChildMode ?? false)), "child"), ("Difficulty: Harsh", () => CycleDifficulty(), "difficulty"),

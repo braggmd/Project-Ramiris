@@ -41,7 +41,7 @@ public static partial class LiveTuning
         Add("hoarfrost.splash_damage", "Hoarfrost", "Shard splash damage", "", Constants.HoarfrostSplashDamage, 0f, 40f, 1f, "PROTOTYPE.");
         Add("hoarfrost.flame_seconds", "Hoarfrost", "Frost thrower", "s", Constants.HoarfrostFlameSeconds, 0.5f, 12f, 0.1f, "PROTOTYPE. Stops here even if held.");
         Add("hoarfrost.flame_range", "Hoarfrost", "Frost thrower range", "m", Constants.HoarfrostFlameRange, 2f, 24f, 0.5f, "PROTOTYPE.");
-        Add("hoarfrost.flame_pool_percent", "Hoarfrost", "Frost thrower cost", "%/s", Constants.HoarfrostFlamePoolPercent, 0f, 40f, 0.5f, "PROTOTYPE. Percent of the Ramiris pool per second.");
+        Add("hoarfrost.flame_pool_percent", "Hoarfrost", "Frost thrower cost", "%/s", Constants.HoarfrostFlamePoolPercent, 0f, 40f, 0.5f, "PROTOTYPE. Percent of the Ramiri pool per second.");
         Add("hoarfrost.flame_tick", "Hoarfrost", "Frost thrower tick", "s", Constants.HoarfrostFlameTick, 0.05f, 1f, 0.05f, "PROTOTYPE.");
         Add("hoarfrost.flame_damage", "Hoarfrost", "Frost thrower damage", "", Constants.HoarfrostFlameDamage, 0f, 30f, 0.5f, "PROTOTYPE per tick.");
         Add("hoarfrost.cold_radius", "Hoarfrost", "Cold wave radius", "m", Constants.HoarfrostColdRadius, 2f, 24f, 0.5f, "PROTOTYPE. Mirrors the heat wave.");
@@ -75,7 +75,7 @@ public static partial class LiveTuning
         Add("pyre.splash_damage", "Pyre", "Splash damage", "", Constants.PyreSplashDamage, 0f, 40f, 1f, "PROTOTYPE.");
         Add("pyre.flame_seconds", "Pyre", "Flamethrower", "s", Constants.PyreFlameSeconds, 0.5f, 12f, 0.1f, "PROTOTYPE. Stops here even if held.");
         Add("pyre.flame_range", "Pyre", "Flamethrower range", "m", Constants.PyreFlameRange, 2f, 24f, 0.5f, "PROTOTYPE.");
-        Add("pyre.flame_pool_percent", "Pyre", "Flamethrower cost", "%/s", Constants.PyreFlamePoolPercent, 0f, 40f, 0.5f, "PROTOTYPE. Percent of the Ramiris pool per second.");
+        Add("pyre.flame_pool_percent", "Pyre", "Flamethrower cost", "%/s", Constants.PyreFlamePoolPercent, 0f, 40f, 0.5f, "PROTOTYPE. Percent of the Ramiri pool per second.");
         Add("pyre.flame_tick", "Pyre", "Flamethrower tick", "s", Constants.PyreFlameTick, 0.05f, 1f, 0.05f, "PROTOTYPE.");
         Add("pyre.flame_damage", "Pyre", "Flamethrower damage", "", Constants.PyreFlameDamage, 0f, 30f, 0.5f, "PROTOTYPE per tick.");
         Add("pyre.heat_radius", "Pyre", "Heat wave radius", "m", Constants.PyreHeatRadius, 2f, 24f, 0.5f, "PROTOTYPE. Replaces the 4.5 m fireball.");
@@ -256,7 +256,7 @@ public static partial class LiveTuning
         Add("volt.lightning_range", "Volt", "Force lightning range", "m", Constants.VoltLightningRange, 1f, 24f, 0.5f, "PROTOTYPE.");
         Add("volt.lightning_damage", "Volt", "Force lightning tick", "", Constants.VoltLightningDamage, 0f, 40f, 0.5f, "PROTOTYPE.");
         Add("volt.lightning_tick", "Volt", "Force lightning interval", "s", Constants.VoltLightningTick, 0.05f, 1f, 0.05f, "PROTOTYPE.");
-        Add("volt.lightning_pool", "Volt", "Force lightning pool", "%/s", Constants.VoltLightningPool, 0f, 40f, 0.5f, "PROTOTYPE. Percent of the Ramiris pool spent per second.");
+        Add("volt.lightning_pool", "Volt", "Force lightning pool", "%/s", Constants.VoltLightningPool, 0f, 40f, 0.5f, "PROTOTYPE. Percent of the Ramiri pool spent per second.");
         Add("volt.lightning_chain", "Volt", "Force lightning chain", "m", Constants.VoltLightningChain, 0.5f, 12f, 0.1f, "PROTOTYPE. One jump to a nearby target.");
         Add("volt.gaze_pull", "Volt", "Magnet pull after", "s", Constants.VoltGazePull, 0.1f, 6f, 0.1f, "PROTOTYPE. Faint pull while looking.");
         Add("volt.gaze_capture", "Volt", "Magnet capture after", "s", Constants.VoltGazeCapture, 0.2f, 8f, 0.1f, "PROTOTYPE. Stored over the shoulder.");
@@ -279,11 +279,11 @@ public static partial class LiveTuning
 
     static void RegisterV74()
     {
-        Add("crystal.ramiris_max", "Shared", "Max Ramiris pool", "", Constants.RamirisMaxCapacity, 50f, 8000f, 50f, "PROTOTYPE ceiling. Equipped Max crystal sets the Ramiris pool to this.");
-        Add("crystal.ramiris_child", "Shared", "Child Ramiris pool", "", Constants.RamirisChildCapacity, 10f, 500f, 5f, "PROTOTYPE stand-in. Low pool for tuning a child's abilities later. Not child mode.");
-        Add("ramiris.regen_percent", "Shared", "Ramiris regen", "%/s", Constants.RamirisRegenPercent, 0f, 20f, 0.5f, "PROTOTYPE. Percent of the current pool per second. 4% at a pool of 100 is the old 4/s.");
-        Add("ramiris.magazine_refill_percent", "Shared", "Magazine pool refill", "%", Constants.RamirisMagazineRefillPercent, 0f, 100f, 5f, "PROTOTYPE. Spare magazine restores this percent of the pool while a Ramiris crystal is equipped.");
-        Add("pool.req.ice_frost", "Pool", "Frost required pool", "", 0f, 0f, 300f, 5f, "PROTOTYPE. 0 = any Ramiris pool can cast it.");
+        Add("crystal.ramiris_max", "Shared", "Max Ramiri pool", "", Constants.RamirisMaxCapacity, 50f, 8000f, 50f, "PROTOTYPE ceiling. Equipped Max crystal sets the Ramiri pool to this.");
+        Add("crystal.ramiris_child", "Shared", "Child Ramiri pool", "", Constants.RamirisChildCapacity, 10f, 500f, 5f, "PROTOTYPE stand-in. Low pool for tuning a child's abilities later. Not child mode.");
+        Add("ramiris.regen_percent", "Shared", "Ramiri regen", "%/s", Constants.RamirisRegenPercent, 0f, 20f, 0.5f, "PROTOTYPE. Percent of the current pool per second. 4% at a pool of 100 is the old 4/s.");
+        Add("ramiris.magazine_refill_percent", "Shared", "Magazine pool refill", "%", Constants.RamirisMagazineRefillPercent, 0f, 100f, 5f, "PROTOTYPE. Spare magazine restores this percent of the pool while a Ramiri crystal is equipped.");
+        Add("pool.req.ice_frost", "Pool", "Frost required pool", "", 0f, 0f, 300f, 5f, "PROTOTYPE. 0 = any Ramiri pool can cast it.");
         Add("pool.req.fire_ignite", "Pool", "Ignite required pool", "", Constants.PoolReqIgnite, 0f, 300f, 5f, "PROTOTYPE. A smaller pool refuses Pyre.");
         Add("pool.req.elec_shock", "Pool", "Shock required pool", "", 0f, 0f, 300f, 5f, "PROTOTYPE.");
         Add("pool.req.light_mend", "Pool", "Mend required pool", "", 0f, 0f, 300f, 5f, "PROTOTYPE.");

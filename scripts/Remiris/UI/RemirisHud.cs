@@ -105,7 +105,7 @@ public partial class RemirisHud : CanvasLayer
         _titleLabel = Title(VersionTitle); vb.AddChild(_titleLabel);
         (_hp, _hpV) = Bar(vb, "Health", new Color(0.85f, 0.2f, 0.2f));
         (_stam, _stamV) = Bar(vb, "Stamina", new Color(0.3f, 0.8f, 0.3f));
-        (_energy, _energyV) = Bar(vb, "Ramiris", new Color(0.3f, 0.6f, 1f));
+        (_energy, _energyV) = Bar(vb, "Ramiri", new Color(0.3f, 0.6f, 1f));
         (_mag, _magV) = Bar(vb, "Magazine", new Color(0.55f, 0.9f, 1f));
         (_over, _overV) = Bar(vb, "Overload", PolarityVisuals.OverloadSafe);
         (_chargeL, _chargeLV) = Bar(vb, "Left", new Color(0.9f, 0.9f, 0.4f));
@@ -348,7 +348,7 @@ public partial class RemirisHud : CanvasLayer
         return name switch
         {
             "Health" => Row(_hp)?.Visible == true,
-            "Ramiris" => Row(_energy)?.Visible == true,
+            "Ramiri" or "Ramiris" => Row(_energy)?.Visible == true,
             "Magazine" => Row(_mag)?.Visible == true,
             "Overload" => Row(_over)?.Visible == true,
             "Embodied" => Row(_emb)?.Visible == true,

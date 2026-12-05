@@ -116,7 +116,7 @@ public partial class PolarityCaster : Node
         float need = RamirisPools.Required(ab?.Id ?? "");
         float have = _energy?.MaxEnergy ?? 0f;
         if (have + 0.01f >= need) return true;
-        string why = $"Ramiris pool {have:0} is below {ab?.Name ?? Elements.Name(p)} (needs {need:0})";
+        string why = $"Ramiri pool {have:0} is below {ab?.Name ?? Elements.Name(p)} (needs {need:0})";
         Say(why);
         OnCastRefused?.Invoke(why);
         return false;

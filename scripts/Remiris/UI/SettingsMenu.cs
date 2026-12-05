@@ -363,8 +363,8 @@ public partial class SettingsMenu : CanvasLayer
         DebugButton(p, "Reset world", "Empty the module and stand the bots up.", () => Player()?.DebugUi.ResetWorld());
         DebugButton(p, "Roster", "Spawn the careful, fragile, guard, and civilian set.", () => { var pl = Player(); if (pl != null) Remiris.AI.YardActor.PlaceRoster(pl.GetParent(), pl); });
         DebugButton(p, "Bandages", "Add field bandages.", () => Player()?.GiveBandages());
-        DebugButton(p, "Max Ramiris Crystal", "PROTOTYPE. Sets the Ramiris pool to 5000. Does not grant powers.", () => Player()?.GiveRamirisCrystal());
-        DebugButton(p, "Child Ramiris Crystal", "PROTOTYPE stand-in. A small Ramiris pool for tuning a child's abilities later. Does not grant powers.", () => Player()?.GiveRamirisCrystal(true));
+        DebugButton(p, "Max Ramiri Crystal", "PROTOTYPE. Sets the Ramiri pool to 5000. Does not grant powers.", () => Player()?.GiveRamirisCrystal());
+        DebugButton(p, "Child Ramiri Crystal", "PROTOTYPE stand-in. A small Ramiri pool for tuning a child's abilities later. Does not grant powers.", () => Player()?.GiveRamirisCrystal(true));
         DebugButton(p, "Refill", "Health, stamina, energy, magazines.", () => Player()?.DebugRefill());
         Header(p, "Less used");
         DebugButton(p, "Open Tuning", "F3.", () => Player()?.ToggleTuningPowers());
