@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 5 Dec 2026 00:54:57 +0000
+Subject: [PATCH] List simple_controls and power_aim on the combat options
+ audit.
+
+Both rows are already built on the COMBAT tab. The cbopts check treats any options_combat.json key missing from Shown and Elsewhere as loose.
+
+Co-authored-by: Oriid <braggmd@users.noreply.github.com>
+---
+ scripts/Remiris/UI/SettingsMenu.cs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/scripts/Remiris/UI/SettingsMenu.cs b/scripts/Remiris/UI/SettingsMenu.cs
+index 3097fb7e..2512cd67 100644
+--- a/scripts/Remiris/UI/SettingsMenu.cs
++++ b/scripts/Remiris/UI/SettingsMenu.cs
+@@ -520,7 +520,7 @@ public static class CombatOptionText
+     /// <summary>The options_combat.json rows the COMBAT tab shows (its logic is built).</summary>
+     public static readonly string[] Shown =
+     {
+-        "parry_window", "break_time", "same_tells", "timing_window", "tell_lead", "slow_on_perilous", "input_buffer", "repeat_string",
++        "parry_window", "break_time", "same_tells", "timing_window", "tell_lead", "slow_on_perilous", "input_buffer", "repeat_string", "simple_controls", "power_aim",
+         "tell_colours", "tell_size", "offscreen_tells", "tell_rumble", "tell_sounds", "reduce_flashes", "guard", "heavy_charge", "embody",
+         "lock_on", "camera_follow", "fight_chatter",
+     };
+-- 
+2.43.0
+
