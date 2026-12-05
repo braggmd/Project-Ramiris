@@ -283,6 +283,7 @@ public partial class CoreLoopTest
             // collector is paced between them as frames would, outside the stopwatch.
             double worst = 0, sum = 0, comeWorst = 0; int n = 0, bodies = 0; long bytes = 0;
             var all = new List<double>();
+            var come = new List<double>();
             foreach (var kv in k.DistrictAt)
             {
                 var me = kv.Value.at;
@@ -293,6 +294,7 @@ public partial class CoreLoopTest
                     var sw = System.Diagnostics.Stopwatch.StartNew();
                     k.LifeStep(me, 0.25f);
                     comeWorst = System.Math.Max(comeWorst, sw.Elapsed.TotalMilliseconds);
+                    come.Add(sw.Elapsed.TotalMilliseconds);
                     await Frame();
                 }
                 for (int i = 0, was = -1; i < 40 && k.ActiveNpcs != was; i++) { was = k.ActiveNpcs; k.LifeStep(me, 0.25f); await Frames(2); }   // the street fills
@@ -310,9 +312,11 @@ public partial class CoreLoopTest
             }
             double mean = n > 0 ? sum / n : 0;
             all.Sort(); double median = all.Count > 0 ? all[all.Count / 2] : 0, p90 = all.Count > 0 ? all[(int)(all.Count * 0.9)] : 0;
-            GD.Print($"[aiperf] night crowd: {k.Npcs.Count} people, {k.DistrictAt.Count} districts, bodies max {bodies}/{k.NpcCap}, life step mean {mean:0.00} ms median {median:0.00} p90 {p90:0.00} worst {worst:0.00} ms, {bytes / System.Math.Max(1, n)} B a step; coming out worst {comeWorst:0.00} ms");
-            Check(n > 0 && bodies <= k.NpcCap && bodies >= 8 && mean <= 1.0 && worst <= 8.0 && comeWorst <= Remiris.Shared.Constants.LifeComeOutWorstMs, "aiperf the busiest night in the city (lit lanes) keeps to the 16 bodies and the townsfolk's life step stays cheap in every district, and people coming out never stall it",
-                $"people={k.Npcs.Count} districts={k.DistrictAt.Count} bodies={bodies} mean={mean:0.00}ms worst={worst:0.00}ms comingOut={comeWorst:0.00}ms", "aiperf");
+            come.Sort();
+            double comeP95 = come.Count == 0 ? 0 : come[System.Math.Min(come.Count - 1, (int)(come.Count * 0.95))];
+            GD.Print($"[aiperf] night crowd: {k.Npcs.Count} people, {k.DistrictAt.Count} districts, bodies max {bodies}/{k.NpcCap}, life step mean {mean:0.00} ms median {median:0.00} p90 {p90:0.00} worst {worst:0.00} ms, {bytes / System.Math.Max(1, n)} B a step; coming out p95 {comeP95:0.00} worst {comeWorst:0.00} ms");
+            Check(n > 0 && bodies <= k.NpcCap && bodies >= 8 && mean <= 1.0 && worst <= 8.0 && comeP95 <= Remiris.Shared.Constants.LifeComeOutP95Ms && comeWorst <= Remiris.Shared.Constants.LifeComeOutWorstMs, "aiperf the busiest night in the city (lit lanes) keeps to the 16 bodies and the townsfolk's life step stays cheap in every district, and people coming out never stall it",
+                $"people={k.Npcs.Count} districts={k.DistrictAt.Count} bodies={bodies} mean={mean:0.00}ms worst={worst:0.00}ms comingOut p95={comeP95:0.00}ms worst={comeWorst:0.00}ms", "aiperf");
         }
         finally
         {

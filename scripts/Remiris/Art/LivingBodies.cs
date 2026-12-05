@@ -75,6 +75,9 @@ public static class LivingBodies
     /// <summary>Tests and teleports that need the bodies this step: loads on the main thread and ignores the life step's
     /// body budget (the pre-0013 behaviour). Leave it off in play.</summary>
     public static bool Immediate;
+    // a threaded load request costs ~1 ms of the main thread (a whole district asking at once was 3-5 ms)
+    const int MaxRequestsPerStep = 1;
+    static int _requestStep = -1, _requests;
 
     public static bool FolkReady(string job, string district, int seed)
     {
@@ -86,12 +89,15 @@ public static class LivingBodies
         {
             _folkLoads[path] = fl = new FolkLoad();
             if (!FolkFileListed(file)) { fl.Ready = true; return true; }   // no import: Folk reads the .glb itself
-            if (ResourceLoader.HasCached(path)) { fl.Ready = true; fl.Scene = ResourceLoader.Load<PackedScene>(path); return Prebuilt(path, fl.Scene); }
+            if (ResourceLoader.HasCached(path)) { fl.Ready = true; fl.Scene = ResourceLoader.Load<PackedScene>(path); return ReadyToMake(path, file, fl.Scene); }
+            if (_requestStep == _step && _requests >= MaxRequestsPerStep) { _folkLoads.Remove(path); return false; }   // asked again next step
+            if (_requestStep != _step) { _requestStep = _step; _requests = 0; }
+            _requests++;
             ResourceLoader.LoadThreadedRequest(path, "PackedScene");
             fl.Polled = _step;
             return false;
         }
-        if (fl.Ready) return Prebuilt(path, fl.Scene);
+        if (fl.Ready) return ReadyToMake(path, file, fl.Scene);
         if (fl.Polled == _step) return false;
         fl.Polled = _step;
         switch (ResourceLoader.LoadThreadedGetStatus(path))
@@ -100,7 +106,7 @@ public static class LivingBodies
             case ResourceLoader.ThreadLoadStatus.Loaded:
                 fl.Scene = ResourceLoader.LoadThreadedGet(path) as PackedScene;   // held here, so it stays cached
                 fl.Ready = true;
-                return Prebuilt(path, fl.Scene);
+                return ReadyToMake(path, file, fl.Scene);
             default: fl.Ready = true; return true;   // failed: Folk tries the plain way and says why
         }
     }
@@ -134,6 +140,29 @@ public static class LivingBodies
             });
             return false;
         }
+    }
+
+    // A file's first body also worked out its toon and tint plans and looped its clips on the main thread (2-4 ms on
+    // top of the body). That first-time work now runs on the prebuilt copy in a life step of its own, one file a step
+    // and never in a step that made a body, so a step does one heavy thing at most.
+    static int _busyStep = -1;
+    public static bool StepBusy => _busyStep == _step;
+    public static void MarkBusy() => _busyStep = _step;
+    static bool Planned(string file) => _toonPlans.ContainsKey(file) && _varyPlans.ContainsKey(file) && _looped.Contains(file);
+
+    static bool ReadyToMake(string path, string file, PackedScene ps)
+    {
+        if (!Prebuilt(path, ps)) return false;
+        if (NoPrebuild || ps == null || Planned(file)) return true;
+        if (StepBusy) return false;
+        var n = TakePrebuilt(path);
+        if (n == null) return true;
+        ToonByPlan(n, file);
+        VaryByPlan(n, file, 0);
+        if (_looped.Add(file)) Loops(n);
+        lock (_preLock) _prebuilt[path] = n;   // its own slot: only one copy of a file is ever being built
+        MarkBusy();
+        return false;
     }
 
     static bool _warmed;
@@ -278,10 +307,21 @@ public static class LivingBodies
     }
 
     /// <summary>Play the pose word's clip (no restart when it is already playing). Returns the clip.</summary>
+    // v10 clean-up: the player is found once a body and kept on it; the tree search ran for every body every life step
+    // (up to 5 ms of a step when a district's people came out)
+    static readonly StringName ApMeta = "living_ap";
+    static AnimationPlayer PlayerOf(Node3D look)
+    {
+        if (look.HasMeta(ApMeta) && look.GetMeta(ApMeta).AsGodotObject() is AnimationPlayer kept && GodotObject.IsInstanceValid(kept) && look.IsAncestorOf(kept)) return kept;
+        var ap = Remiris.Combat.CombatAnim.FindPlayer(look);
+        if (ap != null) look.SetMeta(ApMeta, ap);
+        return ap;
+    }
+
     public static string Play(Node3D look, string word)
     {
         var clip = ClipFor(look, word);
-        if (clip == null || Remiris.Combat.CombatAnim.FindPlayer(look) is not AnimationPlayer ap || !ap.HasAnimation(clip)) return clip;
+        if (clip == null || PlayerOf(look) is not AnimationPlayer ap || !ap.HasAnimation(clip)) return clip;
         if (ap.CurrentAnimation != clip && !(Once.Contains(word) && ap.AssignedAnimation == clip)) ap.Play(clip, 0.15);
         look.SetMeta("living_clip", clip);
         return clip;

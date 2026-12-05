@@ -16,6 +16,7 @@ public partial class CoreLoopTest
     async Task TownTalkTests()
     {
         var saved = StoryFlags.All.ToList();
+        Remiris.Art.LivingBodies.Immediate = true;   // the talk needs a regular with a body on the first life steps (0013 makes them over a few steps in play)
         var lv = Blockout.Build(this, "world", new Vector3(-64000f, 0f, -64000f), null, spawnFoes: false);
         await Frames(3);
         var k = (RegionKit)lv.Kit;
@@ -108,6 +109,7 @@ public partial class CoreLoopTest
         finally
         {
             k.Feet = null;
+            Remiris.Art.LivingBodies.Immediate = false;
             lv.QueueFree(); await Frames(2);
             RoadEvents.Reset();
             EncounterDirector.Force(EncounterDirector.Phase.Calm, 0.1f);
