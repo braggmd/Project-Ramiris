@@ -102,6 +102,7 @@ public partial class CoreLoopTest
         await Frames(3);
         foe.Target = P; foe.Health.MaxHealth = 3000f; foe.Health.Heal(3000f);
         var watch = P.GetNodeOrNull<CombatPromptWatch>("CombatPromptWatch");
+        watch?.ClearCards();   // a full run leaves earlier cards on the watch; alone, the queue is empty
         P.Combat.TryAttack();
         await Frames(3);
         bool stringCard = CombatPrompts.Seen("tp_string") && watch != null && watch.CardText.Length > 0;
