@@ -160,6 +160,29 @@ public partial class CoreLoopTest
         P.SetChildMode(false);
         Remiris.Core.StoryFlags.ClearPrefix("warden.test_");
         P.Health.SetCurrent(P.Health.MaxHealth);
+        // ---- v10 clean-up: a stream of light blows keeps a Warden guarding for WardenGuardMaxHold at most; then it drops the guard and swings
+        {
+            P.DebugIFrames(30f);
+            var gw = EnemyAI.Spawn(_main, "thrall_warden", P.GlobalPosition + new Vector3(0f, 0f, -1.6f), Mathf.Pi);
+            await Frames(3);
+            gw.Health.MaxHealth = 9000f; gw.Health.Heal(9000f);
+            gw.Target = P; gw.Enter(AiState.Chase);
+            float run = 0f, longest = 0f; bool swung = false;
+            for (int f = 0; f < 60 * 8; f++)
+            {
+                if (f % 18 == 0) gw.Health.Damage(4f, P);   // a light blow every 0.3 s
+                await Frame();
+                run = gw.Stance == EnemyAI.WardenStance.Defense ? run + 1f / 60f : 0f;
+                longest = Mathf.Max(longest, run);
+                swung |= gw.State is AiState.Windup or AiState.Strike;
+            }
+            Check(longest > 0.5f && longest <= StealthTuning.WardenGuardMaxHold + 0.3f && swung,
+                "elite under a stream of light blows a Warden guards a beat, then drops its guard and swings (no endless turtle)",
+                $"longest guard={longest:0.0}s cap={StealthTuning.WardenGuardMaxHold}s swung={swung}", "elite");
+            gw.QueueFree();
+            P.DebugIFrames(0f);
+            await Frames(2);
+        }
         floor.QueueFree();
     }
 

@@ -77,6 +77,9 @@ public static class StealthTuning
     // v5.4 Warden stances (Halo-Elite placeholder): Offense advances and attacks; Defense holds, guards and takes reduced damage.
     // Triggers: taking damage -> Defense for WardenGuardTime; engaged with the kid farther than WardenOffenseRange -> Defense (holds).
     public const float WardenOffenseRange = 8f, WardenGuardTime = 2.5f, WardenDefenseDamageMult = 0.35f;
+    // v10 clean-up: blows landing on a guarding Warden keep its guard up for at most this long; then it drops the guard and
+    // swings (it guarded ~10 s against a stream of light blows). PROTOTYPE.
+    public const float WardenGuardMaxHold = 3.0f;
     // v5.4 Hulk: any Hulk hit on the child = instant game over (first big strength hurdle). Readable 0.9 s windup: it rears up
     // and a red ground ring shows its reach; step out of the ring to dodge. Chained to a Warden: stays within HulkLeashRadius of
     // it (chain line drawn). When the Warden dies the Hulk breaks the leash and rampages (faster, charges the nearest target).
@@ -330,7 +333,7 @@ public static class EnemyDefs
         ["beast"] = new("beast", "Plated beast", false, 140f, 110f, 0.55f, 1.3f, "#3A3A44", Remiris.Shared.MaterialKind.Stone, true,
             20f, 50f, 2.0f, 2.2f, 0.5f, 1.2f, 1.0f, 0.25f, 0.3f, 2.0f, 5f,
             2.6f, 3.6f, 6.4f, 24f,
-            6f, 3.8f, 2.8f, 1.9f, 16f, 6f, 0.85f, 0.18f, 1.0f, 1.5f, 2.6f),
+            6f, 3.8f, 2.8f, 1.9f, 16f, 6f, 0.85f, 0.18f, 1.0f, 0.9f, 1.6f),   // v10 clean-up: wait between attacks 1.5-2.6 -> 0.9-1.6 s (a Hollowhorn circled ~3 s between blows)
         // v9 hybrid lines [DRAFT - Claude] (behaviour in AI/EnemyRoles.cs). PROTOTYPE [GUESS] numbers.
         ["skirler"] = new("skirler", "Skirler", false, 45f, 30f, 0.3f, 1.0f, "#1E1A26", Remiris.Shared.MaterialKind.Sludge, true,
             26f, 60f, 2.5f, 2.5f, 0.6f, 1.1f, 1.0f, 0.25f, 0.3f, 2.5f, 6f,

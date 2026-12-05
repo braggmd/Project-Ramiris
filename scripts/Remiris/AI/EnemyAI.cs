@@ -233,6 +233,8 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
     public WardenStance Stance { get; private set; } = WardenStance.Offense;
     public int StanceSwitches { get; private set; }
     float _guardT;
+    /// <summary>Seconds this Warden has kept its guard up under blows since it last swung (capped by WardenGuardMaxHold).</summary>
+    public float GuardHeld { get; private set; }
     /// <summary>v5.5.1: seconds left of a broken guard (after the kid parries a Warden) - it can't go into Defense.</summary>
     public float GuardBrokenT { get; set; }
     /// <summary>Hulk: the Warden it is chained to (null = free). While that Warden lives the Hulk stays within the leash radius.</summary>
@@ -495,7 +497,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         if (Kind == ThrallKind.Warden)
         {   // Defense stance takes reduced damage; taking damage drops it into Defense for a beat
             Health.IncomingMultiplier = WardenIncoming;   // v5.5: Defense also blocks quick casts (see EnemyAIV55)
-            Health.OnDamaged += (amt, src) => { _guardT = StealthTuning.WardenGuardTime; };
+            Health.OnDamaged += (amt, src) => { if (GuardHeld < StealthTuning.WardenGuardMaxHold) _guardT = StealthTuning.WardenGuardTime; };
         }
         Health.OnDamaged += (amt, src) =>
         {
@@ -817,6 +819,9 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
     void StanceTick(float d)
     {
         if (_guardT > 0f) _guardT -= d;
+        if (Stance == WardenStance.Defense && _guardT > 0f) GuardHeld += d;
+        if (GuardHeld >= StealthTuning.WardenGuardMaxHold) _guardT = 0f;   // held long enough: the guard drops and it swings
+        else if (State is AiState.Windup or AiState.Strike) GuardHeld = 0f;   // it swung: it may guard again
         if (GuardBrokenT > 0f) { GuardBrokenT -= d; _guardT = 0f; if (Stance != WardenStance.Offense) { Stance = WardenStance.Offense; StanceSwitches++; } return; }   // v5.5.1 parried: guard down
         float dist = Target != null && IsInstanceValid(Target.Body) ? Flat(Target.Body.GlobalPosition - GlobalPosition).Length() : 999f;
         bool engaged = State is AiState.Chase;
