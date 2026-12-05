@@ -16,3 +16,5 @@ Key mismatches, left alone:
 
 - Saiya's join talk sets `comp.saiya.state=party` (`fh_saiya_join.json`), not `companion.saiya.recruited`. The hook does not see that key.
 - Wade's play flags are `companion.wade.loyal` and `companion.wade.oath`, not `companion.wade.recruited`. `Join` also requires `onlyIf` `wade.branch=good`. Not handled (Moddz Q1-Q9 stay Claude's).
+
+`CompanionRules.Validate` sets `companion.<id>.recruited` for all five, then calls `Join` itself to check one slot before Act 4 and a second slot in Act 4. The hook does not join while that self-test is on the stack. A recruited flag set from play or from any other caller still joins.

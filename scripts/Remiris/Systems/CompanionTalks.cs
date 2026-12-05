@@ -157,7 +157,7 @@ public static class CompanionTalks
         {
             if (f.StartsWith("rest.")) { SyncFlags(); OnRest(); }
             // A recruit flag puts them in the party. A test_lantern / test_iron flag is the Test (+CompanionRules.TestPassed on the track they care about).
-            if (f.StartsWith("companion.") && f.EndsWith(".recruited") && CompanionId(f, ".recruited") is { } joined)
+            if (f.StartsWith("companion.") && f.EndsWith(".recruited") && CompanionId(f, ".recruited") is { } joined && !InsideRulesValidate())
             {
                 int act = int.TryParse(QuestLog.Act, out int a) && a > 0 ? a : WorldState.GetInt("act");
                 CompanionRules.Join(joined, act < 1 ? 1 : act);
@@ -180,6 +180,20 @@ public static class CompanionTalks
         };
         PlaceWatch.Arrived += p => OnPlace(p);
         SaveV2.FlagsLoaded += () => { RestoreOwed(); SyncFlags(); };
+    }
+
+    /// <summary>CompanionRules.Validate sets every companion.&lt;id&gt;.recruited, then calls Join itself to check the slots.
+    /// That setup is not a recruit, so the hook stays out of it.</summary>
+    static bool InsideRulesValidate()
+    {
+        var frames = new System.Diagnostics.StackTrace(false).GetFrames();
+        if (frames == null) return false;
+        foreach (var fr in frames)
+        {
+            var m = fr.GetMethod();
+            if (m != null && m.Name == "Validate" && m.DeclaringType == typeof(CompanionRules)) return true;
+        }
+        return false;
     }
 
     /// <summary>companion.&lt;id&gt;&lt;tail&gt; when id is one of the five. Null when the key is not theirs.</summary>
