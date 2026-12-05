@@ -683,6 +683,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
             Enter(AiState.Chase);
         }
         float sf = SpeedFactor * (Unleashed ? StealthTuning.HulkRampageSpeedMult : 1f);
+        float tf = sf;   // v10 fix: a pin holds the feet only; a swing and its recovery keep their own time (a Binder holding the player pinned itself and froze its own strike for seconds)
         if (PinnedT > 0f) { PinnedT -= d; sf = 0f; }   // v9 depth pass: Hoarfrost's heavy shard pins the feet; the foe can still turn and swing
         if (Kind == ThrallKind.Warden) StanceTick(d);
         if (Kind == ThrallKind.Hulk)
@@ -784,11 +785,11 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
                 break;
             case AiState.Strike:
                 if (!_hitDone) { _hitDone = true; StrikeCheck(); }
-                _t -= d * sf;
+                _t -= d * tf;
                 if (_t <= 0f) Enter(ChainOn() ? AiState.Windup : AiState.Recover);
                 break;
             case AiState.Recover:
-                _t -= d * sf;
+                _t -= d * tf;
                 if (Def.IsThrall && Target != null && Target.Stunned && StateTime > 0.2f) { Enter(AiState.Chase); break; }   // v5.3: pounce on a stunned child
                 if (_t <= 0f) Enter(Def.IsThrall ? AiState.Chase : AiState.Circle);
                 break;

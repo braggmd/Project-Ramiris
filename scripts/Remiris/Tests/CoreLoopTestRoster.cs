@@ -36,7 +36,9 @@ public partial class CoreLoopTest
             if (e.Temper != WildTemper.None) e.Provoke(); else e.Enter(AiState.Chase);
             double now = 0, tellAt = -99, tellLen = 0; Peril tellPeril = Peril.None; bool inTell = false; int chains = 0;
             var hits = new List<(double t, float amt, double since, double len, Peril peril)>();
-            void OnHit(float amt, Node src) { if (src == e && amt > 0f) hits.Add((now, amt, now - tellAt, tellLen, tellPeril)); }
+            var role = EnemyRole.Of(e);
+            // a squeeze while a Binder holds the player rides the seize's tell (the hold is the told grab), so it counts as told
+            void OnHit(float amt, Node src) { if (src == e && amt > 0f) hits.Add((now, amt, role?.Holding == P ? 0.0 : now - tellAt, tellLen, tellPeril)); }
             P.Health.OnDamaged += OnHit;
             for (int f = 0; f < 60 * 9 && IsInstanceValid(e) && !e.Health.IsDead; f++)
             {
@@ -96,6 +98,21 @@ public partial class CoreLoopTest
         GD.Print("[roster] " + path + "\n" + md);
         Check(outliers.Count == 0, "roster Every foe's hits come after a readable tell (0.30 s, perilous 0.50 s) and none takes more than 35% of health, or 50% in a second, at Harsh New Game+ 5",
             string.Join(" | ", outliers), "roster");
+
+        // v10 fix: a pin holds the feet only. A pinned foe's swing and recovery keep their own time (a Binder holding the player
+        // pinned itself and froze its own strike for seconds, so its next blow came long after its tell).
+        {
+            var pf = EnemyAI.Spawn(_main, "cultist", home + fwd * 6f, Mathf.Pi);
+            await Frames(3);
+            pf.Target = P; pf.Pin(3f); pf.Enter(AiState.Strike);
+            int f = 0;
+            for (; f < 120 && pf.State == AiState.Strike; f++) await Frame();
+            for (; f < 240 && pf.State == AiState.Recover; f++) await Frame();
+            Check(pf.PinnedT > 1f && f < 120, "roster a pinned foe's feet stay put, but its swing and recovery run at their own pace (no frozen strike)",
+                $"frames to leave strike and recovery={f} pinLeft={pf.PinnedT:0.0}", "roster");
+            pf.QueueFree();
+            await Frames(2);
+        }
         P.Health.SetCurrent(maxHp);
     }
 }
