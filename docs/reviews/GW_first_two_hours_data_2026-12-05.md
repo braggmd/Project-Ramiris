@@ -40,3 +40,34 @@ Quoted lines were checked against `0039f04e`. Where a quote matched, the page us
 7. `help.json` `recall` (`:652`) is the unread how-to list, and it already holds a wider set than these 21 (wanted, pick_lock, and the rest). The 21 pages are a new file so that list and the Help topics stay as written. Should they extend `recall` instead?
 8. `fest_bread_stamp` has no Workshop icon. The uiart check looks up `item:<id>` for every item. Should this stamp share an existing key icon?
 9. move's page starts "No coaching line." That sentence is in Luna's prose. Is it player text, or a note to leave off the page?
+
+## Round 2: G13, G15, G17
+
+### What Claude already had
+
+`data/text/bosses.json:98` is the Cinder Warden card: title THE CINDER WARDEN, subtitle Keeper of the Lamp Cellars, line "Every fire you light, it drinks.", defeat "The braziers go dark. So does it." No C# read that file at `0039f04e`.
+
+The fight is awaited in `Campaign.KeeperFight` (`scripts/Remiris/Story/Campaign.cs:1012`). Before the body spawns it plays `lab_pyre_keeper` (`data/dialogue/lab_pyre_keeper.json:10`, "The lamp-head turns toward the braziers, and every one of them flares.") and `bf_cinder_warden_intro` (`data/dialogue/bf_cinder_warden_intro.json:10`). After the fight it plays `bs_keeper_cinder_warden_defeat` (`data/dialogue/bs_keeper_cinder_warden_defeat.json:10`, "Go up the stair. Light only what you must.") and `lf_pyre_keeper_after` (`data/dialogue/lf_pyre_keeper_after.json:16`, "The braziers stay lit. They don't need it any more."). Story cards go through `Campaign.Card` (`Campaign.cs:1196`) into `StoryUi.Open` (`scripts/Remiris/Story/StoryUi.cs:193`). A one-line caption is `StoryUi.Subtitle` (`:139`). The ending-card loop at `Campaign.cs:909` was left alone.
+
+`data/playtest/pacing_targets.json:4` lists 13 beats in minutes from the first frame. Quest ids are `q_main_` plus that beat id (`data/quests/q_main_sc_p_01.json:2`). A quest finishing sets its state to done (`QuestLog.cs:262`) and raises `QuestLog.StateChanged` (`:211`). `PlaytestLog` (`scripts/Remiris/Playtest/PlaytestLog.cs:11`) is off unless `--playtest` or `RAMIRIS_PLAYTEST=1`, and already has `BeatEnd` (`:115`).
+
+### MusicLayers on the Festival-to-Pyre route
+
+`MusicDirector.Enabled` defaults to false (`scripts/Remiris/Audio/MusicDirector.cs:19`). `--music` sets it (`scripts/Remiris/Debug/DevTools.cs:76`). `Campaign.Act3Board` attaches it only when that flag is on (`Campaign.cs:640`). It plays three generated stems on the Music bus (`MusicDirector.cs:56`).
+
+`SoundManager.AttachWorld` attaches `MusicLayers` only when the director is off (`scripts/Remiris/Audio/SoundManager.cs:56`). `MusicLayers.Tick` mutes every stem and returns when `MusicDirector.Current` is set (`scripts/Remiris/Audio/MusicLayers.cs:157`). They do not both play.
+
+When `MusicLayers` does play, `_Ready` starts the theme `MusicRules.Theme("lucendra")` (`MusicLayers.cs:95`). Each tick (`:160`) keeps `lucendra` while the region is city or empty. A region named `labyrinth` keeps the theme it already has. Any other region asks `MusicRules.Theme` (`scripts/Remiris/Systems/MusicRules.cs:154`). `data/audio/music.json:160` maps the labyrinth id `pyre` to `motif_pyre`, but `SoundManager.Region` is the word `labyrinth` inside one (`SoundManager.cs:243`), so the Pyre walk does not switch to `motif_pyre`. Stems are the names in `LoopSynth.Stems` (`scripts/Remiris/Audio/LoopSynth.cs:245`). A file `res://audio/music/<theme>_<stem>.wav` wins; otherwise the stem is generated (`LoopSynth.cs:257`). The step comes from `MusicRules.Target` (`MusicRules.cs:92`): 0 is silence, 5 a fight, 6 a boss. The silence clock rests calm music after about 150 seconds (`MusicRules.cs:135`, `music.json:122`).
+
+The festival tune and the crowd are not `MusicLayers` stems. `PrologueDirectorV56.FestivalTick` plays `crowd_murmur` on Ambience and `festival_tune` on Music (`scripts/Remiris/AI/PrologueDirectorV56.cs:211`, catalog `scripts/Remiris/Audio/AudioCatalog.cs:96`). Lockdown Day 1 plays `lockdown_horn` and then the card "The lockdown horn" (`scripts/Remiris/Story/LockdownDay1.cs:297`). Nothing in that horn starts a music silence. The horn and `festival_tune` are one-shot `AudioHooks` tones.
+
+### What was added
+
+- `BossCards` loads `bosses.json` and can return the Cinder Warden card and defeat line. It does not show them.
+- `PacingTargets` parses every pacing row. `PlaytestLog` hooks it when a playtest log opens. A quest `q_main_<beat>` reaching done logs minutes from that hook against the row's start and end, through `PlaytestLog.Ev("pacing")` and `BeatEnd`. With the log off, the hook writes nothing.
+- `MusicDirector` was not turned on.
+
+### Questions for Claude
+
+10. G13. The defeat talks do not say the bosses.json line. "The braziers go dark. So does it." and "The braziers stay lit" disagree. Showing the card means awaiting `StoryUi` inside `KeeperFight`, which is `Campaign.cs`, though not the ending hook at `:909`. Should the bosses.json card replace `bf_cinder_warden_intro` and `bs_keeper_cinder_warden_defeat`, and is that edit allowed?
+11. G17. Turning `MusicDirector` on for the slice would stop `MusicLayers` from attaching and would put its three stems on the Music bus under `festival_tune`, which already uses that bus. Left off. Should the slice keep `MusicLayers` plus the festival tune, the crowd, and the horn, with the director staying off?
