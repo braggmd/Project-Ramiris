@@ -21,6 +21,7 @@ Cards: `tp_parry` `data/text/combat_onboarding.json:18` ("Guard just as the blow
 ## What was added
 
 - `data/items/items.json`: `fest_bread_stamp`, a key, quest item, stack 1, price 0, weight 0 (the oath-token weight).
+- `data/text/items.json`: the name and description the smith text check requires for every item id. The description is the narration line at `data/dialogue/pro_spare.json:60`.
 - `data/story/feeds.json`: the existing satchel row also gives one `fest_bread_stamp`. Marks, the loaf, and the Thrum weight are unchanged. The note text is unchanged.
 - `data/story/feeds.json`: row `bell_rung`, when `fest.bell_rung`, one `honey_cakes`. The honey_cakes item row is unchanged.
 - `data/text/howto_pages_OPTION.json`: the 21 pages (move, sprint, use, climb, throw, noise_turns, hold_still, run_noise, stealth_hold, darkness, lure, grab, parry, lockdown_doors, save_bed, journal_open, dodge, lose_wanted, first_cast, finisher, shop). Each has `unlock` `tut.<id>.done`. hold_hud, attack, and parkour are not in the file. No flags were added to `flags.json`. No ShowOnce reader was written. `cx_wanted` and the other codex pages were not rewritten, and `cx_shop` was not added to `codex_help.json`. save_bed points at `h_saving`. shop points at `h_economy` and uses the existing `tut.shop.done`.
