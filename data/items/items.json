@@ -1390,6 +1390,15 @@
    "source": "dawnlight_kings_trial"
   },
   {
+   "id": "fest_bread_stamp",
+   "name": "Bread Stamp",
+   "kind": "key",
+   "price": 0,
+   "weight": 0,
+   "stack": 1,
+   "questItem": true
+  },
+  {
    "id": "barter_bundle",
    "name": "Barter Bundle",
    "kind": "trade_good",
