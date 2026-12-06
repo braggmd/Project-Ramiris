@@ -5,6 +5,7 @@
   "status": "DRAFT",
   "feeds": [
     { "id": "satchel", "when": "fest.took_satchel", "marks": 12, "items": { "ring_bread": 1, "fest_bread_stamp": 1 }, "virtue": { "thrum": -1 }, "note": "the runner's satchel: a few marks and a loaf; taking it weighs on Charity" },
+    { "id": "bell_rung", "when": "fest.bell_rung", "items": { "honey_cakes": 1 }, "note": "the festival bell: the stall's honey cake" },
     { "id": "spare_help", "when": "fest.mercy.public", "items": { "linen_wrap": 1 }, "note": "the runner presses a clean wrap into the child's hand" },
     { "id": "first_pay", "when": "tut.shop.done", "marks": 20, "virtue": { "volt": 1 }, "note": "first day's pay at the muster; a day's honest work counts for Diligence" },
     { "id": "shrine_water", "when": "tut.shrine.done", "items": { "shrine_water": 1 }, "note": "the shrine-keeper fills a flask" },
