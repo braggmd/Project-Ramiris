@@ -178,6 +178,7 @@ public partial class CoreLoopTest
         if (TagOn("bossai")) await BossAddsTests();   // (r9)
         if (TagOn("aiperf")) await AiPerfTests();   // v9 AI r9: the AI's frame cost and stuck foes   // v9 AI r9: boss and captain adds keep the group rules and the Warden canon   // v9 living world r8: AI for two players
         if (TagOn("ftdata")) await FirstTwoHoursDataTests();   // first-two-hours data: bread stamp, bell feed, how-to pages
+        if (TagOn("ftread")) await FirstTwoHoursReadTests();   // boss card reader, pacing targets, music left off
         FeatureFlags.OverloadSeal = true; Remiris.Skills.Skills.Reset(); SaveFlags.Reset(); Ground.Reset(); WeatherHooks.Reset();
     }
 
