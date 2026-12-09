@@ -861,9 +861,12 @@ public partial class CoreLoopTest
         LawRun(8f);
         bool heatDrains = law.Heat < heatHot && law.Heat > 0f;
         await Place(guardAt + new Vector3(1.2f, 0.05f, 0f), 0f, 3);
+        int levelAtSettle = law.Level;
         law.Step(0.1f);
         int owedLow = law.FinesOwed;
-        bool fined = law.Settled == 1 && law.CellNights == 0 && owedLow > 0 && law.Heat == 0f && law.Level == 0 && Remiris.World.CityClock.Hour >= 11.9f;
+        // level 1 warns only (inbox ruling RAM-44, 12/09); level 2 fines
+        bool lowSettled = levelAtSettle == 1 ? owedLow == 0 && law.Last.Contains("warned") : owedLow > 0;
+        bool fined = law.Settled == 1 && law.CellNights == 0 && lowSettled && law.Heat == 0f && law.Level == 0 && Remiris.World.CityClock.Hour >= 11.9f;
         bool brokeOwes = law.LastPaid == 0;   // an empty purse pays nothing; it all stays owed
         WorldState.Set(Remiris.Systems.Purse.MoneyKey, 30);
         law.Commit("arson", guardAt); law.Commit("arson", guardAt);

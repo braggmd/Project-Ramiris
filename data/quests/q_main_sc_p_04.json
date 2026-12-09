@@ -25,7 +25,7 @@
     "quest.main_sc_p_04.done"
   ],
   "reward": {
-    "xp": "M"
+    "xp": 10
   },
   "bot": {
     "main": "do",

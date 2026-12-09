@@ -181,6 +181,16 @@ public partial class Law : Node
         var row = LawData.For(Heat);
         if (row == null) return;
         Settled++;
+        if (row.Fine <= 0 && !row.CellNight)
+        {
+            // law level 1 warns only (inbox ruling RAM-44, 12/09): no fine, the heat clears
+            LastPaid = 0;
+            Last = $"level {row.Level}: {guard} warned you off";
+            Notice?.Invoke($"{guard} warns you off. Walk it off.");
+            Heat = 0f; _pending.Clear(); _unseenT = 0f;
+            SetLevel();
+            return;
+        }
         WorldState.Set("law.fines_owed", FinesOwed + row.Fine);
         // the guard takes what the purse can cover on the spot; the rest stays owed (systems economy)
         LastPaid = Remiris.Systems.Purse.PayFines(all: false);

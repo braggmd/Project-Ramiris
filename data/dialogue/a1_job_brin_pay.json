@@ -24,7 +24,10 @@
         },
         {
           "text": "Save it.",
-          "goto": "save"
+          "goto": "save",
+          "set": [
+            "tut.shop.done"
+          ]
         }
       ]
     },

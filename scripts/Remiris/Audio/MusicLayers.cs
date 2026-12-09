@@ -152,12 +152,15 @@ public partial class MusicLayers : Node
         _beatT = 0f;
     }
 
+    Vector3 ListenerAt() => Player != null && IsInstanceValid(Player) && Player.IsInsideTree() ? Player.GlobalPosition : Vector3.Zero;
+
     public void Tick(float d)
     {
         // theme: the region's (the city's theme in Lucendra)
         var sm = SoundManager.Current;
         string region = sm?.Region ?? "city";
-        string theme = region is "city" or "" ? MusicRules.Theme("lucendra") : region == "labyrinth" ? Theme : MusicRules.Theme(region);
+        string lab = Player != null && IsInstanceValid(Player) && Player.IsInsideTree() ? Remiris.Levels.Blockout.LabyrinthNear(ListenerAt()) : "";   // inside a labyrinth: its motif (RAM-39, 12/09)
+        string theme = lab != "" ? MusicRules.Theme(lab) : region is "city" or "" ? MusicRules.Theme("lucendra") : region == "labyrinth" ? Theme : MusicRules.Theme(region);
         if (theme != Theme) { SetTheme(theme); _silence.Arrived(); }
 
         // read the game

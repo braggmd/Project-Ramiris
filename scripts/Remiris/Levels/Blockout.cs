@@ -221,6 +221,24 @@ public partial class Blockout : Node3D
     /// <summary>One Echo walker per room that has an Echo.</summary>
     public List<EchoWalker> Echoes { get; private set; } = new();
 
+    /// <summary>Live labyrinth block-outs, so music can pick the labyrinth's motif (inbox ruling RAM-39, 12/09).</summary>
+    static readonly List<Blockout> _labyrinths = new();
+    public const float LabyrinthMusicRange = 250f;   // PROTOTYPE [GUESS]: metres from the block-out's origin that count as inside
+    /// <summary>The labyrinth id of the nearest live labyrinth block-out within LabyrinthMusicRange of a point, or "".</summary>
+    public static string LabyrinthNear(Vector3 at)
+    {
+        string best = ""; float bd = LabyrinthMusicRange;
+        foreach (var b in _labyrinths)
+        {
+            if (!IsInstanceValid(b) || !b.IsInsideTree()) continue;
+            float d = b.GlobalPosition.DistanceTo(at);
+            if (d <= bd) { bd = d; best = b.Data.Labyrinth; }
+        }
+        return best;
+    }
+    public override void _EnterTree() { if (Data != null && Data.Labyrinth != "" && !_labyrinths.Contains(this)) _labyrinths.Add(this); }
+    public override void _ExitTree() => _labyrinths.Remove(this);
+
     public override void _Ready()
     {
         if (Course == null && GetTree().Root.FindChild("WorldEnvironment", true, false) == null)

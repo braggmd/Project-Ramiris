@@ -35,6 +35,14 @@
       "heat": 15
     },
     {
+      "id": "disorder",
+      "heat": 3
+    },
+    {
+      "id": "brandishing",
+      "heat": 5
+    },
+    {
       "id": "assault",
       "heat": 20
     },

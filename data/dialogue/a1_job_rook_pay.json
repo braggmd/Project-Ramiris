@@ -18,7 +18,10 @@
         },
         {
           "text": "A kid on the awning. She didn't say anything.",
-          "goto": "kid"
+          "goto": "kid",
+          "set": [
+            "tut.shop.done"
+          ]
         }
       ]
     },

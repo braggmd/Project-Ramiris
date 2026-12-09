@@ -26,7 +26,7 @@
     "quest.main_sc_p_06.done"
   ],
   "reward": {
-    "xp": "M"
+    "xp": 10
   },
   "major_choice": 1,
   "bot": {

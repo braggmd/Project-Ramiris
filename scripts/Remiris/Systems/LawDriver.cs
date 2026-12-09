@@ -216,6 +216,7 @@ public static class LawDriver
         if (lv <= 0) return "";
         if (lv >= 5) return "bounty: pay it at the Gate Ward office";
         var row = Levels.First(l => l.N == lv);
+        if (row.Fine <= 0 && !row.CellNight && row.ServiceOrders <= 0) { Clear(); return $"{guard} warns you off"; }   // level 1 warns only (RAM-44, 12/09)
         WorldState.Set(Purse.FinesKey, FinesOwed + row.Fine);
         Clear();
         if (row.ServiceOrders > 0) { WorldState.Add("law.service_orders", row.ServiceOrders); return $"hearing at the Council Hall: fine {row.Fine} or {row.ServiceOrders} service orders"; }

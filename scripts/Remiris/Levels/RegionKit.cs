@@ -597,7 +597,7 @@ public partial class RegionKit : SliceKit
             if (id == "lumen_ring")
             {
                 Block("LumenPillar", at + Vector3.Up * 40f, new Vector3(6f, 80f, 6f), Mat("#E8D9A8", 1.2f), true);
-                var l = new OmniLight3D { Name = "LumenLight", OmniRange = 300f, LightEnergy = 3f, LightColor = new Color("#FFE6A8") };
+                var l = new OmniLight3D { Name = "LumenLight", OmniRange = 300f, LightEnergy = 3f, LightColor = new Color("#FFF1E0") };
                 AddChild(l); l.GlobalPosition = at + Vector3.Up * 82f;
             }
             if (id == "citadel_spine")

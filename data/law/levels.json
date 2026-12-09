@@ -9,7 +9,7 @@
       "heat": 10,
       "response": "patrol_warns",
       "loseSeconds": 20,
-      "fine": 25
+      "fine": 0
     },
     {
       "level": 2,
