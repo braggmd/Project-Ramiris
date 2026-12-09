@@ -1,0 +1,116 @@
+{
+ // OPTION. How-to pages for the first two hours. Nothing reads this file. Unlock strings are unwired: they are not in flags.json, and there is no ShowOnce reader.
+ "schemaVersion": 1,
+ "status": "OPTION",
+ "draft": true,
+ "about": "How-to pages. Unlocks follow tut.<id>.done and are not wired.",
+ "pages": [
+  {
+   "id": "move",
+   "unlock": "tut.move.done",
+   "text": "No coaching line. A picture shows after five seconds if you have not moved. Looking around is part of the same walk."
+  },
+  {
+   "id": "sprint",
+   "unlock": "tut.sprint.done",
+   "text": "Tam: \"Race you to the halo stair!\" That run is the first sprint."
+  },
+  {
+   "id": "use",
+   "unlock": "tut.use.done",
+   "text": "Lamp-tender: \"Steady hands? Here.\" The wick is the first thing you use."
+  },
+  {
+   "id": "climb",
+   "unlock": "tut.climb.done",
+   "text": "Stall kid: \"Ground is lava! Get up here!\" A ledge at about your height is a way up."
+  },
+  {
+   "id": "throw",
+   "unlock": "tut.throw.done",
+   "text": "Stall keeper: \"Ring the bell and the sweet's yours.\" Lob it. Bells don't like being hit straight."
+  },
+  {
+   "id": "noise_turns",
+   "unlock": "tut.noise_turns.done",
+   "text": "Stall keeper, when the Guard turns: \"Everyone looks when a bell goes. Remember that.\""
+  },
+  {
+   "id": "hold_still",
+   "unlock": "tut.hold_still.done",
+   "text": "In the speech crawl-gap, a thought: \"Don't move. Don't breathe loud.\" This is the speech only."
+  },
+  {
+   "id": "run_noise",
+   "unlock": "tut.run_noise.done",
+   "text": "Man in the crowd, when a Thrall turns: \"Don't run! They hear running!\""
+  },
+  {
+   "id": "stealth_hold",
+   "unlock": "tut.stealth_hold.done",
+   "text": "The hooded child, under the cart: \"Still. They hear breathing.\" This is the hooded child only."
+  },
+  {
+   "id": "darkness",
+   "unlock": "tut.darkness.done",
+   "text": "Guard on a balcony: \"Keep to the dark side!\" The light's where they look."
+  },
+  {
+   "id": "lure",
+   "unlock": "tut.lure.done",
+   "text": "A thought, with a Thrall between you and the alley bell: \"Everyone looks when a bell goes.\" Ring it. Then go the other way."
+  },
+  {
+   "id": "grab",
+   "unlock": "tut.grab.done",
+   "text": "A thought at the blind corner: \"Twist! Get loose!\""
+  },
+  {
+   "id": "parry",
+   "unlock": "tut.parry.done",
+   "text": "A thought, when the Pack Hunter crouches: \"It crouches before it jumps. Meet it.\" Wait for the crouch. Then meet it. The card also says you can hold the guard to block."
+  },
+  {
+   "id": "lockdown_doors",
+   "unlock": "tut.lockdown_doors.done",
+   "text": "A thought at the first door: \"Four doors. One of them will take you in.\""
+  },
+  {
+   "id": "save_bed",
+   "unlock": "tut.save_bed.done",
+   "see": "h_saving",
+   "text": "A thought at the first bed: \"Sleep. Things look different in the morning.\""
+  },
+  {
+   "id": "journal_open",
+   "unlock": "tut.journal_open.done",
+   "text": "Menu string: \"Open journal\" Ysolde Varn remembered your name, and a Record opened."
+  },
+  {
+   "id": "dodge",
+   "unlock": "tut.dodge.done",
+   "text": "Garran Holt, on the first heavy blow that cannot be parried: \"Some blows you don't meet. You leave.\""
+  },
+  {
+   "id": "lose_wanted",
+   "unlock": "tut.lose_wanted.done",
+   "text": "A thought, out of sight of every Guard: \"Out of sight. Stay out of sight and they'll give up.\""
+  },
+  {
+   "id": "first_cast",
+   "unlock": "tut.first_cast.done",
+   "text": "The lamp at the bottom of the stair is cold. So are your hands. Cast to throw fire. Hold the cast to charge it."
+  },
+  {
+   "id": "finisher",
+   "unlock": "tut.finisher.done",
+   "text": "Finish a reeling foe with the end of your string or a heavy blow. The picture shows once, on the stagger."
+  },
+  {
+   "id": "shop",
+   "unlock": "tut.shop.done",
+   "see": "h_economy",
+   "text": "You were paid at the table, and a stall stood next to it. Marks buy food there."
+  }
+ ]
+}

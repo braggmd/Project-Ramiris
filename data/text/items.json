@@ -481,6 +481,10 @@
    "name": "First King's Lamp",
    "desc": "An old lamp from the King's tomb. It burns with no fuel, and the dark backs away from it."
   },
+  "fest_bread_stamp": {
+   "name": "Bread Stamp",
+   "desc": "A bread-stamp with a little sheaf cut into it."
+  },
   "barter_bundle": {
    "name": "Barter Bundle",
    "desc": "Goods tied up for trade: salt, cloth, needles, tea. Worth more far from the city than in it."

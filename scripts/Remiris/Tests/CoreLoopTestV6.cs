@@ -184,6 +184,8 @@ public partial class CoreLoopTest
         if (TagOn("aitune")) await AiTuningTests();   // v9 AI r10: the AI tuning file
         if (TagOn("openai")) await OpeningAiTests();   // v10 polish: the AI the first two hours meet
         if (TagOn("aiperf")) await AiPerfTests();   // v9 AI r9: the AI's frame cost, stuck foes, navigation, night crowds
+        if (TagOn("ftdata")) await FirstTwoHoursDataTests();   // first-two-hours data: bread stamp, bell feed, how-to pages
+        if (TagOn("ftread")) await FirstTwoHoursReadTests();   // boss card reader, pacing targets, music left off
         FeatureFlags.OverloadSeal = true; Remiris.Skills.Skills.Reset(); SaveFlags.Reset(); Ground.Reset(); WeatherHooks.Reset();
     }
 

@@ -33,7 +33,7 @@ public partial class PlaytestLog : Node
     {
         I = this;
         ProcessMode = ProcessModeEnum.Always;
-        if (Wanted()) Open(Arg("--tester=") ?? "T00");
+        if (Wanted()) { Open(Arg("--tester=") ?? "T00"); PacingTargets.Hook(); }
     }
 
     public override void _Ready()
