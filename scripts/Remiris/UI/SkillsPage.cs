@@ -30,6 +30,7 @@ public partial class SkillsPage : Control
     public int GlowFrame { get; private set; }
     public Label SoulLabel { get; private set; }
     public readonly Dictionary<Attr, Label> AttrLabels = new();
+    public Label Gives;
     public readonly Dictionary<Attr, Button> RaiseButtons = new();
     public Label PointsLabel { get; private set; }
     public Button RespecButton { get; private set; }
@@ -63,6 +64,7 @@ public partial class SkillsPage : Control
             var plus = UiKit.MenuButton("+", new Vector2(44, 40), 20); var aa = a; plus.Pressed += () => RaiseAttr(aa);
             RaiseButtons[a] = plus; attrs.AddChild(plus);
         }
+        Gives = UiKit.Text("", 16, UiKit.Muted); v.AddChild(Gives);   // 12/09 plan job 8: what the three sides give now
         var pts = new HBoxContainer(); pts.AddThemeConstantOverride("separation", 20); v.AddChild(pts);
         PointsLabel = UiKit.Text("", 20, UiKit.Gold); pts.AddChild(PointsLabel);
         RespecButton = UiKit.MenuButton("", new Vector2(520, 44), 18); RespecButton.Pressed += () => DoRespec(); pts.AddChild(RespecButton);
@@ -139,9 +141,16 @@ public partial class SkillsPage : Control
         {
             int c = at.Combined(a), b = at.Buff(a);
             l.Text = $"{a} {c}{(b > 0 ? $" +{b}" : "")}  {Attributes.TierName(Attributes.Tier(c))}";   // 12/09: the three sides by name
+            l.TooltipText = a switch   // 12/09 plan job 8: what a point buys
+            {
+                Attr.Physical => $"Weapon damage, and health (+{Remiris.Systems.Growth.HealthBonus:0} now)",
+                Attr.Magical => $"Ramiri pool (x{Remiris.Systems.Growth.PoolMult:0.00} now)",
+                _ => $"Ramiri refill (x{Remiris.Systems.Growth.RegenMult:0.00} now) and better prices",
+            };
         }
         int free = Remiris.Systems.Growth.Unspent;
         int fruit = Remiris.Systems.Growth.FruitFree;   // Design C (12/09 fold): a fruit a level for Oriid's tree
+        Gives.Text = $"Physical: weapon damage, +{Remiris.Systems.Growth.HealthBonus:0} health   ·   Magical: Ramiri pool x{Remiris.Systems.Growth.PoolMult:0.00}   ·   Intelligence: refill x{Remiris.Systems.Growth.RegenMult:0.00}, better prices";
         PointsLabel.Text = (free > 0 ? $"{free} point{(free == 1 ? "" : "s")} to spend" : "No points to spend") + (fruit > 0 ? $"   ·   {fruit} fruit" : "");
         foreach (var (a, b) in RaiseButtons) { b.Visible = free > 0; b.Disabled = !Remiris.Systems.Growth.CanRaise(a); }
         bool shrine = Remiris.Systems.Growth.AtShrine?.Invoke() == true;

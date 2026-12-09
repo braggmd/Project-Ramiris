@@ -6,6 +6,14 @@ namespace Remiris.Systems;
 /// hooks in game code. The Heart band follows every Heart change; the shelter builds its free stages as they open.</summary>
 public partial class SystemsBoot : Node
 {
+    float _vitalsT;
+    /// <summary>12/09 three stats: seat 1's health max follows Physical (four times a second; cheap).</summary>
+    public override void _Process(double delta)
+    {
+        _vitalsT -= (float)delta; if (_vitalsT > 0f) return; _vitalsT = 0.25f;
+        foreach (var n in GetTree().GetNodesInGroup("player")) if (n is Remiris.Player.PlayerController p) Growth.SyncVitals(p);
+    }
+
     public override void _Ready()
     {
         HeartBands.Hook();

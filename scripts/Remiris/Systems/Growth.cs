@@ -38,6 +38,9 @@ public static class Growth
     public static int PointsPerLevel = 1, FruitPerLevel = 1, AttrStart = 10, AttrSoft = 75, AttrCap = 90;
     public static int[] RespecFee = { 60, 120, 200, 300, 300 };
     public static float DamagePerPoint = 0.018f, PresencePer = 0.004f, PresenceCap = 0.15f;
+    /// <summary>12/09 three stats (plan job 8): Physical adds health, Magical deepens the Ramiri pool, Intelligence quickens its
+    /// refill (beside the price discount). Per point above attrStart. [DRAFT - Claude] numbers, growth.json "attributes".</summary>
+    public static float HealthPerPoint = 2f, PoolPerPoint = 0.01f, RegenPerPoint = 0.01f, RegenCap = 0.5f;
     public static readonly Dictionary<WeaponClass, Attr> WeaponStat = new()
     { [WeaponClass.Slash] = Attr.Physical, [WeaponClass.Blunt] = Attr.Physical, [WeaponClass.Pierce] = Attr.Physical, [WeaponClass.Jab] = Attr.Physical, [WeaponClass.None] = Attr.Physical };
     public static int ExtraHitAt = 2, LinkAt = 4;
@@ -85,6 +88,10 @@ public static class Growth
             foreach (var kv in at.GetProperty("weaponStat").EnumerateObject())
                 if (Enum.TryParse<WeaponClass>(kv.Name, out var wc) && AttrFold.TryParse(kv.Value.GetString(), out var a, out bool old) && !old) WeaponStat[wc] = a;
                 else errs.Add($"growth: weaponStat {kv.Name} = {kv.Value} is not a weapon class and one of Physical, Magical, Intelligence");
+            if (at.TryGetProperty("healthPerPhysical", out var hpp)) HealthPerPoint = (float)hpp.GetDouble();
+            if (at.TryGetProperty("poolPerMagical", out var ppm)) PoolPerPoint = (float)ppm.GetDouble();
+            if (at.TryGetProperty("regenPerIntelligence", out var rpi)) RegenPerPoint = (float)rpi.GetDouble();
+            if (at.TryGetProperty("regenCap", out var rc)) RegenCap = (float)rc.GetDouble();
             PresencePer = (float)at.GetProperty("intelligenceDiscountPerPoint").GetDouble(); PresenceCap = (float)at.GetProperty("intelligenceDiscountCap").GetDouble();
             var st = r.GetProperty("strings");
             ExtraHitAt = st.GetProperty("extraHitAtGrade").GetInt32(); LinkAt = st.GetProperty("finisherLinkAtGrade").GetInt32();
@@ -121,8 +128,12 @@ public static class Growth
         WeaponMovesets.Extend = ExtendString;
         Smith.GradeCap = (id, line) => line == Smith.Line.Weapon ? QualityCaps.GetValueOrDefault(Quality(id), Smith.MaxGrade(line)) : Smith.MaxGrade(line);
         Smith.PriceMult = () => 1f - PresenceDiscount;
+        Remiris.Field.RemirisEnergy.PoolMult = e => SeatOf(e) == 0 ? PoolMult : 1f;
+        Remiris.Field.RemirisEnergy.RegenMult = e => SeatOf(e) == 0 ? RegenMult : 1f;
         if (!_installed) { CompanionRules.TrackChanged += OnTrack; WorldState.Changed += OnWorldChanged; _installed = true; }
     }
+
+    static int SeatOf(Godot.Node n) => n?.GetParent() is Remiris.Player.PlayerController p ? p.Seat : 0;
 
     // ---------------------------------------------------------------- soul level and attribute points
     public static int LevelFor(float xp)
@@ -203,6 +214,19 @@ public static class Growth
     /// <summary>Damage from the current weapon's stat (Oriid's card sets the rate).</summary>
     public static float StatDamageMult(ItemDefinition w) { Ensure(); return (1f + DamagePerPoint * Above(WeaponStat.GetValueOrDefault(w?.Class ?? WeaponClass.None, Attr.Physical))) * SmithWork.DamageMult(w?.Id); }
     /// <summary>Intelligence's price cut at the smith and the traders (was Presence before the 12/09 fold).</summary>
+    public static float HealthBonus { get { Ensure(); return HealthPerPoint * Above(Attr.Physical); } }
+    public static float PoolMult { get { Ensure(); return 1f + PoolPerPoint * Above(Attr.Magical); } }
+    public static float RegenMult { get { Ensure(); return 1f + Math.Min(RegenCap, RegenPerPoint * Above(Attr.Intelligence)); } }
+    const string BaseHpMeta = "growth_base_hp";
+    /// <summary>Seat 1's health max follows Physical (the stats are seat 1's; a partner keeps its own). Keeps the fraction left,
+    /// so a point spent mid-fight raises the bar without a free heal. Called by SystemsBoot a few times a second.</summary>
+    public static void SyncVitals(Remiris.Player.PlayerController p)
+    {
+        if (p?.Health == null || !Godot.GodotObject.IsInstanceValid(p) || p.Seat != 0) return;
+        if (!p.HasMeta(BaseHpMeta)) p.SetMeta(BaseHpMeta, p.Health.MaxHealth);
+        float want = (float)p.GetMeta(BaseHpMeta) + HealthBonus;
+        if (!Godot.Mathf.IsEqualApprox(p.Health.MaxHealth, want)) p.Health.Rescale(want);
+    }
     public static float PresenceDiscount { get { Ensure(); return Math.Min(PresenceCap, PresencePer * Above(Attr.Intelligence)); } }
 
     // ---------------------------------------------------------------- weapons: quality, reforge, strings

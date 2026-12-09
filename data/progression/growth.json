@@ -90,7 +90,11 @@
       "None": "Physical"
     },
     "intelligenceDiscountPerPoint": 0.004,
-    "intelligenceDiscountCap": 0.15
+    "intelligenceDiscountCap": 0.15,
+    "healthPerPhysical": 2,
+    "poolPerMagical": 0.01,
+    "regenPerIntelligence": 0.01,
+    "regenCap": 0.5
   },
   "strings": {
     "extraHitAtGrade": 2,

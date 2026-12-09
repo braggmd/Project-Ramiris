@@ -23,12 +23,16 @@ public partial class RemirisEnergy : Node
         get
         {
             var mag = GetParent()?.GetNodeOrNull<Remiris.Inventory.InventoryComponent>("InventoryComponent")?.EquippedMagazine;
-            if (mag?.Def == null || !mag.Def.Ramiris) return LiveTuning.EnergyMax;
+            float m = PoolMult?.Invoke(this) ?? 1f;   // 12/09 three stats: Magical deepens the pool (Systems/Growth)
+            if (mag?.Def == null || !mag.Def.Ramiris) return LiveTuning.EnergyMax * m;
             bool child = mag.Def.Id == Remiris.Items.ItemDatabase.RamirisChild;
-            return LiveTuning.Get(child ? "crystal.ramiris_child" : "crystal.ramiris_max",
+            return m * LiveTuning.Get(child ? "crystal.ramiris_child" : "crystal.ramiris_max",
                 child ? Constants.RamirisChildCapacity : Constants.RamirisMaxCapacity);
         }
     }
+
+    /// <summary>12/09 three stats: pool size and refill speed multipliers from the player's stats (Growth binds them; 1 when unbound).</summary>
+    public static Func<RemirisEnergy, float> PoolMult, RegenMult;
 
     public void ClampToMax() { if (Energy > MaxEnergy) Energy = MaxEnergy; }
 
@@ -202,7 +206,7 @@ public partial class RemirisEnergy : Node
     {
         float d = (float)delta;
         float pct = LiveTuning.Get("ramiris.regen_percent", Constants.RamirisRegenPercent);
-        Energy = Mathf.Min(MaxEnergy, Energy + MaxEnergy * (pct / 100f) * d);
+        Energy = Mathf.Min(MaxEnergy, Energy + MaxEnergy * (pct / 100f) * (RegenMult?.Invoke(this) ?? 1f) * d);
         if (State == OverloadState.Exploding)
         {
             _explodingHold -= d;

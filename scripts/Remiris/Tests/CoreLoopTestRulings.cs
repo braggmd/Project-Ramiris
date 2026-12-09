@@ -105,6 +105,25 @@ public partial class CoreLoopTest
             "rulings RAM-41: coaching lines show once per save from their speaker (or as a thought), not when Coaching is off; the second nudge comes after three fails, never on Harsh; lines a talk already spoke count as taught; the Help guide lists what was learned",
             $"errs=[{string.Join("; ", coachErrs.Take(3))}] off={off} once={once} speaker={speaker} harsh={harsh} nudge={nudge} recalled={recalled} ({string.Join(",", recall)}) said={said.Count}", "rulings");
 
+        // plan job 8 (12/09): health and pool per side
+        foreach (var a in System.Enum.GetValues<Attr>()) { Remiris.Skills.Skills.Attrs.Base[a] = Growth.AttrStart; Remiris.Skills.Skills.Attrs.Permanent[a] = 0; }
+        await Frames(20);
+        float hp0 = P.Health.MaxHealth, pool0 = P.Energy.MaxEnergy;
+        P.Health.SetCurrent(hp0 * 0.5f);
+        Remiris.Skills.Skills.Attrs.Base[Attr.Physical] = Growth.AttrStart + 10; Remiris.Skills.Skills.Attrs.Base[Attr.Magical] = Growth.AttrStart + 20;
+        Remiris.Skills.Skills.Attrs.Base[Attr.Intelligence] = Growth.AttrStart + 100;
+        await Frames(20);
+        bool hpUp = Mathf.IsEqualApprox(P.Health.MaxHealth, hp0 + 10 * Growth.HealthPerPoint) && Mathf.IsEqualApprox(P.Health.Current / P.Health.MaxHealth, 0.5f);
+        bool poolUp = Mathf.IsEqualApprox(P.Energy.MaxEnergy, pool0 * (1f + 20 * Growth.PoolPerPoint));
+        bool regenCapped = Mathf.IsEqualApprox(Growth.RegenMult, 1f + Growth.RegenCap);
+        foreach (var a in System.Enum.GetValues<Attr>()) Remiris.Skills.Skills.Attrs.Base[a] = Growth.AttrStart;
+        await Frames(20);
+        bool back = Mathf.IsEqualApprox(P.Health.MaxHealth, hp0) && Mathf.IsEqualApprox(P.Energy.MaxEnergy, pool0);
+        P.Health.Heal(P.Health.MaxHealth);
+        Check(hpUp && poolUp && regenCapped && back,
+            "rulings job 8: Physical raises seat 1's health max (keeping the fraction left), Magical deepens the Ramiri pool, Intelligence quickens the refill up to its cap; points taken back return both",
+            $"hp {hp0}->{P.Health.MaxHealth} up={hpUp} pool {pool0} up={poolUp} regen={Growth.RegenMult} capped={regenCapped} back={back}", "rulings");
+
         StoryFlags.Load(flags0); SoulProgress.Restore(xp0);
         foreach (var a in System.Enum.GetValues<Attr>()) { Remiris.Skills.Skills.Attrs.Base[a] = base0[a]; Remiris.Skills.Skills.Attrs.Permanent[a] = perm0[a]; }
         await Frames(2);
