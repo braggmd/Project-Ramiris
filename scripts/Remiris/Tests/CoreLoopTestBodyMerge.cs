@@ -114,9 +114,10 @@ public partial class CoreLoopTest
             int r3 = bm.Rebuilds;
             skinMat.Transparency = BaseMaterial3D.TransparencyEnum.Alpha;
             skinMat.AlbedoColor = new Color(1f, 1f, 1f, 0.3f);
-            for (int i = 0; i < 60 && bm.Rebuilds == r3; i++) await Frame();
-            await Frames(2);
             var headPiece = rig.Head.GetChildren().OfType<MeshInstance3D>().First();
+            // Rebuilds counts every body in the scene: wait for this rig's own rebuild (the head piece back on a layer), not any rebuild
+            for (int i = 0; i < 120 && (bm.Rebuilds == r3 || headPiece.Layers == 0); i++) await Frame();
+            await Frames(2);
             Check(bm.Rebuilds > r3 && headPiece.Layers != 0 && bm.IsMerged(rig),
                 "body merge: a body colour made see-through (a fade-out) takes its pieces out of the merge so they fade", $"rebuilds={bm.Rebuilds - r3} headLayers={headPiece.Layers}", T);
 
