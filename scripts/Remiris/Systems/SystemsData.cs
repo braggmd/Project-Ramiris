@@ -13,6 +13,7 @@ public static class SystemsData
         errs.AddRange(Shelter.Validate());
         errs.AddRange(HeartBands.Validate());
         errs.AddRange(Virtues.Validate());
+        errs.AddRange(FruitTree.Validate());   // 12/09 plan job 8: the fruit tree
         errs.AddRange(Items.Validate());
         errs.AddRange(Purse.Validate());
         errs.AddRange(DifficultyRows.Validate());

@@ -115,14 +115,44 @@ public partial class CoreLoopTest
         await Frames(20);
         bool hpUp = Mathf.IsEqualApprox(P.Health.MaxHealth, hp0 + 10 * Growth.HealthPerPoint) && Mathf.IsEqualApprox(P.Health.Current / P.Health.MaxHealth, 0.5f);
         bool poolUp = Mathf.IsEqualApprox(P.Energy.MaxEnergy, pool0 * (1f + 20 * Growth.PoolPerPoint));
-        bool regenCapped = Mathf.IsEqualApprox(Growth.RegenMult, 1f + Growth.RegenCap);
+        bool regenCapped = Mathf.IsEqualApprox(Growth.XpMult, 1f + Growth.XpCap);
         foreach (var a in System.Enum.GetValues<Attr>()) Remiris.Skills.Skills.Attrs.Base[a] = Growth.AttrStart;
         await Frames(20);
         bool back = Mathf.IsEqualApprox(P.Health.MaxHealth, hp0) && Mathf.IsEqualApprox(P.Energy.MaxEnergy, pool0);
         P.Health.Heal(P.Health.MaxHealth);
         Check(hpUp && poolUp && regenCapped && back,
-            "rulings job 8: Physical raises seat 1's health max (keeping the fraction left), Magical deepens the Ramiri pool, Intelligence quickens the refill up to its cap; points taken back return both",
-            $"hp {hp0}->{P.Health.MaxHealth} up={hpUp} pool {pool0} up={poolUp} regen={Growth.RegenMult} capped={regenCapped} back={back}", "rulings");
+            "rulings job 8: Physical raises seat 1's health max (keeping the fraction left), Magical deepens the Ramiri pool, Intelligence speeds skill XP up to its cap; points taken back return both",
+            $"hp {hp0}->{P.Health.MaxHealth} up={hpUp} pool {pool0} up={poolUp} xp={Growth.XpMult} capped={regenCapped} back={back}", "rulings");
+
+        // plan job 8 (12/09): the fruit tree
+        var treeErrs = FruitTree.Validate();
+        string taken0 = WorldState.Get(Growth.FruitTakenKey);
+        var learned0 = Remiris.Skills.Skills.Of(Remiris.Skills.Skills.LooseGrip).Learned; float lgXp0 = Remiris.Skills.Skills.Of(Remiris.Skills.Skills.LooseGrip).Xp;
+        WorldState.Set(Growth.FruitTakenKey, "");
+        SoulProgress.Restore(0f);
+        bool noFruit = FruitTree.WhyNot("loose_grip.easy_swing") != "";
+        SoulProgress.Restore(Growth.Levels[3]);   // Soul Level 4: three fruit
+        Remiris.Skills.Skills.Learn(Remiris.Skills.Skills.LooseGrip); Remiris.Skills.Skills.Of(Remiris.Skills.Skills.LooseGrip).Xp = Remiris.Shared.Constants.SkillLevelXp[2];
+        bool gated = FruitTree.WhyNot("loose_grip.running_cuts").StartsWith("Needs");
+        float dmg0 = Growth.StatDamageMult(null);
+        var skills = P.PauseUi.SkillsUi; P.PauseUi.Open(); await Frames(2); skills.Open(); await Frames(2);
+        skills.OpenTree(); await Frames(3);
+        var tree = skills.TreeUi;
+        bool built = tree != null && tree.Visible && tree.PerkButtons.Count == FruitTree.Perks.Count && tree.PerkButtons.Count >= 40;
+        bool took = tree != null && tree.TakePerk("loose_grip.easy_swing") && !tree.TakePerk("loose_grip.easy_swing") && Growth.FruitFree == 2;
+        bool dmgUp = Mathf.IsEqualApprox(Growth.StatDamageMult(null), dmg0 * 1.04f);
+        Remiris.Skills.Skills.Attrs.Base[Attr.Intelligence] = 12;
+        float disc0 = Growth.PresenceDiscount;
+        bool price = FruitTree.Take("speech.fair_word") && Mathf.IsEqualApprox(Growth.PresenceDiscount, disc0 + 0.03f);
+        tree?.Close(); await Frames(2); skills.Close(); P.PauseUi.Close(); await Frames(2);
+        WorldState.Set(Growth.RespecKey + Growth.ActNum, 0); Purse.Earn(Growth.RespecPrice, "test");
+        bool refund = Growth.Respec(out _) && Growth.FruitTaken.Length == 0 && Growth.FruitFree == 3;
+        WorldState.Set(Growth.RespecKey + Growth.ActNum, 0);
+        WorldState.Set(Growth.FruitTakenKey, taken0);
+        Remiris.Skills.Skills.Of(Remiris.Skills.Skills.LooseGrip).Xp = lgXp0; Remiris.Skills.Skills.Of(Remiris.Skills.Skills.LooseGrip).Learned = learned0;
+        Check(treeErrs.Count == 0 && noFruit && gated && built && took && dmgUp && price && refund,
+            "rulings job 8: the fruit tree (Physical, Magical, Intelligence) opens perks as a line grows, a fruit takes one once, taken perks feed the game (weapon damage, prices), and the shrine's respec gives the fruit back",
+            $"errs=[{string.Join("; ", treeErrs.Take(3))}] noFruit={noFruit} gated={gated} built={built} took={took} dmg={dmgUp} price={price} refund={refund}", "rulings");
 
         StoryFlags.Load(flags0); SoulProgress.Restore(xp0);
         foreach (var a in System.Enum.GetValues<Attr>()) { Remiris.Skills.Skills.Attrs.Base[a] = base0[a]; Remiris.Skills.Skills.Attrs.Permanent[a] = perm0[a]; }

@@ -60,6 +60,8 @@ public sealed class Perception
     public static System.Func<Node3D, Vector3, Remiris.World.StatusHost, float> WorldSight;
     /// <summary>v9 living world r7: how much faster sight builds for this foe (StealthWorld: a wary or searching place).</summary>
     public static System.Func<Node3D, float> AwareMult;
+    /// <summary>12/09 plan job 8: Stealth fruit on the tree slows how fast sight builds (Growth binds it).</summary>
+    public static System.Func<float> HiddenMult;
     /// <summary>v9 world chemistry (12/04): smoke or steam thick enough to hide the target on this line (ElementStealth).
     /// Null = nothing in the way.</summary>
     public static System.Func<Vector3, Vector3, bool> SightVeil;
@@ -125,7 +127,7 @@ public sealed class Perception
         if (Sees)
         {
             LastSightMult = Mathf.Lerp(StealthTuning.DarknessSightMult, 1f, Mathf.Clamp(LightLevelAt(t.SensePoint), 0f, 1f));   // = 1.0 (hook)
-            Awareness += d * Mathf.Lerp(def.SightRateNear, def.SightRateFar, Mathf.Clamp(dist / def.SightRange, 0f, 1f)) * LastSightMult * (AwareMult?.Invoke(self) ?? 1f);   // r7: wary or searching places see faster
+            Awareness += d * Mathf.Lerp(def.SightRateNear, def.SightRateFar, Mathf.Clamp(dist / def.SightRange, 0f, 1f)) * LastSightMult * (AwareMult?.Invoke(self) ?? 1f) * (HiddenMult?.Invoke() ?? 1f);   // r7: wary or searching places see faster
             LastKnown = t.Body.GlobalPosition; HasLastKnown = true; SinceSeen = 0f; LastSeen = LastKnown;
         }
         else

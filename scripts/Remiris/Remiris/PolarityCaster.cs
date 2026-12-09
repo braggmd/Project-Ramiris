@@ -395,8 +395,11 @@ public partial class PolarityCaster : Node
     /// </summary>
     public void NoteHeldShieldBroke() => _heldSpent = true;
 
+    /// <summary>12/09 plan job 8: fruit perks on the tree (Growth binds it; 1 when unbound).</summary>
+    public static Func<PolarityCaster, float> PowerMult;
     public float ScalePower(float dmg)
     {
+        dmg *= PowerMult?.Invoke(this) ?? 1f;
         if (!PowerDualActive && SelectedFor(Hand.Left) != SelectedFor(Hand.Right)) return dmg;
         return dmg * LiveTuning.Get("power.dual_damage", Constants.DualPowerDamage);
     }

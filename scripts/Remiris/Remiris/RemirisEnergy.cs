@@ -18,23 +18,25 @@ public partial class RemirisEnergy : Node
 {
     public float Energy { get; private set; } = Constants.EnergyMax;
     /// <summary>No Ramiri crystal: the tuned energy max (baseline 100). A Ramiri crystal replaces that with its capacity.</summary>
-    public float MaxEnergy
+    public float MaxEnergy => BaseMaxEnergy * (PoolMult?.Invoke(this) ?? 1f);   // 12/09 three stats: Magical deepens the pool (Systems/Growth)
+    /// <summary>The pool before stats: the crystal's capacity (casts scale their cost from this, so a deeper pool means more casts).</summary>
+    public float BaseMaxEnergy
     {
         get
         {
             var mag = GetParent()?.GetNodeOrNull<Remiris.Inventory.InventoryComponent>("InventoryComponent")?.EquippedMagazine;
-            float m = PoolMult?.Invoke(this) ?? 1f;   // 12/09 three stats: Magical deepens the pool (Systems/Growth)
-            if (mag?.Def == null || !mag.Def.Ramiris) return LiveTuning.EnergyMax * m;
+            if (mag?.Def == null || !mag.Def.Ramiris) return LiveTuning.EnergyMax;
             bool child = mag.Def.Id == Remiris.Items.ItemDatabase.RamirisChild;
-            return m * LiveTuning.Get(child ? "crystal.ramiris_child" : "crystal.ramiris_max",
+            return LiveTuning.Get(child ? "crystal.ramiris_child" : "crystal.ramiris_max",
                 child ? Constants.RamirisChildCapacity : Constants.RamirisMaxCapacity);
         }
     }
 
-    /// <summary>12/09 three stats: pool size and refill speed multipliers from the player's stats (Growth binds them; 1 when unbound).</summary>
-    public static Func<RemirisEnergy, float> PoolMult, RegenMult;
-
     public void ClampToMax() { if (Energy > MaxEnergy) Energy = MaxEnergy; }
+
+    /// <summary>12/09 three stats: pool size and refill speed multipliers from the player's stats (Growth binds them; 1 when unbound).</summary>
+    public static Func<RemirisEnergy, float> PoolMult, RegenMult, CostMult;
+
 
     public bool MagazineInstalled { get; private set; } = true;
     public Polarity MagazinePolarity { get; private set; } = Polarity.Kinetic;
@@ -61,8 +63,8 @@ public partial class RemirisEnergy : Node
     /// <summary>v5: each hand can hold a different element, so a cast spends from that element's magazine in the rack
     /// (the installed one is the right hand's, shown on the HUD). Same failure rules as v4.</summary>
     /// <summary>Casts spend this multiple of the baseline cost. At a pool of 100 it is 1, so today's numbers stay.</summary>
-    public float PoolScale => MaxEnergy / Constants.EnergyMax;
-    public float PoolCost(float baseCost) => baseCost * PoolScale;
+    public float PoolScale => BaseMaxEnergy / Constants.EnergyMax;
+    public float PoolCost(float baseCost) => baseCost * PoolScale * (CostMult?.Invoke(this) ?? 1f);   // 12/09: fruit perks thin the cost
     bool RamirisCrystalEquipped()
     {
         var mag = GetParent()?.GetNodeOrNull<Remiris.Inventory.InventoryComponent>("InventoryComponent")?.EquippedMagazine;

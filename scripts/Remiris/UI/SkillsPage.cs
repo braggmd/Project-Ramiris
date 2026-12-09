@@ -31,6 +31,13 @@ public partial class SkillsPage : Control
     public Label SoulLabel { get; private set; }
     public readonly Dictionary<Attr, Label> AttrLabels = new();
     public Label Gives;
+    public Button TreeButton;
+    public FruitTreePage TreeUi { get; private set; }
+    public void OpenTree()
+    {
+        if (TreeUi == null) { TreeUi = FruitTreePage.Make(); TreeUi.Back += () => { Refresh(); TreeButton?.GrabFocus(); }; AddChild(TreeUi); }
+        TreeUi.Open();
+    }
     public readonly Dictionary<Attr, Button> RaiseButtons = new();
     public Label PointsLabel { get; private set; }
     public Button RespecButton { get; private set; }
@@ -68,6 +75,7 @@ public partial class SkillsPage : Control
         var pts = new HBoxContainer(); pts.AddThemeConstantOverride("separation", 20); v.AddChild(pts);
         PointsLabel = UiKit.Text("", 20, UiKit.Gold); pts.AddChild(PointsLabel);
         RespecButton = UiKit.MenuButton("", new Vector2(520, 44), 18); RespecButton.Pressed += () => DoRespec(); pts.AddChild(RespecButton);
+        TreeButton = UiKit.MenuButton("THE TREE (FRUIT)", new Vector2(300, 44), 18); TreeButton.Pressed += OpenTree; pts.AddChild(TreeButton);   // 12/09 plan job 8
         RespecSay = UiKit.Text("", 17, UiKit.Muted); pts.AddChild(RespecSay);
         _layers = UiKit.Text("", 15, UiKit.Muted); v.AddChild(_layers);
         v.AddChild(new HSeparator());
@@ -122,7 +130,7 @@ public partial class SkillsPage : Control
 
     public bool IsOpen => Visible;
     public void Open() { Visible = true; Refresh(); (Cards.Values.FirstOrDefault())?.GrabFocus(); }
-    public void Close() { Visible = false; Back?.Invoke(); }
+    public void Close() { if (TreeUi != null) TreeUi.Visible = false; Visible = false; Back?.Invoke(); }
 
     public void Select(string id) { if (Cards.TryGetValue(id, out var c)) { c.GrabFocus(); Selected = id; } }
 
@@ -145,12 +153,12 @@ public partial class SkillsPage : Control
             {
                 Attr.Physical => $"Weapon damage, and health (+{Remiris.Systems.Growth.HealthBonus:0} now)",
                 Attr.Magical => $"Ramiri pool (x{Remiris.Systems.Growth.PoolMult:0.00} now)",
-                _ => $"Ramiri refill (x{Remiris.Systems.Growth.RegenMult:0.00} now) and better prices",
+                _ => $"Skill learning (x{Remiris.Systems.Growth.XpMult:0.00} now) and better prices",
             };
         }
         int free = Remiris.Systems.Growth.Unspent;
         int fruit = Remiris.Systems.Growth.FruitFree;   // Design C (12/09 fold): a fruit a level for Oriid's tree
-        Gives.Text = $"Physical: weapon damage, +{Remiris.Systems.Growth.HealthBonus:0} health   ·   Magical: Ramiri pool x{Remiris.Systems.Growth.PoolMult:0.00}   ·   Intelligence: refill x{Remiris.Systems.Growth.RegenMult:0.00}, better prices";
+        Gives.Text = $"Physical: weapon damage, +{Remiris.Systems.Growth.HealthBonus:0} health   ·   Magical: Ramiri pool x{Remiris.Systems.Growth.PoolMult:0.00}   ·   Intelligence: skills learn x{Remiris.Systems.Growth.XpMult:0.00}, better prices";
         PointsLabel.Text = (free > 0 ? $"{free} point{(free == 1 ? "" : "s")} to spend" : "No points to spend") + (fruit > 0 ? $"   ·   {fruit} fruit" : "");
         foreach (var (a, b) in RaiseButtons) { b.Visible = free > 0; b.Disabled = !Remiris.Systems.Growth.CanRaise(a); }
         bool shrine = Remiris.Systems.Growth.AtShrine?.Invoke() == true;
@@ -210,7 +218,7 @@ public partial class SkillsPage : Control
 
     public override void _Input(InputEvent e)
     {
-        if (!Visible) return;
+        if (!Visible || (TreeUi?.Visible ?? false)) return;
         if (e.IsActionPressed(InputActions.Pause) || e is InputEventJoypadButton jb && jb.Pressed && jb.ButtonIndex == PadMap.MenuBack) { Close(); GetViewport().SetInputAsHandled(); }
     }
 }

@@ -93,8 +93,8 @@
     "intelligenceDiscountCap": 0.15,
     "healthPerPhysical": 2,
     "poolPerMagical": 0.01,
-    "regenPerIntelligence": 0.01,
-    "regenCap": 0.5
+    "xpPerIntelligence": 0.01,
+    "xpCap": 0.5
   },
   "strings": {
     "extraHitAtGrade": 2,

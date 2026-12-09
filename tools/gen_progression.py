@@ -224,9 +224,10 @@ def main():
             "damagePerPoint": round(DAMAGE_AT_45 / (44 * POINTS_PER_LEVEL * MAIN_SHARE), 3),
             "weaponStat": {"Slash": "Physical", "Blunt": "Physical", "Pierce": "Physical", "Jab": "Physical", "None": "Physical"},
             "intelligenceDiscountPerPoint": 0.004, "intelligenceDiscountCap": 0.15,
-            # 12/09 plan job 8 [DRAFT - Claude]: Physical +2 health a point (100 -> ~190 if every point goes there),
-            # Magical +1% Ramiri pool a point, Intelligence +1% pool refill a point (to +50%) beside the discount.
-            "healthPerPhysical": 2, "poolPerMagical": 0.01, "regenPerIntelligence": 0.01, "regenCap": 0.5,
+            # 12/09 plan job 8 [DRAFT - Claude], Design C "health, power pool, XP speed": Physical +2 health a point
+            # (100 -> ~190 if every point goes there), Magical +1% Ramiri pool a point, Intelligence +1% skill XP a point
+            # (to +50%) beside the discount. Fruit perks (fruit_tree.json) add on top.
+            "healthPerPhysical": 2, "poolPerMagical": 0.01, "xpPerIntelligence": 0.01, "xpCap": 0.5,
         },
         "strings": {"extraHitAtGrade": 2, "finisherLinkAtGrade": 4, "extraHitDamage": 0.9, "linkDamage": 1.15},
         "quality": {

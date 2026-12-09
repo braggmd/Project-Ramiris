@@ -38,9 +38,10 @@ public static class Growth
     public static int PointsPerLevel = 1, FruitPerLevel = 1, AttrStart = 10, AttrSoft = 75, AttrCap = 90;
     public static int[] RespecFee = { 60, 120, 200, 300, 300 };
     public static float DamagePerPoint = 0.018f, PresencePer = 0.004f, PresenceCap = 0.15f;
-    /// <summary>12/09 three stats (plan job 8): Physical adds health, Magical deepens the Ramiri pool, Intelligence quickens its
-    /// refill (beside the price discount). Per point above attrStart. [DRAFT - Claude] numbers, growth.json "attributes".</summary>
-    public static float HealthPerPoint = 2f, PoolPerPoint = 0.01f, RegenPerPoint = 0.01f, RegenCap = 0.5f;
+    /// <summary>12/09 three stats (plan job 8, Design C "health, power pool, XP speed"): Physical adds health, Magical deepens
+    /// the Ramiri pool, Intelligence speeds skill XP (beside the price discount). Per point above attrStart.
+    /// [DRAFT - Claude] numbers, growth.json "attributes". Fruit perks (Systems/FruitTree) add on top.</summary>
+    public static float HealthPerPoint = 2f, PoolPerPoint = 0.01f, XpPerPoint = 0.01f, XpCap = 0.5f;
     public static readonly Dictionary<WeaponClass, Attr> WeaponStat = new()
     { [WeaponClass.Slash] = Attr.Physical, [WeaponClass.Blunt] = Attr.Physical, [WeaponClass.Pierce] = Attr.Physical, [WeaponClass.Jab] = Attr.Physical, [WeaponClass.None] = Attr.Physical };
     public static int ExtraHitAt = 2, LinkAt = 4;
@@ -90,8 +91,8 @@ public static class Growth
                 else errs.Add($"growth: weaponStat {kv.Name} = {kv.Value} is not a weapon class and one of Physical, Magical, Intelligence");
             if (at.TryGetProperty("healthPerPhysical", out var hpp)) HealthPerPoint = (float)hpp.GetDouble();
             if (at.TryGetProperty("poolPerMagical", out var ppm)) PoolPerPoint = (float)ppm.GetDouble();
-            if (at.TryGetProperty("regenPerIntelligence", out var rpi)) RegenPerPoint = (float)rpi.GetDouble();
-            if (at.TryGetProperty("regenCap", out var rc)) RegenCap = (float)rc.GetDouble();
+            if (at.TryGetProperty("xpPerIntelligence", out var xpi)) XpPerPoint = (float)xpi.GetDouble();
+            if (at.TryGetProperty("xpCap", out var xc)) XpCap = (float)xc.GetDouble();
             PresencePer = (float)at.GetProperty("intelligenceDiscountPerPoint").GetDouble(); PresenceCap = (float)at.GetProperty("intelligenceDiscountCap").GetDouble();
             var st = r.GetProperty("strings");
             ExtraHitAt = st.GetProperty("extraHitAtGrade").GetInt32(); LinkAt = st.GetProperty("finisherLinkAtGrade").GetInt32();
@@ -130,6 +131,10 @@ public static class Growth
         Smith.PriceMult = () => 1f - PresenceDiscount;
         Remiris.Field.RemirisEnergy.PoolMult = e => SeatOf(e) == 0 ? PoolMult : 1f;
         Remiris.Field.RemirisEnergy.RegenMult = e => SeatOf(e) == 0 ? RegenMult : 1f;
+        Remiris.Field.RemirisEnergy.CostMult = e => SeatOf(e) == 0 ? 1f - FruitTree.Bonus("power_cost") : 1f;
+        Remiris.Field.PolarityCaster.PowerMult = c => SeatOf(c) == 0 ? 1f + FruitTree.Bonus("power_damage") : 1f;
+        Remiris.Skills.Skills.XpMult = () => XpMult;
+        Remiris.AI.Perception.HiddenMult = () => 1f - FruitTree.Bonus("stealth");
         if (!_installed) { CompanionRules.TrackChanged += OnTrack; WorldState.Changed += OnWorldChanged; _installed = true; }
     }
 
@@ -205,6 +210,7 @@ public static class Growth
         if (why.Length > 0) return false;
         Purse.Pay(RespecPrice, "respec");
         foreach (var a in Enum.GetValues<Attr>()) Remiris.Skills.Skills.Attrs.Base[a] = Math.Min(Remiris.Skills.Skills.Attrs.Base[a], AttrStart);
+        WorldState.Set(FruitTakenKey, "");   // 12/09 plan job 8: the shrine gives the fruit back too
         WorldState.Set(RespecKey + ActNum, 1);
         Remiris.Playtest.PlaytestLog.Ev("soul.respec", ("act", ActNum));
         return true;
@@ -212,11 +218,12 @@ public static class Growth
 
     static int Above(Attr a) => Math.Max(0, Remiris.Skills.Skills.Attrs.Combined(a) - AttrStart);
     /// <summary>Damage from the current weapon's stat (Oriid's card sets the rate).</summary>
-    public static float StatDamageMult(ItemDefinition w) { Ensure(); return (1f + DamagePerPoint * Above(WeaponStat.GetValueOrDefault(w?.Class ?? WeaponClass.None, Attr.Physical))) * SmithWork.DamageMult(w?.Id); }
+    public static float StatDamageMult(ItemDefinition w) { Ensure(); return (1f + DamagePerPoint * Above(WeaponStat.GetValueOrDefault(w?.Class ?? WeaponClass.None, Attr.Physical))) * (1f + FruitTree.Bonus("weapon_damage")) * SmithWork.DamageMult(w?.Id); }
     /// <summary>Intelligence's price cut at the smith and the traders (was Presence before the 12/09 fold).</summary>
-    public static float HealthBonus { get { Ensure(); return HealthPerPoint * Above(Attr.Physical); } }
-    public static float PoolMult { get { Ensure(); return 1f + PoolPerPoint * Above(Attr.Magical); } }
-    public static float RegenMult { get { Ensure(); return 1f + Math.Min(RegenCap, RegenPerPoint * Above(Attr.Intelligence)); } }
+    public static float HealthBonus { get { Ensure(); return HealthPerPoint * Above(Attr.Physical) + FruitTree.Bonus("max_health"); } }
+    public static float PoolMult { get { Ensure(); return (1f + PoolPerPoint * Above(Attr.Magical)) * (1f + FruitTree.Bonus("pool")); } }
+    public static float RegenMult => 1f + FruitTree.Bonus("refill");
+    public static float XpMult { get { Ensure(); return (1f + Math.Min(XpCap, XpPerPoint * Above(Attr.Intelligence))) * (1f + FruitTree.Bonus("skill_xp")); } }
     const string BaseHpMeta = "growth_base_hp";
     /// <summary>Seat 1's health max follows Physical (the stats are seat 1's; a partner keeps its own). Keeps the fraction left,
     /// so a point spent mid-fight raises the bar without a free heal. Called by SystemsBoot a few times a second.</summary>
@@ -227,7 +234,7 @@ public static class Growth
         float want = (float)p.GetMeta(BaseHpMeta) + HealthBonus;
         if (!Godot.Mathf.IsEqualApprox(p.Health.MaxHealth, want)) p.Health.Rescale(want);
     }
-    public static float PresenceDiscount { get { Ensure(); return Math.Min(PresenceCap, PresencePer * Above(Attr.Intelligence)); } }
+    public static float PresenceDiscount { get { Ensure(); return Math.Min(PresenceCap, PresencePer * Above(Attr.Intelligence)) + FruitTree.Bonus("price"); } }
 
     // ---------------------------------------------------------------- weapons: quality, reforge, strings
     public static string Quality(string itemId)
@@ -291,7 +298,12 @@ public static class Growth
     public static Action<Godot.Node3D, string> Dress;
     /// <summary>Share of incoming damage the worn body armour takes off: its base guard plus the smith's armour grade.</summary>
     public static float Guard => GuardOf(0);
-    public static float GuardOf(int seat) { Ensure(); var w = WornOf(seat); return w.Length == 0 ? 0f : Math.Min(GuardCap, BaseGuard.GetValueOrDefault(w, Items.Get(w)?.Guard ?? 0f) + Smith.GuardFor(w) + SmithWork.Value(w, "guard")); }
+    public static float GuardOf(int seat)
+    {
+        Ensure(); var w = WornOf(seat);
+        float fruit = seat == 0 ? FruitTree.Bonus("guard") : 0f;   // 12/09: fruit guard is seat 1's (the stats are seat 1's)
+        return Math.Min(GuardCap, fruit + (w.Length == 0 ? 0f : BaseGuard.GetValueOrDefault(w, Items.Get(w)?.Guard ?? 0f) + Smith.GuardFor(w) + SmithWork.Value(w, "guard")));
+    }
 
     static void OnWorldChanged(string key, string value)
     {

@@ -106,6 +106,8 @@ public static class Skills
     public static ISkillBranchHook BranchHook;   // v6: hook only - null
     /// <summary>The active dominant hand (A-5) - the player wires this to the Primary hand setting.</summary>
     public static Func<Hand> DominantHand = () => Hand.Right;
+    /// <summary>12/09 plan job 8: Intelligence and Study fruit speed every skill's XP (Growth binds it).</summary>
+    public static Func<float> XpMult;
     public static event Action<string, int> LevelUp;
     public static float LastAward { get; private set; }
 
@@ -173,7 +175,7 @@ public static class Skills
         var d = Def(id); var s = Of(id);
         if (d == null || !s.Learned) { LastAward = 0f; return 0f; }
         int before = s.Level;
-        float xp = Constants.XpPerUse * uses * SourceMult(src) * StatMult(d.MainStat) * HandMult(hand);
+        float xp = Constants.XpPerUse * uses * SourceMult(src) * StatMult(d.MainStat) * HandMult(hand) * (XpMult?.Invoke() ?? 1f);
         s.Xp += xp; LastAward = xp; SoulProgress.NoteUse(xp * SoulProgress.UseShare);
         if (s.Level != before) { SyncHooks(); LevelUp?.Invoke(id, s.Level); }
         return xp;
