@@ -92,7 +92,7 @@ public partial class CoreLoopTest
             int heard = sw?.CalloutsHeard ?? 0, hheard = sh?.CalloutsHeard ?? 0;
             Squads.Callout(body, P.GlobalPosition);
             bool deaf = sw != null && sw.CalloutsHeard == heard && sh.CalloutsHeard == hheard;
-            bool noYield = sw == null || !LiveBrain.Offer(sw, YieldChoice.Spare) || !LiveBrain.Enabled;
+            bool noYield = sw == null || !LiveBrain.Offer(sw, YieldChoice.Spare);
             Watch(mv.Summoned);
             int b1 = Squads.Berserks;
             sw?.Health.Damage(99999f, P);

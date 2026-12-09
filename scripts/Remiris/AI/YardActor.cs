@@ -142,9 +142,9 @@ public partial class YardActor : CharacterBody3D
     {
         ShowTag();
         if (Remiris.Shared.DebugSettings.AiOff) { Velocity = Vector3.Zero; return; }
-        if (LiveBrain.Enabled && LiveBrain.TryOwn(this, (float)delta))
+        if (LiveBrain.TryOwn(this, (float)delta))
             return;
-        LegacyPhysics(delta);
+        BaseTick(delta);
     }
 
     void ShowTag()
@@ -154,8 +154,8 @@ public partial class YardActor : CharacterBody3D
         _tag.Visible = Remiris.Shared.DebugSettings.AiYardLabels || AiDebugOverlay.IsShown && focus;
     }
 
-    /// <summary>LEGACY decision path. ai.live_brain off uses only this. TickFight is the old hostile choice.</summary>
-    void LegacyPhysics(double delta)
+    /// <summary>The base decision tick when <see cref="LiveBrain"/> does not own the frame. TickFight is the hostile choice.</summary>
+    void BaseTick(double delta)
     {
         float d = (float)delta;
         if (_hp.IsDead) { _tag.Text = "down"; TokenGrid.Release(this); return; }

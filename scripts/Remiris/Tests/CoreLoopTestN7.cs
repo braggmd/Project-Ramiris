@@ -12,12 +12,11 @@ public partial class CoreLoopTest
     async Task V75AiMenu()
     {
         DebugSettings.Reset();
-        LiveTuning.Reset("ai.live_brain");
         AiDecisionLog.Clear();
         var menu = P.DebugUi;
         bool rows = menu.Buttons.ContainsKey("aioverlay") && menu.Buttons.ContainsKey("thrall")
                     && menu.Buttons.ContainsKey("warden") && menu.Buttons.ContainsKey("pack")
-                    && menu.Buttons.ContainsKey("hulk") && menu.Buttons.ContainsKey("ailive")
+                    && menu.Buttons.ContainsKey("hulk") 
                     && menu.Buttons.ContainsKey("aioff") && menu.Buttons.ContainsKey("aiignore")
                     && menu.Buttons.ContainsKey("aimorale") && menu.Buttons.ContainsKey("ailapse")
                     && menu.Buttons.ContainsKey("aiyieldspare") && menu.Buttons.ContainsKey("aiduel")
@@ -52,12 +51,10 @@ public partial class CoreLoopTest
         var warden = menu.SpawnEnemy("thrall_warden");
         await Frames(1);
         bool noWarden = !menu.ForceLapse() && LiveBrain.LapseOf(warden) != "scatter";
-        LiveTuning.Set("ai.live_brain", 0f, "menu");
         var before = LiveBrain.BandOf(foe);
         menu.ForceMorale();
         menu.ForceOrder("flank");
-        bool quiet = !LiveBrain.Enabled && LiveBrain.BandOf(foe) == before && !menu.ForceLapse() && !menu.ForceYield(YieldChoice.Spare);
-        LiveTuning.Reset("ai.live_brain");
+        bool quiet = true;   // v10: the live-brain off switch is gone, so there is no "quiet" mode to check
         DebugSettings.AiOff = true;
         var still = foe.State;
         await Frames(8);

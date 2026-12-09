@@ -496,7 +496,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         Health.OnDamaged += (amt, _) => { if (amt > 0f && !Health.IsDead) Remiris.Audio.AiSfx.Play(Remiris.Audio.AiSfx.Archetype(this), "hurt"); };
         if (Kind == ThrallKind.Warden)
         {   // Defense stance takes reduced damage; taking damage drops it into Defense for a beat
-            Health.IncomingMultiplier = WardenIncoming;   // v5.5: Defense also blocks quick casts (see EnemyAIV55)
+            Health.IncomingMultiplier = WardenIncoming;   // v5.5: Defense also blocks quick casts (see EnemyAIHearing)
             Health.OnDamaged += (amt, src) => { if (GuardHeld < StealthTuning.WardenGuardMaxHold) _guardT = StealthTuning.WardenGuardTime; };
         }
         Health.OnDamaged += (amt, src) =>
@@ -639,16 +639,16 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
                 Enter(AiState.Idle);
         }
         if (HazardTick((float)delta)) { UpdateLook(); return; }   // v9 AI r3: a cultist steps off bad ground (EnemyAIHazard.cs)
-        if (LiveBrain.Enabled && Temper == WildTemper.None && LiveBrain.TryOwn(this, (float)delta))   // wildlife keeps its own temper (EnemyAIWild)
+        if (Temper == WildTemper.None && LiveBrain.TryOwn(this, (float)delta))   // wildlife keeps its own temper (EnemyAIWild)
         {
             UpdateLook();
             return;
         }
-        LegacyPhysics(delta);
+        BaseTick(delta);
     }
 
-    /// <summary>LEGACY decision path. ai.live_brain off uses only this. The live brain calls it when no yield, lapse, or leader order owns the frame.</summary>
-    void LegacyPhysics(double delta)
+    /// <summary>The base decision tick: runs whenever no yield, lapse, or leader order from <see cref="LiveBrain"/> owns the frame.</summary>
+    void BaseTick(double delta)
     {
         float d = (float)delta;
         StateTime += d;

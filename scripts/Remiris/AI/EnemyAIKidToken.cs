@@ -4,7 +4,7 @@ using Remiris.Audio;
 
 namespace Remiris.AI;
 
-/// <summary>v5.6 attack token: only ONE Thrall attacks the kid at a time (Windup -> Strike -> Recover holds the token). A Pack
+/// <summary>The kid's attack token (from v5.6): only ONE Thrall attacks the kid at a time (Windup -> Strike -> Recover holds the token). A Pack
 /// Hunter's bite-and-hold is exempt (it never needs the token). Others close to the kid wait at AttackTokenWaitRadius.</summary>
 public static class AttackToken
 {

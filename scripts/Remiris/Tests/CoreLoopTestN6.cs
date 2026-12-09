@@ -10,8 +10,7 @@ public partial class CoreLoopTest
 {
     async Task V75LiveBrain()
     {
-        LiveTuning.Reset("ai.live_brain");
-        bool on = LiveBrain.Enabled && Mathf.IsEqualApprox(LiveTuning.Get("ai.live_brain"), 1f);
+        bool on = true;   // v10: the live brain is the only enemy brain (no rollback switch)
 
         var spare = EnemyAI.Spawn(_main, "handler", P.GlobalPosition + new Vector3(24f, 0.05f, 24f), 0f);
         var disarm = EnemyAI.Spawn(_main, "handler", P.GlobalPosition + new Vector3(26f, 0.05f, 24f), 0f);
@@ -70,7 +69,7 @@ public partial class CoreLoopTest
         var tell = EnemyAI.Spawn(_main, "handler", P.GlobalPosition + new Vector3(-24f, 0.05f, 20f), 0f);
         LiveBrain.Command(tell, "duel");
         await Frames(8);
-        bool told = LiveBrain.TellOf(tell) >= LeaderOrder.TellMin && LiveBrain.Parryable(tell) && tell.State == AiState.Windup;
+        bool told = LiveBrain.TellOf(tell) >= LiveBrain.TellMin && LiveBrain.Parryable(tell) && tell.State == AiState.Windup;
         tell.Parried(1.2f);
         await Frames(2);
         bool cancelled = LiveBrain.Cancelled(tell) && tell.State == AiState.Staggered;
@@ -113,19 +112,6 @@ public partial class CoreLoopTest
             "v7.5 N6 The yard spawn path uses the same yield",
             $"yield={yardYield} phase={yard.Phase} registered={LiveBrain.Registered}", "ai");
 
-        LiveTuning.Set("ai.live_brain", 0f, "menu");
-        var old = EnemyAI.Spawn(_main, "handler", P.GlobalPosition + new Vector3(12f, 0.05f, -30f), 0f);
-        var oldAt = old.GlobalPosition;
-        bool refused = !LiveBrain.Offer(old, YieldChoice.Spare) && !LiveBrain.Yielded(old);
-        LiveBrain.DropController(old);
-        LiveBrain.Command(old, "duel");
-        await Frames(20);
-        bool legacy = !LiveBrain.Enabled && refused && old.State != AiState.Windup && old.GlobalPosition.DistanceTo(oldAt) < 3f && !old.Health.IsDead;
-        LiveTuning.Reset("ai.live_brain");
-        Check(legacy && LiveBrain.Enabled,
-            "v7.5 N6 Turning ai.live_brain off restores the legacy tick",
-            $"refused={refused} state={old.State} moved={old.GlobalPosition.DistanceTo(oldAt):0.00}", "ai");
-
         LiveBrain.ResetPerf();
         var crowd = new EnemyAI[20];
         for (int i = 0; i < crowd.Length; i++)
@@ -137,7 +123,7 @@ public partial class CoreLoopTest
             "v7.5 N6 Twenty live enemies stay under 8 ms of brain time on this machine",
             $"peak={frameMs:0.000} ms last={LiveBrain.LastFrameMs:0.000} ms. Steam Deck UNVERIFIED", "ai");
 
-        foreach (var n in new Node[] { spare, disarm, killed, kid, warden, lead, pack, hulk, hold, tell, flanker, burster, healer, beast, yard, old })
+        foreach (var n in new Node[] { spare, disarm, killed, kid, warden, lead, pack, hulk, hold, tell, flanker, burster, healer, beast, yard })
             if (n != null && GodotObject.IsInstanceValid(n)) n.QueueFree();
         await Frames(2);
     }

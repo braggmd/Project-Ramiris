@@ -8,12 +8,15 @@ using Remiris.Tuning;
 namespace Remiris.AI;
 
 /// <summary>
-/// P0-P3 and the leader orders, on the enemies that already exist.
-/// ai.live_brain off never enters here, so EnemyAI.LegacyPhysics and YardActor.LegacyPhysics stay the rollback.
+/// P0-P3 and the leader orders, on the enemies that already exist. The one enemy brain: every EnemyAI and YardActor
+/// frame asks here first, and falls through to its base tick (EnemyAI.BaseTick, YardActor.BaseTick) when no yield,
+/// lapse or leader order owns the frame. (v10 recentering removed the ai.live_brain rollback switch.)
 /// </summary>
 public static class LiveBrain
 {
-    public static bool Enabled => LiveTuning.Get("ai.live_brain", Constants.AiLiveBrain) >= 0.5f;
+    /// <summary>Leader orders (P4): the shortest tell a duel order shows, and how long a Harsh burst's extra slot lasts.</summary>
+    public const float TellMin = 0.4f;
+    public const float BurstSeconds = 2f; // PROTOTYPE s
     public static int Flankers { get; private set; }
     public static float LastFrameMs { get; private set; }
     public static float PeakFrameMs { get; private set; }
@@ -82,7 +85,7 @@ public static class LiveBrain
 
     public static void SetKid(Node body, bool kid)
     {
-        if (!Enabled || body == null) return;
+        if (body == null) return;
         var b = Bind(body);
         b.Kid = kid;
         if (kid) b.Human = false;
@@ -90,7 +93,7 @@ public static class LiveBrain
 
     public static void SetScare(Node body, float seen, float own, float witness)
     {
-        if (!Enabled || body == null) return;
+        if (body == null) return;
         var b = Bind(body);
         b.Seen = seen;
         b.Own = own;
@@ -105,7 +108,7 @@ public static class LiveBrain
 
     public static bool ForceLapse(Node body)
     {
-        if (!Enabled || body == null) return false;
+        if (body == null) return false;
         var b = Bind(body);
         string next = ControlLapse.Phase(b.Type, 99f);
         if (next is not ("stall" or "scatter" or "rampage" or "feral")) return false;
@@ -121,7 +124,7 @@ public static class LiveBrain
 
     public static void DropController(Node body)
     {
-        if (!Enabled || body == null) return;
+        if (body == null) return;
         var b = Bind(body);
         b.HadController = true;
         b.ForcedGone = true;
@@ -129,7 +132,7 @@ public static class LiveBrain
 
     public static bool Offer(Node body, YieldChoice choice)
     {
-        if (!Enabled || body == null) return false;
+        if (body == null) return false;
         var b = Bind(body);
         var result = HumanYield.Offer(b.Human, b.Kid, b.Type, choice);
         if (!result.Allowed || result.FakeSurrender)
@@ -150,7 +153,7 @@ public static class LiveBrain
 
     public static void Command(Node body, string order, bool harsh = true, bool adult = true, bool vsKid = false)
     {
-        if (!Enabled || body == null) return;
+        if (body == null) return;
         var b = Bind(body);
         b.Order = order ?? "";
         b.Since = 0f;
@@ -181,7 +184,7 @@ public static class LiveBrain
 
     public static bool TryOwn(Node body, float dt)
     {
-        if (!Enabled || body == null || !GodotObject.IsInstanceValid(body)) return false;
+        if (body == null || !GodotObject.IsInstanceValid(body)) return false;
         OpenFrame();
         _watch.Restart();
         var b = Bind(body);
@@ -312,7 +315,7 @@ public static class LiveBrain
         }
         if (b.Order == "burst")
         {
-            if (b.Since > b.Tell + LeaderOrder.BurstSeconds) b.ExtraSlots = 0;
+            if (b.Since > b.Tell + BurstSeconds) b.ExtraSlots = 0;
             return false;
         }
         if (b.Order == "retreat")

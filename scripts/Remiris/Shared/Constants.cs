@@ -223,7 +223,6 @@ public static class Constants
     public const float AiRallyLeave = 15f;             // PROTOTYPE m. Farther than this starts leaving a rally.
     public const float AiRallyLeaveTime = 5f;          // PROTOTYPE s.
     public const float AiDespawnDelay = 5f;           // PROTOTYPE s. Exposed for later. No bystander despawn in this run.
-    public const float AiLiveBrain = 1f;             // PROTOTYPE. 1 runs the live brain. 0 is the legacy enemy tick.
     public const float AiLapseStall = 0.6f;            // PROTOTYPE s. Named stall, not Frost freeze.
     public const float AiLapseLost = 3f;               // PROTOTYPE s without a controller before the stall starts.
     // v9 AI director and living world (AI/Squads.cs, AI/AttackTickets.cs, AI/EncounterDirector.cs, AI/WorldStimuli.cs)

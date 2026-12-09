@@ -5,7 +5,7 @@ using Remiris.Audio;
 
 namespace Remiris.AI;
 
-/// <summary>v5.5 Thrall additions: world-noise reactions (thrown rocks), hide-spot inspection, spotted event and placeholder
+/// <summary>Hearing and searching (from v5.5): world-noise reactions (thrown rocks), hide-spot inspection, spotted event and placeholder
 /// growl / footstep sounds. Every number is in StealthTuning.</summary>
 public partial class EnemyAI
 {

@@ -737,7 +737,6 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
             Remiris.Field.PowerFinishers.Tick(d);
         PollManager();
         InputDevice.TickRearm(_joyHeld.Count == 0);
-        GymMind.TickAll(d);
         if (!Mathf.IsEqualApprox((float)Engine.TimeScale, DebugSettings.TimeScale) && !Remiris.Feedback.WorldFreeze.Active)
             Engine.TimeScale = DebugSettings.TimeScale;
         }

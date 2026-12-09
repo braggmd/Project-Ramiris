@@ -278,7 +278,6 @@ public static partial class LiveTuning
         Add("dawnlight.apex_preview_tap", "Dawnlight", "Dawn tap apex preview", "m", 28.08f, 0f, 80f, 0f, "Read-only. (jump speed x light mult)^2 / 2g.");
         Add("dawnlight.apex_preview_held", "Dawnlight", "Dawn held apex preview", "m", 32.9f, 0f, 80f, 0f, "Read-only. Hold gravity for the hang, then full gravity.");
         Add("ai.despawn_delay", "AI", "Despawn delay", "s", Constants.AiDespawnDelay, 0f, 30f, 0.5f, "PROTOTYPE. No bystander despawn in this run.");
-        Add("ai.live_brain", "AI", "Live brain", "", Constants.AiLiveBrain, 0f, 1f, 1f, "PROTOTYPE. 1 runs P0-P3 and leader orders on live enemies. 0 restores the legacy tick.");
 
         Add("env.mud_slow", "Environment", "Mud slow", "%", (1f - Constants.MudSlowMult) * 100f, 0f, 25f, 0.5f, "canon 5-10%", "Annex");
         Add("env.mud_dry_rate", "Environment", "Mud dry rate per 10 C", "/s", Constants.MudDryRatePer10C, 0.005f, 0.2f, 0.005f);

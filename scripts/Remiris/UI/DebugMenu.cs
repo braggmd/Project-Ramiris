@@ -112,8 +112,7 @@ public partial class DebugMenu : CanvasLayer
             ("Brain labels: off", () => { DebugSettings.AiBrainLabels = !DebugSettings.AiBrainLabels; }, "aibrain"),
             ("Yard labels: off", () => { DebugSettings.AiYardLabels = !DebugSettings.AiYardLabels; }, "aiyard"),
             ("All compact: off", () => { DebugSettings.AiAllCompact = !DebugSettings.AiAllCompact; }, "aicompact"));
-        Row(vb, ("Live brain: on", () => SetLiveBrain(!Remiris.AI.LiveBrain.Enabled), "ailive"),
-            ("AI off", () => { DebugSettings.AiOff = !DebugSettings.AiOff; }, "aioff"),
+        Row(vb, ("AI off", () => { DebugSettings.AiOff = !DebugSettings.AiOff; }, "aioff"),
             ("Ignore player", () => { DebugSettings.AiIgnorePlayer = !DebugSettings.AiIgnorePlayer; }, "aiignore"),
             ("Select nearest", () => SelectNearestEnemy(), "aiselect"));
         Row(vb, ("Spawn Thrall", () => SpawnEnemy("thrall"), "thrall"),
@@ -231,12 +230,11 @@ public partial class DebugMenu : CanvasLayer
         if (_buttons.TryGetValue("aibrain", out var brain)) brain.Text = $"Brain labels: {(DebugSettings.AiBrainLabels ? "ON" : "off")}";
         if (_buttons.TryGetValue("aiyard", out var yard)) yard.Text = $"Yard labels: {(DebugSettings.AiYardLabels ? "ON" : "off")}";
         if (_buttons.TryGetValue("aicompact", out var compact)) compact.Text = $"All compact: {(DebugSettings.AiAllCompact ? "ON" : "off")}";
-        if (_buttons.TryGetValue("ailive", out var live)) live.Text = $"Live brain: {(Remiris.AI.LiveBrain.Enabled ? "on" : "off")}";
         if (_buttons.TryGetValue("aioff", out var aioff)) aioff.Text = $"AI off: {(DebugSettings.AiOff ? "ON" : "off")}";
         if (_buttons.TryGetValue("aiignore", out var ignore)) ignore.Text = $"Ignore player: {(DebugSettings.AiIgnorePlayer ? "ON" : "off")}";
         Mark("aiconess", DebugSettings.AiCones); Mark("aibrain", DebugSettings.AiBrainLabels); Mark("aiyard", DebugSettings.AiYardLabels);
         Mark("aicompact", DebugSettings.AiAllCompact); Mark("aioff", DebugSettings.AiOff); Mark("aiignore", DebugSettings.AiIgnorePlayer);
-        Mark("ailive", Remiris.AI.LiveBrain.Enabled); Mark("aioverlay", Remiris.AI.AiDebugOverlay.IsShown);
+        Mark("aioverlay", Remiris.AI.AiDebugOverlay.IsShown);
         Mark("embinf", DebugSettings.InfiniteEmbodied); Mark("hud", _p?.Hud != null && !_p.Hud.Visible);
         Mark("child", _p?.ChildMode ?? false); Mark("prologue", PrologueDirector.Instance?.Active ?? false);
         Mark("emb0", DebugSettings.EmbodiedDurationOverride <= 0f); Mark("emb5", DebugSettings.EmbodiedDurationOverride == 5f); Mark("emb30", DebugSettings.EmbodiedDurationOverride == 30f);
@@ -471,7 +469,7 @@ public partial class DebugMenu : CanvasLayer
     public void ForceMorale()
     {
         var e = FocusedEnemy();
-        if (e == null || !Remiris.AI.LiveBrain.Enabled) return;
+        if (e == null) return;
         _moraleStep = (_moraleStep + 1) % 4;
         (float seen, float own) = _moraleStep switch
         {
@@ -486,27 +484,21 @@ public partial class DebugMenu : CanvasLayer
     public bool ForceLapse()
     {
         var e = FocusedEnemy();
-        if (e == null || !Remiris.AI.LiveBrain.Enabled) return false;
+        if (e == null) return false;
         return Remiris.AI.LiveBrain.ForceLapse(e);
     }
 
     public bool ForceYield(Remiris.AI.YieldChoice choice)
     {
         var e = FocusedEnemy();
-        if (e == null || !Remiris.AI.LiveBrain.Enabled) return false;
+        if (e == null) return false;
         return Remiris.AI.LiveBrain.Offer(e, choice);
-    }
-
-    public void SetLiveBrain(bool on)
-    {
-        Remiris.Tuning.LiveTuning.Set("ai.live_brain", on ? 1f : 0f, "menu");
-        _p?.Post($"Live brain {(on ? "on" : "off")}");
     }
 
     public void ForceOrder(string order)
     {
         var e = FocusedEnemy();
-        if (e == null || !Remiris.AI.LiveBrain.Enabled) return;
+        if (e == null) return;
         Remiris.AI.LiveBrain.Command(e, order);
     }
 
