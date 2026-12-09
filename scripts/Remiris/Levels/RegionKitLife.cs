@@ -13,7 +13,7 @@ using Remiris.World;
 
 namespace Remiris.Levels;
 
-/// <summary>v9.0 (OPTION): the world level's life, from the region block's "life" (world_blockout.json):
+/// <summary>v9.0: the world level's life, from the region block's "life" (world_blockout.json):
 ///   People: every district (data/world/districts/*.json) gets its regulars, each on its job's schedule (dawn, day, dusk,
 ///     night places); every Reach settlement gets half its head count on the farm schedule. Only the NpcCap nearest who are
 ///     out of doors and within NpcRange have a body (the budget's 16 animated people); the rest are simulated as

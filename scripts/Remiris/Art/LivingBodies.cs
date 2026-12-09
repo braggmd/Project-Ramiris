@@ -6,7 +6,7 @@ using Godot;
 namespace Remiris.Art;
 
 /// <summary>
-/// v9 art (DRAFT, art thread 12/04): bodies for the living world. Townsfolk by job and place (data/anim/clips_folk.json:
+/// v9 art (art thread 12/04): bodies for the living world. Townsfolk by job and place (data/anim/clips_folk.json:
 /// tf_&lt;place&gt;_&lt;job&gt;_&lt;a|b&gt;, 13 places x their jobs x 2 builds) and wildlife by ecology creature (the wildlife rows
 /// in data/anim/cast_map.json). Each body plays a clip for the AI thread's pose word (RegionKit.PoseOf /
 /// LevelChemistry.PoseOf): people walk, idle, work, run, cry, cower, shout; animals idle, walk, graze, run, fly, lie,

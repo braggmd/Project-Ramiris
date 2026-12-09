@@ -7,7 +7,7 @@ using Remiris.Levels;
 
 namespace Remiris.Art;
 
-/// <summary>v9 regional art (DRAFT, art thread 12/04): dresses the open world by climate zone with the RG_ region pieces
+/// <summary>v9 regional art (art thread 12/04): dresses the open world by climate zone with the RG_ region pieces
 /// (Claude/art/tools/models/region_models.py). The weather thread owns the zones (Climate.ZoneOnMap).
 /// What it does, all streamed around the camera in 200 m cells (map metres, x east, z south):
 ///   * a ground wash per zone (snow, sand, moss, field green, chalk) over the greybox ground and grass patches;

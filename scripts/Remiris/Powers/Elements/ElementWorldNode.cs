@@ -4,7 +4,7 @@ using Remiris.Shared;
 
 namespace Remiris.World;
 
-/// <summary>v9 world chemistry (OPTION): the autoload ("Elements" in project.godot). Steps the element world every physics
+/// <summary>v9 world chemistry: the autoload ("Elements" in project.godot). Steps the element world every physics
 /// frame, owns the view, clears the ground when the scene changes, and listens to every power caster that enters the
 /// tree, so each cast that lands also lands on the world (no edit to the casters).</summary>
 public partial class ElementWorldNode : Node

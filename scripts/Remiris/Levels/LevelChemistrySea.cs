@@ -6,7 +6,7 @@ using Remiris.World;
 
 namespace Remiris.Levels;
 
-/// <summary>Sea creatures against the elements (OPTION, 12/04, [DRAFT - Claude], PROTOTYPE numbers), for the Azure
+/// <summary>Sea creatures against the elements (12/04, [DRAFT - Claude], PROTOTYPE numbers), for the Azure
 /// Expanse's charged fauna (ecology.json; bodies by the art thread):
 /// - sea creatures swim, so deep water never drowns them, and the water-bound ones (koi, reef warden, veil phantom, abyssal
 ///   siren, trench behemoth) never leave it: the strand is a refuge from them. The barnacle hulk walks both;

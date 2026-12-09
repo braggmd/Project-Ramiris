@@ -8,7 +8,7 @@ using Remiris.World;
 
 namespace Remiris.Levels;
 
-/// <summary>v9 world chemistry in the Verge (OPTION, 12/04): the raid cycle's fires, the weather's road hazards and the
+/// <summary>v9 world chemistry in the Verge (12/04): the raid cycle's fires, the weather's road hazards and the
 /// Rabbit Folk valley's dry stores, on top of LevelChemistryWorld.
 /// - A raided settlement (the raid night) has every third house burning when the region opens: Aqua and rain put them
 ///   out, and a settlement whose fires all go out before they burn down is written down (ws.settle.&lt;id&gt;.doused = the

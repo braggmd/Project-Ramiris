@@ -12,7 +12,7 @@ using Remiris.World;
 
 namespace Remiris.Playtest;
 
-/// <summary>v9 performance pass (12/04, DRAFT): the worst-case benchmark for a real PC or Steam Deck.
+/// <summary>v9 performance pass (12/04): the worst-case benchmark for a real PC or Steam Deck.
 /// Run: `Ramiris -- --level=world --bench-worst` (or `godot --path . -- --level=world --bench-worst`). Options:
 /// `--bench=DIR` (default user://bench), `--bench-seconds=N` (measured time, default 30), `--perf-target=pc|deck`,
 /// `--bench-solo` (no second player), `--perf-skip=foes,fire,coop,weather` (leave parts out to see what costs what), `--bench-stay` (do not quit at the end).

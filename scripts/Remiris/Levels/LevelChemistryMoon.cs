@@ -5,7 +5,7 @@ using Remiris.World;
 
 namespace Remiris.Levels;
 
-/// <summary>v9 world chemistry (OPTION, 12/03): the false moon's opening halls (moon_prison_blockout, story scripts
+/// <summary>v9 world chemistry (12/03): the false moon's opening halls (moon_prison_blockout, story scripts
 /// vault Claude/scripts/moon_halls/, art kit False_moon_halls_kit_v1), read from what the level already builds:
 /// - the cold door hall: pale Inheritance stone underfoot (nothing burns, freezes or soaks there; other powers' casts
 ///   "light briefly and die");

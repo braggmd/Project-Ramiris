@@ -558,7 +558,7 @@ public partial class HumanRig : Node3D
 
     void Set(int j, float v) => _target[j] = v;
 
-    // ---- v9 co-op emotes (OPTION): an outside pose layer. Runs after the rig's own pose each frame; returns true
+    // ---- v9 co-op emotes: an outside pose layer. Runs after the rig's own pose each frame; returns true
     // while it owns the pose. It writes joint targets (HumanRig.Joint), the root offset and the pose name.
     public System.Func<HumanRig, float, bool> PoseOverlay;
     bool _overlaid;

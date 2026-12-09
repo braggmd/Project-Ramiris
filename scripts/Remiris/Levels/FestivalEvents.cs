@@ -7,7 +7,7 @@ using Remiris.Story;
 
 namespace Remiris.Levels;
 
-/// <summary>v9.0 slice (OPTION, DRAFT): the Prologue's quest wiring on the Festival course, from the story thread's
+/// <summary>v9.0 slice: the Prologue's quest wiring on the Festival course, from the story thread's
 /// vault Claude/story/Prologue_course_wiring_v1_OPTION.md (data Claude/scripts/cutscene_direction/prologue_course_v1.json).
 ///
 /// 32 events named course.fest.&lt;beat&gt;.&lt;event&gt;, in route order. Each is raised once: it sets a flag of the same name and

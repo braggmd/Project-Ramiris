@@ -7,10 +7,10 @@ using Remiris.Story;
 
 namespace Remiris.Systems;
 
-/// <summary>v9 quests (OPTION, quest structure thread 12/04): what a quest pays when it ends done, paid once.
+/// <summary>v9 quests (quest structure thread 12/04): what a quest pays when it ends done, paid once.
 /// A quest file's "reward" holds xp (S/M/L or a number), marks (S/M/L by act, or a number), items ({id: n} or [id]),
 /// trust ({"kaelin": 5} both tracks, or {"kaelin.iron": 5}) and standing ({"guard": 1}). Defaults and sizes live in
-/// data/economy/quest_rewards.json. A quest with a fight step pays a fight bonus on its marks. [DRAFT, numbers GUESS]</summary>
+/// data/economy/quest_rewards.json. A quest with a fight step pays a fight bonus on its marks. [numbers GUESS]</summary>
 public static class QuestRewards
 {
     public const string Path = "res://data/economy/quest_rewards.json";

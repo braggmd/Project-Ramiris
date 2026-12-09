@@ -4,7 +4,7 @@ using Remiris.Shared;
 namespace Remiris.Coop;
 
 /// <summary>
-/// v9 co-op prototype (OPTION): one shared overhead view while the players are close, two views when they part.
+/// v9 co-op prototype: one shared overhead view while the players are close, two views when they part.
 /// Cost control is built in from the start:
 /// - The main viewport is P1's view. Only one extra SubViewport exists (P2), and it shares the main World3D, so nothing
 ///   in the scene is duplicated. It does not render at all while the view is shared (UpdateMode Disabled).

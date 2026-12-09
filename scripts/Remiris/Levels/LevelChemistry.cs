@@ -4,7 +4,7 @@ using Remiris.World;
 
 namespace Remiris.Levels;
 
-/// <summary>v9 world chemistry (OPTION, 12/03): puts the element sandbox into the real block-outs, read from what the
+/// <summary>v9 world chemistry (12/03): puts the element sandbox into the real block-outs, read from what the
 /// level already builds (no level file changes):
 /// - the open world (world_blockout): its grass fields burn (made cell by cell only where something touches them, and a
 ///   single fire stops growing past ElementTuning.MaxBurning cells), its lakes and ponds freeze, soak and carry shock,
@@ -103,7 +103,7 @@ public partial class LevelChemistry : Node
     void World(RegionKit k)
     {
         OpenWorldGround(k);
-        // v9 weather (DRAFT, 12/04): the open world is on the map, so weather follows the climate zones; the clock and
+        // v9 weather (12/04): the open world is on the map, so weather follows the climate zones; the clock and
         // the weather run here (Weather.WorldOn; the test runners turn it off so older checks keep clear skies)
         Remiris.World.Climate.MapNode = Level;
         if (Remiris.World.Weather.WorldOn && !Remiris.World.Weather.Active && Level.Player != null)

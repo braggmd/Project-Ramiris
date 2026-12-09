@@ -5,7 +5,7 @@ using Remiris.Systems;
 
 namespace Remiris.UI;
 
-/// <summary>v9 world map page (OPTION, world map thread 12/04; HUD doc: "drawn, not scanned"). A parchment sheet of the
+/// <summary>v9 world map page (world map thread 12/04; HUD doc: "drawn, not scanned"). A parchment sheet of the
 /// marked map: regions fill in as you walk them (fog of war by cell), rumoured regions show as dashed circles, known places
 /// as marks, the tracked quest as a pin (or a rumour circle when its place is unknown), and you as an arrow. The list on the
 /// right is every travel point you can reach; picking one travels (Systems/WorldMap). Opened from the pause menu.</summary>

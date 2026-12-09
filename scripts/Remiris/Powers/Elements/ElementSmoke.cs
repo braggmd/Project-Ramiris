@@ -5,7 +5,7 @@ using Remiris.Characters;
 
 namespace Remiris.World;
 
-/// <summary>Smoke and steam that matter (OPTION, 12/04, Claude's addition to Oriid's heat list).
+/// <summary>Smoke and steam that matter (12/04, Claude's addition to Oriid's heat list).
 /// Smoke: every fire puts smoke into a cloud over it. Outdoors the cloud drifts with the wind and thins in a few seconds
 /// once the fire dies; indoors (cells and structures not Outdoors) it barely moves, grows to fill the room and lingers.
 /// Dense smoke blocks sight (<see cref="Visibility"/>: foes, the AI director and the camera read it) and, indoors, chokes
@@ -123,7 +123,7 @@ public static class ElementSmoke
         }
     }
 
-    /// <summary>What the other powers do to smoke and steam (OPTION, 12/04): Thrum blows clouds away along its push,
+    /// <summary>What the other powers do to smoke and steam (12/04): Thrum blows clouds away along its push,
     /// Draw gathers them into a tight ball at the well (pull the smoke out of a room), frost condenses steam out of the
     /// air, and Aqua's spray knocks smoke down.</summary>
     public static int Stir(Vector3 at, Stimulus s, float strength, float radius, Vector3 dir)

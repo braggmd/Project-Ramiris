@@ -7,7 +7,7 @@ using Remiris.World;
 
 namespace Remiris.Art;
 
-/// <summary>v9 art swap (DRAFT): a proxy body on an <see cref="EnemyAI"/>, as its child "Look". Placement and looks only:
+/// <summary>v9 art swap: a proxy body on an <see cref="EnemyAI"/>, as its child "Look". Placement and looks only:
 /// the combat thread owns which clip plays when (<see cref="ProxyArt.HookAnim"/>). The model is half-turned (proxies face
 /// +Z, game bodies -Z); the greybox body stops rendering, and tells, cones, chains, wards and statuses keep showing.
 /// A boss wears its Keeper / Cassius / Wade model in place of the foe model.</summary>

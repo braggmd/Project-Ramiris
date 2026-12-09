@@ -9,7 +9,7 @@ using Remiris.World;
 namespace Remiris.Coop;
 
 /// <summary>
-/// v9 co-op (OPTION, [DRAFT - Claude], PROTOTYPE numbers): tandem moves. When both players land a weave art on the same
+/// v9 co-op ([DRAFT - Claude], PROTOTYPE numbers): tandem moves. When both players land a weave art on the same
 /// foe within CoopTuning.TandemWindow seconds, the two arts meet and a tandem move goes off on that foe, once per foe per
 /// CoopTuning.TandemCooldown. Every pair of the seven powers has its own (21), and the same power from both players echoes it.
 /// Solo it never fires: it needs two different players. Names and effects are mine, for Oriid to replace.

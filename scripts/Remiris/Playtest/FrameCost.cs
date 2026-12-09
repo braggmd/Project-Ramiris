@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace Remiris.Playtest;
 
-/// <summary>v9 performance pass (12/04, DRAFT): a per-system CPU meter for the main thread. Off unless a bench turns it
+/// <summary>v9 performance pass (12/04): a per-system CPU meter for the main thread. Off unless a bench turns it
 /// on, so the game pays one bool test per call site. Systems wrap their per-frame work in
 /// <c>long t = FrameCost.Begin(); ... FrameCost.End(FrameCost.Ai, t);</c>; the bench reads the frame's totals with
 /// <see cref="Take"/>. Budgets (ms per 60 fps frame on the recommended PC's main thread) come from the performance and

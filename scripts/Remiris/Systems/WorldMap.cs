@@ -7,7 +7,7 @@ using Remiris.Story;
 
 namespace Remiris.Systems;
 
-/// <summary>v9 world map and travel (OPTION, world map thread 12/04). The data is data/world/map.json (tools/gen_map.py),
+/// <summary>v9 world map and travel (world map thread 12/04). The data is data/world/map.json (tools/gen_map.py),
 /// built from overworld.json and the world block-out, in the world level's metres (the city at 0,0).
 /// <list type="bullet">
 /// <item>Fog of war: a grid of cells over the map; walking reveals the cells near you (world state map.fog, a bitset).</item>

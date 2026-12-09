@@ -4,7 +4,7 @@ using Remiris.World;
 
 namespace Remiris.Levels;
 
-/// <summary>v9 world chemistry (OPTION, 12/03): Overtime's road (overtime_blockout, OvertimeKit). The wagon road is a
+/// <summary>v9 world chemistry (12/03): Overtime's road (overtime_blockout, OvertimeKit). The wagon road is a
 /// rutted mud track (3 m) with grass verges (3 m each side, open sky), and each Cult wagon is timber carrying lamp oil.
 /// Besides the kit's own rules (any power cast at a wagon, or ramming it, puts it in the ditch):
 /// - Hoarfrost on the track skins the mud with ice: a wagon that reaches it slews into the ditch;

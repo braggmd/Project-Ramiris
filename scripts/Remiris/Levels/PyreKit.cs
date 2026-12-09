@@ -8,7 +8,7 @@ using Remiris.World;
 
 namespace Remiris.Levels;
 
-/// <summary>v9 M5 (OPTION, [DRAFT - Claude]): the Pyre labyrinth's fire puzzles on top of the block-out, from
+/// <summary>v9 M5 ([DRAFT - Claude]): the Pyre labyrinth's fire puzzles on top of the block-out, from
 /// pyre_blockout.json (story thread). Fire acts through the game's heat statuses, so any Pyre cast that reaches a piece
 /// works and tests can apply the status directly.
 /// - Lamps: heat lights one (state "&lt;id&gt;.lit", which lamp-gated doors read). A blade swing beside a lit lamp puts it out.

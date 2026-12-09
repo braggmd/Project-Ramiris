@@ -7,7 +7,7 @@ using Godot;
 namespace Remiris.Platform;
 
 /// <summary>
-/// Steam Deck items the code can do (Deck Verified checklist, systems 12/03, DRAFT). <see cref="IsDeck"/> says whether the
+/// Steam Deck items the code can do (Deck Verified checklist, systems 12/03). <see cref="IsDeck"/> says whether the
 /// game runs on a Deck; <see cref="Profile"/> is the first-run settings there (owed: the game applies it once, before the
 /// player's own settings exist); <see cref="ApplyRenderScale"/> sets the 3D render scale on a viewport; the small-text
 /// scan reports UI font sizes that would read under Valve's 9 px at 1280 x 800.

@@ -8,7 +8,7 @@ using Remiris.Story;
 
 namespace Remiris.Levels;
 
-/// <summary>v9.0 M5 (OPTION): the Draw labyrinth's Walk (draw_blockout.json), the gravity rooms.
+/// <summary>v9.0 M5: the Draw labyrinth's Walk (draw_blockout.json), the gravity rooms.
 ///   r1 The Fall: the floor gives way DrawFloorSeconds after the player stands on it. In the shaft the fall is slowed and
 ///      bends toward the east wall. A held pull toward the glowing seam (a Draw cast near it, or Use held, since the
 ///      player does not hold Draw yet [GUESS]) lands them soft on the seam's ledge: power.draw. A miss lands them in moss

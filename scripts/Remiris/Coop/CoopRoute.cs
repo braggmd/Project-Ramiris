@@ -6,7 +6,7 @@ using Remiris.Story;
 
 namespace Remiris.Coop;
 
-/// <summary>v9 co-op QA routes (OPTION): the "coop" block of a route in data/tests/routes (files named coop_*.json). A
+/// <summary>v9 co-op QA routes: the "coop" block of a route in data/tests/routes (files named coop_*.json). A
 /// route's "quests" are the story beats it stands for (checked like every route); the "coop" block says which two-player
 /// run plays them, who does each step (seat 1 or 2), and what must hold after. The live runner is the coopqa test, which
 /// plays each step with real bodies and writes user://qa/coop_matrix.txt. [DRAFT - Claude]</summary>

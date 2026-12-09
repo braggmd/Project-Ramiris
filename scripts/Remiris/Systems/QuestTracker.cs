@@ -5,7 +5,7 @@ using Remiris.Story;
 
 namespace Remiris.Systems;
 
-/// <summary>v9 quests (OPTION, quest structure thread 12/04): the one quest the HUD line and the held-button pin follow
+/// <summary>v9 quests (quest structure thread 12/04): the one quest the HUD line and the held-button pin follow
 /// (HUD doc: one tracked quest, no floating markers). The player picks it in the journal (T cycles); with no pick, or
 /// once the pick ends, it is the main story's current quest. Saved as ws.quest.track.</summary>
 public static class QuestTracker

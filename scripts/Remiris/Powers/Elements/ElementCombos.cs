@@ -5,7 +5,7 @@ using Remiris.Shared;
 
 namespace Remiris.World;
 
-/// <summary>Co-op element combos (OPTION, 12/04, [DRAFT - Claude], PROTOTYPE numbers). Two different friendly casters
+/// <summary>Co-op element combos (12/04, [DRAFT - Claude], PROTOTYPE numbers). Two different friendly casters
 /// (the two players, or a player and a companion) layering powers on the same spot within <see cref="Window"/> seconds
 /// set off a combo: the world reaction every power already has, plus a bonus row on top. Soak then shock goes live wider;
 /// Draw gathers smoke and Pyre flashes it; frost then a Thrum push shatters the ice; and so on. One caster alone layering

@@ -9,7 +9,7 @@ using Remiris.Story;
 namespace Remiris.Systems;
 
 /// <summary>
-/// Homes and businesses at runtime (systems thread 12/02, DRAFT; Home base v1, data/home/property.json, canon's locked
+/// Homes and businesses at runtime (systems thread 12/02; Home base v1, data/home/property.json, canon's locked
 /// property rules). Pure rules over world values and flags:
 ///  * buy city homes/businesses from Act 2 (rented room by the week), world homes behind Standing, quests and, for the
 ///    Rabbit Folk burrow, the Heart (<see cref="RabbitFolk"/>); a loan from a House for what the purse cannot cover;

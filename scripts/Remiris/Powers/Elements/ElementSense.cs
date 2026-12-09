@@ -6,7 +6,7 @@ using Remiris.Shared;
 
 namespace Remiris.World;
 
-/// <summary>v9 world chemistry (OPTION, 12/04): what the AI reads from the elements. Enemy brains, companions, wildlife
+/// <summary>v9 world chemistry (12/04): what the AI reads from the elements. Enemy brains, companions, wildlife
 /// and the AI director ask here instead of walking the grid themselves:
 /// - <see cref="HazardsAt"/>, <see cref="Nearest"/>, <see cref="AwayFrom"/>: what is dangerous where, and which way is out
 ///   (thinking bodies step round and flee; Thralls are mindless and ignore all of it);

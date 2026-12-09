@@ -8,7 +8,7 @@ using Remiris.Story;
 namespace Remiris.Systems;
 
 /// <summary>
-/// Money (OPTION, systems thread 12/02; data/economy/prices.json from the Economy and crafting numbers doc).
+/// Money (systems thread 12/02; data/economy/prices.json from the Economy and crafting numbers doc).
 /// Marks live in world value ws.money. Fines owed stay where Story/Law writes them today (ws.law.fines_owed); the purse
 /// pays them. Prices are base x supply x standing; a hostile seller refuses (null price).
 /// </summary>

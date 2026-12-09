@@ -7,7 +7,7 @@ using Remiris.World;
 
 namespace Remiris.City;
 
-/// <summary>v9.0 M4 city life (OPTION): one district's people, run from its data file.
+/// <summary>v9.0 M4 city life: one district's people, run from its data file.
 /// Regulars: a share of the district's regulars, one per job in turn, each walking to the place its schedule names
 /// for the day part ("home" = through their door and out of sight). Passers-by: a light crowd drawn as two
 /// MultiMeshes (two draw calls for the lot), walking between the street's edges; how many are out follows the

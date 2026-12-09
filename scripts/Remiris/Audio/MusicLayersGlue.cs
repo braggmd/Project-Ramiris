@@ -1,4 +1,4 @@
-// v9 audio runtime glue (weather thread, 12/04, DRAFT). Drop into scripts/Remiris/Audio/ AFTER both the weather
+// v9 audio runtime glue (weather thread, 12/04). Drop into scripts/Remiris/Audio/ AFTER both the weather
 // patch 0003 (MusicLayers) and the AI thread's encounter director patch are folded. It feeds the layered score:
 //   * MusicLayers.Tension  <- PacingDirector.Fight.Tension (0..1; Build < 0.4, Fight 0.4-0.75, Peak > 0.75)
 //   * MusicLayers.Breather <- PacingDirector.Fight.Now is Breather or Relax

@@ -7,7 +7,7 @@ using Remiris.Story;
 
 namespace Remiris.City;
 
-/// <summary>v9.0 M4 city life (OPTION): how scared the street is. Four levels from crowd.json: calm, uneasy, afraid,
+/// <summary>v9.0 M4 city life: how scared the street is. Four levels from crowd.json: calm, uneasy, afraid,
 /// panic. A trigger (weapon drawn, a fight, a body, a monster...) raises the street to that trigger's level at once;
 /// with nothing new it cools one level every coolStepSeconds. A warrant keeps it from cooling all the way: wanted 1-2
 /// holds it at uneasy, 3 or more at afraid (the game thread's world value "wanted").

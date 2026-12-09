@@ -6,7 +6,7 @@ using Remiris.World;
 
 namespace Remiris.AI;
 
-/// <summary>v9 living world r7 (OPTION, 12/04): the open world's stealth layer, on top of the shared Perception (sight
+/// <summary>v9 living world r7 (12/04): the open world's stealth layer, on top of the shared Perception (sight
 /// cone, hide spots, noise, mist, the weather's sight and hearing, night).
 ///
 /// Light and dark (WorldSight, a multiplier on a foe's sight range on one target):

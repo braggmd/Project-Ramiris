@@ -11,7 +11,7 @@ using Remiris.World;
 
 namespace Remiris.Audio;
 
-/// <summary>v9 audio runtime (DRAFT, 12/04, weather thread): the layered score. It replaced the first three-mood music
+/// <summary>v9 audio runtime (12/04, weather thread): the layered score. It replaced the first three-mood music
 /// director (removed in the v10 clean-up).
 ///  * Every stem of the region's theme (music.json themes, story thread's cue sheet v2) plays in sync the whole time,
 ///    four bars looping; the layers only move volumes, and changes land on the beat.

@@ -4,7 +4,7 @@ using Remiris.Audio;
 namespace Remiris.Coop;
 
 /// <summary>
-/// v9 co-op sounds (OPTION, coordinator 12/04): the Signals wheel, calls, emotes, paired emotes and trade. Each id has a
+/// v9 co-op sounds (coordinator 12/04): the Signals wheel, calls, emotes, paired emotes and trade. Each id has a
 /// placeholder file in res://audio/sfx/ (Claude/scripts/coop_sounds.py, numpy synth, no samples) and a generated tone
 /// registered here as the fallback, so the AudioCatalog stays the one list of ids. Replace a file one for one.
 /// </summary>

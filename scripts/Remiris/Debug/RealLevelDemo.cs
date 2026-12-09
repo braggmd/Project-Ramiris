@@ -8,7 +8,7 @@ using Remiris.World;
 
 namespace Remiris.Debugging;
 
-/// <summary>`--level=act2_spaces --level-nofoes --level-elements-demo` (OPTION, 12/04): a scripted run through the Act 2
+/// <summary>`--level=act2_spaces --level-nofoes --level-elements-demo` (12/04): a scripted run through the Act 2
 /// rooms' element setups for a clip. Cuts between rooms with a fixed camera; dark stand-ins mark where foes would stand.
 /// Shots: the trophy market's awnings burning down the lane, the crane line's winch cell blowing the last crane, the
 /// Preview vent's lintel dropping on the Warden, a Pack Hunter pack locked in the frozen Reach stream, then the burning

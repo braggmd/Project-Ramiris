@@ -4,7 +4,7 @@ using Godot;
 namespace Remiris.Diagnostics;
 
 /// <summary>
-/// Did the last run end badly? (systems 12/03, DRAFT). <see cref="Begin"/> at boot writes user://running.lock (build, time,
+/// Did the last run end badly? (systems 12/03). <see cref="Begin"/> at boot writes user://running.lock (build, time,
 /// scene); <see cref="End"/> at a clean quit deletes it. If the lock is still there at the next boot the last run crashed or
 /// was killed: it is kept as user://logs/last_run.txt, and <see cref="CrashedLastTime"/> is true so the title screen can
 /// offer "The game closed unexpectedly last time. Make a bug report?" (owed: the game thread's title screen). Unhandled C#

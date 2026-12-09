@@ -5,7 +5,7 @@ using Godot;
 
 namespace Remiris.City;
 
-/// <summary>v9.0 M4 city life (OPTION): the systems thread's world data (data/world/*.json, DRAFT schema 1) read into
+/// <summary>v9.0 M4 city life: the systems thread's world data (data/world/*.json, DRAFT schema 1) read into
 /// plain objects. Districts (people, jobs, schedules, night foes), the crowd rules (alarm levels, reactions, weather),
 /// the calendar (weekdays, festivals) and the 45 street events with their deal rules. Loaded once and cached; Reload()
 /// reads again (tests, data edits). Every problem goes into Errors in plain words; a bad file never stops the game.</summary>

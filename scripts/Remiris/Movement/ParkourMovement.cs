@@ -433,7 +433,7 @@ public partial class ParkourMovement : Node
         vel.X = horiz.X; vel.Z = horiz.Z;
         if (!onFloor) vel.Y -= FallGravity(vel.Y, jumpGravity) * d;
         if (!onFloor && vel.Y < -LiveTuning.JumpFallSpeedCap) vel.Y = -LiveTuning.JumpFallSpeedCap;
-        // v9 world chemistry (OPTION): hold Jump in the air over a fire and its hot air carries you up (capped)
+        // v9 world chemistry: hold Jump in the air over a fire and its hot air carries you up (capped)
         if (!onFloor && input.JumpHeld && Remiris.World.ElementWorld.UpdraftAt(_body.GlobalPosition) is > 0f and var lift && vel.Y < 7f)
             vel.Y = Mathf.Min(7f, vel.Y + (lift + Constants.Gravity * GravityMultiplier) * d);
 

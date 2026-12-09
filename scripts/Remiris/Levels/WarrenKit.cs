@@ -9,7 +9,7 @@ using Remiris.Systems;
 
 namespace Remiris.Levels;
 
-/// <summary>v9.0 (OPTION): the Rabbit Folk valley and the Deep Warren (data/levels/rabbit_valley_blockout.json), off the
+/// <summary>v9.0: the Rabbit Folk valley and the Deep Warren (data/levels/rabbit_valley_blockout.json), off the
 /// marked map past the warren gap, in front of the Draw labyrinth. Built on the region kit (open ground, peaks, signs,
 /// talks); this kit adds the Warren (systems RabbitFolk.cs; vault Claude/story/Rabbit_Folk_access_v1_OPTION.md).
 /// Three ways to the burrow mouth:

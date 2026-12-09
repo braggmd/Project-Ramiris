@@ -4,7 +4,7 @@ using Remiris.World;
 
 namespace Remiris.City;
 
-/// <summary>v9.0 M4 city life (OPTION): the week and the festivals, read off the game thread's CityClock.
+/// <summary>v9.0 M4 city life: the week and the festivals, read off the game thread's CityClock.
 /// Day 1 is the first weekday in calendar.json (pyreday). Story festivals (the Lamp Festival, the Ledger Fair,
 /// Founding Night...) start when the story calls Start(id) in an act the festival allows; they run for their "days"
 /// and then end on their own. Calendar festivals with "every" (the outskirts market on every 7th tideday) and the

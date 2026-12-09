@@ -10,7 +10,7 @@ using Remiris.Story;
 
 namespace Remiris.Levels;
 
-/// <summary>v9.0 M5 (OPTION): shared base for the open-scale labyrinths' puzzle pieces (Volt, Aqua, Thrum), from each
+/// <summary>v9.0 M5: shared base for the open-scale labyrinths' puzzle pieces (Volt, Aqua, Thrum), from each
 /// block-out's objects and notes. A power reaches a piece through the player's caster (PolarityCaster.OnCast: the
 /// element and where the cast ended), so any real cast works; tests call Hit(polarity, point) directly. "Held" casts
 /// (hum back, hold a break, hold the tide) count while casts of that power keep landing within HoldWindow seconds.

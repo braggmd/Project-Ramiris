@@ -6,7 +6,7 @@ using Remiris.Shared;
 namespace Remiris.Coop;
 
 /// <summary>
-/// C2 (v9 co-op, OPTION): player 2 joins and leaves at safe points. Start on any pad player 1 is not using (or F11)
+/// C2 (v9 co-op): player 2 joins and leaves at safe points. Start on any pad player 1 is not using (or F11)
 /// asks to join with that pad; holding player 2's Start for a second (or F11 again) asks to leave. A pad that disconnects
 /// leaves the same way. Co-op input (CoopInput) is on only while player 2 is in. A request waits until the moment is safe: seat 1 is alive, not in
 /// combat, not in a cutscene, and not in a child segment (Moddz's child-in-co-op rules are not built yet). Joining puts
@@ -36,7 +36,7 @@ public partial class CoopSession : Node
     float _p2Down = -1f;
     public int Follows { get; private set; }
     public int P2Downs { get; private set; }
-    // ---- revive and tether (v9 co-op, OPTION)
+    // ---- revive and tether (v9 co-op)
     readonly float[] _down = { -1f, -1f }, _hold = new float[2];
     public bool Downed(int seat) => _down[seat] >= 0f;
     public float ReviveProgress(int seat) => _hold[seat] / Constants.CoopReviveHold;

@@ -5,7 +5,7 @@ using Remiris.UI;
 namespace Remiris.Coop;
 
 /// <summary>
-/// C1 (v9 co-op, OPTION): seat 2's HUD. Seat 1 keeps the full solo HUD. Seat 2 gets a compact vitals card (health,
+/// C1 (v9 co-op): seat 2's HUD. Seat 1 keeps the full solo HUD. Seat 2 gets a compact vitals card (health,
 /// stamina, Ramiris, what each hand holds) in a screen corner on its own half, and its power wheel, hotkey wheel and
 /// inventory move out of its hidden full HUD into this layer. While split, both players' wheels open in the middle of
 /// their own half instead of the middle of the screen, so a wheel never sits on the divider.

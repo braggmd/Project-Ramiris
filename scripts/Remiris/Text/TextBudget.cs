@@ -5,7 +5,7 @@ using Godot;
 namespace Remiris.Text;
 
 /// <summary>
-/// UI overflow check (systems 12/03, DRAFT). data/text/budgets.json gives a width in pixels (at the 1600 x 900 layout) and a
+/// UI overflow check (systems 12/03). data/text/budgets.json gives a width in pixels (at the 1600 x 900 layout) and a
 /// font size for each key pattern ("ui.pause.tabs.*" = a tab label). Every matching line is measured with the default font,
 /// in English and in the pseudo-locale (the long-language stand-in: German and French run 30-40% longer). Lines that do not
 /// fit are listed; wrapped boxes give a line count instead of a single line.

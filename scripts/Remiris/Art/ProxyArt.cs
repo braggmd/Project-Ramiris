@@ -4,7 +4,7 @@ using Godot;
 
 namespace Remiris.Art;
 
-/// <summary>v9 art swap (DRAFT, art thread 12/03): the proxy models (low-poly glTF, toon-band materials) replace the
+/// <summary>v9 art swap (art thread 12/03): the proxy models (low-poly glTF, toon-band materials) replace the
 /// greybox capsules, weapons and level boxes. Visuals only: colliders, hitboxes, timings and numbers are untouched.
 /// The .glb files are not in git. <c>tools/fetch_proxy_art.sh</c> unpacks them into <c>res://art/proxy/</c>
 /// (gitignored); without them, or with <c>-- --greybox</c> or REMIRIS_GREYBOX=1, everything stays greybox.

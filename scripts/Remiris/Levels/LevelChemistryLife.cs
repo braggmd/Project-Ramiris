@@ -7,7 +7,7 @@ using Remiris.World;
 
 namespace Remiris.Levels;
 
-/// <summary>v9 living world (12/04, DRAFT), on top of the world chemistry wildlife:
+/// <summary>v9 living world (12/04), on top of the world chemistry wildlife:
 /// - wildlife hears the AI's news (WorldStimuli): a fight within its reach, a scream, lightning close by, and (for all but
 ///   the hunters) a fresh body make it bolt the way a blast does;
 /// - every animal fears the Corrupted: one within <see cref="CorruptReach"/> of an awake thrall or hybrid bolts away

@@ -8,7 +8,7 @@ using Remiris.World;
 
 namespace Remiris.Levels;
 
-/// <summary>v9 living world (12/04, DRAFT): townsfolk notice trouble. A person out on the street who is reached by fire,
+/// <summary>v9 living world (12/04): townsfolk notice trouble. A person out on the street who is reached by fire,
 /// a blast, a fight, a fallen body, lightning close by, a power cast at them, a scream, or an armed Cult or Corrupted foe
 /// within <see cref="FoeReach"/> panics: they run away from it at <see cref="Constants.LifePanicSpeed"/> for
 /// <see cref="Constants.LifePanicSeconds"/>, and the first to run cries out (a Scream the others hear, so fear spreads

@@ -8,7 +8,7 @@ using Godot;
 namespace Remiris.Text;
 
 /// <summary>
-/// The one text loader (systems 12/03, DRAFT, localization-ready pass). Every data/text/*.json file is flattened to dotted
+/// The one text loader (systems 12/03, localization-ready pass). Every data/text/*.json file is flattened to dotted
 /// keys: <c>&lt;file&gt;.&lt;path&gt;</c>, e.g. <c>ui.pause.tabs.journal</c>, <c>items.field_bandage.name</c>, array items
 /// by index (<c>barks.guard.0</c>). The meta keys (schemaVersion, status, draft, about, source, rule) are skipped and ui.json's
 /// "strings" wrapper is dropped. Lines are registered as a Godot Translation for "en", so <c>Tr(key)</c> works in scenes too.

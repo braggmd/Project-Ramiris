@@ -8,7 +8,7 @@ using Remiris.Core;
 namespace Remiris.Platform;
 
 /// <summary>
-/// One door to the store (systems 12/03, DRAFT). <see cref="Start"/> once at boot (owed: one line in SystemsBoot or the
+/// One door to the store (systems 12/03). <see cref="Start"/> once at boot (owed: one line in SystemsBoot or the
 /// boot scene), <see cref="Tick"/> each frame. It watches flags and talks and unlocks the store achievements
 /// (data/platform/achievements.json), keeps rich presence current, and answers invites, store pages and glyphs.
 /// With app id 0 (the placeholder in data/platform/steam.json) it runs on <see cref="LocalBackend"/>.

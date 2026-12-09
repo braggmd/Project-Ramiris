@@ -6,7 +6,7 @@ using Remiris.Shared;
 
 namespace Remiris.World;
 
-/// <summary>v9 world chemistry (OPTION, 12/03): the CPU worst case for the element world, as a repeatable bench. Two
+/// <summary>v9 world chemistry (12/03): the CPU worst case for the element world, as a repeatable bench. Two
 /// players in an open grass field 300 m across with a lake, 40 bodies standing in it, a dry wind-driven grass fire
 /// that grows to the burning cap, then a storm: rain and a lightning strike every half second (some on the lake, which
 /// carries the whole body of water), while both players keep casting (Pyre, Volt, Hoarfrost, Aqua, Thrum) twice a second.

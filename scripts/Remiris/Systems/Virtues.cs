@@ -10,7 +10,7 @@ using Remiris.World;
 namespace Remiris.Systems;
 
 /// <summary>
-/// The seven hidden virtue meters and the ending gate (OPTION, systems thread 12/02; spec:
+/// The seven hidden virtue meters and the ending gate (systems thread 12/02; spec:
 /// Claude/systems/Virtue_meters_and_element_reactions_v1_OPTION.md, built on [Oriid Direct - 16:32 - 12/02/2026] and
 /// [Oriid Direct - 16:35 - 12/02/2026]; ending rules from the story thread's Claude/scripts/endings/ending_cycle.json).
 ///
@@ -30,7 +30,7 @@ public static class Virtues
     public static readonly string[] Virtue = { "Temperance", "Chastity", "Diligence", "Kindness", "Charity", "Humility", "Patience" };
     public static readonly string[] Sin = { "Gluttony", "Lust", "Sloth", "Envy", "Greed", "Pride", "Wrath" };
 
-    /// <summary>What happened to the person a deed touched. The value is its weight (doc table, DRAFT).</summary>
+    /// <summary>What happened to the person a deed touched. The value is its weight (doc table).</summary>
     public enum DeedKind
     {
         Helped = 2,              // healed, shielded, pulled out of danger, a fire put out near them
@@ -42,7 +42,7 @@ public static class Virtues
         HarmedBystander = -5,    // marker; weighs -4 (see Weight)
     }
 
-    // ---- tuning (doc, DRAFT) ----
+    // ---- tuning (doc) ----
     public const float StandVirtue = 10f, StandSin = -20f, MeterCap = 100f;
     public const float SelfDefence = 0.25f, RecentFadePerDay = 1f / 3f, SettleShare = 0.2f, SettleCapPerDay = 4f;
     public const float CounterShare1 = 0.35f, CounterShare2 = 0.50f, CounterShare3 = 0.70f;

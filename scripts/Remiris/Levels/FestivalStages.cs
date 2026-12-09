@@ -7,7 +7,7 @@ using Remiris.Story;
 
 namespace Remiris.Levels;
 
-/// <summary>v9.0 slice (OPTION, DRAFT): the Prologue's three cutscene stages as playable stage spaces on the Festival course,
+/// <summary>v9.0 slice: the Prologue's three cutscene stages as playable stage spaces on the Festival course,
 /// with camera and actor marks from the cutscene direction finals (vault Claude/story/Cutscene_direction_finals_v1_OPTION.md).
 ///
 /// - dais: the Dais speech (pro_speech, sc_p_03). The finals' camera rule: the camera never leaves the crawl gap at the Dais

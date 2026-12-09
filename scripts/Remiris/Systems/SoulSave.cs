@@ -8,7 +8,7 @@ using Remiris.Story;
 namespace Remiris.Systems;
 
 /// <summary>
-/// The soul save: what survives New Game+ (OPTION, systems thread 12/02; [Oriid Direct - 16:38 - 12/02/2026]: at each
+/// The soul save: what survives New Game+ (systems thread 12/02; [Oriid Direct - 16:38 - 12/02/2026]: at each
 /// rebirth the soul keeps everything, only the body changes; data/progression/ngplus.json "soul" and the story thread's
 /// endings/new_game_plus.json "carries").
 ///

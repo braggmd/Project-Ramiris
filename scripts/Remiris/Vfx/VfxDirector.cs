@@ -6,7 +6,7 @@ using Godot;
 
 namespace Remiris.Vfx;
 
-/// <summary>v9 VFX (OPTION, 12/03): builds the art thread's effects from the spec (VfxSpec, the three toon-band shaders in
+/// <summary>v9 VFX (12/03): builds the art thread's effects from the spec (VfxSpec, the three toon-band shaders in
 /// res://vfx/) and keeps them inside the spec's caps:
 /// - Pools: each effect has at most "Max live" emitters (Inst, doubled in a boss arena). A one-shot past the cap reuses the
 ///   oldest; a running effect (fire, steam, live water) is given to the sources nearest the camera, the rest get none.
@@ -225,7 +225,7 @@ public partial class VfxDirector : Node3D
         return used.Count;
     }
 
-    /// <summary>Heat and voltage (OPTION, 12/04): tint an emitter (fire by temperature, arcs by level); null = as authored.</summary>
+    /// <summary>Heat and voltage (12/04): tint an emitter (fire by temperature, arcs by level); null = as authored.</summary>
     static void Tint(GpuParticles3D p, Color? tint)
     {
         if (p.ProcessMaterial is ParticleProcessMaterial pm) pm.Color = tint ?? Colors.White;

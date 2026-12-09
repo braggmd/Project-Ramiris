@@ -9,7 +9,7 @@ namespace Remiris.AI;
 /// <summary>Fight mode of the one pacing director (was EncounterDirector).</summary>
 public static partial class PacingDirector
 {
-    /// <summary>v9 AI director (12/04, DRAFT): paces fights the way a drummer paces a song. It never touches health, damage
+    /// <summary>v9 AI director (12/04): paces fights the way a drummer paces a song. It never touches health, damage
     /// or how many foes exist; it only moves how many may come at a target at once (the ticket budget) and when the world may
     /// send new trouble. The Ring's street moments are the Streets mode (StreetDirector acts them out).
     ///   Calm     nobody is fighting. After a fight it stays Relax for <see cref="Constants.AiDirectorRelaxSeconds"/>: the

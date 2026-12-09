@@ -7,7 +7,7 @@ using Remiris.World;
 
 namespace Remiris.Levels;
 
-/// <summary>v9 world chemistry (OPTION, 12/03): the ground and props of the big boss arenas, so every fight has
+/// <summary>v9 world chemistry (12/03): the ground and props of the big boss arenas, so every fight has
 /// environmental play on top of the combat thread's moves (vault Claude/story/Big_fight_scripts_v1_OPTION.md, boss data
 /// in data/bosses/). One node per fight: <see cref="Build"/> paints the arena round a centre and makes its breakables;
 /// <see cref="Bind"/> listens to the fight's <see cref="Remiris.Systems.FightDriver"/> (phase changes and moves); the

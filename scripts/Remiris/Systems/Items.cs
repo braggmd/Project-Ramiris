@@ -9,7 +9,7 @@ using Remiris.Story;
 namespace Remiris.Systems;
 
 /// <summary>
-/// Inventory (OPTION, systems thread 12/02; data/items/items.json from the Items, companions, travel and saves doc).
+/// Inventory (systems thread 12/02; data/items/items.json from the Items, companions, travel and saves doc).
 /// Counts live in world values ws.inv.&lt;id&gt;=n, so they save and load with the run and need no new save field. While
 /// the count is above zero the plain flag item.&lt;id&gt; is also set, so QuestCheck's existing item.&lt;id&gt; read keeps
 /// working; <see cref="Check"/> answers "has:&lt;id&gt;" and "has:&lt;id&gt;:&lt;n&gt;" for quest and dialogue conditions.

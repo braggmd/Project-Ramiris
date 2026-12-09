@@ -8,7 +8,7 @@ using Remiris.Story;
 
 namespace Remiris.Levels;
 
-/// <summary>v9.0 M5 (OPTION): a labyrinth's two sides from its file's "sides" block: the King's Trial (a virtue) and the
+/// <summary>v9.0 M5: a labyrinth's two sides from its file's "sides" block: the King's Trial (a virtue) and the
 /// Awakening step (the anti-virtue). Each opens from a stone: the Trial's at the labyrinth's gate, the Awakening's in the
 /// Keeper arena. Opens on the Keeper flag, or from the first visit on a run that carried the power (carried.&lt;power&gt;,
 /// set by the NG+ rebirth). The Trial beasts are the game thread's to spawn at BeastSpot; it calls BeastDown when one

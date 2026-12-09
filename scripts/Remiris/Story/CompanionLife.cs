@@ -11,7 +11,7 @@ using Remiris.World;
 
 namespace Remiris.Story;
 
-/// <summary>v9 living world r7 (OPTION, 12/04): the companion out of combat. Each frame with no fight, the head picks one
+/// <summary>v9 living world r7 (12/04): the companion out of combat. Each frame with no fight, the head picks one
 /// of these, first match wins, and walks to it (Companion._Process):
 /// - <b>sneak</b>: the player crouches, hides or stands in a Shroud: she crouches too, drops SneakBack behind, matches the
 ///   crouch pace, and picks the spot behind that no unaware foe's sight cone covers (or the hide spot next to the

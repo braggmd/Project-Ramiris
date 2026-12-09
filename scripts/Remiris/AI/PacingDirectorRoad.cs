@@ -10,7 +10,7 @@ namespace Remiris.AI;
 /// <summary>Road mode of the one pacing director (was DirectorRoad).</summary>
 public static partial class PacingDirector
 {
-    /// <summary>v9 AI director (OPTION, 12/04): the road and the work board follow what the player lives through.
+    /// <summary>v9 AI director (12/04): the road and the work board follow what the player lives through.
     ///
     /// The road's pace (the quests thread's RoadEvents.Hold):
     /// - no roadside event while a fight is on (director Build, Peak or Lull) or while the director holds hostiles (Relax,

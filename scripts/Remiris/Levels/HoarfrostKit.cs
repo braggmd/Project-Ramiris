@@ -10,7 +10,7 @@ using Hand = Remiris.Field.Hand;
 
 namespace Remiris.Levels;
 
-/// <summary>v9.0 M5 (OPTION): the Hoarfrost labyrinth's puzzle pieces on top of the block-out, from
+/// <summary>v9.0 M5: the Hoarfrost labyrinth's puzzle pieces on top of the block-out, from
 /// hoarfrost_blockout.json. Powers act through the game's own statuses (StatusHost), so any Hoarfrost or Pyre cast
 /// that reaches a piece works, and tests can apply the status directly.
 /// - Frost lips at every gap: chilling one grows an ice bridge 4 m across that lasts 5 s (half over a warm draft);

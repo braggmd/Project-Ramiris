@@ -954,7 +954,7 @@ public static class Constants
     public const float BossMoveLift = 2f;                // PROTOTYPE [GUESS] upward part of that push
     public const float BossUnblockableStagger = 0.3f;    // PROTOTYPE [GUESS] seconds staggered by an unblockable hit
     public const float MusicHearRange = 30f;             // PROTOTYPE [GUESS] foes farther than this do not move the music
-    // v9 audio runtime (weather thread 12/04, DRAFT): sound regions and combat music layers
+    // v9 audio runtime (weather thread 12/04): sound regions and combat music layers
     public const float SoundCityRadius = 600f;           // PROTOTYPE [GUESS] the city bed inside this (Lucendra r 550 plus the walls)
     public const float SoundOldCastleRadius = 300f;      // PROTOTYPE [GUESS] around the old castle town (-640, -190)
     public const float SoundEdgeX = 4300f, SoundEdgeZ = 3700f;   // PROTOTYPE [GUESS] past these the Rotting Edge
@@ -1030,7 +1030,7 @@ public static class Constants
     public const float WeatherSoakEvery = 4f;          // PROTOTYPE [GUESS]. In rain, everyone out in it is soaked again this often (seconds).
     public const float WeatherFogSight = 0.6f;         // PROTOTYPE [GUESS]. Foes see this share of their normal range in fog.
     public const float WeatherFogDensity = 3f;         // PROTOTYPE [GUESS]. Fog thickens the scene's own fog by this factor.
-    // v9 weather and day-night (DRAFT, 12/04): regional climates, intensity, sight, sound, bodies and foes.
+    // v9 weather and day-night (12/04): regional climates, intensity, sight, sound, bodies and foes.
     public const float WeatherEaseHours = 0.5f;        // PROTOTYPE [GUESS]. Weather eases in and out over this many city hours.
     public const float WeatherRainSight = 0.85f;       // PROTOTYPE [GUESS]. Foes' sight share in rain (full intensity).
     public const float WeatherStormSight = 0.7f;       // PROTOTYPE [GUESS]. In a storm.
@@ -1309,7 +1309,7 @@ public static class Constants
     public const float SealPullSpeed = 3.5f;         // PROTOTYPE [GUESS] m/s
     public const float AnchorCastWindow = 2f;        // PROTOTYPE [GUESS]: a Hoarfrost or Draw cast this recent anchors
     public const float CassiusCraftDamage = 12f;     // PROTOTYPE [GUESS]
-    // ---- v9 co-op prototype (OPTION): shared overhead view that splits when the players part ----
+    // ---- v9 co-op prototype: shared overhead view that splits when the players part ----
     public const float CoopSplitDistance = 18f;        // PROTOTYPE [GUESS]. Flat metres apart before the view splits. Godot's demo uses 20.
     public const float CoopMergeDistance = 13f;        // PROTOTYPE [GUESS]. Must close to this before the views join again (the hysteresis gap).
     public const float CoopSplitHeight = 4.5f;         // PROTOTYPE [GUESS]. A floor and a half: rooftop vs street splits even when close (BG3 patch 8 rule).

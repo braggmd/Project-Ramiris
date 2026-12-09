@@ -7,7 +7,7 @@ using Remiris.Story;
 namespace Remiris.Systems;
 
 /// <summary>
-/// QA plan v1 helpers (systems thread 12/02, DRAFT). Two checks the local CI script (tools/ci.sh) drives through
+/// QA plan v1 helpers (systems thread 12/02). Two checks the local CI script (tools/ci.sh) drives through
 /// --validate-data, so no game file needs a new flag:
 ///  * <see cref="SaveFuzz"/> (always on): seeded random flag lists, old and new, through <see cref="SaveV2.Migrate"/>.
 ///    A migrated save must keep every flag (or its rename), be idempotent, end on the current version, never take a

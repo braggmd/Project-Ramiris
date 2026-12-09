@@ -10,7 +10,7 @@ using Remiris.Story;
 
 namespace Remiris.Systems;
 
-/// <summary>v9 progression and loot (OPTION, progression thread 12/04). One place that ties the rewards to power:
+/// <summary>v9 progression and loot (progression thread 12/04). One place that ties the rewards to power:
 /// <list type="bullet">
 /// <item>Soul Level from a table (data/progression/growth.json, made by tools/gen_progression.py) fitted to L10/20/32/40/45
 /// at the ends of Acts 1-5. A share of skill-use XP feeds the soul so quests stay about 40% of it.</item>

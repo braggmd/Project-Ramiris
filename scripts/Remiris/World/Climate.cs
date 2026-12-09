@@ -4,12 +4,12 @@ using Remiris.Shared;
 
 namespace Remiris.World;
 
-/// <summary>v9 weather (DRAFT, 12/04): the climate zones of the world map. North is -z, east is +x, metres in the open
+/// <summary>v9 weather (12/04): the climate zones of the world map. North is -z, east is +x, metres in the open
 /// world's own frame (world_blockout.json), Lucendra at the middle. Indoors = labyrinths, interiors and any scene that
 /// has not said where it is on the map.</summary>
 public enum ClimateZone { Heartland, IceRange, Crowns, NorthLakes, Reach, Canopy, AzureCoast, Frostshatter, Indoors }
 
-/// <summary>v9 weather (DRAFT, 12/04): the slow climate cycle. Runs of a few days lean wet or dry (no seasons, no snow in
+/// <summary>v9 weather (12/04): the slow climate cycle. Runs of a few days lean wet or dry (no seasons, no snow in
 /// the city): a wet spell brings more rain and fog everywhere, a dry spell clears skies and dries fuel.</summary>
 public enum Spell { Normal, Wet, Dry }
 

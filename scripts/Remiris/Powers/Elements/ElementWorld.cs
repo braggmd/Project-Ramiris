@@ -7,7 +7,7 @@ using Remiris.Shared;
 
 namespace Remiris.World;
 
-/// <summary>v9 world chemistry (OPTION, 12/03): the one door into the element sandbox. Powers, weapons, weather, enemies
+/// <summary>v9 world chemistry (12/03): the one door into the element sandbox. Powers, weapons, weather, enemies
 /// and level scripts all call in here; nothing outside switches on a power's name.
 ///
 /// For the combat thread: <see cref="ApplyElementAt(Vector3, Polarity, float, float, Node, Vector3)"/> puts a power's
@@ -66,7 +66,7 @@ public static class ElementWorld
                 ShockBody(h, 1.5f, null);   // a wet one passes it on through the wet crowd (ShockChain)
     }
 
-    // ------------------------------------------------------------------ storm warning (OPTION, 12/04)
+    // ------------------------------------------------------------------ storm warning (12/04)
     /// <summary>Where a bolt aimed near <paramref name="near"/> really lands: the top of the tallest standing iron within
     /// <paramref name="radius"/> (a lightning rod: lure a pack round the forge's chimney), else the point itself.
     /// The weather thread calls it before a strike.</summary>
@@ -119,7 +119,7 @@ public static class ElementWorld
     /// pulses and sounds to the spot.</summary>
     public static event Action<Vector3, float> StrikeWarned;
 
-    /// <summary>The one call for a weather strike (OPTION, 12/04): retargets to the tallest iron near
+    /// <summary>The one call for a weather strike (12/04): retargets to the tallest iron near
     /// <paramref name="aimed"/>, hums the iron and water round it for <paramref name="lead"/> seconds, then lands the bolt
     /// there through WeatherHooks.RequestSkyStrike. Returns the spot it will land on.</summary>
     public static Vector3 WarnedStrike(Vector3 aimed, float charge = 1f, float lead = 1.5f, float radius = 12f)
@@ -312,7 +312,7 @@ public static class ElementWorld
         ChainFrom(h, strength, source);
     }
 
-    // ------------------------------------------------------------------ lightning refinement (OPTION, 12/04)
+    // ------------------------------------------------------------------ lightning refinement (12/04)
     /// <summary>Arcs made by <see cref="ShockChain"/> (all time).</summary>
     public static int Arcs { get; private set; }
     static bool _chaining;
@@ -366,7 +366,7 @@ public static class ElementWorld
         return hit;
     }
 
-    // ------------------------------------------------------------------ structure refinement (OPTION, 12/04)
+    // ------------------------------------------------------------------ structure refinement (12/04)
     /// <summary>A heavy body charging into structures (the Hulk's rampage, a stampede, a boulder): every piece within
     /// <paramref name="reach"/> of the point a metre ahead takes a heavy hit of <paramref name="force"/> (by material:
     /// timber splinters, stone cracks first and then gives, metal shrugs it off unless brittle). Returns the pieces hit.</summary>
@@ -390,7 +390,7 @@ public static class ElementWorld
     /// <summary>The level (strength) of the shock behind the last body-to-body arc event (the arc effect's colour).</summary>
     public static float ArcLevel { get; private set; } = 1f;
 
-    /// <summary>Real-level refinement (OPTION, 12/04): a burning piece up off the ground (an awning, a loft, a nest) that
+    /// <summary>Real-level refinement (12/04): a burning piece up off the ground (an awning, a loft, a nest) that
     /// burns through or falls drops its fire: dry ground under its footprint catches. Returns the cells lit.</summary>
     public static int DropFire(Aabb box, Node source = null)
     {
@@ -556,7 +556,7 @@ public static class ElementWorld
                 if (h.Has(StatusIds.Burn)) FieldChemistry.Douse(h);
                 else if (!h.Has(StatusIds.Wet)) h.SetTimed(StatusIds.Wet, 1, ElementTuning.WetSeconds);
             }
-            // ice refinement (OPTION, 12/04): pond ice that shatters or thaws under someone drops them into the water
+            // ice refinement (12/04): pond ice that shatters or thaws under someone drops them into the water
             if (c.Now == Surface.Ice && c.Base == Surface.Water) _onIce.Add(h);
             else if (_onIce.Remove(h) && c.Now == Surface.Water)
             {
@@ -565,7 +565,7 @@ public static class ElementWorld
                 if (h.Living) h.EnsureStun(0.8f);
                 Emit(new ElementEvent(ElementEventKind.Douse, h.Body.GlobalPosition, 1, null, h));
             }
-            // fire refinement (OPTION, 12/04): standing beside a fire dries a wet body, warms off a chill and thaws a frozen one
+            // fire refinement (12/04): standing beside a fire dries a wet body, warms off a chill and thaws a frozen one
             if (Grid.BurningCount > 0 && !c.Burning && (h.Has(StatusIds.Wet) || h.Has(StatusIds.Chilled) || h.Has(StatusIds.Frozen)) && NearFire(h.Body.GlobalPosition))
             {
                 if (h.Has(StatusIds.Frozen)) { h.Remove(StatusIds.Frozen); Emit(new ElementEvent(ElementEventKind.Thaw, h.Body.GlobalPosition, 1, null, h)); }

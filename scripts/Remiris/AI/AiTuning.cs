@@ -6,7 +6,7 @@ using Godot;
 
 namespace Remiris.AI;
 
-/// <summary>v9 AI r10 (OPTION, 12/04): one file for the AI's prototype numbers (data/ai/ai_tuning.json), so tuning after
+/// <summary>v9 AI r10 (12/04): one file for the AI's prototype numbers (data/ai/ai_tuning.json), so tuning after
 /// a playtest is data only. Each group names a class and the public static fields it sets; the file is read at boot
 /// (SystemsBoot). A missing file leaves the code's own values; an unknown group or field is reported, never guessed.
 /// The file is written from the code's values (<see cref="Dump"/>) and a test keeps the two in step.</summary>

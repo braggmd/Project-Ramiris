@@ -9,7 +9,7 @@ using Remiris.World;
 
 namespace Remiris.AI;
 
-/// <summary>v9 living world (OPTION, 12/04): the Cult's own life in the wild regions, answering what the player does.
+/// <summary>v9 living world (12/04): the Cult's own life in the wild regions, answering what the player does.
 ///
 /// Two numbers per region, in the save: the Cult's <b>strength</b> there (0-10: how many it can field; it recruits) and its
 /// <b>heat</b> (0-10: how hard it is looking for the player; it cools by HeatCool a day).

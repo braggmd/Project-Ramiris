@@ -5,7 +5,7 @@ using Godot;
 
 namespace Remiris.World;
 
-/// <summary>v9 draw-call pass (12/04, DRAFT): merges a level's static scenery after it is built, so the open world draws in
+/// <summary>v9 draw-call pass (12/04): merges a level's static scenery after it is built, so the open world draws in
 /// a few hundred calls instead of one or two per block. Nothing is deleted or moved: each source keeps its node,
 /// collision, name and visibility for gameplay, and only stops drawing itself (render layers 0, no shadow). The merged copy:
 /// <list type="bullet">

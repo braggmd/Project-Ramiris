@@ -8,7 +8,7 @@ using Remiris.Core;
 
 namespace Remiris.Levels;
 
-/// <summary>v9.0 (OPTION): the edge storm, the map's real barrier (data/world/overworld.json "edge" and "gaps", the systems
+/// <summary>v9.0: the edge storm, the map's real barrier (data/world/overworld.json "edge" and "gaps", the systems
 /// thread's; [Oriid Direct - 17:36 - 12/02/2026]: never an invisible wall). World frame: the city at 0,0, north -z, east +x,
 /// the marked map a square of half-size 4000 m. Depth is metres past the storm's inner edge on the nearest side:
 ///   rotting edge (-600..0): the warning, no damage. Hem (0..120): glass dust 3 health/s, sprint off, lightning on the

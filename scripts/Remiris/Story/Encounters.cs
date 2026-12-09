@@ -7,7 +7,7 @@ using Remiris.Core;
 
 namespace Remiris.Story;
 
-/// <summary>v9 quests (OPTION, quest structure thread 12/04): the fights quests lead into. One file per encounter in
+/// <summary>v9 quests (quest structure thread 12/04): the fights quests lead into. One file per encounter in
 /// data/encounters/enc_*.json, built from the story thread's fight passes (vault Claude/story/*fight_pass*; generator
 /// gen_encounters.py in vault Claude/code/quests). A quest step waits on <c>fight:enc_2_10</c>, which holds once the
 /// encounter has ended in a win, or once a Warden captain spared the player (a spare ends the fight, it is not a loss).

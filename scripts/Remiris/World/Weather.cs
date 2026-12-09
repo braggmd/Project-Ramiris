@@ -6,7 +6,7 @@ using Remiris.Shared;
 namespace Remiris.World;
 
 /// <summary>Weather comes in blocks of a few hours and is the same for a given zone, day and block every time, so a save
-/// reloads into the weather it left and a forecast is honest. v9 weather (DRAFT, 12/04): each climate zone of the map has
+/// reloads into the weather it left and a forecast is honest. v9 weather (12/04): each climate zone of the map has
 /// its own table (<see cref="Climate"/>), fronts cross the map from the west, and weather eases in and out
 /// (<see cref="Intensity"/>).
 ///

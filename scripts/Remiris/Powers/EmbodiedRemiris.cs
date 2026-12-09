@@ -267,7 +267,7 @@ public partial class EmbodiedRemiris : Node
         if (Is(Polarity.Aqua) && _owner != null && _owner.IsInsideTree()) TideTick(d);
     }
 
-    /// <summary>v9 depth pass, Aqua's embodiment "Tide" (was a placeholder; OPTION, numbers are guesses): a water body.
+    /// <summary>v9 depth pass, Aqua's embodiment "Tide" (was a placeholder; numbers are guesses): a water body.
     /// It moves fast, cannot burn, soaks every foe it brushes past and puts out fire on anything it touches.</summary>
     public bool Fireproof => Is(Polarity.Aqua);
     public int TideSoaks { get; private set; }

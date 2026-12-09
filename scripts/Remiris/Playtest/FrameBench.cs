@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 namespace Remiris.Playtest;
 
 /// <summary>
-/// v9 frame-time bench (OPTION, systems thread; spec: performance and platform budget v1).
+/// v9 frame-time bench (systems thread; spec: performance and platform budget v1).
 /// Run: `godot --path . -- --bench=DIR` (DIR is any folder; default user://bench). Optional: `--bench-paths=res://...json`,
 /// `--bench-seconds=N` (per path), `--bench-scale=0.75` (3D render scale), `--bench-only=id,id`.
 /// For each camera path in data/playtest/bench_paths.json it loads the scene, lets it settle, then flies one camera (solo)

@@ -7,7 +7,7 @@ using Remiris.World;
 
 namespace Remiris.City;
 
-/// <summary>v9.0 M4 city life (OPTION): puts one district's life in a scene: its people (DistrictLife), how scared the
+/// <summary>v9.0 M4 city life: puts one district's life in a scene: its people (DistrictLife), how scared the
 /// street is (CrowdAlarm) and the written street events (EventDealer). It reads the game thread's CityClock and Weather
 /// and does not tick them. Off by default: `--city-life` turns it on wherever the campaign's living world is on (the
 /// campaign calls AttachIfEnabled), `--city-debug` also shows a line of state at the top left.

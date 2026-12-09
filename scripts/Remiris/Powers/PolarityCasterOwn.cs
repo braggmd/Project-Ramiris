@@ -816,7 +816,7 @@ public partial class PolarityCaster
                 LastSplashed++;
             }
         }
-        // v9 depth pass: the heavy band does something the light cast cannot (OPTION, numbers are guesses)
+        // v9 depth pass: the heavy band does something the light cast cannot (numbers are guesses)
         LastHeavyExtra = "";
         if (splashCharge > gate)
         {

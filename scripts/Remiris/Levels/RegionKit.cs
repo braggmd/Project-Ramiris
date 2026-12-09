@@ -8,7 +8,7 @@ using Remiris.Core;
 
 namespace Remiris.Levels;
 
-/// <summary>v9.0 (OPTION): the data-driven overworld greybox (world_blockout.json: the whole map as one streaming level). The
+/// <summary>v9.0: the data-driven overworld greybox (world_blockout.json: the whole map as one streaming level). The
 /// world frame is data/world/overworld.json's (the city at 0,0, north -z, east +x, the marked map 8 km square). The file's
 /// "region" block lists what to raise beside the sites:
 ///   water (discs and rects), woods (scattered tree cones kept off water, roads and sites; "rise" lifts them toward a
@@ -104,7 +104,7 @@ public partial class RegionKit : SliceKit
         BuildKeepers();
         PlaceTalkSpots();   // 12/04 v10: speakers for the quest talks and the city works people (RegionKitTalkSpots)
         FarCull();
-        // v9 regional art (DRAFT): climate-zone dress and the ground look of the weather
+        // v9 regional art: climate-zone dress and the ground look of the weather
         if (Remiris.Art.ProxyArt.On) AddChild(Dress = new Remiris.Art.ClimateDress { Kit = this });
         AddChild(WeatherArt = new Remiris.Art.WeatherLook());
         HookMap();
@@ -464,7 +464,7 @@ public partial class RegionKit : SliceKit
         {
             if (Loaded.ContainsKey(c)) continue;
             var list = _cells[c];
-            // v9 regional art (DRAFT): the zone's tree in place of the cone, standing on the ground at a varied size
+            // v9 regional art: the zone's tree in place of the cone, standing on the ground at a varied size
             var dressed = Remiris.Art.ClimateDress.WoodsLook(new Vector2((c.X + 0.5f) * CellSize, (c.Y + 0.5f) * CellSize));
             var mm = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = dressed?.mesh ?? TreeMesh, InstanceCount = list.Count };
             for (int i = 0; i < list.Count; i++)
@@ -605,7 +605,7 @@ public partial class RegionKit : SliceKit
                 var hill = new CsgCylinder3D { Name = "CitadelHill", Radius = 95f, Height = 40f, Sides = 28, Material = Mat("#5F6A4E"), UseCollision = true };
                 AddChild(hill); hill.GlobalPosition = at + Vector3.Up * 20f;
                 var keep = Block("CitadelKeep", at + Vector3.Up * 70f, new Vector3(30f, 60f, 26f), Mat("#B0A796"), true);
-                // v9 art swap (DRAFT): the proxy castle on the hilltop; the keep block keeps its collision
+                // v9 art swap: the proxy castle on the hilltop; the keep block keeps its collision
                 if (Remiris.Art.ProxyLevel.Citadel(this, Vector3.Zero, 90f, new GeometryInstance3D[] { keep }) is Node3D castle)
                     castle.GlobalPosition = at + Vector3.Up * 40f;
                 at += Vector3.Up * 40f;

@@ -7,7 +7,7 @@ using Remiris.Shared;
 namespace Remiris.Coop;
 
 /// <summary>
-/// C1 (v9 co-op, OPTION): one InputMap per seat. Godot's Input has no device argument, so seat 2 gets its own copy of
+/// C1 (v9 co-op): one InputMap per seat. Godot's Input has no device argument, so seat 2 gets its own copy of
 /// every game action ("p2_Jump"), whose pad events name pad 2 only. While co-op is on, seat 1's pad events name pad 1
 /// only, so the two pads never drive each other. Keyboard and mouse stay with seat 1, except a small couch-test block
 /// for seat 2 (IJKL move, Enter jump, U/O turn, N HUD) that is taken off seat 1 while co-op is on.

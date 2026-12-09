@@ -7,7 +7,7 @@ using Remiris.Story;
 
 namespace Remiris.Systems;
 
-/// <summary>v9 New Game+ (OPTION, endings and NG+ thread 12/04). Three jobs the rebirth (Levels/Rebirth) left open:
+/// <summary>v9 New Game+ (endings and NG+ thread 12/04). Three jobs the rebirth (Levels/Rebirth) left open:
 /// <list type="bullet">
 /// <item><b>Rules.</b> ngplus.json's per-run foe rules as switches (Rule(id)) that boss and AI code read: the Regressor
 /// wards, Stands with an extra pattern, Keepers with an extra phase, and so on. Health and damage scaling stay in

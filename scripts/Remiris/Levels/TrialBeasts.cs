@@ -8,7 +8,7 @@ using Remiris.Story;
 
 namespace Remiris.Levels;
 
-/// <summary>v9.0 M5 (OPTION): the King's Trial beasts. When a Trial starts, the beast for that labyrinth spawns at the
+/// <summary>v9.0 M5: the King's Trial beasts. When a Trial starts, the beast for that labyrinth spawns at the
 /// sides' BeastSpot from its boss file (data/bosses/trial_&lt;power&gt;.json, the systems thread's) and runs through
 /// BossRunner (ward, fight moves, rewardMarks). Its death calls BeastDown. Aqua's beast can instead be healed: Aqua casts
 /// landing on it (HealCasts of them) calm it and call BeastHealed. A Trial whose beast has no boss file yet spawns

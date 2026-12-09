@@ -9,7 +9,7 @@ using Remiris.Story;
 
 namespace Remiris.World;
 
-/// <summary>v9 world chemistry (OPTION, 12/03): what the elements did to a place outlives the scene, the save and the
+/// <summary>v9 world chemistry (12/03): what the elements did to a place outlives the scene, the save and the
 /// quit. Each place (a block-out's scene id) keeps one world-state value, ws.chem.&lt;place&gt;, written into the story
 /// flags, so every save carries it with no new save field:
 /// - burnt ground (ash) with its regrowth time, snow melted to mud with its time, ice with its thaw time, sludge washed

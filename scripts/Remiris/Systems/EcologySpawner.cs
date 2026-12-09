@@ -8,7 +8,7 @@ using Remiris.Core;
 namespace Remiris.Systems;
 
 /// <summary>
-/// Region wildlife and foe spawns from data/world/ecology.json (systems thread 12/02, DRAFT; Wildlife, ecology and
+/// Region wildlife and foe spawns from data/world/ecology.json (systems thread 12/02; Wildlife, ecology and
 /// overworld budget v1). Pure picker: every 20 s per player the world asks <see cref="Pick"/> what to spawn; it answers
 /// with a creature and a group size, or nothing. Rules from the data: under the region cap, rows match the day part, the
 /// act and the 'near' tag, weighted by weather; fixed danger (never scales with level); act changes (Cult +25% with an

@@ -3,7 +3,7 @@ using Remiris.Systems;
 namespace Remiris.Coop;
 
 /// <summary>
-/// v9 co-op Trade (OPTION): one purse per seat. Seat 1 is the world's purse (Systems/Purse, world value `money`), as the
+/// v9 co-op Trade: one purse per seat. Seat 1 is the world's purse (Systems/Purse, world value `money`), as the
 /// solo game always had. Seat 2's marks live in their own character save (CharacterSave.Marks), so a couch partner and a
 /// visiting guest both take them home. Every earning in the game still goes to seat 1 (feeds, bosses, quests, pickups:
 /// loot thread 12/04, nothing splits money yet); trade is how the pair shares.

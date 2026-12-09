@@ -9,7 +9,7 @@ using Remiris.Story;
 namespace Remiris.Systems;
 
 /// <summary>
-/// The Lockdown shelter, the home base (OPTION, systems thread; data/home/shelter.json, home base doc v1;
+/// The Lockdown shelter, the home base (systems thread; data/home/shelter.json, home base doc v1;
 /// shape decided by Oriid: both, shelter first [15:45 12/02/2026]).
 /// All state is flags and world values, so it saves with the game and needs no save change:
 ///   ws.home.stage=&lt;stage id&gt; (the last stage built), home.&lt;room&gt; (built rooms), home.resident.&lt;id&gt; (who lives there),

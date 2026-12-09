@@ -7,7 +7,7 @@ using Remiris.Core;
 
 namespace Remiris.Systems;
 
-/// <summary>v9 (OPTION, story thread 93de43b and 1562164): the Foe Codex and the People codex.
+/// <summary>v9 (story thread 93de43b and 1562164): the Foe Codex and the People codex.
 /// Foes: codex.seen.&lt;id&gt; on first sight, codex.known.&lt;id&gt; on first kill or harvest; a boss is known on its onWin
 /// flag, a priest also on being let go. People: people.met.&lt;id&gt; the first time a talk line plays with a matching speaker.
 /// Hidden entries stay off the list until seen. Both carry into New Game+ (Rebirth).</summary>

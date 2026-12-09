@@ -6,7 +6,7 @@ using Godot;
 
 namespace Remiris.Levels;
 
-/// <summary>v9.0 M5 (OPTION): reads the story thread's level block-outs (data/levels/&lt;name&gt;_blockout.json, copied from
+/// <summary>v9.0 M5: reads the story thread's level block-outs (data/levels/&lt;name&gt;_blockout.json, copied from
 /// the vault's Claude/scripts/levels/, schema 1). Metres. Each room has "at" (its entry door centre in the level frame)
 /// and a size; everything inside a room is room-local: origin at the entry door centre, +z forward (into the room),
 /// +y up, x across. The Keeper arena is a round room whose entry edge is at "at".

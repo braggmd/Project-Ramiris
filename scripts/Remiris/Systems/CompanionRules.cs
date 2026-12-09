@@ -11,7 +11,7 @@ using Remiris.Story;
 namespace Remiris.Systems;
 
 /// <summary>
-/// Companion rules (systems thread 12/02, DRAFT; Companion systems v1, vault Claude/systems/Companion_systems_v1_OPTION.md).
+/// Companion rules (systems thread 12/02; Companion systems v1, vault Claude/systems/Companion_systems_v1_OPTION.md).
 /// Pure rules over data/companions/&lt;id&gt;.json and world values, so the stand-in Story/Companion.cs body (and later the
 /// real five) only asks and acts:
 ///  * party: one companion at a time (ws.party.slot1); a second slot from Act 4 (GUESS);

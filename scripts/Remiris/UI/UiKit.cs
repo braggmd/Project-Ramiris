@@ -11,7 +11,7 @@ public static class UiKit
     public static readonly Color Gold = new("#E8C98A"), GoldDim = new("#B89A62"), Ink = new("#EDE6D6"), Muted = new("#9A968C"), Navy = new("#1B2236");
     static readonly Dictionary<string, Texture2D> _tex = new();
     static FontFile _display, _body;
-    /// <summary>v9 UI art pass (art thread, DRAFT): the Workshop look (Oriid 12/02: floaty, part of the world, not a computer
+    /// <summary>v9 UI art pass (art thread): the Workshop look (Oriid 12/02: floaty, part of the world, not a computer
     /// interface). On, every texture asked for by path loads its Workshop twin from textures/ui/workshop/ when one with the same
     /// file name exists (same size and 9-slice margins), so Framer's art stays as the fallback and nothing else changes.</summary>
     public static bool Workshop = true;
@@ -166,7 +166,7 @@ public static class UiKit
         return l;
     }
 
-    /// <summary>v9 front-end art (art thread 12/04, DRAFT): menu words float on the scene with no box (Oriid 12/02: floaty,
+    /// <summary>v9 front-end art (art thread 12/04): menu words float on the scene with no box (Oriid 12/02: floaty,
     /// part of the world, not a computer interface). The chosen word gets a warm glow behind it and a brass diamond at its
     /// left. Off = Framer's boxed buttons.</summary>
     public static bool Floating = true;

@@ -2,7 +2,7 @@ using Godot;
 
 namespace Remiris.Core;
 
-/// <summary>v10 clean-up (12/04, OPTION): keeps garbage-collection pauses short. .NET sizes its young generation from the
+/// <summary>v10 clean-up (12/04): keeps garbage-collection pauses short. .NET sizes its young generation from the
 /// CPU's L3 cache, so on a big-cache CPU about 2 MB/s of frame garbage piled up for a minute and was then collected in
 /// one 0.5-1 s freeze (the idle stutter in the v10 soak); a 32 MB budget still froze 70-100 ms every 15 s. Godot does not
 /// pass the game's runtimeconfig GC settings to the runtime, so this node does it by hand: after

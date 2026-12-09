@@ -9,7 +9,7 @@ using Remiris.Story;
 namespace Remiris.Systems;
 
 /// <summary>
-/// Embodiment surge (DRAFT, systems thread 12/02; data/progression/embodiment.json). Oriid 12/02 17:50 ET: embodiment is
+/// Embodiment surge (systems thread 12/02; data/progression/embodiment.json). Oriid 12/02 17:50 ET: embodiment is
 /// a surging overflow of energy out of the user; it can be sustained, it grows with use, and it costs the player more.
 /// Four depths per power (story thread names): Spill comes with the power; Run, Flood and Brim are deepened at a crystal
 /// shrine once the power's use track is full. There is no item price: going deeper costs more energy (coordinator ruling

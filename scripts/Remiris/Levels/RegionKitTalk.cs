@@ -10,7 +10,7 @@ using Remiris.World;
 
 namespace Remiris.Levels;
 
-/// <summary>v9 living world (OPTION, 12/04): the townsfolk talk about the player and react to them.
+/// <summary>v9 living world (12/04): the townsfolk talk about the player and react to them.
 ///
 /// News: the player's deeds become news (<see cref="Tell"/>), stamped with the day and the district they happened in:
 /// a bounty paid, a roadside event helped or walked past, a Warden, Hulk, Binder or captain slain, the reef warden calmed,
@@ -21,7 +21,7 @@ namespace Remiris.Levels;
 /// Talk: when a player walks within TalkReach of someone out and about (not fleeing, not in a fight), at most one line
 /// every TalkGap seconds and once per person every NpcTalkGap: a Guard warns a wanted or armed player; after a fight
 /// "you look like you need a sit-down"; else fresh news, then the player's name on the street (known hero or feared),
-/// then the weather, then a plain greeting. Lines: data/text/townsfolk_news.json (news, DRAFT) and the story thread's
+/// then the weather, then a plain greeting. Lines: data/text/townsfolk_news.json (news) and the story thread's
 /// living_world.json (player.*, guard.player, weather.*).
 ///
 /// Reactions: while the player is wanted or feared, people within AsideReach step out of their way (and cower while

@@ -6,7 +6,7 @@ using Remiris.Player;
 
 namespace Remiris.Levels;
 
-/// <summary>v9.0 M5 (OPTION): a bare scene for walking a block-out. `-- --level=hoarfrost` (SceneSwitcher loads this
+/// <summary>v9.0 M5: a bare scene for walking a block-out. `-- --level=hoarfrost` (SceneSwitcher loads this
 /// scene), or run res://scenes/blockout.tscn directly. Sky, a low dusk sun, the player at the first room's entry.
 /// `--level-labels` names every object; `--level-nofoes` leaves the foes out; `--rebirth` starts a New Game+ with the
 /// rebirth screen and the soul file (Rebirth).</summary>

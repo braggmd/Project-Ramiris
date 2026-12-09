@@ -9,7 +9,7 @@ using Remiris.Story;
 namespace Remiris.Systems;
 
 /// <summary>
-/// The raider and settlement cycle from data/world/overworld.json "raiders" (systems thread 12/02, DRAFT; Oriid 17:36 ET
+/// The raider and settlement cycle from data/world/overworld.json "raiders" (systems thread 12/02; Oriid 17:36 ET
 /// map note). Each living raider party works round its target settlements: thriving -> watched -> raided -> burned ->
 /// rebuilding -> thriving, advancing at dawn on the city clock. Wiping out a party ends the cycle for good: its settlements
 /// go safe, then growing. Pure rules, no nodes: the world calls <see cref="Dawn"/> once per in-game day, <see cref="RaidNight"/>

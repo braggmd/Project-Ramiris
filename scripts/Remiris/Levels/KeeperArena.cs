@@ -8,7 +8,7 @@ using Remiris.Story;
 
 namespace Remiris.Levels;
 
-/// <summary>v9.0 M5 (OPTION): the Keeper arenas' pieces and hooks, one per labyrinth, from each block-out's keeper block.
+/// <summary>v9.0 M5: the Keeper arenas' pieces and hooks, one per labyrinth, from each block-out's keeper block.
 /// Not the bosses: the game thread spawns each Keeper at Blockout.KeeperSpot and drives its fight; this class holds the
 /// arena state the fight reads and the calls it makes.
 ///   pyre       six braziers (k_B1..6). LitCount heals the Warden's ward. BladeHit twice puts one out; the Warden's

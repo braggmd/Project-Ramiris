@@ -8,7 +8,7 @@ using Remiris.Player;
 
 namespace Remiris.Levels;
 
-/// <summary>v9.0 M5 (OPTION): a room's Echo, the pale figures of the King who walked it before. One per room that has an
+/// <summary>v9.0 M5: a room's Echo, the pale figures of the King who walked it before. One per room that has an
 /// "echo" in its block-out. It waits for the file's "after" ("on entry", or "first cast or 60 s": the player's first
 /// cast in the room, or that many seconds after entering), then walks the echo path at walking pace, shows the beat as
 /// a subtitle line, and fades out at the end. A room's echo with no path (fork rooms, open sites) walks a short line

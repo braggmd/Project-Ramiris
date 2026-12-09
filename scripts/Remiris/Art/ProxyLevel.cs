@@ -3,7 +3,7 @@ using Godot;
 
 namespace Remiris.Art;
 
-/// <summary>v9 art swap (DRAFT): dress a block-out level with its labyrinth's proxy pieces. Every collision box keeps its
+/// <summary>v9 art swap: dress a block-out level with its labyrinth's proxy pieces. Every collision box keeps its
 /// shape and collision; its box mesh stops rendering and kit pieces are tiled over the same volume, scaled to fit
 /// exactly (walls on the 4 x 6 m kit module, floors on the 2 m grid). Boxes with cut-outs, doors, props and markers
 /// stay greybox, since their look carries gameplay (openings, moving leaves, interactables).</summary>

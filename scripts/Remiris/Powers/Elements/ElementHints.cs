@@ -8,7 +8,7 @@ using Remiris.Systems;
 
 namespace Remiris.World;
 
-/// <summary>v9 world chemistry (OPTION, 12/04): first-time hints. Each world rule is taught once per save (story flag
+/// <summary>v9 world chemistry (12/04): first-time hints. Each world rule is taught once per save (story flag
 /// hint.elem.&lt;id&gt;) on the prompt card line, the first time a player meets it: wet things dry before they burn, salt water
 /// swallows a spark, smoke hides you, water and metal carry a shock, ice holds, rain douses, wind carries fire, a drawn
 /// blade in a storm, drought, fire dying on mud, dark arenas, the tide. Words are in data/text/element_hints.json

@@ -11,7 +11,7 @@ using static Remiris.Coop.CoopInteract;
 namespace Remiris.Coop;
 
 /// <summary>
-/// v9 co-op Trade (OPTION, coordinator 12/04 after Oriid's interaction wheel ask). One player picks Trade on the
+/// v9 co-op Trade (coordinator 12/04 after Oriid's interaction wheel ask). One player picks Trade on the
 /// Signals wheel; the partner joins within reach by picking Trade too or pressing Use. Both get a trade window over their
 /// own side of the screen and the bodies stand still:
 ///   Up / Down picks a row of your own things (marks first, then your pack). Use adds one (Right too), Dodge takes one

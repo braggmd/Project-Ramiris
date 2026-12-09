@@ -5,7 +5,7 @@ using Remiris.Shared;
 
 namespace Remiris.World;
 
-/// <summary>v9 draw-call pass (12/04, DRAFT): shadow level of detail for foes. A foe is built from many pieces, 20 to 40,
+/// <summary>v9 draw-call pass (12/04): shadow level of detail for foes. A foe is built from many pieces, 20 to 40,
 /// and with the sun on, each piece is drawn again for every shadow cascade. In a 20-foe fight the sun's shadows were about
 /// 940 of the 1,350 draw calls a view. Now only the <see cref="Constants.ShadowLodFull"/> foes nearest a player, and only
 /// within <see cref="Constants.ShadowLodRange"/> m, cast their full shadow. The rest cast one simple shadow shape

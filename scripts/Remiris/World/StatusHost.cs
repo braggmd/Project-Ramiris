@@ -291,7 +291,7 @@ public partial class StatusHost : Node
         BurnPerStack = Mathf.Max(0f, direct) * share / Mathf.Max(0.25f, LiveTuning.BurnDuration);
     }
 
-    /// <summary>Heat and wet (OPTION, 12/04, Oriid): fire hurts a wet or steaming body less (ElementTuning.WetFireScale),
+    /// <summary>Heat and wet (12/04, Oriid): fire hurts a wet or steaming body less (ElementTuning.WetFireScale),
     /// since the heat goes into drying it first. Combat multiplies a direct Pyre hit by this too.</summary>
     public float FireDamageScale => Has(StatusIds.Wet) || Has(StatusIds.Steam) ? Remiris.World.ElementTuning.WetFireScale : 1f;
 

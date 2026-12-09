@@ -6,7 +6,7 @@ using Remiris.Characters;
 
 namespace Remiris.World;
 
-/// <summary>v9 world chemistry (OPTION, 12/03): a structure that elements and hits can change and break. Add it as a child
+/// <summary>v9 world chemistry (12/03): a structure that elements and hits can change and break. Add it as a child
 /// of the structure's root (a StaticBody3D or Node3D holding the meshes and collision). The same rules hold for every
 /// structure of a material (no hidden exceptions):
 /// timber, cloth and rope burn (rope snaps and drops what it held), wet wood will not catch until it dries;
@@ -58,7 +58,7 @@ public partial class Breakable : Node
         Damage(crack, source);
     }
 
-    /// <summary>Hot iron (OPTION, 12/04) lights dry fuel under and against it and burns whoever touches it.</summary>
+    /// <summary>Hot iron (12/04) lights dry fuel under and against it and burns whoever touches it.</summary>
     void HotTick(float dt, ElementGrid grid, Aabb b)
     {
         float rate = WhiteHot ? 1.2f : 0.6f;
@@ -80,7 +80,7 @@ public partial class Breakable : Node
             if (reach.HasPoint(p)) h.Apply(StatusIds.HeatWrite, 1);
         }
     }
-    /// <summary>How hot its fire burns (OPTION, 12/04): set by the heat that lit it, then settles to the material's (0.75 = orange).</summary>
+    /// <summary>How hot its fire burns (12/04): set by the heat that lit it, then settles to the material's (0.75 = orange).</summary>
     public float Temp { get; private set; }
     float _heatIn;
     /// <summary>Damage stage for the art kit's pre-broken meshes (Combat_art_kit_v1: Rebuilt s0-s3): 0 whole, 3 about to go.</summary>
@@ -256,7 +256,7 @@ public partial class Breakable : Node
         Refresh();
     }
 
-    /// <summary>All seven powers (OPTION, 12/04): Dawnlight, Shadow, Draw's pull and Thrum's ring on structures.
+    /// <summary>All seven powers (12/04): Dawnlight, Shadow, Draw's pull and Thrum's ring on structures.
     /// Returns true when the stimulus is fully handled here.</summary>
     bool ReceiveMore(Stimulus s, float strength, Node source)
     {
@@ -457,7 +457,7 @@ public partial class Breakable : Node
         ElementWorld.Crush(box, Mat, _lastSource);   // it falls: onto what is under it, and anyone there
     }
 
-    /// <summary>Structure refinement (OPTION, 12/04): pieces that rest on others (bottom within 0.2 m of another's top,
+    /// <summary>Structure refinement (12/04): pieces that rest on others (bottom within 0.2 m of another's top,
     /// footprints overlapping) are supported by them, so a level only has to place its pieces. Existing supports stay.</summary>
     public static int AutoSupport(IEnumerable<Breakable> pieces)
     {
@@ -508,7 +508,7 @@ public partial class Breakable : Node
     /// <summary>How far through its HP a piece has burnt (0 just caught, 1 about to fall).</summary>
     public float BurnProgress => MaxHp <= 0f || float.IsInfinity(MaxHp) ? 0f : Mathf.Clamp(1f - Hp / MaxHp, 0f, 1f);
 
-    /// <summary>Fire refinement (OPTION, 12/04): burning wood glows orange when it catches and chars black as it burns, the
+    /// <summary>Fire refinement (12/04): burning wood glows orange when it catches and chars black as it burns, the
     /// glow sinking into the cracks.</summary>
     public static Color BurnTint(float progress)
     {

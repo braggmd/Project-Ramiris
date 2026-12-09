@@ -6,7 +6,7 @@ using Remiris.World;
 
 namespace Remiris.Levels;
 
-/// <summary>v9 living world (OPTION, 12/04): the land regions' ecology on top of the wildlife chemistry.
+/// <summary>v9 living world (12/04): the land regions' ecology on top of the wildlife chemistry.
 /// - Predators and prey: a predator (ecology temper "predator": the grey wolf; the lynx and coyote hunt small game only) that is calm, not sated and has
 ///   no player within PreyKeepOff hunts at dawn, dusk and night: it picks the nearest grazer (a herd or skittish animal on
 ///   the ground, not huge) within PreyReach and runs it down; the prey bolts (a herd stampedes together). Caught within

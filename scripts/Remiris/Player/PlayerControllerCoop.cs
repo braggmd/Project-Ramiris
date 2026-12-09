@@ -4,7 +4,7 @@ using Remiris.Coop;
 namespace Remiris.Player;
 
 /// <summary>
-/// C1 (v9 co-op, OPTION): the real player controller, once per seat. Seat 0 is the player the game always had.
+/// C1 (v9 co-op): the real player controller, once per seat. Seat 0 is the player the game always had.
 /// Seat 1 reads its own copy of the InputMap (CoopInput), ignores the mouse and the other pad, and does not run the
 /// once-per-world chores (debug manager, slow-motion, gym ticks). Set Seat before the node enters the tree.
 /// </summary>
@@ -59,7 +59,7 @@ public partial class PlayerController
         return true;
     }
 
-    // ---- v9 co-op interaction wheel (OPTION). CoopInteract opens it while this seat holds the co-op HUD button.
+    // ---- v9 co-op interaction wheel. CoopInteract opens it while this seat holds the co-op HUD button.
     /// <summary>True while this seat's interaction wheel is open: the look stick (or the mouse) points at a wedge
     /// instead of turning the view, and the attack, dodge and power buttons rest.</summary>
     public bool CoopWheelOpen;

@@ -10,7 +10,7 @@ using Remiris.Tuning;
 
 namespace Remiris.Levels;
 
-/// <summary>v9.0 M5 (OPTION): the Festival escape beat script (data/levels/festival_blockout.json) as one walkable
+/// <summary>v9.0 M5: the Festival escape beat script (data/levels/festival_blockout.json) as one walkable
 /// grey-box course, so every beat can be played in order and the missing pieces exist before they move onto the built
 /// plaza. The file places beats in words ("x=95, z=-5..-30"), so the placement table is here (Spots), in the file's frame:
 /// metres from the Lumen pillar, +x east toward the Citadel, +z north. North is Godot -Z, as on the plaza (FestivalDressing).
@@ -498,7 +498,7 @@ public partial class FestivalCourse : Node3D
         var lit = new OmniLight3D { Name = "CitadelWindows", LightColor = new Color(Remiris.Art.LightPalette.Window), OmniRange = 40f, LightEnergy = 2f };
         geo.AddChild(lit);
         lit.Position = F(hillAt.X - 16f, hillAt.Y, top + 30f);
-        // v9 art swap (DRAFT): the proxy castle over the massing (gate toward the stair, east)
+        // v9 art swap: the proxy castle over the massing (gate toward the stair, east)
         var grey = new System.Collections.Generic.List<GeometryInstance3D> { curtain, spire };
         foreach (var n in geo.FindChildren("Citadel*", "", false, false))
             if (n is GeometryInstance3D g && n.Name != "CitadelHill" && n.Name != "CitadelRamp") grey.Add(g);

@@ -2,7 +2,7 @@ using Godot;
 
 namespace Remiris.Coop;
 
-/// <summary>v9 co-op (OPTION, playtest round 2 R4): each player carries their seat colour so two bodies on one dark
+/// <summary>v9 co-op (playtest round 2 R4): each player carries their seat colour so two bodies on one dark
 /// screen stay apart. A thin unshaded ring at the feet (reads with no light at all) and a small seat-tinted light just
 /// behind and above the head, which edges the body and the floor around it in that colour. No shadow, short range: two
 /// cheap lights, outside the fire light budget. The split rig puts them on when it binds and takes them off when it goes.

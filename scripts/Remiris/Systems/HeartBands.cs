@@ -9,7 +9,7 @@ using Remiris.Story;
 namespace Remiris.Systems;
 
 /// <summary>
-/// The private Heart's band and the major choices table (OPTION, systems thread; data/story/heart.json from the
+/// The private Heart's band and the major choices table (systems thread; data/story/heart.json from the
 /// systems audit v2 and the story thread's major choices v1).
 /// The band lives in the world value ws.heart.band = absolute_good | good | neutral | evil | absolute_evil and is kept
 /// live: it listens to WorldState.Changed, so every Heart change (Story.Heart.Note from dialogue, or <see cref="Pick"/>)

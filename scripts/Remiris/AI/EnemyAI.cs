@@ -847,7 +847,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
     /// <summary>Rampage: charge the nearest target, friend or foe. The kid (if sensed-able: not hidden, not blind) goes through the
     /// normal chase/lunge (instant game over); another Thrall or handler gets rammed. Returns true when it handled the frame.</summary>
     float _worldRamCd;
-    /// <summary>v9 world chemistry (OPTION, 12/04): while it rampages, a Hulk moving at speed rams the structures in front
+    /// <summary>v9 world chemistry (12/04): while it rampages, a Hulk moving at speed rams the structures in front
     /// of it twice a second (ElementWorld.Ram: timber splinters, stone cracks then gives). Guarded: Hulks only.</summary>
     void WorldRamTick(float d)
     {
@@ -1014,7 +1014,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
     /// Wardens hold and Hulks rampage; mid-swing states finish first. Morale.Tick clears Fleeing once the agent recovers.</summary>
     public bool FleeingNow { get; private set; }
     public int FleeFrames { get; private set; }
-    /// <summary>v9 world chemistry (OPTION): a fire or a lightning strike close by sends a thinking body running from that
+    /// <summary>v9 world chemistry: a fire or a lightning strike close by sends a thinking body running from that
     /// spot for a few seconds (wildlife, raiders, cultists). Thralls are mindless and never flee (canon).</summary>
     public void Spook(Vector3 from, float seconds)
     {
@@ -1104,7 +1104,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
             if (speed > 1f && !atTarget && Flat(GlobalPosition - _stuckFrom).Length() < 0.2f && _detourT <= 0f)
             {
                 _avoidSide = -_avoidSide; _steerSide = -_steerSide;
-                // v9 AI r9 (OPTION): sidesteps that keep failing in the same spot (a pocket, a corner, a wall's inside
+                // v9 AI r9: sidesteps that keep failing in the same spot (a pocket, a corner, a wall's inside
                 // angle) escalate: back away and round, longer, so the next straight line starts from somewhere new
                 // (a run is sidesteps in the same spot with no long free walk between: a sidestep that walks back in counts)
                 if (_sinceStuck < StuckRunGap && Flat(GlobalPosition - _stuckAnchor).Length() < StuckPocket) _stuckRun++; else { _stuckRun = 1; _stuckAnchor = GlobalPosition; }
@@ -1185,7 +1185,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
     Vector3 Free(PhysicsDirectSpaceState3D space, Vector3 dv)
     {
         var from = GlobalPosition + Vector3.Up * 0.45f;
-        // v9 world chemistry (OPTION): thinking foes step round fire and live water; Thralls are mindless and walk in
+        // v9 world chemistry: thinking foes step round fire and live water; Thralls are mindless and walk in
         if (!Def.IsThrall && Remiris.World.ElementWorld.Hazard(GlobalPosition + dv * (Def.Radius + 0.9f))) return Vector3.Zero;
         _feel.From = from; _feel.To = from + dv * (Def.Radius + 1.3f);
         return space.IntersectRay(_feel).Count == 0 ? dv : Vector3.Zero;

@@ -4,7 +4,7 @@ using Remiris.Core;
 
 namespace Remiris.Story;
 
-/// <summary>v9 (OPTION, continuity pass 12/03): what happens after an ending is chosen. It names the cycle ending
+/// <summary>v9 (continuity pass 12/03): what happens after an ending is chosen. It names the cycle ending
 /// (ending_places.json "cycle": ws.ending keeps best/good/temp/iron_seal/damnation/redemption, ws.ending.cycle names one of
 /// the nine), fires the Unmaking with its cause, picks Ramiris's shape, and lists the files that play in order, from the
 /// place's own talk through the cutscene and the Epilogue (story thread's Endings_read_through_v1). Each listed talk is

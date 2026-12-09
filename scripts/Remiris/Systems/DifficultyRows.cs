@@ -8,7 +8,7 @@ using Remiris.Story;
 namespace Remiris.Systems;
 
 /// <summary>
-/// The data rows behind difficulty (OPTION, systems thread 12/02; data/difficulty/difficulty.json from the Difficulty and
+/// The data rows behind difficulty (systems thread 12/02; data/difficulty/difficulty.json from the Difficulty and
 /// accessibility doc, plus data/progression/ngplus.json scaling). StealthTuning.Difficulties stays the one table for
 /// the modes; this adds the numbers the doc gives each mode (damage taken, attack tokens, ward re-form time, boss stagger,
 /// blade wear, retry hints, guest xp), the New Game+ foe scaling and the co-op health multiplier.

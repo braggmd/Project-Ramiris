@@ -9,7 +9,7 @@ using Remiris.World;
 
 namespace Remiris.Levels;
 
-/// <summary>v9.0 slice (OPTION): the small spaces of the vertical slice, slice_spaces_blockout.json.
+/// <summary>v9.0 slice: the small spaces of the vertical slice, slice_spaces_blockout.json.
 ///   Talk spots: walk up and the talk plays (once each), if its "need" flag is set and, for "when": "night", it is night
 ///     on the city clock (Tovik's door is only there at night). Raises Talked(id) when one ends.
 ///   The cots: Use beside them to sleep to 07:00 (Slept).

@@ -4,7 +4,7 @@ using Godot;
 namespace Remiris.Core;
 
 /// <summary>
-/// Accessibility options (OPTION, systems thread 12/02; Settings and saves audit v1, from the Difficulty and accessibility
+/// Accessibility options (systems thread 12/02; Settings and saves audit v1, from the Difficulty and accessibility
 /// doc and the Audio doc). Values only: they are read and written with the other options in user://settings.cfg, section
 /// "access", so the game thread can add the menu rows and hook each one where it is used. Nothing here changes a ward
 /// rule, a puzzle answer or an ending. Defaults keep today's game exactly as it plays.

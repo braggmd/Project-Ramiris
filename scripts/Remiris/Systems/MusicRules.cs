@@ -7,7 +7,7 @@ using Godot;
 namespace Remiris.Systems;
 
 /// <summary>
-/// Adaptive music and mix rules (systems thread 12/02, DRAFT; data/audio/music.json from Audio and music v1; Oriid 12/02:
+/// Adaptive music and mix rules (systems thread 12/02; data/audio/music.json from Audio and music v1; Oriid 12/02:
 /// warm retro orchestra + sparse ambience, adaptive, a clearly more energetic combat layer, MGS2 as the baseline).
 /// Pure: the layered score (Audio/MusicLayers.cs) asks it for the energy step and mood.
 ///  * <see cref="Target"/>: what the moment asks for, steps 0 (silence) to 6 (big fight);

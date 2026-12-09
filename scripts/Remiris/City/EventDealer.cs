@@ -8,7 +8,7 @@ using Remiris.World;
 
 namespace Remiris.City;
 
-/// <summary>v9.0 M4 city life (OPTION): deals the systems thread's 45 written street events (street_events.json) on its
+/// <summary>v9.0 M4 city life: deals the systems thread's 45 written street events (street_events.json) on its
 /// deal rules. It sits beside StreetDirector (both are the pacing director's Streets mode), which makes small unwritten moments (a thief, a dropped
 /// parcel) when the street goes quiet; this deals the written ones with their talks and follow-up quests.
 /// The rules: one deck per place (only the place the player is in deals); 8 to 12 real minutes between events; never

@@ -5,7 +5,7 @@ using Remiris.Shared;
 
 namespace Remiris.World;
 
-/// <summary>v9 world chemistry readability pass (OPTION, 12/04): the element colours a player must tell apart, and a
+/// <summary>v9 world chemistry readability pass (12/04): the element colours a player must tell apart, and a
 /// check of them under the four colour sets (AccessOptions.ColourMode: off, protanopia, deuteranopia, tritanopia).
 /// Simulation: Machado, Oliveira and Fernandes 2009 (full severity) in linear RGB; difference: CIE76 delta E in Lab.
 /// A pair "reads" when its delta E is at least <see cref="MinDelta"/> in every set. Colours that failed got a per-set

@@ -6,7 +6,7 @@ using Godot;
 
 namespace Remiris.Playtest;
 
-/// <summary>v9 performance pass (12/04, DRAFT): the built-in performance overlay. F12 shows or hides it, and
+/// <summary>v9 performance pass (12/04): the built-in performance overlay. F12 shows or hides it, and
 /// `-- --perf-overlay` starts with it on (handy on a Steam Deck, where F keys are awkward). It reads, once a second:
 /// fps and frame time (average and worst), main-thread process and physics time, GPU and render-CPU time per view
 /// (the main view plus each split-screen view), draw calls, objects and primitives, video and static memory, .NET

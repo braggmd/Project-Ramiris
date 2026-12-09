@@ -8,7 +8,7 @@ using Remiris.World;
 
 namespace Remiris.Debugging;
 
-/// <summary>v9 world chemistry (OPTION, 12/03): a play space for the element sandbox. `-- --elements` (or run
+/// <summary>v9 world chemistry (12/03): a play space for the element sandbox. `-- --elements` (or run
 /// res://scenes/elements_sandbox.tscn). Every power reaches the world through the caster hook, so plain play works:
 /// light the meadow and push the fire with Thrum, freeze the pond and walk across, shock the pond with dummies in it,
 /// burn the rope over the crate, freeze the iron gate and hit it, shock the fence into the crystal lamp until it blows,
@@ -302,7 +302,7 @@ public partial class ElementsSandbox : Node3D
         _demo.Sort((a, b) => a.at.CompareTo(b.at));
     }
 
-    /// <summary>`--elements-coop` (OPTION, 12/04): co-op element combos between two stand-in players (blue and orange)
+    /// <summary>`--elements-coop` (12/04): co-op element combos between two stand-in players (blue and orange)
     /// and the salt sea. Live water (one soaks, the other shocks), Smoke flash (one Draws the smoke, the other lights it),
     /// Steam veil (frost meets fire); then a strip of sea: a quick frost does nothing on salt water, a charged one floes.</summary>
     void DemoCoop()
@@ -346,7 +346,7 @@ public partial class ElementsSandbox : Node3D
         _demo.Sort((x, y) => x.at.CompareTo(y.at));
     }
 
-    /// <summary>`--elements-bosses` (OPTION, 12/04): elements in two priest arenas. The Reader's stacks: Aqua on a shelf runs
+    /// <summary>`--elements-bosses` (12/04): elements in two priest arenas. The Reader's stacks: Aqua on a shelf runs
     /// its ink into the aisle, Pyre lights the slick and the fire runs the loose pages. The Chandler's substation: her
     /// lamps_out surges both grate walks live; with one side's mains blown, a Volt cast on a standing main surges only the
     /// other walk.</summary>
@@ -380,7 +380,7 @@ public partial class ElementsSandbox : Node3D
         _demo.Sort((a, b) => a.at.CompareTo(b.at));
     }
 
-    /// <summary>`--elements-labyrinth` (OPTION, 12/04): the Pyre labyrinth against the world rules, four shots. A lit sconce
+    /// <summary>`--elements-labyrinth` (12/04): the Pyre labyrinth against the world rules, four shots. A lit sconce
     /// lights the cobweb beside it; fire in the oil trough lights the niche lamp at its end; a burning smoke bale fills the
     /// gallery with smoke; the oil spill lit from the ledge foot blows the sealed store.</summary>
     void DemoLabyrinth()
@@ -410,7 +410,7 @@ public partial class ElementsSandbox : Node3D
         _demo.Sort((a, b) => a.at.CompareTo(b.at));
     }
 
-    /// <summary>`--elements-heat` (OPTION, 12/04): fire colour by temperature and Volt arcs by level, side by side.
+    /// <summary>`--elements-heat` (12/04): fire colour by temperature and Volt arcs by level, side by side.
     /// Back row: brush lit by a quick Pyre (orange), a charged Pyre (yellow-white) and a lightning-hot blast (white-blue).
     /// Front row: four pools shocked at levels 0.6, 1.2, 1.6 and 2.2 (pale blue, cyan-white, violet, white-pink).</summary>
     void DemoHeat()
@@ -436,7 +436,7 @@ public partial class ElementsSandbox : Node3D
         _demo.Sort((a, b) => a.at.CompareTo(b.at));
     }
 
-    // smoke in a closed hut, steam off a pond, red-hot iron quenched, a warned strike on a lightning rod (OPTION 12/04)
+    // smoke in a closed hut, steam off a pond, red-hot iron quenched, a warned strike on a lightning rod (12/04)
     void DemoMore()
     {
         Node src = this;
@@ -478,7 +478,7 @@ public partial class ElementsSandbox : Node3D
         _demo.Sort((a, b) => a.at.CompareTo(b.at));
     }
 
-    // Dawnlight, Shadow, Draw and Thrum in the world (OPTION 12/04)
+    // Dawnlight, Shadow, Draw and Thrum in the world (12/04)
     void DemoSeven()
     {
         void At(float t, System.Action a) => _demo.Add((t, a));

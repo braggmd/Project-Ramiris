@@ -7,7 +7,7 @@ using Remiris.Systems;
 
 namespace Remiris.World;
 
-/// <summary>v9 world chemistry (OPTION, 12/03): the element world's part in the Field Grammar notebook and the element
+/// <summary>v9 world chemistry (12/03): the element world's part in the Field Grammar notebook and the element
 /// achievements (data/platform/achievements.json group Elements).
 /// - Pages: Systems.GrammarNotebook stays the one page store (grammar.page.&lt;id&gt;; it already maps ElementWorld events to
 ///   world pages). This node hooks it everywhere (not only in a campaign), fills the 18 power pages from the cross

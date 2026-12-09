@@ -6,7 +6,7 @@ using Godot;
 
 namespace Remiris.Playtest;
 
-/// <summary>v10 soak (12/04, DRAFT): `-- --soak=DIR [--soak-minutes=N]` writes one row a second to DIR/soak_*.csv:
+/// <summary>v10 soak (12/04): `-- --soak=DIR [--soak-minutes=N]` writes one row a second to DIR/soak_*.csv:
 /// the scene and chapter, fps, the slowest frame and the frames over 50 ms (hitches) in that second, engine static and
 /// video memory, the managed heap, object, node, orphan-node and resource counts, draw calls and GC pauses. A run that
 /// leaks shows memory or counts climbing across scene changes. At the end (quit, or N minutes) it writes a summary to

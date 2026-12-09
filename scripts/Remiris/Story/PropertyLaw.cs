@@ -4,7 +4,7 @@ using Remiris.World;
 
 namespace Remiris.Story;
 
-/// <summary>v9 world chemistry (OPTION, 12/03): property the player breaks or burns is a crime for <see cref="Law"/>.
+/// <summary>v9 world chemistry (12/03): property the player breaks or burns is a crime for <see cref="Law"/>.
 /// Owned breakables only (Breakable.Owned). The crime follows crimes.json: crates, stalls, tents and fences are
 /// "break_prop"; rebuilt stone, metal and glass are "break_rebuilt"; anything that broke while burning is "arson".
 /// One fire is one arson: more buildings lost to the same blaze inside ArsonWindow add nothing (crimes.json's perSpread

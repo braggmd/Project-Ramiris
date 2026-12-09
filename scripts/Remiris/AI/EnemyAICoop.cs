@@ -35,7 +35,7 @@ public partial class EnemyAI
 
     public int Spreads { get; private set; }
 
-    /// <summary>v9 co-op round 2 (OPTION, PROTOTYPE numbers): a pack spreads over both players. A foe on a player who has
+    /// <summary>v9 co-op round 2 (PROTOTYPE numbers): a pack spreads over both players. A foe on a player who has
     /// CoopTuning.PackSpreadExcess more other foes on them than the other has turns to the other one, if that one is no more than
     /// CoopTuning.PackSpreadSlack metres farther. Once spread, the counts no longer differ enough to turn it back.</summary>
     void Spread(float now)

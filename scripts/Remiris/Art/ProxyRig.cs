@@ -4,7 +4,7 @@ using Remiris.Characters;
 
 namespace Remiris.Art;
 
-/// <summary>v9 art swap (DRAFT): a proxy cast model worn over a <see cref="HumanRig"/>. The rig keeps posing itself from
+/// <summary>v9 art swap: a proxy cast model worn over a <see cref="HumanRig"/>. The rig keeps posing itself from
 /// movement and combat (procedural, as before); every frame this node (the actor's child "Look") follows the rig and copies
 /// the rig's joint rotations onto the proxy's bones (same rest pose: limbs hanging, identity rotations; the proxy faces +Z
 /// so it is turned half a turn). The rig's primitive parts stop rendering. While a combat clip plays on the model (the

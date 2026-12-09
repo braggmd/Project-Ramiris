@@ -40,7 +40,7 @@ public partial class TitleScreen : Control
         var bg = new TextureRect { Texture = UiKit.Tex("res://textures/title/title_bg.png"), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered, MouseFilter = MouseFilterEnum.Ignore };
         bg.SetAnchorsPreset(LayoutPreset.FullRect);
         AddChild(bg);
-        // v9 front-end art (art thread 12/04, DRAFT): the live dusk Ring behind the menu when the art set is there
+        // v9 front-end art (art thread 12/04): the live dusk Ring behind the menu when the art set is there
         Diorama = Live ? TitleDiorama.Make() : null;
         if (Diorama != null)
         {

@@ -9,7 +9,7 @@ using Remiris.Story;
 
 namespace Remiris.Levels;
 
-/// <summary>v9.0 M5 (OPTION): the five ending places in the moon's window room, playable. Each takes the normal inputs
+/// <summary>v9.0 M5: the five ending places in the moon's window room, playable. Each takes the normal inputs
 /// (walk, cast, hold Use) as data/endings/ending_places.json describes its act, and commits through the game's own
 /// EndingPlaces.Act at the commit point. Before the commit nothing happens and the player can walk away. A place that will
 /// not answer this run still takes the first input and gives its one-line refusal (RefusalShown; a dialogue id is raised

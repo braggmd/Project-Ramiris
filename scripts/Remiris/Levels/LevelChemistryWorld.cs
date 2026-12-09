@@ -8,7 +8,7 @@ using Remiris.World;
 
 namespace Remiris.Levels;
 
-/// <summary>v9 world chemistry in the open world (OPTION, 12/03), read from world_blockout.json's region data:
+/// <summary>v9 world chemistry in the open world (12/03), read from world_blockout.json's region data:
 /// - every wood (the Groves and north woods above the lake, the Crowns, the Veil, the elder canopy) has a forest floor of
 ///   dry litter that burns (one fire still stops at ElementTuning.MaxBurning cells and FieldFireReach from its start);
 /// - the snowy foothills of the ice range: snowfields at their feet, and cold country round them (ice lasts 1.6x, fuel

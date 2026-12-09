@@ -5,7 +5,7 @@ using Remiris.Shared;
 namespace Remiris.World;
 
 /// <summary>
-/// v9 speed track step 1 (co-op plan, OPTION): the city is hundreds of separate CSG boxes and cylinders, and Godot sends
+/// v9 speed track step 1 (co-op plan): the city is hundreds of separate CSG boxes and cylinders, and Godot sends
 /// one draw call for each (plus one more for each shadow). At load this bakes every still CSG shape into a few merged
 /// meshes: one per material, per shadow setting, per ground cell. The cells keep frustum culling working, so a view that
 /// faces away from a block still skips it. The CSG nodes stay in the tree with their collision; only their own drawing

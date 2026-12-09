@@ -7,7 +7,7 @@ using Remiris.Story;
 namespace Remiris.Systems;
 
 /// <summary>
-/// The Rabbit Folk's Heart-reading gate and home offers (systems thread 12/02, DRAFT; [Oriid Direct - 15:50 - 12/02/2026] via
+/// The Rabbit Folk's Heart-reading gate and home offers (systems thread 12/02; [Oriid Direct - 15:50 - 12/02/2026] via
 /// the coordinator; property.json rabbitFolk; story Claude/story/Rabbit_Folk_access_v1_OPTION.md). The Rabbit Folk read the
 /// private Heart (ws.heart.band) live on every visit; fame does not change it, though from Act 3 they hear it too (rf_fame).
 ///  * absolute_good / good: welcome; a burrow offered outright after rq_rf_8 (rf_home_good);

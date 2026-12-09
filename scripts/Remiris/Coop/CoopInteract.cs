@@ -10,7 +10,7 @@ using Remiris.Shared;
 
 namespace Remiris.Coop;
 
-/// <summary>v9 co-op interaction wheel, "Signals" (OPTION, Oriid 12/03: "develop co-op emotes where the players can emote
+/// <summary>v9 co-op interaction wheel, "Signals" (Oriid 12/03: "develop co-op emotes where the players can emote
 /// with each other ... an interaction wheel with co-op options including the emote menu", Helldivers as the example).
 /// Each player holds their own co-op HUD button (pad: touchpad or Share; keys V, seat 2 N). A tap still only shows the
 /// HUD; held past WheelOpenHold the wheel opens around that player, the look stick (or the mouse, or for keyboard seat 2

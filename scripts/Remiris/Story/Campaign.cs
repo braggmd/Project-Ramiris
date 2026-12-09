@@ -1010,7 +1010,7 @@ public partial class Campaign : Node3D
         if (Alive(g)) await KeeperFight(g, i);
     }
 
-    /// <summary>OPTION: walk the labyrinth's rooms from its block-out file (story thread's level design, co-op thread's loader)
+    /// <summary>walk the labyrinth's rooms from its block-out file (story thread's level design, co-op thread's loader)
     /// in place of the ring course. The power comes inside (Pyre: the source lamp; others: the level's own grant flag), the
     /// Keeper waits at the level's Keeper spot. Off by default; --labyrinth-rooms turns it on.</summary>
     public static bool LabyrinthRooms;

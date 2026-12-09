@@ -5,7 +5,7 @@ using Remiris.Player;
 
 namespace Remiris.Coop;
 
-/// <summary>v9 co-op (OPTION): the small lookups level and story code use so that player 2 counts too. Solo, every call
+/// <summary>v9 co-op: the small lookups level and story code use so that player 2 counts too. Solo, every call
 /// gives exactly what the old seat-1 code did.</summary>
 public static class CoopWorld
 {

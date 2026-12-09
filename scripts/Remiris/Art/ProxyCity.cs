@@ -3,7 +3,7 @@ using Godot;
 
 namespace Remiris.Art;
 
-/// <summary>v9 art swap (DRAFT): Lucendra and the open world in proxy pieces. Every block keeps its shape and collision;
+/// <summary>v9 art swap: Lucendra and the open world in proxy pieces. Every block keeps its shape and collision;
 /// only its own mesh stops rendering, and the pieces are its children, so a Breakable on it (fire glow, charge, break,
 /// restore) acts on the pieces too. Districts are built by material, as world chemistry sets them: the Lumen Ring,
 /// Civic Heart, Crown Terraces and Citadel Spine in stone, Warrenrow, Dustveil, Inkward and Parkside in timber, and the

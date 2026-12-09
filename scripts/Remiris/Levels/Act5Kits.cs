@@ -10,7 +10,7 @@ using Remiris.Story;
 
 namespace Remiris.Levels;
 
-/// <summary>v9.0 M5 (OPTION): one talk shown as cards, line by line, for block-out kits (the Campaign's own Converse is
+/// <summary>v9.0 M5: one talk shown as cards, line by line, for block-out kits (the Campaign's own Converse is
 /// async and owned by the game thread). Lines whose speaker is not present can be skipped; the speaker can be swapped.</summary>
 public sealed class TalkCard
 {
@@ -135,7 +135,7 @@ public abstract partial class ActKit : SiteKit
 }
 
 // ============================================================================ Act 5: the ring tower
-/// <summary>v9.0 M5 (OPTION): Act 5's start, ring_tower_blockout.json [Oriid via card - 17:21 - 12/02/2026: the ring-shaped
+/// <summary>v9.0 M5: Act 5's start, ring_tower_blockout.json [Oriid via card - 17:21 - 12/02/2026: the ring-shaped
 /// tower on the walled island castle is the real moon gate].
 ///   The court: walk up to the Flame's head (Ysra; Brother Wren if she is dead; Hesk if both are) and a5m_island plays;
 ///     "Open it." sets moon.gate_opened and the tower door opens.
@@ -292,7 +292,7 @@ public partial class RingTowerKit : ActKit
 }
 
 // ============================================================================ Act 4: Overtime
-/// <summary>v9.0 M5 (OPTION): Overtime, overtime_blockout.json (sc_4_07). Only if every priest but Cassius is dead.
+/// <summary>v9.0 M5: Overtime, overtime_blockout.json (sc_4_07). Only if every priest but Cassius is dead.
 ///   Rhen at the Lumen Ring's bike line plays a4_overtime ("Ride." sets overtime). Use the hover bike: the race starts and
 ///   the Cult's cargo wagons set off from the village toward the city gate (WagonSpeed). The bike: forward speeds up to
 ///   BikeSpeed, back brakes, left and right steer; walls bounce it back. Stop a wagon with any power cast at it, or by

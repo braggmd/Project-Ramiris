@@ -3,7 +3,7 @@ using Remiris.Shared;
 
 namespace Remiris.World;
 
-/// <summary>Drought and dew (OPTION, 12/04, Claude's addition to Oriid's weather list). Reads the weather thread's
+/// <summary>Drought and dew (12/04, Claude's addition to Oriid's weather list). Reads the weather thread's
 /// climate (spells, day part, weather); never sets the weather itself.
 /// Drought: every day a dry spell runs, the land gets drier: fuel catches a little faster and wet things dry faster,
 /// growing day by day (capped), so the third day of a dry spell is tinder. A wet spell leaves the undergrowth damp.

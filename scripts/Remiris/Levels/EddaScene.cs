@@ -7,7 +7,7 @@ using Remiris.Story;
 
 namespace Remiris.Levels;
 
-/// <summary>v9.0 M5 (OPTION): Edda Lorn at the Hoarfrost doorway (hoar_guide, object hg_edda, talk hoar_guide).
+/// <summary>v9.0 M5: Edda Lorn at the Hoarfrost doorway (hoar_guide, object hg_edda, talk hoar_guide).
 /// Walk up to her (or press Use near her): a card grants Hoarfrost (sets power.hoarfrost), then her talk runs from
 /// data/dialogue (a1_frost_guide, the frozen guide's promise). "Give it here" puts her lantern in the player's hand and
 /// sets the promise; "I need both hands" leaves it on its hook. When the lantern is set in the niche at the bottom and the

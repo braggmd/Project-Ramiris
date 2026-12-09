@@ -7,7 +7,7 @@ using Remiris.World;
 
 namespace Remiris.AI;
 
-/// <summary>v9 living world r8 (OPTION, 12/04): the four guarded places' "slip past" back way (data/places/gates.json
+/// <summary>v9 living world r8 (12/04): the four guarded places' "slip past" back way (data/places/gates.json
 /// back.sneak), through the stealth layer. The quests thread's Back Way step completes on at:&lt;place&gt; (clean) or the
 /// gate.&lt;x&gt;.heard flag (heard, which brings the reckoning on the way out).
 ///

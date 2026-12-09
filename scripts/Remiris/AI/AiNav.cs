@@ -3,7 +3,7 @@ using Godot;
 
 namespace Remiris.AI;
 
-/// <summary>v9 AI r10 (OPTION, 12/04): navigation meshes for foes. A level (or a test) bakes one over its static
+/// <summary>v9 AI r10 (12/04): navigation meshes for foes. A level (or a test) bakes one over its static
 /// ground and walls with <see cref="Bake"/>; foes then walk the mesh's path to their goal and keep their own feeler
 /// steering for the last steps and for anything that moves. With no mesh baked, nothing changes (steering only).
 /// All numbers PROTOTYPE.</summary>

@@ -77,7 +77,7 @@ public partial class CoopStandIn : CharacterBody3D
 
 /// <summary>
 /// `-- --coop-yard`: the Lumen Ring plaza with two stand-in players and the dynamic split camera (v9 co-op prototype,
-/// OPTION, local branch only). The plaza's own player and director are removed so nothing else drives the camera.
+/// local branch only). The plaza's own player and director are removed so nothing else drives the camera.
 /// </summary>
 public partial class CoopYard : Node3D
 {

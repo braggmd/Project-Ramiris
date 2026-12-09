@@ -9,7 +9,7 @@ using Remiris.Story;
 namespace Remiris.Systems;
 
 /// <summary>
-/// Save format v2 (OPTION, systems thread; spec: save and world-state flag audit v1). v3 (12/02) adds the fill steps
+/// Save format v2 (systems thread; spec: save and world-state flag audit v1). v3 (12/02) adds the fill steps
 /// (<see cref="Fill3"/>) from the Save compatibility and migration plan v1.
 /// The store does not change: a save is still <see cref="SaveData"/> with its flat flag list, and values still ride as
 /// ws.&lt;key&gt;=&lt;value&gt;. v2 adds three things:
@@ -87,7 +87,7 @@ public static class SaveV2
         return outSet;
     }
 
-    // ---- save v3 fills (systems 12/02, DRAFT; Save compatibility and migration plan v1): computed changes that a rename
+    // ---- save v3 fills (systems 12/02; Save compatibility and migration plan v1): computed changes that a rename
     // cannot express. Each runs once on a save older than v3, on the plain flag list, and never removes a flag.
 
     static string ValueOf(List<string> flags, string key)

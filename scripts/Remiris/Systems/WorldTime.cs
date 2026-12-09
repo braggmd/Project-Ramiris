@@ -8,7 +8,7 @@ using Remiris.World;
 namespace Remiris.Systems;
 
 /// <summary>
-/// Day-night, weather and director runtime hooks (systems thread 12/02, DRAFT). One place that turns the city clock and
+/// Day-night, weather and director runtime hooks (systems thread 12/02). One place that turns the city clock and
 /// the weather into the systems' daily and hourly calls, so each system stays pure:
 ///  * every clock advance (one line in CityClock.Advance calls <see cref="Advanced"/>): Manhunt minutes for the law,
 ///    a weather change event, and each dawn passed (05:00) runs once even across a long rest or skip (at most 7 days caught up);

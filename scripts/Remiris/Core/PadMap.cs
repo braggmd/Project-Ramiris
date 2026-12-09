@@ -39,7 +39,7 @@ public static class PadMap
         [InputActions.Duck] = new JoyButton[0],
         // v7.5: D-pad up is the bandage heal. It does not install a magazine. The hotkey wheel stays on Z.
         [InputActions.HotkeyWheelToggle] = new JoyButton[0],
-        // systems 12/03 (DRAFT, Deck Verified): the public spare beat had keyboard keys only (Y / K). Triangle / Y spares and
+        // systems 12/03 (Deck Verified): the public spare beat had keyboard keys only (Y / K). Triangle / Y spares and
         // Square / X finishes; both are read only while that prompt is up (PublicSpareBeat), so Y alone stays free elsewhere.
         [InputActions.Spare] = new[] { JoyButton.Y },
         [InputActions.MercyKill] = new[] { JoyButton.X },

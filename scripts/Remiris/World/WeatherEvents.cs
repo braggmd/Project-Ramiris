@@ -15,7 +15,7 @@ public enum WeatherEventKind { StormSurge, IceBridge, FogAmbush, DryLightning, B
 /// (CityClock.Minutes); the next block may carry it on under a new Id.</summary>
 public sealed record WeatherEvent(string Id, WeatherEventKind Kind, ClimateZone Zone, Vector3 At, float Radius, float Strength, int StartMinute, int EndsAtMinute);
 
-/// <summary>v9 weather (DRAFT, 12/04): weather-driven world events, for the AI director and the living world.
+/// <summary>v9 weather (12/04): weather-driven world events, for the AI director and the living world.
 /// This side does the world's part; who reacts and who spawns is the director's (AI thread):
 ///  * StormSurge: a storm on the Azure coast floods the shore band (SurgeBand inland of the coast line): bodies in it
 ///    are soaked and burning ones doused, foes wade it slow, fire on the ground there goes out;

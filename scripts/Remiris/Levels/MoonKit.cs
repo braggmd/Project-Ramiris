@@ -8,7 +8,7 @@ using Remiris.World;
 
 namespace Remiris.Levels;
 
-/// <summary>v9.0 M5 (OPTION): the moon prison's first two halls (moon_prison_blockout.json).
+/// <summary>v9.0 M5: the moon prison's first two halls (moon_prison_blockout.json).
 ///   h1 the far wall (door_light_held): Dawnlight held on it for 3 s draws a doorway in light and the stone folds back
 ///      (opens h1_far_wall). Any other power leaves a mark that fades. After 45 s in the hall a hint: "The stone is waiting
 ///      for the light you came in with."

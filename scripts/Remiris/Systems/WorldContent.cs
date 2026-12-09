@@ -11,7 +11,7 @@ using Remiris.World;
 namespace Remiris.Systems;
 
 /// <summary>
-/// Repeatable world content (systems 12/03, DRAFT): work boards, road encounters, tavern rumours and the Collector's book
+/// Repeatable world content (systems 12/03): work boards, road encounters, tavern rumours and the Collector's book
 /// Leads, from data/world/world_content.json (story words, made by tools/world_content_sync.py). Pure rules, no nodes; all
 /// state is world values, so it saves with everything else:
 ///   ws.board.&lt;region&gt; = open notice ids (comma list); ws.work.cd.&lt;template&gt;.&lt;region&gt; = last day offered;

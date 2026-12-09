@@ -4,7 +4,7 @@ using Godot;
 
 namespace Remiris.World;
 
-/// <summary>Sea and coast (OPTION, 12/04, [DRAFT - Claude], PROTOTYPE numbers), for the Azure Expanse and any coast a level
+/// <summary>Sea and coast (12/04, [DRAFT - Claude], PROTOTYPE numbers), for the Azure Expanse and any coast a level
 /// registers with <see cref="AddCoast"/>:
 /// - tides: the sea rises and falls over <see cref="TideSeconds"/>; at high water the beach flat floods (a fire on the
 ///   strand is put out, sparks carry over it, frost makes a skin of sea ice) and at low water it drains again;

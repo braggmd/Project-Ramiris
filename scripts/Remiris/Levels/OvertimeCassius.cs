@@ -7,7 +7,7 @@ using Remiris.Story;
 
 namespace Remiris.Levels;
 
-/// <summary>v9 (OPTION, story thread's big fight scripts gf_cas_ot_*): Overtime when every priest is dead. Cassius
+/// <summary>v9 (story thread's big fight scripts gf_cas_ot_*): Overtime when every priest is dead. Cassius
 /// walks the wagons' road himself ("You took all my fingers. So I'll use my hands."). At three farms along the road he
 /// kneels with a palm on the earth; the ground greys for <see cref="KneelSeconds"/>. A power cast at him, or the bike
 /// rammed into him, breaks his guard and saves the farm (gf_cas_ot_saved); a kneel that runs out takes it

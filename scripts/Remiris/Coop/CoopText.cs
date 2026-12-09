@@ -2,7 +2,7 @@ using Remiris.Core;
 
 namespace Remiris.Coop;
 
-/// <summary>v9 co-op (OPTION): the player-facing wording for co-op status posts, from the story thread's
+/// <summary>v9 co-op: the player-facing wording for co-op status posts, from the story thread's
 /// Claude/story/Coop_text_v1_OPTION.md ([DRAFT - Claude]; Luna owns final wording). No key names: "hold Use" only, the
 /// game puts the player's own glyph beside it. Names stand in for "Player 1/2" once the build knows them.</summary>
 public static class CoopText

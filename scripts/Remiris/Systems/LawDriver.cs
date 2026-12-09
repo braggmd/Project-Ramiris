@@ -9,7 +9,7 @@ using Remiris.Story;
 namespace Remiris.Systems;
 
 /// <summary>
-/// The city's law as pure rules (systems thread 12/02, DRAFT; Crime and wanted numbers v1, data/law/crimes.json and
+/// The city's law as pure rules (systems thread 12/02; Crime and wanted numbers v1, data/law/crimes.json and
 /// levels.json; Oriid 13:05 ET: GTA-like wanted levels, guards, bounty hunters, people killed in the city come back and
 /// remember). Works across the whole city, not only the Ring, and keeps everything in the world state so it saves:
 /// heat (law.heat), level (wanted), fines owed (law.fines_owed), hours at level 4 (law.manhunt_min), bounty (law.bounty),

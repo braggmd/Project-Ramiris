@@ -45,7 +45,7 @@ public partial class Cutscene : Node3D
     }
 
     public static Cutscene Instance { get; private set; }
-    /// <summary>Stage frames a level registers (v9.0 slice, OPTION): a cutscene whose anchor is "stage:&lt;id&gt;", or whose id is
+    /// <summary>Stage frames a level registers (v9.0 slice): a cutscene whose anchor is "stage:&lt;id&gt;", or whose id is
     /// mapped in StageOf, plays its file positions through that frame instead of the plaza centre. The Festival course registers
     /// its Dais so festival_speech and cs_p_cascade land on the course's dais (see FestivalStages.cs).</summary>
     public static readonly Dictionary<string, Transform3D> Stages = new();

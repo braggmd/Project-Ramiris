@@ -4,7 +4,7 @@ using Godot;
 namespace Remiris.Coop;
 
 /// <summary>
-/// v9 co-op split-screen polish (OPTION, [DRAFT - Claude]): which camera shows what. Anything drawn in screen space over
+/// v9 co-op split-screen polish ([DRAFT - Claude]): which camera shows what. Anything drawn in screen space over
 /// the 3D world (hand dials, the lock-on reticle, floating talk, the "is it seen" checks) must project through the view
 /// that shows that thing. Shared: the one view (camera A). Split: player 2's own things go through camera B; a world
 /// point goes through the view of the nearer player. Solo (no rig) every call returns null and callers keep their own camera.

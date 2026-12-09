@@ -6,7 +6,7 @@ using Remiris.World;
 
 namespace Remiris.Levels;
 
-/// <summary>Element setups round the Act 3 to 5 fights (OPTION, 12/04, [DRAFT - Claude]): data/levels/encounter_chem.json
+/// <summary>Element setups round the Act 3 to 5 fights (12/04, [DRAFT - Claude]): data/levels/encounter_chem.json
 /// lists, per encounter id, the ground (surfaces), breakable blocks (cracked, supportedBy) and fixed sources (a brazier,
 /// a cold draft) to build round the fight's centre when <see cref="EncounterStage"/> begins. They hang under the stage,
 /// so they go when the fight's node goes. The same pieces as the block-out chem_* objects, without a level.</summary>

@@ -10,7 +10,7 @@ using Remiris.World;
 
 namespace Remiris.Levels;
 
-/// <summary>v9.0 M5 (OPTION): builds any room block-out (data/levels/&lt;name&gt;_blockout.json) as playable grey-box
+/// <summary>v9.0 M5: builds any room block-out (data/levels/&lt;name&gt;_blockout.json) as playable grey-box
 /// geometry: room floors (with gaps, stairs and shafts), walls with door holes, sloped corridors between rooms, a round
 /// Keeper arena, every listed object as a simple shape or marker, the listed foes, and each room's Echo path.
 /// One loader for every labyrinth (agreed with the game build thread): it owns Pyre's and Hoarfrost's puzzle code
@@ -69,7 +69,7 @@ public partial class Blockout : Node3D
         var data = BlockoutData.Load(name);
         var b = new Blockout { Name = "Blockout_" + name, Data = data, Player = player, SpawnFoes = spawnFoes };
         b.Make();
-        // v9 art swap (DRAFT): the labyrinth's kit pieces over the block-out boxes (collision unchanged); v10: a file with no labyrinth
+        // v9 art swap: the labyrinth's kit pieces over the block-out boxes (collision unchanged); v10: a file with no labyrinth
         // (the slice's spaces) looks up its kit by the file's name
         Remiris.Art.ProxyLevel.Dress(b._geo, string.IsNullOrEmpty(data.Labyrinth) ? name : data.Labyrinth, box => box.Material == b._wall ? "wall" : box.Material == b._floor ? "floor" : box.Material == b._pit ? "pit" : null);   // before entering the tree, so the kit and anything else in _Ready see the whole level
         b.Position = root is Node3D r3 && r3.IsInsideTree() ? r3.GlobalTransform.AffineInverse() * origin : origin;   // kits read world points in _Ready

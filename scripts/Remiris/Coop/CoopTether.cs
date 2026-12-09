@@ -2,7 +2,7 @@ using Godot;
 
 namespace Remiris.Coop;
 
-/// <summary>v9.0 co-op (OPTION): the soft tether for split screen on the open map, from the systems thread's overworld
+/// <summary>v9.0 co-op: the soft tether for split screen on the open map, from the systems thread's overworld
 /// budget check (data/world/ecology.json budgetCheck). Each player streams 256 m terrain chunks (3 full-detail rings,
 /// 49 chunks); two players far apart double that. Past WarnAt the guest gets a nudge and "too far apart"; past PullAt
 /// they are pulled to their partner. Inside MergeAt the two streaming rings overlap, so nothing doubles. The city's

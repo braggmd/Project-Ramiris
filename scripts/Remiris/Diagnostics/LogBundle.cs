@@ -8,7 +8,7 @@ using Godot;
 namespace Remiris.Diagnostics;
 
 /// <summary>
-/// Bug-report bundle (systems 12/03, DRAFT). No telemetry: nothing is ever sent. The player presses "Make a bug report"
+/// Bug-report bundle (systems 12/03). No telemetry: nothing is ever sent. The player presses "Make a bug report"
 /// (System tab, owed) or answers yes to the after-a-crash offer, the game writes one zip to
 /// user://bug_reports/ramiris_report_&lt;stamp&gt;.zip, opens that folder, and the player attaches the file wherever they
 /// report (Steam forum, Discord, email). The zip holds: README.txt (what is inside, in plain words), system.txt (build,

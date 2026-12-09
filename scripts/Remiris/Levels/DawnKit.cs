@@ -9,7 +9,7 @@ using Remiris.World;
 
 namespace Remiris.Levels;
 
-/// <summary>v9.0 M5 (OPTION): the First King's tomb, Dawnlight's Walk (dawnlight_blockout.json, open-scale sites).
+/// <summary>v9.0 M5: the First King's tomb, Dawnlight's Walk (dawnlight_blockout.json, open-scale sites).
 ///   d1 The Long Light: a 12 m band of slow sunlight crosses the site east to west every 90 s. Outside it a soft wind of dark
 ///      pushes the player back toward the gate (never damage). Cultists suffer the same push (their AI's to read: PushAt).
 ///   d2 The Waiting Room: stand still in the light by the door for one full cycle; any move resets the count. A sand-glass

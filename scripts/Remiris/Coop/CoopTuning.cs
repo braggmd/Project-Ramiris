@@ -1,6 +1,6 @@
 namespace Remiris.Coop;
 
-/// <summary>v9 co-op round 2 numbers (OPTION). Kept out of the end of Constants.cs, where the combat and elements threads
+/// <summary>v9 co-op round 2 numbers. Kept out of the end of Constants.cs, where the combat and elements threads
 /// keep adding, so the patches do not collide. All PROTOTYPE guesses.</summary>
 public static class CoopTuning
 {

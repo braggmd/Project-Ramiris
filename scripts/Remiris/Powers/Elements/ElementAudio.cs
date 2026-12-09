@@ -5,7 +5,7 @@ using Remiris.Audio;
 
 namespace Remiris.World;
 
-/// <summary>v9 world chemistry (OPTION, 12/03): the world's element events make sound (audio thread's SFX list v2,
+/// <summary>v9 world chemistry (12/03): the world's element events make sound (audio thread's SFX list v2,
 /// /mnt/project-files/audio/manifest.json, files in res://audio/sfx/). Every ElementWorld event plays its el_* id at the
 /// spot, at most one per 0.15 s per 4 m area; a structure that breaks plays break_&lt;material&gt;; sludge that catches
 /// hisses (sludge_burn); a spark carried across rain-wet open ground skitters (el_rain_spark). Burning ground and live

@@ -6,7 +6,7 @@ using Remiris.Story;
 
 namespace Remiris.Levels;
 
-/// <summary>v9 (OPTION, story thread's big fight scripts, Claude/scripts/big_fights/PLAY_WHEN.md): the gf_* beats around a
+/// <summary>v9 (story thread's big fight scripts, Claude/scripts/big_fights/PLAY_WHEN.md): the gf_* beats around a
 /// posture boss fight, read off the fight as it runs (BossMoves: stage, moves used, parries, health). Each beat plays
 /// once (LevelBeats). The fight's mechanics are the combat thread's; this only listens. Attach after BossRunner.Attach.</summary>
 public partial class FightBeats : Node

@@ -11,7 +11,7 @@ using Remiris.Systems;
 
 namespace Remiris.Levels;
 
-/// <summary>v9.0 M5 (OPTION): the King's Trial (virtue) and the Awakening step (anti-virtue) for Pyre, Hoarfrost, Volt,
+/// <summary>v9.0 M5: the King's Trial (virtue) and the Awakening step (anti-virtue) for Pyre, Hoarfrost, Volt,
 /// Aqua and Thrum, from Claude/story/Labyrinth_stories_v2 (each King's final step) and data/labyrinths/personal_steps.json
 /// (the rooms that stage the player's own sin). Each side is its own pocket beside the Keeper, reached from the stones
 /// (SidesKit). The Trial beasts are the game thread's to spawn at BeastSpot; it calls BeastDown (or, for Aqua's, BeastHealed).

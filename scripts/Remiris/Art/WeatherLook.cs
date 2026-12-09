@@ -4,7 +4,7 @@ using Godot;
 
 namespace Remiris.Art;
 
-/// <summary>v9 regional art (DRAFT, art thread 12/04): what weather looks like on the ground, beside the weather thread's
+/// <summary>v9 regional art (art thread 12/04): what weather looks like on the ground, beside the weather thread's
 /// SkyDriver (which owns rain and snow particles, the lightning flash, the moons, light and fog numbers).
 ///   * wet ground: the toon shader's rm_wet global (darker, cooler, a faint sky sheen on up-facing faces), dries slowly;
 ///   * settled snow: rm_snow whitens up-facing faces in snow and blizzard, and always a little in the ice range and Frostshatter;

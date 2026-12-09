@@ -10,7 +10,7 @@ using SkillBook = Remiris.Skills.Skills;
 
 namespace Remiris.Levels;
 
-/// <summary>v9.0 M5 (OPTION): New Game+ as a rebirth (data/endings/new_game_plus.json; Oriid 16:38 and the power card
+/// <summary>v9.0 M5: New Game+ as a rebirth (data/endings/new_game_plus.json; Oriid 16:38 and the power card
 /// 16:35). At an ending the soul is gathered (Gather) and written to its own file, apart from the run's save, which stays
 /// as it was. The next run starts on the Festival night: the rebirth screen offers a new body (build, face, height, voice)
 /// or the old one, then Apply restores the soul and the carries and resets the rest.

@@ -6,7 +6,7 @@ using Remiris.World;
 
 namespace Remiris.Levels;
 
-/// <summary>v9 world chemistry (OPTION, 12/04): the open world's hunters (ecology.json temper predator, territorial or
+/// <summary>v9 world chemistry (12/04): the open world's hunters (ecology.json temper predator, territorial or
 /// defensive: wolves, bears, boar, moose, wolverines) have a small brain of their own and play with the elements:
 /// - they go for a player: a predator inside HuntReach, a territorial beast inside its territory (ecology radius round its
 ///   home), a defensive one only inside DefendReach; they give up past twice that and walk home;

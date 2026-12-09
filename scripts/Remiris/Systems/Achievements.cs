@@ -7,7 +7,7 @@ using Remiris.Core;
 namespace Remiris.Systems;
 
 /// <summary>
-/// Achievement event hooks (systems thread 12/02, DRAFT; story thread's Achievements v1, vault Claude/release/
+/// Achievement event hooks (systems thread 12/02; story thread's Achievements v1, vault Claude/release/
 /// Achievements_v1_OPTION.md). Most achievements unlock on story flags already. This bus turns the events that are not
 /// flags yet into flags, so the store layer (Steam, later) only ever watches flags:
 ///   region discovery        region.&lt;id&gt;.discovered, and achievement.regions.all once every region is found

@@ -6,7 +6,7 @@ using Remiris.Characters;
 
 namespace Remiris.Story;
 
-/// <summary>v9 co-op (OPTION, [DRAFT - Claude], PROTOTYPE numbers): a Keeper fights both players. Between moves it looks
+/// <summary>v9 co-op ([DRAFT - Claude], PROTOTYPE numbers): a Keeper fights both players. Between moves it looks
 /// again every CoopTuning.KeeperRetargetEvery seconds and turns to the other player when that player is nearer by more than
 /// CoopTuning.KeeperRetargetMargin metres, or when its player is down. Strings it watched (the Rime Bride's echo) start over
 /// on a switch. Solo nothing changes.</summary>

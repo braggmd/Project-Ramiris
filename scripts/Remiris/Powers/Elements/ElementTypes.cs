@@ -3,7 +3,7 @@ using Remiris.Shared;
 
 namespace Remiris.World;
 
-/// <summary>v9 world chemistry (OPTION, 12/03): the eight things a power, a weapon, the weather or a fire can give off.
+/// <summary>v9 world chemistry (12/03): the eight things a power, a weapon, the weather or a fire can give off.
 /// The world reacts to stimuli, never to a power's name, so a new source is one line in <see cref="Stimuli.Of"/>.
 /// Table: vault Claude/systems/Powers_depth_pass_v1_OPTION.md, "The full reaction table".</summary>
 /// v9 (12/04, all seven powers): Pull = Draw's gravity well (gathers clouds, draws flames in, tears cracked and roped pieces

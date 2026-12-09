@@ -6,7 +6,7 @@ using Remiris.Story;
 
 namespace Remiris.Systems;
 
-/// <summary>v9 quests (OPTION, quest structure thread 12/04): Oriid wants quests to lead into fights, and chose
+/// <summary>v9 quests (quest structure thread 12/04): Oriid wants quests to lead into fights, and chose
 /// "most do, a few quiet ones" at 3 in 5 for side and companion quests (data/encounters/_rules.json). This counts the
 /// share and lists the quiet quests, so the story thread can see where fights are missing. Under the target is a warning,
 /// not an error, while the quest files catch up; a broken rules file or an unknown quest id in it is an error.</summary>

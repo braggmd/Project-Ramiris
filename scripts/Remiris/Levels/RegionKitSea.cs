@@ -8,7 +8,7 @@ using Remiris.World;
 
 namespace Remiris.Levels;
 
-/// <summary>v9 living world (OPTION, 12/04): the Azure Expanse's sea and sky creatures in the open world.
+/// <summary>v9 living world (12/04): the Azure Expanse's sea and sky creatures in the open world.
 /// - Swimmers (luminous koi, reef warden, abyssal siren, trench behemoth, veil phantom) spawn only in water: the sea
 ///   south of the coast, the lakes, ponds and rivers. Land creatures never spawn in water (as before).
 /// - The sky whale is the director's wonder, not a spawn behind the player: on a calm sky (clear, heat or mist), by day (ecology.json's row),

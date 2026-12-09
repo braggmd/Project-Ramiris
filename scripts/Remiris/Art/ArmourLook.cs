@@ -3,7 +3,7 @@ using Godot;
 
 namespace Remiris.Art;
 
-/// <summary>v9 loot art (DRAFT, art thread 12/04): body armour worn on a character. Each armour file (art/proxy/armour/&lt;item id&gt;.glb,
+/// <summary>v9 loot art (art thread 12/04): body armour worn on a character. Each armour file (art/proxy/armour/&lt;item id&gt;.glb,
 /// built by vault Claude/art/tools/models/loot_models.py) holds one node per bone, armour_&lt;Bone&gt;, modelled on the 1.75 m
 /// player skeleton (hips 0.92 m). Wear pins each node to that bone: a BoneAttachment3D on a Skeleton3D (the original
 /// character models), or a child of the node named for the bone (the proxy cast). It scales by the body's hip height, and

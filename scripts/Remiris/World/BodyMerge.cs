@@ -4,7 +4,7 @@ using Godot;
 
 namespace Remiris.World;
 
-/// <summary>v9 draw-call pass 2 (12/04, DRAFT): body merge. A greybox body (the player's and the townsfolk's HumanRig,
+/// <summary>v9 draw-call pass 2 (12/04): body merge. A greybox body (the player's and the townsfolk's HumanRig,
 /// a greybox foe or Thrall) is 14 to 40 rigid pieces, and every piece was its own draw call, again for each shadow
 /// cascade. This draws a body as one skinned mesh per material instead: each piece becomes a bone, its vertices are
 /// baked once in the body's space, and every frame the bone takes the piece's live transform. So whatever moves a piece

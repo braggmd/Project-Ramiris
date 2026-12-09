@@ -7,7 +7,7 @@ using System.Text;
 namespace Remiris.Playtest;
 
 /// <summary>
-/// v9 playtest event log (OPTION, systems thread; spec: v9.0 playtest plan v1).
+/// v9 playtest event log (systems thread; spec: v9.0 playtest plan v1).
 /// Off unless the game is started with `-- --playtest` (or env RAMIRIS_PLAYTEST=1). When on, every event is one JSON
 /// line in user://playtest/&lt;stamp&gt;_&lt;tester&gt;.jsonl, flushed at once so a crash keeps the log.
 /// Only game events are written: no names, no machine paths, no account data. `-- --tester=T01` tags the file.

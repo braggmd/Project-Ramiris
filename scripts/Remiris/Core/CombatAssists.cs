@@ -7,7 +7,7 @@ namespace Remiris.Core;
 
 /// <summary>
 /// v9 combat round 5: the combat side of Combat difficulty and accessibility v1 (vault Claude/systems/
-/// Combat_difficulty_and_accessibility_v1_OPTION.md, DRAFT). Assists are opt-in, off by default, and never win a fight.
+/// Combat_difficulty_and_accessibility_v1_OPTION.md). Assists are opt-in, off by default, and never win a fight.
 /// Settings text: data/text/options_combat.json (menu wiring is the build thread's). Saved in section "combat_assists".
 ///   TimingWindow  0 Normal, 1 Wider (+0.05 s), 2 Widest (+0.10 s): parry and the dodge's safe time together
 ///   TellLead      0 Normal, 1 Longer (x1.15), 2 Longest (x1.30): every windup before a strike, never the strike

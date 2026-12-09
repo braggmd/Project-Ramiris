@@ -3,7 +3,7 @@ using Godot;
 
 namespace Remiris.AI;
 
-/// <summary>v9 living world r8 (OPTION, 12/04): a foe's threat memory and its read of a kneeling reviver (CoopAi).</summary>
+/// <summary>v9 living world r8 (12/04): a foe's threat memory and its read of a kneeling reviver (CoopAi).</summary>
 public partial class EnemyAI
 {
     readonly Dictionary<Node3D, float> _threat = new();

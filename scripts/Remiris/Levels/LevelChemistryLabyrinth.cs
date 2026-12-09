@@ -8,7 +8,7 @@ using Remiris.World;
 
 namespace Remiris.Levels;
 
-/// <summary>The labyrinths against the world rules (OPTION, 12/04, [DRAFT - Claude]).
+/// <summary>The labyrinths against the world rules (12/04, [DRAFT - Claude]).
 /// - Overlay: data/levels/labyrinth_chem.json adds chem_* pieces to a labyrinth's rooms (room-local, the block-out's own
 ///   schema) without editing the block-out files, so other threads keep owning those.
 /// - World to kit: any site kit's piece (Volt, Aqua, Thrum, Draw, Dawnlight) answers the world as it answers a cast. Fire

@@ -4,7 +4,7 @@ using Godot;
 
 namespace Remiris.World;
 
-/// <summary>v9 world chemistry (OPTION): draws the ground layer and owns the walkable ice. Placeholder look in the
+/// <summary>v9 world chemistry: draws the ground layer and owns the walkable ice. Placeholder look in the
 /// toon palette: flame cards on burning cells with a few lights, black ash, white ice plates (solid underfoot over
 /// water), steam puffs, sparks on live water and metal, a dark sheen on wet ground, and grass tufts that brown and burn.
 /// Static layers rebuild only when the grid says something changed; the live layers redraw each grid tick.</summary>
@@ -353,7 +353,7 @@ public partial class ElementView : Node3D
                 wet.Add((At(p + Vector3.Up * 0.03f), new Color(0.03f, 0.01f, 0.06f, 0.85f * Mathf.Clamp(c.Dark / 2f, 0f, 1f))));
         }
         Fill(_flames, flames); Fill(_steam, steam); Fill(_sparks, sparks); Fill(_wet, wet);
-        // smoke and steam clouds (OPTION, 12/04): dark and thickening indoors, grey and thinning outdoors, steam white
+        // smoke and steam clouds (12/04): dark and thickening indoors, grey and thinning outdoors, steam white
         var smoke = new List<(Transform3D, Color)>();
         foreach (var sc in ElementSmoke.Clouds)
         {
@@ -368,7 +368,7 @@ public partial class ElementView : Node3D
         Effects(fires, steamAt, liveWater, liveMetal);
     }
 
-    /// <summary>Fire refinement (OPTION, 12/04): a burning cell's flame over its life, from the fuel left (1 = just caught):
+    /// <summary>Fire refinement (12/04): a burning cell's flame over its life, from the fuel left (1 = just caught):
     /// it catches small, roars at full height through the middle of its life, then sinks to a low red glow of embers.
     /// Returns the height scale and the two flame colours (body, tip).</summary>
     public static (float height, Color body, Color tip) FlameShape(float fuelLeft)
@@ -434,7 +434,7 @@ public partial class ElementView : Node3D
         for (int i = 0; i < liveWater.Count; i++) fx.EffectLight($"lw{i}", liveWater[i], strobe, 1, 0.35f, Stimuli.VoltTint(_liveVolt.GetValueOrDefault(liveWater[i], 1f)));
     }
 
-    // ------------------------------------------------------------------ heat and voltage colours (OPTION, 12/04)
+    // ------------------------------------------------------------------ heat and voltage colours (12/04)
     readonly Dictionary<ElementCell, float> _fireTemp = new();
     readonly Dictionary<Vector3, float> _liveVolt = new();
 

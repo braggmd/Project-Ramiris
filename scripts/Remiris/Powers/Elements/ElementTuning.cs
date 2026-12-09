@@ -59,14 +59,14 @@ public static class ElementTuning
     public static float DebrisLife => G("debris_life", 14f);        // PROTOTYPE
     public static float StructureSpreadReach => G("struct_reach", 1.6f);   // PROTOTYPE burning structures light things this close
 
-    // ---- heat and voltage (OPTION, 12/04, Oriid: fire colour by temperature, hot fires burn more, wet halves fire damage, Volt arcs change colour by level)
+    // ---- heat and voltage (12/04, Oriid: fire colour by temperature, hot fires burn more, wet halves fire damage, Volt arcs change colour by level)
     public static float TempRelax => G("temp_relax", 0.25f);        // PROTOTYPE how fast a fire's temperature settles to its fuel's (per second)
     public static float WindTemp => G("wind_temp", 0.12f);          // PROTOTYPE extra temperature per unit of wind (a fanned fire burns hotter)
     public static float HotFire => G("hot_fire", 1f);               // PROTOTYPE from this temperature a fire melts snow and ice beside it and dries wet fuel fast
     public static float FlashDry => G("flash_dry", 2f);             // PROTOTYPE heat this strong boils wet fuel dry and lights it in one go (a lightning strike); a charged Pyre only dries it
     public static float WetFireScale => G("wet_fire_scale", 0.5f);  // PROTOTYPE fire damage on a wet or steaming target
 
-    // ---- smoke and steam (OPTION, 12/04)
+    // ---- smoke and steam (12/04)
     public static float SmokePerCell => G("smoke_per_cell", 0.06f);   // PROTOTYPE smoke density each burning cell adds per second
     public static float SmokeMax => G("smoke_max", 2f);               // PROTOTYPE densest a cloud gets
     public static float SmokeDecayOutdoor => G("smoke_decay_out", 0.25f);  // PROTOTYPE per second, more in wind and rain
@@ -79,18 +79,18 @@ public static class ElementTuning
     public static float SteamBurst => G("steam_burst", 1.2f);         // PROTOTYPE heat this strong on open water bursts into scalding steam
     public static float ScaldDamage => G("scald_damage", 8f);         // PROTOTYPE per unit of strength, to everyone in the burst
 
-    // ---- hot metal (OPTION, 12/04)
+    // ---- hot metal (12/04)
     public static float MetalRedHot => G("metal_red_hot", 0.5f);      // PROTOTYPE iron this hot glows red, burns on touch, lights fuel on it
     public static float QuenchCrack => G("quench_crack", 0.45f);      // PROTOTYPE share of its HP red-hot iron loses when quenched (per unit of heat)
     public static float HotPlate => G("hot_plate", 0.6f);             // PROTOTYPE an iron floor cell this hot burns whoever stands on it
 
-    // ---- storm warning (OPTION, 12/04)
+    // ---- storm warning (12/04)
     public static float HumReach => G("hum_reach", 4f);               // PROTOTYPE how far round a coming strike iron and water hum
 
-    // ---- drought and dew (OPTION, 12/04)
+    // ---- drought and dew (12/04)
     public static float DroughtPerDay => G("drought_per_day", 0.12f);   // PROTOTYPE each further day of a dry spell, fuel catches this much faster
     public static float DampCatch => G("damp_catch", 0.85f);          // PROTOTYPE fuel catches at this in a wet spell
-    // ---- all seven powers in the world (OPTION, 12/04)
+    // ---- all seven powers in the world (12/04)
     public static float LightSear => G("light_sear", 1.2f);           // PROTOTYPE a Dawnlight this strong (charged) sears black sludge to mud for a while
     public static float SnuffTemp => G("snuff_temp", 1.0f);           // PROTOTYPE Shadow puts out flames cooler than this (orange); a yellow-white blaze shrugs it off
     public static float DarkSeconds => G("dark_s", 10f);              // PROTOTYPE a Shadow cast's pool of dark lasts this long (a full charge 1.5x)

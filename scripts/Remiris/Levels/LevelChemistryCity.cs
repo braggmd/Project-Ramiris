@@ -7,7 +7,7 @@ using Remiris.World;
 
 namespace Remiris.Levels;
 
-/// <summary>v9 world chemistry (OPTION, 12/03): Lucendra inside its walls (the open world's greybox city, RegionKit.BuildCity).
+/// <summary>v9 world chemistry (12/03): Lucendra inside its walls (the open world's greybox city, RegionKit.BuildCity).
 /// - District materials: the Lumen Ring, the Civic Heart (the Council Hall), the Crown Terraces and the Citadel Spine are
 ///   cut stone (break_rebuilt, never burn); Warrenrow, Dustveil, Inkward and Parkside are timber on plank yards, so a fire
 ///   walks yard to yard and house to house; the Veinworks is iron sheds (conducts, never burns).

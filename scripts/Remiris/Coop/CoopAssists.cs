@@ -9,7 +9,7 @@ using Remiris.Shared;
 namespace Remiris.Coop;
 
 /// <summary>
-/// C2 (v9 co-op, OPTION): three of Moddz's assist verbs (`Moddz_coop_assist_verbs_v0_2_OPTION.md`), plus friendly fire off.
+/// C2 (v9 co-op): three of Moddz's assist verbs (`Moddz_coop_assist_verbs_v0_2_OPTION.md`), plus friendly fire off.
 /// All start the same way: hold Use (E / pad Square) next to your partner. A tap is still pick-up.
 ///   Steady: partner is staggered, stunned or grabbed. Hold 0.6 s within 1.5 m: it clears. No revive (no downed state).
 ///   Cover:  a foe is coming at your partner. Within 2 m: for 2 s your partner takes half damage from anything over 3 m away.

@@ -4,7 +4,7 @@ using Godot;
 
 namespace Remiris.Audio;
 
-/// <summary>v9 audio runtime (DRAFT, 12/04): procedural placeholder loops, made in code the first time an id is asked
+/// <summary>v9 audio runtime (12/04): procedural placeholder loops, made in code the first time an id is asked
 /// for and cached. Ambience beds (amb_&lt;region&gt;_day|night, amb_labyrinth), weather beds (wx_*), thunder, and music
 /// stems in a theme's key. Every loop is seamless (its tail is cross-faded into its head) and the same every run (seeded
 /// by its id). A real file wins: res://audio/amb/&lt;id&gt;.wav or .ogg for beds, res://audio/music/&lt;theme&gt;_&lt;stem&gt;.wav

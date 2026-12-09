@@ -7,7 +7,7 @@ using Remiris.World;
 
 namespace Remiris.Systems;
 
-/// <summary>v9 (OPTION, story thread 4e41680): the Field Grammar notebook. A page fills the first time its reaction happens
+/// <summary>v9 (story thread 4e41680): the Field Grammar notebook. A page fills the first time its reaction happens
 /// near the player (data/text/field_grammar_notebook.json). World pages come from ElementWorld's reaction events; the 18
 /// power pages come from the cross-reaction code through <see cref="Fill"/>. Pages save as story flags grammar.page.&lt;id&gt;,
 /// carry into New Game+ (Rebirth), and are apart from GrammarPct: the count changes no ending.</summary>

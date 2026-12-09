@@ -5,7 +5,7 @@ using Remiris.Core;
 namespace Remiris.Coop;
 
 /// <summary>
-/// C3 (v9 co-op, OPTION): guest saves beside the real save slots. The guest's own character (XP, skills, loot, deeds)
+/// C3 (v9 co-op): guest saves beside the real save slots. The guest's own character (XP, skills, loot, deeds)
 /// lives in saves/guests/&lt;profile&gt;.json and travels with that person, never inside the host's story. While a guest is
 /// in, every host save (manual or checkpoint) also lists both players in the slot's "players" rows and refreshes the
 /// guest's file, so a crash mid-session loses nothing. A solo save still has no players key, as before.

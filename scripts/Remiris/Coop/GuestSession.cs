@@ -8,7 +8,7 @@ using Remiris.Shared;
 namespace Remiris.Coop;
 
 /// <summary>
-/// C3 (v9 co-op, OPTION): what a guest takes home from a friend's world (Oriid 12/02: reduced rate like Dark Souls /
+/// C3 (v9 co-op): what a guest takes home from a friend's world (Oriid 12/02: reduced rate like Dark Souls /
 /// Elden Ring; card: no story credit). While seat 2 plays as a guest:
 ///   XP: CoopGuestXpRate (0.5, 0.4 on Harsh) of what the guest earns. Earned = foes the guest finishes (CoopKillXp),
 ///       half of that for a foe that falls near the guest, and the host world's milestone and quest pay-outs.

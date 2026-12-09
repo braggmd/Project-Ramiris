@@ -6,7 +6,7 @@ using Godot;
 
 namespace Remiris.Playtest;
 
-/// <summary>v9 draw-call pass (12/04, DRAFT): a census of what the current scene draws. `-- --draw-census` (with any
+/// <summary>v9 draw-call pass (12/04): a census of what the current scene draws. `-- --draw-census` (with any
 /// level) prints, a few seconds after the scene loads, every visible geometry node grouped by kind and by name stem
 /// (digits and ids stripped), with its surface count (each surface is a draw, twice with shadows), how many sit
 /// within 120 m of the player, and how many cast shadows. Used to find what to merge. Dev only.</summary>

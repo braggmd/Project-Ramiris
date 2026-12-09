@@ -7,7 +7,7 @@ namespace Remiris.World;
 /// <summary>Paints the sky, sun, moons and fog for the hour and the weather, and drops rain or snow around the player.
 /// One per scene; it works on a private copy of the environment and puts the original back when it leaves.
 ///
-/// v9 day-night (DRAFT, 12/04): the sun crosses the sky (up about 05:30, down about 19:30, path leaning south), its
+/// v9 day-night (12/04): the sun crosses the sky (up about 05:30, down about 19:30, path leaning south), its
 /// colour runs through a keyed day with a long golden hour, and at 19:00 the light is the scene's own authored dusk sun,
 /// the game's signature light. At night the light comes from the true moon (warm cream, larger, with phases) or, when
 /// that is down, faintly from the false moon (smaller, slightly yellow-gold, fixed high in the south: Oriid 12/03).

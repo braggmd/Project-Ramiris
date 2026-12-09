@@ -6,7 +6,7 @@ using Remiris.World;
 
 namespace Remiris.Levels;
 
-/// <summary>v9 world chemistry (OPTION, 12/03): chemistry pieces any block-out file can list as objects, so a level
+/// <summary>v9 world chemistry (12/03): chemistry pieces any block-out file can list as objects, so a level
 /// designer builds puzzles from the world's own rules instead of a script per object. Positions are room-local floor
 /// points, "size" is [w, h, l] in metres, as for every block-out object.
 /// - chem_surface: a patch of ground. "surface": water, brush, grass, planks, metal, mud, snow, stone. "frozen": seconds
@@ -64,7 +64,7 @@ public partial class LevelChemistry
                     case "chem_block":
                         {
                             var mat = ParseMat(o.Str("mat", "stone"));
-                            // "look" (OPTION, 12/04 v10 clean-up): bars = an iron grille that keeps the slab's collision; gable =
+                            // "look" (12/04 v10 clean-up): bars = an iron grille that keeps the slab's collision; gable =
                             // a pitched roof on top of the slab (a shelter or gatehouse roof that read as a table top)
                             string look = o.Str("look");
                             Node3D box = look is "bars" or "rails" or "nest" or "crystal" or "wagon" or "shelf" ? Dressed(look, size, BlockMat(mat))
@@ -159,7 +159,7 @@ public partial class LevelChemistry
     internal static Stimulus ParseStimulus(string s) => Enum.TryParse<Stimulus>(s, true, out var v) ? v : Stimulus.Shock;
 
     static readonly Dictionary<StructMat, StandardMaterial3D> _mats = new();
-    /// <summary>A dressed piece in the slab's place (v10 clean-up, OPTION): one merged mesh (one draw) over the slab's own box
+    /// <summary>A dressed piece in the slab's place (v10 clean-up): one merged mesh (one draw) over the slab's own box
     /// collision, so fire, shocks, hits, supports and breaks behave exactly as the plain block did.
     /// bars = upright iron bars with rails; rails = a fence; nest = a lumpy paper nest; crystal = a cluster of shards;
     /// wagon = a bed on four wheels; shelf = a ledger shelf.</summary>

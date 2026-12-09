@@ -19,7 +19,7 @@ public readonly record struct SplitFrame(
     float HeightGap);
 
 /// <summary>
-/// Pure math for the shared-then-split co-op camera (v9 co-op prototype, OPTION). No nodes, so tests can drive it.
+/// Pure math for the shared-then-split co-op camera (v9 co-op prototype). No nodes, so tests can drive it.
 /// Close together: one wider overhead view framing both players, centred on the midpoint, widening as they part.
 /// Far apart, on different floors, or forced: two views. Each view looks at its own player pushed half the split distance
 /// toward the partner, so at the moment of the split both views are the same picture and the cut is invisible

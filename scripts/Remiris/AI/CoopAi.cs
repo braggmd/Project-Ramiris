@@ -5,7 +5,7 @@ using Remiris.Player;
 
 namespace Remiris.AI;
 
-/// <summary>v9 living world r8 (OPTION, 12/04): AI for two players.
+/// <summary>v9 living world r8 (12/04): AI for two players.
 ///
 /// How foes split attention (on top of the co-op thread's nearest-player retarget and pack spread, EnemyAICoop):
 /// - <b>Threat</b>: each foe remembers the damage each player dealt it (fading ThreatFade a second). When the player it is

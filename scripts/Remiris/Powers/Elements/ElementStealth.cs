@@ -4,7 +4,7 @@ using Remiris.Systems;
 
 namespace Remiris.World;
 
-/// <summary>v9 world chemistry (OPTION, 12/04): the elements feeding the stealth layer (StealthWorld, AI round 7).
+/// <summary>v9 world chemistry (12/04): the elements feeding the stealth layer (StealthWorld, AI round 7).
 /// - Smoke and steam: a veil thick enough (ElementSmoke.Blocks) breaks a foe's line of sight like mist (Blocked "smoke").
 /// - A Shadow's pool of dark on the ground hides like a Shroud (StealthWorld.Shrouded reads ElementWorld.InDark).
 /// - Fire is light: burning grid cells, burning houses, trees and stacks, and lit field lamps light a spot at night;

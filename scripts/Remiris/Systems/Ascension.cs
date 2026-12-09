@@ -6,7 +6,7 @@ using Remiris.Story;
 namespace Remiris.Systems;
 
 /// <summary>
-/// The full Awakening gate (systems thread 12/03, DRAFT; KI-27). data/story/ascension.json names the flag
+/// The full Awakening gate (systems thread 12/03; KI-27). data/story/ascension.json names the flag
 /// (campaign.awakening.full), who it is for (campaign.awakening.by) and its seeds: every King's Trial, every own step and
 /// Field Grammar at 100. Nothing set the flag before, so the full Awakening and the Final King road could not open.
 /// The stair of seven's top step calls <see cref="TryFull"/> (one line, owed by the game thread); the route bot calls it

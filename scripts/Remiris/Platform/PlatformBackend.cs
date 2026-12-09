@@ -6,7 +6,7 @@ using Godot;
 namespace Remiris.Platform;
 
 /// <summary>
-/// The store layer (systems 12/03, DRAFT; Steam integration plan v1). Game code never talks to a store: it sets flags,
+/// The store layer (systems 12/03; Steam integration plan v1). Game code never talks to a store: it sets flags,
 /// ends talks and asks <see cref="PlatformHub"/> for presence, glyphs and invites. One backend answers at a time:
 /// <see cref="SteamBackend"/> when the GodotSteam extension is loaded and Steam started, else <see cref="LocalBackend"/>
 /// (dev, tests, a DRM-free build). Nothing here needs Steamworks credentials to build or test.

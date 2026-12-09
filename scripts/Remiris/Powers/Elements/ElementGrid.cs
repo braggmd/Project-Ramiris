@@ -17,7 +17,7 @@ public sealed class ElementCell
     public float Heat;                // 0..1, ignites at 1
     public bool Burning;
     public float Wet, Charge, Steam, IceLeft, Regrow;
-    /// <summary>Heat and voltage (OPTION, 12/04): how hot the fire here burns (0.75 ordinary; colour by <see cref="Stimuli.FireTint"/>),
+    /// <summary>Heat and voltage (12/04): how hot the fire here burns (0.75 ordinary; colour by <see cref="Stimuli.FireTint"/>),
     /// and the level of the last shock through it (arc colour by <see cref="Stimuli.VoltTint"/>).</summary>
     public float Temp, Volt;
     /// <summary>Seconds left of the hum before a lightning strike (storm warning: the cell sparks, nothing is shocked yet).</summary>
@@ -51,7 +51,7 @@ public enum ElementEventKind { Ignite, BurnOut, Douse, Steam, Freeze, Thaw, Shat
 /// <see cref="ElementEvent.With"/> says which, so the notebook can write the lesson down.</summary>
 public readonly record struct ElementEvent(ElementEventKind Kind, Vector3 At, int Cells = 1, Node Source = null, object Subject = null, Stimulus? With = null);
 
-/// <summary>v9 world chemistry (OPTION, 12/03): the ground layer. A sparse grid of 1 m cells that level code paints with
+/// <summary>v9 world chemistry (12/03): the ground layer. A sparse grid of 1 m cells that level code paints with
 /// surfaces (grass, brush, planks, water, metal ...). Stimuli change cells (heat lights grass, cold freezes water into a
 /// walkable sheet, shock electrifies a whole connected pool), cells change each other (fire spreads to fuel, dries wet
 /// fuel first, melts ice beside it) and only cells with something going on are ticked. Pure C#: no nodes, so the tests
@@ -722,7 +722,7 @@ public sealed class ElementGrid
             if (n.Now == Surface.Snow && c.Temp >= ElementTuning.HotFire) { n.Now = Surface.Mud; n.Regrow = ElementTuning.RegrowSeconds; Wake(n); MarkDirty(n); continue; }   // and a hot one melts snow
             if (!Stimuli.Flammable(n.Now) || n.Burning) continue;
             float share = diag ? ElementTuning.DiagonalShare : 1f;
-            // fire refinement (OPTION, 12/04): flames lean into the slope above them, so fire runs uphill and creeps down
+            // fire refinement (12/04): flames lean into the slope above them, so fire runs uphill and creeps down
             float rise = n.Top - c.Top;
             if (rise > 0.2f) share *= ElementTuning.UphillShare; else if (rise < -0.2f) share *= ElementTuning.DownhillShare;
             if (c.PushT > 0f)
@@ -760,7 +760,7 @@ public sealed class ElementGrid
     float _igniteTemp;   // the temperature the next Ignite starts at (set by a heat stimulus)
     System.Random _emberRng = new(9173);   // reseeded on Clear, so a fire plays the same after a reset
 
-    /// <summary>Fire refinement (OPTION, 12/04): in a real wind a burning cell now and then throws an ember downwind, 2 to 5 m
+    /// <summary>Fire refinement (12/04): in a real wind a burning cell now and then throws an ember downwind, 2 to 5 m
     /// (more and farther the harder it blows), lighting dry fuel where it lands. So a fire jumps a road, a stream or a
     /// firebreak downwind, but never upwind or in still air. Ember-lit cells keep their fire's origin, so an open-field fire
     /// still stops at FieldFireReach.</summary>

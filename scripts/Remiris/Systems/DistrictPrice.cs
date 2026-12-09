@@ -6,7 +6,7 @@ using Remiris.Story;
 namespace Remiris.Systems;
 
 /// <summary>
-/// Act 4 Overtime loss (OPTION, systems thread 12/02). Oriid's ruling [Oriid via card - 17:20 - 12/02/2026]: losing the
+/// Act 4 Overtime loss (systems thread 12/02). Oriid's ruling [Oriid via card - 17:20 - 12/02/2026]: losing the
 /// Overtime race means a district pays. The Cult cargo gets through and the district at the end of the race route goes
 /// dark. Overtime comes after the District Price (story thread), so the district goes dark for the Seal Break and the
 /// Epilogue and counts as lost in the District Price tally. The talk a4_overtime_lost sets ws.overtime_lost; call

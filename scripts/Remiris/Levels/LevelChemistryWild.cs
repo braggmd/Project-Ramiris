@@ -9,7 +9,7 @@ using Remiris.World;
 
 namespace Remiris.Levels;
 
-/// <summary>v9 world chemistry (OPTION, 12/03): the open world's wildlife answers the elements, read from ecology.json
+/// <summary>v9 world chemistry (12/03): the open world's wildlife answers the elements, read from ecology.json
 /// (temper, size, notes):
 /// - herds stampede: when one of a herd bolts (fire, a strike, a loud blast) every one of its kind within HerdReach runs
 ///   with it, the same way, at its size's speed (the pronghorn fastest); a medium or large stampede tramples fences,

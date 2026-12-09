@@ -10,7 +10,7 @@ namespace Remiris.Systems;
 
 /// <summary>
 /// One boss fight as read from the schema-v2 "fight" block of data/bosses/&lt;id&gt;.json (Boss fights v1, systems thread
-/// 12/02, DRAFT). For the Celestial, pass the tier ("tier2" or "tier3") to read tier2Moves/tier2Phases.
+/// 12/02). For the Celestial, pass the tier ("tier2" or "tier3") to read tier2Moves/tier2Phases.
 /// </summary>
 public sealed class FightPlan
 {
@@ -144,7 +144,7 @@ public sealed class FightPlan
 }
 
 /// <summary>
-/// Runs a <see cref="FightPlan"/> as a pure state machine (systems thread 12/02, DRAFT). The boss node (game thread's
+/// Runs a <see cref="FightPlan"/> as a pure state machine (systems thread 12/02). The boss node (game thread's
 /// BossRunner) calls <see cref="Tick"/> every frame with what it sees, plays the move it is told to, and reports ward
 /// breaks with <see cref="WardBroken"/>. Rules from the doc: phases follow the ward (or health for the Celestial), never
 /// attack during a ward re-form wait, every move has its windup, cooldowns hold, at most <c>AttackTokens</c> moves at once,

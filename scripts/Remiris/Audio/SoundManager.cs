@@ -9,7 +9,7 @@ using Remiris.World;
 
 namespace Remiris.Audio;
 
-/// <summary>v9 audio runtime (DRAFT, 12/04, weather thread): the world's sound bed.
+/// <summary>v9 audio runtime (12/04, weather thread): the world's sound bed.
 ///  * Region ambience: amb_&lt;region&gt;_day|night for the region the listener stands in (story thread's ids, audio
 ///    direction v2 section 2), cross-faded over <see cref="BedFade"/> seconds when the region or day part changes.
 ///  * Weather beds on top: wx_rain, wx_storm, wx_wind, wx_blizzard, wx_snow, wx_heat, wx_fog, and the coast's
