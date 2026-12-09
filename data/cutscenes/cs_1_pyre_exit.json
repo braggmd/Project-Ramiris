@@ -1,0 +1,15 @@
+{
+  // [DRAFT - Claude, story lane 12/09] The end of the slice: out of the Lamp Cellars onto the Crowns at dusk.
+  "id": "cs_1_pyre_exit",
+  "title": "Out onto the Crowns",
+  "draft": true,
+  "anchor": "player",
+  "actors": [
+    { "id": "adult", "kind": "human", "height": 1.75, "shirt": "#7A5A3A", "pants": "#3A3A3A", "hair": "#4A3020", "pos": [0, 0, 0], "yaw": 0 }
+  ],
+  "shots": [
+    { "seconds": 4, "fov": 45, "from": [1.5, 1.5, -3], "to": [1.2, 1.6, -2.4], "look_actor": "adult", "line": "The oven door swings outward this time." },
+    { "seconds": 6, "fov": 55, "from": [0, 2.2, 1.5], "to": [0, 2.6, 3.5], "look": [0, 3, 40], "line": "The Crowns at dusk: old terraces and wild gardens, all the way up to the ridge." },
+    { "seconds": 5, "fov": 40, "from": [-2, 1.4, 3], "to": [-1.6, 1.5, 2.2], "look_actor": "adult", "line": "Behind you, down in the cellars, one fire stays lit." }
+  ]
+}

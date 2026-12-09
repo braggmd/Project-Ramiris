@@ -225,6 +225,9 @@ public partial class CoreLoopTest
             && StoryFlags.Has("labyrinth.pyre.keeper") && c4.KeepersFought == 1;
         bool grown = AgeStage.Current == Age.Adult && !P.ChildMode;
         bool honest = c4.QuestForced.Count <= 6 && c4.QuestForced.All(f => !f.Contains("has no file"));
+        Check(c4.SliceEnds == 1 && StoryFlags.Has("cutscene.cs_1_pyre_exit") && Remiris.World.CityClock.Hour >= Remiris.Shared.Constants.SliceEndDuskHour - 0.01f && BossCards.Get("keeper_cinder_warden")?.Title.Length > 0,
+            "campaign (story lane 12/09): the slice ends out of the Lamp Cellars onto the Crowns at dusk: the exit cutscene plays and the save is written; the Cinder Warden has its title card",
+            $"ends={c4.SliceEnds} exit={StoryFlags.Has("cutscene.cs_1_pyre_exit")} hour={Remiris.World.CityClock.Hour:0.0}", "campaign");
         Check(c4.YearsFrames == 3 && c4.YearsPartner == null && StoryFlags.Has(Campaign.YearsDone) && StoryFlags.Has("cutscene.cs_1_time_skip") && c4.CutscenesPlayed >= 1,
             "campaign (story lane 12/09): the time skip plays the years first: three sparring frames with the household (stance, dodge, parry and answer), then the montage cutscene, then the household's talk",
             $"frames={c4.YearsFrames} partner={(c4.YearsPartner == null ? "gone" : "left")} done={StoryFlags.Has(Campaign.YearsDone)} montage={StoryFlags.Has("cutscene.cs_1_time_skip")} cutscenes={c4.CutscenesPlayed}", "campaign");

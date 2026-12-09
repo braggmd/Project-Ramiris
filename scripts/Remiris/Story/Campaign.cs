@@ -370,7 +370,9 @@ public partial class Campaign : Node3D
         Objective = "";
         GD.Print($"[slice] reached={(QuestRunDone ? "yes" : "no")} forced={QuestForced.Count}");
         foreach (var f in QuestForced) GD.Print("[slice] " + f);
-        if (QuestRunDone) { await Card(g, "quest.route_end", QuestForced.Count > 0 ? $"\n\n{QuestForced.Count} step(s) were set by the game because their scene is not built yet." : ""); Finished = true; }
+        if (QuestRunDone) await SliceEnd(g);
+        if (QuestRunDone && Remiris.Platform.DemoBuild.IsDemo && Remiris.Platform.PlatformHub.Cfg.DemoEndCard.Length > 0) { await CardRaw(g, StoryDraft.Get("quest.route_end").Title, Remiris.Platform.PlatformHub.Cfg.DemoEndCard); Finished = true; }
+        else if (QuestRunDone) { await Card(g, "quest.route_end", QuestForced.Count > 0 ? $"\n\n{QuestForced.Count} step(s) were set by the game because their scene is not built yet." : ""); Finished = true; }
     }
 
     /// <summary>With the quest campaign, Act 1 is walked in the levels thread's slice rooms (shelter, Muster Stair, relief
@@ -1049,6 +1051,7 @@ public partial class Campaign : Node3D
         if (data == null || errs.Count > 0 || data.NoFight || StoryFlags.Has("keeper." + data.Id)) return;
         await Scene(g, k.Scene, k.Speaker);
         await Scene(g, "bf_" + data.Id.Replace("keeper_", "") + "_intro", k.Speaker);   // v9 combat voice: the Keeper's two-line intro, first time only
+        if (BossCards.Get(data.Id) is { Title.Length: > 0 } bc) await CardRaw(g, bc.Title, (bc.Subtitle.Length > 0 ? bc.Subtitle + "\n\n" : "") + bc.Line);   // story lane 12/09: the title card
         var at = spot ?? _kid.GlobalPosition + _kid.GlobalBasis * new Vector3(0f, 0f, -12f);
         await Fight(g, $"{data.Name}: break its ward, then bring it down", () =>
         {
@@ -1083,6 +1086,7 @@ public partial class Campaign : Node3D
         StoryFlags.Set("keeper." + data.Id);
         foreach (var f in data.OnWin) StoryFlags.Set(f);
         await Scene(g, "bs_" + k.Boss + "_defeat", k.Speaker);
+        if (BossCards.Get(data.Id) is { Defeat.Length: > 0 } bd && Ui != null) Ui.Subtitle(bd.Defeat);   // story lane 12/09: the narration's defeat line
         if (StoryFlags.Has("scene." + FirstSurgeTalk)) await Scene(g, "emb_first_after", "");
         await Scene(g, $"lf_{Labyrinths.All[i].Id}_keeper_after", k.Speaker);
     }

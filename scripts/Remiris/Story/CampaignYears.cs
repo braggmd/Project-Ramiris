@@ -122,3 +122,38 @@ public partial class Campaign
     }
     public int CutscenesPlayed { get; private set; }
 }
+
+public partial class Campaign
+{
+    public int SliceEnds { get; private set; }
+
+    /// <summary>Story lane 12/09: a card with its own title and words (boss cards), held like the others.</summary>
+    async Task CardRaw(int g, string title, string body)
+    {
+        if (!Alive(g) || Ui == null) return;
+        Ui.Open(title, body, new[] { "Continue" });
+        Lock(true);
+        var frozen = Enemies.Where(IsInstanceValid).ToList();
+        foreach (var e in frozen) e.Freeze_(true);
+        while (Alive(g) && Ui.Choice < 0)
+        {
+            if (_skip) { _skip = false; Ui.Choice = 0; }
+            await Frame();
+        }
+        Ui.Close();
+        Lock(false);
+        foreach (var e in frozen) if (IsInstanceValid(e)) e.Freeze_(false);
+    }
+
+    /// <summary>Story lane 12/09: the slice ends out of the Lamp Cellars onto the Crowns at dusk (the slice spec's last
+    /// beat): the clock goes to dusk, the exit cutscene plays, and the save is stamped (the demo flag in a demo) and written.</summary>
+    async Task SliceEnd(int g)
+    {
+        if (!Alive(g) || !StoryFlags.Has("labyrinth.pyre.cleared")) return;
+        SliceEnds++;
+        if (Remiris.World.CityClock.Hour < Constants.SliceEndDuskHour) Remiris.World.CityClock.SkipTo(Constants.SliceEndDuskHour);
+        await PlayCutscene(g, "cs_1_pyre_exit");
+        Remiris.Platform.DemoBuild.StampSave();
+        Autosave();
+    }
+}
