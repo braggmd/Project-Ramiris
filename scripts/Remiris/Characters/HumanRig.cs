@@ -84,6 +84,11 @@ public partial class HumanRig : Node3D
     {
         public Color? Shirt, Pants, Skin, Hair, Boots, Skirt;
         public bool HairCap = true;
+        /// <summary>Grounded look (Oriid card 12/09): 1800s clothes over the rig. Waistcoat in this colour, long sleeves,
+        /// stand collar, coat tails. Null = the plain shirt.</summary>
+        public Color? Coat;
+        /// <summary>Grounded look (Oriid card 12/09): a sergeant's kettle helm (steel) and a tabard in this colour.</summary>
+        public Color? Tabard;
         /// <summary>Dark stand-in. No eyes, no nose, one colour.</summary>
         public bool Silhouette;
     }
@@ -138,7 +143,7 @@ public partial class HumanRig : Node3D
 
         var shirtMat = (_body?.GetActiveMaterial(0) as Material) ?? Mat(new Color(0.145f, 0.69f, 0.57f));
         _shirtFrom = shirtMat;
-        BuildParts(new Look(), shirtMat);
+        BuildParts(PlayerLook(), shirtMat);
     }
 
     void BuildParts(Look look, Material shirtOverride)
@@ -184,7 +189,7 @@ public partial class HumanRig : Node3D
         Part(neck, new CylinderMesh { TopRadius = 0.05f, BottomRadius = 0.06f, Height = NeckLen + 0.04f }, skin, new Vector3(0, NeckLen * 0.5f, 0));
         Head = Joint3(neck, "Head", new Vector3(0, NeckLen, 0));
         Part(Head, new SphereMesh { Radius = HeadR, Height = HeadR * 2.15f }, skin, new Vector3(0, HeadR, 0), new Vector3(0.92f, 1f, 1f));
-        if (look.HairCap)
+        if (look.HairCap && look.Tabard == null)
         {
             Part(Head, new SphereMesh { Radius = HeadR * 1.08f, Height = HeadR * 2.16f }, hair, new Vector3(0, HeadR * 1.28f, HeadR * 0.12f), new Vector3(0.95f, 0.85f, 1f));   // hair cap: top and back, face clear
             Part(Head, new BoxMesh { Size = new Vector3(0.2f, 0.12f, 0.06f) }, hair, new Vector3(0, HeadR * 0.95f, HeadR * 0.78f));   // back of the hair
@@ -199,7 +204,73 @@ public partial class HumanRig : Node3D
         (ThighR, KneeR) = Leg(1, pants, boots);
         if (look.Skirt is Color sk)
             Part(Hips, new CylinderMesh { TopRadius = 0.17f, BottomRadius = 0.33f, Height = 0.62f }, Mat(sk), new Vector3(0, -0.28f, 0));
+        if (look.Coat is Color cc) PeriodClothes(Mat(cc, 0.7f), shirt, boots);
+        if (look.Tabard is Color tc) SergeantKit(Mat(tc, 0.9f), boots, hair);
         Apply(1f);
+    }
+
+    /// <summary>The player's clothes (Oriid card 12/09: period clothes, not a modern T-shirt).</summary>
+    public static Look PlayerLook() => new() { Coat = new Color("#4A3A2C") };
+
+    static readonly Color Brass = new("#B08A4A"), Steel = new("#8C9096");
+
+    /// <summary>1800s working clothes: waistcoat over a long-sleeved shirt, stand collar and neck cloth, belt, coat tails.</summary>
+    void PeriodClothes(Material coat, Material shirt, Material belt)
+    {
+        var brass = new StandardMaterial3D { AlbedoColor = Brass, Metallic = 0.7f, Roughness = 0.4f, RimEnabled = true, Rim = 0.25f, RimTint = 0.5f };
+        Part(Spine, new CylinderMesh { TopRadius = 0.158f, BottomRadius = 0.15f, Height = SpineLen, RadialSegments = 20 }, coat, new Vector3(0, SpineLen * 0.5f, 0.004f), new Vector3(1f, 1f, 0.7f));
+        Part(Chest, new CylinderMesh { TopRadius = 0.198f, BottomRadius = 0.158f, Height = ChestLen * 0.9f, RadialSegments = 20 }, coat, new Vector3(0, ChestLen * 0.45f, 0.004f), new Vector3(1f, 1f, 0.66f));
+        // the shirt shows down the open front, three brass buttons on the waistcoat edge
+        Shirt(Part(Chest, new BoxMesh { Size = new Vector3(0.06f, ChestLen * 0.7f, 0.02f) }, shirt, new Vector3(0, ChestLen * 0.6f, -0.122f)));
+        for (int i = 0; i < 3; i++)
+            Part(Spine, new SphereMesh { Radius = 0.011f, Height = 0.022f, RadialSegments = 8, Rings = 4 }, brass, new Vector3(0.035f, 0.05f + 0.07f * i, -0.108f));
+        // stand collar and neck cloth
+        var neck = Chest.GetNode<Node3D>("Neck");
+        Shirt(Part(neck, new CylinderMesh { TopRadius = 0.068f, BottomRadius = 0.075f, Height = 0.07f, RadialSegments = 16 }, shirt, new Vector3(0, 0.02f, 0)));
+        Part(neck, new BoxMesh { Size = new Vector3(0.07f, 0.05f, 0.03f) }, coat, new Vector3(0, -0.005f, -0.07f));
+        // belt and buckle
+        Part(Hips, new CylinderMesh { TopRadius = 0.158f, BottomRadius = 0.158f, Height = 0.045f, RadialSegments = 20 }, belt, new Vector3(0, 0.07f, 0), new Vector3(1f, 1f, 0.72f));
+        Part(Hips, new BoxMesh { Size = new Vector3(0.05f, 0.04f, 0.012f) }, brass, new Vector3(0, 0.07f, -0.115f));
+        // coat tails behind and at the sides (open at the front, so the stride never cuts through them)
+        foreach (var sx in new[] { -1f, 1f })
+        {
+            var t = Part(Hips, new BoxMesh { Size = new Vector3(0.17f, 0.46f, 0.022f) }, coat, new Vector3(0.085f * sx, -0.17f, 0.118f));
+            t.Rotation = new Vector3(Mathf.DegToRad(-8f), Mathf.DegToRad(10f * sx), 0);
+            var w = Part(Hips, new BoxMesh { Size = new Vector3(0.022f, 0.42f, 0.13f) }, coat, new Vector3(0.168f * sx, -0.15f, 0.04f));
+            w.Rotation = new Vector3(0, 0, Mathf.DegToRad(-5f * sx));
+        }
+        // long sleeves with turned-back cuffs: no bare forearms
+        foreach (var el in new[] { ElbowL, ElbowR })
+        {
+            Shirt(Part(el, new CapsuleMesh { Radius = 0.05f, Height = ForearmLen * 0.9f, RadialSegments = 12 }, shirt, new Vector3(0, -ForearmLen * 0.42f, 0)));
+            Part(el, new CylinderMesh { TopRadius = 0.054f, BottomRadius = 0.058f, Height = 0.05f, RadialSegments = 12 }, coat, new Vector3(0, -ForearmLen * 0.82f, 0));
+        }
+    }
+
+    /// <summary>Sergeant Holm (Oriid card 12/09): kettle helm, city tabard with a crest, belt over mail sleeves.</summary>
+    void SergeantKit(Material tabard, Material belt, Material hair)
+    {
+        var steel = new StandardMaterial3D { AlbedoColor = Steel, Metallic = 0.75f, Roughness = 0.38f, RimEnabled = true, Rim = 0.25f, RimTint = 0.5f };
+        var crest = Mat(new Color("#D8C08A"), 0.6f);
+        // kettle helm: dome, wide brim, a low comb
+        Part(Head, new SphereMesh { Radius = HeadR * 1.12f, Height = HeadR * 1.12f, IsHemisphere = true, RadialSegments = 24, Rings = 8 }, steel, new Vector3(0, HeadR * 1.22f, 0.005f), new Vector3(0.96f, 1.05f, 1.02f));
+        Part(Head, new CylinderMesh { TopRadius = HeadR * 1.62f, BottomRadius = HeadR * 1.7f, Height = 0.014f, RadialSegments = 28 }, steel, new Vector3(0, HeadR * 1.2f, 0.005f));
+        Part(Head, new BoxMesh { Size = new Vector3(0.012f, 0.03f, HeadR * 2.0f) }, steel, new Vector3(0, HeadR * 2.32f, 0.005f));
+        Part(Head, new BoxMesh { Size = new Vector3(0.2f, 0.05f, 0.05f) }, hair, new Vector3(0, HeadR * 0.95f, HeadR * 0.8f));   // hair under the rim at the back
+        // tabard: front and back panels from the shoulders to mid-thigh, a crest on the chest
+        foreach (var z in new[] { -1f, 1f })
+        {
+            Part(Chest, new BoxMesh { Size = new Vector3(0.3f, ChestLen + 0.02f, 0.016f) }, tabard, new Vector3(0, ChestLen * 0.5f, 0.115f * z));
+            Part(Spine, new BoxMesh { Size = new Vector3(0.27f, SpineLen, 0.016f) }, tabard, new Vector3(0, SpineLen * 0.5f, 0.1f * z));
+            var flap = Part(Hips, new BoxMesh { Size = new Vector3(0.22f, 0.36f, 0.016f) }, tabard, new Vector3(0, -0.12f, 0.15f * z));
+            flap.Rotation = new Vector3(Mathf.DegToRad(6f * -z), 0, 0);
+        }
+        Part(Chest, new PrismMesh { Size = new Vector3(0.09f, 0.11f, 0.01f) }, crest, new Vector3(0, ChestLen * 0.56f, -0.125f));
+        Part(Chest, new PrismMesh { Size = new Vector3(0.09f, 0.06f, 0.01f) }, crest, new Vector3(0, ChestLen * 0.56f - 0.075f, -0.125f)).Rotation = new Vector3(0, 0, Mathf.Pi);
+        // shoulder cops and a sword belt
+        foreach (var sh in new[] { ShoulderL, ShoulderR })
+            Part(sh, new SphereMesh { Radius = 0.075f, Height = 0.08f, IsHemisphere = true, RadialSegments = 16, Rings = 5 }, steel, new Vector3(0, 0.0f, 0), new Vector3(1.1f, 1f, 1.1f));
+        Part(Hips, new CylinderMesh { TopRadius = 0.165f, BottomRadius = 0.165f, Height = 0.045f, RadialSegments = 20 }, belt, new Vector3(0, 0.08f, 0), new Vector3(1f, 1f, 0.95f));
     }
 
     (Node3D sh, Node3D el, Node3D hand) Arm(int side, Material shirt, Material skin)

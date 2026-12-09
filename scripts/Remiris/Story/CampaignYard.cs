@@ -62,7 +62,7 @@ public partial class Campaign
         npc.SetMeta("who", Holm);
         AddChild(npc);
         npc.GlobalPosition = Clear(at);
-        var rig = HumanRig.MakeNpc(npc, 1.82f, new HumanRig.Look { Shirt = new Color("#2E4A6B"), Pants = new Color("#2A2A30") });
+        var rig = HumanRig.MakeNpc(npc, 1.82f, new HumanRig.Look { Shirt = new Color("#5E6066"), Pants = new Color("#2A2A30"), Tabard = new Color("#2E4A6B") });   // Oriid card 12/09: sergeant helm and tabard over mail
         Remiris.Art.ProxyRig.Dress(rig, "holm");   // v9 art swap (DRAFT)
         npc.AddChild(new Label3D
         {
