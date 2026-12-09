@@ -650,6 +650,7 @@ public partial class FestivalCourse : Node3D
         }
         // the top of the Citadel stair
         StepEvents(feet, f, d, usePressed);
+        StepGrates(d);
         _lastFeet = feet;
     }
 

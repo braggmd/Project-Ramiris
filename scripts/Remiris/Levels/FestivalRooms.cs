@@ -20,6 +20,14 @@ namespace Remiris.Levels;
 public partial class FestivalCourse
 {
     public int RoomPieces { get; private set; }
+    readonly System.Collections.Generic.List<Node3D> _grateLeaves = new();
+    /// <summary>Called each step: the grate leaves swing up (55 degrees about the hinge) once the Cascade has started.</summary>
+    void StepGrates(float d)
+    {
+        if (_grateLeaves.Count == 0 || !Has("course.fest.cascade.start")) return;
+        foreach (var l in _grateLeaves)
+            if (IsInstanceValid(l)) l.Rotation = l.Rotation with { Z = Mathf.MoveToward(l.Rotation.Z, Mathf.DegToRad(55f), d * 6f) };
+    }
 
     /// <summary>Course-local yaw that turns a piece's +Z toward a file-frame direction (dx east toward the Citadel, dz north).</summary>
     public static float FaceYaw(float dx, float dz) { var d = F(dx, dz); return Mathf.Atan2(d.X, d.Z); }
@@ -210,6 +218,23 @@ public partial class FestivalCourse
         // the Citadel Spine stair (12/09, lamp ceiling): six worn steps over the six boxes, which keep their collision
         if (Art(geo, "FE_spine_stair", F(222f, -75f), FaceYaw(1f, 0f)) != null)
             for (int i = 0; i < 6; i++) Unseen(geo.GetNodeOrNull<CsgBox3D>($"SpineStair{i}"));
+        // the Spine street (12/09): worn setts, a gutter and kerbs laid every 8 m along the box, which keeps its collision
+        if (geo.GetNodeOrNull<CsgBox3D>("SpineStreet") is { } spine)
+        {
+            Vector3 a = F(132f, -30f), b = F(222f, -75f), dir = (b - a).Normalized();
+            float len = a.DistanceTo(b) + 4f, yaw = Mathf.Atan2(dir.X, dir.Z);
+            int tiles = Mathf.CeilToInt(len / 8f), laid = 0;
+            for (int k = 0; k < tiles; k++)
+                if (Art(geo, "FE_spine_paving", a - dir * 2f + dir * (4f + 8f * k), yaw) != null) laid++;
+            if (laid == tiles) Unseen(spine);
+        }
+        // the Cascade's three grates (12/09): stone rims and iron leaves, shut until the Cascade, then wrenched open
+        for (int i = 0; i < 3; i++)
+            if (geo.GetNodeOrNull<CsgBox3D>($"Grate{i}") is { } g && Art(geo, "FE_burst_grate", g.Position with { Y = 0f }) is { } art)
+            {
+                Unseen(g);
+                if (art.FindChild("leaf", true, false) is Node3D leaf) _grateLeaves.Add(leaf);
+            }
         if (_frame?.GetNodeOrNull<CsgBox3D>("Frame") is { } frame && Art(frame, "FE_fallen_frame", Vector3.Zero) != null) Unseen(frame);
         if (_satchel?.GetNodeOrNull<GeometryInstance3D>("Satchel") is { } bag && Art(_satchel, "FE_satchel", Vector3.Zero) != null) Unseen(bag);
     }

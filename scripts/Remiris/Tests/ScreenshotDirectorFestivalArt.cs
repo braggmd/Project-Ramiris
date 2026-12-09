@@ -50,6 +50,8 @@ public partial class ScreenshotDirector
                 ("s1_spine_stair", new(216f, -68f, 2.6f), new(228f, -76f, 1.2f)),   // 12/09 stair check (no steps sinking into the street)
                 ("s2_halo_stair_foot", new(14.5f, 21.5f, 1.8f), new(20f, 27.75f, 0.4f)),
                 ("h1_spoke_houses", new(60f, -2f, 2.2f), new(90f, -2f, 4f)),   // 12/09 house silhouettes along the east spoke
+                ("s3_spine_street", new(170f, -47f, 1.9f), new(200f, -63f, 0.6f)),   // 12/09 the Spine street's setts, gutter and kerbs
+                ("c1_cascade_grates", new(14f, 7f, 2.4f), new(22f, 4f, 0f)),   // 12/09 the Cascade's grates (shut before the Cascade)
             }),
             ("orphan", new (string, Vector3, Vector3)[] { ("5_orphan_yard", new(55f, 7f, 3.6f), new(63f, 11.5f, 0.6f)), ("6_orphan_names", new(60f, 11.5f, 1.8f), new(57.4f, 6f, 1.1f)), ("p8_shelter_kid", new(59.5f, 11.5f, 1.4f), new(61f, 8f, 0.8f)) }),
             ("escaped", new (string, Vector3, Vector3)[] { ("7_escaped_room", new(62.2f, 11.2f, 2.0f), new(59f, 6f, 0.7f)), ("8_escaped_tally", new(60.5f, 9f, 1.5f), new(61.6f, 6f, 1.15f)) }),
