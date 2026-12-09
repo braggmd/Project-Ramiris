@@ -89,7 +89,7 @@ public partial class EnemyAI
         if (PostureBroken) return;
         if (!HasPosture)
         {   // fodder: no meter. A full-bar scripted blow still reels it; any landed blow knocks it out of a windup.
-            if (amount >= PostureMax) { BreakPosture(); return; }
+            if (amount >= PostureMax) { if (source is Remiris.Player.PlayerController) Remiris.Systems.Achievements.Note("guard_break"); BreakPosture(); return; }
             if (State == AiState.Windup && source != null) { Flinches++; React("flinch", LiveTuning.Get("combat.flinch_stagger", Constants.FlinchStagger)); }
             return;
         }

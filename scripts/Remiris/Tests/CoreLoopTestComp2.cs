@@ -42,6 +42,7 @@ public partial class CoreLoopTest
         EnemyAI Foe(Vector3 off, float hp = 2000f)
         {
             var e = EnemyAI.Spawn(_main, "cultist", home + off, Mathf.Pi);
+            e.PostureOverride = true;   // v10 RAM-12: fodder has no bar; this checks the elite meter
             e.Health.MaxHealth = hp; e.Health.Heal(hp);
             e.Target = P; e.Freeze_(true);
             foes.Add(e);

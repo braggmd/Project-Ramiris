@@ -103,6 +103,7 @@ public partial class CoreLoopTest
         w2.ForceMoveId = "leg_bite"; w2.Enter(AiState.Windup);
         await Frames(2);
         bool tell = w2.CurrentPeril == Peril.Sweep && w2.PerilousStarted == per0 + 1;
+        w2.PostureOverride = true;   // v10 RAM-12: a wolf is fodder; this checks its break when a fight gives it a bar
         w2.DebugSetPosture(w2.PostureMax * 0.99f);
         w2.AddPosture(w2.PostureMax * 0.2f, P);
         Check(tell && w2.PostureBroken, "wild A wolf's leg bite winds up as a perilous sweep, and a wolf's posture breaks like any foe's",

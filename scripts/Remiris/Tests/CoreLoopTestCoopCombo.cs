@@ -21,6 +21,7 @@ public partial class CoreLoopTest
         var spot = P.GlobalPosition + fwd * 5f;
         var near = EnemyAI.Spawn(_main, "thrall", spot + Vector3.Right * 1.5f, 0f);
         var far = EnemyAI.Spawn(_main, "thrall", spot + Vector3.Right * 9f, 0f);
+        near.PostureOverride = far.PostureOverride = true;   // v10 RAM-12: fodder has no bar; this checks the elite meter
         await Frames(3); near.Freeze_(true); far.Freeze_(true);
         int f0 = ComboFeedback.Fired, stops0 = WorldFreeze.Count, rocked0 = ComboFeedback.FoesRocked;
         float pNear = near.Posture, pFar = far.Posture;

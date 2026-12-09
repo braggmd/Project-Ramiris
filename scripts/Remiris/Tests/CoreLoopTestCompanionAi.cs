@@ -72,6 +72,7 @@ public partial class CoreLoopTest
             // ---- targets: held, and a foe winding up on the player close by comes first
             c.Who = "kaelin";
             var t1 = Foe("cultist", new Vector3(-3f, 0f, -4f)); var t2 = Foe("cultist", new Vector3(3f, 0f, -4f));
+            t1.PostureOverride = t2.PostureOverride = true;   // v10 RAM-12: fodder has no bar; Kaelin's pick needs bars
             t2.DebugSetPosture(t2.PostureMax * 0.6f);   // Kaelin's role wants the fuller break bar
             await Frames(30);
             bool rolePick = cc.Target == t2;

@@ -30,6 +30,7 @@ public partial class CoreLoopTest
             $"kits={kits} perils={perils} kinds={kinds} noThrall={noThrall}", "foemoves");
 
         var foe = EnemyAI.Spawn(_main, "cultist", at + new Vector3(0f, 0.05f, -1.4f), 0f);
+        foe.PostureOverride = true;   // v10 RAM-12: fodder has no bar; this checks the elite meter
         await Frames(3);
         foe.Target = P;
         float Hp() => P.Health.Current;

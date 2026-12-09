@@ -65,6 +65,7 @@ public partial class CoreLoopTest
 
         // ---- 1. player 2 fights with the whole combat round: a string, posture on a foe, a weave art, a crouched cast
         var foe = EnemyAI.Spawn(_main, "cultist", p2.GlobalPosition + new Vector3(0f, 0.05f, -1.3f), 0f);
+        foe.PostureOverride = true;   // v10 RAM-12: fodder has no bar; this checks the elite meter
         await Frames(4); foe.Freeze_(true);
         foe.Health.MaxHealth = 5000f; foe.Health.Heal(99999f);
         EquipAs(p2, ItemDatabase.StreetCleaver);
