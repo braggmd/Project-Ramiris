@@ -534,6 +534,7 @@ public partial class BodyMerge : Node
 uniform vec4 albedo[16] : source_color;
 uniform vec4 emission[16] : source_color;
 uniform vec4 params[16];   // roughness, metallic, specular, emission energy
+uniform vec4 rimp[16];     // rim, rim tint (grounded look 12/09: HumanRig's faint rim)
 varying flat int slot;
 void vertex() { slot = int(UV2.x); }
 void fragment() {
@@ -543,13 +544,15 @@ void fragment() {
     METALLIC = p.y;
     SPECULAR = p.z;
     EMISSION = emission[slot].rgb * p.w;
+    RIM = rimp[slot].x;
+    RIM_TINT = rimp[slot].y;
 }
 " };
 
         public readonly ShaderMaterial Mat = new() { Shader = Shader };
         readonly List<StandardMaterial3D> _mats = new();
         readonly Color[] _alb = new Color[Max], _emi = new Color[Max];
-        readonly Vector4[] _par = new Vector4[Max];
+        readonly Vector4[] _par = new Vector4[Max], _rim = new Vector4[Max];
         bool _ready;
         int _poll;
 
@@ -578,8 +581,9 @@ void fragment() {
             var m = _mats[i];
             var a = m.AlbedoColor; var e = m.Emission;
             var p = new Vector4(m.Roughness, m.Metallic, m.MetallicSpecular, m.EmissionEnabled ? m.EmissionEnergyMultiplier : 0f);
-            bool changed = a != _alb[i] || e != _emi[i] || p != _par[i];
-            _alb[i] = a; _emi[i] = e; _par[i] = p;
+            var rm = m.RimEnabled ? new Vector4(m.Rim, m.RimTint, 0f, 0f) : Vector4.Zero;
+            bool changed = a != _alb[i] || e != _emi[i] || p != _par[i] || rm != _rim[i];
+            _alb[i] = a; _emi[i] = e; _par[i] = p; _rim[i] = rm;
             return changed;
         }
 
@@ -588,6 +592,7 @@ void fragment() {
             Mat.SetShaderParameter("albedo", _alb);
             Mat.SetShaderParameter("emission", _emi);
             Mat.SetShaderParameter("params", _par);
+            Mat.SetShaderParameter("rimp", _rim);
         }
 
         /// <summary>A couple of rows a frame: a colour changed is pushed again. Returns false when a material stopped being plain.</summary>
@@ -630,7 +635,7 @@ void fragment() {
             if (m.BillboardMode != BaseMaterial3D.BillboardModeEnum.Disabled || m.DistanceFadeMode != BaseMaterial3D.DistanceFadeModeEnum.Disabled || m.ProximityFadeEnabled) return false;
             if (m.EmissionOperator != BaseMaterial3D.EmissionOperatorEnum.Add || m.DepthDrawMode != BaseMaterial3D.DepthDrawModeEnum.OpaqueOnly) return false;
             for (int f = 0; f < (int)BaseMaterial3D.Feature.Max; f++)
-                if (m.GetFeature((BaseMaterial3D.Feature)f)) return false;   // emissive parts keep their own surface (art 12/04)
+                if (f != (int)BaseMaterial3D.Feature.Rim && m.GetFeature((BaseMaterial3D.Feature)f)) return false;   // rim rides the palette (12/09); emissive parts keep their own surface (art 12/04)
             for (int f = 0; f < (int)BaseMaterial3D.Flags.Max; f++)
                 if (f != (int)BaseMaterial3D.Flags.UseTextureRepeat && m.GetFlag((BaseMaterial3D.Flags)f)) return false;
             for (int t = 0; t < (int)BaseMaterial3D.TextureParam.Max; t++)
