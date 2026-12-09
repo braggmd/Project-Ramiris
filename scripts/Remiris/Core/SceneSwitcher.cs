@@ -62,8 +62,7 @@ public partial class SceneSwitcher : Node
             }
             if (a == "--new-game")
             {   // dev: what NEW GAME does, straight from launch (pictures of the opening; scripts/dev/shot.sh)
-                Remiris.AI.PrologueDirector.PendingStart = true;
-                Remiris.AI.PrologueDirector.PendingFestival = true;
+                Remiris.Story.Campaign.PendingChapter = Remiris.UI.TitleScreen.NewGameChapter;
                 CallDeferred(MethodName.Load, PlazaPath);
             }
             if (a == "--coop-yard") CallDeferred(MethodName.Load, CoopYardPath);   // v9 co-op prototype (OPTION)

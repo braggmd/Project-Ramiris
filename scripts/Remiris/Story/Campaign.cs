@@ -18,7 +18,7 @@ namespace Remiris.Story;
 /// </summary>
 public partial class Campaign : Node3D
 {
-    public static readonly string[] Order = { "lockdown", "1.1", "1.2", "1.3", "2.1", "2.2", "3", "4", "5", "end" };
+    public static readonly string[] Order = { "festival", "lockdown", "1.1", "1.2", "1.3", "2.1", "2.2", "3", "4", "5", "end" };
     public const string FlagChapter = "campaign.chapter.";
     public const string FlagPriestDead = "campaign.priest.dead.";
     public const string FlagPriestSpared = "campaign.priest.spared.";
@@ -391,7 +391,7 @@ public partial class Campaign : Node3D
     Vector3 _sliceHome;
     bool _toPyre;
 
-    void OpenFestival(int g)
+    void OpenFestival(int g, bool toShelter = true)
     {
         if (!Alive(g) || FestivalLevel != null) return;
         FestivalLevel = Remiris.Levels.Blockout.Build(_root, "festival", Center + new Vector3(0f, 60f, -6000f), _kid, false);
@@ -401,7 +401,7 @@ public partial class Campaign : Node3D
         _kid.RespawnAt(course.StartFor(origin), course.YawFor(origin));
         course.TalkSpot += id => { if (!_festTalks.Contains(id)) _festTalks.Enqueue(id); };
         WireFirstDeath(course);   // v10 job 5: the first death, by origin
-        course.Completed += () => { CloseFestival(); OpenShelterFromCourse(); };
+        course.Completed += () => { CloseFestival(); if (toShelter) OpenShelterFromCourse(); };
     }
 
     /// <summary>One beat of the Festival course. A raised talk plays as a scene, which sets scene.* without a force entry.
@@ -410,7 +410,7 @@ public partial class Campaign : Node3D
     {
         if (FestivalLevel == null || !IsInstanceValid(FestivalLevel)) return false;
         var course = FestivalLevel.Course;
-        if (course == null || course.Done) { CloseFestival(); OpenShelterFromCourse(); return false; }
+        if (course == null || course.Done) { CloseFestival(); if (QuestRoute.Length > 0) OpenShelterFromCourse(); return false; }
         if (_firstDeathDue) { await FirstDeath(g); return true; }
         if (_festTalks.Count > 0)
         {
@@ -528,6 +528,7 @@ public partial class Campaign : Node3D
     {
         switch (ch)
         {
+            case "festival": await FestivalPrologue(g); break;
             case "lockdown": await Lockdown(g); break;
             case "1.1": await Act1Errands(g); break;
             case "1.2": await Act1Awakening(g); break;
@@ -542,6 +543,21 @@ public partial class Campaign : Node3D
     }
 
     // ------------------------------------------------------------------ chapters
+    /// <summary>The Festival prologue (v10: the one prologue). New Game opens here: the Festival course (the vertical slice's
+    /// 14 beats with the v10 art, Levels/FestivalCourse) from the origin room to the Lockdown gate room at the top of the
+    /// Citadel stair; its talks play as scenes, its fights, hiding, rocks, the bell and the fallen Guard's blade are the
+    /// course's own. When the gate room's talk ends the campaign goes on to Lockdown. (Before v10 New Game played the v5-era
+    /// plaza run, PrologueDirector, which is cut.)</summary>
+    async Task FestivalPrologue(int g)
+    {
+        SetChild(true);
+        AgeStage.Set(Age.Child);
+        OpenFestival(g, toShelter: false);
+        while (Alive(g) && await AdvanceFestival(g)) { }
+        CloseFestival();
+        if (Alive(g) && _kid != null && IsInstanceValid(_kid)) Place(Center + new Vector3(2f, 0f, 30f));
+    }
+
     async Task Lockdown(int g)
     {
         SetChild(true);

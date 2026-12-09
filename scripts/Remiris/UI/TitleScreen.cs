@@ -126,13 +126,16 @@ public partial class TitleScreen : Control
 
     void OnNewGame() => Difficulty.Open();
 
+    /// <summary>The campaign chapter New Game starts at: the Festival prologue on the Festival course.</summary>
+    public const string NewGameChapter = "festival";
+
     public void StartNewGame()
     {
         Started = true; LastRequest = "new";
         StoryFlags.Clear();
-        PrologueDirector.PendingStart = true;
-        PrologueDirector.PendingFestival = true;
-        if (DryRun) { PrologueDirector.PendingStart = false; return; }
+        // v10: New Game opens the campaign's Festival prologue (the Festival course), then Lockdown and Act 1
+        Remiris.Story.Campaign.PendingChapter = NewGameChapter;
+        if (DryRun) { Remiris.Story.Campaign.PendingChapter = null; return; }
         SceneSwitcher.Instance?.Load(SceneSwitcher.PlazaPath);
     }
 
