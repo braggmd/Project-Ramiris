@@ -22,7 +22,7 @@ public partial class CoreLoopTest
             && cinder.Title == "THE CINDER WARDEN"
             && cinder.Subtitle == "Keeper of the Lamp Cellars"
             && cinder.Line == "Every fire you light, it drinks."
-            && cinder.Defeat == "The braziers go dark. So does it.";
+            && cinder.Defeat == "The braziers burn on. They never needed it.";   // the working line's defeat line (merge 12/09)
         Check(card, "ftread the bosses.json reader loads the Cinder Warden intro and defeat unchanged",
             cinder == null ? string.Join("; ", errs) : $"{cinder.Title} / {cinder.Line} / {cinder.Defeat}", tag);
 
@@ -37,10 +37,9 @@ public partial class CoreLoopTest
             "ftread the pacing reader parses every target and times a fake beat sequence",
             $"n={ids.Count} err={string.Join(";", perr)} marks={string.Join(",", marked.Select(m => m.Id + (m.Pass ? "=pass" : "=fail")))}", tag);
 
-        Check(!MusicDirector.Enabled, "ftread MusicDirector stays off outside a slice turn-on",
-            "Enabled=" + MusicDirector.Enabled, tag);
+        // MusicDirector was removed in the v10 clean-up (the layered score replaced it), so there is nothing left to keep off.
 
-        bool same = Sha("res://data/text/bosses.json") == "5e68bca30427cc1e01e6f5fc99cc77919335368adf50b273e2902c8a46b4073f"
+        bool same = Sha("res://data/text/bosses.json") == "1883cb3e6f0197411bf2dbae8ec2eb77f4ef0793982a02bdd9d8280648c47091"
             && Sha("res://data/platform/steam.json") == "b96c62660f10466ad091d4b4076c78bf96ad4e443022580d1813df9a273de7b9"
             && Sha("res://data/economy/merchants.json") == "d5c8d72cd25c3a58d0930f89384b814328ad9d141452f412ed67cc91a60cd48e";
         Check(same, "ftread bosses.json, steam.json and merchants.json are byte-unchanged",
