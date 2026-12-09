@@ -94,6 +94,7 @@ public partial class CoreLoopTest
         await Place(new Vector3(40f, 0.05f, 40f), 0f, 10);
         var at = P.GlobalPosition;
         var foe = EnemyAI.Spawn(_main, "cultist", at + new Vector3(0f, 0.05f, -1.3f), 0f);
+        foe.PostureOverride = true;   // v10 RAM-12: a cultist is fodder; this checks the elite meter on a test body
         await Frames(4); foe.Freeze_(true);
         foe.Health.MaxHealth = 5000f; foe.Health.Heal(99999f);
         EquipLeft(ItemDatabase.IronMaul);   // one-handed blunt

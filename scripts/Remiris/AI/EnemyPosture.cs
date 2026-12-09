@@ -10,6 +10,9 @@ namespace Remiris.AI;
 /// broken: the foe reels for PostureBreakTime and takes x1.5 weapon damage; a finisher or charged heavy on a broken foe
 /// is a crushing blow (x2.5) that ends the break. A hit strong enough for the foe's poise interrupts its windup (a
 /// flinch). Hulks never flinch. Bars show over the head while the meter is not empty.
+/// v10 RAM-12 (12/09): only elites have the meter (HasPosture: Wardens and ranks, Hulks, bosses, big bodies). Fodder has no
+/// bar and never breaks; any landed blow interrupts its windup, and the grown player's weapon hits it x FodderDamageMult.
+/// A scripted full-bar blow (a full PostureMax or more: Holm's shove, a tandem crush) still reels anyone.
 /// </summary>
 public partial class EnemyAI
 {
@@ -26,6 +29,20 @@ public partial class EnemyAI
     /// <summary>Its full health: the def, or a boss file's health when a BossRunner drives it (the Cinder Warden's 1500 on a Warden body).</summary>
     float PostureHealthBase => GetNodeOrNull("BossRunner") != null ? Mathf.Max(Def.MaxHealth, Health?.MaxHealth ?? 0f) : Def.MaxHealth;
     public bool HeavyBody => Kind == ThrallKind.Hulk || PostureHealthBase >= 1000f;
+
+    /// <summary>RAM-12: set per body to force the posture bar on or off (Holm's yard knight duels; null = the def's flag).</summary>
+    public bool? PostureOverride;
+    /// <summary>RAM-12: this foe duels (has a posture bar). Otherwise it is beat-down fodder.</summary>
+    public bool HasPosture => PostureOverride ?? (Def.Posture || HeavyBody || HasMeta("boss") || GetNodeOrNull("BossRunner") != null);
+
+    /// <summary>RAM-12: the grown player's weapon damage on this target: x FodderDamageMult on fodder, x1 on elites,
+    /// on anything that is not a foe, and for the child's Prologue.</summary>
+    public static float FodderDamageMult(Node target, Node source)
+    {
+        if (source is not Remiris.Player.PlayerController p || p.ChildMode) return 1f;
+        if (FindAI(target) is not { } e || e.HasPosture) return 1f;
+        return LiveTuning.Get("combat.fodder_damage_mult", Constants.FodderDamageMult);
+    }
 
     /// <summary>Posture a foe can take before it breaks (PROTOTYPE: a third of its health, kept between 40 and 400).</summary>
     public float PostureMax => Mathf.Clamp(PostureHealthBase * 0.3f, 40f, 400f) * (HeavyBody ? 1.5f : 1f);
@@ -70,6 +87,12 @@ public partial class EnemyAI
         _postureIdle = 0f;
         if (push.LengthSquared() > 0.01f && !HeavyBody) ApplyCentralImpulse(push * Mass / 75f);
         if (PostureBroken) return;
+        if (!HasPosture)
+        {   // fodder: no meter. A full-bar scripted blow still reels it; any landed blow knocks it out of a windup.
+            if (amount >= PostureMax) { BreakPosture(); return; }
+            if (State == AiState.Windup && source != null) { Flinches++; React("flinch", LiveTuning.Get("combat.flinch_stagger", Constants.FlinchStagger)); }
+            return;
+        }
         float mult = Kind == ThrallKind.Warden && Stance == WardenStance.Defense ? 0.7f : 1f;   // a braced Warden soaks some
         mult *= BrutePostureMult(source);
         mult *= RankPostureMult(source);   // a Paviser's pavise keeps its break bar from the front   // a Hulk's armoured front shrugs it off; its back and a winded Hulk take more
@@ -102,6 +125,7 @@ public partial class EnemyAI
 
     void PostureTick(float d)
     {
+        if (!HasPosture && !PostureBroken) { Posture = 0f; PostureBarTick(); return; }
         if (BrokenT > 0f)
         {
             BrokenT -= d;
@@ -118,7 +142,7 @@ public partial class EnemyAI
 
     void PostureBarTick()
     {
-        bool show = State != AiState.Dead && (Posture > 0.5f || PostureBroken);
+        bool show = State != AiState.Dead && HasPosture && (Posture > 0.5f || PostureBroken);
         if (_postureBack == null)
         {
             if (!show) return;

@@ -115,6 +115,7 @@ public partial class Campaign
         var side = toHolm.LengthSquared() > 0.01f ? toHolm.Normalized() : Vector3.Forward;
         var kAt = _kid.GlobalPosition + side * 2.2f;
         var knight = YardKnight = EnemyAI.Spawn(_root, "cultist", Clear(kAt), Mathf.Atan2(side.X, side.Z), tag: "yard");
+        knight.PostureOverride = true;   // v10 RAM-12: a cultist is fodder, but Holm's sparring knight teaches the guard break
         knight.Health.MaxHealth = 4000f; knight.Health.Heal(4000f);
         knight.Freeze_(true);
         knight.OnAttackLanded += (_, _) => { };

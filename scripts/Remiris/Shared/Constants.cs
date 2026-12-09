@@ -1115,6 +1115,10 @@ public static class Constants
     public const float StringComboWindow = 0.45f;      // PROTOTYPE [GUESS]: s after a swing ends that the next press still continues the string
     public const float PostureRegenDelay = 1.4f;       // PROTOTYPE [GUESS]: s without a posture hit before the meter drains
     public const float PostureRegenPerSec = 0.18f;     // PROTOTYPE [GUESS]: share of max posture drained per second
+    // v10 RAM-12 (12/09): elites duel, ordinary foes are beat-down fodder (genre lock 12/05)
+    public const float PostureHealthFloor = 300f;      // PROTOTYPE: a def with this much health or more keeps a posture bar (big wildlife)
+    public const float FodderDamageMult = 1.6f;        // PROTOTYPE: grown player's weapon hits on fodder (Pack Hunter 140: 4 Slash hits; cultist 90: 3)
+    public const int WardenMinPlainHits = 8;           // PROTOTYPE: an unbroken grown-up Warden takes at least this many plain starter hits (tests)
     // combat options: camera follow (Off / Gentle / Strong), off by default
     public const float CameraFollowRange = 14f;          // PROTOTYPE m: the nearest foe within this is followed
     public const float CameraFollowFreeAngle = 0.6f;     // PROTOTYPE rad: no turn while the foe is within this of the view

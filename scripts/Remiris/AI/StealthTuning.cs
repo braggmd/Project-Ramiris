@@ -277,10 +277,24 @@ public sealed record EnemyDef(
     float PatrolSpeed, float SearchSpeed, float ChaseSpeed, float Accel,
     // combat (melee)
     float EngageRange, float CircleRadius, float CircleSpeed, float AttackReach, float AttackDamage, float AttackKnockback,
-    float WindupTime, float StrikeTime, float RecoverTime, float CooldownMin, float CooldownMax);
+    float WindupTime, float StrikeTime, float RecoverTime, float CooldownMin, float CooldownMax)
+{
+    /// <summary>RAM-12 (12/09, genre lock 12/05): elites duel, ordinary foes are beat-down fodder. True = this body has a
+    /// posture bar (Wardens and their ranks, Hulks, anything big); false = fodder (no bar, no break, drops in a few hits).</summary>
+    public bool Posture => EnemyDefs.PostureIds.Contains(Id) || MaxHealth >= Remiris.Shared.Constants.PostureHealthFloor;
+}
 
 public static class EnemyDefs
 {
+    /// <summary>RAM-12 (12/09): the per-foe posture flag. Wardens (with the Paviser and Herald ranks and the captains on
+    /// their bodies) and the three Hulks duel; thralls, Pack Hunters, cultists, handlers, Skirlers, Binders and plated
+    /// beasts are fodder. Any def at or over Constants.PostureHealthFloor health (big wildlife) keeps a bar too, and a
+    /// boss or a scripted fight can turn one on per body (EnemyAI.PostureOverride).</summary>
+    public static readonly HashSet<string> PostureIds = new()
+    {
+        "thrall_warden", "thrall_paviser", "thrall_herald", "thrall_hulk", "thrall_hulk_claw", "thrall_hulk_shield",
+    };
+
     //                                      id               name               Thrall  hp    mass  rad   h     colour     gear (burn?)                    organic
     public static readonly Dictionary<string, EnemyDef> Table = new()
     {

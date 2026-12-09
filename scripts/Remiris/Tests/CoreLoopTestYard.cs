@@ -99,6 +99,7 @@ public partial class CoreLoopTest
         foreach (var cardId in CombatPrompts.Text.Keys.Except(new[] { "tp_string", "tp_parry", "tp_break", "tp_finish" })) StoryFlags.Set("prompt." + cardId);   // only the cards under test may show (onboarding v2 adds cards a live foe also fires)
         await Place(spot + new Vector3(0f, 0.05f, 20f), 0f, 5);
         var foe = EnemyAI.Spawn(_main, "cultist", P.GlobalPosition + new Vector3(0f, 0.05f, -1.6f), 0f);
+        foe.PostureOverride = true;   // v10 RAM-12: the break card waits for an elite with a bar; a cultist is fodder
         await Frames(3);
         foe.Target = P; foe.Health.MaxHealth = 3000f; foe.Health.Heal(3000f);
         var watch = P.GetNodeOrNull<CombatPromptWatch>("CombatPromptWatch");

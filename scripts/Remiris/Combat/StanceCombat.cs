@@ -270,7 +270,8 @@ public partial class StanceCombat : Node
             float broken = Remiris.AI.EnemyAI.BrokenDamageMult(n, CurrentStep.Finisher || CurrentMaulSwing == MaulSwing.Heavy);
             float dmg = BaseDamage * _swingProfile.DamageMult * _swingDmgMult * Efficiency * (ExtraDamageMult?.Invoke() ?? 1f) * (back ? WeaponMovesets.BackstabMult : 1f) * broken
                 * (CurrentWeave == Polarity.Thermal ? (Remiris.World.StatusHost.FindOn(n)?.FireDamageScale ?? 1f) : 1f)   // a Flame arc does half on a wet or steaming foe (elements thread)
-                * SmithMult(n);   // smith works: wet_bonus, finisher
+                * SmithMult(n)   // smith works: wet_bonus, finisher
+                * Remiris.AI.EnemyAI.FodderDamageMult(n, _owner);   // v10 RAM-12: fodder drops in a few hits, elites duel
             if (CurrentMaulSwing != MaulSwing.None) LastMaulHitDamage = dmg;
             float applied = hp.Damage(dmg, _owner);
             LastHitBackstab = back; if (back) Backstabs++;
