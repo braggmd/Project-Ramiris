@@ -97,7 +97,11 @@ public partial class HumanRig : Node3D
         public string Beard;
         public Color? Eyes;
         /// <summary>Eye size: 1 = grounded, about 1.35 = gamey (the faces card).</summary>
-        public float EyeScale = 1.2f;
+        public float EyeScale = 1.2f;   // Oriid 12/09 17:37 ET: "1.2 slightly bigger" (the in-between size, a little bigger than grounded 1.0)
+        /// <summary>Whisper Shards on a cord at the left wrist (Kaelin, bible DRAFT): small glowing crystals.</summary>
+        public bool Shards;
+        /// <summary>Bare feet (Kaelin, bible DRAFT): the boots take the skin colour.</summary>
+        public bool Barefoot;
         /// <summary>Dark stand-in. No eyes, no nose, one colour.</summary>
         public bool Silhouette;
     }
@@ -178,9 +182,10 @@ public partial class HumanRig : Node3D
             Apply(1f);
             return;
         }
+        if (look.HairStyle == null) look = Varied(look);   // townsfolk: no two alike (12/09)
         var skin = Mat(look.Skin ?? new Color(0.86f, 0.68f, 0.54f));      // [GUESS] placeholder palette
         var pants = Mat(look.Pants ?? new Color(0.25f, 0.24f, 0.30f));
-        var boots = Mat(look.Boots ?? new Color(0.22f, 0.15f, 0.10f));
+        var boots = look.Barefoot ? Mat(look.Skin ?? new Color(0.86f, 0.68f, 0.54f)) : Mat(look.Boots ?? new Color(0.22f, 0.15f, 0.10f));
         var hair = Mat(look.Hair ?? new Color(0.26f, 0.17f, 0.10f), 0.95f);
         var dark = Mat(new Color(0.08f, 0.07f, 0.07f), 0.4f);
         var shirt = shirtOverride ?? Mat(look.Shirt ?? new Color(0.145f, 0.69f, 0.57f));
@@ -207,9 +212,44 @@ public partial class HumanRig : Node3D
         (ThighR, KneeR) = Leg(1, pants, boots);
         if (look.Skirt is Color sk)
             Part(Hips, new CylinderMesh { TopRadius = 0.17f, BottomRadius = 0.33f, Height = 0.62f }, Mat(sk), new Vector3(0, -0.28f, 0));
+        if (look.Shards)
+        {
+            var glow = new StandardMaterial3D { AlbedoColor = new Color("#CFE8F0"), EmissionEnabled = true, Emission = new Color("#9FD8F0"), EmissionEnergyMultiplier = 0.8f, Roughness = 0.2f };
+            Part(HandL, new TorusMesh { InnerRadius = 0.04f, OuterRadius = 0.048f, Rings = 12, RingSegments = 6 }, Mat(new Color("#4A3A2A")), new Vector3(0, 0.03f, 0));
+            for (int i = 0; i < 4; i++)
+            {
+                float a = i * Mathf.Tau / 4f + 0.4f;
+                Part(HandL, new PrismMesh { Size = new Vector3(0.016f, 0.03f, 0.016f) }, glow, new Vector3(Mathf.Cos(a) * 0.05f, 0.015f, Mathf.Sin(a) * 0.05f)).Rotation = new Vector3(Mathf.Pi, 0, 0);
+            }
+        }
         if (look.Coat is Color cc) PeriodClothes(Mat(cc, 0.7f), shirt, boots);
         if (look.Tabard is Color tc) SergeantKit(Mat(tc, 0.9f), boots, hair);
         Apply(1f);
+    }
+
+    static int _folkMade;
+    static readonly Color[] SkinTones = { new("#E8C4A6"), new("#DBB08E"), new("#C99A74"), new("#A8785A"), new("#8A5E44"), new("#6E4632"), new("#F0D2BA") };
+    static readonly Color[] HairTones = { new("#2A1C14"), new("#4A3020"), new("#6A4A2A"), new("#8A6A3E"), new("#B89A6A"), new("#1A1A1C"), new("#7A3A22"), new("#9A9A96") };
+    static readonly Color[] EyeTones = { new("#4A3426"), new("#3A2A20"), new("#4A6A8A"), new("#5A6A4A"), new("#6A5A3A") };
+    static readonly string[] Styles = { "short", "swept", "tied", "cropped", "long", "pinned", "short" };
+    /// <summary>A copy of <paramref name="l"/> with a face of its own: skin, hair colour and style, eyes and sometimes a
+    /// beard, picked in turn so a crowd never repeats a face. Colours the caller set are kept.</summary>
+    static Look Varied(Look l)
+    {
+        int k = _folkMade++;
+        uint h = (uint)(k * 2654435761u) ^ (uint)((l.Shirt ?? Colors.Black).ToRgba32() * 40503u);
+        string style = Styles[h % (uint)Styles.Length];
+        bool grey = (h >> 9) % 5 == 0;
+        return new Look
+        {
+            Shirt = l.Shirt, Pants = l.Pants, Boots = l.Boots, Skirt = l.Skirt, HairCap = l.HairCap, Silhouette = l.Silhouette,
+            Coat = l.Coat, Tabard = l.Tabard, EyeScale = l.EyeScale, Shards = l.Shards, Barefoot = l.Barefoot,
+            Skin = l.Skin ?? SkinTones[(h >> 3) % (uint)SkinTones.Length],
+            Hair = l.Hair ?? (grey ? HairTones[7] : HairTones[(h >> 6) % 7]),
+            Eyes = l.Eyes ?? EyeTones[(h >> 12) % (uint)EyeTones.Length],
+            HairStyle = style,
+            Beard = l.Beard ?? (l.Skirt == null && style is "short" or "cropped" or "swept" ? ((h >> 15) % 4) switch { 0 => "beard", 1 => "moustache", _ => null } : null),
+        };
     }
 
     /// <summary>A face at the lamp ceiling (12/09): jaw and chin, ears, eyes with whites and irises, lids, brows, a nose
@@ -246,7 +286,7 @@ public partial class HumanRig : Node3D
     {
         float R = HeadR;
         var style = underHelm ? "cropped" : (look.HairStyle ?? "short");
-        Part(Head, new SphereMesh { Radius = R * 1.07f, Height = R * 2.14f, RadialSegments = 20, Rings = 10 }, hair, new Vector3(0, R * 1.2f, R * 0.12f), new Vector3(0.97f, style == "cropped" ? 0.8f : 0.86f, 1f));
+        Part(Head, new SphereMesh { Radius = R * 1.07f, Height = R * 2.14f, RadialSegments = 20, Rings = 10 }, hair, new Vector3(0, R * 1.2f, R * 0.12f), new Vector3(0.97f, style == "cropped" ? 0.85f : 0.86f, 1f));
         Part(Head, new BoxMesh { Size = new Vector3(0.19f, 0.1f, 0.05f) }, hair, new Vector3(0, R * 0.9f, R * 0.8f));   // back of the head, down to the nape
         foreach (var sx in new[] { -1f, 1f })
             Part(Head, new BoxMesh { Size = new Vector3(0.016f, 0.05f, 0.028f) }, hair, new Vector3(sx * R * 0.9f, R * 1.25f, -R * 0.2f));   // sideburn above the ear

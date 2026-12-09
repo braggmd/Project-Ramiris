@@ -58,7 +58,7 @@ public partial class Companion : CompanionActor
         var c = new Companion { Name = "Companion_" + Id, _p = p };
         root.AddChild(c);
         c.GlobalPosition = p.GlobalPosition + p.GlobalBasis * new Vector3(1.6f, 0f, 1.2f);
-        var rig = HumanRig.MakeNpc(c, 1.7f, new HumanRig.Look { Shirt = new Color("#3F6B5A"), Pants = new Color("#2A2A30"), Hair = new Color("#5A3A2A") });
+        var rig = HumanRig.MakeNpc(c, 1.62f, new HumanRig.Look { Shirt = new Color("#6E7C6C"), Pants = new Color("#4A5248"), Skirt = new Color("#5E6C5C"), Hair = new Color("#C8B89A"), HairStyle = "long", Eyes = new Color("#8A9A8A"), Shards = true, Barefoot = true });   // Kaelin (bible DRAFT): small, grey-green robes, bare feet, Whisper Shards at the wrist
         Remiris.Art.ProxyRig.Dress(rig, c.Who);   // v9 art swap (DRAFT)
         c.AddChild(new Label3D
         {
