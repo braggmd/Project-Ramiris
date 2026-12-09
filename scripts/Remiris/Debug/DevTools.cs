@@ -57,6 +57,7 @@ public static class DevTools
     public static void Boot(SceneTree tree)
     {
         Remiris.Levels.PyreKit.Register();
+        FightBot.Boot();   // v10: --fight-bot plays the quest route's fights
         foreach (var a in OS.GetCmdlineUserArgs())
         {
             if (a.StartsWith("--shot=")) ShotPath = a.Substring(7);
@@ -147,6 +148,7 @@ public static class DevTools
             _ = Cutscene.Play(tree.CurrentScene, FindPlayer(tree), id);
         }
         if (Bot) BotTick(dt);
+        FightBot.Active?.Tick(tree, dt);
         if (OverlayOn || _overlay != null) OverlayTick(tree);
         // --toon (old name): the art kit's grounded material look (12/09, no toon bands) and dusk light, put on whatever scene is running, re-applied as things spawn
         if (Toon && tree.CurrentScene != null)

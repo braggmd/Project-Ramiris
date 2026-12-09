@@ -73,6 +73,10 @@ public partial class PlayerController
     public float BlockHeldFor { get; private set; }
     public event System.Action<PlayerController> BladeTaken;
     public bool SwingActive => _swingT >= 0f;
+    /// <summary>v10 fight bot find: any blade in motion, the child's guard blade or a grown player's weapon string (its
+    /// Active frames). SwingActive alone is the child's swing, so grown players could never put out a brazier or lamp
+    /// or cut a strand. World pieces a blade acts on read this.</summary>
+    public bool BladeInMotion => SwingActive || Combat?.Phase == Remiris.Shared.CombatPhase.Active;
     float _swingT = -1f, _swingCd;
     bool _swingResolved;
     MeshInstance3D _bladeMesh;

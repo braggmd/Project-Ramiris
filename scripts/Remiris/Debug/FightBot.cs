@@ -1,0 +1,321 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using Remiris.AI;
+using Remiris.Characters;
+using Remiris.Core;
+using Remiris.Player;
+using Remiris.Shared;
+using Remiris.Story;
+
+namespace Remiris.Debugging;
+
+/// <summary>
+/// v10 test tooling (12/09): a headless play bot that FIGHTS. The campaign bot (--campaign-bot) finishes every objective
+/// by force, so it says nothing about fights. This one plays the quest route (slice_v1: the Festival, Act 1's rooms, the
+/// Pyre labyrinth) and only skips what is not a fight: cards take their first option, walks and talks are skipped, but
+/// whenever a grown player has foes on them it fights with the real inputs (lock on, close in, swing the string, parry an
+/// ordinary or thrust tell, dodge a sweep or grab). In a labyrinth it goes to each room's foes before the walk is skipped.
+/// It stops when the Pyre Keeper's fight is over (or at a time limit) and prints a report ([fight-bot] lines).
+///   godot --headless --path . --fixed-fps 60 -- --chapter=1.1 --quest-campaign --fight-bot[=REPORT.json]
+/// The child's Festival run is stealth, not a fight: the bot lets the course skip it.
+/// </summary>
+public sealed class FightBot
+{
+    public static FightBot Active;
+
+    // ---- the report
+    public int Fights, Kills, Deaths, Presses, Parries, Dodges, Skips, SkipsInFight, Teleports, Cards;
+    public float FightSeconds, DamageTaken, RunSeconds;
+    public bool Done, ReachedPyre, KeeperDown, TimedOut;
+    /// <summary>The Keeper fell to the bot's own blows (KeeperDown alone is also true when a stuck fight was skipped).</summary>
+    /// <summary>The regression bar: reached Pyre, won its room fights by hand, no fight skipped but a boss given up on
+    /// (that loss is reported, not hidden), inside the time limit. Winning the Keeper is reported as keeper_fought.</summary>
+    public bool Passed => ReachedPyre && KeeperDown && Kills > 0 && !TimedOut && SkipsInFight == BossesGivenUp;
+    public bool KeeperFought => KeeperDown && KillsByKind.ContainsKey("thrall_warden");
+    public string ReportPath = "";
+    public float TimeLimit = Constants.FightBotTimeLimit;
+    public readonly List<string> Lines = new();
+    public readonly Dictionary<string, int> KillsByKind = new();
+
+    bool _inFight;
+    float _skipT, _cardT, _pressT, _fightT, _lastHp = -1f;
+    bool _wasDead;
+    HealthComponent _hooked;
+    int _deathsAtBoss;
+    public int BossesGivenUp;
+    readonly Dictionary<string, float> _hurtBy = new();
+    readonly HashSet<ulong> _counted = new();
+    readonly Dictionary<ulong, int> _answered = new();   // foe -> the windup count it was answered on
+    int _dodgeFrames, _lastHits;
+    float _stuckT, _bestGap = 99f, _roomWaitT;
+    public int Unsticks;
+    string _lastRoom = "";
+    readonly HashSet<string> _held = new();
+
+    public const string KeeperFlag = "keeper.keeper_cinder_warden";
+
+    public static void Boot()
+    {
+        foreach (var a in OS.GetCmdlineUserArgs())
+            if (a == "--fight-bot" || a.StartsWith("--fight-bot="))
+            {
+                Active = new FightBot { ReportPath = a.StartsWith("--fight-bot=") ? a["--fight-bot=".Length..] : "" };
+                if (Campaign.QuestRoute.Length == 0) Campaign.QuestRoute = "slice_v1";
+            }
+    }
+
+    void Hold(string action, bool on)
+    {
+        if (on) { if (_held.Add(action)) Input.ActionPress(action); }
+        else if (_held.Remove(action)) Input.ActionRelease(action);
+    }
+    public void ReleaseAll() { foreach (var a in _held.ToList()) Hold(a, false); }
+
+    static bool Alive(EnemyAI e) => e != null && GodotObject.IsInstanceValid(e) && e.IsInsideTree() && e.Health != null && !e.Health.IsDead && !e.Dormant && e.Visible;
+    static bool Hostile(EnemyAI e) => Factions.Of(e) is not (WorldSide.Townsfolk or WorldSide.Wild) || e.Target?.Body is PlayerController;
+
+    /// <summary>A boss stays the fight wherever it stands (the bot walks off to a brazier and back).</summary>
+    static bool Boss(EnemyAI e) => e.GetNodeOrNull("BossRunner") != null;
+
+    /// <summary>Foes that are on the player now.</summary>
+    static List<EnemyAI> FoesOn(SceneTree tree, PlayerController p) => tree.GetNodesInGroup("enemy").OfType<EnemyAI>()
+        .Where(e => Alive(e) && Hostile(e) && (Boss(e) || e.GlobalPosition.DistanceTo(p.GlobalPosition) <= Constants.FightBotRange && Mathf.Abs(e.GlobalPosition.Y - p.GlobalPosition.Y) < 6f))
+        .OrderBy(e => e.GlobalPosition.DistanceSquaredTo(p.GlobalPosition)).ToList();
+
+    public void Tick(SceneTree tree, float dt)
+    {
+        if (Done) return;
+        RunSeconds += dt;
+        var c = Campaign.Instance;
+        var p = DevTools.FindPlayer(tree);
+        if (c == null || !GodotObject.IsInstanceValid(c) || p == null) return;
+        if (c.Level != null && GodotObject.IsInstanceValid(c.Level) && c.Level.Data?.Labyrinth == "pyre") ReachedPyre = true;
+        if (StoryFlags.Has(KeeperFlag)) KeeperDown = true;
+        if (KeeperDown && !c.Fighting || c.Finished || c.QuestRunDone) { Finish(tree, "keeper down or route done"); return; }
+        if (RunSeconds >= TimeLimit) { TimedOut = true; Finish(tree, "time limit"); return; }
+
+        // deaths and damage taken
+        bool dead = p.Health.IsDead;
+        if (_hooked != p.Health) { _hooked = p.Health; p.Health.OnDamaged += (amt, src) => { var k = $"{(src as EnemyAI)?.Def.Id ?? src?.Name ?? "none"}/{p.Health.LastKind}"; _hurtBy[k] = _hurtBy.GetValueOrDefault(k) + amt; }; }
+        if (dead && !_wasDead)
+        {
+            Deaths++;
+            Note($"died ({c.Objective}) at {p.GlobalPosition.Snapped(0.1f)}; hurt by {string.Join(", ", _hurtBy.OrderByDescending(h => h.Value).Select(h => $"{h.Key} {h.Value:0}"))}");
+            _hurtBy.Clear();
+        }
+        _wasDead = dead;
+        if (_lastHp >= 0f && p.Health.Current < _lastHp && !p.ChildMode) DamageTaken += _lastHp - p.Health.Current;
+        _lastHp = p.Health.Current;
+
+        // kills (any foe that falls while the bot fights counts once)
+        foreach (var e in tree.GetNodesInGroup("enemy").OfType<EnemyAI>())
+            if (GodotObject.IsInstanceValid(e) && e.Health != null && e.Health.IsDead && _inFight && _counted.Add(e.GetInstanceId()))
+            { Kills++; var k = e.Def.Id; KillsByKind[k] = KillsByKind.GetValueOrDefault(k) + 1; }
+
+        // cards: the first option, after a short read
+        if (c.Ui != null && c.Ui.CardOpen)
+        {
+            ReleaseAll();
+            if ((_cardT += dt) >= 0.3f) { _cardT = 0f; c.Ui.Choice = 0; Cards++; }
+            return;
+        }
+        _cardT = 0f;
+
+        var foes = p.ChildMode || dead ? new List<EnemyAI>() : FoesOn(tree, p);
+        if (foes.Count > 0 && foes.Any(Boss) && Deaths - _deathsAtBoss >= Constants.FightBotBossLives)
+        {   // a boss that beat the bot this many times: record the loss and move the story on (a counted skip)
+            Note($"  gave up on the {foes.First(Boss).Def.Id} after {Constants.FightBotBossLives} defeats (counted as a skip in a fight)");
+            BossesGivenUp++; _deathsAtBoss = Deaths; Skips++; SkipsInFight++; ReleaseAll(); c.DebugComplete();
+            return;
+        }
+        if (foes.Count > 0)
+        {
+            _fightIdleT = 0f;
+            if (!foes.Any(Boss)) _deathsAtBoss = Deaths;
+            if (!_inFight) { _inFight = true; Fights++; _fightT = 0f; Note($"fight {Fights}: {string.Join(", ", foes.GroupBy(f => f.Def.Id).Select(g => g.Count() + " " + g.Key))} ({c.Objective}) me at {p.GlobalPosition.Snapped(0.1f)}, first foe at {foes[0].GlobalPosition.Snapped(0.1f)}"); }
+            _fightT += dt; FightSeconds += dt;
+            Pilot(p, foes, dt);
+            return;
+        }
+        if (_inFight)
+        {
+            _inFight = false; ReleaseAll(); p.Lock?.Release("fight bot: fight over");
+            var left = tree.GetNodesInGroup("enemy").OfType<EnemyAI>().Where(e => GodotObject.IsInstanceValid(e) && e.Health != null && !e.Health.IsDead)
+                .OrderBy(e => e.GlobalPosition.DistanceSquaredTo(p.GlobalPosition)).FirstOrDefault();
+            Note($"  over in {_fightT:0.0} s" + (left == null ? "" : $" (nearest standing: {left.Def.Id} at {left.GlobalPosition.DistanceTo(p.GlobalPosition):0.0} m, dy {left.GlobalPosition.Y - p.GlobalPosition.Y:0.0}, visible={left.Visible}, dormant={left.Dormant}, state={left.State}, side={Factions.Of(left)})"));
+        }
+
+        // a labyrinth's rooms: go to the next room's foes before the walk is skipped
+        if (!p.ChildMode && c.Level != null && GodotObject.IsInstanceValid(c.Level))
+        {
+            // the first room (in the level's order) that still has foes standing: stand at its door, as walking in would
+            var room = c.Level.Data.Rooms.FirstOrDefault(r => c.Level.FoesByRoom.TryGetValue(r.Id, out var l) && l.Any(e => Alive(e) && Hostile(e)));
+            if (room != null && room.Id == _lastRoom)
+            {   // at its door already: give the room a moment, then step up to its nearest foe
+                if ((_roomWaitT += dt) < 1.5f) return;
+                var e0 = c.Level.FoesByRoom[room.Id].Where(Alive).OrderBy(e => e.GlobalPosition.DistanceSquaredTo(p.GlobalPosition)).First();
+                var dir = (p.GlobalPosition - e0.GlobalPosition) with { Y = 0f };
+                p.GlobalPosition = ClearSpotNear(p, e0, 4f);
+                p.Velocity = Vector3.Zero; _roomWaitT = 0f; Teleports++;
+                Note($"  up to the {e0.Def.Id} in {room.Id} (foe at {e0.GlobalPosition.Snapped(0.1f)}, door at {c.Level.Entry(room.Id).Snapped(0.1f)}, me at {p.GlobalPosition.Snapped(0.1f)})");
+                return;
+            }
+            if (room != null)
+            {
+                _lastRoom = room.Id;
+                p.GlobalPosition = c.Level.Entry(room.Id) + Vector3.Up * 0.3f;
+                p.Velocity = Vector3.Zero;
+                Teleports++; Note($"to room {room.Id} ({string.Join(", ", c.Level.FoesByRoom[room.Id].Where(Alive).Select(e => e.Def.Id))})");
+                _roomWaitT = 0f;
+                return;
+            }
+        }
+
+        // nothing to fight: move the story on
+        ReleaseAll();
+        // a story fight with nobody in reach: wait it out (foes still on their way) before a skip, which is counted
+        if (c.Fighting && (_fightIdleT += dt) < Constants.FightBotStuckSeconds * 2f) return;
+        if ((_skipT += dt) >= Constants.FightBotSkipEvery) { _skipT = 0f; _fightIdleT = 0f; Skips++; if (c.Fighting) SkipsInFight++; c.DebugComplete(); }
+    }
+
+    /// <summary>One frame of fighting with the player's own buttons.</summary>
+    void Pilot(PlayerController p, List<EnemyAI> foes, float dt)
+    {
+        // stuck check: no hit landed and no ground gained for a while -> put the fighter beside its target (and say so)
+        var near = foes[0];
+        float gap = near.GlobalPosition.DistanceTo(p.GlobalPosition);
+        int hits = p.Combat?.HitsLanded ?? 0;
+        if (hits != _lastHits || gap < _bestGap - 0.5f) { _lastHits = hits; _bestGap = gap; _stuckT = 0f; }
+        else if ((_stuckT += dt) >= Constants.FightBotStuckSeconds)
+        {
+            _stuckT = 0f; _bestGap = 99f; Unsticks++;
+            var dir = (p.GlobalPosition - near.GlobalPosition) with { Y = 0f };
+            p.GlobalPosition = ClearSpotNear(p, near, 2f);
+            p.Velocity = Vector3.Zero;
+            Note($"  unstuck beside {near.Def.Id} (gap was {gap:0.0} m, child={p.ChildMode}, locked={p.Lock?.Locked} drop={p.Lock?.LastDrop}, inCombat={p.InCombat}, hits={hits}, L={p.Inventory?.Equipped(Remiris.Inventory.EquipSlot.LeftHand)?.Def.Id} R={p.Inventory?.Equipped(Remiris.Inventory.EquipSlot.RightHand)?.Def.Id} weapon={p.Combat?.WeaponName} phase={p.Combat?.Phase} presses={Presses} swings={p.Combat?.SwingsStarted} dy={near.GlobalPosition.Y - p.GlobalPosition.Y:0.0} foeState={near.State} yawGap={Mathf.RadToDeg(Mathf.Wrap(Mathf.Atan2(-(near.GlobalPosition - p.GlobalPosition).X, -(near.GlobalPosition - p.GlobalPosition).Z) - p.GlobalRotation.Y, -Mathf.Pi, Mathf.Pi)):0} last={p.Combat?.LastResult})");
+        }
+        // answer a tell from a foe close enough to land it
+        var threat = foes.Where(e => e.State == AiState.Windup && e.GlobalPosition.DistanceTo(p.GlobalPosition) <= e.Def.AttackReach + 1.6f)
+                         .OrderBy(e => e.WindupLen - e.StateTime).FirstOrDefault();
+        Hold(InputActions.Context, false);
+        if (_dodgeFrames > 0) { _dodgeFrames--; if (_dodgeFrames == 0) { Hold(InputActions.Dodge, false); Hold(InputActions.MoveBack, false); } return; }
+        if (threat != null && (!_answered.TryGetValue(threat.GetInstanceId(), out var w) || w != threat.Windups))
+        {
+            float left = threat.WindupLen - threat.StateTime;
+            var peril = threat.CurrentPeril;
+            if (peril is Peril.Sweep or Peril.Grab && left <= Constants.FightBotDodgeLead)
+            {
+                _answered[threat.GetInstanceId()] = threat.Windups;
+                Hold(InputActions.MoveForward, false); Hold(InputActions.HandLeft, false);
+                Hold(InputActions.MoveBack, true); Hold(InputActions.Dodge, true); _dodgeFrames = 6; Dodges++;
+                return;
+            }
+            if (peril is not (Peril.Sweep or Peril.Grab) && left <= Constants.FightBotParryLead)
+            {
+                _answered[threat.GetInstanceId()] = threat.Windups;
+                Hold(InputActions.HandLeft, false);
+                Hold(InputActions.Context, true); Parries++;   // released next frame: a tap
+                return;
+            }
+        }
+
+        // a Keeper whose ward is fed by lit braziers: put the braziers out first (a swing beside one), as the fight teaches
+        var target = foes[0];
+        var runner = foes.Select(f => f.GetNodeOrNull<BossRunner>("BossRunner")).FirstOrDefault(r => r != null && r.Ward is { Up: true } && r.Lit > 0);
+        if (runner != null)
+        {
+            var b = runner.Braziers.Where(x => GodotObject.IsInstanceValid(x) && x.Lit).OrderBy(x => x.GlobalPosition.DistanceSquaredTo(p.GlobalPosition)).First();
+            if (b != _brazier) { _brazier = b; _brazierT = 0f; Note($"  for the brazier at {b.GlobalPosition.Snapped(0.1f)} ({runner.Lit} lit)"); }
+            if ((_brazierT += dt) >= Constants.FightBotStuckSeconds)
+            {   // could not reach it on foot (a wall, the Warden in the way): stand beside it
+                var off = (p.GlobalPosition - b.GlobalPosition) with { Y = 0f };
+                p.GlobalPosition = b.GlobalPosition + (off.LengthSquared() > 0.01f ? off.Normalized() : Vector3.Back) * 1.2f + Vector3.Up * 0.3f;
+                p.Velocity = Vector3.Zero; _brazierT = 0f; Unsticks++;
+            }
+            _stuckT = 0f;
+            Steer(p, b.GlobalPosition, Constants.BrazierReach * 0.6f, dt);
+            return;
+        }
+        _brazier = null;
+        // lock on to the nearest foe and close in
+        if (p.Lock != null && p.Lock.Target != target) { p.Lock.Targets.Clear(); p.Lock.Targets.Add(target); }
+        Steer(p, target.GlobalPosition, Constants.FightBotStrikeRange + target.Def.Radius, dt);
+    }
+
+    Brazier _brazier; float _brazierT, _fightIdleT;
+
+    /// <summary>Turn toward a point as a stick would, walk in until within reach, then tap the weapon hand (the string's
+    /// buffer carries the follow-ups). The lock drops when the camera loses sight; the bot still faces its mark.</summary>
+    void Steer(PlayerController p, Vector3 at, float reach, float dt)
+    {
+        var to = (at - p.GlobalPosition) with { Y = 0f };
+        if (to.LengthSquared() > 0.01f)
+        {
+            float want = Mathf.Atan2(-to.X, -to.Z), have = p.GlobalRotation.Y;
+            float diff = Mathf.Wrap(want - have, -Mathf.Pi, Mathf.Pi);
+            p.RotateY(Mathf.Clamp(diff, -Constants.FightBotTurnRate * dt, Constants.FightBotTurnRate * dt));
+        }
+        bool close = to.Length() <= reach;
+        Hold(InputActions.MoveForward, !close);
+        _pressT -= dt;
+        if (close && _pressT <= 0f)
+        {
+            if (_held.Contains(InputActions.HandLeft)) Hold(InputActions.HandLeft, false);
+            else { Hold(InputActions.HandLeft, true); Presses++; }
+            _pressT = Constants.FightBotPressEvery;
+        }
+        else if (!close) Hold(InputActions.HandLeft, false);
+    }
+
+    /// <summary>A spot this far from the foe with a clear line to it and floor under it (tries eight directions, the player's
+    /// side first), so a stand-in step never lands behind a wall.</summary>
+    static Vector3 ClearSpotNear(PlayerController p, EnemyAI foe, float dist)
+    {
+        var space = p.GetWorld3D().DirectSpaceState;
+        var eye = foe.GlobalPosition + Vector3.Up * 1.0f;
+        var first = (p.GlobalPosition - foe.GlobalPosition) with { Y = 0f };
+        float a0 = first.LengthSquared() > 0.01f ? Mathf.Atan2(first.X, first.Z) : 0f;
+        var ex = new Godot.Collections.Array<Rid> { p.GetRid(), foe.GetRid() };
+        for (int i = 0; i < 8; i++)
+        {
+            float a = a0 + (i % 2 == 0 ? 1 : -1) * ((i + 1) / 2) * Mathf.Pi / 4f;
+            var dir = new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a));
+            var to = eye + dir * (dist + 0.6f);
+            var q = PhysicsRayQueryParameters3D.Create(eye, to); q.Exclude = ex;
+            if (space.IntersectRay(q).Count > 0) continue;
+            var spot = eye + dir * dist;
+            var down = PhysicsRayQueryParameters3D.Create(spot, spot + Vector3.Down * 3f); down.Exclude = ex;
+            var floor = space.IntersectRay(down);
+            if (floor.Count == 0) continue;
+            return (Vector3)floor["position"] + Vector3.Up * 0.3f;
+        }
+        var back = first.LengthSquared() > 0.01f ? first.Normalized() : Vector3.Back;
+        return foe.GlobalPosition + back * dist + Vector3.Up * 0.3f;
+    }
+
+    void Note(string s) { Lines.Add(s); GD.Print("[fight-bot] " + s); }
+
+    public string Summary => $"fights={Fights} kills={Kills} deaths={Deaths} fightSeconds={FightSeconds:0} damageTaken={DamageTaken:0} presses={Presses} parries={Parries} dodges={Dodges} "
+        + $"skips={Skips} skipsInFight={SkipsInFight} teleports={Teleports} unsticks={Unsticks} cards={Cards} pyre={ReachedPyre} keeperDown={KeeperDown} keeperFought={KeeperFought} passed={Passed} bossesGivenUp={BossesGivenUp} timedOut={TimedOut} runSeconds={RunSeconds:0} "
+        + $"kills by kind: {string.Join(", ", KillsByKind.Select(k => k.Value + " " + k.Key))}";
+
+    void Finish(SceneTree tree, string why)
+    {
+        Done = true; ReleaseAll();
+        Note($"done ({why}): {Summary}");
+        if (ReportPath.Length > 0)
+        {
+            var report = new Godot.Collections.Dictionary
+            {
+                ["fights"] = Fights, ["kills"] = Kills, ["deaths"] = Deaths, ["fight_seconds"] = FightSeconds, ["damage_taken"] = DamageTaken,
+                ["presses"] = Presses, ["parries"] = Parries, ["dodges"] = Dodges, ["skips"] = Skips, ["skips_in_fight"] = SkipsInFight,
+                ["teleports"] = Teleports, ["unsticks"] = Unsticks, ["cards"] = Cards, ["reached_pyre"] = ReachedPyre, ["keeper_down"] = KeeperDown, ["keeper_fought"] = KeeperFought, ["passed"] = Passed, ["bosses_given_up"] = BossesGivenUp, ["timed_out"] = TimedOut,
+                ["run_seconds"] = RunSeconds, ["log"] = new Godot.Collections.Array(Lines.Select(l => (Variant)l).ToArray()),
+            };
+            using var f = Godot.FileAccess.Open(ReportPath, Godot.FileAccess.ModeFlags.Write);
+            f?.StoreString(Json.Stringify(report, "  "));
+            tree.Quit(Passed ? 0 : 1);
+        }
+    }
+}

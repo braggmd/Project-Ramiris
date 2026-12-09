@@ -353,6 +353,7 @@ public partial class PrologueDirector : Node3D
     /// <param name="intro">false = skip the cutscene (straight to Flee, Thralls on their loops) - v5.2 behaviour / tests.</param>
     public void Start(bool intro = true, RunOrigin origin = RunOrigin.Neutral, bool festival = false)
     {
+        Remiris.Player.StanceMode.ArmCombat();   // v10 (12/09): the kid's blade tutorial needs the stance drawn too (only the test grounds armed it)
         Child = FindChild();
         if (Child == null) return;
         Stop(silent: true);

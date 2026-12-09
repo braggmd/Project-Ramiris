@@ -139,7 +139,7 @@ public partial class PyreKit : Node3D
 
     static bool Hot(StatusHost h) => h != null && GodotObject.IsInstanceValid(h) && (h.Has(StatusIds.Heated) || h.Has(StatusIds.Smolder) || h.Has(StatusIds.Burn));
     static void Clear(StatusHost h) { foreach (var id in h.Active.Keys.ToList()) h.Remove(id); }
-    bool SwingNear(Node3D n, float reach) => P != null && IsInstanceValid(P) && P.SwingActive && Flat(P.GlobalPosition - n.GlobalPosition) <= reach;
+    bool SwingNear(Node3D n, float reach) => P != null && IsInstanceValid(P) && P.BladeInMotion && Flat(P.GlobalPosition - n.GlobalPosition) <= reach;
     static float Flat(Vector3 v) => new Vector2(v.X, v.Z).Length();
 
     public void Light(Lamp l)

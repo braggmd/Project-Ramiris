@@ -1123,6 +1123,19 @@ public static class Constants
     public const float FodderSampleMaxSeconds = 4f;    // PROTOTYPE s: v10 polish, fodder should drop to plain cleaver swings within this (fightsample)
     public const float ElitePostureMin = 80f;          // PROTOTYPE: v10 polish, the smallest break bar an elite has (one cleaver string fills 41)
     public const int WardenMinPlainHits = 8;           // PROTOTYPE: an unbroken grown-up Warden takes at least this many plain starter hits (tests)
+    // v10 test tooling (12/09): the fight bot (Debug/FightBot.cs)
+    public const float FightBotTimeLimit = 1500f;      // PROTOTYPE s: the bot gives up after this much game time
+    public const float FightBotRange = 18f;            // PROTOTYPE m: foes this close are a fight
+    public const float FightBotApproach = 7f;          // PROTOTYPE m: how far from a labyrinth room's foes it is put down
+    public const float FightBotSkipEvery = 0.5f;       // PROTOTYPE s: between skips of what is not a fight
+    public const float FightBotStrikeRange = 1.5f;     // PROTOTYPE m: from the foe's edge, close enough to swing
+    public const float FightBotPressEvery = 0.12f;     // PROTOTYPE s: between weapon presses (press, release)
+    public const float FightBotParryLead = 0.12f;      // PROTOTYPE s: parry this long before the windup ends
+    public const float FightBotStuckSeconds = 6f;      // PROTOTYPE s: no hit and no ground gained this long -> the bot is put beside its target
+    public const float FightBotTurnRate = 9f;          // PROTOTYPE rad/s: how fast the bot turns to its foe (a quick stick flick)
+    public const float FightBotDodgeLead = 0.25f;      // PROTOTYPE s: dodge a sweep or grab this long before it lands
+    public const int FightBotBossLives = 3;            // PROTOTYPE: the bot gives a boss this many defeats, then records the loss and skips it
+    public const float BlockoutFoeWallMargin = 1.2f;   // PROTOTYPE m: a level foe the file puts past a box room's walls is kept this far inside
     // combat options: camera follow (Off / Gentle / Strong), off by default
     public const float CameraFollowRange = 14f;          // PROTOTYPE m: the nearest foe within this is followed
     public const float CameraFollowFreeAngle = 0.6f;     // PROTOTYPE rad: no turn while the foe is within this of the view

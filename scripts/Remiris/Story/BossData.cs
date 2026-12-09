@@ -216,7 +216,7 @@ public partial class Brazier : Node3D
         if (!Lit || _p == null || !IsInstanceValid(_p)) return;
         foreach (var p in Remiris.Coop.CoopWorld.Seats(GetTree(), _p))   // co-op: either player's swing puts it out
         {
-            if (p == null || !IsInstanceValid(p) || !p.SwingActive) continue;
+            if (p == null || !IsInstanceValid(p) || !p.BladeInMotion) continue;
             var to = p.GlobalPosition - GlobalPosition; to.Y = 0f;
             if (to.Length() <= Constants.BrazierReach) { Set(false); Remiris.Audio.AudioHooks.Play("block"); return; }
         }

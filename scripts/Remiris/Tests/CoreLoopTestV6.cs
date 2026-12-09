@@ -57,9 +57,10 @@ public partial class CoreLoopTest
         if (TagOn("volt")) await AquaThrumBeatsTests();
         if (TagOn("powersync")) await PowerSyncTests();
         if (TagOn("combat2")) await CombatDeepTests();   // v9 combat pass
-        if (TagOn("elite")) await EliteFodderTests();
-        if (TagOn("campolish")) await CameraPolishTests();
-        if (TagOn("fightsample")) await FightSampleTests();   // v10 polish: fodder vs elite time-to-kill sample   // v10 polish: combat camera clipping, floating names   // v10 RAM-12: elites duel, fodder drops fast, Wardens never yield
+        if (TagOn("elite")) await EliteFodderTests();   // v10 RAM-12: elites duel, fodder drops fast, Wardens never yield
+        if (TagOn("campolish")) await CameraPolishTests();   // v10 polish: combat camera clipping, floating names
+        if (TagOn("fightsample")) await FightSampleTests();   // v10 polish: fodder vs elite time-to-kill sample
+        if (TagOn("fightbot")) await FightBotFixTests();   // v10 fight bot: the game bugs it found
         if (TagOn("rigclips")) await RigClipTests();   // v9 art thread: left- and right-hand rig clips, smoother locomotion
         if (TagOn("foemoves")) await FoeMoveTests();   // v9 combat round 2
         if (TagOn("cinder")) await CinderTests();   // v9 combat round 2: the Cinder Warden

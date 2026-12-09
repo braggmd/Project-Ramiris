@@ -716,7 +716,7 @@ public partial class Blockout : Node3D
             var list = FoesByRoom[r.Id] = new();
             foreach (var f in r.Foes)
             {
-                var at = World(r, f.Pos);
+                var at = World(r, InsideRoom(r, f.Pos));
                 IEnumerable<Vector3> loop = f.Behaviour == "patrol" ? new[] { at, World(r, f.Pos + new Vector3(0, 0, Mathf.Min(6f, r.L - f.Pos.Z - 1f))) } : null;
                 var e = EnemyAI.Spawn(this, BodyDef(f.Body), at, Mathf.Pi + GlobalRotation.Y, loop, "blockout:" + f.Id);
                 e.TakesTurns = !e.Def.IsThrall;   // v10 polish: level foes take turns like the campaign's (thralls share the attack token)
@@ -724,6 +724,16 @@ public partial class Blockout : Node3D
                 list.Add(e);
             }
         }
+    }
+
+    /// <summary>v10 fight bot: a foe the file places past a box room's walls (pyre_r3's kennel and store foes stand
+    /// behind doors the blockout doesn't build yet) spawned in the void and popped up onto the corridor roof, where
+    /// nobody could reach it. Keep such foes just inside the room, by the door they wait behind.</summary>
+    public static Vector3 InsideRoom(BlockoutData.Room r, Vector3 pos)
+    {
+        if (r.Open || r.Round || r.Shaft) return pos;
+        float m = Constants.BlockoutFoeWallMargin;
+        return new Vector3(Mathf.Clamp(pos.X, -r.W * 0.5f + m, r.W * 0.5f - m), pos.Y, Mathf.Clamp(pos.Z, m, r.L - m));
     }
 
     void MakeEcho(BlockoutData.Room r)

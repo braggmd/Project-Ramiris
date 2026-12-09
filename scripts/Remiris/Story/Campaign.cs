@@ -59,6 +59,9 @@ public partial class Campaign : Node3D
         if (pd != null && IsInstanceValid(pd) && pd.Active) pd.Stop(true);
         HidePlazaTestProps(root);   // after the prologue stops (its clean-up shows the dummies again)
         var c = new Campaign { Name = "Campaign", _kid = kid, _root = root };
+        // v10 (12/09, found by the fight bot): the story starts with weapons drawn. Only the test grounds armed the stance, so a
+        // player in the story pressed attack at the Pyre's first foes and got "Weapons sheathed". The Controls tab still toggles it.
+        Remiris.Player.StanceMode.ArmCombat();
         root.AddChild(c);
         c.RunFrom(ChapterId(chapter));
         return c;
