@@ -207,6 +207,9 @@ public partial class FestivalCourse
             foreach (var n in geo.GetChildren().OfType<CsgBox3D>().Where(g => g.Name == "CartDeck" || g.Position.DistanceTo(cart with { Y = 0.4f }) < 1.3f && g.Size.X < 0.2f && Mathf.IsEqualApprox(g.Size.Y, 0.8f))) Unseen(n);
         }
         if (geo.GetNodeOrNull<CsgBox3D>("HaloStairStep") is { } step && Art(geo, "FE_stair_foot", F(20f, 27.75f), -alongX) != null) Unseen(step);
+        // the Citadel Spine stair (12/09, lamp ceiling): six worn steps over the six boxes, which keep their collision
+        if (Art(geo, "FE_spine_stair", F(222f, -75f), FaceYaw(1f, 0f)) != null)
+            for (int i = 0; i < 6; i++) Unseen(geo.GetNodeOrNull<CsgBox3D>($"SpineStair{i}"));
         if (_frame?.GetNodeOrNull<CsgBox3D>("Frame") is { } frame && Art(frame, "FE_fallen_frame", Vector3.Zero) != null) Unseen(frame);
         if (_satchel?.GetNodeOrNull<GeometryInstance3D>("Satchel") is { } bag && Art(_satchel, "FE_satchel", Vector3.Zero) != null) Unseen(bag);
     }
