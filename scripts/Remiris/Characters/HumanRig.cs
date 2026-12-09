@@ -76,7 +76,8 @@ public partial class HumanRig : Node3D
         return rig;
     }
 
-    public static StandardMaterial3D Mat(Color c, float rough = 0.85f) => new() { AlbedoColor = c, Roughness = rough };
+    // Grounded look (12/09): a faint rim keeps people readable at night without toon bands.
+    public static StandardMaterial3D Mat(Color c, float rough = 0.85f) => new() { AlbedoColor = c, Roughness = rough, RimEnabled = true, Rim = 0.25f, RimTint = 0.5f };
 
     /// <summary>Colours for a rig. Null fields take the player's placeholder palette.</summary>
     public sealed class Look
