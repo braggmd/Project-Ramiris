@@ -18,6 +18,7 @@ public partial class CoreLoopTest
         bool firstChapter = UI.TitleScreen.NewGameChapter == Campaign.Order[0] && Campaign.Order[0] == "festival" && Campaign.Order[1] == "lockdown";
         UI.TitleScreen.DryRun = false;
         StoryFlags.ClearPrefix("campaign.");
+        var age0 = AgeStage.Current; bool child0 = P.ChildMode;   // the Festival chapter makes the player a child: put it back after
         var c = Campaign.Begin(GetTree().CurrentScene, P, "festival");
         await Frames(10);
         bool course = c.Chapter == "festival" && c.FestivalLevel != null && IsInstanceValid(c.FestivalLevel) && c.FestivalLevel.Course != null;
@@ -32,6 +33,8 @@ public partial class CoreLoopTest
         SaveSystem.Delete("slot3");
         c.Shutdown();
         await Frames(3);
+        AgeStage.Set(age0); P.SetChildMode(child0);
+        await Frames(2);
         Check(firstChapter && course && save && noCheckpoint,
             "recenter New Game opens the campaign on the Festival course, and Pause > Save in the campaign writes a campaign save (one save path)",
             $"first={firstChapter} course={course} save={save} why=\"{why}\" phase={saved?.Phase} at={saved?.Checkpoint} checkpointRefused={noCheckpoint}", "recenter");
