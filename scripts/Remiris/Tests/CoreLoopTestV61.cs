@@ -49,7 +49,7 @@ public partial class CoreLoopTest
         var fx1 = PolarityFx.Arc(_main, new Vector3(0, 1, 30), new Vector3(3, 1, 30), PolarityVisuals.Color(Polarity.Electrostatic)); int voltCore = PolarityFx.LastArcCoreSegments;
         var fx2 = PolarityFx.Arc(_main, new Vector3(0, 1, 30), new Vector3(3, 1, 30), PolarityVisuals.Color(Polarity.Resonant)); int otherCore = PolarityFx.LastArcCoreSegments;
         fx1.QueueFree(); fx2.QueueFree();
-        string src = System.IO.File.ReadAllText(ProjectSettings.GlobalizePath("res://scripts/Remiris/Remiris/PolarityCaster.cs")) + System.IO.File.ReadAllText(ProjectSettings.GlobalizePath("res://scripts/Remiris/UI/PolarityPicker.cs"));
+        string src = System.IO.File.ReadAllText(ProjectSettings.GlobalizePath("res://scripts/Remiris/Powers/PolarityCaster.cs")) + System.IO.File.ReadAllText(ProjectSettings.GlobalizePath("res://scripts/Remiris/UI/PolarityPicker.cs"));
         bool noHex = !System.Text.RegularExpressions.Regex.IsMatch(src, "#(2F8FBF|78DCFF|B57CFF|5C48C8|FF7A2E)", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
         Check(pal && voltCore > 0 && otherCore == 0 && noHex,
             "v6.1 Palette (Framer final, HUD + VFX from one table): Hoarfrost #EAF4FF, Aqua #245CDC, Volt #C77DFF with a #F2E6FF white-hot core drawn inside its bolts, Draw #2A1A4A fill / #6B4FA8 glow, Pyre #E0442A, Dawnlight #FFE296, Thrum #3FE0B0",

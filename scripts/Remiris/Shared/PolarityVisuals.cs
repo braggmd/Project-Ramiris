@@ -127,7 +127,7 @@ public static class PolarityVisuals
         : StatusColors.TryGetValue(id, out var c) ? c : Colors.White;
 
     /// <summary>Readability pass (elements thread, 12/04): foe marks that collapse under a colour filter (Access > Colour
-    /// filter), checked by simulation (World/Elements/ElementPalette.Audit). Red-weak and green-weak: stunned turns electric
+    /// filter), checked by simulation (Powers/Elements/ElementPalette.Audit). Red-weak and green-weak: stunned turns electric
     /// yellow (it matched the chilled frost rim) and steam a greyer white. Blue-weak: stunned turns magenta (it matched
     /// dazzled) and shrouded a lighter violet-black (it matched pitch). Every other mark keeps its sheet colour.</summary>
     static readonly Dictionary<string, Color>[] StatusBySet =

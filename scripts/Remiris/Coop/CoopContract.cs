@@ -9,9 +9,9 @@ namespace Remiris.Coop;
 /// WS0 co-op contract. Interfaces and save shapes only. No networking and no change to how the one local player plays.
 /// WS1 debt, not touched here:
 /// First-player lookups (GetFirstNodeInGroup / GetNodesInGroup / IsInGroup "player"):
-///   scripts/Remiris/Remiris/VoltCasts.cs
-///   scripts/Remiris/Remiris/AquaWard.cs
-///   scripts/Remiris/Remiris/PyreCasts.cs
+///   scripts/Remiris/Powers/VoltCasts.cs
+///   scripts/Remiris/Powers/AquaWard.cs
+///   scripts/Remiris/Powers/PyreCasts.cs
 ///   scripts/Remiris/Characters/HealthComponent.cs
 ///   scripts/Remiris/Debug/Dbg.cs
 ///   scripts/Remiris/Debug/SessionLog.cs

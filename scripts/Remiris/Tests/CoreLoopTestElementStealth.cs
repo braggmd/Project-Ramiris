@@ -10,7 +10,7 @@ using Remiris.World;
 
 namespace Remiris.Tests;
 
-/// <summary>v9 world chemistry (OPTION, 12/04): the elements feed the stealth layer (World/Elements/ElementStealth.cs):
+/// <summary>v9 world chemistry (OPTION, 12/04): the elements feed the stealth layer (Powers/Elements/ElementStealth.cs):
 /// smoke and steam veils, a Shadow's dark pool, fire and lamps as light, Thrum as a noise lure, rain masking it. Tag chem.</summary>
 public partial class CoreLoopTest
 {

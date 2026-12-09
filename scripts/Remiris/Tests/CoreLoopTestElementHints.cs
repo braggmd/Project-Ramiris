@@ -10,7 +10,7 @@ using Remiris.World;
 namespace Remiris.Tests;
 
 /// <summary>v9 world chemistry (OPTION, 12/04): first-time hints for the world rules and their Field Grammar pages
-/// (World/Elements/ElementHints.cs, data/text/element_hints.json). Tag chem.</summary>
+/// (Powers/Elements/ElementHints.cs, data/text/element_hints.json). Tag chem.</summary>
 public partial class CoreLoopTest
 {
     async Task ElementHintTests()

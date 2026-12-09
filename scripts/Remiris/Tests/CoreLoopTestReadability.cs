@@ -8,7 +8,7 @@ using Remiris.Vfx;
 namespace Remiris.Tests;
 
 /// <summary>v9 world chemistry readability pass (OPTION, 12/04): every reaction has a sound and a visual, and the
-/// element colours that carry a rule hold apart under the four colour sets (World/Elements/ElementPalette.cs). Tag chem.</summary>
+/// element colours that carry a rule hold apart under the four colour sets (Powers/Elements/ElementPalette.cs). Tag chem.</summary>
 public partial class CoreLoopTest
 {
     async Task ReadabilityTests()

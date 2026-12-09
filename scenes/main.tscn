@@ -10,7 +10,7 @@
 [ext_resource type="PackedScene" path="res://scenes/conduit.tscn" id="8"]
 [ext_resource type="PackedScene" path="res://scenes/crate_oil.tscn" id="9"]
 [ext_resource type="Script" path="res://scripts/Remiris/World/TemperatureZone.cs" id="10"]
-[ext_resource type="Script" path="res://scripts/Remiris/V6/DirtPatch.cs" id="v6dirt"]
+[ext_resource type="Script" path="res://scripts/Remiris/Powers/DirtPatch.cs" id="v6dirt"]
 [ext_resource type="Script" path="res://scripts/Remiris/Debug/TestRoom.cs" id="testroom"]
 
 [sub_resource type="ProceduralSkyMaterial" id="skymat"]

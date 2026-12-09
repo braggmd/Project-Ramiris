@@ -9,7 +9,7 @@ using Remiris.World;
 namespace Remiris.Tests;
 
 /// <summary>Sea and coast (OPTION, 12/04): the Azure coast's salt water, deep water, tides and spray, and the sea creatures
-/// against the elements (World/Elements/ElementSea.cs, Levels/LevelChemistrySea.cs). Tag chem (inside the world-level run).</summary>
+/// against the elements (Powers/Elements/ElementSea.cs, Levels/LevelChemistrySea.cs). Tag chem (inside the world-level run).</summary>
 public partial class CoreLoopTest
 {
     async Task SeaTests(Blockout lv)

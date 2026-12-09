@@ -7,7 +7,7 @@ using Remiris.World;
 
 namespace Remiris.Tests;
 
-/// <summary>v9 world chemistry (OPTION, 12/04): what the AI reads from the elements (World/Elements/ElementSense.cs). Tag chem.</summary>
+/// <summary>v9 world chemistry (OPTION, 12/04): what the AI reads from the elements (Powers/Elements/ElementSense.cs). Tag chem.</summary>
 public partial class CoreLoopTest
 {
     async Task ElementSenseTests()
