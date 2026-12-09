@@ -20,7 +20,7 @@ namespace Remiris.Levels;
 public partial class SliceKit
 {
     /// <summary>Rooms of the slice that are open sky (no ceiling).</summary>
-    public static readonly HashSet<string> OpenSky = new() { "sl_roofs", "sl_west_rail", "sl_west_gate", "sl_crowns_road" };
+    public static readonly HashSet<string> OpenSky = new() { "sl_roofs", "sl_lanes", "sl_west_rail", "sl_west_gate", "sl_crowns_road" };
     /// <summary>Tests can turn the story cutscenes off.</summary>
     public static bool Cutscenes = true;
     public bool CutsceneBusy { get; private set; }
@@ -35,6 +35,7 @@ public partial class SliceKit
 
     void BuildAct1(BlockoutData.Room r, BlockoutData.Obj o, Vector3 at)
     {
+        if (o.Kind is "stacks" or "archivist" or "lockbox" or "escort" or "door_pair") { BuildLanes(r, o, at); return; }
         switch (o.Kind)
         {
             case "crowd_wall":
@@ -94,11 +95,12 @@ public partial class SliceKit
     }
 
     /// <summary>Once a frame, before the oven door: the rail ride. True while the ride holds the frame.</summary>
-    bool TickAct1()
+    bool TickAct1(float d)
     {
+        if (TickLanes(d)) return true;
         if (_rideT >= 0f)
         {
-            _rideT += (float)GetPhysicsProcessDeltaTime();
+            _rideT += d;
             if (_rideT < Constants.RailRideSeconds) return true;
             _rideT = -1f;
             if (Level.SpawnAt("sl_gate_rail_stop", out var stop, out var yaw)) { if (Feet != null) Feet = stop; else if (P != null && IsInstanceValid(P)) P.TeleportTo(stop, yaw); }
@@ -125,7 +127,7 @@ public partial class SliceKit
     {
         switch (id)
         {
-            case "a1_job_brin":
+            case "a1_job_brin" or "a1_job_pell" or "a1_job_rook" or "a1_job_tovik":
                 StoryFlags.Set("scene." + id);   // opens the guard and the gate post even outside a quest run
                 Say(StoryDraft.Get("slice.roofs_note").Body);
                 break;

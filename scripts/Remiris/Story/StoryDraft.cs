@@ -106,6 +106,12 @@ public static class StoryDraft
         // story lane 12/09: the road west (slice rooms)
         ["slice.rail_ride"] = new("The Ring Line", "The car rattles out along the Ring line, past the last lamps of the city, and stops under the west gate."),
         ["slice.rail_wait"] = new("The Ring Line", "The car is chained to the platform. Nobody rides out west without a reason."),
+        ["slice.stacks_hush"] = new("The Archive", "The archivist looks up from the far end of the stacks. You are walked back to the door by the elbow. Whisper, the clerk's boy said."),
+        ["slice.rook_bell"] = new("The Dustveil Post", "The cart bell rings. The Guard turns to wave the cart through."),
+        ["slice.rook_seen"] = new("The Dustveil Post", "\"You. Away from the box.\" Count the bells, Rook said."),
+        ["slice.rook_taken"] = new("The Dustveil Post", "The parcel is under your arm. Don't run. Running looks guilty."),
+        ["slice.tovik_follow"] = new("The Old Man", "He takes your arm. He walks slowly, and talks about the Festival as if it were tomorrow."),
+        ["slice.tovik_blue"] = new("The Blue Door", "A stranger opens the blue door, looks at the old man, and shakes her head. Not this one."),
         ["slice.roofs_note"] = new("The Roll", "Run the message to the gate post. The street is packed. The runner child went up the Lamplighters' ladder."),
         ["quest.choose_origin"] = new("Equinox Morning", "Where do you wake on the morning of the Festival?"),
         ["quest.choose_door"] = new("The Overflow Shelter", "Four households have room for one more. Whose door do you knock on?"),

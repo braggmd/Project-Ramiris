@@ -79,7 +79,7 @@ public partial class CoreLoopTest
             await Frames(3);
             var k = (SliceKit)sl.Kit;
             string roomsWhy = $"{sl.Data.Errors.Count}/{sl.Data.Rooms.Count}/{k.Spots.Count}";
-            bool rooms = sl.Data.Errors.Count == 0 && sl.Data.Rooms.Count == 10 && k.Spots.Count == 16;   // story lane 12/09: + roofs, rail, west gate, Crowns road
+            bool rooms = sl.Data.Errors.Count == 0 && sl.Data.Rooms.Count == 11 && k.Spots.Count == 19;   // story lane 12/09: + roofs, lanes, rail, west gate, Crowns road
             string talked = ""; k.Talked += id => talked = id;
             k.IsNight = () => false;
             var brin = k.Spots.First(s => s.Id == "sl_door_brin");
@@ -173,6 +173,67 @@ public partial class CoreLoopTest
             Check(built && shutBefore && jobTalk && warned && law && paid && rested && chained && rode && gate,
                 "levels (slice, story lane 12/09): Brin's teen job has a roof way (ladder and six roofs) beside a packed street; the King's Guard in the crowd's gap stops the player only once the job is taken, and shoving past reports disorder; the gate post pays; the shrine rests (save); the Ring line car waits for the Awakening, then rides to the west gate, where the gate sergeant talks",
                 $"built={built} (roofs {k.RoofsBuilt}, crowd {k.CrowdBuilt}) guard={shutBefore}/{warned} job={jobTalk} law={law} (warnings {k.Warnings}, heat {Remiris.Systems.LawDriver.Heat}) paid={paid} rested={rested} rail={chained}/{rode} gate={gate}", "levels");
+        }
+
+        // ---- 23c. story lane 12/09: the Warrenrow lanes, the other households' teen jobs
+        {
+            var why = new System.Text.StringBuilder();
+            bool ok = true;
+            foreach (var house in new[] { "pell", "rook", "tovik" })
+            {
+                StoryFlags.ClearPrefix("household."); StoryFlags.ClearPrefix("scene.a1_job_"); StoryFlags.ClearPrefix("quest.main_sc_1_05.");
+                StoryFlags.Set("household." + house);
+                var sl = Blockout.Build(this, "slice_spaces", origin, null, spawnFoes: false);
+                await Frames(3);
+                var k = (SliceKit)sl.Kit;
+                var job = k.Spots.First(s => s.Id == $"sl_{house}_job");
+                k.Feet = job.At; k.Step(0.1f);
+                bool talk = k.Talk.Running && k.Talk.Id == $"a1_job_{house}";
+                k.Talk.Through(); k.Step(0.1f);
+                bool lane = false; string pay = "";
+                if (house == "pell")
+                {
+                    k.Feet = k.ArchivistAt + new Vector3(2f, 0f, 0f); k.Step(0.1f);
+                    k.Feet = k.ArchivistAt + new Vector3(0.5f, 0f, 0f); k.Step(0.05f);   // 30 m/s: running
+                    bool sent = k.Hushes == 1 && k.Feet is { } f && f.DistanceTo(k.StacksDoor) < 0.5f;
+                    k.Feet = k.ArchivistAt + new Vector3(2f, 0f, 0f); k.Step(0.1f);
+                    k.Feet = k.ArchivistAt + new Vector3(1.9f, 0f, 0f); k.Step(0.1f);   // 1 m/s: walking
+                    lane = sent && k.Hushes == 1;
+                    pay = "sl_tax_clerk";
+                }
+                else if (house == "rook")
+                {
+                    k.Feet = k.LockboxAt + new Vector3(0f, 0f, -1f); k.Step(0.1f, true);
+                    bool seen = k.RookSeen == 1 && !StoryFlags.Has("quest.main_sc_1_05.parcel");
+                    k.Feet = k.LockboxAt + new Vector3(0f, 0f, -1f);
+                    for (int i = 0; i < 200 && !k.GuardTurned; i++) k.Step(0.1f);
+                    bool turned = k.GuardTurned;
+                    k.Step(0.01f, true);
+                    lane = seen && turned && StoryFlags.Has("quest.main_sc_1_05.parcel");
+                    pay = "sl_rook_pay";
+                }
+                else
+                {
+                    k.Feet = k.OldMan.GlobalPosition + new Vector3(1f, 0f, 0f); k.Step(0.1f);
+                    bool follows = k.OldManFollowing;
+                    var from = k.Feet.Value;
+                    for (int i = 0; i <= 60; i++) { k.Feet = from.Lerp(k.GreenDoorAt, i / 60f); k.Step(1f); }
+                    k.Step(0.1f);
+                    lane = follows && StoryFlags.Has("quest.main_sc_1_05.home") && k.OldMan.GlobalPosition.DistanceTo(k.GreenDoorAt) < 4f;
+                    pay = "sl_tovik_pay";
+                }
+                var paySpot = k.Spots.First(s => s.Id == pay);
+                k.Feet = paySpot.At; k.Step(0.1f);
+                bool paid = k.Talk.Running && k.Talk.Id == $"a1_job_{house}_pay";
+                k.Talk.Through(); k.Step(0.1f);
+                ok &= talk && lane && paid;
+                why.Append($"{house}: talk={talk} lane={lane} paid={paid} (hush {k.Hushes}, seen {k.RookSeen}); ");
+                sl.QueueFree(); await Frames(2);
+            }
+            StoryFlags.ClearPrefix("household."); StoryFlags.ClearPrefix("scene.a1_job_"); StoryFlags.ClearPrefix("quest.main_sc_1_05.");
+            Check(ok,
+                "levels (slice, story lane 12/09): the other households' teen jobs play in the Warrenrow lanes: Pell's ledger through the stacks (running near the archivist sends you back), Rook's lockbox (taken only while the Guard turns for the cart bell), Tovik's old man walked home to the green door; each pays at its own spot",
+                why.ToString(), "levels");
         }
     }
 

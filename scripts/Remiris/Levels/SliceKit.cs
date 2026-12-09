@@ -92,7 +92,7 @@ public partial class SliceKit : ActKit
                         GetNode<OmniLight3D>("StoneGlow").GlobalPosition = at + Vector3.Up * 1.4f;
                         TemplePillars(r);
                         break;
-                    case "crowd_wall" or "roof_run" or "rail_car":   // story lane 12/09: the teen job's roofs and the road west
+                    case "crowd_wall" or "roof_run" or "rail_car" or "stacks" or "archivist" or "lockbox" or "escort" or "door_pair":   // story lane 12/09: the teen job's roofs and the road west
                         BuildAct1(r, o, at);
                         break;
                     case "door" when o.Id == "sl_oven_door":
@@ -283,7 +283,7 @@ public partial class SliceKit : ActKit
         if (UsePressed && CotsAt != Vector3.Zero && Near(CotsAt, 7f)) Sleep();
         if (CutsceneBusy) return;
         if (UsePressed && StoneAt != Vector3.Zero && Near(StoneAt, 2.5f) && !StoryFlags.Has("labyrinth.pyre.known")) { _spot = null; CutsceneThen("cs_1_awakening", () => Talk.Start("a1_awaken")); return; }
-        if (TickAct1()) return;
+        if (TickAct1(d)) return;
         if (!_toPyre && OvenDoorAt != Vector3.Zero && Level.Doors.TryGetValue("sl_oven_door", out var door) && door.Open
             && Near(OvenDoorAt, 2f) && (Level.GlobalBasis.Inverse() * (PlayerAt - OvenDoorAt)).Z > -0.5f)
         {

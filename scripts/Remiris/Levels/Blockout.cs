@@ -863,6 +863,9 @@ public partial class Blockout : Node3D
 
 public static class LevelTuning
 {
+    public static float LanesHushReach = 5f;    // PROTOTYPE [GUESS] (story lane 12/09): m from the archivist at which running is heard
+    public static float LanesHushSpeed = 4.5f;  // PROTOTYPE [GUESS]: m/s above which a step counts as running in the stacks
+    public static float OldManSpeed = 1.3f;     // PROTOTYPE [GUESS]: m/s the old man walks on the player's arm
     public const float PitRespawnSeconds = 1.5f;   // PROTOTYPE [GUESS]. A fall into a pit puts the player back at the room's reset stone after this.
     public const float VeinLedgeSeconds = 10f;     // hoarfrost_blockout r6: a frozen vein ledge lasts 10 s.
     public const float FrozenDoorSeconds = 4f;     // hoarfrost_blockout r3: Pyre on the door for 4 s.

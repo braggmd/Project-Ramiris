@@ -37,8 +37,7 @@
         },
         {
           "text": "I won't do it.",
-          "goto": "refuse"
-        }
+          "goto": "refuse", "set": [ "quest.main_sc_1_05.job_paid", "tut.shop.done" ] }
       ]
     },
     {
