@@ -1273,26 +1273,96 @@ public partial class Campaign : Node3D
         if (data == null || errors.Count > 0) { foreach (var e in errors) GD.PushWarning("[dialogue] " + e); return; }
         var s = new Dialogue.Session(data, new Dictionary<string, string> { ["speaker"] = speaker, ["household"] = Standing.HouseholdGroup() });
         Talking = true;
+        // plan job 8 (12/09): the main cast and companions talk on the wheel, framed in a two-shot
+        bool wheel = Remiris.Systems.TalkRing.TierOf(speaker) <= 1 && WheelOn;
+        var shot = wheel ? TwoShot(SpeakerBody(speaker)) : null;
         while (Alive(g) && !s.Done)
         {
             var opts = s.Options;
             bool told = s.Who.Length == 0 || s.Who == "Narration";   // narration is not speech: no quote marks; the card shows the draft tag itself
-            Ui.Anchor = told ? null : SpeakerBody(s.Who);   // style C over the speaker, else style B (lower third)
-            Ui.Open(told ? "" : s.Who, told ? s.Line : "\"" + s.Line + "\"", opts.Count == 0 ? new[] { "Continue" } : opts.Select(o => o.Text).ToArray());
-            Lock(true);
-            while (Alive(g) && Ui.Choice < 0)
-            {
-                if (_skip) { _skip = false; Ui.Choice = 0; }
-                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            string shownLine = told ? s.Line : "\"" + s.Line + "\"";
+            var said = Enumerable.Range(0, opts.Count).Where(i => !(wheel && opts[i].Interrupt)).ToList();   // interrupts never sit on the list or wheel
+            int pick = -1;
+            if (wheel && !told && Remiris.Systems.TalkWheel.InterruptOf(opts) is { } intr)
+            {   // the line plays; for a moment the player can cut in
+                Wheel.ShowInterrupt(Remiris.Systems.TalkWheel.ShortOf(opts[intr.index]), intr.window);
+                Ui.Anchor = SpeakerBody(s.Who);
+                Ui.Open(s.Who, shownLine, System.Array.Empty<string>());
+                Lock(true);
+                while (Alive(g) && Wheel.InterruptOpen && !_skip && Ui.Choice < 0) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                Ui.Choice = -1;
+                Ui.Close();
+                if (Wheel.InterruptTaken) { Interrupts++; pick = intr.index; }
             }
-            if (!Alive(g)) { Talking = false; return; }
-            int pick = Ui.Choice;
-            Ui.Close();
+            if (pick < 0 && wheel && !told && said.Count >= 2)
+            {
+                var sub = said.Select(i => opts[i]).ToList();
+                var spokes = Remiris.Systems.TalkWheel.Arrange(sub);
+                Wheel.Open(s.Who, shownLine, spokes);
+                Ui.Choice = -1; Ui.WheelUp = true;
+                Lock(true);
+                while (Alive(g) && Wheel.Choice < 0)
+                {
+                    if (_skip) { _skip = false; Wheel.Choice = 0; }
+                    if (Ui.Choice >= 0) { Wheel.Choice = Mathf.Clamp(Ui.Choice, 0, said.Count - 1); Ui.Choice = -1; }   // auto runs answer the card as before
+                    await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                }
+                Wheel.Close(); Ui.WheelUp = false;
+                if (!Alive(g)) { Talking = false; EndTwoShot(shot); return; }
+                pick = said[Wheel.Choice]; WheelPicks++;
+            }
+            if (pick < 0)
+            {
+                Ui.Anchor = told ? null : SpeakerBody(s.Who);   // style C over the speaker, else style B (lower third)
+                Ui.Open(told ? "" : s.Who, shownLine, said.Count == 0 ? new[] { "Continue" } : said.Select(i => opts[i].Text).ToArray());
+                Lock(true);
+                while (Alive(g) && Ui.Choice < 0)
+                {
+                    if (_skip) { _skip = false; Ui.Choice = 0; }
+                    await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                }
+                if (!Alive(g)) { Talking = false; EndTwoShot(shot); return; }
+                pick = said.Count == 0 ? 0 : said[Ui.Choice];
+                Ui.Close();
+            }
             s.Choose(pick);
         }
+        EndTwoShot(shot);
         Talking = false; StreetDirector.Note("talk");
         Lock(false);
         ConversationsHeld++; LastConversationPath = string.Join(">", s.Path);
+    }
+
+    /// <summary>Plan job 8: the main cast's wheel (off: everyone talks on the plain list, for tests of old talks).</summary>
+    public static bool WheelOn = true;
+    public int WheelPicks { get; private set; }
+    public int Interrupts { get; private set; }
+    Remiris.UI.TalkWheelUi _wheel;
+    public Remiris.UI.TalkWheelUi Wheel { get { if (_wheel == null || !IsInstanceValid(_wheel)) { _wheel = new Remiris.UI.TalkWheelUi { Name = "TalkWheel" }; AddChild(_wheel); } return _wheel; } }
+    public Camera3D TwoShotCam { get; private set; }
+
+    /// <summary>The two-shot: over the player's shoulder onto the speaker, both in frame (null when there is no body).</summary>
+    Camera3D TwoShot(Node3D other)
+    {
+        if (other == null || !IsInstanceValid(other) || _kid == null || !IsInstanceValid(_kid) || !_kid.IsInsideTree()) return null;
+        var a = _kid.GlobalPosition; var b = other.GlobalPosition;
+        var dir = (b - a) with { Y = 0 }; if (dir.LengthSquared() < 0.01f) dir = Vector3.Forward; dir = dir.Normalized();
+        var side = dir.Cross(Vector3.Up).Normalized();
+        var cam = new Camera3D { Name = "TwoShot", Fov = 50f };
+        _kid.GetParent().AddChild(cam);
+        cam.GlobalPosition = a - dir * 1.6f + side * 0.85f + Vector3.Up * 1.75f;
+        var look = b + Vector3.Up * 1.5f - side * 0.25f;
+        if (cam.GlobalPosition.DistanceTo(look) > 0.1f) cam.LookAt(look, Vector3.Up);
+        cam.MakeCurrent();
+        TwoShotCam = cam;
+        return cam;
+    }
+    void EndTwoShot(Camera3D cam)
+    {
+        if (cam == null) return;
+        if (IsInstanceValid(cam)) cam.QueueFree();
+        TwoShotCam = null;
+        if (_kid != null && IsInstanceValid(_kid) && _kid.Cam?.Camera != null) _kid.Cam.Camera.MakeCurrent();
     }
 
     public Remiris.UI.SmithPage SmithUi { get; private set; }

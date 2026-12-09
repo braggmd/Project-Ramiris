@@ -17,7 +17,9 @@ public partial class StoryUi : CanvasLayer
     public enum Look { LowerThird, Float }
 
     public int Choice = -1;
-    public bool CardOpen => _panel.Visible;
+    public bool CardOpen => _panel.Visible || WheelUp;
+    /// <summary>Plan job 8: the talk wheel stands in for the card; a Choice set while it is up picks that option (auto runs).</summary>
+    public bool WheelUp;
     /// <summary>True while any talk or story card is up (the HUD hides its key help under it).</summary>
     public static bool AnyOpen => _open > 0;
     static int _open;

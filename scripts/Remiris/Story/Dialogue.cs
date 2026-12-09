@@ -21,6 +21,12 @@ public static class Dialogue
         /// <summary>"good", "evil" or "" (neither). Feeds the private Heart; the player is never shown it on the option.</summary>
         public string Heart = "";
         public bool Adult;
+        /// <summary>Plan job 8 (12/09), the main-cast wheel: "kind", "hard", "investigate", "reason" or "" (inferred:
+        /// heart good = kind, evil = hard, a question = investigate). Short is the spoke's paraphrase (else the line, cut).
+        /// Interrupt: offered only while the line plays, for Window seconds (default 3), never on the wheel.</summary>
+        public string Tone = "", Short = "";
+        public bool Interrupt;
+        public float Window;
         public readonly List<string> Need = new(), Set = new();
         public readonly Dictionary<string, int> Standing = new();
     }
@@ -120,6 +126,10 @@ public static class Dialogue
                         StoryLint.Line(errors, $"{id}: node \"{x.Id}\" option", y.Text);
                         y.Adult = o.TryGetProperty("adult", out var ad) && ad.ValueKind == JsonValueKind.True;
                         y.Heart = Str(o, "heart");
+                        y.Tone = Str(o, "tone"); y.Short = Str(o, "short");
+                        if (y.Tone is not ("" or "kind" or "hard" or "investigate" or "reason")) errors.Add($"{id}: node \"{x.Id}\" has tone \"{y.Tone}\"; use kind, hard, investigate, reason or leave it out");
+                        y.Interrupt = o.TryGetProperty("interrupt", out var ir) && ir.ValueKind == JsonValueKind.True;
+                        if (o.TryGetProperty("window", out var wn) && wn.ValueKind == JsonValueKind.Number) y.Window = (float)wn.GetDouble();
                         if (o.TryGetProperty("major_choice", out var mj) && mj.ValueKind == JsonValueKind.Number) y.Major = mj.GetInt32();
                         if (y.Heart is not ("" or "good" or "evil")) errors.Add($"{id}: node \"{x.Id}\" has heart \"{y.Heart}\"; use \"good\", \"evil\" or leave it out");
                         foreach (var (key, list) in new[] { ("need", y.Need), ("set", y.Set) })
