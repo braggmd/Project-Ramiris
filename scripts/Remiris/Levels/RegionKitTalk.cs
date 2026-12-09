@@ -152,7 +152,7 @@ public partial class RegionKit
         bool armed = P != null && IsInstanceValid(P) && !Remiris.Player.StanceMode.SheathedFor(P.Seat);
         if (standing == "wanted") return guard ? ("guard", LivingWorldText.Next("guard.player")) : ("wanted", NextTalk("wanted"));
         if (guard && armed) return ("guard", LivingWorldText.Next("guard.player"));
-        if (EncounterDirector.Now == EncounterDirector.Phase.Relax) return ("after_fight", LivingWorldText.Next("player.after_fight"));
+        if (PacingDirector.Fight.Now == PacingDirector.Fight.Phase.Relax) return ("after_fight", LivingWorldText.Next("player.after_fight"));
         if (armed && Hash(n.Id) % 3 == 0) return ("armed", LivingWorldText.Next("player.armed"));
         foreach (var news in HeardIn(n.District))
         {

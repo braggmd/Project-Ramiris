@@ -9,7 +9,7 @@ using Remiris.World;
 namespace Remiris.City;
 
 /// <summary>v9.0 M4 city life (OPTION): deals the systems thread's 45 written street events (street_events.json) on its
-/// deal rules. It sits beside the game thread's StreetDirector, which makes small unwritten moments (a thief, a dropped
+/// deal rules. It sits beside StreetDirector (both are the pacing director's Streets mode), which makes small unwritten moments (a thief, a dropped
 /// parcel) when the street goes quiet; this deals the written ones with their talks and follow-up quests.
 /// The rules: one deck per place (only the place the player is in deals); 8 to 12 real minutes between events; never
 /// during a quest step or a fight, or while the director's own moment is running; an event that fits must fit the act,
@@ -95,7 +95,7 @@ public partial class EventDealer : Node
     public CityData.StreetEvent TryDeal()
     {
         int act = Act();
-        if (Busy()) { Why = "busy (quest step or fight)"; return null; }
+        if (Busy() || Remiris.AI.PacingDirector.InFight) { Why = "busy (quest step or fight)"; return null; }
         var dir = StreetDirector.Instance;
         if (dir != null && IsInstanceValid(dir) && dir.Active != null) { Why = "the director's moment is running"; return null; }
         var deck = Deck(Place, act).ToList();

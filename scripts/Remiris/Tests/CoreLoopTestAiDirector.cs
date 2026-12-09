@@ -17,7 +17,7 @@ public partial class CoreLoopTest
     async Task AiDirectorTests()
     {
         ReleaseAll();
-        Squads.Reset(); EncounterDirector.Reset(); WorldStimuli.Reset(); AttackTickets.ResetCounts();
+        Squads.Reset(); PacingDirector.Fight.Reset(); WorldStimuli.Reset(); AttackTickets.ResetCounts();
         var home = new Vector3(-60f, 0.05f, 60f);
         await Place(home, 0f, 8);
         P.Health.Heal(999f); P.DebugIFrames(120f);
@@ -62,16 +62,16 @@ public partial class CoreLoopTest
             $"target={hasTarget} hulkFills={hulkFills} skirlersIn={took} vetoed={vetoed} free={free}", "aidir");
 
         // ---- the director moves the budget only: Peak +0.5, Breather -1 (never under one), Relax holds new hostiles
-        EncounterDirector.Force(EncounterDirector.Phase.Peak);
+        PacingDirector.Fight.Force(PacingDirector.Fight.Phase.Peak);
         float peak = AttackTickets.Budget(P);
-        EncounterDirector.Force(EncounterDirector.Phase.Breather);
+        PacingDirector.Fight.Force(PacingDirector.Fight.Phase.Breather);
         float breather = AttackTickets.Budget(P);
-        bool holdInBreath = EncounterDirector.HoldHostiles;
-        EncounterDirector.Force(EncounterDirector.Phase.Build);
+        bool holdInBreath = PacingDirector.Fight.HoldHostiles;
+        PacingDirector.Fight.Force(PacingDirector.Fight.Phase.Build);
         float build = AttackTickets.Budget(P);
-        EncounterDirector.Tick(GetTree(), new List<EnemyAI>(), 1f / 60f);   // nobody fighting: the fight is over
-        bool relax = EncounterDirector.Now == EncounterDirector.Phase.Relax && EncounterDirector.HoldHostiles;
-        EncounterDirector.Reset();
+        PacingDirector.Fight.Tick(GetTree(), new List<EnemyAI>(), 1f / 60f);   // nobody fighting: the fight is over
+        bool relax = PacingDirector.Fight.Now == PacingDirector.Fight.Phase.Relax && PacingDirector.Fight.HoldHostiles;
+        PacingDirector.Fight.Reset();
         Check(Mathf.IsEqualApprox(peak, Constants.AiTicketBudget + Constants.AiDirectorPeakBonus) && Mathf.IsEqualApprox(breather, 1f) && Mathf.IsEqualApprox(build, Constants.AiTicketBudget) && holdInBreath && relax,
             "aidir the encounter director paces with tickets only: Peak adds half a ticket, a Breather takes one (never under one attacker), and after a fight the world sends no new hostiles for a while",
             $"peak={peak} breather={breather} build={build} hold={holdInBreath} relax={relax}", "aidir");
@@ -169,8 +169,8 @@ public partial class CoreLoopTest
         var other = Foe("thrall_pack", new Vector3(-40f, 0f, 0f));
         await Frames(4);
         foreach (var e in made) { e.Freeze_(true); e.Enter(AiState.Idle); }
-        int sent = EncounterDirector.Ambush(made, P.GlobalPosition);
-        bool ambush = sent == 3 && amb.All(e => e.State == AiState.Search && e.CalloutsHeard == 1) && other.CalloutsHeard == 0 && EncounterDirector.Ambushes == 1;
+        int sent = PacingDirector.Fight.Ambush(made, P.GlobalPosition);
+        bool ambush = sent == 3 && amb.All(e => e.State == AiState.Search && e.CalloutsHeard == 1) && other.CalloutsHeard == 0 && PacingDirector.Fight.Ambushes == 1;
         bool text = Remiris.Story.LivingWorldText.Count("townsfolk.fire.flee") > 0 && Remiris.Story.LivingWorldText.Count("guard.body") > 0
             && Remiris.Story.LivingWorldText.Next("nope.none") == "";
         Check(ambush && text,
@@ -244,7 +244,7 @@ public partial class CoreLoopTest
         puppet.QueueFree();
         lv.QueueFree(); await Frames(2);
         Remiris.Art.LivingBodies.Immediate = false;
-        CityClock.Reset(); EncounterDirector.Reset(); Squads.Reset();
+        CityClock.Reset(); PacingDirector.Fight.Reset(); Squads.Reset();
         Check(townOk && fears && hears && grazes,
             "aidir the living world: a townsperson runs from a fire crying out (story thread lines), then goes indoors shaken; in a storm people go indoors; a bison bolts from a Corrupted thrall and from a fight it hears, and grazes round its home by day",
             $"town: {townWhy} fears={fears} hears={hears} grazes={grazes} {wildWhy}", "aidir");

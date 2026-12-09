@@ -29,8 +29,8 @@ public static class AiTuning
         ("squads", typeof(Remiris.Shared.Constants), new[] { "AiSquadRadius", "AiCalloutRadius", "AiCalloutDelay", "AiWhiteoutCallout", "AiCorpseSight", "AiCorpseSeconds", "AiSlackSeconds", "AiPackPanicSeconds", "AiPackRoutAtOrBelow", "AiFleeDespawn", "AiHazardLook", "AiSetupWary" }),
         ("attack_turns", typeof(AttackTickets), new[] { "WeightHulk", "WeightBinder", "WeightWarden", "WeightBeast", "WeightSkirler" }),
         ("director", typeof(Remiris.Shared.Constants), new[] { "AiDirectorPeakBonus", "AiDirectorMercyHp", "AiDirectorMercySeconds", "AiDirectorRelaxSeconds", "AiStormTension", "AiFireTension", "AiFireTensionReach", "AiFogAmbushReach", "AiFogAmbushMax" }),
-        ("director_pacing", typeof(EncounterDirector), new[] { "LullTickets", "BreatherTickets", "PeakAfter", "PeakHp", "PeakCalmDamage", "PeakSeconds", "PeakEndDamage", "LullSeconds", "MercyCooldown" }),
-        ("road", typeof(DirectorRoad), new[] { "RoadQuietSeconds" }),
+        ("director_pacing", typeof(PacingDirector.Fight), new[] { "LullTickets", "BreatherTickets", "PeakAfter", "PeakHp", "PeakCalmDamage", "PeakSeconds", "PeakEndDamage", "LullSeconds", "MercyCooldown" }),
+        ("road", typeof(PacingDirector.Road), new[] { "RoadQuietSeconds" }),
         ("townsfolk", typeof(Remiris.Shared.Constants), new[] { "LifePanicSeconds", "LifePanicSpeed", "LifeScreamReach", "LifeHazardReach" }),
         ("companion_fight", typeof(Remiris.Shared.Constants), new[] { "CompanionStandOff", "CompanionTargetHold", "CompanionThreatReach", "CompanionSwingClear", "CompanionSetupEvery", "CompanionSetupCallGap", "CompanionShockReach" }),
     };

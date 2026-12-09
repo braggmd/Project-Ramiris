@@ -24,7 +24,7 @@ namespace Remiris.AI;
 /// - Alarm: a spotter that sees the player winds up an alarm (AlarmDelay: a horn, a howl). Cut down or stunned in that
 ///   time, no alarm. Sounded: every kin within AlarmRadius comes to where the player was, the place stays alarmed
 ///   while anyone hunts the player, then searches, then is wary. Mindless thralls only answer a Warden's howl.
-/// - The director: an alarm lifts its tension floor (AlarmTension) and the road holds its events (DirectorRoad).
+/// - The director: an alarm lifts its tension floor (AlarmTension) and the road holds its events (PacingDirector.Road).
 /// All numbers PROTOTYPE.</summary>
 public static class StealthWorld
 {
@@ -168,7 +168,7 @@ public static class StealthWorld
         if (l >= a.L) { a.L = l; a.T = Mathf.Max(a.T, seconds); }
     }
 
-    /// <summary>Each director frame (EncounterDirector.Tick).</summary>
+    /// <summary>Each director frame (PacingDirector.Fight.Tick).</summary>
     public static void Frame(List<EnemyAI> foes, float d)
     {
         _pausedNow = Paused;

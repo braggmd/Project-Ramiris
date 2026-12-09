@@ -54,9 +54,9 @@ public partial class CoreLoopTest
         Weather.Forced = WeatherKind.Storm;
         bool noStorm = !k.WhalePass(sea);
         Weather.Forced = WeatherKind.Clear;
-        EncounterDirector.Force(EncounterDirector.Phase.Peak, 30f);
+        PacingDirector.Fight.Force(PacingDirector.Fight.Phase.Peak, 30f);
         bool noFight = !k.WhalePass(sea);
-        EncounterDirector.Force(EncounterDirector.Phase.Calm, 30f);
+        PacingDirector.Fight.Force(PacingDirector.Fight.Phase.Calm, 30f);
         var keepSeen = RegionKit.FaunaSeen;
         int seen = 0; string what = "";
         RegionKit.FaunaSeen = (c, _) => { seen++; what = c; };
@@ -83,7 +83,7 @@ public partial class CoreLoopTest
 
         RegionKit.FaunaSeen = keepSeen;
         Weather.Forced = keepW;
-        EncounterDirector.Force(EncounterDirector.Phase.Calm, 0.1f);
+        PacingDirector.Fight.Force(PacingDirector.Fight.Phase.Calm, 0.1f);
         k.Feet = null;
         lv.QueueFree(); await Frames(2);
         CityClock.Reset();

@@ -54,7 +54,7 @@ public partial class AiDebugOverlay : CanvasLayer
         var sb = new System.Text.StringBuilder();
         sb.Append("AI debug\n");
         sb.Append($"agents {AiRegistry.All.Count}\nclaims {AiClaims.Open.Count}\nsquads {AiSquads.All.Count}");
-        sb.Append($"\nfield squads {Squads.All.Count} routs {Squads.Routs} escaped {Squads.Escaped}\n{EncounterDirector.Readout}");   // v9 AI director
+        sb.Append($"\nfield squads {Squads.All.Count} routs {Squads.Routs} escaped {Squads.Escaped}\n{PacingDirector.Fight.Readout}");   // v9 AI director
         AppendTurns(sb);
         Node focus = null;
         if (DebugSettings.AiFocusId != 0)

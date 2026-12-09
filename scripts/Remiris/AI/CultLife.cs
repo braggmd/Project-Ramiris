@@ -38,7 +38,7 @@ public static class CultLife
     public static int StartStrength = 4, HuntHeat = 8, RaidHeat = 6, WeakStrength = 2, RecruitEvery = 2, FreedPauseDays = 3, WrathDays = 2, SludgePerBlow = 12;
     public static float KillHeat = 0.25f, HeatCool = 1f;
     /// <summary>The region the players are in (tests set it).</summary>
-    public static Func<string> RegionHere = () => DirectorRoad.RegionHere?.Invoke() ?? "";
+    public static Func<string> RegionHere = () => PacingDirector.Road.RegionHere?.Invoke() ?? "";
     /// <summary>Cult site id → region (RegionKit fills it as it builds the sites).</summary>
     public static readonly Dictionary<string, string> SiteRegion = new();
     public static int Hunts { get; private set; }
@@ -105,7 +105,7 @@ public static class CultLife
         return Mathf.Clamp(w, 0.2f, 3f);
     }
 
-    public static bool Hunting(string region) => Heat(region) >= HuntHeat / Mathf.Max(0.5f, EncounterDirector.Pressure) || Wrath();
+    public static bool Hunting(string region) => Heat(region) >= HuntHeat / Mathf.Max(0.5f, PacingDirector.Fight.Pressure) || Wrath();
 
     // ------------------------------------------------------------------ deeds
     public static void OnElement(ElementEvent e)

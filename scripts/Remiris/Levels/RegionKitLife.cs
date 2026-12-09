@@ -17,7 +17,7 @@ namespace Remiris.Levels;
 ///   People: every district (data/world/districts/*.json) gets its regulars, each on its job's schedule (dawn, day, dusk,
 ///     night places); every Reach settlement gets half its head count on the farm schedule. Only the NpcCap nearest who are
 ///     out of doors and within NpcRange have a body (the budget's 16 animated people); the rest are simulated as
-///     positions. WorldTime.Street().Crowd thins how many are out. NpcsNear is the director's hook.
+///     positions. Remiris.AI.PacingDirector.Streets.Street().Crowd thins how many are out. NpcsNear is the director's hook.
 ///   Doors: a shop door at each district's bakery, stall, tavern and forge (ShopOpened); a property door for every
 ///     property.json home and business sold in a district, and every world home at its settlement (Property.Block and
 ///     Buy, or the home's hm_ talk where one exists); the lockdown shelter's door in Warrenrow loads the shelter rooms.
@@ -322,7 +322,7 @@ public partial class RegionKit
     /// <summary>Move the people on their schedules and give bodies to the nearest who are out (tests call it).</summary>
     public void LifeStep(Vector3 me, float d)
     {
-        var mood = WorldTime.Street();
+        var mood = Remiris.AI.PacingDirector.Streets.Street();
         PanicStep(d);   // v9 living world: frightened people run, then go indoors (RegionKitPanic.cs)
         AsideNow = 0;
         foreach (var n in Npcs)
@@ -471,7 +471,7 @@ public partial class RegionKit
         tags = SeaTags(local, tags);   // v9 living world: the Azure Expanse's places (Shallows, shore, rocks, reef breaks, the Veils, river mouth)
         bool raid = CityClock.Part == DayPart.Night && WorldTime.RaidsTonight.Any(s => Settlements.Any(x => x.Id == s && (x.At with { Y = 0 }).DistanceTo(me with { Y = 0 }) < RaidCycle.LiveRadius));
         bool cult = CultSites.Any(c => c.Region == region && !c.Cleared);
-        raid |= EncounterDirector.HoldHostiles && !FreezeFoes;   // v9 AI director: a breather after a fight pauses the hostile rows, as a raid does
+        raid |= PacingDirector.Fight.HoldHostiles && !FreezeFoes;   // v9 AI director: a breather after a fight pauses the hostile rows, as a raid does
         var pick = EcologySpawner.Pick(WorldTime.Ecology(region, alive, 1, tags, raid, cult), _rng);
         if (pick is not { } p) return null;
         if (p.Creature == "sky_whale") return WhalePass(me, region) ? p : null;   // v9 living world: the whale crosses ahead, not behind (RegionKitSea.cs)

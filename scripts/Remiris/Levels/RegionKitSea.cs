@@ -50,7 +50,7 @@ public partial class RegionKit
     public static bool CalmSky(WeatherKind k) => k is WeatherKind.Clear or WeatherKind.Heat or WeatherKind.Mist;
 
     static bool WhaleTime() => CityClock.Part == DayPart.Day && CalmSky(Weather.Now)
-                               && (!EncounterDirector.Enabled || EncounterDirector.Now is EncounterDirector.Phase.Calm or EncounterDirector.Phase.Relax);
+                               && (!PacingDirector.Fight.Enabled || PacingDirector.Fight.Now is PacingDirector.Fight.Phase.Calm or PacingDirector.Fight.Phase.Relax);
 
     /// <summary>The director's wonder: a sky whale crossing ahead of the player. False when it may not come now.</summary>
     public bool WhalePass(Vector3 me, string region = "azure_expanse")

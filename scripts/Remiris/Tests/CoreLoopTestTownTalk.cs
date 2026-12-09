@@ -23,7 +23,7 @@ public partial class CoreLoopTest
         k.FreezeFoes = true;
         try
         {
-            EncounterDirector.Force(EncounterDirector.Phase.Calm, 60f);
+            PacingDirector.Fight.Force(PacingDirector.Fight.Phase.Calm, 60f);
             RegionKit.ResetNews(); RegionKit.HookNews();
             // ---- lines: every news kind has its lines; the story thread's street lines are there
             string[] kinds = { "bounty_paid", "road_helped", "road_left", "slew_warden", "slew_hulk", "slew_binder", "slew_captain", "calmed", "sky_whale", "arson" };
@@ -112,7 +112,7 @@ public partial class CoreLoopTest
             Remiris.Art.LivingBodies.Immediate = false;
             lv.QueueFree(); await Frames(2);
             RoadEvents.Reset();
-            EncounterDirector.Force(EncounterDirector.Phase.Calm, 0.1f);
+            PacingDirector.Fight.Force(PacingDirector.Fight.Phase.Calm, 0.1f);
             StoryFlags.Load(saved);
         }
     }

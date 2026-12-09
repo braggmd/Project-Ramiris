@@ -19,7 +19,7 @@ public partial class CoreLoopTest
     async Task AiDirectorRound3Tests()
     {
         ReleaseAll();
-        Squads.Reset(); EncounterDirector.Reset(); WorldStimuli.Reset();
+        Squads.Reset(); PacingDirector.Fight.Reset(); WorldStimuli.Reset();
         bool keepAuto = ElementWorld.AutoStep, keepClimate = ElementWorld.ClimateOn;
         ElementWorld.AutoStep = false; ElementWorld.ClimateOn = false;
         ElementWorld.Reset();
@@ -66,22 +66,22 @@ public partial class CoreLoopTest
             bool blazeStim = WorldStimuli.Recent.Any(s => s.Kind == StimKind.Fire && s.At.DistanceTo(far) < 1f && s.Radius >= 20f);
             bool stampede = WorldStimuli.Recent.Any(s => s.Kind == StimKind.Stampede);
             bool live = WorldStimuli.Recent.Any(s => s.Kind == StimKind.LiveGround);
-            bool tens0 = EncounterDirector.FireNear;
+            bool tens0 = PacingDirector.Fight.FireNear;
             ElementWorld.ApplyStimulusAt(home + new Vector3(0f, 0.05f, -8f), Stimulus.Heat, 1.5f, 1.5f, P);
             await Frames(45);
-            bool fireNear = EncounterDirector.FireNear && EncounterDirector.Readout.Contains("FIRE");
+            bool fireNear = PacingDirector.Fight.FireNear && PacingDirector.Fight.Readout.Contains("FIRE");
             Check(WorldStimuli.Alerts >= a0 + 3 && blazeStim && stampede && live && !tens0 && fireNear,
                 "aidir r3 the magic thread's alerts reach the stimulus bus (a blaze carries further, stampedes and live pools too) and a fire by the player lifts the director's tension",
-                $"alerts={WorldStimuli.Alerts - a0} blaze={blazeStim} stampede={stampede} live={live} before={tens0} fireNear={fireNear} '{EncounterDirector.Readout}'", "aidir");
+                $"alerts={WorldStimuli.Alerts - a0} blaze={blazeStim} stampede={stampede} live={live} before={tens0} fireNear={fireNear} '{PacingDirector.Fight.Readout}'", "aidir");
             // ---- difficulty: the director pushes less on Easier, and Easier lets fewer foes swing at once (difficulty.json)
             var mode0 = StealthTuning.Mode;
             StealthTuning.Mode = Difficulty.Harsh;
-            float pH = EncounterDirector.Pressure; int capH = TokenGrid.AdultCap(); float budH = AttackTickets.Budget(P);
+            float pH = PacingDirector.Fight.Pressure; int capH = TokenGrid.AdultCap(); float budH = AttackTickets.Budget(P);
             StealthTuning.Mode = Difficulty.Easier;
-            float pE = EncounterDirector.Pressure; int capE = TokenGrid.AdultCap(); float budE = AttackTickets.Budget(P);
-            EncounterDirector.Force(EncounterDirector.Phase.Peak, 5f);
-            float peakE = EncounterDirector.TicketDelta;
-            EncounterDirector.Reset();
+            float pE = PacingDirector.Fight.Pressure; int capE = TokenGrid.AdultCap(); float budE = AttackTickets.Budget(P);
+            PacingDirector.Fight.Force(PacingDirector.Fight.Phase.Peak, 5f);
+            float peakE = PacingDirector.Fight.TicketDelta;
+            PacingDirector.Fight.Reset();
             StealthTuning.Mode = mode0;
             Check(Mathf.IsEqualApprox(pH, 1f) && Mathf.IsEqualApprox(pE, 0.75f) && capE <= capH && budE < budH && Mathf.IsEqualApprox(peakE, Constants.AiDirectorPeakBonus * 0.75f),
                 "aidir r3 difficulty: the director's push follows directorPressure (Easier 0.75: a smaller Peak), and Easier never lets more foes attack at once than Harsh (no longer inverted) and its weighted budget is smaller",
@@ -92,7 +92,7 @@ public partial class CoreLoopTest
             foreach (var e in made) if (IsInstanceValid(e)) e.QueueFree();
             await Frames(3);
             ElementWorld.Reset();
-            Squads.Reset(); EncounterDirector.Reset();
+            Squads.Reset(); PacingDirector.Fight.Reset();
         }
 
         // ---- the town and the wild: off a fire close by, and never run into one
@@ -147,7 +147,7 @@ public partial class CoreLoopTest
         Remiris.Art.LivingBodies.Immediate = false;
         ElementWorld.Reset();
         ElementWorld.AutoStep = keepAuto; ElementWorld.ClimateOn = keepClimate;
-        CityClock.Reset(); EncounterDirector.Reset(); Squads.Reset();
+        CityClock.Reset(); PacingDirector.Fight.Reset(); Squads.Reset();
         P.DebugIFrames(0f);
         Check(townOk && animal,
             "aidir r3 people near a fire or live water get away from it, someone already running bends away from a fire instead of into it, and an animal bolts off a fire",

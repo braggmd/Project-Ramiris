@@ -77,20 +77,6 @@ public static class WorldTime
         Ending = Ending,
     };
 
-    /// <summary>How the streets feel now: Crowd is the share of the day crowd out (night 0.25, dawn 0.5, day 1, dusk 0.8;
-    /// rain x0.6, fog x0.8, storm x0.3); Nudges says whether the director may hand out a street moment (not while wanted,
-    /// not in a storm, not deep night, not on a raid night with a raid live). All PROTOTYPE [GUESS].</summary>
-    public readonly record struct Mood(string Part, string Weather, float Crowd, bool Nudges, string Why);
-
-    public static Mood Street(DayPart part, WeatherKind weather, int wanted, bool raidLive)
-    {
-        float crowd = part switch { DayPart.Night => 0.25f, DayPart.Dawn => 0.5f, DayPart.Dusk => 0.8f, _ => 1f }
-            * Remiris.World.Climate.Base(weather) switch { WeatherKind.Rain => 0.6f, WeatherKind.Fog => 0.8f, WeatherKind.Storm => 0.3f, WeatherKind.Snow => 0.7f, WeatherKind.Blizzard => 0.2f, WeatherKind.Heat => 0.7f, _ => 1f };
-        string why = wanted > 0 ? "wanted" : weather is WeatherKind.Storm or WeatherKind.Blizzard or WeatherKind.HeavySnow or WeatherKind.Gale ? WeatherWord(weather) : part == DayPart.Night ? "deep night" : raidLive ? "a raid is on" : "";
-        return new Mood(PartWord(part), WeatherWord(weather), crowd, why.Length == 0, why.Length == 0 ? "open" : why);
-    }
-
-    public static Mood Street() => Street(CityClock.Part, Weather.Active ? Weather.Now : WeatherKind.Clear, LawDriver.Wanted, false);
 
     // ------------------------------------------------------------------ self-test
 
@@ -134,8 +120,8 @@ public static class WorldTime
             // contexts
             var eco = Ecology("east_farms", 0, 1, Array.Empty<string>(), false, false);
             if (eco.Part != PartWord(CityClock.Part) || eco.Act < 1) errs.Add("worldtime self-test: the ecology context is not filled from the clock");
-            var day = Street(DayPart.Day, WeatherKind.Clear, 0, false); var stormNight = Street(DayPart.Night, WeatherKind.Storm, 0, false);
-            if (!day.Nudges || day.Crowd != 1f || stormNight.Nudges || stormNight.Crowd >= 0.1f || Street(DayPart.Day, WeatherKind.Clear, 2, false).Nudges)
+            var day = Remiris.AI.PacingDirector.Streets.Street(DayPart.Day, WeatherKind.Clear, 0, false); var stormNight = Remiris.AI.PacingDirector.Streets.Street(DayPart.Night, WeatherKind.Storm, 0, false);
+            if (!day.Nudges || day.Crowd != 1f || stormNight.Nudges || stormNight.Crowd >= 0.1f || Remiris.AI.PacingDirector.Streets.Street(DayPart.Day, WeatherKind.Clear, 2, false).Nudges)
                 errs.Add("worldtime self-test: street mood is off");
         }
         finally

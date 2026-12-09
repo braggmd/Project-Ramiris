@@ -40,7 +40,7 @@ public static class AttackTickets
         bool easier = GameDifficulty.IsEasier;
         float b = easier ? LiveTuning.Get("ai.ticket_budget_easier", Constants.AiTicketBudgetEasier)
                          : LiveTuning.Get("ai.ticket_budget", Constants.AiTicketBudget);
-        return Mathf.Max(1f, b + EncounterDirector.TicketDelta);
+        return Mathf.Max(1f, b + PacingDirector.Fight.TicketDelta);
     }
 
     /// <summary>Weight already coming in or swinging at this target, not counting <paramref name="self"/>.</summary>

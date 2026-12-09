@@ -86,7 +86,7 @@ public static class Squads
         _feral.RemoveWhere(e => !GodotObject.IsInstanceValid(e));
         _routed.RemoveWhere(e => !GodotObject.IsInstanceValid(e));
         WorldStimuli.Tick(d);
-        EncounterDirector.Tick(tree, foes, d);
+        PacingDirector.Fight.Tick(tree, foes, d);
         CorpseTick(foes, d);
         RoutTick(foes);
         _fightT -= d;
@@ -203,7 +203,7 @@ public static class Squads
         foreach (var n in from.GetTree().GetNodesInGroup("enemy"))
         {
             if (n is not EnemyAI e || e == from || !GodotObject.IsInstanceValid(e) || !Factions.Cooperate(from, e)) continue;
-            if (Flat(e.GlobalPosition - from.GlobalPosition).Length() > (EncounterDirector.Whiteout ? Constants.AiWhiteoutCallout : Constants.AiCalloutRadius)) continue;   // a whiteout swallows shouts
+            if (Flat(e.GlobalPosition - from.GlobalPosition).Length() > (PacingDirector.Fight.Whiteout ? Constants.AiWhiteoutCallout : Constants.AiCalloutRadius)) continue;   // a whiteout swallows shouts
             // a Warden's howl moves its mindless pack; a cultist's shout moves only minded kin and the Cult's own
             if (!Factions.Minded(e) && !Factions.IsWarden(from)) continue;
             int before = e.CalloutsHeard;

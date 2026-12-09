@@ -6,7 +6,8 @@ using Remiris.Shared;
 
 namespace Remiris.Story;
 
-/// <summary>v9 trial: a light AI director for the Ring (systems audit, "small first version (v0)"). Off by default;
+/// <summary>The street moments of the one pacing director's Streets mode (<see cref="Remiris.AI.PacingDirector"/>): the
+/// director decides when a moment may come (MayNudge), this node acts it out. Off by default;
 /// --director turns it on with its overlay. Every few seconds it looks at how far the player walked. Walking with nothing
 /// happening drains an interest meter; standing still is left alone; a fight, a talk or a quest step refills it. When
 /// interest runs low it hands one small street moment to a person already nearby: a thief running past, an argument,
@@ -35,7 +36,7 @@ public partial class StreetDirector : Node
     /// <summary>Tests: nothing runs on its own; call Step.</summary>
     public bool Manual;
     public Func<bool> Busy = () => false;
-    public static bool Wanted => WorldState.GetInt("wanted") > 0;
+    public static bool Wanted => Remiris.Systems.LawDriver.Wanted > 0;
 
     PlayerController _p;
     Vector3 _lastPos; bool _hasLast;
@@ -110,7 +111,7 @@ public partial class StreetDirector : Node
         Interest = Mathf.Max(0f, Interest - Constants.DirectorDrop);
         Why = "walking, nothing happening";
         if (Interest > Constants.DirectorLow) return;
-        if (Wanted) { Why = "low, but the player is wanted"; return; }
+        if (!Remiris.AI.PacingDirector.Streets.MayNudge(out var held)) { Why = "low, but " + (held == "wanted" ? "the player is wanted" : held); return; }
         if (SinceNudge < Gap) { Why = "low, waiting out the gap"; return; }
         var folk = RingFolk.Instance;
         var near = folk?.NearestOut(at, Constants.DirectorNpcRange);

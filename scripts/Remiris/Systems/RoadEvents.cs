@@ -54,7 +54,7 @@ public static class RoadEvents
     public static int CooldownDays = 2;
     public static float ShareMin = 0.55f, ShareMax = 0.65f;
 
-    /// <summary>The AI director holds the road quiet (glue: EncounterDirector.HoldHostiles).</summary>
+    /// <summary>The AI director holds the road quiet (glue: PacingDirector.Fight.HoldHostiles).</summary>
     public static Func<bool> Hold = () => false;
     /// <summary>The combat thread's stage; null = the plain <see cref="BountyStage"/>.</summary>
     public static Func<Node, string, Vector3, Node3D, object> Stage;

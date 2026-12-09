@@ -15,7 +15,7 @@ namespace Remiris.AI;
 ///   up goes for the one kneeling. Mindless thralls do not read it.
 /// - A downed player is no target (the co-op thread's ValidTarget); foes turn to whoever stands.
 ///
-/// The director for two (EncounterDirector):
+/// The director for two (PacingDirector.Fight):
 /// - tension counts the foes on the team over the number of players standing (two players can take more);
 /// - the mercy breather comes when the standing players' average health is low, or one is down and the other under
 ///   DownedMercyHp; a peak needs every standing player healthy.

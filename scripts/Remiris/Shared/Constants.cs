@@ -225,7 +225,7 @@ public static class Constants
     public const float AiDespawnDelay = 5f;           // PROTOTYPE s. Exposed for later. No bystander despawn in this run.
     public const float AiLapseStall = 0.6f;            // PROTOTYPE s. Named stall, not Frost freeze.
     public const float AiLapseLost = 3f;               // PROTOTYPE s without a controller before the stall starts.
-    // v9 AI director and living world (AI/Squads.cs, AI/AttackTickets.cs, AI/EncounterDirector.cs, AI/WorldStimuli.cs)
+    // v9 AI director and living world (AI/Squads.cs, AI/AttackTickets.cs, AI/PacingDirector.Fight.cs, AI/WorldStimuli.cs)
     public const float AiTicketBudget = 2f;            // PROTOTYPE. Attack weight that may come at one target at once (cultist 1, Hulk 2, Skirler 0.5).
     public const float AiTicketBudgetEasier = 1f;      // PROTOTYPE. The same on Easier (difficulty.json attackTokens Easier 1).
     public static float AiSlackSeconds = 2f;            // PROTOTYPE. Oriid card 12/04: a pack whose Warden dies stands slack this long, then fights feral.
