@@ -313,6 +313,7 @@ public partial class RegionKit
     {
         _lifeT -= d;
         if (_lifeT <= 0f) { _lifeT = 0.25f; LifeStep(me, 0.25f); }
+        RingStep();   // plan job 8: the talk ring on the crowd (RegionKitRing.cs), every frame for input
         _ecoT -= d;
         if (_ecoT <= 0f) { _ecoT = EcologySpawner.TickSeconds; EcoTick(me); }
         SeaTick(d, me);   // v9 living world: the sky whales glide on (RegionKitSea.cs)

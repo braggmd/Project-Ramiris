@@ -125,6 +125,7 @@ public partial class RemirisHud
     void UpdateV6Ui(float d)
     {
         ReactionPopupTick(d);
+        RingPromptTick();   // plan job 8: the talk ring's line outside the campaign
         if (_v6 == null) BuildV6Ui();
         // prompts: rebuild only when the set changes
         var want = WantedPrompts();

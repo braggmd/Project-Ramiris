@@ -746,6 +746,7 @@ public partial class Campaign : Node3D
                             }
                         }
                     }
+                    RingSeat2Tick();   // plan job 8: the partner has the ring too (Greet and Antagonise; talks stay seat 1's)
                     if (RingTalkTick() is { } talkTo) { Ui.Prompt = ""; await FolkTalk(g, talkTo); }
                 }
                 if (StreetDirector.Instance != null && IsInstanceValid(StreetDirector.Instance) && StreetDirector.Instance.TakeTalk())
@@ -1221,6 +1222,29 @@ public partial class Campaign : Node3D
                 break;
         }
         return null;
+    }
+    /// <summary>Plan job 8 (12/09): co-op seat 2's talk ring among the Ring's folk, on its own HUD and pad. Greet and
+    /// Antagonise for everyone; Ask and Talk stay with seat 1, who leads conversations.</summary>
+    void RingSeat2Tick()
+    {
+        foreach (var node in GetTree().GetNodesInGroup("player"))
+        {
+            if (node is not PlayerController p2 || p2.Seat == 0 || !IsInstanceValid(p2) || p2.InCombat || p2.Hud == null) continue;
+            var near = RingFolk.Instance?.NearestOut(p2.GlobalPosition, Remiris.Systems.TalkRing.Reach);
+            if (near == null) continue;
+            var (who, body) = near.Value;
+            p2.MarkTalkTarget();
+            if (!Remiris.Systems.TalkRing.FocusHeld(p2)) { p2.Hud.SetRingPrompt(Remiris.Systems.TalkRing.HintFor(who.Name, false)); continue; }
+            p2.Hud.SetRingPrompt(Remiris.Systems.TalkRing.PromptFor(who.Name, 3));
+            switch (Remiris.Systems.TalkRing.ReadPick(3, p2.Seat))
+            {
+                case Remiris.Systems.TalkRing.Pick.Greet: Say(Remiris.Systems.TalkRing.Greet(who.Name, Remiris.Systems.TalkRing.KindOf(who.Role))); break;
+                case Remiris.Systems.TalkRing.Pick.Antagonise:
+                    var r = Remiris.Systems.TalkRing.Antagonise(who.Name, Remiris.Systems.TalkRing.KindOf(who.Role), body.GlobalPosition);
+                    Say(r.ReactionLine.Length > 0 ? $"{r.Line}  {r.ReactionLine}" : r.Line);
+                    break;
+            }
+        }
     }
     void Say(string line) { LastRingLine = line ?? ""; if (!string.IsNullOrEmpty(line)) Ui.Subtitle(line); }
     async Task FolkTalk(int g, string name)

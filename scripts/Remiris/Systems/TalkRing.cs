@@ -92,14 +92,15 @@ public static class TalkRing
     public static bool FocusHeld(Remiris.Player.PlayerController p)
     {
         if (p != null && GodotObject.IsInstanceValid(p) && p.InCombat) return false;
-        return FocusOverride ?? (InputMap.HasAction(FocusAction) && Input.IsActionPressed(FocusAction));
+        string a = Remiris.Coop.CoopInput.ActName(p?.Seat ?? 0, FocusAction);   // plan job 8: seat 2 reads its own pad
+        return FocusOverride ?? (InputMap.HasAction(a) && Input.IsActionPressed(a));
     }
     /// <summary>The pick pressed this frame among what the tier offers (None when nothing, or not offered).</summary>
-    public static Pick ReadPick(int tier)
+    public static Pick ReadPick(int tier, int seat = 0)
     {
         var offers = Offers(tier);
         if (ForcePick != Pick.None) { var f = ForcePick; ForcePick = Pick.None; return offers.Contains(f) ? f : Pick.None; }
-        foreach (var o in offers) { var a = ActionOf(o); if (InputMap.HasAction(a) && Input.IsActionJustPressed(a)) return o; }
+        foreach (var o in offers) { var a = (string)Remiris.Coop.CoopInput.ActName(seat, ActionOf(o)); if (InputMap.HasAction(a) && Input.IsActionJustPressed(a)) return o; }
         return Pick.None;
     }
     /// <summary>The prompt while focused: the glyph chip and word of each pick the tier offers.</summary>
@@ -127,18 +128,18 @@ public static class TalkRing
     static (string[] greet, string[] rude) SetOf(string kind) { Ensure(); return Lines.TryGetValue(kind ?? "default", out var l) ? l : Lines.GetValueOrDefault("default"); }
 
     /// <summary>A friendly word: their answer as a subtitle line ("Name: line"). Secondary people warm up a step.</summary>
-    public static string Greet(string name, string kind)
+    public static string Greet(string name, string kind, string shown = null)
     {
         var line = PickLine(SetOf(kind).greet, name, WorldState.GetInt(MoodKey + name) + 3);
         Mood(name, +1);
         Remiris.Playtest.PlaytestLog.Ev("talk.greet", ("who", name));
-        return $"{name}: \"{line}\"";
+        return $"{shown ?? name}: \"{line}\"";
     }
 
     public sealed record Rude(string Line, string Reaction, string ReactionLine, bool Crime);
     /// <summary>An insult. Their answer and how they react (walk off, shove back, call the Guard, warn). The shove rule:
     /// the first antagonise of a day is free; after that a Guard in sight writes up <c>disorder</c> (guardNear tells).</summary>
-    public static Rude Antagonise(string name, string kind, Vector3 at, Func<Vector3, bool> guardNear = null)
+    public static Rude Antagonise(string name, string kind, Vector3 at, Func<Vector3, bool> guardNear = null, string shown = null)
     {
         Ensure();
         int day = Remiris.World.CityClock.Day;
@@ -156,8 +157,8 @@ public static class TalkRing
             crime = law != null && GodotObject.IsInstanceValid(law) && law.Commit("disorder", at);
         }
         Remiris.Playtest.PlaytestLog.Ev("talk.antagonise", ("who", name), ("react", r), ("crime", crime));
-        string rl = ReactLines.TryGetValue(r, out var t) ? t.Replace("{name}", name) : "";
-        return new Rude($"{name}: \"{line}\"", r, rl, crime);
+        string rl = ReactLines.TryGetValue(r, out var t) ? t.Replace("{name}", shown ?? name) : "";
+        return new Rude($"{shown ?? name}: \"{line}\"", r, rl, crime);
     }
     /// <summary>A Guard is within the law's witness range (the Ring's folk; elsewhere nobody, until the city's guards say).</summary>
     public static Func<Vector3, bool> GuardNear = at =>
