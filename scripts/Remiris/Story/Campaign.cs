@@ -734,12 +734,7 @@ public partial class Campaign : Node3D
                             }
                         }
                     }
-                    var talker = RingFolk.Instance?.NearestTalker(_kid.GlobalPosition, 2.2f);
-                    if (talker != null)
-                    {
-                        Ui.Prompt = $"{Remiris.UI.TalkInput.Glyph} Talk to {talker.Name}";
-                        if (Remiris.UI.TalkInput.JustPressed(_kid) || DebugTalkTo == talker.Name) { DebugTalkTo = ""; Ui.Prompt = ""; await FolkTalk(g, talker.Name); }
-                    }
+                    if (RingTalkTick() is { } talkTo) { Ui.Prompt = ""; await FolkTalk(g, talkTo); }
                 }
                 if (StreetDirector.Instance != null && IsInstanceValid(StreetDirector.Instance) && StreetDirector.Instance.TakeTalk())
                 {   // a street moment the player walked into: the next unseen Lumen Ring scene from the story's library
@@ -1158,6 +1153,62 @@ public partial class Campaign : Node3D
 
     /// <summary>Tests: talk to this Ring person as soon as the player is beside them.</summary>
     public string DebugTalkTo = "";
+    /// <summary>The Ask list open beside someone (tier 2 and up), or null.</summary>
+    public List<Remiris.Systems.TalkRing.Question> AskOpen { get; private set; }
+    string _askTalk = "", _askWho = "";
+    public string LastRingLine { get; private set; } = "";
+
+    /// <summary>v10 inbox ruling (12/09, RAM-14 / RAM-42): the talk ring on the Ring's folk during open play. Anyone out in
+    /// the street within reach can be focused (hold LT / right mouse): Greet and Antagonise for everyone, Ask for
+    /// secondary people with a talk file, Talk for the primary cast. A quick E still opens a talker's full talk (or the
+    /// smith's page: trade stays on interact). Returns the name to hold a full talk with, or null.</summary>
+    string RingTalkTick()
+    {
+        var near = RingFolk.Instance?.NearestOut(_kid.GlobalPosition, Remiris.Systems.TalkRing.Reach);
+        if (near == null) { AskOpen = null; return null; }
+        var (who, body) = near.Value;
+        string name = who.Name;
+        if (DebugTalkTo == name) { DebugTalkTo = ""; return RingFolk.Talks.ContainsKey(name) ? name : null; }
+        _kid.MarkTalkTarget();
+        Remiris.Story.CombatPrompts.Show(_kid, Remiris.Systems.TalkRing.TeachCard);   // taught with the first teach-once card (RAM-42)
+        bool hasTalk = RingFolk.Talks.TryGetValue(name, out var talkId);
+        int tier = Remiris.Systems.TalkRing.TierOf(name);
+        if (!Remiris.Systems.TalkRing.FocusHeld(_kid))
+        {
+            AskOpen = null;
+            Ui.Prompt = Remiris.Systems.TalkRing.HintFor(name, hasTalk);
+            return hasTalk && Input.IsActionJustPressed(InputActions.Use) ? name : null;
+        }
+        Ui.Anchor = body;
+        if (AskOpen != null && _askWho == name)
+        {   // the small Ask list beside them: the first three picks choose a question, Talk (A / 4) goes back to the ring
+            Ui.Prompt = name + "   " + string.Join("   ", AskOpen.Select((q, i) => $"[{i + 1}] {q.Text}"));
+            var pick = Remiris.Systems.TalkRing.ReadPick(1);
+            int qi = pick switch { Remiris.Systems.TalkRing.Pick.Greet => 0, Remiris.Systems.TalkRing.Pick.Antagonise => 1, Remiris.Systems.TalkRing.Pick.Ask => 2, _ => -1 };
+            if (qi >= 0 && qi < AskOpen.Count) { Say(Remiris.Systems.TalkRing.Answer(_askTalk, AskOpen[qi])); AskOpen = null; }
+            else if (pick == Remiris.Systems.TalkRing.Pick.Talk) AskOpen = null;
+            return null;
+        }
+        Ui.Prompt = Remiris.Systems.TalkRing.PromptFor(name, tier);
+        switch (Remiris.Systems.TalkRing.ReadPick(tier))
+        {
+            case Remiris.Systems.TalkRing.Pick.Greet: Say(Remiris.Systems.TalkRing.Greet(name, Remiris.Systems.TalkRing.KindOf(who.Role))); break;
+            case Remiris.Systems.TalkRing.Pick.Antagonise:
+                var r = Remiris.Systems.TalkRing.Antagonise(name, Remiris.Systems.TalkRing.KindOf(who.Role), body.GlobalPosition);
+                Say(r.ReactionLine.Length > 0 ? $"{r.Line}  {r.ReactionLine}" : r.Line);
+                break;
+            case Remiris.Systems.TalkRing.Pick.Ask:
+                var qs = hasTalk && talkId != RingFolk.SmithTalk ? Remiris.Systems.TalkRing.AskOf(talkId) : new List<Remiris.Systems.TalkRing.Question>();
+                if (qs.Count == 0) Say(Remiris.Systems.TalkRing.AskEmpty);
+                else { AskOpen = qs; _askTalk = talkId; _askWho = name; }
+                break;
+            case Remiris.Systems.TalkRing.Pick.Talk:
+                if (hasTalk) return name;
+                break;
+        }
+        return null;
+    }
+    void Say(string line) { LastRingLine = line ?? ""; if (!string.IsNullOrEmpty(line)) Ui.Subtitle(line); }
     async Task FolkTalk(int g, string name)
     {
         if (RingFolk.Talks.TryGetValue(name, out var t) && t == RingFolk.SmithTalk) { await SmithVisit(g); return; }

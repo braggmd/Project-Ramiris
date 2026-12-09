@@ -11,7 +11,48 @@ namespace Remiris.Skills;
 /// <summary>v6 skill + attribute FOUNDATION (Researcher's skill plan, Oriid A-2..A-7). Minimal on purpose: attributes,
 /// Soul Level, tiers, use-based proficiency XP, the Dual Wield skill, three-tier reveal and story-lock gates. NOT built
 /// (hooks only): skill combinations and level-3 branching. Every number lives in Constants (v6 PROTOTYPE block).</summary>
-public enum Attr { Might, Stamina, Agility, Precision, Willpower, Attunement, Presence }
+/// <remarks>v10 (12/09, RAM-11; genre lock 12/05, Design C): the seven v6 attributes folded into the three sides of Oriid's
+/// tree. Physical took Might, Stamina and Agility; Magical took Willpower and Attunement; Intelligence took Precision and
+/// Presence. A skill's main stat is its family's side (martial = Physical, powers = Magical); its needs moved with the
+/// fold (two needs on one side keep the higher). Old saves name the old seven: their points come back free (the one
+/// respec when the fold lands), see <see cref="AttrFold"/>.</remarks>
+public enum Attr { Physical, Magical, Intelligence }
+
+/// <summary>v10 (12/09): where each of the seven old attribute names went, for old saves and old data.</summary>
+public static class AttrFold
+{
+    public static readonly IReadOnlyDictionary<string, Attr> Old = new Dictionary<string, Attr>(StringComparer.OrdinalIgnoreCase)
+    {
+        ["Might"] = Attr.Physical, ["Stamina"] = Attr.Physical, ["Agility"] = Attr.Physical,
+        ["Willpower"] = Attr.Magical, ["Attunement"] = Attr.Magical,
+        ["Precision"] = Attr.Intelligence, ["Presence"] = Attr.Intelligence,
+    };
+    /// <summary>A stat name from a save or data: one of the three (old = false), or one of the old seven (old = true,
+    /// a = its side).</summary>
+    public static bool TryParse(string name, out Attr a, out bool old)
+    {
+        old = false;
+        if (Enum.TryParse(name, false, out a) && Enum.IsDefined(a)) return true;
+        old = Old.TryGetValue(name ?? "", out a);
+        return old;
+    }
+    /// <summary>Puts saved stat values back. Three-stat names load as they are. A save from before the fold names the old
+    /// seven: their base points are not carried (the stats stay at the start, so every point is free again: the one
+    /// respec), and their permanent merges go to their side, the highest of each side kept.</summary>
+    public static void Restore(Attributes at, IReadOnlyDictionary<string, int> baseVals, IReadOnlyDictionary<string, int> perm)
+    {
+        if (baseVals != null) foreach (var (k, v) in baseVals) if (TryParse(k, out var a, out bool old) && !old) at.Base[a] = v;
+        if (perm == null) return;
+        var folded = new Dictionary<Attr, int>();
+        foreach (var (k, v) in perm)
+            if (TryParse(k, out var a, out bool old))
+            {
+                if (!old) at.Permanent[a] = v;
+                else folded[a] = Math.Max(folded.GetValueOrDefault(a), v);
+            }
+        foreach (var (a, v) in folded) at.Permanent[a] = Math.Max(at.Permanent[a], v);
+    }
+}
 
 /// <summary>Where a use happened - sets the XP multiplier (Oriid: air &lt; dummy &lt; enemy &lt; teacher).</summary>
 public enum XpSource { Air, Dummy, Enemy, Teacher }
@@ -36,7 +77,7 @@ public sealed class Attributes
     /// Boundaries belong to the higher tier.</summary>
     public static int Tier(int v) => v >= 100 ? 6 : v >= 95 ? 5 : v >= 75 ? 4 : v >= 50 ? 3 : v >= 25 ? 2 : v >= 10 ? 1 : 0;
     public static string TierName(int t) => t switch { 1 => "I", 2 => "II", 3 => "III", 4 => "IV", 5 => "V", 6 => "VI", _ => "-" };
-    public static string Symbol(Attr a) => a switch { Attr.Might => "MGT", Attr.Stamina => "STA", Attr.Agility => "AGI", Attr.Precision => "PRE", Attr.Willpower => "WIL", Attr.Attunement => "ATT", _ => "PRS" };
+    public static string Symbol(Attr a) => a switch { Attr.Physical => "PHY", Attr.Magical => "MAG", _ => "INT" };
 }
 
 /// <summary>One skill. Glyph = Framer's Skill Glyphs v1.1 placeholder id (res://textures/v6/glyphs/remiris_skill_{Glyph}_420.png;
@@ -76,22 +117,22 @@ public static class Skills
     /// PROTOTYPE placeholders (some deliberately high so the three reveal tiers show).</summary>
     public static readonly List<SkillDef> Defs = new()
     {
-        new(LooseGrip,  "Loose Grip",      "Martial", Attr.Agility,   N((Attr.Agility, 8))),
-        new(TightGrip,  "Tight Grip",      "Martial", Attr.Might,     N((Attr.Might, 10))),
-        new(DualWield,  "Dual Wield",      "Martial", Attr.Agility,   N((Attr.Agility, 12), (Attr.Stamina, 10))),
-        new(Parry,      "Guard and Parry", "Martial", Attr.Precision, N((Attr.Precision, 6))),
-        new("ignite",   "Ignite",          "Remiris", Attr.Attunement, N((Attr.Attunement, 8), (Attr.Willpower, 6)),  "ignite",  Polarity.Thermal),
-        new("frost",    "Frost",           "Remiris", Attr.Attunement, N((Attr.Attunement, 8)),                       "frost",   Polarity.Kinetic),
-        new("rime_form","Rime Form",       "Remiris", Attr.Willpower,  N((Attr.Willpower, 22)),                       "rime_form", Polarity.Kinetic),
-        new("shock",    "Shock",           "Remiris", Attr.Attunement, N((Attr.Attunement, 10)),                      "shock",   Polarity.Electrostatic),
-        new("chain_lightning", "Chain Lightning", "Remiris", Attr.Attunement, N((Attr.Attunement, 35), (Attr.Precision, 20)), "chain_lightning", Polarity.Electrostatic),
-        new("mend",     "Mend",            "Remiris", Attr.Presence,   N((Attr.Presence, 12)),                        "mend",    Polarity.Luminous),
-        new("well",     "Well",            "Remiris", Attr.Precision,  N((Attr.Attunement, 10), (Attr.Precision, 8)), "well",    Polarity.Gravitational),
-        new("anchor",   "Anchor",          "Remiris", Attr.Might,      N((Attr.Might, 40)),                           "anchor",  Polarity.Gravitational),
-        new("repel",    "Repel",           "Remiris", Attr.Might,      N((Attr.Attunement, 9)),                       "repel",   Polarity.Resonant, GradeArt: "repel"),
-        new("unbind",   "Unbind",          "Remiris", Attr.Attunement, N((Attr.Attunement, 14)),                      "unbind",  Polarity.Resonant, StoryGate: "teacher_unbind"),
-        new("douse",    "Douse",           "Remiris", Attr.Attunement, N((Attr.Attunement, 8)),                       "douse",   Polarity.Aqua),
-        new("tide",     "Tide",            "Remiris", Attr.Attunement, N((Attr.Attunement, 50)),                      "tide",    Polarity.Aqua),
+        new(LooseGrip,  "Loose Grip",      "Martial", Attr.Physical, N((Attr.Physical, 8))),
+        new(TightGrip,  "Tight Grip",      "Martial", Attr.Physical, N((Attr.Physical, 10))),
+        new(DualWield,  "Dual Wield",      "Martial", Attr.Physical, N((Attr.Physical, 12))),
+        new(Parry,      "Guard and Parry", "Martial", Attr.Physical, N((Attr.Intelligence, 6))),
+        new("ignite",   "Ignite",          "Remiris", Attr.Magical,  N((Attr.Magical, 8)),                            "ignite",  Polarity.Thermal),
+        new("frost",    "Frost",           "Remiris", Attr.Magical,  N((Attr.Magical, 8)),                            "frost",   Polarity.Kinetic),
+        new("rime_form","Rime Form",       "Remiris", Attr.Magical,  N((Attr.Magical, 22)),                           "rime_form", Polarity.Kinetic),
+        new("shock",    "Shock",           "Remiris", Attr.Magical,  N((Attr.Magical, 10)),                           "shock",   Polarity.Electrostatic),
+        new("chain_lightning", "Chain Lightning", "Remiris", Attr.Magical, N((Attr.Magical, 35), (Attr.Intelligence, 20)), "chain_lightning", Polarity.Electrostatic),
+        new("mend",     "Mend",            "Remiris", Attr.Magical,  N((Attr.Intelligence, 12)),                      "mend",    Polarity.Luminous),
+        new("well",     "Well",            "Remiris", Attr.Magical,  N((Attr.Magical, 10), (Attr.Intelligence, 8)),  "well",    Polarity.Gravitational),
+        new("anchor",   "Anchor",          "Remiris", Attr.Magical,  N((Attr.Physical, 40)),                          "anchor",  Polarity.Gravitational),
+        new("repel",    "Repel",           "Remiris", Attr.Magical,  N((Attr.Magical, 9)),                            "repel",   Polarity.Resonant, GradeArt: "repel"),
+        new("unbind",   "Unbind",          "Remiris", Attr.Magical,  N((Attr.Magical, 14)),                           "unbind",  Polarity.Resonant, StoryGate: "teacher_unbind"),
+        new("douse",    "Douse",           "Remiris", Attr.Magical,  N((Attr.Magical, 8)),                            "douse",   Polarity.Aqua),
+        new("tide",     "Tide",            "Remiris", Attr.Magical,  N((Attr.Magical, 50)),                           "tide",    Polarity.Aqua),
     };
     public static SkillDef Def(string id) => Defs.FirstOrDefault(d => d.Id == id);
     public static SkillState Of(string id) { if (!State.TryGetValue(id, out var s)) State[id] = s = new SkillState(); return s; }

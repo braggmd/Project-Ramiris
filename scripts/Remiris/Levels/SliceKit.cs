@@ -275,6 +275,7 @@ public partial class SliceKit : ActKit
         if (Talk.Running) return;
         foreach (var s in Spots)
             if (Near(s.At, LevelTuning.TalkReach) && Ready(s) && TalkOf(s) is { Length: > 0 } talk) { Talk.Start(talk, s.Speaker); _spot = s; return; }
+        if (CotsAt != Vector3.Zero && Near(CotsAt, 7f)) Remiris.Systems.Coaching.Say("save_bed");   // 12/09 coaching reader: the first bed
         if (UsePressed && CotsAt != Vector3.Zero && Near(CotsAt, 7f)) Sleep();
         if (UsePressed && StoneAt != Vector3.Zero && Near(StoneAt, 2.5f) && !StoryFlags.Has("labyrinth.pyre.known")) { _spot = null; Talk.Start("a1_awaken"); }
         if (!_toPyre && OvenDoorAt != Vector3.Zero && Level.Doors.TryGetValue("sl_oven_door", out var door) && door.Open

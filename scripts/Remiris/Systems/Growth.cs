@@ -14,9 +14,12 @@ namespace Remiris.Systems;
 /// <list type="bullet">
 /// <item>Soul Level from a table (data/progression/growth.json, made by tools/gen_progression.py) fitted to L10/20/32/40/45
 /// at the ends of Acts 1-5. A share of skill-use XP feeds the soul so quests stay about 40% of it.</item>
-/// <item>Each level gives attribute points. Spent points are read back from Skills.Attrs.Base (start 10), so a rebirth that
-/// carries the attributes carries what was spent. Above 75 a point costs 2. A shrine respec, once an act, costs marks.</item>
-/// <item>The weapon's stat adds a little damage (Oriid's card sets how much); Presence takes a little off the smith's prices.</item>
+/// <item>Three stats plus fruit (Design C, Oriid 12/05; folded 12/09, RAM-11): each level gives one point into Physical,
+/// Magical or Intelligence and one fruit for a perk on Oriid's tree. Spent points are read back from Skills.Attrs.Base
+/// (start 10), so a rebirth that carries the stats carries what was spent. Above 75 a point costs 2. A shrine respec, once
+/// an act, costs marks and frees the points (not the fruit). A finished relic set pays one extra fruit.</item>
+/// <item>Physical adds a little weapon damage (Oriid's card sets how much); Intelligence takes a little off the smith's
+/// and the traders' prices; each skill's side speeds its use XP.</item>
 /// <item>Weapon strings grow with the smith's grade (combat's Extend hook): a 4th hit before the finisher, then a finisher
 /// link. Only damage and steps: posture per step, windows, tells and the weave window are combat's.</item>
 /// <item>Weapon quality caps the grade; the smith reforges quality from Act 3 (fine) and Act 4 (master), the late money sink.</item>
@@ -32,11 +35,11 @@ public static class Growth
 
     public static float UseShare = 0.023f;
     public static int[] Levels = Array.Empty<int>();
-    public static int PointsPerLevel = 2, AttrStart = 10, AttrSoft = 75, AttrCap = 90;
+    public static int PointsPerLevel = 1, FruitPerLevel = 1, AttrStart = 10, AttrSoft = 75, AttrCap = 90;
     public static int[] RespecFee = { 60, 120, 200, 300, 300 };
-    public static float DamagePerPoint = 0.018f, PresencePer = 0.002f, PresenceCap = 0.15f;
+    public static float DamagePerPoint = 0.018f, PresencePer = 0.004f, PresenceCap = 0.15f;
     public static readonly Dictionary<WeaponClass, Attr> WeaponStat = new()
-    { [WeaponClass.Slash] = Attr.Might, [WeaponClass.Blunt] = Attr.Might, [WeaponClass.Pierce] = Attr.Precision, [WeaponClass.Jab] = Attr.Agility, [WeaponClass.None] = Attr.Might };
+    { [WeaponClass.Slash] = Attr.Physical, [WeaponClass.Blunt] = Attr.Physical, [WeaponClass.Pierce] = Attr.Physical, [WeaponClass.Jab] = Attr.Physical, [WeaponClass.None] = Attr.Physical };
     public static int ExtraHitAt = 2, LinkAt = 4;
     public static float ExtraHitDamage = 0.9f, LinkDamage = 1.15f;
     public static string DefaultQuality = "common";
@@ -74,14 +77,15 @@ public static class Growth
             UseShare = (float)soul.GetProperty("useShare").GetDouble();
             Levels = soul.GetProperty("levels").EnumerateArray().Select(x => x.GetInt32()).ToArray();
             PointsPerLevel = soul.GetProperty("pointsPerLevel").GetInt32();
+            FruitPerLevel = soul.TryGetProperty("fruitPerLevel", out var fp) ? fp.GetInt32() : 1;
             AttrStart = soul.GetProperty("attrStart").GetInt32(); AttrSoft = soul.GetProperty("attrSoftCap").GetInt32(); AttrCap = soul.GetProperty("attrCap").GetInt32();
             RespecFee = soul.GetProperty("respecFeeByAct").EnumerateArray().Select(x => x.GetInt32()).ToArray();
             var at = r.GetProperty("attributes");
             DamagePerPoint = (float)at.GetProperty("damagePerPoint").GetDouble();
             foreach (var kv in at.GetProperty("weaponStat").EnumerateObject())
-                if (Enum.TryParse<WeaponClass>(kv.Name, out var wc) && Enum.TryParse<Attr>(kv.Value.GetString(), out var a)) WeaponStat[wc] = a;
-                else errs.Add($"growth: weaponStat {kv.Name} = {kv.Value} is not a weapon class and an attribute");
-            PresencePer = (float)at.GetProperty("presenceDiscountPerPoint").GetDouble(); PresenceCap = (float)at.GetProperty("presenceDiscountCap").GetDouble();
+                if (Enum.TryParse<WeaponClass>(kv.Name, out var wc) && AttrFold.TryParse(kv.Value.GetString(), out var a, out bool old) && !old) WeaponStat[wc] = a;
+                else errs.Add($"growth: weaponStat {kv.Name} = {kv.Value} is not a weapon class and one of Physical, Magical, Intelligence");
+            PresencePer = (float)at.GetProperty("intelligenceDiscountPerPoint").GetDouble(); PresenceCap = (float)at.GetProperty("intelligenceDiscountCap").GetDouble();
             var st = r.GetProperty("strings");
             ExtraHitAt = st.GetProperty("extraHitAtGrade").GetInt32(); LinkAt = st.GetProperty("finisherLinkAtGrade").GetInt32();
             ExtraHitDamage = (float)st.GetProperty("extraHitDamage").GetDouble(); LinkDamage = (float)st.GetProperty("linkDamage").GetDouble();
@@ -149,6 +153,31 @@ public static class Growth
         return true;
     }
 
+    // ---------------------------------------------------------------- fruit (Design C: one a level, plus relic sets)
+    public const string FruitTakenKey = "soul.fruit.taken", FruitBonusKey = "soul.fruit.bonus", RelicSetKey = "relic.set.";
+    /// <summary>Fruit earned: one a Soul Level past the first, plus one for each finished relic set.</summary>
+    public static int FruitEarned => Math.Max(0, SoulProgress.Level - 1) * FruitPerLevel + WorldState.GetInt(FruitBonusKey);
+    /// <summary>The perks taken with fruit, in order (ids on Oriid's tree; the tree screen is a later build).</summary>
+    public static string[] FruitTaken => WorldState.Get(FruitTakenKey).Split(',', StringSplitOptions.RemoveEmptyEntries);
+    public static int FruitFree => Math.Max(0, FruitEarned - FruitTaken.Length);
+    /// <summary>Spends one fruit on a perk. False with no fruit free, or the perk already taken.</summary>
+    public static bool TakeFruit(string perk)
+    {
+        if (string.IsNullOrWhiteSpace(perk) || perk.Contains(',') || FruitFree <= 0 || FruitTaken.Contains(perk)) return false;
+        WorldState.Set(FruitTakenKey, string.Join(",", FruitTaken.Append(perk)));
+        Remiris.Playtest.PlaytestLog.Ev("soul.fruit", ("perk", perk));
+        return true;
+    }
+    public static bool HasPerk(string perk) => FruitTaken.Contains(perk);
+    /// <summary>A region's relic set is complete (the Collector's book calls this): one extra fruit, once per region.</summary>
+    public static bool RelicSetDone(string region)
+    {
+        if (string.IsNullOrEmpty(region) || WorldState.GetInt(RelicSetKey + region) > 0) return false;
+        WorldState.Set(RelicSetKey + region, 1);
+        WorldState.Set(FruitBonusKey, WorldState.GetInt(FruitBonusKey) + 1);
+        return true;
+    }
+
     public static int ActNum => int.TryParse(QuestLog.Act, out int n) ? Math.Clamp(n, 1, 5) : QuestLog.Act == "epilogue" ? 5 : 1;
     /// <summary>True when the player stands at a shrine, where the skills page offers the respec. Default: within
     /// ShrineReach metres of a lit waystone (the waystones are the road shrines; a guess until the world names shrines).</summary>
@@ -172,8 +201,9 @@ public static class Growth
 
     static int Above(Attr a) => Math.Max(0, Remiris.Skills.Skills.Attrs.Combined(a) - AttrStart);
     /// <summary>Damage from the current weapon's stat (Oriid's card sets the rate).</summary>
-    public static float StatDamageMult(ItemDefinition w) { Ensure(); return (1f + DamagePerPoint * Above(WeaponStat.GetValueOrDefault(w?.Class ?? WeaponClass.None, Attr.Might))) * SmithWork.DamageMult(w?.Id); }
-    public static float PresenceDiscount { get { Ensure(); return Math.Min(PresenceCap, PresencePer * Above(Attr.Presence)); } }
+    public static float StatDamageMult(ItemDefinition w) { Ensure(); return (1f + DamagePerPoint * Above(WeaponStat.GetValueOrDefault(w?.Class ?? WeaponClass.None, Attr.Physical))) * SmithWork.DamageMult(w?.Id); }
+    /// <summary>Intelligence's price cut at the smith and the traders (was Presence before the 12/09 fold).</summary>
+    public static float PresenceDiscount { get { Ensure(); return Math.Min(PresenceCap, PresencePer * Above(Attr.Intelligence)); } }
 
     // ---------------------------------------------------------------- weapons: quality, reforge, strings
     public static string Quality(string itemId)
@@ -317,10 +347,17 @@ public static class Growth
             SoulProgress.Restore(Levels[9]);
             if (SoulProgress.Level != 10) errs.Add($"growth: {Levels[9]} soul xp reads as level {SoulProgress.Level}, not 10");
             if (Unspent != 9 * PointsPerLevel) errs.Add($"growth: level 10 has {Unspent} points, expected {9 * PointsPerLevel}");
-            for (int i = 0; i < 5; i++) Raise(Attr.Might);
-            if (Remiris.Skills.Skills.Attrs.Base[Attr.Might] != AttrStart + 5 || PointsSpent != 5) errs.Add("growth: raising Might five times did not spend five points");
+            for (int i = 0; i < 5; i++) Raise(Attr.Physical);
+            if (Remiris.Skills.Skills.Attrs.Base[Attr.Physical] != AttrStart + 5 || PointsSpent != 5) errs.Add("growth: raising Physical five times did not spend five points");
             var blade = new ItemDefinition { Id = "growth_selftest_blade", Class = WeaponClass.Slash };
-            if (!(StatDamageMult(blade) > 1f)) errs.Add("growth: Might did not add slash damage");
+            if (!(StatDamageMult(blade) > 1f)) errs.Add("growth: Physical did not add slash damage");
+            string taken0 = WorldState.Get(FruitTakenKey); int bonus0 = WorldState.GetInt(FruitBonusKey);
+            WorldState.Set(FruitTakenKey, ""); WorldState.Set(FruitBonusKey, 0);
+            if (FruitFree != 9 * FruitPerLevel) errs.Add($"growth: level 10 has {FruitFree} fruit, expected {9 * FruitPerLevel}");
+            if (!TakeFruit("selftest_perk") || TakeFruit("selftest_perk") || FruitFree != 9 * FruitPerLevel - 1) errs.Add("growth: a fruit did not buy a perk once");
+            int rs0 = WorldState.GetInt(RelicSetKey + "selftest");
+            if (!RelicSetDone("selftest") || RelicSetDone("selftest") || FruitFree != 9 * FruitPerLevel) errs.Add("growth: a relic set did not pay one extra fruit, once");
+            WorldState.Set(FruitTakenKey, taken0); WorldState.Set(FruitBonusKey, bonus0); WorldState.Set(RelicSetKey + "selftest", rs0);
             Purse.Earn(RespecPrice, "growth selftest");
             if (!Respec(out var why) || PointsSpent != 0 || Respec(out _)) errs.Add("growth: the respec failed, or worked twice in one act " + why);
 

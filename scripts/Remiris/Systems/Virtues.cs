@@ -110,6 +110,7 @@ public static class Virtues
     public static void Act(string power, float weight, string why = "")
     {
         Hook();
+        if (weight != 0f) Coaching.Say("virtue_first");   // 12/09 coaching reader: the first time a virtue meter moves
         if (NoCount || weight == 0 || Index(power) < 0) return;
         SetF(power + ".recent", Mathf.Clamp(Recent(power) + weight, -MeterCap, MeterCap));
         Remiris.Playtest.PlaytestLog.Ev("virtue.deed", ("power", power), ("w", weight), ("why", why));

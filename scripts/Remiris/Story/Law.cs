@@ -113,6 +113,7 @@ public partial class Law : Node
         var seen = RingFolk.Instance?.NearestOut(at, Constants.LawWitnessRange);
         if (seen == null) { Unseen++; Last = $"{crime}: nobody saw"; return false; }
         Witnessed++;
+        Remiris.Systems.Coaching.Say("wanted");   // 12/09 coaching reader: the first crime someone sees
         var who = seen.Value.who;
         if (IsGuard(who)) Report(crime, who.Name);
         else { _pending.Add((crime, LawData.ReportSeconds, who.Name)); Last = $"{crime}: {who.Name} saw and is going for a guard"; Notice?.Invoke($"{who.Name} saw that."); }
@@ -167,6 +168,7 @@ public partial class Law : Node
             return;
         }
         _unseenT += d;
+        if (Level > 0 && _unseenT >= 2f) Remiris.Systems.Coaching.Say("lose_wanted");   // 12/09 coaching reader: wanted, out of every Guard's sight
         var row = LawData.For(Heat);
         if (_unseenT >= (row?.LoseSeconds ?? 0f))
         {

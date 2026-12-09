@@ -67,6 +67,7 @@ public partial class SystemsBoot : Node
         QuestRemix.Install();   // 12/04: NG+ side quest remixes (ambush, early, richer)
         CompanionTalks.Install();   // 12/04 companion pass: camp talks, personal quests, romance, pair conversations
         TalkSpots.Install();        // 12/04 v10: a story road meeting's choice goes to WorldContent.Choose when its talk ends
+        Coaching.Install();         // 12/09 v10 rulings: talks that speak a coaching line mark it taught (Help recall list)
         AddChild(new PlaceWatch { Name = "PlaceWatch" });
     }
 }

@@ -211,6 +211,13 @@ public partial class FieldBookPage : Control
                     }
                 sb.Append('\n');
             }
+        // 12/09 (RAM-41): the recall list, what the world has already taught (coaching lines shown or spoken in a talk)
+        var recalled = Remiris.Systems.Coaching.Recalled();
+        if (recalled.Count > 0)
+        {
+            sb.Append("[b][color=#c9a24a]What you have learned[/color][/b]\n");
+            foreach (var r in recalled) sb.Append(Esc(Remiris.Systems.Coaching.RecallText(r))).Append('\n');
+        }
         return ($"{shown} topics", sb.ToString());
     }
 

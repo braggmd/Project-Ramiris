@@ -22,6 +22,8 @@ public static class GameOptions
     /// <summary>As-built combat is hold-to-block and hold-to-wheel. These stay on.</summary>
     public static bool HoldBlock = true, HoldWheels = true;
     public static bool Subtitles = true;
+    /// <summary>v10 (12/09, RAM-41): coaching lines (data/text/coaching.json). On by default.</summary>
+    public static bool Coaching = true;
     /// <summary>Grab-escape assist. The defaults live in Constants.GrabAssistOnHarsh and GrabAssistOnEasier.</summary>
     public static bool GrabAssist;
     /// <summary>Stuck hints (offload 8.10): Gentle is the default, so only the world tell shows. On adds the direct hint.</summary>
@@ -79,7 +81,7 @@ public static class GameOptions
         cfg.SetValue("options", "fov", Fov); cfg.SetValue("options", "mouse_sens", MouseSens); cfg.SetValue("options", "stick_sens", StickSens);
         cfg.SetValue("options", "shake_amount", ShakeAmount); cfg.SetValue("options", "head_bob", HeadBob); cfg.SetValue("options", "motion_blur", MotionBlur);
         cfg.SetValue("options", "reduce_flashes", ReduceFlashes); cfg.SetValue("options", "hold_block", HoldBlock); cfg.SetValue("options", "hold_wheels", HoldWheels);
-        cfg.SetValue("options", "subtitles", Subtitles); cfg.SetValue("options", "grab_assist", GrabAssist); cfg.SetValue("options", "direct_hints", DirectHints);
+        cfg.SetValue("options", "subtitles", Subtitles); cfg.SetValue("options", "coaching", Coaching); cfg.SetValue("options", "grab_assist", GrabAssist); cfg.SetValue("options", "direct_hints", DirectHints);
         cfg.SetValue("options", "invert_y_mouse", InvertYMouse); cfg.SetValue("options", "invert_y_pad", InvertYPad);
         cfg.SetValue("options", "vol_master", VolMaster); cfg.SetValue("options", "vol_music", VolMusic);
         cfg.SetValue("options", "vol_effects", VolEffects); cfg.SetValue("options", "vol_ambience", VolAmbience);
@@ -99,6 +101,7 @@ public static class GameOptions
         ShakeAmount = F("shake_amount", 1f, 0f, 1f); HeadBob = B("head_bob", false); MotionBlur = B("motion_blur", false);
         ReduceFlashes = B("reduce_flashes", false); HoldBlock = B("hold_block", true); HoldWheels = B("hold_wheels", true);
         Subtitles = B("subtitles", true);
+        Coaching = B("coaching", true);
         GrabAssist = B("grab_assist", Remiris.AI.StealthTuning.Mode == Remiris.AI.Difficulty.Easier ? Constants.GrabAssistOnEasier : Constants.GrabAssistOnHarsh);
         DirectHints = B("direct_hints", false);
         InvertYMouse = B("invert_y_mouse", false); InvertYPad = B("invert_y_pad", false);

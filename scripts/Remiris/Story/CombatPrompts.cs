@@ -56,6 +56,8 @@ public static class CombatPrompts
     }
 
     public static bool Seen(string id) => StoryFlags.Has("prompt." + id);
+    /// <summary>The card exists in combat_onboarding.json.</summary>
+    public static bool Has(string id) { Ensure(); return _text.ContainsKey(id); }
     public static string[] InputsOf(string id) { Ensure(); return _inputs.TryGetValue(id, out var a) ? a : System.Array.Empty<string>(); }
 
     /// <summary>'hand:weapon' / 'hand:power' → HandLeft or HandRight by what each hand holds now. The weapon is in the

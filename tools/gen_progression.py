@@ -32,12 +32,14 @@ HOURS = [3.6, 5.2, 4.8, 3.6, 1.4]          # median hours per act incl. side wor
 HITS_PER_HOUR = 540                        # landed hits and power uses on foes per played hour (45% of time fighting)
 XP_PER_USE, HAND = 10.0, 1.15              # Constants.XpPerUse; dominant-hand share
 STAT_BONUS, STAT_CAP = 0.02, 2.0           # Constants.XpStatBonusPerPoint / XpStatBonusCap
-MAIN_SHARE = 0.5                           # a median build puts half its points into its main stat
+MAIN_SHARE = 1.0                           # 12/09 fold: with three sides a median build puts its one point a level into its main side (same main-stat pace as 2 points, half in main, with seven)
 LEVEL_TARGET = {0: 1, 1: 10, 2: 20, 3: 32, 4: 40, 5: 45}   # act -> Soul Level at its end (0 = the start)
 QUEST_SHARE_WANTED = 0.40                  # quests should be about 40% of the soul's XP
 
-# attributes (0-100 scale, start 10)
-POINTS_PER_LEVEL = 2
+# three stats plus fruit (Design C, Oriid 12/05; seven attributes folded 12/09, RAM-11), 0-100 scale, start 10
+POINTS_PER_LEVEL = 1                       # one point a level into Physical, Magical or Intelligence
+FRUIT_PER_LEVEL = 1                        # and one fruit for a perk on Oriid's tree (relic sets pay one more each)
+DAMAGE_AT_45 = 0.79                        # Oriid's "A lot" (12/03): about +80% weapon damage at L45 on a median build
 ATTR_START, ATTR_SOFT, ATTR_CAP = 10, 75, 90   # above 75 a point costs 2
 
 # money
@@ -211,15 +213,17 @@ def main():
             "useShare": share,
             "levels": table,
             "pointsPerLevel": POINTS_PER_LEVEL,
+            "fruitPerLevel": FRUIT_PER_LEVEL,
             "attrStart": ATTR_START, "attrSoftCap": ATTR_SOFT, "attrCap": ATTR_CAP,
             "respecFeeByAct": RESPEC_FEE,
             "respecsPerAct": 1,
         },
-        # Oriid chose "A lot" on the card (12/03 8:46 PM ET): damagePerPoint 0.018, about +80% at L45. Other options were 0.007 and 0.
+        # Oriid chose "A lot" on the card (12/03 8:46 PM ET): about +80% at L45 (0.018 a point with seven attributes).
+        # 12/09 fold to three stats: Physical drives every weapon; the rate keeps +80% at L45 for a median build.
         "attributes": {
-            "damagePerPoint": 0.018,
-            "weaponStat": {"Slash": "Might", "Blunt": "Might", "Pierce": "Precision", "Jab": "Agility", "None": "Might"},
-            "presenceDiscountPerPoint": 0.002, "presenceDiscountCap": 0.15,
+            "damagePerPoint": round(DAMAGE_AT_45 / (44 * POINTS_PER_LEVEL * MAIN_SHARE), 3),
+            "weaponStat": {"Slash": "Physical", "Blunt": "Physical", "Pierce": "Physical", "Jab": "Physical", "None": "Physical"},
+            "intelligenceDiscountPerPoint": 0.004, "intelligenceDiscountCap": 0.15,
         },
         "strings": {"extraHitAtGrade": 2, "finisherLinkAtGrade": 4, "extraHitDamage": 0.9, "linkDamage": 1.15},
         "quality": {

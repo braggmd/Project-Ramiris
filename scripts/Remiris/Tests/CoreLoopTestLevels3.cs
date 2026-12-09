@@ -137,7 +137,7 @@ public partial class CoreLoopTest
             var skill = SkillBook.Defs[0].Id;
             if (!SkillBook.State.TryGetValue(skill, out var st)) SkillBook.State[skill] = st = new Remiris.Skills.SkillState();
             st.Xp = 123f; st.Learned = true;
-            SkillBook.Attrs.Base[Remiris.Skills.Attr.Might] += 7;
+            SkillBook.Attrs.Base[Remiris.Skills.Attr.Physical] += 7;
             StoryFlags.Set("labyrinth.pyre.trial"); StoryFlags.Set("power.volt");
             WorldState.Set("heart.major.01", "lift"); WorldState.Set(Remiris.Systems.Purse.MoneyKey, 4000);
             var carry = Rebirth.Gather("the_watch");
@@ -155,7 +155,7 @@ public partial class CoreLoopTest
             screen.Confirm(true);
             await Frames(1);
             bool soul = Mathf.IsEqualApprox(Remiris.Skills.SoulProgress.Xp, 250f) && SkillBook.State.TryGetValue(skill, out var st2) && Mathf.IsEqualApprox(st2.Xp, 123f) && st2.Learned
-                        && SkillBook.Attrs.Base[Remiris.Skills.Attr.Might] == Constants.AttributeStart + 7;
+                        && SkillBook.Attrs.Base[Remiris.Skills.Attr.Physical] == Constants.AttributeStart + 7;
             bool carries = StoryFlags.Has("carried.volt") && StoryFlags.Has("power.volt") && StoryFlags.Has("ngplus.seen.the_watch") && WorldState.Get("ngplus.memory.01") == "lift"
                            && WorldState.GetInt("ngplus.run") == 1 && WorldState.GetInt(Remiris.Systems.Purse.MoneyKey) == 1000;
             bool resets = !StoryFlags.Has("labyrinth.pyre.trial") && WorldState.Get("heart.major.01") == "";

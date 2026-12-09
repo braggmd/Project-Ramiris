@@ -1274,10 +1274,10 @@ public partial class CoreLoopTest
         Remiris.Systems.Growth.AtShrine = () => true;
         sp.Open(); await Frames(1);
         int free = Remiris.Systems.Growth.Unspent;
-        bool raised = free > 0 && sp.RaiseButtons[Attr.Might].Visible && sp.RaiseAttr(Attr.Might) && Remiris.Skills.Skills.Attrs.Base[Attr.Might] == Remiris.Systems.Growth.AttrStart + 1 && Remiris.Systems.Growth.Unspent == free - 1;
+        bool raised = free > 0 && sp.RaiseButtons[Attr.Physical].Visible && sp.RaiseAttr(Attr.Physical) && Remiris.Skills.Skills.Attrs.Base[Attr.Physical] == Remiris.Systems.Growth.AttrStart + 1 && Remiris.Systems.Growth.Unspent == free - 1;
         Remiris.Systems.Purse.Earn(5000, "test");
         StoryFlags.ClearPrefix(WorldState.ValuePrefix + "soul.respec");
-        bool respec = sp.RespecButton.Visible && sp.DoRespec() && Remiris.Skills.Skills.Attrs.Base[Attr.Might] == Remiris.Systems.Growth.AttrStart && !sp.DoRespec();
+        bool respec = sp.RespecButton.Visible && sp.DoRespec() && Remiris.Skills.Skills.Attrs.Base[Attr.Physical] == Remiris.Systems.Growth.AttrStart && !sp.DoRespec();
         sp.QueueFree();
         // reforge at the smith
         var smith = new Remiris.UI.SmithPage(); AddChild(smith); await Frames(1);

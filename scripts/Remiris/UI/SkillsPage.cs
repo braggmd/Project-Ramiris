@@ -138,10 +138,11 @@ public partial class SkillsPage : Control
         foreach (var (a, l) in AttrLabels)
         {
             int c = at.Combined(a), b = at.Buff(a);
-            l.Text = $"{Attributes.Symbol(a)} {c}{(b > 0 ? $" +{b}" : "")}  {Attributes.TierName(Attributes.Tier(c))}";
+            l.Text = $"{a} {c}{(b > 0 ? $" +{b}" : "")}  {Attributes.TierName(Attributes.Tier(c))}";   // 12/09: the three sides by name
         }
         int free = Remiris.Systems.Growth.Unspent;
-        PointsLabel.Text = free > 0 ? $"{free} point{(free == 1 ? "" : "s")} to spend" : "No points to spend";
+        int fruit = Remiris.Systems.Growth.FruitFree;   // Design C (12/09 fold): a fruit a level for Oriid's tree
+        PointsLabel.Text = (free > 0 ? $"{free} point{(free == 1 ? "" : "s")} to spend" : "No points to spend") + (fruit > 0 ? $"   ·   {fruit} fruit" : "");
         foreach (var (a, b) in RaiseButtons) { b.Visible = free > 0; b.Disabled = !Remiris.Systems.Growth.CanRaise(a); }
         bool shrine = Remiris.Systems.Growth.AtShrine?.Invoke() == true;
         RespecButton.Visible = shrine;

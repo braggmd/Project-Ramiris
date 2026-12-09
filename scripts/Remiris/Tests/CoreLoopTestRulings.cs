@@ -1,0 +1,112 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Godot;
+using Remiris.Core;
+using Remiris.Skills;
+using Remiris.Story;
+using Remiris.Systems;
+
+namespace Remiris.Tests;
+
+public partial class CoreLoopTest
+{
+    /// <summary>v10 inbox rulings (12/09): the three-stat fold with fruit (RAM-11), the talk ring (RAM-14, RAM-42, RAM-10)
+    /// and the coaching reader (RAM-41).</summary>
+    async Task RulingsTests()
+    {
+        var flags0 = StoryFlags.All.ToList(); float xp0 = SoulProgress.Xp;
+        var base0 = System.Enum.GetValues<Attr>().ToDictionary(a => a, a => Remiris.Skills.Skills.Attrs.Base[a]);
+        var perm0 = System.Enum.GetValues<Attr>().ToDictionary(a => a, a => Remiris.Skills.Skills.Attrs.Permanent[a]);
+
+        // ---- RAM-11: seven attributes folded into three, one point and one fruit a level, old saves get their points back
+        Growth.Install();
+        var errs = Growth.Validate();
+        bool three = System.Enum.GetValues<Attr>().Length == 3 && Growth.PointsPerLevel == 1 && Growth.FruitPerLevel == 1;
+        SoulProgress.Restore(Growth.Levels[4]);   // level 5
+        foreach (var a in System.Enum.GetValues<Attr>()) { Remiris.Skills.Skills.Attrs.Base[a] = Growth.AttrStart; Remiris.Skills.Skills.Attrs.Permanent[a] = 0; }
+        WorldState.Set(Growth.FruitTakenKey, ""); WorldState.Set(Growth.FruitBonusKey, 0);
+        bool points = Growth.Unspent == 4 && Growth.FruitFree == 4;
+        var oldBase = new Dictionary<string, int> { ["Might"] = 18, ["Presence"] = 14 };
+        var oldPerm = new Dictionary<string, int> { ["Attunement"] = 2, ["Willpower"] = 3, ["Agility"] = 1 };
+        AttrFold.Restore(Remiris.Skills.Skills.Attrs, oldBase, oldPerm);
+        bool folded = Remiris.Skills.Skills.Attrs.Base.Values.All(v => v == Growth.AttrStart) && Growth.Unspent == 4
+                      && Remiris.Skills.Skills.Attrs.Permanent[Attr.Magical] == 3 && Remiris.Skills.Skills.Attrs.Permanent[Attr.Physical] == 1;
+        AttrFold.Restore(Remiris.Skills.Skills.Attrs, new Dictionary<string, int> { ["Physical"] = 13 }, null);
+        bool kept = Remiris.Skills.Skills.Attrs.Base[Attr.Physical] == 13 && Growth.Unspent == 1;
+        bool gates = Remiris.Skills.Skills.Defs.All(d => d.Needs.Keys.All(k => System.Enum.IsDefined(k)))
+                     && Remiris.Skills.Skills.Def(Remiris.Skills.Skills.TightGrip).MainStat == Attr.Physical && Remiris.Skills.Skills.Def("ignite").MainStat == Attr.Magical;
+        Check(errs.Count == 0 && three && points && folded && kept && gates,
+            "rulings RAM-11: the seven attributes fold into Physical, Magical and Intelligence; each Soul Level gives one point and one fruit; a save naming the old seven comes back with its points free (merges go to their side); skill gates read the three",
+            $"errs=[{string.Join("; ", errs.Take(3))}] three={three} points={points} (unspent {Growth.Unspent}, fruit {Growth.FruitFree}) folded={folded} kept={kept} gates={gates}", "rulings");
+
+        // ---- RAM-14 / RAM-42: tiers, offers, Ask from the talk file, the shove rule, mood
+        var ringErrs = TalkRing.Validate();
+        bool tiers = TalkRing.TierOf("Saiya") == 1 && TalkRing.TierOf("Aldric Sterling") == 1 && TalkRing.TierOf("Dace") == 2 && TalkRing.TierOf("Tam") == 3
+                     && TalkRing.TierOf("Scholar") == 2 && TalkRing.Offers(3).Length == 2 && TalkRing.Offers(2).Contains(TalkRing.Pick.Ask) && TalkRing.Offers(1).Contains(TalkRing.Pick.Talk);
+        var ask = TalkRing.AskOf("ring_dace");
+        string answer = ask.Count > 0 ? TalkRing.Answer("ring_dace", ask[0]) : "";
+        bool asks = ask.Count == 2 && !ask.Any(q => q.Text.StartsWith("Keep well")) && answer.StartsWith("Dace:");
+        StoryFlags.ClearPrefix(WorldState.ValuePrefix + "talk.");
+        string greet = TalkRing.Greet("Tam", TalkRing.KindOf("street sweeper"));
+        var r1 = TalkRing.Antagonise("Tam", "labourer", Vector3.Zero, _ => true);
+        var r2 = TalkRing.Antagonise("Tam", "labourer", Vector3.Zero, _ => true);
+        var r3 = TalkRing.Antagonise("Tam", "labourer", Vector3.Zero, _ => true);
+        bool rude = greet.StartsWith("Tam: \"") && r1.Line.StartsWith("Tam:") && r1.Reaction == "walk_off" && r3.Reaction == "shove"
+                    && WorldState.GetInt(TalkRing.RudeCountKey) == 3 && TalkRing.Mood("Tam", 0) == -2;
+        bool law = !r1.Crime;   // the first of the day is free; later ones need a Law in the scene to write disorder up
+        Check(ringErrs.Count == 0 && tiers && asks && rude && law,
+            "rulings RAM-14/42: the talk ring gives ordinary people Greet and Antagonise, secondary people Ask (their talk file's questions, not the goodbye), the main cast Talk; antagonising runs the shove rule (first one free) and people remember it",
+            $"errs=[{string.Join("; ", ringErrs.Take(3))}] tiers={tiers} asks={asks} ({ask.Count}: {answer}) rude={rude} ({r1.Reaction}/{r3.Reaction}, mood {TalkRing.Mood("Tam", 0)}) law={law}", "rulings");
+
+        // the ring holds the triggers: focus held with someone in reach, a trigger press does not swing
+        P.Inventory.LoadDebugKit(); await Frames(2);
+        P.Stamina.Refill();
+        int swings0 = P.Combat.SwingsStarted;
+        TalkRing.FocusOverride = true;
+        Input.ActionPress(InputActions.HandLeft); Input.ActionPress(InputActions.HandRight);
+        bool open = false;
+        for (int i = 0; i < 20; i++) { P.MarkTalkTarget(); open |= P.TalkRingOpen; await Frame(); }
+        Input.ActionRelease(InputActions.HandLeft); Input.ActionRelease(InputActions.HandRight);
+        for (int i = 0; i < 3; i++) { P.MarkTalkTarget(); await Frame(); }
+        bool noSwing = P.Combat.SwingsStarted == swings0;
+        TalkRing.ForcePick = TalkRing.Pick.Talk;
+        bool talk = Remiris.UI.TalkInput.JustPressed(P);
+        TalkRing.FocusOverride = false;
+        bool r1Free = !Remiris.UI.TalkInput.JustPressed(P);   // R1 / block no longer starts a talk
+        await Frames(30);
+        bool closed = !P.TalkRingOpen;
+        TalkRing.FocusOverride = null;
+        Check(open && noSwing && talk && r1Free && closed,
+            "rulings RAM-14: holding focus on someone in reach opens the ring: the triggers don't swing, A / 4 starts the talk; R1 is block only; letting go closes the ring",
+            $"open={open} noSwing={noSwing} (swings {swings0}->{P.Combat.SwingsStarted}) talk={talk} r1Free={r1Free} closed={closed}", "rulings");
+
+        // ---- RAM-41: the coaching reader
+        var coachErrs = Coaching.Validate();
+        var said = new List<string>(); var out0 = Coaching.Out; Coaching.Out = said.Add;
+        bool on0 = GameOptions.Coaching; var mode0 = Remiris.AI.StealthTuning.Mode;
+        StoryFlags.ClearPrefix(Coaching.ShownPrefix); StoryFlags.ClearPrefix(WorldState.ValuePrefix + Coaching.FailPrefix);
+        GameOptions.Coaching = false;
+        bool off = !Coaching.Say("save_bed");
+        GameOptions.Coaching = true;
+        bool once = Coaching.Say("save_bed") && !Coaching.Say("save_bed") && said.Count == 1 && !said[0].Contains("thought");
+        bool speaker = Coaching.Say("work_board") && said[^1].StartsWith("Garran Holt: \"");
+        Remiris.AI.StealthTuning.Mode = Remiris.AI.Difficulty.Harsh;
+        bool harsh = !Coaching.Failed("throw") && !Coaching.Failed("throw") && !Coaching.Failed("throw");
+        StoryFlags.ClearPrefix(WorldState.ValuePrefix + Coaching.FailPrefix);
+        Remiris.AI.StealthTuning.Mode = Remiris.AI.Difficulty.Easier;
+        bool nudge = !Coaching.Failed("throw") && !Coaching.Failed("throw") && Coaching.Failed("throw") && !Coaching.Failed("throw") && said[^1].StartsWith("Stall keeper:");
+        Dialogue.RaiseEnded("pro_ring_lamp");
+        var recall = Coaching.Recalled().Select(r => r.Id).ToList();
+        bool recalled = recall.Contains("use") && recall.Contains("save_bed") && !recall.Contains("sprint")
+                        && Remiris.UI.FieldBookPage.Guide().body.Contains("What you have learned");
+        Remiris.AI.StealthTuning.Mode = mode0; GameOptions.Coaching = on0; Coaching.Out = out0;
+        Check(coachErrs.Count == 0 && off && once && speaker && harsh && nudge && recalled,
+            "rulings RAM-41: coaching lines show once per save from their speaker (or as a thought), not when Coaching is off; the second nudge comes after three fails, never on Harsh; lines a talk already spoke count as taught; the Help guide lists what was learned",
+            $"errs=[{string.Join("; ", coachErrs.Take(3))}] off={off} once={once} speaker={speaker} harsh={harsh} nudge={nudge} recalled={recalled} ({string.Join(",", recall)}) said={said.Count}", "rulings");
+
+        StoryFlags.Load(flags0); SoulProgress.Restore(xp0);
+        foreach (var a in System.Enum.GetValues<Attr>()) { Remiris.Skills.Skills.Attrs.Base[a] = base0[a]; Remiris.Skills.Skills.Attrs.Permanent[a] = perm0[a]; }
+        await Frames(2);
+    }
+}

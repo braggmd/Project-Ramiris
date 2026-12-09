@@ -535,7 +535,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         }
         // v5.7 hotkeys 1-9: hover (inventory / power wheel) + number = set; otherwise use
         for (int n = 1; n <= Constants.HotkeyCount; n++)
-            if (e.IsActionPressed(InputActions.Hotkey(n)) && !e.IsEcho() && !DebugMenuOpen && !SettingsOpen && TuningStation.Active == null) { HotkeyKey(n); GetViewport().SetInputAsHandled(); return; }
+            if (e.IsActionPressed(InputActions.Hotkey(n)) && !e.IsEcho() && !DebugMenuOpen && !SettingsOpen && TuningStation.Active == null && !TalkRingOpen) { HotkeyKey(n); GetViewport().SetInputAsHandled(); return; }
         if (e.IsActionReleased(A(InputActions.PolarityRadial)) && (GameOptions.HoldWheels || !pickerOpen || _wheelToggleShut))   // 12/04: toggle mode closes on the second press
         {
             _wheelToggleShut = false;
@@ -757,13 +757,14 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         bool blocked = menu || station || PauseOpen || Remiris.Debugging.TestRoomPanel.IsOpen || typing || CutsceneLock || CoopTradeOpen;   // v9 co-op: the trade window holds the body
         bool hkWheel = Hud?.Hotkeys != null && Hud.Hotkeys.IsOpen;
         bool coopWheel = CoopWheelOpen;   // v9 co-op: the interaction wheel (PlayerControllerCoop.cs)
-        bool wheel = (Hud?.Picker != null && Hud.Picker.IsOpen) || hkWheel || coopWheel;
+        bool talkRing = TalkRingOpen;   // v10 (12/09, RAM-14): the talk ring holds the triggers and face buttons
+        bool wheel = (Hud?.Picker != null && Hud.Picker.IsOpen) || hkWheel || coopWheel || talkRing;
         WatchUi(blocked || wheel);
 
         // ---- right stick: camera look, or point the element wheel
         var look = Input.GetVector(A(InputActions.LookLeft), A(InputActions.LookRight), A(InputActions.LookUp), A(InputActions.LookDown));
         if (coopWheel) CoopWheelStick(look);
-        else if (wheel) { if (look.LengthSquared() > 0.04f) { if (hkWheel) Hud.Hotkeys.Point(look); else Hud.Picker.Point(look); } }
+        else if (wheel && !talkRing) { if (look.LengthSquared() > 0.04f) { if (hkWheel) Hud.Hotkeys.Point(look); else Hud.Picker.Point(look); } }
         else if (CoopLook(blocked ? Vector2.Zero : look, d)) { }
         else if (!blocked && look != Vector2.Zero)
         {
@@ -837,7 +838,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         var mi = new MoveInput
         {
             Move = blocked || stag || coopWheel && CoopWheelOnMove ? Vector2.Zero : Input.GetVector(A(InputActions.MoveLeft), A(InputActions.MoveRight), A(InputActions.MoveForward), A(InputActions.MoveBack)),
-            JumpPressed = Pressed(InputActions.Jump) && !blocked && !stag,
+            JumpPressed = Pressed(InputActions.Jump) && !blocked && !stag && !talkRing,
             JumpHeld = Held(InputActions.Jump) && !blocked,
             Sprint = HoldToggle.Resolve(InputActions.Sprint, AccessOptions.ToggleSprint, Pressed(InputActions.Sprint), Held(InputActions.Sprint),
                          stop: blocked || stag || Input.GetVector(A(InputActions.MoveLeft), A(InputActions.MoveRight), A(InputActions.MoveForward), A(InputActions.MoveBack)) == Vector2.Zero) && !_ateL3 && !completeL,

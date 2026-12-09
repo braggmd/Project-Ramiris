@@ -34,8 +34,8 @@ public partial class CoreLoopTest
             .SelectMany(i => i.Split('+')).Select(t => CombatPrompts.Resolve(P, t.Trim())).Distinct().ToList();
         var bad = allInputs.Where(a => !InputMap.HasAction(a)).ToList();
         var sectionsMissing = MoveList.Rows.Where(r => MoveList.Sections.All(s => s.Id != r.Section)).Select(r => r.Id).ToList();
-        Check(cards.Count == 50 && hooks == 15 && CombatPrompts.Text.Count == 50 && bad.Count == 0 && MoveList.Rows.Count == 64 && sectionsMissing.Count == 0,
-            "onboard v2 data: 50 cards (15 with hooks) and 64 move rows; every input is a real action once hand:weapon / hand:power resolve",
+        Check(cards.Count == 51 && hooks == 16 && CombatPrompts.Text.Count == 51 && bad.Count == 0 && MoveList.Rows.Count == 64 && sectionsMissing.Count == 0,
+            "onboard v2 data: 51 cards (16 with hooks; 12/09 adds the talk ring's tp_focus_ring) and 64 move rows; every input is a real action once hand:weapon / hand:power resolve",
             $"cards={cards.Count} hooks={hooks} loaded={CombatPrompts.Text.Count} rows={MoveList.Rows.Count} bad={string.Join(",", bad)} noSection={string.Join(",", sectionsMissing)}", "onboard");
 
         // ---- hand tokens follow what each hand holds; glyphs follow the device

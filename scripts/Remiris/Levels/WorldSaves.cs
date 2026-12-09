@@ -164,11 +164,7 @@ public partial class WorldSaves : Node
         try { sh = JsonSerializer.Deserialize<Sheet>(json); } catch (JsonException) { return false; }
         if (sh == null) return false;
         Remiris.Skills.SoulProgress.Restore(sh.Xp);
-        foreach (var a in Enum.GetValues<Attr>())
-        {
-            if (sh.Attrs.TryGetValue(a.ToString(), out var v)) Sk.Attrs.Base[a] = v;
-            if (sh.Merged.TryGetValue(a.ToString(), out var m)) Sk.Attrs.Permanent[a] = m;
-        }
+        Remiris.Skills.AttrFold.Restore(Sk.Attrs, sh.Attrs, sh.Merged);   // 12/09: a sheet from before the three-stat fold comes back with its points free
         Sk.State.Clear();
         foreach (var (id, xp) in sh.Skills) Sk.Of(id).Xp = xp;
         foreach (var id in sh.Learned) Sk.Of(id).Learned = true;

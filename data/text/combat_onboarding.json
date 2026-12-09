@@ -491,6 +491,20 @@
    "teaches": "calling a Tandem",
    "inputs": [],
    "hook": "show after cp_tandem_went; the call id is tandem_now (text/coop_wheel.json)"
+  },
+  {
+   "id": "tp_focus_ring",
+   "where": "the Festival plaza, the first time someone is in reach",
+   "trigger": "first person in talking reach out of a fight",
+   "text": "Hold to focus on someone, then greet them, needle them, ask a question or talk.",
+   "teaches": "the talk ring (RAM-14, RAM-42)",
+   "inputs": [
+    "TalkFocus+TalkGreet",
+    "TalkAntagonise",
+    "TalkAsk",
+    "TalkTalk"
+   ],
+   "hook": "TalkRing focus (Campaign open play)"
   }
  ]
 }

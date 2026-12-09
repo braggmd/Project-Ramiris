@@ -205,6 +205,7 @@ public partial class SettingsMenu : CanvasLayer
         Toggle_(p, "motion_blur", "Motion blur", "Off by default.", () => GameOptions.MotionBlur, v => GameOptions.MotionBlur = v);
         Toggle_(p, "hold_wheels", "Hold to open wheels", "On keeps today's hold.", () => GameOptions.HoldWheels, v => GameOptions.HoldWheels = v);
         Toggle_(p, "subtitles", "Subtitles", "On by default, including Thrall and Warden lines.", () => GameOptions.Subtitles, v => GameOptions.Subtitles = v);
+        Toggle_(p, "coaching", "Coaching lines", "People and your own thoughts point things out the first time. Off: nobody does.", () => GameOptions.Coaching, v => GameOptions.Coaching = v);
         Toggle_(p, "grab_assist", "Grab-escape assist", "A separate wider escape zone. Off on Harsh and on Easier until you turn it on.", () => GameOptions.GrabAssist, v => GameOptions.GrabAssist = v);
         Toggle_(p, "direct_hints", "Direct hints when stuck", "Off (Gentle): a stuck run only gets a light over the goal. On: it also tells you where to go.", () => GameOptions.DirectHints, v => GameOptions.DirectHints = v);
         p.AddChild(UiKit.Text(GameOptions.DifficultyLine, 16, UiKit.Muted));
@@ -497,7 +498,7 @@ public partial class SettingsMenu : CanvasLayer
         C("acc_colour_mode", AccessOptions.ColourMode); C("acc_text_size", AccessOptions.TextSize); C("acc_subtitle_size", AccessOptions.SubtitleSize);
         T("invert_mouse", GameOptions.InvertYMouse); T("invert_pad", GameOptions.InvertYPad); T("vsync", GameOptions.VSync); T("autosave", GameOptions.AutoSave);
         T("motion_blur", GameOptions.MotionBlur);
-        T("hold_wheels", GameOptions.HoldWheels); T("subtitles", GameOptions.Subtitles); T("grab_assist", GameOptions.GrabAssist); T("direct_hints", GameOptions.DirectHints);
+        T("hold_wheels", GameOptions.HoldWheels); T("subtitles", GameOptions.Subtitles); T("coaching", GameOptions.Coaching); T("grab_assist", GameOptions.GrabAssist); T("direct_hints", GameOptions.DirectHints);
         if (Widgets.TryGetValue("window_mode", out var wm) && wm is UiSelector ws) ws.SetIndex(GameOptions.WindowMode);
         if (Widgets.TryGetValue("resolution", out var rw) && rw is UiSelector rs) rs.SetIndex(GameOptions.ResolutionChoice);
         if (ResolutionRow != null) ResolutionRow.Visible = true;

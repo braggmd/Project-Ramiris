@@ -129,8 +129,8 @@ public partial class CoreLoopTest
         var at = Remiris.Skills.Skills.Attrs;
         // tiers + Soul Level + combined value with +N
         bool tiers = Attributes.Tier(9) == 0 && Attributes.Tier(10) == 1 && Attributes.Tier(24) == 1 && Attributes.Tier(25) == 2 && Attributes.Tier(50) == 3 && Attributes.Tier(75) == 4 && Attributes.Tier(95) == 5 && Attributes.Tier(99) == 5 && Attributes.Tier(100) == 6;
-        at.Base[Attr.Might] = 14; at.Temporary[Attr.Might] = 3; at.Base[Attr.Agility] = 120;
-        bool combined = at.Combined(Attr.Might) == 17 && at.Buff(Attr.Might) == 3 && at.Combined(Attr.Agility) == 100 && at.SoulLevel == 1 + 4 + 90;
+        at.Base[Attr.Physical] = 14; at.Temporary[Attr.Physical] = 3; at.Base[Attr.Magical] = 120;
+        bool combined = at.Combined(Attr.Physical) == 17 && at.Buff(Attr.Physical) == 3 && at.Combined(Attr.Magical) == 100 && at.SoulLevel == 1 + 4 + 90;
         Remiris.Skills.Skills.Reset();
         Check(tiers && combined,
             "v6 6. Attributes 0-100 shown as ONE combined value with a small +N for buffs (layers internal); Soul Level; tiers I 10-25, II 25-50, III 50-75, IV 75-95, V 95-99, VI 100",
@@ -147,9 +147,9 @@ public partial class CoreLoopTest
         Remiris.Skills.Skills.DominantHand = () => Hand.Left;   // swap: the bonus moves at once, earned XP untouched
         float swapped = Remiris.Skills.Skills.Award(Remiris.Skills.Skills.LooseGrip, XpSource.Enemy, Hand.Left);
         bool noRetro = Near(Remiris.Skills.Skills.Of(Remiris.Skills.Skills.LooseGrip).Xp, before + swapped, 0.001f);
-        Remiris.Skills.Skills.Attrs.Base[Attr.Agility] = 30;   // +20 over 10 -> x1.4
+        Remiris.Skills.Skills.Attrs.Base[Attr.Physical] = 30;   // +20 over 10 -> x1.4
         float boosted = Remiris.Skills.Skills.Award(Remiris.Skills.Skills.LooseGrip, XpSource.Enemy, Hand.Right);
-        Remiris.Skills.Skills.Attrs.Base[Attr.Agility] = 100;   // capped x2
+        Remiris.Skills.Skills.Attrs.Base[Attr.Physical] = 100;   // capped x2
         float capped = Remiris.Skills.Skills.Award(Remiris.Skills.Skills.LooseGrip, XpSource.Enemy, Hand.Right);
         Remiris.Skills.Skills.DominantHand = () => P.Caster.PrimaryHand;
         float u = Constants.XpPerUse;
@@ -177,7 +177,7 @@ public partial class CoreLoopTest
         Remiris.Skills.Skills.Reset();
         var cleaver = ItemDatabase.Get(ItemDatabase.StreetCleaver);
         float e0 = WeaponEfficiency.For(cleaver, Grip.Loose, true), t0 = Remiris.Skills.Skills.DualTracking;
-        Remiris.Skills.Skills.Attrs.Base[Attr.Agility] = 12;
+        Remiris.Skills.Skills.Attrs.Base[Attr.Physical] = 12;
         bool learned = Remiris.Skills.Skills.Learn(Remiris.Skills.Skills.DualWield);
         Remiris.Skills.Skills.Of(Remiris.Skills.Skills.DualWield).Xp = Constants.SkillLevelXp[5]; Remiris.Skills.Skills.SyncHooks();
         float e5 = WeaponEfficiency.For(cleaver, Grip.Loose, true), t5 = Remiris.Skills.Skills.DualTracking;
@@ -185,15 +185,15 @@ public partial class CoreLoopTest
                       && Near(Remiris.Skills.Skills.Potency(1), 0.6f, 0.001f) && Near(Remiris.Skills.Skills.Potency(5), 1f, 0.001f);
         Remiris.Skills.Skills.Reset();
         Check(Near(e0, 0.75f, 0.001f) && Near(t0, Constants.DualUnskilledTracking, 0.001f) && learned && e5 > e0 && t5 > t0 && levels && Remiris.Skills.Skills.ComboHook == null && Remiris.Skills.Skills.BranchHook == null,
-            "v6 6. Dual Wield is a learned skill (needs Agility 12, Stamina 10): unlearned keeps the v5.7 dual values; its level raises the dual-efficiency hook and tracking. Levels 1-5 discovered (weaker), 5-10 full. Combos / level-3 branching = hooks only",
+            "v6 6. Dual Wield is a learned skill (needs Physical 12; Agility 12 and Stamina 10 before the 12/09 fold): unlearned keeps the v5.7 dual values; its level raises the dual-efficiency hook and tracking. Levels 1-5 discovered (weaker), 5-10 full. Combos / level-3 branching = hooks only",
             $"unlearned eff {e0:0.00} tracking {t0:0.00}; learned lv5 eff {e5:0.000} tracking {t5:0.00}; levels ok={levels}", "skills");
         // reveal tiers + story lock + the page
         Remiris.Skills.Skills.Reset();
         var tide = Remiris.Skills.Skills.Def("tide"); var chain = Remiris.Skills.Skills.Def("chain_lightning"); var unbind = Remiris.Skills.Skills.Def("unbind"); var ignite = Remiris.Skills.Skills.Def("ignite");
-        Remiris.Skills.Skills.Attrs.Base[Attr.Attunement] = 26; Remiris.Skills.Skills.Attrs.Base[Attr.Precision] = 20;
+        Remiris.Skills.Skills.Attrs.Base[Attr.Magical] = 26; Remiris.Skills.Skills.Attrs.Base[Attr.Intelligence] = 20;
         var rTide = Remiris.Skills.Skills.RevealOf(tide);       // 50 - 26 = 24 short -> blacked
         var rChain = Remiris.Skills.Skills.RevealOf(chain);     // 35 - 26 = 9 short -> gray
-        Remiris.Skills.Skills.Attrs.Base[Attr.Attunement] = 31;
+        Remiris.Skills.Skills.Attrs.Base[Attr.Magical] = 31;
         var rChain5 = Remiris.Skills.Skills.RevealOf(chain);    // 4 short -> full
         var rUnbind = Remiris.Skills.Skills.RevealOf(unbind);   // story gate -> locked door
         bool cannot = !Remiris.Skills.Skills.Learn("unbind");
@@ -204,20 +204,20 @@ public partial class CoreLoopTest
             "v6 6 (A-6 / A-7). Reveal: blacked out > 20 points short, gray with attribute marks within 20, full with the name within 5; a story-locked skill shows the locked door even with prerequisites met, until its quest / teacher node opens",
             $"tide {rTide}, chain lightning {rChain} -> {rChain5}, unbind {rUnbind} (learn refused={cannot}) -> {rUnbind2} once found", "skills");
         // the page: SKILLS button, glyph art, grade art, glow loop, door icon
-        Remiris.Skills.Skills.Attrs.Base[Attr.Attunement] = 26;
+        Remiris.Skills.Skills.Attrs.Base[Attr.Magical] = 26;
         P.PauseUi.Open(); await Frames(2);
         P.PauseUi.SkillsButton.EmitSignal(BaseButton.SignalName.Pressed); await Frames(3);
         var page = P.PauseUi.SkillsUi;
         bool shown = page.IsOpen && page.Shown["unbind"] == Reveal.StoryLocked && page.Glyphs["unbind"].Texture?.ResourcePath == SkillsPage.DoorIcon
-                     && page.Shown["tide"] == Reveal.Blacked && page.Names["chain_lightning"].Text.Contains("ATT") && page.Names["ignite"].Text.Contains("Ignite");
+                     && page.Shown["tide"] == Reveal.Blacked && page.Names["chain_lightning"].Text.Contains("MAG") && page.Names["ignite"].Text.Contains("Ignite");
         bool glyphs = Remiris.Skills.Skills.Defs.Where(d => d.Glyph != null).All(d => ResourceLoader.Exists(Remiris.Skills.Skills.GlyphPath(d)));
-        Remiris.Skills.Skills.Attrs.Base[Attr.Attunement] = 31; Remiris.Skills.Skills.Learn("repel"); Remiris.Skills.Skills.Of("repel").Xp = Constants.SkillLevelXp[5];
+        Remiris.Skills.Skills.Attrs.Base[Attr.Magical] = 31; Remiris.Skills.Skills.Learn("repel"); Remiris.Skills.Skills.Of("repel").Xp = Constants.SkillLevelXp[5];
         bool grade = Remiris.Skills.Skills.GlyphPath(Remiris.Skills.Skills.Def("repel")).EndsWith("repel_master_230.png") && ResourceLoader.Exists(Remiris.Skills.Skills.GlyphPath(Remiris.Skills.Skills.Def("repel")));
         page.Refresh(); page.Select("ignite"); await Frames(2);
         var seen = new HashSet<string>();
         for (int i = 0; i < 30; i++) { await Frame(); seen.Add(page.Glyphs["ignite"].Texture?.ResourcePath ?? ""); }
         bool glow = seen.Count(s => s.Contains("ignite_shift_f")) == 3;
-        bool soul = page.SoulLabel.Text.StartsWith("Soul Level") && page.AttrLabels[Attr.Attunement].Text.Contains("ATT 31");
+        bool soul = page.SoulLabel.Text.StartsWith("Soul Level") && page.AttrLabels[Attr.Magical].Text.Contains("Magical 31");
         page.Close(); P.PauseUi.Close(); await Frames(2);
         Remiris.Skills.Skills.Reset();
         Check(shown && glyphs && grade && glow && soul,

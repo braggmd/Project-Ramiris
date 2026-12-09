@@ -197,6 +197,13 @@ public static partial class CombatBarks
         return true;
     }
 
+    /// <summary>A line on the subtitle bar: the campaign's when one runs, else the fallback bar (v10 coaching reader, 12/09).</summary>
+    public static void SubtitleLine(string line)
+    {
+        if (Campaign.Instance is { } c && GodotObject.IsInstanceValid(c) && c.Ui != null) c.Ui.Subtitle(line);
+        else if (Fallback(Engine.GetMainLoop() as SceneTree) is { } f && f.IsNodeReady()) f.Subtitle(line);   // a bar made this frame has no label yet
+    }
+
     /// <summary>The subtitle bar when no campaign is running (a lone fight, a test arena, a clip).</summary>
     static StoryUi _fallback;
     public static int FallbackSubtitles { get; private set; }

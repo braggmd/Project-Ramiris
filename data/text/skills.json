@@ -459,13 +459,9 @@
   "outrider": "Outrider"
  },
  "attributes": {
-  "might": "Might",
-  "stamina": "Stamina",
-  "agility": "Agility",
-  "precision": "Precision",
-  "willpower": "Willpower",
-  "attunement": "Attunement",
-  "presence": "Presence"
+  "physical": "Physical",
+  "magical": "Magical",
+  "intelligence": "Intelligence"
  },
  "grades": [
   "Novice",

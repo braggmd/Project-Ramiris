@@ -866,7 +866,7 @@ public static class Constants
     public const float TalkFloatHeight = 2.25f;         // PROTOTYPE [GUESS]. Style C: metres above a speaker's feet where the line floats.
     public const float TalkFloatRange = 18f;            // PROTOTYPE [GUESS]. Style C: a speaker further than this talks in style B.
     public const float TalkFadeSeconds = 0.18f;         // PROTOTYPE [GUESS]. A talk line fades in over this.
-    public const float TalkReach = 2.6f;                // PROTOTYPE [GUESS]. R1 / E starts a talk within this.
+    public const float TalkReach = 2.6f;                // PROTOTYPE [GUESS]. E (or the talk ring, 12/09) starts a talk within this.
     // Campaign upgrades [DRAFT - Claude] (one pick per King's Trial crown and per 3 Field Grammar fragments; rank 3 max)
     // Cutscenes and dev tools (v9 M0)
     public const float CutsceneSkipHold = 0.6f;         // PROTOTYPE [GUESS] s. Hold Jump this long to skip a cutscene.

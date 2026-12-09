@@ -160,8 +160,7 @@ public static class Rebirth
         SoulProgress.Reset();
         SoulProgress.Restore(c.SoulXp);
         SkillBook.Attrs.Reset();
-        foreach (var (k, v) in c.AttrBase) if (Enum.TryParse<Attr>(k, out var a)) SkillBook.Attrs.Base[a] = v;
-        foreach (var (k, v) in c.AttrPermanent) if (Enum.TryParse<Attr>(k, out var a)) SkillBook.Attrs.Permanent[a] = v;
+        Remiris.Skills.AttrFold.Restore(SkillBook.Attrs, c.AttrBase, c.AttrPermanent);   // 12/09: old seven-attribute souls fold
         foreach (var (id, xp) in c.SkillXp)
         {
             if (!SkillBook.State.TryGetValue(id, out var st)) SkillBook.State[id] = st = new SkillState();

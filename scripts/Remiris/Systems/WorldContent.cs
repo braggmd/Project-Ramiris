@@ -367,7 +367,7 @@ public static class WorldContent
     {
         Ensure();
         if (!Leads.ContainsKey("lead." + Bare(id))) { GD.PushWarning("[world content] unknown lead " + id); return; }
-        if (tier > LeadTierOf(id)) WorldState.Set("lead." + Bare(id) + ".tier", Math.Min(tier, 3));
+        if (tier > LeadTierOf(id)) { WorldState.Set("lead." + Bare(id) + ".tier", Math.Min(tier, 3)); Coaching.Say("journal"); }   // 12/09 coaching reader: the first lead
     }
 
     public static string LeadText(string id) { Ensure(); int t = LeadTierOf(id); return t == 0 ? "" : Leads["lead." + Bare(id)].Tiers.FirstOrDefault(x => x.Tier == t)?.Text ?? ""; }

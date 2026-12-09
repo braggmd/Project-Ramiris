@@ -64,7 +64,7 @@ public partial class ScreenshotDirector
         // ---- 05 skills page: reveal tiers + locked door + glow
         Remiris.Skills.Skills.Reset();
         var at = Remiris.Skills.Skills.Attrs;
-        at.Base[Attr.Attunement] = 31; at.Base[Attr.Agility] = 14; at.Base[Attr.Precision] = 22; at.Temporary[Attr.Might] = 3;
+        at.Base[Attr.Magical] = 31; at.Base[Attr.Physical] = 14; at.Base[Attr.Intelligence] = 22; at.Temporary[Attr.Physical] = 3;
         Remiris.Skills.Skills.Learn(Remiris.Skills.Skills.DualWield); Remiris.Skills.Skills.Of(Remiris.Skills.Skills.DualWield).Xp = Constants.SkillLevelXp[3];
         Remiris.Skills.Skills.Learn("ignite"); Remiris.Skills.Skills.Of("ignite").Xp = Constants.SkillLevelXp[6];
         Remiris.Skills.Skills.Learn("repel"); Remiris.Skills.Skills.Of("repel").Xp = Constants.SkillLevelXp[5];

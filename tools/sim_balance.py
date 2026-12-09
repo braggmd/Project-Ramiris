@@ -116,7 +116,7 @@ ARMOUR = [(x["act"], x["guard"], x["id"]) for x in LOOT["items"] if x.get("slot"
 def player(act, run, levels_per_life=LEVEL_END[-1]):
     """Damage per landed hit, health and guard for a life (run) at the end of an act."""
     lvl = LEVEL_END[act - 1] if run == 0 else min(99, levels_per_life + LEVEL_END[act - 1] // 2 + (run - 1) * 4)   # the soul carries; later lives level slower
-    might = min(90, 10 + (lvl - 1) * 2 * 0.5)
+    might = min(90, 10 + (lvl - 1) * GROWTH["soul"]["pointsPerLevel"] * 1.0)   # Physical (12/09 fold): a median build puts its point a level there
     grade = MONEY[act - 1]["weaponGrade"] if run == 0 else 5   # gear keeps its grade
     base = 22.5 if act == 1 and run == 0 else 25.0              # a Keeper's weapon from the first Keeper on
     work = WORKS["queen_stinger"] if act >= 4 else WORKS["shard_edge"] if act >= 2 else WORKS["sludge_quench"]

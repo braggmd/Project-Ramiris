@@ -78,6 +78,7 @@ public partial class CoreLoopTest
         if (TagOn("festart")) await FestivalArtTests();   // v10 art: the Festival start rooms, plaza stalls and gate room (art thread 12/04)
         if (TagOn("act2art")) await Act2ArtTests();   // v10 art: the Act 2 opening rooms (talk spots, obstacles) (art thread 12/04)
         if (TagOn("devflag")) await DevFlagTests();   // v10 clean-up: dev-only text stays out of a player's game
+        if (TagOn("rulings")) await RulingsTests();   // v10 inbox rulings 12/09: three stats plus fruit, the talk ring, the coaching reader
         if (TagOn("stageart")) await StageArtTests();   // v9 art: cutscene staging - sets, bodies, light per shot (art thread 12/04)
         if (TagOn("wild")) await WildTests();   // v9 combat round 6: wildlife tempers and fights, the Thunderhoof hunt, the Windstrider
         if (TagOn("arenafight")) await ArenaFightTests();   // v9 combat round 6: the big fights read their arena chemistry
