@@ -495,7 +495,7 @@ public partial class CoreLoopTest
     {
         ElementWorld.Reset();
         Remiris.World.CityClock.Reset(); Remiris.World.CityClock.StartOverride = 12 * 60;
-        LawData.Load(new List<string>());
+        Remiris.Systems.LawDriver.Load();
         var center = new Vector3(-120f, 0.05f, 120f);
         if (RingFolk.Instance != null) { RingFolk.Instance.QueueFree(); await Frames(2); }
         var ring = RingFolk.Build(_main, center);

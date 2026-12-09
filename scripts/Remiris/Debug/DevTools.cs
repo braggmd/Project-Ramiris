@@ -109,7 +109,6 @@ public static class DevTools
         foreach (var id in Cutscene.Ids()) Cutscene.Load(id, errors);
         foreach (var id in Dialogue.Ids()) Dialogue.Load(id, errors);
         foreach (var id in BossData.Ids()) BossData.Load(id, errors);
-        LawData.Load(errors);
         errors.AddRange(Remiris.Systems.SystemsData.Validate());
         QuestLog.Load(errors);
         EndingPlaces.Load(errors);

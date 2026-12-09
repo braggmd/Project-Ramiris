@@ -835,8 +835,7 @@ public partial class CoreLoopTest
         // small law test: a crime needs a witness, a witness needs time to reach a guard, a guard settles it
         StoryFlags.Clear();
         Remiris.World.CityClock.Reset(); Remiris.World.CityClock.StartOverride = 12 * 60;
-        var lawErrs = new List<string>();
-        LawData.Load(lawErrs);
+        var lawErrs = Remiris.Systems.LawDriver.Load();
         var lawCenter = P.GlobalPosition + new Vector3(0f, 0f, 30f);
         var lawHome = P.GlobalPosition;
         if (RingFolk.Instance != null) { RingFolk.Instance.QueueFree(); await Frames(2); }
@@ -849,14 +848,14 @@ public partial class CoreLoopTest
         var lawGuard = lawRing.NearestOut(lawCenter, 200f, who => who.Role.Contains("Guard"));
         var lawCitizen = lawRing.NearestOut(lawCenter, 200f, who => !who.Role.Contains("Guard"));
         var guardAt = lawGuard.Value.body.GlobalPosition; var citizenAt = lawCitizen.Value.body.GlobalPosition;
-        bool lawData = lawErrs.Count == 0 && LawData.CrimeHeat.Count >= 10 && LawData.Levels.Count >= 4 && LawData.For(0f) == null;
+        bool lawData = lawErrs.Count == 0 && Remiris.Systems.LawDriver.Crimes.Count >= 10 && Remiris.Systems.LawDriver.Levels.Count >= 4 && Remiris.Systems.LawDriver.LevelFor(0f) == null;
         bool nobody = !law.Commit("theft", lawCenter + new Vector3(500f, 0f, 0f)) && law.Unseen == 1 && law.Heat == 0f && !law.Commit("juggling", citizenAt);
         bool seenBy = law.Commit("theft", citizenAt) && law.Pending == 1 && law.Heat == 0f && law.Level == 0;
-        LawRun(LawData.ReportSeconds + 0.6f);
-        bool reported = law.Reports == 1 && law.Pending == 0 && law.Heat == LawData.CrimeHeat["theft"] && law.Level == 1 && StreetDirector.Wanted;
+        LawRun(Remiris.Systems.LawDriver.ReportMax + 0.6f);
+        bool reported = law.Reports == 1 && law.Pending == 0 && law.Heat == Remiris.Systems.LawDriver.Crimes["theft"].Heat && law.Level == 1 && StreetDirector.Wanted;
         bool guardSees = law.Commit("assault", guardAt) && law.Reports == 2 && law.Level == 2;
         float heatHot = law.Heat;
-        LawRun(LawData.For(law.Heat).LoseSeconds - 2f);
+        LawRun(Remiris.Systems.LawDriver.LevelFor(law.Heat).LoseSeconds - 2f);
         bool heatHolds = law.Heat == heatHot;
         LawRun(8f);
         bool heatDrains = law.Heat < heatHot && law.Heat > 0f;
