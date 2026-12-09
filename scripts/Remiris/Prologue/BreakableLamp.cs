@@ -11,7 +11,7 @@ public enum LampState { Lit, Cracked, Shattered }
 public enum LampKind { Gas, Luminous }
 
 /// <summary>v5.5 / v5.6 breakable lamp. Gas street lamps (the plaza's 12, all lit from v5.6) and Luminous conduit lamps
-/// (v5.6, LightSystem). Values from Framer's LIGHTING note (StealthTuning.Lamp*): luminous #FFE296 1.6 / 7 m, gas #FFB866
+/// (v5.6, LightSystem). Values from Framer's LIGHTING note (StealthTuning.Lamp*): luminous (now the Lumen #FFF1E0, 12/09) 1.6 / 7 m, gas (now the bible lamp #E8B060)
 /// 1.2 / 5 m with an idle flicker; cracked = random 30-90 % at 8-14 Hz with short dropouts and range x0.7 (luminous adds gold
 /// sparks); shattered = a 0.3 s flash + spark / glass burst, then dark (pool decal off). A thrown rock that hits the head
 /// shatters it (10 m noise). Lit lamps are lit areas for Thrall sight (LightSystem). Repaired when a run starts.</summary>
@@ -173,7 +173,7 @@ public partial class BreakableLamp : StaticBody3D
                 InitialVelocityMax = 1.2f,
                 Gravity = new Vector3(0, -6f, 0),
                 Mesh = new SphereMesh { Radius = 0.012f, Height = 0.024f },
-                MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color("#FFE296"), EmissionEnabled = true, Emission = new Color("#FFE296"), EmissionEnergyMultiplier = 4f, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded }
+                MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(StealthTuning.LampLuminousColor), EmissionEnabled = true, Emission = new Color(StealthTuning.LampLuminousColor), EmissionEnergyMultiplier = 4f, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded }
             };
             if (_crackSparks.GetParent() == null) AddChild(_crackSparks);
             _crackSparks.Emitting = true;

@@ -102,7 +102,7 @@ public partial class FestivalNpc : Node3D
         Node3D prop = Look.Prop switch
         {
             "basket" => new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 0.18f, BottomRadius = 0.13f, Height = 0.12f }, MaterialOverride = Mat("#8A6A40"), Position = new Vector3(-0.32f * s, 1.0f * s, -0.12f) },
-            "lantern" => new MeshInstance3D { Mesh = new SphereMesh { Radius = 0.1f, Height = 0.2f }, MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color("#F2C26B"), EmissionEnabled = true, Emission = new Color("#F2B050"), EmissionEnergyMultiplier = 2.5f }, Position = new Vector3(0.32f * s, 0.95f * s, -0.12f) },
+            "lantern" => new MeshInstance3D { Mesh = new SphereMesh { Radius = 0.1f, Height = 0.2f }, MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(Remiris.Art.LightPalette.Lamp), EmissionEnabled = true, Emission = new Color("#F2B050"), EmissionEnergyMultiplier = 2.5f }, Position = new Vector3(0.32f * s, 0.95f * s, -0.12f) },
             "pinwheel" => new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(0.16f, 0.16f, 0.01f) }, MaterialOverride = Mat("#E0C070", 0.5f), Position = new Vector3(0.3f * s, 1.45f * s, -0.1f), RotationDegrees = new Vector3(0, 0, 45) },
             "ledger" => new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(0.22f, 0.04f, 0.3f) }, MaterialOverride = Mat("#5A2A22"), Position = new Vector3(-0.28f * s, 1.0f * s, -0.12f) },
             "satchel" => new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(0.08f, 0.22f, 0.26f) }, MaterialOverride = Mat("#6A5236"), Position = new Vector3(0.24f * s, 0.95f * s, 0.05f) },

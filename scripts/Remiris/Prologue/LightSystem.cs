@@ -47,7 +47,7 @@ public static class LightSystem
         var root = new Node3D { Name = "LuminousLamps" };
         plazaRoot.AddChild(root);
         var iron = new StandardMaterial3D { AlbedoColor = new Color("#34353A"), Roughness = 0.6f, Metallic = 0.5f };
-        var crystal = new StandardMaterial3D { AlbedoColor = new Color("#FFE296"), EmissionEnabled = true, Emission = new Color("#FFE296"), EmissionEnergyMultiplier = 3f };
+        var crystal = new StandardMaterial3D { AlbedoColor = new Color(StealthTuning.LampLuminousColor), EmissionEnabled = true, Emission = new Color(StealthTuning.LampLuminousColor), EmissionEnergyMultiplier = 3f };
         for (int i = 0; i < LuminousSpots.Length; i++)
         {
             var s = LuminousSpots[i];

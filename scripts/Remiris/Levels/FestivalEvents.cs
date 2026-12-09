@@ -102,7 +102,7 @@ public partial class FestivalCourse
         Span(geo, "GateWallS", 230f, 243f, -81f, -80.75f, 2.1f, 5.1f, Wall);
         Span(geo, "LockdownGate", 242.75f, 243f, -80.75f, -69.25f, 2.1f, 6f, M("#3A3430"));
         Span(geo, "GateBrazier", 240f, 240.6f, -71.6f, -71f, 2.1f, 3.1f, Wood, false);
-        geo.GetParent<Node3D>().AddChild(new OmniLight3D { Name = "GateLight", Position = F(240.3f, -71.3f, 3.4f), LightColor = new Color("#FFB866"), OmniRange = 9f });
+        geo.GetParent<Node3D>().AddChild(new OmniLight3D { Name = "GateLight", Position = F(240.3f, -71.3f, 3.4f), LightColor = new Color(Remiris.Art.LightPalette.Lamp), OmniRange = 9f });
         // The Gate Guard is a person in the stair cutscene (shots 8 to 10), not a level piece (12/03).
         Person("katrina", "lockdown_gate", 237f, -77.5f, M("#6A4A5A"), 1.7f, 2.1f);
         Piece("lockdown_gate", "talk_spot", F(236f, -75f, 2.1f), "lockdown_gate");

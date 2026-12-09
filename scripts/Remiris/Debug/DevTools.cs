@@ -148,7 +148,7 @@ public static class DevTools
         }
         if (Bot) BotTick(dt);
         if (OverlayOn || _overlay != null) OverlayTick(tree);
-        // --toon: the art thread's Workshop toon look and dusk light (OPTION), put on whatever scene is running, re-applied as things spawn
+        // --toon (old name): the art kit's grounded material look (12/09, no toon bands) and dusk light, put on whatever scene is running, re-applied as things spawn
         if (Toon && tree.CurrentScene != null)
         {
             _toonT -= dt;

@@ -3,7 +3,7 @@ using Remiris.Art;
 
 namespace Remiris.UI;
 
-/// <summary>[DRAFT - art thread 12/04] The title screen's live backdrop: the Lumen Ring at dusk in the game's own toon
+/// <summary>[DRAFT - art thread 12/04] The title screen's live backdrop: the Lumen Ring at dusk in the game's own (grounded, 12/09)
 /// look. A slow camera drifts round the Ring's arcade and lamps; the Citadel stands on its raised hill to the west against
 /// the last of the sunset and the smaller yellow-gold false moon hangs fixed in the south (the true moon has not risen yet).
 /// It renders in its own world (a SubViewport), so nothing in it touches the game's sky, weather or clock. Without the
@@ -21,9 +21,37 @@ public partial class TitleDiorama : SubViewportContainer
     public float Drift = 9f;   // PROTOTYPE: degrees either side of the view
     float _a, _t;
 
-    // dusk palette (art direction: Workshop toon, dusk signature light)
-    static readonly Color SkyTop = new("#151a35"), SkyHorizon = new("#c9773f"), Ground = new("#120f14"), GroundHorizon = new("#3a2a2c");
-    static readonly Color SunCol = new("#ff9a52"), FillCol = new("#6d7fc4"), LampCol = new("#ffc070");
+    // dusk palette (art direction 12/09: grounded stylized realism, dusk signature light)
+    static Color SkyTop = new("#151a35"), SkyHorizon = new("#c9773f"), Ground = new("#120f14"), GroundHorizon = new("#3a2a2c");
+    static Color SunCol = new("#ff9a52"), FillCol = new("#6d7fc4"), LampCol = new(Remiris.Art.LightPalette.Lamp);
+    static Color AmbCol = new("#4a4f78"), FogCol = new("#6a5468");
+    static float SunEnergy = 1.5f, SunHeight = 7f, AmbEnergy = 0.28f, FogDens = 0.004f, FogSky = 0.15f, Saturation = 1f;
+
+    /// <summary>12/09 look study (dev, for Oriid's pick): --look=D (the default since Oriid's 12/09 "more of C or B": gold sun, stone mist), A (Gilded dusk, the old default), B (Noble stone: late
+    /// dusk, cool, misty, lamps carry the warmth), C (Golden haze: Elden Ring / Sekiro low gold sun, deep aerial haze).</summary>
+    public static string Look = System.Array.Find(OS.GetCmdlineUserArgs(), a => a.StartsWith("--look="))?.Substring(7) ?? "D";
+
+    static void UseLook()
+    {
+        if (Look == "B")
+        {
+            SkyTop = new("#10131f"); SkyHorizon = new("#6f5a63"); GroundHorizon = new("#2a2628");
+            SunCol = new("#c98a7a"); SunEnergy = 0.7f; SunHeight = 4f; FillCol = new("#7c8fb8");
+            AmbCol = new("#5a6280"); AmbEnergy = 0.34f; FogCol = new("#4c5266"); FogDens = 0.009f; FogSky = 0.35f; Saturation = 0.82f;
+        }
+        else if (Look == "D")
+        {   // Oriid 12/09: "more of C or B". Golden haze's low gold sun over Noble stone's cooler mist and muted stone.
+            SkyTop = new("#18203a"); SkyHorizon = new("#d99a5e"); GroundHorizon = new("#4a3e38");
+            SunCol = new("#ffc27a"); SunEnergy = 1.5f; SunHeight = 9f; FillCol = new("#7c8cb4");
+            AmbCol = new("#56607a"); AmbEnergy = 0.3f; FogCol = new("#7a7270"); FogDens = 0.0042f; FogSky = 0.12f; Saturation = 0.9f;
+        }
+        else if (Look == "C")
+        {
+            SkyTop = new("#3a4a6a"); SkyHorizon = new("#f2c27a"); GroundHorizon = new("#8a7050");
+            SunCol = new("#ffcf8a"); SunEnergy = 2.1f; SunHeight = 16f; FillCol = new("#8a94b0");
+            AmbCol = new("#5a5a70"); AmbEnergy = 0.26f; FogCol = new("#b89a74"); FogDens = 0.0045f; FogSky = 0.08f; Saturation = 0.95f;
+        }
+    }
 
     /// <summary>Builds the backdrop when the art set is there; null otherwise.</summary>
     public static TitleDiorama Make()
@@ -37,6 +65,7 @@ public partial class TitleDiorama : SubViewportContainer
 
     void Build()
     {
+        UseLook();
         View = new SubViewport { OwnWorld3D = true, HandleInputLocally = false, Msaa3D = Viewport.Msaa.Msaa2X, RenderTargetUpdateMode = SubViewport.UpdateMode.Always };
         AddChild(View);
         World = new Node3D { Name = "Ring" };
@@ -49,15 +78,16 @@ public partial class TitleDiorama : SubViewportContainer
         var env = new Godot.Environment
         {
             BackgroundMode = Godot.Environment.BGMode.Sky, Sky = new Sky { SkyMaterial = sky },
-            AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = new Color("#4a4f78"), AmbientLightEnergy = 0.28f,
+            AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = AmbCol, AmbientLightEnergy = AmbEnergy,
             TonemapMode = Godot.Environment.ToneMapper.Filmic, GlowEnabled = true, GlowIntensity = 0.6f, GlowBloom = 0.08f,
-            FogEnabled = true, FogLightColor = new Color("#6a5468"), FogDensity = 0.004f, FogSkyAffect = 0.15f,
+            FogEnabled = true, FogLightColor = FogCol, FogDensity = FogDens, FogSkyAffect = FogSky,
+            AdjustmentEnabled = Saturation != 1f, AdjustmentSaturation = Saturation,
         };
         World.AddChild(new WorldEnvironment { Environment = env });
         // the sun just under the western rim: warm, low, long shadows; a cool fill from the east
-        var sun = new DirectionalLight3D { Name = "DuskSun", LightColor = SunCol, LightEnergy = 1.5f, ShadowEnabled = true };
+        var sun = new DirectionalLight3D { Name = "DuskSun", LightColor = SunCol, LightEnergy = SunEnergy, ShadowEnabled = true };
         World.AddChild(sun);
-        sun.LookAtFromPosition(new Vector3(-100f, 7f, 35f), Vector3.Zero, Vector3.Up);
+        sun.LookAtFromPosition(new Vector3(-100f, SunHeight, 35f), Vector3.Zero, Vector3.Up);
         var fill = new DirectionalLight3D { Name = "Fill", LightColor = FillCol, LightEnergy = 0.22f };
         World.AddChild(fill);
         fill.LookAtFromPosition(new Vector3(80f, 50f, -40f), Vector3.Zero, Vector3.Up);

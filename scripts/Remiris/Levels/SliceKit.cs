@@ -52,6 +52,8 @@ public partial class SliceKit : ActKit
                         var s = new Spot { Id = o.Id, Talk = o.Str("talk"), Need = o.Str("need"), When = o.Str("when"), Speaker = o.Str("speaker"), At = at };
                         var pillar = Block("Speaker_" + o.Id, at, new Vector3(0.6f, 1.8f, 0.6f), Mat(s.When == "night" ? "#4A4A6A" : "#C8A070", 0.2f), false);
                         s.Body = pillar;
+                        if (o.Id == "sl_door_tovik")   // 12/09 (RAM-57d): Tovik's cold lamp at his night door, shown and hidden with the spot
+                            pillar.AddChild(new OmniLight3D { Name = "ColdLamp", Position = new Vector3(0.4f, 1.2f, 0f), LightColor = new Color(Remiris.Art.LightPalette.ColdLamp), LightEnergy = 0.7f, OmniRange = 5f });
                         Spots.Add(s);
                         DressSpot(s, pillar);   // a spot with its own look (act 2 art)
                         if (pillar.Layers != 0 && DressSpeaker(pillar, r.Id, o.Id) && Level.Markers.TryGetValue(o.Id, out var tm))   // v10 art: else a townsperson in place of the grey post
@@ -83,7 +85,11 @@ public partial class SliceKit : ActKit
                         break;
                     case "awaken_stone":
                         StoneAt = at;
-                        DressAs(Block("AwakenStone", at, new Vector3(1.2f, 1.1f, 1.2f), Mat("#E8E0C8", 0.5f)), "DN_awaken_stone", new Vector3(1.2f, 1.1f, 1.2f));   // v10 art
+                        var stone = Block("AwakenStone", at, new Vector3(1.2f, 1.1f, 1.2f), Mat(Remiris.Art.LightPalette.StoneBody));
+                        DressAs(stone, "DN_awaken_stone", new Vector3(1.2f, 1.1f, 1.2f));   // v10 art
+                        // 12/09 (RAM-58/59): the sunburst glows #FFE2A0, not Dawnlight; the body is smooth warm cream
+                        AddChild(new OmniLight3D { Name = "StoneGlow", LightColor = new Color(Remiris.Art.LightPalette.StoneGlow), LightEnergy = 0.9f, OmniRange = 4f });
+                        GetNode<OmniLight3D>("StoneGlow").GlobalPosition = at + Vector3.Up * 1.4f;
                         TemplePillars(r);
                         break;
                     case "door" when o.Id == "sl_oven_door":

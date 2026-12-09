@@ -3,7 +3,9 @@ using Godot;
 
 namespace Remiris.Art;
 
-/// <summary>Art kit (Oriid's locked look, 12/02/2026): Workshop toon shading, dusk light, blend proportions.
+/// <summary>Art kit. Since Oriid's card of 12/09 the look is GROUNDED STYLIZED REALISM: the kit shader (old file name
+/// workshop_toon.gdshader, kept so materials and batchers keep working) is smooth wrapped light with a soft specular, not
+/// toon bands. Dusk light and Blend proportions stay. The "Toon" names below are historical.
 /// Opt-in. Nothing calls this by default, so existing scenes and tests keep their StandardMaterial3D.
 /// <c>ToonKit.Apply(root)</c> swaps every opaque, lit StandardMaterial3D under <paramref name="root"/> for a
 /// <c>workshop_toon.gdshader</c> ShaderMaterial with the same colour, texture and glow.

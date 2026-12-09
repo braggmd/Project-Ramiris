@@ -95,11 +95,9 @@ public static class ProxyCity
                 if (Put(b, $"LU_{wall}_wall_corner", new Vector3(cx * (s.X * 0.5f - 0.2f), y0 + j * h, cz * (s.Z * 0.5f - 0.2f)), 0f, new Vector3(1f, h / Storey, 1f)) != null) n++;
         if (roof == null) return Done(b, n);
         n += Roof(b, roof, y0 + wallH, len, depth, alongX, roofH);
-        if (chimney && rng.Randf() < 0.5f)
-        {
-            var c = alongX ? new Vector3(s.X * 0.3f, y0 + wallH, -s.Z * 0.2f) : new Vector3(-s.X * 0.2f, y0 + wallH, s.Z * 0.3f);
-            if (Put(b, "LU_chimney", c, 0f, Vector3.One * Mathf.Clamp(roofH / 1.6f, 0.8f, 1.6f)) != null) n++;
-        }
+        // Oriid 12/09: NO CHIMNEYS in Lucendra (crystals heat the homes; fireplaces are rare). The roll stays so every
+        // building's later random picks are unchanged; the LU_chimney piece is no longer placed.
+        if (chimney) rng.Randf();
         return Done(b, n);
     }
 

@@ -886,7 +886,7 @@ public partial class CoreLoopTest
             jitter = lit.State == LampState.Cracked && jMin >= StealthTuning.LampCrackedMin - 0.01f && jMax <= StealthTuning.LampCrackedMax + 0.01f && jMax - jMin > 0.2f;
             lit.Repair();
         }
-        Check(lampVals && flick && jitter && StealthTuning.LampLuminousColor == "#FFE296" && StealthTuning.LampLuminousEnergy == 1.6f && StealthTuning.LampLuminousRange == 7f,
+        Check(lampVals && flick && jitter && StealthTuning.LampLuminousColor == "#FFF1E0" && StealthTuning.LampLuminousEnergy == 1.6f && StealthTuning.LampLuminousRange == 7f,
             "v5.5 L3. Lamp light values (Framer): gas lamp #FFB866, 1.2, 5 m, gentle flicker; cracked jitters 30-90 %; shattered flashes, sparks, then dark; Luminous lamp values (#FFE296, 1.6, 7 m) in tuning",
             $"gas values={lampVals} flicker {fMin:0.00}-{fMax:0.00} cracked {jMin:0.00}-{jMax:0.00}");
         pd.Stop(); await Frames(3);

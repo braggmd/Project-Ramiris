@@ -297,7 +297,7 @@ public partial class FestivalCourse : Node3D
         Span(geo, "FlatTable", 61.5f, 63f, 9.5f, 11f, 0f, 0.8f, Wood);
         Piece("family_door", "door_talk", F(60f, 6f), "origin_family");
         Person("parent", "origin_family", 59f, 7.2f, Npc);
-        geo.GetParent<Node3D>().AddChild(new OmniLight3D { Name = "FlatLight", Position = F(60f, 9f, 2.6f), LightColor = new Color("#FFB866"), OmniRange = 7f });
+        geo.GetParent<Node3D>().AddChild(new OmniLight3D { Name = "FlatLight", Position = F(60f, 9f, 2.6f), LightColor = new Color(Remiris.Art.LightPalette.Lamp), OmniRange = 7f });
     }
 
     void BuildOrphan(Node geo)
@@ -325,7 +325,7 @@ public partial class FestivalCourse : Node3D
         Piece("names_wall", "names_wall", F(57.4f, 6.4f, 1.2f), "origin_family");
         Piece("orphan_gate", "door_talk", F(60f, 6f), "origin_family");
         Person("shelter_kid", "origin_family", 61f, 8f, Npc, 1.3f);
-        geo.GetParent<Node3D>().AddChild(new OmniLight3D { Name = "YardLight", Position = F(60f, 10f, 3.2f), LightColor = new Color("#FFC98A"), OmniRange = 9f });
+        geo.GetParent<Node3D>().AddChild(new OmniLight3D { Name = "YardLight", Position = F(60f, 10f, 3.2f), LightColor = new Color(Remiris.Art.LightPalette.Lamp), OmniRange = 9f });
     }
 
     void BuildEscaped(Node geo)
@@ -359,7 +359,7 @@ public partial class FestivalCourse : Node3D
         Person("lamp_tender", "lamp_tender", 21f, 25f, Npc);
         var wick = Piece("wick", "wick", F(20.2f, 24.6f, 1.1f), "lamp_tender");
         Box(wick, "Wick", Vector3.Zero, new Vector3(0.06f, 0.5f, 0.06f), Wood, false);
-        _wickLight = new OmniLight3D { Name = "Flame", LightColor = new Color("#FFB866"), LightEnergy = 1.2f, OmniRange = 4f, Visible = false, Position = Vector3.Up * 0.3f };
+        _wickLight = new OmniLight3D { Name = "Flame", LightColor = new Color(Remiris.Art.LightPalette.Lamp), LightEnergy = 1.2f, OmniRange = 4f, Visible = false, Position = Vector3.Up * 0.3f };
         wick.AddChild(_wickLight);
         // stall rows south of the pillar: six canvas roofs at child-ledge height (1.1 m), 2.5 m apart centre to centre
         for (int i = 0; i < 6; i++)
@@ -387,7 +387,11 @@ public partial class FestivalCourse : Node3D
         Piece("crawl_gap", "crawl_space", F(0f, 13f), "crawl_gap");
         // the cascade run: built grates (markers) and the first Thrall's spot
         foreach (var (x, z, i) in new[] { (10f, 2f, 0), (22f, 6f, 1), (30f, -4f, 2) })
+        {
             Span(geo, $"Grate{i}", x - 1f, x + 1f, z - 1f, z + 1f, 0f, 0.03f, Shadow, false);
+            // 12/09 (RAM-57a): a burst grate throws cold light upward, never the Lumen hue
+            geo.GetParent<Node3D>().AddChild(new OmniLight3D { Name = $"GrateLight{i}", Position = F(x, z, 0.25f), LightColor = new Color(Remiris.Art.LightPalette.Grate), LightEnergy = 0.55f, OmniRange = 4.5f });
+        }
         Piece("cascade_thrall_turn", "scripted_turn", F(20f, 0f), "cascade_run");
     }
 
@@ -491,7 +495,7 @@ public partial class FestivalCourse : Node3D
         var spire = new CsgCylinder3D { Name = "CitadelSpire", Radius = 6f, Height = 30f, Sides = 12, Cone = true, Material = M("#5A4A3A"), UseCollision = false };
         geo.AddChild(spire);
         spire.Position = F(hillAt.X, hillAt.Y, top + 46f + 15f);
-        var lit = new OmniLight3D { Name = "CitadelWindows", LightColor = new Color("#FFB866"), OmniRange = 40f, LightEnergy = 2f };
+        var lit = new OmniLight3D { Name = "CitadelWindows", LightColor = new Color(Remiris.Art.LightPalette.Window), OmniRange = 40f, LightEnergy = 2f };
         geo.AddChild(lit);
         lit.Position = F(hillAt.X - 16f, hillAt.Y, top + 30f);
         // v9 art swap (DRAFT): the proxy castle over the massing (gate toward the stair, east)
@@ -779,6 +783,7 @@ public static class FestivalTuningLevels
             FogLightColor = new Color(FogColor),
             FogDensity = LiveTuning.Get("festival.fog_density", FogDensity),
             TonemapMode = Godot.Environment.ToneMapper.Filmic,
+            SsaoEnabled = true,   // 12/09 grounded look: contact shade so props and people sit on the street
             GlowEnabled = false,
         };
         host.AddChild(new WorldEnvironment { Name = "WorldEnvironment", Environment = env });

@@ -158,7 +158,7 @@ public partial class FestivalCourse
         var take = NewStage("spare_take", "", "pro_spare", lockPlayer: true);
         take.Shots.Add(S("took", 2f, 35f, V(119.4f, -28.6f, 0.9f), V(118.6f, -29.2f, 0.15f)));
         // set dressing: the ground lantern (the only amber), three windows on the north side, two light at 12 m with a face
-        AddChild(new OmniLight3D { Name = "SpareLantern", Position = F(121f, -29.2f, 0.35f), LightColor = new Color("#FFB866"), LightEnergy = 0.9f, OmniRange = 5f });
+        AddChild(new OmniLight3D { Name = "SpareLantern", Position = F(121f, -29.2f, 0.35f), LightColor = new Color(Remiris.Art.LightPalette.Lamp), LightEnergy = 0.9f, OmniRange = 5f });
         Span(geo, "SpareHouseN", 114f, 126f, -25.6f, -25f, 0f, 6f, Wall);
         for (int i = 0; i < 3; i++)
         {

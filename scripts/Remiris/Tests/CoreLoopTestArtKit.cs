@@ -5,7 +5,7 @@ using Remiris.Art;
 
 namespace Remiris.Tests;
 
-/// <summary>Art kit (locked look 12/02/2026): toon shader, dusk Environment, blend-proportion base figures. Tag: art.</summary>
+/// <summary>Art kit (12/09: grounded look, no toon): kit shader, dusk Environment, blend-proportion base figures. Tag: art.</summary>
 public partial class CoreLoopTest
 {
     async Task ArtKitTests()
@@ -13,6 +13,14 @@ public partial class CoreLoopTest
         var shader = ToonKit.ToonShader;
         Check(shader != null && shader.GetMode() == Shader.Mode.Spatial,
             "Art kit: workshop_toon.gdshader loads as a spatial shader", $"shader={(shader != null)}", "art");
+        // 12/09 (Oriid's card): no toon shading. Both world shaders light smoothly (wrapped light, a specular) with no band steps.
+        var band = GD.Load<Shader>(ProxyArt.ToonShaderPath);
+        bool Grounded(Shader s) => s != null && !s.Code.Contains("specular_disabled") && s.Code.Contains("SPECULAR_LIGHT") && s.Code.Contains("wrap")
+            && !s.Code.Contains("smoothstep(band_low") && !s.Code.Contains("smoothstep(band_lit");
+        Check(Grounded(shader) && Grounded(band) && Remiris.Art.LightPalette.Lamp == "#E8B060" && Remiris.Art.LightPalette.Grate == "#C8CCDC"
+            && Remiris.Art.LightPalette.ColdLamp == "#D8E4E8" && Remiris.Art.LightPalette.StoneGlow == "#FFE2A0",
+            "Art look 12/09: kit and proxy shaders are grounded (no toon bands); light hexes match the inbox rulings",
+            $"kit={Grounded(shader)} proxy={Grounded(band)}", "art");
 
         var holder = new Node3D { Name = "ArtKitProbe" };
         var opaque = new MeshInstance3D { Mesh = new BoxMesh(), MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color("#8A4E3A") } };

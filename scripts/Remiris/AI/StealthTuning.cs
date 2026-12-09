@@ -171,8 +171,8 @@ public static class StealthTuning
     public static readonly float[] RouteClimbAt = { 0.3f, 0.7f };            // fractions of the main path: crate, low wall
     // ---- lamp light values (v5.6: Framer's lamp set + LIGHTING_NOTE_for_GW, Nov 3 2026). Gas street lamps (the plaza's 12) and
     // Luminous conduit lamps (crystal, no flame - added round the dais / stalls in v5.6).
-    public const string LampLuminousColor = "#FFE296"; public const float LampLuminousEnergy = 1.6f, LampLuminousRange = 7f, LampLuminousAttenuation = 1.5f;
-    public const string LampGasColor = "#F1D0A0"; public const float LampGasEnergy = 1.2f, LampGasRange = 5f, LampGasAttenuation = 2.0f;
+    public const string LampLuminousColor = Remiris.Art.LightPalette.Lumen; public const float LampLuminousEnergy = 1.6f, LampLuminousRange = 7f, LampLuminousAttenuation = 1.5f;
+    public const string LampGasColor = Remiris.Art.LightPalette.Lamp; public const float LampGasEnergy = 1.2f, LampGasRange = 5f, LampGasAttenuation = 2.0f;
     public const float LampGasFlicker = 0.05f, LampGasFlickerRate = 1.5f;   // idle flicker: +-5 % at 1-2 Hz (gas only)
     public const float LampCrackedMin = 0.3f, LampCrackedMax = 0.9f, LampCrackedJitterHz = 11f;   // cracked: random 30-90 % at 8-14 Hz
     public const float LampCrackedDropoutMin = 0.05f, LampCrackedDropoutMax = 0.1f, LampCrackedDropoutChance = 0.08f;   // ... with 0.05-0.1 s dropouts to 0

@@ -3721,97 +3721,97 @@ material = SubResource("g23")
 
 [node name="Stall00Lantern" type="OmniLight3D" parent="Lanterns"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36.838, 2.2, 5.17724)
-light_color = Color(0.945, 0.816, 0.627, 1.0)
+light_color = Color(0.910, 0.690, 0.376, 1.0)
 light_energy = 2.2
 omni_range = 9.0
 
 [node name="Stall01Lantern" type="OmniLight3D" parent="Lanterns"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.802, 2.2, 30.8402)
-light_color = Color(0.945, 0.816, 0.627, 1.0)
+light_color = Color(0.910, 0.690, 0.376, 1.0)
 light_energy = 2.2
 omni_range = 9.0
 
 [node name="Stall02Lantern" type="OmniLight3D" parent="Lanterns"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.4954, 2.2, 35.3793)
-light_color = Color(0.945, 0.816, 0.627, 1.0)
+light_color = Color(0.910, 0.690, 0.376, 1.0)
 light_energy = 2.2
 omni_range = 9.0
 
 [node name="Stall03Lantern" type="OmniLight3D" parent="Lanterns"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.99949, 2.2, 36.095)
-light_color = Color(0.945, 0.816, 0.627, 1.0)
+light_color = Color(0.910, 0.690, 0.376, 1.0)
 light_energy = 2.2
 omni_range = 9.0
 
 [node name="Stall04Lantern" type="OmniLight3D" parent="Lanterns"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.6, 2.2, 32.2161)
-light_color = Color(0.945, 0.816, 0.627, 1.0)
+light_color = Color(0.910, 0.690, 0.376, 1.0)
 light_energy = 2.2
 omni_range = 9.0
 
 [node name="Stall05Lantern" type="OmniLight3D" parent="Lanterns"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.7594, 2.2, 25.8413)
-light_color = Color(0.945, 0.816, 0.627, 1.0)
+light_color = Color(0.910, 0.690, 0.376, 1.0)
 light_energy = 2.2
 omni_range = 9.0
 
 [node name="Stall06Lantern" type="OmniLight3D" parent="Lanterns"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.3871, 2.2, 7.73431)
-light_color = Color(0.945, 0.816, 0.627, 1.0)
+light_color = Color(0.910, 0.690, 0.376, 1.0)
 light_energy = 2.2
 omni_range = 9.0
 
 [node name="Stall07Lantern" type="OmniLight3D" parent="Lanterns"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.1094, 2.2, -2.59494)
-light_color = Color(0.945, 0.816, 0.627, 1.0)
+light_color = Color(0.910, 0.690, 0.376, 1.0)
 light_energy = 2.2
 omni_range = 9.0
 
 [node name="Stall08Lantern" type="OmniLight3D" parent="Lanterns"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.5474, 2.2, -19.713)
-light_color = Color(0.945, 0.816, 0.627, 1.0)
+light_color = Color(0.910, 0.690, 0.376, 1.0)
 light_energy = 2.2
 omni_range = 9.0
 
 [node name="GasLamp00Light" type="OmniLight3D" parent="Lanterns"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 3, 42.68)
-light_color = Color(0.945, 0.816, 0.627, 1.0)
+light_color = Color(0.910, 0.690, 0.376, 1.0)
 light_energy = 2.2
 omni_range = 9.0
 
 [node name="GasLamp01Light" type="OmniLight3D" parent="Lanterns"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 3, 37.48)
-light_color = Color(0.945, 0.816, 0.627, 1.0)
+light_color = Color(0.910, 0.690, 0.376, 1.0)
 light_energy = 2.2
 omni_range = 9.0
 
 [node name="GasLamp02Light" type="OmniLight3D" parent="Lanterns"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.5, 3, 25.98)
-light_color = Color(0.945, 0.816, 0.627, 1.0)
+light_color = Color(0.910, 0.690, 0.376, 1.0)
 light_energy = 2.2
 omni_range = 9.0
 
 [node name="GasLamp03Light" type="OmniLight3D" parent="Lanterns"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.6, 3, 12.98)
-light_color = Color(0.945, 0.816, 0.627, 1.0)
+light_color = Color(0.910, 0.690, 0.376, 1.0)
 light_energy = 2.2
 omni_range = 9.0
 
 [node name="GasLamp04Light" type="OmniLight3D" parent="Lanterns"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.8, 3, -0.32)
-light_color = Color(0.945, 0.816, 0.627, 1.0)
+light_color = Color(0.910, 0.690, 0.376, 1.0)
 light_energy = 2.2
 omni_range = 9.0
 
 [node name="GasLamp05Light" type="OmniLight3D" parent="Lanterns"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38, 3, -9.02)
-light_color = Color(0.945, 0.816, 0.627, 1.0)
+light_color = Color(0.910, 0.690, 0.376, 1.0)
 light_energy = 2.2
 omni_range = 9.0
 
 [node name="GasLamp06Light" type="OmniLight3D" parent="Lanterns"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44, 3, -12.52)
-light_color = Color(0.945, 0.816, 0.627, 1.0)
+light_color = Color(0.910, 0.690, 0.376, 1.0)
 light_energy = 2.2
 omni_range = 9.0
 

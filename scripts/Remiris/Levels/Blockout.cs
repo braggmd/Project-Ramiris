@@ -646,7 +646,7 @@ public partial class Blockout : Node3D
                     for (int i = 0; i < lamps; i++)
                     {
                         var p = Vector3.Zero.Lerp(o.To.Value - o.Pos, i / (float)Mathf.Max(1, lamps - 1));
-                        var l = new OmniLight3D { Name = $"Lamp{i}", Position = p + Vector3.Up * 1.5f, OmniRange = 5f, LightEnergy = 0.8f, LightColor = new Color("#FFE6A8") };
+                        var l = new OmniLight3D { Name = $"Lamp{i}", Position = p + Vector3.Up * 1.5f, OmniRange = 5f, LightEnergy = 0.8f, LightColor = new Color(Remiris.Art.LightPalette.Lamp) };
                         n.AddChild(l);
                     }
                 }
