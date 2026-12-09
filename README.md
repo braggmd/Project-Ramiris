@@ -621,7 +621,7 @@ Origin openings (A: Kesh / Sera / Ren goals), rune names, Hoarfrost wet-object f
 ```
 export PATH=/workspace/tools/dotnet:/workspace/tools:$PATH DOTNET_ROOT=/workspace/tools/dotnet
 godot --headless --path . --fixed-fps 60 res://tests/core_loop_test.tscn                       # 258 checks
-xvfb-run -a godot --rendering-driver opengl3 --path . res://tests/screenshots.tscn -- --no-capture   # v5.3 set (--v52 / --v51 / --v5 for older sets)
+xvfb-run -a godot --rendering-driver opengl3 --path . res://tests/screenshots.tscn -- --slice-review   # current capture sets: see the switches in ScreenshotDirector._Ready (old --v5..--v74 sets cut in v10)
 ```
 
 ---
@@ -738,7 +738,7 @@ Command line (no editor):
 dotnet build
 godot --path .                                   # play
 godot --headless --path . --fixed-fps 60 res://tests/core_loop_test.tscn   # automated test, exit 0 = pass
-xvfb-run -a godot --rendering-driver opengl3 --path . res://tests/screenshots.tscn -- --no-capture   # screenshots/v5.1_*  (add `--v5` after `--no-capture` for the v5 set)
+xvfb-run -a godot --rendering-driver opengl3 --path . res://tests/screenshots.tscn -- --slice-review   # one of the capture switches in ScreenshotDirector._Ready
 xvfb-run -a godot --rendering-driver opengl3 --path . res://tests/plaza_shots.tscn -- --no-capture   # screenshots/22-26
 ```
 Physics engine is **Jolt**, desktop renderer **Forward+** (GODOT_TRANSFER.md §1). Scenes come from `gen_scenes.py` /
