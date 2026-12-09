@@ -60,6 +60,12 @@ public static class ProxyCity
         float len = alongX ? s.X : s.Z, depth = alongX ? s.Z : s.X;
         float ys = Mathf.Clamp(depth / 6f, 0.8f, 1.4f);
         float roofH = roof == null ? 0f : roof == "flat" ? 0.5f : 2.2f * ys;
+        // 12/09 (Oriid: no stock, samey 1800s rows; know a thing by its silhouette): each house gets its own roof pitch,
+        // and some turn their gable to the street. Own random stream, so the walls' picks below are unchanged.
+        var shape = new RandomNumberGenerator { Seed = (ulong)(seed * 104729 + 3) };
+        float pitch = shape.RandfRange(0.7f, 1.6f);
+        bool gableFront = shape.Randf() < 0.35f && len / Mathf.Max(depth, 0.1f) < 2.2f;
+        if (roof != null && roof != "flat") roofH = Mathf.Min(roofH * pitch * (gableFront ? len / Mathf.Max(depth, 0.1f) : 1f), Mathf.Max(0.5f, s.Y - Storey * 0.8f));
         float wallH = Mathf.Max(Storey * 0.8f, s.Y - roofH);
         if (roof != null && roof != "flat" && wallH + roofH > s.Y) roofH = Mathf.Max(0.5f, s.Y - wallH);
         int ny = Mathf.Max(1, Mathf.RoundToInt(wallH / Storey));
@@ -94,7 +100,7 @@ public static class ProxyCity
             foreach (var (cx, cz) in new[] { (1f, 1f), (-1f, 1f), (1f, -1f), (-1f, -1f) })
                 if (Put(b, $"LU_{wall}_wall_corner", new Vector3(cx * (s.X * 0.5f - 0.2f), y0 + j * h, cz * (s.Z * 0.5f - 0.2f)), 0f, new Vector3(1f, h / Storey, 1f)) != null) n++;
         if (roof == null) return Done(b, n);
-        n += Roof(b, roof, y0 + wallH, len, depth, alongX, roofH);
+        n += gableFront && roof != "flat" ? Roof(b, roof, y0 + wallH, depth, len, !alongX, roofH) : Roof(b, roof, y0 + wallH, len, depth, alongX, roofH);
         // Oriid 12/09: NO CHIMNEYS in Lucendra (crystals heat the homes; fireplaces are rare). The roll stays so every
         // building's later random picks are unchanged; the LU_chimney piece is no longer placed.
         if (chimney) rng.Randf();
