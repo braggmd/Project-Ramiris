@@ -102,7 +102,7 @@ public partial class CoreLoopTest
         bool noBeast = !LiveBrain.Healing(beast) && Mathf.IsEqualApprox(beast.Health.Current, beastHp);
         Check(told && cancelled && flank && burst && noEasy && noKid && heal && noBeast,
             "v7.5 N6 Live leader orders: a duel tell, one flanker, a Harsh burst, and retreat-to-heal for humans",
-            $"tell={told} cancel={cancelled} flank={flank} burst={burst} easy={noEasy} kid={noKid} heal={heal} beast={noBeast}", "ai");
+            $"tell={told} cancel={cancelled} flank={flank} (flankers={LiveBrain.Flankers} aborted={LiveBrain.Aborted(flanker)} state={flanker.State}) burst={burst} easy={noEasy} kid={noKid} heal={heal} beast={noBeast}", "ai");
 
         var yard = YardActor.Spawn(_main, YardActor.Kind.Guard, P.GlobalPosition + new Vector3(18f, 0.05f, -18f), P);
         bool yardYield = LiveBrain.Offer(yard, YieldChoice.Spare) && LiveBrain.Yielded(yard);

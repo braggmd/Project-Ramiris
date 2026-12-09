@@ -18,6 +18,9 @@ public static class LiveBrain
     public const float TellMin = 0.4f;
     public const float BurstSeconds = 2f; // PROTOTYPE s
     public static int Flankers { get; private set; }
+    static ulong _flanker;   // the one body holding the flank slot; freed when that body is gone or forgotten
+    static ulong _flankSince;   // when the slot was taken (physics frame, so game time); it lapses after FlankHoldSeconds so a flanker left over elsewhere can't hold it
+    public const float FlankHoldSeconds = 3f; // PROTOTYPE s: one flanker at a time, for this long
     public static float LastFrameMs { get; private set; }
     public static float PeakFrameMs { get; private set; }
 
@@ -64,7 +67,9 @@ public static class LiveBrain
     public static void Forget(Node body)
     {
         if (body == null) return;
-        _by.Remove((ulong)body.GetInstanceId());
+        ulong id = (ulong)body.GetInstanceId();
+        if (_flanker == id) { _flanker = 0; Flankers = 0; }
+        _by.Remove(id);
     }
 
     public static bool Yielded(Node body) => Of(body)?.Yielded == true;
@@ -168,8 +173,12 @@ public static class LiveBrain
         if (order == "duel") Remiris.Audio.AiSfx.Play(b.Type, "tell");
         if (order == "flank")
         {
-            if (Flankers >= 1) { b.Order = ""; return; }
+            bool lapsed = _flanker == 0 || GodotObject.InstanceFromId(_flanker) == null
+                          || Engine.GetPhysicsFrames() - _flankSince > (ulong)(FlankHoldSeconds * Engine.PhysicsTicksPerSecond);
+            if (Flankers >= 1 && !lapsed) { b.Order = ""; return; }
             Flankers = 1;
+            _flanker = (ulong)body.GetInstanceId();
+            _flankSince = Engine.GetPhysicsFrames();
             Remiris.Audio.AiSfx.Play(b.Type, "flank");
         }
         if (order == "burst" && harsh && adult && !vsKid && !b.Kid) b.ExtraSlots = 1;
