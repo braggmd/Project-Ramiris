@@ -91,6 +91,13 @@ public partial class HumanRig : Node3D
         public Color? Coat;
         /// <summary>Grounded look (Oriid card 12/09): a sergeant's kettle helm (steel) and a tabard in this colour.</summary>
         public Color? Tabard;
+        /// <summary>Faces and hair (12/09, lamp ceiling): short, swept, pinned, tied, long, spiky, cropped. Null = short.</summary>
+        public string HairStyle;
+        /// <summary>null, "moustache" or "beard".</summary>
+        public string Beard;
+        public Color? Eyes;
+        /// <summary>Eye size: 1 = grounded, about 1.35 = gamey (the faces card).</summary>
+        public float EyeScale = 1.2f;
         /// <summary>Dark stand-in. No eyes, no nose, one colour.</summary>
         public bool Silhouette;
     }
@@ -191,14 +198,8 @@ public partial class HumanRig : Node3D
         Part(neck, new CylinderMesh { TopRadius = 0.05f, BottomRadius = 0.06f, Height = NeckLen + 0.04f }, skin, new Vector3(0, NeckLen * 0.5f, 0));
         Head = Joint3(neck, "Head", new Vector3(0, NeckLen, 0));
         Part(Head, new SphereMesh { Radius = HeadR, Height = HeadR * 2.15f }, skin, new Vector3(0, HeadR, 0), new Vector3(0.92f, 1f, 1f));
-        if (look.HairCap && look.Tabard == null)
-        {
-            Part(Head, new SphereMesh { Radius = HeadR * 1.08f, Height = HeadR * 2.16f }, hair, new Vector3(0, HeadR * 1.28f, HeadR * 0.12f), new Vector3(0.95f, 0.85f, 1f));   // hair cap: top and back, face clear
-            Part(Head, new BoxMesh { Size = new Vector3(0.2f, 0.12f, 0.06f) }, hair, new Vector3(0, HeadR * 0.95f, HeadR * 0.78f));   // back of the hair
-        }
-        Part(Head, new SphereMesh { Radius = 0.016f, Height = 0.032f }, dark, new Vector3(-0.04f, HeadR * 1.08f, -HeadR * 0.9f));
-        Part(Head, new SphereMesh { Radius = 0.016f, Height = 0.032f }, dark, new Vector3(0.04f, HeadR * 1.08f, -HeadR * 0.9f));
-        Part(Head, new BoxMesh { Size = new Vector3(0.025f, 0.04f, 0.03f) }, skin, new Vector3(0, HeadR * 0.9f, -HeadR * 0.98f));
+        Face(look, skin, hair);
+        if (look.HairCap) Hair(look, hair, look.Tabard != null);
 
         (ShoulderL, ElbowL, HandL) = Arm(-1, shirt, skin);
         (ShoulderR, ElbowR, HandR) = Arm(1, shirt, skin);
@@ -211,8 +212,80 @@ public partial class HumanRig : Node3D
         Apply(1f);
     }
 
+    /// <summary>A face at the lamp ceiling (12/09): jaw and chin, ears, eyes with whites and irises, lids, brows, a nose
+    /// with a tip, a mouth. The head sphere sits at (0, HeadR, 0); the face looks down -Z.</summary>
+    void Face(Look look, Material skin, Material hair)
+    {
+        float R = HeadR, es = look.EyeScale;
+        var white = Mat(new Color("#ECE5D8"), 0.5f);
+        var iris = Mat(look.Eyes ?? new Color("#4A3426"), 0.3f);
+        var lip = Mat((look.Skin ?? new Color(0.86f, 0.68f, 0.54f)).Darkened(0.22f).Lerp(new Color("#A0524A"), 0.25f), 0.7f);
+        var lid = Mat((look.Skin ?? new Color(0.86f, 0.68f, 0.54f)).Darkened(0.12f));
+        Part(Head, new SphereMesh { Radius = 0.082f, Height = 0.15f, RadialSegments = 16, Rings = 8 }, skin, new Vector3(0, R * 0.56f, -0.025f), new Vector3(0.98f, 0.82f, 1f));   // jaw and chin
+        foreach (var sx in new[] { -1f, 1f })
+        {
+            Part(Head, new SphereMesh { Radius = 0.026f, Height = 0.052f, RadialSegments = 10, Rings = 6 }, skin, new Vector3(sx * R * 0.9f, R * 1.0f, 0.008f), new Vector3(0.45f, 1f, 0.75f));   // ear
+            var e = new Vector3(sx * 0.038f, R * 1.06f, -R * 0.84f);
+            Part(Head, new SphereMesh { Radius = 0.017f * es, Height = 0.034f * es, RadialSegments = 12, Rings = 6 }, white, e, new Vector3(1.25f, 0.8f, 0.55f));
+            Part(Head, new SphereMesh { Radius = 0.0105f * es, Height = 0.021f * es, RadialSegments = 10, Rings = 5 }, iris, e + new Vector3(0, -0.001f, -0.0075f), new Vector3(1f, 1f, 0.5f));
+            Part(Head, new CapsuleMesh { Radius = 0.006f, Height = 0.05f * es, RadialSegments = 8, Rings = 2 }, lid, e + new Vector3(0, 0.012f * es, -0.002f)).Rotation = new Vector3(0, 0, Mathf.Pi / 2);   // upper lid
+            Part(Head, new BoxMesh { Size = new Vector3(0.046f, 0.011f, 0.016f) }, hair, new Vector3(sx * 0.04f, R * 1.36f, -R * 0.83f)).Rotation = new Vector3(0, 0, Mathf.DegToRad(-7f * sx));   // brow
+        }
+        Part(Head, new PrismMesh { Size = new Vector3(0.026f, 0.05f, 0.03f) }, skin, new Vector3(0, R * 0.95f, -R * 0.95f));   // nose bridge
+        Part(Head, new SphereMesh { Radius = 0.014f, Height = 0.026f, RadialSegments = 10, Rings = 5 }, skin, new Vector3(0, R * 0.78f, -R * 1.0f), new Vector3(1.2f, 1f, 1f));   // nose tip
+        Part(Head, new CapsuleMesh { Radius = 0.0055f, Height = 0.045f, RadialSegments = 8, Rings = 2 }, lip, new Vector3(0, R * 0.56f, -R * 0.94f)).Rotation = new Vector3(0, 0, Mathf.Pi / 2);   // mouth
+        if (look.Beard == "moustache" || look.Beard == "beard")
+            Part(Head, new CapsuleMesh { Radius = 0.011f, Height = 0.075f, RadialSegments = 8, Rings = 2 }, hair, new Vector3(0, R * 0.66f, -R * 0.97f)).Rotation = new Vector3(0, 0, Mathf.Pi / 2);
+        if (look.Beard == "beard")
+            Part(Head, new SphereMesh { Radius = 0.086f, Height = 0.15f, RadialSegments = 16, Rings = 8 }, hair, new Vector3(0, R * 0.5f, -0.03f), new Vector3(1.03f, 0.8f, 1.02f));
+    }
+
+    /// <summary>Hair at the lamp ceiling (12/09): a close cap over the crown and back, then one shape per style.
+    /// <paramref name="underHelm"/> keeps only what shows under a helm.</summary>
+    void Hair(Look look, Material hair, bool underHelm)
+    {
+        float R = HeadR;
+        var style = underHelm ? "cropped" : (look.HairStyle ?? "short");
+        Part(Head, new SphereMesh { Radius = R * 1.07f, Height = R * 2.14f, RadialSegments = 20, Rings = 10 }, hair, new Vector3(0, R * 1.2f, R * 0.12f), new Vector3(0.97f, style == "cropped" ? 0.8f : 0.86f, 1f));
+        Part(Head, new BoxMesh { Size = new Vector3(0.19f, 0.1f, 0.05f) }, hair, new Vector3(0, R * 0.9f, R * 0.8f));   // back of the head, down to the nape
+        foreach (var sx in new[] { -1f, 1f })
+            Part(Head, new BoxMesh { Size = new Vector3(0.016f, 0.05f, 0.028f) }, hair, new Vector3(sx * R * 0.9f, R * 1.25f, -R * 0.2f));   // sideburn above the ear
+        switch (style)
+        {
+            case "short":   // a fringe swept to one side
+                Part(Head, new CapsuleMesh { Radius = 0.03f, Height = 0.2f, RadialSegments = 10, Rings = 3 }, hair, new Vector3(-0.01f, R * 1.72f, -R * 0.62f), new Vector3(1f, 1f, 0.8f)).Rotation = new Vector3(0, 0, Mathf.DegToRad(80f));
+                break;
+            case "swept":   // brushed back with lift at the front
+                Part(Head, new SphereMesh { Radius = 0.07f, Height = 0.1f, RadialSegments = 12, Rings = 6 }, hair, new Vector3(0, R * 1.95f, -R * 0.35f), new Vector3(1.2f, 0.7f, 1.1f));
+                break;
+            case "pinned":  // pinned up at the back, a pen through the knot (Katrina, DRAFT look)
+                Part(Head, new SphereMesh { Radius = 0.055f, Height = 0.1f, RadialSegments = 12, Rings = 6 }, hair, new Vector3(0, R * 1.6f, R * 1.05f));
+                Part(Head, new CylinderMesh { TopRadius = 0.004f, BottomRadius = 0.004f, Height = 0.15f, RadialSegments = 6 }, Mat(new Color("#2A2420"), 0.4f), new Vector3(0.0f, R * 1.65f, R * 1.08f)).Rotation = new Vector3(0, 0, Mathf.DegToRad(70f));
+                foreach (var sx in new[] { -1f, 1f })
+                    Part(Head, new CapsuleMesh { Radius = 0.012f, Height = 0.09f, RadialSegments = 8, Rings = 2 }, hair, new Vector3(sx * R * 0.82f, R * 0.95f, -R * 0.3f));   // loose strands by the face
+                break;
+            case "tied":    // a low tail at the nape
+                Part(Head, new CapsuleMesh { Radius = 0.026f, Height = 0.2f, RadialSegments = 10, Rings = 3 }, hair, new Vector3(0, R * 0.5f, R * 1.08f)).Rotation = new Vector3(Mathf.DegToRad(-12f), 0, 0);
+                Part(Head, new CylinderMesh { TopRadius = 0.022f, BottomRadius = 0.022f, Height = 0.015f, RadialSegments = 10 }, Mat(new Color("#6A4A3A")), new Vector3(0, R * 0.98f, R * 1.0f));
+                break;
+            case "long":    // falls to the shoulders
+                Part(Head, new CapsuleMesh { Radius = 0.1f, Height = 0.3f, RadialSegments = 14, Rings = 4 }, hair, new Vector3(0, R * 0.62f, R * 0.62f), new Vector3(1.08f, 1f, 0.55f));
+                foreach (var sx in new[] { -1f, 1f })
+                    Part(Head, new CapsuleMesh { Radius = 0.025f, Height = 0.2f, RadialSegments = 8, Rings = 2 }, hair, new Vector3(sx * R * 0.92f, R * 0.7f, -R * 0.05f));
+                break;
+            case "spiky":   // rough and unkempt (Wade, Guts-like)
+                for (int i = 0; i < 9; i++)
+                {
+                    float a = -1.1f + i * 0.275f;
+                    var c = Part(Head, new CylinderMesh { TopRadius = 0f, BottomRadius = 0.028f, Height = 0.09f, RadialSegments = 6 }, hair, new Vector3(Mathf.Sin(a) * R * 0.85f, R * 1.62f + Mathf.Cos(a) * R * 0.32f, (i % 2 == 0 ? -0.3f : 0.15f) * R));
+                    c.Rotation = new Vector3(Mathf.DegToRad(i % 2 == 0 ? -25f : 10f), 0, -a * 0.9f);
+                }
+                break;
+        }
+    }
+
     /// <summary>The player's clothes (Oriid card 12/09: period clothes, not a modern T-shirt).</summary>
-    public static Look PlayerLook() => new() { Coat = new Color("#4A3A2C") };
+    public static Look PlayerLook() => new() { Coat = new Color("#4A3A2C"), HairStyle = "short", Eyes = new Color("#3E5A3A") };
 
     static readonly Color Brass = new("#B08A4A"), Steel = new("#8C9096");
 
