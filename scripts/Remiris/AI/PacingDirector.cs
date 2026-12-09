@@ -42,12 +42,11 @@ public static partial class PacingDirector
         public static Mood Street() => Street(CityClock.Part, Weather.Active ? Weather.Now : WeatherKind.Clear, LawDriver.Wanted, false);
 
         /// <summary>The one gate for street moments (StreetDirector's unwritten nudges and EventDealer's written events):
-        /// not during a fight or the quiet after it, and only when the street mood allows nudges (not wanted, no storm,
+        /// not during a fight, and only when the street mood allows nudges (not wanted, no storm,
         /// not deep night, no live raid). <paramref name="why"/> says what held it.</summary>
         public static bool MayNudge(out string why)
         {
             if (InFight) { why = "a fight is on"; return false; }
-            if (Fight.HoldHostiles) { why = "the quiet after a fight"; return false; }
             var m = Street();
             why = m.Why;
             return m.Nudges;
