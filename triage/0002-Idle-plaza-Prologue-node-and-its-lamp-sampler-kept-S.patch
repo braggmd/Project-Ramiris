@@ -1,0 +1,33 @@
+From b0302878b42c2d1df563c663bf519c31b8f13c82 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 5 Dec 2026 01:02:27 +0000
+Subject: [PATCH] Idle plaza Prologue node and its lamp sampler kept
+ StealthWorld paused (stealth Shroud, night lamp, horn, cut-down).
+
+Co-authored-by: Oriid <braggmd@users.noreply.github.com>
+---
+ scripts/Remiris/AI/StealthWorld.cs | 7 +++++--
+ 1 file changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/scripts/Remiris/AI/StealthWorld.cs b/scripts/Remiris/AI/StealthWorld.cs
+index ff8977b3..212a77f7 100644
+--- a/scripts/Remiris/AI/StealthWorld.cs
++++ b/scripts/Remiris/AI/StealthWorld.cs
+@@ -60,9 +60,12 @@ public static class StealthWorld
+     {
+         get
+         {
+-            if (PrologueDirector.Instance is { } pd && GodotObject.IsInstanceValid(pd) && pd.IsInsideTree()) return true;
++            // The plaza scene keeps the Prologue node in the tree, and its ready builds LightSystem for the lamps,
++            // even while the prologue run is not going. Only a running prologue (or the festival's own light) stands this layer aside.
++            if (PrologueDirector.Instance is { } pd && GodotObject.IsInstanceValid(pd) && pd.IsInsideTree() && pd.Active) return true;
+             var t = Perception.LightLevelAt?.Method.DeclaringType;
+-            if (t != null && t != typeof(Perception) && t.DeclaringType != typeof(Perception)) return true;
++            bool plazaLamps = t == typeof(LightSystem) || t?.DeclaringType == typeof(LightSystem);
++            if (t != null && t != typeof(Perception) && t.DeclaringType != typeof(Perception) && !plazaLamps) return true;
+             foreach (var a in Remiris.Coop.PlayableRoster.All)
+                 if (a?.Body is Remiris.Player.PlayerController p && GodotObject.IsInstanceValid(p) && p.ChildMode) return true;
+             return false;
+-- 
+2.43.0
+

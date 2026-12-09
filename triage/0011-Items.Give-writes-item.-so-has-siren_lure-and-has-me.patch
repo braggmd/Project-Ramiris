@@ -1,0 +1,67 @@
+From eeb7009dde8646dc9b21b5620ab7a2c8d22e446c Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 5 Dec 2026 02:23:36 +0000
+Subject: [PATCH] Items.Give writes item.*, so has:siren_lure and has:meat are
+ set (strict unset count 110).
+
+Give calls StoryFlags.Set(FlagPrefix + id) with FlagPrefix "item.", which QuestCheck reads for has:. Rerun on 0039f04: 110 unset, match 78, script-only 32, Moddz-only 0.
+
+Co-authored-by: braggmidi <braggmidi@gmail.com>
+---
+ tools/audit_quest_flow_strict.py     |  3 ++-
+ triage/QUEST_FLOW_STRICT_vs_Moddz.md | 12 ++++++------
+ 2 files changed, 8 insertions(+), 7 deletions(-)
+
+diff --git a/tools/audit_quest_flow_strict.py b/tools/audit_quest_flow_strict.py
+index 151decea..d218eee1 100644
+--- a/tools/audit_quest_flow_strict.py
++++ b/tools/audit_quest_flow_strict.py
+@@ -130,7 +130,8 @@ def set_in_play(flag, qid):
+         return flag.split(":", 1)[1] in talks   # QuestCampaign sets scene.<id> when the talk ends
+     if flag.startswith("has:"):
+         item = flag[4:]
+-        return item in gives or ("item." + item) in exact
++        # Items.Give -> Set -> StoryFlags.Set(FlagPrefix + id). FlagPrefix is "item.", so a give writes item.<id>, which QuestCheck reads for has:<id>.
++        return item in gives or ("item." + item) in exact or "item." in prefixes
+     if flag.startswith("ws."):
+         body = flag[3:]
+         ge = body.find(">=")
+diff --git a/triage/QUEST_FLOW_STRICT_vs_Moddz.md b/triage/QUEST_FLOW_STRICT_vs_Moddz.md
+index 11fce175..1c8faa4a 100644
+--- a/triage/QUEST_FLOW_STRICT_vs_Moddz.md
++++ b/triage/QUEST_FLOW_STRICT_vs_Moddz.md
+@@ -1,16 +1,16 @@
+ # Strict quest-flow check vs Moddz
+ 
+-Run: `python3 tools/audit_quest_flow_strict.py` on `claude/v9-integration` `0039f04e` (worktree). The script reports a step `done` flag only when no non-test writer sets it. `Validate`, `Force`, and `ForceDone` are skipped, and so is `QaRunner.cs`. It does not treat every `quest.*` flag as set, and it does check `ws.key=value`.
++Run: `python3 tools/audit_quest_flow_strict.py` on `claude/v9-integration` `0039f04e` (worktree). The script reports a step `done` flag only when no non-test writer sets it. `Validate`, `Force`, and `ForceDone` are skipped, and so is `QaRunner.cs`. It does not treat every `quest.*` flag as set, and it does check `ws.key=value`. `Items.Give` writes `item.*`: `Set` calls `StoryFlags.Set(FlagPrefix + id)` and `FlagPrefix` is `"item."` (`Items.cs` lines 21 and 124), which is what `QuestCheck` reads for `has:`.
+ 
+-Strict total: **112** unset step flags.
++Strict total: **110** unset step flags.
+ 
+ Moddz Act 1 (`4690d8a`, `Moddz_unset_quest_flags_act1_v1_PROPOSED.md`): 24 rows. Acts 2-4 (`a18be8f`, `Moddz_unset_quest_flags_acts2to4_v1_PROPOSED.md`): 54 rows. Together 78 flags.
+ 
+ - Match: **78**. Every Moddz row is in the strict output, same quest, step, and flag.
+-- Script-only: **34**.
++- Script-only: **32**.
+ - Moddz-only: **0**.
+ 
+-## Script-only (34)
++## Script-only (32)
+ 
+ Act 1 faction steps outside his 24 (he mapped door/test, and houses `turn`, not the rest). Still unset on `0039f04e`. Story patch 0010, which is not on this tip, is what his Acts 2-4 note says writes the later faction talks.
+ 
+@@ -22,8 +22,8 @@ District `do` / `finish` pairs outside his Acts 2-4 list (mostly act 1; `q_sq_wa
+ 
+ Main scenes whose step waits on the quest's own `done_sets`, which cannot satisfy the step: `q_main_sc_3_02`, `q_main_sc_3_11`, `q_main_sc_4_03` (`quest.main_sc_*.done`).
+ 
+-`has:siren_lure` (`q_az_siren` `s3`) and `has:meat` (`q_rf_sq_stores` `s1`). `QuestCheck` reads `item.<id>`. `Fauna.cs` gives the lure through `Items.Give`, and meat is an inventory item. Neither writes `item.siren_lure` or `item.meat`. Moddz called the lure set because the item exists in `loot_items.json`.
+-
+ ## Not flagged, and why
+ 
++`has:siren_lure` (`q_az_siren` `s3`) and `has:meat` (`q_rf_sq_stores` `s1`) are set. The first strict run listed both (112, of which these two). `Fauna.cs` gives the lure through `Items.Give`, and meat is an inventory item. `Give` writes `item.<id>`, so both checks hold. Moddz already called the lure set because the item exists in `loot_items.json`.
++
+ `fauna.seen.` / `fauna.calmed.` / `fauna.killed.` are written in `Fauna.cs` through those prefix constants. `labyrinth.<id>.walk` and `.own_step` are written with interpolated `StoryFlags.Set`. `work.first_paid` is `Bounties.FirstPaidFlag`. `at:` is the place the player is standing in. `scene:` is set when that talk ends, if the talk file exists. `fight:` is set when `Encounters.Report` records a win, if the encounter file exists. `quest:<id>` holds when that quest is done. Veiled Flame `oath` is set in `vf_oath.json`, which is why it is not a Moddz row and not a strict row.
+-- 
+2.43.0
+

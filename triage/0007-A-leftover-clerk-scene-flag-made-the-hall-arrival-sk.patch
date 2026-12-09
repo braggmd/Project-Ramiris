@@ -1,0 +1,26 @@
+From ad9578c8ccaa9307ae0f79b818ecf86e2bd3aedb Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 5 Dec 2026 01:20:02 +0000
+Subject: [PATCH] A leftover clerk scene flag made the hall arrival skip the
+ first-gift talk (city works people).
+
+Co-authored-by: Oriid <braggmd@users.noreply.github.com>
+---
+ scripts/Remiris/Tests/CoreLoopTestLevels7.cs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/scripts/Remiris/Tests/CoreLoopTestLevels7.cs b/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
+index f4eead4f..beda1ce3 100644
+--- a/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
++++ b/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
+@@ -1041,6 +1041,7 @@ public partial class CoreLoopTest
+         CompanionTalks.Play = id => { handed.Add(id); StoryFlags.Set("scene." + id); return true; };
+         string said = ""; CityWorks.Say = (c, l) => said = c + ": " + l;
+         var spots = CityWorks.Spots().ToList();
++        StoryFlags.Clear("scene.cw_clerk_intro"); StoryFlags.Clear("scene.cw_clerk_first_gift"); StoryFlags.Clear("scene.cw_clerk_patron");   // an earlier hand must not count as this visit
+         string hall = CityWorks.OnArrive("civic_heart");   // first gift already made: the clerk's thanks first
+         string hall2 = CityWorks.OnArrive("civic_heart");  // then the market's stall-keeper thanks you for stage 1
+         string ring = CityWorks.OnArrive("lumen_ring");
+-- 
+2.43.0
+

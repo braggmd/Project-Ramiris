@@ -1,0 +1,29 @@
+From b26bafd4688ac83a498216a9022abef125a4c0a8 Mon Sep 17 00:00:00 2001
+From: Cursor Agent <cursoragent@cursor.com>
+Date: Sat, 5 Dec 2026 01:02:35 +0000
+Subject: [PATCH] ApplyWeapon's ReachMult sat inside a comment, so swings kept
+ unarmed reach and missed (maul panel, hit feedback, v5.2 E15).
+
+Co-authored-by: Oriid <braggmd@users.noreply.github.com>
+---
+ scripts/Remiris/Combat/StanceCombat.cs | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/scripts/Remiris/Combat/StanceCombat.cs b/scripts/Remiris/Combat/StanceCombat.cs
+index 7a8b940e..ce23d701 100644
+--- a/scripts/Remiris/Combat/StanceCombat.cs
++++ b/scripts/Remiris/Combat/StanceCombat.cs
+@@ -30,7 +30,9 @@ public partial class StanceCombat : Node
+         if (w != Weapon) { CancelMaulCharge(); _maulBuffered = false; _lastMaulWasLight = false; _sinceMaulStrike = 99f; }
+         Weapon = w;
+         if (w == null) { BaseDamage = Constants.UnarmedDamage; SwingTimeMult = 0.8f; ReachMult = 0.6f; WeaponName = "Unarmed (PROTOTYPE stats)"; return; }
+-        BaseDamage = w.Damage * Remiris.Systems.Smith.DamageMult(w.Id); SwingTimeMult = w.SwingTimeMult * (1f - SmithHooks.Of(w, "swing"));   // smith work: a lighter balance ReachMult = w.ReachMult;   // the smith's grade (Oriid card 12/03)
++        BaseDamage = w.Damage * Remiris.Systems.Smith.DamageMult(w.Id);
++        SwingTimeMult = w.SwingTimeMult * (1f - SmithHooks.Of(w, "swing"));   // smith work: a lighter balance
++        ReachMult = w.ReachMult;   // the smith's grade (Oriid card 12/03)
+         WeaponName = $"{w.Name} ({w.Class}, PROTOTYPE stats)";
+     }
+ 
+-- 
+2.43.0
+

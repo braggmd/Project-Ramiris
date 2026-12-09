@@ -95,6 +95,8 @@ public partial class CoreLoopTest
         await Frames(3);
 
         // ---- skipped yard: the prompt cards teach in the first fight instead
+        var watch = P.GetNodeOrNull<CombatPromptWatch>("CombatPromptWatch");
+        watch?.ClearCards();   // a full run leaves earlier cards on the watch; alone, the queue is empty
         StoryFlags.ClearPrefix("prompt.");
         foreach (var cardId in CombatPrompts.Text.Keys.Except(new[] { "tp_string", "tp_parry", "tp_break", "tp_finish" })) StoryFlags.Set("prompt." + cardId);   // only the cards under test may show (onboarding v2 adds cards a live foe also fires)
         await Place(spot + new Vector3(0f, 0.05f, 20f), 0f, 5);
@@ -102,10 +104,12 @@ public partial class CoreLoopTest
         foe.PostureOverride = true;   // v10 RAM-12: the break card waits for an elite with a bar; a cultist is fodder
         await Frames(3);
         foe.Target = P; foe.Health.MaxHealth = 3000f; foe.Health.Heal(3000f);
-        var watch = P.GetNodeOrNull<CombatPromptWatch>("CombatPromptWatch");
         P.Combat.TryAttack();
-        await Frames(3);
-        bool stringCard = CombatPrompts.Seen("tp_string") && watch != null && watch.CardText.Length > 0;
+        // tp_string is "first swing" and its line is the string sentence (data/text/combat_onboarding.json). Any card text
+        // used to pass, including a card left on the watch from an earlier test.
+        const string stringLine = "Swing again before the swing ends";
+        for (int i = 0; i < 30 && !(CombatPrompts.Seen("tp_string") && (watch?.CardText.StartsWith(stringLine) ?? false)); i++) await Frame();
+        bool stringCard = CombatPrompts.Seen("tp_string") && watch != null && watch.CardText.StartsWith(stringLine);
         foe.ForceMoveId = "slash"; foe.Enter(AiState.Windup);
         await Frames(10);
         bool parryCard = CombatPrompts.Seen("tp_parry");
