@@ -177,6 +177,7 @@ public partial class CoreLoopTest
         if (TagOn("feelfinal")) await FeelFinalTests();   // final combat feel pass 12/04
         if (TagOn("eco")) await EcologyTests();   // v9 living world r6: predators and prey, wildfire, beast tribe territories
         if (TagOn("complife")) await CompanionLifeTests();   // v9 living world r7: the companion out of combat
+        if (TagOn("comphooks")) await CompanionHookTests();   // recruited flag joins; test_lantern / test_iron grants the Test
         if (TagOn("stealth")) { await StealthWorldTests(); await StealthGateTests(); }   // v9 living world r7: Shroud, light at night, spotters and alarms
         if (TagOn("coopai")) await CoopAiTests();   // v9 living world r8: AI for two players
         if (TagOn("bossai")) await BossAddsTests();   // v9 AI r9: boss and captain adds keep the group rules and the Warden canon

@@ -153,7 +153,21 @@ public static class CompanionTalks
         if (_installed) return;
         _installed = true;
         Ensure();
-        StoryFlags.FlagSet += f => { if (f.StartsWith("rest.")) { SyncFlags(); OnRest(); } };
+        StoryFlags.FlagSet += f =>
+        {
+            if (f.StartsWith("rest.")) { SyncFlags(); OnRest(); }
+            // A recruit flag puts them in the party. A test_lantern / test_iron flag is the Test (+CompanionRules.TestPassed on the track they care about).
+            if (f.StartsWith("companion.") && f.EndsWith(".recruited") && CompanionId(f, ".recruited") is { } joined && !InsideRulesValidate())
+            {
+                int act = int.TryParse(QuestLog.Act, out int a) && a > 0 ? a : WorldState.GetInt("act");
+                CompanionRules.Join(joined, act < 1 ? 1 : act);
+            }
+            if (f.StartsWith("companion.") && (f.EndsWith(".test_lantern") || f.EndsWith(".test_iron")))
+            {
+                string tail = f.EndsWith(".test_lantern") ? ".test_lantern" : ".test_iron";
+                if (CompanionId(f, tail) is { } tested) CompanionRules.PassTest(tested);
+            }
+        };
         CompanionRules.TrackChanged += (_, _, _, _) => SyncFlags();
         WorldState.Hook();
         WorldState.Changed += (key, _) => { if (key.StartsWith("party.slot")) SyncFlags(); };
@@ -166,6 +180,28 @@ public static class CompanionTalks
         };
         PlaceWatch.Arrived += p => OnPlace(p);
         SaveV2.FlagsLoaded += () => { RestoreOwed(); SyncFlags(); };
+    }
+
+    /// <summary>CompanionRules.Validate sets every companion.&lt;id&gt;.recruited, then calls Join itself to check the slots.
+    /// That setup is not a recruit, so the hook stays out of it.</summary>
+    static bool InsideRulesValidate()
+    {
+        var frames = new System.Diagnostics.StackTrace(false).GetFrames();
+        if (frames == null) return false;
+        foreach (var fr in frames)
+        {
+            var m = fr.GetMethod();
+            if (m != null && m.Name == "Validate" && m.DeclaringType == typeof(CompanionRules)) return true;
+        }
+        return false;
+    }
+
+    /// <summary>companion.&lt;id&gt;&lt;tail&gt; when id is one of the five. Null when the key is not theirs.</summary>
+    static string CompanionId(string flag, string tail)
+    {
+        if (!flag.StartsWith("companion.") || !flag.EndsWith(tail)) return null;
+        string id = flag["companion.".Length..^tail.Length];
+        return System.Array.IndexOf(CompanionRules.Ids, id) >= 0 ? id : null;
     }
 
     static bool DefaultInFight()
