@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude, story lane 12/09] The road west: the Ring line platform, before the first rail ride.
+  "id": "a1_rail_clerk",
+  "draft": true,
+  "start": "car",
+  "nodes": [
+    {
+      "id": "car",
+      "who": "Rail clerk",
+      "line": "West gate car. Runs empty this late. Nobody rides out to the Crowns once the lamps are lit.",
+      "options": [
+        { "text": "One to the west gate.", "goto": "front" },
+        { "text": "Why not?", "goto": "why" }
+      ]
+    },
+    {
+      "id": "why",
+      "who": "Rail clerk",
+      "line": "Road past the gate isn't the city's any more. Things come down off the ridges at dusk.",
+      "next": "front"
+    },
+    {
+      "id": "front",
+      "who": "Rail clerk",
+      "line": "Sit at the front. The brake sticks, and the driver won't stop for you twice."
+    }
+  ]
+}

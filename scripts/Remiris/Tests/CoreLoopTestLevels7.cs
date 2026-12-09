@@ -79,7 +79,7 @@ public partial class CoreLoopTest
             await Frames(3);
             var k = (SliceKit)sl.Kit;
             string roomsWhy = $"{sl.Data.Errors.Count}/{sl.Data.Rooms.Count}/{k.Spots.Count}";
-            bool rooms = sl.Data.Errors.Count == 0 && sl.Data.Rooms.Count == 6 && k.Spots.Count == 11;
+            bool rooms = sl.Data.Errors.Count == 0 && sl.Data.Rooms.Count == 10 && k.Spots.Count == 16;   // story lane 12/09: + roofs, rail, west gate, Crowns road
             string talked = ""; k.Talked += id => talked = id;
             k.IsNight = () => false;
             var brin = k.Spots.First(s => s.Id == "sl_door_brin");
@@ -124,6 +124,55 @@ public partial class CoreLoopTest
             Check(rooms && door && doorDone && dayShut && night && slept && needs && closed && stone && known && toPyre && walk && echo && chain,
                 "levels (slice spaces): the shelter's household doors play their talks once (Tovik's only at night), a cot sleeps to 07:00, the temple stone plays the Awakening and its labyrinth.pyre.known opens the Observatory's oven door, which goes on to Pyre; in Pyre the Keeper's room sets the walk and the last Echo sets the echo flag; --slice chains the Festival, these spaces and Pyre",
                 $"rooms={rooms} ({roomsWhy}) door={door}/{doorDone} tovik={dayShut}/{night} cot={slept} stone={closed}/{stone}/{known} pyre={toPyre} walk={walk} echo={echo} chain={chain}", "levels");
+        }
+
+        // ---- 23b. story lane 12/09: the teen job's roofs, the Guard in the crowd, the gate post, the shrine rest and the road west
+        {
+            StoryFlags.ClearPrefix("household."); StoryFlags.ClearPrefix("labyrinth."); StoryFlags.Clear("scene.a1_job_brin"); StoryFlags.Clear("scene.a1_job_brin_pay");
+            Remiris.Systems.LawDriver.Load();
+            float heat0 = Remiris.Systems.LawDriver.Heat;
+            var sl = Blockout.Build(this, "slice_spaces", origin, null, spawnFoes: false);
+            await Frames(3);
+            var k = (SliceKit)sl.Kit;
+            bool built = k.RoofsBuilt == 6 && k.CrowdBuilt >= 6 && SliceKit.OpenSky.All(r => !SliceKit.Indoors(r)) && SliceKit.Indoors("sl_shelter")
+                && sl.Data.RoomById("sl_observatory") != null && k.RailCarAt != Vector3.Zero;
+            var guard = k.Spots.First(s => s.Id == "sl_job_warned");
+            var post = k.Spots.First(s => s.Id == "sl_gate_post");
+            k.Feet = guard.At; k.Step(0.1f);
+            bool shutBefore = !k.Talk.Running;   // no job taken yet: the Guard lets the player by
+            StoryFlags.Set("household.brin");
+            var job = k.Spots.First(s => s.Id == "sl_brin_job");
+            k.Feet = job.At; k.Step(0.1f);
+            bool jobTalk = k.Talk.Running && k.Talk.Id == "a1_job_brin";
+            k.Talk.Through(); k.Step(0.1f);
+            k.Feet = guard.At; k.Step(0.1f);
+            bool warned = k.Talk.Running && k.Talk.Id == "a1_job_warned";
+            k.Talk.Through(); k.Step(0.1f);
+            bool law = k.Warnings == 1 && Remiris.Systems.LawDriver.Heat > heat0;
+            k.Feet = post.At; k.Step(0.1f);
+            bool paid = k.Talk.Running && k.Talk.Id == "a1_job_brin_pay";
+            k.Talk.Through(); k.Step(0.1f);
+            bool rested = false; k.Rested += () => rested = true;
+            var shrine = k.Spots.First(s => s.Id == "sl_shrine_keeper");
+            k.Feet = shrine.At; k.Step(0.1f); k.Talk.Through(); k.Step(0.1f);
+            // the road west: the car waits for the Awakening, then rides to the west gate
+            k.Feet = k.RailCarAt; k.Step(0.1f, true);
+            bool chained = k.Rides == 0;
+            StoryFlags.Set("labyrinth.pyre.known");
+            k.Step(0.1f); k.Step(0.1f, true);
+            k.DebugRideNow(); k.Step(0.1f);
+            sl.SpawnAt("sl_gate_rail_stop", out var stop, out _);
+            bool rode = k.Rides == 1 && k.Feet is { } f && f.DistanceTo(stop) < 0.5f;
+            var sergeant = k.Spots.First(s => s.Id == "sl_gate_sergeant");
+            k.Feet = sergeant.At; k.Step(0.1f);
+            bool gate = k.Talk.Running && k.Talk.Id == "a1_west_gate";
+            k.Talk.Through(); k.Step(0.1f);
+            sl.QueueFree(); await Frames(2);
+            StoryFlags.ClearPrefix("household."); StoryFlags.ClearPrefix("labyrinth."); StoryFlags.ClearPrefix("record."); StoryFlags.ClearPrefix("scene.a1_");
+            WorldState.Set("law.heat", 0); WorldState.Set("wanted", 0); WorldState.Set("law.rep.civic_heart.disorder", "");
+            Check(built && shutBefore && jobTalk && warned && law && paid && rested && chained && rode && gate,
+                "levels (slice, story lane 12/09): Brin's teen job has a roof way (ladder and six roofs) beside a packed street; the King's Guard in the crowd's gap stops the player only once the job is taken, and shoving past reports disorder; the gate post pays; the shrine rests (save); the Ring line car waits for the Awakening, then rides to the west gate, where the gate sergeant talks",
+                $"built={built} (roofs {k.RoofsBuilt}, crowd {k.CrowdBuilt}) guard={shutBefore}/{warned} job={jobTalk} law={law} (warnings {k.Warnings}, heat {Remiris.Systems.LawDriver.Heat}) paid={paid} rested={rested} rail={chained}/{rode} gate={gate}", "levels");
         }
     }
 

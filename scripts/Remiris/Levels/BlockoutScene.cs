@@ -134,7 +134,7 @@ public partial class BlockoutScene : Node3D
         {
             world.ToLevel += lvl => CallDeferred(MethodName.Swap, lvl);
         }
-        if (Level.Kit is SliceKit slice) slice.ToPyre += () => CallDeferred(MethodName.Next);
+        if (Level.Kit is SliceKit slice) { slice.ToPyre += () => CallDeferred(MethodName.Next); slice.Rested += () => Saves?.CallDeferred(WorldSaves.MethodName.CheckpointDeferred, "shrine"); }
         if (Slice && Level.Course != null) Level.Course.Completed += () => CallDeferred(MethodName.Next);
         if (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--level-aerial=")) is { } shot) Aerial(shot["--level-aerial=".Length..]);
         if (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--level-perf=")) is { } perf && Level.Kit is RegionKit rk) Perf(rk, perf["--level-perf=".Length..]);

@@ -690,6 +690,18 @@
    "note": "the Muster Yard tutorial is running"
   },
   {
+   "name": "ob.years.done",
+   "type": "flag",
+   "set_by": [
+    "Story/CampaignYears.cs"
+   ],
+   "read_by": [],
+   "from": [
+    "code"
+   ],
+   "note": "the years (sc_1_04): the three sparring frames and the time skip montage have played"
+  },
+  {
    "name": "ob.yard.done",
    "type": "flag",
    "set_by": [

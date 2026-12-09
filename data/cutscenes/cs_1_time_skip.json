@@ -3,7 +3,7 @@
   "id": "cs_1_time_skip",
   "title": "The years pass",
   "draft": true,
-  "anchor": "plaza_center",
+  "anchor": "player",
   "actors": [
     {
       "id": "child",

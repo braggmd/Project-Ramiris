@@ -1,8 +1,10 @@
 {
   // [DRAFT - Claude] The Awakening. The turn from witness to agent.
+  // Story lane 12/09: the stone line and the vision play in cs_1_awakening first; the talk opens on the keeper's question.
+  // "stone" and "vision" stay for tools that read the file in order (voice script).
   "id": "a1_awaken",
   "draft": true,
-  "start": "stone",
+  "start": "where",
   "nodes": [
     {
       "id": "stone",

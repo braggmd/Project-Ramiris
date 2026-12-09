@@ -225,6 +225,9 @@ public partial class CoreLoopTest
             && StoryFlags.Has("labyrinth.pyre.keeper") && c4.KeepersFought == 1;
         bool grown = AgeStage.Current == Age.Adult && !P.ChildMode;
         bool honest = c4.QuestForced.Count <= 6 && c4.QuestForced.All(f => !f.Contains("has no file"));
+        Check(c4.YearsFrames == 3 && c4.YearsPartner == null && StoryFlags.Has(Campaign.YearsDone) && StoryFlags.Has("cutscene.cs_1_time_skip") && c4.CutscenesPlayed >= 1,
+            "campaign (story lane 12/09): the time skip plays the years first: three sparring frames with the household (stance, dodge, parry and answer), then the montage cutscene, then the household's talk",
+            $"frames={c4.YearsFrames} partner={(c4.YearsPartner == null ? "gone" : "left")} done={StoryFlags.Has(Campaign.YearsDone)} montage={StoryFlags.Has("cutscene.cs_1_time_skip")} cutscenes={c4.CutscenesPlayed}", "campaign");
         for (int i = 0; i < 60 && c4.Ui != null && c4.Ui.CardOpen; i++) { c4.Ui.Choice = 0; await Frames(2); }
         Check(needleGone, "a quest run takes the Shadow Needle test kit out of the bag",
             $"gone={needleGone}", "campaign");

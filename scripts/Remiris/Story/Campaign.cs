@@ -320,6 +320,8 @@ public partial class Campaign : Node3D
                     pick = either[Mathf.Clamp(c, 0, either.Count - 1)];
                     foreach (var o in OriginNames) if (pick.EndsWith("_" + o)) WorldState.Set("origin", o);
                 }
+                if (pick.StartsWith("a1_skip_")) await TheYears(g);   // story lane 12/09: the three frames and the montage first
+                if (!Alive(g)) break;
                 await Scene(g, pick, "");
                 if (!Alive(g)) break;
                 QuestTalksPlayed++;
@@ -435,7 +437,7 @@ public partial class Campaign : Node3D
         if (SliceLevel != null) return;
         SliceLevel = Remiris.Levels.Blockout.Build(_root, "slice_spaces", Center + new Vector3(0f, 60f, -3000f), _kid, false);
         _sliceKit = SliceLevel.Kit as Remiris.Levels.SliceKit;
-        if (_sliceKit != null) _sliceKit.ToPyre += () => _toPyre = true;
+        if (_sliceKit != null) { _sliceKit.ToPyre += () => _toPyre = true; _sliceKit.Rested += Autosave; }   // story lane 12/09: the shrine rests and saves
         if (SliceLevel.SpawnAt("shelter_cots", out var at, out var yaw)) _kid.RespawnAt(at, yaw);
     }
 
@@ -447,7 +449,7 @@ public partial class Campaign : Node3D
         await Frame(); await Frame();
         if (!Alive(g) || !IsInstanceValid(SliceLevel)) return;
         _sliceKit = SliceLevel.Kit as Remiris.Levels.SliceKit;
-        if (_sliceKit != null) _sliceKit.ToPyre += () => _toPyre = true;
+        if (_sliceKit != null) { _sliceKit.ToPyre += () => _toPyre = true; _sliceKit.Rested += Autosave; }   // story lane 12/09: the shrine rests and saves
         var first = SliceLevel.Data.Rooms.FirstOrDefault();
         if (first != null) _kid.RespawnAt(SliceLevel.Entry(first.Id), Mathf.Pi);   // face into the room
     }
@@ -459,7 +461,8 @@ public partial class Campaign : Node3D
         Objective = StoryDraft.Get("quest.to_pyre").Body;
         while (Alive(g) && IsInstanceValid(SliceLevel) && !_toPyre)
         {
-            if (_skip) { _skip = false; _toPyre = true; }
+            if (_skip && Cutscene.Instance != null && IsInstanceValid(Cutscene.Instance) && Cutscene.Instance.Playing) { _skip = false; Cutscene.Instance.DebugSkip(); }
+            else if (_skip) { _skip = false; _toPyre = true; }
             await Frame();
         }
         if (IsInstanceValid(SliceLevel)) SliceLevel.QueueFree();
@@ -477,7 +480,8 @@ public partial class Campaign : Node3D
         if (!stone && !_sliceKit.Spots.Any(Open)) return false;
         while (Alive(g) && IsInstanceValid(_sliceKit) && !either.Any(t => StoryFlags.Has("scene." + t)))
         {
-            if (_skip)
+            if (_skip && Cutscene.Instance != null && IsInstanceValid(Cutscene.Instance) && Cutscene.Instance.Playing) { _skip = false; Cutscene.Instance.DebugSkip(); }
+            else if (_skip)
             {
                 _skip = false;
                 if (_sliceKit.Talk.Running) _sliceKit.Talk.Through();
@@ -564,6 +568,7 @@ public partial class Campaign : Node3D
         Records.Keep("errand_back");   // no-op unless the player gave their word
         if (!Alive(g)) return;
         await Card(g, "1.1.seasons");
+        await TheYears(g);   // story lane 12/09: three sparring frames, then the montage
         await Scene(g, "a1_skip_" + HouseholdKey(), HouseholdParent());
         SetChild(false);
         AgeStage.Set(Age.Teen);   // v9 M1: teen from the time skip
@@ -585,9 +590,11 @@ public partial class Campaign : Node3D
         AgeStage.Set(Age.Adult);   // v9 M1: adult from the Awakening
         await Card(g, "1.2.awaken");
         await Scene(g, "at1_queue", "Temple keeper");
+        await PlayCutscene(g, "cs_1_awakening");   // story lane 12/09: the stone and the vision; the talk opens on the keeper's question
         await Scene(g, "a1_awaken", "Temple keeper");
         await Scene(g, "at1_after", "Nervous youth");
         await Scene(g, "at1_home_" + HouseholdKey(), HouseholdParent());
+        await PlayCutscene(g, "cs_1_pyre_gate");
         await ScriptedLabyrinth(g, 0);   // Pyre: the first labyrinth the story leads to
         await Scene(g, "a1_chandler_lamps", "Mathilde Saur");
         await Scene(g, "a1_named_" + HouseholdKey(), HouseholdParent());

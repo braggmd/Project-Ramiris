@@ -92,12 +92,16 @@ public partial class SliceKit : ActKit
                         GetNode<OmniLight3D>("StoneGlow").GlobalPosition = at + Vector3.Up * 1.4f;
                         TemplePillars(r);
                         break;
+                    case "crowd_wall" or "roof_run" or "rail_car":   // story lane 12/09: the teen job's roofs and the road west
+                        BuildAct1(r, o, at);
+                        break;
                     case "door" when o.Id == "sl_oven_door":
                         OvenDoorAt = at;
                         if (Level.Doors.TryGetValue(o.Id, out var oven) && oven.Body is CsgBox3D leaf) DressAs(leaf, "PY_door_oven", new Vector3(2.4f, 3f, 0.4f));   // v10 art: the iron oven door
                         break;
                 }
             }
+        OpenAct1Spots();   // story lane 12/09
     }
 
     /// <summary>v10 art (12/04): a kit piece over a block, scaled to it (the block keeps its collision and stops drawing).</summary>
@@ -202,7 +206,7 @@ public partial class SliceKit : ActKit
     /// <summary>Rooms under a roof: all of Act 1's city rooms; in Act 2 the household, the cells, the lab, the tavern and
     /// the Preview Chamber.</summary>
     public static bool Indoors(string room) =>
-        room.StartsWith("sl_") || room is "a2_household" or "a2_dustveil_cells" or "a2_mender_lab" or "a2_tavern" or "a2_preview";
+        room.StartsWith("sl_") && !OpenSky.Contains(room) || room is "a2_household" or "a2_dustveil_cells" or "a2_mender_lab" or "a2_tavern" or "a2_preview";
 
     /// <summary>v10 art (12/04): the city rooms get ceilings: timber boards on cross beams at the room's height. They do
     /// not collide and cast no shadow, so the rooms keep their light and nothing in play changes.</summary>
@@ -277,13 +281,15 @@ public partial class SliceKit : ActKit
             if (Near(s.At, LevelTuning.TalkReach) && Ready(s) && TalkOf(s) is { Length: > 0 } talk) { Talk.Start(talk, s.Speaker); _spot = s; return; }
         if (CotsAt != Vector3.Zero && Near(CotsAt, 7f)) Remiris.Systems.Coaching.Say("save_bed");   // 12/09 coaching reader: the first bed
         if (UsePressed && CotsAt != Vector3.Zero && Near(CotsAt, 7f)) Sleep();
-        if (UsePressed && StoneAt != Vector3.Zero && Near(StoneAt, 2.5f) && !StoryFlags.Has("labyrinth.pyre.known")) { _spot = null; Talk.Start("a1_awaken"); }
+        if (CutsceneBusy) return;
+        if (UsePressed && StoneAt != Vector3.Zero && Near(StoneAt, 2.5f) && !StoryFlags.Has("labyrinth.pyre.known")) { _spot = null; CutsceneThen("cs_1_awakening", () => Talk.Start("a1_awaken")); return; }
+        if (TickAct1()) return;
         if (!_toPyre && OvenDoorAt != Vector3.Zero && Level.Doors.TryGetValue("sl_oven_door", out var door) && door.Open
             && Near(OvenDoorAt, 2f) && (Level.GlobalBasis.Inverse() * (PlayerAt - OvenDoorAt)).Z > -0.5f)
         {
             _toPyre = true;
             Say("The oven door is warm. Beyond it, stairs go down into the dark.");
-            ToPyre?.Invoke();
+            CutsceneThen("cs_1_pyre_gate", () => ToPyre?.Invoke());
         }
     }
     Spot _spot;
@@ -302,6 +308,7 @@ public partial class SliceKit : ActKit
     {
         if (_spot != null && _spot.TalkNow == null && _spot.Talk == id) _spot.Done = true;
         if (id == "a1_awaken") Level.SetState("awakened");   // the oven door opens on labyrinth.pyre.known
+        Act1TalkEnded(id);
         Talked?.Invoke(id);
     }
 }

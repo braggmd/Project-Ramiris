@@ -1,0 +1,14 @@
+{
+  // [DRAFT - Claude, story lane 12/09] The years (sc_1_04): three short sparring frames before the time skip montage.
+  // Said over play as subtitles, one node per frame, in order. "Household" is replaced by the household's own name
+  // (Brin Calder, Esen Pell, Rook Vane, Tovik Reed, or the shelter elder).
+  "id": "a1_years",
+  "draft": true,
+  "start": "stance",
+  "nodes": [
+    { "id": "stance", "who": "Household", "line": "First winter. Guard up. Let it land on the blade and you stay standing.", "next": "dodge" },
+    { "id": "dodge", "who": "Household", "line": "Second year. Too early. Again. Wait for the shoulder to move, then go.", "next": "parry" },
+    { "id": "parry", "who": "Household", "line": "Fourth year. Meet it. Then answer it.", "next": "done" },
+    { "id": "done", "who": "Household", "line": "Enough. You'll do." }
+  ]
+}

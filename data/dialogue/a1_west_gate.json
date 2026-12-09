@@ -1,0 +1,34 @@
+{
+  // [DRAFT - Claude, story lane 12/09] The road west: the west gate at dusk, the last of the city.
+  "id": "a1_west_gate",
+  "draft": true,
+  "start": "gate",
+  "nodes": [
+    {
+      "id": "gate",
+      "who": "Gate sergeant",
+      "line": "Gate shuts at full dark. Where are you headed?",
+      "options": [
+        { "text": "The observatory. The temple keeper sent word.", "goto": "told", "need": [ "record.awakening.told" ] },
+        { "text": "The Crowns. Just walking.", "goto": "kept", "need": [ "!record.awakening.told" ] }
+      ]
+    },
+    {
+      "id": "told",
+      "who": "Gate sergeant",
+      "line": "So you're the one. The note said steady hands and a stubborn face. It's right about the face.",
+      "next": "road"
+    },
+    {
+      "id": "kept",
+      "who": "Gate sergeant",
+      "line": "Nobody just walks to the Crowns. That's your business.",
+      "next": "road"
+    },
+    {
+      "id": "road",
+      "who": "Gate sergeant",
+      "line": "Keep to the stones. If something follows you, don't run. They like it when you run."
+    }
+  ]
+}
