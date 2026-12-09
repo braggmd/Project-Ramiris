@@ -43,7 +43,9 @@ public partial class HumanRig : Node3D
     Node3D _visual;
     MeshInstance3D _body, _visor;
     Vector3 _bodyHomePos, _bodyHomeRot;
-    Material _shirtFrom;
+    Material _shirtFrom, _bodyMat0;
+    /// <summary>The player's shirt (Oriid 12/09: linen, not the teal pill colour; the emerald stays on the neck cloth).</summary>
+    readonly Material _linen = Mat(new Color("#D8CDB4"), 0.9f);
     readonly System.Collections.Generic.List<MeshInstance3D> _shirt = new();
     float _t, _dodgeT, _attackSide = 1f, _runN;
     CombatPhase _lastPhase = CombatPhase.Idle;
@@ -142,8 +144,8 @@ public partial class HumanRig : Node3D
         if (_visor != null) { _visor.Layers = 0; _visor.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off; }
 
         var shirtMat = (_body?.GetActiveMaterial(0) as Material) ?? Mat(new Color(0.145f, 0.69f, 0.57f));
-        _shirtFrom = shirtMat;
-        BuildParts(PlayerLook(), shirtMat);
+        _shirtFrom = _bodyMat0 = shirtMat;
+        BuildParts(PlayerLook(), _linen);   // linen shirt; condition tints and the embodied look still swap in (SyncShirt)
     }
 
     void BuildParts(Look look, Material shirtOverride)
@@ -227,7 +229,7 @@ public partial class HumanRig : Node3D
         // stand collar and neck cloth
         var neck = Chest.GetNode<Node3D>("Neck");
         Shirt(Part(neck, new CylinderMesh { TopRadius = 0.068f, BottomRadius = 0.075f, Height = 0.07f, RadialSegments = 16 }, shirt, new Vector3(0, 0.02f, 0)));
-        Part(neck, new BoxMesh { Size = new Vector3(0.07f, 0.05f, 0.03f) }, coat, new Vector3(0, -0.005f, -0.07f));
+        Part(neck, new BoxMesh { Size = new Vector3(0.07f, 0.05f, 0.03f) }, Mat(new Color("#25B091"), 0.8f), new Vector3(0, -0.005f, -0.07f));   // neck cloth in Oriid emerald
         // belt and buckle
         Part(Hips, new CylinderMesh { TopRadius = 0.158f, BottomRadius = 0.158f, Height = 0.045f, RadialSegments = 20 }, belt, new Vector3(0, 0.07f, 0), new Vector3(1f, 1f, 0.72f));
         Part(Hips, new BoxMesh { Size = new Vector3(0.05f, 0.04f, 0.012f) }, brass, new Vector3(0, 0.07f, -0.115f));
@@ -351,7 +353,8 @@ public partial class HumanRig : Node3D
         var m = _body.GetActiveMaterial(0);
         if (m == null || m == _shirtFrom) return;
         _shirtFrom = m;
-        foreach (var s in _shirt) s.MaterialOverride = m;
+        var wear = m == _bodyMat0 ? _linen : m;   // the plain pill colour means "no tint": the shirt is linen
+        foreach (var s in _shirt) s.MaterialOverride = wear;
     }
 
     void Set(int j, float v) => _target[j] = v;
