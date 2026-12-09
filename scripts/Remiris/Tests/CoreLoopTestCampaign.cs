@@ -28,7 +28,7 @@ public partial class CoreLoopTest
 
         StoryFlags.ClearPrefix("campaign."); StoryFlags.ClearPrefix("household.");
         Campaign.WardsInCampaign = false;   // this walk times the older fights; wards get their own check at the core below
-        var c = Campaign.Begin(GetTree().CurrentScene, P, "lockdown");
+        var c = Campaign.Begin(GetTree().CurrentScene, P, "festival");   // v10: New Game opens on the Festival course
         var seen = new System.Collections.Generic.List<string>();
         c.DebugSpareNext = true;   // v9 M1: the first priest who can withdraw gets away, to exercise the Act 4 rule
         for (int i = 0; i < 4000 && IsInstanceValid(c) && !c.Finished; i++)
@@ -42,7 +42,7 @@ public partial class CoreLoopTest
             await Frames(2);
         }
         bool walked = c.Finished && Campaign.Order.All(ch => StoryFlags.Has(Campaign.FlagChapter + ch)) && seen.SequenceEqual(Campaign.Order.Where(seen.Contains));
-        Check(walked, "campaign runs Lockdown Day 1, Acts 1-5 and the ending in order (each objective skipped)",
+        Check(walked, "campaign runs the Festival prologue, Lockdown Day 1, Acts 1-5 and the ending in order (each objective skipped)",
             $"finished={c.Finished} chapters={string.Join(",", seen)}", "campaign");
         bool flags = StoryFlags.Has(LockdownDay1.FlagNone) && StoryFlags.Has("campaign.awakened") && StoryFlags.Has(Campaign.FlagPriestDead + "kessel")
                      && StoryFlags.Has(Campaign.FlagPriestDead + "cassius") && StoryFlags.Has("campaign.merrick.down")

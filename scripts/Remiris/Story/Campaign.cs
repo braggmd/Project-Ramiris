@@ -44,6 +44,7 @@ public partial class Campaign : Node3D
     public readonly List<Node3D> Speakers = new();
 
     PlayerController _kid;
+    /// <summary>The player the campaign runs (saves read it).</summary>
     public PlayerController Kid => _kid;
     Node _root;
     int _gen;
