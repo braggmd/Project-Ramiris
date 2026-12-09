@@ -324,6 +324,7 @@ public partial class LockdownDay1 : Node3D
                 CloseCard();
                 SetPhase(DayPhase.Morning);
                 _kid?.Post("Knock on a door, or rest at the cot to end the day.");
+                Remiris.Systems.Coaching.Say("lockdown_doors");   // 12/09 coaching reader: the first door of Lockdown Day 1
                 break;
             default:
                 CloseCard();

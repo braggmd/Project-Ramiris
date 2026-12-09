@@ -56,6 +56,8 @@ public static class CombatPrompts
     }
 
     public static bool Seen(string id) => StoryFlags.Has("prompt." + id);
+    /// <summary>Cards that teach a coaching.json verb: showing one counts the verb as taught (no second line on top).</summary>
+    static readonly Dictionary<string, string> CoachingTwin = new() { ["tp_lock"] = "lock_on", ["tp_crimson"] = "dodge", ["tp_dodge"] = "dodge" };
     /// <summary>The card exists in combat_onboarding.json.</summary>
     public static bool Has(string id) { Ensure(); return _text.ContainsKey(id); }
     public static string[] InputsOf(string id) { Ensure(); return _inputs.TryGetValue(id, out var a) ? a : System.Array.Empty<string>(); }
@@ -114,6 +116,7 @@ public static class CombatPrompts
         Ensure();
         if (p == null || Seen(id) || !_text.TryGetValue(id, out var line)) return false;
         StoryFlags.Set("prompt." + id);
+        if (CoachingTwin.TryGetValue(id, out var coach)) Remiris.Systems.Coaching.Mark(coach);   // 12/09: the card taught the coaching verb too
         if (!Muted) p.GetNodeOrNull<CombatPromptWatch>("CombatPromptWatch")?.Display(line, Glyphs(p, InputsOf(id)));
         Shown++; LastId = id;
         return true;

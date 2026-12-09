@@ -157,6 +157,7 @@ public partial class PauseMenu : CanvasLayer
     {
         Close();
         BoardUi?.Open(GetParent() as Remiris.Player.PlayerController);
+        Remiris.Systems.Coaching.Say("work_board");   // 12/09 coaching reader: the first work-order board
     }
 
     public void OpenPack()

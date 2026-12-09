@@ -84,6 +84,9 @@ public static class Coaching
         return true;
     }
 
+    /// <summary>A card or talk taught the verb in its own words: it counts as taught (the recall list) without a line.</summary>
+    public static void Mark(string id) { Ensure(); if (_lines.ContainsKey(id ?? "")) StoryFlags.Set(ShownPrefix + id); }
+
     /// <summary>The verb failed once here. After NudgeAfter failures the second nudge shows, once, never on Harsh.
     /// Returns true when the nudge showed.</summary>
     public static bool Failed(string id)

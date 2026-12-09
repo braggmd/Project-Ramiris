@@ -558,10 +558,15 @@ public partial class FestivalCourse : Node3D
         bool rang = false;
         foreach (var (body, id) in _bells)
             if (IsInstanceValid(body) && body.GlobalPosition.DistanceTo(e.At) <= FestivalTuningLevels.BellHitReach) { Ring(id); rang = true; }
+        if (!rang)   // 12/09 coaching reader: a rock that lands near a bell without ringing it is a try that failed
+            foreach (var (body, id) in _bells)
+                if (IsInstanceValid(body) && body.GlobalPosition.DistanceTo(e.At) <= CoachMissReach) Remiris.Systems.Coaching.Failed(id == "alley_bell" ? "lure" : "throw");
         RockLanded(e.At, rang);
     }
 
     /// <summary>A rock (or a test) rings a bell: the noise carries, the plaza guard looks, Thralls come to look.</summary>
+    /// <summary>A rock this close to a bell that didn't ring it counts as a miss for the coaching nudge.</summary>
+    public static float CoachMissReach = 6f;
     public void Ring(string id)
     {
         var bell = _bells.FirstOrDefault(b => b.id == id).body;
@@ -623,7 +628,7 @@ public partial class FestivalCourse : Node3D
         if (Beats.FirstOrDefault(b => b.Data.Id == "crawl_gap") is { Reached: true } && Mathf.Abs(f.X) < 1.5f && f.Y > 11.9f && f.Y < 14.1f)
         {
             float speed = (feet - _lastFeet).Length() / Mathf.Max(d, 0.001f);
-            if (speed > FestivalTuningLevels.StillSpeed) { if (StillBreaks == 0) P?.Post("Keep still: let go of the stick."); StillBreaks++; }
+            if (speed > FestivalTuningLevels.StillSpeed) { if (StillBreaks == 0) { Remiris.Systems.Coaching.Say("hold_still"); P?.Post("Keep still: let go of the stick."); } StillBreaks++; }
         }
         // the lamp row goes dark one lamp at a time
         if (_rowStarted && LampsOut < _southLamps.Count)
@@ -655,6 +660,7 @@ public partial class FestivalCourse : Node3D
             case "origin_family": break;
             case "ring_entry":
                 _friendT = 0f; DoorTalk?.Invoke("pro_origin_" + Origin); Raise("course.fest.ring_entry.enter", "pro_ring_friend", "card");
+                Remiris.Systems.Coaching.Mark("sprint");   // 12/09 coaching reader: the friend's card already calls the race; it counts as taught
                 break;
             case "crawl_gap": CrawlEntered?.Invoke("sc_p_03"); CutsceneCue?.Invoke("sc_p_03"); Raise("course.fest.crawl_gap.enter", "pro_speech", "stage"); if (AutoStages) PlayStage("speech"); break;
             case "hooded_alley":
@@ -663,12 +669,12 @@ public partial class FestivalCourse : Node3D
                 if (SpawnFoes && !_pullThrallOut) { _pullThrallOut = true; Foe("thrall", "hooded_walker", 29f, -21.15f, 90f, new(29f, -21.15f), new(42f, -21.15f)); }
                 break;
             case "lamp_row": _rowStarted = true; Raise("course.fest.lamp_row.enter", "pro_lamp_row", "bark"); break;
-            case "stall_tag": Raise("course.fest.stall_tag.enter", "pro_stall_tag", "card"); break;
+            case "stall_tag": Raise("course.fest.stall_tag.enter", "pro_stall_tag", "card"); Remiris.Systems.Coaching.Mark("climb"); break;   // the tag card says it
             case "grab_corner":
-                Grabbed = true; ScriptedGrab?.Invoke("grab_corner"); Raise("course.fest.grab_corner.grab");
+                Grabbed = true; ScriptedGrab?.Invoke("grab_corner"); Raise("course.fest.grab_corner.grab"); Remiris.Systems.Coaching.Say("grab");
                 if (_cornerThrall != null && IsInstanceValid(_cornerThrall)) _cornerThrall.GlobalPosition = W(96.5f, -28.6f, 0.05f);
                 break;
-            case "citadel_stair": CutsceneCue?.Invoke("cs_p_citadel_stair"); if (Raise("course.fest.citadel_stair.bitten", "", "cutscene")) PlayTalk("pro_stair"); break;
+            case "citadel_stair": Remiris.Systems.Coaching.Say("parry"); CutsceneCue?.Invoke("cs_p_citadel_stair"); if (Raise("course.fest.citadel_stair.bitten", "", "cutscene")) PlayTalk("pro_stair"); break;
         }
     }
 

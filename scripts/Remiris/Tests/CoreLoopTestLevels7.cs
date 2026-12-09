@@ -151,7 +151,7 @@ public partial class CoreLoopTest
             float? floor = FloorY(c.W(60f, 10.5f, 2f));
             bool pieces = need[o].All(c.Pieces.ContainsKey) && need.Where(kv => kv.Key != o).SelectMany(kv => kv.Value).All(id => !c.Pieces.ContainsKey(id));
             bool tally = o != "escaped" || c.TallyMarks == 15;
-            bool alone = o != "escaped" || !c.Pieces.Values.Any(p => (string)p.GetMeta("kind") == "npc" && (string)p.GetMeta("beat") == "origin_family");
+            bool alone = o != "escaped" || !c.Pieces.Values.Any(p => (string)p.GetMeta("kind", "") == "npc" && (string)p.GetMeta("beat", "") == "origin_family");
             foreach (var b in c.Beats.Take(2)) c.Step(c.W(b.At.X, b.At.Y, 0.1f), 0.05f, false);
             bool talk = talks == "pro_origin_" + o + ",";
             bool one = c.Origin == o && floor is { } f && Mathf.Abs(f - origin.Y) < 0.3f && pieces && tally && alone && talk;
