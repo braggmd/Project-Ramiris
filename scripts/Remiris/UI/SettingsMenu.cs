@@ -66,6 +66,7 @@ public partial class SettingsMenu : CanvasLayer
             t.Pressed += () => ShowTab(k);
             tabs.AddChild(t); _tabs.Add(t);
         }
+        UiKit.FitTabs(tabs, 1180);   // 12/09: eight tabs no longer run past the panel
         var body = new Control { CustomMinimumSize = new Vector2(1160, 470), SizeFlagsVertical = Control.SizeFlags.ExpandFill };
         vb.AddChild(body);
         foreach (var name in TabNames)

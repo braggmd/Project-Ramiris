@@ -402,7 +402,8 @@ public partial class CoreLoopTest
         Remiris.Core.AccessOptions.PuzzleTimingAssist = true; float slow = Remiris.Core.AccessOptions.PuzzleTimeScale; Remiris.Core.AccessOptions.PuzzleTimingAssist = false;
         Remiris.Core.AccessOptions.AimHelp = true; float aim = Remiris.Core.AccessOptions.LockAimDamping(0.2f); Remiris.Core.AccessOptions.AimHelp = false;
         Remiris.Core.AccessOptions.TextSize = 2; await Frames(2);
-        bool text = Mathf.IsEqualApprox(GetTree().Root.ContentScaleFactor, 1.5f);
+        bool text = Mathf.IsEqualApprox(GetTree().Root.ContentScaleFactor, 1.5f)
+            && Mathf.IsEqualApprox(Remiris.UI.AccessOverlay.WindowFit(new Vector2I(1280, 720)), 0.8f) && Remiris.UI.AccessOverlay.WindowFit(new Vector2I(1920, 1080)) == 1f && Mathf.IsEqualApprox(Remiris.UI.AccessOverlay.WindowFit(new Vector2I(1280, 800)), 0.8f);   // 12/09: menus shrink to fit a window under 1600x900
         Remiris.Core.AccessOptions.TextSize = 0; await Frames(2);
         Check(vaults && gates && picked && captions && beat && slow < 1f && aim > 0.2f && text,
             "levels (loose ends 12/04): a vault fight won or spared sets its vault.<id>.cleared; coming within reach of a gate calls the gate stage once per visit; auto pick-up gathers a ready node in reach; captions name a sound with its side and skip uncaptioned ones; the beat ring pulses; puzzle time slows, aim help rises and text size scales the interface",

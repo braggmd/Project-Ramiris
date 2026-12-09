@@ -109,9 +109,15 @@ public partial class AccessOverlay : CanvasLayer
         }
         if (BeatLeft > 0f) { BeatLeft = Mathf.Max(0f, BeatLeft - d); _ring.QueueRedraw(); }
         // text size: the interface scale (menus, HUD, notes). 3D is unchanged.
-        float want = AccessOptions.TextScale[Math.Clamp(AccessOptions.TextSize, 0, AccessOptions.TextScale.Length - 1)];
+        // 12/09 clean-up: menus are laid out for 1600x900; on a smaller window they shrink to fit instead of being cut off
+        float want = AccessOptions.TextScale[Math.Clamp(AccessOptions.TextSize, 0, AccessOptions.TextScale.Length - 1)] * (DisplayServer.GetName() == "headless" ? 1f : WindowFit(GetTree().Root.Size));   // headless runs keep 1:1 so tests' mouse points stay in window pixels
         if (!Mathf.IsEqualApprox(want, _scale)) { _scale = want; GetTree().Root.ContentScaleFactor = want; }
     }
+
+    /// <summary>The menus' design size (project.godot viewport 1600x900).</summary>
+    public static readonly Vector2 DesignSize = new(1600, 900);
+    /// <summary>1 at the design size or larger; below it, the factor that makes the design size fit the window.</summary>
+    public static float WindowFit(Vector2I win) => win.X <= 0 || win.Y <= 0 ? 1f : Mathf.Min(1f, Mathf.Min(win.X / DesignSize.X, win.Y / DesignSize.Y));
 
     partial class BeatDraw : Control
     {

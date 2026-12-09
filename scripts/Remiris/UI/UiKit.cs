@@ -240,6 +240,17 @@ public static class UiKit
         return b;
     }
 
+    /// <summary>12/09 clean-up: a tab row that fits its panel. Tabs share the width (200 px each at most); when a name
+    /// still won't fit at 20 px, the row's text steps down to 16 px.</summary>
+    public static void FitTabs(HBoxContainer row, float width, int sep = 6)
+    {
+        int n = row.GetChildCount(); if (n == 0) return;
+        float each = Mathf.Min(200f, (width - sep * (n - 1)) / n);
+        bool small = each < 170f;
+        foreach (var c in row.GetChildren())
+            if (c is Button b) { b.CustomMinimumSize = new Vector2(each, b.CustomMinimumSize.Y); if (small) b.AddThemeFontSizeOverride("font_size", 16); }
+    }
+
     public static Button Tab(string text)
     {
         var b = new Button { Text = text, CustomMinimumSize = new Vector2(200, 52), FocusMode = Control.FocusModeEnum.None, ToggleMode = true };

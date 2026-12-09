@@ -104,6 +104,7 @@ public partial class ScreenshotDirector : Node
         if (System.Array.IndexOf(args, "--v55") >= 0) { await V55Shots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--v56") >= 0) { await V56Shots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--v57") >= 0) { await V57Shots(); GetTree().Quit(); return; }
+        if (System.Array.IndexOf(args, "--menus") >= 0) { await MenuShots(); GetTree().Quit(); return; }   // 12/09: menu cut-off check
         if (System.Array.IndexOf(args, "--v6") >= 0) { await V6Shots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--v61") >= 0) { await V61Shots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--v621") >= 0) { await V621Shots(); GetTree().Quit(); return; }

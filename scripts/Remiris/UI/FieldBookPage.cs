@@ -48,6 +48,7 @@ public partial class FieldBookPage : Control
             t.Pressed += () => ShowTab(k);
             tabs.AddChild(t); _tabs.Add(t);
         }
+        UiKit.FitTabs(tabs, 1180);   // 12/09: eight tabs no longer run past the panel
         _count = UiKit.Text("", 20, UiKit.GoldDim, false, HorizontalAlignment.Center); v.AddChild(_count);
         _body = new RichTextLabel { BbcodeEnabled = true, CustomMinimumSize = new Vector2(1160, 540), ScrollActive = true, FitContent = false };
         _body.AddThemeFontSizeOverride("normal_font_size", 20);
