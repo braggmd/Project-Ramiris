@@ -27,7 +27,9 @@ public partial class EnemyAI
     StandardMaterial3D _postureFillMat;
 
     /// <summary>Its full health: the def, or a boss file's health when a BossRunner drives it (the Cinder Warden's 1500 on a Warden body).</summary>
-    float PostureHealthBase => GetNodeOrNull("BossRunner") != null ? Mathf.Max(Def.MaxHealth, Health?.MaxHealth ?? 0f) : Def.MaxHealth;
+    /// v10 polish: an encounter's boss (scaled health, meta "boss") counts its scaled health too, so a light body standing as
+    /// a fight's boss doesn't break in one string.
+    float PostureHealthBase => GetNodeOrNull("BossRunner") != null || HasMeta("boss") ? Mathf.Max(Def.MaxHealth, Health?.MaxHealth ?? 0f) : Def.MaxHealth;
     public bool HeavyBody => Kind == ThrallKind.Hulk || PostureHealthBase >= 1000f;
 
     /// <summary>RAM-12: set per body to force the posture bar on or off (Holm's yard knight duels; null = the def's flag).</summary>
@@ -45,7 +47,7 @@ public partial class EnemyAI
     }
 
     /// <summary>Posture a foe can take before it breaks (PROTOTYPE: a third of its health, kept between 40 and 400).</summary>
-    public float PostureMax => Mathf.Clamp(PostureHealthBase * 0.3f, 40f, 400f) * (HeavyBody ? 1.5f : 1f);
+    public float PostureMax => Mathf.Clamp(PostureHealthBase * 0.3f, HasPosture ? Constants.ElitePostureMin : 40f, 400f) * (HeavyBody ? 1.5f : 1f);   // v10 polish: an elite's bar takes more than one string
 
     /// <summary>The hit size it takes to flinch this foe out of a windup (its poise). Hulks and boss-size foes: never.</summary>
     public float Poise => HeavyBody ? float.MaxValue : Kind switch

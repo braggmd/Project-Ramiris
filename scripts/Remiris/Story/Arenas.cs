@@ -104,6 +104,7 @@ public partial class Arena : Node3D
             PixelSize = 0.01f,
             OutlineSize = 12,
             Position = Spawn + new Vector3(0, 6f, -6f),
+            Visible = Remiris.Core.DevFlag.On,   // v10 polish (12/09): floating place names are a dev aid only
             Modulate = new Color(1f, 0.9f, 0.7f, 0.85f),
         });
     }
@@ -287,6 +288,7 @@ public partial class Arena : Node3D
             PixelSize = 0.01f,
             OutlineSize = 12,
             Position = Spawn + new Vector3(0, 4f, -4f),
+            Visible = Remiris.Core.DevFlag.On,   // v10 polish (12/09): floating trial names are a dev aid only
             Modulate = new Color(1f, 0.85f, 0.5f),
         });
     }

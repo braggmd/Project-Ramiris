@@ -69,6 +69,8 @@ public partial class RemirisCamera : Node3D
         Camera = Arm.GetNode<Camera3D>("Camera3D");
         Arm.SpringLength = Constants.CameraBoomLength;
         Arm.AddExcludedObject(body.GetRid());
+        // v10 polish (12/09, playtest camera clipping): a sphere, not a thin ray, so the near plane never pokes through a wall
+        Arm.Shape = new SphereShape3D { Radius = Constants.CameraProbeRadius };
         _owner = body;
         _adultHeight = Position.Y; _adultArm = Arm.Position;
     }
@@ -97,6 +99,7 @@ public partial class RemirisCamera : Node3D
         float wantB = (ChildView ? Remiris.AI.StealthTuning.ChildCamBoom : Constants.CameraBoomLength) + pb * Remiris.AI.StealthTuning.ChasePullBackBoom;
         if (pb > 0f) k = Mathf.Max(k, 1f - Mathf.Exp(-14f * d));   // the pull-back reads fast
         var wantArm = ChildView ? _adultArm * new Vector3(0.8f, 0.6f, 1f) : _adultArm;
+        wantArm.X *= ShoulderRoom;   // v10 polish: a wall at the shoulder pulls the boom in over the head
         Position = new Vector3(Position.X, Mathf.Lerp(Position.Y, wantH, k), Position.Z);
         Arm.SpringLength = Mathf.Lerp(Arm.SpringLength, wantB, k);
         Arm.Position = Arm.Position.Lerp(wantArm, k);
@@ -105,6 +108,48 @@ public partial class RemirisCamera : Node3D
             Position += new Vector3(0f, Mathf.Sin(Time.GetTicksMsec() / 1000f * 8f) * 0.03f, 0f);
     }
     CollisionObject3D _owner;
+
+    // ---- v10 polish (12/09, playtest: the camera clipped in fights): bodies never shove the boom in, and a wall beside the
+    // shoulder pulls the over-the-shoulder offset in, so the boom never starts inside a wall.
+    /// <summary>0..1 share of the shoulder offset there is room for (1 = clear).</summary>
+    public float ShoulderRoom { get; private set; } = 1f;
+    /// <summary>Bodies the boom looks through: foes, companions, the other player.</summary>
+    public int BodiesIgnored { get; private set; }
+    float _excludeT;
+    public override void _PhysicsProcess(double delta)
+    {
+        if (Arm == null || _owner == null || !IsInsideTree()) return;
+        if ((_excludeT -= (float)delta) <= 0f) { _excludeT = Constants.CameraExcludeRefresh; RefreshExclusions(); }
+        var space = GetWorld3D()?.DirectSpaceState;
+        if (space == null) return;
+        var from = GlobalPosition;
+        var to = GlobalTransform * new Vector3(_adultArm.X + Constants.CameraProbeRadius, Arm.Position.Y, Arm.Position.Z);
+        var q = PhysicsRayQueryParameters3D.Create(from, to);
+        q.Exclude = _excluded;
+        var hit = space.IntersectRay(q);
+        float room = 1f;
+        if (hit.Count > 0)
+        {
+            float d = from.DistanceTo((Vector3)hit["position"]) - Constants.CameraProbeRadius;
+            room = Mathf.Clamp(d / Mathf.Max(0.01f, _adultArm.X), 0f, 1f);
+        }
+        ShoulderRoom = room < ShoulderRoom ? room : Mathf.Lerp(ShoulderRoom, room, 1f - Mathf.Exp(-6f * (float)delta));   // in at once, out softly
+    }
+    Godot.Collections.Array<Rid> _excluded = new();
+    /// <summary>Foes, companions and the other player don't count as walls for the boom (a foe walking between no longer
+    /// snaps the camera onto the back of the player's head).</summary>
+    public void RefreshExclusions()
+    {
+        if (Arm == null || _owner == null) return;
+        Arm.ClearExcludedObjects();
+        _excluded = new Godot.Collections.Array<Rid> { _owner.GetRid() };
+        Arm.AddExcludedObject(_owner.GetRid());
+        int n = 0;
+        foreach (var g in new[] { "enemy", "ally", "player" })
+            foreach (var node in GetTree().GetNodesInGroup(g))
+                if (node is CollisionObject3D co && co != _owner) { Arm.AddExcludedObject(co.GetRid()); _excluded.Add(co.GetRid()); n++; }
+        BodiesIgnored = n;
+    }
 
     public void AddPitch(float dp) => SetPitch(Pitch + dp);
 

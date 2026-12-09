@@ -52,6 +52,8 @@ public static class Constants
     public const float WallJumpUpFactor = 0.8f;        // x JumpSpeed
     public const float MantleDuration = 0.3f;
     public const float CameraBoomLength = 3.5f;        // m (old boom value not in the docs we have)
+    public const float CameraProbeRadius = 0.25f;      // PROTOTYPE m: v10 polish, the boom's collision sphere (keeps the near plane out of walls)
+    public const float CameraExcludeRefresh = 0.25f;   // PROTOTYPE s: v10 polish, how often the boom re-reads which bodies to look through
 
     // ---- v5.1 movement (Oriid playtest notes; every number PROTOTYPE)
     // Variable jump: a tap / short press is the v5 jump exactly; holding past the tap window lightens gravity while rising.
@@ -1118,6 +1120,8 @@ public static class Constants
     // v10 RAM-12 (12/09): elites duel, ordinary foes are beat-down fodder (genre lock 12/05)
     public const float PostureHealthFloor = 300f;      // PROTOTYPE: a def with this much health or more keeps a posture bar (big wildlife)
     public const float FodderDamageMult = 1.6f;        // PROTOTYPE: grown player's weapon hits on fodder (Pack Hunter 140: 4 Slash hits; cultist 90: 3)
+    public const float FodderSampleMaxSeconds = 4f;    // PROTOTYPE s: v10 polish, fodder should drop to plain cleaver swings within this (fightsample)
+    public const float ElitePostureMin = 80f;          // PROTOTYPE: v10 polish, the smallest break bar an elite has (one cleaver string fills 41)
     public const int WardenMinPlainHits = 8;           // PROTOTYPE: an unbroken grown-up Warden takes at least this many plain starter hits (tests)
     // combat options: camera follow (Off / Gentle / Strong), off by default
     public const float CameraFollowRange = 14f;          // PROTOTYPE m: the nearest foe within this is followed

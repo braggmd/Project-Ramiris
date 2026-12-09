@@ -784,6 +784,7 @@ public partial class RegionKit : SliceKit
         l.GlobalPosition = world;
         // v10 art (12/04): with the art set on, the giant floating names go; the map and the region banner carry them.
         // The greybox build keeps them as a block-out aid.
-        l.Visible = !Remiris.Art.ProxyArt.On;
+        // v10 polish (12/09): the floating names are a dev aid only (--dev), never in a player's game.
+        l.Visible = !Remiris.Art.ProxyArt.On && Remiris.Core.DevFlag.On;
     }
 }

@@ -349,6 +349,7 @@ public partial class OvertimeKit : ActKit
         var label = new Label3D { Name = "DistrictName", Text = EndsIn[..1].ToUpperInvariant() + EndsIn[1..], FontSize = 64, PixelSize = 0.01f, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled };
         AddChild(label);
         label.GlobalPosition = lampsAt + Vector3.Up * 5f;
+        label.Visible = Remiris.Core.DevFlag.On;   // v10 polish (12/09): no floating district names in a player's game
         // the road: the village's wagon start, back through every room's centre line, to the gate line
         var start = ObjAt("ot_wagons");
         var finish = ObjAt("ot_finish");
