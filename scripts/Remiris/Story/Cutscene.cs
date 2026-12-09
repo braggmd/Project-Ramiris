@@ -313,11 +313,12 @@ public partial class Cutscene : Node3D
                 if (a.Kind == "thrall") BuildThrall(node, false);
                 else
                 {
-                    var look = new HumanRig.Look();
-                    if (a.Kind == "robed") { look.Shirt = new Color("#55555C"); look.Pants = new Color("#3C3C42"); look.Skirt = new Color("#4A4A52"); look.Hair = new Color("#2A2A2E"); }
-                    if (a.Shirt.Length > 0) look.Shirt = new Color(a.Shirt);
-                    if (a.Pants.Length > 0) look.Pants = new Color(a.Pants);
-                    if (a.Hair.Length > 0) look.Hair = new Color(a.Hair);
+                    var look = HumanRig.CastLook(a.Id) ?? new HumanRig.Look();   // the named cast keep their looks (12/09)
+                    bool cast = HumanRig.CastLook(a.Id) != null;
+                    if (!cast && a.Kind == "robed") { look.Shirt = new Color("#55555C"); look.Pants = new Color("#3C3C42"); look.Skirt = new Color("#4A4A52"); look.Hair = new Color("#2A2A2E"); }
+                    if (!cast && a.Shirt.Length > 0) look.Shirt = new Color(a.Shirt);
+                    if (!cast && a.Pants.Length > 0) look.Pants = new Color(a.Pants);
+                    if (!cast && a.Hair.Length > 0) look.Hair = new Color(a.Hair);
                     HumanRig.MakeNpc(node, a.Height, look);
                 }
                 if (a.Label.Length > 0 && n == 0)

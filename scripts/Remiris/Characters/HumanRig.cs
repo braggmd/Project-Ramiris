@@ -102,6 +102,17 @@ public partial class HumanRig : Node3D
         public bool Shards;
         /// <summary>Bare feet (Kaelin, bible DRAFT): the boots take the skin colour.</summary>
         public bool Barefoot;
+        /// <summary>A cape from the shoulders to the calves (Aldric: red, canon style D).</summary>
+        public Color? Cape;
+        /// <summary>A metal cuirass over the chest (Aldric: the sun cuirass, canon style D).</summary>
+        public Color? Cuirass;
+        /// <summary>A soft hood; with <see cref="HoodEars"/> two long ears lie flat in folds (Irena, Rabbit Folk).</summary>
+        public Color? Hood;
+        public bool HoodEars;
+        /// <summary>A flat cap (Mirela, the night lamplighter).</summary>
+        public Color? Cap;
+        /// <summary>Neck cloth with period clothes; null = a darker shirt colour. The player's is Oriid emerald.</summary>
+        public Color? NeckCloth;
         /// <summary>Dark stand-in. No eyes, no nose, one colour.</summary>
         public bool Silhouette;
     }
@@ -204,7 +215,7 @@ public partial class HumanRig : Node3D
         Head = Joint3(neck, "Head", new Vector3(0, NeckLen, 0));
         Part(Head, new SphereMesh { Radius = HeadR, Height = HeadR * 2.15f }, skin, new Vector3(0, HeadR, 0), new Vector3(0.92f, 1f, 1f));
         Face(look, skin, hair);
-        if (look.HairCap) Hair(look, hair, look.Tabard != null);
+        if (look.HairCap) Hair(look, hair, look.Tabard != null || look.Hood != null);
 
         (ShoulderL, ElbowL, HandL) = Arm(-1, shirt, skin);
         (ShoulderR, ElbowR, HandR) = Arm(1, shirt, skin);
@@ -222,8 +233,9 @@ public partial class HumanRig : Node3D
                 Part(HandL, new PrismMesh { Size = new Vector3(0.016f, 0.03f, 0.016f) }, glow, new Vector3(Mathf.Cos(a) * 0.05f, 0.015f, Mathf.Sin(a) * 0.05f)).Rotation = new Vector3(Mathf.Pi, 0, 0);
             }
         }
-        if (look.Coat is Color cc) PeriodClothes(Mat(cc, 0.7f), shirt, boots);
+        if (look.Coat is Color cc) PeriodClothes(Mat(cc, 0.7f), shirt, boots, Mat(look.NeckCloth ?? (look.Shirt ?? cc).Darkened(0.35f), 0.8f));
         if (look.Tabard is Color tc) SergeantKit(Mat(tc, 0.9f), boots, hair);
+        CastKit(look);
         Apply(1f);
     }
 
@@ -243,7 +255,7 @@ public partial class HumanRig : Node3D
         return new Look
         {
             Shirt = l.Shirt, Pants = l.Pants, Boots = l.Boots, Skirt = l.Skirt, HairCap = l.HairCap, Silhouette = l.Silhouette,
-            Coat = l.Coat, Tabard = l.Tabard, EyeScale = l.EyeScale, Shards = l.Shards, Barefoot = l.Barefoot,
+            Coat = l.Coat, Tabard = l.Tabard, EyeScale = l.EyeScale, Shards = l.Shards, Barefoot = l.Barefoot, Cape = l.Cape, Cuirass = l.Cuirass, Hood = l.Hood, HoodEars = l.HoodEars, Cap = l.Cap, NeckCloth = l.NeckCloth,
             Skin = l.Skin ?? SkinTones[(h >> 3) % (uint)SkinTones.Length],
             Hair = l.Hair ?? (grey ? HairTones[7] : HairTones[(h >> 6) % 7]),
             Eyes = l.Eyes ?? EyeTones[(h >> 12) % (uint)EyeTones.Length],
@@ -277,7 +289,7 @@ public partial class HumanRig : Node3D
         if (look.Beard == "moustache" || look.Beard == "beard")
             Part(Head, new CapsuleMesh { Radius = 0.011f, Height = 0.075f, RadialSegments = 8, Rings = 2 }, hair, new Vector3(0, R * 0.66f, -R * 0.97f)).Rotation = new Vector3(0, 0, Mathf.Pi / 2);
         if (look.Beard == "beard")
-            Part(Head, new SphereMesh { Radius = 0.086f, Height = 0.15f, RadialSegments = 16, Rings = 8 }, hair, new Vector3(0, R * 0.5f, -0.03f), new Vector3(1.03f, 0.8f, 1.02f));
+            Part(Head, new SphereMesh { Radius = 0.08f, Height = 0.13f, RadialSegments = 16, Rings = 8 }, hair, new Vector3(0, R * 0.4f, -0.022f), new Vector3(1.0f, 0.7f, 1.0f));
     }
 
     /// <summary>Hair at the lamp ceiling (12/09): a close cap over the crown and back, then one shape per style.
@@ -308,6 +320,15 @@ public partial class HumanRig : Node3D
                 Part(Head, new CapsuleMesh { Radius = 0.026f, Height = 0.2f, RadialSegments = 10, Rings = 3 }, hair, new Vector3(0, R * 0.5f, R * 1.08f)).Rotation = new Vector3(Mathf.DegToRad(-12f), 0, 0);
                 Part(Head, new CylinderMesh { TopRadius = 0.022f, BottomRadius = 0.022f, Height = 0.015f, RadialSegments = 10 }, Mat(new Color("#6A4A3A")), new Vector3(0, R * 0.98f, R * 1.0f));
                 break;
+            case "braid":   // one long braid down the back, storm-glass beads (Rhen, bible DRAFT)
+            {
+                var bead = new StandardMaterial3D { AlbedoColor = new Color("#9FC8D8"), EmissionEnabled = true, Emission = new Color("#5FA8C8"), EmissionEnergyMultiplier = 0.4f, Roughness = 0.15f };
+                for (int i = 0; i < 6; i++)
+                    Part(Head, new SphereMesh { Radius = 0.026f - i * 0.002f, Height = 0.05f - i * 0.004f, RadialSegments = 10, Rings = 5 }, hair, new Vector3(0, R * (0.75f - i * 0.38f), R * (1.05f + i * 0.04f)), new Vector3(1f, 1.2f, 1f));
+                for (int i = 0; i < 3; i++)
+                    Part(Head, new SphereMesh { Radius = 0.012f, Height = 0.024f, RadialSegments = 8, Rings = 4 }, bead, new Vector3(0.018f * (i % 2 == 0 ? 1 : -1), R * (-0.55f - i * 0.12f), R * 1.3f));
+                break;
+            }
             case "long":    // falls to the shoulders
                 Part(Head, new CapsuleMesh { Radius = 0.1f, Height = 0.3f, RadialSegments = 14, Rings = 4 }, hair, new Vector3(0, R * 0.62f, R * 0.62f), new Vector3(1.08f, 1f, 0.55f));
                 foreach (var sx in new[] { -1f, 1f })
@@ -325,12 +346,12 @@ public partial class HumanRig : Node3D
     }
 
     /// <summary>The player's clothes (Oriid card 12/09: period clothes, not a modern T-shirt).</summary>
-    public static Look PlayerLook() => new() { Coat = new Color("#4A3A2C"), HairStyle = "short", Eyes = new Color("#3E5A3A") };
+    public static Look PlayerLook() => new() { Coat = new Color("#4A3A2C"), NeckCloth = new Color("#25B091"), HairStyle = "short", Eyes = new Color("#3E5A3A") };
 
     static readonly Color Brass = new("#B08A4A"), Steel = new("#8C9096");
 
     /// <summary>1800s working clothes: waistcoat over a long-sleeved shirt, stand collar and neck cloth, belt, coat tails.</summary>
-    void PeriodClothes(Material coat, Material shirt, Material belt)
+    void PeriodClothes(Material coat, Material shirt, Material belt, Material neckCloth)
     {
         var brass = new StandardMaterial3D { AlbedoColor = Brass, Metallic = 0.7f, Roughness = 0.4f, RimEnabled = true, Rim = 0.25f, RimTint = 0.5f };
         Part(Spine, new CylinderMesh { TopRadius = 0.158f, BottomRadius = 0.15f, Height = SpineLen, RadialSegments = 20 }, coat, new Vector3(0, SpineLen * 0.5f, 0.004f), new Vector3(1f, 1f, 0.7f));
@@ -342,7 +363,7 @@ public partial class HumanRig : Node3D
         // stand collar and neck cloth
         var neck = Chest.GetNode<Node3D>("Neck");
         Shirt(Part(neck, new CylinderMesh { TopRadius = 0.068f, BottomRadius = 0.075f, Height = 0.07f, RadialSegments = 16 }, shirt, new Vector3(0, 0.02f, 0)));
-        Part(neck, new BoxMesh { Size = new Vector3(0.07f, 0.05f, 0.03f) }, Mat(new Color("#25B091"), 0.8f), new Vector3(0, -0.005f, -0.07f));   // neck cloth in Oriid emerald
+        Part(neck, new BoxMesh { Size = new Vector3(0.07f, 0.05f, 0.03f) }, neckCloth, new Vector3(0, -0.005f, -0.07f));   // neck cloth (the player's: Oriid emerald)
         // belt and buckle
         Part(Hips, new CylinderMesh { TopRadius = 0.158f, BottomRadius = 0.158f, Height = 0.045f, RadialSegments = 20 }, belt, new Vector3(0, 0.07f, 0), new Vector3(1f, 1f, 0.72f));
         Part(Hips, new BoxMesh { Size = new Vector3(0.05f, 0.04f, 0.012f) }, brass, new Vector3(0, 0.07f, -0.115f));
@@ -361,6 +382,71 @@ public partial class HumanRig : Node3D
             Part(el, new CylinderMesh { TopRadius = 0.054f, BottomRadius = 0.058f, Height = 0.05f, RadialSegments = 12 }, coat, new Vector3(0, -ForearmLen * 0.82f, 0));
         }
     }
+
+    /// <summary>Named cast pieces (12/09): cape, cuirass, hood with lying ears, flat cap.</summary>
+    void CastKit(Look look)
+    {
+        float R = HeadR;
+        if (look.Cuirass is Color cu)
+        {
+            var metal = new StandardMaterial3D { AlbedoColor = cu, Metallic = 0.8f, Roughness = 0.35f, RimEnabled = true, Rim = 0.25f, RimTint = 0.5f };
+            Part(Chest, new CylinderMesh { TopRadius = 0.205f, BottomRadius = 0.165f, Height = ChestLen * 0.95f, RadialSegments = 20 }, metal, new Vector3(0, ChestLen * 0.48f, -0.004f), new Vector3(1f, 1f, 0.72f));
+            Part(Spine, new CylinderMesh { TopRadius = 0.165f, BottomRadius = 0.158f, Height = SpineLen * 0.8f, RadialSegments = 20 }, metal, new Vector3(0, SpineLen * 0.55f, 0), new Vector3(1f, 1f, 0.72f));
+            var sun = new StandardMaterial3D { AlbedoColor = new Color("#E8C060"), Metallic = 0.9f, Roughness = 0.3f, EmissionEnabled = true, Emission = new Color("#8A6A20"), EmissionEnergyMultiplier = 0.3f };
+            Part(Chest, new CylinderMesh { TopRadius = 0.045f, BottomRadius = 0.045f, Height = 0.012f, RadialSegments = 16 }, sun, new Vector3(0, ChestLen * 0.55f, -0.148f)).Rotation = new Vector3(Mathf.Pi / 2, 0, 0);
+            for (int i = 0; i < 8; i++)
+            {
+                float a = i * Mathf.Tau / 8f;
+                Part(Chest, new PrismMesh { Size = new Vector3(0.02f, 0.04f, 0.008f) }, sun, new Vector3(Mathf.Sin(a) * 0.065f, ChestLen * 0.55f + Mathf.Cos(a) * 0.065f, -0.146f)).Rotation = new Vector3(0, 0, -a);
+            }
+            foreach (var sh in new[] { ShoulderL, ShoulderR })
+                Part(sh, new SphereMesh { Radius = 0.08f, Height = 0.085f, IsHemisphere = true, RadialSegments = 16, Rings = 5 }, metal, Vector3.Zero, new Vector3(1.15f, 1f, 1.15f));
+        }
+        if (look.Cape is Color ca)
+        {
+            var cape = Mat(ca, 0.9f);
+            var c = Part(Chest, new BoxMesh { Size = new Vector3(0.42f, 1.05f, 0.02f) }, cape, new Vector3(0, ChestLen - 0.5f, 0.15f));
+            c.Rotation = new Vector3(Mathf.DegToRad(6f), 0, 0);
+            foreach (var sx in new[] { -1f, 1f })
+                Part(Chest, new BoxMesh { Size = new Vector3(0.02f, 0.9f, 0.12f) }, cape, new Vector3(sx * 0.21f, ChestLen - 0.44f, 0.1f)).Rotation = new Vector3(Mathf.DegToRad(6f), 0, 0);
+            Part(Chest, new CylinderMesh { TopRadius = 0.12f, BottomRadius = 0.2f, Height = 0.06f, RadialSegments = 18 }, cape, new Vector3(0, ChestLen - 0.01f, 0.02f), new Vector3(1.05f, 1f, 0.75f));   // the folded collar over the shoulders
+        }
+        if (look.Hood is Color ho)
+        {
+            var hood = Mat(ho, 0.95f);
+            Part(Head, new SphereMesh { Radius = R * 1.18f, Height = R * 2.36f, RadialSegments = 20, Rings = 10 }, hood, new Vector3(0, R * 1.15f, R * 0.5f), new Vector3(1.02f, 1f, 1f));   // set back so the face shows
+            Part(Head, new CylinderMesh { TopRadius = R * 0.9f, BottomRadius = R * 1.5f, Height = R * 1.1f, RadialSegments = 18 }, hood, new Vector3(0, R * -0.15f, R * 0.3f));   // falls onto the shoulders
+            if (look.HoodEars)
+                foreach (var sx in new[] { -1f, 1f })
+                    Part(Head, new CapsuleMesh { Radius = 0.035f, Height = 0.26f, RadialSegments = 10, Rings = 3 }, hood, new Vector3(sx * R * 0.55f, R * 1.85f, R * 0.9f), new Vector3(1f, 1f, 0.55f)).Rotation = new Vector3(Mathf.DegToRad(70f), 0, sx * 0.15f);   // two soft folds where the long ears lie flat
+        }
+        if (look.Cap is Color cp)
+        {
+            var cap = Mat(cp, 0.9f);
+            Part(Head, new CylinderMesh { TopRadius = R * 1.12f, BottomRadius = R * 1.02f, Height = R * 0.4f, RadialSegments = 20 }, cap, new Vector3(0, R * 1.82f, R * 0.05f), new Vector3(1f, 1f, 1.05f));
+            Part(Head, new CylinderMesh { TopRadius = R * 0.75f, BottomRadius = R * 0.75f, Height = 0.01f, RadialSegments = 16 }, cap, new Vector3(0, R * 1.64f, -R * 0.75f), new Vector3(1f, 1f, 0.6f));   // the peak
+        }
+    }
+
+    /// <summary>The named cast's looks (12/09, bible DRAFT unless marked canon). Null for anyone else.</summary>
+    public static Look CastLook(string id) => (id ?? "").ToLowerInvariant() switch
+    {
+        var x when x.StartsWith("katrina") => new Look { Shirt = new Color("#D8CDB4"), Coat = new Color("#3A4658"), Pants = new Color("#3A3034"), Skirt = new Color("#3A3034"), Hair = new Color("#3A2418"), HairStyle = "pinned", Eyes = new Color("#5A4A3A") },   // Guard clerk's coat, hair pinned with a pen
+        var x when x.StartsWith("aldric") => new Look { Shirt = new Color("#6A2A2A"), Pants = new Color("#3A3030"), Cuirass = new Color("#B8B4AA"), Cape = new Color("#8A2424"), Hair = new Color("#5A4A3C"), HairStyle = "swept", Beard = "beard", Eyes = new Color("#4A5A6A") },   // canon style D: sun cuirass, red cape
+        var x when x.StartsWith("rhen") => new Look { Shirt = new Color("#8A6A4A"), Coat = new Color("#5A4230"), Pants = new Color("#4A3A2A"), Skin = new Color("#B8805E"), Hair = new Color("#2A1C14"), HairStyle = "braid", Eyes = new Color("#5A6A4A") },   // rider in layered hides, braid with storm-glass beads, wind-burned
+        var x when x.StartsWith("lirael") => new Look { Shirt = new Color("#4E5E3A"), Coat = new Color("#3E4A2E"), Pants = new Color("#3A3A2A"), Hair = new Color("#7A3A22"), HairStyle = "tied", Eyes = new Color("#5A7A4A") },   // moss-dyed leathers
+        var x when x.StartsWith("irena") => new Look { Shirt = new Color("#7A6A58"), Pants = new Color("#5A4E40"), Skirt = new Color("#6A5A48"), Hood = new Color("#8A7A64"), HoodEars = true, Skin = new Color("#D8B898"), Hair = new Color("#C8C4BC"), HairStyle = "short", Eyes = new Color("#C8CCD0") },   // old Rabbit Folk elder, clouded eyes
+        var x when x.StartsWith("mirela") => new Look { Shirt = new Color("#B8A888"), Coat = new Color("#2A3448"), Pants = new Color("#2A2A30"), Cap = new Color("#2A2A34"), Hair = new Color("#1A1A1C"), HairStyle = "tied", Eyes = new Color("#4A3426") },   // night lamplighter
+        var x when x.StartsWith("wade") => new Look { Shirt = new Color("#2A2A30"), Pants = new Color("#1E1E24"), Hair = new Color("#4A3020"), HairStyle = "spiky", Eyes = new Color("#4A6A8A") },   // canon: brown hair, blue eyes
+        var x when x.StartsWith("kaelin") => new Look { Shirt = new Color("#6E7C6C"), Pants = new Color("#4A5248"), Skirt = new Color("#5E6C5C"), Hair = new Color("#C8B89A"), HairStyle = "long", Eyes = new Color("#8A9A8A"), Shards = true, Barefoot = true },
+        _ => null,
+    };
+    public static float CastHeight(string id, float fallback) => (id ?? "").ToLowerInvariant() switch
+    {
+        var x when x.StartsWith("aldric") => 1.9f, var x when x.StartsWith("lirael") => 1.9f, var x when x.StartsWith("rhen") => 1.8f,
+        var x when x.StartsWith("irena") => 1.3f, var x when x.StartsWith("kaelin") => 1.62f, var x when x.StartsWith("katrina") => 1.7f,
+        _ => fallback,
+    };
 
     /// <summary>Sergeant Holm (Oriid card 12/09): kettle helm, city tabard with a crest, belt over mail sleeves.</summary>
     void SergeantKit(Material tabard, Material belt, Material hair)

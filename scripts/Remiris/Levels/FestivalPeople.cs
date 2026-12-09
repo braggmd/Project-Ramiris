@@ -90,9 +90,8 @@ public partial class FestivalCourse
             case "child" or "cast":
             {
                 var holder = ProxyArt.Mark(new Node3D { Name = ProxyArt.LookName, Rotation = new Vector3(0f, Mathf.Pi, 0f) });   // the rig faces -Z
-                var rig = HumanRig.MakeNpc(holder, h, new HumanRig.Look { Shirt = new Color(a), Pants = new Color(b), Hair = new Color(id == "katrina" ? "#3A2418" : id == "wade" ? "#4A3020" : "#5A3A22"),
-                    HairStyle = id == "katrina" ? "pinned" : id == "wade" ? "spiky" : kind == "child" ? (seed % 2 == 0 ? "short" : "tied") : "swept",
-                    Eyes = id == "wade" ? new Color("#4A6A8A") : null });   // faces and hair 12/09 (Wade: brown hair, blue eyes, canon)
+                var rig = HumanRig.MakeNpc(holder, h, HumanRig.CastLook(id) ?? new HumanRig.Look { Shirt = new Color(a), Pants = new Color(b), Hair = new Color("#5A3A22"),
+                    HairStyle = kind == "child" ? (seed % 2 == 0 ? "short" : "tied") : "swept" });   // faces and hair 12/09: the named cast from HumanRig.CastLook
                 if (kind == "child") rig.Head.Scale = Vector3.One * Remiris.Shared.Constants.HumanChildHeadScale;
                 return holder;
             }
