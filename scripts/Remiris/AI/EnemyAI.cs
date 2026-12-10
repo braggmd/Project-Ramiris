@@ -674,6 +674,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         }
 
         Sense.HearingMovesTrack = !(Kind == ThrallKind.PackHunter && (State == AiState.Chase || State == AiState.Search && _lostSight));
+        Sense.Engaged = State is AiState.Chase or AiState.Circle or AiState.Approach or AiState.Windup or AiState.Strike or AiState.Recover or AiState.Staggered;
         if (Target != null && IsInstanceValid(Target.Body) && !Blind) Sense.Tick(d, Def, this, Eye, Forward, Target);
         else Sense.Reset();
 

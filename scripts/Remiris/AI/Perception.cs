@@ -1,5 +1,6 @@
 using Godot;
 using Remiris.Field;
+using Remiris.Shared;
 
 namespace Remiris.AI;
 
@@ -77,6 +78,12 @@ public sealed class Perception
     public int SawHides;
     static readonly NodePath HostPath = "StatusHost";   // r9 perf: no new path each look
 
+    /// <summary>v10 fix (12/10): set by EnemyAI each tick. A foe already in the fight (chasing, circling, swinging, recovering or
+    /// reeling) senses its quarry all round inside Constants.EngagedSenseRadius: a Pack Hunter that overshot its lunge, or was
+    /// knocked round by a blow, no longer loses a player standing in the open behind it by "cone" (openai enc_2_01, lost=1).
+    /// Walls, hiding, mist and smoke still block it.</summary>
+    public bool Engaged;
+
     public void Reset() { Awareness = 0f; Sees = Hears = false; HasLastKnown = false; SinceSeen = 99f; Blocked = ""; SawHide = null; SawHideAge = 99f; }
 
     public bool CanSee(EnemyDef def, Node3D self, Vector3 eye, Vector3 fwd, IStealthTarget t, out float dist)
@@ -90,7 +97,8 @@ public sealed class Perception
         // (a hide spot is a shadow pool: a kid who just crawled in reads as "hidden", not "dark", so a Thrall that saw it remembers the spot)
         if (dist > def.SightRange * LastRangeMult) { Blocked = t.Hidden && dist <= def.SightRange ? "hidden" : t.Visibility < 1f ? "prone" : LastRangeMult < 1f ? "dark" : "range"; return false; }
         var flatTo = new Vector3(to.X, 0, to.Z); var flatF = new Vector3(fwd.X, 0, fwd.Z);
-        bool inCone = dist <= def.NearSense || (flatTo.LengthSquared() > 1e-4f && Mathf.RadToDeg(flatF.AngleTo(flatTo)) <= def.SightHalfAngleDeg);
+        float near = Engaged ? Mathf.Max(def.NearSense, Constants.EngagedSenseRadius) : def.NearSense;
+        bool inCone = dist <= near || (flatTo.LengthSquared() > 1e-4f && Mathf.RadToDeg(flatF.AngleTo(flatTo)) <= def.SightHalfAngleDeg);
         if (!inCone) { Blocked = "cone"; return false; }
         if (t.Hidden) { Blocked = "hidden"; return false; }
         if (FrostMist.BlocksSight(eye, at)) { Blocked = "frost"; return false; }

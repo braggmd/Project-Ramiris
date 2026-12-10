@@ -235,6 +235,9 @@ public static class Constants
     public static float AiSquadRadius = 14f;            // PROTOTYPE [GUESS] m. Awake foes of one side this close form a squad.
     public static float AiCalloutRadius = 20f;          // PROTOTYPE [GUESS] m. A spotter's shout reaches squad mates and idle kin this far.
     public static float AiCalloutDelay = 0.7f;          // PROTOTYPE [GUESS] s. Kill or stun the spotter before this and nobody hears.
+    /// <summary>v10 fix (12/10): a foe already in the fight senses its quarry all round inside this many metres (Perception.Engaged).
+    /// Walls and hiding still block it.</summary>
+    public static float EngagedSenseRadius = 6f;       // PROTOTYPE
     public static float AiCorpseSight = 12f;            // PROTOTYPE [GUESS] m. A patrolling foe notices a fallen kin this close (in its cone).
     public static float AiCorpseSeconds = 90f;          // PROTOTYPE [GUESS] s. A body stays news this long.
     public static float AiDirectorPeakBonus = 0.5f;     // PROTOTYPE [GUESS]. Ticket weight added in the director's Peak.
