@@ -37,10 +37,10 @@ public static class PowerLook
         new() { Mesh = mesh, MaterialOverride = mat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
 
     /// <summary>A cone or spike whose base sits at the origin of the returned node and whose tip points along dir.</summary>
-    static Node3D Spike(Vector3 dir, float height, float radius, int sides, StandardMaterial3D mat)
+    static Node3D Spike(Vector3 dir, float height, float radius, int sides, StandardMaterial3D mat, float top = 0f)
     {
         var pivot = new Node3D();
-        var m = Part(new CylinderMesh { TopRadius = 0f, BottomRadius = radius, Height = height, RadialSegments = sides, Rings = 1 }, mat);
+        var m = Part(new CylinderMesh { TopRadius = radius * top, BottomRadius = radius, Height = height, RadialSegments = sides, Rings = 1 }, mat);
         m.Position = new Vector3(0f, height * 0.5f, 0f);
         pivot.AddChild(m);
         dir = dir.Normalized();
@@ -119,93 +119,130 @@ public static class PowerLook
                 }
             case Polarity.Electrostatic:
                 {
-                    var bolt = PolarityFx.Glow(col, 1.8f, 0.95f);
+                    // v10 grounded look: thin hot forks (white core, a tinted sheath) with side branches, a flash and sparks.
+                    // Colour by level (elements canon, Oriid 12/04): the burst's scale stands for the charge.
+                    var tint = Remiris.World.Stimuli.VoltTint(Mathf.Clamp(scale, 0.5f, 2.2f));
+                    var sheath = PolarityFx.Glow(tint, 2.2f, 0.8f, add: true);
                     var white = PolarityFx.Glow(PolarityVisuals.VoltCore, 3f, 1f);
-                    fx.FadeMaterials.Add(bolt); fx.FadeMaterials.Add(white);
+                    fx.FadeMaterials.Add(sheath); fx.FadeMaterials.Add(white);
                     var rng = new RandomNumberGenerator { Seed = 7919 };
                     for (int i = 0; i < 6; i++)
                     {
-                        var dir = Fan[(i + 1) % Fan.Length].Normalized();
-                        var fork = new Node3D();
-                        Vector3 prev = Vector3.Zero;
-                        for (int k = 1; k <= 3; k++)
-                        {
-                            var next = dir * (0.38f * k * s) + new Vector3(rng.RandfRange(-1, 1), rng.RandfRange(-1, 1), rng.RandfRange(-1, 1)) * 0.14f * s;
-                            var seg = next - prev;
-                            var bar = Spike(seg, seg.Length(), 0.035f * s, 4, k == 1 ? white : bolt);
-                            bar.Position = prev;
-                            fork.AddChild(bar);
-                            prev = next;
-                        }
-                        Add(fork, Vector3.One * 0.3f, Vector3.One * 1.15f, default, snap: true);
+                        var fork = Bolt(Fan[(i + 1) % Fan.Length].Normalized(), 1.25f * s, 9, 0.007f * s, white, sheath, rng, branch: true);
+                        Add(fork, Vector3.One * 0.4f, Vector3.One * 1.1f, default, snap: true);
                     }
-                    Add(Part(new SphereMesh { Radius = 0.16f * s, Height = 0.32f * s, RadialSegments = 10, Rings = 5 }, white), Vector3.One * 1.6f, Vector3.One * 0.2f);
+                    var flash = Bloom(tint, 0.55f);
+                    fx.FadeMaterials.Add(flash);
+                    Add(Part(new QuadMesh { Size = Vector2.One * 1.1f * s }, flash), Vector3.One * 1.4f, Vector3.One * 0.3f);
+                    fx.AddChild(PolarityFx.Particles(tint.Lightened(0.4f), 22, 0.35f, 5f * s, Vector3.Down * 9f, 0.1f * s, size: 0.025f));
                     break;
                 }
             case Polarity.Luminous:
                 {
-                    var beam = PolarityFx.Glow(col, 2.2f, 0.75f);
-                    var gold = PolarityFx.Glow(acc, 2.2f, 0.95f);
-                    fx.FadeMaterials.Add(beam); fx.FadeMaterials.Add(gold);
-                    var pillar = Part(new CylinderMesh { TopRadius = 0.07f * s, BottomRadius = 0.12f * s, Height = 3.2f * s, RadialSegments = 10, Rings = 1 }, beam);
-                    pillar.Position = Vector3.Up * 1.4f * s;
-                    Add(pillar, new Vector3(2.2f, 0.2f, 2.2f), new Vector3(0.5f, 1f, 0.5f), default, snap: true);
-                    var halo = Torus(0.7f * s, 0.035f * s, gold);
+                    // v10 grounded: a soft shaft of warm light (bright at the foot, gone by the top), a soft halo, rising motes
+                    var shaft = new StandardMaterial3D
+                    {
+                        AlbedoColor = new Color(acc, 0.75f), AlbedoTexture = Shaft(), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, TextureRepeat = false,
+                        BillboardMode = BaseMaterial3D.BillboardModeEnum.FixedY, Transparency = BaseMaterial3D.TransparencyEnum.Alpha, BlendMode = BaseMaterial3D.BlendModeEnum.Add,
+                    };
+                    fx.FadeMaterials.Add(shaft);
+                    var beam = Part(new QuadMesh { Size = new Vector2(0.7f * s, 3.6f * s), CenterOffset = new Vector3(0f, 1.8f * s, 0f) }, shaft);
+                    Add(beam, new Vector3(1.8f, 0.3f, 1.8f), Vector3.One, default, snap: true);
+                    var halo = GroundRing(1.6f * s, col, 0.7f, out var hm);
+                    fx.FadeMaterials.Add(hm);
                     halo.Position = Vector3.Up * 0.9f * s;
-                    Add(halo, Vector3.One * 0.3f, Vector3.One * 1.25f);
-                    var low = Torus(0.45f * s, 0.03f * s, gold);
-                    low.Position = Vector3.Up * 0.1f;
-                    Add(low, Vector3.One * 0.3f, Vector3.One * 1.6f);
+                    Add(halo, Vector3.One * 0.3f, Vector3.One * 1.1f);
+                    var foot = GroundRing(1.3f * s, acc, 0.6f, out var fm);
+                    fx.FadeMaterials.Add(fm);
+                    foot.Position = Vector3.Up * 0.03f;
+                    Add(foot, Vector3.One * 0.4f, Vector3.One * 1.3f);
+                    fx.AddChild(PolarityFx.Particles(acc, 20, 1.6f, 0.6f * s, Vector3.Up * 0.6f, 0.45f * s, size: 0.03f, spread: 25f));
                     break;
                 }
             case Polarity.Gravitational:
                 {
-                    var dark = new StandardMaterial3D { AlbedoColor = PolarityVisuals.GravityCore, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
-                    var rim = PolarityFx.Glow(col, 1.8f, 0.95f);
-                    fx.FadeMaterials.Add(rim);
-                    Add(Part(new SphereMesh { Radius = 0.3f * s, Height = 0.6f * s, RadialSegments = 16, Rings = 8 }, dark), Vector3.One * 0.4f, Vector3.One * 1.15f, default, snap: true);
-                    for (int i = 0; i < 3; i++)
+                    // v10 grounded: a dark lens that swallows light (soft, no hard ball), a rim of violet light closing in, and
+                    // grit and dust pulled inward from the ground
+                    var lens = new StandardMaterial3D
                     {
-                        var ring = Torus(1f, 0.03f, rim);
-                        ring.Rotation = new Vector3(i * 1.05f, i * 0.7f, 0f);
-                        Add(ring, Vector3.One * (1.7f - 0.3f * i) * s, Vector3.One * 0.32f * s);
+                        AlbedoColor = new Color(PolarityVisuals.GravityCore.Darkened(0.6f), 0.92f), AlbedoTexture = SoftDot(), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+                        BillboardMode = BaseMaterial3D.BillboardModeEnum.Enabled, Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+                    };
+                    fx.FadeMaterials.Add(lens);
+                    var core = Part(new QuadMesh { Size = Vector2.One * 1.0f * s }, lens);
+                    core.Position = Vector3.Up * 0.6f * s;
+                    Add(core, Vector3.One * 0.4f, Vector3.One * 1.15f, default, snap: true);
+                    var rimB = Bloom(col, 0.6f);
+                    fx.FadeMaterials.Add(rimB);
+                    var rimQ = Part(new QuadMesh { Size = Vector2.One * 1.5f * s }, rimB);
+                    rimQ.Position = core.Position;
+                    Add(rimQ, Vector3.One * 1.3f, Vector3.One * 0.5f);
+                    for (int i = 0; i < 2; i++)
+                    {
+                        var ring = GroundRing(2.2f * s, col, 0.55f - 0.2f * i, out var rm);
+                        fx.FadeMaterials.Add(rm);
+                        ring.Position = Vector3.Up * (0.03f + 0.4f * i * s);
+                        Add(ring, Vector3.One * (1.4f - 0.3f * i), Vector3.One * 0.25f);
                     }
+                    var dust = Dust(s, new Color("#6c6470"), 26, 1.0f);
+                    var dpm = (ParticleProcessMaterial)dust.ProcessMaterial;
+                    dpm.EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Ring; dpm.EmissionRingRadius = 1.6f * s; dpm.EmissionRingInnerRadius = 1.1f * s; dpm.EmissionRingHeight = 0.1f; dpm.EmissionRingAxis = Vector3.Up;
+                    dpm.RadialAccelMin = -6f * s; dpm.RadialAccelMax = -4f * s; dpm.InitialVelocityMin = 0.2f; dpm.InitialVelocityMax = 0.6f;
+                    Add(dust, Vector3.One, Vector3.One);
                     break;
                 }
             case Polarity.Resonant:
                 {
-                    var wave = PolarityFx.Glow(col, 1.6f, 0.95f);
-                    fx.FadeMaterials.Add(wave);
-                    for (int i = 0; i < 4; i++)
+                    // v10 grounded: the hum shows in the world, not as neon hoops. Soft shock rings run out over the ground,
+                    // one faint upright ripple, and dust and grit jump off the floor.
+                    for (int i = 0; i < 3; i++)
                     {
-                        var ring = Torus(1f, 0.045f - 0.006f * i, wave);
-                        ring.Position = Vector3.Up * 0.05f;
-                        Add(ring, Vector3.One * 0.15f, Vector3.One * (1.7f - 0.38f * i) * s);
+                        var ring = GroundRing(2f, col, 0.55f - 0.12f * i, out var rm);
+                        fx.FadeMaterials.Add(rm);
+                        ring.Position = Vector3.Up * 0.04f;
+                        Add(ring, Vector3.One * 0.15f, Vector3.One * (1.7f - 0.4f * i) * s);
                     }
-                    var up = Torus(1f, 0.035f, wave);
+                    var up = GroundRing(1.6f, acc, 0.35f, out var um);
+                    fx.FadeMaterials.Add(um);
                     up.Rotation = new Vector3(Mathf.Pi / 2f, 0f, 0f);
-                    Add(up, Vector3.One * 0.15f, Vector3.One * 0.9f * s);
+                    up.Position = Vector3.Up * 0.8f * s;
+                    Add(up, Vector3.One * 0.2f, Vector3.One * 1.0f * s);
+                    var dust = Dust(s, new Color("#8a8070"), 30, 0.9f);
+                    var dpm = (ParticleProcessMaterial)dust.ProcessMaterial;
+                    dpm.EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Ring; dpm.EmissionRingRadius = 1.2f * s; dpm.EmissionRingInnerRadius = 0.3f; dpm.EmissionRingHeight = 0.05f; dpm.EmissionRingAxis = Vector3.Up;
+                    dpm.InitialVelocityMin = 1.5f * s; dpm.InitialVelocityMax = 3f * s; dpm.Spread = 30f; dpm.Gravity = Vector3.Down * 6f;
+                    Add(dust, Vector3.One, Vector3.One);
                     break;
                 }
             case Polarity.Aqua:
                 {
-                    var water = PolarityFx.Glow(col, 1.8f, 0.75f);
-                    var foam = PolarityFx.Glow(acc, 2.5f, 0.85f);
+                    // v10 grounded: real water. Glossy lit drops thrown up in a crown, a lit splash column, a spreading wet ring
+                    // and mist. No glow; it catches the scene's light.
+                    var (water, foam) = WaterMats(col);
                     fx.FadeMaterials.Add(water); fx.FadeMaterials.Add(foam);
-                    for (int i = 0; i < 8; i++)
+                    for (int i = 0; i < 10; i++)
                     {
-                        float a = i * Mathf.Tau / 8f;
+                        float a = i * Mathf.Tau / 10f;
                         var outv = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
-                        var drop = Part(new SphereMesh { Radius = 0.09f * s, Height = 0.24f * s, RadialSegments = 8, Rings = 4 }, i % 2 == 0 ? water : foam);
+                        var drop = Part(new SphereMesh { Radius = 0.06f * s, Height = 0.2f * s, RadialSegments = 10, Rings = 6 }, i % 3 == 0 ? foam : water);
                         drop.Position = outv * 0.2f * s;
-                        Add(drop, Vector3.One * 0.6f, Vector3.One * 1.1f, outv * 0.55f * s + Vector3.Up * (0.7f + 0.15f * (i % 2)) * s);
+                        Add(drop, Vector3.One * 0.6f, Vector3.One * 1.0f, outv * 0.6f * s + Vector3.Up * (0.65f + 0.2f * (i % 3)) * s);
                     }
-                    var column = Part(new SphereMesh { Radius = 0.16f * s, Height = 0.32f * s, RadialSegments = 10, Rings = 5 }, water);
-                    Add(column, new Vector3(1.3f, 0.4f, 1.3f), new Vector3(0.6f, 3.2f, 0.6f), Vector3.Up * 0.5f * s);
-                    var ripple = Torus(1f, 0.05f, foam);
-                    ripple.Position = Vector3.Up * 0.04f;
-                    Add(ripple, Vector3.One * 0.2f, Vector3.One * 1.3f * s);
-                    fx.AddChild(PolarityFx.Particles(col, 12, 0.8f, 2.2f * s, Vector3.Down * 9f, 0.25f * s, size: 0.05f));
+                    for (int i = 0; i < 6; i++)   // the splash: a few bigger drops thrown straight up from the middle
+                    {
+                        float a = i * 1.7f;
+                        var up = Part(new SphereMesh { Radius = (0.05f + 0.015f * (i % 3)) * s, Height = (0.16f + 0.05f * (i % 2)) * s, RadialSegments = 10, Rings = 6 }, water);
+                        Add(up, Vector3.One * 0.5f, Vector3.One, new Vector3(Mathf.Cos(a) * 0.12f, 0.9f + 0.25f * (i % 3), Mathf.Sin(a) * 0.12f) * s);
+                    }
+                    var wet = Part(new CylinderMesh { TopRadius = 1f, BottomRadius = 1f, Height = 0.008f, RadialSegments = 32, Rings = 1 }, WetFloor());
+                    fx.FadeMaterials.Add((StandardMaterial3D)wet.MaterialOverride);
+                    wet.Position = Vector3.Up * 0.01f;
+                    Add(wet, Vector3.One * 0.2f, new Vector3(1.4f * s, 1f, 1.4f * s));
+                    var ring = GroundRing(1.6f, foam.AlbedoColor, 0.5f, out var rm, add: false);
+                    fx.FadeMaterials.Add(rm);
+                    ring.Position = Vector3.Up * 0.03f;
+                    Add(ring, Vector3.One * 0.2f, Vector3.One * 1.3f * s);
+                    fx.AddChild(Dust(s, new Color("#cfdce6"), 18, 0.9f));
                     break;
                 }
         }
@@ -352,6 +389,95 @@ public static class PowerLook
         return new StandardMaterial3D { AlbedoColor = new Color(1, 1, 1, 0.9f), AlbedoTexture = t, Roughness = 0.6f, Transparency = BaseMaterial3D.TransparencyEnum.Alpha };
     }
 
+    /// <summary>A forked bolt: jagged segments along dir, thin white core inside a wider tinted sheath; optional side branches.</summary>
+    static Node3D Bolt(Vector3 dir, float len, int segs, float thick, StandardMaterial3D core, StandardMaterial3D sheath, RandomNumberGenerator rng, bool branch)
+    {
+        var root = new Node3D();
+        Vector3 prev = Vector3.Zero;
+        for (int k = 1; k <= segs; k++)
+        {
+            var next = dir * (len * k / segs) + new Vector3(rng.RandfRange(-1, 1), rng.RandfRange(-1, 1), rng.RandfRange(-1, 1)) * len * 0.09f;
+            var seg = next - prev;
+            var c = Spike(seg, seg.Length(), thick, 4, core, 0.85f); c.Position = prev; root.AddChild(c);
+            var sh = Spike(seg, seg.Length(), thick * 2.4f, 6, sheath, 0.85f); sh.Position = prev; root.AddChild(sh);
+            if (branch && k > 1 && k < segs && rng.Randf() < 0.3f)
+            {
+                var bdir = (seg.Normalized() + new Vector3(rng.RandfRange(-1, 1), rng.RandfRange(-0.3f, 0.6f), rng.RandfRange(-1, 1)) * 0.9f).Normalized();
+                var b = Bolt(bdir, len * 0.35f, 3, thick * 0.6f, core, sheath, rng, false);
+                b.Position = prev; root.AddChild(b);
+            }
+            prev = next;
+        }
+        return root;
+    }
+
+    static GradientTexture2D _ring;
+    static GradientTexture2D RingTex()
+    {
+        if (_ring != null) return _ring;
+        var g = new Gradient();
+        g.SetColor(0, new Color(1, 1, 1, 0)); g.SetColor(1, new Color(1, 1, 1, 0));
+        g.AddPoint(0.72f, new Color(1, 1, 1, 0.05f)); g.AddPoint(0.86f, new Color(1, 1, 1, 1f)); g.AddPoint(0.95f, new Color(1, 1, 1, 0.15f));
+        return _ring = new GradientTexture2D { Gradient = g, Width = 128, Height = 128, Fill = GradientTexture2D.FillEnum.Radial, FillFrom = new Vector2(0.5f, 0.5f), FillTo = new Vector2(1f, 0.5f) };
+    }
+    /// <summary>A soft light shaft: bright soft middle across, bright at the foot, gone by the top.</summary>
+    static Texture2D Shaft()
+    {
+        if (_shaftImg != null) return _shaftImg;
+        var img = Image.CreateEmpty(32, 128, false, Image.Format.Rgba8);
+        for (int y = 0; y < 128; y++) for (int x = 0; x < 32; x++)
+        {
+            float u = Mathf.Abs((x + 0.5f) / 32f - 0.5f) * 2f, v = 1f - (y + 0.5f) / 128f;
+            float a = Mathf.Pow(Mathf.Clamp(1f - u, 0f, 1f), 1.6f) * Mathf.Pow(1f - v, 1.4f) * Mathf.SmoothStep(0f, 0.05f, v);
+            img.SetPixel(x, y, new Color(1, 1, 1, a));
+        }
+        return _shaftImg = ImageTexture.CreateFromImage(img);
+    }
+    static ImageTexture _shaftImg;
+
+    /// <summary>A flat soft ring on the ground (or tilted by the caller), diameter d, additive light by default.</summary>
+    static MeshInstance3D GroundRing(float d, Color c, float alpha, out StandardMaterial3D mat, bool add = true)
+    {
+        mat = new StandardMaterial3D
+        {
+            AlbedoColor = new Color(c, alpha), AlbedoTexture = RingTex(), ShadingMode = add ? BaseMaterial3D.ShadingModeEnum.Unshaded : BaseMaterial3D.ShadingModeEnum.PerPixel,
+            Transparency = BaseMaterial3D.TransparencyEnum.Alpha, BlendMode = add ? BaseMaterial3D.BlendModeEnum.Add : BaseMaterial3D.BlendModeEnum.Mix,
+            CullMode = BaseMaterial3D.CullModeEnum.Disabled, TextureRepeat = false,
+        };
+        return Part(new PlaneMesh { Size = Vector2.One * d }, mat);
+    }
+
+    /// <summary>Lit dust or mist puffs (mixed, not glowing).</summary>
+    static GpuParticles3D Dust(float s, Color c, int amount, float life)
+    {
+        var ramp = new Gradient();
+        ramp.SetColor(0, new Color(c, 0f)); ramp.AddPoint(0.15f, new Color(c, 0.45f)); ramp.SetColor(ramp.GetPointCount() - 1, new Color(c, 0f));
+        var size = new Curve(); size.AddPoint(new Vector2(0f, 0.5f)); size.AddPoint(new Vector2(1f, 1.3f));
+        var p = Sprites(amount, life, true, ramp, size, 0.3f * s, add: false);
+        var pm = (ParticleProcessMaterial)p.ProcessMaterial;
+        pm.EmissionSphereRadius = 0.4f * s; pm.Spread = 60f; pm.InitialVelocityMin = 0.4f * s; pm.InitialVelocityMax = 1.2f * s;
+        pm.Gravity = Vector3.Down * 0.6f; pm.DampingMin = 1f; pm.DampingMax = 2f;
+        return p;
+    }
+
+    /// <summary>Clear lit water and white foam: glossy, clear-coated, no glow.</summary>
+    public static (StandardMaterial3D water, StandardMaterial3D foam) WaterMats(Color tint) => (
+        new StandardMaterial3D
+        {
+            AlbedoColor = new Color(tint.Lerp(new Color("#9EC6D8"), 0.55f), 0.6f), Roughness = 0.04f, MetallicSpecular = 1f, RimEnabled = true, Rim = 0.6f, RimTint = 0.3f,
+            ClearcoatEnabled = true, Clearcoat = 1f, ClearcoatRoughness = 0.02f, Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+        },
+        new StandardMaterial3D { AlbedoColor = new Color("#E6EEF2", 0.85f), Roughness = 0.35f, RimEnabled = true, Rim = 0.4f, Transparency = BaseMaterial3D.TransparencyEnum.Alpha });
+
+    static StandardMaterial3D WetFloor()
+    {
+        var g = new Gradient();
+        g.SetColor(0, new Color(0.1f, 0.13f, 0.16f, 0.55f)); g.SetColor(1, new Color(0.1f, 0.13f, 0.16f, 0f));
+        g.AddPoint(0.7f, new Color(0.1f, 0.13f, 0.16f, 0.4f));
+        var t = new GradientTexture2D { Gradient = g, Width = 128, Height = 128, Fill = GradientTexture2D.FillEnum.Radial, FillFrom = new Vector2(0.5f, 0.5f), FillTo = new Vector2(1f, 0.5f) };
+        return new StandardMaterial3D { AlbedoColor = Colors.White, AlbedoTexture = t, Roughness = 0.05f, MetallicSpecular = 1f, Transparency = BaseMaterial3D.TransparencyEnum.Alpha };
+    }
+
     /// <summary>A six-sided ice crystal: prism body and a short point, base at the origin, pointing along dir.</summary>
     static Node3D Crystal(Vector3 dir, float len, float r, StandardMaterial3D mat)
     {
@@ -395,36 +521,49 @@ public static class PowerLook
                     root.AddChild(new OmniLight3D { LightColor = new Color("#BFDDF2"), LightEnergy = 0.5f, OmniRange = 1.2f, ShadowEnabled = false });
                     break;
                 }
-            case Polarity.Electrostatic:
-                for (int i = 0; i < 3; i++)
+            case Polarity.Electrostatic:   // v10 grounded: small live crackle over the palm, white core, a flash and a light
                 {
-                    var bar = Part(new BoxMesh { Size = new Vector3(0.02f, 0.02f, 0.36f) }, PolarityFx.Glow(i == 0 ? PolarityVisuals.VoltCore : col, 2.5f, 1f));
-                    bar.Rotation = new Vector3(i * 1.1f, i * 2.1f, i * 0.6f);
-                    root.AddChild(bar);
+                    var tint = Remiris.World.Stimuli.VoltTint(1f);
+                    var rng = new RandomNumberGenerator { Seed = 31 };
+                    var w = PolarityFx.Glow(PolarityVisuals.VoltCore, 3f, 1f);
+                    var sh = PolarityFx.Glow(tint, 2.2f, 0.8f, add: true);
+                    for (int i = 0; i < 3; i++) root.AddChild(Bolt(Fan[i * 2], 0.3f, 4, 0.006f, w, sh, rng, branch: false));
+                    root.AddChild(Part(new QuadMesh { Size = Vector2.One * 0.3f }, Bloom(tint, 0.5f)));
+                    root.AddChild(new OmniLight3D { LightColor = tint, LightEnergy = 0.7f, OmniRange = 1.4f, ShadowEnabled = false });
+                    break;
                 }
+            case Polarity.Luminous:   // v10 grounded: a soft warm light held in the hand, a faint halo
+                root.AddChild(Part(new QuadMesh { Size = Vector2.One * 0.3f }, Bloom(acc, 0.8f)));
+                var lh = GroundRing(0.34f, col, 0.6f, out _);
+                lh.Position = Vector3.Up * 0.02f;
+                root.AddChild(lh);
+                root.AddChild(new OmniLight3D { LightColor = acc, LightEnergy = 0.8f, OmniRange = 1.6f, ShadowEnabled = false });
                 break;
-            case Polarity.Luminous:
-                root.AddChild(Part(new SphereMesh { Radius = 0.06f, Height = 0.12f, RadialSegments = 10, Rings = 5 }, PolarityFx.Glow(acc, 2.5f, 1f)));
-                root.AddChild(Torus(0.17f, 0.012f, PolarityFx.Glow(col, 2f, 0.95f)));
+            case Polarity.Gravitational:   // v10 grounded: a small dark lens with a violet rim of bent light
+                root.AddChild(Part(new QuadMesh { Size = Vector2.One * 0.34f }, Bloom(col, 0.55f)));
+                root.AddChild(Part(new QuadMesh { Size = Vector2.One * 0.2f }, new StandardMaterial3D
+                {
+                    AlbedoColor = new Color(PolarityVisuals.GravityCore.Darkened(0.6f), 0.95f), AlbedoTexture = SoftDot(), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+                    BillboardMode = BaseMaterial3D.BillboardModeEnum.Enabled, Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+                }));
                 break;
-            case Polarity.Gravitational:
-                root.AddChild(Part(new SphereMesh { Radius = 0.09f, Height = 0.18f, RadialSegments = 12, Rings = 6 },
-                    new StandardMaterial3D { AlbedoColor = PolarityVisuals.GravityCore, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded }));
-                var tilt = Torus(0.16f, 0.012f, PolarityFx.Glow(col, 1.8f, 0.95f));
-                tilt.Rotation = new Vector3(0.5f, 0f, 0.3f);
-                root.AddChild(tilt);
-                break;
-            case Polarity.Resonant:
-                root.AddChild(Torus(0.16f, 0.014f, PolarityFx.Glow(col, 1.8f, 0.95f)));
-                root.AddChild(Torus(0.10f, 0.012f, PolarityFx.Glow(col, 1.8f, 0.95f)));
-                var cross = Torus(0.13f, 0.012f, PolarityFx.Glow(acc, 1.8f, 0.95f));
-                cross.Rotation = new Vector3(Mathf.Pi / 2f, 0f, 0f);
-                root.AddChild(cross);
-                break;
-            case Polarity.Aqua:
-                root.AddChild(Part(new SphereMesh { Radius = 0.09f, Height = 0.24f, RadialSegments = 10, Rings = 5 }, PolarityFx.Glow(col, 1.8f, 0.7f)));
-                root.AddChild(Part(new SphereMesh { Radius = 0.035f, Height = 0.07f, RadialSegments = 8, Rings = 4 }, PolarityFx.Glow(acc, 3f, 0.9f)));
-                break;
+            case Polarity.Resonant:   // v10 grounded: two faint shivering rings at the palm
+                {
+                    var r1 = GroundRing(0.32f, col, 0.6f, out _);
+                    var r2 = GroundRing(0.22f, acc, 0.5f, out _);
+                    r2.Rotation = new Vector3(Mathf.Pi / 2f, 0f, 0f);
+                    root.AddChild(r1); root.AddChild(r2);
+                    break;
+                }
+            case Polarity.Aqua:   // v10 grounded: a held ball of real water, lit and glossy, a drop beside it
+                {
+                    var (water, foam) = WaterMats(col);
+                    root.AddChild(Part(new SphereMesh { Radius = 0.09f, Height = 0.2f, RadialSegments = 16, Rings = 8 }, water));
+                    var d = Part(new SphereMesh { Radius = 0.025f, Height = 0.07f, RadialSegments = 8, Rings = 4 }, foam);
+                    d.Position = new Vector3(0.08f, 0.1f, 0f);
+                    root.AddChild(d);
+                    break;
+                }
         }
         return root;
     }

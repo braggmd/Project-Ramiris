@@ -1,4 +1,4 @@
-// Ramiris VFX toon band (DRAFT, art thread). Shared by vfx_band_add, vfx_band_mix and vfx_band_shadow.
+// Ramiris VFX band (DRAFT, art thread; soft since the 12/10 grounded pass). Shared by vfx_band_add, vfx_band_mix and vfx_band_shadow.
 // Three flat bands (core, mid, edge) cut from a soft shape mask, no outlines, matching the Workshop toon look.
 // The particle process material drives COLOR.a over life (alpha curve); the bands slide toward the core as it fades.
 uniform vec4 core_color : source_color = vec4(1.0, 0.82, 0.48, 1.0);
@@ -22,11 +22,13 @@ void vertex() {
 }
 
 vec4 band_color(vec2 uv, vec4 vcol) {
+	// v10 grounded look (12/10): the toon steps are gone. The same three colours now blend smoothly from the edge to the
+	// core (fire, steam, arcs read as real), and the mask keeps its soft fringe. Uniform names are kept so recipes still work.
 	float life = vcol.a;                       // 1 at birth, 0 at death (alpha curve)
 	float m = texture(shape_tex, uv).r * mix(1.0, life, life_shrink);
-	float a_edge = smoothstep(band_floor, band_floor + soft_edge, m);
-	float a_mid = smoothstep(band_mid, band_mid + soft_edge, m);
-	float a_core = smoothstep(band_core, band_core + soft_edge, m);
+	float a_edge = smoothstep(0.0, max(band_mid, band_floor + 0.05), m);
+	float a_mid = smoothstep(band_floor, band_core, m);
+	float a_core = smoothstep(band_mid, min(1.0, band_core + 0.3), m);
 	vec3 col = mix(mix(edge_color.rgb, mid_color.rgb, a_mid), core_color.rgb, a_core) * vcol.rgb;
 	float a = a_edge * mix(edge_color.a, mix(mid_color.a, core_color.a, a_core), a_mid);
 	return vec4(col * glow_boost, a);
