@@ -507,8 +507,12 @@ public partial class FestivalCourse : Node3D
     }
 
     // ------------------------------------------------------------------ play
+    /// <summary>The Festival course in play, if one is (Oriid 12/09: the Festival is played alone; co-op opens at Lockdown).</summary>
+    public static FestivalCourse Live { get; private set; }
+
     public override void _Ready()
     {
+        Live = this;
         if (GetNodeOrNull<WorldEnvironment>("WorldEnvironment") == null) FestivalTuningLevels.AttachNight(this);
         if (SpawnFoes) CallDeferred(MethodName.SpawnAll);
         if (IsInstanceValid(P)) P.SetChildMode(true);
@@ -519,6 +523,7 @@ public partial class FestivalCourse : Node3D
 
     public override void _ExitTree()
     {
+        if (Live == this) Live = null;
         UnregisterStages();
         Dialogue.Ended -= OnDialogueEnded;
         WorldNoise.Emitted -= OnNoise;

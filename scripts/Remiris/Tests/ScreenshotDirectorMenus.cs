@@ -18,7 +18,12 @@ public partial class ScreenshotDirector
             close?.Invoke(); await Frames(3); pm.Close(); await Frames(3);
         }
         await Shot("01_pause", null, null);
-        await Shot("02_settings", () => pm.SettingsUi?.Open(), () => pm.SettingsUi?.Close());
+        for (int t = 0; t < Remiris.UI.SettingsMenu.TabNames.Length; t++)
+        {   // 12/09 phase 2: every settings tab
+            int tab = t;
+            await Shot($"02_settings_{tab}_{Remiris.UI.SettingsMenu.TabNames[tab].ToLowerInvariant()}", () => { pm.SettingsUi?.Open(); pm.SettingsUi?.ShowTab(tab); }, () => pm.SettingsUi?.Close());
+        }
+        await Shot("02_settings_0_controls_bottom", () => { pm.SettingsUi?.Open(); pm.SettingsUi?.ShowTab(0); pm.SettingsUi?.ScrollPage(100000); var e = pm.SettingsUi?.PageExtent(); GD.Print($"[shots] controls page content={e?.content} view={e?.view}"); }, () => pm.SettingsUi?.Close());
         await Shot("03_skills", () => pm.SkillsButton.EmitSignal(BaseButton.SignalName.Pressed), () => pm.SkillsUi?.Close());
         await Shot("04_fieldbook", () => pm.NotebookButton?.EmitSignal(BaseButton.SignalName.Pressed), () => pm.NotebookUi?.Close());
         await Shot("05_map", () => pm.MapButton?.EmitSignal(BaseButton.SignalName.Pressed), () => pm.MapUi?.Close());

@@ -44,6 +44,7 @@ public partial class Campaign : Node3D
     public readonly List<Node3D> Speakers = new();
 
     PlayerController _kid;
+    public PlayerController Kid => _kid;
     Node _root;
     int _gen;
     bool _skip, _died;

@@ -80,7 +80,8 @@ public partial class CoreLoopTest
         if (TagOn("festart")) await FestivalArtTests();   // v10 art: the Festival start rooms, plaza stalls and gate room (art thread 12/04)
         if (TagOn("act2art")) await Act2ArtTests();   // v10 art: the Act 2 opening rooms (talk spots, obstacles) (art thread 12/04)
         if (TagOn("devflag")) await DevFlagTests();   // v10 clean-up: dev-only text stays out of a player's game
-        if (TagOn("rulings")) { await RulingsTests(); await RingCrowdTests(); await TalkWheelTests(); }   // v10 inbox rulings 12/09: three stats plus fruit, the talk ring, the coaching reader
+        if (TagOn("rulings")) { await RulingsTests(); await RingCrowdTests(); await TalkWheelTests(); }
+        if (TagOn("phase2")) { await Phase2SaveTests(); await Phase2CoopLockdownTests(); }   // plan phase 2 (12/09): saves and settings   // v10 inbox rulings 12/09: three stats plus fruit, the talk ring, the coaching reader
         if (TagOn("stageart")) await StageArtTests();   // v9 art: cutscene staging - sets, bodies, light per shot (art thread 12/04)
         if (TagOn("wild")) await WildTests();   // v9 combat round 6: wildlife tempers and fights, the Thunderhoof hunt, the Windstrider
         if (TagOn("arenafight")) await ArenaFightTests();   // v9 combat round 6: the big fights read their arena chemistry
@@ -220,6 +221,11 @@ public partial class CoreLoopTest
         var dh = StatusHost.FindOn(dummy);
         c.SetHands(Polarity.Thermal, Polarity.Aqua);
         await AimFrom(new Vector3(0f, 0.05f, 30f), dummy.GlobalPosition + Vector3.Up * 0.9f);
+        // 12/09: a fire or charge left in the element world by an earlier test (a long run) can burn the dummy;
+        // start from a clean world and name whatever does hurt it
+        Remiris.World.ElementWorld.Reset(); await Frames(2);
+        var hurtBy = new System.Collections.Generic.List<string>();
+        dummy.Health.OnDamaged += (amt, src) => hurtBy.Add($"{amt:0.#}<-{(src == null ? "world" : src.Name)}");
         float hp0 = dummy.Health.Current;
         Input.ActionPress(InputActions.HandRight);
         int grew = 0;
@@ -231,7 +237,7 @@ public partial class CoreLoopTest
         float dmg = hp0 - dummy.Health.Current;
         Check(wheel && wet && dmg <= 0.01f && grew < 200,
             "v7.4 Aqua stays the 7th power (#245CDC, Framer's icon). At 100% the stream wets the target and does not deal damage",
-            $"wheel ok={wheel} wet={wet} ({(dh.Has(StatusIds.Wet) ? dh.Active[StatusIds.Wet].Remaining : 0):0.0} s) dmg {dmg:0.0} frames={grew}", "powers");
+            $"hurt by [{string.Join(",", hurtBy.Take(6))}] wheel ok={wheel} wet={wet} ({(dh.Has(StatusIds.Wet) ? dh.Active[StatusIds.Wet].Remaining : 0):0.0} s) dmg {dmg:0.0} frames={grew}", "powers");
 
         // ---- 4. mud: Aqua on dirt = mud, slows 7.5 %, fire dries it, drying by temperature (not in rain / while wetted)
         var dirt = DirtPatch.All.First(d => d.Name == "DirtYardA");

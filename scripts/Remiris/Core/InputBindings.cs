@@ -51,6 +51,10 @@ public static class InputBindings
         // v9 front end: the actions the list was missing
         new(InputActions.Spare, "Spare (when a foe yields)", "Combat", false), new(InputActions.MercyKill, "Finish (when a foe yields)", "Combat", false),
         new(InputActions.Map, "Map", "Menus", false), new(InputActions.Journal, "Journal", "Menus", false),
+        // 12/09 the talk ring (RAM-14): hold focus, then the four picks
+        new(Remiris.Shared.Constants.CoopHudAction, "Co-op: show both players' cards", "Menus", false),
+        new("TalkFocus", "Talk ring: hold to focus someone", "Talk"), new("TalkGreet", "Talk ring: Greet", "Talk"),
+        new("TalkAntagonise", "Talk ring: Antagonise", "Talk"), new("TalkAsk", "Talk ring: Ask", "Talk"), new("TalkTalk", "Talk ring: Talk / interrupt", "Talk"),
     };
 
     /// <summary>v9 front end: the other actions a binding is already on (same key, mouse or pad button), for the remap

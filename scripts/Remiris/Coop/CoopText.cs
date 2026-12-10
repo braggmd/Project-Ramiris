@@ -29,7 +29,7 @@ public static class CoopText
     {
         "in combat" => "a fight is on",
         "a scene is playing" => "a scene is playing",
-        "child segment" => "this part is played alone",
+        "child segment" => "the Festival is played alone; player 2 joins at Lockdown",
         "player 1 is down" => "the first player is down",
         _ => why,
     }}.";

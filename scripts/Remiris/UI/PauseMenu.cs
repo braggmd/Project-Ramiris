@@ -182,7 +182,7 @@ public partial class PauseMenu : CanvasLayer
     {
         var pd = PrologueDirector.Instance;
         bool prologue = pd != null && IsInstanceValid(pd) && pd.Active;
-        var why = !prologue && SaveSystem.InWorld ? SaveSystem.WorldRefusal?.Invoke() ?? "" : SaveRules.Why(pd);   // 12/04: the open world saves too
+        var why = SaveSystem.WhyNotHere();   // 12/04: the open world saves too; 12/09: and the campaign's chapters
         if (BoardButton != null) BoardButton.Visible = Remiris.Systems.Bounties.AtBoard?.Invoke() == true;
         if (WorksButton != null) WorksButton.Visible = Remiris.Systems.CityWorks.AtHall?.Invoke() == true;
         if (MerchantButton != null) MerchantButton.Visible = (Remiris.Systems.Merchants.Here?.Invoke() ?? "") != "";

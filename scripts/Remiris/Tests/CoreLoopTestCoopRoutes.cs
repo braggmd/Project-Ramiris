@@ -106,6 +106,15 @@ public partial class CoreLoopTest
 
     // ------------------------------------------------------------------ shared helpers
 
+    /// <summary>With a window (not headless), keeps a picture of the split screen in user://qa/ for the build notes.</summary>
+    void CoopRouteShot(string name)
+    {
+        if (DisplayServer.GetName() == "headless") return;
+        var img = GetViewport().GetTexture().GetImage();
+        DirAccess.MakeDirRecursiveAbsolute(ProjectSettings.GlobalizePath("user://qa"));
+        img?.SavePng($"user://qa/{name}.png");
+    }
+
     PlayerController SeatOf(int seat, PlayerController p2) => seat == 2 ? p2 : P;
 
     /// <summary>Puts player 1, then player 2 (a teleport of player 1 drags player 2 along).</summary>
@@ -394,6 +403,7 @@ public partial class CoreLoopTest
                     }
                     if (lamp.Lit) lampBy[lamp.Id] = who;
                     else run.Note($"seat {st.Seat}'s Pyre cast at {st.Arg} did not light it (cast={cast} hit={(who.Caster.LastTarget as Node)?.Name} at {who.Caster.LastHitPoint:0.0} lamp {at:0.0})");
+                    CoopRouteShot($"coop_{r.Labyrinth}_light_seat{st.Seat}");
                     break;
                 }
                 case "keeper":
@@ -411,6 +421,7 @@ public partial class CoreLoopTest
                     await PlaceBoth(kat + fwd * 4f, kat + fwd * 9f + body.GlobalBasis.X * 3f, kat);
                     await Frames(10);
                     run.Set("keeper_on", mv.Target == P);
+                    CoopRouteShot($"coop_{r.Labyrinth}_keeper");   // phase 2 (12/09): split-screen proof when run with a window
                     break;
                 }
                 case "turn":

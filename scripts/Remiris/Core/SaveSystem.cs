@@ -271,11 +271,38 @@ public static class SaveSystem
     public static Func<string> WorldRefusal;
     public static bool InWorld => WorldCapture != null;
 
+    /// <summary>12/09: the campaign chapter running now, when there is no Prologue run or world level (else null).</summary>
+    public static Remiris.Story.Campaign CampaignHere()
+    {
+        var pd = PrologueDirector.Instance;
+        if (pd != null && GodotObject.IsInstanceValid(pd) && pd.Active || InWorld) return null;
+        var c = Remiris.Story.Campaign.Instance;
+        return c != null && GodotObject.IsInstanceValid(c) && c.Chapter.Length > 0 && c.Kid != null ? c : null;
+    }
+    /// <summary>Why Save Game is refused here (SaveRules.Ok when it isn't), for the pause menu.</summary>
+    public static string WhyNotHere()
+    {
+        var pd = PrologueDirector.Instance;
+        bool prologue = pd != null && GodotObject.IsInstanceValid(pd) && pd.Active;
+        if (CampaignHere() is { } c) return c.Talking ? "Can't save in the middle of a conversation" : SaveRules.Ok;
+        return !prologue && InWorld ? WorldRefusal?.Invoke() ?? SaveRules.Ok : SaveRules.Why(pd);
+    }
+
     /// <summary>Pause > Save Game: the Prologue run when one is going, else the level the player stands in.</summary>
     public static string SaveHere(string slot, Image thumb = null)
     {
         var pd = PrologueDirector.Instance;
-        if (pd != null && GodotObject.IsInstanceValid(pd) && pd.Active || !InWorld) return SaveManual(pd, slot, thumb);
+        bool prologue = pd != null && GodotObject.IsInstanceValid(pd) && pd.Active;
+        var camp = Remiris.Story.Campaign.Instance;
+        if (!prologue && !InWorld && camp != null && GodotObject.IsInstanceValid(camp) && camp.Chapter.Length > 0)
+        {   // 12/09 phase 2: the campaign's chapters save by hand too (they only auto saved at each chapter's start)
+            if (slot == Checkpoint || !Slots.Contains(slot)) { Refusals++; return LastRefusal = "The checkpoint slot is written by auto save only"; }
+            if (camp.Talking) { Refusals++; return LastRefusal = "Can't save in the middle of a conversation"; }
+            var kid = camp.Kid;
+            if (kid == null || !SaveCampaign(camp.Chapter, kid, slot, thumb)) { Refusals++; return LastRefusal = SaveRules.NoRun; }
+            return "";
+        }
+        if (prologue || !InWorld) return SaveManual(pd, slot, thumb);
         if (slot == Checkpoint || !Slots.Contains(slot)) { Refusals++; return LastRefusal = "The checkpoint slot is written by auto save only"; }
         var why = WorldRefusal?.Invoke() ?? "";
         if (why != "") { Refusals++; return LastRefusal = why; }
@@ -354,12 +381,14 @@ public static class SaveSystem
     }
 
     /// <summary>Campaign autosave at a chapter start (Phase "campaign", Checkpoint = the chapter id).</summary>
-    public static bool SaveCampaign(string chapter, Remiris.Player.PlayerController p)
+    /// <summary>The campaign's save: the checkpoint at each chapter's start (auto save), or a slot by hand (12/09).</summary>
+    public static bool SaveCampaign(string chapter, Remiris.Player.PlayerController p, string slot = Checkpoint, Image thumb = null)
     {
-        if (!GameOptions.AutoSave || p == null) return false;
+        bool auto = slot == Checkpoint;
+        if (auto && !GameOptions.AutoSave || p == null) return false;
         Write(new SaveData
         {
-            Slot = Checkpoint,
+            Slot = slot,
             Version = GameTitle.Build,
             Phase = "campaign",
             Checkpoint = chapter,
@@ -372,8 +401,8 @@ public static class SaveSystem
             Yaw = p.Rotation.Y,
             Flags = StoryFlags.All.Where(f => f != Remiris.Coop.CoopText.TwoFlag).ToList(),   // v9 co-op: "two players in" is never saved
             Schema = Remiris.Coop.SaveSchema.Current,
-        }, null);
-        AutoSaves++;
+        }, thumb);
+        if (auto) AutoSaves++;
         return true;
     }
 

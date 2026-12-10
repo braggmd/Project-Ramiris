@@ -103,9 +103,27 @@ public partial class CoopSession : Node
         if (p1 == null || !IsInstanceValid(p1)) return "no host";
         if (p1.Health.IsDead) return "player 1 is down";
         if (p1.CutsceneLock) return "a scene is playing";
-        if (p1.ChildMode) return "child segment";
+        if (p1.ChildMode && InFestival()) return "child segment";
         if (p1.InCombat && !KeeperBetweenMoves(p1)) return "in combat";
         return null;
+    }
+
+    /// <summary>Oriid 12/09: the Festival beat is played alone. Player 2 joins after it, from Lockdown on, as their own
+    /// character; while the story keeps player 1 a child (Lockdown, the errands), seat 2 is a child too.
+    /// Later (parked): a co-op lobby before the game and a second Prologue path for player 2.</summary>
+    public static bool InFestival()
+    {
+        var fc = Remiris.Levels.FestivalCourse.Live;
+        if (fc != null && IsInstanceValid(fc) && fc.IsInsideTree() && !fc.Done) return true;
+        var pd = Remiris.AI.PrologueDirector.Instance;
+        return pd != null && IsInstanceValid(pd) && pd.Active;
+    }
+
+    /// <summary>Seat 2 matches player 1's age (child through Lockdown and the errands, grown after the time skip).</summary>
+    void SyncAge()
+    {
+        if (!Joined || P1 == null || P2 == null || !IsInstanceValid(P1) || !IsInstanceValid(P2)) return;
+        if (P2.ChildMode != P1.ChildMode) P2.SetChildMode(P1.ChildMode);
     }
 
     /// <summary>v9 co-op polish: a Keeper fight can take minutes, so a player may drop in or out of one, but only between
@@ -194,6 +212,7 @@ public partial class CoopSession : Node
         P1.GetParent().AddChild(p2);
         p2.GlobalPosition = Beside();
         P2 = p2;
+        if (P1.ChildMode) p2.SetChildMode(true);   // Oriid 12/09: joined at Lockdown, still a child
         Remiris.Systems.Growth.Apply(p2);   // 12/04 loot art: the partner's own body armour, its guard and its look
         p2.DeathOverride = () => { _down[1] = Constants.CoopP2Respawn; _hold[1] = 0f; _p2Down = 0f; P2Downs++; P1.Post(CoopText.PartnerDown(CoopText.P2)); return true; };
         P1.DeathOverride = () =>
@@ -337,5 +356,6 @@ public partial class CoopSession : Node
     void Timed_Process(double delta)
     {
         if (Joined && Rig != null) Rig.Turn(P1.TakeCoopTurn() * Constants.CoopTurnSpeed, P2.TakeCoopTurn() * Constants.CoopTurnSpeed);
+        SyncAge();
     }
 }

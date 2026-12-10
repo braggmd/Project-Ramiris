@@ -71,7 +71,7 @@ public partial class SettingsMenu : CanvasLayer
         vb.AddChild(body);
         foreach (var name in TabNames)
         {
-            var sc = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, Visible = false };
+            var sc = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, VerticalScrollMode = ScrollContainer.ScrollMode.ShowAlways, Visible = false };
             sc.SetAnchorsPreset(Control.LayoutPreset.FullRect);
             var list = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill }; list.AddThemeConstantOverride("separation", 10);
             sc.AddChild(list);
@@ -390,6 +390,10 @@ public partial class SettingsMenu : CanvasLayer
         _help.Text = TabIndex switch { 0 => GameSettings.Defs[0].Help, 1 => "Camera: FOV and look sensitivity (mouse and controller are separate).", 2 => "Volumes (0-100).", 3 => "Display options.", 4 => "Saves.", 5 => "Accessibility: nothing here changes a ward rule, a puzzle answer or an ending.", _ => "Debug: testing first. Teleports last. F2 opens the same tools as an overlay." };
         if (IsOpen) FocusFirst();
     }
+
+    /// <summary>Scroll the shown page; tests and screenshots use it to reach the bottom rows.</summary>
+    public void ScrollPage(int px) { if (_pages[TabIndex] is ScrollContainer sc) sc.ScrollVertical = px; }
+    public (float content, float view) PageExtent() { var sc = _pages[TabIndex]; return (Page(TabIndex).Size.Y, sc.Size.Y); }
 
     void FocusFirst()
     {
