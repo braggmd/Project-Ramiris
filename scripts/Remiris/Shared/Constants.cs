@@ -992,6 +992,7 @@ public static class Constants
     public const float FocusFrostDrop = 0.3f;         // PROTOTYPE [GUESS] 12/10: how far one Hoarfrost focus hit draws a body's temperature down (chill at -0.2)
     public const float FocusFrostRadius = 1.2f;       // PROTOTYPE [GUESS] 12/10: the rime a Hoarfrost focus hit leaves round a body
     public const float FocusFrostSeconds = 2.5f;      // PROTOTYPE [GUESS] 12/10: and how long it holds the chill
+    public const float CityDistrictGive = 12f;        // PROTOTYPE [GUESS] 12/10: metres nearer a new district centre must be before the street life moves to it
     public const float DrawGripSeconds = 1.5f;         // PROTOTYPE [GUESS]: how long after Draw last moved a foe it still counts as gripped
     public const float SyncSlamBonus = 0.6f;           // PROTOTYPE [GUESS]: Draw's sync strike
     public const float SyncSlamDown = 0.8f;            // PROTOTYPE [GUESS]: seconds a slammed foe stays down

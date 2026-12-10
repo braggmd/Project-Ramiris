@@ -490,6 +490,7 @@ public partial class RegionKit : SliceKit
     void TickCore(float d)
     {
         base.Tick(d);
+        CityTick(d);   // plan phase 2 job 12 (12/10): Lucendra switched on (RegionKitCity)
         var me = PlayerAt;
         bool real = me.X < 9e5f;
         if (CellSize > 0f && real) { _streamT -= d; if (_streamT <= 0f) { _streamT = 0.5f; StreamAt(Level.ToLocal(me)); } }

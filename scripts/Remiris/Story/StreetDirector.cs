@@ -7,8 +7,8 @@ using Remiris.Shared;
 namespace Remiris.Story;
 
 /// <summary>The street moments of the one pacing director's Streets mode (<see cref="Remiris.AI.PacingDirector"/>): the
-/// director decides when a moment may come (MayNudge), this node acts it out. Off by default;
-/// --director turns it on with its overlay. Every few seconds it looks at how far the player walked. Walking with nothing
+/// director decides when a moment may come (MayNudge), this node acts it out. On with the city (12/10, CitySwitch);
+/// --director also shows its overlay. Every few seconds it looks at how far the player walked. Walking with nothing
 /// happening drains an interest meter; standing still is left alone; a fight, a talk or a quest step refills it. When
 /// interest runs low it hands one small street moment to a person already nearby: a thief running past, an argument,
 /// a dropped parcel, a call for help, a pickpocket. One at a time, spaced out, never in a fight or while wanted.
@@ -81,7 +81,7 @@ public partial class StreetDirector : Node
 
     public override void _Process(double delta)
     {
-        _overlay.Visible = Enabled;
+        _overlay.Visible = Enabled;   // the overlay stays with --director
         if (Enabled) _overlay.Text = OverlayText();
         if (Manual || _p == null || !IsInstanceValid(_p)) return;
         Step((float)delta, _p.GlobalPosition);
@@ -95,7 +95,7 @@ public partial class StreetDirector : Node
     /// <summary>One slice of time with the player at this spot. Does nothing while the director is off.</summary>
     public void Step(float d, Vector3 at)
     {
-        if (!Enabled) { Why = "off"; return; }
+        if (!Enabled && !Remiris.City.CitySwitch.On) { Why = "off"; return; }
         if (!_hasLast) { _lastPos = at; _hasLast = true; }
         float stepLen = Flat(at - _lastPos).Length();
         if (stepLen < Constants.DirectorTeleport) _moved += stepLen;   // a jump to an arena is no walk

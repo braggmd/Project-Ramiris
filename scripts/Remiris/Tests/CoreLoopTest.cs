@@ -50,6 +50,7 @@ public partial class CoreLoopTest : Node
         Remiris.Audio.SoundManager.AutoOn = false;   // v9 audio runtime: AudioRuntimeTests attach their own
         Remiris.World.ElementHints.Enabled = false;   // element hints: no cards over the older checks; ElementHintTests turns them on
         Remiris.World.Weather.WorldOn = false;   // v9 weather: older checks keep clear skies in the open world; WeatherTests turns it on
+        Remiris.City.CitySwitch.Quiet = true;   // 12/10 city switched on: older checks keep the quiet city; CityOnTests turn it on
         Remiris.World.ElementLedger.Enabled = false;   // v9: world chemistry saves are off here; ElementLedgerTests turns them on
         Remiris.Shared.FeatureFlags.OverloadSeal = true;   // v6: the seal ships OFF; the legacy v5.x checks exercise it ON (V6 checks it OFF)
         Remiris.Skills.Skills.Reset(); Remiris.Shared.SaveFlags.Reset();

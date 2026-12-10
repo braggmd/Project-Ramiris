@@ -9,12 +9,13 @@ namespace Remiris.City;
 
 /// <summary>v9.0 M4 city life: puts one district's life in a scene: its people (DistrictLife), how scared the
 /// street is (CrowdAlarm) and the written street events (EventDealer). It reads the game thread's CityClock and Weather
-/// and does not tick them. Off by default: `--city-life` turns it on wherever the campaign's living world is on (the
-/// campaign calls AttachIfEnabled), `--city-debug` also shows a line of state at the top left.
+/// and does not tick them. On by default since the city was switched on (12/10, CitySwitch; `--no-city` turns it off,
+/// `--city-life` forces it on), wherever the campaign's living world is on (the campaign calls AttachIfEnabled) and in the
+/// open world's Lucendra (RegionKitCity). `--city-debug` also shows a line of state at the top left.
 /// Until districts stream in, the plaza stands in for the Lumen Ring.</summary>
 public partial class CityLife : Node
 {
-    public static bool Enabled => OS.GetCmdlineUserArgs().Contains("--city-life") || ForceOn;
+    public static bool Enabled => OS.GetCmdlineUserArgs().Contains("--city-life") || ForceOn || CitySwitch.On;
     public static bool ForceOn;
     public static bool DebugText => OS.GetCmdlineUserArgs().Contains("--city-debug");
     public static CityLife Instance { get; private set; }
@@ -78,6 +79,18 @@ public partial class CityLife : Node
         life.Dealer.Play = e => life.Player?.Post($"Something is happening nearby ({e.Id.Replace("ev_", "").Replace('_', ' ')}).");
         life.AddChild(life.Dealer);
         return life;
+    }
+
+    /// <summary>12/10 city switched on: the player walked into another district; its people take over the street.</summary>
+    public void MoveTo(string district, Vector3 center)
+    {
+        if (District != null && District.DistrictId == district) return;
+        if (District != null && IsInstanceValid(District)) { RemoveChild(District); District.QueueFree(); }
+        District = DistrictLife.Make(district, center);
+        District.Alarm = Alarm;
+        AddChild(District);
+        if (Alarm != null) Alarm.Center = center;
+        if (Dealer != null) Dealer.Place = district;
     }
 
     public override void _EnterTree() => Instance = this;

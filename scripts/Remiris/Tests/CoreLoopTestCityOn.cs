@@ -1,0 +1,106 @@
+using System.Linq;
+using System.Threading.Tasks;
+using Godot;
+using Remiris.City;
+using Remiris.Core;
+using Remiris.Levels;
+using Remiris.Story;
+using Remiris.World;
+
+namespace Remiris.Tests;
+
+/// <summary>Plan phase 2, job 12 (12/10): Lucendra switched on in the open world. Tag: cityon.</summary>
+public partial class CoreLoopTest
+{
+    async Task CityOnTests()
+    {
+        if (P == null) return;
+        ReleaseAll();
+        var flags0 = StoryFlags.All.ToList(); var home = P.GlobalPosition; bool child0 = P.ChildMode;
+        if (child0) P.SetChildMode(false);
+        var origin = new Vector3(3000f, 100f, 3000f);
+        CityClock.Reset(); CityClock.Advance(5 * 60);   // mid-morning: people are out
+
+        // ---- quiet (tests' default, as --no-city): no city life comes up
+        CitySwitch.Quiet = true;
+        var quiet = Blockout.Build(this, "world", origin, P, spawnFoes: false);
+        await Frames(3);
+        var qk = (RegionKit)quiet.Kit;
+        qk.FreezeFoes = true;
+        P.TeleportTo(qk.CityDistricts["lumen_ring"] + new Vector3(6f, 1f, 6f), 0f);
+        for (int i = 0; i < 3; i++) { qk.Step(0.5f); await Frame(); }
+        bool stayedQuiet = qk.CityLifeNow == null;
+        quiet.QueueFree(); await Frames(3);
+
+        // ---- on: the city life follows the player's district; the street director runs
+        CitySwitch.Quiet = false;
+        var lv = Blockout.Build(this, "world", origin, P, spawnFoes: false);
+        await Frames(3);
+        var k = (RegionKit)lv.Kit;
+        k.FreezeFoes = true;
+        P.TeleportTo(k.CityDistricts["lumen_ring"] + new Vector3(6f, 1f, 6f), 0f);
+        for (int i = 0; i < 3; i++) { k.Step(0.5f); await Frame(); }
+        bool on = k.CityLifeNow != null && k.CityLifeNow.District?.DistrictId == "lumen_ring" && StreetDirector.Instance != null;
+        await Frames(40);
+        int crowd = (k.CityLifeNow?.District?.PassersOut ?? 0) + (k.CityLifeNow?.District?.RegularsOut ?? 0);
+        // the director thinks once every DirectorTickSeconds: give it one full slice here
+        StreetDirector.Instance?.Step(Remiris.Shared.Constants.DirectorTickSeconds + 0.1f, P.GlobalPosition);
+        string why = StreetDirector.Instance?.Why ?? "none";
+        P.TeleportTo(k.CityDistricts["warrenrow"] + new Vector3(4f, 1f, 4f), 0f);
+        for (int i = 0; i < 4; i++) { k.Step(0.6f); await Frame(); }
+        bool moved = k.CityLifeNow?.District?.DistrictId == "warrenrow" && k.CityDistrictNow == "warrenrow";
+        Check(stayedQuiet && on && crowd > 0 && why != "off" && moved,
+            "city switched on: in Lucendra the street life (passers-by, regulars, the crowd alarm, street events) runs in the district the player stands in and moves with them; the pacing director's street moments run; quiet when switched off",
+            $"quiet={stayedQuiet} on={on} crowd={crowd} director='{why}' moved={moved} ({k.CityDistrictNow})", "cityon");
+
+        // ---- shops: a stall opens the district's merchant counter; a forge opens the Smith
+        k.OpenShop("warrenrow", "stall");
+        await Frames(2);
+        var mp = P.PauseUi?.MerchantUi;
+        bool counter = mp != null && mp.IsOpen && mp.District == "warrenrow";
+        mp?.Close(); await Frames(2);
+        k.OpenShop("lumen_ring", "forge");
+        await Frames(2);
+        bool smith = k.CitySmith != null && k.CitySmith.IsOpen;
+        k.CitySmith?.Close(); await Frames(2);
+        // and a real shop door does it through Use
+        var stall = k.Shops.FirstOrDefault(s => s.Kind == "stall");
+        bool door = false;
+        if (stall != null)
+        {
+            k.Feet = stall.At; k.Step(0.1f, true); k.Step(0.1f, false); k.Feet = null;
+            await Frames(2);
+            door = k.LastShop == stall.District + "/stall" && P.PauseUi?.MerchantUi?.IsOpen == true;
+            P.PauseUi?.MerchantUi?.Close(); await Frames(2);
+        }
+        Check(counter && smith && door,
+            "city switched on: a district's stall, bakery or tavern door opens that district's merchant counter; its forge opens the Smith",
+            $"counter={counter} smith={smith} door={door} ({k.LastShop})", "cityon");
+
+        // ---- the Warrenrow rooftop run stands in Warrenrow on a clear lane
+        var run = k.CityRun;
+        bool inWarren = run != null && k.CityDistrictOf(run.StartAt) == "warrenrow";
+        bool clear = false;
+        if (run != null)
+        {
+            var space = run.GetWorld3D().DirectSpaceState;
+            var q = PhysicsRayQueryParameters3D.Create(run.StartAt + Vector3.Up * 1f, run.GateAt(0) + Vector3.Up * 1f);
+            clear = run.Data.Gates.Count > 0;
+            var hit = space.IntersectRay(q);
+            clear &= hit.Count == 0 || (hit["collider"].AsGodotObject() as Node) is { } hn && (hn == run || run.IsAncestorOf(hn));
+        }
+        Check(inWarren && clear,
+            "city switched on: the Warrenrow roofs run stands in Warrenrow, its course on a lane no house crosses",
+            $"run={run != null} inWarren={inWarren} clear={clear} at={run?.StartAt}", "cityon");
+
+        lv.QueueFree(); await Frames(3);
+        // the director outlives the level if the kit hung it elsewhere: later tests attach their own
+        if (StreetDirector.Instance != null && IsInstanceValid(StreetDirector.Instance)) { StreetDirector.Instance.QueueFree(); await Frames(2); }
+        CitySwitch.Quiet = true;
+        CityClock.Reset();
+        StoryFlags.Load(flags0);
+        if (child0) P.SetChildMode(true);
+        P.TeleportTo(home, 0f);
+        ReleaseAll();
+    }
+}
