@@ -299,16 +299,17 @@ public partial class CoreLoopTest
             var act2 = QuestData.LoadRoute(Campaign.Act2Route, new List<string>());
             bool act2Order = act2 != null && sawAct2 && c5.QuestOrder.Contains("q_main_sc_2_14") && c5.QuestOrder.Contains("q_main_sc_2_01")
                 && c5.QuestOrder.Where(act2.Quests.Contains).SequenceEqual(act2.Quests.Where(c5.QuestOrder.Contains));
-            bool act2Fights = StoryFlags.Has(Campaign.FlagPriestDead + "kessel") && Labyrinths.Cleared("volt") && AgeStage.Current == Age.Adult;
+            bool act2Fights = !StoryFlags.Has(Campaign.FlagPriestDead + "kessel") &&   // read-through 12/10: Kessel lives to Choke 3 and is hunted in Act 3
+                                  Labyrinths.Cleared("volt") && AgeStage.Current == Age.Adult;
             bool order = act1 != null && c5.QuestOrder.Count > 0 && c5.QuestOrder[0] == act1.Quests[0] && c5.QuestOrder.Contains("q_main_sc_1_12")
                 && c5.QuestOrder.Where(act1.Quests.Contains).SequenceEqual(act1.Quests.Where(c5.QuestOrder.Contains));
             bool labs = Labyrinths.Cleared("pyre") && Labyrinths.Cleared("hoarfrost") && c5.PyreExitPlayed && c5.SliceEnds == 1 && !StoryFlags.Has("save.demo");
             var act3 = QuestData.LoadRoute(Campaign.Act3Route, new List<string>());
-            // Act 3: the story talks in order, then the board (the test's skip rings the bell at once), then the Vow. Kessel fell in
-            // Act 2, so the Shepherd's hunt closes from the campaign's own flag; the hunts the bell left are failed, not forced dead
+            // Act 3: the story talks in order, then the board (the test's skip rings the bell at once), then the Vow. Kessel withdrew at
+            // Choke 3, so his hunt is on the board too; the hunts the bell left are failed, not forced dead
             bool act3Run = act3 != null && sawAct3 && c5.QuestOrder.Where(act3.Quests.Contains).SequenceEqual(act3.Quests.Where(c5.QuestOrder.Contains))
                 && StoryFlags.Has("scene.a3_warren_key") && StoryFlags.Has("scene.a3_wade_thread") && StoryFlags.Has("campaign.board.seen")
-                && QuestLog.State("q_hunt_shepherd") == "done" && QuestLog.State("q_hunt_almoner") == "failed" && c5.QuestLeft.Contains("q_hunt_almoner")
+                && QuestLog.State("q_hunt_shepherd") == "failed" && QuestLog.State("q_hunt_almoner") == "failed" && c5.QuestLeft.Contains("q_hunt_shepherd")
                 && !StoryFlags.Has(Campaign.FlagPriestDead + "almoner") && !StoryFlags.Has(Campaign.FlagPriestDead + "varn")
                 && QuestLog.State("q_main_sc_3_13") == "done" && StoryFlags.Has("scene.a3_vow");
             var act4 = QuestData.LoadRoute(Campaign.Act4Route, new List<string>());
@@ -359,7 +360,7 @@ public partial class CoreLoopTest
             await Frames(2);
             StoryFlags.Clear(); QuestLog.Reset(); AgeStage.Set(Age.Adult);
             Check(order && labs && act2Order && act2Fights && act3Run && act4Run && act5Run && handed && mid && act2Mid && fallback,
-                "campaign (story lane 12/10) Acts 1 to 5 run from quest files: the act1 route plays from the Festival through Pyre and Hoarfrost to the Second Cascade (the Pyre exit without the demo stamp), the act2 route plays Winter to the Spine gate with Volt, Aqua and Thrum and the chapters' fights around their talks (Kessel falls), the act3 route plays the act's talks, then the Open Board until the bell, then the Vow, the act4 route plays the Counter to the Seal Break with Wade Merrick's line before Wade's door, the act5 route plays the accounts, the tomb, the gate and Cassius at the core, then the ending chapter plays to its end; a chapter start part way in counts the earlier quests done and sets the age; a chapter jump starts at that chapter's first quest",
+                "campaign (story lane 12/10) Acts 1 to 5 run from quest files: the act1 route plays from the Festival through Pyre and Hoarfrost to the Second Cascade (the Pyre exit without the demo stamp), the act2 route plays Winter to the Spine gate with Volt, Aqua and Thrum and the chapters' fights around their talks (Kessel withdraws), the act3 route plays the act's talks, then the Open Board until the bell, then the Vow, the act4 route plays the Counter to the Seal Break with Wade Merrick's line before Wade's door, the act5 route plays the accounts, the tomb, the gate and Cassius at the core, then the ending chapter plays to its end; a chapter start part way in counts the earlier quests done and sets the age; a chapter jump starts at that chapter's first quest",
                 $"{endWhy} act5={act5Run} ({act5Why}) act4={act4Run} ({act4Why}) act3={act3Run} (left={string.Join(",", c5.QuestLeft)} shepherd={QuestLog.State("q_hunt_shepherd")} vow={QuestLog.State("q_main_sc_3_13")}) act2={act2Order} fights={act2Fights} (kessel={StoryFlags.Has(Campaign.FlagPriestDead + "kessel")} volt={Labyrinths.Cleared("volt")}) act2Mid={act2Mid} order={order} ({c5.QuestOrder.Count}, last {c5.QuestOrder.LastOrDefault()}) labs={labs} (pyre={Labyrinths.Cleared("pyre")} hoar={Labyrinths.Cleared("hoarfrost")} exit={c5.PyreExitPlayed} ends={c5.SliceEnds}) handed={handed} (chapter={c5.Chapter}) mid={mid} jump={fallback} forced=[{forced}]", "campaign");
         }
 

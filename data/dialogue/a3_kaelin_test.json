@@ -48,7 +48,7 @@
     },
     {
       "id": "whole",
-      "who": "Kaelin Windreed",
+      "who": "Narration",
       "line": "The memory plays to its end.",
       "next": "whole_n2"
     },
@@ -60,12 +60,12 @@
     },
     {
       "id": "whole_n3",
-      "who": "Kaelin Windreed",
+      "who": "Narration",
       "line": "You don't ask, and she doesn't say."
     },
     {
       "id": "cut",
-      "who": "Kaelin Windreed",
+      "who": "Narration",
       "line": "The chiming stops.",
       "next": "cut_n2"
     },

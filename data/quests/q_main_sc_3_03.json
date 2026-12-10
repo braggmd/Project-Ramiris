@@ -10,10 +10,18 @@
   "heard": [],
   "start": [],
   "talk": [
+    "a3_scout_groves",
     "a3_kaelin_meet",
     "a3_kaelin_test"
   ],
   "steps": [
+    {
+      "id": "road",
+      "goal": "A Cult scout squad shuts the road to the Groves. Clear it.",
+      "done": [
+        "scene:a3_scout_groves"
+      ]
+    },
     {
       "id": "scene",
       "goal": "Kaelin joins and reads the Whisper Shards. Loyalty test: play the memory through or cut it",

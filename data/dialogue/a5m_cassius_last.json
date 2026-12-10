@@ -2,6 +2,9 @@
   // [DRAFT - Claude] Act 5. Cassius's last words, after his fight at the prison door (non-Shadow runs; a5_shadow_cassius covers the Shadow).
   "id": "a5m_cassius_last",
   "draft": true,
+  "need": [
+    "!power.shadow"
+  ],
   "start": "a",
   "nodes": [
     {

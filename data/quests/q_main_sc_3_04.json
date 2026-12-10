@@ -10,10 +10,18 @@
   "heard": [],
   "start": [],
   "talk": [
+    "a3_scout_veil",
     "a3_lirael_meet",
     "a3_lirael_test"
   ],
   "steps": [
+    {
+      "id": "road",
+      "goal": "A Cult scout squad shuts the road to the Veil. Clear it.",
+      "done": [
+        "scene:a3_scout_veil"
+      ]
+    },
     {
       "id": "scene",
       "goal": "Lirael joins. The Verdant Heart shows what Focusing was meant to be.",

@@ -19,6 +19,15 @@
       "done": [
         "scene:a5_cassius"
       ]
+    },
+    {
+      "id": "memory",
+      "goal": "When Cassius falls, the prison plays his memories.",
+      "done": [
+        "scene:a5m_cassius_last|power.shadow",
+        "scene:a5m_summit_hall",
+        "scene:a5m_summit_offering"
+      ]
     }
   ],
   "done_sets": [

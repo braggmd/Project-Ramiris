@@ -22,7 +22,7 @@
     { "seconds": 5.0, "fov": 50, "from": [1.6, 0.9, 27], "to": [1.2, 0.9, 25], "look": [0, 3.2, 0] },
     { "seconds": 3.5, "fov": 42, "from": [6, 1.0, 16], "to": [5.4, 1.0, 15], "look_actor": "wade" },
     { "seconds": 6.0, "fov": 38, "from": [-2.2, 0.9, 20], "to": [-1.6, 0.9, 17.5], "look_actor": "cassius",
-      "who": "Cassius Thorne", "line": "Look at them. Singing to a moon." },
+      "who": "Cassius Thorne", "line": "Look at them. Singing, as if they'd earned it." },
     { "seconds": 6.5, "fov": 38, "from": [-1.6, 0.9, 17.5], "to": [-1.0, 0.9, 15.5], "look_actor": "cassius",
       "who": "Cassius Thorne", "line": "Every year this city thanks a King for a peace it never paid for.", "answer": "The ranks: \"Wake.\"" },
     { "seconds": 4.5, "fov": 46, "from": [-11, 1.0, 16], "to": [-9.5, 1.0, 14.5], "look": [8, 0.8, 13],

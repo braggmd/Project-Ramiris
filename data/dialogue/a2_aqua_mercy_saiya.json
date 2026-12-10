@@ -2,6 +2,9 @@
   // [DRAFT - Claude] Saiya, if present, sees the Drowned Mercy.
   "id": "a2_aqua_mercy_saiya",
   "draft": true,
+  "need": [
+    "comp.saiya.state=party"
+  ],
   "start": "see",
   "nodes": [
     {

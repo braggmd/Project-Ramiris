@@ -2,6 +2,9 @@
   // [DRAFT - Claude] Kaelin's Turn at the First King's tomb: why he stopped writing. Pride is his own sin (Oriid, card 16:25 ET); he could not pass his own trial (Oriid 16:23).
   "id": "a5c_kaelin_tomb",
   "draft": true,
+  "need": [
+    "companion.kaelin.recruited"
+  ],
   "start": "hear",
   "nodes": [
     {

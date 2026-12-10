@@ -34,7 +34,7 @@
           "major_choice": 32
         },
         {
-          "text": "Take her Remiris for your own Dawnlight.",
+          "text": "Take her Ramiri for your own Dawnlight.",
           "goto": "take",
           "set": [
             "dawn.full",
@@ -60,7 +60,13 @@
     {
       "id": "as_is_n2",
       "who": "Saiya",
-      "line": "As you like. Her hand finds the pin."
+      "line": "As you like.",
+      "next": "as_is_n3"
+    },
+    {
+      "id": "as_is_n3",
+      "who": "Narration",
+      "line": "Her hand finds the pin."
     },
     {
       "id": "take",
@@ -70,13 +76,13 @@
     },
     {
       "id": "take_n2",
-      "who": "Saiya",
+      "who": "Narration",
       "line": "That's the worst part.",
       "next": "take_n2_s2"
     },
     {
       "id": "take_n2_s2",
-      "who": "Saiya",
+      "who": "Narration",
       "line": "When it's done she can't stand, and she doesn't speak to you again."
     }
   ]

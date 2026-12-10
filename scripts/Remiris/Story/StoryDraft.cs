@@ -72,7 +72,7 @@ public static class StoryDraft
 
         ["1.2.intro"] = new("Threads of Power", "Something hums under the plaza at night. Every lamp in the Ring dims toward the centre at the same moment, as if the light were being breathed in. Go and look."),
         ["1.2.objective_core"] = new("Threads of Power", "Reach the light at the centre of the plaza."),
-        ["1.2.awaken"] = new("Awakening", "The air folds around your hands. Heat runs one way, cold the other, and for the first time you can feel both. You hold the Remiris and it holds still for you."),
+        ["1.2.awaken"] = new("Awakening", "The air folds around your hands. Heat runs one way, cold the other, and for the first time you can feel both. You hold the Ramiri and it holds still for you."),
         ["1.2.objective_fight"] = new("Threads of Power", "Thralls crawled out of the drain grates when the lamps dimmed. Put them down before they reach the bunks."),
         ["1.2.done"] = new("Threads of Power", "The Ring Guard arrives after it is over. A sergeant looks at the scorch marks, then at you, and writes something down."),
 
@@ -82,16 +82,17 @@ public static class StoryDraft
 
         // ---------------------------------------------------------------- Act 2: Pressure
         ["2.1.intro"] = new("Pens on the Crane Line", "Dockhands say a soft-spoken man has been walking animals down to the crane cells at night. He talks to them the whole way. None come back up."),
-        ["2.1.objective"] = new("Pens on the Crane Line", "Find Radomir Kessel at the Veinworks gate and stop him."),
-        ["2.1.priest_down"] = new("Pens on the Crane Line", "Kessel sits down among the empty pens. \"I only ever served them.\" His tally sheets list a pen under every cell in the city."),
+        ["2.1.objective"] = new("Pens on the Crane Line", "Find the pens at the Veinworks gate and empty them."),
+        ["2.1.pens"] = new("Pens on the Crane Line", "The pens are empty and the gate is open. Kessel has gone with his flock. His tally sheets are still pinned to the post: a pen under every cell in the city."),
         ["2.2.intro"] = new("The Assault", "The Beast Tribes come over the Citadel wall at dusk, stitched together from Festival dead. Wade Merrick's banner flies behind them. They want the Spine gate."),
         ["2.2.objective"] = new("The Assault", "Hold the Citadel gate. Don't let the beasts break it."),
         ["2.2.done"] = new("The Assault", "The gate holds. Merrick pulls back without losing a single cultist; he only spent the dead. The Guard calls it a victory anyway."),
         ["2.2.fail"] = new("The Gate Falls", "The beasts reach the gate and it splits. You fall back to the Spine stair and try again."),
 
         // ---------------------------------------------------------------- Act 3: Open Board
-        ["3.intro"] = new("The Open Board", "The cells are open again. Kessel's tally sheets name five more priests. Old Guard maps mark seven sealed doors under the city: the King's Trials. Fragments of something older glow in the gutters when you hold the Remiris. Take them in any order. When you are ready, ring the Citadel bell and the Cult will move."),
+        ["3.intro"] = new("The Open Board", "The cells are open again. Kessel's tally sheets name all five of the Archon's priests, his own name first. Old Guard maps mark seven sealed doors under the city: the King's Trials. Fragments of something older glow in the gutters when you hold the Ramiri. Take them in any order. When you are ready, ring the Citadel bell and the Cult will move."),
         ["3.board"] = new("The Open Board", "Hunt the priests (red lights), run the King's Trials (gold lights), collect Field Grammar fragments (blue sparks). Ring the Citadel bell to start Act 4."),
+        ["3.priest.kessel"] = new("Radomir Kessel", "Radomir Kessel walks his flock to pens on the Reach edge, by the Veinworks raid-gate. He talks to them the whole way. None come back."),
         ["3.priest.varn"] = new("Ysolde Varn", "Ysolde Varn runs the relief hall under Dustveil. She remembers every name she has fed. Her ledger says what each of them owes the rite."),
         ["3.priest.ondrak"] = new("Baltasar Ondrák", "Baltasar Ondrák keeps a ward under the Warrenrow digs. He calls what he does there mending. The beds are full."),
         ["3.priest.saur"] = new("Mathilde Saur", "Mathilde Saur keeps the lamp accounts for the Crown terraces. One street goes dark each night, by her hand."),
@@ -123,7 +124,7 @@ public static class StoryDraft
         ["3.trial"] = new("King's Trial", "The door opens onto a drop and a line of old stones hanging in the air. Touch every gold ring and reach the crown before the light dies. Fall and you start again from the last ring."),
         ["3.trial_done"] = new("King's Trial", "A crown mark burns into the stone behind you. One more seal on the old King's record."),
         ["3.trial_fail"] = new("King's Trial", "The light dies. The door stays shut until you try again."),
-        ["3.grammar"] = new("Field Grammar", "The fragment unfolds into a line of rules you can almost read. Your Remiris sits steadier for it."),
+        ["3.grammar"] = new("Field Grammar", "The fragment unfolds into a line of rules you can almost read. Your Ramiri sits steadier for it."),
         ["3.lever"] = new("The Citadel Bell", "Ringing the bell tells the city you are ready. The Cult will hear it too. Everything you left undone stays undone."),
 
         // ---------------------------------------------------------------- Act 4: The Seal Clock

@@ -308,6 +308,9 @@ public partial class Campaign : Node3D
         ["a2_winter_tovik"] = ((c, g) => c.CraneIntro(g), null),
         ["a2_crane_runner"] = (null, (c, g) => c.CraneYard(g)),
         ["a2_choke3_moment"] = ((c, g) => c.AssaultOpens(g), (c, g) => c.AssaultHold(g)),
+        ["a3_scout_groves"] = (null, (c, g) => c.ScoutFight(g)),   // read-through 12/10: the scouts on the roads to Kaelin and Lirael (pacing fix P1)
+        ["a3_scout_veil"] = (null, (c, g) => c.ScoutFight(g)),
+        ["a3_bell_push_post"] = ((c, g) => c.BellPush(g), null),   // the bell plaza stair held for three pushes before the Vow (pacing fix P2)
         ["a4_counter_starts"] = (null, (c, g) => c.Act4Clock(g)),
         ["a4_wade_door"] = ((c, g) => c.SealFight(g), null),
         ["a5_accounts"] = (null, async (c, g) => await c.TombOpens(g)),
@@ -726,8 +729,7 @@ public partial class Campaign : Node3D
         {
             Spawn("cultist", a.W(new Vector3(-8f, 0.05f, 4f))), Spawn("cultist", a.W(new Vector3(8f, 0.05f, 2f))), Spawn("thrall", a.W(new Vector3(0f, 0.05f, -4f))),
         });
-        await PriestFight(g, "kessel", a.W(a.Goal), allowSpare: false);
-        await Card(g, "2.1.priest_down");
+        await Card(g, "2.1.pens");   // story lane 12/10 read-through: Kessel is not here; he walks behind the Choke 3 assault and is hunted in Act 3 (q_hunt_shepherd)
         GoHome();
     }
 
@@ -786,7 +788,7 @@ public partial class Campaign : Node3D
         }
         Companion.SpawnBeside(_root, _kid);
         if (PendingTrial >= 0) { int t0 = PendingTrial; PendingTrial = -1; await Trial(g, t0); }
-        var hunts = new (string id, string sign)[] { ("varn", "Sign_Dustveil"), ("ondrak", "Sign_Warrenrow"), ("saur", "Sign_Crown"), ("ruhl", "Sign_Processional") };   // the Vestal was cut (Oriid card, 12/02/2026 17:07 ET)
+        var hunts = new (string id, string sign)[] { ("kessel", "Sign_Veinworks"), ("varn", "Sign_Dustveil"), ("ondrak", "Sign_Warrenrow"), ("saur", "Sign_Crown"), ("ruhl", "Sign_Processional") };   // the Vestal was cut (Oriid card, 12/02/2026 17:07 ET)
         var bell = GatePoint("Sign_Citadel", 14f);
         while (Alive(g))
         {
@@ -875,7 +877,7 @@ public partial class Campaign : Node3D
                 case "hunt":
                     var (id, sign) = hunts[hit.idx];
                     await Card(g, "3.priest." + id);
-                    string where = id switch { "varn" => "cistern", "ruhl" => "cistern", "ondrak" => "crane_yard", _ => "" };
+                    string where = id switch { "varn" => "cistern", "ruhl" => "cistern", "ondrak" => "crane_yard", "kessel" => "crane_yard", _ => "" };
                     var back = _kid.GlobalPosition;
                     if (where == "") await PriestFight(g, id, GatePoint(sign, 4f), allowSpare: true);
                     else
@@ -925,6 +927,25 @@ public partial class Campaign : Node3D
     }
 
     /// <summary>Choke 4 at the Citadel gate: break Wade Merrick's line.</summary>
+    /// <summary>Read-through 12/10: a Cult scout squad shuts a road (Act 3, before Kaelin and Lirael).</summary>
+    async Task ScoutFight(int g)
+    {
+        var at = _kid.GlobalPosition;
+        await Fight(g, "Cult scouts: clear the road", () => new[]
+        {
+            Spawn("cultist", at + new Vector3(6f, 0f, 5f)), Spawn("cultist", at + new Vector3(-6f, 0f, 5f)), Spawn("cultist", at + new Vector3(0f, 0f, 9f)),
+        });
+    }
+
+    /// <summary>Read-through 12/10: the Cult pushes the bell plaza stair before the Vow; hold it.</summary>
+    async Task BellPush(int g)
+    {
+        await Survive(g, Constants.CampaignCascadeSeconds, "The bell stair: hold until the pushes stop", i =>
+            Spawn(i % 3 == 2 ? "cultist" : "thrall", Ring(i * 1.7f, 24f)));
+        if (!Alive(g)) return;
+        ClearEnemies();
+    }
+
     async Task SealFight(int g)
     {
         await Card(g, "4.objective");
@@ -1223,10 +1244,10 @@ public partial class Campaign : Node3D
     {
         ["hoarfrost"] = (new[] { "hf_hermit", "hf_door" }, new string[0], new[] { "hf_exit", "hf_edda", "hf_cutters_back" }),
         ["volt"] = (new[] { "sv_watcher", "sv_door", "sv_door_rhen", "sv_door_saiya" }, new string[0], new[] { "sv_load", "sv_exit", "sv_saiya_after", "sv_bree" }),
-        ["aqua"] = (new[] { "as_keeper_marro", "as_door", "as_door_saiya" }, new[] { "as_mercy_saiya" }, new[] { "as_mercy_fought", "as_exit", "as_saiya_after", "as_marro" }),
+        ["aqua"] = (new[] { "as_keeper_marro", "as_door", "as_door_saiya" }, new[] { "a2_aqua_mercy_saiya", "as_mercy_saiya" }, new[] { "as_mercy_fought", "as_exit", "as_saiya_after", "as_marro" }),
         ["thrum"] = (new[] { "ic_woodward", "ic_door", "ic_door_lirael" }, new[] { "ic_bell_lirael" }, new[] { "ic_weld", "ic_exit", "ic_lirael_after", "ic_hesk" }),
         ["draw"] = (new[] { "dw_mouth", "dw_door" }, new string[0], new[] { "dw_exit", "dw_elder" }),
-        ["dawnlight"] = (new[] { "ft_floor", "ft_door", "ft_door_saiya" }, new string[0], new[] { "lab_dawn_end", "ft_shroud", "ft_exit", "ft_saiya_after" }),
+        ["dawnlight"] = (new[] { "ft_floor", "ft_door", "ft_door_saiya" }, new string[0], new[] { "lab_dawn_end", "a5c_kaelin_tomb", "ft_shroud", "ft_exit", "ft_saiya_after" }),
     };
     async Task LabRoadIn(int g, int i)
     {

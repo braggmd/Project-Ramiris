@@ -10,9 +10,19 @@
   "heard": [],
   "start": [],
   "talk": [
+    "a3_bell_push_post",
+    "a3_bell_push_pre",
     "a3_vow"
   ],
   "steps": [
+    {
+      "id": "push",
+      "goal": "The Cult pushes the bell plaza stair. Hold it for the Bell-keeper.",
+      "done": [
+        "scene:a3_bell_push_pre",
+        "scene:a3_bell_push_post"
+      ]
+    },
     {
       "id": "scene",
       "goal": "Moment 4, the Vow: Shelter or Strike. Equal total pressure",

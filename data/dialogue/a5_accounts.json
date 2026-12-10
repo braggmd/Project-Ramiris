@@ -6,7 +6,7 @@
   "nodes": [
     {
       "id": "read",
-      "who": "{household}",
+      "who": "Narration",
       "line": "The voices name what was kept and what was lost. Your parent speaks last.",
       "options": [
         {
