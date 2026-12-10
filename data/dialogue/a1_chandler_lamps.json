@@ -13,7 +13,7 @@
     {
       "id": "lamp_s2",
       "who": "Mathilde Saur",
-      "line": "The city can't afford to waste light.",
+      "line": "After the Festival, nobody wants a dark street.",
       "options": [
         {
           "text": "That flame is the wrong colour.",
@@ -37,7 +37,7 @@
     {
       "id": "wrong",
       "who": "Narration",
-      "line": "She trims the wick shorter and does not look at you. It burns the way it burns."
+      "line": "She trims the wick shorter and won't look at you. The flame leans your way, as if it's listening."
     },
     {
       "id": "pays",

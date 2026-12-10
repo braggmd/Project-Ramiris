@@ -7,7 +7,7 @@
     {
       "id": "statue",
       "who": "Road warden",
-      "line": "See that one in the grass? Walked out last spring. Out there, nobody wakes up.",
+      "line": "See that one in the grass? Walked out last spring. In the city he'd have woken by morning.",
       "options": [
         {
           "text": "Who was it?",
@@ -22,7 +22,7 @@
     {
       "id": "who",
       "who": "Road warden",
-      "line": "Tanner's boy. His mother comes out every week and sits with it."
+      "line": "Tanner's boy. His mother comes out every week and sits with it. Out here, nobody wakes up."
     },
     {
       "id": "care",

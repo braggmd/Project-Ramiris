@@ -7,13 +7,13 @@
     {
       "id": "name",
       "who": "Brin Calder",
-      "line": "There's a place up in the hills west of here the Guard won't send anyone.",
+      "line": "There's a door in the hills west of here. The Guard won't post anyone near it.",
       "next": "name_s2"
     },
     {
       "id": "name_s2",
       "who": "Brin Calder",
-      "line": "I think it was waiting for you.",
+      "line": "After the stone, I think it's been waiting for you.",
       "next": "known"
     },
     {
