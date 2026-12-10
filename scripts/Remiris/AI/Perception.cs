@@ -126,9 +126,30 @@ public sealed class Perception
             q = past;
             hit = space.IntersectRay(q);
         }
+        if (hit.Count > 0 && hit["collider"].AsGodotObject() != t.Body && Engaged && OtherLineClear(space, q, self, t)) hit.Clear();   // v10 fix (12/10)
         if (hit.Count > 0 && hit["collider"].AsGodotObject() != t.Body) { Blocked = "wall"; BlockedBy = (hit["collider"].AsGodotObject() as Node)?.Name ?? ""; return false; }
         Blocked = "";
         return true;
+    }
+
+    static readonly float[] TargetHeights = { 0.45f, 1.0f, 1.5f };
+    /// <summary>v10 fix (12/10): one eye-to-chest ray is a thin thread. A Warden fighting at 1.5 m lost the player for a tick when that
+    /// one line grazed a step or a block's edge while the rest of the body stood in plain view (openai enc_2_01, "wall by Block at
+    /// 1.5 m"). A foe already in the fight also looks from chest height and at the target's feet, hips and head: any clear line
+    /// sees it. A real wall blocks every line, so a player round a corner is still lost.</summary>
+    static bool OtherLineClear(PhysicsDirectSpaceState3D space, PhysicsRayQueryParameters3D q, Node3D self, IStealthTarget t)
+    {
+        var body = t.Body.GlobalPosition;
+        var froms = new[] { q.From, self.GlobalPosition + Vector3.Up * 1.0f };
+        foreach (var from in froms)
+            foreach (var h in TargetHeights)
+            {
+                var alt = PhysicsRayQueryParameters3D.Create(from, body + Vector3.Up * h, q.CollisionMask);
+                alt.CollideWithAreas = q.CollideWithAreas; alt.CollideWithBodies = q.CollideWithBodies; alt.Exclude = q.Exclude;
+                var r = space.IntersectRay(alt);
+                if (r.Count == 0 || r["collider"].AsGodotObject() == t.Body) return true;
+            }
+        return false;
     }
 
     public void Tick(float d, EnemyDef def, Node3D self, Vector3 eye, Vector3 fwd, IStealthTarget t)
