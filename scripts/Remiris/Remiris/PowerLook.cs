@@ -24,6 +24,28 @@ public static class PowerLook
     };
 
     public static int ImpactsBuilt { get; private set; }
+
+    // ---- v10 grounded (12/10): the place changes how a power looks (elements canon, Oriid 12/04: rain douses, wet must dry
+    // first, wind carries fire, dry burns easily). Read from the element grid and the weather at the point of impact.
+    /// <summary>Dev pictures and tests: force the conditions (null = read the world).</summary>
+    public static bool? ForceWet, ForceDry;
+    public static Vector2? ForceWind;
+    public static string LastConditions { get; private set; } = "";
+    public readonly record struct Place(bool Wet, bool Dry, Vector3 Wind);
+    public static Place At(Vector3 p)
+    {
+        var cell = Remiris.World.ElementWorld.Grid.At(p);
+        bool rain = Remiris.World.ElementWorld.Raining || Remiris.Field.WeatherHooks.Raining;
+        bool wet = ForceWet ?? (rain || (cell?.IsWet ?? false));
+        bool dry = !wet && (ForceDry ?? (Remiris.World.ElementWorld.Grid.DryScale > 1.05f || (cell != null && cell.Now is Remiris.World.Surface.Grass or Remiris.World.Surface.Brush && cell.Heat > 0.3f)));
+        var w = ForceWind ?? Remiris.World.ElementWorld.Grid.Wind;
+        if (cell != null && !cell.Outdoors && ForceWind == null) w = Vector2.Zero;
+        return new Place(wet, dry, new Vector3(w.X, 0f, w.Y));
+    }
+    static void Lean(GpuParticles3D p, Vector3 wind, float k)
+    {
+        if (p?.ProcessMaterial is ParticleProcessMaterial pm && wind.LengthSquared() > 0.0001f) pm.Gravity += wind * k;
+    }
     public static Polarity LastImpact { get; private set; }
     public static int LastImpactParts { get; private set; }
 
@@ -73,24 +95,33 @@ public static class PowerLook
                 {
                     // v10 grounded look: real fire, not glowing cones. A licking column of soft additive flame (white-gold at
                     // the root, orange, then deep red), a puff of dark smoke above it, embers, and a heat bloom at the base.
-                    var bloom = Bloom(new Color("#FF9A4A"), 0.32f);
+                    var place = fx.IsInsideTree() ? At(fx.GlobalPosition) : new Place(false, false, Vector3.Zero);
+                    LastConditions = $"{(place.Wet ? "wet" : place.Dry ? "dry" : "plain")}{(place.Wind.LengthSquared() > 0.01f ? " wind" : "")}";
+                    float fs = place.Wet ? 0.55f : place.Dry ? 1.25f : 1f;   // rain or a wet floor chokes it; dry ground feeds it
+                    var bloom = Bloom(new Color("#FF9A4A"), 0.32f * fs);
                     fx.FadeMaterials.Add(bloom);
-                    var glow = Part(new QuadMesh { Size = Vector2.One * 1.0f * s }, bloom);
+                    var glow = Part(new QuadMesh { Size = Vector2.One * 1.0f * s * fs }, bloom);
                     glow.Position = Vector3.Up * 0.25f * s;
                     Add(glow, Vector3.One * 0.4f, Vector3.One * 1.1f);
                     for (int i = 0; i < 5; i++)
                     {
                         float a = i * 2.4f, r = i == 0 ? 0f : 0.22f * s;
-                        var tongue = Tongue(i == 0 ? new Color("#FFD9A0") : i % 2 == 0 ? new Color("#FF8A3A") : new Color("#E5532A"), (i == 0 ? 1.5f : 0.9f + 0.15f * i) * s, (i == 0 ? 0.62f : 0.45f) * s);
-                        tongue.Position = new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r);
+                        var tongue = Tongue(i == 0 ? new Color("#FFD9A0") : i % 2 == 0 ? new Color("#FF8A3A") : new Color("#E5532A"), (i == 0 ? 1.5f : 0.9f + 0.15f * i) * s * fs, (i == 0 ? 0.62f : 0.45f) * s * Mathf.Sqrt(fs));
+                        tongue.Position = new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r) + place.Wind * 0.12f * s;
                         fx.FadeMaterials.Add((StandardMaterial3D)tongue.MaterialOverride);
-                        Add(tongue, new Vector3(0.8f, 0.2f, 0.8f), new Vector3(1f, 1f + 0.12f * (i % 3), 1f), Vector3.Up * 0.1f * s);
+                        Add(tongue, new Vector3(0.8f, 0.2f, 0.8f), new Vector3(1f, 1f + 0.12f * (i % 3), 1f), Vector3.Up * 0.1f * s + place.Wind * 0.3f * s);
                     }
-                    Add(Fire(s, 40, 0.9f, oneShot: true), Vector3.One, Vector3.One);
-                    var smoke = Smoke(s, 14, 1.6f);
-                    smoke.Position = Vector3.Up * 0.9f * s;
+                    var fire = Fire(s * fs, (int)(40 * fs), 0.9f, oneShot: true);
+                    Lean(fire, place.Wind, 4f);
+                    Add(fire, Vector3.One, Vector3.One);
+                    // wet: white steam boils off instead of dark smoke; otherwise smoke, carried off downwind
+                    var smoke = place.Wet ? Steam(s, 22, 1.4f) : Smoke(s, 14, 1.6f);
+                    smoke.Position = Vector3.Up * (place.Wet ? 0.3f : 0.9f) * s;
+                    Lean(smoke, place.Wind, 2.5f);
                     Add(smoke, Vector3.One, Vector3.One);
-                    Add(Embers(s, 18), Vector3.One, Vector3.One);
+                    var embers = Embers(s, place.Wet ? 4 : place.Dry ? 36 : 18);
+                    Lean(embers, place.Wind, 3f);
+                    Add(embers, Vector3.One, Vector3.One);
                     break;
                 }
             case Polarity.Kinetic:
@@ -99,12 +130,15 @@ public static class PowerLook
                     // white rime patch, not a white star. Spikes still snap into place and hold.
                     var (ice, frost) = IceMats();
                     fx.FadeMaterials.Add(ice); fx.FadeMaterials.Add(frost);
-                    var rime = Part(new CylinderMesh { TopRadius = 1.15f * s, BottomRadius = 1.15f * s, Height = 0.01f, RadialSegments = 24, Rings = 1 }, Rime());
+                    var kplace = fx.IsInsideTree() ? At(fx.GlobalPosition) : new Place(false, false, Vector3.Zero);
+                    LastConditions = kplace.Wet ? "wet" : "plain";
+                    float rimeR = kplace.Wet ? 2.0f : 1.15f;   // water on the ground freezes out much wider
+                    var rime = Part(new CylinderMesh { TopRadius = rimeR * s, BottomRadius = rimeR * s, Height = 0.01f, RadialSegments = 24, Rings = 1 }, Rime());
                     fx.FadeMaterials.Add((StandardMaterial3D)rime.MaterialOverride);
                     rime.Position = Vector3.Up * 0.01f;
                     Add(rime, Vector3.One * 0.3f, Vector3.One, default, snap: true);
                     var rng = new RandomNumberGenerator { Seed = 4021 };
-                    for (int i = 0; i < 10; i++)
+                    for (int i = 0; i < (kplace.Wet ? 16 : 10); i++)
                     {
                         float yaw = i * 2.39996f + rng.RandfRange(-0.3f, 0.3f);
                         float tilt = i == 0 ? 0.08f : rng.RandfRange(0.25f, 0.95f);
@@ -131,7 +165,19 @@ public static class PowerLook
                         var fork = Bolt(Fan[(i + 1) % Fan.Length].Normalized(), 1.25f * s, 9, 0.007f * s, white, sheath, rng, branch: true);
                         Add(fork, Vector3.One * 0.4f, Vector3.One * 1.1f, default, snap: true);
                     }
-                    var flash = Bloom(tint, 0.55f);
+                    var vplace = fx.IsInsideTree() ? At(fx.GlobalPosition) : new Place(false, false, Vector3.Zero);
+                    if (vplace.Wet)   // wet ground carries it: arcs run out flat across the water
+                    {
+                        for (int i = 0; i < 7; i++)
+                        {
+                            float a = i * Mathf.Tau / 7f + 0.3f;
+                            var fork = Bolt(new Vector3(Mathf.Cos(a), 0.06f, Mathf.Sin(a)), 2.1f * s, 10, 0.006f * s, white, sheath, rng, branch: true);
+                            fork.Position = Vector3.Up * 0.04f;
+                            Add(fork, Vector3.One * 0.3f, Vector3.One, default, snap: true);
+                        }
+                    }
+                    LastConditions = vplace.Wet ? "wet" : "plain";
+                    var flash = Bloom(tint, vplace.Wet ? 0.8f : 0.55f);
                     fx.FadeMaterials.Add(flash);
                     Add(Part(new QuadMesh { Size = Vector2.One * 1.1f * s }, flash), Vector3.One * 1.4f, Vector3.One * 0.3f);
                     fx.AddChild(PolarityFx.Particles(tint.Lightened(0.4f), 22, 0.35f, 5f * s, Vector3.Down * 9f, 0.1f * s, size: 0.025f));
@@ -237,12 +283,17 @@ public static class PowerLook
                     var wet = Part(new CylinderMesh { TopRadius = 1f, BottomRadius = 1f, Height = 0.008f, RadialSegments = 32, Rings = 1 }, WetFloor());
                     fx.FadeMaterials.Add((StandardMaterial3D)wet.MaterialOverride);
                     wet.Position = Vector3.Up * 0.01f;
-                    Add(wet, Vector3.One * 0.2f, new Vector3(1.4f * s, 1f, 1.4f * s));
+                    var aplace = fx.IsInsideTree() ? At(fx.GlobalPosition) : new Place(false, false, Vector3.Zero);
+                    LastConditions = aplace.Dry ? "dry" : "plain";
+                    float wr = aplace.Dry ? 0.8f : 1.4f;   // dry ground drinks the splash
+                    Add(wet, Vector3.One * 0.2f, new Vector3(wr * s, 1f, wr * s));
                     var ring = GroundRing(1.6f, foam.AlbedoColor, 0.5f, out var rm, add: false);
                     fx.FadeMaterials.Add(rm);
                     ring.Position = Vector3.Up * 0.03f;
                     Add(ring, Vector3.One * 0.2f, Vector3.One * 1.3f * s);
-                    fx.AddChild(Dust(s, new Color("#cfdce6"), 18, 0.9f));
+                    var mist = Dust(s, new Color("#cfdce6"), 18, 0.9f);
+                    Lean(mist, aplace.Wind, 2.5f);
+                    fx.AddChild(mist);
                     break;
                 }
         }
@@ -355,6 +406,20 @@ public static class PowerLook
         pm.EmissionSphereRadius = 0.3f * s; pm.Spread = 25f;
         pm.InitialVelocityMin = 0.5f * s; pm.InitialVelocityMax = 1.1f * s; pm.Gravity = Vector3.Up * 0.4f;
         pm.DampingMin = 0.4f; pm.DampingMax = 0.8f;
+        return p;
+    }
+
+    static GpuParticles3D Steam(float s, int amount, float life)
+    {
+        var ramp = new Gradient();
+        ramp.SetColor(0, new Color(0.9f, 0.92f, 0.94f, 0f));
+        ramp.AddPoint(0.15f, new Color(0.92f, 0.94f, 0.96f, 0.5f));
+        ramp.SetColor(ramp.GetPointCount() - 1, new Color(0.95f, 0.96f, 0.97f, 0f));
+        var size = new Curve(); size.AddPoint(new Vector2(0f, 0.3f)); size.AddPoint(new Vector2(1f, 1.6f));
+        var p = Sprites(amount, life, true, ramp, size, 0.7f * s, add: false);
+        var pm = (ParticleProcessMaterial)p.ProcessMaterial;
+        pm.EmissionSphereRadius = 0.35f * s; pm.Spread = 30f; pm.InitialVelocityMin = 0.8f * s; pm.InitialVelocityMax = 1.8f * s;
+        pm.Gravity = Vector3.Up * 0.8f; pm.DampingMin = 0.6f; pm.DampingMax = 1.2f;
         return p;
     }
 

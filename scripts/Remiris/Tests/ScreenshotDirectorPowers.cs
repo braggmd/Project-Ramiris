@@ -67,6 +67,26 @@ public partial class ScreenshotDirector
             fx.QueueFree();
             await Frames(2);
         }
+        // v10 grounded (12/10): the same impacts where it is wet, dry or windy
+        foreach (var (p, tag, wet, dry, wind) in new (Polarity, string, bool, bool, Vector2)[] {
+            (Polarity.Thermal, "wet", true, false, Vector2.Zero), (Polarity.Thermal, "dry_wind", false, true, new Vector2(1f, 0f)),
+            (Polarity.Electrostatic, "wet", true, false, Vector2.Zero), (Polarity.Kinetic, "wet", true, false, Vector2.Zero) })
+        {
+            Remiris.Field.PowerLook.ForceWet = wet; Remiris.Field.PowerLook.ForceDry = dry; Remiris.Field.PowerLook.ForceWind = wind;
+            var fx = Remiris.Field.PolarityFx.Burst(_main, spot, p, false, 1.3f);
+            for (int i = 0; i < 14; i++)
+            {
+                cam.GlobalPosition = spot + new Vector3(2.4f, 1.5f, 3.2f);
+                cam.LookAt(spot + Vector3.Up * 0.8f, Vector3.Up);
+                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            }
+            RenderingServer.ForceDraw();
+            GetViewport().GetTexture().GetImage().SavePng($"{dir}/{CastPoses.For(p).Id}_4_{tag}.png");
+            GD.Print($"[power-shot] {CastPoses.For(p).Id} {tag} conditions={Remiris.Field.PowerLook.LastConditions}");
+            fx.QueueFree();
+            await Frames(2);
+        }
+        Remiris.Field.PowerLook.ForceWet = Remiris.Field.PowerLook.ForceDry = null; Remiris.Field.PowerLook.ForceWind = null;
         Remiris.Field.FxPulse.DebugHoldK = null;
 
         // a foe winding up a cast at the player: ring on the ground, the power's shape overhead
