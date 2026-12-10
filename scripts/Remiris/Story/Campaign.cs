@@ -181,14 +181,18 @@ public partial class Campaign : Node3D
         if (QuestRoute.Length > 0) { await QuestRun(g); return; }
         int from = System.Array.IndexOf(Order, chapter);
         bool resume = chapter.StartsWith("quest:");   // a save made inside an act on quest files resumes there, whatever the switch says
-        string firstQuest = resume ? chapter[6..] : QuestActStart.GetValueOrDefault(chapter, "");
-        if ((QuestActs || resume) && firstQuest.Length > 0)
-        {   // story lane 12/10: Act 1 (the Festival to the Second Cascade) plays from the quest files; Act 2 on is still chapter code
+        while (Alive(g))
+        {   // story lane 12/10: acts on quest files (Act 1, Act 2); the chapter code takes over after the last one
+            var (route, firstQuest) = resume ? (ActRouteOf(chapter[6..]), chapter[6..]) : QuestActStart.GetValueOrDefault(chapter, ("", ""));
+            if (!(QuestActs || resume) || route.Length == 0) break;
             Chapter = chapter;
             if (!resume) StoryFlags.Set(FlagChapter + chapter);
-            await QuestRun(g, Act1Route, firstQuest);
+            resume = false;
+            await QuestRun(g, route, firstQuest);
             if (!Alive(g)) return;
-            from = System.Array.IndexOf(Order, "2.1");
+            chapter = ActHandBack[route];
+            from = System.Array.IndexOf(Order, chapter);
+            QuestActs = true;   // a resumed act goes on into the next act on quest files
         }
         for (int i = from; i >= 0 && i < Order.Length; i++)
         {
@@ -282,16 +286,34 @@ public partial class Campaign : Node3D
     /// code takes over at Act 2. Off, the old chapter code plays (kept as the fallback until every act is on quest files).
     /// New Game turns it on; --quest-acts and --chapter-code set it for a run.</summary>
     public static bool QuestActs;
-    public const string Act1Route = "act1";
-    /// <summary>Where each Act 1 chapter starts on the act1 route. A later start counts the quests before it as done.</summary>
-    public static readonly Dictionary<string, string> QuestActStart = new()
+    public const string Act1Route = "act1", Act2Route = "act2";
+    /// <summary>Where each chapter starts on its act's route. A later start counts the quests before it as done.</summary>
+    public static readonly Dictionary<string, (string Route, string Quest)> QuestActStart = new()
     {
-        ["festival"] = "q_main_sc_p_01",
-        ["lockdown"] = "q_main_sc_1_01",
-        ["1.1"] = "q_main_sc_1_02",
-        ["1.2"] = "q_main_sc_1_06",
-        ["1.3"] = "q_main_sc_1_12",
+        ["festival"] = (Act1Route, "q_main_sc_p_01"),
+        ["lockdown"] = (Act1Route, "q_main_sc_1_01"),
+        ["1.1"] = (Act1Route, "q_main_sc_1_02"),
+        ["1.2"] = (Act1Route, "q_main_sc_1_06"),
+        ["1.3"] = (Act1Route, "q_main_sc_1_12"),
+        ["2.1"] = (Act2Route, "q_main_sc_2_01"),
+        ["2.2"] = (Act2Route, "q_main_sc_2_14"),
     };
+    /// <summary>The chapters' fights, played around their talk when an act runs from quest files, so the act keeps them.</summary>
+    static readonly Dictionary<string, (System.Func<Campaign, int, Task> Before, System.Func<Campaign, int, Task> After)> SetPieces = new()
+    {
+        ["a1_choke2_moment"] = ((c, g) => c.CascadeHold(g), (c, g) => c.CascadeWarden(g)),
+        ["a2_winter_brin"] = ((c, g) => c.CraneIntro(g), null),
+        ["a2_winter_pell"] = ((c, g) => c.CraneIntro(g), null),
+        ["a2_winter_rook"] = ((c, g) => c.CraneIntro(g), null),
+        ["a2_winter_tovik"] = ((c, g) => c.CraneIntro(g), null),
+        ["a2_crane_runner"] = (null, (c, g) => c.CraneYard(g)),
+        ["a2_choke3_moment"] = ((c, g) => c.AssaultOpens(g), (c, g) => c.AssaultHold(g)),
+    };
+    /// <summary>The chapter that follows each act on quest files.</summary>
+    public static readonly Dictionary<string, string> ActHandBack = new() { [Act1Route] = "2.1", [Act2Route] = "3" };
+    /// <summary>The act route a saved quest belongs to (the act2 route when it is on it, else act1).</summary>
+    static string ActRouteOf(string quest)
+        => QuestData.LoadRoute(Act2Route, new List<string>(), null)?.Quests.Contains(quest) == true ? Act2Route : Act1Route;
     /// <summary>The route this run follows: QuestRoute for a --quest-campaign run, act1 when the acts run from quest files.</summary>
     public string RunRoute { get; private set; } = "";
     bool SliceRoute => RunRoute == Remiris.Systems.QaRunner.SliceRoute;
@@ -301,7 +323,14 @@ public partial class Campaign : Node3D
     async Task QuestRun(int g, string route, string startAt)
     {
         RunRoute = route;
-        SetChild(true); AgeStage.Set(Age.Child);
+        // the body's age at the start: a child for the Prologue; a start past the Awakening (or in Act 2) is an adult
+        var order = (QuestData.LoadRoute(route, new List<string>(), null)?.Quests ?? System.Array.Empty<string>()).ToList();
+        int at = startAt.Length > 0 ? order.IndexOf(startAt) : 0;
+        bool Past(string q) => route == Act2Route || order.IndexOf(q) >= 0 && at > order.IndexOf(q);
+        if (Past("q_main_sc_1_04")) StoryFlags.Set("aging.teen");    // the years are behind
+        if (Past("q_main_sc_1_06")) StoryFlags.Set("aging.adult");   // the Awakening is behind
+        if (!StoryFlags.Has("aging.teen") && !StoryFlags.Has("aging.adult")) { SetChild(true); AgeStage.Set(Age.Child); }
+        SyncAge();
         void Quest(string q) { if (q.Length > 0) QuestOrder.Add(q); }
         Remiris.Systems.QuestCampaign.QuestChanged += Quest;
         if (startAt.Length > 0 && QuestData.LoadRoute(route, new List<string>(), null) is { } r)
@@ -367,7 +396,12 @@ public partial class Campaign : Node3D
                 }
                 if (pick.StartsWith("a1_skip_")) await TheYears(g);   // story lane 12/09: the three frames and the montage first
                 if (!Alive(g)) break;
+                if (!StoryFlags.Has("scene." + pick) && SetPieces.TryGetValue(pick, out var piece) && piece.Before != null) await piece.Before(this, g);   // story lane 12/10: the chapter's fight around its talk
+                if (!Alive(g)) break;
+                bool firstTime = !StoryFlags.Has("scene." + pick);
                 await Scene(g, pick, "");
+                if (!Alive(g)) break;
+                if (firstTime && SetPieces.TryGetValue(pick, out var after) && after.After != null) await after.After(this, g);
                 if (!Alive(g)) break;
                 QuestTalksPlayed++;
                 if (!StoryFlags.Has("scene." + pick)) { StoryFlags.Set("scene." + pick); QuestForced.Add($"{quest}: talk {pick} has no file"); }
@@ -696,11 +730,22 @@ public partial class Campaign : Node3D
         await Card(g, "1.3.intro");
         await Card(g, "1.3.objective");
         await Scene(g, "a1_choke2_" + HouseholdKey(), HouseholdParent());
+        await CascadeHold(g);
+        if (!Alive(g)) return;
+        await Scene(g, "a1_choke2_moment", HouseholdParent());
+        await CascadeWarden(g);
+    }
+
+    // The chapters' set pieces, shared with the acts on quest files (SetPieces): the same fights either way.
+    async Task CascadeHold(int g)
+    {
         await Survive(g, Constants.CampaignCascadeSeconds, "The Second Cascade: hold the plaza", i =>
             Spawn(i % 3 == 2 ? "thrall_pack" : "thrall", Ring(i * 1.7f, 24f)));
         if (!Alive(g)) return;
         ClearEnemies();
-        await Scene(g, "a1_choke2_moment", HouseholdParent());
+    }
+    async Task CascadeWarden(int g)
+    {
         await Fight(g, "The Second Cascade: bring down the Warden", () => new[]
         {
             Boss("thrall_warden", Ring(0.5f, 14f), "Warden", 1f, "warden"), Spawn("thrall_pack", Ring(0.9f, 16f)), Spawn("thrall_pack", Ring(0.1f, 16f)),
@@ -711,13 +756,24 @@ public partial class Campaign : Node3D
     async Task Act2Crane(int g)
     {
         SetChild(false);
-        await Talk(g, "Dockhand", "2.1.intro", Center + new Vector3(4f, 0f, 26f), new HumanRig.Look { Shirt = new Color("#6B5A3A"), Pants = new Color("#3A3A3A") });
+        await CraneIntro(g);
         await Scene(g, "a2_winter_" + HouseholdKey(), HouseholdParent());
         await Scene(g, "a1_frost_guide", "Frozen guide");
         await ScriptedLabyrinth(g, 1);   // Hoarfrost: the second; clearing it puts three more on the map
         await Scene(g, "a1_frost_bottom", "Frozen guide");
         await Scene(g, "a2_open_map_warden", "Road warden");
         await Scene(g, "a2_crane_runner", "Vein runner");
+        await CraneYard(g);
+    }
+    bool _craneIntro;
+    Task CraneIntro(int g) => _craneIntro ? Task.CompletedTask : CraneIntroOnce(g);
+    async Task CraneIntroOnce(int g)
+    {
+        _craneIntro = true;
+        await Talk(g, "Dockhand", "2.1.intro", Center + new Vector3(4f, 0f, 26f), new HumanRig.Look { Shirt = new Color("#6B5A3A"), Pants = new Color("#3A3A3A") });
+    }
+    async Task CraneYard(int g)
+    {
         await Card(g, "2.1.objective");
         var a = GoTo("crane_yard");
         await Fight(g, "Pens on the Crane Line: clear the yard", () => new[]
@@ -732,11 +788,19 @@ public partial class Campaign : Node3D
     async Task Act2Assault(int g)
     {
         SetChild(false);
+        await AssaultOpens(g);
+        await Scene(g, "a2_choke3_moment", "Guard officer");
+        await AssaultHold(g);
+    }
+    async Task AssaultOpens(int g)
+    {
         await Card(g, "2.2.intro");
         await Card(g, "2.2.objective");
         await Scene(g, "mb_choke3_assault", "");
         if (StoryFlags.Has("comp.rhen.state=party") || StoryFlags.Has("companion.rhen.recruited")) await Scene(g, "mb_choke3_rhen", "Rhen");
-        await Scene(g, "a2_choke3_moment", "Guard officer");
+    }
+    async Task AssaultHold(int g)
+    {
         var a = GoTo("citadel_gate", Mathf.Pi);
         while (Alive(g))
         {

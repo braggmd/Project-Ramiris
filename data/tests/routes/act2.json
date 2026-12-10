@@ -1,0 +1,35 @@
+{
+  // [DRAFT - Claude] Story lane 12/10 (audit gap 1): Act 2 on quest files. The main route's Act 2 main quests and the three
+  // open labyrinths (Volt, Aqua, Thrum), in main.json's order, through Choke 3 at the Spine gate. Side, region and companion
+  // quests stay out until they have places. The campaign runs it after act1 (or from chapter 2.1 or 2.2), then chapter 3.
+
+ "id": "route_act2",
+ "draft": true,
+ "about": "Act 2 (sc_2_01 to sc_2_14 with the Volt, Aqua and Thrum labyrinths). The chapter fights (the Crane Line yard and Kessel, the Assault at the Citadel gate) play around their talks.",
+ "choices": {},
+ "quests": [
+  "q_main_sc_2_01",
+  "q_main_sc_2_02",
+  "q_lab_volt",
+  "q_lab_aqua",
+  "q_lab_thrum",
+  "q_main_sc_2_06",
+  "q_main_sc_2_07",
+  "q_main_sc_2_08",
+  "q_main_sc_2_09",
+  "q_main_sc_2_10",
+  "q_main_sc_2_11",
+  "q_main_sc_2_12",
+  "q_main_sc_2_13",
+  "q_main_sc_2_14"
+ ],
+ "ending_act": {
+  "place": "spine_gate",
+  "stop_after": "q_main_sc_2_14"
+ },
+ "expect": {
+  "flags": [
+   "quest.main_sc_2_14.done"
+  ]
+ }
+}

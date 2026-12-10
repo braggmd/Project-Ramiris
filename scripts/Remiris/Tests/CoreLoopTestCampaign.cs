@@ -279,17 +279,23 @@ public partial class CoreLoopTest
             StoryFlags.Clear(); QuestLog.Reset(); StoryFeeds.Reset();
             Campaign.QuestActs = true;
             var c5 = Campaign.Begin(root, P, "festival");
-            for (int i = 0; i < 24000 && c5.Chapter != "2.1" && !c5.Finished; i++)
+            bool sawAct2 = false;
+            for (int i = 0; i < 60000 && c5.Chapter != "3" && !c5.Finished; i++)
             {
                 if (c5.Ui != null && c5.Ui.CardOpen) c5.Ui.Choice = 0;
                 else if (i % 20 == 19) c5.DebugComplete();
+                if (c5.RunRoute == Campaign.Act2Route) sawAct2 = true;
                 await Frames(1);
             }
             var act1 = QuestData.LoadRoute(Campaign.Act1Route, new List<string>());
+            var act2 = QuestData.LoadRoute(Campaign.Act2Route, new List<string>());
+            bool act2Order = act2 != null && sawAct2 && c5.QuestOrder.Contains("q_main_sc_2_14") && c5.QuestOrder.Contains("q_main_sc_2_01")
+                && c5.QuestOrder.Where(act2.Quests.Contains).SequenceEqual(act2.Quests.Where(c5.QuestOrder.Contains));
+            bool act2Fights = StoryFlags.Has(Campaign.FlagPriestDead + "kessel") && Labyrinths.Cleared("volt") && AgeStage.Current == Age.Adult;
             bool order = act1 != null && c5.QuestOrder.Count > 0 && c5.QuestOrder[0] == act1.Quests[0] && c5.QuestOrder.Contains("q_main_sc_1_12")
-                && c5.QuestOrder.SequenceEqual(act1.Quests.Where(c5.QuestOrder.Contains));
+                && c5.QuestOrder.Where(act1.Quests.Contains).SequenceEqual(act1.Quests.Where(c5.QuestOrder.Contains));
             bool labs = Labyrinths.Cleared("pyre") && Labyrinths.Cleared("hoarfrost") && c5.PyreExitPlayed && c5.SliceEnds == 1 && !StoryFlags.Has("save.demo");
-            bool handed = c5.Chapter == "2.1" && !Remiris.Systems.QuestCampaign.Enabled && !Remiris.UI.RemirisHud.HideVitals && StoryFlags.Has("quest.main_sc_1_12.done");
+            bool handed = c5.Chapter == "3" && !Remiris.Systems.QuestCampaign.Enabled && !Remiris.UI.RemirisHud.HideVitals && StoryFlags.Has("quest.main_sc_1_12.done");
             string forced = string.Join("; ", c5.QuestForced);
             c5.Shutdown();
             await Frames(2);
@@ -298,6 +304,12 @@ public partial class CoreLoopTest
             for (int i = 0; i < 40 && c6.QuestOrder.Count == 0; i++) await Frames(1);
             bool mid = c6.QuestOrder.FirstOrDefault() == "q_main_sc_1_06" && QuestLog.State("q_main_sc_1_05") == "done" && QuestLog.State("q_main_sc_p_01") == "done" && c6.Chapter.StartsWith("quest:");
             c6.Shutdown();
+            await Frames(2);
+            StoryFlags.Clear(); QuestLog.Reset();
+            var c8 = Campaign.Begin(root, P, "2.2");
+            for (int i = 0; i < 40 && c8.QuestOrder.Count == 0; i++) await Frames(1);
+            bool act2Mid = c8.QuestOrder.FirstOrDefault() == "q_main_sc_2_14" && c8.RunRoute == Campaign.Act2Route && QuestLog.State("q_main_sc_2_13") == "done" && AgeStage.Current == Age.Adult;
+            c8.Shutdown();
             await Frames(2);
             Campaign.QuestActs = false;
             Remiris.Systems.QuestCampaign.Stop();
@@ -308,9 +320,9 @@ public partial class CoreLoopTest
             c7.Shutdown();
             await Frames(2);
             StoryFlags.Clear(); QuestLog.Reset(); AgeStage.Set(Age.Adult);
-            Check(order && labs && handed && mid && fallback,
-                "campaign (story lane 12/10) Act 1 runs from quest files when the switch is on: the act1 route plays from the Festival through Pyre and Hoarfrost to the Second Cascade, the Pyre exit plays without the demo stamp, then the chapter code takes over at 2.1; a chapter start part way in counts the earlier quests done; with the switch off the chapter code plays",
-                $"order={order} ({c5.QuestOrder.Count}, last {c5.QuestOrder.LastOrDefault()}) labs={labs} (pyre={Labyrinths.Cleared("pyre")} hoar={Labyrinths.Cleared("hoarfrost")} exit={c5.PyreExitPlayed} ends={c5.SliceEnds}) handed={handed} (chapter={c5.Chapter}) mid={mid} fallback={fallback} forced=[{forced}]", "campaign");
+            Check(order && labs && act2Order && act2Fights && handed && mid && act2Mid && fallback,
+                "campaign (story lane 12/10) Acts 1 and 2 run from quest files when the switch is on: the act1 route plays from the Festival through Pyre and Hoarfrost to the Second Cascade (the Pyre exit without the demo stamp), the act2 route plays Winter to the Spine gate with Volt, Aqua and Thrum and the chapters' fights around their talks (Kessel falls), then the chapter code takes over at 3; a chapter start part way in counts the earlier quests done and sets the age; with the switch off the chapter code plays",
+                $"act2={act2Order} fights={act2Fights} (kessel={StoryFlags.Has(Campaign.FlagPriestDead + "kessel")} volt={Labyrinths.Cleared("volt")}) act2Mid={act2Mid} order={order} ({c5.QuestOrder.Count}, last {c5.QuestOrder.LastOrDefault()}) labs={labs} (pyre={Labyrinths.Cleared("pyre")} hoar={Labyrinths.Cleared("hoarfrost")} exit={c5.PyreExitPlayed} ends={c5.SliceEnds}) handed={handed} (chapter={c5.Chapter}) mid={mid} fallback={fallback} forced=[{forced}]", "campaign");
         }
 
         bool starts = true, shelters = true; string festWhy = "";
