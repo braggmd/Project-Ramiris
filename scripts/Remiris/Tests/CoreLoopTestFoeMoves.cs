@@ -123,10 +123,11 @@ public partial class CoreLoopTest
 
         // ---- punish: a whiffed swing invites a close foe in; a thrall never reads it
         P.Stamina.Refill();
+        int punished0 = mate.Punishes;   // the mate may jump on the opening in its own tick (it sees past the other foe since the 12/10 sight fix)
         bool swung = false;
         for (int f = 0; f < 60 && !swung; f++) { P.AimAt(P.GlobalPosition + new Vector3(0f, 1f, 6f)); swung = P.Combat.TryAttack(); if (!swung) await Frame(); }
         bool open = await WaitPhase(CombatPhase.Recover, 90);
-        bool punish = open && P.Combat.LastResult == "Whiff" && mate.DebugPunishOpening();
+        bool punish = open && P.Combat.LastResult == "Whiff" && (mate.Punishes > punished0 || mate.DebugPunishOpening());
         bool thrallNo = !thrall.DebugPunishOpening() && FoeMoves.For(thrall.Def) == null;
         Check(punish && thrallNo, "foemoves a whiffed swing is an opening a nearby foe jumps on; thralls stay mindless and never read it",
             $"open={open} result={P.Combat.LastResult} punish={punish} thrallNo={thrallNo}", "foemoves");

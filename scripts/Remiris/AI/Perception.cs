@@ -112,7 +112,8 @@ public sealed class Perception
         // tick whenever a Thrall of its own pack stepped between them (openai enc_2_01, lost=1, 3 runs in 5).
         for (int k = 0; k < 3 && SeeThroughFoes && hit.Count > 0 && hit["collider"].AsGodotObject() is Node n && n != t.Body && (n.IsInGroup("enemy") || n.IsInGroup("ally")); k++)
         {
-            var past = PhysicsRayQueryParameters3D.Create(eye, at);
+            var past = PhysicsRayQueryParameters3D.Create(q.From, q.To, q.CollisionMask);   // same ray, same layers as the first check
+            past.CollideWithAreas = q.CollideWithAreas; past.CollideWithBodies = q.CollideWithBodies; past.HitBackFaces = q.HitBackFaces; past.HitFromInside = q.HitFromInside;
             past.Exclude = new Godot.Collections.Array<Rid>(q.Exclude) { ((CollisionObject3D)n).GetRid() };
             q = past;
             hit = space.IntersectRay(q);
