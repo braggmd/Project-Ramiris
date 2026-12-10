@@ -29,10 +29,14 @@ public static class Petrify
 
     /// <summary>Turn a body to stone. <paramref name="skip"/> leaves a subtree alone (the player's camera rig).
     /// <paramref name="topple"/> is the node that tips over after the stone sets (a standing body's rig), or null.</summary>
+    /// <summary>A body has begun to turn to stone (systems lane 12/10: Lirael's line about the trees at the edge).</summary>
+    public static event System.Action<Node3D> Stoned;
+
     public static void Stone(Node3D body, bool instant, Node3D topple = null, Node skip = null)
     {
         if (body == null || !GodotObject.IsInstanceValid(body) || IsStone(body)) return;
         body.SetMeta(MetaOn, true);
+        Stoned?.Invoke(body);
         Flash(body);
         StoneSound(body, "stone_defeat");   // sound pass 12/10: the stone creeps, grinds and sets
         if (instant || !body.IsInsideTree()) { Set(body, skip, topple); return; }

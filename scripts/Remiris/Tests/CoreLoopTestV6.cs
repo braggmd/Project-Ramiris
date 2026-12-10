@@ -80,6 +80,7 @@ public partial class CoreLoopTest
         if (TagOn("devflag")) await DevFlagTests();   // v10 clean-up: dev-only text stays out of a player's game
         if (TagOn("recenter")) await RecenterTests();   // v10 recentering: one of each system (plan job 3)
         if (TagFilter != null && TagOn("livebrain")) { if (TagOn("aigym")) { await V41AiGym(); await V75AiLive(); } await V75AiMenu(); await V75LiveBrain(); }   // v10: the F2 AI menu then the live brain, in full-suite order
+        if (TagOn("ambient")) await AmbientLineTests();   // systems lane 12/10: barks, walking banter, law and street lines
         if (TagOn("rulings")) { await RulingsTests(); await RingCrowdTests(); await TalkWheelTests(); }   // v10 inbox rulings 12/09: three stats plus fruit, the talk ring, the coaching reader
         if (TagOn("phase2")) { await Phase2SaveTests(); await Phase2CoopLockdownTests(); }   // plan phase 2 (12/09): saves and settings
         if (TagOn("traversal")) { var tf = Remiris.Core.StoryFlags.All.ToList(); await TraversalTests(); await TraversalLevelTests(); await RooftopRunTests(); Remiris.Core.StoryFlags.Load(tf); }   // the runs win a focus and pick up glints: put the save back (traversal lane 12/10)

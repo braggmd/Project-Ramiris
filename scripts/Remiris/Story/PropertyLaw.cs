@@ -42,6 +42,7 @@ public static class PropertyLaw
             SyndicateMarks++;
             LastCrime = crime;
             WorldState.Add("syndicate.grudge");
+            Remiris.Systems.LawDriver.Say("syndicate", "debt");   // systems lane 12/10: Dustveil remembers out loud
             return;
         }
         var law = Law.Current;

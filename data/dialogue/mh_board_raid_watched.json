@@ -17,6 +17,6 @@
     }
   ],
   "need": [
-    "ws.settle.any.state=watched"
+    "ws.settle.last=watched"
   ]
 }

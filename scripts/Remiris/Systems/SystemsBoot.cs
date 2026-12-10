@@ -31,7 +31,8 @@ public partial class SystemsBoot : Node
         RoadEvents.Look = (scene, word) => { if (scene is Node3D n) Remiris.Art.ProxyProps.SetAll(n, word); };   // verge art glue: doused, burnt, fixed ...
         var talkBeats = new Remiris.Levels.LevelBeats { Name = "CompanionTalkBeats", Player = () => GetTree()?.GetFirstNodeInGroup("player") as Remiris.Player.PlayerController };
         AddChild(talkBeats);
-        CompanionTalks.Play = id => talkBeats.Play(id);   // quests 0024 glue: camp, personal-quest, romance and pair talks play as level beats
+        CompanionTalks.Play = id => talkBeats.Play(id);
+        AmbientLines.PlayTalk = id => talkBeats.Play(id);   // systems lane 12/10: a street meeting with a choice is a talk   // quests 0024 glue: camp, personal-quest, romance and pair talks play as level beats
         Remiris.Levels.RegionKit.FaunaSeen = (c, p) => Fauna.Seen(c, p as Remiris.Player.PlayerController);   // AI sea glue
         CityWorks.Look = (p, id, st, word) => Remiris.Art.ProxyProps.Work(p, id, st, word);   // quests 0025 + works art glue
         CityWorks.Say = (who, line) => (GetTree()?.GetFirstNodeInGroup("player") as Remiris.Player.PlayerController)?.Post((who.Length > 0 ? char.ToUpperInvariant(who[0]) + who[1..] : who) + ": " + line);   // a companion's first-sight bark
@@ -79,5 +80,6 @@ public partial class SystemsBoot : Node
         TalkSpots.Install();        // 12/04 v10: a story road meeting's choice goes to WorldContent.Choose when its talk ends
         Coaching.Install();         // 12/09 v10 rulings: talks that speak a coaching line mark it taught (Help recall list)
         AddChild(new PlaceWatch { Name = "PlaceWatch" });
+        AddChild(new AmbientVoice { Name = "AmbientVoice" });   // systems lane 12/10: barks, walking banter, law and street lines
     }
 }

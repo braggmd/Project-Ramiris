@@ -23,6 +23,6 @@
     }
   ],
   "need": [
-    "ws.settle.any.state=burned"
+    "ws.settle.last=burned"
   ]
 }

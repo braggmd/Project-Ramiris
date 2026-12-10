@@ -38,6 +38,10 @@ public static class LawDriver
 
     public static event Action<int, int> LevelChanged;   // (old, new)
     public static event Action<string> Notice;
+    /// <summary>(role, state) a law moment someone voices: a guard catching the player, a bribe taken, a witness running
+    /// (systems lane 12/10: Systems/AmbientLines plays one lb_&lt;role&gt;_&lt;state&gt;_N line). Level changes go by LevelChanged.</summary>
+    public static event Action<string, string> Said;
+    public static void Say(string role, string state) => Said?.Invoke(role, state);
 
     public static List<string> Load()
     {
@@ -233,8 +237,9 @@ public static class LawDriver
         if (GuardStanding() == "hostile") return false;
         int price = (int)MathF.Ceiling(Levels.First(l => l.N == lv).Fine * BribeShare);
         if (!Purse.CanPay(price)) return false;
-        if (rng.NextDouble() < BribeRefuse) { Report("theft", district, day); Notice?.Invoke("The guard looks at the coins, then at you."); return false; }
+        if (rng.NextDouble() < BribeRefuse) { Say("guard", "bribe_no"); Report("theft", district, day); Notice?.Invoke("The guard looks at the coins, then at you."); return false; }
         Purse.Pay(price, "bribe");
+        Say("guard", "bribe_yes");
         Clear();
         return true;
     }
@@ -256,6 +261,7 @@ public static class LawDriver
     {
         if (cult || string.IsNullOrEmpty(personId)) return;
         WorldState.Set("law.dead." + personId, day);
+        Say("townsfolk", personId.GetHashCode() % 3 == 0 ? "dead_family" : "dead");
     }
     public static bool IsDead(string personId, int day) => WorldState.Get("law.dead." + personId).Length > 0 && WorldState.GetInt("law.dead." + personId) >= day;
 

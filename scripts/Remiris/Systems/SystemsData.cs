@@ -46,7 +46,8 @@ public static class SystemsData
         errs.AddRange(CityWorks.Validate());    // 12/04: the city works cost 100,000 in all
         errs.AddRange(Completion.Validate());   // 12/04: nothing the record counts is out of reach
         errs.AddRange(QuestRemix.Validate());   // 12/04: NG+ quest remixes
-        errs.AddRange(TalkSpots.Validate());    // 12/04 v10: every silent talk has a spot, every road meeting a talk
+        errs.AddRange(TalkSpots.Validate());
+        errs.AddRange(AmbientLines.Validate());   // 12/10 systems lane: every bark, banter, law and street line has a way to play    // 12/04 v10: every silent talk has a spot, every road meeting a talk
         errs.AddRange(TalkRing.Validate());     // 12/09 v10 rulings: the talk ring tiers, lines and inputs (RAM-14, RAM-42)
         errs.AddRange(Coaching.Validate());     // 12/09 v10 rulings: the coaching reader (RAM-41)
         errs.AddRange(WorldCodex.Validate());

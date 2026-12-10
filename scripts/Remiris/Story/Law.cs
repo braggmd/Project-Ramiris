@@ -67,9 +67,10 @@ public partial class Law : Node
         var who = seen.Value.who;
         bool guard = IsGuard(who);
         float wait = LawDriver.Witness(crime, guard, null, _rng);
-        if (wait < 0f) { Last = $"{crime}: {who.Name} saw, but not who"; return true; }
-        if (wait <= 0f) Report(crime, who.Name, guard);
-        else { _pending.Add((crime, wait, who.Name)); Last = $"{crime}: {who.Name} saw and is going for a guard"; Notice?.Invoke($"{who.Name} saw that."); }
+        if (wait < 0f) { Last = $"{crime}: {who.Name} saw, but not who"; LawDriver.Say("guard", "unknown"); return true; }
+        if (crime == "arson") LawDriver.Say("fire_brigade", "stop");   // systems lane 12/10: the voices of the law (AmbientLines)
+        if (wait <= 0f) { if (Level == 0) LawDriver.Say("guard", "watch"); Report(crime, who.Name, guard); }
+        else { _pending.Add((crime, wait, who.Name)); Last = $"{crime}: {who.Name} saw and is going for a guard"; Notice?.Invoke($"{who.Name} saw that."); LawDriver.Say("witness", Level >= 3 ? "scared" : "report"); }
         return true;
     }
 
@@ -130,6 +131,7 @@ public partial class Law : Node
         var row = lv is > 0 and < 5 ? LawDriver.Levels.FirstOrDefault(l => l.N == lv) : null;
         if (row == null) return;
         Settled++;
+        LawDriver.Say(lv == 3 ? "sergeant" : "guard", "caught");   // systems lane 12/10: the guard's line as they reach you
         string said = LawDriver.Caught(guard);
         _pending.Clear(); _unseenT = 0f;
         if (row.Fine <= 0 && !row.CellNight)

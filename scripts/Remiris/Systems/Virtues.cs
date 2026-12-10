@@ -107,6 +107,9 @@ public static class Virtues
 
     /// <summary>An act that belongs to a pair with no power used (giving, theft, a promise kept, a boast), or a deed
     /// already weighed. Lands in the recent layer.</summary>
+    /// <summary>(power, weight, why) after a deed or act counted (systems lane 12/10: the companions' good and evil barks).</summary>
+    public static event Action<string, float, string> Acted;
+
     public static void Act(string power, float weight, string why = "")
     {
         Hook();
@@ -114,6 +117,7 @@ public static class Virtues
         if (NoCount || weight == 0 || Index(power) < 0) return;
         SetF(power + ".recent", Mathf.Clamp(Recent(power) + weight, -MeterCap, MeterCap));
         Remiris.Playtest.PlaytestLog.Ev("virtue.deed", ("power", power), ("w", weight), ("why", why));
+        Acted?.Invoke(power, weight, why);
     }
 
     /// <summary>Making amends cancels a deed's recent weight in full (pay for a home, heal someone you hurt, return goods).</summary>

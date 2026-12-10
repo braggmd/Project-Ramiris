@@ -43,11 +43,15 @@ public static class DefeatRules
     }
 
     /// <summary>HealthComponent.LethalGuard for the player: true when the companion catches this one.</summary>
+    /// <summary>The companion who caught a killing blow (systems lane 12/10: Wade's gesture, the ambient lines).</summary>
+    public static event System.Action<Companion> PulledUp;
+
     public static bool CatchLethal(PlayerController p)
     {
         if (!PullUpReady(p, out var who)) return false;
         _used = true; PullUps++;
         p.BeginDowned(who);
+        PulledUp?.Invoke(who);
         return true;
     }
 
