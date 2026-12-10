@@ -199,6 +199,15 @@ public partial class ScreenshotDirector
             var from = id == "lumen_ring" ? at + new Vector3(60f, up, 80f) : at - dirOut * 85f + side * 40f + Vector3.Up * up;
             await Shot("district_" + id, from, at + Vector3.Up * 4f);
         }
+        // 12/10: each district's landmark from its front (the district-centre side), a little above street height
+        foreach (var (id, l) in Remiris.Art.ProxyCity.Landmarks)
+        {
+            if (k.FindChild("Landmark_" + id, true, false) is not Node3D lm) continue;
+            var front = (lm.GlobalBasis.Z with { Y = 0f }).Normalized();
+            float span = Mathf.Max(l.size.X, l.size.Z) * l.scale;
+            var foot = lm.GlobalPosition + Vector3.Down * l.size.Y * 0.5f;
+            await Shot("landmark_" + id, foot + front * (span * 1.25f + 10f) + front.Cross(Vector3.Up) * span * 0.45f + Vector3.Up * (6f + span * 0.18f), foot + Vector3.Up * l.size.Y * 0.45f);
+        }
         if (lv.Chemistry is { } lc)
         {
             if (lc.Fountains.Count > 0) { var f = lc.Fountains[0]; await Shot("fountain", f + new Vector3(9f, 5f, 9f), f + Vector3.Up * 1.5f); }

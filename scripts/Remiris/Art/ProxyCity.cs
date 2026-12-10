@@ -217,6 +217,34 @@ public static class ProxyCity
         ProxyArt.Mark(root);
         parent.AddChild(root);
         root.GlobalTransform = Transform3D.Identity;
+        // 12/10 grounded look: the Gilded Age bridge (stone arch, iron balustrade, crystal lamps), built at 8 m wide
+        if (ProxyArt.Has("pieces/CL_canal_bridge.glb"))
+            return Put(root, "CL_canal_bridge", at + Vector3.Down * 1.6f, 0f, new Vector3(1f, 1f, width / 8f));
         return Put(root, "OW_bridge_canal_stone", at + Vector3.Down * 1.6f, 0f, new Vector3(1f, 1f, width / 3.2f));
+    }
+
+    /// <summary>12/10 grounded look: each district's signature building, so a district reads by its silhouette from across
+    /// the city (vault Claude/art/tools/models/city_landmarks.py). Size = the collision box (x, height, z) at that scale;
+    /// Open = the walk-through part cut from the bottom of the box (the Spine gate's passage, the market floor).</summary>
+    public static readonly Dictionary<string, (string id, Vector3 size, float scale, Vector3 open)> Landmarks = new()
+    {
+        ["lumen_ring"] = ("CL_lumen_shrine", new(18f, 11f, 18f), 1.5f, Vector3.Zero),
+        ["civic_heart"] = ("CL_council_hall", new(26f, 14f, 20f), 1f, Vector3.Zero),
+        ["crown_terraces"] = ("CL_noble_manor", new(26f, 14f, 18f), 1f, Vector3.Zero),
+        ["citadel_spine"] = ("CL_spine_gate", new(22f, 16f, 9f), 1f, new(4.6f, 9.2f, 10f)),
+        ["warrenrow"] = ("CL_tenement", new(11f, 18f, 7f), 1f, Vector3.Zero),
+        ["dustveil"] = ("CL_covered_market", new(24f, 10f, 12f), 1f, new(23f, 5.3f, 11f)),
+        ["inkward"] = ("CL_scriptorium", new(15f, 15f, 9f), 1f, Vector3.Zero),
+        ["parkside"] = ("CL_orangery", new(13f, 11f, 13f), 1f, Vector3.Zero),
+        ["veinworks"] = ("CL_refinery", new(26f, 9f, 16f), 1f, Vector3.Zero),
+    };
+
+    /// <summary>Dress a landmark block with its district's building (the block keeps its collision; its mesh stops drawing).</summary>
+    public static Node3D Landmark(CsgBox3D b, string district)
+    {
+        if (b == null || !ProxyArt.On || !Landmarks.TryGetValue(district ?? "", out var l) || !ProxyArt.Has($"pieces/{l.id}.glb")) return null;
+        var p = Put(b, l.id, Vector3.Down * b.Size.Y * 0.5f, 0f, Vector3.One * l.scale);
+        if (p != null) ProxyArt.HideGreybox(b);
+        return p;
     }
 }

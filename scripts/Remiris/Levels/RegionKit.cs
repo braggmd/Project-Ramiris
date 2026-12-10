@@ -611,16 +611,38 @@ public partial class RegionKit : SliceKit
                 at += Vector3.Up * 40f;
             }
             CityDistricts[id] = at;
+            var (mark, markR) = DistrictLandmark(id, at, c);
             var rng = new RandomNumberGenerator { Seed = (ulong)(id.Length * 977 + (int)ang) };
             for (int i = 0; i < 10; i++)
             {
                 float ha = rng.RandfRange(0, Mathf.Tau), hr = rng.RandfRange(id == "lumen_ring" ? 60f : 15f, id == "lumen_ring" ? 120f : 90f);
                 var hs = new Vector3(rng.RandfRange(10f, 24f), rng.RandfRange(8f, id == "citadel_spine" ? 40f : 18f), rng.RandfRange(10f, 24f));
+                // the landmark's ground stays clear (the random draws above still happen, so the other houses don't move)
+                var hp = at + new Vector3(Mathf.Cos(ha) * hr, 0f, Mathf.Sin(ha) * hr);
+                if (markR > 0f && (hp with { Y = 0f }).DistanceTo(mark with { Y = 0f }) < markR + new Vector2(hs.X, hs.Z).Length() * 0.5f + 3f) continue;
                 var house = Block($"CityHouse_{id}_{i}", at + new Vector3(Mathf.Cos(ha) * hr, hs.Y * 0.5f, Mathf.Sin(ha) * hr), hs, i % 3 == 0 ? RoofMat : HouseMat, true);
                 Remiris.Art.ProxyCity.House(house, id, i);   // v9 art swap (DRAFT): the district's walls and roofs
             }
             Sign(name, at + Vector3.Up * 50f, 1.4f);
         }
+    }
+
+    /// <summary>12/10 grounded look: the district's signature building (ProxyCity.Landmarks), out from the district centre
+    /// on the side away from the city centre, its front to the centre, clear of the centre's talk spots and fountains. The
+    /// Citadel Spine's gatehouse stands at the foot of the Citadel hill on the city side. Returns its centre and radius.</summary>
+    (Vector3 at, float r) DistrictLandmark(string id, Vector3 centre, Vector3 city)
+    {
+        if (!Remiris.Art.ProxyCity.Landmarks.TryGetValue(id, out var l)) return (centre, 0f);
+        var away = (centre - city) with { Y = 0f };
+        var dirOut = away.Length() > 1f ? away.Normalized() : Level.GlobalBasis * Vector3.Back;
+        float r = new Vector2(l.size.X, l.size.Z).Length() * 0.5f;
+        var at = id == "citadel_spine" ? centre - dirOut * (95f + l.size.Z) + Vector3.Down * 40f : centre + dirOut * (32f + r);
+        var b = Block("Landmark_" + id, at, l.size, HouseMat, true);
+        b.GlobalRotation = new Vector3(0f, Mathf.Atan2(-dirOut.X, -dirOut.Z), 0f);   // front (+Z) to the district centre
+        if (l.open != Vector3.Zero)
+            b.AddChild(new CsgBox3D { Name = "Passage", Operation = CsgShape3D.OperationEnum.Subtraction, Size = l.open, Position = new Vector3(0f, (l.open.Y - l.size.Y) * 0.5f - 0.05f, 0f) });
+        Remiris.Art.ProxyCity.Landmark(b, id);
+        return (at, r);
     }
 
     /// <summary>True where a tree may stand (level frame x,z): not in water, on a road or in a site.</summary>
