@@ -3,6 +3,7 @@
   // A run is a short timed route over roofs that uses the marked moves: jumps, hang ledges, ropes and swings.
   // Course frame: metres, x across, z forward (along the run), y up from the street. "at" places the course in the
   // level, relative to the level's start. Roofs are [x0, x1, z0, z1, top]. Gates are touched in order; the last is the finish.
+  // glints: [ax, ay, az, bx, by, bz, count] trails (taken once). reward: a focus given on the first finish.
   // Spots: ledge [ax, ay, az, bx, by, bz, outx, outz], rope / rail [ax, ay, az, bx, by, bz], swing [px, py, pz, length].
   "runs": [
     {
@@ -28,6 +29,13 @@
       "swings": [
         [0, 10, 45, 4.2]
       ],
+      "glints": [
+        [0, 4, 4, 0, 4, 9, 4],
+        [0, 5.6, 23, 0, 5.6, 31, 5],
+        [0, 7, 42, 0, 7, 48, 4],
+        [0, 7, 65, 0, 7, 70, 3]
+      ],
+      "reward": "ash_mine",
       "start": [0, 4, 3],
       "gates": [
         [0, 4.5, 18],

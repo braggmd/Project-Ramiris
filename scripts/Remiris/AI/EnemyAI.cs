@@ -491,8 +491,10 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
             if (Kind == ThrallKind.Warden) Morale.WardenDied(this);
             else Morale.AllyDied(this);
             Enter(AiState.Dead);
+            ShakeGlints();   // plan phase 2 (12/10): beaten foes shake a few glints loose (EnemyAIGlints.cs)
         };
         Morale.Of(this);
+        HookGlints();
         Health.OnDamaged += (amt, _) => { if (amt > 0f && !Health.IsDead) Remiris.Audio.AiSfx.Play(Remiris.Audio.AiSfx.Archetype(this), "hurt"); };
         if (Kind == ThrallKind.Warden)
         {   // Defense stance takes reduced damage; taking damage drops it into Defense for a beat

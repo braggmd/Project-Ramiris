@@ -25,7 +25,8 @@ public partial class RooftopRun : Node3D
         public string Id = "", Name = "";
         public Vector3 At, Start;
         public float Par = 60f;
-        public readonly List<float[]> Roofs = new(), Ledges = new(), Ropes = new(), Rails = new(), Swings = new();
+        public readonly List<float[]> Roofs = new(), Ledges = new(), Ropes = new(), Rails = new(), Swings = new(), Glints = new();
+        public string Reward = "";
         public readonly List<Vector3> Gates = new();
     }
 
@@ -38,6 +39,7 @@ public partial class RooftopRun : Node3D
     public float Clock { get; private set; }
     public int Falls { get; private set; }
     public float LastTime { get; private set; }
+    public bool RewardGiven { get; private set; }
     public event System.Action<float> Finished;
 
     readonly List<MeshInstance3D> _rings = new();
@@ -55,7 +57,8 @@ public partial class RooftopRun : Node3D
             var d = new Def { Id = r.GetProperty("id").GetString() ?? "", Name = r.TryGetProperty("name", out var n) ? n.GetString() ?? "" : "" };
             d.At = V(r, "at"); d.Start = V(r, "start");
             if (r.TryGetProperty("par", out var par)) d.Par = par.GetSingle();
-            Rows(r, "roofs", d.Roofs); Rows(r, "ledges", d.Ledges); Rows(r, "ropes", d.Ropes); Rows(r, "rails", d.Rails); Rows(r, "swings", d.Swings);
+            Rows(r, "roofs", d.Roofs); Rows(r, "ledges", d.Ledges); Rows(r, "ropes", d.Ropes); Rows(r, "rails", d.Rails); Rows(r, "swings", d.Swings); Rows(r, "glints", d.Glints);
+            if (r.TryGetProperty("reward", out var rw)) d.Reward = rw.GetString() ?? "";
             if (r.TryGetProperty("gates", out var g)) foreach (var e in g.EnumerateArray()) d.Gates.Add(Vec(e));
             list.Add(d);
         }
@@ -110,6 +113,8 @@ public partial class RooftopRun : Node3D
             AddChild(TraverseSpot.SwingRope($"{Data.Id}_swing{k++}", new Vector3(s[0], s[1], s[2]), s[3]));
             Box($"SwingBeam{k}", new Vector3(s[0], s[1] + 0.15f, s[2]), new Vector3(6f, 0.3f, 0.3f), _roof, false);   // a beam between two roofs' chimneyless gables
         }
+        k = 0;
+        foreach (var g in Data.Glints) Glint.Trail(this, $"{Data.Id}_g{k++}", new Vector3(g[0], g[1], g[2]), new Vector3(g[3], g[4], g[5]), (int)g[6], 0.6f);
         _startRing = Ring("Start", Data.Start + Vector3.Up * 0.05f, flat: true);
         for (int i = 0; i < Data.Gates.Count; i++) _rings.Add(Ring($"Gate{i}", Data.Gates[i] + Vector3.Up * 1.1f, flat: false));
         Paint();
@@ -186,6 +191,7 @@ public partial class RooftopRun : Node3D
         bool record = best == 0 || ms < best;
         if (record) WorldState.Set(key, ms);
         Runner.Post($"{Data.Name}: {Clock:0.0} s{(record ? "  NEW BEST" : $"  (best {best / 1000f:0.0} s)")}{(Clock <= Data.Par ? "  under par!" : "")}");
+        if (Data.Reward != "" && Remiris.Systems.Foci.Give(Data.Reward, Runner.Post)) RewardGiven = true;   // the first finish wins the run's focus
         Paint();
         Finished?.Invoke(Clock);
     }

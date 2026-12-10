@@ -717,6 +717,59 @@
      ]
     },
     {
+     "id": "r5_fan",
+     "kind": "focus_pickup",
+     "note": "[DRAFT - Claude] plan phase 2 12/10: the first focus, Ember Fan, on the balcony (reached by the lip)",
+     "pos": [
+      0,
+      2.5,
+      28.6
+     ],
+     "focus": "ember_scatter"
+    },
+    {
+     "id": "r5_walk_glints",
+     "kind": "glints",
+     "note": "[DRAFT - Claude] a glint trail along the ledge walk",
+     "pos": [
+      3.2,
+      2,
+      7
+     ],
+     "to": [
+      3.2,
+      2,
+      22
+     ],
+     "count": 8
+    },
+    {
+     "id": "r5_balcony_glints",
+     "kind": "glints",
+     "pos": [
+      -3,
+      2.5,
+      27.2
+     ],
+     "to": [
+      3,
+      2.5,
+      27.2
+     ],
+     "count": 4
+    },
+    {
+     "id": "r5_scrap",
+     "kind": "relic",
+     "note": "[DRAFT - Claude] relic on the ledge walk's far end, past the swing",
+     "pos": [
+      3.2,
+      2,
+      23.5
+     ],
+     "relic": "rl_pyre_scrap"
+    },
+    {
      "id": "r5_choke",
      "kind": "rule",
      "pos": [
@@ -913,6 +966,83 @@
      ],
      "width": 0.4,
      "note": "Narrow ledges up the west wall, each in mantle or jump reach. Two of them crumble 2 s after the player stands on them (L3, L5), so the climb is careful. A fall drops to the last solid ledge or the floor, never a death. About 2.5 minutes"
+    },
+    {
+     "id": "r6_bell",
+     "kind": "focus_pickup",
+     "note": "[DRAFT - Claude] plan phase 2 12/10: Kiln Bell at the top of the shaft, on the bridge",
+     "pos": [
+      -1.5,
+      12,
+      8.5
+     ],
+     "focus": "kiln_lob"
+    },
+    {
+     "id": "r6_shard",
+     "kind": "relic",
+     "note": "[DRAFT - Claude] relic on the last climbing ledge",
+     "pos": [
+      -3,
+      10,
+      7
+     ],
+     "relic": "rl_pyre_shard"
+    },
+    {
+     "id": "r6_glint0",
+     "kind": "glints",
+     "pos": [
+      -5,
+      1.2,
+      2
+     ],
+     "count": 1,
+     "lift": 0.7
+    },
+    {
+     "id": "r6_glint1",
+     "kind": "glints",
+     "pos": [
+      -2,
+      2.4,
+      3
+     ],
+     "count": 1,
+     "lift": 0.7
+    },
+    {
+     "id": "r6_glint2",
+     "kind": "glints",
+     "pos": [
+      -5,
+      4,
+      4
+     ],
+     "count": 1,
+     "lift": 0.7
+    },
+    {
+     "id": "r6_glint3",
+     "kind": "glints",
+     "pos": [
+      -2,
+      6,
+      5
+     ],
+     "count": 1,
+     "lift": 0.7
+    },
+    {
+     "id": "r6_glint4",
+     "kind": "glints",
+     "pos": [
+      -5,
+      8,
+      6
+     ],
+     "count": 1,
+     "lift": 0.7
     },
     {
      "id": "r6_bridge",

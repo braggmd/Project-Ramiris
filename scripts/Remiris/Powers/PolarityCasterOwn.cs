@@ -738,6 +738,7 @@ public partial class PolarityCaster
 
     void LaunchEssence(HandState h, float potency, float bar, bool cold, bool volt = false)
     {
+        if (!cold && !volt && FocusShape(h, potency)) return;   // plan phase 2 (12/10): a held Pyre focus shapes the cast
         var power = volt ? Polarity.Electrostatic : cold ? Polarity.Kinetic : Polarity.Thermal;
         if (!Spend(power, potency)) return;
         CastsFired++;

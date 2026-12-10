@@ -562,6 +562,15 @@ public partial class Blockout : Node3D
                             }
                         break;
                     }
+                case "glints" or "relic" or "focus_pickup":
+                    {   // plan phase 2 (12/10): collectibles and foci. glints: pos..to, "count"; relic: "relic" id; focus_pickup: "focus" id
+                        var holder = Marker(o.Id, o.Kind, r.Id, at, Vector3.Zero, null, false);
+                        if (o.Kind == "glints")
+                            Glint.Trail(holder, Data.Name + "_" + o.Id, Vector3.Zero, (o.To.HasValue ? Local(r, o.To.Value) : at) - at, (int)o.Num("count", 5f), o.Num("lift", 0.6f));
+                        else if (o.Kind == "relic") holder.AddChild(new RelicPickup { Name = "Relic", Id = o.Str("relic"), Position = Vector3.Up * 0.8f });
+                        else holder.AddChild(new FocusPickup { Name = "Focus", Id = o.Str("focus"), Position = Vector3.Up * 0.9f });
+                        break;
+                    }
                 case "ledge" or "rope" or "rail" or "swing":
                     {   // traversal lane 12/10: marked spots. ledge: pos..to along the lip, "out" = the hang side; rope / rail:
                         // pos..to; swing: pos = the pivot, "length" = the rope

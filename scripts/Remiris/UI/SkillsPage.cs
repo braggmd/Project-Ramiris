@@ -38,6 +38,20 @@ public partial class SkillsPage : Control
         if (TreeUi == null) { TreeUi = FruitTreePage.Make(); TreeUi.Back += () => { Refresh(); TreeButton?.GrabFocus(); }; AddChild(TreeUi); }
         TreeUi.Open();
     }
+    // plan phase 2 (12/10): foci and the Collector's book
+    public Button FociButton, CollectorButton;
+    public FociPage FociUi { get; private set; }
+    public CollectorPage CollectorUi { get; private set; }
+    public void OpenFoci()
+    {
+        if (FociUi == null) { FociUi = FociPage.Make(); FociUi.Back += () => { Refresh(); FociButton?.GrabFocus(); }; AddChild(FociUi); }
+        FociUi.Open();
+    }
+    public void OpenCollector()
+    {
+        if (CollectorUi == null) { CollectorUi = CollectorPage.Make(); CollectorUi.Back += () => CollectorButton?.GrabFocus(); AddChild(CollectorUi); }
+        CollectorUi.Open();
+    }
     public readonly Dictionary<Attr, Button> RaiseButtons = new();
     public Label PointsLabel { get; private set; }
     public Button RespecButton { get; private set; }
@@ -77,6 +91,9 @@ public partial class SkillsPage : Control
         RespecButton = UiKit.MenuButton("", new Vector2(520, 44), 18); RespecButton.Pressed += () => DoRespec(); pts.AddChild(RespecButton);
         TreeButton = UiKit.MenuButton("THE TREE (FRUIT)", new Vector2(300, 44), 18); TreeButton.Pressed += OpenTree; pts.AddChild(TreeButton);   // 12/09 plan job 8
         RespecSay = UiKit.Text("", 17, UiKit.Muted); pts.AddChild(RespecSay);
+        var finds = new HBoxContainer(); finds.AddThemeConstantOverride("separation", 20); v.AddChild(finds);   // plan phase 2 (12/10)
+        FociButton = UiKit.MenuButton("FOCI", new Vector2(220, 44), 18); FociButton.Pressed += OpenFoci; finds.AddChild(FociButton);
+        CollectorButton = UiKit.MenuButton("COLLECTOR'S BOOK", new Vector2(300, 44), 18); CollectorButton.Pressed += OpenCollector; finds.AddChild(CollectorButton);
         _layers = UiKit.Text("", 15, UiKit.Muted); v.AddChild(_layers);
         v.AddChild(new HSeparator());
         _grid = new GridContainer { Columns = 8 }; _grid.AddThemeConstantOverride("h_separation", 12); _grid.AddThemeConstantOverride("v_separation", 12);
@@ -218,7 +235,7 @@ public partial class SkillsPage : Control
 
     public override void _Input(InputEvent e)
     {
-        if (!Visible || (TreeUi?.Visible ?? false)) return;
+        if (!Visible || (TreeUi?.Visible ?? false) || (FociUi?.Visible ?? false) || (CollectorUi?.Visible ?? false)) return;
         if (e.IsActionPressed(InputActions.Pause) || e is InputEventJoypadButton jb && jb.Pressed && jb.ButtonIndex == PadMap.MenuBack) { Close(); GetViewport().SetInputAsHandled(); }
     }
 }

@@ -34,5 +34,12 @@ public partial class FestivalCourse
         Span(geo, "PlayBeamCrateS", -30.6f, -29.4f, -9.2f, -8f, 0f, 0.6f, Wood);
         Span(geo, "PlayBeamCrateN", -30.6f, -29.4f, 2f, 3.2f, 0f, 0.6f, Wood);
         play.AddChild(TraverseSpot.RopeLine("fest_beam", F(-30f, -8f, 0.6f), F(-30f, 2f, 0.6f), rail: true));
+        // plan phase 2 (12/10): glints along the beam and in the swing's arc, and a relic on the dais behind the stand
+        Glint.Trail(play, "fest_beam", F(-30f, -7f, 0.6f), F(-30f, 1f, 0.6f), 5, 0.5f);
+        Glint.Trail(play, "fest_swing", F(sx, sz - 2.2f, PlaySwingTop - PlaySwingRope - 0.4f), F(sx, sz + 2.2f, PlaySwingTop - PlaySwingRope - 0.4f), 3, 0f);
+        Glint.Trail(play, "fest_dais", F(5f, 14f, 1.4f), F(5f, 18f, 1.4f), 3, 0.5f);
+        var page = new RelicPickup { Name = "Relic_festival_page", Id = "rl_festival_page" };
+        play.AddChild(page);
+        page.Position = F(3.5f, 18.5f, 1.4f + 0.8f);
     }
 }

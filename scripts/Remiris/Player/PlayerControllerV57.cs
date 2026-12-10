@@ -505,12 +505,15 @@ public partial class PlayerController
         if (i == null) return HandShowsPower(h) ? PolarityVisuals.Hud(Caster.SelectedFor(h)) : new Color(0.45f, 0.45f, 0.45f);
         return Remiris.UI.InventoryPanel.TileColor(i.Def);
     }
+    /// <summary>Plan phase 2 (12/10): " · Ember Fan" when a focus is held for this power.</summary>
+    static string FocusTag(Remiris.Shared.Polarity p) => p == Remiris.Shared.Polarity.Thermal && Remiris.Systems.Foci.Equipped("pyre") is { } f ? $" · {f.Name}" : "";
+
     /// <summary>The HUD names a power in a hand only when the player holds it (in the campaign a power arrives with its labyrinth).</summary>
     public bool HandShowsPower(Hand h) => HandCanCast(h) && Remiris.Story.Labyrinths.Holds(Caster.SelectedFor(h));
     public string HandSlotText(Hand h)
     {
         var i = HeldIn(h);
-        if (i == null) return HandShowsPower(h) ? $"{Elements.Label(Caster.SelectedFor(h))}\nhold = charge, release = cast" : "(empty)";
+        if (i == null) return HandShowsPower(h) ? $"{Elements.Label(Caster.SelectedFor(h))}{FocusTag(Caster.SelectedFor(h))}\nhold = charge, release = cast" : "(empty)";
         if (i.Def.Usable) return $"{i.Def.Name} x{i.Count}\nhold = aim, release = throw ({Prompt(InputActions.Stealth)} cancels)";
         return $"{i.Def.Name}{(Inventory.TwoHandedEquipped ? " (2H)" : "")}{(Remiris.Core.DevFlag.On ? $"  eff x{WeaponEfficiency.For(i.Def, CurrentGrip, DualWielding):0.00}" : "")}\n{HandActionText(h)}";
     }

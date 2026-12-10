@@ -1,0 +1,35 @@
+{
+  // [DRAFT - Claude] foci (Oriid's genre lock 12/05, O2): ranged weapons that only SHAPE the Ramiri the player holds
+  // (they bend it, never make it). No real firearms. Found or bought; each levels with use (a cast that hits a foe).
+  // shape: scatter (a cone of small shots), lob (an arcing bomb that bursts and leaves burning ground), lance (one
+  // straight line through everything in it), mine (set on the ground, bursts when a foe comes near).
+  // damage: x the plain fireball's impact at the same charge (all pellets together for scatter). price: in glints.
+  "levels": [0, 8, 20, 40, 70],
+  "levelBonus": 0.08,
+  "foci": [
+    {
+      "id": "ember_scatter", "name": "Ember Fan", "power": "pyre", "shape": "scatter",
+      "damage": 1.15, "count": 5, "spread": 14, "range": 16,
+      "found": "The Pyre cellars: the smoke hall's balcony.",
+      "text": "A fan of brass ribs. Fire held through it leaves as a spray of embers: wide, short, best up close."
+    },
+    {
+      "id": "kiln_lob", "name": "Kiln Bell", "power": "pyre", "shape": "lob",
+      "damage": 1.0, "radius": 3.0, "range": 22,
+      "found": "The Pyre cellars: the top of the climbing shaft.",
+      "text": "A squat clay bell. Fire drops out of it in a heavy arc and bursts where it lands, over cover and onto groups."
+    },
+    {
+      "id": "cinder_lance", "name": "Cinder Lance", "power": "pyre", "shape": "lance",
+      "damage": 0.9, "range": 30, "price": 120,
+      "found": "Bought: the Smith, once the Pyre is yours.",
+      "text": "A long iron tube. Fire forced through it comes out as one hot line that does not stop at the first body."
+    },
+    {
+      "id": "ash_mine", "name": "Ash Snare", "power": "pyre", "shape": "mine",
+      "damage": 1.4, "radius": 2.8, "count": 2, "range": 14,
+      "found": "Won: the Warrenrow roofs run, first finish.",
+      "text": "A ring of soot-black wire. Fire set through it waits on the ground and goes up when something walks in."
+    }
+  ]
+}

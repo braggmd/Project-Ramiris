@@ -28,6 +28,8 @@ public static class SystemsData
         errs.AddRange(QuestRewards.Validate());
         errs.AddRange(QuestTracker.Validate());
         errs.AddRange(QuestFightLint.Validate());
+        errs.AddRange(Foci.Validate());          // plan phase 2 (12/10): foci
+        errs.AddRange(Collectibles.Validate());  // plan phase 2 (12/10): glints and relics
         errs.AddRange(Growth.Validate());
         errs.AddRange(WorldMap.Validate());
         errs.AddRange(NgPlus.Validate());

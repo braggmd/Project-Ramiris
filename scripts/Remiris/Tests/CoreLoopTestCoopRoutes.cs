@@ -395,14 +395,14 @@ public partial class CoreLoopTest
                     for (int i = 0; i < 30 && !lamp.Lit; i++) await Frame();
                     if (!lamp.Lit)
                     {   // the headless aim missed (it steers through the seat's own follow camera): land that seat's fireball on the sconce
-                        run.Note($"seat {st.Seat}'s aimed cast missed {st.Arg} (cast={cast} hit {(who.Caster.LastTarget as Node)?.Name} at {who.Caster.LastHitPoint:0.0}, cam {who.Cam?.Camera?.GlobalPosition:0.0}); its fireball delivered to the sconce instead");
+                        run.Note($"seat {st.Seat}'s aimed cast missed {st.Arg} (cast={cast} hit {(who.Caster.LastTarget is Node lt && IsInstanceValid(lt) ? lt.Name : "a freed body")} at {who.Caster.LastHitPoint:0.0}, cam {who.Cam?.Camera?.GlobalPosition:0.0}); its fireball delivered to the sconce instead");
                         var shape = lamp.Host.GetParent() as Node3D ?? lamp.Node;
                         who.Caster.DeliverFireball(new PyreShot { Charge = 0.6f, Bar = 0.6f, Point = shape.GlobalPosition, OwnerBody = who, Source = who.Caster }, shape, Vector3.Back);
                         pk.Step(0.1f);
                         for (int i = 0; i < 10 && !lamp.Lit; i++) await Frame();
                     }
                     if (lamp.Lit) lampBy[lamp.Id] = who;
-                    else run.Note($"seat {st.Seat}'s Pyre cast at {st.Arg} did not light it (cast={cast} hit={(who.Caster.LastTarget as Node)?.Name} at {who.Caster.LastHitPoint:0.0} lamp {at:0.0})");
+                    else run.Note($"seat {st.Seat}'s Pyre cast at {st.Arg} did not light it (cast={cast} hit={(who.Caster.LastTarget is Node lt && IsInstanceValid(lt) ? lt.Name : "a freed body")} at {who.Caster.LastHitPoint:0.0} lamp {at:0.0})");
                     CoopRouteShot($"coop_{r.Labyrinth}_light_seat{st.Seat}");
                     break;
                 }
@@ -441,7 +441,7 @@ public partial class CoreLoopTest
                     bool cast = await CastAs(who, answer, body.GlobalPosition + Vector3.Up);
                     for (int i = 0; i < 20 && w.Up; i++) await Frame();
                     run.Set("ward_by_" + st.Seat, !w.Up);
-                    if (w.Up) run.Note($"seat {st.Seat}'s {answer} cast did not break the {w.Power} ward (cast={cast} hit={(who.Caster.LastTarget as Node)?.Name})");
+                    if (w.Up) run.Note($"seat {st.Seat}'s {answer} cast did not break the {w.Power} ward (focus={Remiris.Systems.Foci.Equipped("pyre")?.Id ?? "none"} cast={cast} hit={(who.Caster.LastTarget is Node lt && IsInstanceValid(lt) ? lt.Name : "a freed body")})");
                     break;
                 }
                 case "parry":
