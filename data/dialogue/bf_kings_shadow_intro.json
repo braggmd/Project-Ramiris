@@ -1,25 +1,19 @@
 {
-  // [DRAFT - Claude] Boss intro, King's Shadow (Dawnlight Keeper). Plays once before the fight; skipped on retry. Short so the fight starts fast.
+  // [DRAFT - Claude] Boss intro, The King's Shadow (Dawnlight Keeper). Plays once, right after lab_dawn_keeper's arrival; skipped on retry. It fights with the player's own arts.
   "id": "bf_kings_shadow_intro",
   "draft": true,
   "start": "a",
   "nodes": [
     {
       "id": "a",
-      "who": "Narration",
-      "line": "The tomb's light swings slowly round the room like the hand of a clock.",
-      "next": "a_s2"
-    },
-    {
-      "id": "a_s2",
-      "who": "Narration",
-      "line": "Where it does not reach, a shape stands up in your own stance.",
+      "who": "The King's Shadow",
+      "line": "You've been waiting all your life. So did he. Look where it got him.",
       "next": "b"
     },
     {
       "id": "b",
-      "who": "King's Shadow",
-      "line": "You walked a long way to fight yourself. Let's see which of us learned more."
+      "who": "The King's Shadow",
+      "line": "Patience is only surrender with better manners. Come and show me yours."
     }
   ]
 }

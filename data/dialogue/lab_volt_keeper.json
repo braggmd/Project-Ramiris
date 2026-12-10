@@ -1,13 +1,25 @@
 {
-  // [DRAFT - Claude] Linesman. No voice.
+  // [DRAFT - Claude] The Linesman's switch yard, before his intro line and title card (story lane 12/10: holds the arrival; the intro is his line alone).
   "id": "lab_volt_keeper",
   "draft": true,
-  "start": "l1",
+  "start": "a",
   "nodes": [
     {
-      "id": "l1",
+      "id": "a",
       "who": "Narration",
-      "line": "Long arms reach for the broken switch you just opened, and close it again."
+      "line": "At the end of the pylon field, cables sag between six switches.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Narration",
+      "line": "A figure in a lineman's harness hangs from the highest one with its back to you, mending.",
+      "next": "c"
+    },
+    {
+      "id": "c",
+      "who": "Rider's echo",
+      "line": "He left it broken. Somebody always has to come and finish it."
     }
   ]
 }

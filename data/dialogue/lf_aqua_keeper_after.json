@@ -2,6 +2,9 @@
   // [DRAFT - Claude] After the Drowned Mercy. The basins run clear (Keeper Fight Looks, 12/03).
   "id": "lf_aqua_keeper_after",
   "draft": true,
+  "need": [
+    "aqua_mercy_cleansed"
+  ],
   "start": "l1",
   "nodes": [
     {

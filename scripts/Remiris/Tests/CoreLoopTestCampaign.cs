@@ -25,6 +25,15 @@ public partial class CoreLoopTest
                       && !StoryDraft.Keys.Select(k => StoryDraft.Get(k).Body).Any(b => b.Contains("combo", System.StringComparison.OrdinalIgnoreCase));
         Check(matrix && drafts, "campaign the ending matrix follows canon (Best, Good, Temp, Bad) and the draft text covers Cassius and six priests, seven trials, and says sync",
             $"matrix={matrix} drafts={drafts} keys={StoryDraft.Keys.Count()}", "campaign");
+        {   // story lane 12/10: every labyrinth's road-in, pre-fight and way-out talk, Keeper after-scene and last echo talk is a real file
+            var ids = new System.Collections.Generic.HashSet<string>(Remiris.Story.Dialogue.Ids());
+            var missing = Campaign.LabStory.Values.SelectMany(v => v.In.Concat(v.PreFight).Concat(v.Out))
+                .Concat(Campaign.Keepers.Keys.Select(l => $"lf_{l}_keeper_after"))
+                .Concat(Campaign.Keepers.Keys.Select(l => Remiris.Levels.EchoWalker.EchoTalkFor(l)))
+                .Where(id => !ids.Contains(id)).ToList();
+            Check(missing.Count == 0, "campaign every labyrinth's road in, way out, Keeper after-scene and last echo talk has its file",
+                "missing=" + string.Join(",", missing), "campaign");
+        }
 
         StoryFlags.ClearPrefix("campaign."); StoryFlags.ClearPrefix("household.");
         Campaign.WardsInCampaign = false;   // this walk times the older fights; wards get their own check at the core below

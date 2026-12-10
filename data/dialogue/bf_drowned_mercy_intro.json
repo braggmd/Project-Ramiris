@@ -1,23 +1,11 @@
 {
-  // [DRAFT - Claude] Boss intro, The Drowned Mercy (Aqua Keeper). Plays once before the fight; skipped on retry. Short so the fight starts fast.
+  // [DRAFT - Claude] Boss intro, The Drowned Mercy (Aqua Keeper). Plays once, right after lab_aqua_keeper's arrival; skipped on retry.
   "id": "bf_drowned_mercy_intro",
   "draft": true,
   "start": "a",
   "nodes": [
     {
       "id": "a",
-      "who": "Narration",
-      "line": "Black water fills the basins.",
-      "next": "a_s2"
-    },
-    {
-      "id": "a_s2",
-      "who": "Narration",
-      "line": "In the deepest one, a woman sits with her hands over a wound that will not close.",
-      "next": "b"
-    },
-    {
-      "id": "b",
       "who": "The Drowned Mercy",
       "line": "Are you hurt? Come here. Come closer. I'll make it stop."
     }

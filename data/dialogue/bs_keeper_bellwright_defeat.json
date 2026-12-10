@@ -1,13 +1,13 @@
 {
-  // [DRAFT - Claude] keeper_bellwright: the defeat line.
+  // [DRAFT - Claude] keeper_bellwright: the defeat line (story lane 12/10: the Sixth King is the living King; nothing here says his story ends).
   "id": "bs_keeper_bellwright_defeat",
   "draft": true,
-  "start": "l",
+  "start": "a",
   "nodes": [
     {
-      "id": "l",
+      "id": "a",
       "who": "The Bellwright",
-      "line": "The last ring fades. Somewhere in the trees, the Sixth King's story ends."
+      "line": "Good. You listened. Now let it be quiet."
     }
   ]
 }

@@ -122,7 +122,11 @@ public partial class EchoWalker : Node3D
         Started?.Invoke(this);
         if (Room.Follow) PlayTalk(Remiris.Core.StoryFlags.Has("pyre_store_burned") ? "lab_pyre_echo_burned" : "lab_pyre_echo");
         else if (Regex.Match(Room.EchoBeat, @"\blab_[a-z_]+_echo\b") is { Success: true } named) PlayTalk(named.Value);   // story lane 12/10: the talk the beat names (lab_hoar_echo at the Fork)
+        else if (Regex.Match(Room.EchoSets, @"^labyrinth\.([a-z]+)\.echo") is { Success: true } last) PlayTalk(EchoTalkFor(last.Groups[1].Value));   // the labyrinth's last echo plays its talk
     }
+
+    /// <summary>The echo talk's id for a labyrinth: lab_volt_echo, lab_hoar_echo, lab_dawn_echo.</summary>
+    public static string EchoTalkFor(string lab) => "lab_" + (lab switch { "hoarfrost" => "hoar", "dawnlight" => "dawn", _ => lab }) + "_echo";
 
     void PlayTalk(string talk)
     {

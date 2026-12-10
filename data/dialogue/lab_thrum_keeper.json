@@ -1,25 +1,25 @@
 {
-  // [DRAFT - Claude] Bellwright. It speaks in rings.
+  // [DRAFT - Claude] The Bellwright under the great tree, before his intro line and title card (story lane 12/10: was the after-fight text, now the arrival).
   "id": "lab_thrum_keeper",
   "draft": true,
-  "start": "l1",
+  "start": "a",
   "nodes": [
     {
-      "id": "l1",
+      "id": "a",
       "who": "Narration",
-      "line": "A ring, low. Another, higher. It's waiting for an answer.",
-      "next": "l2"
+      "line": "At the foot of the great tree, three bells hang low in the roots.",
+      "next": "b"
     },
     {
-      "id": "l2",
+      "id": "b",
       "who": "Narration",
-      "line": "The last ring dies away,",
-      "next": "l2_s2"
+      "line": "Under them stands a ringer as tall as three men, rope wound round his burned hands.",
+      "next": "c"
     },
     {
-      "id": "l2_s2",
+      "id": "c",
       "who": "Narration",
-      "line": "and the tree is quiet for the first time in nine hundred years."
+      "line": "He stops when he sees you, and waits for you to ring something back."
     }
   ]
 }

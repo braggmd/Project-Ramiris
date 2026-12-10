@@ -13,19 +13,19 @@
     {
       "id": "n0_s2",
       "who": "Narration",
-      "line": "Every tree you passed is quiet now. Every one of them.",
+      "line": "The trees you passed ring softly as you go by, one after another,",
       "next": "n1"
     },
     {
       "id": "n1",
       "who": "Narration",
-      "line": "Except the first. It rings once as you pass, very softly,",
+      "line": "like people saying goodbye at a door.",
       "next": "n1_s2"
     },
     {
       "id": "n1_s2",
       "who": "Narration",
-      "line": "the way you'd say goodbye to somebody asleep."
+      "line": "The first one rings last, and longest."
     }
   ],
   "need": [

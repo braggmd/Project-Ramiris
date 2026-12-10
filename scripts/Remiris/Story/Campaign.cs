@@ -1008,6 +1008,7 @@ public partial class Campaign : Node3D
         while (Alive(g) && !StoryFlags.Has(FlagTrial + i)) await Trial(g, i);
         if (Alive(g)) await PowerCard(g, i);
         if (Alive(g)) await KeeperFight(g, i);
+        if (Alive(g)) await LabWayOut(g, i);
     }
 
     /// <summary>walk the labyrinth's rooms from its block-out file (story thread's level design, co-op thread's loader)
@@ -1019,7 +1020,7 @@ public partial class Campaign : Node3D
     async Task RoomsLabyrinth(int g, int i)
     {
         var lab = Labyrinths.All[i];
-        if (lab.Id == "hoarfrost") { await Scene(g, "hf_hermit", "Hermit"); await Scene(g, "hf_door", "Narration"); }   // story lane 12/10: the road in
+        await LabRoadIn(g, i);   // story lane 12/10: the road in
         Remiris.Levels.PyreKit.Register();
         var home = _kid.GlobalPosition;
         var level = Remiris.Levels.Blockout.Build(_root, lab.Id, Center + new Vector3(0f, 60f, 3000f + 800f * i), _kid);
@@ -1049,6 +1050,7 @@ public partial class Campaign : Node3D
         }
         if (Alive(g)) StoryFlags.Set($"labyrinth.{lab.Id}.walk");   // the rooms are walked once the Keeper's hall is reached
         if (Alive(g)) await KeeperFight(g, i, keeperAt);
+        if (Alive(g)) await LabWayOut(g, i);   // story lane 12/10: the way out, after the Keeper's last words
         if (!Alive(g)) return;
         _kid.GlobalPosition = home; _kid.Velocity = Vector3.Zero;
         if (IsInstanceValid(level)) level.QueueFree();
@@ -1077,6 +1079,13 @@ public partial class Campaign : Node3D
         if (data == null || errs.Count > 0 || data.NoFight || StoryFlags.Has("keeper." + data.Id)) return;
         await Scene(g, k.Scene, k.Speaker);
         await Scene(g, "bf_" + data.Id.Replace("keeper_", "") + "_intro", k.Speaker);   // v9 combat voice: the Keeper's two-line intro, first time only
+        if (i > 0)
+        {   // story lane 12/10: the Keeper reads the player's heart (not at Pyre: the first two hours stay as they are), then a companion's word
+            var band = Remiris.Systems.HeartBands.Band;
+            if (band is "good" or "absolute_good") await Scene(g, "bs_" + k.Boss + "_pre_good", k.Speaker);
+            else if (band is "evil" or "absolute_evil") await Scene(g, "bs_" + k.Boss + "_pre_evil", k.Speaker);
+            if (LabStory.TryGetValue(Labyrinths.All[i].Id, out var st)) foreach (var id in st.PreFight) await Scene(g, id, "");
+        }
         if (BossCards.Get(data.Id) is { Title.Length: > 0 } bc) await CardRaw(g, bc.Title, (bc.Subtitle.Length > 0 ? bc.Subtitle + "\n\n" : "") + bc.Line);   // story lane 12/09: the title card
         var at = spot ?? _kid.GlobalPosition + _kid.GlobalBasis * new Vector3(0f, 0f, -12f);
         await Fight(g, $"{data.Name}: break its ward, then bring it down", () =>
@@ -1102,20 +1111,33 @@ public partial class Campaign : Node3D
         if (BossCards.Get(data.Id) is { Defeat.Length: > 0 } bd && Ui != null) Ui.Subtitle(bd.Defeat);   // story lane 12/09: the narration's defeat line
         if (StoryFlags.Has("scene." + FirstSurgeTalk)) await Scene(g, "emb_first_after", "");
         await Scene(g, $"lf_{Labyrinths.All[i].Id}_keeper_after", k.Speaker);
-        // story lane 12/10: the labyrinth's way out plays after the Keeper's last words (it played before them)
-        if (Alive(g) && Labyrinths.All[i].Id == "volt") { await Scene(g, "sv_load", "Narration"); }
-        if (Alive(g) && Labyrinths.All[i].Id == "dawnlight")
+    }
+
+    /// <summary>Story lane 12/10: each labyrinth's road in (keeper of the gate, the door, a companion at the door) and way
+    /// out (what the power leaves, the exit, a companion after, the gatekeeper back home). Each talk's own file-level need
+    /// decides whether it plays (known, keeper, cleared, a companion in the party), and each plays once.</summary>
+    public static readonly Dictionary<string, (string[] In, string[] PreFight, string[] Out)> LabStory = new()
+    {
+        ["hoarfrost"] = (new[] { "hf_hermit", "hf_door" }, new string[0], new[] { "hf_exit", "hf_edda", "hf_cutters_back" }),
+        ["volt"] = (new[] { "sv_watcher", "sv_door", "sv_door_rhen", "sv_door_saiya" }, new string[0], new[] { "sv_load", "sv_exit", "sv_saiya_after", "sv_bree" }),
+        ["aqua"] = (new[] { "as_keeper_marro", "as_door", "as_door_saiya" }, new[] { "as_mercy_saiya" }, new[] { "as_mercy_fought", "as_exit", "as_saiya_after", "as_marro" }),
+        ["thrum"] = (new[] { "ic_woodward", "ic_door", "ic_door_lirael" }, new[] { "ic_bell_lirael" }, new[] { "ic_weld", "ic_exit", "ic_lirael_after", "ic_hesk" }),
+        ["draw"] = (new[] { "dw_mouth", "dw_door" }, new string[0], new[] { "dw_exit", "dw_elder" }),
+        ["dawnlight"] = (new[] { "ft_floor", "ft_door", "ft_door_saiya" }, new string[0], new[] { "lab_dawn_end", "ft_shroud", "ft_exit", "ft_saiya_after" }),
+    };
+    async Task LabRoadIn(int g, int i)
+    {
+        if (!LabStory.TryGetValue(Labyrinths.All[i].Id, out var st)) return;
+        foreach (var id in st.In) if (Alive(g)) await Scene(g, id, "");
+    }
+    async Task LabWayOut(int g, int i)
+    {
+        if (!LabStory.TryGetValue(Labyrinths.All[i].Id, out var st)) return;
+        foreach (var id in st.Out)
         {
-            await Scene(g, "ft_shroud", "Narration");
-            await Scene(g, "ft_exit", "Narration");
-            if (StoryFlags.Has("comp.saiya.state=party") || StoryFlags.Has("companion.saiya.recruited")) await Scene(g, "ft_saiya_after", "Saiya");
-        }
-        if (Alive(g) && Labyrinths.All[i].Id == "draw") await Scene(g, "dw_exit", "Narration");
-        if (Alive(g) && Labyrinths.All[i].Id == "hoarfrost")
-        {
-            await Scene(g, "hf_exit", "Narration");
-            if (StoryFlags.Has("hoar_lantern_delivered")) await Scene(g, "hf_edda", "Edda Lorn");
-            await Scene(g, "hf_cutters_back", "Tally-man Orsk");   // story lane 12/10: back at the cutting pond
+            if (!Alive(g)) return;
+            if (id == "hf_edda" && !StoryFlags.Has("hoar_lantern_delivered")) continue;
+            await Scene(g, id, "");
         }
     }
 

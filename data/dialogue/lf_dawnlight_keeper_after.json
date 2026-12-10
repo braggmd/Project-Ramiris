@@ -1,6 +1,6 @@
 {
   // [DRAFT - Claude] After the King's Shadow.
-  "id": "lf_dawn_keeper_after",
+  "id": "lf_dawnlight_keeper_after",
   "draft": true,
   "start": "l1",
   "nodes": [
@@ -18,7 +18,7 @@
     },
     {
       "id": "l2",
-      "who": "First King",
+      "who": "The First King",
       "line": "Thank you. I carried it nine hundred years and never once put it down."
     }
   ]

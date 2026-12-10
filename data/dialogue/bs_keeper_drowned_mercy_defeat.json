@@ -1,13 +1,13 @@
 {
-  // [DRAFT - Claude] keeper_drowned_mercy: the defeat line.
+  // [DRAFT - Claude] keeper_drowned_mercy: the defeat line. Fits both ends (basins cleansed or not); lf_aqua_keeper_after or as_mercy_fought follows.
   "id": "bs_keeper_drowned_mercy_defeat",
   "draft": true,
-  "start": "l",
+  "start": "a",
   "nodes": [
     {
-      "id": "l",
+      "id": "a",
       "who": "The Drowned Mercy",
-      "line": "Clean. I'd forgotten what clean felt like. Thank you."
+      "line": "It's quiet now. I'd forgotten quiet."
     }
   ]
 }

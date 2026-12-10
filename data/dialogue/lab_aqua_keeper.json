@@ -1,19 +1,25 @@
 {
-  // [DRAFT - Claude] The Drowned Mercy. Sick, not evil.
+  // [DRAFT - Claude] The Drowned Mercy's lagoon, before her intro line and title card (story lane 12/10: holds the arrival). Sick, and hurting.
   "id": "lab_aqua_keeper",
   "draft": true,
-  "start": "l1",
+  "start": "a",
   "nodes": [
     {
-      "id": "l1",
+      "id": "a",
       "who": "Narration",
-      "line": "A huge pale shape rises. Black runs from five sores along its side. It isn't angry.",
-      "next": "l1_s2"
+      "line": "Five stone basins step down to a lagoon, and black water brims in every one.",
+      "next": "b"
     },
     {
-      "id": "l1_s2",
+      "id": "b",
       "who": "Narration",
-      "line": "It's hurting."
+      "line": "Something pale rises out of the lagoon, six strides tall, black veins running under its skin like roots.",
+      "next": "c"
+    },
+    {
+      "id": "c",
+      "who": "Narration",
+      "line": "Her eyes are blue and very tired. She isn't angry. She's hurting."
     }
   ]
 }

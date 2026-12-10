@@ -1,25 +1,31 @@
 {
-  // [DRAFT - Claude] The King's shadow: the First King's own wrath, left in the tomb (Cult and the Shadow v2).
+  // [DRAFT - Claude] The King's Shadow, the First King's own wrath left in the tomb: the arrival, before its intro and title card (story lane 12/10).
   "id": "lab_dawn_keeper",
   "draft": true,
-  "start": "l1",
+  "start": "a",
   "nodes": [
     {
-      "id": "l1",
-      "who": "King's shadow",
-      "line": "You've been waiting all your life. So did he. Look where it got him.",
-      "next": "l2"
+      "id": "a",
+      "who": "Narration",
+      "line": "The tomb's light swings slowly round the hall like the hand of a clock.",
+      "next": "b"
     },
     {
-      "id": "l2",
-      "who": "King's shadow",
-      "line": "Stop. Let it open. Everything rests, after.",
-      "next": "l3"
+      "id": "b",
+      "who": "Narration",
+      "line": "Where it doesn't reach, something with the First King's shape stands up out of his shadow.",
+      "next": "c"
     },
     {
-      "id": "l3",
-      "who": "King's shadow",
-      "line": "Patience is only surrender with better manners."
+      "id": "c",
+      "who": "The King's Shadow",
+      "line": "He wanted to end every one of them. Everyone who followed the man who woke it.",
+      "next": "d"
+    },
+    {
+      "id": "d",
+      "who": "The King's Shadow",
+      "line": "He never said so. He left that here, with me."
     }
   ]
 }
