@@ -2,6 +2,9 @@
   // [DRAFT - Claude] The companion oath, Rhen Windmane. Major choice row 24: swearing is tagged when the promise is kept or broken, by code.
   "id": "a3_oath_rhen",
   "draft": true,
+  "need": [
+    "companion.rhen.recruited"
+  ],
   "start": "ask",
   "nodes": [
     {

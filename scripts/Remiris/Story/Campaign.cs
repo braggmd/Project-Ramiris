@@ -286,7 +286,7 @@ public partial class Campaign : Node3D
     /// code takes over at Act 2. Off, the old chapter code plays (kept as the fallback until every act is on quest files).
     /// New Game turns it on; --quest-acts and --chapter-code set it for a run.</summary>
     public static bool QuestActs;
-    public const string Act1Route = "act1", Act2Route = "act2";
+    public const string Act1Route = "act1", Act2Route = "act2", Act3Route = "act3";
     /// <summary>Where each chapter starts on its act's route. A later start counts the quests before it as done.</summary>
     public static readonly Dictionary<string, (string Route, string Quest)> QuestActStart = new()
     {
@@ -297,6 +297,7 @@ public partial class Campaign : Node3D
         ["1.3"] = (Act1Route, "q_main_sc_1_12"),
         ["2.1"] = (Act2Route, "q_main_sc_2_01"),
         ["2.2"] = (Act2Route, "q_main_sc_2_14"),
+        ["3"] = (Act3Route, "q_main_sc_3_01"),
     };
     /// <summary>The chapters' fights, played around their talk when an act runs from quest files, so the act keeps them.</summary>
     static readonly Dictionary<string, (System.Func<Campaign, int, Task> Before, System.Func<Campaign, int, Task> After)> SetPieces = new()
@@ -310,10 +311,25 @@ public partial class Campaign : Node3D
         ["a2_choke3_moment"] = ((c, g) => c.AssaultOpens(g), (c, g) => c.AssaultHold(g)),
     };
     /// <summary>The chapter that follows each act on quest files.</summary>
-    public static readonly Dictionary<string, string> ActHandBack = new() { [Act1Route] = "2.1", [Act2Route] = "3" };
-    /// <summary>The act route a saved quest belongs to (the act2 route when it is on it, else act1).</summary>
+    public static readonly Dictionary<string, string> ActHandBack = new() { [Act1Route] = "2.1", [Act2Route] = "3", [Act3Route] = "4" };
+    /// <summary>The act route a saved quest belongs to (the latest act route that holds it, else act1).</summary>
     static string ActRouteOf(string quest)
-        => QuestData.LoadRoute(Act2Route, new List<string>(), null)?.Quests.Contains(quest) == true ? Act2Route : Act1Route;
+        => new[] { Act3Route, Act2Route }.FirstOrDefault(r => QuestData.LoadRoute(r, new List<string>(), null)?.Quests.Contains(quest) == true) ?? Act1Route;
+    /// <summary>Act 3's quests the Open Board serves in the player's own order; the bell ends the board.</summary>
+    public static readonly HashSet<string> BoardQuests = new() { "q_lab_draw", "q_hunt_shepherd", "q_hunt_almoner", "q_hunt_mender", "q_hunt_reader", "q_hunt_chandler" };
+    /// <summary>Board quests left undone when the bell rang (marked failed, not forced).</summary>
+    public readonly List<string> QuestLeft = new();
+    /// <summary>The campaign's priest flags (varn, kessel) under the hunt names the quest files check (almoner, shepherd).</summary>
+    static void SyncHuntFlags()
+    {
+        foreach (var p in StoryDraft.Priests)
+        {
+            string h = HuntOf(p.Id);
+            if (h == p.Id) continue;
+            if (StoryFlags.Has(FlagPriestDead + p.Id) && !StoryFlags.Has(FlagPriestDead + h)) StoryFlags.Set(FlagPriestDead + h);
+            if (StoryFlags.Has(FlagPriestSpared + p.Id) && !StoryFlags.Has(FlagPriestSpared + h)) StoryFlags.Set(FlagPriestSpared + h);
+        }
+    }
     /// <summary>The route this run follows: QuestRoute for a --quest-campaign run, act1 when the acts run from quest files.</summary>
     public string RunRoute { get; private set; } = "";
     bool SliceRoute => RunRoute == Remiris.Systems.QaRunner.SliceRoute;
@@ -326,7 +342,7 @@ public partial class Campaign : Node3D
         // the body's age at the start: a child for the Prologue; a start past the Awakening (or in Act 2) is an adult
         var order = (QuestData.LoadRoute(route, new List<string>(), null)?.Quests ?? System.Array.Empty<string>()).ToList();
         int at = startAt.Length > 0 ? order.IndexOf(startAt) : 0;
-        bool Past(string q) => route == Act2Route || order.IndexOf(q) >= 0 && at > order.IndexOf(q);
+        bool Past(string q) => route is Act2Route or Act3Route || order.IndexOf(q) >= 0 && at > order.IndexOf(q);
         if (Past("q_main_sc_1_04")) StoryFlags.Set("aging.teen");    // the years are behind
         if (Past("q_main_sc_1_06")) StoryFlags.Set("aging.adult");   // the Awakening is behind
         if (!StoryFlags.Has("aging.teen") && !StoryFlags.Has("aging.adult")) { SetChild(true); AgeStage.Set(Age.Child); }
@@ -357,6 +373,14 @@ public partial class Campaign : Node3D
         bool skipCourse = QuestSkipTo.Length > 0 && !QuestSkipTo.StartsWith("q_main_sc_p_")
                           || !Remiris.Systems.QuestCampaign.Current.StartsWith("q_main_sc_p_");   // story lane 12/10: a later chapter start
         if (!skipCourse) OpenFestival(g);
+        bool board = route == Act3Route, boardRun = false;
+        if (board)
+        {   // story lane 12/10: Act 3 opens as the chapter did (the city's clock, crowds and law; the board's intro once)
+            CloseSliceRooms();
+            SyncHuntFlags();
+            await Act3Open(g);
+            if (!Alive(g)) return;
+        }
         for (int guard = 0; guard < 4000 && Alive(g) && Remiris.Systems.QuestCampaign.Enabled && !Remiris.Systems.QuestCampaign.Finished; guard++)
         {
             string quest = Remiris.Systems.QuestCampaign.Current;
@@ -364,6 +388,19 @@ public partial class Campaign : Node3D
             Chapter = "quest:" + quest;
             Objective = Remiris.Systems.QuestTracker.Objective(quest);   // the player's tracked quest, else this one
             SyncAge();
+            if (board && BoardQuests.Contains(quest) && !boardRun)
+            {   // the Open Board serves its quests in the player's order until the bell; what is left then is failed, not forced
+                boardRun = true;
+                await Act3Roam(g);
+                if (!Alive(g)) break;
+                SyncHuntFlags();
+                QuestLog.Refresh();
+                foreach (var b in Remiris.Systems.QuestCampaign.Route.Quests.Where(BoardQuests.Contains))
+                    if (QuestLog.State(b) is not ("done" or "failed") && QuestLog.All.TryGetValue(b, out var bq) && !bq.Steps.Last().Done.All(QuestCheck.Holds))
+                    { QuestLog.Leave(b); QuestLeft.Add(b); }
+                Remiris.Systems.QuestCampaign.Poke();
+                continue;
+            }
             if (quest.StartsWith("q_main_sc_p_") && FestivalLevel != null)
             {
                 if (await AdvanceFestival(g)) continue;
@@ -404,7 +441,7 @@ public partial class Campaign : Node3D
                 if (firstTime && SetPieces.TryGetValue(pick, out var after) && after.After != null) await after.After(this, g);
                 if (!Alive(g)) break;
                 QuestTalksPlayed++;
-                if (!StoryFlags.Has("scene." + pick)) { StoryFlags.Set("scene." + pick); QuestForced.Add($"{quest}: talk {pick} has no file"); }
+                if (!StoryFlags.Has("scene." + pick)) { StoryFlags.Set("scene." + pick); QuestForced.Add($"{quest}: talk {pick} " + (Godot.FileAccess.FileExists("res://data/dialogue/" + pick + ".json") ? "is not for this run (its need is unmet)" : "has no file")); }
                 Remiris.Systems.QuestCampaign.Poke();
                 stuck = 0;
                 continue;
@@ -413,7 +450,7 @@ public partial class Campaign : Node3D
             if (open.Count == 0 && QuestLog.State(quest) != "active" && QuestLog.All.TryGetValue(quest, out var qd))
                 open = qd.Heard.Concat(qd.Start).Where(c => !QuestCheck.Holds(c)).ToList();
             int lab = quest.StartsWith("q_lab_") ? System.Array.FindIndex(Labyrinths.All, l => "q_lab_" + l.Id == quest) : -1;
-            if (lab >= 0 && QuestLog.State(quest) == "active" && labsRun.Add(lab))
+            if (lab >= 0 && !boardRun && QuestLog.State(quest) == "active" && labsRun.Add(lab))
             {
                 if (Labyrinths.All[lab].Id == "pyre") await LeaveSliceRooms(g);
                 else CloseSliceRooms();   // story lane 12/10: past the slice, no oven door to walk to
@@ -814,6 +851,14 @@ public partial class Campaign : Node3D
 
     async Task Act3Board(int g)
     {
+        await Act3Open(g);
+        await Act3Roam(g);
+    }
+
+    /// <summary>Act 3's city comes alive (clock, weather, crowds, law, sound) and the board's intro plays once.
+    /// Story lane 12/10: split from the board so the act3 route can open the act before its story talks.</summary>
+    async Task Act3Open(int g)
+    {
         SetChild(false);
         // open play: the city clock runs, weather comes and goes, people keep hours
         Remiris.World.Weather.Active = true;
@@ -832,6 +877,11 @@ public partial class Campaign : Node3D
             await Scene(g, "a3_six_faces", "Guard captain");
             StoryFlags.Set("campaign.board.seen");
         }
+    }
+
+    /// <summary>The Open Board: free roam between the hunts, the trials, Field Grammar and the Citadel bell, until the bell rings.</summary>
+    async Task Act3Roam(int g)
+    {
         await Card(g, "3.board");
         if (!StoryFlags.Has("companion.kaelin.asked") && !Companion.Recruited)
         {

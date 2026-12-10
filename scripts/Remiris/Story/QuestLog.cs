@@ -266,6 +266,9 @@ public static class QuestLog
         Set(q.Id, "done");
     }
 
+    /// <summary>End a quest as failed (story lane 12/10: a board quest the player left when the Act 3 bell rang).</summary>
+    public static void Leave(string id) { if (All.ContainsKey(id) && State(id) is not ("done" or "failed")) Set(id, "failed"); }
+
     /// <summary>Bot only: end a quest as done by forcing each unmet check, and log what was forced.</summary>
     public static bool ForceDone(string id)
     {

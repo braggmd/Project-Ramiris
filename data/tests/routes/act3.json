@@ -1,0 +1,39 @@
+{
+  // [DRAFT - Claude] Story lane 12/10 (audit gap 1): Act 3 on quest files. Act 3 is the Open Board, so this route is a hybrid:
+  // the act's story talks play in order first (sc_3_01 to sc_3_12, Wade's thread before the bell as its quest asks), then
+  // the board quests (the Deep Warren and the five hunts) are served by the Open Board in any order the player likes, and
+  // ringing the Citadel bell ends the board. A board quest left undone when the bell rings is marked failed, not forced.
+  // sc_3_06 (the Frostshatter trip to the Warrenkin) stays out until the Warren region has a place in the run.
+
+ "id": "route_act3",
+ "draft": true,
+ "about": "Act 3 (the Open Board): sc_3_01 to sc_3_12 in order, then the board (Draw and the priest hunts in free order) until the bell, then sc_3_13, the Vow.",
+ "choices": {},
+ "quests": [
+  "q_main_sc_3_01",
+  "q_main_sc_3_02",
+  "q_main_sc_3_03",
+  "q_main_sc_3_04",
+  "q_main_sc_3_05",
+  "q_main_sc_3_09",
+  "q_main_sc_3_10",
+  "q_main_sc_3_11",
+  "q_main_sc_3_12",
+  "q_lab_draw",
+  "q_hunt_shepherd",
+  "q_hunt_almoner",
+  "q_hunt_mender",
+  "q_hunt_reader",
+  "q_hunt_chandler",
+  "q_main_sc_3_13"
+ ],
+ "ending_act": {
+  "place": "citadel_bell",
+  "stop_after": "q_main_sc_3_13"
+ },
+ "expect": {
+  "flags": [
+   "quest.main_sc_3_13.done"
+  ]
+ }
+}

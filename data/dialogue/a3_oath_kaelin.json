@@ -2,6 +2,9 @@
   // [DRAFT - Claude] The companion oath, Kaelin Windreed. Major choice row 24: swearing is tagged when the promise is kept or broken, by code.
   "id": "a3_oath_kaelin",
   "draft": true,
+  "need": [
+    "companion.kaelin.recruited"
+  ],
   "start": "ask",
   "nodes": [
     {
