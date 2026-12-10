@@ -26,8 +26,7 @@ public sealed partial class FightBot
     EnemyAI _boss;
     int _attempt, _attemptDeaths;
     float _attemptT, _keeperDmg, _setupT = -1f;
-    int _tells0, _parries0, _dodges0, _missed0;
-    Node3D _floor;
+    int _tells0, _parries0, _dodges0, _missed0, _casts0, _wardCasts0, _bellCasts0, _postCasts0, _known0, _unknown0;
     Vector3 _home;
 
     static string KeeperReportPath()
@@ -45,7 +44,7 @@ public sealed partial class FightBot
         var p = DevTools.FindPlayer(tree);
         if (p == null) return;
         if (p.ChildMode) p.SetChildMode(false);
-        if (_floor == null) BuildFloor(tree, p);
+        if (!_keeperInit) KeeperInit(p);
 
         // deaths and damage (and who dealt it: a move, the arena, the ground)
         if (_hooked != p.Health)
@@ -68,7 +67,7 @@ public sealed partial class FightBot
         {
             if (KeeperQueue.Count == 0) { KeeperFinish(tree); return; }
             _keeper = KeeperQueue[0]; KeeperQueue.RemoveAt(0);
-            _attempt = 0; _keeperDmg = 0f; _tells0 = BossTells; _parries0 = BossParries; _dodges0 = BossDodges; _missed0 = Missed;
+            _attempt = 0; _keeperDmg = 0f; _casts0 = Casts; _wardCasts0 = WardCasts; _bellCasts0 = BellCasts; _postCasts0 = PostCasts; _known0 = WardsKnown; _unknown0 = WardsMissed; _tells0 = BossTells; _parries0 = BossParries; _dodges0 = BossDodges; _missed0 = Missed;
             _setupT = 0.5f;
             return;
         }
@@ -77,7 +76,7 @@ public sealed partial class FightBot
             if (p.Health.IsDead || p.IsStone) return;
             if ((_setupT -= dt) > 0f) return;
             _setupT = -1f;
-            if (!SpawnKeeper(tree, p)) { Row(false, "no boss file or no fight in it"); _keeper = ""; }
+            if (!BuildHall(tree, p) || !SpawnKeeper(tree, p)) { Row(false, "no boss file, hall or fight"); _keeper = ""; }
             return;
         }
         if (_boss == null || !GodotObject.IsInstanceValid(_boss) || _boss.Health.IsDead)
@@ -93,7 +92,7 @@ public sealed partial class FightBot
         }
         if (_attemptT > Constants.FightBotKeeperAttemptSeconds)
         {   // too long: count it as a loss (the bot can't open this one)
-            ClearBoss(); p.RespawnAt(_home, 0f);
+            ClearBoss(); p.RespawnAt(_home + Vector3.Up * 0.1f, 0f);
             if (_attempt >= Constants.FightBotKeeperTries) { Row(false, "too long"); _keeper = ""; } else _setupT = 0.5f;
             return;
         }
@@ -101,26 +100,37 @@ public sealed partial class FightBot
         Pilot(p, new List<EnemyAI> { _boss }, dt);
     }
 
-    void BuildFloor(SceneTree tree, PlayerController p)
+    bool _keeperInit;
+    Remiris.Levels.Blockout _hall;
+
+    void KeeperInit(PlayerController p)
     {
-        _home = new Vector3(4000f, 400f, 4000f);
-        var body = new StaticBody3D { Name = "KeeperBotFloor" };
-        body.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(80f, 1f, 80f) } });
-        body.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(80f, 1f, 80f) } });
-        tree.CurrentScene.AddChild(body);
-        body.GlobalPosition = _home + Vector3.Down * 0.5f;
-        _floor = body;
+        _keeperInit = true;
         EnemyWard.Enabled = true;
-        foreach (var a in OS.GetCmdlineUserArgs())   // --keeper-tune=health,damage: try numbers without a rebuild
+        foreach (var a in OS.GetCmdlineUserArgs())
+        {
             if (a.StartsWith("--keeper-tune=") && a["--keeper-tune=".Length..].Split(',') is { Length: 2 } kt)
-            {
+            {   // try numbers without a rebuild
                 BossRunner.KeeperHealthTry = float.Parse(kt[0], System.Globalization.CultureInfo.InvariantCulture);
                 BossRunner.KeeperDamageTry = float.Parse(kt[1], System.Globalization.CultureInfo.InvariantCulture);
                 Note($"keeper tune: health x{kt[0]}, damage x{kt[1]}");
             }
+            if (a.StartsWith("--keeper-powers=")) PowerMode = a["--keeper-powers=".Length..];
+        }
         Remiris.Player.StanceMode.ArmCombat();
-        p.RespawnAt(_home + Vector3.Up * 0.1f, 0f);
-        p.SetReturnPoint(_home + Vector3.Up * 0.1f, 0f);
+    }
+
+    /// <summary>The Keeper's own labyrinth hall, built fresh for each attempt far from the start level (its arena pieces,
+    /// kit and dais as the campaign has them), with the powers the player holds there.</summary>
+    bool BuildHall(SceneTree tree, PlayerController p)
+    {
+        if (_hall != null && GodotObject.IsInstanceValid(_hall)) { _hall.QueueFree(); }
+        _hall = Remiris.Levels.Blockout.Build(tree.CurrentScene, _keeper, new Vector3(4000f, 400f, 4000f), p, spawnFoes: false);
+        if (_hall?.Data?.Keeper == null) return false;
+        _home = _hall.Entry(_hall.Data.Keeper.Id);
+        Arena = _hall.Arena;
+        SetPowersFor(_keeper, p);
+        return true;
     }
 
     bool SpawnKeeper(SceneTree tree, PlayerController p)
@@ -128,19 +138,25 @@ public sealed partial class FightBot
         var errs = new List<string>();
         var data = BossData.Load(Campaign.Keepers[_keeper].Boss, errs);
         if (data == null || errs.Count > 0 || data.NoFight) return false;
+        var (spot, _) = _hall.KeeperSpot;
         p.RespawnAt(_home + Vector3.Up * 0.1f, 0f);
-        _boss = EnemyAI.Spawn(tree.CurrentScene, data.Body, _home + new Vector3(0f, 0.1f, -10f), 0f);
+        p.SetReturnPoint(_home + Vector3.Up * 0.1f, 0f);
+        p.Health.SetCurrent(p.Health.MaxHealth);
+        _boss = EnemyAI.Spawn(tree.CurrentScene, data.Body, spot, 0f);
         _boss.TakesTurns = false;
-        BossRunner.Attach(_boss, data, p, _ => true);
+        var runner = BossRunner.Attach(_boss, data, p, pol => PowersHeld.Contains(pol));
+        Campaign.AttachKeeperFight(_hall, runner);
+        if (Arena != null && GodotObject.IsInstanceValid(Arena)) { Arena.PlaceDais(spot, _home); Arena.Wake(); }
         DefeatRules.NewFight();
-        _attempt++; _attemptT = 0f; _attemptDeaths = 0; _brazier = null; _bossInWindup = false;
-        Note($"keeper {_keeper}: attempt {_attempt} (health {data.Health}, skill {Skill:0.00})");
+        _attempt++; _attemptT = 0f; _attemptDeaths = 0; _brazier = null; _bossInWindup = false; _wardRoll = -1; _bellCast = -1;
+        Note($"keeper {_keeper}: attempt {_attempt} (health {data.Health}, skill {Skill:0.00}, powers {string.Join("/", PowersHeld.Select(Remiris.Story.Affinity.Name))})");
         return true;
     }
 
     void ClearBoss()
     {
         if (_boss != null && GodotObject.IsInstanceValid(_boss)) _boss.QueueFree();
+        CastRelease();
         _boss = null;
         foreach (var b in Brazier.All.ToList()) if (GodotObject.IsInstanceValid(b)) b.QueueFree();
         ReleaseAll();
@@ -152,7 +168,9 @@ public sealed partial class FightBot
         {
             ["keeper"] = _keeper, ["won"] = won, ["attempts"] = _attempt, ["seconds"] = won ? _attemptT : 0f, ["damage_taken"] = _keeperDmg,
             ["tells"] = BossTells - _tells0, ["parries"] = BossParries - _parries0, ["dodges"] = BossDodges - _dodges0, ["missed_on_purpose"] = Missed - _missed0,
-            ["skill"] = Skill, ["why"] = why,
+            ["skill"] = Skill, ["why"] = why, ["powers"] = string.Join("/", PowersHeld.Select(Remiris.Story.Affinity.Name)),
+            ["casts"] = Casts - _casts0, ["ward_casts"] = WardCasts - _wardCasts0, ["bell_casts"] = BellCasts - _bellCasts0, ["post_casts"] = PostCasts - _postCasts0,
+            ["wards_known"] = WardsKnown - _known0, ["wards_missed"] = WardsMissed - _unknown0,
         };
         row["hurt_by"] = string.Join(", ", _hurtBy.OrderByDescending(h => h.Value).Select(h => $"{h.Key} {h.Value:0}"));
         _keeperRows.Add(row);

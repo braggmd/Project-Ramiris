@@ -221,6 +221,8 @@ public partial class KeeperArena : SiteKit
     public event Action<int> Lean;
     public int Leans { get; private set; }
     public int Leaning => _leaning;
+    /// <summary>The bell ringing now whose answer window is still open and unanswered, or -1 (the fight bot reads it).</summary>
+    public int Ringing => _answerLeft >= 0f && !_answered ? _ringing : -1;
     void LeanBell(int i, bool on)
     {
         if (i < 0 || i >= _bells.Count || !IsInstanceValid(_bells[i])) return;
@@ -236,7 +238,7 @@ public partial class KeeperArena : SiteKit
         {
             int k = i;
             var at = Ring3(i, n, LevelTuning.BellRing, o?.Pos.Y ?? 6f);
-            _bells.Add(Block($"Bell_{i + 1}", at, new Vector3(1.2f, 1.4f, 1.2f), Copper, false));
+            _bells.Add(Block($"Bell_{i + 1}", at, new Vector3(1.2f, 1.4f, 1.2f), Copper, true));   // v10 (12/10): solid, so a Thrum cast aimed at a bell ends on it (it flew past to its full range and never answered)
             Add($"tk_bell_{i + 1}", "bell", at, 3f, (pol, _) => { if (pol == Polarity.Resonant) Answer(k); });
         }
     }

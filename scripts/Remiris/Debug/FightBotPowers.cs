@@ -1,0 +1,184 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using Remiris.AI;
+using Remiris.Core;
+using Remiris.Field;
+using Remiris.Levels;
+using Remiris.Player;
+using Remiris.Shared;
+using Remiris.Story;
+
+namespace Remiris.Debugging;
+
+/// <summary>
+/// v10 (12/10): the fight bot casts. It holds the powers a player has at that point (--keeper-powers=held: every
+/// labyrinth's power up to and including this one; none: steel only; all: every power) and plays the Keepers' power
+/// gates as a player reads them:
+/// - a standing ward that a held power answers: put that power in the right hand, get in its range, tap a cast at the
+///   Keeper (a weaker player only knows the answer to some wards: --fight-bot-skill rolls once per ward);
+/// - the Bellwright's bells: a Thrum cast at the ringing bell inside its answer window;
+/// - the Linesman's live posts while his ward stands: a cast at the nearest live post (any power), and at the post he
+///   mends;
+/// The cast is the real one (PolarityCaster: the HandRight press and release), so energy, range and the arena's own
+/// cast hook all apply.
+/// </summary>
+public sealed partial class FightBot
+{
+    /// <summary>--keeper-powers=held|none|all.</summary>
+    public static string PowerMode = "held";
+    public readonly HashSet<Polarity> PowersHeld = new();
+    public int Casts, WardCasts, BellCasts, PostCasts, WardsKnown, WardsMissed;
+    public KeeperArena Arena;
+    float _castCd;
+    bool _castDown;
+    int _wardRoll = -1;
+    bool _knowsWard;
+    int _bellCast = -1;
+    bool _castHooked;
+    PlayerController _aimP;
+    Vector3 _aimAt, _bossAt;
+    static float Flat2(Vector3 a, Vector3 b) => new Vector2(a.X - b.X, a.Z - b.Z).Length();
+    Vector3 _bellAt;
+
+    /// <summary>The powers a player holds at labyrinth <paramref name="lab"/> (held), none, or all.</summary>
+    public void SetPowersFor(string lab, PlayerController p)
+    {
+        PowersHeld.Clear();
+        int at = System.Array.FindIndex(Labyrinths.All, d => d.Id == lab);
+        if (PowerMode == "all") foreach (var d in Labyrinths.All) PowersHeld.Add(d.Power);
+        else if (PowerMode != "none") for (int i = 0; i <= at && i < Labyrinths.All.Length; i++) PowersHeld.Add(Labyrinths.All[i].Power);
+        EnemyWard.Holds = pol => PowersHeld.Contains(pol);
+        if (p?.Caster != null)
+        {
+            p.Caster.Unlocked.Clear();
+            foreach (var pol in PowersHeld) p.Caster.Unlocked.Add(pol);
+        }
+    }
+
+    /// <summary>Release last frame's cast press (a tap: the cast goes on release).</summary>
+    void CastRelease()
+    {
+        if (_useDown) { Hold(InputActions.Use, false); _useDown = false; }
+        _castCd -= (float)(Engine.GetMainLoop() is SceneTree t ? t.Root.GetPhysicsProcessDeltaTime() : 1.0 / 60.0);
+        if (_castDown)
+        {   // the cast goes on release: keep the aim on the mark through that frame
+            if (_aimP != null && GodotObject.IsInstanceValid(_aimP)) _aimP.AimAt(_aimAt);
+            Hold(InputActions.PolarityCast, false); _castDown = false;
+        }
+    }
+
+    bool CastAt(PlayerController p, Polarity pol, Vector3 at, float dt)
+    {
+        if (p.Caster == null || !PowersHeld.Contains(pol)) return false;
+        float range = Mathf.Min(PolarityCaster.RangeOf(pol), Constants.FightBotCastRange);
+        var to = (at - p.GlobalPosition) with { Y = 0f };
+        if (!CanCast(p, pol)) return false;   // out of Ramiri: steel until a parry's free cast or a refill
+        if (to.Length() > range) { Steer(p, at, range * 0.8f, dt, swing: false); return true; }
+        Hold(InputActions.MoveForward, false); Hold(InputActions.HandLeft, false);
+        if (_castCd > 0f) return true;
+        if (p.Caster.SelectedFor(Hand.Right) != pol) p.Caster.Assign(pol, Hand.Right, true);
+        p.AimAt(at + Vector3.Up * 1f); _aimP = p; _aimAt = at + Vector3.Up * 1f;
+        Hold(InputActions.PolarityCast, true); _castDown = true;
+        _castCd = Constants.FightBotCastGap;
+        Casts++;
+        return true;
+    }
+
+    float _useCd;
+    public int Installs, Dry;
+    /// <summary>A cast would go: the parry's free cast is ready, or the pool and the power's magazine hold a tap. An empty
+    /// magazine is swapped for a fresh one (Use), as a player does.</summary>
+    bool CanCast(PlayerController p, Polarity pol)
+    {
+        if (EnemyWard.FreeCastReady) return true;
+        if (p.Energy == null) return false;
+        if (p.Energy.CanSpend(pol, Constants.PolarityBaseCost[pol] * 0.5f)) return true;
+        _useCd -= 1f / 60f;
+        if (p.Energy.LastFail.Contains("magazine") && _useCd <= 0f) { Hold(InputActions.Use, true); _useDown = true; _useCd = 1f; Installs++; }
+        else Dry++;
+        return false;
+    }
+    bool _useDown;
+
+    /// <summary>One frame of power play. True when it used the frame (moving to cast, or casting).</summary>
+    bool PowerTick(PlayerController p, EnemyAI boss, float dt)
+    {
+        if (PowersHeld.Count == 0 || boss == null) return false;
+        var runner = boss.GetNodeOrNull<BossRunner>("BossRunner");
+        _bossAt = boss.GlobalPosition;
+        var ward = runner?.Ward;
+
+        // the Bellwright's bells: Thrum on the ringing bell
+        if (Arena != null && GodotObject.IsInstanceValid(Arena) && Arena.Which == "thrum" && PowersHeld.Contains(Polarity.Resonant))
+        {
+            int bell = Arena.Ringing;
+            if (bell >= 0 && bell != _bellCast)
+            {
+                var piece = Arena.Pieces.Where(x => x.Kind == "bell").ElementAtOrDefault(bell);
+                if (piece != null && _castCd <= 0f && CanCast(p, Polarity.Resonant))
+                {
+                    if (_rng.Randf() > Skill) { _bellCast = bell; Missed++; return false; }
+                    p.Caster.Assign(Polarity.Resonant, Hand.Right, true);
+                    if (!_castHooked) { _castHooked = true; p.Caster.OnCast += (pol, _, end, _, _) => { if (Trace && Arena?.Which == "thrum") Note($"  cast {pol} end {end.Snapped(0.1f)} bell {(_bellAt).Snapped(0.1f)} xz {Flat2(end, _bellAt):0.0} dy {end.Y - _bellAt.Y:0.0} player {_aimP?.GlobalPosition.Snapped(0.1f)} boss {_bossAt.Snapped(0.1f)}"); }; }
+                    _bellAt = piece.At;
+                    p.AimAt(piece.At); _aimP = p; _aimAt = piece.At;
+                    Hold(InputActions.PolarityCast, true); _castDown = true; _castCd = Constants.FightBotCastGap;
+                    Casts++; BellCasts++; _bellCast = bell;
+                    return true;
+                }
+            }
+            if (bell < 0) _bellCast = -1;
+            // between rings: stand off outside his toll ring (he never moves); go in while he is stunned
+            bool stunned = Remiris.World.StatusHost.FindOn(boss)?.Has(Remiris.World.StatusIds.Stunned) ?? false;
+            if (!stunned)
+            {
+                // on the side of the bell his next single toll rings (they go round in order), so nothing stands between
+                var bells = Arena.Pieces.Where(x => x.Kind == "bell").ToList();
+                int next = bells.Count > 0 && runner?.Moves != null ? (runner.Moves.Tolls + 1) % bells.Count : -1;
+                var off = next >= 0 ? (bells[next].At - boss.GlobalPosition) with { Y = 0f } : (p.GlobalPosition - boss.GlobalPosition) with { Y = 0f };
+                if (off.LengthSquared() < 0.01f) off = Vector3.Back;
+                var stand = boss.GlobalPosition + off.Normalized() * Constants.FightBotBellStand;
+                Steer(p, stand, 0.8f, dt, swing: false);
+                return true;
+            }
+        }
+
+        // the Linesman's posts feed a worn ward: with no answer in hand, cut them (the post he mends first)
+        bool answerHeld = ward is { Up: true } && !ward.BladeOnlyNow && PowersHeld.Any(ward.Answered);
+        if (Arena != null && GodotObject.IsInstanceValid(Arena) && Arena.Which == "volt" && ward is { Up: true } && !answerHeld && ward.Integrity < 1f)
+        {
+            int post = Arena.Mending >= 0 ? Arena.Mending
+                : Enumerable.Range(0, Arena.Switches.Count).Where(i => Arena.Switches[i] == KeeperArena.Hold.Boss)
+                    .OrderBy(i => Arena.SwitchAt(i).DistanceSquaredTo(p.GlobalPosition)).DefaultIfEmpty(-1).First();
+            if (post >= 0)
+            {
+                var pol = PowersHeld.Contains(Polarity.Electrostatic) ? Polarity.Electrostatic : PowersHeld.First();
+                int before = Casts;
+                bool used = CastAt(p, pol, Arena.SwitchAt(post) + Vector3.Up * 1.5f, dt);
+                if (Casts > before) PostCasts++;
+                return used;
+            }
+        }
+
+        // a ward a held power answers
+        if (ward is { Up: true } && !ward.BladeOnlyNow)
+        {
+            int key = ward.Reforms * 100 + (int)ward.Power;
+            if (key != _wardRoll)
+            {   // a new ward: does this player know what breaks it?
+                _wardRoll = key;
+                _knowsWard = _rng.Randf() <= Skill;
+                if (_knowsWard) WardsKnown++; else WardsMissed++;
+            }
+            if (!_knowsWard) return false;
+            var answer = PowersHeld.Where(ward.Answered).Cast<Polarity?>().FirstOrDefault();
+            if (answer == null) return false;
+            int before = Casts;
+            bool used = CastAt(p, answer.Value, boss.GlobalPosition, dt);
+            if (Casts > before) WardCasts++;
+            return used;
+        }
+        return false;
+    }
+}

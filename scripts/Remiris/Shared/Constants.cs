@@ -1149,6 +1149,9 @@ public static class Constants
     public const float KeeperHealthMult = 1f;          // PROTOTYPE: Keeper health over the boss file (job 7, Keeper bot)
     public const float KeeperDamageMult = 1f;          // PROTOTYPE: Keeper blow damage over the boss file (job 7, Keeper bot)
     public const int FightBotKeeperTries = 5;          // PROTOTYPE: keeper mode gives each Keeper this many attempts
+    public const float FightBotCastRange = 12f;       // PROTOTYPE: m the fight bot casts from at most (inside the power's own range)
+    public const float FightBotBellStand = 5f;        // PROTOTYPE: m the fight bot stands off the Bellwright between rings (inside his 6 m toll, so he tolls; it dodges the toll)
+    public const float FightBotCastGap = 0.6f;        // PROTOTYPE: s between the fight bot's casts
     public const float FightBotKeeperAttemptSeconds = 360f;   // PROTOTYPE s: an attempt longer than this counts as lost            // PROTOTYPE: the bot gives a boss this many defeats, then records the loss and skips it
     public const float BlockoutFoeWallMargin = 1.2f;   // PROTOTYPE m: a level foe the file puts past a box room's walls is kept this far inside
     // combat options: camera follow (Off / Gentle / Strong), off by default
@@ -1226,6 +1229,10 @@ public static class Constants
     public const float PostureBreakTime = 2.2f;        // PROTOTYPE [GUESS]: s a broken foe reels (open, takes more weapon damage)
     public const float PostureBrokenDamageMult = 1.5f; // PROTOTYPE [GUESS]: weapon damage on a broken foe
     public const float PostureCrushMult = 2.5f;        // PROTOTYPE [GUESS]: a finisher or heavy on a broken foe (ends the break)
+    public const float EliteFlinchCooldown = 2.5f;     // PROTOTYPE (12/10): s before a posture elite can be flinched out of a windup again
+    public const float WardenGrownDamageMult = 0.6f;  // PROTOTYPE (12/10): the grown player's weapon damage on a Warden (its health stays for the child's Prologue)
+    public const float WardenPoise = 20f;              // PROTOTYPE (12/10, was 14): the hit that flinches a Warden's windup (a string's light steps don't; a heavy does)
+    public const float EliteParryStagger = 0.6f;       // PROTOTYPE (12/10): s a grown player's parry reels a posture elite (fodder keep StealthTuning.ParryStagger 1.5 s)
     public const float PostureParryShare = 0.4f;       // PROTOTYPE [GUESS]: share of max posture a parry deals
     public const float FlinchStagger = 0.3f;           // PROTOTYPE [GUESS]: s a flinch interrupts a windup
     public const float WeaveEnergyCost = 14f;          // PROTOTYPE [GUESS]: energy a weave art costs
@@ -1483,6 +1490,7 @@ public static class Constants
     public const float HulkHandRange = 2.8f, HulkHandCooldown = 3.5f;   // PROTOTYPE
     public const float HulkGrabWindup = 0.7f, HulkThrowDamage = 26f, HulkThrowKnock = 12f, HulkGrabMissPause = 1.4f;   // PROTOTYPE: open hand
     public const float HulkClawWindup = 0.9f, HulkSnapDamage = 30f, HulkClawJam = 1.8f;   // PROTOTYPE: claw (two clacks, then the snap)
+    public const float HulkTurnaboutLinger = 1.2f, HulkTurnaboutTurnRate = 7f;   // PROTOTYPE (12/10): s a player may stay at a Hulk's back before it wheels round with its left hand; rad/s of that wheel
     public const float HulkBashWindup = 0.6f, HulkBashDamage = 14f, HulkBashKnock = 7f;    // PROTOTYPE: shield bash (scrape-back first)
     public const float HulkShieldFrontMult = 0.05f, HulkShieldFrontPosture = 0.1f;       // PROTOTYPE: the shield is a wall from the front
     public const float WardenLeaveSeconds = 4f;      // PROTOTYPE: s a Warden that spared the player takes to walk off with its pack

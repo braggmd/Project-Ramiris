@@ -30,6 +30,11 @@ public partial class EnemyAI
     public int Bashes { get; private set; }
     public int ShieldBlocks { get; private set; }
     float _handCd, _clackAt;
+    float _backT;
+    bool _turnabout;
+    /// <summary>Times it wheeled round on a player who stayed at its back (v10 12/10).</summary>
+    public int Turnabouts { get; private set; }
+    public bool TurningAbout => _turnabout;
     /// <summary>Tests: hold off the left hand's move.</summary>
     public void DebugHandCooldown(float s) => _handCd = s;
     public void DebugChargeCooldown(float s) => _bruteChargeCd = s;
@@ -160,7 +165,13 @@ public partial class EnemyAI
             case BrutePhase.Advance:
                 BruteTurn(tb.GlobalPosition, Constants.BruteTurnRate, d);
                 _desired = dist > Constants.BruteSmashRange * 0.8f ? Forward * Constants.BruteWalkSpeed * sf : Vector3.Zero;
-                bool handReady = _handCd <= 0f && !(Hand == HulkHand.Shield && ShieldDropped) && dist <= Constants.HulkHandRange && Forward.Dot(to.Normalized()) > 0.5f;
+                bool canHand = _handCd <= 0f && !(Hand == HulkHand.Shield && ShieldDropped);
+                bool handReady = canHand && dist <= Constants.HulkHandRange && Forward.Dot(to.Normalized()) > 0.5f;
+                // v10 (12/10): a player who stays at its back is not safe for long: it wheels round leading with the left hand
+                // (the grab, the snap, the shield), so each hand asks for its own answer behind it too
+                bool atBack = dist <= Constants.HulkHandRange + 1.2f && Forward.Dot(to.Normalized()) <= 0f;
+                _backT = atBack ? _backT + d : 0f;
+                if (!handReady && canHand && _backT >= Constants.HulkTurnaboutLinger) { handReady = true; _turnabout = true; Turnabouts++; }
                 if (handReady)
                 {   // the left hand's move: spread and crack (open hand), two clacks (claw), the shield drawn back (bash)
                     Brute = BrutePhase.HandWind; HandMoves++;
@@ -202,13 +213,13 @@ public partial class EnemyAI
             case BrutePhase.HandWind:
             {
                 _desired = Vector3.Zero;
-                BruteTurn(tb.GlobalPosition, Constants.BruteTurnRate * 0.5f, d);
+                BruteTurn(tb.GlobalPosition, _turnabout ? Constants.HulkTurnaboutTurnRate : Constants.BruteTurnRate * 0.5f, d);
                 float total = Hand switch { HulkHand.Claw => Constants.HulkClawWindup, HulkHand.Shield => Constants.HulkBashWindup, _ => Constants.HulkGrabWindup };
                 float was = _bruteT;
                 _bruteT -= d;
                 if (Hand == HulkHand.Claw && was > _clackAt && _bruteT <= _clackAt) Remiris.Audio.AudioHooks.Play("hulk_claw_clack", GlobalPosition);   // the second clack
                 BruteTell(_bruteT, total, Hand == HulkHand.Shield ? Peril.None : Peril.Grab);
-                if (_bruteT <= 0f) { BruteTellOff(); HandStrike(to, dist); }
+                if (_bruteT <= 0f) { BruteTellOff(); HandStrike(to, dist); _turnabout = false; _backT = 0f; }
                 break;
             }
             case BrutePhase.Jammed:

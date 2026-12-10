@@ -1314,6 +1314,19 @@ public partial class Campaign : Node3D
     public Remiris.Levels.LinesmanFight Linesman { get; private set; }
     public int KeepersFought { get; private set; }
     public Task DebugKeeperFight(int i) => KeeperFight(_gen, i);
+    /// <summary>Each Keeper's arena script on its own hall (the campaign's Keeper fight and the fight bot's Keeper mode).
+    /// Returns the Linesman's fight when it is the volt hall.</summary>
+    public static Remiris.Levels.LinesmanFight AttachKeeperFight(Remiris.Levels.Blockout level, BossRunner keeper)
+    {
+        Remiris.Levels.LinesmanFight linesman = null;
+        if (level?.Arena is { } ar && IsInstanceValid(ar) && ar.Which == "volt") linesman = Remiris.Levels.LinesmanFight.Attach(ar, keeper);
+        if (level?.Arena is { } da && IsInstanceValid(da) && da.Which == "dawnlight") Remiris.Levels.ShadowFight.Attach(da, keeper);
+        if (level?.Kit is Remiris.Levels.AquaKit aq && IsInstanceValid(aq)) Remiris.Levels.MercyFight.Attach(aq, aq, keeper);   // v9 combat round 4
+        if (level?.Arena is { } ta && IsInstanceValid(ta) && ta.Which == "thrum") Remiris.Levels.BellFight.Attach(ta, keeper);
+        if (level?.Arena is { } pa && IsInstanceValid(pa) && pa.Which == "pyre") Remiris.Levels.PyreFight.Attach(pa, keeper);   // combat 12/04
+        if (level?.Arena is { } ha && IsInstanceValid(ha) && ha.Which == "hoarfrost") Remiris.Levels.RimeFight.Attach(ha, keeper);
+        return linesman;
+    }
     async Task KeeperFight(int g, int i, Vector3? spot = null)
     {
         if (!EnemyWard.Enabled || !Keepers.TryGetValue(Labyrinths.All[i].Id, out var k)) return;
@@ -1335,12 +1348,7 @@ public partial class Campaign : Node3D
         {
             var e = Boss(data.Body, at, data.Name, 1f, data.Id);
             Keeper = BossRunner.Attach(e, data, _kid, Labyrinths.Holds);
-            if (Level?.Arena is { } ar && IsInstanceValid(ar) && ar.Which == "volt") Linesman = Remiris.Levels.LinesmanFight.Attach(ar, Keeper);
-            if (Level?.Arena is { } da && IsInstanceValid(da) && da.Which == "dawnlight") Remiris.Levels.ShadowFight.Attach(da, Keeper);
-            if (Level?.Kit is Remiris.Levels.AquaKit aq && IsInstanceValid(aq)) Remiris.Levels.MercyFight.Attach(aq, aq, Keeper);   // v9 combat round 4
-            if (Level?.Arena is { } ta && IsInstanceValid(ta) && ta.Which == "thrum") Remiris.Levels.BellFight.Attach(ta, Keeper);
-            if (Level?.Arena is { } pa && IsInstanceValid(pa) && pa.Which == "pyre") Remiris.Levels.PyreFight.Attach(pa, Keeper);   // combat 12/04
-            if (Level?.Arena is { } ha && IsInstanceValid(ha) && ha.Which == "hoarfrost") Remiris.Levels.RimeFight.Attach(ha, Keeper);
+            Linesman = AttachKeeperFight(Level, Keeper) ?? Linesman;
             if (Level?.Arena is { } ka && IsInstanceValid(ka)) { ka.PlaceDais(at, _kid.GlobalPosition); ka.Wake(); }   // the Keeper's dais: its sigil lights
             if (i == 0) FirstSurgeWatch(g, Keeper);
             return new[] { e };

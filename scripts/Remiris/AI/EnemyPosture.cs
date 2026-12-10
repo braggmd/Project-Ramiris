@@ -37,12 +37,16 @@ public partial class EnemyAI
     /// <summary>RAM-12: this foe duels (has a posture bar). Otherwise it is beat-down fodder.</summary>
     public bool HasPosture => PostureOverride ?? (Def.Posture || HeavyBody || HasMeta("boss") || GetNodeOrNull("BossRunner") != null);
 
-    /// <summary>RAM-12: the grown player's weapon damage on this target: x FodderDamageMult on fodder, x1 on elites,
+    /// <summary>RAM-12: the grown player's weapon damage on this target: x FodderDamageMult on fodder, x1 on elites (a Warden
+    /// x WardenGrownDamageMult),
     /// on anything that is not a foe, and for the child's Prologue.</summary>
     public static float FodderDamageMult(Node target, Node source)
     {
         if (source is not Remiris.Player.PlayerController p || p.ChildMode) return 1f;
-        if (FindAI(target) is not { } e || e.HasPosture) return 1f;
+        if (FindAI(target) is not { } e) return 1f;
+        // v10 (12/10): the grown player's blade on a Warden (not a boss body): the fight bot felled one in ~5 s at any skill;
+        // its health stays (the child's Prologue counters are Oriid's numbers), the grown hit is lighter
+        if (e.HasPosture) return e.Kind == ThrallKind.Warden && e.GetNodeOrNull("BossRunner") == null ? Constants.WardenGrownDamageMult : 1f;
         return LiveTuning.Get("combat.fodder_damage_mult", Constants.FodderDamageMult);
     }
 
@@ -53,7 +57,7 @@ public partial class EnemyAI
     public float Poise => HeavyBody ? float.MaxValue : Kind switch
     {
         ThrallKind.PackHunter => 4f,
-        ThrallKind.Warden => 14f,
+        ThrallKind.Warden => Constants.WardenPoise,
         ThrallKind.Basic => 8f,
         _ => 9f,
     };
@@ -105,9 +109,13 @@ public partial class EnemyAI
             if (source is Remiris.Player.PlayerController) Remiris.Systems.Achievements.Note("guard_break");   // v9 round 5
             BreakPosture(); return;
         }
-        if (State == AiState.Windup && (amount >= Poise || finisher && !HeavyBody))
+        // v10 (12/10): a posture elite (not a boss) is flinched only by a hit past its poise, and not again for a while, so
+        // a mashed string can't hold it in its windup for good (the fight bot never let a Warden swing)
+        bool elite = GetNodeOrNull("BossRunner") == null;
+        if (State == AiState.Windup && (!elite || _flinchCd <= 0f) && (amount >= Poise || finisher && !HeavyBody && !elite))
         {
             Flinches++;
+            if (elite) _flinchCd = Constants.EliteFlinchCooldown;
             React("flinch", LiveTuning.Get("combat.flinch_stagger", Constants.FlinchStagger));
         }
     }
@@ -125,8 +133,10 @@ public partial class EnemyAI
         if (!Remiris.Story.CombatBarks.Foe(this, "foe_broken")) Remiris.Story.CombatBarks.Companion("foe_broken");   // v9 combat voice
     }
 
+    float _flinchCd;
     void PostureTick(float d)
     {
+        if (_flinchCd > 0f) _flinchCd -= d;
         if (!HasPosture && !PostureBroken) { Posture = 0f; PostureBarTick(); return; }
         if (BrokenT > 0f)
         {

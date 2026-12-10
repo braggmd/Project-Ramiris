@@ -61,6 +61,7 @@ public sealed partial class FightBot
         foreach (var a in OS.GetCmdlineUserArgs())
             if (a.StartsWith("--fight-bot-skill=") && float.TryParse(a["--fight-bot-skill=".Length..], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var sk)) Skill = Mathf.Clamp(sk, 0f, 1f);
             else if (a.StartsWith("--keeper-bot=")) { Active = new FightBot { ReportPath = KeeperReportPath(), KeeperQueue = KeeperList(a["--keeper-bot=".Length..]) }; }
+            else if (a.StartsWith("--foe-bot=")) { Active = new FightBot { ReportPath = KeeperReportPath(), FoeQueue = a["--foe-bot=".Length..].Split(',').Select(x => x.Trim()).Where(x => x.Length > 0).ToList() }; }
             else if (a == "--fight-bot" || a.StartsWith("--fight-bot="))
             {
                 Active = new FightBot { ReportPath = a.StartsWith("--fight-bot=") ? a["--fight-bot=".Length..] : "" };
@@ -90,6 +91,7 @@ public sealed partial class FightBot
     {
         if (Done) return;
         if (KeeperQueue != null) { KeeperTick(tree, dt); return; }
+        if (FoeQueue != null) { FoeTick(tree, dt); return; }
         RunSeconds += dt;
         var c = Campaign.Instance;
         var p = DevTools.FindPlayer(tree);
@@ -194,6 +196,7 @@ public sealed partial class FightBot
     /// <summary>One frame of fighting with the player's own buttons.</summary>
     void Pilot(PlayerController p, List<EnemyAI> foes, float dt)
     {
+        CastRelease();
         // stuck check: no hit landed and no ground gained for a while -> put the fighter beside its target (and say so)
         var near = foes[0];
         float gap = near.GlobalPosition.DistanceTo(p.GlobalPosition);
@@ -215,6 +218,7 @@ public sealed partial class FightBot
                 _bossAnswered = true;
                 if (_rng.Randf() > Skill) { Missed++; goto noAnswer; }   // a player who misreads this one
                 Hold(InputActions.MoveForward, false); Hold(InputActions.HandLeft, false);
+                if (foes.FirstOrDefault(Boss) is { } bf) FaceTo(p, bf.GlobalPosition);   // a dodge is read off the facing: square up first
                 if (bossMove.jump) { Hold(InputActions.Jump, true); _dodgeDir = InputActions.Jump; _dodgeFrames = 4; Dodges++; BossDodges++; }
                 else if (bossMove.dodge)
                 {
@@ -232,18 +236,21 @@ public sealed partial class FightBot
                          .OrderBy(e => e.WindupLen - e.StateTime).FirstOrDefault();
         Hold(InputActions.Context, false);
         if (_dodgeFrames > 0) { _dodgeFrames--; if (_dodgeFrames == 0) { Hold(InputActions.Dodge, false); Hold(InputActions.MoveBack, false); Hold(_dodgeDir, false); } return; }
+        if (BruteTick(p, foes, dt)) { _stuckT = 0f; return; }   // a Hulk: its hand, its back (FightBotFoes.cs)
         if (threat != null && (!_answered.TryGetValue(threat.GetInstanceId(), out var w) || w != threat.Windups))
         {
             float left = threat.WindupLen - threat.StateTime;
             var peril = threat.CurrentPeril;
-            if (peril is Peril.Sweep or Peril.Grab && left <= Constants.FightBotDodgeLead)
+            bool due = peril is Peril.Sweep or Peril.Grab ? left <= Constants.FightBotDodgeLead : left <= Constants.FightBotParryLead;
+            if (due && Skill < 1f && _rng.Randf() > Skill) { _answered[threat.GetInstanceId()] = threat.Windups; Missed++; due = false; }   // a player who misreads this one
+            if (due && peril is Peril.Sweep or Peril.Grab && left <= Constants.FightBotDodgeLead)
             {
                 _answered[threat.GetInstanceId()] = threat.Windups;
                 Hold(InputActions.MoveForward, false); Hold(InputActions.HandLeft, false);
                 Hold(InputActions.MoveBack, true); Hold(InputActions.Dodge, true); _dodgeFrames = 6; Dodges++;
                 return;
             }
-            if (peril is not (Peril.Sweep or Peril.Grab) && left <= Constants.FightBotParryLead)
+            if (due && peril is not (Peril.Sweep or Peril.Grab) && left <= Constants.FightBotParryLead)
             {
                 _answered[threat.GetInstanceId()] = threat.Windups;
                 Hold(InputActions.HandLeft, false);
@@ -251,6 +258,9 @@ public sealed partial class FightBot
                 return;
             }
         }
+
+        // powers: a ward a held power answers, the bells, the live posts (FightBotPowers.cs)
+        if (PowerTick(p, foes.FirstOrDefault(Boss), dt)) { _stuckT = 0f; return; }
 
         // a Keeper whose ward is fed by lit braziers: put the braziers out first (a swing beside one), as the fight teaches
         var target = foes[0];
@@ -311,9 +321,15 @@ public sealed partial class FightBot
     bool _bossInWindup;
 
 
+    static void FaceTo(PlayerController p, Vector3 at)
+    {
+        var to = (at - p.GlobalPosition) with { Y = 0f };
+        if (to.LengthSquared() > 0.01f) p.Rotation = new Vector3(0f, Mathf.Atan2(-to.X, -to.Z), 0f);
+    }
+
     /// <summary>Turn toward a point as a stick would, walk in until within reach, then tap the weapon hand (the string's
     /// buffer carries the follow-ups). The lock drops when the camera loses sight; the bot still faces its mark.</summary>
-    void Steer(PlayerController p, Vector3 at, float reach, float dt)
+    void Steer(PlayerController p, Vector3 at, float reach, float dt, bool swing = true)
     {
         var to = (at - p.GlobalPosition) with { Y = 0f };
         if (to.LengthSquared() > 0.01f)
@@ -325,7 +341,7 @@ public sealed partial class FightBot
         bool close = to.Length() <= reach;
         Hold(InputActions.MoveForward, !close);
         _pressT -= dt;
-        if (close && _pressT <= 0f)
+        if (swing && close && _pressT <= 0f)
         {
             if (_held.Contains(InputActions.HandLeft)) Hold(InputActions.HandLeft, false);
             else { Hold(InputActions.HandLeft, true); Presses++; }

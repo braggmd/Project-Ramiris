@@ -64,7 +64,7 @@ public partial class CoreLoopTest
             "elite fodder shows no posture bar and never breaks from ordinary hits, but any landed blow knocks it out of a windup; a Warden fills its bar",
             $"noBar={noBar} flinch={flinch} wardBar={wardBar}", "elite");
 
-        // ---- the grown player's damage: fodder x FodderDamageMult, elites x1, the child's Prologue x1
+        // ---- the grown player's damage: fodder x FodderDamageMult, a Warden x WardenGrownDamageMult, the child's Prologue x1
         float mPack = EnemyAI.FodderDamageMult(pack, P), mWard = EnemyAI.FodderDamageMult(ward, P);
         P.SetChildMode(true);
         float mChild = EnemyAI.FodderDamageMult(pack, P);
@@ -72,8 +72,8 @@ public partial class CoreLoopTest
         pack.SetMeta("boss", "true");
         bool bossDuels = pack.HasPosture;
         pack.RemoveMeta("boss");
-        Check(Mathf.IsEqualApprox(mPack, Constants.FodderDamageMult) && Mathf.IsEqualApprox(mWard, 1f) && Mathf.IsEqualApprox(mChild, 1f) && bossDuels,
-            "elite the grown player's weapon hits fodder harder, elites and the child's Prologue keep their numbers, and a fight's boss always duels",
+        Check(Mathf.IsEqualApprox(mPack, Constants.FodderDamageMult) && Mathf.IsEqualApprox(mWard, Constants.WardenGrownDamageMult) && Mathf.IsEqualApprox(mChild, 1f) && bossDuels,
+            "elite the grown player's weapon hits fodder harder and a Warden lighter, the child's Prologue keeps its numbers, and a fight's boss always duels",
             $"pack x{mPack} warden x{mWard} child x{mChild} bossDuels={bossDuels}", "elite");
 
         // ---- a Warden never flees, turns or surrenders

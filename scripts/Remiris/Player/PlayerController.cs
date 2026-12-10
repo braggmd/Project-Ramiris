@@ -116,7 +116,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         if (peril != Peril.None) PerilousTaken++;
         if (ParryReady && InCombat && peril is Peril.Sweep or Peril.Grab) PerilParryFails++;   // a sweep or grab goes past a parry
         else if (ParryReady && InCombat) { Parries++; SinceBlockPress = 99f; NoteParryLanded(); NoteDeflectAchievement(peril); AudioHooks.Play("parry"); Post(peril == Peril.Thrust ? "DEFLECT!" : "PARRY!");
-            if (peril == Peril.Thrust && source is EnemyAI defl) { Deflects++; defl.AddPosture(defl.PostureMax * Constants.FoeDeflectPostureShare, this); } HitStop.BeginKind("parry"); Remiris.Feedback.CombatJuice.Rumble(this, "parry"); (source as EnemyAI)?.Parried(StealthTuning.ParryStagger); if (!Remiris.Story.CombatBarks.Foe(source as EnemyAI, "player_parry")) Remiris.Story.CombatBarks.Companion("player_parry"); return; }
+            if (peril == Peril.Thrust && source is EnemyAI defl) { Deflects++; defl.AddPosture(defl.PostureMax * Constants.FoeDeflectPostureShare, this); } HitStop.BeginKind("parry"); Remiris.Feedback.CombatJuice.Rumble(this, "parry"); (source as EnemyAI)?.Parried(ParryStaggerOn(source as EnemyAI)); if (!Remiris.Story.CombatBarks.Foe(source as EnemyAI, "player_parry")) Remiris.Story.CombatBarks.Companion("player_parry"); return; }
         if (IsBlocking && peril != Peril.None) { PerilBlockFails++; Post(peril == Peril.Thrust ? "Smashed through your guard!" : peril == Peril.Grab ? "Seized!" : "Swept under your guard!"); }
         else if (IsBlocking)
         {
@@ -175,6 +175,12 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
     public Remiris.Characters.HumanRig Rig { get; private set; }
     public RemirisEnergy Energy { get; private set; }
     public PolarityCaster Caster { get; private set; }
+    /// <summary>v10 (12/10): a grown player's parry on a posture elite (a Warden, a Paviser, a captain; not a boss, not a
+    /// Hulk) reels it for EliteParryStagger, not the fodder's long stun: the parry still rocks its posture, but one parry
+    /// no longer opens a chain to the kill (the fight bot found the whole Warden fell to one).</summary>
+    public float ParryStaggerOn(EnemyAI e)
+        => e != null && !ChildMode && e.HasPosture && e.Kind != EnemyAI.ThrallKind.Hulk && e.GetNodeOrNull("BossRunner") == null
+            ? Constants.EliteParryStagger : StealthTuning.ParryStagger;
     public StanceCombat Combat { get; private set; }
     public ParkourMovement Movement { get; private set; }
     public EmbodiedRemiris Embodied { get; private set; }
