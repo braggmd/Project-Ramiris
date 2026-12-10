@@ -50,14 +50,18 @@ public partial class CoreLoopTest
             else c.DebugComplete();
             await Frames(2);
         }
-        bool walked = c.Finished && Campaign.Order.All(ch => StoryFlags.Has(Campaign.FlagChapter + ch)) && seen.SequenceEqual(Campaign.Order.Where(seen.Contains));
+        // story lane 12/10: the acts run from quest files, so the walk passes through quests; each chapter's start is still flagged in order
+        var seenChapters = seen.Where(Campaign.Order.Contains).ToList();
+        bool walked = c.Finished && Campaign.Order.All(ch => StoryFlags.Has(Campaign.FlagChapter + ch)) && seenChapters.SequenceEqual(Campaign.Order.Where(seenChapters.Contains))
+            && seen.Any(x => x.StartsWith("quest:")) && seen[^1] == "end";
         Check(walked, "campaign runs the Festival prologue, Lockdown Day 1, Acts 1-5 and the ending in order (each objective skipped)",
-            $"finished={c.Finished} chapters={string.Join(",", seen)}", "campaign");
-        bool flags = StoryFlags.Has(LockdownDay1.FlagNone) && StoryFlags.Has("campaign.awakened") && StoryFlags.Has(Campaign.FlagPriestDead + "kessel")
+            $"finished={c.Finished} unflagged={string.Join(",", Campaign.Order.Where(ch => !StoryFlags.Has(Campaign.FlagChapter + ch)))} chapters={string.Join(",", seen)}", "campaign");
+        bool housed = QuestLog.State("q_main_sc_1_01") == "done";   // Lockdown's doors were knocked on (a skipped walk may keep no household)
+        bool flags = housed && StoryFlags.Has("campaign.awakened") && StoryFlags.Has(Campaign.FlagPriestDead + "kessel")
                      && StoryFlags.Has(Campaign.FlagPriestDead + "cassius") && StoryFlags.Has("campaign.merrick.down")
                      && StoryFlags.Has(Campaign.FlagEnding + c.Ending) && !P.ChildMode && c.Withdrawals == 1;
         Check(flags, "campaign sets the story flags along the way and grows the kid up in Act 1",
-            $"ending={c.Ending} withdrawals={c.Withdrawals} priests down={Campaign.PriestsDown()} trials={Campaign.TrialsDone()} grammar={Campaign.GrammarPct()}% child={P.ChildMode}", "campaign");
+            $"housed={housed} awakened={StoryFlags.Has("campaign.awakened")} kessel={StoryFlags.Has(Campaign.FlagPriestDead + "kessel")} cassius={StoryFlags.Has(Campaign.FlagPriestDead + "cassius")} merrick={StoryFlags.Has("campaign.merrick.down")} ending={c.Ending} withdrawals={c.Withdrawals} priests down={Campaign.PriestsDown()} trials={Campaign.TrialsDone()} grammar={Campaign.GrammarPct()}% child={P.ChildMode}", "campaign");
         Check(c.StoryScenesPlayed >= 8 && StoryFlags.Has("scene.a1_awaken") && StoryFlags.Has("scene.a1_choke2_moment") && StoryFlags.Has("scene.a2_choke3_moment") && Dialogue.Ids().Count() >= 60,
             "campaign plays the story thread's written scenes at their beats in Acts 1 and 2 (time skip, Awakening, after Pyre, the Second Cascade, the Ice Dungeon, the Assault)",
             $"scenes played={c.StoryScenesPlayed} last={c.LastStoryScene} files={Dialogue.Ids().Count()} household={Campaign.HouseholdKey()}", "campaign");
@@ -82,8 +86,9 @@ public partial class CoreLoopTest
             $"journal={jr}", "campaign");
 
         Campaign.WardsInCampaign = true;
-        var c2 = Campaign.Begin(root, P, "5");
-        for (int i = 0; i < 40 && c2.Bosses.Count == 0; i++) { if (c2.Ui != null && c2.Ui.CardOpen) c2.Ui.Choice = 0; await Frames(2); }
+        QuestLog.Reset(); StoryFlags.Clear("scene.a5_cassius");   // the walk above finished the route
+        var c2 = Campaign.Begin(root, P, "quest:q_main_sc_5_02");   // story lane 12/10: the door quest (Cassius's words, then his fight)
+        for (int i = 0; i < 400 && c2.Bosses.Count == 0; i++) { if (c2.Ui != null && c2.Ui.CardOpen) c2.Ui.Choice = 0; await Frames(2); }
         var boss = c2.Bosses.FirstOrDefault();
         bool bossOk = boss != null && boss.Key == "cassius" && c2.Location == "The Ramiri core";
         var cassiusWard = boss == null ? null : Remiris.AI.EnemyWard.Of(boss.Enemy);
@@ -91,7 +96,7 @@ public partial class CoreLoopTest
         bool tiers = cassiusWard != null && cassiusWard.Tier == 3 && cassiusWard.Up && adeptWard != null && adeptWard.Tier == 2
             && c2.Enemies.Count(en => Remiris.AI.EnemyWard.Of(en) != null) == 2;
         Check(tiers, "campaign wards follow Oriid's tiers at the core: Cassius wears an adapting ward (tier 3), one adept a fixed ward (tier 2), the other escorts none",
-            $"cassius tier={cassiusWard?.Tier} adept tier={adeptWard?.Tier} warded={c2.Enemies.Count(en => Remiris.AI.EnemyWard.Of(en) != null)} of {c2.Enemies.Count}", "campaign");
+            $"chapter={c2.Chapter} objective={c2.Objective} card={c2.Ui?.CardOpen} cassius tier={cassiusWard?.Tier} adept tier={adeptWard?.Tier} warded={c2.Enemies.Count(en => Remiris.AI.EnemyWard.Of(en) != null)} of {c2.Enemies.Count}", "campaign");
         cassiusWard?.Break("test");
         if (boss != null)
         {
@@ -105,16 +110,17 @@ public partial class CoreLoopTest
         // the Pyre labyrinth's Keeper, run from its boss file
         StoryFlags.Clear("keeper.keeper_cinder_warden"); StoryFlags.Clear("labyrinth.pyre.keeper");
         var keeperTask = c2.DebugKeeperFight(0);
-        for (int i = 0; i < 400 && (c2.Keeper == null || c2.Bosses.Count == 0 || c2.Bosses[0].Key != "keeper_cinder_warden"); i++) { if (c2.Ui != null && c2.Ui.CardOpen) c2.Ui.Choice = 0; await Frames(2); }
-        await Frames(3);
+        bool wardenGoal = false;   // story lane 12/10: the act route may close behind the core fight and clear the goal line, so watch for it while the Keeper comes in
+        for (int i = 0; i < 400 && (c2.Keeper == null || c2.Bosses.Count == 0 || c2.Bosses[0].Key != "keeper_cinder_warden"); i++) { wardenGoal |= c2.Objective.Contains("Cinder Warden") || c2.FightObjective.Contains("Cinder Warden"); if (c2.Ui != null && c2.Ui.CardOpen) c2.Ui.Choice = 0; await Frames(2); }
+        for (int i = 0; i < 3; i++) { wardenGoal |= c2.Objective.Contains("Cinder Warden") || c2.FightObjective.Contains("Cinder Warden"); await Frames(1); }
         var kp = c2.Keeper;
         bool keeperIn = kp != null && kp.Ward != null && kp.Ward.Tier == 3 && kp.Ward.Up && kp.Braziers.Count == 6 && StoryFlags.Has("scene.lab_pyre_keeper")
-            && c2.Objective.Contains("Cinder Warden");
+            && wardenGoal;
         c2.DebugComplete();
         for (int i = 0; i < 200 && c2.KeepersFought == 0; i++) { if (c2.Ui != null && c2.Ui.CardOpen) c2.Ui.Choice = 0; await Frames(2); }
         bool keeperWon = c2.KeepersFought == 1 && StoryFlags.Has("keeper.keeper_cinder_warden") && StoryFlags.Has("labyrinth.pyre.keeper");
         Check(keeperIn && keeperWon, "campaign the Pyre labyrinth ends on its Keeper: the Cinder Warden's scene plays, it stands with a tier 3 ward and six braziers, and winning sets its flags so it never repeats",
-            $"in={keeperIn} (ward {kp?.Ward?.Power} tier {kp?.Ward?.Tier}, braziers {kp?.Braziers.Count}, objective \"{c2.Objective}\") won={keeperWon} fought={c2.KeepersFought}", "campaign");
+            $"chapter={c2.Chapter} in={keeperIn} (scene={StoryFlags.Has("scene.lab_pyre_keeper")} ward {kp?.Ward?.Power} tier {kp?.Ward?.Tier}, braziers {kp?.Braziers.Count}, objective \"{c2.Objective}\") won={keeperWon} fought={c2.KeepersFought}", "campaign");
         c2.Shutdown();
         await Frames(3);
 
@@ -320,6 +326,16 @@ public partial class CoreLoopTest
                 && StoryFlags.Has("scene.a5_cassius") && StoryFlags.Has(Campaign.FlagPriestDead + "cassius") && QuestLog.State("q_main_sc_5_02") == "done";
             string act5Why = $"accounts={StoryFlags.Has("scene.a5_accounts")} tomb={StoryFlags.Has(Labyrinths.Prefix + "tomb_open")} dawn={Labyrinths.Cleared("dawnlight")} words={StoryFlags.Has("scene.a5_cassius")} cassius={StoryFlags.Has(Campaign.FlagPriestDead + "cassius")} s52={QuestLog.State("q_main_sc_5_02")}";
             bool handed = c5.Chapter == "end" && !Remiris.Systems.QuestCampaign.Enabled && !Remiris.UI.RemirisHud.HideVitals && StoryFlags.Has("quest.main_sc_1_12.done");
+            // the headless act check plays on through the ending chapter to the credits
+            for (int i = 0; i < 20000 && !c5.Finished; i++)
+            {
+                if (c5.Ui != null && c5.Ui.CardOpen) c5.Ui.Choice = 0;
+                else if (i % 20 == 19) c5.DebugComplete();
+                await Frames(1);
+            }
+            bool ended = c5.Finished && c5.Ending.Length > 0 && StoryFlags.Has("ending.chosen");
+            handed = handed && ended;
+            string endWhy = $"finished={c5.Finished} ending={c5.Ending} chosen={StoryFlags.Has("ending.chosen")}";
             string forced = string.Join("; ", c5.QuestForced);
             c5.Shutdown();
             await Frames(2);
@@ -342,11 +358,12 @@ public partial class CoreLoopTest
             await Frames(3);
             bool fallback = c7.Chapter == "1.1" && c7.QuestOrder.Count == 0;
             c7.Shutdown();
+            Campaign.QuestActs = true;
             await Frames(2);
             StoryFlags.Clear(); QuestLog.Reset(); AgeStage.Set(Age.Adult);
             Check(order && labs && act2Order && act2Fights && act3Run && act4Run && act5Run && handed && mid && act2Mid && fallback,
-                "campaign (story lane 12/10) Acts 1 to 5 run from quest files when the switch is on: the act1 route plays from the Festival through Pyre and Hoarfrost to the Second Cascade (the Pyre exit without the demo stamp), the act2 route plays Winter to the Spine gate with Volt, Aqua and Thrum and the chapters' fights around their talks (Kessel falls), the act3 route plays the act's talks, then the Open Board until the bell, then the Vow, the act4 route plays the Counter to the Seal Break with Wade Merrick's line before Wade's door, the act5 route plays the accounts, the tomb, the gate and Cassius at the core, then the ending chapter takes over; a chapter start part way in counts the earlier quests done and sets the age; with the switch off the chapter code plays",
-                $"act5={act5Run} ({act5Why}) act4={act4Run} ({act4Why}) act3={act3Run} (left={string.Join(",", c5.QuestLeft)} shepherd={QuestLog.State("q_hunt_shepherd")} vow={QuestLog.State("q_main_sc_3_13")}) act2={act2Order} fights={act2Fights} (kessel={StoryFlags.Has(Campaign.FlagPriestDead + "kessel")} volt={Labyrinths.Cleared("volt")}) act2Mid={act2Mid} order={order} ({c5.QuestOrder.Count}, last {c5.QuestOrder.LastOrDefault()}) labs={labs} (pyre={Labyrinths.Cleared("pyre")} hoar={Labyrinths.Cleared("hoarfrost")} exit={c5.PyreExitPlayed} ends={c5.SliceEnds}) handed={handed} (chapter={c5.Chapter}) mid={mid} fallback={fallback} forced=[{forced}]", "campaign");
+                "campaign (story lane 12/10) Acts 1 to 5 run from quest files when the switch is on: the act1 route plays from the Festival through Pyre and Hoarfrost to the Second Cascade (the Pyre exit without the demo stamp), the act2 route plays Winter to the Spine gate with Volt, Aqua and Thrum and the chapters' fights around their talks (Kessel falls), the act3 route plays the act's talks, then the Open Board until the bell, then the Vow, the act4 route plays the Counter to the Seal Break with Wade Merrick's line before Wade's door, the act5 route plays the accounts, the tomb, the gate and Cassius at the core, then the ending chapter plays to its end; a chapter start part way in counts the earlier quests done and sets the age; with the switch off the chapter code plays",
+                $"{endWhy} act5={act5Run} ({act5Why}) act4={act4Run} ({act4Why}) act3={act3Run} (left={string.Join(",", c5.QuestLeft)} shepherd={QuestLog.State("q_hunt_shepherd")} vow={QuestLog.State("q_main_sc_3_13")}) act2={act2Order} fights={act2Fights} (kessel={StoryFlags.Has(Campaign.FlagPriestDead + "kessel")} volt={Labyrinths.Cleared("volt")}) act2Mid={act2Mid} order={order} ({c5.QuestOrder.Count}, last {c5.QuestOrder.LastOrDefault()}) labs={labs} (pyre={Labyrinths.Cleared("pyre")} hoar={Labyrinths.Cleared("hoarfrost")} exit={c5.PyreExitPlayed} ends={c5.SliceEnds}) handed={handed} (chapter={c5.Chapter}) mid={mid} fallback={fallback} forced=[{forced}]", "campaign");
         }
 
         bool starts = true, shelters = true; string festWhy = "";

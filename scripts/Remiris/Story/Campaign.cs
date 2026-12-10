@@ -286,7 +286,7 @@ public partial class Campaign : Node3D
     /// of Act 1 (festival, lockdown, 1.1, 1.2, 1.3) runs the "act1" route from that chapter's first quest, then the chapter
     /// code takes over at Act 2. Off, the old chapter code plays (kept as the fallback until every act is on quest files).
     /// New Game turns it on; --quest-acts and --chapter-code set it for a run.</summary>
-    public static bool QuestActs;
+    public static bool QuestActs = true;   // story lane 12/10: every act runs from quest files by default
     public const string Act1Route = "act1", Act2Route = "act2", Act3Route = "act3", Act4Route = "act4", Act5Route = "act5";
     /// <summary>Where each chapter starts on its act's route. A later start counts the quests before it as done.</summary>
     public static readonly Dictionary<string, (string Route, string Quest)> QuestActStart = new()
@@ -368,8 +368,10 @@ public partial class Campaign : Node3D
         int stuck = 0;
         if (QuestSkipTo.Length > 0) { AutoSkipTo(g, QuestSkipTo); _kid.HelpVisible = false; }
         else if (QuestDemoPace > 0f) { AutoDemo(g); _kid.HelpVisible = false; }
-        Remiris.UI.RemirisHud.HideStamina = true;
-        Remiris.UI.RemirisHud.HideVitals = true;
+        // the first hour (the slice and Act 1) keeps the goal line bare; from Act 2 on the vitals, stamina and boss bars show as they did in the chapters
+        bool bareHud = route is not (Act2Route or Act3Route or Act4Route or Act5Route);
+        Remiris.UI.RemirisHud.HideStamina = bareHud;
+        Remiris.UI.RemirisHud.HideVitals = bareHud;
         StripShadowNeedle();
         Remiris.Systems.WorldTime.Enabled = true;   // systems KI-4: dawn, weather and day-part hooks run in the quest campaign
         if (WorldState.GetInt("quest_campaign.started") == 0)
@@ -405,6 +407,7 @@ public partial class Campaign : Node3D
             string quest = Remiris.Systems.QuestCampaign.Current;
             if (quest == QuestSkipTo) _skipReached = true;   // checked here, between talks, so the hand-over is clean
             Chapter = "quest:" + quest;
+            foreach (var (ch, st) in QuestActStart) if (st.Route == route && st.Quest == quest) StoryFlags.Set(FlagChapter + ch);   // the chapter this quest begins
             Objective = Remiris.Systems.QuestTracker.Objective(quest);   // the player's tracked quest, else this one
             SyncAge();
             if (board && BoardQuests.Contains(quest) && !boardRun)
@@ -672,6 +675,7 @@ public partial class Campaign : Node3D
     /// <summary>The body follows the story's age flags (the time skip and the Awakening set them in their talks).</summary>
     void SyncAge()
     {
+        if (StoryFlags.Has("aging.adult") && !StoryFlags.Has("campaign.awakened")) StoryFlags.Set("campaign.awakened");   // the Awakening is behind
         if (StoryFlags.Has("aging.adult") && AgeStage.Current != Age.Adult) AgeStage.Set(Age.Adult);
         else if (StoryFlags.Has("aging.teen") && AgeStage.Current == Age.Child) AgeStage.Set(Age.Teen);
         bool child = AgeStage.Current == Age.Child;
@@ -1788,8 +1792,11 @@ public partial class Campaign : Node3D
         ClearMarkers();
     }
 
+    /// <summary>The goal line of the last fight that started (tests: another scene may own the goal line by the time they look).</summary>
+    public string FightObjective { get; private set; } = "";
     async Task Fight(int g, string objective, System.Func<EnemyAI[]> spawn)
     {
+        FightObjective = objective;
         var start = _kid.GlobalPosition;
         while (Alive(g))
         {
