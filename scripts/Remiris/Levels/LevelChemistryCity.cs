@@ -101,7 +101,7 @@ public partial class LevelChemistry
             var reach = new Rect2(x - CanalWidth * 0.5f, cuts[i], CanalWidth, cuts[i + 1] - cuts[i]);
             if (reach.Size.Y < 2f) continue;
             ElementWorld.Grid.PaintRegion(reach, ground - 0.4f, Surface.Water, true);
-            WaterMesh(new Vector3(reach.GetCenter().X, ground - 0.4f, reach.GetCenter().Y), reach.Size);
+            WaterMesh(new Vector3(reach.GetCenter().X, ground + 0.19f, reach.GetCenter().Y), reach.Size);   // 12/10: over the climate wash (0.17), under the bridge decks; at -0.4 it never showed
             CanalReaches.Add(reach);
             Remiris.Art.ProxyCity.CanalBanks(Level, reach, ground);   // v9 art swap (DRAFT)
             Painted++;
@@ -113,6 +113,7 @@ public partial class LevelChemistry
     void WaterMesh(Vector3 at, Vector2 size)
     {
         var m = new MeshInstance3D { Name = "CityWater", Mesh = new PlaneMesh { Size = size }, MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.25f, 0.5f, 0.62f, 0.85f), Transparency = BaseMaterial3D.TransparencyEnum.Alpha, Roughness = 0.1f } };
+        m.AddToGroup("no_batch");   // 12/10: see-through water drew nothing once merged
         Level.AddChild(m); m.GlobalPosition = at;
     }
 

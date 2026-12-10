@@ -613,16 +613,19 @@ public partial class RegionKit : SliceKit
             CityDistricts[id] = at;
             var (mark, markR) = DistrictLandmark(id, at, c);
             var rng = new RandomNumberGenerator { Seed = (ulong)(id.Length * 977 + (int)ang) };
+            var blocked = new List<(Vector3, float)> { (mark, markR) };
             for (int i = 0; i < 10; i++)
             {
                 float ha = rng.RandfRange(0, Mathf.Tau), hr = rng.RandfRange(id == "lumen_ring" ? 60f : 15f, id == "lumen_ring" ? 120f : 90f);
                 var hs = new Vector3(rng.RandfRange(10f, 24f), rng.RandfRange(8f, id == "citadel_spine" ? 40f : 18f), rng.RandfRange(10f, 24f));
                 // the landmark's ground stays clear (the random draws above still happen, so the other houses don't move)
-                var hp = at + new Vector3(Mathf.Cos(ha) * hr, 0f, Mathf.Sin(ha) * hr);
+                var hp = at + new Vector3(Mathf.Cos(ha) * hr, 0f, Mathf.Sin(ha) * hr);   // feet on the street (Block lifts by half the height; it used to be lifted twice and float)
                 if (markR > 0f && (hp with { Y = 0f }).DistanceTo(mark with { Y = 0f }) < markR + new Vector2(hs.X, hs.Z).Length() * 0.5f + 3f) continue;
-                var house = Block($"CityHouse_{id}_{i}", at + new Vector3(Mathf.Cos(ha) * hr, hs.Y * 0.5f, Mathf.Sin(ha) * hr), hs, i % 3 == 0 ? RoofMat : HouseMat, true);
-                Remiris.Art.ProxyCity.House(house, id, i);   // v9 art swap (DRAFT): the district's walls and roofs
+                var house = Block($"CityHouse_{id}_{i}", hp, hs, i % 3 == 0 ? RoofMat : HouseMat, true);
+                Remiris.Art.ProxyCity.House(house, id, i, new[] { (at, 34f), (mark, markR + 3f) });   // v9 art swap (DRAFT): the district's walls and roofs
+                blocked.Add((hp, new Vector2(hs.X, hs.Z).Length() * 0.5f * 1.6f));   // the house and room for a wing
             }
+            Remiris.Art.ProxyCity.Streets(this, id, at, id == "lumen_ring" ? 110f : id == "citadel_spine" ? 60f : 85f, Array.IndexOf(DistrictRing, DistrictRing.First(d => d.id == id)), blocked);
             Sign(name, at + Vector3.Up * 50f, 1.4f);
         }
     }

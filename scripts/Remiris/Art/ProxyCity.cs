@@ -49,8 +49,93 @@ public static class ProxyCity
 
     /// <summary>A city house: storeys of wall round the block, corner posts, a door on the ground floor and a pitched roof
     /// inside the block's top (ridge along the long side). Null roof = walls only (the roof is its own block).</summary>
-    public static int House(CsgBox3D b, string district, int seed) =>
-        Districts.TryGetValue(district ?? "", out var d) ? Building(b, d.wall, d.roof, seed) : 0;
+    public static int House(CsgBox3D b, string district, int seed, (Vector3 at, float r)[] keepOut = null)
+    {
+        if (!Districts.TryGetValue(district ?? "", out var d)) return 0;
+        int n = Building(b, d.wall, d.roof, seed);
+        if (n > 0) n += Silhouette(b, district, d.wall, d.roof, seed, keepOut);
+        return n;
+    }
+
+    static readonly HashSet<string> StoneDistricts = new() { "lumen_ring", "civic_heart", "crown_terraces", "citadel_spine" };
+    static readonly HashSet<string> TimberDistricts = new() { "warrenrow", "dustveil", "inkward", "parkside" };
+    static (float wallH, float roofH, bool alongX, bool gableFront, int doorFace) _last;
+
+    /// <summary>12/10 (Oriid: no stock samey houses; know a thing by its silhouette): break each city house's box with
+    /// its own random stream (so nothing else moves). A lower wing on one end (a CSG part of the block, so it collides),
+    /// clear of the district centre and its landmark; stone districts get corner turrets and iron balconies, timber
+    /// districts jettied oriels; pitched roofs get dormers. Pieces CL_turret_body/cap, CL_dormer, CL_balcony, CL_oriel.</summary>
+    static int Silhouette(CsgBox3D b, string district, string wall, string roof, int seed, (Vector3 at, float r)[] keepOut)
+    {
+        if (!ProxyArt.Has("pieces/CL_dormer.glb")) return 0;
+        var (wallH, roofH, alongX, gableFront, doorFace) = _last;
+        var s = b.Size; float y0 = -s.Y * 0.5f;
+        var r = new RandomNumberGenerator { Seed = (ulong)(seed * 2654435 + district.Length * 131 + 7) };
+        bool stone = StoneDistricts.Contains(district), timber = TimberDistricts.Contains(district);
+        int n = 0;
+        float len = alongX ? s.X : s.Z, depth = alongX ? s.Z : s.X;
+        var axis = alongX ? Vector3.Right : Vector3.Back;      // along the ridge
+        var across = alongX ? Vector3.Back : Vector3.Right;    // the long faces' outward normal (+)
+        // a lower wing off one end of the ridge
+        if (r.Randf() < 0.5f && wallH > Storey * 1.5f)
+        {
+            float e = r.Randf() < 0.5f ? -1f : 1f;
+            var ws = new Vector3(0f, Mathf.Max(Storey * 0.9f, Mathf.Round(wallH * r.RandfRange(0.45f, 0.7f) / Storey) * Storey) + 2f, 0f);
+            float wl = Mathf.Clamp(len * r.RandfRange(0.35f, 0.55f), 6f, 12f), wd = Mathf.Clamp(depth * r.RandfRange(0.55f, 0.8f), 6f, 14f);
+            ws = alongX ? new Vector3(wl, ws.Y, wd) : new Vector3(wd, ws.Y, wl);
+            var at = axis * e * (len * 0.5f + wl * 0.5f - 0.3f) + across * r.RandfRange(-1f, 1f) * (depth - wd) * 0.5f + Vector3.Up * (y0 + ws.Y * 0.5f);
+            var world = b.GlobalTransform * at;
+            bool clear = true;
+            if (keepOut != null) foreach (var (ko, kr) in keepOut) if ((world - ko) with { Y = 0f } is var dv && dv.Length() < kr + new Vector2(ws.X, ws.Z).Length() * 0.5f) clear = false;
+            if (clear)
+            {
+                var wing = new CsgBox3D { Name = "Wing", Size = ws, Position = at, Material = b.Material };
+                b.AddChild(wing);
+                int wn = Building(wing, wall, roof, seed + 5003, false);
+                n += wn;
+            }
+        }
+        // corner turret (stone districts)
+        if (stone && r.Randf() < 0.4f && ProxyArt.Has("pieces/CL_turret_body.glb"))
+        {
+            float cx = r.Randf() < 0.5f ? -1f : 1f, cz = r.Randf() < 0.5f ? -1f : 1f;
+            var c = new Vector3(cx * (s.X * 0.5f - 0.3f), 0f, cz * (s.Z * 0.5f - 0.3f));
+            float k = Mathf.Clamp(Mathf.Min(s.X, s.Z) / 10f, 0.8f, 1.2f), top = wallH + roofH * 0.55f;
+            if (Put(b, "CL_turret_body", c + Vector3.Up * y0, 0f, new Vector3(k, top, k)) != null) n++;
+            if (Put(b, "CL_turret_cap", c + Vector3.Up * (y0 + top), 0f, Vector3.One * k) != null) n++;
+        }
+        // balconies (stone) or oriels (timber) on an upper storey of a long face
+        int ny = Mathf.Max(1, Mathf.RoundToInt(wallH / Storey));
+        float h = wallH / ny;
+        if (ny >= 2 && (stone || timber))
+        {
+            int count = r.RandiRange(0, stone ? 2 : 2);
+            for (int i = 0; i < count; i++)
+            {
+                float side = r.Randf() < 0.5f ? -1f : 1f;
+                int j = r.RandiRange(1, ny - 1);
+                float u = r.RandfRange(-0.3f, 0.3f) * len;
+                var face = across * side * (depth * 0.5f);
+                float rot = alongX ? (side > 0 ? 0f : Mathf.Pi) : (side > 0 ? Mathf.Pi * 0.5f : -Mathf.Pi * 0.5f);
+                var pos = face + axis * u + Vector3.Up * (y0 + j * h + (stone ? 0.05f : 0.3f));
+                if (Put(b, stone ? "CL_balcony" : "CL_oriel", pos, rot, Vector3.One) != null) n++;
+            }
+        }
+        // dormers on the long roof slopes
+        if ((stone || timber) && roof != null && roof != "flat" && !gableFront && roofH > 1.6f && len > 7f)
+        {
+            int count = r.RandiRange(0, Mathf.Min(3, (int)(len / 5f)));
+            float side = r.Randf() < 0.5f ? -1f : 1f;
+            for (int i = 0; i < count; i++)
+            {
+                float u = (count == 1 ? 0f : -0.3f + 0.6f * i / (count - 1)) * len;
+                var pos = across * side * (depth * 0.5f * 0.5f) + axis * u + Vector3.Up * (y0 + wallH + roofH * 0.3f);
+                float rot = alongX ? (side > 0 ? 0f : Mathf.Pi) : (side > 0 ? Mathf.Pi * 0.5f : -Mathf.Pi * 0.5f);
+                if (Put(b, "CL_dormer", pos, rot, Vector3.One) != null) n++;
+            }
+        }
+        return n;
+    }
 
     public static int Building(CsgBox3D b, string wall, string roof, int seed, bool chimney = true)
     {
@@ -100,6 +185,7 @@ public static class ProxyCity
             foreach (var (cx, cz) in new[] { (1f, 1f), (-1f, 1f), (1f, -1f), (-1f, -1f) })
                 if (Put(b, $"LU_{wall}_wall_corner", new Vector3(cx * (s.X * 0.5f - 0.2f), y0 + j * h, cz * (s.Z * 0.5f - 0.2f)), 0f, new Vector3(1f, h / Storey, 1f)) != null) n++;
         if (roof == null) return Done(b, n);
+        _last = (wallH, roofH, alongX, gableFront, doorFace);
         n += gableFront && roof != "flat" ? Roof(b, roof, y0 + wallH, depth, len, !alongX, roofH) : Roof(b, roof, y0 + wallH, len, depth, alongX, roofH);
         // Oriid 12/09: NO CHIMNEYS in Lucendra (crystals heat the homes; fireplaces are rare). The roll stays so every
         // building's later random picks are unchanged; the LU_chimney piece is no longer placed.
@@ -200,8 +286,8 @@ public static class ProxyCity
         {
             float z = reach.Position.Y + (i + 0.5f) * d;
             // west bank: water to its east (+X); east bank: water to its west
-            var w = Put(root, "OW_canal_wall", new Vector3(reach.Position.X - 0.4f, ground - 0.2f, z), Mathf.Pi * 0.5f, new Vector3(d / 4f, 1f, 1f));
-            var e = Put(root, "OW_canal_wall", new Vector3(reach.End.X + 0.4f, ground - 0.2f, z), -Mathf.Pi * 0.5f, new Vector3(d / 4f, 1f, 1f));
+            var w = Put(root, "OW_canal_wall", new Vector3(reach.Position.X - 0.4f, ground + 0.12f, z), Mathf.Pi * 0.5f, new Vector3(d / 4f, 1f, 1f));
+            var e = Put(root, "OW_canal_wall", new Vector3(reach.End.X + 0.4f, ground + 0.12f, z), -Mathf.Pi * 0.5f, new Vector3(d / 4f, 1f, 1f));
             foreach (var p in new[] { w, e })
                 if (p != null) { n++; if (p.FindChild("water", true, false) is Node3D wa) wa.Visible = false; }
         }
@@ -238,6 +324,68 @@ public static class ProxyCity
         ["parkside"] = ("CL_orangery", new(13f, 11f, 13f), 1f, Vector3.Zero),
         ["veinworks"] = ("CL_refinery", new(26f, 9f, 16f), 1f, Vector3.Zero),
     };
+
+    /// <summary>12/10 mood D streets: what each district's ground is paved with (mortar colour, face colour, cell size m).</summary>
+    static readonly Dictionary<string, (Color mortar, Color face, float cell)> Paving = new()
+    {
+        ["stone"] = (new Color("#5c574e"), new Color("#a39a88"), 0.55f),      // pale cut cobbles
+        ["timber"] = (new Color("#4a3d30"), new Color("#7d6a52"), 0.9f),      // packed earth and worn setts
+        ["iron"] = (new Color("#2c2a2a"), new Color("#5a5450"), 0.7f),        // cinder and iron-stained setts
+    };
+    static readonly Dictionary<string, StandardMaterial3D> _paveMats = new();
+
+    static StandardMaterial3D PaveMat(string kind)
+    {
+        if (_paveMats.TryGetValue(kind, out var m)) return m;
+        var (mortar, face, cell) = Paving[kind];
+        var ramp = new Gradient();
+        ramp.SetColor(0, mortar); ramp.SetColor(1, face);
+        ramp.AddPoint(0.12f, mortar.Lerp(face, 0.6f));
+        var tex = new NoiseTexture2D
+        {
+            Width = 256, Height = 256, Seamless = true, ColorRamp = ramp,
+            Noise = new FastNoiseLite { NoiseType = FastNoiseLite.NoiseTypeEnum.Cellular, CellularReturnType = FastNoiseLite.CellularReturnTypeEnum.Distance2Sub, Frequency = 0.045f, Seed = kind.Length },
+        };
+        // one texture tile = 256 px at Frequency 0.045 = about 11.5 cells: scale so a cell is `cell` metres
+        float tile = 11.5f * cell;
+        m = new StandardMaterial3D { AlbedoTexture = tex, Roughness = 0.92f, Uv1Triplanar = true, Uv1WorldTriplanar = true, Uv1Scale = Vector3.One / tile, TextureFilter = BaseMaterial3D.TextureFilterEnum.LinearWithMipmapsAnisotropic };
+        return _paveMats[kind] = m;
+    }
+
+    /// <summary>12/10 mood D: a district's paved ground (a thin disc over the climate wash at 0.17, under the roads, canal
+    /// water and bridge decks) and a ring of crystal street lamps round its centre, every other one lit (warm, no shadow),
+    /// kept off its houses and landmark (circles). Look only: no collision. Returns pieces placed.</summary>
+    public static int Streets(Node3D parent, string district, Vector3 at, float paveR, int order, IReadOnlyList<(Vector3 at, float r)> blocked)
+    {
+        if (parent == null || !ProxyArt.On) return 0;
+        string kind = StoneDistricts.Contains(district) ? "stone" : TimberDistricts.Contains(district) ? "timber" : "iron";
+        var root = new Node3D { Name = "Streets_" + district };
+        ProxyArt.Mark(root);
+        root.AddToGroup("no_batch");
+        parent.AddChild(root);
+        root.GlobalTransform = new Transform3D(Basis.Identity, at);
+        var disc = new MeshInstance3D { Name = "Paving", Mesh = new CylinderMesh { TopRadius = paveR, BottomRadius = paveR, Height = 0.02f, RadialSegments = 48, Rings = 1 }, MaterialOverride = PaveMat(kind), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+        disc.AddToGroup("no_batch");
+        root.AddChild(disc);
+        disc.Position = Vector3.Up * (0.172f + order * 0.0015f);
+        int n = 1;
+        if (!ProxyArt.Has("pieces/LU_lamp_post.glb")) return n;
+        const int Lamps = 10; const float R = 40f;
+        for (int i = 0; i < Lamps; i++)
+        {
+            float a = (i + 0.5f) * Mathf.Tau / Lamps;
+            var p = new Vector3(Mathf.Cos(a) * R, 0f, Mathf.Sin(a) * R);
+            bool free = true;
+            foreach (var (bc, br) in blocked) if (((at + p) - bc) with { Y = 0f } is var dv && dv.Length() < br + 1.5f) { free = false; break; }
+            if (!free) continue;
+            if (Put(root, "LU_lamp_post", p, -a, Vector3.One) is not { } lamp) continue;
+            n++;
+            if (i % 2 == 1) continue;
+            var l = new OmniLight3D { Name = "StreetLamp", LightColor = LightPalette.C(LightPalette.Lamp), LightEnergy = 1.4f, OmniRange = 13f, ShadowEnabled = false, DistanceFadeEnabled = true, DistanceFadeBegin = 120f, DistanceFadeLength = 40f };
+            lamp.AddChild(l); l.Position = Vector3.Up * 3.1f;
+        }
+        return n;
+    }
 
     /// <summary>Dress a landmark block with its district's building (the block keeps its collision; its mesh stops drawing).</summary>
     public static Node3D Landmark(CsgBox3D b, string district)
