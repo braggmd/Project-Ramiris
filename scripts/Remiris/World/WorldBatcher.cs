@@ -196,7 +196,7 @@ public partial class WorldBatcher : Node3D
 render_mode unshaded, blend_mix, depth_draw_never, cull_back, shadows_disabled;
 uniform sampler2D tints : source_color, filter_nearest;
 void fragment() {
-    vec4 t = texelFetch(tints, ivec2(int(UV2.x + 0.5), 0), 0);
+    vec4 t = texelFetch(tints, ivec2(int(UV2.y + 0.5), 0), 0);   // v10 perf: the tint slot rides in UV2.y (UV2.x is the palette slot)
     if (t.a < 0.004) { discard; }
     ALBEDO = t.rgb;
     ALPHA = t.a;
@@ -296,6 +296,7 @@ void fragment() {
         _pals.Remove(cell);
         Rebuilds++;
         List<BodyMerge.ToonPalette> pals = null;
+        var palOv = new HashSet<BodyMerge.ToonPalette>();   // v10 perf: palettes of burnable pieces (they carry the tint pass)
         var groups = new Dictionary<string, (SurfaceTool st, Material mat, bool tint)>();
         Tints tints = null;
         foreach (var s in _srcs)
@@ -310,30 +311,38 @@ void fragment() {
                     var (key, mat, tint, colour) = Shared(mats[i]);
                     mat ??= NoMaterial;   // a surface with no material at all draws with Godot's default; the overlay path duplicates it
                     int ov = 0, pal = -1;
-                    if (s.Overlay == null && !tint && !NoPalette && BodyMerge.ToonPalette.Fits(mats[i]))
-                    {
+                    if (!tint && !NoPalette && BodyMerge.ToonPalette.Fits(mats[i]))
+                    {   // v10 perf (draw calls): burnable pieces (a Breakable's tint pass) share palettes too, their own ones
+                        // with the chunk's tint pass; they used to draw every colour as its own surface (city: ~20 a chunk)
                         var sm = (ShaderMaterial)mats[i];
+                        bool burn = !far && s.Overlay != null;
+                        if (burn) { tints ??= new Tints(); ov = tints.Slot(s.Overlay); }
                         pals ??= new();
-                        int pi = pals.FindIndex(t => t.SlotIndex(sm) >= 0);
-                        if (pi < 0) pi = pals.FindIndex(t => !t.Full);
-                        if (pi < 0) { pals.Add(new BodyMerge.ToonPalette()); pi = pals.Count - 1; }
+                        int pi = pals.FindIndex(t => palOv.Contains(t) == burn && t.SlotIndex(sm) >= 0);
+                        if (pi < 0) pi = pals.FindIndex(t => palOv.Contains(t) == burn && !t.Full);
+                        if (pi < 0)
+                        {
+                            var np = new BodyMerge.ToonPalette();
+                            if (burn) { palOv.Add(np); np.Mat.NextPass = tints.Pass; }
+                            pals.Add(np); pi = pals.Count - 1;
+                        }
                         pal = pals[pi].SlotOf(sm);
                         key = "toonpal|" + pi; mat = pals[pi].Mat;
                     }
                     else if (!far && s.Overlay != null)
-                    {   // a Breakable: same material, plus the chunk's tint pass, with the piece's tint slot in UV2.x
+                    {   // a Breakable: same material, plus the chunk's tint pass, with the piece's tint slot in UV2.y
                         tints ??= new Tints();
                         ov = tints.Slot(s.Overlay);
                         key += "|ov";
                     }
                     if (!groups.TryGetValue(key, out var g))
                     {
-                        if (ov > 0) { mat = (Material)mat.Duplicate(); mat.NextPass = tints.Pass; }
+                        if (ov > 0 && pal < 0) { mat = (Material)mat.Duplicate(); mat.NextPass = tints.Pass; }
                         g = (new SurfaceTool(), mat, tint);
                         g.st.Begin(Mesh.PrimitiveType.Triangles);
                         groups[key] = g;
                     }
-                    Append(g.st, mesh, i, xf, tint ? colour : (Color?)null, pal >= 0 ? pal : ov, pal >= 0);
+                    Append(g.st, mesh, i, xf, tint ? colour : (Color?)null, pal >= 0 ? pal : 0, pal >= 0, ov);
                 }
             }
         }
@@ -361,7 +370,7 @@ void fragment() {
     /// <summary>Copies one surface into the tool, moved to world space; a shared tint material gets the colour per vertex.</summary>
     static readonly StandardMaterial3D NoMaterial = new();
 
-    internal static void Append(SurfaceTool st, Mesh mesh, int surface, Transform3D xf, Color? colour, int slot = 0, bool slotAlways = false)
+    internal static void Append(SurfaceTool st, Mesh mesh, int surface, Transform3D xf, Color? colour, int slot = 0, bool slotAlways = false, int tintSlot = 0)
     {
         var a = mesh.SurfaceGetArrays(surface);
         var v = a[(int)Mesh.ArrayType.Vertex].AsVector3Array();
@@ -378,7 +387,7 @@ void fragment() {
             if (uv != null && i < uv.Length) st.SetUV(uv[i]);
             if (colour is Color c) st.SetColor(col != null && i < col.Length ? col[i] * c : c);
             else if (col != null && i < col.Length) st.SetColor(col[i]);
-            if (slot > 0 || slotAlways) st.SetUV2(new Vector2(slot, 0f));
+            if (slot > 0 || slotAlways || tintSlot > 0) st.SetUV2(new Vector2(slot, tintSlot));
             st.AddVertex(xf * v[i]);
         }
     }

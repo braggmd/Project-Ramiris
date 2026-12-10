@@ -361,8 +361,7 @@ public static class ProxyCity
         string kind = StoneDistricts.Contains(district) ? "stone" : TimberDistricts.Contains(district) ? "timber" : "iron";
         var root = new Node3D { Name = "Streets_" + district };
         ProxyArt.Mark(root);
-        root.AddToGroup("no_batch");
-        parent.AddChild(root);
+        parent.AddChild(root);   // v10 perf: the lamp posts batch with the street (only the paving disc stays out); unbatched they were ~290 draws
         root.GlobalTransform = new Transform3D(Basis.Identity, at);
         var disc = new MeshInstance3D { Name = "Paving", Mesh = new CylinderMesh { TopRadius = paveR, BottomRadius = paveR, Height = 0.02f, RadialSegments = 48, Rings = 1 }, MaterialOverride = PaveMat(kind), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
         disc.AddToGroup("no_batch");

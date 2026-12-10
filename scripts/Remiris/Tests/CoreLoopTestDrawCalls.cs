@@ -52,6 +52,40 @@ public partial class CoreLoopTest
             Check(Mathf.Abs(shown.A - 0.35f) < 0.02f && b.Sources == 12,
                 "draw calls: a merged Breakable's tint (wet, frost, fire) is drawn by the chunk's tint pass without unmerging it", $"shown={shown}", T);
 
+            // v10 perf: burnable proxy pieces (toon colours with a Breakable tint) share a palette surface, with the tint pass
+            if (ResourceLoader.Exists(Remiris.Art.ProxyArt.ToonShaderPath))
+            {
+                var toonRoot = new Node3D { Name = "BatchToonLevel" };
+                AddChild(toonRoot);
+                var sh = GD.Load<Shader>(Remiris.Art.ProxyArt.ToonShaderPath);
+                var cols = new[] { new Color(0.6f, 0.5f, 0.4f), new Color(0.3f, 0.3f, 0.35f), new Color(0.5f, 0.2f, 0.1f), new Color(0.7f, 0.7f, 0.6f) };
+                var burnOv = new StandardMaterial3D { Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, AlbedoColor = new Color(0.1f, 0.05f, 0f, 0.5f) };
+                for (int i = 0; i < 8; i++)
+                {
+                    var m = new ShaderMaterial { Shader = sh }; m.SetShaderParameter("albedo", cols[i % 4]); m.SetShaderParameter("shade", cols[i % 4].Darkened(0.5f));
+                    var mi = new MeshInstance3D { Name = "House_" + i, Mesh = new BoxMesh { Size = new Vector3(2, 2, 2) }, MaterialOverride = m, Position = new Vector3(2000f + i * 3f, 0f, 2000f) };
+                    if (i < 6) mi.MaterialOverlay = burnOv;   // six burnable, two not
+                    toonRoot.AddChild(mi);
+                }
+                await Frames(3);
+                var tb = WorldBatcher.Attach(toonRoot);
+                await Frames(5);
+                var tn = tb.GetChildren().OfType<MeshInstance3D>().FirstOrDefault(m => m.Name.ToString().StartsWith("Near_"));
+                int ts = tn?.Mesh?.GetSurfaceCount() ?? 0;
+                bool pass = false; float tintSlot = 0f;
+                for (int q = 0; q < ts; q++)
+                {
+                    if (tn.Mesh.SurfaceGetMaterial(q) is ShaderMaterial pm && pm.NextPass != null) pass = true;
+                    var arr = tn.Mesh.SurfaceGetArrays(q);
+                    if (arr[(int)Mesh.ArrayType.TexUV2].VariantType != Variant.Type.Nil) foreach (var uv in arr[(int)Mesh.ArrayType.TexUV2].AsVector2Array()) tintSlot = Mathf.Max(tintSlot, uv.Y);
+                }
+                var tshown = tb.TintShown(burnOv);
+                Check(tn != null && ts == 2 && pass && tintSlot >= 1f && Mathf.Abs(tshown.A - 0.5f) < 0.02f,
+                    "draw calls: burnable proxy pieces in four colours share one palette surface with the burn tint pass (and the unburnable ones another): two draws, not eight",
+                    $"surfaces={ts} tintPass={pass} tintSlot={tintSlot} tint={tshown}", T);
+                toonRoot.QueueFree();
+            }
+
             // a block that moves or hides draws itself again and the chunk is rebuilt without it
             int rebuilds = b.Rebuilds;
             boxes[5].Position += Vector3.Up * 2f;

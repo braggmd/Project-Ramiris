@@ -111,12 +111,24 @@ public partial class BlockoutScene : Node3D
         BuildLevel();
     }
 
+    /// <summary>v10 perf (draw calls): a level that brings its own shadowed sun (the Festival course's moon) keeps the
+    /// scene's dusk sun for its light but not its shadows. Two shadowed suns drew every caster twice more (Festival:
+    /// 266 of 611 draws) and cast doubled shadows at two angles.</summary>
+    void OneShadowSun()
+    {
+        var own = GetNodeOrNull<DirectionalLight3D>("DuskSun");
+        if (own == null || Level == null) return;
+        bool levelSun = Level.FindChildren("*", "DirectionalLight3D", true, false).OfType<DirectionalLight3D>().Any(l => l.ShadowEnabled && l.Visible);
+        own.ShadowEnabled = !levelSun;
+    }
+
     void BuildLevel()
     {
         Player.CutsceneLock = false;
         if (DisplayServer.GetName() != "headless") Input.MouseMode = Input.MouseModeEnum.Captured;
         Level = Blockout.Build(this, _next != "" ? _next : Requested, Vector3.Up * 80f, Player,   // high: the player resets below y -30, and Hoarfrost goes 42 m down
             !OS.GetCmdlineUserArgs().Contains("--level-nofoes"));
+        OneShadowSun();
         Player.TeleportTo(Level.Start, Level.Course != null ? Level.Course.StartYaw : Mathf.Pi);
         if (_spawn != "" && Level.SpawnAt(_spawn, out var sAt, out var sYaw)) Player.TeleportTo(sAt, sYaw);
         _spawn = "";

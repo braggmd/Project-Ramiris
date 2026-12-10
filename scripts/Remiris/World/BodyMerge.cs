@@ -684,7 +684,7 @@ public partial class BodyMerge : Node
     /// (made transparent to fade) takes its pieces out of the merge.</summary>
     public sealed class Palette
     {
-        public const int Max = 16;
+        public const int Max = 64;   // v10 perf (draw calls): was 16; a city chunk holds ~40-120 toon colours, so 16 split it into several surfaces
         static Shader _shader;
         public static Shader Shader => _shader ??= new Shader { Code = @"shader_type spatial;
 uniform vec4 albedo[16] : source_color;
@@ -824,8 +824,8 @@ void fragment() {
             int i = lines.FindIndex(l => l.TrimStart().StartsWith("uniform vec4 albedo"));
             int j = lines.FindIndex(l => l.TrimStart().StartsWith("uniform vec4 shade"));
             if (i < 0 || j < 0) return null;
-            lines[i] = "uniform vec4 albedo_p[16] : source_color;";
-            lines[j] = "uniform vec4 shade_p[16] : source_color;\nvarying flat int slot;\n#define albedo albedo_p[slot]\n#define shade shade_p[slot]\nvoid vertex() { slot = int(UV2.x); }";
+            lines[i] = $"uniform vec4 albedo_p[{Max}] : source_color;";
+            lines[j] = $"uniform vec4 shade_p[{Max}] : source_color;\nvarying flat int slot;\n#define albedo albedo_p[slot]\n#define shade shade_p[slot]\nvoid vertex() {{ slot = int(UV2.x); }}";
             _shader = new Shader { Code = string.Join("\n", lines) };
             return _shader;
         }
