@@ -35,6 +35,8 @@ public partial class SystemsBoot : Node
         Remiris.Levels.RegionKit.FaunaSeen = (c, p) => Fauna.Seen(c, p as Remiris.Player.PlayerController);   // AI sea glue
         CityWorks.Look = (p, id, st, word) => Remiris.Art.ProxyProps.Work(p, id, st, word);   // quests 0025 + works art glue
         CityWorks.Say = (who, line) => (GetTree()?.GetFirstNodeInGroup("player") as Remiris.Player.PlayerController)?.Post((who.Length > 0 ? char.ToUpperInvariant(who[0]) + who[1..] : who) + ": " + line);   // a companion's first-sight bark
+        Foci.Watch();   // 12/10: clearing a labyrinth gives the focus in its Keeper room
+        Foci.Post = line => (GetTree()?.GetFirstNodeInGroup("player") as Remiris.Player.PlayerController)?.Post(line);
         QuestRemix.Tell = line => (GetTree()?.GetFirstNodeInGroup("player") as Remiris.Player.PlayerController)?.Post(line);   // 12/04 v10: a remixed quest's offer line (only the player remembers)
         // combat glue (v9-combat/on-eb4c310 README): smith works, boss arena art, captain duels, co-op combo feedback
         Remiris.Combat.SmithHooks.Value = SmithWork.Value;

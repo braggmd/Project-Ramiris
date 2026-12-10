@@ -497,7 +497,7 @@ public partial class PlayerController
         return Remiris.UI.InventoryPanel.TileColor(i.Def);
     }
     /// <summary>Plan phase 2 (12/10): " · Ember Fan" when a focus is held for this power.</summary>
-    static string FocusTag(Remiris.Shared.Polarity p) => p == Remiris.Shared.Polarity.Thermal && Remiris.Systems.Foci.Equipped("pyre") is { } f ? $" · {f.Name}" : "";
+    static string FocusTag(Remiris.Shared.Polarity p) => Remiris.Systems.Foci.Equipped(Remiris.Systems.Foci.PowerOf(p)) is { } f ? $" · {f.Name}" : "";
 
     /// <summary>The HUD names a power in a hand only when the player holds it (in the campaign a power arrives with its labyrinth).</summary>
     public bool HandShowsPower(Hand h) => HandCanCast(h) && Remiris.Story.Labyrinths.Holds(Caster.SelectedFor(h));

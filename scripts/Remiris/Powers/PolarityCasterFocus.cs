@@ -600,7 +600,10 @@ public partial class PolarityCaster
         LastSyncHeldPower = power;
         LastHand = h.Hand;
         h.Charge = potency;
-        if (effect == CastMap.Effect.DawnlightBeam) DawnBeam(h, heavy: false, band);
+        bool altCast = AltCastHeld?.Invoke() == true && AltCastAbility(power) != null;
+        bool shapeable = !_flameOn && band < 0.995f && !altCast && (!heavy || effect is CastMap.Effect.PyreFireball or CastMap.Effect.IceShard or CastMap.Effect.ArcFlash);
+        if (shapeable && FocusShape(h, potency, power)) { }   // plan phase 2 (12/10): a held focus shapes the single cast
+        else if (effect == CastMap.Effect.DawnlightBeam) DawnBeam(h, heavy: false, band);
         else if (effect == CastMap.Effect.DawnlightChargedBeam) DawnBeam(h, heavy: true, band);
         else if (effect == CastMap.Effect.DrawPull) DrawPull(h, potency);
         else if (effect == CastMap.Effect.DrawLift) DrawLift(h, strong: false, potency);

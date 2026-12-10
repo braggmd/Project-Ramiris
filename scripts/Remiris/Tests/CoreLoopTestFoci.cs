@@ -9,6 +9,7 @@ using Remiris.Levels;
 using Remiris.Shared;
 using Remiris.Story;
 using Remiris.Systems;
+using Remiris.World;
 
 namespace Remiris.Tests;
 
@@ -23,8 +24,8 @@ public partial class CoreLoopTest
         if (child0) P.SetChildMode(false);
         bool gating = Labyrinths.Gating; Labyrinths.Gating = false;   // Pyre held without the labyrinth
         var errs = Foci.Validate().Concat(Collectibles.Validate()).ToList();
-        Check(errs.Count == 0 && Foci.All.Count >= 4 && Foci.All.Values.Select(f => f.Shape).Distinct().Count() == 4 && Collectibles.RelicsIn("lower_city").Count() >= 3,
-            "foci data: four Pyre foci, one of each shape (scatter, lob, lance, mine); the lower city's relic set loads",
+        Check(errs.Count == 0 && Foci.All.Count >= 16 && Foci.For("pyre").Select(f => f.Shape).Distinct().Count() == 4 && Labyrinths.All.All(l => Foci.For(l.Id).Count() >= 2) && Collectibles.RelicsIn("lower_city").Count() >= 3,
+            "foci data: four Pyre foci (scatter, lob, lance, mine), at least two for every other power; the lower city's relic set loads",
             $"errs=[{string.Join(" | ", errs)}] foci={Foci.All.Count}", "foci");
 
         var C = new Vector3(-300f, 0.05f, 300f);
@@ -120,6 +121,93 @@ public partial class CoreLoopTest
             "foci lob and snare: Kiln Bell's arc bursts on a group and leaves burning ground; Ash Snare keeps two snares at most and one bursts when a foe walks in",
             $"lob {bd} | mines live={live} fired={fired}", "foci");
 
+        // ---- every power (12/10): a labyrinth cleared gives its focus; each power marks what its focus hits its own way
+        foreach (var l in Labyrinths.All) Foci.Equip(l.Id, "");
+        Labyrinths.Clear("hoarfrost");
+        bool won = Foci.Owns("rime_scatter") && Foci.Equipped("hoarfrost")?.Id == "rime_scatter";
+        var cold = new[] { Foe(new Vector3(0f, 0f, -6f)), Foe(new Vector3(-1.4f, 0f, -6f)), Foe(new Vector3(1.4f, 0f, -6f)) };
+        await Frames(4);
+        await CastAs(P, Polarity.Kinetic, cold[0].GlobalPosition + Vector3.Up);
+        int chilled = cold.Count(e => e.Host.Has(StatusIds.Chilled) || e.Host.Has(StatusIds.Frozen));
+        bool frost = cast.LastFocusShape == "scatter" && cast.LastFocusHits >= 2 && chilled >= 2;
+        string fd = $"won={won} hits={cast.LastFocusHits} chilled={chilled} st=[{string.Join(" / ", cold.Select(e => $"{e.Host.Heat:0.00}:{string.Join(",", e.Host.Active.Keys)}:{HeatWave.Chilling(e.GlobalPosition)}:{e.Host.Living}"))}] last={cast.LastFocusShape}";
+        await Clear();
+        Foci.Give("fork_lance");
+        var row = new[] { Foe(new Vector3(0f, 0f, -5f)), Foe(new Vector3(0f, 0f, -9f)) };
+        await Frames(4);
+        await CastAs(P, Polarity.Electrostatic, row[0].GlobalPosition + Vector3.Up);
+        bool volt = cast.LastFocusShape == "lance" && cast.LastFocusHits == 2 && row.All(e => e.Host.Has(StatusIds.Charged));
+        string vd = $"hits={cast.LastFocusHits} charged={row.Count(e => e.Host.Has(StatusIds.Charged))}";
+        await Clear();
+        Foci.Give("dawn_lance");
+        var lit = new[] { Foe(new Vector3(0f, 0f, -6f)), Foe(new Vector3(0f, 0f, -11f)) };
+        await Frames(4);
+        await CastAs(P, Polarity.Luminous, lit[0].GlobalPosition + Vector3.Up);
+        bool dawn = cast.LastFocusShape == "lance" && cast.LastFocusHits == 2 && lit.All(e => e.Host.Has(StatusIds.Dazzled));
+        string dd = $"hits={cast.LastFocusHits} dazzled={lit.Count(e => e.Host.Has(StatusIds.Dazzled))}";
+        await Clear();
+        Check(won && frost && volt && dawn,
+            "foci for every power: clearing a labyrinth gives the focus in its Keeper room, held at once; Rime Comb's spray chills a crowd, Forked Rod's bolt charges each foe in line, Dawn Needle dazzles each",
+            $"frost {fd} | volt {vd} | dawn {dd}", "foci");
+
+        // Aqua's gourd soaks foes and mends a friend in the splash; Draw's weight drops a well; Thrum's stone detunes who walks in
+        Foci.Give("tide_lob");
+        P.DebugIFrames(0f); P.Health.Damage(30f, null); P.DebugIFrames(600f);
+        float hp0 = P.Health.Current;
+        var wet = new[] { Foe(new Vector3(0.8f, 0f, -2.6f)), Foe(new Vector3(-0.8f, 0f, -2.8f)) };
+        await Frames(4);
+        await CastAs(P, Polarity.Aqua, C + new Vector3(0f, 0f, -2.2f));
+        for (int i = 0; i < 120 && wet.Count(e => e.Host.Has(StatusIds.Wet)) < 2; i++) await Frame();
+        bool aqua = cast.LastFocusShape == "lob" && wet.Count(e => e.Host.Has(StatusIds.Wet)) >= 2 && P.Health.Current > hp0;
+        string ad = $"shape={cast.LastFocusShape} hits={cast.LastFocusHits} wet={wet.Count(e => e.Host.Has(StatusIds.Wet))} hp {hp0:0}->{P.Health.Current:0}";
+        await Clear();
+        Foci.Give("well_lob");
+        var heap = new[] { Foe(new Vector3(1f, 0f, -10f)), Foe(new Vector3(-1f, 0f, -10.5f)) };
+        await Frames(4);
+        await CastAs(P, Polarity.Gravitational, heap[0].GlobalPosition + Vector3.Up * 0.2f);
+        int wells0 = cast.FocusWells; bool well = false;
+        for (int i = 0; i < 120 && !well; i++) { well = cast.FocusWells > wells0; await Frame(); }
+        string wd = $"shape={cast.LastFocusShape} hits={cast.LastFocusHits}";
+        await Clear();
+        Foci.Give("hum_mine");
+        await CastAs(P, Polarity.Resonant, C + new Vector3(0f, 0f, -4f));
+        var stone = cast.Mines.LastOrDefault(m => IsInstanceValid(m) && m.Def.Power == "thrum");
+        await Frames(45);
+        bool thrum = false;
+        if (stone != null)
+        {
+            var w = Foe(new Vector3(8f, 0f, 0f));
+            await Frames(2);
+            w.GlobalPosition = stone.GlobalPosition + Vector3.Right * 0.8f;
+            for (int i = 0; i < 30 && IsInstanceValid(stone) && !stone.Burst; i++) await Frame();
+            thrum = w.Host.Has(StatusIds.Detuned);
+        }
+        await Clear();
+        Check(aqua && well && thrum,
+            "foci for every power: Tide Gourd soaks foes and mends a friend in the splash, Well Weight drops a short well where it lands, Hum Stone detunes the foe that walks in",
+            $"aqua {ad} | well={well} {wd} | thrum={thrum} (stone={stone != null})", "foci");
+
+        // a cast aimed at a wall with a non-bolt power stays plain (fittings keep working); buying waits for the power
+        Foci.Give("rain_scatter"); Foci.Equip("aqua", "rain_scatter");
+        var wall2 = new StaticBody3D { Name = "FociWall" };
+        wall2.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(6f, 4f, 0.4f) } });
+        _main.AddChild(wall2); wall2.GlobalPosition = C + new Vector3(0f, 2f, -5f);
+        await Frames(3);
+        int fcw = cast.FocusCasts;
+        await CastAs(P, Polarity.Aqua, C + new Vector3(0f, 1.5f, -4.8f));
+        bool plainWall = cast.FocusCasts == fcw;
+        wall2.QueueFree();
+        Labyrinths.Gating = true;
+        WorldState.Set("glints", 999);
+        string locked = Foci.Buy("spark_mine");
+        Labyrinths.Gating = false;
+        WorldState.Set("glints", 0);
+        foreach (var l in Labyrinths.All) Foci.Equip(l.Id, "");
+        Foci.Equip("pyre", "ember_scatter");
+        Check(plainWall && locked.StartsWith("Needs Volt"),
+            "foci: Aqua's spray aimed at a wall gives the plain cast back (fittings keep working); a power's bought focus waits until the power is held",
+            $"plainWall={plainWall} locked='{locked}'", "foci");
+
         // ---- levels with use; the HUD card names the held focus
         Foci.Equip("pyre", "ember_scatter");
         WorldState.Set("focus.xp.ember_scatter", 7);
@@ -170,7 +258,10 @@ public partial class CoreLoopTest
             skills = P.PauseUi.SkillsUi;
             skills?.OpenFoci(); await Frames(3);
             var fp = skills?.FociUi;
-            bool fociRows = fp != null && fp.Rows.Count == 4 && fp.Rows["ember_scatter"].Text.Contains("HELD");
+            bool fociRows = fp != null && fp.Rows.Count(r => r.Value.Visible) == 4 && fp.Rows["ember_scatter"].Text.Contains("HELD");
+            fp?.ShowPower("hoarfrost"); await Frames(2);
+            fociRows = fociRows && fp.Rows["rime_scatter"].Visible && !fp.Rows["ember_scatter"].Visible && fp.Tabs["hoarfrost"].Visible;
+            fp?.ShowPower("pyre"); await Frames(2);
             string pick = fp?.Pick("kiln_lob") ?? "x";
             fp?.Close(); await Frames(2);
             skills?.OpenCollector(); await Frames(3);

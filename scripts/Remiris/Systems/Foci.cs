@@ -8,7 +8,9 @@ namespace Remiris.Systems;
 
 /// <summary>Foci (Oriid's genre lock 12/05, O2; plan phase 2, 12/10): the ranged play. A focus is held in the casting
 /// hand and only SHAPES the Ramiri the player holds (it bends it, never makes it): scatter, lob, lance, mine. Found or
-/// bought (for glints); each levels with use. Data: data/items/foci.json [DRAFT - Claude]. The first foci are Pyre's.
+/// bought (for glints); each levels with use. Data: data/items/foci.json [DRAFT - Claude]. Every power has foci (12/10):
+/// a power's first focus waits in its labyrinth's Keeper room (given when the labyrinth is cleared), the second is bought
+/// for glints once the power is held. A focus's power is its labyrinth id (pyre, hoarfrost, volt, aqua, thrum, draw, dawnlight).
 /// State is world values, so it saves with everything else: ws.focus.own.&lt;id&gt; = 1, ws.focus.xp.&lt;id&gt;, ws.focus.on.&lt;power&gt; = id.
 /// The shapes are cast by PolarityCaster (PolarityCasterFoci.cs).</summary>
 public static class Foci
@@ -17,7 +19,8 @@ public static class Foci
 
     public sealed class Def
     {
-        public string Id = "", Name = "", Power = "", Shape = "", Found = "", Text = "";
+        public string Id = "", Name = "", Power = "", Shape = "", Found = "", Text = "", Labyrinth = "";
+        public Remiris.Shared.Polarity Polarity => PolarityOf(Power);
         public float Damage = 1f, Spread = 12f, Range = 20f, Radius = 3f;
         public int Count = 1, Price;
     }
@@ -41,7 +44,7 @@ public static class Foci
             float F(string k, float or) => f.TryGetProperty(k, out var v) ? v.GetSingle() : or;
             var d = new Def
             {
-                Id = S("id"), Name = S("name"), Power = S("power"), Shape = S("shape"), Found = S("found"), Text = S("text"),
+                Id = S("id"), Name = S("name"), Power = S("power"), Shape = S("shape"), Found = S("found"), Text = S("text"), Labyrinth = S("labyrinth"),
                 Damage = F("damage", 1f), Spread = F("spread", 12f), Range = F("range", 20f), Radius = F("radius", 3f),
                 Count = (int)F("count", 1f), Price = (int)F("price", 0f),
             };
@@ -50,7 +53,29 @@ public static class Foci
     }
 
     public static Def Get(string id) { Load(); return id != null && _defs.TryGetValue(id, out var d) ? d : null; }
-    public static bool Owns(string id) => WorldState.GetInt("focus.own." + id) > 0;
+    /// <summary>The power id a focus names for a polarity: its labyrinth's id ("pyre" for Thermal).</summary>
+    public static string PowerOf(Remiris.Shared.Polarity p) => Labyrinths.Of(p).Id;
+    public static Remiris.Shared.Polarity PolarityOf(string power) => Labyrinths.All.FirstOrDefault(d => d.Id == power)?.Power ?? Remiris.Shared.Polarity.Thermal;
+    public static bool KnownPower(string power) => Labyrinths.All.Any(d => d.Id == power);
+    public static IEnumerable<Def> For(string power) { Load(); return _defs.Values.Where(d => d.Power == power); }
+
+    /// <summary>Owned: found, bought, or waiting in a labyrinth already cleared (an old save picks it up on load).</summary>
+    public static bool Owns(string id) => WorldState.GetInt("focus.own." + id) > 0 || (Get(id) is { Labyrinth: not "" } d && Labyrinths.Cleared(d.Labyrinth));
+
+    /// <summary>Clearing a labyrinth gives the focus waiting in its Keeper room. Call once at boot; safe to call again.</summary>
+    public static System.Action<string> Post;
+    static bool _watching;
+    public static void Watch()
+    {
+        if (_watching) return;
+        _watching = true;
+        Remiris.Core.StoryFlags.FlagSet += f =>
+        {
+            if (!f.StartsWith(Labyrinths.Prefix) || !f.EndsWith(".cleared")) return;
+            var lab = f.Substring(Labyrinths.Prefix.Length, f.Length - Labyrinths.Prefix.Length - ".cleared".Length);
+            foreach (var d in All.Values.Where(d => d.Labyrinth == lab).ToList()) Give(d.Id, Post);
+        };
+    }
     public static int Xp(string id) => WorldState.GetInt("focus.xp." + id);
     public static int MaxLevel => _levels.Length;
     /// <summary>1 .. MaxLevel by use.</summary>
@@ -71,7 +96,7 @@ public static class Foci
     public static bool Give(string id, System.Action<string> post = null)
     {
         var d = Get(id);
-        if (d == null || Owns(id)) return false;
+        if (d == null || WorldState.GetInt("focus.own." + id) > 0) return false;
         WorldState.Set("focus.own." + id, 1);
         bool first = Equipped(d.Power) == null;
         if (first) WorldState.Set("focus.on." + d.Power, id);
@@ -95,6 +120,7 @@ public static class Foci
         if (d == null) return "No such focus.";
         if (Owns(id)) return "Already yours.";
         if (d.Price <= 0) return "Not for sale. " + d.Found;
+        if (!Labyrinths.Holds(d.Polarity)) return $"Needs {Remiris.Shared.Elements.Label(d.Polarity)} first.";
         if (!Collectibles.SpendGlints(d.Price)) return $"Needs {d.Price} glints.";
         Give(id);
         return "";
@@ -119,9 +145,13 @@ public static class Foci
         foreach (var d in _defs.Values)
         {
             if (d.Shape is not ("scatter" or "lob" or "lance" or "mine")) errs.Add($"foci: {d.Id} has unknown shape '{d.Shape}'");
-            if (d.Power != "pyre") errs.Add($"foci: {d.Id} shapes '{d.Power}': only pyre is wired so far");
+            if (!KnownPower(d.Power)) errs.Add($"foci: {d.Id} shapes unknown power '{d.Power}'");
+            if (d.Labyrinth != "" && d.Labyrinth != d.Power) errs.Add($"foci: {d.Id} waits in the {d.Labyrinth} labyrinth but shapes {d.Power}");
+            if (d.Labyrinth == "" && d.Price <= 0 && !d.Found.StartsWith("The Pyre") && !d.Found.StartsWith("Won")) errs.Add($"foci: {d.Id} can't be had (no labyrinth, price or place)");
             if (d.Name == "" || d.Text == "") errs.Add($"foci: {d.Id} needs a name and text");
         }
+        foreach (var lab in Labyrinths.All)
+            if (!_defs.Values.Any(d => d.Power == lab.Id)) errs.Add($"foci: no focus for {lab.Id}");
         return errs;
     }
 }

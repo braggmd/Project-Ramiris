@@ -6,12 +6,15 @@ using Remiris.Player;
 using Remiris.Shared;
 using Remiris.Systems;
 using Remiris.World;
+using Remiris.Tuning;
 
 namespace Remiris.Field;
 
-/// <summary>Foci (plan phase 2, 12/10): a focus held for Pyre reshapes the released fireball (Systems/Foci). It only bends
-/// the Ramiri held: the cast costs what the plain fireball costs and its damage starts from the same impact. The full-bar
-/// flame stream and the dual casts are untouched. Shapes: scatter (a cone of small shots), lob (an arcing bomb that bursts
+/// <summary>Foci (plan phase 2, 12/10): a focus held for a power reshapes that power's released single cast (Systems/Foci).
+/// It only bends the Ramiri held: the cast costs what the plain cast costs and its damage starts from the plain fireball's
+/// impact at the same charge (x a power factor). The full-bar stream, heavy lifts, crouched casts and the dual casts are
+/// untouched, and a cast aimed at a friend stays plain (Aqua still heals). Each power marks what it hits its own way
+/// (heat, cold, charge, wet, detune, a pull, dazzle). Shapes: scatter (a cone of small shots), lob (an arcing bomb that bursts
 /// and leaves burning ground), lance (one line through every body in it, stopped by walls), mine (set on the ground,
 /// bursts when a foe walks in). A shaped cast that hits a foe is one use toward the focus's next level.</summary>
 public partial class PolarityCaster
@@ -20,30 +23,44 @@ public partial class PolarityCaster
     public string LastFocusShape { get; private set; } = "";
     public int LastFocusHits { get; private set; }
     public int FocusCasts { get; private set; }
+    public int FocusWells { get; private set; }
     readonly List<FocusMine> _mines = new();
     public IReadOnlyList<FocusMine> Mines => _mines;
 
-    /// <summary>Called first by the plain Pyre release; true when a focus shaped the cast (the plain fireball is skipped).</summary>
-    bool FocusShape(HandState h, float potency)
+    /// <summary>Damage factor by power: the support powers hit softer through a focus (PROTOTYPE).</summary>
+    public static float FocusPowerDamage(Polarity p) => p switch
     {
-        var f = Foci.Equipped("pyre");
+        Polarity.Aqua => 0.6f,
+        Polarity.Gravitational => 0.7f,
+        _ => 1f,
+    };
+    /// <summary>The powers whose plain cast is a thrown bolt (fireball, ice shard, arc): their foci still light, ice or charge
+    /// what they land on. The others give the plain cast back when aimed at a wall or a fitting.</summary>
+    static bool BoltPower(Polarity p) => p is Polarity.Thermal or Polarity.Kinetic or Polarity.Electrostatic;
+
+    /// <summary>Called first by a single release; true when a focus shaped the cast (the plain cast is skipped).</summary>
+    bool FocusShape(HandState h, float potency, Polarity power)
+    {
+        var f = Foci.Equipped(Foci.PowerOf(power));
         if (f == null || _owner == null || !IsInsideTree() || !_owner.IsInsideTree()) return false;
-        if (!Spend(Polarity.Thermal, potency)) return true;   // no Ramiri: nothing comes out, as with the plain cast
-        CastsFired++;
-        CastsByPolarity[Polarity.Thermal]++;
-        FocusCasts++;
         var aim = Aim(potency, f.Range);
         // aim assist can lock the end point onto a foe off the camera's line: shape along the line to that point
         if (aim.Hit && (aim.End - aim.From).LengthSquared() > 0.01f) aim.Dir = (aim.End - aim.From).Normalized();
-        float dmg = ScalePower(PyreImpactAmount(potency)) * f.Damage * Foci.LevelMult(f.Id);
+        if (aim.Collider is Node an && FocusFriend(an)) return false;   // a friend gets the plain cast (Aqua's heal)
+        if (!BoltPower(power) && aim.Hit && aim.Normal.Y < 0.5f && f.Shape is "scatter" or "lance" && aim.Collider is Node wn && !FocusFoe(wn)) return false;   // fittings and walls: the plain cast
+        if (!Spend(power, potency)) return true;   // no Ramiri: nothing comes out, as with the plain cast
+        CastsFired++;
+        CastsByPolarity[power]++;
+        FocusCasts++;
+        float dmg = ScalePower(PyreImpactAmount(potency)) * f.Damage * Foci.LevelMult(f.Id) * FocusPowerDamage(power);
         var muzzle = CircleCenter(h.Hand);
         LastCastFrom = muzzle;
         LastFocusShape = f.Shape;
         LastFocusHits = 0;
         switch (f.Shape)
         {
-            case "scatter": FocusLanded(f, Scatter(f, aim, dmg, muzzle)); FocusTouchWorld(aim.Collider as Node, aim.End, aim.Normal, potency); break;
-            case "lance": FocusLanded(f, Lance(f, aim, dmg, muzzle)); FocusTouchWorld(aim.Collider as Node, aim.End, aim.Normal, potency); break;
+            case "scatter": FocusLanded(f, Scatter(f, aim, dmg, muzzle)); FocusTouchWorld(aim.Collider as Node, aim.End, aim.Normal, potency, power); break;
+            case "lance": FocusLanded(f, Lance(f, aim, dmg, muzzle)); FocusTouchWorld(aim.Collider as Node, aim.End, aim.Normal, potency, power); break;
             case "lob":
             {
                 var lob = new FocusLob { Caster = this, Def = f, Damage = dmg, Potency = potency, Target = aim.Hit ? aim.End : aim.From + aim.Dir * f.Range, TopLevel = true };
@@ -63,7 +80,7 @@ public partial class PolarityCaster
                 break;
             }
         }
-        OnCast?.Invoke(Polarity.Thermal, potency, aim.End, aim.Normal, aim.Hit);
+        OnCast?.Invoke(power, potency, aim.End, aim.Normal, aim.Hit);
         LastHand = h.Hand;
         return true;
     }
@@ -84,8 +101,20 @@ public partial class PolarityCaster
         return hit.Count > 0 ? (Vector3)hit["position"] : p;
     }
 
-    /// <summary>Hurts one body if it is a foe (not the caster, not an ally). True when it took the hit.</summary>
-    internal bool FocusHurt(Node body, float dmg)
+    bool FocusFriend(Node n)
+    {
+        if (n == _owner || n is PlayerController) return true;
+        return StatusHost.FindOn(n) is { IsAlly: true };
+    }
+    bool FocusFoe(Node n)
+    {
+        var host = StatusHost.FindOn(n);
+        if (host != null) return !host.IsAlly && HealthComponent.FindOn(host.Body) is { IsDead: false };
+        return HealthComponent.FindOn(n) is { IsDead: false };
+    }
+
+    /// <summary>Hurts one body if it is a foe (not the caster, not an ally) and marks it with the focus's power. True when it took the hit.</summary>
+    internal bool FocusHurt(Node body, float dmg, Foci.Def f)
     {
         if (body == null || body == _owner || !IsInstanceValid(body)) return false;
         var host = StatusHost.FindOn(body);
@@ -93,12 +122,65 @@ public partial class PolarityCaster
         var hp = host != null ? HealthComponent.FindOn(host.Body) : HealthComponent.FindOn(body);
         if (hp == null || hp.IsDead) return false;
         hp.Damage(dmg, _owner);
-        if (host != null)
-        {
-            host.Apply(StatusIds.HeatWrite, Steps(0.4f));
-            if (host.Profile.Flammable) host.Apply(StatusIds.HeatWrite);
-        }
+        if (host != null) FocusMark(host, f.Polarity);
         return true;
+    }
+
+    void FocusMark(StatusHost host, Polarity p)
+    {
+        switch (p)
+        {
+            case Polarity.Thermal:
+                host.Apply(StatusIds.HeatWrite, Steps(0.4f));
+                if (host.Profile.Flammable) host.Apply(StatusIds.HeatWrite);
+                break;
+            case Polarity.Kinetic:
+                host.Apply(StatusIds.StripWrite, Steps(0.5f));
+                {   // chill is the body's temperature: draw it down a step (more shards, a deeper chill, then ice)
+                    float target = host.Heat - Constants.FocusFrostDrop;
+                    for (int i = 0; i < 80 && host.Heat > target && host.Heat > -1f; i++) host.AbsorbCold(0.05f, 1f);
+                    if (host.Body != null && !HeatWave.Chilling(host.Body.GlobalPosition))
+                    {   // a little rime round the body holds the chill a moment (a bare chill thaws in half a second)
+                        var rime = HeatWave.SpawnCold(World, host.Body.GlobalPosition, Constants.FocusFrostRadius);
+                        rime.Life = Constants.FocusFrostSeconds;
+                    }
+                    if (host.Living && !host.Has(StatusIds.Frozen) && !host.Has(StatusIds.Chilled)) host.SetTimed(StatusIds.Chilled, 1, LiveTuning.ChilledDuration);
+                }
+                break;
+            case Polarity.Electrostatic: host.Apply(StatusIds.Charged); break;
+            case Polarity.Aqua: host.Apply(StatusIds.Wet); break;
+            case Polarity.Resonant: if (!PowerSync.Rattle(host)) host.Apply(StatusIds.Detuned); break;   // a living foe is rattled, crystal detunes
+            case Polarity.Luminous: host.Apply(StatusIds.Dazzled); host.Apply(StatusIds.Revealed); break;
+            case Polarity.Gravitational: break;   // the well does it (FocusGround)
+        }
+    }
+
+    /// <summary>What a lob or a snare leaves where it bursts, by power: burning ground (Pyre), a mending splash (Aqua), a
+    /// short well (Draw); a burst of the power's colour for all.</summary>
+    internal void FocusGround(Foci.Def f, Vector3 at, float r)
+    {
+        var p = f.Polarity;
+        PolarityFx.Burst(World, at, p, false, 1.5f);
+        if (p == Polarity.Kinetic) HeatWave.SpawnCold(World, at, r).Life = Constants.FocusFrostSeconds;
+        if (p == Polarity.Thermal)
+        {
+            var patch = HeatWave.Spawn(World, at, Constants.PyreGroundRadius);
+            patch.Life = Constants.PyreGroundSeconds;
+        }
+        else if (p == Polarity.Aqua)
+        {
+            foreach (var n in GetTree().GetNodesInGroup("player"))
+                if (n is PlayerController pc && pc.GlobalPosition.DistanceTo(at) <= r && !pc.Health.IsDead) pc.Health.Heal(Constants.FocusAquaMend);
+            foreach (var hst in StatusHost.All.ToArray())
+                if (IsInstanceValid(hst) && hst.IsAlly && hst.Body != null && hst.Body.GlobalPosition.DistanceTo(at) <= r && HealthComponent.FindOn(hst.Body) is { IsDead: false } ah) ah.Heal(Constants.FocusAquaMend);
+        }
+        else if (p == Polarity.Gravitational)
+        {
+            FocusWells++;
+            var tug = new DrawTug { PullRadius = r * 1.4f, Life = Constants.FocusWellSeconds, Charge = 0.6f, OwnerBody = _owner, TopLevel = true };
+            World.AddChild(tug);
+            tug.GlobalPosition = at + Vector3.Up * 0.6f;
+        }
     }
 
     /// <summary>Every foe body whose chest is within <paramref name="r"/> of <paramref name="at"/>.</summary>
@@ -119,14 +201,23 @@ public partial class PolarityCaster
     /// <summary>A shaped cast still does what the plain fireball does to the world where it lands on something that is not a
     /// foe: lights sconces and fuses, breaks lamps, burns rope (puzzles keep working with any focus held). Foes are left to
     /// the shape's own damage.</summary>
-    internal void FocusTouchWorld(Node collider, Vector3 at, Vector3 normal, float potency)
+    internal void FocusTouchWorld(Node collider, Vector3 at, Vector3 normal, float potency, Polarity power)
     {
-        if (collider == null || !IsInstanceValid(collider) || !IsInsideTree()) return;
+        if (!BoltPower(power) || collider == null || !IsInstanceValid(collider) || !IsInsideTree()) return;
         var host = StatusHost.FindOn(collider);
         if (host != null && !host.IsAlly && HealthComponent.FindOn(host.Body) is { IsDead: false }) return;
         if (HealthComponent.FindOn(collider) is { IsDead: false }) return;
         if (Remiris.AI.BreakableLamp.HitCollider(collider, GetTree(), "power")) LampBreaks++;
-        DeliverFireball(new PyreShot { Charge = potency, Bar = potency, Point = at, OwnerBody = _owner, Source = this }, collider, normal);
+        DeliverFireball(new PyreShot { Charge = potency, Bar = potency, Cold = power == Polarity.Kinetic, Volt = power == Polarity.Electrostatic, Point = at, OwnerBody = _owner, Source = this }, collider, normal);
+    }
+
+    /// <summary>A thin glowing line from the hand to a pellet's end (the non-bolt powers' scatter).</summary>
+    void FocusStreak(Vector3 from, Vector3 to, Polarity p, float width)
+    {
+        var line = new MeshInstance3D { Name = "FocusStreak", Mesh = new BoxMesh { Size = Vector3.One }, MaterialOverride = PolarityFx.Glow(PolarityVisuals.Color(p), 2f, 0.9f), TopLevel = true, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+        World.AddChild(line);
+        OrientSegment(line, from, to, width);
+        line.CreateTween().TweenProperty(line, "scale", new Vector3(0.02f, 0.02f, line.Scale.Z), 0.2f).Finished += line.QueueFree;
     }
 
     // ---------------------------------------------------------------- scatter
@@ -148,8 +239,9 @@ public partial class PolarityCaster
             q.Exclude = new Godot.Collections.Array<Rid> { _owner.GetRid() };
             var hit = space.IntersectRay(q);
             var end = hit.Count > 0 ? (Vector3)hit["position"] : aim.From + dir * f.Range;
-            if (hit.Count > 0 && hit["collider"].AsGodotObject() is Node body && FocusHurt(body, each)) struck.Add(StatusHost.FindOn(body)?.Body ?? body);
-            var ember = new PyreShot { Charge = 0.15f, Bar = 0.15f, VisualOnly = true, OwnerBody = _owner, Velocity = (end - muzzle).Normalized() * Constants.PyreFireballSpeed * 1.2f, Range = muzzle.DistanceTo(end), TopLevel = true, Point = end };
+            if (hit.Count > 0 && hit["collider"].AsGodotObject() is Node body && FocusHurt(body, each, f)) struck.Add(StatusHost.FindOn(body)?.Body ?? body);
+            if (!BoltPower(f.Polarity)) { if (hit.Count > 0) PolarityFx.Burst(World, end, f.Polarity, false, 0.35f); FocusStreak(muzzle, end, f.Polarity, 0.05f); continue; }
+            var ember = new PyreShot { Charge = 0.15f, Bar = 0.15f, VisualOnly = true, Cold = f.Polarity == Polarity.Kinetic, Volt = f.Polarity == Polarity.Electrostatic, OwnerBody = _owner, Velocity = (end - muzzle).Normalized() * Constants.PyreFireballSpeed * 1.2f, Range = muzzle.DistanceTo(end), TopLevel = true, Point = end };
             World.AddChild(ember);
             ember.GlobalPosition = muzzle + dir * 0.3f;
         }
@@ -181,9 +273,9 @@ public partial class PolarityCaster
             if (!IsInstanceValid(h) || h.Body == null || h.Body == _owner || h.IsAlly) continue;
             var chest = h.Body.GlobalPosition + Vector3.Up * 0.9f;
             if (DistanceToSegment(chest, aim.From, end) > 0.9f) continue;
-            if (FocusHurt(h.Body, dmg)) struck++;
+            if (FocusHurt(h.Body, dmg, f)) struck++;
         }
-        var beam = new MeshInstance3D { Name = "FocusLance", Mesh = new BoxMesh { Size = Vector3.One }, MaterialOverride = PolarityFx.Glow(PolarityVisuals.Color(Polarity.Thermal), 2.2f, 0.95f), TopLevel = true, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+        var beam = new MeshInstance3D { Name = "FocusLance", Mesh = new BoxMesh { Size = Vector3.One }, MaterialOverride = PolarityFx.Glow(PolarityVisuals.Color(f.Polarity), 2.2f, 0.95f), TopLevel = true, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
         World.AddChild(beam);
         OrientSegment(beam, muzzle, end, 0.22f);
         beam.CreateTween().TweenProperty(beam, "scale", new Vector3(0.05f, 0.05f, beam.Scale.Z), 0.25f).Finished += beam.QueueFree;
@@ -212,7 +304,7 @@ public partial class FocusLob : Node3D
         float dist = (Target - from).Length();
         float t = Mathf.Clamp(dist / 12f, 0.45f, 1.3f);
         Velocity = (Target - from) / t + Vector3.Up * (0.5f * Constants.Gravity * t);
-        AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius = 0.3f, Height = 0.6f }, MaterialOverride = PolarityFx.Glow(PolarityVisuals.Color(Polarity.Thermal), 2.4f, 0.95f) });
+        AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius = 0.3f, Height = 0.6f }, MaterialOverride = PolarityFx.Glow(PolarityVisuals.Color(Def?.Polarity ?? Polarity.Thermal), 2.4f, 0.95f) });
     }
 
     public override void _PhysicsProcess(double delta)
@@ -241,11 +333,9 @@ public partial class FocusLob : Node3D
         float r = Def.Radius * (1f + 0.05f * (Foci.Level(Def.Id) - 1));
         if (Caster != null && IsInstanceValid(Caster))
         {
-            foreach (var b in Caster.FociFoesNear(GlobalPosition, r)) if (Caster.FocusHurt(b, Damage)) hits++;
-            Caster.FocusTouchWorld(_landedOn, GlobalPosition, _landNormal, Potency);
-            var patch = HeatWave.Spawn(Caster.WorldNode, GlobalPosition, Constants.PyreGroundRadius);
-            patch.Life = Constants.PyreGroundSeconds;
-            PolarityFx.Burst(Caster.WorldNode, GlobalPosition, Polarity.Thermal, false, 1.4f);
+            foreach (var b in Caster.FociFoesNear(GlobalPosition, r)) if (Caster.FocusHurt(b, Damage, Def)) hits++;
+            Caster.FocusTouchWorld(_landedOn, GlobalPosition, _landNormal, Potency, Def.Polarity);
+            Caster.FocusGround(Def, GlobalPosition, r);
             Caster.FocusLanded(Def, hits);
         }
         QueueFree();
@@ -268,7 +358,7 @@ public partial class FocusMine : Node3D
         var ring = new MeshInstance3D { Mesh = new TorusMesh { InnerRadius = 0.35f, OuterRadius = 0.5f }, MaterialOverride = PolarityFx.Glow(new Color("#3A2A22"), 0.6f, 1f) };
         AddChild(ring);
         ring.Position = Vector3.Up * 0.05f;
-        var ember = new MeshInstance3D { Name = "Ember", Mesh = new SphereMesh { Radius = 0.12f, Height = 0.24f }, MaterialOverride = PolarityFx.Glow(PolarityVisuals.Color(Polarity.Thermal), 2.2f, 1f) };
+        var ember = new MeshInstance3D { Name = "Ember", Mesh = new SphereMesh { Radius = 0.12f, Height = 0.24f }, MaterialOverride = PolarityFx.Glow(PolarityVisuals.Color(Def?.Polarity ?? Polarity.Thermal), 2.2f, 1f) };
         AddChild(ember);
         ember.Position = Vector3.Up * 0.12f;
     }
@@ -286,10 +376,8 @@ public partial class FocusMine : Node3D
         if (Burst) return;
         Burst = true;
         int hits = 0;
-        foreach (var b in Caster.FociFoesNear(GlobalPosition, Def.Radius)) if (Caster.FocusHurt(b, Damage)) hits++;
-        var patch = HeatWave.Spawn(Caster.WorldNode, GlobalPosition, Constants.PyreGroundRadius);
-        patch.Life = Constants.PyreGroundSeconds;
-        PolarityFx.Burst(Caster.WorldNode, GlobalPosition, Polarity.Thermal, false, 1.6f);
+        foreach (var b in Caster.FociFoesNear(GlobalPosition, Def.Radius)) if (Caster.FocusHurt(b, Damage, Def)) hits++;
+        Caster.FocusGround(Def, GlobalPosition, Def.Radius);
         Caster.FocusLanded(Def, hits);
         QueueFree();
     }

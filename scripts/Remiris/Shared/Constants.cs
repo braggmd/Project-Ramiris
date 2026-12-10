@@ -987,6 +987,11 @@ public static class Constants
     public const float HoarfrostPinSeconds = 3f;       // PROTOTYPE [GUESS]: a heavy ice shard freezes a foe's feet to the ground this long
     public const float PyreGroundRadius = 2.5f;        // PROTOTYPE [GUESS]: a heavy fireball leaves burning ground this wide
     public const float PyreGroundSeconds = 4f;         // PROTOTYPE [GUESS]: and it burns this long
+    public const float FocusAquaMend = 6f;            // PROTOTYPE [GUESS] 12/10: health a Tide Gourd splash gives each friend in it
+    public const float FocusWellSeconds = 1.2f;       // PROTOTYPE [GUESS] 12/10: how long a Draw focus's well pulls
+    public const float FocusFrostDrop = 0.3f;         // PROTOTYPE [GUESS] 12/10: how far one Hoarfrost focus hit draws a body's temperature down (chill at -0.2)
+    public const float FocusFrostRadius = 1.2f;       // PROTOTYPE [GUESS] 12/10: the rime a Hoarfrost focus hit leaves round a body
+    public const float FocusFrostSeconds = 2.5f;      // PROTOTYPE [GUESS] 12/10: and how long it holds the chill
     public const float DrawGripSeconds = 1.5f;         // PROTOTYPE [GUESS]: how long after Draw last moved a foe it still counts as gripped
     public const float SyncSlamBonus = 0.6f;           // PROTOTYPE [GUESS]: Draw's sync strike
     public const float SyncSlamDown = 0.8f;            // PROTOTYPE [GUESS]: seconds a slammed foe stays down

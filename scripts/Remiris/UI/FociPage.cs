@@ -8,13 +8,16 @@ namespace Remiris.UI;
 
 /// <summary>Plan phase 2 (12/10): the foci screen. One row per focus: its name and shape, its level and uses to the next,
 /// HOLD (or HELD), and for one not found yet, where it is or its price in glints (BUY). A bare-hand row puts the focus
-/// away (the plain fireball). Opened from the Skills page.</summary>
+/// away (the plain cast). One tab per power the player holds (12/10: every power has foci). Opened from the Skills page.</summary>
 public partial class FociPage : Control
 {
     public event System.Action Back;
     public Label Glints, Say, Detail;
     public readonly Dictionary<string, Button> Rows = new();
     public Button BareButton;
+    public readonly Dictionary<string, Button> Tabs = new();
+    public string Power { get; private set; } = "pyre";
+    Label _powerHead;
 
     public static FociPage Make()
     {
@@ -37,11 +40,19 @@ public partial class FociPage : Control
         Glints = UiKit.Text("", 24, UiKit.Ink, true); head.AddChild(Glints);
         v.AddChild(UiKit.Text("A focus only shapes the Ramiri you hold: it bends the cast, it never makes it. It grows with use.", 17, UiKit.Muted));
         v.AddChild(new HSeparator());
-        v.AddChild(UiKit.Text("PYRE", 22, UiKit.Gold, true));
-        BareButton = UiKit.MenuButton("", new Vector2(1100, 46), 18); BareButton.Pressed += () => { Foci.Equip("pyre", ""); Say.Text = "Bare hand: the plain fireball."; Refresh(); };
-        BareButton.FocusEntered += () => Detail.Text = "The plain Pyre fireball, no focus.";
+        var tabs = new HBoxContainer(); tabs.AddThemeConstantOverride("separation", 8); v.AddChild(tabs);
+        foreach (var lab in Remiris.Story.Labyrinths.All)
+        {
+            var t = UiKit.MenuButton(Remiris.Shared.Elements.Table[lab.Power].DisplayName.ToUpperInvariant(), new Vector2(150, 40), 16); t.Name = "Tab_" + lab.Id;
+            var pw = lab.Id;
+            t.Pressed += () => ShowPower(pw);
+            tabs.AddChild(t); Tabs[pw] = t;
+        }
+        _powerHead = UiKit.Text("PYRE", 22, UiKit.Gold, true); v.AddChild(_powerHead);
+        BareButton = UiKit.MenuButton("", new Vector2(1100, 46), 18); BareButton.Pressed += () => { Foci.Equip(Power, ""); Say.Text = "Bare hand: the plain cast."; Refresh(); };
+        BareButton.FocusEntered += () => Detail.Text = "The plain cast, no focus.";
         v.AddChild(BareButton);
-        foreach (var f in Foci.All.Values.Where(x => x.Power == "pyre"))
+        foreach (var f in Foci.All.Values)
         {
             var b = UiKit.MenuButton("", new Vector2(1100, 46), 18); b.Name = "Focus_" + f.Id; b.ClipText = true;
             var id = f.Id;
@@ -56,7 +67,19 @@ public partial class FociPage : Control
     }
 
     public bool IsOpen => Visible;
-    public void Open() { Visible = true; Say.Text = ""; Refresh(); (Rows.Values.FirstOrDefault() ?? BareButton)?.GrabFocus(); }
+    public void Open() { Visible = true; Say.Text = ""; ShowPower(Shown(Power) ? Power : "pyre"); }
+
+    /// <summary>A power's tab shows once the player holds the power or owns one of its foci.</summary>
+    public static bool Shown(string power) => Remiris.Story.Labyrinths.Holds(Foci.PolarityOf(power)) || Foci.For(power).Any(f => Foci.Owns(f.Id));
+
+    /// <summary>Lists one power's foci. Tests call it.</summary>
+    public void ShowPower(string power)
+    {
+        Power = power;
+        Refresh();
+        Rows.Values.FirstOrDefault(b => b.Visible)?.GrabFocus();
+        if (Rows.Values.All(b => !b.Visible)) BareButton.GrabFocus();
+    }
     public void Close() { Visible = false; Back?.Invoke(); }
 
     /// <summary>Hold an owned focus, or buy one for glints. Tests call it.</summary>
@@ -90,11 +113,15 @@ public partial class FociPage : Control
     public void Refresh()
     {
         Glints.Text = $"Glints {Collectibles.Glints}";
-        var held = Foci.Equipped("pyre");
-        BareButton.Text = (held == null ? "HELD  " : "") + "Bare hand: the plain fireball";
+        var held = Foci.Equipped(Power);
+        var pol = Foci.PolarityOf(Power);
+        if (_powerHead != null) _powerHead.Text = Remiris.Shared.Elements.Table[pol].DisplayName.ToUpperInvariant();
+        foreach (var (pw, t) in Tabs) { t.Visible = Shown(pw); t.Modulate = pw == Power ? UiKit.Gold : Colors.White; }
+        BareButton.Text = (held == null ? "HELD  " : "") + "Bare hand: the plain cast";
         foreach (var (id, b) in Rows)
         {
             var f = Foci.Get(id);
+            b.Visible = f.Power == Power;
             bool own = Foci.Owns(id);
             string tail = own ? (held?.Id == id ? "HELD" : "HOLD") + $"   level {Foci.Level(id)}" : f.Price > 0 ? $"BUY  {f.Price} glints" : "not found yet";
             b.Text = $"{f.Name}  ({ShapeName(f.Shape)})   {tail}";
