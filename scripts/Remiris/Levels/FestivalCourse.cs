@@ -268,6 +268,7 @@ public partial class FestivalCourse : Node3D
         // ring entry: the friend who races to the lamps
         _friend = Person("ring_friend", "ring_entry", 40f, 2f, Friend, 1.1f);
         BuildPlaza(geo);
+        BuildPlay(geo);   // traversal lane 12/10: the kids' play corner (FestivalPlay.cs)
         BuildHoodedAlley(geo);
         BuildLampRow(geo);
         BuildBellAlley(geo);

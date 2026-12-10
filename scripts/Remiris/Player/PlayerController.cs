@@ -866,7 +866,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
             Movement.UnlimitedWallRun = Embodied.UnlimitedWallRun;
             Movement.VerticalWallRun = Embodied.VerticalWallRun;
             Movement.NoWallSpeedLoss = Embodied.NoWallSpeedLoss;
-            Movement.Tick(d, mi);
+            if (!TraverseStep(d, mi)) Movement.Tick(d, mi);   // traversal lane 12/10: ledges, ropes, swings first
             SampleMotion(d);
             CrouchAfterMove();
             bool air = !IsOnFloor();

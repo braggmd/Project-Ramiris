@@ -1521,4 +1521,27 @@ public static class Constants
     public const float CompanionReviveQuiet = 4f;        // PROTOTYPE: seconds with no foe in the fight before they rise alone
     public const float CompanionMendDelay = 3f;          // PROTOTYPE: seconds out of a fight before wounds close
     public const float CompanionMendPerSec = 0.08f;      // PROTOTYPE: share of health back per second after that
+
+    // ---- traversal lane 12/10 (Jak / Sly style, marked spots only): ledge hang, rope walk, swing ----
+    public const float HangDropAdult = 1.95f;      // PROTOTYPE m: hands above the feet while hanging (adult)
+    public const float HangDropChild = 1.3f;       // PROTOTYPE m: the same for the child body
+    public const float HangOut = 0.32f;            // PROTOTYPE m: the body hangs this far out from the ledge's face
+    public const float LedgeCatchReach = 0.75f;    // PROTOTYPE m: hands this close (across) to a marked ledge catch it
+    public const float LedgeCatchBelow = 0.45f;    // PROTOTYPE m: hands this far below the lip still catch
+    public const float LedgeCatchAbove = 0.35f;    // PROTOTYPE m: ... and this far above it (falling past)
+    public const float ShimmySpeed = 1.8f;         // PROTOTYPE m/s along a ledge
+    public const float ClimbUpSeconds = 0.38f;     // PROTOTYPE s: hang to standing on top
+    public const float ClimbUpIn = 0.55f;          // PROTOTYPE m: where the feet land past the lip
+    public const float LedgeKickOff = 4.5f;        // PROTOTYPE m/s: jump away from a ledge (back + jump)
+    public const float RopeCatchReach = 0.45f;     // PROTOTYPE m: feet this close (across) to a rope or rail land on it
+    public const float RopeCatchAbove = 0.7f;      // PROTOTYPE m: feet this far above it still land
+    public const float RopeWalkSpeed = 3.0f;       // PROTOTYPE m/s along a rope or rail
+    public const float RopeSwayAmp = 0.06f;        // PROTOTYPE m: the body's sway on a rope (look only)
+    public const float SwingCatchReach = 0.9f;     // PROTOTYPE m: hands this close to a swing rope catch it
+    public const float SwingPump = 7.5f;           // PROTOTYPE m/s^2: stick push along the swing
+    public const float SwingDamp = 0.12f;          // PROTOTYPE per s: air drag on a swing
+    public const float SwingMaxSpeed = 12f;        // PROTOTYPE m/s: speed cap on a swing
+    public const float SwingLetGoBoost = 1.12f;    // PROTOTYPE x: speed kept (plus) on a jump off a swing
+    public const float SwingLetGoUp = 3.5f;        // PROTOTYPE m/s: added up on a jump off a swing
+    public const float TraverseRegrab = 0.35f;     // PROTOTYPE s: after letting go, the same spot can't be caught again
 }

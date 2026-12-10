@@ -1,0 +1,41 @@
+{
+  // [DRAFT - Claude] traversal lane 12/10: rooftop runs (kept in the genre lock: "Pits, rooftop runs, crime stay").
+  // A run is a short timed route over roofs that uses the marked moves: jumps, hang ledges, ropes and swings.
+  // Course frame: metres, x across, z forward (along the run), y up from the street. "at" places the course in the
+  // level, relative to the level's start. Roofs are [x0, x1, z0, z1, top]. Gates are touched in order; the last is the finish.
+  // Spots: ledge [ax, ay, az, bx, by, bz, outx, outz], rope / rail [ax, ay, az, bx, by, bz], swing [px, py, pz, length].
+  "runs": [
+    {
+      "id": "warrenrow_roofs",
+      "name": "Warrenrow roofs",
+      "at": [60, 0, 0],
+      "par": 45,
+      "roofs": [
+        [-4, 4, 0, 10, 4],
+        [-4, 4, 13, 22, 4.5],
+        [-4, 4, 32, 40, 5],
+        [-4, 4, 50, 60, 4],
+        [-4, 4, 63, 72, 7]
+      ],
+      "ledges": [
+        [-3.6, 4.5, 13, 3.6, 4.5, 13, 0, -1],
+        [-3.6, 7, 63, 3.6, 7, 63, 0, -1]
+      ],
+      "ropes": [
+        [0, 5, 22, 0, 5, 32]
+      ],
+      "rails": [],
+      "swings": [
+        [0, 10, 45, 4.2]
+      ],
+      "start": [0, 4, 3],
+      "gates": [
+        [0, 4.5, 18],
+        [0, 5, 27],
+        [0, 5, 36],
+        [0, 4, 55],
+        [0, 7, 68]
+      ]
+    }
+  ]
+}

@@ -78,6 +78,8 @@ public partial class ParkourMovement : Node
     public float SprintBlend { get; private set; }
     public ActivationLatch SprintLatch { get; } = new();
     public bool IsRunningUp { get; private set; }
+    /// <summary>Traversal lane 12/10: the marked-spot pose ("hang", "shimmy", "climb_up", "rope", "swing"), "" when none.</summary>
+    public string TraversePose = "";
     public int RunUpCount { get; private set; }
     public int RunUpVaults { get; private set; }
     public int RunUpFalls { get; private set; }

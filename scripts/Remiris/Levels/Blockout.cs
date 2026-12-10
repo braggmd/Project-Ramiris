@@ -553,7 +553,28 @@ public partial class Blockout : Node3D
                         var n = Marker(o.Id, o.Kind, r.Id, at, Vector3.Zero, null, false);
                         if (o.Points.TryGetValue("ledges", out var ledges))
                             foreach (var (p, i) in ledges.Select((p, i) => (p, i)))
-                                Box(n, $"Ledge{i}", Local(r, p) - at - Vector3.Up * 0.15f, new Vector3(1.4f, 0.3f, Mathf.Max(0.6f, o.Num("width", 0.6f) * 2f)), _floor);
+                            {
+                                float deep = Mathf.Max(0.6f, o.Num("width", 0.6f) * 2f);
+                                Box(n, $"Ledge{i}", Local(r, p) - at - Vector3.Up * 0.15f, new Vector3(1.4f, 0.3f, deep), _floor);
+                                // traversal lane 12/10: each climbing ledge's room-side lip is a marked hang ledge (Sly)
+                                var lip = Local(r, p) + Vector3.Right * 0.7f;
+                                AddChild(Remiris.Movement.TraverseSpot.Ledge($"{o.Id}_lip{i}", lip + Vector3.Back * (deep * 0.5f - 0.05f), lip + Vector3.Forward * (deep * 0.5f - 0.05f), Vector3.Right));
+                            }
+                        break;
+                    }
+                case "ledge" or "rope" or "rail" or "swing":
+                    {   // traversal lane 12/10: marked spots. ledge: pos..to along the lip, "out" = the hang side; rope / rail:
+                        // pos..to; swing: pos = the pivot, "length" = the rope
+                        Marker(o.Id, o.Kind, r.Id, at, Vector3.Zero, null, false);
+                        var to = o.To.HasValue ? Local(r, o.To.Value) : at + Vector3.Back;
+                        Remiris.Movement.TraverseSpot spot = o.Kind switch
+                        {
+                            "ledge" => Remiris.Movement.TraverseSpot.Ledge(o.Id, at, to, o.Points.TryGetValue("out", out var ol) && ol.Count == 1 ? ol[0] : Vector3.Back),
+                            "swing" => Remiris.Movement.TraverseSpot.SwingRope(o.Id, at, o.Num("length", 3.5f)),
+                            _ => Remiris.Movement.TraverseSpot.RopeLine(o.Id, at, to, o.Kind == "rail"),
+                        };
+                        AddChild(spot);
+                        Spots.Add(spot);
                         break;
                     }
                 case "path" or "path_squeeze":
@@ -835,6 +856,8 @@ public partial class Blockout : Node3D
         public Vector3 Bottom, Top;   // level frame
     }
     public readonly List<Ladder> Ladders = new();
+    /// <summary>Traversal lane 12/10: the level's own marked spots from data (ledge, rope, rail, swing).</summary>
+    public readonly List<Remiris.Movement.TraverseSpot> Spots = new();
     /// <summary>The ladder the player is on (null when not climbing).</summary>
     public Ladder OnLadder { get; private set; }
     public event Action<string> LadderTopped;

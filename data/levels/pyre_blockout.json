@@ -686,6 +686,37 @@
      ]
     },
     {
+     "id": "r5_swing",
+     "kind": "swing",
+     "note": "[DRAFT - Claude] traversal lane 12/10: a chain hung from the vault over the smoke lane; jump from the ledge walk, swing over the vents",
+     "pos": [
+      0,
+      5.6,
+      15
+     ],
+     "length": 3.2
+    },
+    {
+     "id": "r5_balcony_lip",
+     "kind": "ledge",
+     "note": "[DRAFT - Claude] traversal lane 12/10: the balcony's front lip is a marked hang ledge; from the floor, jump, catch and climb up",
+     "pos": [
+      -3.6,
+      2.5,
+      26
+     ],
+     "to": [
+      3.6,
+      2.5,
+      26
+     ],
+     "out": [
+      0,
+      0,
+      -1
+     ]
+    },
+    {
      "id": "r5_choke",
      "kind": "rule",
      "pos": [
