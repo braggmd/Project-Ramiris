@@ -286,7 +286,7 @@ public partial class Campaign : Node3D
     /// code takes over at Act 2. Off, the old chapter code plays (kept as the fallback until every act is on quest files).
     /// New Game turns it on; --quest-acts and --chapter-code set it for a run.</summary>
     public static bool QuestActs;
-    public const string Act1Route = "act1", Act2Route = "act2", Act3Route = "act3";
+    public const string Act1Route = "act1", Act2Route = "act2", Act3Route = "act3", Act4Route = "act4";
     /// <summary>Where each chapter starts on its act's route. A later start counts the quests before it as done.</summary>
     public static readonly Dictionary<string, (string Route, string Quest)> QuestActStart = new()
     {
@@ -298,6 +298,7 @@ public partial class Campaign : Node3D
         ["2.1"] = (Act2Route, "q_main_sc_2_01"),
         ["2.2"] = (Act2Route, "q_main_sc_2_14"),
         ["3"] = (Act3Route, "q_main_sc_3_01"),
+        ["4"] = (Act4Route, "q_main_sc_4_01"),
     };
     /// <summary>The chapters' fights, played around their talk when an act runs from quest files, so the act keeps them.</summary>
     static readonly Dictionary<string, (System.Func<Campaign, int, Task> Before, System.Func<Campaign, int, Task> After)> SetPieces = new()
@@ -309,12 +310,14 @@ public partial class Campaign : Node3D
         ["a2_winter_tovik"] = ((c, g) => c.CraneIntro(g), null),
         ["a2_crane_runner"] = (null, (c, g) => c.CraneYard(g)),
         ["a2_choke3_moment"] = ((c, g) => c.AssaultOpens(g), (c, g) => c.AssaultHold(g)),
+        ["a4_counter_starts"] = (null, (c, g) => c.Act4Clock(g)),
+        ["a4_wade_door"] = ((c, g) => c.SealFight(g), null),
     };
     /// <summary>The chapter that follows each act on quest files.</summary>
-    public static readonly Dictionary<string, string> ActHandBack = new() { [Act1Route] = "2.1", [Act2Route] = "3", [Act3Route] = "4" };
+    public static readonly Dictionary<string, string> ActHandBack = new() { [Act1Route] = "2.1", [Act2Route] = "3", [Act3Route] = "4", [Act4Route] = "5" };
     /// <summary>The act route a saved quest belongs to (the latest act route that holds it, else act1).</summary>
     static string ActRouteOf(string quest)
-        => new[] { Act3Route, Act2Route }.FirstOrDefault(r => QuestData.LoadRoute(r, new List<string>(), null)?.Quests.Contains(quest) == true) ?? Act1Route;
+        => new[] { Act4Route, Act3Route, Act2Route }.FirstOrDefault(r => QuestData.LoadRoute(r, new List<string>(), null)?.Quests.Contains(quest) == true) ?? Act1Route;
     /// <summary>Act 3's quests the Open Board serves in the player's own order; the bell ends the board.</summary>
     public static readonly HashSet<string> BoardQuests = new() { "q_lab_draw", "q_hunt_shepherd", "q_hunt_almoner", "q_hunt_mender", "q_hunt_reader", "q_hunt_chandler" };
     /// <summary>Board quests left undone when the bell rang (marked failed, not forced).</summary>
@@ -342,7 +345,7 @@ public partial class Campaign : Node3D
         // the body's age at the start: a child for the Prologue; a start past the Awakening (or in Act 2) is an adult
         var order = (QuestData.LoadRoute(route, new List<string>(), null)?.Quests ?? System.Array.Empty<string>()).ToList();
         int at = startAt.Length > 0 ? order.IndexOf(startAt) : 0;
-        bool Past(string q) => route is Act2Route or Act3Route || order.IndexOf(q) >= 0 && at > order.IndexOf(q);
+        bool Past(string q) => route is Act2Route or Act3Route or Act4Route || order.IndexOf(q) >= 0 && at > order.IndexOf(q);
         if (Past("q_main_sc_1_04")) StoryFlags.Set("aging.teen");    // the years are behind
         if (Past("q_main_sc_1_06")) StoryFlags.Set("aging.adult");   // the Awakening is behind
         if (!StoryFlags.Has("aging.teen") && !StoryFlags.Has("aging.adult")) { SetChild(true); AgeStage.Set(Age.Child); }
@@ -379,6 +382,12 @@ public partial class Campaign : Node3D
             CloseSliceRooms();
             SyncHuntFlags();
             await Act3Open(g);
+            if (!Alive(g)) return;
+        }
+        if (route == Act4Route)
+        {   // story lane 12/10: Act 4 opens as the chapter did (the seal's strength, the act's card)
+            CloseSliceRooms();
+            await Act4Open(g);
             if (!Alive(g)) return;
         }
         for (int guard = 0; guard < 4000 && Alive(g) && Remiris.Systems.QuestCampaign.Enabled && !Remiris.Systems.QuestCampaign.Finished; guard++)
@@ -640,7 +649,12 @@ public partial class Campaign : Node3D
         foreach (var check in step.Done)
         {
             var sides = check.Split('|').Select(x => x.Trim()).Where(x => x.StartsWith("scene:") || x.StartsWith("talked:")).Select(x => x[(x.IndexOf(':') + 1)..]).ToList();
-            if (sides.Count > 1 && sides.Contains(talk)) return sides.Where(Remiris.Systems.QuestCampaign.ForThisPlayer).ToList();
+            if (sides.Count > 1 && sides.Contains(talk))
+            {   // story lane 12/10: only the sides this run can play (the edge talks are for the absolutes); none: the first, listed as not for this run
+                var ok = sides.Where(Remiris.Systems.QuestCampaign.ForThisPlayer).ToList();
+                var play = ok.Where(Dialogue.Playable).ToList();
+                return play.Count > 0 ? play : ok.Take(1).ToList();
+            }
         }
         return new() { talk };
     }
@@ -1004,14 +1018,30 @@ public partial class Campaign : Node3D
 
     async Task Act4Seal(int g)
     {
+        await Act4Open(g);
+        await Scene(g, "a3_vow", "Bell-keeper");
+        await Scene(g, "a4_door_katrina", "Katrina");
+        await Act4Clock(g);
+        await SealFight(g);
+    }
+
+    /// <summary>Act 4 opens: the companion beside the player, the seal's strength from Act 3's hunts, the act's card.
+    /// Story lane 12/10: split so the act4 route and the chapter share the same pieces.</summary>
+    async Task Act4Open(int g)
+    {
         SetChild(false);
         Companion.SpawnBeside(_root, _kid);
         int spared = StoryDraft.Priests.Count(p => StoryFlags.Has(FlagPriestSpared + p.Id));
         int alive = StoryDraft.Priests.Count(p => p.Id != "cassius" && !PriestResolved(p.Id));
         SealIntegrity = Mathf.Clamp(100 - spared * Constants.CampaignSealPerSpared - alive * Constants.CampaignSealPerAlive, 0, 100);
         await Card(g, "4.intro");
-        await Scene(g, "a3_vow", "Bell-keeper");
-        await Scene(g, "a4_door_katrina", "Katrina");
+    }
+
+    /// <summary>The Clock starts: the living priests move near the core, the spared ones kneel and die in the seal-break.</summary>
+    async Task Act4Clock(int g)
+    {
+        int spared = StoryDraft.Priests.Count(p => StoryFlags.Has(FlagPriestSpared + p.Id));
+        int alive = StoryDraft.Priests.Count(p => p.Id != "cassius" && !PriestResolved(p.Id));
         if (alive > 0) await Scene(g, "mb_clock_hunts", "");   // the Clock starts while priests live
         if (spared > 0) await Scene(g, "mb_clock_kneel", "");
         if (spared > 0)
@@ -1019,6 +1049,11 @@ public partial class Campaign : Node3D
             foreach (var p in StoryDraft.Priests.Where(p => StoryFlags.Has(FlagPriestSpared + p.Id))) StoryFlags.Set(FlagPriestDead + p.Id);
             await Card(g, "4.spared_die");
         }
+    }
+
+    /// <summary>Choke 4 at the Citadel gate: break Wade Merrick's line.</summary>
+    async Task SealFight(int g)
+    {
         await Card(g, "4.objective");
         var a = GoTo("citadel_gate", Mathf.Pi);
         await Fight(g, "The Seal Clock: break Wade Merrick's line", () =>

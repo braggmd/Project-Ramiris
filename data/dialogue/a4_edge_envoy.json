@@ -2,6 +2,9 @@
   // [DRAFT - Claude] The edge Moment, Hollow side. Major choice row 30.
   "id": "a4_edge_envoy",
   "draft": true,
+  "need": [
+    "ws.heart.band=absolute_evil"
+  ],
   "start": "offer",
   "nodes": [
     {

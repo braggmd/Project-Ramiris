@@ -147,6 +147,9 @@ public static class QuestCampaign
         var parts = talk.Split('_');   // household names sit after the place word: a1_door_pell, a1_job_pell_pay (kf_rook_dais is the King's finger)
         for (int i = 2; i < parts.Length; i++) if (Households.Contains(parts[i]) && house.Length > 0 && parts[i] != house) return false;
         foreach (var o in Origins) if (talk.EndsWith("_" + o) && origin.Length > 0 && o != origin) return false;
+        // story lane 12/10: the Warrenkin gate reads one heart band (or holds the reckoning when the Warren is hostile)
+        if (talk.StartsWith("rf_read_") && talk != "rf_read_entry") return RabbitFolk.Read() != RabbitFolk.Pass.Hostile && talk == "rf_read_" + HeartBands.Band;
+        if (talk == "rf_reckoning") return RabbitFolk.Read() == RabbitFolk.Pass.Hostile;
         return true;
     }
 

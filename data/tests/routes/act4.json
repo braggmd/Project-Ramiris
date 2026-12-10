@@ -1,0 +1,29 @@
+{
+  // [DRAFT - Claude] Story lane 12/10 (audit gap 1): Act 4 on quest files. The main route's Act 4 main quests in order:
+  // the Counter (the Clock lines and the spared priests' deaths play after it), District Price, the leader hunts, the
+  // infected district, the edge (absolute hearts only), Choke 4 (Katrina, then Wade Merrick's line, then Wade at the door),
+  // and the Seal Break. sc_4_07 (Overtime, the ride) stays out until its kit has a place in the run. Hands to chapter 5.
+
+ "id": "route_act4",
+ "draft": true,
+ "about": "Act 4 (sc_4_01 to sc_4_08 without Overtime). The chapter's Seal Clock fight plays before Wade's door talk.",
+ "choices": {},
+ "quests": [
+  "q_main_sc_4_01",
+  "q_main_sc_4_02",
+  "q_main_sc_4_03",
+  "q_main_sc_4_04",
+  "q_main_sc_4_05",
+  "q_main_sc_4_06",
+  "q_main_sc_4_08"
+ ],
+ "ending_act": {
+  "place": "seal_break",
+  "stop_after": "q_main_sc_4_08"
+ },
+ "expect": {
+  "flags": [
+   "quest.main_sc_4_08.done"
+  ]
+ }
+}

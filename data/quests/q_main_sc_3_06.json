@@ -4,6 +4,8 @@
   "draft": true,
   "kind": "main",
   "title": "Frostshatter and the Warrenkin",
+  // story lane 12/10: the gate reads the player's heart once (rf_read_<band>, or the reckoning when the Warren is hostile).
+  // Only that reading is required; a3_warrenkin follows for anyone not refused (RabbitFolk.GateTalks).
   "acts": [
     "3"
   ],
@@ -25,15 +27,7 @@
       "id": "scene",
       "goal": "The farthest trip in the game. The Warrenkin remember whether the city door was kept or sold.",
       "done": [
-        "scene:a3_warrenkin",
-        "scene:rf_read_good",
-        "scene:rf_read_absolute_good",
-        "scene:rf_read_neutral",
-        "scene:rf_read_evil",
-        "scene:rf_read_absolute_evil",
-        "scene:rf_earn",
-        "scene:rf_home_good",
-        "scene:rf_home_earned"
+        "scene:rf_read_good|scene:rf_read_absolute_good|scene:rf_read_neutral|scene:rf_read_evil|scene:rf_read_absolute_evil|scene:rf_reckoning"
       ]
     }
   ],
