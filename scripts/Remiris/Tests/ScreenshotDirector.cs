@@ -29,7 +29,8 @@ public partial class ScreenshotDirector : Node
         NoCaptions = System.Array.IndexOf(args, "--no-captions") >= 0;
         Remiris.Debugging.TestRoom.ShowMarks = System.Array.IndexOf(args, "--marks") >= 0;   // playtest r3: no "CENTER 0.2 m" in recorded clips
         Remiris.Story.CombatPrompts.Muted = System.Array.IndexOf(args, "--prompts") < 0;   // playtest r3: the tutorial cards stay off recorder captions unless asked for
-        if (System.Array.IndexOf(args, "--menus") >= 0) { await MenuShots(); GetTree().Quit(); return; }   // 12/09: menu cut-off check
+        if (System.Array.IndexOf(args, "--menus") >= 0) { await LoadYard(); await MenuShots(); GetTree().Quit(); return; }   // 12/09: menu cut-off check
+        if (System.Array.IndexOf(args, "--ui-audit") >= 0) { await LoadYard(); await UiAuditShots(); GetTree().Quit(); return; }   // 12/10 UI rework: every play-screen UI state
         if (System.Array.IndexOf(args, "--gate-walk") >= 0) { await GateWalkShots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--slice-review") >= 0 || System.Array.IndexOf(args, "--slice-three") >= 0 || System.Array.IndexOf(args, "--slice-two") >= 0) { await SliceReviewShots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--roomnear") >= 0) { await RoomNearShots(); GetTree().Quit(); return; }

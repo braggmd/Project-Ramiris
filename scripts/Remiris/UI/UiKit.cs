@@ -189,6 +189,24 @@ public static class UiKit
         return _glow;
     }
 
+    /// <summary>UI rework 12/10: the one key chip every prompt uses (HUD prompt line, hand marks, onboarding cards): the
+    /// button's name on a small warm bone plate, dark ink. Text comes from <see cref="Keys"/>, so it follows device and rebinds.</summary>
+    public static Label KeyChip(string text, int size = 20)
+    {
+        var l = new Label { Text = text, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, MouseFilter = Control.MouseFilterEnum.Ignore };
+        if (Body != null) l.AddThemeFontOverride("font", Body);
+        l.AddThemeFontSizeOverride("font_size", size);
+        l.AddThemeColorOverride("font_color", text == "+" ? new Color(1f, 0.93f, 0.78f) : new Color(0.08f, 0.07f, 0.06f));
+        if (text != "+")
+        {
+            var sb = new StyleBoxFlat { BgColor = new Color(1f, 0.93f, 0.78f, 0.92f), ContentMarginLeft = size * 0.45f, ContentMarginRight = size * 0.45f, ContentMarginTop = 1, ContentMarginBottom = 1 };
+            sb.SetCornerRadiusAll(Mathf.Max(3, size / 4));
+            sb.ShadowColor = new Color(0, 0, 0, 0.35f); sb.ShadowSize = 2;
+            l.AddThemeStyleboxOverride("normal", sb);
+        }
+        return l;
+    }
+
     static StyleBoxTexture _feather;
     /// <summary>v10 polish: a soft dark feather behind HUD readouts in place of a hard black box (Oriid 12/02: floaty, not a
     /// computer interface). The edges fade out; the middle is dark enough to keep the numbers readable.</summary>

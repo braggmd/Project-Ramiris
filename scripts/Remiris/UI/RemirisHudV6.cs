@@ -35,9 +35,8 @@ public partial class RemirisHud
         _v6.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         AddChild(_v6);
         _promptRow = new HBoxContainer { Name = "Prompts", Alignment = BoxContainer.AlignmentMode.Center, MouseFilter = Control.MouseFilterEnum.Ignore };
-        _promptRow.AddThemeConstantOverride("separation", 14);
+        _promptRow.AddThemeConstantOverride("separation", 34);   // UI rework 12/10: one boxless line, placed by TickMarks
         _promptRow.SetAnchorsPreset(Control.LayoutPreset.CenterBottom);
-        _promptRow.Position = new Vector2(-500, -190); _promptRow.Size = new Vector2(1000, 60);
         _v6.AddChild(_promptRow);
         EffPipsL = new TextureRect { Name = "EffL", Visible = false, Size = new Vector2(132, 40), MouseFilter = Control.MouseFilterEnum.Ignore };
         EffPipsR = new TextureRect { Name = "EffR", Visible = false, Size = new Vector2(132, 40), MouseFilter = Control.MouseFilterEnum.Ignore };
@@ -104,23 +103,21 @@ public partial class RemirisHud
         var w = new List<(string, string)>();
         if (_p.ChargeHeld) w.Add(("cancel", "Cancel charge"));
         if (_p.Lock.Locked) w.Add(("switch", "Switch target"));
-        if (_p.InCombat && !_p.ChargeHeld && !_p.Hidden) w.Add(("block", "Parry (tap) / Block (hold)"));
+        if (_p.InCombat && !_p.ChargeHeld && !_p.Hidden) w.Add(("block", "Parry  ·  hold to block"));
         if (_p.Hud?.Hotkeys != null && _p.Hud.Hotkeys.IsOpen && _p.HotkeyToggleOpen) w.Add(("pick", "Pick"));
         return w;
     }
 
-    static string PromptButton(string action, InputDevice.Kind k) => (action, k) switch
+    /// <summary>UI rework 12/10: a prompt's button comes from the live binding for the device in use (<see cref="Keys"/>),
+    /// not from a hand-written table (that table said "RB" for block on any pad and could not follow a rebind).</summary>
+    public static string PromptAction(string action) => action switch
     {
-        ("cancel" or "block", InputDevice.Kind.Keyboard) => "Ctrl",
-        ("cancel" or "block", InputDevice.Kind.PlayStation) => "R1",
-        ("cancel" or "block", _) => "RB",
-        ("switch", InputDevice.Kind.Keyboard) => "T",
-        ("switch", _) => "R3",
-        ("pick", InputDevice.Kind.Keyboard) => "LMB",
-        ("pick", InputDevice.Kind.PlayStation) => "Cross",
-        ("pick", _) => "A",
-        _ => "",
+        "cancel" or "block" => InputActions.Stealth,
+        "switch" => InputActions.LockOn,
+        "pick" => Keys.Pad ? "ui_accept" : InputActions.HandLeft,
+        _ => action,
     };
+    static string PromptButton(string action) => Keys.Chip(PromptAction(action));
 
     void UpdateV6Ui(float d)
     {
@@ -129,24 +126,12 @@ public partial class RemirisHud
         if (_v6 == null) BuildV6Ui();
         // prompts: rebuild only when the set changes
         var want = WantedPrompts();
-        var keys = want.Select(x => $"{x.action}:{InputDevice.Current}").ToList();
+        var keys = want.Select(x => $"{x.action}:{InputDevice.Presented}:{PromptButton(x.action)}").ToList();
         if (!keys.SequenceEqual(ActivePrompts))
         {
             ActivePrompts.Clear(); ActivePrompts.AddRange(keys);
             foreach (var c in _promptRow.GetChildren()) c.QueueFree();
-            foreach (var (a, label) in want)
-            {
-                var plate = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
-                var sb = new StyleBoxFlat { BgColor = new Color(0.1f, 0.1f, 0.13f, 0.85f), BorderColor = new Color(0.72f, 0.6f, 0.38f) };
-                sb.SetBorderWidthAll(2); sb.SetCornerRadiusAll(14); sb.SetContentMarginAll(6);
-                plate.AddThemeStyleboxOverride("panel", sb);
-                var hb = new HBoxContainer(); hb.AddThemeConstantOverride("separation", 8); plate.AddChild(hb);
-                var gp = InputDevice.GlyphPath(PromptButton(a, InputDevice.Current));
-                if (ResourceLoader.Exists(gp)) hb.AddChild(new TextureRect { Texture = UiKit.Tex(gp), CustomMinimumSize = new Vector2(64, 45), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered });
-                else hb.AddChild(UiKit.Text($"[{PromptButton(a, InputDevice.Current)}]", 22, UiKit.Gold));
-                hb.AddChild(UiKit.Text(label, 24, UiKit.Ink));
-                _promptRow.AddChild(plate);
-            }
+            foreach (var (a, label) in want) _promptRow.AddChild(PromptItem(PromptButton(a), label));
         }
         // efficiency pips: only while a wheel or the inventory is open (GW's HUD rule)
         bool show = (_p.Hud?.Picker?.IsOpen ?? false) || (_p.Hud?.Hotkeys?.IsOpen ?? false) || _p.InventoryOpen;

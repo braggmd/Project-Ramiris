@@ -187,19 +187,7 @@ public partial class CombatPromptWatch : Node
         CombatPrompts.Show(_p, "cp_tandem_went");
     }
 
-    static Label Chip(string text)
-    {
-        var l = new Label { Text = text, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-        l.AddThemeFontSizeOverride("font_size", 22);
-        l.AddThemeColorOverride("font_color", text == "+" ? new Color(1f, 0.93f, 0.78f) : new Color(0.08f, 0.07f, 0.06f));
-        if (text != "+")
-        {
-            var sb = new StyleBoxFlat { BgColor = new Color(1f, 0.93f, 0.78f, 0.95f), ContentMarginLeft = 10, ContentMarginRight = 10, ContentMarginTop = 2, ContentMarginBottom = 2 };
-            sb.SetCornerRadiusAll(6);
-            l.AddThemeStyleboxOverride("normal", sb);
-        }
-        return l;
-    }
+    static Label Chip(string text) => Remiris.UI.UiKit.KeyChip(text, 22);   // UI rework 12/10: one chip for every prompt
 
     readonly Queue<(string line, List<string> glyphs)> _queue = new();
     /// <summary>Shows a card now, or after the one on screen has had PromptCardMinSeconds (two never fight for the line).

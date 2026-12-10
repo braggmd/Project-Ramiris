@@ -56,7 +56,7 @@ public partial class DifficultyPicker : Control
             hb.AddChild(b); PlateButtons.Add(b);
         }
         vb.AddChild(UiKit.Text("Can be changed any time in Settings", 22, UiKit.Muted, false, HorizontalAlignment.Center));
-        vb.AddChild(UiKit.Text("← → choose  ·  Cross / A confirm  ·  Circle / B / Esc back", 20, UiKit.GoldDim, false, HorizontalAlignment.Center));
+        { var hl = UiKit.Text("", 20, UiKit.GoldDim, false, HorizontalAlignment.Center); Keys.Bind(hl, () => $"{Keys.NavSides}  choose    {Keys.Accept}  confirm    {Keys.Back}  back"); vb.AddChild(hl); }   // UI rework 12/10
         Restyle();
     }
 

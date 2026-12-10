@@ -51,7 +51,10 @@ public partial class InventoryPanel : Control
         left.AddChild(Title("INVENTORY  (Tab)"));
         Grid = new InventoryGridView { Panel = this };
         left.AddChild(Grid);
-        var hint = new Label { Text = "Mouse: drag, right-click uses.  Pad: D-pad or stick moves, Cross grabs, Square uses, R1 rotates, Circle cancels." };
+        var hint = new Label();   // UI rework 12/10: the device in use only
+        Keys.Bind(hint, () => Keys.Pad
+            ? $"D-pad  move    {Keys.Chip("ui_accept")}  grab    {Keys.West("")}  use    {Keys.Chip(Remiris.Core.InputActions.Stealth)}  rotate    {Keys.Back}  cancel"
+            : "drag  move    right-click  use    Esc  close");
         hint.AddThemeFontSizeOverride("font_size", 12); hint.Modulate = new Color(1, 1, 1, 0.7f);
         left.AddChild(hint);
 
@@ -59,7 +62,7 @@ public partial class InventoryPanel : Control
         h.AddChild(right);
         right.AddChild(Title("EQUIPPED"));
         var hands = new HBoxContainer(); hands.AddThemeConstantOverride("separation", 8);
-        right.AddChild(new Label { Text = "Left hand (LMB / LT)      Right hand (RMB / RT)" });
+        { var hl = new Label(); Keys.Bind(hl, () => $"Left hand ({Keys.Chip(Remiris.Core.InputActions.HandLeft)})      Right hand ({Keys.Chip(Remiris.Core.InputActions.HandRight)})"); right.AddChild(hl); }
         LeftHandSlot = new EquipSlotView { Panel = this, Slot = EquipSlot.LeftHand, CustomMinimumSize = new Vector2(Cell * 2.4f, Cell * 2) };
         RightHandSlot = new EquipSlotView { Panel = this, Slot = EquipSlot.RightHand, CustomMinimumSize = new Vector2(Cell * 2.4f, Cell * 2) };
         hands.AddChild(LeftHandSlot); hands.AddChild(RightHandSlot);

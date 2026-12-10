@@ -11,7 +11,9 @@ public static class InputDevice
     public enum Kind { Keyboard, Xbox, PlayStation, Generic }
     public enum GlyphChoice { Auto, PlayStation, Xbox, Generic }
     public static Kind Last { get; private set; } = Kind.Keyboard;
-    public static Kind? Force;                     // tests / screenshots
+    static Kind? _force;
+    /// <summary>Tests / screenshots. Setting it tells listeners (menu footers via UI.Keys.Bind) like a real device swap.</summary>
+    public static Kind? Force { get => _force; set { if (_force == value) return; _force = value; Changed?.Invoke(Presented); } }
     public static Kind Current => Force ?? Last;
     public static GlyphChoice GlyphOverride { get; private set; } = GlyphChoice.Auto;
     public static bool NeedsRearm { get; private set; }

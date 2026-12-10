@@ -268,7 +268,7 @@ public partial class PolarityPicker : Control
         string sub = shown.HasValue ? $"{Elements.Role(shown.Value)} · {(TargetHand == Hand.Left ? "LEFT" : "RIGHT")} hand" : (TargetHand == Hand.Left ? "LEFT hand" : "RIGHT hand");
         DrawString(font, c + new Vector2(-70, 20), sub, HorizontalAlignment.Center, 140, 12, Colors.White);
         if (Pointer.Length() >= DeadZone) DrawCircle(c + Pointer.LimitLength(R * 0.5f), 4f, new Color(1, 1, 1, 0.8f));
-        DrawString(ThemeDB.FallbackFont, c + new Vector2(-240, R + 34), "hover a power:  LMB / LT = LEFT hand   ·   RMB / RT = RIGHT hand   ·   1-9 = set hotkey", HorizontalAlignment.Center, 480, 14, Colors.White);
+        DrawString(ThemeDB.FallbackFont, c + new Vector2(-330, R + 34), $"hover a power:  {Keys.Chip(Remiris.Core.InputActions.HandLeft)} = LEFT hand   ·   {Keys.Chip(Remiris.Core.InputActions.HandRight)} = RIGHT hand{(Keys.Pad ? "" : "   ·   1-9 = set hotkey")}", HorizontalAlignment.Center, 660, 14, Colors.White);
         if (ClickAssigns > 0) DrawString(ThemeDB.FallbackFont, c + new Vector2(-150, R + 54), LastAssign, HorizontalAlignment.Center, 300, 14, gold);
     }
 

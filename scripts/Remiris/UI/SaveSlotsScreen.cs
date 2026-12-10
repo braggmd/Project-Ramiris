@@ -85,7 +85,9 @@ public partial class SaveSlotsScreen : Control
         Current = m;
         _header.Text = m == Mode.Save ? "SAVE GAME" : "LOAD GAME";
         _status.Text = "";
-        _hint.Text = m == Mode.Save ? SaveHint : LoadHint;
+        Keys.Bind(_hint, () => Current == Mode.Save
+            ? $"{Keys.Accept}  save to slot    {Keys.West("Del")}  delete    {Keys.Back}  back"
+            : $"{Keys.Accept}  load    {Keys.West("Del")}  delete (slots 1-3)    {Keys.Back}  back    the checkpoint is written by auto save and is read only");   // UI rework 12/10: the device in use only
         SlotButtons[0].Visible = m == Mode.Load;   // v5.7: no checkpoint row in SAVE GAME
         Refresh();
         Visible = true;

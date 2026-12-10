@@ -1,5 +1,7 @@
 using Godot;
 using Remiris.AI;
+using Remiris.Core;
+using Remiris.Field;
 
 namespace Remiris.UI;
 
@@ -63,7 +65,7 @@ public partial class RemirisHud
         _stealth.Visible = _p != null && _p.Movement.IsCrouching;
         if (_stealth.Visible) _stealth.Text = _p.Movement.IsProne ? $"PRONE  (noise {_p.NoiseRadius:0} m)" : $"CROUCH  (noise {_p.NoiseRadius:0} m)";
         _prompt.Visible = child && !string.IsNullOrEmpty(_p.PickupPrompt);
-        if (_prompt.Visible) _prompt.Text = _p.PickupPrompt;
+        if (_prompt.Visible) _prompt.Text = Keys.Live(_p.PickupPrompt);   // UI rework 12/10: the Use key of the device in use
         _rocks.Visible = false; _inspectWarn.Visible = false; _tutorial.Visible = false; _diffTag.Visible = false;
     }
 }

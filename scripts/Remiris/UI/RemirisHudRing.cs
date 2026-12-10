@@ -31,7 +31,8 @@ public partial class RemirisHud
         }
         bool live = _ringFrame != ulong.MaxValue && Engine.GetProcessFrames() - _ringFrame <= 1;
         if (!live) RingPrompt = "";
-        if (_ringLabel.Text != RingPrompt) _ringLabel.Text = RingPrompt;
+        var shown = Keys.Live(RingPrompt);   // UI rework 12/10: the Use key of the device in use
+        if (_ringLabel.Text != shown) _ringLabel.Text = shown;
         _ringLabel.Visible = RingPrompt.Length > 0;
     }
 }

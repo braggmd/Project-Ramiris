@@ -42,9 +42,7 @@ public partial class CoopSeatHud : CanvasLayer
                 if (c != null) { _moved.Add((c, c.GetParent())); c.Reparent(Wheels2, false); }
 
         Card = new PanelContainer { Name = "Seat2Card", MouseFilter = Control.MouseFilterEnum.Ignore, CustomMinimumSize = new Vector2(230, 0) };
-        var sb = new StyleBoxFlat { BgColor = new Color(0.05f, 0.06f, 0.08f, 0.62f), BorderColor = DynamicSplitCamera.ColB };
-        sb.SetBorderWidthAll(2); sb.SetCornerRadiusAll(6); sb.SetContentMarginAll(8);
-        Card.AddThemeStyleboxOverride("panel", sb);
+        Card.AddThemeStyleboxOverride("panel", UiKit.Feather());   // UI rework 12/10: the same soft feather and slim bars as seat 1's HUD
         var vb = new VBoxContainer();
         vb.AddThemeConstantOverride("separation", 3);
         Card.AddChild(vb);
@@ -52,20 +50,22 @@ public partial class CoopSeatHud : CanvasLayer
         title.AddThemeColorOverride("font_color", DynamicSplitCamera.ColB);
         title.AddThemeFontSizeOverride("font_size", 15);
         vb.AddChild(title);
-        _hp = Bar(vb, new Color(0.85f, 0.2f, 0.2f));
-        _st = Bar(vb, new Color(0.3f, 0.8f, 0.3f));
-        _en = Bar(vb, new Color(0.35f, 0.6f, 0.95f));
+        _hp = Bar(vb, RemirisHud.HealthFill, 7);
+        _st = Bar(vb, new Color("#C9B98F"), 4);
+        _st.Visible = false;   // seat 1 hides stamina too (Oriid 11/30: sprint, dodge and swings spend none)
+        _en = Bar(vb, RemirisHud.RamiriFill, 5);
         _hands = new Label();
         _hands.AddThemeFontSizeOverride("font_size", 12);
         vb.AddChild(_hands);
         AddChild(Card);
     }
 
-    static ProgressBar Bar(Control parent, Color c)
+    static ProgressBar Bar(Control parent, Color c, int h = 10)
     {
-        var b = new ProgressBar { ShowPercentage = false, CustomMinimumSize = new Vector2(210, 10) };
+        var b = new ProgressBar { ShowPercentage = false, CustomMinimumSize = new Vector2(180, h) };
         b.AddThemeStyleboxOverride("fill", new StyleBoxFlat { BgColor = c });
-        b.AddThemeStyleboxOverride("background", new StyleBoxFlat { BgColor = new Color(0, 0, 0, 0.5f) });
+        var back = new StyleBoxFlat { BgColor = new Color(0.05f, 0.04f, 0.03f, 0.8f), BorderColor = new Color(RemirisHud.BarEdge, 0.95f) }; back.SetBorderWidthAll(1);
+        b.AddThemeStyleboxOverride("background", back);
         parent.AddChild(b);
         return b;
     }
@@ -78,6 +78,11 @@ public partial class CoopSeatHud : CanvasLayer
         _st.MaxValue = Seat2.Stamina.Max; _st.Value = Seat2.Stamina.Current;
         _en.MaxValue = Seat2.Energy.MaxEnergy; _en.Value = Seat2.Energy.Energy;
         _hands.Text = $"L {Seat2.HeldIn(Remiris.Field.Hand.Left)?.Def.Name ?? "power"}   R {Seat2.HeldIn(Remiris.Field.Hand.Right)?.Def.Name ?? "power"}";
+        // UI rework 12/10: in step with seat 1's HUD - hand names only on the debug HUD (F9), Ramiri only once a power is held
+        bool dbg = Remiris.Shared.DebugSettings.DebugHud;
+        if (_hands.Visible != dbg) _hands.Visible = dbg;
+        bool noPower = Remiris.Story.Labyrinths.Gating && Remiris.Story.Labyrinths.ClearedCount == 0;
+        if (_en.Visible == noPower) _en.Visible = !noPower;
 
         bool split = Rig.Last.Split;
         var dir = split ? SplitCamState.ScreenDir(Rig.A.GlobalPosition, Rig.B.GlobalPosition, Rig.YawA) : Vector2.Right;

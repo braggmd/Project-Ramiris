@@ -15,10 +15,15 @@ public partial class TalkWheelUi : CanvasLayer
     public bool InterruptTaken;
     public int Focused { get; private set; } = -1;
     public bool IsOpen => _root != null && _root.Visible;
+    static readonly System.Collections.Generic.List<TalkWheelUi> _live = new();
+    /// <summary>UI rework 12/10: any talk wheel on screen (the play HUD steps back under it).</summary>
+    public static bool AnyOpen { get { foreach (var w in _live) if (IsInstanceValid(w) && w.IsOpen) return true; return false; } }
+    public override void _EnterTree() { if (!_live.Contains(this)) _live.Add(this); }
+    public override void _ExitTree() => _live.Remove(this);
     public string Preview => _preview?.Text ?? "";
     public readonly Dictionary<TalkWheel.Slot, Button> Spokes = new();
     public List<TalkWheel.Spoke> Shown { get; private set; } = new();
-    Control _root, _interruptBox;
+    Control _root, _interruptBox, _centre;
     Label _who, _line, _preview, _interrupt;
     ProgressBar _interruptBar;
     float _interruptT, _interruptMax;
@@ -37,7 +42,7 @@ public partial class TalkWheelUi : CanvasLayer
         _root.SetAnchorsPreset(Control.LayoutPreset.FullRect); AddChild(_root);
         var shade = new ColorRect { Color = new Color(0, 0, 0, 0.35f), MouseFilter = Control.MouseFilterEnum.Ignore };
         shade.SetAnchorsPreset(Control.LayoutPreset.BottomWide); shade.OffsetTop = -330f; _root.AddChild(shade);
-        var centre = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
+        var centre = _centre = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
         centre.SetAnchorsPreset(Control.LayoutPreset.CenterBottom); centre.OffsetTop = -170f; centre.OffsetBottom = -170f; _root.AddChild(centre);
         _who = UiKit.Text("", 22, UiKit.Gold, true, HorizontalAlignment.Center); Place(_who, new Vector2(-400, -150), new Vector2(800, 30)); centre.AddChild(_who);
         _line = UiKit.Text("", 20, UiKit.Ink, false, HorizontalAlignment.Center); _line.AutowrapMode = TextServer.AutowrapMode.WordSmart;
@@ -116,6 +121,13 @@ public partial class TalkWheelUi : CanvasLayer
 
     public override void _Process(double delta)
     {
+        if (_centre != null && IsOpen)
+        {   // UI rework 12/10: laid out at 1600x900; scale with the screen so 1280x720 does not crowd the bottom spoke into the preview
+            var vp = GetViewport().GetVisibleRect().Size;
+            float k = Mathf.Clamp(Mathf.Min(vp.Y / 900f, vp.X / 1600f), 0.55f, 1.4f);
+            _centre.Scale = Vector2.One * k;
+            _centre.OffsetTop = _centre.OffsetBottom = -190f * k;
+        }
         if (InterruptOpen)
         {
             _interruptT -= (float)delta;

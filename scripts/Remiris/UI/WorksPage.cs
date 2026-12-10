@@ -45,7 +45,7 @@ public partial class WorksPage : CanvasLayer
         col.AddChild(scroll);
         _list = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill }; _list.AddThemeConstantOverride("separation", 4); scroll.AddChild(_list);
         _say = Ink(16, "#7A3A1A"); _say.AutowrapMode = TextServer.AutowrapMode.WordSmart; col.AddChild(_say);
-        var hint = Ink(13, "#6A5236"); hint.Text = "D-pad / W S to choose   A / E to give   X / F to give all it needs   B / Esc to leave"; col.AddChild(hint);
+        var hint = Ink(13, "#6A5236"); Keys.Bind(hint, () => $"{Keys.Nav}  choose    {Keys.Take}  give    {Keys.West("F")}  give all it needs    {Keys.Back}  leave"); col.AddChild(hint);   // UI rework 12/10
     }
 
     static Label Ink(int size, string hex)

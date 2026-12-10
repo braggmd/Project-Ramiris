@@ -40,7 +40,8 @@ public partial class StoryUi : CanvasLayer
     public string ObjectiveText { get => _objective.Text; set => _objective.Text = value; }
     public bool ObjectiveLineVisible => _objective != null && _objective.Visible;
     public bool PromptLineVisible => _prompt != null && _prompt.Visible;
-    public string Prompt { get => _prompt.Text; set => _prompt.Text = value; }
+    public string Prompt { get => _prompt.Text; set { _promptRaw = value ?? ""; _prompt.Text = Remiris.UI.Keys.Live(_promptRaw); } }
+    string _promptRaw = "";
     Control _panel;
     VBoxContainer _col;
     Label _title, _body, _tag, _objective, _prompt, _subtitle, _bossName, _hint;
@@ -95,7 +96,7 @@ public partial class StoryUi : CanvasLayer
         _buttons.AddThemeConstantOverride("separation", 2);
         ocol.AddChild(_buttons);
         _hint = L(12, new Color(0.85f, 0.82f, 0.75f, 0.7f), 3);
-        _hint.Text = "D-pad / W S to choose   A / E to answer";
+        Remiris.UI.Keys.Bind(_hint, () => $"{Remiris.UI.Keys.Nav}  choose    {Remiris.UI.Keys.Take}  answer");   // UI rework 12/10
         ocol.AddChild(_hint);
 
         _objective = L(18, new Color(1f, 0.9f, 0.65f), 4);
@@ -329,6 +330,7 @@ public partial class StoryUi : CanvasLayer
     public override void _Process(double delta)
     {
         if (_subT > 0f) { _subT -= (float)delta; if (_subT <= 0f) _subtitle.Text = ""; }
+        if (_promptRaw.Length > 0 && _prompt.Visible) { var live = Remiris.UI.Keys.Live(_promptRaw); if (_prompt.Text != live) _prompt.Text = live; }   // UI rework 12/10: follows a device swap
         if (!_panel.Visible) return;
         if (_fadeT < 1f)
         {

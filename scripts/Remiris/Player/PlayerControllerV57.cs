@@ -487,18 +487,9 @@ public partial class PlayerController
 
     // ------------------------------------------------------------------ HUD helpers
     /// <summary>The button glyph text for an action on the current device.</summary>
-    public string Prompt(string action)
-    {
-        bool pad = InputDevice.Current != InputDevice.Kind.Keyboard;
-        return action switch
-        {
-            InputActions.HandLeft => pad ? "LT" : "LMB",
-            InputActions.HandRight => pad ? "RT" : "RMB",
-            InputActions.Stealth => pad ? "RB" : "L-Ctrl",   // v6 t75u
-            InputActions.Dodge => pad ? "B" : "Q",
-            _ => action,
-        };
-    }
+    /// <summary>The button for an action on the device in use, from the live bindings (UI rework 12/10: was a fixed table
+    /// that showed "RB" on every pad and missed rebinds). Keyboard reads as before: LMB, RMB, Ctrl, Q.</summary>
+    public string Prompt(string action) { var k = Remiris.UI.Keys.Chip(action); return k.Length > 0 ? k : action; }
     public Color HandSlotColor(Hand h)
     {
         var i = HeldIn(h);

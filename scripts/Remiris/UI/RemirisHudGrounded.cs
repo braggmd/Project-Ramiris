@@ -71,8 +71,8 @@ public partial class RemirisHud
         bool changed = !Mathf.IsEqualApprox(hp, _lastHp) || Mathf.Abs(ram - _lastRam) > 0.5f;
         _lastHp = hp; _lastRam = ram;
         _calm = (!g || busy || changed || !full) ? 0f : _calm + d;
-        float target = _calm > CalmFade ? 0f : 1f;
-        float rate = target > 0.5f ? 6f : 1.2f;   // back fast, away slowly
+        float target = _calm > CalmFade || Quiet ? 0f : 1f;   // UI rework 12/10: also steps back under a page or a talk
+        float rate = target > 0.5f || Quiet ? 6f : 1.2f;   // back fast, away slowly (a page or talk: away fast too)
         void Fade(Control c) { if (c != null) { var m = c.Modulate; m.A = Mathf.MoveToward(m.A, target, rate * d); c.Modulate = m; } }
         Fade(_vitals); Fade(_polRow); Fade(_hands);
     }

@@ -83,6 +83,7 @@ public partial class SettingsMenu : CanvasLayer
         var foot = new HBoxContainer(); foot.AddThemeConstantOverride("separation", 20);
         vb.AddChild(foot);
         var hint = UiKit.Text(PadHint, 18, UiKit.GoldDim);
+        Keys.Bind(hint, () => $"{Keys.Either("Q / E", Keys.Chip(InputActions.PolarityRadial) + " / " + Keys.Chip(InputActions.Stealth))}  switch tab    {Keys.Accept}  confirm    {Keys.Back}  back    display changes preview until you confirm");   // UI rework 12/10
         hint.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill; hint.VerticalAlignment = VerticalAlignment.Center;
         foot.AddChild(hint);
         CloseButton = UiKit.MenuButton("BACK", new Vector2(220, 60), 22);
@@ -144,6 +145,9 @@ public partial class SettingsMenu : CanvasLayer
         Toggle_(p, "invert_pad", "Invert Y (controller)", "Stick up looks down.", () => GameOptions.InvertYPad, v => GameOptions.InvertYPad = v);
         Toggle_(p, "rumble", "Controller rumble", "A pulse on hits, parries, breaks and finishers.", () => Remiris.Feedback.FeedbackSettings.RumbleEnabled, v => Remiris.Feedback.FeedbackSettings.RumbleEnabled = v);
         ControlsNote = UiKit.Text("Crouch (C, or double tap RB (R1)) is the quiet move. In combat, Left Ctrl / RB (R1): hold = block, tap = parry. Tap while charging = cancel.", 18, UiKit.Muted);
+        Keys.Bind(ControlsNote, () => { var b = Keys.Chip(InputActions.Stealth); return Keys.Pad   // UI rework 12/10: the device in use only
+            ? $"Crouch (double tap {b}) is the quiet move. In combat, {b}: hold = block, tap = parry. Tap while charging = cancel."
+            : $"Crouch ({(Keys.Chip(InputActions.Duck).Length > 0 ? Keys.Chip(InputActions.Duck) : "C")}) is the quiet move. In combat, {b}: hold = block, tap = parry. Tap while charging = cancel."; });
         p.AddChild(ControlsNote);
         StanceButton = UiKit.MenuButton(StanceLabel(), new Vector2(280, 50), 16);
         StanceButton.Pressed += () => { StanceMode.Toggle(Player()?.Seat ?? 0); StanceButton.Text = StanceLabel(); };

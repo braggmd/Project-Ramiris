@@ -371,6 +371,7 @@ public partial class RemirisHud : CanvasLayer
         foreach (var ao in _adultOnly)
         {
             bool want = !_p.ChildMode && (FeatureFlags.OverloadSeal || (ao != _seal.GetParent() && ao != _over.GetParent()));   // v6: overload seal OFF (WB-G4b)
+            if (ao == _polRow) want &= CardsShown;   // UI rework 12/10 (Oriid): the LEFT / GRIP / RIGHT cards are debug HUD only
             if (ao.Visible != want) ao.Visible = want;
         }
         ApplySplitRows();
@@ -393,6 +394,7 @@ public partial class RemirisHud : CanvasLayer
         float regenPct = Remiris.Tuning.LiveTuning.Get("ramiris.regen_percent", Constants.RamirisRegenPercent);
         SetBar(_energy, _energyV, e.Energy, e.MaxEnergy, $"{e.Energy:0}/{e.MaxEnergy:0}  +{regenPct:0}%/s");
         TickGrounded((float)GetProcessDeltaTime());
+        TickMarks((float)GetProcessDeltaTime());   // UI rework 12/10: hand marks, prompt line, quiet under cards and pages
         SetBar(_mag, _magV, e.MagazineInstalled ? e.MagazineCharge : 0, e.MagazineCapacity,
             e.MagazineInstalled ? $"{e.MagazinePolarity} {e.MagazineCharge:0}/{e.MagazineCapacity:0}  x{e.SpareMagazines} spare" : "none installed");
         SetBar(_over, _overV, e.Overload, Constants.OverloadExploding, $"{e.Overload:0}  {e.State}");
@@ -756,6 +758,7 @@ public partial class RemirisHud : CanvasLayer
         _skipHint.Modulate = new Color(1, 1, 1, 0.6f);
         _skipHint.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomRight); _skipHint.OffsetLeft = -140; _skipHint.OffsetRight = -24; _skipHint.OffsetTop = -34; _skipHint.OffsetBottom = -12;
         _cine.AddChild(_skipHint);
+        Keys.Bind(_skipHint, () => $"{Keys.Chip(Remiris.Core.InputActions.Use)}  skip");   // UI rework 12/10
     }
 
     void BuildFestivalUi(Control root)

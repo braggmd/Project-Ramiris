@@ -114,7 +114,7 @@ public static class TalkRing
     {
         var f = Remiris.Story.CombatPrompts.FamilyNow();
         string hold = $"[hold {Remiris.Story.CombatPrompts.ChipText(Remiris.Platform.InputGlyphs.For(FocusAction, f))}] {name}";
-        return canTalk ? $"{Remiris.UI.TalkInput.Glyph} Talk to {name}   {hold}" : hold;
+        return canTalk ? $"{Remiris.UI.Keys.Bracket(InputActions.Use)} Talk to {name}   {hold}" : hold;
     }
 
     // ---------------------------------------------------------------- the lines

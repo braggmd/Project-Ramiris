@@ -55,7 +55,7 @@ public partial class PackPage : CanvasLayer
         col.AddChild(scroll);
         _list = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill }; _list.AddThemeConstantOverride("separation", 4); scroll.AddChild(_list);
         _say = Ink(16, "#7A3A1A"); _say.AutowrapMode = TextServer.AutowrapMode.WordSmart; col.AddChild(_say);
-        var hint = Ink(13, "#6A5236"); hint.Text = "D-pad / W S to choose   A / E to wear or take in hand   B / Esc to close"; col.AddChild(hint);
+        var hint = Ink(13, "#6A5236"); Keys.Bind(hint, () => $"{Keys.Nav}  choose    {Keys.Take}  wear or take in hand    {Keys.Back}  close"); col.AddChild(hint);   // UI rework 12/10: the device in use only
     }
 
     static Label Ink(int size, string hex)
@@ -85,8 +85,10 @@ public partial class PackPage : CanvasLayer
     void Fill()
     {
         string worn = Growth.WornOf(Seat);
-        _worn.Text = worn.Length == 0 ? $"No armour on.  ·  {Inv.CarriedWeight():0.#} kg carried"
-            : $"Wearing {Inv.Get(worn)?.Name ?? worn}  ·  guard {Mathf.RoundToInt(Growth.GuardOf(Seat) * 100)}%  ·  {Inv.CarriedWeight():0.#} kg carried";
+        float kitKg = _p != null && IsInstanceValid(_p) && _p.Inventory != null ? _p.Inventory.TotalWeight : 0f;
+        string kg = kitKg > 0.05f ? $"{Inv.CarriedWeight():0.#} kg in the pack, {kitKg:0.#} kg in hand and belt" : $"{Inv.CarriedWeight():0.#} kg carried";   // UI rework 12/10: both loads, as the Tab grid counts its own
+        _worn.Text = worn.Length == 0 ? $"No armour on.  ·  {kg}"
+            : $"Wearing {Inv.Get(worn)?.Name ?? worn}  ·  guard {Mathf.RoundToInt(Growth.GuardOf(Seat) * 100)}%  ·  {kg}";
         foreach (var c in _list.GetChildren()) { _list.RemoveChild(c); c.QueueFree(); }
         Rows.Clear();
         var all = Inv.All().Select(x => (x.Id, x.Count, Def: Inv.Get(x.Id))).Where(x => x.Def != null).ToList();
@@ -107,9 +109,37 @@ public partial class PackPage : CanvasLayer
                 Row($"{d.Name}{count}{grade}{verb}{does}", kind, id);
             }
         }
-        if (Rows.Count == 0) { var none = Ink(17, "#3A2A1A"); none.Text = "Nothing in the pack."; _list.AddChild(none); }
+        // UI rework 12/10: the hands' kit (the Tab grid) shows here too, read only, so the pack never says it is empty while
+        // the player carries a blade and three vials. Tab still arranges the kit; this page is the one list of everything.
+        KitLines = KitList();
+        if (KitLines.Count > 0)
+        {
+            var kh = Ink(15, "#6A5236"); kh.Text = "In your hands and belt  ·  " + Keys.Either("Tab", "the wheel") + " to arrange"; _list.AddChild(kh);
+            foreach (var line in KitLines) { var l = Ink(16, "#3A2A1A"); l.Text = "    " + line; _list.AddChild(l); }
+        }
+        if (Rows.Count == 0 && KitLines.Count == 0) { var none = Ink(17, "#3A2A1A"); none.Text = "Nothing carried."; _list.AddChild(none); }
         Callable.From(() => { if (MerchantPage.FirstButton(_list) is { } b0) b0.GrabFocus(); }).CallDeferred();
         _say.Text = LastSay;
+    }
+
+    /// <summary>The hands' kit as text lines ("Street Cleaver  ·  left hand", "Echo Vial ×3"): hands first, then the grid.</summary>
+    public List<string> KitLines { get; private set; } = new();
+    List<string> KitList()
+    {
+        var lines = new List<string>();
+        var inv = _p != null && IsInstanceValid(_p) ? _p.Inventory : null;
+        if (inv == null) return lines;
+        var seen = new HashSet<Remiris.Items.ItemInstance>();
+        void Add(Remiris.Items.ItemInstance it, string where)
+        {
+            if (it == null || !seen.Add(it)) return;
+            lines.Add($"{it.Def.Name}{(it.Count > 1 ? $" ×{it.Count}" : "")}{(where.Length > 0 ? "  ·  " + where : "")}");
+        }
+        Add(inv.LeftHand, inv.TwoHandedEquipped ? "both hands" : "left hand");
+        Add(inv.RightHand, "right hand");
+        Add(inv.EquippedMagazine, "magazine");
+        foreach (var pl in inv.Items) Add(pl.Item, "");
+        return lines;
     }
 
     void Row(string text, string kind, string id)

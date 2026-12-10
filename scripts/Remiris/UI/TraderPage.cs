@@ -43,7 +43,7 @@ public partial class TraderPage : CanvasLayer
         col.AddChild(new HSeparator());
         _list = new VBoxContainer(); _list.AddThemeConstantOverride("separation", 4); col.AddChild(_list);
         _say = Ink(16, "#7A3A1A"); _say.AutowrapMode = TextServer.AutowrapMode.WordSmart; col.AddChild(_say);
-        var hint = Ink(13, "#6A5236"); hint.Text = "D-pad / W S to choose   A / E to take   B / Esc to leave"; col.AddChild(hint);
+        var hint = Ink(13, "#6A5236"); Keys.Bind(hint, () => $"{Keys.Nav}  choose    {Keys.Take}  take    {Keys.Back}  leave"); col.AddChild(hint);   // UI rework 12/10: the device in use only
     }
 
     static Label Ink(int size, string hex)
