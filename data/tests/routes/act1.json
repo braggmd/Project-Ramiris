@@ -1,0 +1,49 @@
+{
+  // [DRAFT - Claude] Story lane 12/10 (audit gap 1): Act 1 on quest files. The main route's Prologue, Act 1 main quests and
+  // Act 1 labyrinths, in main.json's order (the slice's order for sc_1_05 and sc_1_06), through the Second Cascade. Side,
+  // region and companion quests stay out until they have places. New Game plays this, then the chapter code takes Act 2.
+
+ "id": "route_act1",
+ "draft": true,
+ "about": "Prologue (sc_p_01 to sc_p_07) and Act 1 (sc_1_01 to sc_1_12 with the Pyre and Hoarfrost labyrinths). The campaign runs it when Campaign.QuestActs is on (New Game, --quest-acts), then hands over to chapter 2.1.",
+ "choices": {
+  "a1_plaza_word_test": {
+   "offer_s2": "keep"
+  },
+  "pro_spare": {
+   "pinned": "helped"
+  }
+ },
+ "quests": [
+  "q_main_sc_p_01",
+  "q_main_sc_p_02",
+  "q_main_sc_p_03",
+  "q_main_sc_p_04",
+  "q_main_sc_p_05",
+  "q_main_sc_p_06",
+  "q_main_sc_p_07",
+  "q_main_sc_1_01",
+  "q_main_sc_1_02",
+  "q_main_sc_1_03",
+  "q_main_sc_1_04",
+  "q_main_sc_1_05",
+  "q_main_sc_1_06",
+  "q_lab_pyre",
+  "q_main_sc_1_08",
+  "q_main_sc_1_09",
+  "q_lab_hoarfrost",
+  "q_main_sc_1_11",
+  "q_main_sc_1_12"
+ ],
+ "ending_act": {
+  "place": "second_cascade",
+  "stop_after": "q_main_sc_1_12"
+ },
+ "expect": {
+  "flags": [
+   "labyrinth.pyre.cleared",
+   "power.pyre",
+   "quest.main_sc_1_12.done"
+  ]
+ }
+}

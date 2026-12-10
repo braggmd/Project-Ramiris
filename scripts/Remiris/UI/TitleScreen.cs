@@ -136,6 +136,7 @@ public partial class TitleScreen : Control
         // v10: New Game opens the campaign's Festival prologue (the Festival course), then Lockdown and Act 1
         Remiris.Story.Campaign.PendingChapter = NewGameChapter;
         if (DryRun) { Remiris.Story.Campaign.PendingChapter = null; return; }
+        Remiris.Story.Campaign.QuestActs = true;   // story lane 12/10: Act 1 plays from the quest files (the chapter code is the fallback)
         SceneSwitcher.Instance?.Load(SceneSwitcher.PlazaPath);
     }
 

@@ -106,6 +106,7 @@ public partial class Campaign : Node3D
     {
         if (string.IsNullOrEmpty(chapter)) return "1.1";
         if (System.Array.IndexOf(Order, chapter) >= 0) return chapter;
+        if (chapter.StartsWith("quest:") && chapter.Length > 6) return chapter;   // story lane 12/10: a save made inside an act on quest files
         if (System.Array.IndexOf(Order, chapter + ".1") >= 0) return chapter + ".1";
         GD.PushError($"[campaign] unknown chapter '{chapter}'; starting at 1.1. Chapters: {string.Join(", ", Order)}");
         return "1.1";
@@ -178,7 +179,18 @@ public partial class Campaign : Node3D
         int g = ++_gen;
         await Frame();
         if (QuestRoute.Length > 0) { await QuestRun(g); return; }
-        for (int i = System.Array.IndexOf(Order, chapter); i >= 0 && i < Order.Length; i++)
+        int from = System.Array.IndexOf(Order, chapter);
+        bool resume = chapter.StartsWith("quest:");   // a save made inside an act on quest files resumes there, whatever the switch says
+        string firstQuest = resume ? chapter[6..] : QuestActStart.GetValueOrDefault(chapter, "");
+        if ((QuestActs || resume) && firstQuest.Length > 0)
+        {   // story lane 12/10: Act 1 (the Festival to the Second Cascade) plays from the quest files; Act 2 on is still chapter code
+            Chapter = chapter;
+            if (!resume) StoryFlags.Set(FlagChapter + chapter);
+            await QuestRun(g, Act1Route, firstQuest);
+            if (!Alive(g)) return;
+            from = System.Array.IndexOf(Order, "2.1");
+        }
+        for (int i = from; i >= 0 && i < Order.Length; i++)
         {
             if (!Alive(g)) return;
             Chapter = Order[i];
@@ -265,12 +277,39 @@ public partial class Campaign : Node3D
         _questNeedles.Clear();
     }
 
-    async Task QuestRun(int g)
+    /// <summary>Story lane 12/10 (audit gap 1): the acts move from chapter code to quest files, one act at a time. On, a chapter
+    /// of Act 1 (festival, lockdown, 1.1, 1.2, 1.3) runs the "act1" route from that chapter's first quest, then the chapter
+    /// code takes over at Act 2. Off, the old chapter code plays (kept as the fallback until every act is on quest files).
+    /// New Game turns it on; --quest-acts and --chapter-code set it for a run.</summary>
+    public static bool QuestActs;
+    public const string Act1Route = "act1";
+    /// <summary>Where each Act 1 chapter starts on the act1 route. A later start counts the quests before it as done.</summary>
+    public static readonly Dictionary<string, string> QuestActStart = new()
     {
+        ["festival"] = "q_main_sc_p_01",
+        ["lockdown"] = "q_main_sc_1_01",
+        ["1.1"] = "q_main_sc_1_02",
+        ["1.2"] = "q_main_sc_1_06",
+        ["1.3"] = "q_main_sc_1_12",
+    };
+    /// <summary>The route this run follows: QuestRoute for a --quest-campaign run, act1 when the acts run from quest files.</summary>
+    public string RunRoute { get; private set; } = "";
+    bool SliceRoute => RunRoute == Remiris.Systems.QaRunner.SliceRoute;
+    public bool PyreExitPlayed { get; private set; }
+
+    Task QuestRun(int g) => QuestRun(g, QuestRoute, "");
+    async Task QuestRun(int g, string route, string startAt)
+    {
+        RunRoute = route;
         SetChild(true); AgeStage.Set(Age.Child);
         void Quest(string q) { if (q.Length > 0) QuestOrder.Add(q); }
         Remiris.Systems.QuestCampaign.QuestChanged += Quest;
-        foreach (var e in Remiris.Systems.QuestCampaign.Start(QuestRoute)) GD.PushWarning("[quest campaign] " + e);
+        if (startAt.Length > 0 && QuestData.LoadRoute(route, new List<string>(), null) is { } r)
+        {   // a chapter start part way in: the quests before it count as done (no force entry: the chapter jump chose this)
+            if (!QuestLog.Loaded) QuestLog.Load(new List<string>());
+            foreach (var q in r.Quests.TakeWhile(q => q != startAt)) if (QuestLog.State(q) is not ("done" or "failed")) QuestLog.ForceDone(q);
+        }
+        foreach (var e in Remiris.Systems.QuestCampaign.Start(route)) GD.PushWarning("[quest campaign] " + e);
         StoryFeeds.Hook();
         if (Remiris.Systems.QuestCampaign.Current.Length > 0 && QuestOrder.Count == 0) QuestOrder.Add(Remiris.Systems.QuestCampaign.Current);
         var labsRun = new HashSet<int>();
@@ -286,7 +325,8 @@ public partial class Campaign : Node3D
             WorldState.Set("quest_campaign.started", 1);
             Remiris.World.CityClock.SkipTo(Constants.QuestCampaignStartHour);
         }
-        bool skipCourse = QuestSkipTo.Length > 0 && !QuestSkipTo.StartsWith("q_main_sc_p_");
+        bool skipCourse = QuestSkipTo.Length > 0 && !QuestSkipTo.StartsWith("q_main_sc_p_")
+                          || !Remiris.Systems.QuestCampaign.Current.StartsWith("q_main_sc_p_");   // story lane 12/10: a later chapter start
         if (!skipCourse) OpenFestival(g);
         for (int guard = 0; guard < 4000 && Alive(g) && Remiris.Systems.QuestCampaign.Enabled && !Remiris.Systems.QuestCampaign.Finished; guard++)
         {
@@ -341,10 +381,12 @@ public partial class Campaign : Node3D
             int lab = quest.StartsWith("q_lab_") ? System.Array.FindIndex(Labyrinths.All, l => "q_lab_" + l.Id == quest) : -1;
             if (lab >= 0 && QuestLog.State(quest) == "active" && labsRun.Add(lab))
             {
-                await LeaveSliceRooms(g);
+                if (Labyrinths.All[lab].Id == "pyre") await LeaveSliceRooms(g);
+                else CloseSliceRooms();   // story lane 12/10: past the slice, no oven door to walk to
                 if (!Alive(g)) break;
                 await RoomsLabyrinth(g, lab);
                 if (!Alive(g)) break;
+                if (Labyrinths.All[lab].Id == "pyre" && !SliceRoute) { await SliceEnd(g, demo: false); PyreExitPlayed = true; }   // out onto the Crowns at dusk, then on
                 Remiris.Systems.QuestCampaign.Poke();
                 continue;
             }
@@ -375,7 +417,15 @@ public partial class Campaign : Node3D
         Objective = "";
         GD.Print($"[slice] reached={(QuestRunDone ? "yes" : "no")} forced={QuestForced.Count}");
         foreach (var f in QuestForced) GD.Print("[slice] " + f);
-        if (QuestRunDone) await SliceEnd(g);
+        if (!SliceRoute && RunRoute != QuestRoute)
+        {   // story lane 12/10: an act on quest files hands back to the chapter code, as the chapter it replaced would
+            Remiris.Systems.QuestCampaign.Stop();
+            Remiris.UI.RemirisHud.HideStamina = false;
+            Remiris.UI.RemirisHud.HideVitals = false;
+            RestoreShadowNeedle();
+            return;
+        }
+        if (QuestRunDone && !PyreExitPlayed) await SliceEnd(g);
         if (QuestRunDone && Remiris.Platform.DemoBuild.IsDemo && Remiris.Platform.PlatformHub.Cfg.DemoEndCard.Length > 0) { await CardRaw(g, StoryDraft.Get("quest.route_end").Title, Remiris.Platform.PlatformHub.Cfg.DemoEndCard); Finished = true; }
         else if (QuestRunDone) { await Card(g, "quest.route_end", QuestForced.Count > 0 ? $"\n\n{QuestForced.Count} step(s) were set by the game because their scene is not built yet." : ""); Finished = true; }
     }
@@ -450,9 +500,17 @@ public partial class Campaign : Node3D
         if (SliceLevel.SpawnAt("shelter_cots", out var at, out var yaw)) _kid.RespawnAt(at, yaw);
     }
 
+    /// <summary>The Act 1 quests walked in the slice rooms (shelter to Observatory). Later Act 1 quests play where the player stands.</summary>
+    public static readonly HashSet<string> SliceRoomQuests = new() { "q_main_sc_1_01", "q_main_sc_1_02", "q_main_sc_1_03", "q_main_sc_1_04", "q_main_sc_1_05", "q_main_sc_1_06" };
+    void CloseSliceRooms()
+    {
+        if (SliceLevel != null && IsInstanceValid(SliceLevel)) SliceLevel.QueueFree();
+        SliceLevel = null; _sliceKit = null;
+    }
+
     async Task EnterSliceRooms(int g, string quest)
     {
-        if (!QuestRooms || SliceLevel != null || !quest.StartsWith("q_main_sc_1_")) return;
+        if (!QuestRooms || SliceLevel != null || !SliceRoomQuests.Contains(quest)) return;
         _sliceHome = _kid.GlobalPosition;
         SliceLevel = Remiris.Levels.Blockout.Build(_root, "slice_spaces", Center + new Vector3(0f, 60f, -3000f), _kid, false);
         await Frame(); await Frame();

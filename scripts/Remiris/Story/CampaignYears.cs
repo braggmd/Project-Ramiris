@@ -147,13 +147,13 @@ public partial class Campaign
 
     /// <summary>Story lane 12/09: the slice ends out of the Lamp Cellars onto the Crowns at dusk (the slice spec's last
     /// beat): the clock goes to dusk, the exit cutscene plays, and the save is stamped (the demo flag in a demo) and written.</summary>
-    async Task SliceEnd(int g)
+    async Task SliceEnd(int g, bool demo = true)
     {
         if (!Alive(g) || !StoryFlags.Has("labyrinth.pyre.cleared")) return;
         SliceEnds++;
         if (Remiris.World.CityClock.Hour < Constants.SliceEndDuskHour) Remiris.World.CityClock.SkipTo(Constants.SliceEndDuskHour);
         await PlayCutscene(g, "cs_1_pyre_exit");
-        Remiris.Platform.DemoBuild.StampSave();
+        if (demo) Remiris.Platform.DemoBuild.StampSave();
         Autosave();
     }
 }
