@@ -149,6 +149,7 @@ public partial class CoreLoopTest
         var lvl = c3.Level;
         var pyreKit = lvl?.Kit as Remiris.Levels.PyreKit;
         bool inside = lvl != null && pyreKit != null && P.GlobalPosition.DistanceTo(lvl.Entry(lvl.Data.Rooms[0].Id)) < 6f && !Labyrinths.Cleared("pyre") && c3.Objective.Contains("flame");
+        string labSound = c3.SoundScene(); int labSet = c3.LabSceneSet;   // sound pass: the labyrinth sets its own bed and motif
         pyreKit?.TakeSource();
         string pyreIcon = "", pyreBody = "";
         for (int i = 0; i < 200 && !Labyrinths.Cleared("pyre"); i++) { if (c3.Ui != null && c3.Ui.CardOpen) c3.Ui.Choice = 0; await Frames(2); }
@@ -181,6 +182,8 @@ public partial class CoreLoopTest
         Check(inside && powerInside && keeperThere && backHome,
             "campaign (option) the Pyre labyrinth is walked as rooms: the player starts at the stair, taking the source lamp's flame grants Pyre inside, the Cinder Warden waits in the furnace hall, and winning returns the player to the city",
             $"inside={inside} power={powerInside} keeper={keeperThere} home={backHome} rooms={c3.RoomsWalked} objective=\"{c3.Objective}\" fought={c3.KeepersFought}", "campaign");
+        Check(labSound == "lab_pyre" && labSet >= 1 && c3.SoundScene() != "lab_pyre", "campaign the Pyre labyrinth plays its own sound bed and motif while inside, and lets go on the way out",
+            $"inside={labSound} set={labSet} after=\"{c3.SoundScene()}\"", "campaign");
         Campaign.LabyrinthRooms = false;
         c3.Shutdown();
         AgeStage.Set(Age.Adult);

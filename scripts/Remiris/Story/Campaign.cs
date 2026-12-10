@@ -1134,6 +1134,19 @@ public partial class Campaign : Node3D
     public Remiris.Levels.Blockout Level { get; private set; }
     public int RoomsWalked { get; private set; }
     async Task RoomsLabyrinth(int g, int i)
+    {   // sound pass 12/10 (rebased on the quest-file route): every way into a labyrinth sets its bed and motif and rings the door
+        _labScene = "lab_" + Labyrinths.All[i].Id;
+        Remiris.Audio.Stingers.Play("labyrinth_door");
+        LabSceneSet++;
+        try { await RoomsLabyrinthInner(g, i); } finally { _labScene = ""; }
+    }
+
+    /// <summary>Tests: how many times a labyrinth set its sound scene.</summary>
+    public int LabSceneSet { get; private set; }
+    /// <summary>The labyrinth sound scene in force now ("" outside one).</summary>
+    public string LabScene => _labScene;
+
+    async Task RoomsLabyrinthInner(int g, int i)
     {
         var lab = Labyrinths.All[i];
         await LabRoadIn(g, i);   // story lane 12/10: the road in
