@@ -57,9 +57,13 @@ public partial class EquipmentVisuals : Node3D
         AddChild(_belt);
         for (int i = 0; i < 2; i++)
         {
-            var orb = Mesh(new SphereMesh { Radius = 0.09f, Height = 0.18f, RadialSegments = 12, Rings = 6 }, Colors.White, new Vector3(i == 0 ? -0.42f : 0.42f, 1.12f, -0.28f), 0f);
-            var m = (StandardMaterial3D)orb.MaterialOverride; m.EmissionEnabled = true; m.EmissionEnergyMultiplier = 2.2f;
-            m.Transparency = BaseMaterial3D.TransparencyEnum.Alpha;
+            // v10 grounded look: a soft glow wisp at the hand (billboard, additive), not a solid bright ball
+            var orb = Mesh(new QuadMesh { Size = Vector2.One * 0.26f }, Colors.White, new Vector3(i == 0 ? -0.42f : 0.42f, 1.12f, -0.28f), 0f);
+            var m = (StandardMaterial3D)orb.MaterialOverride; m.EmissionEnabled = true; m.EmissionEnergyMultiplier = 1.2f;
+            m.Transparency = BaseMaterial3D.TransparencyEnum.Alpha; m.BlendMode = BaseMaterial3D.BlendModeEnum.Add;
+            m.ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded; m.BillboardMode = BaseMaterial3D.BillboardModeEnum.Enabled;
+            m.AlbedoTexture = Remiris.Field.PowerLook.SoftDot();
+            orb.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
             orb.Name = i == 0 ? "FocusLeft" : "FocusRight";
             AddChild(orb);
             _orbs[i] = orb;
@@ -162,7 +166,7 @@ public partial class EquipmentVisuals : Node3D
             if (!on) continue;
             var c = FocusColor?.Invoke(h) ?? Colors.White;
             var m = (StandardMaterial3D)_orbs[i].MaterialOverride;
-            m.AlbedoColor = new Color(c, 0.85f); m.Emission = c;
+            m.AlbedoColor = new Color(c, 0.6f); m.Emission = c;
         }
     }
 

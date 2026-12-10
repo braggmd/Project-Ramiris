@@ -284,6 +284,7 @@ public partial class RemirisHud : CanvasLayer
         root.AddChild(Hotkeys);
         Inventory = new InventoryPanel();
         root.AddChild(Inventory);
+        GroundBars();   // v10 grounded look: slim wordless bars, feathered hand cards
     }
 
     static PanelContainer Panel(Vector2 pos)
@@ -391,6 +392,7 @@ public partial class RemirisHud : CanvasLayer
         }
         float regenPct = Remiris.Tuning.LiveTuning.Get("ramiris.regen_percent", Constants.RamirisRegenPercent);
         SetBar(_energy, _energyV, e.Energy, e.MaxEnergy, $"{e.Energy:0}/{e.MaxEnergy:0}  +{regenPct:0}%/s");
+        TickGrounded((float)GetProcessDeltaTime());
         SetBar(_mag, _magV, e.MagazineInstalled ? e.MagazineCharge : 0, e.MagazineCapacity,
             e.MagazineInstalled ? $"{e.MagazinePolarity} {e.MagazineCharge:0}/{e.MagazineCapacity:0}  x{e.SpareMagazines} spare" : "none installed");
         SetBar(_over, _overV, e.Overload, Constants.OverloadExploding, $"{e.Overload:0}  {e.State}");

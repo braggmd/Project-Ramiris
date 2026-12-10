@@ -31,6 +31,22 @@ public partial class TitleDiorama : SubViewportContainer
     /// dusk, cool, misty, lamps carry the warmth), C (Golden haze: Elden Ring / Sekiro low gold sun, deep aerial haze).</summary>
     public static string Look = System.Array.Find(OS.GetCmdlineUserArgs(), a => a.StartsWith("--look="))?.Substring(7) ?? "D";
 
+    public const string DuskSkyShader = "res://shaders/sky/dusk_clouds.gdshader";
+    /// <summary>v10 grounded look (12/09): the mood D sky as Framer's Ramiris Core board painted it (Oriid liked that sky):
+    /// slate-blue top, apricot horizon, cumulus lit gold on the sun side with slate undersides. Null when the shader is missing.</summary>
+    public static ShaderMaterial DuskSky()
+    {
+        if (!ResourceLoader.Exists(DuskSkyShader)) return null;
+        var m = new ShaderMaterial { Shader = GD.Load<Shader>(DuskSkyShader) };
+        m.SetShaderParameter("top_color", new Color("#2a3850"));
+        m.SetShaderParameter("horizon_color", new Color("#e8a874"));
+        m.SetShaderParameter("haze_color", new Color("#8a8088"));
+        m.SetShaderParameter("ground_color", GroundHorizon);
+        m.SetShaderParameter("cloud_lit", new Color("#f4b47c"));
+        m.SetShaderParameter("cloud_shade", new Color("#454b62"));
+        return m;
+    }
+
     static void UseLook()
     {
         if (Look == "B")
@@ -70,11 +86,12 @@ public partial class TitleDiorama : SubViewportContainer
         AddChild(View);
         World = new Node3D { Name = "Ring" };
         View.AddChild(World);
-        var sky = new ProceduralSkyMaterial
+        Material sky = new ProceduralSkyMaterial
         {
             SkyTopColor = SkyTop, SkyHorizonColor = SkyHorizon, SkyCurve = 0.09f, GroundBottomColor = Ground, GroundHorizonColor = GroundHorizon,
             SunAngleMax = 18f, SunCurve = 0.08f, SkyEnergyMultiplier = 1.0f,
         };
+        if (Look == "D" && DuskSky() is { } painted) sky = painted;   // v10 grounded look: the Ramiris Core cloud sky
         var env = new Godot.Environment
         {
             BackgroundMode = Godot.Environment.BGMode.Sky, Sky = new Sky { SkyMaterial = sky },
