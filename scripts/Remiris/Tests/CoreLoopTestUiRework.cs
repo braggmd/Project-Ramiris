@@ -71,6 +71,25 @@ public partial class CoreLoopTest
         Check(before > 0.9f && quiet && back,
             "UI rework: the play HUD fades out under a page (Pack) and comes back when it closes", $"before={before:0.00} quiet={quiet} back={back} alpha={P.Hud.VitalsAlpha:0.00}", "uirework");
         Check(kit, "UI rework: the Pack page lists the hands' kit (no 'Nothing in the pack' while carrying)", $"lines={pack?.KitLines.Count} '{string.Join(" | ", pack?.KitLines ?? new())}'", "uirework");
+        // 7. the Settings Controls note names the block button of the device in use, and follows a device swap
+        //    (moved here from the v5.6 settings check, which left with the plaza cut 12/10)
+        var sm = P.SettingsUi;
+        string kbNote = "", psNote = "", backNote = "";
+        if (sm != null)
+        {
+            sm.Open(); sm.ShowTab(0); await Frames(2);
+            kbNote = sm.ControlsNote?.Text ?? "";
+            InputDevice.Force = InputDevice.Kind.PlayStation; await Frames(2);
+            psNote = sm.ControlsNote?.Text ?? "";
+            InputDevice.Force = InputDevice.Kind.Keyboard; await Frames(2);
+            backNote = sm.ControlsNote?.Text ?? "";
+            sm.Close(); await Frames(2);
+        }
+        string kbB = Keys.Chip(InputActions.Stealth, InputGlyphs.Family.Keyboard);
+        Check(sm != null && kbNote.Contains("hold = block") && kbNote.Contains(kbB) && !kbNote.Contains("RB")
+              && psNote.Contains("R1: hold = block") && !psNote.Contains(kbB) && backNote == kbNote,
+            "UI rework: the Settings Controls note names the block button of the device in use and follows a swap",
+            $"kb='{kbNote}' ps='{psNote}' back='{backNote}'", "uirework");
         DebugSettings.DebugHud = dbg0;
         InputDevice.Force = null;
     }
