@@ -1069,8 +1069,10 @@ public static class Constants
     public const float ShadowSmallPart = 0.3f;        // PROTOTYPE. Body pieces smaller than this (m) cast no shadow.
     public const float SmallPartRange = 25f;          // PROTOTYPE. A foe's small pieces are drawn only this close to the camera.
     public const float ShadowLodRange = 30f;          // PROTOTYPE. ...and only within this many metres; the rest cast one capsule shadow.
-    public const float MergePoseNear = 30f;   // PROTOTYPE body merge: bodies past this (m) from every camera pose every 2nd frame
-    public const float MergePoseFar = 60f;    // PROTOTYPE ... and past this every 4th frame
+    public const float MergePoseNear = 8f;    // PROTOTYPE body merge (v10 perf: was 30, then 15): bodies past this (m) from every camera pose limbs every 2nd frame (the body itself still moves every frame)
+    public const float MergePoseFar = 40f;    // PROTOTYPE (v10 perf: was 60) ... and past this every 4th frame
+    public const int MergeFullRateMax = 6;   // PROTOTYPE v10 perf: at most this many animated bodies (nearest first) pose every frame; the rest every 2nd
+    public const float MergePoseOffscreenNear = 10f;   // PROTOTYPE v10 perf: a body no camera sees, past this (m), poses and checks materials every 8th frame
     public const float MergeSegmentsPerMetre = 80f;   // PROTOTYPE body merge: round greybox pieces get this many segments per metre of width (at least 10)
     public const float GcPacerMegabytes = 8f;   // PROTOTYPE v10 clean-up: collect the young generation after this much new garbage (small, frequent, short pauses)
     public const double LifeBodyBudgetMs = 1.0;   // PROTOTYPE v10 clean-up: a life step makes more townsfolk bodies only while it has spent less than this on them (at least one)

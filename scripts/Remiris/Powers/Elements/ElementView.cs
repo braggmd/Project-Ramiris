@@ -155,10 +155,62 @@ public partial class ElementView : Node3D
         mi.Visible = n > 0;   // an empty layer is not drawn at all (no draw call, no shadow pass)
     }
 
+    // v10 perf: the ground's layers are written straight into the layer's buffer (no list of transforms, no Basis
+    // built per tuft); a chunk redraw of a burning field was ~6 ms, most of it building and copying those
+    public sealed class Lay { public float[] B = new float[Grow * Stride]; public int N; }
+    readonly Lay _wTufts = new(), _wAsh = new(), _wMud = new(), _wIce = new();
+
+    /// <summary>The same instance as <see cref="At"/>(p, sy, rot, s) with colour c.</summary>
+    public static void Put(Lay w, Vector3 p, float sy, float rot, float s, Color c)
+    {
+        if ((w.N + 1) * Stride > w.B.Length) System.Array.Resize(ref w.B, w.B.Length + Grow * Stride);
+        float cs = 1f, sn = 0f;
+        if (rot != 0f) { cs = Mathf.Cos(rot); sn = Mathf.Sin(rot); }
+        float yy = sy * s;
+        var b = w.B; int o = w.N * Stride;
+        b[o] = cs * s; b[o + 1] = 0f; b[o + 2] = sn * s; b[o + 3] = p.X;
+        b[o + 4] = 0f; b[o + 5] = yy; b[o + 6] = 0f; b[o + 7] = p.Y;
+        b[o + 8] = -sn * s; b[o + 9] = 0f; b[o + 10] = cs * s; b[o + 11] = p.Z;
+        b[o + 12] = c.R; b[o + 13] = c.G; b[o + 14] = c.B; b[o + 15] = c.A;
+        w.N++;
+    }
+
+    /// <summary>Hand a written layer to its multimesh (the padded tail zeroed and hidden, as in Fill).</summary>
+    void End(Lay w, MultiMeshInstance3D mi)
+    {
+        var mm = mi.Multimesh;
+        int n = w.N, need = System.Math.Max((n + Grow - 1) / Grow * Grow, Grow) * Stride;
+        _buf.TryGetValue(mi, out var b);
+        if (b == null || need > b.Length || need < b.Length / 4) { b = new float[need]; _buf[mi] = b; }
+        System.Array.Copy(w.B, b, n * Stride);
+        int cap = b.Length / Stride;
+        System.Array.Clear(b, n * Stride, b.Length - n * Stride);
+        if (mm.InstanceCount != cap) mm.InstanceCount = cap;
+        if (n > 0 || mm.VisibleInstanceCount != 0) mm.Buffer = b;
+        mm.VisibleInstanceCount = n;
+        mi.Visible = n > 0;
+    }
+
+    /// <summary>Tests: Put writes what At and Fill would (row-major 3x4, then colour).</summary>
+    // the three tuft shades of grass and of brush (Color.Darkened per tuft was most of a tuft's cost)
+    static Color _shadeOf; static readonly Color[] _shades = new Color[3];
+    static Color Shade(Color col, int k)
+    {
+        if (col != _shadeOf) { _shadeOf = col; for (int i = 0; i < 3; i++) _shades[i] = col.Darkened(0.1f * i); }
+        return _shades[k];
+    }
+
+    public static float[] PutForTest(Vector3 p, float sy, float rot, float s, Color c) { var w = new Lay(); Put(w, p, sy, rot, s, c); return w.B[..Stride]; }
+    public static float[] AtForTest(Vector3 p, float sy, float rot, float s, Color c)
+    {
+        var t = At(p, sy, rot, s); var bs = t.Basis;
+        return new[] { bs.X.X, bs.Y.X, bs.Z.X, t.Origin.X, bs.X.Y, bs.Y.Y, bs.Z.Y, t.Origin.Y, bs.X.Z, bs.Y.Z, bs.Z.Z, t.Origin.Z, c.R, c.G, c.B, c.A };
+    }
+
     /// <summary>How many instances a layer shows (the buffer is padded; tests and overlays read this).</summary>
     public static int Shown(MultiMeshInstance3D mi) => mi?.Multimesh == null ? 0 : mi.Multimesh.VisibleInstanceCount < 0 ? mi.Multimesh.InstanceCount : mi.Multimesh.VisibleInstanceCount;
 
-    readonly List<(Transform3D, Color)> _lTufts = new(), _lAsh = new(), _lMud = new(), _lIce = new(), _lFlames = new(), _lSteam = new(), _lSparks = new(), _lWet = new();
+    readonly List<(Transform3D, Color)> _lFlames = new(), _lSteam = new(), _lSparks = new(), _lWet = new();
     readonly HashSet<ElementCell> _keepIce = new();
     readonly List<ElementCell> _dropIce = new();
     readonly List<(Vector3 at, int cells, bool sludge, ElementCell key)> _lFires = new();
@@ -222,10 +274,10 @@ public partial class ElementView : Node3D
         int dx0 = (int)(chunk >> 32) * 2, dz0 = (int)(uint)chunk * 2;
         for (int a = 0; a < 2; a++) for (int b = 0; b < 2; b++)
             cells.AddRange(g.CellsInChunk(((long)(dx0 + a) << 32) ^ (uint)(dz0 + b)));
-        var tufts = _lTufts; tufts.Clear();
-        var ash = _lAsh; ash.Clear();
-        var mud = _lMud; mud.Clear();
-        var ice = _lIce; ice.Clear();
+        var tufts = _wTufts; tufts.N = 0;
+        var ash = _wAsh; ash.N = 0;
+        var mud = _wMud; mud.N = 0;
+        var ice = _wIce; ice.N = 0;
         var keepIce = _keepIce; keepIce.Clear();
         foreach (var c in cells)
         {
@@ -238,24 +290,24 @@ public partial class ElementView : Node3D
                     for (int k = 0; k < 3; k++)
                     {
                         float ox = ((seed >> (k * 4)) & 15) / 15f - 0.5f, oz = ((seed >> (k * 4 + 12)) & 15) / 15f - 0.5f;
-                        tufts.Add((At(p + new Vector3(ox * 0.8f, 0.2f, oz * 0.8f), 1f + 0.4f * ((seed >> k) & 3) / 3f, ox * 3f), col.Darkened(0.1f * k)));
+                        Put(tufts, p + new Vector3(ox * 0.8f, 0.2f, oz * 0.8f), 1f + 0.4f * ((seed >> k) & 3) / 3f, ox * 3f, 1f, Shade(col, k));
                     }
                     break;
                 case Surface.Ash:
-                    ash.Add((At(p + Vector3.Up * 0.03f), new Color(0.09f, 0.08f, 0.08f)));
+                    Put(ash, p + Vector3.Up * 0.03f, 1f, 0f, 1f, new Color(0.09f, 0.08f, 0.08f));
                     break;
                 case Surface.Sludge:
-                    mud.Add((At(p + Vector3.Up * 0.035f), new Color(0.05f, 0.06f, 0.05f).Lerp(new Color(0.18f, 0.3f, 0.32f), Mathf.Clamp(c.Clean, 0f, 1f))));
+                    Put(mud, p + Vector3.Up * 0.035f, 1f, 0f, 1f, new Color(0.05f, 0.06f, 0.05f).Lerp(new Color(0.18f, 0.3f, 0.32f), Mathf.Clamp(c.Clean, 0f, 1f)));
                     break;
                 case Surface.Water when c.Cleaned:
-                    mud.Add((At(p + Vector3.Up * 0.035f), new Color(0.25f, 0.62f, 0.95f)));
+                    Put(mud, p + Vector3.Up * 0.035f, 1f, 0f, 1f, new Color(0.25f, 0.62f, 0.95f));
                     break;
                 case Surface.Mud:
-                    if (c.Base != Surface.Mud) mud.Add((At(p + Vector3.Up * 0.03f), new Color(0.32f, 0.24f, 0.17f)));
+                    if (c.Base != Surface.Mud) Put(mud, p + Vector3.Up * 0.03f, 1f, 0f, 1f, new Color(0.32f, 0.24f, 0.17f));
                     break;
                 case Surface.Ice:
                     bool sheet = c.Base == Surface.Water;
-                    ice.Add((At(p + Vector3.Up * (sheet ? -0.12f : 0.02f), sheet ? 1f : 0.15f), sheet ? new Color(0.82f, 0.93f, 1f, 0.92f) : new Color(0.88f, 0.96f, 1f, 0.75f)));
+                    Put(ice, p + Vector3.Up * (sheet ? -0.12f : 0.02f), sheet ? 1f : 0.15f, 0f, 1f, sheet ? new Color(0.82f, 0.93f, 1f, 0.92f) : new Color(0.88f, 0.96f, 1f, 0.75f));
                     if (sheet)
                     {
                         keepIce.Add(c);
@@ -272,14 +324,14 @@ public partial class ElementView : Node3D
         _dropIce.Clear();
         foreach (var k in _iceShapes.Keys) if (DrawKeyOf(k) == chunk && !keepIce.Contains(k)) _dropIce.Add(k);
         foreach (var c in _dropIce) { _iceShapes[c].QueueFree(); _iceShapes.Remove(c); }
-        if (cells.Count == 0 || tufts.Count + ash.Count + mud.Count + ice.Count == 0)
+        if (cells.Count == 0 || tufts.N + ash.N + mud.N + ice.N == 0)
         {
             if (_chunks.Remove(chunk, out var dead)) foreach (var mi in new[] { dead.Tufts, dead.Ash, dead.Mud, dead.Ice }) { _buf.Remove(mi); mi.QueueFree(); }
             return cells.Count;
         }
         if (!_chunks.TryGetValue(chunk, out var l))
             _chunks[chunk] = l = new ChunkLook { Tufts = Twin(_tufts, "Tufts_" + chunk), Ash = Twin(_ash, "Ash_" + chunk), Mud = Twin(_mud, "Mud_" + chunk), Ice = Twin(_ice, "Ice_" + chunk) };
-        Fill(l.Tufts, tufts); Fill(l.Ash, ash); Fill(l.Mud, mud); Fill(l.Ice, ice);
+        End(tufts, l.Tufts); End(ash, l.Ash); End(mud, l.Mud); End(ice, l.Ice);
         return cells.Count;
     }
 

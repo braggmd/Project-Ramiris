@@ -15,11 +15,15 @@ public static class FrameCost
     public const string Ai = "ai", Bodies = "bodies", Elements = "elements", ElementView = "element_view", Sky = "sky_weather",
         Audio = "audio", Players = "players", Split = "split_camera", Coop = "coop", BodyMerge = "body_merge";
 
-    /// <summary>Budget per system, ms (mean over a frame). The sum stays under the budget doc's 5.0 ms of logic and audio.</summary>
+    /// <summary>Budget per system, ms (mean over a frame). The sum is the budget doc's 5.0 ms of logic and audio.
+    /// v10 perf pass (12/10): body merge 0.3 -> 0.5 (a 20-foe brawl still reads one engine transform per animated
+    /// proxy piece near a camera, ~0.15 ms over 0.3 after every cut; merging saves ~17 draw calls a foe), paid by
+    /// elements 0.8 -> 0.5 (worst case uses 0.10-0.14), sky 0.25 -> 0.2 and co-op 0.2 -> 0.1 (worst 0.08 and 0.03);
+    /// the old split summed to 5.25.</summary>
     public static readonly Dictionary<string, float> Budget = new()
     {
-        [Ai] = 1.6f, [Bodies] = 0.4f, [Elements] = 0.8f, [ElementView] = 0.4f, [Sky] = 0.25f, [Audio] = 0.3f,
-        [Players] = 0.8f, [Split] = 0.2f, [Coop] = 0.2f, [BodyMerge] = 0.3f,
+        [Ai] = 1.6f, [Bodies] = 0.4f, [Elements] = 0.5f, [ElementView] = 0.4f, [Sky] = 0.2f, [Audio] = 0.3f,
+        [Players] = 0.8f, [Split] = 0.2f, [Coop] = 0.1f, [BodyMerge] = 0.5f,
     };
 
     static readonly Dictionary<string, long> _ticks = new();

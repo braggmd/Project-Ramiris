@@ -1,5 +1,6 @@
 using System;
 using Godot;
+using System.Collections.Generic;
 using Remiris.Player;
 using Remiris.Shared;
 
@@ -496,11 +497,58 @@ public partial class HumanRig : Node3D
         return (th, kn);
     }
 
-    static Node3D Joint3(Node3D parent, string name, Vector3 at)
+    Node3D Joint3(Node3D parent, string name, Vector3 at)
     {
         var n = new Node3D { Name = name, Position = at };
         parent.AddChild(n);
+        // v10 perf: mirror the joint in managed memory (see RigSpace); a joint under an unmirrored node is left out
+        int pi = parent == this ? -1 : _jIndex.TryGetValue(parent, out var k) ? k : -2;
+        if (pi != -2)
+        {
+            _jIndex[n] = _jn.Count; _jn.Add(n); _jp.Add(pi);
+            _jPos.Add(at); _jScale.Add(Vector3.One); _jLocal.Add(new Transform3D(Basis.Identity, at)); _jRig.Add(Transform3D.Identity);
+        }
         return n;
+    }
+
+    // ---------------------------------------------------------------- managed joint mirror (v10 perf)
+    // BodyMerge places a merged townsperson's pieces from these instead of asking the engine for each piece's
+    // GlobalTransform (about 1 µs each, ~18 a body a frame). It checks them against the real nodes and falls back.
+    readonly Dictionary<Node3D, int> _jIndex = new();
+    readonly List<Node3D> _jn = new();
+    readonly List<int> _jp = new();
+    readonly List<Vector3> _jPos = new(), _jScale = new();
+    readonly List<Transform3D> _jLocal = new(), _jRig = new();
+
+    /// <summary>Which mirrored joint a node is (-1: not one).</summary>
+    public int JointIndex(Node3D n) => n != null && _jIndex.TryGetValue(n, out var i) ? i : -1;
+    /// <summary>A mirrored joint's transform in the rig's own space, as of the last Apply.</summary>
+    public Transform3D RigSpace(int joint) => joint < 0 || joint >= _jRig.Count ? Transform3D.Identity : _jRig[joint];
+    /// <summary>Counts every pose change of the mirror.</summary>
+    public int MirrorVersion { get; private set; }
+
+    /// <summary>Read the joints back from the engine (something else moved or scaled one, e.g. a child's head).</summary>
+    public void ResyncMirror()
+    {
+        for (int i = 0; i < _jn.Count; i++)
+        {
+            var j = _jn[i];
+            if (!IsInstanceValid(j)) continue;
+            _jPos[i] = j.Position; _jScale[i] = j.Scale; _jLocal[i] = j.Transform;
+        }
+        ChainMirror();
+    }
+
+    void MirrorJoint(Node3D j, Vector3 rot)
+    {
+        if (j == null || !_jIndex.TryGetValue(j, out var i)) return;
+        _jLocal[i] = new Transform3D(Basis.FromEuler(rot) * Basis.FromScale(_jScale[i]), _jPos[i]);
+    }
+
+    void ChainMirror()
+    {
+        for (int i = 0; i < _jn.Count; i++) _jRig[i] = _jp[i] < 0 ? _jLocal[i] : _jRig[_jp[i]] * _jLocal[i];
+        MirrorVersion++;
     }
 
     static MeshInstance3D Part(Node3D parent, Mesh mesh, Material mat, Vector3 at, Vector3? scale = null)
@@ -1001,21 +1049,27 @@ public partial class HumanRig : Node3D
         _rootPos = _rootPos.Lerp(_rootPosT, k);
         Rotation = _rootRot;
         Position = _rootPos;
-        Hips.Position = new Vector3(0f, HipY + _a[Joint.HipDrop], 0f);
-        Hips.Rotation = new Vector3(_a[Joint.HipsX], -_a[Joint.SpineY] * 0.35f, 0f);
-        Spine.Rotation = new Vector3(_a[Joint.SpineX], _a[Joint.SpineY], _a[Joint.SpineZ]);
-        Chest.Rotation = new Vector3(_a[Joint.ChestX], _a[Joint.SpineY] * 0.4f, 0f);
-        Head.Rotation = new Vector3(_a[Joint.HeadX], _a[Joint.HeadY] - _a[Joint.SpineY] * 1.1f, 0f);
-        ShoulderL.Rotation = new Vector3(_a[Joint.ShLX], 0f, _a[Joint.ShLZ]);
-        ShoulderR.Rotation = new Vector3(_a[Joint.ShRX], 0f, _a[Joint.ShRZ]);
-        ElbowL.Rotation = new Vector3(_a[Joint.ElL], 0f, 0f);
-        ElbowR.Rotation = new Vector3(_a[Joint.ElR], 0f, 0f);
+        var hp = new Vector3(0f, HipY + _a[Joint.HipDrop], 0f);
+        Hips.Position = hp;
+        if (_jIndex.TryGetValue(Hips, out var hi)) _jPos[hi] = hp;
+        J(Hips, new Vector3(_a[Joint.HipsX], -_a[Joint.SpineY] * 0.35f, 0f));
+        J(Spine, new Vector3(_a[Joint.SpineX], _a[Joint.SpineY], _a[Joint.SpineZ]));
+        J(Chest, new Vector3(_a[Joint.ChestX], _a[Joint.SpineY] * 0.4f, 0f));
+        J(Head, new Vector3(_a[Joint.HeadX], _a[Joint.HeadY] - _a[Joint.SpineY] * 1.1f, 0f));
+        J(ShoulderL, new Vector3(_a[Joint.ShLX], 0f, _a[Joint.ShLZ]));
+        J(ShoulderR, new Vector3(_a[Joint.ShRX], 0f, _a[Joint.ShRZ]));
+        J(ElbowL, new Vector3(_a[Joint.ElL], 0f, 0f));
+        J(ElbowR, new Vector3(_a[Joint.ElR], 0f, 0f));
         // undo the spine lean on the legs so the feet stay under the body
-        ThighL.Rotation = new Vector3(_a[Joint.ThLX], 0f, _a[Joint.ThLZ]);
-        ThighR.Rotation = new Vector3(_a[Joint.ThRX], 0f, _a[Joint.ThRZ]);
-        KneeL.Rotation = new Vector3(_a[Joint.KnL], 0f, 0f);
-        KneeR.Rotation = new Vector3(_a[Joint.KnR], 0f, 0f);
+        J(ThighL, new Vector3(_a[Joint.ThLX], 0f, _a[Joint.ThLZ]));
+        J(ThighR, new Vector3(_a[Joint.ThRX], 0f, _a[Joint.ThRZ]));
+        J(KneeL, new Vector3(_a[Joint.KnL], 0f, 0f));
+        J(KneeR, new Vector3(_a[Joint.KnR], 0f, 0f));
+        ChainMirror();
     }
+
+    /// <summary>Turn a joint, and its managed mirror the same way.</summary>
+    void J(Node3D j, Vector3 rot) { j.Rotation = rot; MirrorJoint(j, rot); }
 
     /// <summary>World height of the lowest foot point above the rig root, for tests (feet should sit near the floor).</summary>
     public float LowestFootY()

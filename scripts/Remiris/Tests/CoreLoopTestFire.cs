@@ -69,6 +69,16 @@ public partial class CoreLoopTest
                 "elements fire runs uphill faster than it crosses flat ground",
                 $"8 m uphill={upT:0.0}s 8 m flat={flatT:0.0}s", "chem");
 
+            // ---- v10 perf: the ground layers' direct writer places a tuft exactly as the old transform list did
+            float putErr = 0f;
+            foreach (var (pp, sy, rot, sc) in new[] { (new Vector3(1.5f, 0.2f, -3f), 1.27f, 0.9f, 1f), (new Vector3(-7f, -0.12f, 2f), 0.15f, 0f, 1f), (new Vector3(0f, 0f, 0f), 1f, -1.4f, 0.8f) })
+            {
+                var w1 = ElementView.PutForTest(pp, sy, rot, sc, new Color(0.2f, 0.5f, 0.1f, 0.9f));
+                var w0 = ElementView.AtForTest(pp, sy, rot, sc, new Color(0.2f, 0.5f, 0.1f, 0.9f));
+                for (int q = 0; q < w0.Length; q++) putErr = Mathf.Max(putErr, Mathf.Abs(w1[q] - w0[q]));
+            }
+            Check(putErr < 1e-4f, "elements ground layers: the direct buffer writer matches the transform it replaced", $"max error {putErr:0.000000}", "chem");
+
             // ---- the look and sound over a fire's life
             var (h0, b0, _) = ElementView.FlameShape(1f);
             var (h1, b1, _) = ElementView.FlameShape(0.5f);

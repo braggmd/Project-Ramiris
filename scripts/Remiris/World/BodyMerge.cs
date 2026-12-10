@@ -25,8 +25,8 @@ public partial class BodyMerge : Node
     static readonly bool NoPalette = OS.GetCmdlineUserArgs().Contains("--no-merge-palette");
 
     static readonly string[] Keep = { "weak_", "frost_", "dry_crust_", "broken", "rubble" };
-    const double SpawnDelay = 0.4, RebuildGap = 1.0, RescanGap = 2.0;
-    const int PollPerFrame = 6;
+    const double SpawnDelay = 0.4, RebuildGap = 1.0, RescanGap = 8.0;   // v10 perf: rescan was every 2 s; new meshes now announce themselves (OnNodeAdded)
+    const int PollPerFrame = 3;   // v10 perf: was 6; a 19-piece townsperson is still checked inside about 6 frames
     const double BuildBudgetMs = 1.0;
 
     sealed class Piece
@@ -38,6 +38,13 @@ public partial class BodyMerge : Node
         public GeometryInstance3D.ShadowCastingSetting Shadow;
         public bool Hidden, Out;
         public System.Action OnVis, OnExit;
+        // v10 perf: a piece on a HumanRig is placed from the rig's managed joint mirror (no engine call), unless it
+        // has been seen to move on its own (Live)
+        public Remiris.Characters.HumanRig Rig;
+        public int Joint = -1;
+        public Transform3D FromJoint;        // the piece in its joint's space
+        public bool Live = true;
+        public int Miss;                     // times the mirror was found wrong for this piece
     }
 
     sealed class Body
@@ -53,8 +60,13 @@ public partial class BodyMerge : Node
         public bool Built, Dirty;
         public int Poll;
         public bool Force;
+        public int Small = -1;   // v10 perf: how many pieces fit when that was too few to merge (no rebuild until it changes)
         public double BuildMs, PoseMs, PollMs;
-        public readonly int Phase = System.Random.Shared.Next(4);
+        public readonly int Phase = System.Random.Shared.Next(8);
+        public int Every = 1;   // pose and poll every Nth frame (camera distance and view, see Lod)
+        public Remiris.Characters.HumanRig RigAt;   // the rig whose world transform was read this pose
+        public Transform3D RigG;
+        public int Check;       // which piece the next mirror check looks at
     }
 
     readonly Dictionary<Node3D, Body> _bodies = new();
@@ -63,6 +75,9 @@ public partial class BodyMerge : Node
     double _scan;
     int _frame;
     readonly List<Vector3> _cams = new();
+    readonly List<Camera3D> _camNodes = new();
+    readonly HashSet<Camera3D> _allCams = new();   // v10 perf: every camera in the tree, kept by NodeAdded (was a whole-tree search twice a second)
+    bool _camsSeeded;
     int _rescanAt;
 
     public int Bodies => _list.Count(b => b.Built);
@@ -90,8 +105,25 @@ public partial class BodyMerge : Node
         tree.Root.CallDeferred(Node.MethodName.AddChild, I);
     }
 
+    public override void _EnterTree() { GetTree().NodeAdded += OnNodeAdded; _camsSeeded = false; }
+
+    /// <summary>v10 perf: a mesh added under a merged body (armour worn, a prop adopted) asks for a rebuild, instead of
+    /// every body searching its whole tree every two seconds.</summary>
+    void OnNodeAdded(Node n)
+    {
+        if (n is Camera3D cam) { _allCams.Add(cam); return; }
+        if (n is not MeshInstance3D || _bodies.Count == 0) return;
+        for (Node a = n.GetParent(); a != null; a = a.GetParent())
+            if (a is Node3D r && _bodies.TryGetValue(r, out var b))
+            {
+                if (b.Built && !b.Dirty) b.Rescan = Mathf.Min(b.Rescan, SpawnDelay);   // checked once its builder is done
+                return;
+            }
+    }
+
     public override void _ExitTree()
     {
+        if (IsInsideTree()) GetTree().NodeAdded -= OnNodeAdded;
         foreach (var b in _list) Drop(b);
         _bodies.Clear(); _list.Clear();
         if (I == this) I = null;
@@ -109,6 +141,14 @@ public partial class BodyMerge : Node
     /// <summary>The merged draw count of one body (tests).</summary>
     public int SurfacesOf(Node3D root) => _bodies.TryGetValue(root, out var b) ? b.Merged.Sum(m => m.Mesh?.GetSurfaceCount() ?? 0) : 0;
     public int PiecesOf(Node3D root) => _bodies.TryGetValue(root, out var b) ? b.Pieces.Count(p => !p.Out) : 0;
+
+    /// <summary>A merged piece's rest transform in its body (tests).</summary>
+    public Transform3D? RestOf(Node3D root, MeshInstance3D piece)
+    {
+        if (!_bodies.TryGetValue(root, out var b)) return null;
+        foreach (var p in b.Pieces) if (p.Mi == piece) return p.Unbind.AffineInverse();
+        return null;
+    }
 
     /// <summary>The bone transform drawn for <paramref name="piece"/> now, or null when it is not merged (tests).</summary>
     public Transform3D? BoneOf(Node3D root, MeshInstance3D piece)
@@ -135,9 +175,12 @@ public partial class BodyMerge : Node
             foreach (var n in GetTree().GetNodesInGroup("enemy")) if (n is Node3D f && f.IsInsideTree()) Add(f);
         }
         _gone.Clear();
-        foreach (var kv in _bodies) if (!IsInstanceValid(kv.Key) || !kv.Key.IsInsideTree()) _gone.Add(kv.Key);
+        bool sweep = _frame % 8 == 0;   // v10 perf: freed bodies go at once; ones taken out of the tree within 8 frames
+        foreach (var kv in _bodies) if (!IsInstanceValid(kv.Key) || sweep && !kv.Key.IsInsideTree()) _gone.Add(kv.Key);
         foreach (var g in _gone) { if (_bodies.Remove(g, out var b)) { Drop(b); _list.Remove(b); } }
 
+        if (_frame % 8 == 0) Rates();
+        ToonPalette.Stamp = _frame;
         bool rebuiltThisFrame = false;   // set once this frame's build budget is spent
         long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
         for (int i = 0; i < _list.Count; i++)
@@ -161,13 +204,17 @@ public partial class BodyMerge : Node
                 b.BuildMs += System.Diagnostics.Stopwatch.GetElapsedTime(ht).TotalMilliseconds;
             }
             long q0 = System.Diagnostics.Stopwatch.GetTimestamp();
-            Poll(b);
-            if (b.Pal != null && !b.Pal.Poll() && !b.Dirty) { b.Dirty = true; b.Due = 0; }
-            b.Toon?.Poll();   // a colour made transparent (a fade): rebuild without it
+            if (b.Force || (_frame + b.Phase) % System.Math.Max(2, b.Every) == 0)
+            {   // v10 perf: materials are checked every 2nd frame at most, and less often far off or out of view, like the pose
+                Poll(b);
+                if (b.Pal != null && !b.Pal.Poll() && !b.Dirty) { b.Dirty = true; b.Due = 0; if (Debug) GD.Print($"[bodymerge] palette {b.Root.Name}"); }
+                b.Toon?.Poll();   // a colour made transparent (a fade): rebuild without it
+            }
             long q1 = System.Diagnostics.Stopwatch.GetTimestamp();
             Pose(b, b.Force); b.Force = false;
             if (Debug) { b.PollMs += System.Diagnostics.Stopwatch.GetElapsedTime(q0, q1).TotalMilliseconds; b.PoseMs += System.Diagnostics.Stopwatch.GetElapsedTime(q1).TotalMilliseconds; }
         }
+        if (Debug && _frame % 360 == 0) foreach (var g in _list.GroupBy(x => x.Root.Name.ToString())) GD.Print($"[bodymerge]   {g.Key} x{g.Count()}: pose {g.Sum(x => x.PoseMs):0.0} ms, poll {g.Sum(x => x.PollMs):0.0} ms, every {string.Join("/", g.Select(x => x.Every))}");
         if (Debug && _frame % 120 == 0) GD.Print($"[bodymerge] frame {_frame}: rebuilds {Rebuilds}, bodies {_list.Count}, poll {_list.Sum(x => x.PollMs):0.0} ms, pose {_list.Sum(x => x.PoseMs):0.0} ms, build {_list.Sum(x => x.BuildMs):0.0} ms");
         _rescanAt++;
         _frame++;
@@ -183,18 +230,12 @@ public partial class BodyMerge : Node
         if (b.Merged.Count == 0) return;
         if (!b.Root.IsVisibleInTree()) return;
         if (b.Last.Length != b.Pieces.Count) { b.Last = new Transform3D[b.Pieces.Count]; force = true; }
+        if (!force && b.Every > 1 && (_frame + b.Phase) % b.Every != 0) return;
         var at = b.Root.GlobalTransform;
-        if (!force && _cams.Count > 0)
-        {
-            float d = float.MaxValue;
-            foreach (var c in _cams) d = Mathf.Min(d, c.DistanceSquaredTo(at.Origin));
-            int every = d > Remiris.Shared.Constants.MergePoseFar * Remiris.Shared.Constants.MergePoseFar ? 4
-                : d > Remiris.Shared.Constants.MergePoseNear * Remiris.Shared.Constants.MergePoseNear ? 2 : 1;
-            if (every > 1 && (_frame + b.Phase) % every != 0) return;
-        }
         bool rs = b.Skel.IsValid;   // not on a headless run's dummy server
         var inv = at.AffineInverse();
         var zero = new Transform3D(new Basis(Vector3.Zero, Vector3.Zero, Vector3.Zero), Vector3.Zero);
+        b.RigAt = null;
         for (int i = 0; i < b.Pieces.Count; i++)
         {
             var p = b.Pieces[i];
@@ -204,18 +245,70 @@ public partial class BodyMerge : Node
                 if (!force && b.Last[i].Basis.X == Vector3.Zero && b.Last[i].Basis.Y == Vector3.Zero) continue;   // already collapsed
                 xf = zero;
             }
+            else if (!p.Live)
+            {   // v10 perf: from the rig's managed joints (one engine read a rig, not one a piece)
+                if (b.RigAt != p.Rig) { b.RigAt = p.Rig; b.RigG = p.Rig.GlobalTransform; }
+                xf = inv * (b.RigG * p.Rig.RigSpace(p.Joint) * p.FromJoint) * p.Unbind;
+            }
             else xf = inv * p.Mi.GlobalTransform * p.Unbind;
+            if (!force && xf.IsEqualApprox(b.Last[i])) continue;   // v10 perf: a still limb sends nothing to the server
             b.Last[i] = xf;
             if (rs) RenderingServer.SkeletonBoneSetTransform(b.Skel, i, xf);
         }
     }
 
+    /// <summary>How often a body poses and checks its materials: every frame near a camera, every 2nd frame past
+    /// MergePoseNear m, every 4th past MergePoseFar, and every 8th when no camera sees it and none is within
+    /// MergePoseOffscreenNear m (close bodies keep posing every frame: their shadows fall into view).</summary>
+    int Lod(Body b, out float d)
+    {
+        d = 0f;
+        if (_cams.Count == 0 || !IsInstanceValid(b.Root)) return 1;
+        var o = b.Root.GlobalPosition;
+        d = float.MaxValue;
+        foreach (var c in _cams) d = Mathf.Min(d, c.DistanceSquaredTo(o));
+        float near = Remiris.Shared.Constants.MergePoseNear, far = Remiris.Shared.Constants.MergePoseFar, close = Remiris.Shared.Constants.MergePoseOffscreenNear;
+        if (d > close * close)
+        {
+            bool seen = false;
+            var head = o + Vector3.Up * 1f;
+            foreach (var c in _camNodes) if (IsInstanceValid(c) && c.IsInsideTree() && c.IsPositionInFrustum(head)) { seen = true; break; }
+            if (!seen) return 8;
+        }
+        return d > far * far ? 4 : d > near * near ? 2 : 1;
+    }
+
+    readonly List<(float d, Body b)> _full = new();
+
+    /// <summary>Every 8th frame: each body's pose rate (see Lod). In a crowd only the nearest
+    /// <see cref="Remiris.Shared.Constants.MergeFullRateMax"/> bodies pose every frame; the rest every 2nd frame, so a
+    /// 20-foe brawl costs about what 8 foes do.</summary>
+    void Rates()
+    {
+        _full.Clear();
+        foreach (var b in _list)
+        {
+            if (!b.Built || b.Merged.Count == 0) continue;
+            b.Every = Lod(b, out var d);
+            if (b.Every == 1 && b.Pieces.Count(p => p.Live) > 3) _full.Add((d, b));   // a rig placed from its mirror is cheap: not counted
+        }
+        if (_full.Count <= Remiris.Shared.Constants.MergeFullRateMax) return;
+        _full.Sort((x, y) => x.d.CompareTo(y.d));
+        for (int i = Remiris.Shared.Constants.MergeFullRateMax; i < _full.Count; i++) _full[i].b.Every = 2;
+    }
+
     /// <summary>Where the cameras are, twice a second (split screen has two).</summary>
     void FindCams()
     {
-        _cams.Clear();
-        foreach (var n in GetTree().Root.FindChildren("*", "Camera3D", true, false))
-            if (n is Camera3D c && c.Current && c.IsInsideTree()) _cams.Add(c.GlobalPosition);
+        _cams.Clear(); _camNodes.Clear();
+        if (!_camsSeeded)
+        {   // once: the cameras that were already there; later ones announce themselves
+            _camsSeeded = true;
+            foreach (var n in GetTree().Root.FindChildren("*", "Camera3D", true, false)) if (n is Camera3D c0) _allCams.Add(c0);
+        }
+        _allCams.RemoveWhere(c => !IsInstanceValid(c));
+        foreach (var c in _allCams)
+            if (c.IsInsideTree() && c.Current) { _cams.Add(c.GlobalPosition); _camNodes.Add(c); }
     }
 
     /// <summary>A few pieces a frame: a piece whose material changed draws itself until the rebuild.</summary>
@@ -223,6 +316,7 @@ public partial class BodyMerge : Node
     {
         int n = b.Pieces.Count;
         if (n == 0) return;
+        CheckMirror(b);
         for (int k = 0; k < PollPerFrame && k < n; k++)
         {
             b.Poll = (b.Poll + 1) % n;
@@ -231,6 +325,7 @@ public partial class BodyMerge : Node
             if (!IsInstanceValid(p.Mi)) { Out(b, p, false); continue; }
             bool changed = p.Mi.MaterialOverlay != null || p.Mi.Layers != 0;   // someone else drew on it, or showed it
             for (int s = 0; !changed && s < p.Mats.Length; s++) changed = p.Mi.GetActiveMaterial(s) != p.Mats[s];
+            if (changed && Debug) GD.Print($"[bodymerge] changed {p.Mi.Name}: overlay={p.Mi.MaterialOverlay != null} layers={p.Mi.Layers} was={(p.Mats.Length > 0 ? p.Mats[0]?.ResourceName + "#" + p.Mats[0]?.GetInstanceId() : "")} now={p.Mi.GetActiveMaterial(0)?.ResourceName}#{p.Mi.GetActiveMaterial(0)?.GetInstanceId()} override={p.Mi.MaterialOverride != null}");
             if (changed) Out(b, p, p.Mi.Layers == 0);
         }
     }
@@ -239,18 +334,76 @@ public partial class BodyMerge : Node
     static void Out(Body b, Piece p, bool restore)
     {
         if (p.Out) return;
+        if (Debug) GD.Print($"[bodymerge] out {b.Root?.Name}/{(IsInstanceValid(p.Mi) ? p.Mi.Name : "freed")} restore={restore}");
         p.Out = true; b.Force = true;   // its bone collapses this frame
         if (restore && IsInstanceValid(p.Mi)) { p.Mi.Layers = p.Layers; p.Mi.CastShadow = p.Shadow; }
         if (!b.Dirty) { b.Dirty = true; b.Due = Mathf.Max(b.Due, RebuildGap); }
     }
 
+    /// <summary>v10 perf: find the piece's rig and joint, and keep the mirror only if it places the piece where the
+    /// engine does now.</summary>
+    static void Mirror(Piece p, Node3D root)
+    {
+        p.Live = true; p.Rig = null; p.Joint = -1;
+        for (Node a = p.Mi.GetParent(); a != null && a != root.GetParent(); a = a.GetParent())
+            if (a is Remiris.Characters.HumanRig hr) { p.Rig = hr; break; }
+        if (p.Rig == null) return;
+        // the nearest mirrored joint above the piece (nodes between it and the piece are taken as fixed, then checked)
+        Node3D j = null;
+        for (Node a = p.Mi.GetParent(); a != null && a != p.Rig; a = a.GetParent())
+            if (a is Node3D n3 && p.Rig.JointIndex(n3) >= 0) { j = n3; break; }
+        p.Joint = j == null ? -1 : p.Rig.JointIndex(j);
+        var g = p.Mi.GlobalTransform;
+        var baseG = j == null ? p.Rig.GlobalTransform : j.GlobalTransform;
+        p.FromJoint = baseG.AffineInverse() * g;
+        if (Near(p.Rig.GlobalTransform * p.Rig.RigSpace(p.Joint) * p.FromJoint, g)) { p.Live = false; return; }
+        p.Rig.ResyncMirror();   // a joint scaled or turned outside the rig's own pose (a child's head): read them back once
+        p.Live = !Near(p.Rig.GlobalTransform * p.Rig.RigSpace(p.Joint) * p.FromJoint, g);
+    }
+
+    static bool Near(Transform3D a, Transform3D c)
+    {
+        const float e = 2e-3f;
+        return (a.Origin - c.Origin).LengthSquared() < e * e && (a.Basis.X - c.Basis.X).LengthSquared() < e * e
+            && (a.Basis.Y - c.Basis.Y).LengthSquared() < e * e && (a.Basis.Z - c.Basis.Z).LengthSquared() < e * e;
+    }
+
+    /// <summary>One mirrored piece a poll is checked against the engine; one that moved on its own (a prop swung by
+    /// other code) reads its own transform from then on.</summary>
+    void CheckMirror(Body b)
+    {
+        int n = b.Pieces.Count;
+        for (int k = 0; k < n; k++)
+        {
+            b.Check = (b.Check + 1) % n;
+            var p = b.Pieces[b.Check];
+            if (p.Live || p.Out || p.Hidden || !IsInstanceValid(p.Mi) || !IsInstanceValid(p.Rig)) continue;
+            var want = p.Mi.GlobalTransform;
+            if (Near(p.Rig.GlobalTransform * p.Rig.RigSpace(p.Joint) * p.FromJoint, want)) return;
+            p.Rig.ResyncMirror();   // a joint turned or scaled outside the rig's pose: read them back
+            if (++p.Miss >= 2 || !Near(p.Rig.GlobalTransform * p.Rig.RigSpace(p.Joint) * p.FromJoint, want)) { p.Live = true; LiveFallbacks++; if (Debug) GD.Print($"[bodymerge] live {b.Root.Name}/{p.Mi.Name}"); }
+            b.Force = true;
+            return;
+        }
+    }
+
+    /// <summary>Pieces that fell back from the rig mirror to reading the engine (tests).</summary>
+    public int LiveFallbacks;
+
     bool HasNew(Body b)
     {
         var known = new HashSet<MeshInstance3D>();
         foreach (var p in b.Pieces) if (!p.Out) known.Add(p.Mi);
+        int fit = 0;
         foreach (var n in b.Root.FindChildren("*", "MeshInstance3D", true, false))
-            if (n is MeshInstance3D mi && !known.Contains(mi) && Fits(mi, b.Root)) return true;
-        return false;
+            if (n is MeshInstance3D mi && !known.Contains(mi) && Fits(mi, b.Root))
+            {
+                if (b.Small < 0) return true;
+                fit++;
+            }
+        // v10 perf: a body too small to merge (a Hulk's two loose pieces) was rebuilt every rescan, forever; now only
+        // when what fits has changed
+        return b.Small >= 0 && fit != b.Small;
     }
 
     // ---------------------------------------------------------------- build
@@ -302,7 +455,8 @@ public partial class BodyMerge : Node
             if (n is MeshInstance3D mi && Fits(mi, root)) found.Add(mi);
         if (Debug) GD.Print($"[bodymerge] scan {System.Diagnostics.Stopwatch.GetElapsedTime(s0).TotalMilliseconds:0.00} ms");
         if (Debug) GD.Print($"[bodymerge] {root.Name}: {found.Count} fit; left: " + string.Join(", ", root.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>().Where(m => !found.Contains(m)).Select(m => root.GetPathTo(m).ToString() + "(" + m.Mesh?.GetType().Name + " L" + m.Layers + " " + (m.GetActiveMaterial(0) is BaseMaterial3D bm ? bm.Transparency.ToString() : m.GetActiveMaterial(0)?.GetType().Name) + " ov" + (m.MaterialOverlay != null) + " det" + m.GlobalBasis.Determinant().ToString("0.00") + ")")));
-        if (found.Count < 3) { Clear(b); return; }   // nothing worth merging
+        if (found.Count < 3) { b.Small = found.Count; Clear(b); return; }   // nothing worth merging
+        b.Small = -1;
         var sw = Debug ? System.Diagnostics.Stopwatch.StartNew() : null; double tScan = 0, tArr = 0;
         if (sw != null) tScan = sw.Elapsed.TotalMilliseconds;
 
@@ -315,6 +469,7 @@ public partial class BodyMerge : Node
             var mi = found[i];
             var rest = inv * mi.GlobalTransform;
             var p = new Piece { Mi = mi, Unbind = rest.AffineInverse(), Layers = mi.Layers, Shadow = mi.CastShadow, Hidden = !mi.IsVisibleInTree() };
+            Mirror(p, root);
             var m = mi.Mesh;
             p.Mats = new Material[m.GetSurfaceCount()];
             bool shadow = mi.CastShadow != GeometryInstance3D.ShadowCastingSetting.Off;
@@ -387,6 +542,7 @@ public partial class BodyMerge : Node
             p.Mi.TreeExiting += p.OnExit;
         }
         Pose(b, true);
+        if (Debug) GD.Print($"[bodymerge] mirror {root.Name}: {b.Pieces.Count(x => !x.Live)}/{b.Pieces.Count} from rig {b.Pieces.FirstOrDefault(x => x.Rig != null)?.Rig?.Name}");
         if (sw != null) GD.Print($"[bodymerge] build {root.Name}: arrays {tArr - tScan:0.00} ms, meshes+hook {sw.Elapsed.TotalMilliseconds - tArr:0.00} ms");
     }
 
@@ -600,7 +756,7 @@ void fragment() {
         {
             if (!_ready || _mats.Count == 0) return true;
             bool dirty = false;
-            for (int k = 0; k < 2 && k < _mats.Count; k++)
+            for (int k = 0; k < 1 && k < _mats.Count; k++)   // v10 perf: one colour a frame (was 2)
             {
                 _poll = (_poll + 1) % _mats.Count;
                 var m = _mats[_poll];
@@ -697,9 +853,21 @@ void fragment() {
 
         static Color Get(ShaderMaterial m, string k, Color dflt) { var v = m.GetShaderParameter(k); return v.VariantType == Variant.Type.Nil ? dflt : v.AsColor(); }
 
+        // v10 perf: foes of one kind share their toon materials; read each once a frame, not once a body
+        static readonly Dictionary<ShaderMaterial, (int at, Color a, Color sh)> Seen = new();
+        internal static int Stamp;
+
         bool Read(int i)
         {
-            var a = Get(_mats[i], "albedo", new Color(0.8f, 0.8f, 0.8f)); var sh = Get(_mats[i], "shade", new Color(0.35f, 0.33f, 0.4f));
+            var m = _mats[i];
+            Color a, sh;
+            if (Seen.TryGetValue(m, out var c0) && c0.at == Stamp) { a = c0.a; sh = c0.sh; }
+            else
+            {
+                a = Get(m, "albedo", new Color(0.8f, 0.8f, 0.8f)); sh = Get(m, "shade", new Color(0.35f, 0.33f, 0.4f));
+                if (Seen.Count > 512) Seen.Clear();
+                Seen[m] = (Stamp, a, sh);
+            }
             bool c = a != _alb[i] || sh != _sh[i];
             _alb[i] = a; _sh[i] = sh;
             return c;
@@ -713,7 +881,7 @@ void fragment() {
         {
             if (!_ready || _mats.Count == 0) return;
             bool dirty = false;
-            for (int k = 0; k < 2 && k < _mats.Count; k++) { _poll = (_poll + 1) % _mats.Count; if (IsInstanceValid(_mats[_poll])) dirty |= Read(_poll); }
+            for (int k = 0; k < 1 && k < _mats.Count; k++) { _poll = (_poll + 1) % _mats.Count; if (IsInstanceValid(_mats[_poll])) dirty |= Read(_poll); }
             if (dirty) Push();
         }
     }

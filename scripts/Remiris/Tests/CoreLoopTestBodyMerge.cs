@@ -41,17 +41,33 @@ public partial class CoreLoopTest
                 "body merge: a greybox Hulk merges too, and its named state nodes (weak_, frost_, dry_crust_, broken, rubble) stay separate for BeastLook",
                 $"foe ({fbody.Name}) pieces={fpieces} surfaces={fsurf} named={named.Count}", T);
 
-            // the arm moves: its bone follows
+            // the arm moves with the rig's own pose: its bone follows (v10 perf: placed from the rig's managed joint mirror)
             var arm = rig.ElbowR.GetChildren().OfType<MeshInstance3D>().First();
             var before = bm.BoneOf(rig, arm) ?? Transform3D.Identity;
-            rig.ElbowR.RotationDegrees += new Vector3(-70f, 0f, 0f);
-            rig.SetProcess(false);
-            await Frames(5);   // a body far from every camera poses every 4th frame
+            rig.Guarding = true;
+            await Frames(30);   // a body no camera sees poses every 8th frame
             var after = bm.BoneOf(rig, arm) ?? Transform3D.Identity;
-            var want = rig.GlobalTransform.AffineInverse() * arm.GlobalTransform;
-            Check((after.Origin - before.Origin).Length() > 0.05f && arm.Layers == 0,
-                "body merge: a piece's bone takes the piece's live transform every frame (the rig's poses drive the merged mesh)",
-                $"moved={(after.Origin - before.Origin).Length():0.000} want={want.Origin}", T);
+            var want = rig.GlobalTransform.AffineInverse() * arm.GlobalTransform * (bm.RestOf(rig, arm) ?? Transform3D.Identity).AffineInverse();
+            Check((after.Origin - before.Origin).Length() > 0.05f && (after.Origin - want.Origin).Length() < 0.01f && arm.Layers == 0,
+                "body merge: a piece's bone takes the piece's live pose (the rig's poses drive the merged mesh, from its joint mirror)",
+                $"moved={(after.Origin - before.Origin).Length():0.000} off={(after.Origin - want.Origin).Length():0.0000}", T);
+            rig.Guarding = false;
+
+            // a joint turned by other code (outside the rig's pose): the mirror check catches it and the bone follows
+            rig.SetProcess(false);
+            int fell = bm.LiveFallbacks;
+            rig.ElbowR.RotationDegrees += new Vector3(-70f, 0f, 0f);
+            float off2 = 1f;
+            for (int i = 0; i < 300 && off2 > 0.01f; i++)
+            {
+                await Frame();
+                var got = bm.BoneOf(rig, arm) ?? Transform3D.Identity;
+                var w2 = rig.GlobalTransform.AffineInverse() * arm.GlobalTransform * (bm.RestOf(rig, arm) ?? Transform3D.Identity).AffineInverse();
+                off2 = (got.Origin - w2.Origin).Length();
+            }
+            Check(off2 <= 0.01f,
+                "body merge: a joint turned outside the rig's own pose is caught by the mirror check, and the merged arm follows it",
+                $"off={off2:0.0000} fallbacks {fell}->{bm.LiveFallbacks}", T);
             rig.SetProcess(true);
 
             // a piece hidden: its bone collapses; shown again: back
@@ -95,11 +111,11 @@ public partial class CoreLoopTest
             // a material change (BodyCondition tint, the toon pass): the piece draws itself until the rebuild
             var shin = rig.KneeL.GetChildren().OfType<MeshInstance3D>().First();
             shin.MaterialOverride = new StandardMaterial3D { AlbedoColor = Colors.Red };
-            for (int i = 0; i < 12 && shin.Layers == 0; i++) await Frame();
+            for (int i = 0; i < 120 && shin.Layers == 0; i++) await Frame();   // v10 perf: a body no camera sees checks 3 pieces every 8th frame (38 pieces: ~100 frames); near a camera, every 2nd
             bool alone = shin.Layers != 0;
             for (int i = 0; i < 150 && bm.BoneOf(rig, shin) == null; i++) await Frame();
             Check(alone && bm.BoneOf(rig, shin) != null && bm.SurfacesOf(rig) == surf,
-                "body merge: a piece given a new material draws itself within a few frames, then rejoins with its new colour in the palette",
+                "body merge: a piece given a new material draws itself soon (out of view: within two seconds), then rejoins with its new colour in the palette",
                 $"alone={alone} surfaces={bm.SurfacesOf(rig)} (was {surf})", T);
 
             // a colour changed in place (a wound's glow, a condition tint) is rewritten into the palette; made transparent, the pieces leave
