@@ -62,6 +62,7 @@ public partial class CoreLoopTest
             await Frames(3);
             ElementWorld.Reset(); ElementWorld.AutoStep = keepAuto;
         }
+        GD.Print($"[openai] sight checks that met another foe's body first: {Perception.FoeBlocks} (seen through: {Perception.SeeThroughFoes})");
         foreach (var r in runs)
             GD.Print($"[openai] {r.Id}: foes {r.Foes} outcome '{r.Outcome}' in {r.Seconds:0.0}s (walked {r.Walked:0} m), first blow {r.FirstHit:0.0}s, blows {r.Hits} ({r.HitsPerSec:0.00}/s), most swinging at once {r.MaxSwinging}, never engaged {r.NeverEngaged}, falls {r.Falls}, stuck outs {r.StuckOut}, AI {r.AiMean:0.00} ms mean / {r.AiMax:0.00} max; most at once: {r.SwingWho} (minded {r.Minded}); slain {r.Killed}, got away {r.GotAway}; lost track {r.LostTrack} ({r.LostWhy}), out of sight range {r.LostRange}; states: {string.Join(" ", r.States.OrderByDescending(kv => kv.Value).Take(8).Select(kv => $"{kv.Key}={kv.Value * 100 / System.Math.Max(1, r.States.Values.Sum())}%"))}");
         Check(runs.Count >= 5 && runs.All(r => r.PlacedOk && r.Jumps == 0 && r.Falls == 0 && r.NeverEngaged == 0),
@@ -117,7 +118,7 @@ public partial class CoreLoopTest
                 if (was != e.State && e.State is AiState.Approach or AiState.Windup && Factions.Minded(e) && e.TakesTurns) { var k = $"{was}>{e.State}"; r.Routes[k] = r.Routes.GetValueOrDefault(k) + 1; }
                 if (e.State == AiState.Search && was is AiState.Chase or AiState.Circle or AiState.Approach or AiState.Recover)
                 { if (e.Sense.Blocked == "range") { r.LostRange++; continue; }   // r11e: past its sight range (a Warden's is 14 m) is by design
-                  if (r.LostTrack == 0) GD.Print($"[openai] {id} first lost: {e.Name} {e.Sense.Blocked} at {e.GlobalPosition.DistanceTo(P.GlobalPosition):0.0} m; " + OpeningState()); r.LostTrack++; var k = $"{e.Sense.Blocked}@{e.GlobalPosition.DistanceTo(P.GlobalPosition):0}m"; if (r.LostWhy.Length < 160) r.LostWhy += k + " "; }
+                  if (r.LostTrack == 0) GD.Print($"[openai] {id} first lost: {e.Name} {e.Sense.Blocked} by {e.Sense.BlockedBy} at {e.GlobalPosition.DistanceTo(P.GlobalPosition):0.0} m; " + OpeningState()); r.LostTrack++; var k = $"{e.Sense.Blocked}@{e.GlobalPosition.DistanceTo(P.GlobalPosition):0}m"; if (r.LostWhy.Length < 160) r.LostWhy += k + " "; }
             }
             int swinging = 0, minded = 0;
             foreach (var e in hooked)

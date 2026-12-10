@@ -38,6 +38,11 @@ public sealed class Perception
     public bool HasLastKnown;
     public float SinceSeen = 99f;
     public string Blocked = "";       // why the last sight check failed: range / cone / hidden / mist / wall
+    public string BlockedBy = "";
+    /// <summary>v10 fix: sight passes other foes' bodies (off only to reproduce the old behaviour).</summary>
+    /// <summary>Sight checks whose first hit was another foe's body (diagnostics).</summary>
+    public static int FoeBlocks;
+    public static bool SeeThroughFoes = OS.GetEnvironment("REMIRIS_SIGHT_OLD") != "1";     // v10: the collider that blocked a "wall" sight check (diagnostics)
     public int SightBreaks;           // seen -> not seen transitions caused by hiding or mist
     /// <summary>v5.3: the hide spot this enemy watched the target crawl into (while alert), and how long ago.</summary>
     public HideSpot SawHide;
@@ -100,8 +105,19 @@ public sealed class Perception
         }
         else { _ray.From = eye; _ray.To = at; }
         var q = _ray;
-        var hit = self.GetWorld3D().DirectSpaceState.IntersectRay(q);
-        if (hit.Count > 0 && hit["collider"].AsGodotObject() != t.Body) { Blocked = "wall"; return false; }
+        var space = self.GetWorld3D().DirectSpaceState;
+        var hit = space.IntersectRay(q);
+        if (hit.Count > 0 && hit["collider"].AsGodotObject() is Node fb && fb != t.Body && fb.IsInGroup("enemy")) FoeBlocks++;
+        // v10 fix (12/10): another foe's (or a companion's) body in the line is not a wall. A Warden used to lose a player in the open for a
+        // tick whenever a Thrall of its own pack stepped between them (openai enc_2_01, lost=1, 3 runs in 5).
+        for (int k = 0; k < 3 && SeeThroughFoes && hit.Count > 0 && hit["collider"].AsGodotObject() is Node n && n != t.Body && (n.IsInGroup("enemy") || n.IsInGroup("ally")); k++)
+        {
+            var past = PhysicsRayQueryParameters3D.Create(eye, at);
+            past.Exclude = new Godot.Collections.Array<Rid>(q.Exclude) { ((CollisionObject3D)n).GetRid() };
+            q = past;
+            hit = space.IntersectRay(q);
+        }
+        if (hit.Count > 0 && hit["collider"].AsGodotObject() != t.Body) { Blocked = "wall"; BlockedBy = (hit["collider"].AsGodotObject() as Node)?.Name ?? ""; return false; }
         Blocked = "";
         return true;
     }
