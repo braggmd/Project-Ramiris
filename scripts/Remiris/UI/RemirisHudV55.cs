@@ -55,25 +55,16 @@ public partial class RemirisHud
         return l;
     }
 
-    void UpdateV55Ui(PrologueDirector pd, float d)
+    void UpdateV55Ui(float d)
     {
         if (_edges == null) return;
-        bool on = pd != null && GodotObject.IsInstanceValid(pd) && pd.Active && pd.Phase != RunPhase.Cutscene;
         bool child = _p != null && _p.ChildMode;
-        _edges.Visible = on && pd.RedEdges;
-        if (_edges.Visible) _edges.Tick(d, pd.HeartbeatIntensity);
-        bool hidden = child && _p.Hidden;
+        _edges.Visible = false;   // v10: the low-hits red edges belonged to the cut plaza run
         _stealth.Visible = _p != null && _p.Movement.IsCrouching;
         if (_stealth.Visible) _stealth.Text = _p.Movement.IsProne ? $"PRONE  (noise {_p.NoiseRadius:0} m)" : $"CROUCH  (noise {_p.NoiseRadius:0} m)";
-        _prompt.Visible = child && !string.IsNullOrEmpty(_p.PickupPrompt) && !(pd?.Grabbed ?? false);
+        _prompt.Visible = child && !string.IsNullOrEmpty(_p.PickupPrompt);
         if (_prompt.Visible) _prompt.Text = _p.PickupPrompt;
-        _rocks.Visible = on && child && _p.Rocks > 0;
-        if (_rocks.Visible) _rocks.Text = $"ROCKS {_p.Rocks}/{StealthTuning.RockCarryMax}   hold the rock hand's trigger (LMB / LT) to aim, release to throw, Ctrl / RB cancels" + (_p.Aiming ? "   (aiming)" : "");
-        _inspectWarn.Visible = on && child && pd.InspectingMe != null;
-        _tutorial.Visible = on && !string.IsNullOrEmpty(pd.TutorialPrompt);
-        if (_tutorial.Visible) _tutorial.Text = pd.TutorialPrompt;
-        _diffTag.Visible = on;
-        if (on) _diffTag.Text = StealthTuning.Diff.HudTag;
+        _rocks.Visible = false; _inspectWarn.Visible = false; _tutorial.Visible = false; _diffTag.Visible = false;
     }
 }
 

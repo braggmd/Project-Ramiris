@@ -92,77 +92,29 @@ public partial class RemirisHud
         root.AddChild(_festLine);
     }
 
-    static string EyeFor(PrologueDirector pd, PlayerController p)
-    {
-        bool detected = false, suspicious = false;
-        foreach (var e in pd.AllEnemies)
-        {
-            if (!GodotObject.IsInstanceValid(e) || e.Dormant || e.OnGuardDuty || e.Target != p) continue;
-            if (e.State is AiState.Chase or AiState.Windup or AiState.Strike or AiState.Recover or AiState.Circle or AiState.Approach) detected = true;
-            else if (e.State is AiState.Suspicious or AiState.Search) suspicious = true;
-        }
-        if (pd.Grabbed) detected = true;
-        return detected ? "detected" : suspicious ? "suspicious" : "hidden";
-    }
-
-    void UpdateV56Ui(PrologueDirector pd, float d)
+    void UpdateV56Ui(float d)
     {
         if (_eye == null) { BuildV56Ui(); if (_eye == null) return; }
-        bool on = pd != null && GodotObject.IsInstanceValid(pd) && pd.Active;
-        bool run = on && pd.Phase is RunPhase.Flee or RunPhase.GameOver;
-        bool fest = on && pd.Phase == RunPhase.Festival;
         bool child = _p != null && _p.ChildMode;
         // ---- debug HUD (F3)
         bool dbg = DebugSettings.DebugHud;
         _prologue.Visible = dbg;
         if (_vitals != null && !_leftPanelHold) _vitals.Visible = dbg || !child;
         if (dbg && !_fps.Visible) { _fps.Visible = true; _fps.Text = $"{Engine.GetFramesPerSecond():0} FPS"; }
-        // ---- the festival has no threat HUD
-        if (fest) { Pips.Visible = false; if (_diffTag != null) _diffTag.Visible = false; }
-        // ---- eye
-        EyeState = run && child ? EyeFor(pd, _p) : "";
-        _eye.Visible = EyeState != "";
-        if (_eye.Visible) _eye.Texture = UiKit.Tex($"res://textures/hud/hud_eye_{EyeState}.png");
-        _eyeT = EyeState == "detected" ? _eyeT + d : 0f;
-        EyePulse = EyeState == "detected" ? 0.5f - 0.5f * Mathf.Cos(_eyeT / EyePulsePeriod * Mathf.Tau) : 0f;
-        _eyePulse.Visible = EyeState == "detected";
-        _eyePulse.Modulate = new Color(1, 1, 1, EyePulse);
-        _eyePulse.Scale = Vector2.One * (1f + 0.18f * EyePulse);
-        // ---- stealth
-        StealthIcon = !(on && child) || pd.Phase == RunPhase.Cutscene ? "" : !_p.Movement.IsCrouching ? "off" : _p.NoiseRadius > 0.01f ? "noise" : "active";
-        _stealthIcon.Visible = StealthIcon != "";
-        if (_stealthIcon.Visible) _stealthIcon.Texture = UiKit.Tex($"res://textures/hud/hud_stealth_{StealthIcon}.png");
-        _stealthIcon.Modulate = StealthIcon == "off" ? new Color(1, 1, 1, 0.55f) : Colors.White;
-        // ---- rocks
-        RocksIcon = run && child ? $"{Mathf.Clamp(_p.Rocks, 0, 3)}of3" : "";
-        _rocksIcon.Visible = RocksIcon != "";
-        if (_rocksIcon.Visible) _rocksIcon.Texture = UiKit.Tex($"res://textures/hud/hud_rocks_{RocksIcon}.png");
+        // v10 recenter: the eye, stealth, rocks, block and corruption icons and the festival talk line read the cut plaza
+        // run's state, so they stay off; the Festival course and the campaign use the main HUD's own prompts.
+        EyeState = ""; _eye.Visible = false; _eyeT = 0f; EyePulse = 0f; _eyePulse.Visible = false;
+        StealthIcon = ""; _stealthIcon.Visible = false;
+        RocksIcon = ""; _rocksIcon.Visible = false;
         // ---- key-cap prompts (art for the known prompts; the text label stays as the fallback)
         string pp = child ? _p.PickupPrompt : "";
-        PromptIcon = pp == "" || (pd?.Grabbed ?? false) ? "" : pp.Contains("sword") ? InputDevice.PromptId("take_sword") : pp.StartsWith("E") && !pp.Contains("carry") ? InputDevice.PromptId("pickup") : "";   // v5.6 HUD kit v3.2: last-used device
+        PromptIcon = pp == "" ? "" : pp.Contains("sword") ? InputDevice.PromptId("take_sword") : pp.StartsWith("E") && !pp.Contains("carry") ? InputDevice.PromptId("pickup") : "";   // v5.6 HUD kit v3.2: last-used device
         _promptIcon.Visible = PromptIcon != "";
         if (_promptIcon.Visible) _promptIcon.Texture = UiKit.Tex($"res://textures/hud/hud_prompt_{PromptIcon}.png");
         if (_prompt != null) _prompt.SelfModulate = _promptIcon.Visible ? new Color(1, 1, 1, 0) : Colors.White;
-        // ---- block (when the kid has the knight's sword)
-        BlockIcon = run && child && _p.HasBlade ? (_p.Stunned || _p.StaggerT > 0f ? "broken" : _p.IsBlocking ? "active" : "ready") : "";
-        _blockIcon.Visible = BlockIcon != "";
-        if (_blockIcon.Visible) _blockIcon.Texture = UiKit.Tex($"res://textures/hud/hud_block_{BlockIcon}.png");
-        // ---- corruption
-        bool corr = run && child && _p.Corrupted;
-        _corrVignette.Visible = corr; _corrIcon.Visible = corr;
-        if (corr)
-        {
-            float k = Mathf.Clamp(_p.CorruptedT / StealthTuning.CorruptedTime, 0f, 1f);
-            _corrIcon.Texture = UiKit.Tex(k > 0.5f ? "res://textures/hud/hud_status_corruption_slow_100.png" : "res://textures/hud/hud_status_corruption_slow_50.png");
-            _corrVignette.Modulate = new Color(1, 1, 1, 0.35f + 0.5f * k);
-        }
-        // ---- festival talk prompt + chat line
-        string tp = fest ? pd.FestivalPrompt : "";
-        _talk.Visible = tp != "";
-        TalkGlyph = tp != "" ? InputDevice.GlyphPath(InputDevice.ButtonFor("pickup", InputDevice.Current)) : "";
-        if (_talk.Visible && _talkCap != null) _talkCap.Texture = UiKit.Tex(TalkGlyph);
-        if (_talk.Visible) _talkText.Text = tp;
-        _festLine.Visible = fest && pd.FestLine != "";
-        if (_festLine.Visible) _festLine.Text = pd.FestLine;
+        BlockIcon = ""; _blockIcon.Visible = false;
+        _corrVignette.Visible = false; _corrIcon.Visible = false;
+        _talk.Visible = false; TalkGlyph = "";
+        _festLine.Visible = false;
     }
 }

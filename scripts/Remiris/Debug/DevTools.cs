@@ -143,7 +143,7 @@ public static class DevTools
                 case "inventory": up.Hud?.Inventory?.Open(); break;
             }
         }
-        if (Cutscene.Pending != null && tree.CurrentScene?.GetNodeOrNull("Signs") != null && PrologueDirector.Instance != null)
+        if (Cutscene.Pending != null && tree.CurrentScene?.GetNodeOrNull("Signs") != null && Remiris.Levels.PlazaBoot.Instance != null)
         {
             var id = Cutscene.Pending; Cutscene.Pending = null;
             _ = Cutscene.Play(tree.CurrentScene, FindPlayer(tree), id);
@@ -270,7 +270,7 @@ public static class DevTools
     static float[] V(Vector3 v) => new[] { Mathf.Round(v.X * 100f) / 100f, Mathf.Round(v.Y * 100f) / 100f, Mathf.Round(v.Z * 100f) / 100f };
 
     public static PlayerController FindPlayer(SceneTree tree) =>
-        PrologueDirector.Instance?.Child ?? tree.CurrentScene?.FindChildren("*", "CharacterBody3D", true, false).OfType<PlayerController>().FirstOrDefault();
+        Remiris.Coop.PlayableRoster.Seat1(tree) ?? tree.CurrentScene?.FindChildren("*", "CharacterBody3D", true, false).OfType<PlayerController>().FirstOrDefault();
 
     // ------------------------------------------------------------------ campaign bot
     /// <summary>Plays the campaign with no hands: closes each card with its first option and finishes each objective.

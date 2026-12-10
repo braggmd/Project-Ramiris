@@ -106,8 +106,6 @@ public partial class LockdownDay1 : Node3D
     public static LockdownDay1 Begin(Node sceneRoot, PlayerController kid)
     {
         if (Instance != null && IsInstanceValid(Instance)) Instance.QueueFree();
-        var pd = PrologueDirector.Instance;
-        if (pd != null && IsInstanceValid(pd) && pd.Active) pd.Stop(true);
         var ld = new LockdownDay1 { Name = "LockdownDay1", _kid = kid };
         sceneRoot.AddChild(ld);
         ld.Build();
@@ -456,7 +454,7 @@ public partial class LockdownDay1 : Node3D
             return;
         }
         string warmth = StoryFlags.Has(p.WarmFlag) ? "They remember you from the Festival night." : "They don't know you yet. You can still knock.";
-        string mercy = StoryFlags.Has(PublicSpareBeat.FlagPublic) ? " People saw you help the cult runner." : StoryFlags.Has(PublicSpareBeat.FlagDenied) ? " People saw what you did to the cult runner." : "";
+        string mercy = StoryFlags.Has(FestivalMercy.FlagPublic) ? " People saw you help the cult runner." : StoryFlags.Has(FestivalMercy.FlagDenied) ? " People saw what you did to the cult runner." : "";
         if (!p.Beats.TryGetValue(Phase, out var beat))
         {
             OpenCard(p.Name, "Nobody answers. Try again later in the day.", ("Back", () => CloseCard()));

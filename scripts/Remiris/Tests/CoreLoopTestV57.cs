@@ -84,8 +84,6 @@ public partial class CoreLoopTest
     {
         ReleaseAll();
         DebugSettings.Reset(); Engine.TimeScale = 1f; GameSettings.ResetDefaults();
-        var pdOld = PrologueDirector.Instance;
-        if (pdOld != null && IsInstanceValid(pdOld) && pdOld.Active) pdOld.Stop();
         if (!_main.SceneFilePath.EndsWith("main.tscn"))
         {
             _main.QueueFree(); await Frames(2);
@@ -177,7 +175,7 @@ public partial class CoreLoopTest
         AddChild(title); await Frames(4);
         title.Load.EmitSignal(BaseButton.SignalName.Pressed); await Frames(2);
         bool titleLoad = title.Slots.Visible && title.Slots.Current == SaveSlotsScreen.Mode.Load && title.Slots.CheckpointRowShown && title.Slots.VisibleRows == 4;
-        title.QueueFree(); TitleScreen.DryRun = false; PrologueDirector.PendingStart = false;
+        title.QueueFree(); TitleScreen.DryRun = false; Remiris.Story.Campaign.PendingChapter = null;
         await Frames(3);
         Check(titleLoad, "v5.7 S2. Title > Load keeps the CHECKPOINT · AUTO row (load-only)", $"title load rows={(titleLoad ? 4 : -1)}");
 

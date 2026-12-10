@@ -56,7 +56,6 @@ public static class Dbg
             case "child": Menu?.SetChildMode(value.AsBool()); return true;
             case "kid_powers": Menu?.SetKidPowers(value.AsBool()); return true;
             case "early_powers": SaveFlags.EarlyPowers = value.AsBool(); return true;
-            case "kid.hits": PrologueDirector.Instance?.DebugSetHits(value.AsInt32()); return true;
             case "kid.health": case "player.health": p?.Health.SetCurrent((float)value.AsDouble()); return true;
             case "grab.zone_start": GrabRules.ForceZoneStart = (float)value.AsDouble(); return true;
             case "grab.stun": GrabRules.ForceStun = value.AsString() switch { "true" or "True" => true, "false" or "False" => false, _ => null }; return true;

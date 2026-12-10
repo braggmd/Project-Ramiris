@@ -145,11 +145,11 @@ public partial class CoreLoopTest
         StealthWorld.Reset();
         if (StealthWorld.Paused)
         {   // an earlier test left a child body or its own light behind: say which, then clear it so this layer is the one tested
-            GD.Print($"[stealth] paused on entry: prologue={PrologueDirector.Instance != null} light={Perception.LightLevelAt?.Method.DeclaringType?.FullName} child={P.ChildMode}");
+            GD.Print($"[stealth] paused on entry: plaza={Remiris.Levels.PlazaBoot.Instance != null} light={Perception.LightLevelAt?.Method.DeclaringType?.FullName} child={P.ChildMode}");
             if (P.ChildMode) P.SetChildMode(false);
-            if (PrologueDirector.Instance == null || !IsInstanceValid(PrologueDirector.Instance)) Perception.ResetLight();
+            if (Remiris.Levels.PlazaBoot.Instance == null || !IsInstanceValid(Remiris.Levels.PlazaBoot.Instance)) Perception.ResetLight();
         }
-        if (!LightSystem.Active && PrologueDirector.Instance == null)
+        if (!LightSystem.Active && Remiris.Levels.PlazaBoot.Instance == null)
         {   // v10 polish: the opening's lamps hand the light back, whether the prologue clears them or its scene is just freed
             var keep = Perception.LightLevelAt;
             var plaza = new Node3D { Name = "FakePlaza" }; _main.AddChild(plaza);

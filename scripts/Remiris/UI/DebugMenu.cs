@@ -164,8 +164,7 @@ public partial class DebugMenu : CanvasLayer
         Row(vb, ("default 10s", () => SetEmbodiedDuration(0f), "emb0"), ("5s", () => SetEmbodiedDuration(5f), "emb5"),
             ("30s", () => SetEmbodiedDuration(30f), "emb30"), ("infinite", () => DebugSettings.InfiniteEmbodied = !DebugSettings.InfiniteEmbodied, "embinf"));
         Row(vb, TimeScales.Select(t => ($"x{t}", (Action)(() => SetTimeScale(t)), $"time{t}")).ToArray());
-        Row(vb, ("Festival spare", () => Remiris.AI.PublicSpareBeat.RequestJump(_p), "festspare"));
-        Row(vb, ("Lockdown, Day 1", () => Remiris.Story.LockdownDay1.Request(_p), "lockdown"));
+        Row(vb, ("Festival (New Game)", () => Remiris.Story.Campaign.Request(_p, "festival"), "festival"), ("Lockdown, Day 1", () => Remiris.Story.LockdownDay1.Request(_p), "lockdown"));
         Row(vb, ("Act 1", () => Remiris.Story.Campaign.Request(_p, "1.1"), "act1"), ("Act 2", () => Remiris.Story.Campaign.Request(_p, "2.1"), "act2"),
             ("Act 3", () => Remiris.Story.Campaign.Request(_p, "3"), "act3"), ("Act 4", () => Remiris.Story.Campaign.Request(_p, "4"), "act4"),
             ("Act 5", () => Remiris.Story.Campaign.Request(_p, "5"), "act5"), ("Skip objective", () => Remiris.Story.Campaign.Instance?.DebugComplete(), "skipobj"));
@@ -173,8 +172,7 @@ public partial class DebugMenu : CanvasLayer
         Row(vb, ("Story overlay", () => Remiris.Debugging.DevTools.SetOverlay(GetTree(), !Remiris.Debugging.DevTools.OverlayOn), "storyoverlay"),
             ("Save screenshot", () => DevShot(), "devshot"), ("Dump state", () => DevDump(), "devdump"), ("Export story text", () => DevExportStory(), "devstory"),
             ("Check data files", () => DevValidate(), "devvalidate"));
-        Row(vb, ("Festival run (F8)", () => StartPrologue(), "prologue"), ("Lunge stun: chance", () => CycleStun(), "stunmode"),
-            ("Skip cutscene", () => PrologueDirector.Instance?.SkipIntro(), "skipintro"), ("Hits back to full", () => PrologueDirector.Instance?.DebugSetHits(StealthTuning.ChildMaxHits), "hits3"),
+        Row(vb, ("Lunge stun: chance", () => CycleStun(), "stunmode"),
             ("Kill nearest Warden", () => KillNearestWarden(), "killwarden"), ("Noise ring: Auto", () => CycleNoiseRing(), "noisering"),
             ($"Give rocks ({StealthTuning.RockCarryMax})", () => GiveRocks(), "rocks3"), ("Inspect: chance", () => CycleInspect(), "inspect"));
         Row(vb, Remiris.Debugging.ScenarioRunner.AllIds().Select(id => ($"Scenario: {id}", (Action)(() => RunScenario(id)), $"scn_{id}")).ToArray());
@@ -236,7 +234,7 @@ public partial class DebugMenu : CanvasLayer
         Mark("aicompact", DebugSettings.AiAllCompact); Mark("aioff", DebugSettings.AiOff); Mark("aiignore", DebugSettings.AiIgnorePlayer);
         Mark("aioverlay", Remiris.AI.AiDebugOverlay.IsShown);
         Mark("embinf", DebugSettings.InfiniteEmbodied); Mark("hud", _p?.Hud != null && !_p.Hud.Visible);
-        Mark("child", _p?.ChildMode ?? false); Mark("prologue", PrologueDirector.Instance?.Active ?? false);
+        Mark("child", _p?.ChildMode ?? false);
         Mark("emb0", DebugSettings.EmbodiedDurationOverride <= 0f); Mark("emb5", DebugSettings.EmbodiedDurationOverride == 5f); Mark("emb30", DebugSettings.EmbodiedDurationOverride == 30f);
         foreach (var t in TimeScales) Mark($"time{t}", Mathf.IsEqualApprox(DebugSettings.TimeScale, t));
         if (_p != null) foreach (var pair in Enum.GetValues<ElementPair>())
@@ -412,7 +410,6 @@ public partial class DebugMenu : CanvasLayer
         if (_buttons.TryGetValue("stunmode", out var b)) b.Text = $"Lunge stun: {t}";
         _p?.Post($"Lunge stun: {t}");
     }
-    public void StartPrologue() => PrologueDirector.Request(_p);
 
     /// <summary>Plaza: cycles the four EnemySpawn_* markers. Yard (or a level without them): 6 m in front of the player.</summary>
     public EnemyAI SpawnEnemy(string defId)

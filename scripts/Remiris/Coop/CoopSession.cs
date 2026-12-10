@@ -114,9 +114,7 @@ public partial class CoopSession : Node
     public static bool InFestival()
     {
         var fc = Remiris.Levels.FestivalCourse.Live;
-        if (fc != null && IsInstanceValid(fc) && fc.IsInsideTree() && !fc.Done) return true;
-        var pd = Remiris.AI.PrologueDirector.Instance;
-        return pd != null && IsInstanceValid(pd) && pd.Active;
+        return fc != null && IsInstanceValid(fc) && fc.IsInsideTree() && !fc.Done;
     }
 
     /// <summary>Seat 2 matches player 1's age (child through Lockdown and the errands, grown after the time skip).</summary>

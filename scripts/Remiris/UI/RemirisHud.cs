@@ -507,9 +507,8 @@ public partial class RemirisHud : CanvasLayer
         if (_frostFog != null) _frostFog.Color = new Color(0.82f, 0.92f, 1f, fog);
         _msg.Text = _p.LastMessageAge < 3f ? _p.LastMessage : "";
         if (_metal != null) _metal.Text = _p.Caster?.DetectorText ?? "";
-        var pd = Remiris.AI.PrologueDirector.Instance;
-        _prologue.Text = pd != null && GodotObject.IsInstanceValid(pd) && pd.Active ? pd.StatusLine() : "";
-        UpdateFestivalUi(pd, (float)GetProcessDeltaTime());
+        _prologue.Text = "";
+        UpdateFestivalUi((float)GetProcessDeltaTime());
         _help.Visible = _p.HelpVisible && !(_p.TuningOpen || _p.DebugMenuOpen || _p.InventoryOpen || _p.SettingsOpen) && !Remiris.Story.StoryUi.AnyOpen; if (_help.Visible) _help.Text = Help;   // v5.7: per device. Hidden under the F2 / F3 / F4 / inventory panels.
         var aimHand = c.IsChargingHand(Hand.Right) ? Hand.Right : Hand.Left;
         _crosshair.Modulate = c.IsCharging ? PolarityVisuals.Color(c.CastPower(aimHand)) : Colors.White;
@@ -792,40 +791,18 @@ public partial class RemirisHud : CanvasLayer
         root.AddChild(_card);
     }
 
-    void UpdateFestivalUi(Remiris.AI.PrologueDirector pd, float d)
+    /// <summary>v10 recenter: the old plaza Festival run's hits pips, grab skill check, cutscene bars and cards went with
+    /// that run (PrologueDirector). The Festival course and the campaign use the main HUD.</summary>
+    void UpdateFestivalUi(float d)
     {
-        bool on = pd != null && GodotObject.IsInstanceValid(pd) && pd.Active;
-        bool cut = on && pd.Phase == Remiris.AI.RunPhase.Cutscene;
-        Pips.Visible = on && !cut;
-        if (_cine != null)
-        {
-            _cine.Visible = cut;
-            if (cut) _caption.Text = pd.Caption;
-        }
-        if (_root != null) _root.Visible = !cut;
-        Skill.Visible = on && pd.SkillActive;
-        if (Skill.Visible) { Skill.Attempt = Mathf.Max(1, pd.SkillAttempt); Skill.Armed = pd.SkillArmed; }
-        if (Skill.Visible) Skill.Set(pd.NeedleDeg, pd.SkillZoneStart, Remiris.AI.GrabRules.SkillZoneDeg, pd.SkillT < Remiris.AI.GrabRules.SkillReady);
-        if (on)
-        {
-            Pips.Set(pd.HitsLeft, Remiris.AI.StealthTuning.ChildMaxHits, pd.Invulnerable, pd.Grabbed);
-            Pips.Corrupted = false;   // v5.5 (Oriid): no pip flicker while Corrupted - it read as damage
-            if (_lastHits >= 0 && pd.HitsLeft < _lastHits) _hitFlash.Color = _hitFlash.Color with { A = 0.45f };
-            _lastHits = pd.HitsLeft;
-            _card.Visible = pd.CardVisible;
-            if (_card.Visible) { _cardTitle.Text = pd.CardTitle; _cardBody.Text = pd.CardBody; }
-            _cardTitle.Modulate = pd.CardTitle switch
-            {
-                "GAME OVER" => new Color(1f, 0.35f, 0.3f),
-                "GRABBED!" => new Color(1f, 0.55f, 0.2f),
-                "YOU REACHED SAFETY AT THE CITADEL SPINE" or "BROKE FREE!" or "CHECKPOINT" => new Color(0.55f, 1f, 0.7f),
-                _ => new Color(1f, 0.88f, 0.6f),
-            };
-        }
-        else { _card.Visible = false; _lastHits = -1; }
+        Pips.Visible = false;
+        if (_cine != null) _cine.Visible = false;
+        if (_root != null) _root.Visible = true;
+        Skill.Visible = false;
+        _card.Visible = false; _lastHits = -1;
         _hitFlash.Color = _hitFlash.Color with { A = Mathf.Max(0f, _hitFlash.Color.A - d * 1.2f) };
-        UpdateV55Ui(pd, d);
-        UpdateV56Ui(pd, d);
+        UpdateV55Ui(d);
+        UpdateV56Ui(d);
     }
 
     static void SetBar(ProgressBar b, Label v, float val, float max, string text)

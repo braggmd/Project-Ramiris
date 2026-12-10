@@ -17,7 +17,7 @@ Press **F2** in the game for the debug menu. Useful rows:
 | Export story text | Writes every story card and boss line to one file you can edit |
 | Check data files | Checks your cutscene and story edits and shows the first problem |
 
-Other keys: **F3** live tuning, **F4** settings, **F8** Festival run, **J** journal.
+Other keys: **F3** live tuning, **F4** settings, F2 › *Festival (New Game)* plays the Festival course, **J** journal.
 
 From a shortcut or terminal you can start anywhere by adding switches after `--`:
 

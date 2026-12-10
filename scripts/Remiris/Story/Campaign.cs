@@ -57,9 +57,7 @@ public partial class Campaign : Node3D
     public static Campaign Begin(Node root, PlayerController kid, string chapter)
     {
         if (Instance != null && IsInstanceValid(Instance)) Instance.Shutdown();
-        var pd = PrologueDirector.Instance;
-        if (pd != null && IsInstanceValid(pd) && pd.Active) pd.Stop(true);
-        HidePlazaTestProps(root);   // after the prologue stops (its clean-up shows the dummies again)
+        HidePlazaTestProps(root);
         var c = new Campaign { Name = "Campaign", _kid = kid, _root = root };
         // v10 (12/09, found by the fight bot): the story starts with weapons drawn. Only the test grounds armed the stance, so a
         // player in the story pressed attack at the Pyre's first foes and got "Weapons sheathed". The Controls tab still toggles it.

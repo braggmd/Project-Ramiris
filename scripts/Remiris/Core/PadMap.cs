@@ -40,7 +40,7 @@ public static class PadMap
         // v7.5: D-pad up is the bandage heal. It does not install a magazine. The hotkey wheel stays on Z.
         [InputActions.HotkeyWheelToggle] = new JoyButton[0],
         // systems 12/03 (Deck Verified): the public spare beat had keyboard keys only (Y / K). Triangle / Y spares and
-        // Square / X finishes; both are read only while that prompt is up (PublicSpareBeat), so Y alone stays free elsewhere.
+        // Square / X finishes; both are read only while that prompt is up (the old plaza public spare, now cut), so Y alone stays free elsewhere.
         [InputActions.Spare] = new[] { JoyButton.Y },
         [InputActions.MercyKill] = new[] { JoyButton.X },
         // Select / View (Back, 4). Start stays pause. v9 co-op C1: Share (Misc1) moved to the co-op HUD.

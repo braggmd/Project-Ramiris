@@ -26,14 +26,12 @@ public partial class CoreLoopTest
         Remiris.Skills.Skills.Reset(); SaveFlags.Reset();
         FeatureFlags.OverloadSeal = false;   // v6 ships with the seal OFF
         if (P.ChildMode) P.DebugUi.SetChildMode(false);
-        var pd0 = PrologueDirector.Instance; if (pd0 != null && pd0.Active) pd0.Stop(true);
         await Frames(3);
         if (string.IsNullOrEmpty(Remiris.Tuning.LiveTuning.DocumentsRootOverride))
             Remiris.Tuning.LiveTuning.DocumentsRootOverride = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "remiris-f3-suite");
         if (TagOn("json")) await JsonGuardTests();
         if (TagOn("sessionlog")) await SessionLogBadgeTest();
         if (TagOn("locklos")) await LockLineOfSightTest();
-        if (TagOn("mercy")) await MercyTests();
         if (TagOn("human")) await HumanTests();
         if (TagOn("lockdown")) await LockdownTests();
         if (TagOn("hints")) await HintTests();

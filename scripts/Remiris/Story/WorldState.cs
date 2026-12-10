@@ -103,8 +103,8 @@ public static class Records
     /// <summary>(flag prefix, kind, who, where). An empty "who" means the rest of the flag is a priest id.</summary>
     public static readonly (string Prefix, Kind Kind, string Who, string Where)[] Rules =
     {
-        (Remiris.AI.PublicSpareBeat.Ledger, Kind.Spared, "the Cult runner", "the Festival"),
-        (Remiris.AI.PublicSpareBeat.FlagDenied, Kind.Killed, "the Cult runner", "the Festival"),
+        (FestivalMercy.Ledger, Kind.Spared, "the Cult runner", "the Festival"),
+        (FestivalMercy.FlagDenied, Kind.Killed, "the Cult runner", "the Festival"),
         (Campaign.FlagPriestSpared, Kind.LetGo, "", "the hunts"),
         (Campaign.FlagPriestDead, Kind.Killed, "", "the hunts"),
         ("campaign.merrick.down", Kind.Killed, "Wade Merrick", "the citadel gate"),
@@ -156,4 +156,14 @@ public static class Records
         Kind.Kept => $"Kept a promise: {e.Who}",
         _ => $"Broke a promise: {e.Who}",
     };
+}
+
+/// <summary>Flags left by the old plaza Festival run's public spare of the cult runner (cut in the v10 recenter; the
+/// Festival course has its own spare, fest.spare.&lt;choice&gt;). Older saves can still carry them, so Lockdown Day 1's
+/// door talk and the records keep reading them.</summary>
+public static class FestivalMercy
+{
+    public const string FlagPublic = "fest.mercy.public";
+    public const string FlagDenied = "fest.mercy.denied";
+    public const string Ledger = "record.spared.cult_runner";
 }

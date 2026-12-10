@@ -882,7 +882,6 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
 
         // ---- v5.1 lock-on (T / RB): toggle; soft-turn the view toward the target while locked
         _landNoise -= d;
-        if (Pressed(InputActions.Prologue) && !blocked) Remiris.AI.PrologueDirector.Request(this);
         if (_ateR3) _prev[InputActions.LockOn] = true;
         if (Pressed(InputActions.LockOn) && !blocked && !_ateR3)   // v6 (t75u): R3 / T
         {

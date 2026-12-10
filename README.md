@@ -1019,7 +1019,7 @@ scripts/Remiris/
   UI/PolarityPicker.cs                    radial wheel: 3 pairs × 2 sides, per hand, mouse or right stick
 + UI/DebugMenu.cs                         F2 menu
   UI/InventoryPanel.cs, Inventory/…, Items/…   grid, hand slots, drag-and-drop, item defs
-  Tests/CoreLoopTest.cs, ScreenshotDirector.cs, PlazaShots.cs
+  Tests/CoreLoopTest.cs, ScreenshotDirector.cs
 ```
 
 ## Known gaps / conflicts

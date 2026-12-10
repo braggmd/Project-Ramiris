@@ -6,7 +6,7 @@ using Remiris.Tuning;
 namespace Remiris.AI;
 
 /// <summary>
-/// Stuck hints for the Festival run (offload §8.10). A stuck signal is N game overs, or M minutes, since the last checkpoint
+/// Stuck hints (offload §8.10), first built for the old plaza Festival run. A stuck signal is N game overs, or M minutes, since the last checkpoint
 /// (both F3 tunables, [GUESS] 3 and 4). The ladder (vault: world tell, companion line, journal sketch, direct hint):
 ///   Tier 1  the world tell: a soft light column over the goal, as soon as the player is stuck
 ///   Tier 2  the companion line: a voice nearby names the goal, StuckHintVoiceAfter seconds later (draft lines)
@@ -16,7 +16,10 @@ namespace Remiris.AI;
 /// </summary>
 public partial class StuckHints : Node3D
 {
-    public PrologueDirector Director;
+    /// <summary>The current goal (v10: set by whatever level hosts the hints; the old plaza run that drove it is cut).</summary>
+    public string GoalName = "", GoalLabel = "";
+    public Vector3? GoalPos;
+    public Remiris.Player.PlayerController Kid;
     public int FailsSinceCheckpoint { get; private set; }
     public float SecondsSinceCheckpoint { get; private set; }
     public bool Stuck { get; private set; }
@@ -29,7 +32,7 @@ public partial class StuckHints : Node3D
     /// <summary>The journal reads this: the sketch line for the current goal, or "" before tier 3.</summary>
     public static string Sketch { get; private set; } = "";
     public const string FlagPrefix = "hint.stage.";
-    string Ctx => Director == null || string.IsNullOrEmpty(Director.GoalName) ? "goal" : Director.GoalName.ToLowerInvariant().Replace(' ', '_');
+    string Ctx => string.IsNullOrEmpty(GoalName) ? "goal" : GoalName.ToLowerInvariant().Replace(' ', '_');
     void Reach(int tier) { if (tier <= Tier) return; Tier = tier; StoryFlags.Set($"{FlagPrefix}{Ctx}.{tier}"); }
     MeshInstance3D _beacon;
     StandardMaterial3D _mat;
@@ -54,54 +57,48 @@ public partial class StuckHints : Node3D
             Mesh = new CylinderMesh { TopRadius = 0.25f, BottomRadius = 0.9f, Height = Constants.StuckBeaconHeight, CapTop = false, CapBottom = false },
         };
         AddChild(_beacon);
-        if (Director == null) return;
-        Director.RunStarted += _ => Reset();
-        Director.CheckpointSaved += _ => Reset();
-        Director.GameOverShown += _ => FailsSinceCheckpoint++;
     }
 
     public void Reset() { Tier = 0; StuckSeconds = 0f; VoiceLine = ""; Sketch = ""; FailsSinceCheckpoint = 0; SecondsSinceCheckpoint = 0f; Stuck = false; DirectHint = ""; _alpha = 0f; if (_beacon != null) _beacon.Visible = false; }
 
-    /// <summary>Count a game over without a director (tests).</summary>
+    /// <summary>Count a defeat since the last checkpoint.</summary>
     public void NoteFail() => FailsSinceCheckpoint++;
 
     public override void _Process(double delta) => Step((float)delta);
 
     public void Step(float d)
     {
-        bool running = Director == null || (Director.Active && !Director.Completed);
-        if (!running) { if (_beacon.Visible) _beacon.Visible = false; return; }
         SecondsSinceCheckpoint += d;
         bool stuck = FailsSinceCheckpoint >= Mathf.RoundToInt(LiveTuning.Get("hints.fails", Constants.StuckHintFails))
                      || SecondsSinceCheckpoint >= LiveTuning.Get("hints.minutes", Constants.StuckHintMinutes) * 60f;
-        if (stuck && !Stuck && Director != null)
+        if (stuck && !Stuck)
         {
-            DirectHint = GameOptions.DirectHints && !string.IsNullOrEmpty(Director.GoalLabel) ? $"Hint: make for {Director.GoalLabel}." : "";
-            if (DirectHint != "") { Director.Child?.Post(DirectHint); Reach(4); }
+            DirectHint = GameOptions.DirectHints && !string.IsNullOrEmpty(GoalLabel) ? $"Hint: make for {GoalLabel}." : "";
+            if (DirectHint != "") { Kid?.Post(DirectHint); Reach(4); }
         }
         Stuck = stuck;
         if (stuck)
         {
             StuckSeconds += d;
             Reach(1);
-            string goal = Director?.GoalLabel ?? "the way out";
+            string goal = string.IsNullOrEmpty(GoalLabel) ? "the way out" : GoalLabel;
             if (Tier < 2 && StuckSeconds >= Constants.StuckHintVoiceAfter)
             {
                 var voices = Remiris.Story.StoryDraft.HintVoices;
                 VoiceLine = voices[FailsSinceCheckpoint % voices.Length].Replace("{goal}", goal);
-                Director?.Child?.Post(VoiceLine);
+                Kid?.Post(VoiceLine);
                 Reach(2);
             }
             if (Tier < 3 && StuckSeconds >= Constants.StuckHintVoiceAfter + Constants.StuckHintSketchAfter)
             {
                 Sketch = Remiris.Story.StoryDraft.HintSketch.Replace("{goal}", goal);
-                Director?.Child?.Post("Your journal has a new scrawl (J)");
+                Kid?.Post("Your journal has a new scrawl (J)");
                 Reach(3);
             }
         }
         _beacon.Visible = stuck;
         if (!stuck) return;
-        if (Director != null) _beacon.GlobalPosition = Director.GoalPos + Vector3.Up * (Constants.StuckBeaconHeight * 0.5f);
+        if (GoalPos is Vector3 gp) _beacon.GlobalPosition = gp + Vector3.Up * (Constants.StuckBeaconHeight * 0.5f);
         _pulse += d;
         _alpha = Mathf.Min(0.28f, _alpha + d * 0.2f);   // fades in, then breathes
         var c = _mat.AlbedoColor;

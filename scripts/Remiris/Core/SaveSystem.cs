@@ -17,18 +17,9 @@ public static class SaveRules
 {
     public static bool LockInCombat = false, LockInCutscene = false, LockWhenGrabbed = false;   // Oriid v5.6: all off
     public static readonly AiState[] CombatStates = { AiState.Chase, AiState.Windup, AiState.Strike, AiState.Recover, AiState.Circle, AiState.Approach };
-    public const string NoRun = "Nothing to save here - start the Festival first", Cutscene = "Can't save during a cutscene",
+    public const string NoRun = "Nothing to save here - start a New Game first", Cutscene = "Can't save during a cutscene",
         Held = "Can't save while grabbed or stunned", Combat = "Can't save during combat or a chase", Ok = "";
 
-    public static string Why(PrologueDirector pd)
-    {
-        if (pd == null || !GodotObject.IsInstanceValid(pd) || !pd.Active || pd.Child == null) return NoRun;
-        if (LockInCutscene && (pd.Phase == RunPhase.Cutscene || pd.AttackLeadIn)) return Cutscene;
-        if (LockWhenGrabbed && (pd.Grabbed || pd.Child.Grabbed || pd.Child.Stunned)) return Held;
-        if (LockInCombat && pd.AllEnemies.Any(e => GodotObject.IsInstanceValid(e) && !e.Dormant && !e.OnGuardDuty && CombatStates.Contains(e.State))) return Combat;
-        return Ok;
-    }
-    public static bool CanSave(PrologueDirector pd) => Why(pd) == Ok;
 }
 
 /// <summary>One save (JSON in user://saves/&lt;slot&gt;.json + a &lt;slot&gt;.png thumbnail).</summary>
@@ -167,7 +158,7 @@ public static class SaveSystem
     public const string Checkpoint = "checkpoint";
     public static readonly string[] Slots = { Checkpoint, "slot1", "slot2", "slot3" };
     public static string Dir = "user://saves";
-    /// <summary>A load in flight: the plaza scene picks it up in PrologueDirector._Ready.</summary>
+    /// <summary>A load in flight: the plaza scene picks it up in PlazaBoot._Ready.</summary>
     public static SaveData Pending;
     /// <summary>Tests: Load only sets Pending (no scene change).</summary>
     public static bool DryRunLoad;
@@ -223,87 +214,38 @@ public static class SaveSystem
     /// <summary>Newest save (Continue on the title screen).</summary>
     public static SaveData Latest => Slots.Select(Read).Where(x => x != null).OrderByDescending(x => x.SavedUnix).ThenByDescending(x => x.PlayTime).FirstOrDefault();
 
-    public static SaveData Capture(PrologueDirector pd, string slot)
-    {
-        Remiris.World.ElementLedger.Flush();   // v9 world chemistry: burnt fields, broken property, ice, cleaned sludge
-        var c = pd.Child;
-        return new SaveData
-        {
-            Slot = slot,
-            Version = GameTitle.Build,
-            Phase = pd.Phase == RunPhase.Festival ? "festival" : pd.Phase == RunPhase.Cutscene ? "cutscene" : "flee",
-            Checkpoint = pd.LastCheckpoint,
-            Location = pd.LocationLine,
-            Difficulty = StealthTuning.Mode.ToString(),
-            SavedUnix = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
-            PlayTime = pd.PlayTime,
-            X = c.GlobalPosition.X,
-            Y = c.GlobalPosition.Y,
-            Z = c.GlobalPosition.Z,
-            Yaw = c.Rotation.Y,
-            HitsLeft = pd.HitsLeft,
-            Rocks = c.Rocks,
-            HasBlade = c.HasBlade,
-            EarlyPowers = Remiris.Shared.SaveFlags.EarlyPowers,
-            Flags = StoryFlags.All.Where(f => f != Remiris.Coop.CoopText.TwoFlag).ToList(),   // v9 co-op: "two players in" is never saved
-            Schema = Remiris.Coop.SaveSchema.Current,
-            SeedHex = PlaythroughSeed.Hex,
-            SeedSchema = PlaythroughSeed.Schema,
-            SeedResolved = PlaythroughSeed.ResolvedJson(),
-            SeedOverrides = string.Join(",", PlaythroughSeed.Overrides),
-            SeedSource = PlaythroughSeed.Source,
-            SlotRecords = Remiris.Coop.GuestSaves.RecordsForSave(),   // v9 co-op: both players while a guest is in; null solo
-        };
-    }
-
-    /// <summary>Manual save to slot1..3. Returns "" on success, else the SaveRules reason.</summary>
-    public static string SaveManual(PrologueDirector pd, string slot, Image thumb = null)
-    {
-        if (slot == Checkpoint || !Slots.Contains(slot)) { Refusals++; return LastRefusal = "The checkpoint slot is written by auto save only"; }
-        var why = SaveRules.Why(pd);
-        if (why != SaveRules.Ok) { Refusals++; return LastRefusal = why; }
-        Write(Capture(pd, slot), thumb);
-        return "";
-    }
-
     /// <summary>v9 front end: the block-out levels' save (set by <see cref="Remiris.Levels.WorldSaves"/> while a level is up).</summary>
     public static Func<string, SaveData> WorldCapture;
     public static Func<string> WorldRefusal;
     public static bool InWorld => WorldCapture != null;
 
-    /// <summary>12/09: the campaign chapter running now, when there is no Prologue run or world level (else null).</summary>
+    /// <summary>12/09: the campaign chapter running now, when no world level is up (else null).</summary>
     public static Remiris.Story.Campaign CampaignHere()
     {
-        var pd = PrologueDirector.Instance;
-        if (pd != null && GodotObject.IsInstanceValid(pd) && pd.Active || InWorld) return null;
+        if (InWorld) return null;
         var c = Remiris.Story.Campaign.Instance;
         return c != null && GodotObject.IsInstanceValid(c) && c.Chapter.Length > 0 && c.Kid != null ? c : null;
     }
-    /// <summary>Why Save Game is refused here (SaveRules.Ok when it isn't), for the pause menu.</summary>
+    /// <summary>Why Save Game is refused here (SaveRules.Ok when it isn't), for the pause menu: the campaign, else the
+    /// level the player stands in (v10: the old plaza run that once had its own rules is cut).</summary>
     public static string WhyNotHere()
     {
-        var pd = PrologueDirector.Instance;
-        bool prologue = pd != null && GodotObject.IsInstanceValid(pd) && pd.Active;
         if (CampaignHere() is { } c) return c.Talking ? "Can't save in the middle of a conversation" : SaveRules.Ok;
-        return !prologue && InWorld ? WorldRefusal?.Invoke() ?? SaveRules.Ok : SaveRules.Why(pd);
+        return InWorld ? WorldRefusal?.Invoke() ?? SaveRules.Ok : SaveRules.NoRun;
     }
 
-    /// <summary>Pause > Save Game: the Prologue run when one is going, else the level the player stands in.</summary>
+    /// <summary>Pause > Save Game, the one manual save path: the campaign chapter when one is running, else the level.</summary>
     public static string SaveHere(string slot, Image thumb = null)
     {
-        var pd = PrologueDirector.Instance;
-        bool prologue = pd != null && GodotObject.IsInstanceValid(pd) && pd.Active;
-        var camp = Remiris.Story.Campaign.Instance;
-        if (!prologue && !InWorld && camp != null && GodotObject.IsInstanceValid(camp) && camp.Chapter.Length > 0)
+        if (CampaignHere() is { } camp)
         {   // 12/09 phase 2: the campaign's chapters save by hand too (they only auto saved at each chapter's start)
             if (slot == Checkpoint || !Slots.Contains(slot)) { Refusals++; return LastRefusal = "The checkpoint slot is written by auto save only"; }
             if (camp.Talking) { Refusals++; return LastRefusal = "Can't save in the middle of a conversation"; }
-            var kid = camp.Kid;
-            if (kid == null || !SaveCampaign(camp.Chapter, kid, slot, thumb)) { Refusals++; return LastRefusal = SaveRules.NoRun; }
+            if (!SaveCampaign(camp.Chapter, camp.Kid, slot, thumb)) { Refusals++; return LastRefusal = SaveRules.NoRun; }
             return "";
         }
-        if (prologue || !InWorld) return SaveManual(pd, slot, thumb);
         if (slot == Checkpoint || !Slots.Contains(slot)) { Refusals++; return LastRefusal = "The checkpoint slot is written by auto save only"; }
+        if (!InWorld) { Refusals++; return LastRefusal = SaveRules.NoRun; }
         var why = WorldRefusal?.Invoke() ?? "";
         if (why != "") { Refusals++; return LastRefusal = why; }
         var s = WorldCapture(slot);
@@ -319,15 +261,6 @@ public static class SaveSystem
         var s = WorldCapture(Checkpoint);
         if (s == null) return false;
         Write(s, thumb);
-        AutoSaves++;
-        return true;
-    }
-
-    /// <summary>Checkpoint auto save (flee start, every checkpoint). Off when Settings > Saves > auto save is off.</summary>
-    public static bool AutoSave(PrologueDirector pd, Image thumb = null)
-    {
-        if (!GameOptions.AutoSave || pd == null || !pd.Active) return false;
-        Write(Capture(pd, Checkpoint), thumb);
         AutoSaves++;
         return true;
     }

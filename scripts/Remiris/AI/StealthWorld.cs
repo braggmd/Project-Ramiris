@@ -60,7 +60,7 @@ public static class StealthWorld
     {
         get
         {
-            if (PrologueDirector.Instance is { } pd && GodotObject.IsInstanceValid(pd) && pd.IsInsideTree()) return true;
+            if (Remiris.Levels.PlazaBoot.Instance is { } pb && GodotObject.IsInstanceValid(pb) && pb.IsInsideTree()) return true;
             if (LightOwned()) return true;   // a level's own light (the prologue's LightSystem, the festival course)
             foreach (var a in Remiris.Coop.PlayableRoster.All)
                 if (a?.Body is Remiris.Player.PlayerController p && GodotObject.IsInstanceValid(p) && p.ChildMode) return true;

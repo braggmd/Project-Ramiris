@@ -237,13 +237,9 @@ public partial class CoreLoopTest
         SaveFlags.EarlyPowers = false; DebugSettings.KidHasPowers = true; bool kid = P.PowersAllowed;
         DebugSettings.KidHasPowers = false;
         P.DebugUi.SetChildMode(false); await Frames(2);
-        var og = PrologueDirector.OriginGoals[RunOrigin.Neutral];
-        bool table = og.RouteMarkers.Any(m => m.marker == "Goal_Ren_CitadelSpine" && m.route == "Ren") && og.RouteMarkers.Any(m => m.marker == "Goal_Kesh_Dustveil" && m.route == "Kesh") && PrologueDirector.OriginGoals.Count == 1;
-        string src = System.IO.File.ReadAllText(ProjectSettings.GlobalizePath("res://scripts/Remiris/AI/PrologueDirector.cs"));
-        bool noHard = !src.Contains("name == \"Goal_Ren_CitadelSpine\"");
-        Check(back.EarlyPowers && noPowers && early && kid && table && noHard,
+        Check(back.EarlyPowers && noPowers && early && kid,
             "v6 7. Cult-path hooks: an EarlyPowers flag in the save (separate from the debug KidHasPowers; the kid casts if either is set); the goal check reads the OriginGoals table (route markers), not hard-coded names",
-            $"save round trip={back.EarlyPowers} kid no powers={noPowers} EarlyPowers={early} KidHasPowers={kid} table={table} no hard-coded names={noHard}", "saves");
+            $"save round trip={back.EarlyPowers} kid no powers={noPowers} EarlyPowers={early} KidHasPowers={kid}", "saves");
     }
 
     async Task V6Debug()
@@ -289,9 +285,9 @@ public partial class CoreLoopTest
                     && room.FindChild("Checkpoint_DbgParkour", true, false) != null
                     && room.FindChild("DensityLabOutline", true, false) != null;
         holder.QueueFree(); await Frames(2);
-        bool f2 = P.DebugUi.Buttons.ContainsKey("debugroom") && P.DebugUi.Buttons.Keys.Count(k => k.StartsWith("scn_")) == 3;
+        bool f2 = P.DebugUi.Buttons.ContainsKey("debugroom") && P.DebugUi.Buttons.Keys.Count(k => k.StartsWith("scn_")) == Remiris.Debugging.ScenarioRunner.AllIds().Count();
         Check(roomOk && f2,
-            "v6 8. Script-generated 40 x 40 m DebugRoom (1 m grid floor, hub pad, duel ring with 2 m ticks, dirt patches, teacher dummy) reachable from F2, which also plays the 3 scenarios",
+            "v6 8. Script-generated 40 x 40 m DebugRoom (1 m grid floor, hub pad, duel ring with 2 m ticks, dirt patches, teacher dummy) reachable from F2, which also plays every scenario",
             $"room={roomOk} F2 buttons={f2}", "debug");
         Check(yard,
             "v6.2.1 Muster Yard (Oriid greenlit): Framer v2.1 districts on DebugRoom anchors — Parkour Gym (with adult wall-run strip), Stealth Lane, Fighting Range + metronome Warden (3.2,-9), Powers Yard, Elements Annex (temp box); Density Lab outline only; hub/duel checkpoints kept",
@@ -315,11 +311,11 @@ public partial class CoreLoopTest
             "v6.2.1 Muster Yard anchors (Duke MY-4): +x east +z north → Position(x,0,z); Hub (0,8) north of origin, Duel (0,-8)/DbgDuel south; metronome Warden at (3.2,-9); adult wall-run strip 4.5x12 m in Parkour Gym",
             $"hub.z={hubZ:0.00} duel.z={duelZ:0.00} warden=({mwX:0.0},{mwZ:0.0}) strip={stripSize}", "debug");
         var ids = ScenarioRunner.AllIds().ToList();
-        bool scen = ids.Contains("parry_window_harsh") && ids.Contains("grab_escape_miss_then_hit") && ids.Contains("rock_noise_10m")
+        bool scen = ids.Contains("rock_noise_10m")
                     && ids.All(id => ScenarioRunner.Load(id) is { } d && d.ContainsKey("steps") && d.ContainsKey("tags"));
         bool docs = FileAccess.FileExists("res://AGENTS.md") && FileAccess.FileExists("res://CODEMAP.md") && ResourceLoader.Exists(ScenarioRunner.ScenePath);
         Check(scen && docs && TagOn("debug"),
-            "v6 8. Headless ScenarioRunner (res://debug/ScenarioRunner.tscn -- --scenario <id> / --tag <name>) with JSON scenarios (spawn / set / wait / input / expect): parry_window_harsh, grab_escape_miss_then_hit, rock_noise_10m; Check(tag) + -- --tag filter; AGENTS.md + CODEMAP.md",
+            "v6 8. Headless ScenarioRunner (res://debug/ScenarioRunner.tscn -- --scenario <id> / --tag <name>) with JSON scenarios (spawn / set / wait / input / expect): rock_noise_10m (v10: the two plaza-run scenarios went with that run); Check(tag) + -- --tag filter; AGENTS.md + CODEMAP.md",
             $"scenarios={string.Join(",", ids)} docs={docs}", "debug");
     }
 

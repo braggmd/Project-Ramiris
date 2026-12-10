@@ -39,7 +39,7 @@ bash scripts/dev/shot.sh /tmp/s4.png 8 --cutscene=festival_speech --cutscene-hol
 Software rendering runs at a few frames a second, so "seconds" here are slow game seconds. To land on an exact moment use a
 switch that pins it (`--cutscene-hold=N`, `--trial=N`, `--chapter=X`) instead of timing.
 
-**Launch switches** (all after `--`): `--chapter=X`, `--trial=N`, `--lockdown`, `--festival-spare`, `--cutscene=ID`,
+**Launch switches** (all after `--`): `--chapter=X`, `--trial=N`, `--lockdown`, `--new-game` (the Festival course), `--cutscene=ID`,
 `--cutscene-hold=N`, `--campaign-bot`, `--shot=PATH`, `--shot-after=S`, `--dump-state=PATH`, `--dump-after=S`, `--stay`,
 `--export-story=PATH`, `--validate-data`. They are parsed in `Debug/DevTools.cs` and `Core/SceneSwitcher.cs`.
 

@@ -71,7 +71,6 @@ public partial class ScenarioRunner : Node
     SignalAwaiter Frame() => ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
     async Task Frames(int n) { for (int i = 0; i < n; i++) await Frame(); }
     async Task Seconds(float s) => await Frames(Mathf.Max(1, Mathf.RoundToInt(s * Engine.PhysicsTicksPerSecond)));
-    PrologueDirector Pd => PrologueDirector.Instance;
 
     async Task RunOne(string id)
     {
@@ -84,7 +83,6 @@ public partial class ScenarioRunner : Node
         AddChild(_scene);
         P = _scene.GetNode<PlayerController>("Player");
         await Frames(30);
-        if (Pd != null && Pd.Active && scene != "plaza") Pd.Stop();
         float max = sc.ContainsKey("max_seconds") ? (float)sc["max_seconds"].AsDouble() : 30f;
         ulong t0 = Time.GetTicksMsec();
         int n = 0;
@@ -96,7 +94,6 @@ public partial class ScenarioRunner : Node
             if ((Time.GetTicksMsec() - t0) / 1000f > max * 4f) { Report(false, $"{id}.timeout", "max_seconds safety stop", $"{max} s"); break; }
         }
         foreach (var a in new[] { InputActions.Stealth, InputActions.HandLeft, InputActions.HandRight }) Input.ActionRelease(a);
-        if (Pd != null && Pd.Active) Pd.Stop(true);
         P.CombatOverride = null;
         await Frames(3);
     }
@@ -121,15 +118,6 @@ public partial class ScenarioRunner : Node
             _named[S(st, "as", S(st, "spawn"))] = n;
             await Frames(3);
         }
-        else if (st.ContainsKey("pick"))   // an existing plaza Thrall by kind, pinned in front of the kid and frozen others
-        {
-            var kind = System.Enum.Parse<EnemyAI.ThrallKind>(S(st, "pick"));
-            var t = Pd.Thralls.First(x => x.Kind == kind && x.State != AiState.Dead);
-            foreach (var x in Pd.AllEnemies) x.Freeze_(x != t);
-            t.GlobalPosition = Ahead(F(st, "dist", 1.2f)) + Vector3.Up * 0.05f; t.LinearVelocity = Vector3.Zero; t.Holding = false;
-            _named[S(st, "as", "t")] = t;
-            await Frames(2);
-        }
         else if (st.ContainsKey("give")) { Dbg.Give(S(st, "give")); if (S(st, "give") == "blade") EquipBlade(); await Frames(2); }
         else if (st.ContainsKey("teleport")) { Dbg.Teleport(S(st, "teleport")); await Frames(4); }
         else if (st.ContainsKey("wait")) await Seconds(F(st, "wait"));
@@ -142,19 +130,7 @@ public partial class ScenarioRunner : Node
         else if (st.ContainsKey("release")) { Input.ActionRelease(Action(S(st, "release"))); await Frames(1); }
         else if (st.ContainsKey("input")) { var a = Action(S(st, "input")); Input.ActionPress(a); await Seconds(F(st, "hold", 1f / 60f)); Input.ActionRelease(a); await Frames(1); }
         else if (st.ContainsKey("mark")) { _marks[S(st, "mark")] = Counters(); }
-        else if (st.ContainsKey("do"))
-        {
-            var target = _named.TryGetValue(S(st, "target", "t"), out var tn) ? tn as EnemyAI : null;
-            switch (S(st, "do"))
-            {
-                case "run_start": Pd.Start(intro: false); await Frames(3); for (int i = 0; i < 400 && (Pd.InGrace || Pd.Failing); i++) await Frame(); break;
-                case "lunge": Pd.DebugLunge(target); break;
-                case "grab": Pd.DebugAttack(target, ThrallAttack.BiteHold); break;
-                case "skill_press": Pd.SkillPress(); break;
-                case "calm": for (int i = 0; i < 400 && (Pd.Failing || Pd.Invulnerable || P.Stunned || P.StaggerT > 0f || Pd.Grabbed); i++) await Frame(); break;
-            }
-            await Frames(2);
-        }
+        // v10 recenter: the old plaza run's "do" steps (run_start, lunge, grab, skill_press, calm) went with that run
     }
 
     void EquipBlade()
@@ -167,17 +143,11 @@ public partial class ScenarioRunner : Node
     bool Cond(string c) => c switch
     {
         "rock_landed" => P.LastRockImpact != null,
-        "grab_ready" => Pd != null && Pd.Grabbed && Pd.SkillT >= GrabRules.SkillReady + 0.02f,
-        "needle_in_zone" => Pd != null && Pd.Grabbed && Pd.NeedleInZone && Pd.NeedleDeg > Pd.SkillZoneStart + 4f,
-        "not_grabbed" => Pd == null || !Pd.Grabbed,
-        "calm" => Pd == null || !(Pd.Failing || Pd.Invulnerable || P.Stunned || P.StaggerT > 0f || Pd.Grabbed),
         _ => true,
     };
 
     Dictionary<string, float> Counters() => new()
     {
-        ["parries"] = Pd?.Parries ?? 0,
-        ["hits_taken"] = Pd?.HitsTaken ?? 0,
         ["skill_hit"] = AudioHooks.Count("skill_hit"),
         ["skill_miss"] = AudioHooks.Count("skill_miss"),
         ["rocks_thrown"] = P.RocksThrown,
@@ -190,12 +160,10 @@ public partial class ScenarioRunner : Node
         if (now.ContainsKey(m)) v = now[m] - (since != null && _marks.TryGetValue(since, out var mk) ? mk[m] : 0f);
         else v = m switch
         {
-            "grabbed" => Pd != null && Pd.Grabbed ? 1f : 0f,
             "noise_radius" => WorldNoise.Last?.Radius ?? -1f,
             "rock_distance" => P.LastRockImpact is Vector3 r ? new Vector2(r.X - P.GlobalPosition.X, r.Z - P.GlobalPosition.Z).Length() : -1f,
             "parry_window" => StealthTuning.ParryWindow,
             "staggered" => _named.Values.OfType<EnemyAI>().Any(e => IsInstanceValid(e) && e.State == AiState.Staggered) ? 1f : 0f,
-            "hits_left" => Pd?.HitsLeft ?? -1f,
             _ => float.NaN,
         };
         shown = $"{m}{(since != null ? $" since {since}" : "")}={v:0.###}";

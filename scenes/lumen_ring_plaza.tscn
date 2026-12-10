@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" path="res://scenes/crate_light.tscn" id="3"]
 [ext_resource type="Texture2D" path="res://textures/grid_1m.png" id="5"]
 [ext_resource type="PackedScene" path="res://scenes/conduit.tscn" id="8"]
-[ext_resource type="Script" path="res://scripts/Remiris/AI/PrologueDirector.cs" id="20"]
+[ext_resource type="Script" path="res://scripts/Remiris/Levels/PlazaBoot.cs" id="20"]
 [ext_resource type="Script" path="res://scripts/Remiris/AI/HideSpot.cs" id="21"]
 [ext_resource type="Script" path="res://scripts/Remiris/World/BatchedScene.cs" id="batch_scene"]
 

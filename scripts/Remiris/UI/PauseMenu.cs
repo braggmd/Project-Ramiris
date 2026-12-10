@@ -180,8 +180,6 @@ public partial class PauseMenu : CanvasLayer
 
     public void RefreshButtons()
     {
-        var pd = PrologueDirector.Instance;
-        bool prologue = pd != null && IsInstanceValid(pd) && pd.Active;
         var why = SaveSystem.WhyNotHere();   // 12/04: the open world saves too; 12/09: and the campaign's chapters
         if (BoardButton != null) BoardButton.Visible = Remiris.Systems.Bounties.AtBoard?.Invoke() == true;
         if (WorksButton != null) WorksButton.Visible = Remiris.Systems.CityWorks.AtHall?.Invoke() == true;
@@ -192,7 +190,7 @@ public partial class PauseMenu : CanvasLayer
         LoadGame.Disabled = !SaveSystem.AnyExists;
         var last = SaveSystem.Read(SaveSystem.Checkpoint);
         string ago = last == null ? "no checkpoint yet" : $"last checkpoint {Mathf.Max(0, (int)((System.DateTimeOffset.UtcNow.ToUnixTimeSeconds() - last.SavedUnix) / 60))} min ago";
-        _foot.Text = prologue ? $"{pd.LocationLine}  ·  {ago}" : Remiris.Levels.WorldSaves.Instance is { } wsv ? $"{wsv.LocationLine()}  ·  {ago}" : Remiris.Story.Campaign.Instance != null && IsInstanceValid(Remiris.Story.Campaign.Instance) ? $"The Lumen Ring  ·  {ago}" : Remiris.Core.DevFlag.On ? $"Core-loop test  ·  {ago}" : ago;   // v10: no test wording for a player
+        _foot.Text = Remiris.Levels.WorldSaves.Instance is { } wsv ? $"{wsv.LocationLine()}  ·  {ago}" : Remiris.Story.Campaign.Instance != null && IsInstanceValid(Remiris.Story.Campaign.Instance) ? $"The Lumen Ring  ·  {ago}" : Remiris.Core.DevFlag.On ? $"Core-loop test  ·  {ago}" : ago;   // v10: no test wording for a player
     }
 
     void OpenSlots(SaveSlotsScreen.Mode m) => Slots.Open(m);

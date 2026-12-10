@@ -66,12 +66,6 @@ public partial class SceneSwitcher : Node
                 CallDeferred(MethodName.Load, PlazaPath);
             }
             if (a == "--coop-yard") CallDeferred(MethodName.Load, CoopYardPath);   // v9 co-op prototype (OPTION)
-            if (a == "--festival-spare")
-            {
-                Remiris.AI.PublicSpareBeat.JumpIn = true;
-                Remiris.AI.PrologueDirector.PendingStart = true;
-                CallDeferred(MethodName.Load, PlazaPath);
-            }
         }
         PlaythroughSeed.Boot();
         Remiris.Debugging.SessionLog.Boot();
