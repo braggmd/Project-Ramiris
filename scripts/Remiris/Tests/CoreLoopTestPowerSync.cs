@@ -78,13 +78,18 @@ public partial class CoreLoopTest
             shapesOk &= hand.GetChildCount() >= 2;
             hand.Free();
         }
+        // a full pool and no keys still down from earlier tests: in the full run the last cast above can leave the pool too low
+        // to start a charge, and 25 fixed frames sometimes ended before the charge showed (order leak, 12/10)
+        ReleaseAll(); P.Energy.DebugRefill();
         c.CancelCharge(); c.Assign(Polarity.Thermal, Hand.Right, true); await Frames(3);
-        Input.ActionPress(InputActions.HandRight); await Frames(25);
+        Input.ActionPress(InputActions.HandRight);
+        for (int n = 0; n < 240 && (c.ChargeFor(Hand.Right) < 0.2f || rig.HandShapeRight == ""); n++) await Frame();
         string held = rig.HandShapeRight, other = rig.HandShapeLeft;
+        float heldCharge = c.ChargeFor(Hand.Right);
         c.CancelCharge(); ReleaseAll(); await Frames(30);
         Check(shapesOk && PowerLook.ImpactsBuilt - built0 == 7 && PowerLook.Rule.Values.Distinct().Count() == 7 && held == "pyre" && other == "" && rig.HandShapeRight == "",
             "powersync every power has its own impact shape and its own shape at the hand while it charges, and the hand shape goes when the charge ends",
-            $"impact parts {string.Join(" ", parts)}; hand while charging={held}, after={rig.HandShapeRight}", "powersync");
+            $"shapesOk={shapesOk} built={PowerLook.ImpactsBuilt - built0} rules={PowerLook.Rule.Values.Distinct().Count()} impact parts {string.Join(" ", parts)}; hand while charging={held} (charge {heldCharge:0.00}), left={other}, after={rig.HandShapeRight}", "powersync");
 
         // ---- two hands: each arm shows its own power
         P.Energy.DebugRefill();
