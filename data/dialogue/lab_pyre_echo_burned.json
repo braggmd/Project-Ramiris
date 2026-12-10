@@ -1,19 +1,25 @@
 {
-  // [DRAFT - Claude] Pyre Echo variant if the player burned the store.
+  // [DRAFT - Claude] Pyre Echo variant when the player burned the store (pyre_store_burned). Story lane 12/10.
   "id": "lab_pyre_echo_burned",
   "draft": true,
-  "start": "l1",
+  "start": "a",
   "nodes": [
     {
-      "id": "l1",
+      "id": "a",
       "who": "Narration",
-      "line": "At the blown ledge the echo stops,",
-      "next": "l1_s2"
+      "line": "The young man of light comes through the smoke and stops at the blown ledge.",
+      "next": "b"
     },
     {
-      "id": "l1_s2",
+      "id": "b",
       "who": "Narration",
-      "line": "and looks at it for a long time, before walking on."
+      "line": "He looks at the scorched stone a long time, like someone remembering a thing he hasn't done yet.",
+      "next": "c"
+    },
+    {
+      "id": "c",
+      "who": "Narration",
+      "line": "Then he climbs what's left of it, and at the bridge he waits for you."
     }
   ]
 }

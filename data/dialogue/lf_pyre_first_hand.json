@@ -1,25 +1,37 @@
 {
-  // [DRAFT - Claude] Pyre, room 1. The First King's hand lights the first lamp, once, and is gone.
+  // [DRAFT - Claude] Pyre, room 1, at the source lamp (story lane 12/10). The hand from the Awakening's vision lights the first lamp and gives the flame over. Plays when the flame is taken, before the power card.
   "id": "lf_pyre_first_hand",
   "draft": true,
-  "start": "l1",
+  "start": "a",
   "nodes": [
     {
-      "id": "l1",
+      "id": "a",
       "who": "Narration",
-      "line": "A hand made of light reaches out of the dark,",
-      "next": "l1_s2"
+      "line": "The lamp on the landing is cold. You reach for it, and another hand gets there first.",
+      "next": "b"
     },
     {
-      "id": "l1_s2",
+      "id": "b",
       "who": "Narration",
-      "line": "cups the wick of the first lamp until it catches, and opens. Then it's gone.",
-      "next": "l2"
+      "line": "A man's hand, made of light. The hand from the stone, and it isn't shaking now.",
+      "next": "c"
     },
     {
-      "id": "l2",
+      "id": "c",
       "who": "Narration",
-      "line": "The rest of the lamps are cold. So are your hands."
+      "line": "It cups the wick until it catches, then opens toward you, and the flame jumps the gap into your palms.",
+      "next": "d"
+    },
+    {
+      "id": "d",
+      "who": "Narration",
+      "line": "It doesn't burn. It settles, as if it knows you.",
+      "next": "e"
+    },
+    {
+      "id": "e",
+      "who": "Narration",
+      "line": "The hand is gone. By the door, two sconces wait cold."
     }
   ]
 }

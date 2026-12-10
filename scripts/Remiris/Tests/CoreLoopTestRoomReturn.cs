@@ -78,6 +78,7 @@ public partial class CoreLoopTest
         for (int i = 0; i < 240; i++) r6.Step(0.5f);
         bool held = !StoryFlags.Has("labyrinth.pyre.echo") && r6.Now != EchoWalker.State.Done && r6.Figures.Count > 0 && r6.Figures[0].Visible;
         bool talk = played == "lab_pyre_echo";
+        bool lines = r6.LineCount >= 3 && r6.LinesShown == r6.LineCount && !P.LastMessage.StartsWith("Echo:");   // story lane 12/10: every line shows, the build note doesn't
         P.TeleportTo(r6.Figures[0].GlobalPosition, 0f);
         for (int i = 0; i < 8 && r6.Now != EchoWalker.State.Done; i++) r6.Step(0.5f);
         bool gone = StoryFlags.Has("labyrinth.pyre.echo") && r6.Now == EchoWalker.State.Done && !r6.Figures[0].Visible;
@@ -94,8 +95,8 @@ public partial class CoreLoopTest
         Remiris.Story.Dialogue.Ended -= Hear;
         StoryFlags.Clear("pyre_store_burned");
         StoryFlags.ClearPrefix("labyrinth.");
-        Check(held && talk && gone && burned,
-            "the Pyre Echo waits at the bridge until the player is within 4 m, then fades and sets the flag, and the burnt store plays the other talk",
-            $"held={held} talk={talk} gone={gone} burned={burned} played={played}", "levels");
+        Check(held && talk && lines && gone && burned,
+            "the Pyre Echo waits at the bridge until the player is within 4 m, then fades and sets the flag, its talk shows line by line, and the burnt store plays the other talk",
+            $"held={held} talk={talk} lines={lines} gone={gone} burned={burned} played={played}", "levels");
     }
 }

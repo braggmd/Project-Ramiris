@@ -143,9 +143,10 @@ public partial class CoreLoopTest
             c3.Ui.Choice = 0; await Frames(2);
         }
         bool powerInside = Labyrinths.Cleared("pyre") && c3.PowerCardsShown >= 1 && c3.Level != null;
-        bool pyreCard = pyreBody.Contains("is yours") && pyreBody.Contains("The crown mark cools") && pyreIcon.EndsWith("hud_item_icon_pyre_futhark_128.png");
+        bool firstHand = StoryFlags.Has("scene.lf_pyre_first_hand");   // story lane 12/10: the hand from the stone plays before the card
+        bool pyreCard = firstHand && pyreBody.Contains("is yours") && pyreBody.Contains("The crown mark cools") && pyreIcon.EndsWith("hud_item_icon_pyre_futhark_128.png");
         Check(pyreCard, "campaign the Pyre power card keeps its text and shows the wheel Kenaz icon",
-            $"icon={pyreIcon} body=\"{pyreBody}\"", "campaign");
+            $"hand={firstHand} icon={pyreIcon} body=\"{pyreBody}\"", "campaign");
         c3.DebugComplete();
         for (int i = 0; i < 400 && (c3.Bosses.Count == 0 || c3.Bosses[0].Key != "keeper_cinder_warden"); i++) { if (c3.Ui != null && c3.Ui.CardOpen) c3.Ui.Choice = 0; await Frames(2); }
         await Frames(3);

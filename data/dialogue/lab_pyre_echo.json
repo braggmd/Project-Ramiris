@@ -1,31 +1,31 @@
 {
-  // [DRAFT - Claude] Pyre Echo. The Fourth King, nineteen.
+  // [DRAFT - Claude] Pyre Echo, room 6 (the young Fourth King, never named here). Story lane 12/10: shown line by line while he walks; the wall plaque is the room's own object.
   "id": "lab_pyre_echo",
   "draft": true,
-  "start": "l1",
+  "start": "a",
   "nodes": [
     {
-      "id": "l1",
+      "id": "a",
       "who": "Narration",
-      "line": "A young man made of light lights one lamp,",
-      "next": "l1_s2"
+      "line": "The young man of light stops at the sealed store and lays a hand flat on its door.",
+      "next": "b"
     },
     {
-      "id": "l1_s2",
+      "id": "b",
       "who": "Narration",
-      "line": "exactly one, and laughs at how easy it is.",
-      "next": "l2"
+      "line": "Behind it is pitch enough to light every room you've walked. He laughs, as if someone told him a good joke.",
+      "next": "c"
     },
     {
-      "id": "l2",
+      "id": "c",
       "who": "Narration",
-      "line": "At the sealed pitch store he laughs again and walks past it.",
-      "next": "l3"
+      "line": "He leaves it shut and takes the long way, up the ledges, one careful hold at a time.",
+      "next": "d"
     },
     {
-      "id": "l3",
-      "who": "Wall plaque",
-      "line": "He came back for it later."
+      "id": "d",
+      "who": "Narration",
+      "line": "At the bridge he looks back and waits for you."
     }
   ]
 }

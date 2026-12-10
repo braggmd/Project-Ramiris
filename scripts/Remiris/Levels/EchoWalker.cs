@@ -118,7 +118,7 @@ public partial class EchoWalker : Node3D
         _walked = 0f; _fade = 1f;
         foreach (var f in Figures) f.Visible = true;
         Place();
-        if (Room.EchoBeat != "") Level.Player?.Post("Echo: " + Room.EchoBeat);
+        if (Room.EchoBeat != "" && DevFlag.On) Level.Player?.Post("Echo: " + Room.EchoBeat);   // story lane 12/10: the beat is a build note, dev text only
         Started?.Invoke(this);
         if (Room.Follow) PlayFollowTalk();
     }
@@ -130,15 +130,38 @@ public partial class EchoWalker : Node3D
         var errs = new System.Collections.Generic.List<string>();
         var script = Remiris.Story.Dialogue.Load(talk, errs);
         if (script == null) return;
-        if (script.Nodes.TryGetValue(script.Start, out var node) && node.Line is { Length: > 0 })
-            Level.Player?.Post(node.Line);
+        // story lane 12/10: every line of the talk, one at a time on the subtitle bar while he walks and waits
+        _lines.Clear(); _lineT = 0f;
+        var id = script.Start;
+        for (int guard = 0; guard < 32 && id is { Length: > 0 } && script.Nodes.TryGetValue(id, out var node); guard++)
+        {
+            if (node.Line is { Length: > 0 }) _lines.Add(node.Who is { Length: > 0 } w && w != "Narration" ? $"{w}: {node.Line}" : node.Line);
+            id = node.Next;
+        }
+        LinesShown = 0;
+        ShowNextLine();
         Remiris.Story.Dialogue.RaiseEnded(talk);
+    }
+
+    readonly List<string> _lines = new();
+    float _lineT;
+    /// <summary>How many of the follow talk's lines have been shown so far.</summary>
+    public int LinesShown { get; private set; }
+    public int LineCount => _lines.Count;
+    void ShowNextLine()
+    {
+        if (LinesShown >= _lines.Count) return;
+        var line = _lines[LinesShown++];
+        Level.Player?.Post(line);
+        Remiris.Story.CombatBarks.SubtitleLine(line);
+        _lineT = 0f;
     }
 
     public override void _PhysicsProcess(double delta) => Step((float)delta);
 
     public void Step(float d)
     {
+        if (LinesShown < _lines.Count && (_lineT += d) >= Remiris.Shared.Constants.SubtitleSeconds) ShowNextLine();
         switch (Now)
         {
             case State.Waiting:

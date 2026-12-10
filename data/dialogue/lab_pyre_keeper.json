@@ -1,13 +1,25 @@
 {
-  // [DRAFT - Claude] Cinder Warden. A construct with no voice.
+  // [DRAFT - Claude] The Cinder Warden's hall, before its intro line and title card (story lane 12/10: holds the arrival, so the intro is the Warden's line alone).
   "id": "lab_pyre_keeper",
   "draft": true,
-  "start": "l1",
+  "start": "a",
   "nodes": [
     {
-      "id": "l1",
+      "id": "a",
       "who": "Narration",
-      "line": "The lamp-head turns toward the braziers, and every one of them flares."
+      "line": "The last cellar. Six braziers burn low round a pit of ash.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Narration",
+      "line": "Something in the ash stands up, wearing the fire like a coat. Where a face should be, a lamp turns toward you.",
+      "next": "c"
+    },
+    {
+      "id": "c",
+      "who": "Narration",
+      "line": "Every brazier in the room breathes in."
     }
   ]
 }

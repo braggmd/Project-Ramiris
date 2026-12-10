@@ -1,13 +1,19 @@
 {
-  // [DRAFT - Claude] keeper_cinder_warden: the defeat line.
+  // [DRAFT - Claude] keeper_cinder_warden: the defeat. Its last words, then it falls apart (story lane 12/10: the fall moved here from lf_pyre_keeper_after).
   "id": "bs_keeper_cinder_warden_defeat",
   "draft": true,
-  "start": "l",
+  "start": "a",
   "nodes": [
     {
-      "id": "l",
+      "id": "a",
       "who": "The Cinder Warden",
-      "line": "Go up the stair. Light only what you must."
+      "line": "Enough. Go up the stair, little flame. Light only what you must.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Narration",
+      "line": "The fire slides off it like a coat dropped on a chair. Inside there is only ash."
     }
   ]
 }

@@ -1039,6 +1039,7 @@ public partial class Campaign : Node3D
             {   // the power is taken inside the labyrinth
                 StoryFlags.Set(FlagTrial + i);
                 Labyrinths.ClearTrial(i);
+                if (lab.Id == "pyre") await Scene(g, "lf_pyre_first_hand", "Narration");   // story lane 12/10: the hand from the stone gives the flame over
                 await PowerCard(g, i);
                 Objective = $"{StoryDraft.Trials[i]}: find the way through";
             }

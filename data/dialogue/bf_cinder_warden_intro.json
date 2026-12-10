@@ -1,23 +1,11 @@
 {
-  // [DRAFT - Claude] Boss intro, The Cinder Warden (Pyre Keeper). Plays once before the fight; skipped on retry. Short so the fight starts fast.
+  // [DRAFT - Claude] Boss intro, The Cinder Warden (Pyre Keeper). Plays once, right after lab_pyre_keeper's arrival; skipped on retry.
   "id": "bf_cinder_warden_intro",
   "draft": true,
   "start": "a",
   "nodes": [
     {
       "id": "a",
-      "who": "Narration",
-      "line": "Six braziers burn round a pit of ash.",
-      "next": "a_s2"
-    },
-    {
-      "id": "a_s2",
-      "who": "Narration",
-      "line": "Something in the ash stands up, wearing the fire like a coat.",
-      "next": "b"
-    },
-    {
-      "id": "b",
       "who": "The Cinder Warden",
       "line": "Another flame come to feed me. Good. I'm always hungry."
     }
