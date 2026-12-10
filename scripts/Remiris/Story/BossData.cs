@@ -249,13 +249,22 @@ public partial class BossRunner : Node
     /// <summary>The power whose blow last broke a fallen boss's ward (NG+ keeper_ward_last_power reads it).</summary>
     public static Polarity? LastFinishPower => WorldState.GetInt(LastFinishKey) is int v && v > 0 ? (Polarity)(v - 1) : null;
 
+    /// <summary>v10 job 7 (12/10, tuned with the Keeper bot): a Keeper's health and the damage its moves deal, over the
+    /// boss file's numbers.</summary>
+    public static float KindHealthMult(BossData d) => d?.Kind == "keeper" ? KeeperHealthTry ?? Constants.KeeperHealthMult : 1f;
+    public static float KindDamageMult(BossData d) => d?.Kind == "keeper" ? KeeperDamageTry ?? Constants.KeeperDamageMult : 1f;
+    /// <summary>The Keeper bot's trial numbers (--keeper-tune); null in play.</summary>
+    public static float? KeeperHealthTry, KeeperDamageTry;
+    /// <summary>The player's health asks this for every hit (HealthComponent.SourceMultiplier): a boss's blows by its kind.</summary>
+    public static float OutgoingMult(Node source) => source is EnemyAI e && IsInstanceValid(e) && e.GetNodeOrNull<BossRunner>("BossRunner") is { } r ? KindDamageMult(r.Data) : 1f;
+
     public static BossRunner Attach(EnemyAI body, BossData data, PlayerController p, System.Func<Polarity, bool> holds)
     {
         var r = new BossRunner { Name = "BossRunner", Data = data, Body = body };
         WorldState.Set($"boss.{data.Id}.tries", WorldState.GetInt($"boss.{data.Id}.tries") + 1);   // kept across deaths and reloads
         CombatBarks.BossFightBegins(data.Id);
         body.AddChild(r);
-        r.HealthSet = data.Health * Remiris.Systems.DifficultyRows.FoeHealthMult() + data.HealthPerPriestDown * Campaign.PriestsDown();
+        r.HealthSet = data.Health * Remiris.Systems.DifficultyRows.FoeHealthMult() * KindHealthMult(data) + data.HealthPerPriestDown * Campaign.PriestsDown();
         Callable.From(() =>
         {
             if (!IsInstanceValid(body)) return;

@@ -22,6 +22,7 @@ public partial class PlayerController
     {
         Health.OnDamaged += (_, src) => _lastHitBy = src;
         Health.LethalGuard = (_, _) => Remiris.Story.DefeatRules.CatchLethal(this);
+        Health.SourceMultiplier = Remiris.Story.BossRunner.OutgoingMult;   // v10 job 7: Keeper blows by the tuned multiplier
     }
 
     /// <summary>Death is confirmed: the body turns to stone (Oriid 12/06). A standing body jerks first; a neck blow is instant.</summary>

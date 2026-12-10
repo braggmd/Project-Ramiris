@@ -53,6 +53,20 @@ public partial class CoreLoopTest
         Check(src.Contains("StanceMode.ArmCombat()"),
             "fightbot the campaign arms combat when the story starts, so the first press swings",
             $"armsInBegin={src.Contains("StanceMode.ArmCombat()")}", "fightbot");
+
+        // 4. job 7: Keeper health and blow damage go through one tuned pair (the Keeper bot's lever), only for Keepers
+        var errs = new System.Collections.Generic.List<string>();
+        var bride = BossData.Load("keeper_rime_bride", errs);
+        var hunt = BossData.Load("hunt_almoner", errs);
+        BossRunner.KeeperHealthTry = 1.5f; BossRunner.KeeperDamageTry = 0.5f;
+        bool tuned = Mathf.IsEqualApprox(BossRunner.KindHealthMult(bride), 1.5f) && Mathf.IsEqualApprox(BossRunner.KindDamageMult(bride), 0.5f)
+            && Mathf.IsEqualApprox(BossRunner.KindHealthMult(hunt), 1f) && Mathf.IsEqualApprox(BossRunner.KindDamageMult(hunt), 1f);
+        BossRunner.KeeperHealthTry = null; BossRunner.KeeperDamageTry = null;
+        bool plain = Mathf.IsEqualApprox(BossRunner.KindDamageMult(bride), Constants.KeeperDamageMult) && Mathf.IsEqualApprox(BossRunner.OutgoingMult(null), 1f);
+        bool brideEased = bride != null && bride.Moves.Max(m => m.Damage) <= 12f;
+        Check(errs.Count == 0 && tuned && plain && brideEased,
+            "fightbot Keeper health and blow damage follow one tuned pair that touches only Keepers, and the Rime Bride's blows are eased (the Keeper bot's job 7 numbers)",
+            $"tuned={tuned} plain={plain} brideMax={bride?.Moves.Max(m => m.Damage)} errs={string.Join(";", errs)}", "fightbot");
         await Frames(2);
     }
 }

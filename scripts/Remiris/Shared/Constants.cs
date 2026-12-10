@@ -1145,7 +1145,11 @@ public static class Constants
     public const float CompanionPullUpGrace = 0.5f;    // PROTOTYPE s: no hits land for this long after the pull-up   // PROTOTYPE: share of health the player stands up with
     public const float FirstDeathFlashSeconds = 0.35f; // PROTOTYPE s: the white fills the screen before the corruption reaches the heart
     public const float FirstDeathWakeSeconds = 1.2f;   // PROTOTYPE s: the white fades as the child wakes
-    public const int FightBotBossLives = 3;            // PROTOTYPE: the bot gives a boss this many defeats, then records the loss and skips it
+    public const int FightBotBossLives = 3;
+    public const float KeeperHealthMult = 1f;          // PROTOTYPE: Keeper health over the boss file (job 7, Keeper bot)
+    public const float KeeperDamageMult = 1f;          // PROTOTYPE: Keeper blow damage over the boss file (job 7, Keeper bot)
+    public const int FightBotKeeperTries = 5;          // PROTOTYPE: keeper mode gives each Keeper this many attempts
+    public const float FightBotKeeperAttemptSeconds = 360f;   // PROTOTYPE s: an attempt longer than this counts as lost            // PROTOTYPE: the bot gives a boss this many defeats, then records the loss and skips it
     public const float BlockoutFoeWallMargin = 1.2f;   // PROTOTYPE m: a level foe the file puts past a box room's walls is kept this far inside
     // combat options: camera follow (Off / Gentle / Strong), off by default
     public const float CameraFollowRange = 14f;          // PROTOTYPE m: the nearest foe within this is followed

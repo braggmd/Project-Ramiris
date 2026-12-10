@@ -20,7 +20,7 @@ namespace Remiris.Debugging;
 ///   godot --headless --path . --fixed-fps 60 -- --chapter=1.1 --quest-campaign --fight-bot[=REPORT.json]
 /// The child's Festival run is stealth, not a fight: the bot lets the course skip it.
 /// </summary>
-public sealed class FightBot
+public sealed partial class FightBot
 {
     public static FightBot Active;
 
@@ -42,6 +42,7 @@ public sealed class FightBot
     float _skipT, _cardT, _pressT, _fightT, _lastHp = -1f;
     bool _wasDead;
     HealthComponent _hooked;
+    bool _deathHooked;
     int _deathsAtBoss;
     public int BossesGivenUp;
     readonly Dictionary<string, float> _hurtBy = new();
@@ -58,7 +59,9 @@ public sealed class FightBot
     public static void Boot()
     {
         foreach (var a in OS.GetCmdlineUserArgs())
-            if (a == "--fight-bot" || a.StartsWith("--fight-bot="))
+            if (a.StartsWith("--fight-bot-skill=") && float.TryParse(a["--fight-bot-skill=".Length..], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var sk)) Skill = Mathf.Clamp(sk, 0f, 1f);
+            else if (a.StartsWith("--keeper-bot=")) { Active = new FightBot { ReportPath = KeeperReportPath(), KeeperQueue = KeeperList(a["--keeper-bot=".Length..]) }; }
+            else if (a == "--fight-bot" || a.StartsWith("--fight-bot="))
             {
                 Active = new FightBot { ReportPath = a.StartsWith("--fight-bot=") ? a["--fight-bot=".Length..] : "" };
                 if (Campaign.QuestRoute.Length == 0) Campaign.QuestRoute = "slice_v1";
@@ -86,6 +89,7 @@ public sealed class FightBot
     public void Tick(SceneTree tree, float dt)
     {
         if (Done) return;
+        if (KeeperQueue != null) { KeeperTick(tree, dt); return; }
         RunSeconds += dt;
         var c = Campaign.Instance;
         var p = DevTools.FindPlayer(tree);
@@ -108,10 +112,17 @@ public sealed class FightBot
         if (_lastHp >= 0f && p.Health.Current < _lastHp && !p.ChildMode) DamageTaken += _lastHp - p.Health.Current;
         _lastHp = p.Health.Current;
 
-        // kills (any foe that falls while the bot fights counts once)
-        foreach (var e in tree.GetNodesInGroup("enemy").OfType<EnemyAI>())
-            if (GodotObject.IsInstanceValid(e) && e.Health != null && e.Health.IsDead && _inFight && _counted.Add(e.GetInstanceId()))
-            { Kills++; var k = e.Def.Id; KillsByKind[k] = KillsByKind.GetValueOrDefault(k) + 1; }
+        // kills (any foe that falls while the bot fights counts once; a body can leave the enemy group as it dies, so the
+        // death itself is heard)
+        if (!_deathHooked)
+        {
+            _deathHooked = true;
+            HealthComponent.AnyDeath += (h, _) =>
+            {
+                if (Active != this || Done || !_inFight || h?.GetParent() is not EnemyAI e || !_counted.Add(e.GetInstanceId())) return;
+                Kills++; var k = e.Def.Id; KillsByKind[k] = KillsByKind.GetValueOrDefault(k) + 1;
+            };
+        }
 
         // cards: the first option, after a short read
         if (c.Ui != null && c.Ui.CardOpen)
@@ -196,11 +207,31 @@ public sealed class FightBot
             p.Velocity = Vector3.Zero;
             Note($"  unstuck beside {near.Def.Id} (gap was {gap:0.0} m, child={p.ChildMode}, locked={p.Lock?.Locked} drop={p.Lock?.LastDrop}, inCombat={p.InCombat}, hits={hits}, L={p.Inventory?.Equipped(Remiris.Inventory.EquipSlot.LeftHand)?.Def.Id} R={p.Inventory?.Equipped(Remiris.Inventory.EquipSlot.RightHand)?.Def.Id} weapon={p.Combat?.WeaponName} phase={p.Combat?.Phase} presses={Presses} swings={p.Combat?.SwingsStarted} dy={near.GlobalPosition.Y - p.GlobalPosition.Y:0.0} foeState={near.State} yawGap={Mathf.RadToDeg(Mathf.Wrap(Mathf.Atan2(-(near.GlobalPosition - p.GlobalPosition).X, -(near.GlobalPosition - p.GlobalPosition).Z) - p.GlobalRotation.Y, -Mathf.Pi, Mathf.Pi)):0} last={p.Combat?.LastResult})");
         }
+        // a boss's tell (BossMoves): its file says how to meet each move (Defend), so read it as a player reads the tell
+        if (_dodgeFrames <= 0 && BossTell(p, foes, out var bossMove, out float bossLeft))
+        {
+            if (bossLeft <= (bossMove.dodge ? Constants.FightBotDodgeLead : Constants.FightBotParryLead))
+            {
+                _bossAnswered = true;
+                if (_rng.Randf() > Skill) { Missed++; goto noAnswer; }   // a player who misreads this one
+                Hold(InputActions.MoveForward, false); Hold(InputActions.HandLeft, false);
+                if (bossMove.jump) { Hold(InputActions.Jump, true); _dodgeDir = InputActions.Jump; _dodgeFrames = 4; Dodges++; BossDodges++; }
+                else if (bossMove.dodge)
+                {
+                    _dodgeDir = bossMove.side ? InputActions.MoveLeft : InputActions.MoveBack;
+                    Hold(_dodgeDir, true); Hold(InputActions.Dodge, true); _dodgeFrames = 6; Dodges++; BossDodges++;
+                }
+                else { Hold(InputActions.Context, true); Parries++; BossParries++; }
+                return;
+            }
+            if (bossMove.dodge && bossMove.keepAway) { Hold(InputActions.MoveForward, false); Hold(InputActions.HandLeft, false); return; }   // don't walk into a slam
+        }
+        noAnswer: ;
         // answer a tell from a foe close enough to land it
         var threat = foes.Where(e => e.State == AiState.Windup && e.GlobalPosition.DistanceTo(p.GlobalPosition) <= e.Def.AttackReach + 1.6f)
                          .OrderBy(e => e.WindupLen - e.StateTime).FirstOrDefault();
         Hold(InputActions.Context, false);
-        if (_dodgeFrames > 0) { _dodgeFrames--; if (_dodgeFrames == 0) { Hold(InputActions.Dodge, false); Hold(InputActions.MoveBack, false); } return; }
+        if (_dodgeFrames > 0) { _dodgeFrames--; if (_dodgeFrames == 0) { Hold(InputActions.Dodge, false); Hold(InputActions.MoveBack, false); Hold(_dodgeDir, false); } return; }
         if (threat != null && (!_answered.TryGetValue(threat.GetInstanceId(), out var w) || w != threat.Windups))
         {
             float left = threat.WindupLen - threat.StateTime;
@@ -245,6 +276,40 @@ public sealed class FightBot
     }
 
     Brazier _brazier; float _brazierT, _fightIdleT;
+    bool _bossAnswered;
+    string _dodgeDir = InputActions.MoveBack;
+    public int BossParries, BossDodges, BossTells, Missed;
+    /// <summary>--fight-bot-skill=0..1: the share of boss tells the bot answers (1 = every one, on time). Below 1 it plays
+    /// like a player who misreads some.</summary>
+    public static float Skill = 1f;
+    readonly RandomNumberGenerator _rng = new() { Seed = 12345 };
+
+    /// <summary>A boss in its windup whose move would reach the player, not answered yet. dodge: the file says dodge only, or
+    /// the move is unblockable; side: a rush (step off its line); keepAway: a slam (don't walk into it). Moves that deal no
+    /// damage (drink, relight) are a chance to hit, not a threat.</summary>
+    bool BossTell(PlayerController p, List<EnemyAI> foes, out (bool dodge, bool side, bool jump, bool keepAway) how, out float left)
+    {
+        how = default; left = 0f;
+        var e = foes.FirstOrDefault(Boss);
+        var mv = e?.GetNodeOrNull<BossRunner>("BossRunner")?.Moves;
+        if (mv == null || mv.Now != BossMoves.Step.Windup || mv.Current == null) { _bossInWindup = false; return false; }
+        if (!_bossInWindup) { _bossInWindup = true; _bossAnswered = false; BossTells++; }   // a new windup
+        var m = mv.Current;
+        if (_bossAnswered || m.Damage <= 0f) return false;
+        float reach = (m.Kind is "rush" or "gap_close" or "stampede" ? m.Range + 2f : m.Range + 1.5f) + e.Def.Radius;
+        if (e.GlobalPosition.DistanceTo(p.GlobalPosition) > reach) return false;
+        // the file's own advice: parry when it says so (and the move can be parried), jump a sweep it says to jump, and
+        // otherwise get out of the way (sideways off a line or a spot, back out of a ring or a slam)
+        string d = (m.Defend ?? "").ToLowerInvariant();
+        bool parry = !m.Unblockable && (d.Contains("parry") || d.Contains("block"));
+        bool jump = !parry && d.Contains("jump");
+        bool side = m.Kind is "rush" or "gap_close" or "stampede" or "lance" || d.Contains("aside") || d.Contains("off the spot") || d.Contains("line");
+        how = (!parry, side, jump, m.Kind is "slam_fire" or "slam" or "crown" || d.Contains("leave the ring"));
+        left = mv.WindupLeft;
+        return true;
+    }
+    bool _bossInWindup;
+
 
     /// <summary>Turn toward a point as a stick would, walk in until within reach, then tap the weapon hand (the string's
     /// buffer carries the follow-ups). The lock drops when the camera loses sight; the bot still faces its mark.</summary>
@@ -298,7 +363,7 @@ public sealed class FightBot
     void Note(string s) { Lines.Add(s); GD.Print("[fight-bot] " + s); }
 
     public string Summary => $"fights={Fights} kills={Kills} deaths={Deaths} fightSeconds={FightSeconds:0} damageTaken={DamageTaken:0} presses={Presses} parries={Parries} dodges={Dodges} "
-        + $"skips={Skips} skipsInFight={SkipsInFight} teleports={Teleports} unsticks={Unsticks} cards={Cards} restarts={Campaign.Instance?.Restarts ?? 0} firstDeath={StoryFlags.Has(Campaign.FlagFirstDeath)} pyre={ReachedPyre} keeperDown={KeeperDown} keeperFought={KeeperFought} passed={Passed} bossesGivenUp={BossesGivenUp} timedOut={TimedOut} runSeconds={RunSeconds:0} "
+        + $"skips={Skips} skipsInFight={SkipsInFight} teleports={Teleports} unsticks={Unsticks} cards={Cards} restarts={Campaign.Instance?.Restarts ?? 0} firstDeath={StoryFlags.Has(Campaign.FlagFirstDeath)} pyre={ReachedPyre} keeperDown={KeeperDown} keeperFought={KeeperFought} passed={Passed} bossesGivenUp={BossesGivenUp} bossTells={BossTells} bossParries={BossParries} bossDodges={BossDodges} timedOut={TimedOut} runSeconds={RunSeconds:0} "
         + $"kills by kind: {string.Join(", ", KillsByKind.Select(k => k.Value + " " + k.Key))}";
 
     void Finish(SceneTree tree, string why)
@@ -311,7 +376,7 @@ public sealed class FightBot
             {
                 ["fights"] = Fights, ["kills"] = Kills, ["deaths"] = Deaths, ["fight_seconds"] = FightSeconds, ["damage_taken"] = DamageTaken,
                 ["presses"] = Presses, ["parries"] = Parries, ["dodges"] = Dodges, ["skips"] = Skips, ["skips_in_fight"] = SkipsInFight,
-                ["teleports"] = Teleports, ["unsticks"] = Unsticks, ["cards"] = Cards, ["reached_pyre"] = ReachedPyre, ["keeper_down"] = KeeperDown, ["restarts"] = Campaign.Instance?.Restarts ?? 0, ["first_death"] = StoryFlags.Has(Campaign.FlagFirstDeath), ["keeper_fought"] = KeeperFought, ["passed"] = Passed, ["bosses_given_up"] = BossesGivenUp, ["timed_out"] = TimedOut,
+                ["teleports"] = Teleports, ["unsticks"] = Unsticks, ["cards"] = Cards, ["reached_pyre"] = ReachedPyre, ["keeper_down"] = KeeperDown, ["restarts"] = Campaign.Instance?.Restarts ?? 0, ["first_death"] = StoryFlags.Has(Campaign.FlagFirstDeath), ["keeper_fought"] = KeeperFought, ["passed"] = Passed, ["bosses_given_up"] = BossesGivenUp, ["boss_tells"] = BossTells, ["boss_parries"] = BossParries, ["boss_dodges"] = BossDodges, ["timed_out"] = TimedOut,
                 ["run_seconds"] = RunSeconds, ["log"] = new Godot.Collections.Array(Lines.Select(l => (Variant)l).ToArray()),
             };
             using var f = Godot.FileAccess.Open(ReportPath, Godot.FileAccess.ModeFlags.Write);

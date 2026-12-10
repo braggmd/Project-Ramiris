@@ -1,0 +1,171 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using Remiris.AI;
+using Remiris.Characters;
+using Remiris.Player;
+using Remiris.Shared;
+using Remiris.Story;
+
+namespace Remiris.Debugging;
+
+/// <summary>
+/// v10 job 7 (12/10): Keeper mode. The bot fights each Keeper on its own, on a bare test floor, as the campaign's Keeper
+/// fight sets it up (the boss file's health and ward, its arena pieces, every move). A defeat is the real one: stone, the
+/// 3 s restart, the fight reset (a fresh Keeper). It stops a Keeper at a win or after FightBotKeeperTries attempts and
+/// writes one row per Keeper: won, attempts, the winning attempt's seconds, damage taken, tells read, parries, dodges.
+///   godot --headless --path . --fixed-fps 60 -- --keeper-bot=all|pyre,hoarfrost,... [--fight-bot-skill=0.6]
+/// The report goes to the path in --fight-bot-report=PATH (default user://keeper_bot.json).
+/// The bot uses only steel, parries and dodges: a Keeper that needs a power to open is reported as such.
+/// </summary>
+public sealed partial class FightBot
+{
+    public List<string> KeeperQueue;
+    readonly Godot.Collections.Array _keeperRows = new();
+    string _keeper = "";
+    EnemyAI _boss;
+    int _attempt, _attemptDeaths;
+    float _attemptT, _keeperDmg, _setupT = -1f;
+    int _tells0, _parries0, _dodges0, _missed0;
+    Node3D _floor;
+    Vector3 _home;
+
+    static string KeeperReportPath()
+    {
+        foreach (var a in OS.GetCmdlineUserArgs()) if (a.StartsWith("--fight-bot-report=")) return a["--fight-bot-report=".Length..];
+        return "user://keeper_bot.json";
+    }
+
+    static List<string> KeeperList(string arg)
+        => arg == "all" ? Campaign.Keepers.Keys.ToList() : arg.Split(',').Select(x => x.Trim()).Where(Campaign.Keepers.ContainsKey).ToList();
+
+    void KeeperTick(SceneTree tree, float dt)
+    {
+        RunSeconds += dt;
+        var p = DevTools.FindPlayer(tree);
+        if (p == null) return;
+        if (p.ChildMode) p.SetChildMode(false);
+        if (_floor == null) BuildFloor(tree, p);
+
+        // deaths and damage (and who dealt it: a move, the arena, the ground)
+        if (_hooked != p.Health)
+        {
+            _hooked = p.Health;
+            p.Health.OnDamaged += (amt, src) =>
+            {
+                var mv = (src as EnemyAI)?.GetNodeOrNull<BossRunner>("BossRunner")?.Moves;
+                var k = src is EnemyAI ? (mv?.Current?.Id ?? (src as EnemyAI).Def.Id) + "/" + (mv?.Now.ToString() ?? "") : src?.Name.ToString() ?? "none";
+                _hurtBy[k] = _hurtBy.GetValueOrDefault(k) + amt;
+            };
+        }
+        bool dead = p.Health.IsDead;
+        if (dead && !_wasDead) { Deaths++; _attemptDeaths++; }
+        _wasDead = dead;
+        if (_lastHp >= 0f && p.Health.Current < _lastHp) { DamageTaken += _lastHp - p.Health.Current; _keeperDmg += _lastHp - p.Health.Current; }
+        _lastHp = p.Health.Current;
+
+        if (_keeper.Length == 0)
+        {
+            if (KeeperQueue.Count == 0) { KeeperFinish(tree); return; }
+            _keeper = KeeperQueue[0]; KeeperQueue.RemoveAt(0);
+            _attempt = 0; _keeperDmg = 0f; _tells0 = BossTells; _parries0 = BossParries; _dodges0 = BossDodges; _missed0 = Missed;
+            _setupT = 0.5f;
+            return;
+        }
+        if (_setupT >= 0f)
+        {   // between attempts: a fresh Keeper once the player stands again
+            if (p.Health.IsDead || p.IsStone) return;
+            if ((_setupT -= dt) > 0f) return;
+            _setupT = -1f;
+            if (!SpawnKeeper(tree, p)) { Row(false, "no boss file or no fight in it"); _keeper = ""; }
+            return;
+        }
+        if (_boss == null || !GodotObject.IsInstanceValid(_boss) || _boss.Health.IsDead)
+        {   // the Keeper fell
+            Row(true, ""); ClearBoss(); _keeper = ""; return;
+        }
+        _attemptT += dt;
+        if (p.Health.IsDead || p.IsStone)
+        {   // a defeat: the restart puts the player back; the fight resets with a fresh Keeper
+            ReleaseAll();
+            if (_boss != null) { ClearBoss(); if (_attempt >= Constants.FightBotKeeperTries) { Row(false, "out of tries"); _keeper = ""; } else _setupT = 0.5f; }
+            return;
+        }
+        if (_attemptT > Constants.FightBotKeeperAttemptSeconds)
+        {   // too long: count it as a loss (the bot can't open this one)
+            ClearBoss(); p.RespawnAt(_home, 0f);
+            if (_attempt >= Constants.FightBotKeeperTries) { Row(false, "too long"); _keeper = ""; } else _setupT = 0.5f;
+            return;
+        }
+        _inFight = true;
+        Pilot(p, new List<EnemyAI> { _boss }, dt);
+    }
+
+    void BuildFloor(SceneTree tree, PlayerController p)
+    {
+        _home = new Vector3(4000f, 400f, 4000f);
+        var body = new StaticBody3D { Name = "KeeperBotFloor" };
+        body.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(80f, 1f, 80f) } });
+        body.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(80f, 1f, 80f) } });
+        tree.CurrentScene.AddChild(body);
+        body.GlobalPosition = _home + Vector3.Down * 0.5f;
+        _floor = body;
+        EnemyWard.Enabled = true;
+        foreach (var a in OS.GetCmdlineUserArgs())   // --keeper-tune=health,damage: try numbers without a rebuild
+            if (a.StartsWith("--keeper-tune=") && a["--keeper-tune=".Length..].Split(',') is { Length: 2 } kt)
+            {
+                BossRunner.KeeperHealthTry = float.Parse(kt[0], System.Globalization.CultureInfo.InvariantCulture);
+                BossRunner.KeeperDamageTry = float.Parse(kt[1], System.Globalization.CultureInfo.InvariantCulture);
+                Note($"keeper tune: health x{kt[0]}, damage x{kt[1]}");
+            }
+        Remiris.Player.StanceMode.ArmCombat();
+        p.RespawnAt(_home + Vector3.Up * 0.1f, 0f);
+        p.SetReturnPoint(_home + Vector3.Up * 0.1f, 0f);
+    }
+
+    bool SpawnKeeper(SceneTree tree, PlayerController p)
+    {
+        var errs = new List<string>();
+        var data = BossData.Load(Campaign.Keepers[_keeper].Boss, errs);
+        if (data == null || errs.Count > 0 || data.NoFight) return false;
+        p.RespawnAt(_home + Vector3.Up * 0.1f, 0f);
+        _boss = EnemyAI.Spawn(tree.CurrentScene, data.Body, _home + new Vector3(0f, 0.1f, -10f), 0f);
+        _boss.TakesTurns = false;
+        BossRunner.Attach(_boss, data, p, _ => true);
+        DefeatRules.NewFight();
+        _attempt++; _attemptT = 0f; _attemptDeaths = 0; _brazier = null; _bossInWindup = false;
+        Note($"keeper {_keeper}: attempt {_attempt} (health {data.Health}, skill {Skill:0.00})");
+        return true;
+    }
+
+    void ClearBoss()
+    {
+        if (_boss != null && GodotObject.IsInstanceValid(_boss)) _boss.QueueFree();
+        _boss = null;
+        foreach (var b in Brazier.All.ToList()) if (GodotObject.IsInstanceValid(b)) b.QueueFree();
+        ReleaseAll();
+    }
+
+    void Row(bool won, string why)
+    {
+        var row = new Godot.Collections.Dictionary
+        {
+            ["keeper"] = _keeper, ["won"] = won, ["attempts"] = _attempt, ["seconds"] = won ? _attemptT : 0f, ["damage_taken"] = _keeperDmg,
+            ["tells"] = BossTells - _tells0, ["parries"] = BossParries - _parries0, ["dodges"] = BossDodges - _dodges0, ["missed_on_purpose"] = Missed - _missed0,
+            ["skill"] = Skill, ["why"] = why,
+        };
+        row["hurt_by"] = string.Join(", ", _hurtBy.OrderByDescending(h => h.Value).Select(h => $"{h.Key} {h.Value:0}"));
+        _keeperRows.Add(row);
+        Note($"keeper {_keeper}: {(won ? "WON" : "lost")} after {_attempt} attempt(s){(won ? $", last {_attemptT:0} s" : "")}, damage {_keeperDmg:0}, tells {BossTells - _tells0}, parries {BossParries - _parries0}, dodges {BossDodges - _dodges0}{(why.Length > 0 ? " (" + why + ")" : "")}; hurt by {row["hurt_by"]}");
+        _hurtBy.Clear();
+    }
+
+    void KeeperFinish(SceneTree tree)
+    {
+        Done = true; ReleaseAll();
+        var report = new Godot.Collections.Dictionary { ["skill"] = Skill, ["keepers"] = _keeperRows, ["run_seconds"] = RunSeconds };
+        using (var f = FileAccess.Open(ReportPath, FileAccess.ModeFlags.Write)) f?.StoreString(Json.Stringify(report, "  "));
+        Note($"keeper run done: {_keeperRows.Count} keepers, report {ReportPath}");
+        tree.Quit(0);
+    }
+}
