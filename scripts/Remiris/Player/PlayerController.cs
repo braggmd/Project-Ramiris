@@ -115,7 +115,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         if (Invulnerable) { DodgedHits++; Post("Dodged!"); if (peril != Peril.None) Remiris.Systems.Achievements.Note("perilous"); return; }
         if (peril != Peril.None) PerilousTaken++;
         if (ParryReady && InCombat && peril is Peril.Sweep or Peril.Grab) PerilParryFails++;   // a sweep or grab goes past a parry
-        else if (ParryReady && InCombat) { Parries++; SinceBlockPress = 99f; NoteParryLanded(); NoteDeflectAchievement(peril); AudioHooks.Play("parry"); Post(peril == Peril.Thrust ? "DEFLECT!" : "PARRY!");
+        else if (ParryReady && InCombat) { Parries++; SinceBlockPress = 99f; NoteParryLanded(); NoteDeflectAchievement(peril); AudioHooks.Play(peril == Peril.Thrust ? "deflect" : "parry"); Remiris.Audio.Stingers.Play("perfect_parry"); Post(peril == Peril.Thrust ? "DEFLECT!" : "PARRY!");
             if (peril == Peril.Thrust && source is EnemyAI defl) { Deflects++; defl.AddPosture(defl.PostureMax * Constants.FoeDeflectPostureShare, this); } HitStop.BeginKind("parry"); Remiris.Feedback.CombatJuice.Rumble(this, "parry"); (source as EnemyAI)?.Parried(ParryStaggerOn(source as EnemyAI)); if (!Remiris.Story.CombatBarks.Foe(source as EnemyAI, "player_parry")) Remiris.Story.CombatBarks.Companion("player_parry"); return; }
         if (IsBlocking && peril != Peril.None) { PerilBlockFails++; Post(peril == Peril.Thrust ? "Smashed through your guard!" : peril == Peril.Grab ? "Seized!" : "Swept under your guard!"); }
         else if (IsBlocking)

@@ -123,7 +123,7 @@ public partial class Campaign : Node3D
     public override void _EnterTree() => Instance = this;
     public override void _ExitTree()
     {
-        if (Instance == this) { Instance = null; Labyrinths.Gating = false; Remiris.World.Weather.Reset(); EnemyWard.Enabled = false; EnemyWard.Holds = _ => true; EnemyWard.Favoured = () => null; }
+        if (Instance == this) { Instance = null; Remiris.Audio.SceneSound.Scene = () => ""; Labyrinths.Gating = false; Remiris.World.Weather.Reset(); EnemyWard.Enabled = false; EnemyWard.Holds = _ => true; EnemyWard.Favoured = () => null; }
         _gen++;
         if (SliceLevel != null && IsInstanceValid(SliceLevel)) SliceLevel.QueueFree();
         if (FestivalLevel != null && IsInstanceValid(FestivalLevel)) FestivalLevel.QueueFree();
@@ -171,6 +171,9 @@ public partial class Campaign : Node3D
     async void RunFrom(string chapter)
     {
         WorldState.Hook(); MigratePriestFlags();
+        // sound pass 12/10: the bed and the score run from the first scene (they used to start only at Act 3's city)
+        Remiris.Audio.SceneSound.Scene = SoundScene;
+        if (_root != null && _kid != null) Remiris.Audio.SoundManager.AttachWorld(_root, _kid, () => Fighting, () => Talking);
         Labyrinths.Gating = true;   // in the campaign a power arrives with its labyrinth
         if (WardsInCampaign) { EnemyWard.Enabled = true; EnemyWard.Holds = Labyrinths.Holds; EnemyWard.Favoured = () => Affinity.Leaning() is Polarity lean && Affinity.Points(lean) > 0 ? lean : null; }
         CatchUpLabyrinths(chapter);
@@ -1246,6 +1249,25 @@ public partial class Campaign : Node3D
     async Task ScriptedLabyrinth(int g, int i)
     {
         if (StoryFlags.Has(FlagTrial + i)) return;
+        _labScene = "lab_" + Labyrinths.All[i].Id;   // sound pass 12/10: the labyrinth's own bed and motif
+        Remiris.Audio.Stingers.Play("labyrinth_door");
+        try { await ScriptedLabyrinthInner(g, i); } finally { _labScene = ""; }
+    }
+
+    string _labScene = "";
+
+    /// <summary>Sound pass 12/10: the scene the player is in, for the sound bed and the score (Audio/SceneSound).</summary>
+    public string SoundScene()
+    {
+        if (_labScene.Length > 0) return Remiris.Audio.SceneSound.Known(_labScene) ? _labScene : "";
+        if (FestivalLevel != null && IsInstanceValid(FestivalLevel) && FestivalLevel.Course is { } c) return c.Attacked ? "festival_attack" : "festival";
+        if (LockdownDay1.Instance != null && IsInstanceValid(LockdownDay1.Instance)) return "lockdown";
+        if (SliceLevel != null && IsInstanceValid(SliceLevel)) return "shelter";
+        return "";
+    }
+
+    async Task ScriptedLabyrinthInner(int g, int i)
+    {
         await Card(g, "labyrinth.scripted", $"\n\n{StoryDraft.Trials[i]}.");
         if (LabyrinthRooms && Remiris.Levels.BlockoutData.Names().Contains(Labyrinths.All[i].Id)) { await RoomsLabyrinth(g, i); return; }
         while (Alive(g) && !StoryFlags.Has(FlagTrial + i)) await Trial(g, i);

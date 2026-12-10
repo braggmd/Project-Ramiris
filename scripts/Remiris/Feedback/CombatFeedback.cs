@@ -24,7 +24,8 @@ public partial class CombatFeedback : Node
     {
         _p = p;
         AudioHooks.Attach(p.GetTree());
-        p.Combat.OnSwing += () => AudioHooks.Play("swing");
+        Footsteps.AttachTo(p);   // sound pass 12/10: steps by surface
+        p.Combat.OnSwing += () => AudioHooks.Play(SoundPass.SwingId(p.Combat.Weapon?.Class ?? WeaponClass.None), p.GlobalPosition);   // sound pass 12/10: a whoosh per weapon family
         p.Combat.OnHitDetail += OnMeleeHit;
         p.Caster.OnCast += OnCast;
         p.Caster.OnCastRefused += _ => AudioHooks.Play("cast_refused");
@@ -51,6 +52,7 @@ public partial class CombatFeedback : Node
             int len = _p.Combat.Weapon != null ? Remiris.Combat.WeaponMovesets.For(_p.Combat.Weapon).Length : 1;
             float t = fin ? 1f : len <= 1 ? 0f : Mathf.Clamp(_p.Combat.ComboStep / (float)(len - 1), 0f, 1f);
             CombatJuice.WeaveImpact(World, point, dir, wp, t);
+            AudioHooks.Play(SoundPass.WeaveId(wp), point);   // sound pass 12/10: each of the seven powers lands with its own sound
             CombatJuice.Rumble(_p, "weave");
         }
         CombatJuice.Contact(GetTree(), cls, heavy, fin, _p.Combat.CurrentWeave);   // the one hit-stop for melee: a local contact stop per weapon class, weight and weave (v10 clean-up: no world freeze on top)
@@ -72,6 +74,7 @@ public partial class CombatFeedback : Node
         CastEvents++;
         _p.Cam.AddTrauma((FeedbackCatalog.CastTraumaBase + FeedbackCatalog.CastTraumaCharge * charge) * FeedbackCatalog.CastWeight[p]);
         AudioHooks.Play(AudioCatalog.CastId(p));
+        Stingers.FirstCast(p);   // sound pass 12/10: the power's motif the first time it is cast (music.json stingers)
         if (hit) HitFx.PolarityImpact(World, end, normal, p, false, charge);
     }
 }

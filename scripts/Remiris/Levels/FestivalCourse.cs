@@ -84,6 +84,8 @@ public partial class FestivalCourse : Node3D
     public event Action<string> BeatReached;
     public event Action<string> DoorTalk, CrawlEntered, HoodedPull, ScriptedGrab, SpareChosen, CutsceneCue;
     public event Action Completed;
+    /// <summary>Sound pass 12/10: the attack has begun (the crawl gap's speech is where the Festival falls).</summary>
+    public bool Attacked => Beats.FirstOrDefault(b => b.Data.Id == AttackBeat) is { Reached: true };
     public string NextBeat => Beats.FirstOrDefault(b => !b.Reached)?.Data.Id ?? "";
     public readonly Dictionary<string, Node3D> Pieces = new();
     public readonly List<EnemyAI> Foes = new();

@@ -24,6 +24,8 @@ public static class LoopSynth
     public sealed class Recipe
     {
         public float Wind, WindPitch = 1f, Lap, Surf, Birds, BirdPitch = 1f, Crickets, Owls, Frogs, Insects, Bells, Murmur, Creaks, Drips, Drone, Rain, Rumble, Hush;
+        /// <summary>Sound pass 12/10: a fire's crackle and low roar; far screams; a hearth (small fire, indoors).</summary>
+        public float Fire, Screams, Hearth;
     }
 
     public static readonly string[] Regions =
@@ -43,6 +45,15 @@ public static class LoopSynth
         Recipe x = id switch
         {
             "amb_labyrinth" => new() { Drips = 0.4f, Drone = 0.35f, Wind = 0.1f, WindPitch = 0.6f },
+            // sound pass 12/10: the first two hours' scenes (SceneSound)
+            "amb_title" => new() { Wind = 0.25f, WindPitch = 0.8f, Bells = 0.15f, Crickets = 0.2f, Murmur = 0.08f },
+            "amb_festival" => new() { Murmur = 0.9f, Bells = 0.45f, Wind = 0.1f, Birds = 0.1f },
+            "amb_festival_attack" => new() { Fire = 0.8f, Screams = 0.7f, Wind = 0.35f, WindPitch = 0.7f, Murmur = 0.25f, Rumble = 0.15f },
+            "amb_lockdown_day" => new() { Wind = 0.3f, WindPitch = 0.8f, Creaks = 0.25f, Birds = 0.1f, BirdPitch = 0.6f, Murmur = 0.08f },
+            "amb_lockdown_night" => new() { Wind = 0.3f, WindPitch = 0.7f, Crickets = 0.25f, Creaks = 0.2f, Owls = 0.1f },
+            "amb_shelter" => new() { Hearth = 0.6f, Hush = 0.25f, Creaks = 0.2f, Murmur = 0.12f, Drips = 0.1f },
+            "amb_lab_pyre" => new() { Fire = 0.45f, Drone = 0.4f, Rumble = 0.25f, Drips = 0.1f },
+            "amb_lab_hoarfrost" => new() { Wind = 0.6f, WindPitch = 1.5f, Creaks = 0.35f, Drips = 0.3f, Drone = 0.2f, Hush = 0.3f },
             "wx_rain" => new() { Rain = 0.8f, Drips = 0.3f },
             "wx_storm" => new() { Rain = 1f, Rumble = 0.6f, Wind = 0.5f },
             "wx_wind" => new() { Wind = 1f },
@@ -144,6 +155,8 @@ public static class LoopSynth
             if (r.Rumble > 0f) v += brown * 0.9f * r.Rumble * (0.6f + 0.4f * Mathf.Sin(t * 0.21f * Mathf.Tau));
             if (r.Drone > 0f) v += (Mathf.Sin(t * 55f * Mathf.Tau) * 0.5f + Mathf.Sin(t * 82.5f * Mathf.Tau) * 0.3f) * 0.25f * r.Drone;
             if (r.Murmur > 0f) { lpB += 0.08f * (white - lpB); v += lpB * 1.2f * r.Murmur * (0.7f + 0.3f * Mathf.Sin(t * 0.9f * Mathf.Tau)); }
+            if (r.Fire > 0f) v += brown * 0.8f * r.Fire * (0.75f + 0.25f * Mathf.Sin(t * 0.6f * Mathf.Tau) * Mathf.Sin(t * 1.9f * Mathf.Tau));   // the low roar
+            if (r.Hearth > 0f) v += brown * 0.25f * r.Hearth;
             o[i] = v;
         }
         // sparse events
@@ -156,6 +169,8 @@ public static class LoopSynth
         Events(0.2f, r.Bells, at => Bell(o, at, 523.25f * (rng.Next(3) switch { 0 => 1f, 1 => 1.5f, _ => 1.335f }), 0.2f * r.Bells));
         Events(0.25f, r.Creaks, at => Tone(o, at, 95f + (float)rng.NextDouble() * 60f, 70f, 0.6f, 0.25f * r.Creaks, saw: true));
         Events(1.5f, r.Drips, at => Tone(o, at, 1400f + (float)rng.NextDouble() * 900f, 900f, 0.06f, 0.2f * r.Drips));
+        Events(40f, r.Fire + r.Hearth * 0.4f, at => Crackle(o, at, 0.25f * Mathf.Max(r.Fire, r.Hearth), rng));
+        Events(0.25f, r.Screams, at => Tone(o, at, 900f + (float)rng.NextDouble() * 400f, 600f, 0.8f, 0.07f * r.Screams, saw: true));
         Events(18f, r.Rain, at => Tone(o, at, 2500f + (float)rng.NextDouble() * 2500f, 1500f, 0.012f, 0.05f * r.Rain));
         // level: keep peaks under 0.7
         float peak = 0.0001f; foreach (var f in o) peak = Mathf.Max(peak, Mathf.Abs(f));
@@ -175,6 +190,18 @@ public static class LoopSynth
             if (buzz) w *= 0.5f + 0.5f * Mathf.Sin(i / (float)Rate * 45f * Mathf.Tau);
             float env = Mathf.Min(1f, i / (Rate * 0.004f)) * (1f - k) * (1f - k);
             o[at + i] += w * env * amp;
+        }
+    }
+
+    /// <summary>One fire crackle: a burst of a few sharp ticks.</summary>
+    static void Crackle(float[] o, int at, float amp, Random rng)
+    {
+        int ticks = rng.Next(1, 4);
+        for (int k = 0; k < ticks; k++)
+        {
+            int start = at + k * rng.Next(Rate / 200, Rate / 60), n = rng.Next(Rate / 900, Rate / 300);
+            float a = amp * (0.4f + (float)rng.NextDouble() * 0.6f);
+            for (int i = 0; i < n && start + i < o.Length; i++) o[start + i] += (float)(rng.NextDouble() * 2 - 1) * a * (1f - i / (float)n);
         }
     }
 
@@ -253,6 +280,22 @@ public static class LoopSynth
     static float Hz(int midi) => 440f * Mathf.Pow(2f, (midi - 69) / 12f);
     static readonly int[] Pent = { 0, 3, 5, 7, 10, 12, 15 };
 
+    /// <summary>Sound pass 12/10: a theme's colour: its scale, its four-bar chord roots, its triad and its root note.
+    /// Every theme not named here keeps the old minor pentatonic over i - VI - III - VII.</summary>
+    public sealed record Style(int[] Scale, int[] Prog, int[] Triad, int Root);
+    public static Style StyleOf(string theme) => theme switch
+    {   // the Festival and the title: bright, major, dance-like; the fall of the Festival: the same key gone minor
+        "festival" => new(new[] { 0, 2, 4, 7, 9, 12, 14 }, new[] { 0, 5, 7, 5 }, new[] { 0, 4, 7 }, 55),
+        "title" => new(new[] { 0, 2, 4, 7, 9, 12, 14 }, new[] { 0, 9, 5, 7 }, new[] { 0, 4, 7 }, 50),
+        "festival_fall" => new(new[] { 0, 1, 3, 7, 8, 12, 13 }, new[] { 0, 1, 8, 7 }, new[] { 0, 3, 7 }, 55),
+        "lockdown" => new(new[] { 0, 2, 3, 7, 8, 12, 14 }, new[] { 0, 8, 5, 7 }, new[] { 0, 3, 7 }, 52),
+        "shelter" => new(new[] { 0, 2, 4, 7, 9, 12, 14 }, new[] { 0, 5, 9, 7 }, new[] { 0, 4, 7 }, 48),
+        // the Pyre labyrinth's own motif: phrygian, low and hot; Hoarfrost: high and cold, dorian
+        "motif_pyre" => new(new[] { 0, 1, 5, 7, 8, 12, 13 }, new[] { 0, 1, 0, 10 }, new[] { 0, 3, 7 }, 45),
+        "motif_hoarfrost" => new(new[] { 0, 2, 3, 7, 9, 12, 14 }, new[] { 0, 10, 8, 10 }, new[] { 0, 3, 7 }, 57),
+        _ => new(Pent, new[] { 0, 8, 3, 10 }, new[] { 0, 3, 7 }, -1),
+    };
+
     /// <summary>One stem of a theme, four bars long, looping on the bar grid.</summary>
     public static AudioStream Stem(string theme, string stem, float beat, int beatsPerBar)
     {
@@ -263,7 +306,8 @@ public static class LoopSynth
         {
             float bar = beat * beatsPerBar, seconds = bar * 4f;
             var o = new float[(int)((seconds + 1f) * Rate)];
-            RenderStem(o, stem, Root(theme), beat, beatsPerBar, seconds, Seed(key));
+            var style = StyleOf(theme);
+            RenderStem(o, stem, style.Root >= 0 ? style.Root : Root(theme), beat, beatsPerBar, seconds, Seed(key), style);
             // stems are written to loop exactly: no cross-fade (the tail past the loop point is dropped)
             var trimmed = new float[(int)(seconds * Rate)];
             Array.Copy(o, trimmed, trimmed.Length);
@@ -276,12 +320,13 @@ public static class LoopSynth
         return s;
     }
 
-    static void RenderStem(float[] o, string stem, int root, float beat, int bpb, float seconds, int seed)
+    static void RenderStem(float[] o, string stem, int root, float beat, int bpb, float seconds, int seed, Style style)
     {
+        var Pent = style.Scale;
         var rng = new Random(seed);
         int beats = (int)Math.Round(seconds / beat);
         int B(float b) => (int)(b * beat * Rate);
-        int[] prog = { 0, 8, 3, 10 };   // i - VI - III - VII over four bars (natural minor)
+        int[] prog = style.Prog;   // i - VI - III - VII over four bars (natural minor) unless the theme's style says otherwise
         float barS = beat * bpb;
         switch (stem)
         {
@@ -311,7 +356,7 @@ public static class LoopSynth
                 for (int bar = 0; bar < 4; bar++)
                 {
                     int r = root + prog[bar];
-                    foreach (int iv in new[] { 0, 3, 7 }) Pad(o, (int)(bar * barS * Rate), Hz(r + iv + (stem == "choir" ? 12 : 0)), barS, stem == "choir" ? 0.09f : 0.08f, vibrato: stem == "choir");
+                    foreach (int iv in style.Triad) Pad(o, (int)(bar * barS * Rate), Hz(r + iv + (stem == "choir" ? 12 : 0)), barS, stem == "choir" ? 0.09f : 0.08f, vibrato: stem == "choir");
                 }
                 break;
             case "strings_thin":
@@ -354,6 +399,50 @@ public static class LoopSynth
                 for (int b = 0; b < beats; b++) { Kick(o, B(b), 0.5f, 70f); Kick(o, B(b + 0.3f), 0.35f, 60f); }
                 break;
         }
+    }
+
+    /// <summary>Sound pass 12/10: a music.json stinger (motif_&lt;power&gt;, sting_parry, sting_calcify, sting_labyrinth_door,
+    /// ...) as a short phrase, about two seconds. A file wins: res://audio/music/&lt;cue&gt;.wav|ogg.</summary>
+    public static AudioStream Sting(string cue)
+    {
+        string key = "sting:" + cue;
+        if (_cache.TryGetValue(key, out var s)) return s;
+        s = LoadFile(MusicFolder + cue);
+        if (s == null)
+        {
+            var o = new float[(int)(2.6f * Rate)];
+            int seed = Seed(cue);
+            var st = StyleOf(cue.StartsWith("motif_") ? cue : "");
+            int root = st.Root >= 0 ? st.Root : Root(cue);
+            float b = 0.25f;   // a quick phrase
+            int B(float x) => (int)(x * b * Rate);
+            switch (cue)
+            {
+                case "sting_parry":   // a bright ring up a fifth
+                    Pluck(o, 0, Hz(root + 24), 0.5f, 0.25f, tri: true); Pluck(o, B(1), Hz(root + 31), 1.2f, 0.25f, tri: true);
+                    break;
+                case "sting_calcify":   // falling to stone: low steps down and a cold bell
+                    for (int k = 0; k < 3; k++) Pluck(o, B(k * 1.5f), Hz(root - k * 3), 0.9f, 0.3f, saw: true);
+                    Bell(o, B(4.5f), Hz(root + 24), 0.2f);
+                    break;
+                case "sting_labyrinth_door":   // a swelling chord over the drone
+                    foreach (int iv in new[] { 0, 7, 15 }) Pad(o, 0, Hz(root - 12 + iv), 2.4f, 0.12f, vibrato: true);
+                    break;
+                default:   // a power's motif (and any other cue): four rising notes of its scale, then the root an octave up
+                {
+                    int[] walk = { 0, 2, 3, 5 };
+                    for (int k = 0; k < 4; k++) Pluck(o, B(k), Hz(root + 12 + st.Scale[(walk[k] + (seed & 1)) % st.Scale.Length]), 0.4f, 0.2f, tri: true);
+                    Pad(o, B(4), Hz(root + 24), 1.4f, 0.14f, vibrato: true);
+                    Bell(o, B(4), Hz(root + 36), 0.08f);
+                    break;
+                }
+            }
+            float peak = 0.0001f; foreach (var f in o) peak = Mathf.Max(peak, Mathf.Abs(f));
+            for (int i = 0; i < o.Length; i++) o[i] *= 0.7f / peak;
+            s = Wav(o); Made++;
+        }
+        _cache[key] = s;
+        return s;
     }
 
     static void Pluck(float[] o, int at, float f, float dur, float amp, bool tri = false, bool saw = false, bool square = false, bool swell = false)

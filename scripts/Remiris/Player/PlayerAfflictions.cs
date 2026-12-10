@@ -183,6 +183,7 @@ public partial class PlayerController
     {
         GuardBrokenT = Mathf.Max(GuardBrokenT, (seconds > 0f ? seconds : LiveTuning.Get("combat.guard_break_stun", Constants.GuardBreakStun)) * (1f - Remiris.Combat.SmithHooks.WornOf(this, "guard_break_resist")));
         IsBlocking = false; GuardBreaks++;
+        Remiris.Audio.AudioHooks.Play("player_posture_break");   // sound pass 12/10
         Remiris.Story.CombatBarks.Companion("player_broken");   // v9 combat voice
         Post("GUARD BROKEN");
     }

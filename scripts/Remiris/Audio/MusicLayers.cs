@@ -160,7 +160,8 @@ public partial class MusicLayers : Node
         var sm = SoundManager.Current;
         string region = sm?.Region ?? "city";
         string lab = Player != null && IsInstanceValid(Player) && Player.IsInsideTree() ? Remiris.Levels.Blockout.LabyrinthNear(ListenerAt()) : "";   // inside a labyrinth: its motif (RAM-39, 12/09)
-        string theme = lab != "" ? MusicRules.Theme(lab) : region is "city" or "" ? MusicRules.Theme("lucendra") : region == "labyrinth" ? Theme : MusicRules.Theme(region);
+        string sceneTheme = SceneSound.ThemeFor(region);   // sound pass 12/10: the first two hours' scenes
+        string theme = sceneTheme != "" ? sceneTheme : lab != "" ? MusicRules.Theme(lab) : region is "city" or "" ? MusicRules.Theme("lucendra") : region == "labyrinth" ? Theme : MusicRules.Theme(region);
         if (theme != Theme) { SetTheme(theme); _silence.Arrived(); }
 
         // read the game
@@ -173,11 +174,13 @@ public partial class MusicLayers : Node
         bool fighting = sense.Fighting || sense.HitsRecent;
         float? tens = Tension();
         Target = StepFor(read, tens, Breather(), fighting);
+        int floor = SceneSound.FloorStep(region);
+        if (floor > 0 && !Held()) Target = Math.Max(Target, floor);
         _tension = tens;
         bool held = Held();
         int stepWas = Step;
         Step = _smooth.Tick(d, Target, held);
-        _plays = _silence.Plays(d, Step);
+        _plays = _silence.Plays(d, Step) || floor > 0;   // a scene with a floor never rests (the Festival's band)
         if (stepWas >= 5 && Step < 5) Note("fight_end");
         if (Step >= 5) _mostFoes = Math.Max(_mostFoes, foes); else if (Step <= 2) _mostFoes = 0;
         Pressure = PressureNext(Pressure, posture);
@@ -225,6 +228,8 @@ public partial class MusicLayers : Node
     MusicRules.Sense _sense;
     readonly Dictionary<string, float> _mix = new();
     public int Slams { get; private set; }
+    /// <summary>Seconds to the next beat (stingers land on it).</summary>
+    public float ToNextBeat => Mathf.Max(0f, MusicRules.BeatSeconds - _beatT);
 
     void Note(string ev) { LastEvent = ev; Events.Add(ev); if (Events.Count > 32) Events.RemoveAt(0); }
 
@@ -256,9 +261,9 @@ public partial class MusicLayers : Node
         s.BigFight = s.Fighting && (big || foes >= 5);
         s.Wanted = StreetDirector.Wanted ? 1 : 0;
         var region = SoundManager.Current?.Region ?? "city";
-        s.InTown = region is "city" or "old_castle";
+        s.InTown = region is "city" or "old_castle" || SceneSound.IsTown(region);
         s.Night = CityClock.Part == DayPart.Night;
-        s.InLabyrinth = region == "labyrinth";
+        s.InLabyrinth = region == "labyrinth" || SceneSound.IsLabyrinth(region);
         s.TrialOrBoss = s.InLabyrinth && s.BigFight;
         s.SceneHeld = Held();
         Why = s.Fighting ? "a fight" : s.FoeHuntingNear ? "a foe on you" : s.Suspicious ? "a foe looking" : s.InTown ? "town" : "quiet";

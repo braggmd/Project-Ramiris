@@ -23,6 +23,17 @@ public partial class AudioHooks : Node
 
     readonly List<AudioStreamPlayer> _p2 = new();
     readonly List<AudioStreamPlayer3D> _p3 = new();
+    AudioStreamPlayer _music;
+
+    /// <summary>Sound pass 12/10: a stinger on the Music bus (one at a time: a new one replaces the last).</summary>
+    public static bool PlayMusic(AudioStream s, float db)
+    {
+        if (s == null || !IsInstanceValid(_inst) || !_inst.IsInsideTree() || _inst._music == null) return false;
+        _inst._music.Bus = AudioServer.GetBusIndex("Music") >= 0 ? "Music" : "Master";
+        _inst._music.Stream = s; _inst._music.VolumeDb = db; _inst._music.Play();
+        return true;
+    }
+    public static SceneTree Tree => IsInstanceValid(_inst) && _inst.IsInsideTree() ? _inst.GetTree() : null;
     int _n2, _n3;
 
     public static void Attach(SceneTree tree)
@@ -35,7 +46,8 @@ public partial class AudioHooks : Node
     public override void _Ready()
     {
         Remiris.Core.GameOptions.EnsureBuses();
-        for (int i = 0; i < 8; i++) { var a = new AudioStreamPlayer(); AddChild(a); _p2.Add(a); }
+        for (int i = 0; i < 12; i++) { var a = new AudioStreamPlayer(); AddChild(a); _p2.Add(a); }   // sound pass 12/10: 12, footsteps share the pool
+        _music = new AudioStreamPlayer { Name = "Sting" }; AddChild(_music);
         for (int i = 0; i < 8; i++) { var a = new AudioStreamPlayer3D { UnitSize = 6f, MaxDistance = 60f }; AddChild(a); _p3.Add(a); }
     }
 
@@ -52,15 +64,18 @@ public partial class AudioHooks : Node
 
     /// <summary>Tests: the volume (dB) of the last sound played.</summary>
     public static float LastVolumeDb { get; private set; }
-    public static void Play(string id, Vector3? at = null)
+    public static void Play(string id, Vector3? at = null) => Play(id, at, 1f, 0f);
+
+    /// <summary>Sound pass 12/10: with a pitch (footstep variety) and a volume offset in dB (a stealthy step is softer).</summary>
+    public static void Play(string id, Vector3? at, float pitch, float extraDb)
     {
         if (!AudioCatalog.Tones.TryGetValue(id, out var spec)) { Missing++; GD.PushWarning($"AudioHooks: no catalog entry '{id}'"); return; }
         PlayCount[id] = Count(id) + 1; LastId = id; TotalPlays++; LastBus = BusFor(spec);
         Played?.Invoke(id);
         PlayedAt?.Invoke(id, at);
         if (!IsInstanceValid(_inst) || !_inst.IsInsideTree()) return;
-        var stream = Stream(id);
-        float vol = spec.VolumeDb;
+        var stream = StreamAny(id);
+        float vol = spec.VolumeDb + extraDb;
         if (System.Array.IndexOf(Remiris.Core.CombatAssists.TellSoundIds, id) >= 0)
         {   // Tell sounds (combat options): the warning tones have their own volume, apart from the rest of the effects
             if (Remiris.Core.CombatAssists.TellSounds <= 0.001f) return;
@@ -70,12 +85,12 @@ public partial class AudioHooks : Node
         if (spec.Positional && at.HasValue)
         {
             var pl = _inst._p3[_inst._n3++ % _inst._p3.Count];
-            pl.Stream = stream; pl.VolumeDb = vol; pl.Bus = BusFor(spec); pl.GlobalPosition = at.Value; pl.Play();
+            pl.Stream = stream; pl.VolumeDb = vol; pl.PitchScale = pitch; pl.Bus = BusFor(spec); pl.GlobalPosition = at.Value; pl.Play();
         }
         else
         {
             var pl = _inst._p2[_inst._n2++ % _inst._p2.Count];
-            pl.Stream = stream; pl.VolumeDb = vol; pl.Bus = BusFor(spec); pl.Play();
+            pl.Stream = stream; pl.VolumeDb = vol; pl.PitchScale = pitch; pl.Bus = BusFor(spec); pl.Play();
         }
     }
 
@@ -86,7 +101,21 @@ public partial class AudioHooks : Node
     public const string SfxFolder = "res://audio/sfx/";
     /// <summary>Off: every sound is the generated tone (tests that measure the tone switch it off).</summary>
     public static bool UseFiles = true;
-    public static void ClearCache() => _cache.Clear();
+    public static void ClearCache() { _cache.Clear(); _any.Clear(); }
+    static readonly Dictionary<string, AudioStream> _any = new();
+
+    /// <summary>Sound pass 12/10: what Play sends out. A compressed file (res://audio/sfx/&lt;id&gt;.ogg, the repo's
+    /// rule for new audio) wins, then the .wav pack, then the generated tone.</summary>
+    public static AudioStream StreamAny(string id)
+    {
+        if (_any.TryGetValue(id, out var a)) return a;
+        string ogg = SfxFolder + id + ".ogg";
+        a = UseFiles && ResourceLoader.Exists(ogg) ? ResourceLoader.Load<AudioStream>(ogg) : null;
+        a ??= Stream(id);
+        _any[id] = a;
+        return a;
+    }
+    public static bool HasFile(string id) => ResourceLoader.Exists(SfxFolder + id + ".ogg") || ResourceLoader.Exists(SfxFolder + id + ".wav");
     public static AudioStreamWav Stream(string id)
     {
         if (_cache.TryGetValue(id, out var s)) return s;

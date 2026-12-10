@@ -145,7 +145,8 @@ public partial class SoundManager : Node
     public static string RegionAt(Vector3 world) => Climate.ToMap(world) is Vector2 m ? RegionOnMap(m.X, m.Y) : "city";
 
     public static string BedFor(string region, bool night) =>
-        region is "labyrinth" ? "amb_labyrinth" : "amb_" + region + (night ? "_night" : "_day");
+        SceneSound.Known(region) ? SceneSound.BedFor(region, night)
+        : region is "labyrinth" ? "amb_labyrinth" : "amb_" + region + (night ? "_night" : "_day");
 
     /// <summary>Weather bed levels (0..1) for a weather state in a region. Indoors there is none.</summary>
     public static Dictionary<string, float> WeatherBeds(in WeatherState s, string region, bool surge = false, Dictionary<string, float> into = null)
@@ -153,7 +154,7 @@ public partial class SoundManager : Node
         var o = into ?? new Dictionary<string, float>();
         o.Clear();
         if (region == "rotting_edge") o["wx_edge_storm"] = 1f;
-        if (s.Indoors || region == "labyrinth") return o;
+        if (s.Indoors || region == "labyrinth" || SceneSound.Known(region)) return o;   // the scenes carry their own air
         // the variants play their family's bed, softer (mist a thin fog, flurry a light snow, heavy snow a calm blizzard,
         // sleet an icy rain with some wind); a gale is all wind
         float i = Mathf.Clamp(s.Intensity * Climate.Weight(s.Kind), 0f, 1f);
@@ -239,7 +240,8 @@ public partial class SoundManager : Node
         _clock += d; _now = _clock;
         var at = Listener != null && IsInstanceValid(Listener) && Listener.IsInsideTree() ? Listener.GlobalPosition : Vector3.Zero;
         var s = Weather.Active ? Weather.StateAt(at) : WeatherState.Inside(CityClock.Part, CityClock.Hour, CityClock.Day);
-        Region = InLabyrinth() ? "labyrinth" : RegionAt(at);
+        string scene = SceneSound.Scene?.Invoke() ?? "";   // sound pass 12/10: the campaign's scene wins over the map
+        Region = SceneSound.Known(scene) ? scene : InLabyrinth() ? "labyrinth" : RegionAt(at);
         string want = BedFor(Region, s.IsNight);
 
         // region bed: cross-fade A/B

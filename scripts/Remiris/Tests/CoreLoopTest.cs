@@ -1589,14 +1589,14 @@ public partial class CoreLoopTest : Node
             $"{AudioCatalog.Tones.Count} ids, bad=[{string.Join(",", bad)}], missing lookups={AudioHooks.Missing}");
 
         // --- heavy blunt hit: dust particles, hitstop, big trauma, heavy number, flash, audio
-        int blunt0 = AudioHooks.Count("hit_blunt"), heavy0 = AudioHooks.Count("hit_heavy"), swing0 = AudioHooks.Count("swing"), flash0 = dummy.FlashCount;
+        int blunt0 = AudioHooks.Count("hit_blunt"), heavy0 = AudioHooks.Count("hit_heavy"), swing0 = AudioHooks.Count("swing") + AudioHooks.Count("swing_blunt"), flash0 = dummy.FlashCount;
         var maul = await SwingAt(dummy, ItemDatabase.IronMaul, true);   // v5.7 Tight light: 32 x 1.0 = 32
         Check(maul.kind == "blunt" && maul.stop > 0f && Near(maul.dmg, 32f, 0.01f) && maul.nums == 1 && DamageNumber.LastText == "32" && DamageNumber.LastHeavy
               && dummy.FlashCount == flash0 + 1 && Near(CombatJuice.LastStop, CombatJuice.ContactFrames(WeaponClass.Blunt, true, false, null) / 60f, 0.001f) && Mathf.Abs(Engine.TimeScale - 1.0) < 1e-6,
             "Heavy maul hit: blunt dust sparks, a local contact stop (time scale stays 1), heavy damage number '32' (Tight maul light), dummy hit flash",
             $"kind={maul.kind} dmg={maul.dmg} stop={CombatJuice.LastStop * 60f:0} frames number='{DamageNumber.LastText}' heavy={DamageNumber.LastHeavy} flashes+{dummy.FlashCount - flash0} timeScale={Engine.TimeScale}");
-        Check(AudioHooks.Count("hit_blunt") == blunt0 + 1 && AudioHooks.Count("hit_heavy") == heavy0 + 1 && AudioHooks.Count("swing") == swing0 + 1,
-            "Audio hooks fire for swing, hit_blunt and the heavy layer", $"swing+{AudioHooks.Count("swing") - swing0} blunt+{AudioHooks.Count("hit_blunt") - blunt0} heavy+{AudioHooks.Count("hit_heavy") - heavy0}");
+        Check(AudioHooks.Count("hit_blunt") == blunt0 + 1 && AudioHooks.Count("hit_heavy") == heavy0 + 1 && AudioHooks.Count("swing") + AudioHooks.Count("swing_blunt") == swing0 + 1,
+            "Audio hooks fire for swing, hit_blunt and the heavy layer", $"swing+{AudioHooks.Count("swing") + AudioHooks.Count("swing_blunt") - swing0} blunt+{AudioHooks.Count("hit_blunt") - blunt0} heavy+{AudioHooks.Count("hit_heavy") - heavy0}");
 
         // --- light jab: small puff, a far shorter stop, much less shake (v10: every hit has the one local stop, scaled by weight)
         var needle = await SwingAt(dummy, ItemDatabase.ShadowNeedle);   // Loose: 12 x 0.75 = 9

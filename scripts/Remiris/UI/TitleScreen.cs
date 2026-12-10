@@ -87,6 +87,7 @@ public partial class TitleScreen : Control
         SettingsUi.Closed += () => Settings.GrabFocus();
         SettingsUi.OpenSaveSlots += () => { SettingsUi.Close(); Slots.Open(SaveSlotsScreen.Mode.Load); };
         RefreshButtons();
+        Remiris.Audio.TitleSound.Attach(this);   // sound pass 12/10: the dusk air and the title theme
         NewGame.GrabFocus();
         _logo = logo;
         GetViewport().SizeChanged += FitToScreen;

@@ -160,7 +160,7 @@ public partial class EnemyAI
     /// <summary>Called on entering Windup: picks the move (or keeps it for a chained follow-up) and returns the windup time.</summary>
     float BeginMoveWindup(float fallback)
     {
-        if (_chaining) { _chaining = false; ChainsStarted++; return Constants.FoeChainWindup; }
+        if (_chaining) { _chaining = false; ChainsStarted++; Remiris.Audio.AudioHooks.Play("tell_chain", GlobalPosition); return Constants.FoeChainWindup; }
         CurMove = PickMove();
         if (CurMove == null) return Mathf.Max(Constants.FoeTellMin, fallback);   // roster pass 12/04: no tell shorter than a reaction
         _chainLeft = CurMove.Chain;
@@ -169,7 +169,7 @@ public partial class EnemyAI
         if (CurMove.Peril != Peril.None)
         {
             PerilousStarted++;
-            Remiris.Audio.AudioHooks.Play("perilous_horn", GlobalPosition);   // audio thread: the perilous tell has its own horn
+            Remiris.Audio.AudioHooks.Play(Remiris.Audio.SoundPass.PerilId(CurMove.Peril), GlobalPosition);   // audio thread: the perilous tell has its own horn
             Remiris.Core.CombatAssists.PerilousStarted(this);   // v9 round 5: slow-on-perilous and rumble assists
         }
         return Mathf.Max(CurMove.Peril != Peril.None ? Constants.FoePerilTellMin : Constants.FoeTellMin, CurMove.Windup > 0f ? CurMove.Windup : fallback);

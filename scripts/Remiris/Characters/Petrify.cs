@@ -34,6 +34,7 @@ public static class Petrify
         if (body == null || !GodotObject.IsInstanceValid(body) || IsStone(body)) return;
         body.SetMeta(MetaOn, true);
         Flash(body);
+        StoneSound(body, "stone_defeat");   // sound pass 12/10: the stone creeps, grinds and sets
         if (instant || !body.IsInsideTree()) { Set(body, skip, topple); return; }
         // a standing body jerks once (a hard twitch of the rig), then the stone sets and it tips
         var rig = topple ?? body;
@@ -74,6 +75,15 @@ public static class Petrify
         }
     }
 
+    /// <summary>Sound pass 12/10: the player hears their own stone up close (2D); anyone else's where it stands. A body
+    /// already gone from the tree (a test rig, a cleared foe) is silent.</summary>
+    public static void StoneSound(Node3D body, string id)
+    {
+        if (!body.IsInsideTree()) return;
+        Remiris.Audio.AudioHooks.Play(id, body is Remiris.Player.PlayerController ? null : body.GlobalPosition);
+        if (id == "stone_defeat" && body is Remiris.Player.PlayerController) Remiris.Audio.Stingers.Play("death_outside");
+    }
+
     /// <summary>The white flash at the moment of stone (a light on the body; the player's screen wash is the HUD's).</summary>
     static void Flash(Node3D body)
     {
@@ -91,6 +101,7 @@ public static class Petrify
     {
         if (!IsStone(body)) return;
         body.RemoveMeta(MetaOn);
+        StoneSound(body, "stone_recover");
         foreach (var n in body.FindChildren("*", "", true, false))
         {
             if (n is MeshInstance3D m && m.HasMeta(MetaOn))

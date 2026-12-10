@@ -77,7 +77,7 @@ public partial class EnemyAI
         if (!finisher) return LiveTuning.Get("combat.posture_broken_mult", Constants.PostureBrokenDamageMult);
         e.Crushes++; e.BrokenT = 0.01f;   // the crushing blow spends the break
         if (!Remiris.Story.CombatBarks.Foe(e, "crushing_blow")) Remiris.Story.CombatBarks.Companion("crushing_blow");
-        Remiris.Audio.AudioHooks.Play("hit_heavy", e.GlobalPosition);
+        Remiris.Audio.AudioHooks.Play("finisher_crush", e.GlobalPosition);   // sound pass 12/10: the crush's own sound (was the heavy layer)
         return LiveTuning.Get("combat.posture_crush_mult", Constants.PostureCrushMult);
     }
 
@@ -104,6 +104,7 @@ public partial class EnemyAI
         mult *= RankPostureMult(source);   // a Paviser's pavise keeps its break bar from the front   // a Hulk's armoured front shrugs it off; its back and a winded Hulk take more
         if (source is Remiris.Player.PlayerController) mult *= Remiris.Systems.DifficultyRows.PostureDealtMult;   // 12/04: Easier breaks guards sooner
         Posture = Mathf.Min(PostureMax, Posture + amount * mult);
+        if (Posture < PostureMax && amount * mult >= PostureMax * 0.25f) Remiris.Audio.AudioHooks.Play("posture_hit", GlobalPosition);   // sound pass 12/10: a big posture gain has its own knock
         if (Posture >= PostureMax)
         {
             if (source is Remiris.Player.PlayerController) Remiris.Systems.Achievements.Note("guard_break");   // v9 round 5
