@@ -21,7 +21,7 @@ public partial class CoreLoopTest
         bool hint = false, open = false, greeted = false, rude = false; string shown = "", prompt = "", line = "";
         try
         {
-            EncounterDirector.Force(EncounterDirector.Phase.Calm, 60f);
+            PacingDirector.Fight.Force(PacingDirector.Fight.Phase.Calm, 60f);
             var c = k.DistrictAt["warrenrow"].at;
             k.Feet = c + Vector3.Up * 0.5f;
             for (int i = 0; i < 8; i++) k.LifeStep(c, 0.25f);
@@ -51,7 +51,7 @@ public partial class CoreLoopTest
             Remiris.Art.LivingBodies.Immediate = false;
             P.Movement.Teleport(back, 0f);
             lv.QueueFree(); await Frames(2);
-            EncounterDirector.Force(EncounterDirector.Phase.Calm, 0.1f);
+            PacingDirector.Fight.Force(PacingDirector.Fight.Phase.Calm, 0.1f);
         }
         Check(hint && open && greeted && rude,
             "rulings job 8: the open world's crowd has the talk ring: near a townsperson the HUD offers it, holding focus shows Greet and Antagonise (no Ask for ordinary people), each pick answers by their job's name and moves their mood",
