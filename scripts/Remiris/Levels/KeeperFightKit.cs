@@ -151,12 +151,18 @@ public partial class RimeFight : Node
     public string LastShown { get; private set; } = "";
     bool _noLanternSaid;
     BossData.Move _seen;
+    bool _carried;
+    public LevelBeats Beats;
+    /// <summary>Times the player set the lantern down while she still stood (hf_keeper_setdown).</summary>
+    public int SetDowns { get; private set; }
 
     public static RimeFight Attach(KeeperArena arena, BossRunner runner)
     {
         var f = new RimeFight { Name = "RimeFight", Arena = arena, Runner = runner };
         (arena ?? (Node)runner).AddChild(f);
         f.Lantern = () => arena != null && arena.LanternShowsNextMove;
+        f.Beats = new LevelBeats { Name = "RimeBeats", Player = () => arena?.Level?.Player };
+        f.AddChild(f.Beats);
         return f;
     }
 
@@ -167,11 +173,19 @@ public partial class RimeFight : Node
         var mv = Runner?.Moves;
         var body = Runner?.Body;
         if (mv == null || body == null || !IsInstanceValid(body)) return;
+        bool carrying = Lantern?.Invoke() ?? false;
+        if (_carried && !carrying && body.Health is { IsDead: false })
+        {   // the lantern set down mid-fight: she looks at it, and copies nothing for a moment
+            SetDowns++;
+            mv.RestCopy(Constants.BrideSetdownRest);
+            Beats?.Play("hf_keeper_setdown");
+        }
+        _carried = carrying;
         var cur = mv.Now == BossMoves.Step.Windup ? mv.Current : null;
         if (cur != null && !ReferenceEquals(cur, _seen) && !(Lantern?.Invoke() ?? false) && !_noLanternSaid) _noLanternSaid = Remiris.Story.EndgameLines.Keeper("hoarfrost", "no_lantern", body);
         if (cur != null && !ReferenceEquals(cur, _seen) && (Lantern?.Invoke() ?? false))
         {
-            if (Shown == 0) Remiris.Story.EndgameLines.Keeper("hoarfrost", "lantern_first", body); else Remiris.Story.EndgameLines.Keeper("hoarfrost", "lantern_named", body);
+            if (Shown == 0) { Remiris.Story.EndgameLines.Keeper("hoarfrost", "lantern_first", body); Beats?.Play("hf_keeper_lantern"); } else Remiris.Story.EndgameLines.Keeper("hoarfrost", "lantern_named", body);
             Shown++;
             LastShown = cur.Name;
             Remiris.Feedback.DamageNumber.SpawnText(body.GetTree().CurrentScene ?? body.GetParent(), body.GlobalPosition + Vector3.Up * 3.2f,

@@ -215,6 +215,18 @@ public partial class KeeperArena : SiteKit
     public int PatternsInRow { get; private set; }
     public bool KaelinHums;   // the game thread sets it when Kaelin is in the party
     bool _patternMissed;
+    readonly List<CsgBox3D> _bells = new();
+    int _leaning = -1;
+    /// <summary>The bell about to ring leans back over the half beat before it swings (story: ic_bell_next).</summary>
+    public event Action<int> Lean;
+    public int Leans { get; private set; }
+    public int Leaning => _leaning;
+    void LeanBell(int i, bool on)
+    {
+        if (i < 0 || i >= _bells.Count || !IsInstanceValid(_bells[i])) return;
+        var r = _bells[i].Rotation;
+        _bells[i].Rotation = new Vector3(on ? -Mathf.DegToRad(Constants.BellLeanDegrees) : 0f, r.Y, r.Z);
+    }
 
     void BuildBells()
     {
@@ -224,7 +236,7 @@ public partial class KeeperArena : SiteKit
         {
             int k = i;
             var at = Ring3(i, n, LevelTuning.BellRing, o?.Pos.Y ?? 6f);
-            Block($"Bell_{i + 1}", at, new Vector3(1.2f, 1.4f, 1.2f), Copper, false);
+            _bells.Add(Block($"Bell_{i + 1}", at, new Vector3(1.2f, 1.4f, 1.2f), Copper, false));
             Add($"tk_bell_{i + 1}", "bell", at, 3f, (pol, _) => { if (pol == Polarity.Resonant) Answer(k); });
         }
     }
@@ -259,8 +271,15 @@ public partial class KeeperArena : SiteKit
                 if (PatternsInRow >= LevelTuning.BellPatterns) { Level.SetState("tk_bells.finish"); Finisher?.Invoke(); }
             }
         }
+        if (_pattern.Count > 0 && _leaning < 0 && _beatLeft - d <= LevelTuning.BellBeat * 0.5f)
+        {
+            _leaning = _pattern.Peek(); Leans++;
+            LeanBell(_leaning, true);
+            Lean?.Invoke(_leaning);
+        }
         if (_pattern.Count == 0 || (_beatLeft -= d) > 0f) return;
         _ringing = _pattern.Dequeue();
+        if (_leaning >= 0) { LeanBell(_leaning, false); _leaning = -1; }
         _answered = false;
         _answerLeft = LevelTuning.AnswerWindow;
         _beatLeft = LevelTuning.BellBeat;
@@ -399,6 +418,8 @@ public partial class KeeperArena : SiteKit
     /// counts as carried and draw_listener_left_early is set.</summary>
     public LevelBeats SeatBeats { get; private set; }
     int _linesShown;
+    /// <summary>Play one of the arena's story beats (once each; the fight scripts' own events).</summary>
+    public bool PlayBeat(string id, string speakerAs = "") => Beats_().Play(id, speakerAs);
     LevelBeats Beats_() { if (SeatBeats == null) { SeatBeats = new LevelBeats { Name = "SeatBeats", Player = () => P }; AddChild(SeatBeats); } return SeatBeats; }
 
     /// <summary>The Bellwright's beats (ic_bell_*, story 4098ffb) on the bells' own events.</summary>
@@ -410,6 +431,7 @@ public partial class KeeperArena : SiteKit
             if (StoryFlags.Has("comp.kaelin.state=party") || StoryFlags.Has("companion.kaelin.recruited")) Beats_().Play("ic_bell_kaelin", "Kaelin");
         };
         Stagger += () => Beats_().Play("ic_bell_beat");
+        Lean += _ => Beats_().Play("ic_bell_next");
         Missed += () => Beats_().Play("ic_bell_miss");
         Finisher += () => { if (Which == "thrum") Beats_().Play("ic_bell_three"); };
     }

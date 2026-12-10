@@ -405,7 +405,7 @@ public partial class BossMoves : Node
         {
             case Step.Idle:
                 if (Calmed()) return;   // v9 combat round 4: calmed or held by the arena (BossMovesFight.cs)
-                var pick = Data.MovesAt(System.Math.Min(Data.MaxStage, Stage + StageBonus)).Where(m => m.Kind != "reposition" && (!_cool.TryGetValue(m.Id, out var c) || c <= 0f) && dist <= Mathf.Max(m.Range, Constants.BossMoveMinRange))
+                var pick = Data.MovesAt(System.Math.Min(Data.MaxStage, Stage + StageBonus)).Where(m => m.Kind != "reposition" && !(CopyRestLeft > 0f && m.Kind is "copy_cast" or "copy" or "mirror") && (!_cool.TryGetValue(m.Id, out var c) || c <= 0f) && dist <= Mathf.Max(m.Range, Constants.BossMoveMinRange))
                     .OrderByDescending(m => m.FromStage).FirstOrDefault();
                 if (pick == null) return;
                 Current = pick; Now = Step.Windup; _t = pick.Windup * Remiris.Core.CombatAssists.LeadMult; Started++;

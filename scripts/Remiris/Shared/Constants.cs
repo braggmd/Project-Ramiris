@@ -1269,6 +1269,10 @@ public static class Constants
     public const int BrideEchoUnblockableRepeats = 2;  // PROTOTYPE [GUESS]: the same string this many times in a row comes back unblockable
     public const float BrideEchoDamagePerRepeat = 6f;  // PROTOTYPE [GUESS]: extra echo damage per repeat past the first
     public const float BrideCopyRadius = 2.5f;         // PROTOTYPE [GUESS]: m of her copied cast
+    public const float BrideSetdownRest = 4f;          // PROTOTYPE [GUESS]: s the Rime Bride copies nothing after the player sets the lantern down mid-fight (hf_keeper_setdown)
+    public const float MercyBasinNear = 2.5f;          // PROTOTYPE [GUESS]: m past a basin sensor's radius that still counts as "at a basin" (as_mercy_thrash)
+    public const float KeeperWardLineWait = 6f;       // PROTOTYPE [GUESS]: s a Keeper's ward line may wait for the subtitle bar after the ward re-forms
+    public const float BellLeanDegrees = 18f;          // PROTOTYPE [GUESS]: how far the next bell leans back the beat before it rings (ic_bell_next)
     public const float LinesmanJumpStrike = 3f;        // PROTOTYPE [GUESS]: m he strikes on landing from an arc jump
     public const float LinesmanRailWidth = 1.5f;       // PROTOTYPE [GUESS]: half-width of a live rail in a ring surge
     // v9 combat round 4: Drowned Mercy, Bellwright, King's Shadow (Story/BossMovesFight.cs)

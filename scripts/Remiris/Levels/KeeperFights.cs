@@ -19,12 +19,28 @@ public partial class MercyFight : Node
     public int Calms { get; private set; }
     int _sores;
     public bool Rested { get; private set; }
+    /// <summary>Is the player at a basin now? (Tests stand in for the lagoon's basin sensors.)</summary>
+    public System.Func<bool> AtBasin;
+    public LevelBeats Beats;
+    BossData.Move _seen;
+    /// <summary>Moves she started while the player stood at a basin (as_mercy_thrash).</summary>
+    public int Thrashes { get; private set; }
 
     public static MercyFight Attach(Node parent, AquaKit kit, BossRunner runner)
     {
         var f = new MercyFight { Name = "MercyFight", Kit = kit, Runner = runner, _basins = kit?.BasinsCleaned ?? 0 };
         parent.AddChild(f);
+        f.AtBasin = f.PlayerAtBasin;
+        f.Beats = new LevelBeats { Name = "MercyBeats", Player = () => kit?.Level?.Player };
+        f.AddChild(f.Beats);
         return f;
+    }
+
+    bool PlayerAtBasin()
+    {
+        var p = Kit?.Level?.Player;
+        if (p == null || !IsInstanceValid(p) || Kit.Level.Chemistry == null) return false;
+        return Kit.Level.Chemistry.Sensors.Any(x => x.Id.StartsWith("ak_basin_") && (x.At with { Y = 0 }).DistanceTo(p.GlobalPosition with { Y = 0 }) <= x.Radius + Constants.MercyBasinNear);
     }
 
     public override void _PhysicsProcess(double delta) => Step();
@@ -34,7 +50,16 @@ public partial class MercyFight : Node
     public void Step()
     {
         var body = Runner?.Body;
-        if (Kit == null || body == null || !IsInstanceValid(body) || body.Health == null || body.Health.IsDead || Rested) return;
+        if (body == null || !IsInstanceValid(body) || body.Health == null || body.Health.IsDead || Rested) return;
+        var mv = Runner.Moves;
+        var cur = mv != null && mv.Now == BossMoves.Step.Windup ? mv.Current : null;
+        if (cur != null && !ReferenceEquals(cur, _seen) && (AtBasin?.Invoke() ?? false))
+        {   // she lashes out while the player works a basin
+            Thrashes++;
+            Beats?.Play("as_mercy_thrash");
+        }
+        _seen = cur;
+        if (Kit == null) return;
         if (Kit.BasinsCleaned > _basins)
         {
             _basins = Kit.BasinsCleaned;
@@ -86,7 +111,16 @@ public partial class BellFight : Node
         Arena.Stagger -= OnStagger; Arena.Finisher -= OnFinisher; Arena.Missed -= OnMissed;
     }
 
-    public override void _PhysicsProcess(double delta) { if (_held > 0f) _held -= (float)delta; }
+    public int Silences { get; private set; }
+    bool _wasSilent;
+
+    public override void _PhysicsProcess(double delta)
+    {
+        if (_held > 0f) _held -= (float)delta;
+        bool silent = Runner?.Moves is { Silenced: true };
+        if (silent && !_wasSilent && Alive) { Silences++; Arena?.PlayBeat("ic_bell_silence"); }   // nothing rings; the player waits
+        _wasSilent = silent;
+    }
 
     bool Alive => Runner?.Body is { } b && IsInstanceValid(b) && b.Health != null && !b.Health.IsDead;
 

@@ -111,6 +111,7 @@ public partial class CoreLoopTest
         if (TagOn("smithfx")) await SmithFxTests();   // smith works read by combat
         if (TagOn("pt4")) await Playtest4Tests();   // playtest round 4 combat fixes
         if (TagOn("keepers4")) await Keepers4Tests();   // Keeper daises, Pyre braziers, Rime lantern, Listener pull
+        if (TagOn("keeperhooks")) await KeeperHooksTests();   // story lane hooks in the Keeper fights (12/10)
         if (TagOn("captains")) await CaptainTests();   // Ysgar, Hessa, Korrund as recurring rivals
         if (TagOn("coopcombo")) await CoopComboTests();   // co-op combo feedback, boss health for two
         if (TagOn("beastart")) await BeastArtTests();   // v9 art: Beast tribe bodies, weak points, frost and dry crust (art thread 12/04)

@@ -17,6 +17,9 @@ public partial class ShadowFight : Node
     int _parries0 = -1;
     float _darkWait, _t;
     bool _shaftSaid;
+    bool _kitArmed = true;
+    /// <summary>The Shadow's your_kit moves started (ft_shadow_kit plays on the first).</summary>
+    public int KitThrows { get; private set; }
 
     public static ShadowFight Attach(KeeperArena arena, BossRunner runner)
     {
@@ -48,6 +51,9 @@ public partial class ShadowFight : Node
             _wardWasUp = ward.Up;
         }
         var mv = Runner.Moves;
+        bool kitWindup = mv != null && mv.Now == BossMoves.Step.Windup && mv.Current?.Kind == "copy";
+        if (kitWindup && _kitArmed) { KitThrows++; Beats.Play("ft_shadow_kit"); }   // he throws the player's own arts back (once)
+        _kitArmed = !kitWindup;
         bool final = mv != null && mv.Stage >= Runner.Data.MaxStage && Runner.Data.MaxStage > 0;
         if (final)
         {

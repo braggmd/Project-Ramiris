@@ -53,6 +53,7 @@ public partial class BossMoves
         if (CombatBarks.BossOf(Body) is string bossKey) { BossVoiceTick(bossKey, (float)GetPhysicsProcessDeltaTime()); return; }   // priests and Cassius (BossMovesVoice.cs)
         var key = CombatBarks.KeeperOf(Body);
         if (key == null) return;
+        KeeperBarkTick(key);   // the move and ward lines (BossMovesKeeperBarks.cs)
         if (Stage > _stageSaid && Stage <= 2) { _stageSaid = Stage; CombatBarks.Keeper(key, Stage == 1 ? "phase_2" : "phase_3", Body); }
         if (!_quarterSaid && Body.Health.Current < Body.Health.MaxHealth * 0.25f) _quarterSaid = CombatBarks.Keeper(key, "last_quarter", Body) || _quarterSaid;
         bool down = _p != null && IsInstanceValid(_p) && (_p.Health.IsDead || _p.Health.Current <= 0f);

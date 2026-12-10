@@ -1,0 +1,165 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Godot;
+using Remiris.AI;
+using Remiris.Core;
+using Remiris.Levels;
+using Remiris.Shared;
+using Remiris.Story;
+
+namespace Remiris.Tests;
+
+/// <summary>Story lane hooks in the Keeper fights (12/10): move and ward lines, the Bride's lantern beats, the Mercy's
+/// thrash, the leaning bell and the silence, the Shadow's thrown-back arts. Tag: keeperhooks.</summary>
+public partial class CoreLoopTest
+{
+    async Task KeeperHooksTests()
+    {
+        ReleaseAll();
+        var origin = new Vector3(620f, 0f, 620f);
+        var home = new Vector3(30f, 0.05f, -55f);
+        await Place(home, 0f, 6);
+
+        async Task<(EnemyAI body, BossRunner run)> Keeper(string id, Vector3 at)
+        {
+            var errs = new List<string>();
+            var data = BossData.Load(id, errs);
+            var body = EnemyAI.Spawn(_main, data.Body, at, 0f);
+            await Frames(3); body.Freeze_(true);
+            var run = BossRunner.Attach(body, data, P, _ => true);
+            await Frames(3);
+            return (body, run);
+        }
+        async Task Through(BossRunner run) { for (int i = 0; i < 400 && run.Moves.Now != BossMoves.Step.Idle; i++) { P.Health.SetCurrent(P.Health.MaxHealth); await Frame(); } }
+
+        // ---- every bs_keeper_<boss>_<move> file names a real move of that Keeper (else it could never play)
+        {
+            var bad = new List<string>();
+            int files = 0;
+            foreach (var k in Campaign.Keepers.Values.Select(v => v.Boss).Append("keeper_last_listener").Distinct())
+            {
+                var data = BossData.Load(k, new List<string>());
+                foreach (var id in Dialogue.Ids().Where(x => x.StartsWith("bs_" + k + "_")))
+                {
+                    var tail = id[("bs_" + k + "_").Length..];
+                    if (tail is "defeat" or "pre_good" or "pre_evil" or "ward") continue;
+                    files++;
+                    if (data == null || data.Moves.All(m => m.Id != tail)) bad.Add(id);
+                    else if (BossMoves.FileLines(id).Length == 0) bad.Add(id + "(empty)");
+                }
+            }
+            Check(files >= 20 && bad.Count == 0, "keeperhooks every Keeper move line file names one of that Keeper's moves",
+                $"files={files} bad=[{string.Join(",", bad)}]", "keeperhooks");
+        }
+
+        // ---- move and ward lines: the first wind-up of a move speaks its line once; a ward re-form speaks the ward line
+        {
+            var (body, run) = await Keeper("keeper_rime_bride", P.GlobalPosition + Vector3.Forward * 6f);
+            CombatBarks.ResetTimers();
+            run.Moves.DebugStart("ice_lance");
+            await Frames(3);
+            int first = run.Moves.KeeperMoveBarks;
+            string line = CombatBarks.LastLine;
+            await Through(run);
+            CombatBarks.ResetTimers();
+            run.Moves.DebugStart("ice_lance");
+            await Frames(3);
+            int again = run.Moves.KeeperMoveBarks;
+            await Through(run);
+            CombatBarks.ResetTimers();
+            var w = run.Ward;
+            int before = run.Moves.KeeperWardBarks;
+            if (w != null) { if (w.Up) w.Break("test", Polarity.Thermal); w.DebugReformNow(); }
+            for (int i = 0; i < 60 && run.Moves.KeeperWardBarks == before; i++) { if (i == 5) CombatBarks.ResetTimers(); await Frame(); }   // the bar frees (bark timers run on the wall clock)
+            string wardLine = CombatBarks.LastLine;
+            bool wardOk = w != null && w.Reforms >= 1 && run.Moves.KeeperWardBarks == before + 1 && wardLine.Contains("Promise me");
+            Check(first == 1 && again == 1 && line == "Hold." && wardOk, "keeperhooks a Keeper speaks a move's line on its first wind-up only, and its ward line when the ward re-forms",
+                $"first={first} again={again} line={line} ward={wardOk} reforms={w?.Reforms} wardLine={wardLine} wait={run.Moves.WardLineWait:0.0} said={run.Moves.KeeperWardBarks} sameWard={ReferenceEquals(w, run.Moves.Ward)}", "keeperhooks");
+            body.QueueFree(); await Frames(3);
+        }
+
+        // ---- the Rime Bride: the lantern's first named move plays hf_keeper_lantern; setting it down plays
+        // hf_keeper_setdown and she copies nothing for a while
+        {
+            StoryFlags.Clear("scene.hf_keeper_lantern"); StoryFlags.Clear("scene.hf_keeper_setdown");
+            StoryFlags.Set("hoar_lantern_carried");
+            var (body, run) = await Keeper("keeper_rime_bride", P.GlobalPosition + Vector3.Forward * 6f);
+            var f = RimeFight.Attach(null, run);
+            bool carry = true; f.Lantern = () => carry;
+            run.Moves.DebugStart("frost_veil");
+            for (int i = 0; i < 5; i++) { f.Step(); await Frame(); }
+            bool lantern = f.Beats.Played.Contains("hf_keeper_lantern");
+            await Through(run);
+            carry = false; f.Step();
+            bool setdown = f.SetDowns == 1 && f.Beats.Played.Contains("hf_keeper_setdown") && run.Moves.CopyRestLeft > 0f;
+            f.Step();
+            Check(lantern && setdown && f.SetDowns == 1, "keeperhooks the Rime Bride's lantern beats: the first move the lantern shows, and the lantern set down mid-fight (she stops copying for a moment)",
+                $"lantern={lantern} setdown={setdown} downs={f.SetDowns} rest={run.Moves.CopyRestLeft:0.0}", "keeperhooks");
+            StoryFlags.Clear("hoar_lantern_carried");
+            body.QueueFree(); await Frames(3);
+        }
+
+        // ---- the Drowned Mercy thrashes while the player is at a basin
+        {
+            StoryFlags.Clear("scene.as_mercy_thrash");
+            var (body, run) = await Keeper("keeper_drowned_mercy", P.GlobalPosition + Vector3.Forward * 6f);
+            var f = MercyFight.Attach(_main, null, run);
+            bool at = false; f.AtBasin = () => at;
+            run.Moves.DebugStart("undertow"); f.Step();
+            int away = f.Thrashes;
+            await Through(run);
+            at = true;
+            run.Moves.DebugStart("tide_wall"); f.Step(); f.Step();
+            Check(away == 0 && f.Thrashes == 1 && f.Beats.Played.Contains("as_mercy_thrash"), "keeperhooks the Drowned Mercy's move while the player works a basin plays as_mercy_thrash",
+                $"away={away} thrashes={f.Thrashes} played=[{string.Join(",", f.Beats.Played)}]", "keeperhooks");
+            await Through(run);
+            f.QueueFree(); body.QueueFree(); await Frames(3);
+        }
+
+        // ---- the Bellwright: the next bell leans back before it rings (ic_bell_next); the silence plays ic_bell_silence
+        {
+            StoryFlags.Clear("scene.ic_bell_next"); StoryFlags.Clear("scene.ic_bell_silence");
+            var lv = Blockout.Build(this, "thrum", origin, null, spawnFoes: false);
+            await Frames(3);
+            var a = lv.Arena;
+            var bell0 = a.GetNodeOrNull<Node3D>("Bell_1") ?? a.FindChild("Bell_1", true, false) as Node3D;
+            a.StartPattern(new[] { 0 });
+            bool leaned = false;
+            for (int i = 0; i < 300 && a.Leans == 0; i++) await Frame();
+            leaned = a.Leans == 1 && a.Leaning == 0 && bell0 != null && Mathf.Abs(bell0.Rotation.X) > 0.1f;
+            for (int i = 0; i < 300 && a.Leaning >= 0; i++) await Frame();
+            bool back = bell0 != null && Mathf.Abs(bell0.Rotation.X) < 0.01f;
+            bool next = a.SeatBeats != null && a.SeatBeats.Played.Contains("ic_bell_next");
+            var (body, run) = await Keeper("keeper_bellwright", P.GlobalPosition + Vector3.Forward * 6f);
+            var f = BellFight.Attach(a, run);
+            run.Moves.DebugStart("silence");
+            for (int i = 0; i < 400 && f.Silences == 0; i++) await Frame();
+            bool silence = f.Silences == 1 && a.SeatBeats.Played.Contains("ic_bell_silence");
+            Check(leaned && back && next && silence, "keeperhooks the bell about to ring leans back first (ic_bell_next), and the Bellwright's silence plays ic_bell_silence",
+                $"leaned={leaned} back={back} next={next} silence={silence} leans={a.Leans}", "keeperhooks");
+            await Through(run);
+            body.QueueFree(); lv.QueueFree(); await Frames(3);
+        }
+
+        // ---- the King's Shadow throws the player's own arts back: ft_shadow_kit on the first your_kit
+        {
+            StoryFlags.Clear("scene.ft_shadow_kit");
+            var lv = Blockout.Build(this, "dawnlight", origin, null, spawnFoes: false);
+            await Frames(3);
+            var (body, run) = await Keeper("keeper_kings_shadow", P.GlobalPosition + Vector3.Forward * 6f);
+            var f = ShadowFight.Attach(lv.Arena, run);
+            run.Moves.DebugStart("your_kit");
+            for (int i = 0; i < 5; i++) { f.Step(1f / 60f); await Frame(); }
+            int one = f.KitThrows;
+            await Through(run);
+            run.Moves.DebugStart("your_kit");
+            for (int i = 0; i < 5; i++) { f.Step(1f / 60f); await Frame(); }
+            Check(one == 1 && f.KitThrows == 2 && f.Beats.Played.Count(x => x == "ft_shadow_kit") == 1, "keeperhooks the King's Shadow's first thrown-back art plays ft_shadow_kit, once",
+                $"first={one} throws={f.KitThrows} played=[{string.Join(",", f.Beats.Played)}]", "keeperhooks");
+            await Through(run);
+            body.QueueFree(); lv.QueueFree(); await Frames(3);
+        }
+        P.Health.SetCurrent(P.Health.MaxHealth);
+    }
+}
