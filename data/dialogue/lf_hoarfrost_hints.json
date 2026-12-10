@@ -31,13 +31,13 @@
     {
       "id": "l3",
       "who": "Echo",
-      "line": "Room 6: he leaves her standing on the far ledge and doesn't look back.",
+      "line": "Room 6: he goes down alone and doesn't look back.",
       "next": "l3_s2"
     },
     {
       "id": "l3_s2",
       "who": "Echo",
-      "line": "The ledge holds her for nine hundred years."
+      "line": "Nobody comes down after him."
     }
   ]
 }

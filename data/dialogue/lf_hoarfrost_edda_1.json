@@ -1,13 +1,13 @@
 {
-  // [DRAFT - Claude] Edda's voice in the ice, room 2. Plays only if the player carries her lantern.
+  // [DRAFT - Claude] The guide's voice in the ice, room 2 (The Melt). Plays only while her lantern is carried. Her name comes at the end.
   "id": "lf_hoarfrost_edda_1",
   "draft": true,
-  "start": "l1",
+  "start": "a",
   "nodes": [
     {
-      "id": "l1",
-      "who": "Edda Lorn",
-      "line": "Mind the blue patches. Blue holds. White doesn't. He never could remember which."
+      "id": "a",
+      "who": "Frozen guide",
+      "line": "Rest on the pillars. He never would. He said resting was for people with time."
     }
   ]
 }

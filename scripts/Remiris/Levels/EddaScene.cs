@@ -19,7 +19,7 @@ public partial class EddaScene : Node3D
     public HoarfrostKit Kit;
     Blockout Level => Kit.Level;
     PlayerController P => Kit.Level.Player;
-    public const string TalkId = "a1_frost_guide";
+    public const string TalkId = "a1_frost_guide", GuideName = "Frozen guide";
     public const string GrantFlag = "power.hoarfrost", ThawFlag = "hoar_guide_thawed";
     public static readonly string GrantTitle = "HOARFROST";
     public static readonly string GrantBody = "The cold in the arch reaches for your hands, and stays there. You can call the ice now.";
@@ -122,7 +122,7 @@ public partial class EddaScene : Node3D
             Now = State.Waiting; Lock(false);
             return;
         }
-        Talk = new Dialogue.Session(data, new Dictionary<string, string> { ["speaker"] = "Edda Lorn" });
+        Talk = new Dialogue.Session(data, new Dictionary<string, string> { ["speaker"] = GuideName });
         Now = State.Talking;
         ShowLine();
     }
@@ -131,7 +131,7 @@ public partial class EddaScene : Node3D
     {
         if (Talk.Done) { Now = State.Waiting; Lock(false); return; }
         var opts = Talk.Options;
-        var who = Talk.Who == "Frozen guide" ? "Edda Lorn" : Talk.Who;
+        var who = Talk.Who;   // story lane 12/10: she stays the frozen guide until she gives her name outside (hf_edda)
         Card().Open(who, "\"" + Talk.Line + "\"" + (Talk.Data.Draft ? "\n\n[color=#b08a3a]" + StoryDraft.Tag + "[/color]" : ""),
             opts.Count == 0 ? new[] { "Continue" } : opts.Select(o => o.Text).ToArray());
     }

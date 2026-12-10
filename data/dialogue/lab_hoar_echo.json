@@ -1,31 +1,25 @@
 {
-  // [DRAFT - Claude] Hoarfrost Echo. The Third King and the one he swore to.
+  // [DRAFT - Claude] Hoarfrost Echo at the Fork (room 4): the Third King and the guide he swore to, never named here. Story lane 12/10: shown line by line; the plaque is room 6's.
   "id": "lab_hoar_echo",
   "draft": true,
-  "start": "l1",
+  "start": "a",
   "nodes": [
     {
-      "id": "l1",
+      "id": "a",
       "who": "Narration",
-      "line": "Two figures of light walk in step from the entrance.",
-      "next": "l2"
+      "line": "The two figures of light stop where the path splits.",
+      "next": "b"
     },
     {
-      "id": "l2",
+      "id": "b",
       "who": "Narration",
-      "line": "At the fork, she takes the long path. He takes the short one, alone.",
-      "next": "l3"
+      "line": "He says something you can't hear and points her down the long road. She takes the lantern and goes.",
+      "next": "c"
     },
     {
-      "id": "l3",
+      "id": "c",
       "who": "Narration",
-      "line": "At the bottom, only he arrives.",
-      "next": "l4"
-    },
-    {
-      "id": "l4",
-      "who": "Wall plaque",
-      "line": "He came back for no one."
+      "line": "He turns sideways into the crack by himself and never looks back."
     }
   ]
 }

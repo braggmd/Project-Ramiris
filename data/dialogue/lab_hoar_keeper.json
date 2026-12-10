@@ -1,19 +1,25 @@
 {
-  // [DRAFT - Claude] Rime Bride. She repeats the player.
+  // [DRAFT - Claude] The Rime Bride's hall, before her intro line and title card (story lane 12/10: holds the arrival, so the intro is her line alone).
   "id": "lab_hoar_keeper",
   "draft": true,
-  "start": "l1",
+  "start": "a",
   "nodes": [
     {
-      "id": "l1",
+      "id": "a",
       "who": "Narration",
-      "line": "She raises her hand when you raise yours, a beat late.",
-      "next": "l2"
+      "line": "A bridge of ice runs out over a frozen lake.",
+      "next": "b"
     },
     {
-      "id": "l2",
+      "id": "b",
       "who": "Narration",
-      "line": "When the pattern breaks, she cracks from the hand that couldn't follow."
+      "line": "At its far end a woman in a veil stands very still, the way people stand at a door.",
+      "next": "c"
+    },
+    {
+      "id": "c",
+      "who": "Narration",
+      "line": "She's ice from the hem up. She has the guide's face, and she's looking past you, up the stair, for someone else."
     }
   ]
 }

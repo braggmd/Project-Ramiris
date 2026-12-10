@@ -1,25 +1,25 @@
 {
-  // [DRAFT - Claude] Edda's voice at the fork, room 4. She was the one the Third King swore to.
+  // [DRAFT - Claude] The guide's voice at the Fork, room 4. She was the one the Third King swore to. Plays only while her lantern is carried.
   "id": "lf_hoarfrost_edda_2",
   "draft": true,
-  "start": "l1",
+  "start": "a",
   "nodes": [
     {
-      "id": "l1",
-      "who": "Edda Lorn",
-      "line": "Here. He went the short way. I went the long way round, because he asked me to.",
-      "next": "l1_s2"
+      "id": "a",
+      "who": "Frozen guide",
+      "line": "Here. He asked me to bring the light the long way round. He said he'd wait at the bottom.",
+      "next": "b"
     },
     {
-      "id": "l1_s2",
-      "who": "Edda Lorn",
-      "line": "I thought he'd wait at the bottom.",
-      "next": "l2"
+      "id": "b",
+      "who": "Frozen guide",
+      "line": "Halfway down I stopped believing him, and I climbed back up to the door to wait for him there.",
+      "next": "c"
     },
     {
-      "id": "l2",
-      "who": "Edda Lorn",
-      "line": "He didn't. He was a King by then. Kings are always in a hurry."
+      "id": "c",
+      "who": "Frozen guide",
+      "line": "He never came back up. He was a King by then. Kings are always in a hurry."
     }
   ]
 }

@@ -120,12 +120,12 @@ public partial class EchoWalker : Node3D
         Place();
         if (Room.EchoBeat != "" && DevFlag.On) Level.Player?.Post("Echo: " + Room.EchoBeat);   // story lane 12/10: the beat is a build note, dev text only
         Started?.Invoke(this);
-        if (Room.Follow) PlayFollowTalk();
+        if (Room.Follow) PlayTalk(Remiris.Core.StoryFlags.Has("pyre_store_burned") ? "lab_pyre_echo_burned" : "lab_pyre_echo");
+        else if (Regex.Match(Room.EchoBeat, @"\blab_[a-z_]+_echo\b") is { Success: true } named) PlayTalk(named.Value);   // story lane 12/10: the talk the beat names (lab_hoar_echo at the Fork)
     }
 
-    void PlayFollowTalk()
+    void PlayTalk(string talk)
     {
-        string talk = Remiris.Core.StoryFlags.Has("pyre_store_burned") ? "lab_pyre_echo_burned" : "lab_pyre_echo";
         PlayedTalk = talk;
         var errs = new System.Collections.Generic.List<string>();
         var script = Remiris.Story.Dialogue.Load(talk, errs);

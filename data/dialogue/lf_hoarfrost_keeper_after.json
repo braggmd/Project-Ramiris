@@ -1,25 +1,19 @@
 {
-  // [DRAFT - Claude] After the Rime Bride. The veil is left on the ice.
+  // [DRAFT - Claude] After the Rime Bride. The veil is left on the ice (story lane 12/10: the guide speaks later, outside, only if her lantern came down).
   "id": "lf_hoarfrost_keeper_after",
   "draft": true,
-  "start": "l1",
+  "start": "a",
   "nodes": [
     {
-      "id": "l1",
+      "id": "a",
       "who": "Narration",
       "line": "The veil lies flat on the bridge where she stood.",
-      "next": "l1_s2"
+      "next": "b"
     },
     {
-      "id": "l1_s2",
+      "id": "b",
       "who": "Narration",
-      "line": "It weighs nothing, and it doesn't melt in your hand.",
-      "next": "l2"
-    },
-    {
-      "id": "l2",
-      "who": "Edda Lorn",
-      "line": "Thank you. She'd have waited forever. I very nearly did."
+      "line": "It weighs nothing, and it doesn't melt in your hand."
     }
   ]
 }

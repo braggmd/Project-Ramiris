@@ -12,6 +12,7 @@ public partial class HoarfrostKit
 {
     public LevelBeats Beats { get; private set; }
     int _respawnsSeen;
+    static readonly System.Collections.Generic.Dictionary<int, string> EddaVoice = new() { [2] = "lf_hoarfrost_edda_1", [4] = "lf_hoarfrost_edda_2", [6] = "lf_hoarfrost_edda_3" };
     bool _wasHung;
 
     void StoryTick()
@@ -23,8 +24,10 @@ public partial class HoarfrostKit
         {
             string room = $"hoar_r{i}";
             if (!Level.Entered.Contains(room)) continue;
-            if (i == 6 && Carrying) Beats.Play("hf_r6_onehand");
             Beats.Play($"hf_r{i}");
+            if (i == 6 && Carrying) Beats.Play("hf_r6_onehand");   // story lane 12/10: after the room's own line
+            // story lane 12/10: Edda's voice in the ice, only while her lantern is carried (rooms 2, 4 and 6)
+            if (Carrying && EddaVoice.TryGetValue(i, out var voice)) Beats.Play(voice);
         }
         // a fall: the level put the player back at the room's stone
         if (Level.Respawns > _respawnsSeen)

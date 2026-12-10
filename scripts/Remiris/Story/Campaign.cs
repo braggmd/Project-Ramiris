@@ -1019,6 +1019,7 @@ public partial class Campaign : Node3D
     async Task RoomsLabyrinth(int g, int i)
     {
         var lab = Labyrinths.All[i];
+        if (lab.Id == "hoarfrost") { await Scene(g, "hf_hermit", "Hermit"); await Scene(g, "hf_door", "Narration"); }   // story lane 12/10: the road in
         Remiris.Levels.PyreKit.Register();
         var home = _kid.GlobalPosition;
         var level = Remiris.Levels.Blockout.Build(_root, lab.Id, Center + new Vector3(0f, 60f, 3000f + 800f * i), _kid);
@@ -1092,6 +1093,16 @@ public partial class Campaign : Node3D
             if (i == 0) FirstSurgeWatch(g, Keeper);
             return new[] { e };
         });
+        if (!Alive(g)) return;
+        if (Level?.Arena is { } fa && IsInstanceValid(fa)) fa.Fell();   // the sigil goes out
+        KeepersFought++;
+        StoryFlags.Set("keeper." + data.Id);
+        foreach (var f in data.OnWin) StoryFlags.Set(f);
+        await Scene(g, "bs_" + k.Boss + "_defeat", k.Speaker);
+        if (BossCards.Get(data.Id) is { Defeat.Length: > 0 } bd && Ui != null) Ui.Subtitle(bd.Defeat);   // story lane 12/09: the narration's defeat line
+        if (StoryFlags.Has("scene." + FirstSurgeTalk)) await Scene(g, "emb_first_after", "");
+        await Scene(g, $"lf_{Labyrinths.All[i].Id}_keeper_after", k.Speaker);
+        // story lane 12/10: the labyrinth's way out plays after the Keeper's last words (it played before them)
         if (Alive(g) && Labyrinths.All[i].Id == "volt") { await Scene(g, "sv_load", "Narration"); }
         if (Alive(g) && Labyrinths.All[i].Id == "dawnlight")
         {
@@ -1104,16 +1115,8 @@ public partial class Campaign : Node3D
         {
             await Scene(g, "hf_exit", "Narration");
             if (StoryFlags.Has("hoar_lantern_delivered")) await Scene(g, "hf_edda", "Edda Lorn");
+            await Scene(g, "hf_cutters_back", "Tally-man Orsk");   // story lane 12/10: back at the cutting pond
         }
-        if (!Alive(g)) return;
-        if (Level?.Arena is { } fa && IsInstanceValid(fa)) fa.Fell();   // the sigil goes out
-        KeepersFought++;
-        StoryFlags.Set("keeper." + data.Id);
-        foreach (var f in data.OnWin) StoryFlags.Set(f);
-        await Scene(g, "bs_" + k.Boss + "_defeat", k.Speaker);
-        if (BossCards.Get(data.Id) is { Defeat.Length: > 0 } bd && Ui != null) Ui.Subtitle(bd.Defeat);   // story lane 12/09: the narration's defeat line
-        if (StoryFlags.Has("scene." + FirstSurgeTalk)) await Scene(g, "emb_first_after", "");
-        await Scene(g, $"lf_{Labyrinths.All[i].Id}_keeper_after", k.Speaker);
     }
 
     /// <summary>The first Embodiment happens to the player before they choose it (story thread, emb_first_surge): at the

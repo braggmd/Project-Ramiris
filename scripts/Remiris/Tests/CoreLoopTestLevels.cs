@@ -241,7 +241,7 @@ public partial class CoreLoopTest
             edda?.Begin();
             bool card = edda?.Ui?.CardOpen == true && edda.Ui.CardTitle == EddaScene.GrantTitle;
             edda.Ui.Choice = 0; edda.Step(0.1f);
-            bool granted = StoryFlags.Has(EddaScene.GrantFlag) && edda.Now == EddaScene.State.Talking && edda.Ui.CardTitle == "Edda Lorn";
+            bool granted = StoryFlags.Has(EddaScene.GrantFlag) && edda.Now == EddaScene.State.Talking && edda.Ui.CardTitle == EddaScene.GuideName;
             edda.Ui.Choice = 0; edda.Step(0.1f);   // "Give it here."
             bool lantern = edda.TookLantern && kit.Carrying && StoryFlags.Has("hoar_lantern_carried");
             for (int i = 0; i < 4 && edda.Now == EddaScene.State.Talking; i++) { edda.Ui.Choice = 0; edda.Step(0.1f); }
