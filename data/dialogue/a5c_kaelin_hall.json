@@ -2,6 +2,9 @@
   // [DRAFT - Claude] The Cult's scaffold, first sight of the sludge. Kaelin Windreed, if with the player.
   "id": "a5c_kaelin_hall",
   "draft": true,
+  "need": [
+    "companion.kaelin.recruited"
+  ],
   "start": "l",
   "nodes": [
     {

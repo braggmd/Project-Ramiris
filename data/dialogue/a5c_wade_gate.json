@@ -2,6 +2,9 @@
   // [DRAFT - Claude] The gate. Wade, Good branch only. He never speaks (canon). Narration card.
   "id": "a5c_wade_gate",
   "draft": true,
+  "need": [
+    "ws.wade_branch=good"
+  ],
   "start": "stand",
   "nodes": [
     {

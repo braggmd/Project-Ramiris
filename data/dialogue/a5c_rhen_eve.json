@@ -2,6 +2,9 @@
   // [DRAFT - Claude] The eve. Rhen, if sworn. The rider's custom before a long ride.
   "id": "a5c_rhen_eve",
   "draft": true,
+  "need": [
+    "companion.rhen.oath"
+  ],
   "start": "start",
   "nodes": [
     {

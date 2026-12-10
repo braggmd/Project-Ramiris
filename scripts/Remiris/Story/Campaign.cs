@@ -286,7 +286,7 @@ public partial class Campaign : Node3D
     /// code takes over at Act 2. Off, the old chapter code plays (kept as the fallback until every act is on quest files).
     /// New Game turns it on; --quest-acts and --chapter-code set it for a run.</summary>
     public static bool QuestActs;
-    public const string Act1Route = "act1", Act2Route = "act2", Act3Route = "act3", Act4Route = "act4";
+    public const string Act1Route = "act1", Act2Route = "act2", Act3Route = "act3", Act4Route = "act4", Act5Route = "act5";
     /// <summary>Where each chapter starts on its act's route. A later start counts the quests before it as done.</summary>
     public static readonly Dictionary<string, (string Route, string Quest)> QuestActStart = new()
     {
@@ -299,6 +299,7 @@ public partial class Campaign : Node3D
         ["2.2"] = (Act2Route, "q_main_sc_2_14"),
         ["3"] = (Act3Route, "q_main_sc_3_01"),
         ["4"] = (Act4Route, "q_main_sc_4_01"),
+        ["5"] = (Act5Route, "q_main_sc_5_03"),
     };
     /// <summary>The chapters' fights, played around their talk when an act runs from quest files, so the act keeps them.</summary>
     static readonly Dictionary<string, (System.Func<Campaign, int, Task> Before, System.Func<Campaign, int, Task> After)> SetPieces = new()
@@ -312,12 +313,14 @@ public partial class Campaign : Node3D
         ["a2_choke3_moment"] = ((c, g) => c.AssaultOpens(g), (c, g) => c.AssaultHold(g)),
         ["a4_counter_starts"] = (null, (c, g) => c.Act4Clock(g)),
         ["a4_wade_door"] = ((c, g) => c.SealFight(g), null),
+        ["a5_accounts"] = (null, async (c, g) => await c.TombOpens(g)),
+        ["a5_cassius"] = ((c, g) => c.CassiusApproach(g), (c, g) => c.CassiusFight(g)),
     };
     /// <summary>The chapter that follows each act on quest files.</summary>
-    public static readonly Dictionary<string, string> ActHandBack = new() { [Act1Route] = "2.1", [Act2Route] = "3", [Act3Route] = "4", [Act4Route] = "5" };
+    public static readonly Dictionary<string, string> ActHandBack = new() { [Act1Route] = "2.1", [Act2Route] = "3", [Act3Route] = "4", [Act4Route] = "5", [Act5Route] = "end" };
     /// <summary>The act route a saved quest belongs to (the latest act route that holds it, else act1).</summary>
     static string ActRouteOf(string quest)
-        => new[] { Act4Route, Act3Route, Act2Route }.FirstOrDefault(r => QuestData.LoadRoute(r, new List<string>(), null)?.Quests.Contains(quest) == true) ?? Act1Route;
+        => new[] { Act5Route, Act4Route, Act3Route, Act2Route }.FirstOrDefault(r => QuestData.LoadRoute(r, new List<string>(), null)?.Quests.Contains(quest) == true) ?? Act1Route;
     /// <summary>Act 3's quests the Open Board serves in the player's own order; the bell ends the board.</summary>
     public static readonly HashSet<string> BoardQuests = new() { "q_lab_draw", "q_hunt_shepherd", "q_hunt_almoner", "q_hunt_mender", "q_hunt_reader", "q_hunt_chandler" };
     /// <summary>Board quests left undone when the bell rang (marked failed, not forced).</summary>
@@ -345,7 +348,7 @@ public partial class Campaign : Node3D
         // the body's age at the start: a child for the Prologue; a start past the Awakening (or in Act 2) is an adult
         var order = (QuestData.LoadRoute(route, new List<string>(), null)?.Quests ?? System.Array.Empty<string>()).ToList();
         int at = startAt.Length > 0 ? order.IndexOf(startAt) : 0;
-        bool Past(string q) => route is Act2Route or Act3Route or Act4Route || order.IndexOf(q) >= 0 && at > order.IndexOf(q);
+        bool Past(string q) => route is Act2Route or Act3Route or Act4Route or Act5Route || order.IndexOf(q) >= 0 && at > order.IndexOf(q);
         if (Past("q_main_sc_1_04")) StoryFlags.Set("aging.teen");    // the years are behind
         if (Past("q_main_sc_1_06")) StoryFlags.Set("aging.adult");   // the Awakening is behind
         if (!StoryFlags.Has("aging.teen") && !StoryFlags.Has("aging.adult")) { SetChild(true); AgeStage.Set(Age.Child); }
@@ -388,6 +391,12 @@ public partial class Campaign : Node3D
         {   // story lane 12/10: Act 4 opens as the chapter did (the seal's strength, the act's card)
             CloseSliceRooms();
             await Act4Open(g);
+            if (!Alive(g)) return;
+        }
+        if (route == Act5Route)
+        {   // story lane 12/10: Act 5 opens as the chapter did (the act's card; what the last scenes read)
+            CloseSliceRooms();
+            await Act5Open(g);
             if (!Alive(g)) return;
         }
         for (int guard = 0; guard < 4000 && Alive(g) && Remiris.Systems.QuestCampaign.Enabled && !Remiris.Systems.QuestCampaign.Finished; guard++)
@@ -1078,6 +1087,22 @@ public partial class Campaign : Node3D
 
     async Task Act5Door(int g)
     {
+        await Act5Open(g);
+        await Scene(g, "a5_accounts", HouseholdParent());
+        int tomb = await TombOpens(g);
+        if (tomb >= 0 && !StoryFlags.Has(FlagTrial + tomb))
+        {
+            await Scene(g, "a5_tomb_rite", "Saiya");   // Saiya's rite at the tomb (needs her oath); "Finish it." sets saiya.mastered
+            await ScriptedLabyrinth(g, tomb);
+        }
+        await CassiusApproach(g);
+        await CassiusFight(g);
+    }
+
+    /// <summary>Act 5 opens: the companion, the act's card, and what the last scenes read (evil run, priests alive, best ready).
+    /// Story lane 12/10: split so the act5 route and the chapter share the same pieces.</summary>
+    async Task Act5Open(int g)
+    {
         SetChild(false);
         Companion.SpawnBeside(_root, _kid);
         await Card(g, "5.intro");
@@ -1085,19 +1110,32 @@ public partial class Campaign : Node3D
         if (Heart.Tagged > 0 && Heart.Evil * 2 > Heart.Tagged) StoryFlags.Set("heart.evil_run");
         if (WorldState.GetInt("seal_break.priests_alive", -1) < 0) WorldState.Set("seal_break.priests_alive", PriestCount - PriestsDown());
         if (EndingFor(PriestsDown(), TrialsDone(), GrammarPct()) == "best" && Labyrinths.BestReady) StoryFlags.Set("ending.best_ready");
-        await Scene(g, "a5_accounts", HouseholdParent());
+    }
+
+    /// <summary>The tomb opens after the accounts; its card shows while the tomb is not yet walked. Returns its labyrinth index.</summary>
+    async Task<int> TombOpens(int g)
+    {
         StoryFlags.Set(Labyrinths.Prefix + "tomb_open");
         // story thread, 12/02/2026: Dawnlight opens the moon gate, so the tomb is on the road to the end (Draw stays optional)
         int tomb = System.Array.FindIndex(Labyrinths.All, d => d.How == Labyrinths.Found.FirstKingsTomb);
-        if (tomb >= 0 && !StoryFlags.Has(FlagTrial + tomb))
-        {
-            await Card(g, "5.tomb");
-            await Scene(g, "a5_tomb_rite", "Saiya");   // Saiya's rite at the tomb (needs her oath); "Finish it." sets saiya.mastered
-            await ScriptedLabyrinth(g, tomb);
-        }
+        if (tomb >= 0 && !StoryFlags.Has(FlagTrial + tomb)) await Card(g, "5.tomb");
+        return tomb;
+    }
+
+    Arena _cassiusAt;
+    /// <summary>The way to the core, where Cassius waits.</summary>
+    async Task CassiusApproach(int g)
+    {
         await Card(g, "5.objective");
-        var a = GoTo("core");
-        await PriestFight(g, "cassius", a.W(a.Goal), allowSpare: false);
+        _cassiusAt = GoTo("core");
+    }
+
+    /// <summary>The door: Cassius at the core. No spare (canon).</summary>
+    async Task CassiusFight(int g)
+    {
+        _cassiusAt ??= GoTo("core");
+        await PriestFight(g, "cassius", _cassiusAt.W(_cassiusAt.Goal), allowSpare: false);
+        _cassiusAt = null;
     }
 
     /// <summary>OPTION (story thread, from Oriid's 12/02/2026 ruling: no ending menu): after Cassius the player walks to one of

@@ -2,6 +2,9 @@
   // [DRAFT - Claude] The Cult's scaffold, first sight of the sludge. Lirael Mossvein, if with the player.
   "id": "a5c_lirael_hall",
   "draft": true,
+  "need": [
+    "companion.lirael.recruited"
+  ],
   "start": "l",
   "nodes": [
     {

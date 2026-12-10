@@ -4,6 +4,7 @@
   "draft": true,
   "kind": "main",
   "title": "The accounts",
+  // story lane 12/10: each eve talk is needed only when that companion swore the oath.
   "acts": [
     "5"
   ],
@@ -22,10 +23,10 @@
       "id": "scene",
       "goal": "Leaders left, Trials percent, Grammar percent are read back",
       "done": [
-        "scene:a5c_saiya_eve",
-        "scene:a5c_rhen_eve",
-        "scene:a5c_kaelin_eve",
-        "scene:a5c_lirael_eve",
+        "scene:a5c_saiya_eve|!companion.saiya.oath",
+        "scene:a5c_rhen_eve|!companion.rhen.oath",
+        "scene:a5c_kaelin_eve|!companion.kaelin.oath",
+        "scene:a5c_lirael_eve|!companion.lirael.oath",
         "scene:a5_accounts",
         "scene:a5_tomb_rite|!companion.saiya.oath"
       ]

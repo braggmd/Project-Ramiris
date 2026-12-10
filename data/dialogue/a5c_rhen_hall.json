@@ -2,6 +2,9 @@
   // [DRAFT - Claude] The Cult's scaffold, first sight of the sludge. Rhen Windmane, if with the player.
   "id": "a5c_rhen_hall",
   "draft": true,
+  "need": [
+    "companion.rhen.recruited"
+  ],
   "start": "l",
   "nodes": [
     {

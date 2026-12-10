@@ -1,0 +1,27 @@
+{
+  // [DRAFT - Claude] Story lane 12/10 (audit gap 1): Act 5 on quest files, in the chapter's order: the eve and the accounts
+  // (sc_5_03, the tomb opens after the accounts and Saiya's rite plays if she swore), the First King's tomb (Dawnlight), the
+  // final gate (sc_5_04: Wade on the Good branch, the companions' first sight of the scaffold, the Shadow's landing), then
+  // the door (sc_5_02: Cassius's words, then his fight at the core). sc_5_05 (Ascend or Bind) is the ending chapter's
+  // (EndingPlaces and EndingRun set ending.chosen), so the route hands to chapter "end".
+
+ "id": "route_act5",
+ "draft": true,
+ "about": "Act 5 (sc_5_03, the tomb, sc_5_04, sc_5_02 with Cassius's fight), then the ending chapter.",
+ "choices": {},
+ "quests": [
+  "q_main_sc_5_03",
+  "q_lab_dawnlight",
+  "q_main_sc_5_04",
+  "q_main_sc_5_02"
+ ],
+ "ending_act": {
+  "place": "prison_door",
+  "stop_after": "q_main_sc_5_02"
+ },
+ "expect": {
+  "flags": [
+   "quest.main_sc_5_02.done"
+  ]
+ }
+}

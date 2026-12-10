@@ -4,6 +4,7 @@
   "draft": true,
   "kind": "main",
   "title": "The final gate: the eighth labyrinth",
+  // story lane 12/10: the hall lines need their companion, Wade's gate the Good branch, the landing the Shadow.
   "acts": [
     "5"
   ],
@@ -22,12 +23,12 @@
       "id": "scene",
       "goal": "The player goes through the final gate as through any labyrinth gate, unaware that it leads to the false moon. Two or three rooms let them settle into a labyrinth like no other [Oriid Direct - 16:15 - 12/02/2026].",
       "done": [
-        "scene:a5c_wade_gate",
-        "scene:a5c_saiya_hall",
-        "scene:a5c_rhen_hall",
-        "scene:a5c_kaelin_hall",
-        "scene:a5c_lirael_hall",
-        "scene:a5_shadow_cassius"
+        "scene:a5c_wade_gate|!ws.wade_branch=good",
+        "scene:a5c_saiya_hall|!companion.saiya.met",
+        "scene:a5c_rhen_hall|!companion.rhen.recruited",
+        "scene:a5c_kaelin_hall|!companion.kaelin.recruited",
+        "scene:a5c_lirael_hall|!companion.lirael.recruited",
+        "scene:a5_shadow_cassius|!power.shadow"
       ]
     }
   ],

@@ -2,6 +2,9 @@
   // [DRAFT - Claude] The eve. Saiya, if sworn. Her last word before the gate. Sets the colour of her window line.
   "id": "a5c_saiya_eve",
   "draft": true,
+  "need": [
+    "companion.saiya.oath"
+  ],
   "start": "start",
   "nodes": [
     {

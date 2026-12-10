@@ -2,6 +2,9 @@
   // [DRAFT - Claude] The eve. Lirael, if sworn. She brought seed from the grove.
   "id": "a5c_lirael_eve",
   "draft": true,
+  "need": [
+    "companion.lirael.oath"
+  ],
   "start": "start",
   "nodes": [
     {
