@@ -167,6 +167,7 @@ public partial class HoarfrostKit : Node3D
             _doorHost = new StatusHost { Name = "StatusHost", Material = MaterialKind.Stone };
             frozen.Body.AddChild(_doorHost);
         }
+        DressArt();   // 12/10 grounded look (HoarfrostArt.cs)
     }
 
     Lip MakeLip(BlockoutData.Room r, Vector3 at, float gapLeft, bool warm, int depth)

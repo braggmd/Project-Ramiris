@@ -108,6 +108,65 @@ public partial class ScreenshotDirector
         await Shot("hoarfrost", hd - fwd * 1.2f + Vector3.Up * 2.8f + right * 0.6f, hd + fwd * 9f + Vector3.Up * 1.2f);
     }
 
+    /// <summary>12/10 grounded look: the Hoarfrost and Volt labyrinths room by room (walled rooms from their entry door,
+    /// open sites from above their edge), for the interior art pass. Shots go to user://labyrinth_art.
+    /// godot --path . res://tests/screenshots.tscn -- --labyrinth-art [--art-label=before|after]</summary>
+    async Task LabyrinthArtShots()
+    {
+        var size = new Vector2I(1280, 720);
+        DisplayServer.WindowSetSize(size); GetWindow().Size = size;
+        var args = OS.GetCmdlineUserArgs();
+        string label = System.Array.Find(args, a => a.StartsWith("--art-label="))?["--art-label=".Length..] ?? "after";
+        var dir = ProjectSettings.GlobalizePath("user://labyrinth_art");
+        DirAccess.MakeDirRecursiveAbsolute(dir);
+        _main = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<Node3D>();
+        AddChild(_main);
+        P = _main.GetNode<Remiris.Player.PlayerController>("Player");
+        P.HelpVisible = false; P.Health.GodMode = true;
+        if (P.Hud != null) P.Hud.Visible = false;
+        var cam = new Camera3D { Fov = 60f };
+        _main.AddChild(cam);
+        await Frames(20);
+        P.Cam?.SetProcess(false);
+        async Task Shot(string name, Vector3 from, Vector3 at, int wait = 25)
+        {
+            for (int i = 0; i < wait; i++) { cam.MakeCurrent(); cam.GlobalPosition = from; cam.LookAt(at, Vector3.Up); await Frames(1); }
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            var path = $"{dir}/{label}_{name}.png";
+            GetViewport().GetTexture().GetImage().SavePng(path);
+            GD.Print($"[labyrinth-art] {path}");
+        }
+        string only = System.Array.Find(args, a => a.StartsWith("--labyrinth="))?["--labyrinth=".Length..];   // one level per run: freeing one and building the next can crash the renderer
+        foreach (var (id, y) in new[] { ("hoarfrost", 400f), ("volt", 800f) })
+        {
+            if (only != null && only != id) continue;
+            var lv = Blockout.Build(_main, id, new Vector3(0f, y, 0f), P, false);
+            await Frames(10);
+            foreach (var r in lv.Data.AllRooms)
+            {
+                if (r.Open)
+                {
+                    var c = lv.World(r, Vector3.Zero);
+                    float rad = Mathf.Max(r.Radius, 12f);
+                    P.Movement.Teleport(c + new Vector3(rad * 0.6f, 0.5f, rad * 0.6f), 0f);
+                    await Frames(4);
+                    await Shot($"{id}_{r.Id}", c + new Vector3(rad * 0.9f, rad * 0.45f + 4f, rad * 0.9f), c + Vector3.Up * 2f);
+                    continue;
+                }
+                var e = lv.Entry(r.Id);
+                var fwd = lv.World(r, new Vector3(0f, 0f, 6f)) - lv.World(r, Vector3.Zero); fwd.Y = 0f; fwd = fwd.Normalized();
+                P.Movement.Teleport(e + fwd * 1.5f, Mathf.Atan2(-fwd.X, -fwd.Z));
+                await Frames(4);
+                var right = fwd.Cross(Vector3.Up);
+                float depth = r.Round ? r.Radius * 1.6f : Mathf.Min(r.L * 0.7f, 18f);
+                if (r.Shaft) await Shot($"{id}_{r.Id}", e + fwd * 1f + Vector3.Up * 3f, lv.World(r, new Vector3(0f, -r.H * 0.6f, r.L * 0.5f)));
+                else await Shot($"{id}_{r.Id}", e - fwd * 0.5f + Vector3.Up * 3.2f + right * 0.8f, e + fwd * depth + Vector3.Up * 1.5f);
+            }
+            lv.QueueFree();
+            await Frames(5);
+        }
+    }
+
     /// <summary>The foe roster in game (Oriid's notes 12/03-04): every foe body in a row on open ground, frozen in its idle,
     /// spawned the way the game spawns them (beasts by eco tag, Hulk variants by tag).
     /// godot --path . res://tests/screenshots.tscn -- --foe-lineup</summary>

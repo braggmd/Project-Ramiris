@@ -269,6 +269,7 @@ public partial class VoltKit : SiteKit
                 Add($"v6_break_{i}", "circuit_break", _breaks[i], 1.6f, (pol, _) => { if (pol == Polarity.Aqua && k == CircuitAt) WetBridge = LevelTuning.WetBridgeSeconds; });
             }
         }
+        DressArt();   // 12/10 grounded look (VoltArt.cs)
     }
 
     void WireHit(Polarity pol)

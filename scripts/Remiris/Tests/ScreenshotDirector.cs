@@ -70,6 +70,7 @@ public partial class ScreenshotDirector : Node
         if (System.Array.Exists(args, a => a == "--foes-clip")) { await FoesClip(); GetTree().Quit(); return; }   // v9 foe rework
         if (System.Array.IndexOf(args, "--human") >= 0) { await HumanShots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--art-swap") >= 0) { await ArtSwapShots(); GetTree().Quit(); return; }
+        if (System.Array.IndexOf(args, "--labyrinth-art") >= 0) { await LabyrinthArtShots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--art-city") >= 0) { await ArtCityShots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--region-looks") >= 0) { await RegionLooks(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--front-end") >= 0) { await FrontEndShots(); GetTree().Quit(); return; }
