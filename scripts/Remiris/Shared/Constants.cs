@@ -1134,6 +1134,18 @@ public static class Constants
     public const float FightBotStuckSeconds = 6f;      // PROTOTYPE s: no hit and no ground gained this long -> the bot is put beside its target
     public const float FightBotTurnRate = 9f;          // PROTOTYPE rad/s: how fast the bot turns to its foe (a quick stick flick)
     public const float FightBotDodgeLead = 0.25f;      // PROTOTYPE s: dodge a sweep or grab this long before it lands
+    // v10 job 5 (12/10): defeat turns the body to stone; quick nearby restart; companion pull-up (Oriid 12/06)
+    public const string StoneColor = "#E9E6DF";        // PROTOTYPE: rough white marble
+    public const float StoneJerkSeconds = 0.25f;       // PROTOTYPE s: a standing body's jerk before the stone sets
+    public const float StoneTippedDegrees = 80f;       // PROTOTYPE deg: how far a standing statue tips as it falls
+    public const float StoneTipSeconds = 0.55f;        // PROTOTYPE s
+    public const float DefeatRestartSeconds = 3f;      // PROTOTYPE s: stone to waking at the nearby point (Oriid card 12/06: about 3 s)
+    public const float CompanionPullUpReach = 14f;     // PROTOTYPE m: the companion must be this close to catch a killing blow
+    public const float CompanionPullUpSeconds = 1.4f;  // PROTOTYPE s: on the ground before the companion's hand
+    public const float CompanionPullUpShare = 0.35f;
+    public const float CompanionPullUpGrace = 0.5f;    // PROTOTYPE s: no hits land for this long after the pull-up   // PROTOTYPE: share of health the player stands up with
+    public const float FirstDeathFlashSeconds = 0.35f; // PROTOTYPE s: the white fills the screen before the corruption reaches the heart
+    public const float FirstDeathWakeSeconds = 1.2f;   // PROTOTYPE s: the white fades as the child wakes
     public const int FightBotBossLives = 3;            // PROTOTYPE: the bot gives a boss this many defeats, then records the loss and skips it
     public const float BlockoutFoeWallMargin = 1.2f;   // PROTOTYPE m: a level foe the file puts past a box room's walls is kept this far inside
     // combat options: camera follow (Off / Gentle / Strong), off by default

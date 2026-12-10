@@ -1,0 +1,43 @@
+{
+  // [DRAFT - Claude] v10 job 5 (12/10): the white space, escaped origin: she says more (Oriid 12/06). Never named; nothing about a cycle.
+  "id": "pro_first_light_escaped",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "A light",
+      "line": "Not yet.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "A light",
+      "line": "I know what they did to you. All of it.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "A light",
+      "line": "But something far worse is happening in this city tonight.",
+      "next": "n3"
+    },
+    {
+      "id": "n3",
+      "who": "A light",
+      "line": "What touched you is corruption. It eats what it holds, body and all, until nothing is left to mend.",
+      "next": "n4"
+    },
+    {
+      "id": "n4",
+      "who": "A light",
+      "line": "It came up from below to take the city. Tonight it took those men instead of you.",
+      "next": "n5"
+    },
+    {
+      "id": "n5",
+      "who": "A light",
+      "line": "Get up. I'm with you."
+    }
+  ]
+}

@@ -28,7 +28,7 @@ public partial class CoreLoopTest
             P.TeleportTo(entry, 0f);
             await Frames(5);
             P.Health.Damage(1e9f);
-            await Frames(140);
+            await Frames((int)(Remiris.Shared.Constants.DefeatRestartSeconds * 60f) + 20);   // v10 job 5: the stone stands ~3 s first
             float fromEntry = P.GlobalPosition.DistanceTo(entry);
             float fromBorn = P.GlobalPosition.DistanceTo(born);
             bool ok = fromEntry < 2f && fromBorn > 2f && !P.Health.IsDead;

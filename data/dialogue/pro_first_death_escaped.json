@@ -1,0 +1,37 @@
+{
+  // [DRAFT - Claude] v10 job 5 (12/10): the first death, escaped origin. The slavers who own the child catch them on the way out; they are not Cult but work with it for money. The Cult then wipes them out and corrupts the statue (Oriid 12/06). Spoiler rule as above.
+  "id": "pro_first_death_escaped",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The hiding room door is open. The tally marks stay behind on the wall.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "Two men step out of the alley. You know their boots before you see their faces.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Narration",
+      "line": "They don't say a word. One blow, and nothing.",
+      "next": "n3"
+    },
+    {
+      "id": "n3",
+      "who": "Narration",
+      "line": "Then screams in the alley. Black light, pouring over everything.",
+      "next": "n4"
+    },
+    {
+      "id": "n4",
+      "who": "Narration",
+      "line": "Something cold closes around you, and climbs."
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] v10 job 5 (12/10): the wake, all origins. Where they fell, among the dead; no memory of the stone; time has passed.
+  "id": "pro_first_wake",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "You are lying on the stones.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "Flakes of something dry and black fall from your sleeve when you move.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Narration",
+      "line": "It's quieter now. You don't know how long you were down."
+    }
+  ]
+}

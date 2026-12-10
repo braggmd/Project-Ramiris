@@ -386,10 +386,12 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
             // A sustained field keeps itself alive via HeldOpen. Death used to leave that running until respawn.
             if (Caster != null) Caster.CancelCharge();
             EndPowerDual();
+            StoneOnDeath();   // v10 job 5: every defeat turns the body to stone (Oriid 12/06)
             if (DeathOverride != null && DeathOverride()) return;
             Post("You went down - respawning");
-            _respawnTimer = 2f;
+            _respawnTimer = Constants.DefeatRestartSeconds;
         };
+        WireDefeat();
         Combat.ExtraDamageMult = () => Embodied.WeaponDamageMult;
         Combat.HitImpulse = () => Embodied.SwingKnockback;
         Combat.OnHit += OnWeaponHit;
@@ -748,6 +750,8 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
             return;
         }
         AquaBubble.Sync(this, !Health.IsDead && Embodied.Active && Embodied.Element == Polarity.Aqua);
+        if (IsSeat1) Remiris.Story.DefeatRules.Tick(this);
+        if (Downed) { DownedTick(d); MoveAndSlide(); return; }   // v10 job 5: on the ground until the companion's hand
         if (Health.IsDead) return;
 
         MaintainEmbodimentHands();
@@ -1301,6 +1305,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         _handSuppressed[0] = Input.IsActionPressed(A(InputActions.HandLeft));
         _handSuppressed[1] = Input.IsActionPressed(A(InputActions.HandRight));
         Health.Revive();
+        UnStone();
         Movement.Teleport(_spawnPos, _spawnYaw, cause: "respawn");
         Cam.SetPitch(0f);
         Lock?.Release("respawn");
@@ -1322,6 +1327,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
     {
         StaggerT = 0f; BlinkT = 0f; StunT = 0f; Grabbed = false;
         if (Health.IsDead) Health.Revive();
+        UnStone();
         Health.Heal(Health.MaxHealth);
         _respawnTimer = -1f;
         Velocity = Vector3.Zero;

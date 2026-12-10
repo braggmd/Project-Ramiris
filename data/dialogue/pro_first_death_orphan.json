@@ -1,0 +1,31 @@
+{
+  // [DRAFT - Claude] v10 job 5 (12/10): the first death, orphan origin. The shelter is the Cult's way in; the grates burst. Spoiler rule as above.
+  "id": "pro_first_death_orphan",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The grates in the shelter yard are shaking.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "You run back past the names wall, toward everyone you know.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Narration",
+      "line": "The grates burst. Black light floods the yard, and there is nowhere left to run.",
+      "next": "n3"
+    },
+    {
+      "id": "n3",
+      "who": "Narration",
+      "line": "Something cold closes around your arm, and climbs."
+    }
+  ]
+}

@@ -172,8 +172,9 @@ public sealed class FightBot
             }
         }
 
-        // nothing to fight: move the story on
+        // nothing to fight: move the story on (never while the player is stone or downed: that is a fight's restart)
         ReleaseAll();
+        if (p.Health.IsDead || p.IsStone || p.Downed) { _skipT = 0f; return; }
         // a story fight with nobody in reach: wait it out (foes still on their way) before a skip, which is counted
         if (c.Fighting && (_fightIdleT += dt) < Constants.FightBotStuckSeconds * 2f) return;
         if ((_skipT += dt) >= Constants.FightBotSkipEvery) { _skipT = 0f; _fightIdleT = 0f; Skips++; if (c.Fighting) SkipsInFight++; c.DebugComplete(); }
@@ -297,7 +298,7 @@ public sealed class FightBot
     void Note(string s) { Lines.Add(s); GD.Print("[fight-bot] " + s); }
 
     public string Summary => $"fights={Fights} kills={Kills} deaths={Deaths} fightSeconds={FightSeconds:0} damageTaken={DamageTaken:0} presses={Presses} parries={Parries} dodges={Dodges} "
-        + $"skips={Skips} skipsInFight={SkipsInFight} teleports={Teleports} unsticks={Unsticks} cards={Cards} pyre={ReachedPyre} keeperDown={KeeperDown} keeperFought={KeeperFought} passed={Passed} bossesGivenUp={BossesGivenUp} timedOut={TimedOut} runSeconds={RunSeconds:0} "
+        + $"skips={Skips} skipsInFight={SkipsInFight} teleports={Teleports} unsticks={Unsticks} cards={Cards} restarts={Campaign.Instance?.Restarts ?? 0} firstDeath={StoryFlags.Has(Campaign.FlagFirstDeath)} pyre={ReachedPyre} keeperDown={KeeperDown} keeperFought={KeeperFought} passed={Passed} bossesGivenUp={BossesGivenUp} timedOut={TimedOut} runSeconds={RunSeconds:0} "
         + $"kills by kind: {string.Join(", ", KillsByKind.Select(k => k.Value + " " + k.Key))}";
 
     void Finish(SceneTree tree, string why)
@@ -310,7 +311,7 @@ public sealed class FightBot
             {
                 ["fights"] = Fights, ["kills"] = Kills, ["deaths"] = Deaths, ["fight_seconds"] = FightSeconds, ["damage_taken"] = DamageTaken,
                 ["presses"] = Presses, ["parries"] = Parries, ["dodges"] = Dodges, ["skips"] = Skips, ["skips_in_fight"] = SkipsInFight,
-                ["teleports"] = Teleports, ["unsticks"] = Unsticks, ["cards"] = Cards, ["reached_pyre"] = ReachedPyre, ["keeper_down"] = KeeperDown, ["keeper_fought"] = KeeperFought, ["passed"] = Passed, ["bosses_given_up"] = BossesGivenUp, ["timed_out"] = TimedOut,
+                ["teleports"] = Teleports, ["unsticks"] = Unsticks, ["cards"] = Cards, ["reached_pyre"] = ReachedPyre, ["keeper_down"] = KeeperDown, ["restarts"] = Campaign.Instance?.Restarts ?? 0, ["first_death"] = StoryFlags.Has(Campaign.FlagFirstDeath), ["keeper_fought"] = KeeperFought, ["passed"] = Passed, ["bosses_given_up"] = BossesGivenUp, ["timed_out"] = TimedOut,
                 ["run_seconds"] = RunSeconds, ["log"] = new Godot.Collections.Array(Lines.Select(l => (Variant)l).ToArray()),
             };
             using var f = Godot.FileAccess.Open(ReportPath, Godot.FileAccess.ModeFlags.Write);

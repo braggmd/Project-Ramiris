@@ -205,11 +205,7 @@ public partial class Companion : CompanionActor
         bool oath = OathSworn;
         StoryFlags.Set(oath ? FlagSoul : FlagDead);
         // the body goes the way every body goes: a flash, then white stone in the pose it fell in
-        var flash = new OmniLight3D { LightColor = new Color("#FFF1C9"), LightEnergy = Constants.SoulFlashEnergy, OmniRange = 6f, Position = new Vector3(0, 0.9f, 0) };
-        AddChild(flash);
-        flash.CreateTween().TweenProperty(flash, "light_energy", 0f, Constants.SoulFlashTime);
-        var stone = new StandardMaterial3D { AlbedoColor = new Color("#E9E6DF"), Roughness = 0.95f };
-        foreach (var n in FindChildren("*", "MeshInstance3D", true, false)) if (n is MeshInstance3D m) m.MaterialOverride = stone;
+        Remiris.Characters.Petrify.Stone(this, true);   // v10 job 5: the same stone as the player's
         if (GetNodeOrNull<Label3D>("Tag") is { } tag) tag.Text = oath ? DisplayName + "\n(her soul waits for you)" : DisplayName + "\n(gone)";
         RemoveFromGroup("ally");
         AddToGroup("calcified");

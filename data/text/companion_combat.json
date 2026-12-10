@@ -43,7 +43,8 @@
   "setup_drop": "AI companion head: a cracked span or beam over the foes.",
   "setup_freeze": "AI companion head: a soaked foe and the player holds Hoarfrost.",
   "setup_sprung": "AI companion head: a set-up just went off.",
-  "revived": "the companion stands again, helped up or after the fight (combat 0016)"
+  "revived": "the companion stands again, helped up or after the fight (combat 0016)",
+  "pull_up": "(v10 job 5, 12/10) The player is downed in a fight and the companion pulls them up, once per fight, before death is confirmed."
  },
  "companions": {
   "saiya": {
@@ -187,6 +188,10 @@
     "revived": [
      "Up. I'll put it on your account.",
      "Thanks. Don't tell anyone."
+    ],
+    "pull_up": [
+     "Up. You owe me a drink.",
+     "Not on my watch. Up."
     ]
    }
   },
@@ -330,6 +335,10 @@
     "revived": [
      "Back in the saddle. Where were we?",
      "Up! Ha. Took more than that."
+    ],
+    "pull_up": [
+     "Easy, I've got you. Feet under you.",
+     "Up you come! Back in it."
     ]
    }
   },
@@ -473,6 +482,10 @@
     "revived": [
      "Thank you. I'm all right. Mostly.",
      "Up. I heard you coming."
+    ],
+    "pull_up": [
+     "Breathe. I'm here. Stand.",
+     "Hold my hand. Now up."
     ]
    }
   },
@@ -615,6 +628,10 @@
     "revived": [
      "Deep roots. Back to it.",
      "Up. That one hurt."
+    ],
+    "pull_up": [
+     "Roots, child. Stand on them.",
+     "Up. Lean on me a moment."
     ]
    }
   },
@@ -740,6 +757,9 @@
     ],
     "revived": [
      "He gets up without a word and rolls his shoulder once."
+    ],
+    "pull_up": [
+     "He hauls you up by the collar and shoves you back toward the fight."
     ]
    }
   }

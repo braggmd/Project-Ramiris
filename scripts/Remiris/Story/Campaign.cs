@@ -399,6 +399,7 @@ public partial class Campaign : Node3D
         string origin = WorldState.Get("origin");
         _kid.RespawnAt(course.StartFor(origin), course.YawFor(origin));
         course.TalkSpot += id => { if (!_festTalks.Contains(id)) _festTalks.Enqueue(id); };
+        WireFirstDeath(course);   // v10 job 5: the first death, by origin
         course.Completed += () => { CloseFestival(); OpenShelterFromCourse(); };
     }
 
@@ -409,6 +410,7 @@ public partial class Campaign : Node3D
         if (FestivalLevel == null || !IsInstanceValid(FestivalLevel)) return false;
         var course = FestivalLevel.Course;
         if (course == null || course.Done) { CloseFestival(); OpenShelterFromCourse(); return false; }
+        if (_firstDeathDue) { await FirstDeath(g); return true; }
         if (_festTalks.Count > 0)
         {
             var id = _festTalks.Dequeue();
@@ -1525,7 +1527,7 @@ public partial class Campaign : Node3D
         while (Alive(g) && t < Constants.CampaignDefendSeconds)
         {
             if (_skip) { _skip = false; break; }
-            if (_died) { _died = false; _kid.RespawnAt(gate + (source - gate).Normalized() * 4f + Vector3.Up * 0.05f, Mathf.Pi); }
+            if (_died) { await StoneWait(g); _died = false; _kid.RespawnAt(gate + (source - gate).Normalized() * 4f + Vector3.Up * 0.05f, Mathf.Pi); Restarts++; }
             float d = (float)GetProcessDeltaTime();
             t += d; next -= d;
             if (next <= 0f && Enemies.Count(e => IsInstanceValid(e) && !e.Health.IsDead) < Constants.CampaignWaveCap)
@@ -1753,13 +1755,27 @@ public partial class Campaign : Node3D
         Speakers.Clear();
     }
 
+    /// <summary>v10 job 5 (Oriid card 12/06, "instant nearby restart"): the stone stands for DefeatRestartSeconds, then the
+    /// player wakes at the fight's start point as if they had been waiting there. The fight resets; nothing is lost.
+    /// (Before: a "You Went Down" card the player had to close.)</summary>
     async Task Retry(int g, Vector3 at)
     {
+        await StoneWait(g);
         ClearEnemies();
-        await Card(g, "retry.down");
         _kid.RespawnAt(at + Vector3.Up * 0.05f, _kid.Rotation.Y);
+        Remiris.Story.DefeatRules.NewFight();
+        Restarts++;
         _died = false;
     }
+
+    /// <summary>The stone's few seconds (frames, so a headless run at fixed fps sees the same wait).</summary>
+    async Task StoneWait(int g)
+    {
+        for (float t = 0f; t < Constants.DefeatRestartSeconds && Alive(g); t += (float)GetProcessDeltaTime()) await Frame();
+    }
+
+    /// <summary>Quick restarts after a defeat this run (tests, the fight bot).</summary>
+    public int Restarts { get; private set; }
 
     // ------------------------------------------------------------------ world helpers
     Vector3 Center => Signs() != null ? Vector3.Zero : _home;

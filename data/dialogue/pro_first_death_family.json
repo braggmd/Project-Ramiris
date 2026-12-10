@@ -1,0 +1,31 @@
+{
+  // [DRAFT - Claude] v10 job 5 (12/10): the first death, family origin. The attack sweeps the plaza where the parents wait ("back before the horn"). Spoiler rule: no name for the light, nothing about coming back.
+  "id": "pro_first_death_family",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The horn is still sounding when you reach the square.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "They are where they promised to be. They see you and start to run.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Narration",
+      "line": "Black light pours across the stones. It reaches them first.",
+      "next": "n3"
+    },
+    {
+      "id": "n3",
+      "who": "Narration",
+      "line": "Then something cold closes around your arm, and climbs."
+    }
+  ]
+}

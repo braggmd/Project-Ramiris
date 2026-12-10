@@ -39,6 +39,10 @@ public partial class HealthComponent : Node
     /// <summary>v9 co-op C3: any death anywhere, with the node that landed the last hit (null for the world).</summary>
     public static event Action<HealthComponent, Node> AnyDeath;
     public event Action<float, Node> OnDamaged;
+    /// <summary>v10 job 5: asked when a hit would kill. True leaves the body at 1 health, downed but not dead (the
+    /// companion pull-up happens here, before death is confirmed).</summary>
+    public Func<float, Node, bool> LethalGuard;
+    public int LethalCaught { get; private set; }
     public event Action<float> OnHealed;
 
     public override void _Ready() => Current = MaxHealth;
@@ -67,6 +71,8 @@ public partial class HealthComponent : Node
         if (resist <= 0f) { DamageIgnored++; return 0f; }
         float mult = (IncomingMultiplier?.Invoke() ?? 1f) * resist * (SourceMultiplier?.Invoke(source) ?? 1f);
         float applied = Mathf.Min(Current, amount * mult);
+        // v10 job 5: a lethal hit a guard catches leaves the body downed at 1, not dead (the companion pull-up)
+        if (Current - applied <= 0f && (LethalGuard?.Invoke(applied, source) ?? false)) { applied = Mathf.Max(0f, Current - 1f); LethalCaught++; }
         Current -= applied;
         TotalDamageTaken += applied;
         LastKind = kind;
