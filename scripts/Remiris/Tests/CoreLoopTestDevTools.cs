@@ -60,6 +60,7 @@ public partial class CoreLoopTest
 
         // ---- state dump: one JSON object with the fields the guide promises
         StoryFlags.ClearPrefix("campaign.");
+        QuestLog.Reset();
         var c = Campaign.Begin(root, P, "1.2");
         await Frames(6);
         const string dumpPath = "user://test_dev/state.json";
@@ -69,12 +70,12 @@ public partial class CoreLoopTest
         {
             var r = doc.RootElement;
             bool shape = r.GetProperty("schema").GetInt32() == 1 && r.GetProperty("player").GetProperty("pos").GetArrayLength() == 3
-                         && r.GetProperty("campaign").GetProperty("chapter").GetString() == "1.2"
-                         && r.GetProperty("flags").EnumerateArray().Any(f => f.GetString() == Campaign.FlagChapter + "1.2")
+                         && r.GetProperty("campaign").GetProperty("chapter").GetString() is { } ch && (ch == "1.2" || ch.StartsWith("quest:"))   // story lane 12/10: acts run from quest files (a full run's leftover scene flags can carry the route on past 1_06)
+                         && r.GetProperty("flags").EnumerateArray().Any(f => f.GetString().StartsWith(Campaign.FlagChapter))
                          && r.TryGetProperty("tracks", out var tr) && tr.TryGetProperty("trials_done", out _)
                          && r.TryGetProperty("cutscene", out _) && r.TryGetProperty("lockdown", out _) && r.GetProperty("scene").GetString().Length > 0;
             Check(wrote && shape, "devtools the state dump writes the scene, player, campaign chapter, tracks and flags as JSON",
-                $"wrote={wrote} bytes={text.Length} shape={shape}", "devtools");
+                $"wrote={wrote} bytes={text.Length} shape={shape} chapter={r.GetProperty("campaign").GetProperty("chapter").GetString()}", "devtools");
         }
 
         // ---- the campaign bot walks to an ending with no hands

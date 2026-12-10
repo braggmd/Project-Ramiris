@@ -25,6 +25,7 @@ public partial class CoreLoopTest
         bool chapters = Campaign.ChapterId("2") == "2.1" && Campaign.ChapterId("1.3") == "1.3" && Campaign.ChapterId("") == "1.1";
         // the notebook page reads the found pages, foes and people
         var keep = StoryFlags.All.ToList();
+        foreach (var who in new[] { "saiya", "rhen", "kaelin", "lirael" }) StoryFlags.Clear($"companion.{who}.oath");   // an earlier campaign walk may have sworn them
         GrammarNotebook.Fill(GrammarNotebook.Pages.First().Id);
         Codex.Seen("rabbit");
         StoryFlags.Set("people.met.saiya"); StoryFlags.Set("companion.saiya.met");

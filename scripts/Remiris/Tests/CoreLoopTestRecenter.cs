@@ -19,20 +19,23 @@ public partial class CoreLoopTest
         UI.TitleScreen.DryRun = false;
         StoryFlags.ClearPrefix("campaign.");
         var age0 = AgeStage.Current; bool child0 = P.ChildMode;   // the Festival chapter makes the player a child: put it back after
+        var keepFlags = StoryFlags.All.ToList(); StoryFlags.Clear(); QuestLog.Reset();   // story lane 12/10: the act routes read scene and quest flags; start them fresh
         var c = Campaign.Begin(GetTree().CurrentScene, P, "festival");
         await Frames(10);
-        bool course = c.Chapter == "festival" && c.FestivalLevel != null && IsInstanceValid(c.FestivalLevel) && c.FestivalLevel.Course != null;
+        bool course = (c.Chapter == "festival" || c.Chapter.StartsWith("quest:q_main_sc_p_")) &&   // story lane 12/10: the act1 route opens on the Festival quests
+                       c.FestivalLevel != null && IsInstanceValid(c.FestivalLevel) && c.FestivalLevel.Course != null;
         // one save path: Pause > Save in the campaign writes a campaign save at this chapter
         SaveSystem.Delete("slot3");
         bool wasLock = P.CutsceneLock; P.CutsceneLock = false;
         string why = SaveSystem.SaveHere("slot3");
         P.CutsceneLock = wasLock;
         var saved = SaveSystem.Read("slot3");
-        bool save = why == "" && saved != null && saved.Phase == "campaign" && saved.Checkpoint == "festival";
+        bool save = why == "" && saved != null && saved.Phase == "campaign" && (saved.Checkpoint == "festival" || saved.Checkpoint.StartsWith("quest:q_main_sc_p_"));
         bool noCheckpoint = SaveSystem.SaveHere(SaveSystem.Checkpoint) != "";
         SaveSystem.Delete("slot3");
         c.Shutdown();
         await Frames(3);
+        StoryFlags.Load(keepFlags);
         AgeStage.Set(age0); P.SetChildMode(child0);
         await Frames(2);
         Check(firstChapter && course && save && noCheckpoint,

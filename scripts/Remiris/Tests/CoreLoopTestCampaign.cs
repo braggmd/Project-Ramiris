@@ -283,7 +283,6 @@ public partial class CoreLoopTest
         // story lane 12/10 (audit gap 1): Act 1 on quest files. New Game's switch runs the act1 route, then the chapter code takes Act 2
         {
             StoryFlags.Clear(); QuestLog.Reset(); StoryFeeds.Reset();
-            Campaign.QuestActs = true;
             var c5 = Campaign.Begin(root, P, "festival");
             bool sawAct2 = false, sawAct3 = false, sawAct4 = false, sawAct5 = false;
             for (int i = 0; i < 110000 && c5.Chapter != "end" && !c5.Finished; i++)
@@ -351,19 +350,17 @@ public partial class CoreLoopTest
             bool act2Mid = c8.QuestOrder.FirstOrDefault() == "q_main_sc_2_14" && c8.RunRoute == Campaign.Act2Route && QuestLog.State("q_main_sc_2_13") == "done" && AgeStage.Current == Age.Adult;
             c8.Shutdown();
             await Frames(2);
-            Campaign.QuestActs = false;
             Remiris.Systems.QuestCampaign.Stop();
             StoryFlags.Clear(); QuestLog.Reset();
             var c7 = Campaign.Begin(root, P, "1.1");
-            await Frames(3);
-            bool fallback = c7.Chapter == "1.1" && c7.QuestOrder.Count == 0;
+            for (int i = 0; i < 40 && c7.QuestOrder.Count == 0; i++) await Frames(1);
+            bool fallback = c7.QuestOrder.FirstOrDefault() == "q_main_sc_1_02" && c7.RunRoute == Campaign.Act1Route;   // a chapter jump starts that chapter's quest
             c7.Shutdown();
-            Campaign.QuestActs = true;
             await Frames(2);
             StoryFlags.Clear(); QuestLog.Reset(); AgeStage.Set(Age.Adult);
             Check(order && labs && act2Order && act2Fights && act3Run && act4Run && act5Run && handed && mid && act2Mid && fallback,
-                "campaign (story lane 12/10) Acts 1 to 5 run from quest files when the switch is on: the act1 route plays from the Festival through Pyre and Hoarfrost to the Second Cascade (the Pyre exit without the demo stamp), the act2 route plays Winter to the Spine gate with Volt, Aqua and Thrum and the chapters' fights around their talks (Kessel falls), the act3 route plays the act's talks, then the Open Board until the bell, then the Vow, the act4 route plays the Counter to the Seal Break with Wade Merrick's line before Wade's door, the act5 route plays the accounts, the tomb, the gate and Cassius at the core, then the ending chapter plays to its end; a chapter start part way in counts the earlier quests done and sets the age; with the switch off the chapter code plays",
-                $"{endWhy} act5={act5Run} ({act5Why}) act4={act4Run} ({act4Why}) act3={act3Run} (left={string.Join(",", c5.QuestLeft)} shepherd={QuestLog.State("q_hunt_shepherd")} vow={QuestLog.State("q_main_sc_3_13")}) act2={act2Order} fights={act2Fights} (kessel={StoryFlags.Has(Campaign.FlagPriestDead + "kessel")} volt={Labyrinths.Cleared("volt")}) act2Mid={act2Mid} order={order} ({c5.QuestOrder.Count}, last {c5.QuestOrder.LastOrDefault()}) labs={labs} (pyre={Labyrinths.Cleared("pyre")} hoar={Labyrinths.Cleared("hoarfrost")} exit={c5.PyreExitPlayed} ends={c5.SliceEnds}) handed={handed} (chapter={c5.Chapter}) mid={mid} fallback={fallback} forced=[{forced}]", "campaign");
+                "campaign (story lane 12/10) Acts 1 to 5 run from quest files: the act1 route plays from the Festival through Pyre and Hoarfrost to the Second Cascade (the Pyre exit without the demo stamp), the act2 route plays Winter to the Spine gate with Volt, Aqua and Thrum and the chapters' fights around their talks (Kessel falls), the act3 route plays the act's talks, then the Open Board until the bell, then the Vow, the act4 route plays the Counter to the Seal Break with Wade Merrick's line before Wade's door, the act5 route plays the accounts, the tomb, the gate and Cassius at the core, then the ending chapter plays to its end; a chapter start part way in counts the earlier quests done and sets the age; a chapter jump starts at that chapter's first quest",
+                $"{endWhy} act5={act5Run} ({act5Why}) act4={act4Run} ({act4Why}) act3={act3Run} (left={string.Join(",", c5.QuestLeft)} shepherd={QuestLog.State("q_hunt_shepherd")} vow={QuestLog.State("q_main_sc_3_13")}) act2={act2Order} fights={act2Fights} (kessel={StoryFlags.Has(Campaign.FlagPriestDead + "kessel")} volt={Labyrinths.Cleared("volt")}) act2Mid={act2Mid} order={order} ({c5.QuestOrder.Count}, last {c5.QuestOrder.LastOrDefault()}) labs={labs} (pyre={Labyrinths.Cleared("pyre")} hoar={Labyrinths.Cleared("hoarfrost")} exit={c5.PyreExitPlayed} ends={c5.SliceEnds}) handed={handed} (chapter={c5.Chapter}) mid={mid} jump={fallback} forced=[{forced}]", "campaign");
         }
 
         bool starts = true, shelters = true; string festWhy = "";

@@ -185,7 +185,7 @@ public partial class Campaign : Node3D
         while (Alive(g))
         {   // story lane 12/10: acts on quest files (Act 1, Act 2); the chapter code takes over after the last one
             var (route, firstQuest) = resume ? (ActRouteOf(chapter[6..]), chapter[6..]) : QuestActStart.GetValueOrDefault(chapter, ("", ""));
-            if (!(QuestActs || resume) || route.Length == 0) break;
+            if (route.Length == 0) break;
             Chapter = chapter;
             if (!resume) StoryFlags.Set(FlagChapter + chapter);
             resume = false;
@@ -193,7 +193,6 @@ public partial class Campaign : Node3D
             if (!Alive(g)) return;
             chapter = ActHandBack[route];
             from = System.Array.IndexOf(Order, chapter);
-            QuestActs = true;   // a resumed act goes on into the next act on quest files
         }
         for (int i = from; i >= 0 && i < Order.Length; i++)
         {
@@ -282,11 +281,8 @@ public partial class Campaign : Node3D
         _questNeedles.Clear();
     }
 
-    /// <summary>Story lane 12/10 (audit gap 1): the acts move from chapter code to quest files, one act at a time. On, a chapter
-    /// of Act 1 (festival, lockdown, 1.1, 1.2, 1.3) runs the "act1" route from that chapter's first quest, then the chapter
-    /// code takes over at Act 2. Off, the old chapter code plays (kept as the fallback until every act is on quest files).
-    /// New Game turns it on; --quest-acts and --chapter-code set it for a run.</summary>
-    public static bool QuestActs = true;   // story lane 12/10: every act runs from quest files by default
+    /// <summary>Story lane 12/10 (audit gap 1): every act runs from quest files (routes act1 to act5). The old chapter code was
+    /// removed once the full suite passed with them; git history keeps it.</summary>
     public const string Act1Route = "act1", Act2Route = "act2", Act3Route = "act3", Act4Route = "act4", Act5Route = "act5";
     /// <summary>Where each chapter starts on its act's route. A later start counts the quests before it as done.</summary>
     public static readonly Dictionary<string, (string Route, string Quest)> QuestActStart = new()
@@ -686,119 +682,16 @@ public partial class Campaign : Node3D
     {
         switch (ch)
         {
-            case "festival": await FestivalPrologue(g); break;
-            case "lockdown": await Lockdown(g); break;
-            case "1.1": await Act1Errands(g); break;
-            case "1.2": await Act1Awakening(g); break;
-            case "1.3": await Act1Cascade(g); break;
-            case "2.1": await Act2Crane(g); break;
-            case "2.2": await Act2Assault(g); break;
-            case "3": await Act3Board(g); break;
-            case "4": await Act4Seal(g); break;
-            case "5": await Act5Door(g); break;
             case "end": await EndingCards(g); break;
         }
     }
 
     // ------------------------------------------------------------------ chapters
-    /// <summary>The Festival prologue (v10: the one prologue). New Game opens here: the Festival course (the vertical slice's
-    /// 14 beats with the v10 art, Levels/FestivalCourse) from the origin room to the Lockdown gate room at the top of the
-    /// Citadel stair; its talks play as scenes, its fights, hiding, rocks, the bell and the fallen Guard's blade are the
-    /// course's own. When the gate room's talk ends the campaign goes on to Lockdown. (Before v10 New Game played the v5-era
-    /// plaza run, PrologueDirector, which is cut.)</summary>
-    async Task FestivalPrologue(int g)
-    {
-        SetChild(true);
-        AgeStage.Set(Age.Child);
-        OpenFestival(g, toShelter: false);
-        while (Alive(g) && await AdvanceFestival(g)) { }
-        CloseFestival();
-        if (Alive(g) && _kid != null && IsInstanceValid(_kid)) Place(Center + new Vector3(2f, 0f, 30f));
-    }
-
-    async Task Lockdown(int g)
-    {
-        SetChild(true);
-        AgeStage.Set(Age.Child);
-        var ld = LockdownDay1.Begin(_root, _kid);
-        ld.CampaignOwned = true;
-        while (Alive(g) && IsInstanceValid(ld) && !(ld.Phase == LockdownDay1.DayPhase.Ended && !ld.CardOpen))
-        {
-            if (_skip) { _skip = false; ld.ForceEnd(LockdownDay1.FlagNone); }
-            await Frame();
-        }
-        if (IsInstanceValid(ld)) ld.QueueFree();
-    }
-
     public static string Household()
     {
         foreach (var k in new[] { "household.brin", "household.pell", "household.rook", "household.tovik", LockdownDay1.FlagNomad, LockdownDay1.FlagNone })
             if (StoryFlags.Has(k)) return k;
         return LockdownDay1.FlagNone;
-    }
-
-    async Task Act1Errands(int g)
-    {
-        SetChild(true);
-        Place(Center + new Vector3(2f, 0f, 30f));
-        var (who, look) = HouseholdSpeaker();
-        await Talk(g, who, "1.1." + Household(), Center + new Vector3(4f, 0f, 26f), look);
-        await Converse(g, "morning_errand", who);
-        await Card(g, "1.1.objective");
-        var drops = new[] { GatePoint("Sign_Citadel", 9f), GatePoint("Sign_Crown", 9f), GatePoint("Sign_Dustveil", 9f) };
-        await Collect(g, drops, "Errands: deliver the parcels", new Color("#F2C26B"));
-        Records.Keep("errand_back");   // no-op unless the player gave their word
-        if (!Alive(g)) return;
-        await Card(g, "1.1.seasons");
-        await TheYears(g);   // story lane 12/09: three sparring frames, then the montage
-        await Scene(g, "a1_skip_" + HouseholdKey(), HouseholdParent());
-        SetChild(false);
-        AgeStage.Set(Age.Teen);   // v9 M1: teen from the time skip
-    }
-
-    async Task Act1Awakening(int g)
-    {
-        SetChild(false);
-        await Card(g, "1.2.intro");
-        // Act 1 opens at the temple (story 3914afc, act1_temple/PLAY_WHEN.md): the opening, the household's morning
-        await Scene(g, "at1_opening", "Narration");
-        await Scene(g, "at1_morning_" + HouseholdKey(), HouseholdParent());
-        StoryFlags.Set("act1.temple.called");   // the morning's options set it; a household with no morning talk still gets called
-        Place(Center + new Vector3(2f, 0f, 24f));
-        YardWatch(g, Center + new Vector3(-12f, 0f, 22f));   // v9 combat onboarding: Holm's Stone Day yard by the temple road (CampaignYard.cs)
-        await Reach(g, Center + Vector3.Up * DaisTop, DaisTop > 0f ? 8.5f : 4f, StoryDraft.Get("1.2.objective_core").Body, new Color("#9FD8FF"));
-        if (!Alive(g)) return;
-        StoryFlags.Set("campaign.awakened");
-        AgeStage.Set(Age.Adult);   // v9 M1: adult from the Awakening
-        await Card(g, "1.2.awaken");
-        await Scene(g, "at1_queue", "Temple keeper");
-        await PlayCutscene(g, "cs_1_awakening");   // story lane 12/09: the stone and the vision; the talk opens on the keeper's question
-        await Scene(g, "a1_awaken", "Temple keeper");
-        await Scene(g, "at1_after", "Nervous youth");
-        await Scene(g, "at1_home_" + HouseholdKey(), HouseholdParent());
-        await PlayCutscene(g, "cs_1_pyre_gate");
-        await ScriptedLabyrinth(g, 0);   // Pyre: the first labyrinth the story leads to
-        await Scene(g, "a1_chandler_lamps", "Mathilde Saur");
-        await Scene(g, "a1_named_" + HouseholdKey(), HouseholdParent());
-        await Card(g, "1.2.objective_fight");
-        await Fight(g, "Threads of Power: put down the Thralls", () => new[]
-        {
-            Spawn("thrall", Center + new Vector3(8f, 0, -6f)), Spawn("thrall", Center + new Vector3(-8f, 0, -6f)),
-            Spawn("thrall", Center + new Vector3(0f, 0, -10f)),
-        });
-        await Talk(g, "Ring sergeant", "1.2.done", _kid.GlobalPosition + new Vector3(3f, 0f, 3f), new HumanRig.Look { Shirt = new Color("#2E4A6B"), Pants = new Color("#2A2A30") });
-    }
-
-    async Task Act1Cascade(int g)
-    {
-        SetChild(false);
-        await Card(g, "1.3.intro");
-        await Card(g, "1.3.objective");
-        await Scene(g, "a1_choke2_" + HouseholdKey(), HouseholdParent());
-        await CascadeHold(g);
-        if (!Alive(g)) return;
-        await Scene(g, "a1_choke2_moment", HouseholdParent());
-        await CascadeWarden(g);
     }
 
     // The chapters' set pieces, shared with the acts on quest files (SetPieces): the same fights either way.
@@ -818,18 +711,6 @@ public partial class Campaign : Node3D
         await Card(g, "1.3.done");
     }
 
-    async Task Act2Crane(int g)
-    {
-        SetChild(false);
-        await CraneIntro(g);
-        await Scene(g, "a2_winter_" + HouseholdKey(), HouseholdParent());
-        await Scene(g, "a1_frost_guide", "Frozen guide");
-        await ScriptedLabyrinth(g, 1);   // Hoarfrost: the second; clearing it puts three more on the map
-        await Scene(g, "a1_frost_bottom", "Frozen guide");
-        await Scene(g, "a2_open_map_warden", "Road warden");
-        await Scene(g, "a2_crane_runner", "Vein runner");
-        await CraneYard(g);
-    }
     bool _craneIntro;
     Task CraneIntro(int g) => _craneIntro ? Task.CompletedTask : CraneIntroOnce(g);
     async Task CraneIntroOnce(int g)
@@ -850,13 +731,6 @@ public partial class Campaign : Node3D
         GoHome();
     }
 
-    async Task Act2Assault(int g)
-    {
-        SetChild(false);
-        await AssaultOpens(g);
-        await Scene(g, "a2_choke3_moment", "Guard officer");
-        await AssaultHold(g);
-    }
     async Task AssaultOpens(int g)
     {
         await Card(g, "2.2.intro");
@@ -875,12 +749,6 @@ public partial class Campaign : Node3D
         }
         await Card(g, "2.2.done");
         GoHome();
-    }
-
-    async Task Act3Board(int g)
-    {
-        await Act3Open(g);
-        await Act3Roam(g);
     }
 
     /// <summary>Act 3's city comes alive (clock, weather, crowds, law, sound) and the board's intro plays once.
@@ -1030,15 +898,6 @@ public partial class Campaign : Node3D
         }
     }
 
-    async Task Act4Seal(int g)
-    {
-        await Act4Open(g);
-        await Scene(g, "a3_vow", "Bell-keeper");
-        await Scene(g, "a4_door_katrina", "Katrina");
-        await Act4Clock(g);
-        await SealFight(g);
-    }
-
     /// <summary>Act 4 opens: the companion beside the player, the seal's strength from Act 3's hunts, the act's card.
     /// Story lane 12/10: split so the act4 route and the chapter share the same pieces.</summary>
     async Task Act4Open(int g)
@@ -1088,20 +947,6 @@ public partial class Campaign : Node3D
         });
         StoryFlags.Set("campaign.merrick.down");
         await Card(g, "4.done");
-    }
-
-    async Task Act5Door(int g)
-    {
-        await Act5Open(g);
-        await Scene(g, "a5_accounts", HouseholdParent());
-        int tomb = await TombOpens(g);
-        if (tomb >= 0 && !StoryFlags.Has(FlagTrial + tomb))
-        {
-            await Scene(g, "a5_tomb_rite", "Saiya");   // Saiya's rite at the tomb (needs her oath); "Finish it." sets saiya.mastered
-            await ScriptedLabyrinth(g, tomb);
-        }
-        await CassiusApproach(g);
-        await CassiusFight(g);
     }
 
     /// <summary>Act 5 opens: the companion, the act's card, and what the last scenes read (evil run, priests alive, best ready).
@@ -1248,15 +1093,6 @@ public partial class Campaign : Node3D
     public static int PriestCount => StoryDraft.Priests.Count(p => p.Id != "cassius");
     public static int PriestsDown() => StoryDraft.Priests.Count(p => p.Id != "cassius" && StoryFlags.Has(FlagPriestDead + p.Id));
 
-    /// <summary>v9 M1: carry priest progress from the old five draft ids to the priests who took those slots.</summary>
-    /// <summary>A labyrinth the story walks the player into. It repeats until it is cleared.</summary>
-    async Task ScriptedLabyrinth(int g, int i)
-    {
-        if (StoryFlags.Has(FlagTrial + i)) return;
-        _labScene = "lab_" + Labyrinths.All[i].Id;   // sound pass 12/10: the labyrinth's own bed and motif
-        Remiris.Audio.Stingers.Play("labyrinth_door");
-        try { await ScriptedLabyrinthInner(g, i); } finally { _labScene = ""; }
-    }
 
     string _labScene = "";
 
@@ -1268,16 +1104,6 @@ public partial class Campaign : Node3D
         if (LockdownDay1.Instance != null && IsInstanceValid(LockdownDay1.Instance)) return "lockdown";
         if (SliceLevel != null && IsInstanceValid(SliceLevel)) return "shelter";
         return "";
-    }
-
-    async Task ScriptedLabyrinthInner(int g, int i)
-    {
-        await Card(g, "labyrinth.scripted", $"\n\n{StoryDraft.Trials[i]}.");
-        if (LabyrinthRooms && Remiris.Levels.BlockoutData.Names().Contains(Labyrinths.All[i].Id)) { await RoomsLabyrinth(g, i); return; }
-        while (Alive(g) && !StoryFlags.Has(FlagTrial + i)) await Trial(g, i);
-        if (Alive(g)) await PowerCard(g, i);
-        if (Alive(g)) await KeeperFight(g, i);
-        if (Alive(g)) await LabWayOut(g, i);
     }
 
     /// <summary>walk the labyrinth's rooms from its block-out file (story thread's level design, co-op thread's loader)
@@ -1777,20 +1603,6 @@ public partial class Campaign : Node3D
         ClearMarkers();
     }
 
-    async Task Collect(int g, Vector3[] pts, string objective, Color col)
-    {
-        ClearMarkers();
-        var left = pts.Select(p => Marker(p, col, "")).ToList();
-        while (Alive(g) && left.Count > 0)
-        {
-            Objective = $"{objective} ({pts.Length - left.Count}/{pts.Length})";
-            if (_skip) { _skip = false; break; }
-            var near = left.FirstOrDefault(m => Flat(m.GlobalPosition - _kid.GlobalPosition) < 2.2f);
-            if (near != null) { left.Remove(near); near.QueueFree(); _markers.Remove(near); Remiris.Audio.AudioHooks.Play("pickup"); }
-            await Frame();
-        }
-        ClearMarkers();
-    }
 
     /// <summary>The goal line of the last fight that started (tests: another scene may own the goal line by the time they look).</summary>
     public string FightObjective { get; private set; } = "";
@@ -2023,14 +1835,6 @@ public partial class Campaign : Node3D
         await Card(g, "affinity.crown", $"\n\n{fed} answers." + (rankUp.Length > 0 ? $" {rankUp}." : ""));
     }
 
-    (string, HumanRig.Look) HouseholdSpeaker() => Household() switch
-    {
-        "household.brin" => ("Brin Calder", new HumanRig.Look { Shirt = new Color("#2E4A6B"), Pants = new Color("#2A2A30"), Hair = new Color("#5A3A22") }),
-        "household.pell" => ("Pell's clerk", new HumanRig.Look { Shirt = new Color("#6B2E4A"), Pants = new Color("#30282A"), Hair = new Color("#1A1A1A") }),
-        "household.rook" => ("Rook Vane", new HumanRig.Look { Shirt = new Color("#3A3A2A"), Pants = new Color("#1E1E1E"), Hair = new Color("#2A2A2A") }),
-        "path_nomad" => ("Tovik Reed", new HumanRig.Look { Shirt = new Color("#5A4A30"), Pants = new Color("#3A3020"), Hair = new Color("#8A7A60") }),
-        _ => ("Shelter warden", new HumanRig.Look { Shirt = new Color("#6A6A60"), Pants = new Color("#3A3A3A"), Hair = new Color("#9A9A9A") }),
-    };
 
     /// <summary>A speaker stands in the world; walk up and press E to hear them (the card). They stay until the chapter ends.</summary>
     async Task Talk(int g, string who, string cardKey, Vector3 at, HumanRig.Look look)

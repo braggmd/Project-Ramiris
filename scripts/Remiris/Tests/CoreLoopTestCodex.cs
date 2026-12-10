@@ -22,8 +22,8 @@ public partial class CoreLoopTest
         bool seen = Codex.Seen("rabbit") && !Codex.Seen("rabbit") && StoryFlags.Has("codex.seen.rabbit") && !StoryFlags.Has("codex.known.rabbit");
         // a boss is known on its onWin flag; a priest also when let go
         string winFlag = Codex.KnownOn.FirstOrDefault(kv => kv.Value == "keeper_linesman").Key ?? "";
-        if (winFlag.Length > 0) StoryFlags.Set(winFlag);
-        StoryFlags.Set("campaign.priest.spared.almoner");
+        if (winFlag.Length > 0) { StoryFlags.Clear(winFlag); StoryFlags.Set(winFlag); }   // an earlier campaign walk may have set it already
+        StoryFlags.Clear("campaign.priest.spared.almoner"); StoryFlags.Set("campaign.priest.spared.almoner");
         bool boss = winFlag.Length > 0 && StoryFlags.Has("codex.known.keeper_linesman") && StoryFlags.Has("codex.known.hunt_almoner") && Codex.Listed("hunt_almoner");
         // people: a talk line with a matching speaker
         var data = Dialogue.Parse("cx_test", """{ "id": "cx_test", "start": "a", "nodes": [ { "id": "a", "who": "Edda Lorn", "line": "Hello there." } ] }""", errs);

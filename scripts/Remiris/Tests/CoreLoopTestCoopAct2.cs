@@ -25,6 +25,7 @@ public partial class CoreLoopTest
         session.JoinNow();
         await Frames(5);
         var p2 = session.P2;
+        var keepFlags = StoryFlags.All.ToList(); StoryFlags.Clear(); QuestLog.Reset();   // story lane 12/10: the act routes read scene and quest flags; start them fresh
         var c = Campaign.Begin(GetTree().CurrentScene, P, "2.1");
         // skip the talk, the labyrinth and the cards until the yard fight starts
         // (the game line now runs the Hoarfrost labyrinth first: its fights are skipped too)
@@ -74,16 +75,17 @@ public partial class CoreLoopTest
         bool cleared = IsInstanceValid(c) && !c.Fighting && c.Objective.Length > 0 && !c.Objective.StartsWith("Pens on the Crane Line (")
                        && session.Guest.Kills >= 1 && session.Guest.Earned > 0f;
         // finish the chapter (the priest fight is skipped) and see player 2 come home with player 1
-        for (int i = 0; i < 1500 && IsInstanceValid(c) && c.Chapter == "2.1"; i++)
+        for (int i = 0; i < 1500 && IsInstanceValid(c) && c.Chapter is "2.1" or "quest:q_main_sc_2_13"; i++)   // story lane 12/10: the yard plays after the crane runner's talk
         {
             if (c.Ui != null && c.Ui.CardOpen) c.Ui.Choice = 0; else c.DebugComplete();
             await Frames(2);
         }
         await Frames(10);
-        bool nextChapter = IsInstanceValid(c) && c.Chapter == "2.2" && p2.GlobalPosition.DistanceTo(P.GlobalPosition) < 6f
+        bool nextChapter = IsInstanceValid(c) && c.Chapter is "2.2" or "quest:q_main_sc_2_14" && p2.GlobalPosition.DistanceTo(P.GlobalPosition) < 6f
                            && !StoryFlags.All.Any(f => f.StartsWith("guest.")) && session.Guest.Profile.Deeds.Deeds.Any(d => d.StartsWith("guest.witnessed.campaign"));
         string detail = $"fight={fightOn} followed={followed} (follows {session.Follows}) tougher={tougher} targetsP2={split2} down={down} up={up} cleared={cleared} (guest kills {session.Guest.Kills}, raw xp {session.Guest.Earned:0}) next={nextChapter} ({c?.Chapter})";
         if (IsInstanceValid(c)) c.Shutdown();
+        StoryFlags.Load(keepFlags);
         session.QueueFree();
         await Frames(5);
         P.TeleportTo(home, 0f);
