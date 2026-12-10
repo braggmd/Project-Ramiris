@@ -90,6 +90,13 @@ public partial class MerchantPage : CanvasLayer
                 string does = d.Does.Length > 0 ? "\n    " + d.Does : d.Guard > 0f ? $"\n    Takes {d.Guard:P0} off every blow" : "";
                 Row($"{d.Name}  ·  {Merchants.PriceOf(District, id):N0} marks{(Inv.Count(id) > 0 ? $"  ·  you have {Inv.Count(id)}" : "")}{does}", "buy", id);
             }
+            // 12/10 glint sinks: a Lead to a relic, for glints (glints are never money: only Leads)
+            var leads = GlintSinks.LeadsForSale().ToList();
+            if (leads.Count > 0)
+            {
+                var hl = Ink(15, "#6A5236"); hl.Text = $"Leads, for glints (you have {Collectibles.Glints})"; _list.AddChild(hl);
+                foreach (var r in leads) Row($"Where {CollectorPage.KindName(r.Kind)} lies, in {(Collectibles.Regions.FirstOrDefault(g => g.Id == r.Region)?.Name ?? r.Region)}  ·  {GlintSinks.LeadPrice} glints", "lead", r.Id);
+            }
             var mine = Inv.All().Where(x => Merchants.OfferFor(District, x.Id) > 0).ToList();
             if (mine.Count > 0)
             {
@@ -149,6 +156,11 @@ public partial class MerchantPage : CanvasLayer
         {
             int got = Merchants.Sell(District, id); ok = got > 0;
             LastSay = ok ? $"Sold for {got:N0} marks." : "They won't take that.";
+        }
+        else if (kind == "lead")
+        {
+            var why = GlintSinks.BuyLead(id); ok = why == "";
+            LastSay = ok ? $"\"{Collectibles.GetRelic(id)?.Where}\" It's in your book now." : why;
         }
         else return false;
         if (ok) Remiris.Audio.AudioHooks.Play("ui_confirm");

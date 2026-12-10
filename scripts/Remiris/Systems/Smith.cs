@@ -109,12 +109,19 @@ public static class Smith
     }
 
     /// <summary>What is missing for the next grade, in words ("" = nothing; the player can pay).</summary>
-    public static string Missing(string itemId, Line line, bool alt = false)
+    public static string Missing(string itemId, Line line, bool alt = false, bool glints = false)
     {
         var st = Next(itemId, line);
         if (st == null) return Grade(itemId) < MaxGrade(line) ? "Its make holds it here. A reforge would let it go higher." : "It can't go any higher.";
         var need = new List<string>();
         if (!Purse.CanPay(st.Marks)) need.Add($"{st.Marks - Purse.Marks} more marks");
+        if (glints)
+        {   // 12/10 glint sinks: crystal in place of the ore, timber and hide (the marks are still paid)
+            int gp = GlintSinks.SmithGlints(line, Grade(itemId));
+            if (gp <= 0) return "The smith won't take crystal for this grade.";
+            if (Collectibles.Glints < gp) need.Add($"{gp - Collectibles.Glints} more glints");
+            return need.Count == 0 ? "" : "Needs " + string.Join(", ", need) + ".";
+        }
         if (alt && st.Alt == null) return "There's no other way to pay for this grade.";
         foreach (var (id, n) in st.Mats(alt))
         {
@@ -125,13 +132,15 @@ public static class Smith
     }
 
     /// <summary>Materials live in the pack store (Items, gathered and hunted ids). Pay the marks and the materials and raise the grade. Changes nothing and returns false if anything is short.</summary>
-    public static bool TryUpgrade(string itemId, Line line, out string why, bool alt = false)
+    public static bool TryUpgrade(string itemId, Line line, out string why, bool alt = false, bool glints = false)
     {
-        why = Missing(itemId, line, alt);
+        why = Missing(itemId, line, alt, glints);
         if (why.Length > 0) return false;
         var st = Next(itemId, line);
+        int gp = glints ? GlintSinks.SmithGlints(line, Grade(itemId)) : 0;
         if (!Purse.Pay(st.Marks, "smith." + itemId)) { why = "Not enough marks."; return false; }
-        foreach (var (id, n) in st.Mats(alt)) Items.Take(id, n);
+        if (glints) Collectibles.SpendGlints(gp);
+        else foreach (var (id, n) in st.Mats(alt)) Items.Take(id, n);
         if (st.Marks == 0 && FreeGrades > 0) WorldState.Add(FreeKey, -1);
         int g = Grade(itemId) + 1;
         WorldState.Set(GradeKey + itemId, g);

@@ -55,6 +55,8 @@ public partial class SkillsPage : Control
     public readonly Dictionary<Attr, Button> RaiseButtons = new();
     public Label PointsLabel { get; private set; }
     public Button RespecButton { get; private set; }
+    /// <summary>12/10 glint sinks: the shrine's offerings (shown at a lit shrine), keyed health, pool, attune.</summary>
+    public readonly Dictionary<string, Button> OfferButtons = new();
     public Label RespecSay { get; private set; }
     Label _layers;
     GridContainer _grid;
@@ -94,6 +96,12 @@ public partial class SkillsPage : Control
         var finds = new HBoxContainer(); finds.AddThemeConstantOverride("separation", 20); v.AddChild(finds);   // plan phase 2 (12/10)
         FociButton = UiKit.MenuButton("FOCI", new Vector2(220, 44), 18); FociButton.Pressed += OpenFoci; finds.AddChild(FociButton);
         CollectorButton = UiKit.MenuButton("COLLECTOR'S BOOK", new Vector2(300, 44), 18); CollectorButton.Pressed += OpenCollector; finds.AddChild(CollectorButton);
+        foreach (var k in new[] { "health", "pool", "attune" })
+        {
+            var ob = UiKit.MenuButton("", new Vector2(330, 44), 16); ob.Name = "Offer_" + k; var kk = k;
+            ob.Pressed += () => Offer(kk);
+            finds.AddChild(ob); OfferButtons[k] = ob;
+        }
         _layers = UiKit.Text("", 15, UiKit.Muted); v.AddChild(_layers);
         v.AddChild(new HSeparator());
         _grid = new GridContainer { Columns = 8 }; _grid.AddThemeConstantOverride("h_separation", 12); _grid.AddThemeConstantOverride("v_separation", 12);
@@ -145,6 +153,21 @@ public partial class SkillsPage : Control
         return ok;
     }
 
+    /// <summary>12/10: an offering of glints at the shrine ("health", "pool", "attune"). Tests call it.</summary>
+    public string Offer(string kind)
+    {
+        var why = Remiris.Systems.GlintSinks.Offer(kind, Remiris.Systems.Growth.AtShrine?.Invoke() == true);
+        RespecSay.Text = why != "" ? why : kind switch
+        {
+            "health" => "The shrine warms you: a little more life in you.",
+            "pool" => "The shrine hums: your Ramiri runs a little deeper.",
+            _ => "The shrine rings through your focus: it has grown.",
+        };
+        if (why == "" && GetTree()?.GetFirstNodeInGroup("player") is Remiris.Player.PlayerController p) Remiris.Systems.Growth.SyncVitals(p);
+        Refresh();
+        return why;
+    }
+
     public bool IsOpen => Visible;
     public void Open() { Visible = true; Refresh(); (Cards.Values.FirstOrDefault())?.GrabFocus(); }
     public void Close() { if (TreeUi != null) TreeUi.Visible = false; Visible = false; Back?.Invoke(); }
@@ -182,6 +205,12 @@ public partial class SkillsPage : Control
         RespecButton.Visible = shrine;
         RespecButton.Text = Remiris.Systems.Growth.RespecUsed ? "The shrine has heard you this act" : $"Start over at the shrine ({Remiris.Systems.Growth.RespecPrice} marks)";
         RespecButton.Disabled = Remiris.Systems.Growth.RespecUsed;
+        int hp = Remiris.Systems.GlintSinks.OfferPrice("health"), pp = Remiris.Systems.GlintSinks.OfferPrice("pool");
+        var att = Remiris.Systems.GlintSinks.AttuneTarget();
+        OfferButtons["health"].Text = hp > 0 ? $"Offer {hp} glints: +{Remiris.Systems.GlintSinks.HealthPer:0} health" : "Health: the shrine gave all";
+        OfferButtons["pool"].Text = pp > 0 ? $"Offer {pp} glints: +{Remiris.Systems.GlintSinks.PoolPer * 100:0}% Ramiri" : "Ramiri: the shrine gave all";
+        OfferButtons["attune"].Text = att != null ? $"Offer {Remiris.Systems.GlintSinks.AttunePrice(att)} glints: attune {att.Name}" : "No held focus to attune";
+        foreach (var ob in OfferButtons.Values) ob.Visible = shrine;
         _layers.Visible = DebugSettings.DebugHud;
         _layers.Text = "debug layers  " + string.Join("   ", System.Enum.GetValues<Attr>().Select(a => $"{Attributes.Symbol(a)} b{at.Base[a]}/p{at.Permanent[a]}/t{at.Temporary[a]}"));
         foreach (var d in Remiris.Skills.Skills.Defs)

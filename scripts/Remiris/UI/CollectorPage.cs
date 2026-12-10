@@ -63,7 +63,7 @@ public partial class CollectorPage : Control
             foreach (var r in relics)
             {
                 bool has = Collectibles.HasRelic(r.Id);
-                var t = UiKit.Text(has ? $"{r.Name}: {r.Text}" : $"???  ({KindName(r.Kind)}) {r.Where}", 17, has ? UiKit.Ink : UiKit.Muted);
+                var t = UiKit.Text(has ? $"{r.Name}: {r.Text}" : $"???  ({KindName(r.Kind)}) {(GlintSinks.HasLead(r.Id) ? r.Where : "No Lead yet: a merchant sells one for glints.")}", 17, has ? UiKit.Ink : UiKit.Muted);
                 t.AutowrapMode = TextServer.AutowrapMode.WordSmart; t.CustomMinimumSize = new Vector2(1120, 0);
                 List.AddChild(t);
             }

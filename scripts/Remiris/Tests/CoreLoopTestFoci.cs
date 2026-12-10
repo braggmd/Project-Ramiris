@@ -289,3 +289,88 @@ public partial class CoreLoopTest
         ReleaseAll();
     }
 }
+
+public partial class CoreLoopTest
+{
+    /// <summary>12/10 glint sinks: the Smith (a grade's materials in glints; foci for sale), the shrine (health, Ramiri,
+    /// attuning a held focus), the merchant (Leads to relics). Tag: foci.</summary>
+    async Task GlintSinkTests()
+    {
+        if (P == null) return;
+        ReleaseAll();
+        var flags0 = StoryFlags.All.ToList();
+        var shrine0 = Growth.AtShrine;
+        bool gating = Labyrinths.Gating; Labyrinths.Gating = false;
+        var errs = GlintSinks.Validate();
+
+        // ---- the Smith: crystal in place of the ore and timber (the marks still paid); foci sold for glints
+        string blade = Remiris.Items.ItemDatabase.StreetCleaver;
+        WorldState.Set(Smith.GradeKey + blade, 0);
+        Purse.Earn(500, "test");
+        WorldState.Set("glints", 100);
+        int marks0 = Purse.Marks, g0 = Collectibles.Glints, gp = GlintSinks.SmithGlints(Smith.Line.Weapon, 0);
+        int ore0 = Remiris.Systems.Items.Count("ore_scrap");
+        bool up = Smith.TryUpgrade(blade, Smith.Line.Weapon, out var why, glints: true);
+        bool smith = up && Smith.Grade(blade) == 1 && Collectibles.Glints == g0 - gp && Purse.Marks < marks0 && Remiris.Systems.Items.Count("ore_scrap") == ore0;
+        WorldState.Set("glints", 0);
+        bool poor = !Smith.TryUpgrade(blade, Smith.Line.Weapon, out var why2, glints: true) && why2.Contains("glints");
+        bool sells = GlintSinks.SmithFoci().Any(f => f.Id == "cinder_lance");
+        var page = new Remiris.UI.SmithPage();
+        AddChild(page); await Frames(2);
+        page.Open(P); await Frames(2);
+        bool row = page.ExtraRows.Any(r => r.Kind == "glints" && r.Id == blade) || !page.Rows.Any(r => r.Id == blade);
+        bool focusRow = page.ExtraRows.Any(r => r.Kind == "focus" && r.Id == "cinder_lance");
+        WorldState.Set("glints", 150);
+        bool bought = page.BuyFocus("cinder_lance") && Foci.Owns("cinder_lance");
+        page.Close(); page.QueueFree(); await Frames(2);
+        Check(errs.Count == 0 && smith && poor && sells && focusRow && bought,
+            "glints at the Smith: a grade's ore and timber paid in glints instead (the marks still paid, the materials untouched; refused when short); the Smith sells foci for glints",
+            $"errs=[{string.Join(" | ", errs)}] up={up} why='{why}' grade={Smith.Grade(blade)} glints {g0}->{g0 - gp} poor={poor} ('{why2}') sells={sells} row={row} focusRow={focusRow} bought={bought}", "foci");
+
+        // ---- the shrine: health, Ramiri pool, a held focus attuned; only at a lit shrine
+        WorldState.Set("glints", 300);
+        Growth.AtShrine = () => false;
+        string away = GlintSinks.Offer("health", Growth.AtShrine());
+        Growth.AtShrine = () => true;
+        Growth.SyncVitals(P);
+        float max0 = P.Health.MaxHealth, pool0 = Growth.PoolMult;
+        string h = GlintSinks.Offer("health", true);
+        Growth.SyncVitals(P);
+        string pl = GlintSinks.Offer("pool", true);
+        Foci.Give("ember_scatter"); Foci.Equip("pyre", "ember_scatter");
+        int lv0 = Foci.Level("ember_scatter");
+        string at = GlintSinks.Offer("attune", true);
+        bool shrineOk = away != "" && h == "" && Mathf.IsEqualApprox(P.Health.MaxHealth, max0 + GlintSinks.HealthPer) && pl == "" && Growth.PoolMult > pool0 && at == "" && Foci.Level("ember_scatter") == lv0 + 1;
+        string sd = $"away='{away}' h='{h}' max {max0:0}->{P.Health.MaxHealth:0} pool {pool0:0.00}->{Growth.PoolMult:0.00} attune='{at}' lvl {lv0}->{Foci.Level("ember_scatter")}";
+        // the Skills page shows the offerings at the shrine
+        bool shown = false;
+        if (P.PauseUi != null)
+        {
+            P.PauseUi.Open(); await Frames(2);
+            P.PauseUi.SkillsButton.EmitSignal(BaseButton.SignalName.Pressed); await Frames(3);
+            var sk = P.PauseUi.SkillsUi;
+            shown = sk != null && sk.OfferButtons["health"].Visible && sk.OfferButtons["health"].Text.Contains("glints") && sk.Offer("pool") == "";
+            sk?.Close(); P.PauseUi.Close(); await Frames(3);
+        }
+        Check(shrineOk && shown,
+            "glints at a shrine: offerings for more health, a deeper Ramiri pool, and a held focus attuned to its next level; refused away from a shrine; the Skills page shows them there",
+            $"{sd} shown={shown}", "foci");
+
+        // ---- the merchant: a Lead to a relic; the Collector's book shows where it lies only then
+        WorldState.Set("glints", 60);
+        var forSale = GlintSinks.LeadsForSale().ToList();
+        var rel = forSale.FirstOrDefault();
+        string lead = rel != null ? GlintSinks.BuyLead(rel.Id) : "none for sale";
+        bool merchant = rel != null && lead == "" && GlintSinks.HasLead(rel.Id) && Collectibles.Glints == 60 - GlintSinks.LeadPrice && !GlintSinks.LeadsForSale().Any(r => r.Id == rel.Id);
+        string again = rel != null ? GlintSinks.BuyLead(rel.Id) : "";
+        Check(merchant && again != "",
+            "glints at a merchant: a Lead to a relic not yet found (once each); the Collector's book then shows where it lies",
+            $"forSale={forSale.Count} lead='{lead}' again='{again}' glints={Collectibles.Glints}", "foci");
+
+        Growth.AtShrine = shrine0;
+        Labyrinths.Gating = gating;
+        StoryFlags.Load(flags0);
+        Growth.SyncVitals(P);
+        ReleaseAll();
+    }
+}

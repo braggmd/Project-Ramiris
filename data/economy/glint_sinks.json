@@ -1,0 +1,18 @@
+{
+  // [DRAFT - Claude] where glints go (12/10; genre doc v3: "spent at the Smith on weapon grades and at crystal shrines
+  // on small upgrades (health, Ramiri pool, foci)"). Glints are not money: marks stay money.
+  // Numbers are PROTOTYPE [GUESS] until the first region's pass sets glint counts.
+  // smith: each grade step's materials can be paid in glints instead (the marks are still paid): weapon and armor.
+  //        foci are sold at the Smith too (their prices are in data/items/foci.json).
+  // shrine: at a lit waystone shrine, an offering of glints buys a small lasting gift. Each kind's price climbs.
+  // merchant: a Lead (where a relic lies) for glints, at any merchant.
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "smith": { "weapon": [6, 14, 28, 50, 85], "armor": [6, 14, 28, 50, 85] },
+  "shrine": {
+    "health": { "per": 5, "prices": [15, 30, 50, 80, 120] },
+    "pool": { "per": 0.04, "prices": [15, 30, 50, 80, 120] },
+    "attunePerLevel": 12
+  },
+  "merchant": { "leadPrice": 25 }
+}

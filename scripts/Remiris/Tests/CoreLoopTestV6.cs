@@ -83,7 +83,7 @@ public partial class CoreLoopTest
         if (TagOn("rulings")) { await RulingsTests(); await RingCrowdTests(); await TalkWheelTests(); }   // v10 inbox rulings 12/09: three stats plus fruit, the talk ring, the coaching reader
         if (TagOn("phase2")) { await Phase2SaveTests(); await Phase2CoopLockdownTests(); }   // plan phase 2 (12/09): saves and settings
         if (TagOn("traversal")) { var tf = Remiris.Core.StoryFlags.All.ToList(); await TraversalTests(); await TraversalLevelTests(); await RooftopRunTests(); Remiris.Core.StoryFlags.Load(tf); }   // the runs win a focus and pick up glints: put the save back (traversal lane 12/10)
-        if (TagOn("foci")) await FociTests();   // plan phase 2 12/10: foci and collectibles
+        if (TagOn("foci")) { await FociTests(); await GlintSinkTests(); }   // plan phase 2 12/10: foci, collectibles, glint sinks
         if (TagOn("stageart")) await StageArtTests();   // v9 art: cutscene staging - sets, bodies, light per shot (art thread 12/04)
         if (TagOn("wild")) await WildTests();   // v9 combat round 6: wildlife tempers and fights, the Thunderhoof hunt, the Windstrider
         if (TagOn("arenafight")) await ArenaFightTests();   // v9 combat round 6: the big fights read their arena chemistry

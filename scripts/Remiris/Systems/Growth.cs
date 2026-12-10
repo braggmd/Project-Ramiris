@@ -220,8 +220,8 @@ public static class Growth
     /// <summary>Damage from the current weapon's stat (Oriid's card sets the rate).</summary>
     public static float StatDamageMult(ItemDefinition w) { Ensure(); return (1f + DamagePerPoint * Above(WeaponStat.GetValueOrDefault(w?.Class ?? WeaponClass.None, Attr.Physical))) * (1f + FruitTree.Bonus("weapon_damage")) * SmithWork.DamageMult(w?.Id); }
     /// <summary>Intelligence's price cut at the smith and the traders (was Presence before the 12/09 fold).</summary>
-    public static float HealthBonus { get { Ensure(); return HealthPerPoint * Above(Attr.Physical) + FruitTree.Bonus("max_health"); } }
-    public static float PoolMult { get { Ensure(); return (1f + PoolPerPoint * Above(Attr.Magical)) * (1f + FruitTree.Bonus("pool")); } }
+    public static float HealthBonus { get { Ensure(); return HealthPerPoint * Above(Attr.Physical) + FruitTree.Bonus("max_health") + GlintSinks.HealthGift; } }   // 12/10: + shrine offerings
+    public static float PoolMult { get { Ensure(); return (1f + PoolPerPoint * Above(Attr.Magical)) * (1f + FruitTree.Bonus("pool")) * (1f + GlintSinks.PoolGift); } }
     public static float RegenMult => 1f + FruitTree.Bonus("refill");
     public static float XpMult { get { Ensure(); return (1f + Math.Min(XpCap, XpPerPoint * Above(Attr.Intelligence))) * (1f + FruitTree.Bonus("skill_xp")); } }
     const string BaseHpMeta = "growth_base_hp";

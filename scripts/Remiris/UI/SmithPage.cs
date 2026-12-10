@@ -77,7 +77,7 @@ public partial class SmithPage : CanvasLayer
 
     void Fill()
     {
-        _purse.Text = $"Purse: {Purse.Marks} marks";
+        _purse.Text = $"Purse: {Purse.Marks} marks  ·  {Collectibles.Glints} glints";
         foreach (var c in _list.GetChildren()) { _list.RemoveChild(c); c.QueueFree(); }
         Rows.Clear();
         var inv = _p?.Inventory;
@@ -127,6 +127,8 @@ public partial class SmithPage : CanvasLayer
             var sl2 = ln == SmithLine.Armor ? Smith.Line.Armor : Smith.Line.Weapon;
             if (Smith.Next(id, sl2) is { Alt: { } alt } nx)
                 AddExtra($"Raise {name} with foe parts instead  ·  {nx.Marks} marks, {Mats(alt)}", "alt", id);
+            if (Smith.Next(id, sl2) is { } ng && GlintSinks.SmithGlints(sl2, Smith.Grade(id)) is > 0 and var gp)   // 12/10: crystal for the materials
+                AddExtra($"Raise {name} with glints instead  ·  {ng.Marks} marks, {gp} glints", "glints", id);
             if (ln == SmithLine.Weapon && Growth.NextReforge(id) is { Alt: { } ralt } r2)
                 AddExtra($"Reforge {name} with foe parts instead  ·  {r2.Marks} marks, {Mats(ralt)}", "reforge_alt", id);
             // the smith's work: a foe part worked into this piece (only the works you hold a part for)
@@ -136,7 +138,10 @@ public partial class SmithPage : CanvasLayer
             if (ln == SmithLine.Armor)
                 AddExtra(Growth.WornOf(SeatNow) == id ? $"Wearing {name}  ·  guard {Mathf.RoundToInt(Growth.GuardOf(SeatNow) * 100)}%" : $"Wear {name}", "wear", id);
         }
-        if (Rows.Count == 0) { var none = Ink(17, "#3A2A1A"); none.Text = "Nothing here a smith can raise."; _list.AddChild(none); }
+        // 12/10 glint sinks: foci for the powers the player holds, for glints
+        foreach (var f in GlintSinks.SmithFoci())
+            AddExtra($"Focus: {f.Name} ({Remiris.Shared.Elements.Table[f.Polarity].DisplayName} {FociPage.ShapeName(f.Shape)})  ·  {f.Price} glints\n    {f.Text}", "focus", f.Id);
+        if (Rows.Count == 0 && !ExtraRows.Any(r => r.Kind == "focus")) { var none = Ink(17, "#3A2A1A"); none.Text = "Nothing here a smith can raise."; _list.AddChild(none); }
         else Callable.From(() => { if (MerchantPage.FirstButton(_list) is { } b0) b0.GrabFocus(); }).CallDeferred();
     }
 
@@ -166,6 +171,8 @@ public partial class SmithPage : CanvasLayer
         if (kind == "reforge") return Reforge(id);
         if (kind == "reforge_alt") return Reforge(id, alt: true);
         if (kind == "alt") return UpgradeId(id, alt: true);
+        if (kind == "glints") return UpgradeId(id, glints: true);
+        if (kind == "focus") return BuyFocus(id);
         if (kind.StartsWith("work:")) return WorkIn(id, kind["work:".Length..]);
         return WearArmor(id);
     }
@@ -181,11 +188,20 @@ public partial class SmithPage : CanvasLayer
         return ok;
     }
 
-    /// <summary>Raise a grade by item id (alt = pay in foe parts). Tests call it.</summary>
-    public bool UpgradeId(string id, bool alt = false)
+    /// <summary>Raise a grade by item id (alt = pay in foe parts, glints = pay the materials in glints). Tests call it.</summary>
+    public bool UpgradeId(string id, bool alt = false, bool glints = false)
     {
         int i = Rows.FindIndex(r => r.Id == id);
-        return i >= 0 && Upgrade(i, alt);
+        return i >= 0 && Upgrade(i, alt, glints);
+    }
+
+    /// <summary>Buy a focus for glints (12/10). Tests call it.</summary>
+    public bool BuyFocus(string id)
+    {
+        var why = Foci.Buy(id);
+        LastSay = why == "" ? $"\"{Foci.Get(id)?.Name}. Hold your power through it and it'll come out another shape.\"" : why;
+        Fill(); _say.Text = LastSay;
+        return why == "";
     }
 
     /// <summary>Reforge a weapon to its next quality. Tests call it.</summary>
@@ -210,12 +226,12 @@ public partial class SmithPage : CanvasLayer
     }
 
     /// <summary>Upgrade row i. Tests call it.</summary>
-    public bool Upgrade(int i, bool alt = false)
+    public bool Upgrade(int i, bool alt = false, bool glints = false)
     {
         if (i < 0 || i >= Rows.Count) return false;
         var (id, name, ln) = Rows[i];
         var sl = ln == SmithLine.Armor ? Smith.Line.Armor : Smith.Line.Weapon;
-        bool ok = Smith.TryUpgrade(id, sl, out var why, alt);
+        bool ok = Smith.TryUpgrade(id, sl, out var why, alt, glints);
         LastSay = ok ? $"\"There. {name}, {Smith.GradeName(Smith.Grade(id))}.\"" : why;
         if (ok && _p != null && IsInstanceValid(_p) && _p.Combat.Weapon?.Id == id) _p.Combat.ApplyWeapon(_p.Combat.Weapon);
         Fill();
