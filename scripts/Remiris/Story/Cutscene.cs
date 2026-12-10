@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using Godot;
 using Remiris.Characters;
+using Remiris.Core;
 using Remiris.Player;
 using Remiris.Shared;
 
@@ -33,12 +34,18 @@ public partial class Cutscene : Node3D
         public Vector3 From, To, Look;
         public string LookActor = "", Who = "", Line = "", Sound = "", Answer = "";
         public bool HasTo;
+        /// <summary>Story lane 12/10: actors laid on the ground from this shot on ("down"), and actors gone black with
+        /// corruption from this shot on ("dark").</summary>
+        public readonly List<string> Down = new(), Dark = new();
     }
 
     public sealed class Script
     {
         public string Id = "", Title = "", Anchor = "plaza_center";
         public bool Draft = true;
+        /// <summary>Story lane 12/10: "locked_first_view": true. Holding Jump cannot skip it on a first playthrough (a New
+        /// Game+ run can). Tests and the dev skip still end it.</summary>
+        public bool LockedFirstView;
         public readonly List<Actor> Actors = new();
         public readonly List<Shot> Shots = new();
         public float Seconds => Shots.Sum(s => s.Seconds);
@@ -116,6 +123,7 @@ public partial class Cutscene : Node3D
             var r = doc.RootElement;
             var s = new Script { Id = Str(r, "id", id), Title = Str(r, "title", id), Anchor = Str(r, "anchor", "plaza_center") };
             if (r.TryGetProperty("draft", out var dr) && dr.ValueKind == JsonValueKind.False) s.Draft = false;
+            if (r.TryGetProperty("locked_first_view", out var lf) && lf.ValueKind == JsonValueKind.True) s.LockedFirstView = true;
             if (s.Id != id) errors.Add($"{id}: \"id\" says \"{s.Id}\" but the file is named {id}.json");
             if (s.Anchor is not ("plaza_center" or "player" or "world") && !s.Anchor.StartsWith("stage:")) errors.Add($"{id}: anchor \"{s.Anchor}\" is not plaza_center, player, world or stage:<id>");
             if (r.TryGetProperty("actors", out var acts) && acts.ValueKind == JsonValueKind.Array)
@@ -169,6 +177,14 @@ public partial class Cutscene : Node3D
                     if (x.LookActor.Length > 0 && s.Actors.All(a => a.Id != x.LookActor)) errors.Add($"{id}: shot {n} looks at \"{x.LookActor}\", which is not an actor");
                     if (x.LookActor.Length == 0 && !h.TryGetProperty("look", out _)) errors.Add($"{id}: shot {n} needs \"look\" or \"look_actor\"");
                     if (x.Sound.Length > 0 && !Remiris.Audio.AudioCatalog.Tones.ContainsKey(x.Sound)) errors.Add($"{id}: shot {n} sound \"{x.Sound}\" is not in AudioCatalog");
+                    foreach (var (key, list) in new[] { ("down", x.Down), ("dark", x.Dark) })
+                        if (h.TryGetProperty(key, out var ids) && ids.ValueKind == JsonValueKind.Array)
+                            foreach (var a in ids.EnumerateArray())
+                            {
+                                string aid = a.GetString() ?? "";
+                                if (s.Actors.All(o => o.Id != aid)) errors.Add($"{id}: shot {n} \"{key}\" names \"{aid}\", which is not an actor");
+                                list.Add(aid);
+                            }
                     if (x.Line.Contains("combo", System.StringComparison.OrdinalIgnoreCase)) errors.Add($"{id}: shot {n} says \"combo\"; player text says \"sync\"");
                     s.Shots.Add(x);
                 }
@@ -237,6 +253,7 @@ public partial class Cutscene : Node3D
             if (s.Sound.Length > 0) Remiris.Audio.AudioHooks.Play(s.Sound);
             _line.Text = s.Line.Length == 0 ? "" : (s.Who.Length > 0 ? s.Who + ": " : "") + s.Line;
             if (s.Line.Length > 0) LinesShown++;
+            ShotChanges(s);
             float t = 0f;
             bool answered = s.Answer.Length == 0;
             while (t < s.Seconds && !Skipped)
@@ -259,7 +276,7 @@ public partial class Cutscene : Node3D
                     _line.Text += "\n" + s.Answer;
                     Remiris.Audio.AudioHooks.Play("story_card");
                 }
-                _hold = Input.IsActionPressed(Remiris.Core.InputActions.Jump) ? _hold + dt : 0f;
+                _hold = !Locked && Input.IsActionPressed(Remiris.Core.InputActions.Jump) ? _hold + dt : 0f;
                 _hint.Modulate = new Color(1, 1, 1, 0.45f + 0.55f * Mathf.Clamp(_hold / Constants.CutsceneSkipHold, 0f, 1f));
                 if (_hold >= Constants.CutsceneSkipHold || _skipNow) Skipped = true;
                 await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
@@ -268,6 +285,24 @@ public partial class Cutscene : Node3D
         Remiris.Debugging.SessionLog.Beat("cutscene." + Data.Id + (Skipped ? ".skipped" : ".end"), total);
         Finish();
     }
+
+    /// <summary>A first-playthrough lock (locked_first_view): no hold-to-skip.</summary>
+    public bool Locked => Data != null && Data.LockedFirstView && !StoryFlags.All.Any(f => f.StartsWith("ngplus."));
+
+    /// <summary>Story lane 12/10: lay down and darken the actors a shot names.</summary>
+    void ShotChanges(Shot s)
+    {
+        foreach (var id in s.Down)
+            if (_actors.TryGetValue(id, out var bodies))
+                foreach (var b in bodies) { b.Rotation = new Vector3(-Mathf.Pi * 0.5f, b.Rotation.Y, 0f); b.Position += Vector3.Up * 0.18f; }
+        if (s.Dark.Count == 0) return;
+        _darkMat ??= new StandardMaterial3D { AlbedoColor = new Color(0.05f, 0.04f, 0.05f), Roughness = 0.35f, Metallic = 0.2f };
+        foreach (var id in s.Dark)
+            if (_actors.TryGetValue(id, out var bodies))
+                foreach (var b in bodies)
+                    foreach (var g in b.FindChildren("*", "GeometryInstance3D", true, false).OfType<GeometryInstance3D>()) g.MaterialOverride = _darkMat;
+    }
+    StandardMaterial3D _darkMat;
 
     void Finish()
     {
@@ -368,7 +403,7 @@ public partial class Cutscene : Node3D
         _line.AddThemeColorOverride("font_outline_color", Colors.Black);
         _line.AddThemeConstantOverride("outline_size", 8);
         _ui.AddChild(_line);
-        _hint = new Label { Text = (Data.Draft ? StoryDraft.Tag + "   " : "") + "Hold Jump to skip", HorizontalAlignment = HorizontalAlignment.Right };
+        _hint = new Label { Text = (Data.Draft ? StoryDraft.Tag + "   " : "") + (Locked ? "" : "Hold Jump to skip"), HorizontalAlignment = HorizontalAlignment.Right };
         _hint.SetAnchorsPreset(Control.LayoutPreset.BottomWide);
         _hint.OffsetTop = -52; _hint.OffsetBottom = -16; _hint.OffsetRight = -24;
         _hint.AddThemeFontSizeOverride("font_size", 16);

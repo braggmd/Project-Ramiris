@@ -1,5 +1,5 @@
 {
-  // [DRAFT - Claude] v10 job 5 (12/10): the white space, escaped origin: she says more (Oriid 12/06). Never named; nothing about a cycle.
+  // [DRAFT - Claude, story lane 12/10] The white space, escaped origin: she says more (Oriid 12/06: the harm done to the child, the worse thing in the city, a brief word on corruption and the attack). About 45 to 60 s with the locked lines. Spoiler rule: the light has no name, and nothing says the child came back or will.
   "id": "pro_first_light_escaped",
   "draft": true,
   "start": "n0",
@@ -13,29 +13,35 @@
     {
       "id": "n1",
       "who": "A light",
-      "line": "I know what they did to you. All of it.",
+      "line": "I saw every mark on that wall. I know what those men did to you, and what they meant to do.",
       "next": "n2"
     },
     {
       "id": "n2",
       "who": "A light",
-      "line": "But something far worse is happening in this city tonight.",
+      "line": "They're gone. What came through the alley took them, and it won't give them back.",
       "next": "n3"
     },
     {
       "id": "n3",
       "who": "A light",
-      "line": "What touched you is corruption. It eats what it holds, body and all, until nothing is left to mend.",
+      "line": "That was corruption. It eats whatever it holds, body and soul, until there is nothing left to mend.",
       "next": "n4"
     },
     {
       "id": "n4",
       "who": "A light",
-      "line": "It came up from below to take the city. Tonight it took those men instead of you.",
+      "line": "Tonight it came up through the grates to take this whole city. Those men were the least of what walks the streets.",
       "next": "n5"
     },
     {
       "id": "n5",
+      "who": "A light",
+      "line": "It touched you too. I won't let it keep you.",
+      "next": "n6"
+    },
+    {
+      "id": "n6",
       "who": "A light",
       "line": "Get up. I'm with you."
     }

@@ -1336,10 +1336,14 @@ public partial class Campaign : Node3D
                 Ui.Anchor = told ? null : SpeakerBody(s.Who);   // style C over the speaker, else style B (lower third)
                 Ui.Open(told ? "" : s.Who, shownLine, said.Count == 0 ? new[] { "Continue" } : said.Select(i => opts[i].Text).ToArray());
                 Lock(true);
+                bool held = TalkLocked(id);   // story lane 12/10: the first death's talk can't be clicked through on a first playthrough
+                float shownFor = 0f;
                 while (Alive(g) && Ui.Choice < 0)
                 {
-                    if (_skip) { _skip = false; Ui.Choice = 0; }
+                    if (_skip) { _skip = false; Ui.Choice = 0; break; }
                     await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                    shownFor += (float)GetProcessDeltaTime();
+                    if (held && Ui.Choice >= 0 && shownFor < Constants.LockedLineSeconds) { Ui.Choice = -1; LockedPressesHeld++; }
                 }
                 if (!Alive(g)) { Talking = false; EndTwoShot(shot); return; }
                 pick = said.Count == 0 ? 0 : said[Ui.Choice];

@@ -1,0 +1,142 @@
+{
+  // [DRAFT - Claude, story lane 12/10] The first death, family origin (Oriid 12/06): the attack sweeps the square where the parents wait. Played at the player where the interception fires; locked on a first playthrough.
+  "id": "cs_p_first_family",
+  "title": "The square",
+  "draft": true,
+  "anchor": "player",
+  "locked_first_view": true,
+  "actors": [
+    {
+      "id": "parent_a",
+      "kind": "human",
+      "pos": [
+        0,
+        0,
+        7
+      ],
+      "yaw": 0,
+      "height": 1.74,
+      "shirt": "#5A6A7A",
+      "pants": "#3A3A44"
+    },
+    {
+      "id": "parent_b",
+      "kind": "human",
+      "pos": [
+        1.1,
+        0,
+        7.4
+      ],
+      "yaw": 0,
+      "height": 1.68,
+      "shirt": "#7A5A4A",
+      "pants": "#3A3434"
+    },
+    {
+      "id": "thralls",
+      "kind": "thrall",
+      "pos": [
+        -5,
+        0,
+        15
+      ],
+      "yaw": 0,
+      "height": 1.76,
+      "count": 5,
+      "step": [
+        2.5,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "robes",
+      "kind": "robed",
+      "pos": [
+        -3,
+        0,
+        18
+      ],
+      "yaw": 0,
+      "height": 1.76,
+      "count": 3,
+      "step": [
+        3,
+        0,
+        0
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "seconds": 4.5,
+      "fov": 45,
+      "from": [
+        1.5,
+        1.4,
+        -3
+      ],
+      "to": [
+        1.2,
+        1.5,
+        -2
+      ],
+      "look_actor": "parent_a",
+      "line": "The horn is still sounding. They're where they said they'd be, scanning every face that runs past."
+    },
+    {
+      "seconds": 4,
+      "fov": 40,
+      "from": [
+        -1.5,
+        1.6,
+        4
+      ],
+      "to": [
+        -1,
+        1.6,
+        4.6
+      ],
+      "look_actor": "parent_a",
+      "line": "They see you. They start toward you, arms already open."
+    },
+    {
+      "seconds": 4.5,
+      "fov": 60,
+      "from": [
+        7,
+        4,
+        3
+      ],
+      "look": [
+        0,
+        0.8,
+        11
+      ],
+      "line": "Black light comes across the stones like spilled ink, out of every grate at once."
+    },
+    {
+      "seconds": 4,
+      "fov": 45,
+      "from": [
+        2.2,
+        1.2,
+        4.5
+      ],
+      "look": [
+        0.5,
+        0.4,
+        7.2
+      ],
+      "down": [
+        "parent_a",
+        "parent_b"
+      ],
+      "dark": [
+        "parent_a",
+        "parent_b"
+      ],
+      "line": "It takes them mid-step."
+    }
+  ]
+}

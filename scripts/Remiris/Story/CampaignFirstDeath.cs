@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 using Remiris.Characters;
@@ -31,7 +32,14 @@ public partial class Campaign
         course.BeatReached += id => { if (id == FirstDeathFallbackBeat) CueFirstDeath(); };
     }
 
-    void CueFirstDeath() { if (!StoryFlags.Has(FlagFirstDeath)) _firstDeathDue = true; }
+    /// <summary>Story lane 12/10: talks a first playthrough can't click through (each line stays LockedLineSeconds before
+    /// Continue takes). A New Game+ run can.</summary>
+    public static bool TalkLocked(string id) =>
+        (id.StartsWith("pro_first_death_") || id.StartsWith("pro_first_light") || id.StartsWith("pro_first_wake")) && !StoryFlags.All.Any(f => f.StartsWith("ngplus."));
+    /// <summary>Tests: presses that came before a locked line's time and were held back.</summary>
+    public int LockedPressesHeld { get; private set; }
+
+        void CueFirstDeath() { if (!StoryFlags.Has(FlagFirstDeath)) _firstDeathDue = true; }
 
     async Task FirstDeath(int g)
     {
@@ -41,7 +49,11 @@ public partial class Campaign
         string origin = WorldState.Get("origin");
         if (origin is not ("family" or "orphan" or "escaped")) origin = "family";
         _kid.CutsceneLock = true;
+        // story lane 12/10: the orphan runs back to the shelter yard, the escaped child is caught outside the hiding room;
+        // the family's parents wait in the square, where the child already is. The child falls (and wakes) there.
+        if (FirstDeathPlace(origin) is { } place) { _kid.RespawnAt(place.at, place.yaw); _kid.CutsceneLock = true; await Frame(); }
         var fell = _kid.GlobalPosition; float yaw = _kid.Rotation.Y;
+        await PlayCutscene(g, "cs_p_first_" + origin);
         await Talk(g, "pro_first_death_" + origin);
         // the flash, before the corruption reaches the heart: the stone sets behind the white
         var wash = WhiteWash();
@@ -59,11 +71,27 @@ public partial class Campaign
             o.TweenProperty(wash.GetChild<ColorRect>(0), "color:a", 0f, Constants.FirstDeathWakeSeconds);
             o.TweenCallback(Callable.From(wash.QueueFree));
         }
-        await Talk(g, "pro_first_wake");
+        await Talk(g, "pro_first_wake_" + origin);
         if (IsInstanceValid(_kid)) _kid.CutsceneLock = false;
     }
 
-    async Task Talk(int g, string id)
+    /// <summary>Where the interception happens for an origin that is not already there: the orphan's shelter yard, and the
+    /// alley outside the escaped child's hiding room (the course builds only the player's own origin space). Null = here.</summary>
+    (Vector3 at, float yaw)? FirstDeathPlace(string origin)
+    {
+        var course = FestivalLevel?.Course;
+        if (course == null || !IsInstanceValid(course)) return null;
+        if (origin == "orphan") return (course.StartFor("orphan"), course.YawFor("orphan"));
+        if (origin == "escaped" && course.Pieces.TryGetValue("escaped_door", out var door) && IsInstanceValid(door))
+        {
+            var toRing = course.W(40f, 0f) - door.GlobalPosition; toRing.Y = 0f;
+            var dir = toRing.LengthSquared() > 0.01f ? toRing.Normalized() : Vector3.Forward;
+            return (door.GlobalPosition + dir * 2.5f, Mathf.Atan2(-dir.X, -dir.Z) + Mathf.Pi);
+        }
+        return null;
+    }
+
+        async Task Talk(int g, string id)
     {
         FirstDeathTalks.Add(id);
         if (Alive(g) && FileAccess.FileExists(Dialogue.Folder + id + ".json")) await Scene(g, id, "");

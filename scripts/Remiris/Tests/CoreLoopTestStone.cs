@@ -75,14 +75,14 @@ public partial class CoreLoopTest
         // 4. the first death by origin: interception, white flash (stone behind it), the light's few lines, the wake
         var root = GetTree().CurrentScene;
         bool talksOk = true, stoneHidden = true, woke = true; string why = "";
-        foreach (var origin in new[] { "family", "escaped" })
+        foreach (var origin in new[] { "family", "orphan", "escaped" })
         {
             StoryFlags.Clear(); QuestLog.Reset();
             WorldState.Set("origin", origin);
             Campaign.QuestRoute = "slice_v1"; Campaign.QuestSkipTo = "";
             var run = Campaign.Begin(root, P, "1.1");
             for (int i = 0; i < 40 && run.FestivalLevel == null; i++) await Frames(1);
-            for (int i = 0; i < 6000 && !run.FirstDeathTalks.Contains("pro_first_wake") && run.FestivalLevel != null; i++)
+            for (int i = 0; i < 6000 && !run.FirstDeathTalks.Contains("pro_first_wake_" + origin) && run.FestivalLevel != null; i++)
             {
                 if (run.Ui != null && run.Ui.CardOpen) run.Ui.Choice = 0;
                 else if (i % 10 == 9 && run.FirstDeathTalks.Count == 0) run.DebugComplete();
@@ -90,10 +90,10 @@ public partial class CoreLoopTest
             }
             for (int i = 0; i < 120 && P.CutsceneLock; i++) { if (run.Ui != null && run.Ui.CardOpen) run.Ui.Choice = 0; await Frames(1); }
             string light = origin == "escaped" ? "pro_first_light_escaped" : "pro_first_light";
-            var want = new[] { "pro_first_death_" + origin, light, "pro_first_wake" };
-            bool order = run.FirstDeathTalks.SequenceEqual(want);
+            var want = new[] { "pro_first_death_" + origin, light, "pro_first_wake_" + origin };
+            bool order = run.FirstDeathTalks.SequenceEqual(want) && StoryFlags.Has("cutscene.cs_p_first_" + origin) && run.LockedPressesHeld > 0;
             talksOk &= order; stoneHidden &= run.FirstDeathWasStone; woke &= !P.IsStone && StoryFlags.Has(Campaign.FlagFirstDeath);
-            why += $"{origin}: talks=[{string.Join(",", run.FirstDeathTalks)}] stone={run.FirstDeathWasStone} wokeFlesh={!P.IsStone} ";
+            why += $"{origin}: scene={StoryFlags.Has("cutscene.cs_p_first_" + origin)} held={run.LockedPressesHeld} talks=[{string.Join(",", run.FirstDeathTalks)}] stone={run.FirstDeathWasStone} wokeFlesh={!P.IsStone} ";
             Campaign.QuestRoute = ""; Remiris.Systems.QuestCampaign.Stop(); run.Shutdown();
             await Frames(2);
         }
@@ -102,10 +102,23 @@ public partial class CoreLoopTest
             "stone the first death plays by origin after the attack: the interception, the stone behind a white flash, the light's lines, and the wake in flesh",
             why, "stone");
 
+        // 4b. story lane 12/10: the three origin scenes are locked on a first playthrough, open in New Game+
+        {
+            var errs = new System.Collections.Generic.List<string>();
+            bool locked = new[] { "family", "orphan", "escaped" }.All(o => Cutscene.Load("cs_p_first_" + o, errs) is { LockedFirstView: true });
+            bool talkLocked = Campaign.TalkLocked("pro_first_light");
+            StoryFlags.Set("ngplus.seen.festival");
+            bool ngOpen = !Campaign.TalkLocked("pro_first_light");
+            StoryFlags.Clear("ngplus.seen.festival");
+            Check(locked && talkLocked && ngOpen && errs.Count == 0,
+                "stone the first death's origin scenes and talks can't be skipped on a first playthrough; New Game+ can",
+                $"scenes={locked} talk={talkLocked} ngplus={ngOpen} errors={string.Join(";", errs)}", "stone");
+        }
+
         // 5. spoiler guard: no first-hour line names her or says the child came back
         var bad = new System.Text.RegularExpressions.Regex(@"\b(Ramiris|Ramiri|angel|regress\w*|again|cycle|reborn|return\w*)\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
         string hits = "";
-        foreach (var id in new[] { "pro_first_death_family", "pro_first_death_orphan", "pro_first_death_escaped", "pro_first_light", "pro_first_light_escaped", "pro_first_wake" })
+        foreach (var id in new[] { "pro_first_death_family", "pro_first_death_orphan", "pro_first_death_escaped", "pro_first_light", "pro_first_light_escaped", "pro_first_wake_family", "pro_first_wake_orphan", "pro_first_wake_escaped" })
         {
             string text = FileAccess.GetFileAsString(Dialogue.Folder + id + ".json");
             foreach (System.Text.RegularExpressions.Match m in bad.Matches(string.Join("\n", text.Split('\n').Where(l => l.Contains("\"line\"")))))

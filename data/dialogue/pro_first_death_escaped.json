@@ -1,5 +1,5 @@
 {
-  // [DRAFT - Claude] v10 job 5 (12/10): the first death, escaped origin. The slavers who own the child catch them on the way out; they are not Cult but work with it for money. The Cult then wipes them out and corrupts the statue (Oriid 12/06). Spoiler rule as above.
+  // [DRAFT - Claude, story lane 12/10] The first death, escaped origin: after cs_p_first_escaped (the slavers' blow, then the Cult through the alley). The child is already stone; the corruption reaches for what is left. Spoiler rule: the light has no name, and nothing says the child came back or will.
   "id": "pro_first_death_escaped",
   "draft": true,
   "start": "n0",
@@ -7,31 +7,13 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "The hiding room door is open. The tally marks stay behind on the wall.",
+      "line": "The screaming stops as fast as it started. None of it was yours.",
       "next": "n1"
     },
     {
       "id": "n1",
       "who": "Narration",
-      "line": "Two men step out of the alley. You know their boots before you see their faces.",
-      "next": "n2"
-    },
-    {
-      "id": "n2",
-      "who": "Narration",
-      "line": "They don't say a word. One blow, and nothing.",
-      "next": "n3"
-    },
-    {
-      "id": "n3",
-      "who": "Narration",
-      "line": "Then screams in the alley. Black light, pouring over everything.",
-      "next": "n4"
-    },
-    {
-      "id": "n4",
-      "who": "Narration",
-      "line": "Something cold closes around you, and climbs."
+      "line": "Black light pours over the two men, over the stones, over you. It's cold, and it climbs."
     }
   ]
 }

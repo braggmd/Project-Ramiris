@@ -1,5 +1,5 @@
 {
-  // [DRAFT - Claude] v10 job 5 (12/10): the white space after the flash, family and orphan. A figure of light with no face. Never named; nothing about a cycle or coming back.
+  // [DRAFT - Claude, story lane 12/10] The white space after the flash, family and orphan: a figure of light with no face. Three lines (Oriid 12/06: very short). Spoiler rule: the light has no name, and nothing says the child came back or will.
   "id": "pro_first_light",
   "draft": true,
   "start": "n0",
@@ -13,7 +13,7 @@
     {
       "id": "n1",
       "who": "A light",
-      "line": "You were not meant to end here.",
+      "line": "Hold on to me. It can't have you.",
       "next": "n2"
     },
     {

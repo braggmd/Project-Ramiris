@@ -1,5 +1,5 @@
 {
-  // [DRAFT - Claude] v10 job 5 (12/10): the first death, orphan origin. The shelter is the Cult's way in; the grates burst. Spoiler rule as above.
+  // [DRAFT - Claude, story lane 12/10] The first death, orphan origin: after cs_p_first_orphan (the grates burst in the shelter yard). Spoiler rule: the light has no name, and nothing says the child came back or will.
   "id": "pro_first_death_orphan",
   "draft": true,
   "start": "n0",
@@ -7,25 +7,13 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "The grates in the shelter yard are shaking.",
+      "line": "Nobody makes the stair this time.",
       "next": "n1"
     },
     {
       "id": "n1",
       "who": "Narration",
-      "line": "You run back past the names wall, toward everyone you know.",
-      "next": "n2"
-    },
-    {
-      "id": "n2",
-      "who": "Narration",
-      "line": "The grates burst. Black light floods the yard, and there is nowhere left to run.",
-      "next": "n3"
-    },
-    {
-      "id": "n3",
-      "who": "Narration",
-      "line": "Something cold closes around your arm, and climbs."
+      "line": "The cold closes around your ankle, and climbs."
     }
   ]
 }

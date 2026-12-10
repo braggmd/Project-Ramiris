@@ -1,0 +1,150 @@
+{
+  // [DRAFT - Claude, story lane 12/10] The first death, escaped origin (Oriid 12/06): the slavers who own the child catch them leaving; they kill the child (stone), then the Cult comes through the alley and wipes them out. Played outside the hiding room door; locked on a first playthrough.
+  "id": "cs_p_first_escaped",
+  "title": "The alley",
+  "draft": true,
+  "anchor": "player",
+  "locked_first_view": true,
+  "actors": [
+    {
+      "id": "slaver_a",
+      "kind": "human",
+      "pos": [
+        0,
+        0,
+        3
+      ],
+      "yaw": 0,
+      "height": 1.85,
+      "shirt": "#4A3A2A",
+      "pants": "#2A2420"
+    },
+    {
+      "id": "slaver_b",
+      "kind": "human",
+      "pos": [
+        1.2,
+        0,
+        3.5
+      ],
+      "yaw": 10,
+      "height": 1.8,
+      "shirt": "#3A3A30",
+      "pants": "#2A2A24"
+    },
+    {
+      "id": "robes",
+      "kind": "robed",
+      "pos": [
+        -3,
+        0,
+        12
+      ],
+      "yaw": 0,
+      "height": 1.76,
+      "count": 3,
+      "step": [
+        2,
+        0,
+        0.5
+      ]
+    },
+    {
+      "id": "thralls",
+      "kind": "thrall",
+      "pos": [
+        -4,
+        0,
+        15
+      ],
+      "yaw": 0,
+      "height": 1.76,
+      "count": 4,
+      "step": [
+        2.5,
+        0,
+        0
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "seconds": 4.5,
+      "fov": 50,
+      "from": [
+        1,
+        1.2,
+        -2.5
+      ],
+      "look": [
+        0,
+        1,
+        8
+      ],
+      "line": "The hiding room door stands open behind you. Sixteen marks on the wall, and you leave every one of them there."
+    },
+    {
+      "seconds": 4,
+      "fov": 40,
+      "from": [
+        -1.5,
+        1.5,
+        1
+      ],
+      "look_actor": "slaver_a",
+      "line": "Two men step out of the alley mouth. You know their boots before you see their faces."
+    },
+    {
+      "seconds": 3,
+      "fov": 35,
+      "from": [
+        0.6,
+        0.6,
+        1.2
+      ],
+      "look": [
+        0,
+        0.3,
+        0
+      ],
+      "line": "Neither of them says a word. One blow."
+    },
+    {
+      "seconds": 4.5,
+      "fov": 60,
+      "from": [
+        4,
+        3,
+        4
+      ],
+      "look": [
+        0,
+        0.5,
+        10
+      ],
+      "line": "Then robes at the alley mouth, and black light behind them."
+    },
+    {
+      "seconds": 3,
+      "fov": 45,
+      "from": [
+        2.5,
+        1.4,
+        1
+      ],
+      "look": [
+        0.6,
+        0.4,
+        3.3
+      ],
+      "down": [
+        "slaver_a",
+        "slaver_b"
+      ],
+      "dark": [
+        "slaver_a",
+        "slaver_b"
+      ]
+    }
+  ]
+}

@@ -1256,6 +1256,7 @@ public static class Constants
     public const int YearsBlocks = 2;                  // PROTOTYPE [GUESS]: blocks that pass the stance frame
     public const float RailRideSeconds = 2.5f;         // PROTOTYPE [GUESS]: the fade on the Ring line ride to the west gate
     public const float SliceEndDuskHour = 18.5f;       // PROTOTYPE [GUESS] (story lane 12/09): the slice ends on the Crowns at dusk
+    public const float LockedLineSeconds = 2.2f;       // PROTOTYPE [GUESS] (story lane 12/10): a locked first-view line (the first death) stays this long before Continue takes
     // v9 combat voice (Story/CombatBarks.cs)
     public const float BarkSpeakerGap = 4f;            // story thread: at most one bark per 4 s per speaker
     public const float KeeperLineGap = 5f;             // story thread: never more than one Keeper line every 5 s
