@@ -154,6 +154,7 @@ public partial class CoreLoopTest
         if (TagOn("levels")) await LevelTests();   // v9.0 M5 block-outs
         if (TagOn("levels")) await RoomReturnTests();
         if (TagOn("uirework") || TagOn("hud")) await UiReworkTests();   // UI rework 12/10
+        if (TagOn("menus") || TagOn("hud")) await MenuAuditTests();   // menus pass 2 12/11
         if (TagOn("levels")) await EchoFollowTests();
         if (TagOn("levels")) await PyreRoomParryTests();
         if (TagOn("powers")) await V6Powers();

@@ -84,6 +84,7 @@ public partial class WorksPage : CanvasLayer
             b.AddThemeFontSizeOverride("font_size", 16);
             b.AddThemeColorOverride("font_color", new Color(CityWorks.Why(w.Id) == "" ? "#3A2A1A" : "#7A6A56"));
             b.AddThemeColorOverride("font_focus_color", new Color("#8A4A12"));
+            b.AddThemeStyleboxOverride("focus", MenuNav.PaperFocus());   // menus pass 2: a highlight you can see
             b.AddThemeColorOverride("font_hover_color", new Color("#8A4A12"));
             string id = w.Id;
             b.Pressed += () => Give(id, Measure);

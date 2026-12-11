@@ -288,6 +288,8 @@ public partial class RemirisHud : CanvasLayer
         Inventory = new InventoryPanel();
         root.AddChild(Inventory);
         GroundBars();   // v10 grounded look: slim wordless bars, feathered hand cards
+        // menus pass 2 (12/11): the player can move these (Settings > INTERFACE > MOVE HUD PIECES)
+        HudHolder.Wrap(_vitals, "vitals"); HudHolder.Wrap(_hands, "hands"); HudHolder.Wrap(_msg, "messages");
     }
 
     static PanelContainer Panel(Vector2 pos)

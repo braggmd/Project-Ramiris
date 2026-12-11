@@ -50,6 +50,9 @@ public partial class StoryUi : CanvasLayer
     ProgressBar _bossBar;
     float _subT, _fadeT;
     public string SubtitleText => _subtitle.Text;
+    /// <summary>Tests: the card body and subtitle labels (their screen scale follows Settings > INTERFACE > Text size).</summary>
+    public Control BodyLabel => _body;
+    public Control SubtitleLabel => _subtitle;
     public bool BossShown => _bossBar.Visible;
     VBoxContainer _buttons;
     Control _opts;
@@ -104,6 +107,7 @@ public partial class StoryUi : CanvasLayer
         _objective.OffsetLeft = -420; _objective.OffsetRight = 420; _objective.OffsetTop = 52; _objective.OffsetBottom = 82;
         _objective.HorizontalAlignment = HorizontalAlignment.Center;
         AddChild(_objective);
+        Remiris.UI.HudHolder.Wrap(_objective, "quest");   // menus pass 2 (12/11): the player can move the quest step
         _prompt = L(20, new Color(1f, 0.95f, 0.85f), 4);
         _prompt.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.CenterBottom);
         _prompt.OffsetTop = -170; _prompt.OffsetBottom = -140; _prompt.OffsetLeft = -400; _prompt.OffsetRight = 400;

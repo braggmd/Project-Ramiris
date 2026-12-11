@@ -148,6 +148,7 @@ public partial class PackPage : CanvasLayer
         b.AddThemeFontSizeOverride("font_size", 16);
         b.AddThemeColorOverride("font_color", new Color("#3A2A1A"));
         b.AddThemeColorOverride("font_focus_color", new Color("#8A4A12"));
+        b.AddThemeStyleboxOverride("focus", MenuNav.PaperFocus());   // menus pass 2: a highlight you can see
         b.AddThemeColorOverride("font_hover_color", new Color("#8A4A12"));
         b.Pressed += () => Act(kind, id);
         _list.AddChild(MerchantPage.WithIcon(b, id, 40));

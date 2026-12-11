@@ -33,6 +33,8 @@ public partial class SettingsMenu : CanvasLayer
     MenuNav.TabRow _tabRow;
     /// <summary>The tab strip (focusable since 12/11).</summary>
     public MenuNav.TabRow TabStrip => _tabRow;
+    /// <summary>The row holding the tab buttons (tests).</summary>
+    public Node TabBar => _tabs.Count > 0 ? _tabs[0].GetParent() : null;
     public bool IsOpen => _root != null && _root.Visible;
     public IReadOnlyDictionary<string, Button[]> Rows => _rows;
     public Button CloseButton { get; private set; }
@@ -275,15 +277,28 @@ public partial class SettingsMenu : CanvasLayer
         Toggle_(p, "hud_prompts", "Button prompts", "The line low in the middle: which button does what here.", () => AccessOptions.HudPrompts, v => AccessOptions.HudPrompts = v);
         Toggle_(p, "hud_messages", "Notices", "Short notices at the top (picked up, saved, locked).", () => AccessOptions.HudMessages, v => AccessOptions.HudMessages = v);
         Toggle_(p, "acc_quest_pin", "Always show the pinned quest", "Keeps the current step on screen.", () => AccessOptions.QuestPinAlways, v => AccessOptions.QuestPinAlways = v);
+        var moveHud = UiKit.MenuButton("MOVE HUD PIECES", new Vector2(300, 52), 18);
+        moveHud.Pressed += OpenHudLayout;
+        Row(p, "Layout", "Move the bars, hand marks, prompts, notices and quest step anywhere on screen.", moveHud);
+        Widgets["hud_move"] = moveHud;
         var resetHud = UiKit.MenuButton("RESET HUD", new Vector2(300, 52), 18);
         resetHud.Pressed += () => GameOptions.Set(() => AccessOptions.ResetHud());
-        Row(p, "", "HUD size 100 and every piece back on.", resetHud);
+        Row(p, "", "HUD size 100, every piece back on and back in its place.", resetHud);
         Header(p, "SUBTITLES AND CAPTIONS");
         Toggle_(p, "subtitles", "Subtitles", "On by default, including Thrall and Warden lines.", () => GameOptions.Subtitles, v => GameOptions.Subtitles = v);
         Choice(p, "acc_subtitle_size", "Subtitle size", "How big spoken lines print.", AccessOptions.SubtitleSizes, () => AccessOptions.SubtitleSize, i => AccessOptions.SubtitleSize = i);
         Slider(p, "acc_subtitle_bg", "Subtitle background", "0 = none, 100 = solid.", 0f, 1f, 0.05f, () => AccessOptions.SubtitleBackground, v => AccessOptions.SubtitleBackground = v, Pct);
         Toggle_(p, "acc_speaker_names", "Speaker names", "Who is talking, before each line.", () => AccessOptions.SpeakerNames, v => AccessOptions.SpeakerNames = v);
         Toggle_(p, "acc_sound_captions", "Sound captions", "Important sounds as text: [growl, left], [bells: warrant 2].", () => AccessOptions.SoundCaptions, v => AccessOptions.SoundCaptions = v);
+    }
+
+    /// <summary>MOVE HUD PIECES: this page steps aside for the layout editor and takes focus back on its button after.</summary>
+    public void OpenHudLayout()
+    {
+        HudLayoutEditor.Open(this, () =>
+        {
+            if (IsInstanceValid(this) && Widgets.TryGetValue("hud_move", out var b) && b.IsVisibleInTree()) b.CallDeferred(Control.MethodName.GrabFocus);
+        });
     }
 
     void BuildSaves(VBoxContainer p)

@@ -110,6 +110,7 @@ public partial class SmithPage : CanvasLayer
             b.AddThemeFontSizeOverride("font_size", 17);
             b.AddThemeColorOverride("font_color", new Color("#3A2A1A"));
             b.AddThemeColorOverride("font_focus_color", new Color("#8A4A12"));
+            b.AddThemeStyleboxOverride("focus", MenuNav.PaperFocus());   // menus pass 2: a highlight you can see
             b.AddThemeColorOverride("font_hover_color", new Color("#8A4A12"));
             int idx = i;
             b.Pressed += () => Upgrade(idx);
@@ -156,6 +157,7 @@ public partial class SmithPage : CanvasLayer
         b.AddThemeFontSizeOverride("font_size", 16);
         b.AddThemeColorOverride("font_color", new Color("#5A3A1A"));
         b.AddThemeColorOverride("font_focus_color", new Color("#8A4A12"));
+        b.AddThemeStyleboxOverride("focus", MenuNav.PaperFocus());   // menus pass 2: a highlight you can see
         b.AddThemeColorOverride("font_hover_color", new Color("#8A4A12"));
         b.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         b.Pressed += () => DoExtra(kind, id);

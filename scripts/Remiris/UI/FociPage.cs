@@ -28,6 +28,7 @@ public partial class FociPage : Control
 
     public override void _Ready()
     {
+        MenuNav.Trap(this);   // menus pass 2 (12/11): the D-pad cannot walk off onto the SKILLS page underneath
         ProcessMode = ProcessModeEnum.Always;
         var shade = new ColorRect { Color = new Color(0.03f, 0.03f, 0.04f, 0.96f), MouseFilter = MouseFilterEnum.Ignore };
         shade.SetAnchorsPreset(LayoutPreset.FullRect); AddChild(shade);

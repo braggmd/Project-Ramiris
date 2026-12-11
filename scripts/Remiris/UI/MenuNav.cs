@@ -47,6 +47,32 @@ public static class MenuNav
         return _frame;
     }
 
+    static StyleBoxFlat _paper;
+    /// <summary>Menus pass 2 (12/11): the focused row on a paper ledger page (board, trade, works, pack, smith, trader):
+    /// a dark brown wash with a thick ink-red edge on the left, so the highlight reads on cream paper from the sofa.</summary>
+    public static StyleBoxFlat PaperFocus()
+    {
+        if (_paper != null) return _paper;
+        _paper = new StyleBoxFlat { BgColor = new Color(0.55f, 0.29f, 0.07f, 0.16f), BorderColor = new Color("#8A4A12"), DrawCenter = true };
+        _paper.BorderWidthLeft = 6; _paper.BorderWidthTop = _paper.BorderWidthBottom = 1; _paper.BorderWidthRight = 1;
+        _paper.SetCornerRadiusAll(4);
+        _paper.SetContentMarginAll(4); _paper.ContentMarginLeft = 12;
+        return _paper;
+    }
+
+    /// <summary>A LEAVE button for the foot of a paper page, so a page with nothing to pick still has a highlight.</summary>
+    public static Button PaperLeave(System.Action close, string text = "LEAVE")
+    {
+        var b = new Button { Text = text, Flat = true, FocusMode = Control.FocusModeEnum.All, Alignment = HorizontalAlignment.Left, Name = "Leave" };
+        b.AddThemeFontSizeOverride("font_size", 16);
+        b.AddThemeColorOverride("font_color", new Color("#6A5236"));
+        b.AddThemeColorOverride("font_focus_color", new Color("#8A4A12"));
+        b.AddThemeColorOverride("font_hover_color", new Color("#8A4A12"));
+        b.AddThemeStyleboxOverride("focus", PaperFocus());
+        b.Pressed += () => close();
+        return b;
+    }
+
     public static StyleBoxFlat TabFocus()
     {
         if (_tabFocus != null) return _tabFocus;
@@ -231,7 +257,32 @@ public static class MenuNav
     /// <summary>Hooked to the root viewport by the SceneSwitcher autoload.</summary>
     public static void Track(Viewport vp)
     {
-        vp.GuiFocusChanged += c => _last = c;
+        vp.GuiFocusChanged += c => { _last = c; KeepInTrap(c); };
+    }
+
+    // ---- menus pass 2 (12/11): pages that sit on top of another page (skill tree, foci, collector over SKILLS) keep the
+    // highlight: the D-pad cannot walk off them onto the page underneath.
+    static readonly List<Control> _traps = new();
+    static readonly Dictionary<Control, Control> _lastIn = new();
+    public static void Trap(Control page)
+    {
+        if (!_traps.Contains(page)) _traps.Add(page);
+        page.TreeExiting += () => { _traps.Remove(page); _lastIn.Remove(page); };
+    }
+    static Control TopTrap()
+    {
+        Control top = null;
+        foreach (var t in _traps)
+            if (GodotObject.IsInstanceValid(t) && t.IsVisibleInTree() && (top == null || top.IsAncestorOf(t))) top = t;
+        return top;
+    }
+    static void KeepInTrap(Control c)
+    {
+        var top = TopTrap();
+        if (top == null || c == null) return;
+        if (top == c || top.IsAncestorOf(c)) { _lastIn[top] = c; return; }
+        var back = _lastIn.TryGetValue(top, out var l) && GodotObject.IsInstanceValid(l) && l.IsVisibleInTree() && top.IsAncestorOf(l) ? l : FirstFocusable(top);
+        if (back != null) back.CallDeferred(Control.MethodName.GrabFocus);
     }
 
     static bool IsNav(InputEvent e) =>

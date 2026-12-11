@@ -57,6 +57,11 @@ public partial class ScreenshotDirector
         P.Hud.Inventory.Open(); await Frames(8);
         Snap(await View(), "06_inventory");
         P.Hud.Inventory.Close(); await Frames(3);
+        // menus pass 2 (12/11): the HUD layout editor, the bars moved a little
+        var ed = HudLayoutEditor.Open(this); await Frames(4);
+        ed.Nudge(new Vector2(120, 40)); await Frames(4);
+        Snap(await View(), "07_hud_layout");
+        ed.ResetAll(); ed.Done(); await Frames(3);
         P.CombatOverride = null;
         if (IsInstanceValid(foe)) foe.QueueFree();
         // the talk wheel with a made-up exchange (layout only)

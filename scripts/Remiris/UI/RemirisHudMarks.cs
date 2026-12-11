@@ -72,6 +72,7 @@ public partial class RemirisHud
             }
             if (chip.Visible != show) chip.Visible = show;
         }
+        if (_promptRow != null && _promptRow.GetParent() is not HudHolder) HudHolder.Wrap(_promptRow, "prompts");   // 12/11 movable
         if (_promptRow != null)
         {
             // the prompt line sits where the cards were, scaled with the HUD

@@ -55,13 +55,16 @@ public partial class MapPage : Control
         _list = new VBoxContainer(); _list.AddThemeConstantOverride("separation", 6); scroll.AddChild(_list);
         _status = UiKit.Text("", 19, new Color(1f, 0.75f, 0.55f)); _status.AutowrapMode = TextServer.AutowrapMode.WordSmart; _status.CustomMinimumSize = new Vector2(540, 0); right.AddChild(_status);
         var back = UiKit.MenuButton("BACK", new Vector2(240, 60), 22); back.Pressed += Close; right.AddChild(back);
+        _back = back;
         WorldMap.Changed += OnChanged;
     }
 
     public override void _ExitTree() => WorldMap.Changed -= OnChanged;
     void OnChanged() { if (Visible) Refresh(); }
 
-    public void Open() { Visible = true; _status.Text = ""; Refresh(); if (TravelButtons.Count > 0) TravelButtons[0].GrabFocus(); }
+    Button _back;
+    /// <summary>Menus pass 2 (12/11): with nowhere to travel yet the map opened with no highlight (a pad dead end); BACK takes it.</summary>
+    public void Open() { Visible = true; _status.Text = ""; Refresh(); if (TravelButtons.FirstOrDefault(b => b.Visible && !b.Disabled) is { } t) t.GrabFocus(); else _back?.GrabFocus(); }
     public void Close() { Visible = false; Back?.Invoke(); }
 
     public void Refresh()

@@ -51,6 +51,18 @@ public static class AccessOptions
     public static bool HudPrompts = true;          // the button prompt line, low centre
     public static bool HudMessages = true;         // short notices at the top
     public static bool HudBarsStay;                // off: the bars fade when you are calm and full; on: they stay
+    // HUD layout (menus pass 2, 12/11, coordinator relay of Oriid's "personalize their HUD"): each piece can be moved.
+    // Offsets are fractions of the screen, so a moved piece stays put across window sizes. (0, 0) = where it was built.
+    public static readonly string[] HudPieces = { "vitals", "hands", "prompts", "messages", "quest" };
+    public static readonly string[] HudPieceNames = { "Health and Ramiri", "Hand marks", "Button prompts", "Notices", "Quest step" };
+    static readonly System.Collections.Generic.Dictionary<string, Vector2> _hudOffset = new();
+    public static Vector2 HudOffset(string id) => _hudOffset.TryGetValue(id, out var v) ? v : Vector2.Zero;
+    public static void SetHudOffset(string id, Vector2 f)
+    {
+        f = new Vector2(Mathf.Clamp(f.X, -1f, 1f), Mathf.Clamp(f.Y, -1f, 1f));
+        if (f.LengthSquared() < 1e-8f) _hudOffset.Remove(id); else _hudOffset[id] = f;
+    }
+    public static bool HudMoved => _hudOffset.Count > 0;
 
     public static event Action Changed;
 
@@ -79,6 +91,7 @@ public static class AccessOptions
     public static void ResetHud(bool notify = true)
     {
         HudSize = 1f; HudVitals = HudHands = HudPrompts = HudMessages = true; HudBarsStay = false;
+        _hudOffset.Clear();
         if (notify) Changed?.Invoke();
     }
 
@@ -97,6 +110,7 @@ public static class AccessOptions
         S("quest_pin_always", QuestPinAlways);
         S("hud_size", HudSize); S("hud_vitals", HudVitals); S("hud_hands", HudHands); S("hud_prompts", HudPrompts);
         S("hud_messages", HudMessages); S("hud_bars_stay", HudBarsStay);
+        foreach (var id in HudPieces) S($"hud_off_{id}", HudOffset(id));
     }
 
     /// <summary>Reads the "access" section. A missing key keeps its default; out-of-range values are clamped, so an old
@@ -120,6 +134,10 @@ public static class AccessOptions
         HudSize = cfg.HasSectionKey(Section, "hud_size") ? Mathf.Clamp((float)cfg.GetValue(Section, "hud_size").AsDouble(), HudSizeMin, HudSizeMax) : 1f;
         HudVitals = B("hud_vitals", true); HudHands = B("hud_hands", true); HudPrompts = B("hud_prompts", true);
         HudMessages = B("hud_messages", true); HudBarsStay = B("hud_bars_stay", false);
+        _hudOffset.Clear();
+        foreach (var id in HudPieces)
+            if (cfg.HasSectionKey(Section, $"hud_off_{id}") && cfg.GetValue(Section, $"hud_off_{id}").VariantType == Variant.Type.Vector2)
+                SetHudOffset(id, cfg.GetValue(Section, $"hud_off_{id}").AsVector2());
         Changed?.Invoke();
     }
 
@@ -134,16 +152,18 @@ public static class AccessOptions
         {
             ResetDefaults();
             ColourMode = 2; SubtitleSize = 3; SubtitleBackground = 0.25f; SoundCaptions = true; ToggleSprint = true; VolVoice = 0.4f;
+            SetHudOffset("vitals", new Vector2(0.1f, -0.05f));
             var c = new ConfigFile(); Write(c);
             ResetDefaults(); Read(c);
             if (ColourMode != 2 || SubtitleSize != 3 || Math.Abs(SubtitleBackground - 0.25f) > 0.001f || !SoundCaptions || !ToggleSprint || Math.Abs(VolVoice - 0.4f) > 0.001f)
                 errs.Add("access self-test: a value did not survive write and read");
+            if (HudOffset("vitals").DistanceTo(new Vector2(0.1f, -0.05f)) > 0.0001f || HudOffset("hands") != Vector2.Zero) errs.Add("access self-test: a moved HUD piece did not survive write and read");
             var bad = new ConfigFile();
             bad.SetValue(Section, "colour_mode", 99); bad.SetValue(Section, "subtitle_background", 5.0);
             Read(bad);
             if (ColourMode != ColourModes.Length - 1 || SubtitleBackground > 1f) errs.Add("access self-test: out-of-range values were not clamped");
             Read(new ConfigFile());
-            if (ColourMode != 0 || !SpeakerNames || !ElementShapes || !QuestPinAlways || SubtitleSize != 1) errs.Add("access self-test: an empty file did not give the defaults");
+            if (ColourMode != 0 || !SpeakerNames || !ElementShapes || !QuestPinAlways || SubtitleSize != 1 || HudMoved) errs.Add("access self-test: an empty file did not give the defaults");
         }
         finally { Read(live); }
         return errs;

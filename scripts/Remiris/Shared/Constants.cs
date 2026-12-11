@@ -599,6 +599,8 @@ public static class Constants
     public const float HudScaleMax = 1.85f;           // PROTOTYPE
     public const float HudUserSizeMin = 0.75f, HudUserSizeMax = 1.5f;   // PROTOTYPE menus overhaul 12/11: Settings > INTERFACE > HUD size range
     public const float StickRepeatDelay = 0.38f, StickRepeatRate = 0.11f;  // PROTOTYPE menus overhaul 12/11: stick in a grid: one step on a tap, repeat after the delay while held
+    /// <summary>HUD layout editor: how fast a held D-pad / stick moves a piece (px/s): a tap, after the repeat delay, after HudMoveFastAfter s.</summary>
+    public const float HudMoveSlow = 160f, HudMoveMid = 420f, HudMoveFast = 900f, HudMoveFastAfter = 1.2f;   // PROTOTYPE
     public const float HudSplitScaleFloor = 0.5f;     // PROTOTYPE. Short-side scale floor while a viewport is split.
     public const float HudSplitHeight = 500f;         // PROTOTYPE px. Shorter than this counts as a split viewport.
     public const float HudSplitWidth = 1000f;         // PROTOTYPE px. Narrower than this counts as a split viewport.

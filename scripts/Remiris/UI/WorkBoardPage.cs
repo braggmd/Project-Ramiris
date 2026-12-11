@@ -11,6 +11,7 @@ namespace Remiris.UI;
 /// as the trader's and smith's pages. Opened from Pause > WORK BOARD when <see cref="Bounties.AtBoard"/>.</summary>
 public partial class WorkBoardPage : CanvasLayer
 {
+    Button _leave;
     public bool IsOpen => _root != null && _root.Visible;
     public readonly List<(string Kind, string Id)> Rows = new();
     public string Region { get; private set; } = "city";
@@ -45,6 +46,7 @@ public partial class WorkBoardPage : CanvasLayer
         col.AddChild(scroll);
         _list = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill }; _list.AddThemeConstantOverride("separation", 4); scroll.AddChild(_list);
         _say = Ink(16, "#7A3A1A"); _say.AutowrapMode = TextServer.AutowrapMode.WordSmart; col.AddChild(_say);
+        _leave = MenuNav.PaperLeave(Close); col.AddChild(_leave);   // menus pass 2 (12/11): an empty page still has a highlight
         var hint = Ink(13, "#6A5236"); Keys.Bind(hint, () => $"{Keys.Nav}  choose    {Keys.Take}  take or collect    {Keys.Back}  leave"); col.AddChild(hint);   // UI rework 12/10: the device in use only
     }
 
@@ -94,7 +96,7 @@ public partial class WorkBoardPage : CanvasLayer
             var h = Ink(15, "#6A5236"); h.Text = "Other notices"; _list.AddChild(h);
             foreach (var n in notes) { var l = Ink(15, "#3A2A1A"); l.AutowrapMode = TextServer.AutowrapMode.WordSmart; l.Text = $"{n.Title}: {n.Text}"; _list.AddChild(l); }
         }
-        Callable.From(() => { if (_list.GetChildCount() > 0 && _list.GetChild(0) is Button b0 && IsInstanceValid(b0)) b0.GrabFocus(); }).CallDeferred();
+        Callable.From(() => { if (MerchantPage.FirstButton(_list) is { } b0) b0.GrabFocus(); else if (IsInstanceValid(_leave)) _leave.GrabFocus(); }).CallDeferred();
         _say.Text = LastSay;
     }
 
@@ -104,6 +106,7 @@ public partial class WorkBoardPage : CanvasLayer
         b.AddThemeFontSizeOverride("font_size", 16);
         b.AddThemeColorOverride("font_color", new Color("#3A2A1A"));
         b.AddThemeColorOverride("font_focus_color", new Color("#8A4A12"));
+        b.AddThemeStyleboxOverride("focus", MenuNav.PaperFocus());   // menus pass 2: a highlight you can see
         b.AddThemeColorOverride("font_hover_color", new Color("#8A4A12"));
         b.Pressed += () => Act(kind, id);
         _list.AddChild(b);

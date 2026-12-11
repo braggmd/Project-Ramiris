@@ -35,7 +35,8 @@ public partial class SkillsPage : Control
     public FruitTreePage TreeUi { get; private set; }
     public void OpenTree()
     {
-        if (TreeUi == null) { TreeUi = FruitTreePage.Make(); TreeUi.Back += () => { Refresh(); TreeButton?.GrabFocus(); }; AddChild(TreeUi); }
+        if (TreeUi == null) { TreeUi = FruitTreePage.Make(); TreeUi.Back += () => { Cover(false); Refresh(); TreeButton?.GrabFocus(); }; AddChild(TreeUi); }
+        Cover(true);
         TreeUi.Open();
     }
     // plan phase 2 (12/10): foci and the Collector's book
@@ -44,13 +45,22 @@ public partial class SkillsPage : Control
     public CollectorPage CollectorUi { get; private set; }
     public void OpenFoci()
     {
-        if (FociUi == null) { FociUi = FociPage.Make(); FociUi.Back += () => { Refresh(); FociButton?.GrabFocus(); }; AddChild(FociUi); }
+        if (FociUi == null) { FociUi = FociPage.Make(); FociUi.Back += () => { Cover(false); Refresh(); FociButton?.GrabFocus(); }; AddChild(FociUi); }
+        Cover(true);
         FociUi.Open();
     }
     public void OpenCollector()
     {
-        if (CollectorUi == null) { CollectorUi = CollectorPage.Make(); CollectorUi.Back += () => CollectorButton?.GrabFocus(); AddChild(CollectorUi); }
+        if (CollectorUi == null) { CollectorUi = CollectorPage.Make(); CollectorUi.Back += () => { Cover(false); CollectorButton?.GrabFocus(); }; AddChild(CollectorUi); }
+        Cover(true);
         CollectorUi.Open();
+    }
+    /// <summary>Menus pass 2 (12/11): while the tree, foci or Collector page is up, this page's own rows hide, so the D-pad's
+    /// nearest-neighbour search cannot land on a row underneath (the pages were pad dead ends).</summary>
+    void Cover(bool on)
+    {
+        foreach (var c in GetChildren())
+            if (c is CanvasItem ci && c is not FruitTreePage && c is not FociPage && c is not CollectorPage) ci.Visible = !on;
     }
     public readonly Dictionary<Attr, Button> RaiseButtons = new();
     public Label PointsLabel { get; private set; }
@@ -170,7 +180,7 @@ public partial class SkillsPage : Control
 
     public bool IsOpen => Visible;
     public void Open() { Visible = true; Refresh(); (Cards.Values.FirstOrDefault())?.GrabFocus(); }
-    public void Close() { if (TreeUi != null) TreeUi.Visible = false; Visible = false; Back?.Invoke(); }
+    public void Close() { if (TreeUi != null) TreeUi.Visible = false; if (FociUi != null) FociUi.Visible = false; if (CollectorUi != null) CollectorUi.Visible = false; Cover(false); Visible = false; Back?.Invoke(); }
 
     public void Select(string id) { if (Cards.TryGetValue(id, out var c)) { c.GrabFocus(); Selected = id; } }
 
