@@ -41,6 +41,36 @@ public partial class TrainingDummy : RigidBody3D
     StandardMaterial3D _flashOverlay, _downOverlay;
     /// <summary>The detailed figure's meshes (combat overhaul).</summary>
     public int ModelParts => _parts.Count;
+    StandardMaterial3D _partOverlay;
+    float _partFlashT;
+    Remiris.Combat.BodyPart _partFlash;
+    /// <summary>Combat feel pass 2: the part a blow or shot met lights amber for a moment (and counts, for tests).</summary>
+    public int PartFlashes { get; private set; }
+    public Remiris.Combat.BodyPart LastFlashPart => _partFlash;
+    static readonly System.Collections.Generic.Dictionary<Remiris.Combat.BodyPart, string[]> PartMeshes = new()
+    {
+        [Remiris.Combat.BodyPart.Head] = new[] { "HeadSack", "Mark" },
+        [Remiris.Combat.BodyPart.Torso] = new[] { "Torso", "Plate", "Hips" },
+        [Remiris.Combat.BodyPart.ArmL] = new[] { "ArmL", "FistL" },
+        [Remiris.Combat.BodyPart.ArmR] = new[] { "ArmR", "FistR" },
+        [Remiris.Combat.BodyPart.Legs] = new[] { "LegL", "LegR" },
+    };
+    public void FlashPart(Remiris.Combat.BodyPart part) { _partFlash = part; _partFlashT = 0.3f; PartFlashes++; }
+    /// <summary>The dummy's hit zones from its own model (head sack, stuffed torso, crossbar arms, leg stakes), in world space.</summary>
+    public bool ZonesInto(System.Collections.Generic.List<Remiris.Combat.HitZones.Zone> list)
+    {
+        var model = GetNodeOrNull<Node3D>("Model");
+        if (model == null) return false;
+        var t = model.GlobalTransform;
+        Vector3 W(float x, float y) => t * new Vector3(x, y, 0f);
+        float k = t.Basis.Scale.Y;
+        list.Add(new(Remiris.Combat.BodyPart.Head, W(0f, 1.6f), W(0f, 1.78f), 0.16f * k));
+        list.Add(new(Remiris.Combat.BodyPart.Torso, W(0f, 0.92f), W(0f, 1.5f), 0.25f * k));
+        list.Add(new(Remiris.Combat.BodyPart.ArmL, W(-0.22f, 1.42f), W(-0.6f, 1.42f), 0.08f * k));
+        list.Add(new(Remiris.Combat.BodyPart.ArmR, W(0.22f, 1.42f), W(0.6f, 1.42f), 0.08f * k));
+        list.Add(new(Remiris.Combat.BodyPart.Legs, W(0f, 0.08f), W(0f, 0.86f), 0.2f * k));
+        return true;
+    }
     Label3D _label;
     StandardMaterial3D _mat;
     Color _baseColor = Remiris.Shared.PolarityVisuals.SinteredStone; // Dark Cloud palette
@@ -186,6 +216,14 @@ public partial class TrainingDummy : RigidBody3D
         _mat.Emission = Remiris.Feedback.FeedbackCatalog.HitFlash;
         _mat.EmissionEnergyMultiplier = 1.5f;
         DummyLook.Tint(_parts, Health.IsDead ? _downOverlay : _flash > 0f ? _flashOverlay : null);
+        if (_partFlashT > 0f)
+        {
+            _partFlashT -= d;
+            _partOverlay ??= new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+                AlbedoColor = new Color(1f, 0.72f, 0.2f, 0.75f) };
+            if (!Health.IsDead && PartMeshes.TryGetValue(_partFlash, out var names))
+                foreach (var m in _parts) if (GodotObject.IsInstanceValid(m) && System.Array.IndexOf(names, m.Name.ToString()) >= 0) m.MaterialOverlay = _partOverlay;
+        }
         if (_label != null)
         {
             var host = StatusHost.FindOn(this);

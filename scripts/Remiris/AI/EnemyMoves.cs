@@ -152,7 +152,7 @@ public partial class EnemyAI
                                      && r <= Def.AttackReach + m.ReachAdd + m.Lunge * 0.6f + 0.3f).ToList();
         if (options.Count == 0) return kit.FirstOrDefault(m => (MoveWeight?.Invoke(m) ?? 1f) > 0f) ?? kit[0];
         float W(FoeMove m) => m.Weight * (MoveWeight?.Invoke(m) ?? 1f) * (turtling && m.Peril != Peril.None ? 4f : 1f) * (r > Def.AttackReach + 0.2f && m.MinRange > 0f ? 3f : 1f)
-                              * WoundWeight(m);   // combat overhaul: a hobbled foe stops lunging, a weakened arm stops gambling on big blows
+                              * WoundWeight(m) * StyleWeight(m);   // combat overhaul: a hobbled foe stops lunging, a weakened arm stops gambling on big blows
         float total = options.Sum(W), roll = _rng.Randf() * total;
         foreach (var m in options) { roll -= W(m); if (roll <= 0f) return m; }
         return options[^1];

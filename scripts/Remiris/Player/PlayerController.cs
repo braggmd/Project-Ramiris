@@ -122,6 +122,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         {
             GuardBlocks++;   // v9 M1: block stamina is dropped (Oriid 11/30). A block costs nothing; BreakGuard is the only way a guard opens.
             damage *= Constants.DefenseBlockMult; knockback *= 0.4f; AudioHooks.Play("block"); Post("Guarded");
+            if (source is EnemyAI typed && GuardAnswers(typed, ref damage)) return;   // combat feel pass 2: the blow's damage type meets the guard
             HitStop.BeginKind("block");
             Remiris.Feedback.CombatJuice.Rumble(this, "block");
         }

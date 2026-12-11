@@ -49,6 +49,7 @@ public partial class PlayerController
     void StylesTick(float d, bool blocked)
     {
         TechTick(d);
+        if (GuardPressure > 0f) GuardPressure = Mathf.Max(0f, GuardPressure - d / Constants.GuardPressureDrain);
         // River Step: a dodge or a parry opens a short window
         int dodges = Movement?.Dodges ?? 0;
         if (_dodgesSeen >= 0 && (dodges != _dodgesSeen || Parries != _parriesSeen)) RiverOpenT = Constants.RiverWindow;
@@ -111,4 +112,27 @@ public partial class PlayerController
 
     /// <summary>The yaw the model should hold while a swing is aimed (null = no aim).</summary>
     float? AimYaw => Combat?.AimDir is Vector3 a && Combat.Phase != CombatPhase.Idle ? Mathf.Atan2(-a.X, -a.Z) : null;
+
+    // ---- combat feel pass 2: a foe blow's damage type against the raised guard (AI/EnemyAIStyles.cs)
+    /// <summary>Blunt pressure on the guard (each blocked blunt blow adds about 1; drains over time).</summary>
+    public float GuardPressure { get; private set; }
+    public int GuardBatterBreaks { get; private set; }
+    public DamageType LastBlockedType { get; private set; }
+
+    /// <summary>Scales a blocked blow by its type; a blunt blow that fills the pressure breaks the guard.
+    /// True when the guard broke (the blow is spent on that).</summary>
+    bool GuardAnswers(Remiris.AI.EnemyAI foe, ref float damage)
+    {
+        var t = foe.StrikeType;
+        LastBlockedType = t;
+        damage *= Remiris.AI.FoeStyles.BlockThrough(t);
+        if (t != DamageType.Blunt) return false;
+        GuardPressure += foe.GuardPressureAdd;
+        if (GuardPressure < Constants.GuardPressureBreak) return false;
+        GuardPressure = 0f; GuardBatterBreaks++;
+        Health.Damage(damage, foe);
+        BreakGuard();
+        Post("Guard battered open!");
+        return true;
+    }
 }

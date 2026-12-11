@@ -24,6 +24,7 @@ public static class PartEffects
     public static void Land(Node n, BodyPart part, DamageType type, bool heavy, Node3D source, string art)
     {
         Callout(n, part);
+        if (n is Remiris.World.TrainingDummy td) td.FlashPart(part);   // pass 2: the struck part lights up on a practice dummy
         var e = Find(n);
         if (e == null || e.State == AiState.Dead) return;
         bool big = e.HeavyBody;

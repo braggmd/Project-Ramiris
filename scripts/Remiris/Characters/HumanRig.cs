@@ -626,6 +626,14 @@ public partial class HumanRig : Node3D
         var local = _visual.GlobalBasis.Orthonormalized().Inverse() * new Vector3(vel.X, 0f, vel.Z);   // v9 feel: gait reads against the model's own facing
         float hs = local.Length();
         float fwd = -local.Z, side = local.X;
+        // combat feel pass 2: under lock the legs turn toward the travel direction and run their own forward cycle
+        float legYaw = LockStrafeYaw(fwd, side, hs, mv?.State ?? MoveState.Grounded, mv?.IsCrouching == true || mv?.IsProne == true);
+        if (legYaw != 0f)
+        {   // read the gait along the legs' heading (rotate the travel by -legYaw)
+            float cs = Mathf.Cos(legYaw), sn = Mathf.Sin(legYaw);
+            float f2 = fwd * cs - side * sn, s2 = side * cs + fwd * sn;
+            fwd = f2; side = s2;
+        }
         float walk = Constants.WalkSpeed * (_p.ChildMode ? 0.7f : 1f);
         float runN = Mathf.Clamp(hs / walk, 0f, 1f);
         float sprintN = Mathf.Clamp((hs - walk) / Mathf.Max(0.1f, Constants.SprintSpeed - walk), 0f, 1f);
@@ -731,6 +739,7 @@ public partial class HumanRig : Node3D
             if (mv?.IsRunningUp == true || mv?.IsStickRunningUp == true) { Pose = "runup"; Set(Joint.SpineX, 0.25f); Set(Joint.ShLX, 1.6f + s * 0.4f); Set(Joint.ShRX, 1.6f - s * 0.4f); }
             // art thread clips (HumanRigClips.cs): smoother idle, walk, run, strafe, turn and the combat stance
             else if (state == MoveState.Grounded && !crouch) LocoClips(d, hs, fwd, side, walk, sprintN);
+            if (state == MoveState.Grounded && !crouch) LocoFeel(d, hs, runN, sprintN, s);   // combat feel pass 2: momentum, bank, sprint twist
         }
         _runN = runN;
 
@@ -746,6 +755,7 @@ public partial class HumanRig : Node3D
         UpperBody();
         ForcedClip(d);
         LockLook();
+        ApplyStrafeYaw(legYaw);
 
         // stagger / stun / grabbed: slump and sway
         if (_p.StaggerT > 0f || _p.StunT > 0f || _p.Grabbed)
@@ -796,6 +806,7 @@ public partial class HumanRig : Node3D
         Set(Joint.HeadY, -sideSign * 0.15f);    // eyes down the run
         Set(Joint.HeadX, 0.15f);
         Set(Joint.HipDrop, -0.05f);
+        WallRunFeel(s, c, sideSign);
         Pose = "wallrun";
     }
 

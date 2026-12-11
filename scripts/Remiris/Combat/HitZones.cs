@@ -67,6 +67,7 @@ public static class HitZones
     public static List<Zone> ZonesOf(Node3D body)
     {
         var list = new List<Zone>(6);
+        if (body is Remiris.World.TrainingDummy td && td.ZonesInto(list)) return list;   // pass 2: zones from the dummy's own model
         var sk = SkeletonOf(body);
         if (sk != null && FromBones(sk, list)) return list;
         var (h, r, baseY) = Size(body);

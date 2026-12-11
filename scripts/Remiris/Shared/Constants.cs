@@ -1645,4 +1645,27 @@ public static class Constants
     public const float TechRechargeDelay = 1.5f;    // PROTOTYPE s after the last shot before the cell hums back
     public const float TechRechargeTime = 2.5f;     // PROTOTYPE s from empty to full
     public const float TechShotNoise = 9f;          // PROTOTYPE m: foes that hear a shot
+    // 12/11 combat feel pass 2: foe damage types and styles (AI/EnemyAIStyles.cs) [DRAFT - Claude]
+    public const float FoePierceBlockMult = 1.6f;       // PROTOTYPE x: a blocked point gets more through the guard
+    public const float FoeSlashBlockMult = 0.7f;        // PROTOTYPE x: a blocked edge glances off
+    public const float GuardPressureBreak = 3f;         // PROTOTYPE blocked blunt blows that batter the guard open
+    public const float GuardPressureDrain = 2.5f;       // PROTOTYPE s for one point of guard pressure to drain
+    public const float FoeStoneGuardPressure = 1.5f;    // PROTOTYPE pressure per blocked blow from a Stone Root fighter
+    public const float FoeLanternChainWeight = 2.5f;    // PROTOTYPE x: Lantern Hand fighters favour strings
+    public const float FoeLanternPerilWeight = 0.5f;    // PROTOTYPE x: and gamble less
+    public const float FoeStoneBluntWeight = 2.5f;      // PROTOTYPE x: Stone Root fighters favour blunt moves
+    public const float FoeRiverPunishWeight = 3f;       // PROTOTYPE x: River Step fighters punish a recovering swing with their fastest move
+    // 12/11 combat feel pass 2: locomotion feel (Characters/HumanRigFeel.cs) [DRAFT - Claude]
+    public const float LocoAccelSmooth = 8f;            // PROTOTYPE 1/s smoothing of the speed change
+    public const float LocoAccelRef = 14f;              // PROTOTYPE m/s^2 that reads as a full start or stop
+    public const float LocoStartLean = 0.16f;           // PROTOTYPE rad the body tips into a start
+    public const float LocoStopLean = 0.2f;             // PROTOTYPE rad it sits back into a hard stop
+    public const float LocoBank = 0.03f;                // PROTOTYPE rad per (rad/s x m/s) of turn bank
+    public const float LocoBankMax = 0.3f;              // PROTOTYPE rad
+    public const float LocoSprintTwist = 0.12f;         // PROTOTYPE rad shoulders against hips at full sprint
+    public const float LocoBounce = 0.03f;              // PROTOTYPE m root bounce at run
+    public const float LocoStrafeMinSpeed = 0.35f;      // PROTOTYPE m/s before the legs turn under lock
+    public const float LocoStrafeHipYaw = 1.05f;        // PROTOTYPE rad most the legs turn from the facing under lock
+    public const float LocoStrafeBlend = 10f;           // PROTOTYPE 1/s how fast the legs turn
+    public const float WallRunFootReach = 0.22f;        // PROTOTYPE rad thighs swing out toward the wall
 }
