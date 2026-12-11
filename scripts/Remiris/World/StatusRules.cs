@@ -98,6 +98,10 @@ public static class StatusRules
 
     public static ApplyResult Apply(StatusHost h, string id, int stacks = 1)
     {
+        // A downed body has dropped its statuses; a later blast must not light it again (it would cool into a charred residue on a corpse).
+        if (h.Body != null && Remiris.Characters.HealthComponent.FindOn(h.Body) is { IsDead: true }
+            && id is StatusIds.HeatWrite or StatusIds.Heated or StatusIds.Smolder or StatusIds.Burn or StatusIds.Scorch or StatusIds.Charred)
+            return new ApplyResult(ApplyOutcome.Refused, id, "down");
         var mat = MaterialProfiles.Get(h.Material);
         switch (id)
         {

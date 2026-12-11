@@ -93,7 +93,7 @@ public partial class CoreLoopTest
         var wide = c.FatShotProbe(eye, chest + new Vector3(0.9f, 0f, -3f) + new Vector3(0.9f, 0f, 0f));
         bool fat = foe.Health.Current < fhp && near == foe && wide != foe;
         Check(fat, "Playtest 12/10: an ice shard aimed a hand's width past a foe's chest still hits (shots are a ball, not a thin ray)",
-            $"near={near?.Name} wide={wide?.Name} fatHits+{c.FatShotHits - fat0} hp {fhp:0.0}->{foe.Health.Current:0.0} eye={c.LastEye} end={c.LastEyeHit} chest={Remiris.Field.LockOn.AimPoint(foe)} name={c.LastComboName} tgt={c.LastTarget?.Name}", "powers1210");
+            $"near={near?.Name} wide={wide?.Name} fatHits+{c.FatShotHits - fat0} hp {fhp:0.0}->{foe.Health.Current:0.0} eye={c.LastEye} end={c.LastEyeHit} chest={Remiris.Field.LockOn.AimPoint(foe)} name={c.LastComboName}", "powers1210");
 
         // ---- 5. the charged Dawnlight beam is a lance: it runs through a second body on the line
         var back = MakeDummy("LanceBack", origin + new Vector3(0f, 0f, -10f), 70f);
@@ -117,7 +117,7 @@ public partial class CoreLoopTest
         var backAt = back.GlobalPosition;
         Input.ActionPress(InputActions.HandRight); await Frames(100); Input.ActionRelease(InputActions.HandRight); await Frames(20);
         bool wave = c.ThrumWaves == waves + 1 && c.LastWaveThrown >= 1 && back.GlobalPosition.DistanceTo(backAt) > 0.1f;
-        string waveDbg = $"foe={foe.GlobalPosition} back={back.GlobalPosition} last={c.LastTarget?.Name}";
+        string waveDbg = $"foe={foe.GlobalPosition} back={back.GlobalPosition}";
         foe.QueueFree(); back.QueueFree();
         Check(wave, "Playtest 12/10: a strong Thrum cast throws a cone of gravitational repulsion that shoves the living bodies in front",
             $"waves+{c.ThrumWaves - waves} thrown={c.LastWaveThrown} back moved {back.GlobalPosition.DistanceTo(backAt):0.00} m {waveDbg}", "powers1210");
@@ -132,9 +132,9 @@ public partial class CoreLoopTest
         bool blocked = P.Movement.DoubleJumps == dj0;
         Remiris.Story.Labyrinths.Gating = false;
         await Place(origin, 0f, 6);
-        int pulses = P.AirJumpPulses;
+        int pulses = P.AirJumpPulses, dj1 = P.Movement.DoubleJumps;
         await Tap(InputActions.Jump); await Frames(12); await Tap(InputActions.Jump); await Frames(30);
-        bool allowed = P.Movement.DoubleJumps == dj0 + 1 && P.AirJumpPulses == pulses + 1;
+        bool allowed = P.Movement.DoubleJumps == dj1 + 1 && P.AirJumpPulses == pulses + 1;
         Remiris.Story.Labyrinths.Gating = gating;
         Check((!sealedThrum || blocked) && allowed, "Oriid card 12/11: the air double jump needs Thrum, and it pushes gravity down out of the feet",
             $"sealed={sealedThrum} blocked={blocked} allowed={allowed} pulses+{P.AirJumpPulses - pulses}", "powers1210");
