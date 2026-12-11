@@ -1669,10 +1669,11 @@ public partial class CoreLoopTest
         // walk the calm beats, then into the crawl gap: the speech stage plays from the gap, the Cascade follows
         foreach (var b in c.Beats.TakeWhile(b => b.Data.Id != "crawl_gap")) c.Step(c.W(b.At.X, b.At.Y, 0.1f), 0.05f, false);
         c.Step(c.W(0f, 13f, 0.1f), 0.05f, false);
-        bool speech = c.StagePlaying?.Id == "speech" && c.StageCam.Current && spots.Contains("pro_speech") && StoryFlags.Has("course.fest.crawl_gap");
+        // festival scenes lane 12/11: the stage speaks pro_speech itself (a line per shot), so it is no longer a talk spot card
+        bool speech = c.StagePlaying?.Id == "speech" && c.StageCam.Current && !spots.Contains("pro_speech") && c.StageTalkPlaying == "pro_speech" && StoryFlags.Has("course.fest.crawl_gap");
         for (int i = 0; i < 900 && c.StagePlaying != null; i++) c.StageStep(0.1f);
         bool cascade = c.StagesPlayed.SequenceEqual(new[] { "speech", "cascade" }) && cues.Count(x => x.StartsWith("speech:")) == 11 && cues.Count(x => x.StartsWith("cascade:")) == 7
-            && StoryFlags.Has("fest.heard_speech") && c.Events.Contains("course.fest.cascade.control");
+            && StoryFlags.Has("fest.heard_speech") && StoryFlags.Has("scene.pro_speech") && c.Events.Contains("course.fest.cascade.control");
         for (int i = 0; i < 10; i++) c.Step(c.W(0f, 10.5f, 0.1f), 0.5f, false);
         bool handoff = c.Events.Contains("course.fest.cascade.crowd") && c.Events.Contains("course.fest.cascade.east");
         // the rest of the route, with the spare taken by hand
@@ -1697,7 +1698,7 @@ public partial class CoreLoopTest
         await Frames(2);
         bool cots = sl.SpawnAt("shelter_cots", out var cotAt, out _) && cotAt.DistanceTo(sl.Entry("sl_shelter")) < 30f && BlockoutScene.SliceSpawn["festival"] == "shelter_cots";
         sl.QueueFree(); await Frames(1);
-        StoryFlags.ClearPrefix("fest."); StoryFlags.ClearPrefix("course.fest"); StoryFlags.ClearPrefix("item.fest");
+        StoryFlags.ClearPrefix("fest."); StoryFlags.ClearPrefix("course.fest"); StoryFlags.ClearPrefix("item.fest"); StoryFlags.Clear("scene.pro_speech");
         Check(distinct && facing && marks && frames && speech && cascade && handoff && windows && took && gate && events && cots,
             "levels (Festival in the slice run): three origin starts face the door; the speech stage plays eleven finals shots from the crawl gap (lens 0.55-0.8 m), then the Cascade's seven, then hands off at the gap mouth with the crowd barks; the cutscene files land on the course dais; the spare lights two windows and plays in control; the stair top leads to the Lockdown gate room, whose talk ends the run; the shelter has the shelter_cots spawn",
             $"starts={distinct}/{facing} marks={marks} frames={frames} speech={speech} cascade={cascade} ({string.Join(",", c.StagesPlayed)}, {cues.Count} cues) handoff={handoff} windows={windows} took={took} gate={gate} events={events} ({order.Count}) cots={cots}", "levels");

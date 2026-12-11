@@ -820,6 +820,11 @@ public static class Constants
     public const float HumanLeanSprint = 0.22f;         // PROTOTYPE [GUESS] rad extra forward lean at full sprint.
     public const float HumanCrouchDrop = 0.36f;         // PROTOTYPE [GUESS] m the hips drop in a crouch (pose, not a squash).
     public static readonly bool HumanNpcModels = true;   // PROTOTYPE. Festival NPCs, the attack crowd, guards and scripted cultists use the human rig too.
+    // Festival scenes lane (12/11): the loading cover (UI/LoadVeil.cs)
+    public const int VeilSettleFrames = 12;           // PROTOTYPE [GUESS]. Frames drawn after the start is built before the cover lifts.
+    public const float VeilSettleSeconds = 0.5f;      // PROTOTYPE [GUESS]. And at least this long (the camera settles behind the player).
+    public const float VeilFadeSeconds = 0.45f;       // PROTOTYPE [GUESS].
+    public const float VeilMaxSeconds = 30f;          // PROTOTYPE [GUESS]. It never stays up longer than this.
     public const float HumanChildHeadScale = 1.2f;      // PROTOTYPE [GUESS]. The kid's head reads bigger than a scaled adult's.
 
     public const float HelpPanelWidthFrac = 0.4f;       // PROTOTYPE [GUESS]. Controls cheat-sheet width (was 0.56 with no backing; it ran across the player).

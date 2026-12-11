@@ -14,7 +14,7 @@ namespace Remiris.Levels;
 /// one for its beat (course.fest.&lt;beat&gt;, which quest steps read), then raises CourseEvent(ev, talk, mode). A talk in "card"
 /// or "stage" mode is a talk spot: with a campaign running the course only raises TalkSpot(id) and Campaign.Scene plays it;
 /// with none the course plays it on its own card (TalkCard, through Dialogue.Session so the hooks still fire). Either way
-/// Talked(id) is raised when Dialogue.Ended says it ended. "bark" lines are posted by the course only with no campaign.
+/// Talked(id) is raised when Dialogue.Ended says it ended. "bark" lines are posted by the course (12/11: in the campaign too, on its subtitle line). A "stage" talk whose stage has a shot per node is spoken by the stage (FestivalStages StageTalk), not a card.
 /// The Lockdown gate room stands at the top of the Citadel stair (spawn after_stair): pro_lockdown_gate plays there, and
 /// when it ends Completed fires (the slice then loads slice_spaces at spawn shelter_cots).</summary>
 public partial class FestivalCourse
@@ -118,6 +118,7 @@ public partial class FestivalCourse
         CourseEvent?.Invoke(ev, talk, mode);
         if (talk == "") return true;
         if (mode == "bark") Bark(talk, node);
+        else if (mode == "stage" && AutoStages && Stages.Values.Any(st => st.Talk == talk)) StageTalk(talk);
         else if (mode is "card" or "stage") PlayTalk(talk);
         return true;
     }
@@ -128,6 +129,7 @@ public partial class FestivalCourse
         TalksStarted.Add(id);
         if (!PlayTalks)
         {
+            if (!_talked.Contains(id)) _spotOpen.Add(id);   // the campaign plays it; open until TalkEnded
             TalkSpot?.Invoke(id);
             if (Dialogue.Load(id, new List<string>()) == null) TalkEnded(id);   // no talk file yet: never wait on it
             return;
@@ -140,10 +142,13 @@ public partial class FestivalCourse
     public void Bark(string id, string node = "")
     {
         Barks.Add(node == "" ? id : id + "#" + node);
-        if (!PlayTalks) return;
         var data = Dialogue.Load(id, new List<string>());
         if (data == null || !data.Nodes.TryGetValue(node != "" ? node : data.Start, out var n)) return;
-        P?.Post((n.Who is "" or "Narration" ? "" : n.Who + ": ") + n.Line);
+        string line = (n.Who is "" or "Narration" ? "" : n.Who + ": ") + Dialogue.Session.FillDefaults(n.Line);
+        LastBarkLine = line;
+        // festival scenes lane 12/11: in the campaign (New Game) these lines were never shown; they go on its subtitle line
+        if (PlayTalks) P?.Post(line);
+        else TalkUi()?.Subtitle(line);
     }
 
     void OnCardEnded(string id)
@@ -157,7 +162,9 @@ public partial class FestivalCourse
     /// <summary>A talk ended (the course's card, the campaign's scene, or a missing file). Raised once per id.</summary>
     public void TalkEnded(string id)
     {
+        _spotOpen.Remove(id);
         if (!_talked.Add(id)) return;
+        if (id == "pro_ring_friend" && FriendWaits) { FriendWaits = false; _friendT = 0f; }   // the talk is over: now he runs
         Talked?.Invoke(id);
         if (id == "pro_ring_lamp" && StoryFlags.Has("fest.lit_wick")) LightWick();
         if (id == "pro_lockdown_gate") FinishRun();

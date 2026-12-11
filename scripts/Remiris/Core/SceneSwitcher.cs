@@ -135,6 +135,8 @@ public partial class SceneSwitcher : Node
         Remiris.Feedback.WorldFreeze.Reset();
         Remiris.Debugging.SessionLog.Scene(path);
         if (DryRun) return;
+        // festival scenes lane 12/11: a campaign start or a save load is covered until the start is built (UI/LoadVeil)
+        if (path == PlazaPath && (Remiris.Story.Campaign.PendingChapter != null || SaveSystem.Pending != null)) Remiris.UI.LoadVeil.Cover(GetTree(), "campaign");
         GetTree().ChangeSceneToFile(path);
     }
 }

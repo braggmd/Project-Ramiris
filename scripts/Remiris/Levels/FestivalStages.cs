@@ -247,6 +247,41 @@ public partial class FestivalCourse
         EndStage(false);
     }
 
+    // ------------------------------------------------------------------ the stage's own lines
+    // Festival scenes lane 12/11 (Oriid's playtest: the card stayed up after the scene had played). A "stage" talk whose
+    // stage has one shot per talk node is no longer a card that waits for a button while the stage camera runs on its
+    // own clock: the stage speaks it, each shot showing its node's line as a subtitle, and the talk ends with the stage
+    // (scene.<id> set and Dialogue's end hooks run, as a played card would). Talks with no stage stay cards.
+    string _stageTalk = "";
+    public string StageTalkPlaying => _stageTalk;
+    public string LastStageLine { get; private set; } = "";
+
+    void StageTalk(string id)
+    {
+        TalksStarted.Add(id);
+        _stageTalk = id;
+    }
+
+    void StageLine(string id, string node)
+    {
+        var data = Dialogue.Load(id, new List<string>());
+        if (data == null || !data.Nodes.TryGetValue(node, out var n)) return;
+        string line = (n.Who is "" or "Narration" ? "" : n.Who + ": ") + Dialogue.Session.FillDefaults(n.Line);
+        LastStageLine = line;
+        if (PlayTalks) P?.Post(line);
+        else TalkUi()?.Subtitle(line);
+    }
+
+    void EndStageTalk()
+    {
+        string id = _stageTalk;
+        _stageTalk = "";
+        if (id == "") return;
+        StoryFlags.Set("scene." + id);
+        Dialogue.RaiseEnded(id);
+        TalkEnded(id);
+    }
+
     // ------------------------------------------------------------------ play
     /// <summary>Play a stage's shots on the stage camera. Returns false for an unknown stage.</summary>
     public bool PlayStage(string id)
@@ -280,6 +315,7 @@ public partial class FestivalCourse
         foreach (var id in s.Show) if (st.Actors.TryGetValue(id, out var a)) a.Visible = true;
         foreach (var id in s.Hide) if (st.Actors.TryGetValue(id, out var a)) a.Visible = false;
         PlaceCam(0f);
+        if (st.Talk == _stageTalk) StageLine(st.Talk, s.Node);
         StageCue?.Invoke(st.Id, s.Node);
     }
 
@@ -321,6 +357,7 @@ public partial class FestivalCourse
         if (_stagePrev != null && IsInstanceValid(_stagePrev) && _stagePrev.IsInsideTree()) _stagePrev.MakeCurrent();
         else if (StageCam != null && IsInstanceValid(StageCam)) StageCam.ClearCurrent(true);
         _stagePrev = null;
+        if (st.Talk == _stageTalk) EndStageTalk();
         foreach (var a in st.Actors) a.Value.Visible = a.Key is "cassius_balcony" or "wade" or "herald" or "guard_steps" or "vendor" || a.Key.StartsWith("rank_");
         if (!finished) return;
         StagesPlayed.Add(st.Id);

@@ -179,6 +179,7 @@ public partial class Campaign : Node3D
         CatchUpLabyrinths(chapter);
         int g = ++_gen;
         await Frame();
+        LiftVeilSoon(g);   // festival scenes lane 12/11: the loading cover lifts once the start is built and drawn
         if (QuestRoute.Length > 0) { await QuestRun(g); return; }
         int from = System.Array.IndexOf(Order, chapter);
         bool resume = chapter.StartsWith("quest:");   // a save made inside an act on quest files resumes there, whatever the switch says
@@ -533,6 +534,14 @@ public partial class Campaign : Node3D
     Remiris.Levels.SliceKit _sliceKit;
     Vector3 _sliceHome;
     bool _toPyre;
+
+    /// <summary>Festival scenes lane 12/11: the loading cover (UI/LoadVeil) lifts a frame after RunFrom's first frame, by
+    /// when the quest run has built the Festival course (OpenFestival runs before its first await) and put the player there.</summary>
+    async void LiftVeilSoon(int g)
+    {
+        await Frame();
+        Remiris.UI.LoadVeil.LiftWhenSettled(FestivalLevel != null ? "festival" : "campaign");
+    }
 
     void OpenFestival(int g, bool toShelter = true)
     {

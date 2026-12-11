@@ -279,6 +279,7 @@ public partial class FestivalCourse : Node3D
         if (!System.Linq.Enumerable.Contains(OS.GetCmdlineUserArgs(), "--no-festival-houses")) BuildStreets(geo);   // v10 art: houses along the escape's streets (FestivalStreets.cs); --no-festival-houses to compare
         BuildStages(geo);
         BuildEvents(geo);
+        BuildUnderfloor(geo);   // festival scenes lane 12/11: ground under the whole course (FestivalFolk.cs)
         DressRooms(geo);   // v10 art: the start rooms, the plaza stalls and the gate room (FestivalRooms.cs)
         foreach (var b in Beats)
         {
@@ -595,6 +596,7 @@ public partial class FestivalCourse : Node3D
     {
         if (StagePlaying != null) StageStep((float)delta);
         if (P == null || !IsInstanceValid(P)) { Talk?.Tick(); return; }
+        CatchFall((float)delta);   // festival scenes lane 12/11: off the edge puts the child back where they last stood
         Step(P.GlobalPosition, (float)delta, InputMap.HasAction(InputActions.Use) && Input.IsActionPressed(InputActions.Use));
     }
 
@@ -625,13 +627,15 @@ public partial class FestivalCourse : Node3D
         // origin: the move picture after 5 s without moving
         if (!_moved) { if (feet.DistanceTo(_lastFeet) > 0.3f) _moved = true; else { _idleT += d; if (_idleT >= FestivalTuningLevels.MovePromptSeconds && !MovePromptShown) { MovePromptShown = true; P?.Post("Move: left stick / WASD.  Look: right stick / mouse."); } } }
         // the friend runs to the halo stair once the race is called
-        if (_friendT >= 0f && _friend != null)
-        {
+        if (_friendT >= 0f && _friend != null && !TalkOpen)
+        {   // festival scenes lane 12/11: a talk or a stage beat on screen holds him where he is
             _friendT += d;
             var to = W(20f, 27f);
             var dir = (to - _friend.GlobalPosition) with { Y = 0 };
-            if (dir.Length() > 0.3f) _friend.GlobalPosition += dir.Normalized() * Mathf.Min(dir.Length(), FestivalTuningLevels.FriendSpeed * d);
+            if (dir.Length() > 0.3f) { FaceTo(_friend, _friend.GlobalPosition + dir); _friend.GlobalPosition += dir.Normalized() * Mathf.Min(dir.Length(), FestivalTuningLevels.FriendSpeed * d); }
+            else if (FriendArrivedAt < 0f) { FriendArrivedAt = _friendT; FaceTo(_friend, feet); }
         }
+        StepRaceEnd(feet);
         // the crawl gap: moving in it during the speech breaks the stillness
         if (Beats.FirstOrDefault(b => b.Data.Id == "crawl_gap") is { Reached: true } && Mathf.Abs(f.X) < 1.5f && f.Y > 11.9f && f.Y < 14.1f)
         {
@@ -658,6 +662,7 @@ public partial class FestivalCourse : Node3D
         }
         // the top of the Citadel stair
         StepEvents(feet, f, d, usePressed);
+        StepFolk(feet, usePressed);   // festival scenes lane 12/11: talk prompts and the talk ring on the Festival's people
         StepGrates(d);
         _lastFeet = feet;
     }
@@ -668,7 +673,9 @@ public partial class FestivalCourse : Node3D
         {
             case "origin_family": break;
             case "ring_entry":
-                _friendT = 0f; DoorTalk?.Invoke("pro_origin_" + Origin); Raise("course.fest.ring_entry.enter", "pro_ring_friend", "card");
+                // festival scenes lane 12/11: Tam stops, turns to the child and calls the race; he runs only once the talk is over
+                FriendWaits = true; FaceTo(_friend, _lastFeet);
+                DoorTalk?.Invoke("pro_origin_" + Origin); Raise("course.fest.ring_entry.enter", "pro_ring_friend", "card");
                 Remiris.Systems.Coaching.Mark("sprint");   // 12/09 coaching reader: the friend's card already calls the race; it counts as taught
                 break;
             case "crawl_gap": CrawlEntered?.Invoke("sc_p_03"); CutsceneCue?.Invoke("sc_p_03"); Raise("course.fest.crawl_gap.enter", "pro_speech", "stage"); if (AutoStages) PlayStage("speech"); break;
@@ -712,6 +719,8 @@ public static class FestivalTuningLevels
     public const float LiftSeconds = 2f;         // the_spare: lift (hold, 2 s)
     public const float FriendSpeed = 4.5f;       // PROTOTYPE [GUESS]. The friend runs to the halo stair.
     public const float UseReach = 1.8f;          // PROTOTYPE [GUESS].
+    public const float RaceCallReach = 3.5f;     // PROTOTYPE [GUESS]. Festival scenes lane 12/11: Tam calls the race this close to the halo stair.
+    public const float FallCatchDepth = 6f;      // PROTOTYPE [GUESS]. Metres under the course before the child is put back.
     public const float StillSpeed = 0.6f;        // PROTOTYPE [GUESS]. Faster than this in the crawl gap breaks stillness.
     public const float LampOutGap = 0.6f;        // PROTOTYPE [GUESS]. One south lamp goes out every 0.6 s.
     public const float LampRange = 7f;           // PROTOTYPE [GUESS]. Sight pool. The lamp mesh uses LampLightRange.

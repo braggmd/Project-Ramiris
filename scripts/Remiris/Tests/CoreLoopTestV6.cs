@@ -75,6 +75,7 @@ public partial class CoreLoopTest
         if (TagOn("uiart")) await UiArtTests();   // v9 art: Workshop UI skin, icons, HUD bars (art thread 12/04)
         if (TagOn("lootart")) await LootArtTests();   // v9 art: loot icons, weapons and worn armour (art thread 12/04)
         if (TagOn("frontart")) await FrontArtTests();   // v9 art: front-end art - floating menus, the live dusk title (art thread 12/04)
+        if (TagOn("festscenes")) await FestivalScenesTests();   // festival scenes lane 12/11: talk prompts, Tam's race, stage-spoken speech, ground, loading cover
         if (TagOn("festart")) await FestivalArtTests();   // v10 art: the Festival start rooms, plaza stalls and gate room (art thread 12/04)
         if (TagOn("act2art")) await Act2ArtTests();   // v10 art: the Act 2 opening rooms (talk spots, obstacles) (art thread 12/04)
         if (TagOn("devflag")) await DevFlagTests();   // v10 clean-up: dev-only text stays out of a player's game

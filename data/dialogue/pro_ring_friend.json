@@ -1,5 +1,7 @@
 {
   // [DRAFT - Claude] FINAL DRAFT. Ring entry. A friend runs ahead; the first sprint.
+  // Festival scenes lane 12/11: "Run." ends the talk and the race starts; "run" (the player won) or "won" (Tam won) is
+  // Tam's line at the halo stair, played by FestivalCourse as a bark when the player gets there.
   "id": "pro_ring_friend",
   "draft": true,
   "start": "a",
@@ -11,7 +13,7 @@
       "options": [
         {
           "text": "Run.",
-          "goto": "run",
+          "goto": "",
           "set": [
             "fest.raced"
           ]
@@ -26,6 +28,11 @@
       "id": "run",
       "who": "Tam",
       "line": "Cheat! You had a head start. You always have a head start."
+    },
+    {
+      "id": "won",
+      "who": "Tam",
+      "line": "Beat you! Sweets are on you. Honey ones."
     },
     {
       "id": "walk",
