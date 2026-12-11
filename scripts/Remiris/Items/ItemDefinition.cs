@@ -6,7 +6,7 @@ namespace Remiris.Items;
 // BUILD_CONTEXT §7: categories exist as enums for the full design set. Only the three with starter rows are used here;
 // the rest are listed so the enum matches the doc, with no rows behind them (no fake master list).
 // v5.7 (Oriid demo notes): no Focus category - powers are not items (the inventory holds weapons + items only).
-public enum ItemCategory { Weapon, Magazine, Consumable, Apparel, Accessory, Ammunition, ScholarlyArtifact, ExoticTradeGood, FactionToken }
+public enum ItemCategory { Weapon, Magazine, Consumable, Apparel, Accessory, Ammunition, ScholarlyArtifact, ExoticTradeGood, FactionToken, TechWeapon }   // 12/11 TechWeapon: Ramiris crystal-tech ranged weapons (Combat/TechWeapons.cs)
 
 // BUILD_CONTEXT §7 starter weapons: Pierce, Jab, Slash, Blunt.
 public enum WeaponClass { None, Slash, Pierce, Jab, Blunt }
@@ -39,7 +39,7 @@ public sealed class ItemDefinition
     public bool Magnetic;
     /// <summary>v5.7: a usable item that goes in a hand slot (rocks: hold the trigger to aim, release to throw).</summary>
     public bool Usable;
-    public bool Holdable => Category is ItemCategory.Weapon || Usable;
+    public bool Holdable => Category is ItemCategory.Weapon or ItemCategory.TechWeapon || Usable;
     // magazines
     public Polarity MagazinePolarity;
     public float MagazineCapacity = Constants.MagazineCapacity;
@@ -72,7 +72,7 @@ public partial class ItemInstance : RefCounted
     public ItemInstance(ItemDefinition def, int count = 1)
     {
         Def = def; Count = count;
-        if (def.Category == ItemCategory.Magazine) Charge = def.MagazineCapacity;
+        if (def.Category is ItemCategory.Magazine or ItemCategory.TechWeapon) Charge = def.MagazineCapacity;   // a tech weapon's crystal cell starts full
     }
     public float Weight => Def.Weight * Count;
     public override string ToString() => Count > 1 ? $"{Def.Name} x{Count}" : Def.Name;

@@ -55,6 +55,8 @@ public static class InputBindings
         new(Remiris.Shared.Constants.CoopHudAction, "Co-op: show both players' cards", "Menus", false),
         new("TalkFocus", "Talk ring: hold to focus someone", "Talk"), new("TalkGreet", "Talk ring: Greet", "Talk"),
         new("TalkAntagonise", "Talk ring: Antagonise", "Talk"), new("TalkAsk", "Talk ring: Ask", "Talk"), new("TalkTalk", "Talk ring: Talk / interrupt", "Talk"),
+        // 12/11 combat overhaul: martial styles (pad: Triangle / Y alone strikes, D-pad down + Triangle or B swaps)
+        new("Strike", "Strike with your martial style (hold = its art)", "Combat", false), new("StyleSwap", "Swap primary and secondary martial style", "Combat", false),
     };
 
     /// <summary>v9 front end: the other actions a binding is already on (same key, mouse or pad button), for the remap

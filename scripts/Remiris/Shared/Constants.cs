@@ -1597,4 +1597,52 @@ public static class Constants
     public const float SwingLetGoBoost = 1.12f;    // PROTOTYPE x: speed kept (plus) on a jump off a swing
     public const float SwingLetGoUp = 3.5f;        // PROTOTYPE m/s: added up on a jump off a swing
     public const float TraverseRegrab = 0.35f;     // PROTOTYPE s: after letting go, the same spot can't be caught again
+
+    // ---- combat overhaul (Oriid playtest 12/10): martial styles, body parts, lock-on run [DRAFT - Claude]
+    public const float StyleArtHold = 0.35f;        // PROTOTYPE s: hold Strike this long, then release = the second style's art
+    public const float StyleFistReach = 0.8f;       // PROTOTYPE x: a strike's reach against the swing profile's (fists are short)
+    public const float StyleStrikeTime = 0.5f;      // PROTOTYPE s: a strike's whole length at time x1
+    public const int FlurryHits = 5;                // PROTOTYPE: Lantern flurry contacts
+    public const float LanternHeadJabMult = 1.25f;  // PROTOTYPE x: Lantern Hand jabs to the head
+    public const float StonePostureMult = 1.3f;     // PROTOTYPE x: Stone Root posture on every blow
+    public const float RiverWindow = 1.2f;          // PROTOTYPE s: River Step's opening after a dodge or parry
+    public const float RiverDamageMult = 1.3f;      // PROTOTYPE x: damage inside that opening
+    public const float PartDazeTime = 1.1f;         // PROTOTYPE s: fodder dazed by a blunt or heavy blow to the head
+    public const float PartHeadRock = 0.25f;        // PROTOTYPE s: a duelling foe rocked by a head blow
+    public const float PartThrowStun = 1.4f;        // PROTOTYPE s: fodder down after Root throw
+    public const float PartTripStun = 0.9f;         // PROTOTYPE s: fodder tripped by a heavy blow to the legs
+    public const float PartHobbleTime = 3.5f;       // PROTOTYPE s: legs cut or struck
+    public const float PartHobbleSpeed = 0.6f;      // PROTOTYPE x: speed while hobbled
+    public const float PartArmWeakTime = 4f;        // PROTOTYPE s: weapon arm struck
+    public const float PartArmWeakDamage = 0.6f;    // PROTOTYPE x: its blows while weakened
+    public const float AttackMagnetRange = 2.8f;    // PROTOTYPE m: a swing turns the fighter to a foe this close...
+    public const float AttackMagnetAngle = 55f;     // PROTOTYPE deg: ...within this angle of the view (camera stays)
+    public const float LockRunStick = 0.55f;        // PROTOTYPE: stick past this while locked = run in the stick's direction (attention stays on the target)
+    public const float LockHeadTurn = 1.1f;         // PROTOTYPE rad: the head and chest turn toward the target while running locked
+    public const float WallRunLean = 0.48f;         // PROTOTYPE rad (~27 deg): the body leans off the wall on a wall run
+    public const float LockNonFoePenalty = 3f;      // PROTOTYPE rad: lock ranking penalty for anything not a foe
+    public const float WoundLungeWeight = 0.2f;     // PROTOTYPE x: a hobbled foe's lunges and gap-closers
+    public const float WoundPerilWeight = 0.4f;     // PROTOTYPE x: a weak-armed foe's perilous blows
+    public const float WoundArmSpacing = 1.35f;     // PROTOTYPE x: a weak-armed foe's wait between attacks
+    // 12/11 Ramiris tech weapons (Oriid card "Ramiris tech weapons": crystal-tech ranged, not firearms) [DRAFT - Claude]
+    public const int TechSlingCell = 12;            // PROTOTYPE shards in the Shard Sling's cell
+    public const float TechSlingDamage = 9f;        // PROTOTYPE per shard
+    public const float TechSlingRange = 30f;        // PROTOTYPE m
+    public const float TechSlingInterval = 0.28f;   // PROTOTYPE s between throws while held
+    public const int TechBowCell = 6;               // PROTOTYPE bolts
+    public const float TechBowDamage = 34f;         // PROTOTYPE at a full draw
+    public const float TechBowMinDraw = 0.3f;       // PROTOTYPE share of the damage at no draw
+    public const float TechBowDrawTime = 0.9f;      // PROTOTYPE s to a full draw
+    public const float TechBowRange = 45f;          // PROTOTYPE m
+    public const float TechBowInterval = 0.5f;      // PROTOTYPE s after a bolt before the next draw
+    public const int TechBellCell = 4;              // PROTOTYPE strikes
+    public const float TechBellDamage = 6f;         // PROTOTYPE per shard
+    public const int TechBellShards = 7;            // PROTOTYPE shards per strike
+    public const float TechBellCone = 28f;          // PROTOTYPE degrees, full cone
+    public const float TechBellRange = 9f;          // PROTOTYPE m
+    public const float TechBellInterval = 0.9f;     // PROTOTYPE s between strikes
+    public const float TechBellPush = 4f;           // PROTOTYPE m/s fodder knockback
+    public const float TechRechargeDelay = 1.5f;    // PROTOTYPE s after the last shot before the cell hums back
+    public const float TechRechargeTime = 2.5f;     // PROTOTYPE s from empty to full
+    public const float TechShotNoise = 9f;          // PROTOTYPE m: foes that hear a shot
 }

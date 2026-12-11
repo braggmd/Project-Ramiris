@@ -727,7 +727,7 @@ public partial class HumanRig : Node3D
                 Set(Joint.ShLX, _target[Joint.ShLX] + 0.35f); Set(Joint.ShRX, _target[Joint.ShRX] + 0.35f);
                 Set(Joint.ElL, 0.7f); Set(Joint.ElR, 0.7f);
             }
-            if (state == MoveState.WallRun) _rootRotT = new Vector3(0f, 0f, Mathf.Clamp(side / walk, -1f, 1f) * -0.25f - 0.0f);
+            if (state == MoveState.WallRun) WallRunPose(mv, s, c, hs, walk);
             if (mv?.IsRunningUp == true || mv?.IsStickRunningUp == true) { Pose = "runup"; Set(Joint.SpineX, 0.25f); Set(Joint.ShLX, 1.6f + s * 0.4f); Set(Joint.ShRX, 1.6f - s * 0.4f); }
             // art thread clips (HumanRigClips.cs): smoother idle, walk, run, strafe, turn and the combat stance
             else if (state == MoveState.Grounded && !crouch) LocoClips(d, hs, fwd, side, walk, sprintN);
@@ -745,6 +745,7 @@ public partial class HumanRig : Node3D
 
         UpperBody();
         ForcedClip(d);
+        LockLook();
 
         // stagger / stun / grabbed: slump and sway
         if (_p.StaggerT > 0f || _p.StunT > 0f || _p.Grabbed)
@@ -765,6 +766,51 @@ public partial class HumanRig : Node3D
             _rootPosT += new Vector3(dp.X, 0f, 0f);
             Set(Joint.SpineX, _target[Joint.SpineX] + dr.X * 0.8f);
         }
+    }
+
+    /// <summary>Combat overhaul (Oriid 12/10: "a convincing wall-run animation, study 3D platformer wall runs"): the body
+    /// leans away from the wall with the feet planted on it (the old pose read sideways speed, which is ~0 along a wall, so
+    /// it ran upright), high quick knees, the wall-side hand brushing the wall and the outer arm thrown out for balance, the
+    /// head looking down the run. The tilt eases in from the wall's real normal.</summary>
+    void WallRunPose(Remiris.Movement.ParkourMovement mv, float s, float c, float hs, float walk)
+    {
+        var n = mv?.WallNormal ?? Vector3.Zero;
+        var nl = _visual.GlobalBasis.Orthonormalized().Inverse() * n;
+        float sideSign = Mathf.Abs(nl.X) > 0.2f ? Mathf.Sign(nl.X) : 1f;   // +1: the wall is on the left (its normal points right)
+        float lean = Constants.WallRunLean;
+        _rootRotT = new Vector3(-0.12f, 0f, -sideSign * lean);
+        _rootPosT = new Vector3(-sideSign * 0.1f, 0.04f, 0f);
+        float amp = Constants.HumanSwingSprint * 1.1f;
+        Set(Joint.ThLX, s * amp + 0.25f); Set(Joint.ThRX, -s * amp + 0.25f);   // high knees
+        Set(Joint.KnL, -(0.35f + Mathf.Max(0f, c) * amp * 1.9f)); Set(Joint.KnR, -(0.35f + Mathf.Max(0f, -c) * amp * 1.9f));
+        bool wallLeft = sideSign > 0f;
+        // wall-side arm: low and forward, fingers near the wall; outer arm: thrown wide for balance, pumping with the stride
+        Set(wallLeft ? Joint.ShLX : Joint.ShRX, 0.55f + s * 0.15f);
+        Set(wallLeft ? Joint.ShLZ : Joint.ShRZ, wallLeft ? -0.35f : 0.35f);
+        Set(wallLeft ? Joint.ElL : Joint.ElR, 0.5f);
+        Set(wallLeft ? Joint.ShRX : Joint.ShLX, (wallLeft ? s : -s) * 0.5f + 0.2f);
+        Set(wallLeft ? Joint.ShRZ : Joint.ShLZ, wallLeft ? 1.15f : -1.15f);
+        Set(wallLeft ? Joint.ElR : Joint.ElL, 0.35f);
+        Set(Joint.SpineX, -0.28f);
+        Set(Joint.SpineY, sideSign * 0.18f);    // chest turned a touch off the wall, into the run
+        Set(Joint.HeadY, -sideSign * 0.15f);    // eyes down the run
+        Set(Joint.HeadX, 0.15f);
+        Set(Joint.HipDrop, -0.05f);
+        Pose = "wallrun";
+    }
+
+    /// <summary>Combat overhaul: while locked on, the chest and head turn toward the target (most when running past it), so
+    /// the attention stays on the foe whichever way the legs go.</summary>
+    void LockLook()
+    {
+        if (_p.Lock == null || !_p.Lock.Locked || _p.Lock.Target == null || !IsInstanceValid(_p.Lock.Target)) return;
+        var to = _p.Lock.Target.GlobalPosition - _p.GlobalPosition;
+        if (to.X * to.X + to.Z * to.Z < 0.04f) return;
+        float want = Mathf.Atan2(-to.X, -to.Z);
+        float diff = Mathf.Clamp(Mathf.Wrap(want - _p.FacingYaw, -Mathf.Pi, Mathf.Pi), -Constants.LockHeadTurn, Constants.LockHeadTurn);
+        if (Mathf.Abs(diff) < 0.05f) return;
+        Set(Joint.SpineY, _target[Joint.SpineY] + diff * 0.35f);
+        Set(Joint.HeadY, _target[Joint.HeadY] + diff * 0.65f + diff * 0.35f * 1.1f);   // the head joint subtracts SpineY x1.1
     }
 
     void NpcAnimate(float d)

@@ -102,12 +102,14 @@ public partial class YardActor : CharacterBody3D
         _hp.OnDamaged += OnDamaged;
         var col = Role == Kind.Careful ? new Color(0.25f, 0.45f, 0.75f) : Role == Kind.Fragile ? new Color(0.75f, 0.35f, 0.3f) : Role == Kind.Guard ? new Color(0.35f, 0.55f, 0.4f) : new Color(0.75f, 0.7f, 0.55f);
         AddChild(new CollisionShape3D { Position = new Vector3(0f, 0.9f, 0f), Shape = new CapsuleShape3D { Radius = 0.35f, Height = 1.6f } });
-        AddChild(new MeshInstance3D
+        // combat overhaul (Oriid 12/10: no more pills): a dressed human body in the role's colour (guard tabard, civilian coat)
+        var look = Role switch
         {
-            Mesh = new CapsuleMesh { Radius = 0.35f, Height = 1.6f },
-            Position = new Vector3(0f, 0.9f, 0f),
-            MaterialOverride = new StandardMaterial3D { AlbedoColor = col, Roughness = 0.7f },
-        });
+            Kind.Guard => new Remiris.Characters.HumanRig.Look { Shirt = new Color("#5E6066"), Pants = new Color("#2A2A30"), Tabard = col },
+            Kind.Civilian => new Remiris.Characters.HumanRig.Look { Shirt = col, Pants = new Color("#3A3028"), Coat = col.Darkened(0.3f) },
+            _ => new Remiris.Characters.HumanRig.Look { Shirt = col, Pants = new Color("#2A2A30") },
+        };
+        Remiris.Characters.HumanRig.MakeNpc(this, Role == Kind.Fragile ? 1.68f : 1.8f, look);
         _tag = new Label3D { Position = new Vector3(0f, 2.1f, 0f), FontSize = 28, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, Text = Role.ToString(), Visible = false };
         AddChild(_tag);
     }

@@ -568,7 +568,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
                     Remiris.Audio.AiSfx.Play("pack", "tell", GlobalPosition);
                 break;
             case AiState.Strike: _t = StrikeTimeNow; _hitDone = false; Attacks++; BeginMoveStrike(); break;
-            case AiState.Recover: _t = RecoverTimeNow; _cooldown = _rng.RandfRange(Def.CooldownMin, Def.CooldownMax) * Morale.Of(this).AttackSpacing; break;
+            case AiState.Recover: _t = RecoverTimeNow; _cooldown = _rng.RandfRange(Def.CooldownMin, Def.CooldownMax) * Morale.Of(this).AttackSpacing * WoundSpacing; break;
             case AiState.GiveUp: _wp = NearestWp(); Sense.Awareness = 0f; break;
             case AiState.Dead: _deathT = 0f; Sleeping = false; break;
         }
@@ -616,13 +616,14 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
     public Func<FoeMove[]> KitOverride;
     public Func<FoeMove, float> MoveWeight;
     public FoeMove[] KitNow => KitOverride?.Invoke() ?? FoeMoves.For(Def);
-    float SpeedFactor => BossSpeed * TribeSpeed * (Raging ? Constants.WardenRageSpeedMult : 1f) * (Host.Has(StatusIds.Chilled) ? 0.7f : 1f) * Host.SlowMultiplier * Remiris.World.Ground.EnemySpeedAt(GlobalPosition) * Remiris.World.Weather.FoeSpeed(Def.Id, GlobalPosition);   // v6 mud / Black Ice; v9 weather (Binders in rain and cold)
+    float SpeedFactor => PartSpeedMult * BossSpeed * TribeSpeed * (Raging ? Constants.WardenRageSpeedMult : 1f) * (Host.Has(StatusIds.Chilled) ? 0.7f : 1f) * Host.SlowMultiplier * Remiris.World.Ground.EnemySpeedAt(GlobalPosition) * Remiris.World.Weather.FoeSpeed(Def.Id, GlobalPosition);   // v6 mud / Black Ice; v9 weather (Binders in rain and cold)
 
     // ------------------------------------------------------------------ brain
     public override void _PhysicsProcess(double delta) { long fc = Remiris.Playtest.FrameCost.Begin(); Timed_PhysicsProcess(delta); Remiris.Playtest.FrameCost.End(Remiris.Playtest.FrameCost.Ai, fc); }   // v9 perf pass: per-system meter
     void Timed_PhysicsProcess(double delta)
     {
         FallGuard((float)delta);
+        PartTick((float)delta);   // combat overhaul: hobbled legs, weakened arm
         Morale.Of(this).Pump((float)delta);
         DotNumbers_((float)delta);
         Squads.Frame(this, (float)delta);   // v9 AI 12/04: squads, shouts, fallen kin, the director (AI/Squads.cs)
@@ -914,14 +915,14 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
             if (pull) { PullOuts++; Sense.SawHide = null; Target.DragOut(GlobalPosition); }   // v5.5: dragged out of the hide spot
             OnAttackLanded?.Invoke(this, LastAttackKind);
             if (OnAttackLanded == null && LastAttackKind == ThrallAttack.Grab && Kind == ThrallKind.Warden) { Target.TakeHit(0f, Vector3.Zero, this); OnCaught?.Invoke(this); }
-            else if (OnAttackLanded == null) { Target.TakeHit(MercyDamage(EliteStrikeDamage * Remiris.Systems.DifficultyRows.FoeDamageMult(Target.Body is not Remiris.Player.PlayerController epc || !epc.ChildMode)), to.Normalized() * Def.AttackKnockback + Vector3.Up * 2f, this); OnCaught?.Invoke(this); }
+            else if (OnAttackLanded == null) { Target.TakeHit(MercyDamage(EliteStrikeDamage * PartDamageMult * Remiris.Systems.DifficultyRows.FoeDamageMult(Target.Body is not Remiris.Player.PlayerController epc || !epc.ChildMode)), to.Normalized() * Def.AttackKnockback + Vector3.Up * 2f, this); OnCaught?.Invoke(this); }
             return;
         }
         float ang = Mathf.RadToDeg(Forward.AngleTo(to));
         if (to.Length() <= ReachNow + 0.6f && ang <= (CurMove?.Id == "spine_rattle" ? 181f : CurMove?.Peril == Peril.Sweep ? 80f : 50f))   // the Rimeback's antlers sweep all round
         {
             Hits++;
-            float dmg = Def.AttackDamage * (CurMove?.DmgMult ?? 1f) * Remiris.Systems.DifficultyRows.FoeDamageMult(Target is not Remiris.Player.PlayerController pc || !pc.ChildMode);   // 12/04: the mode and NG+ on every foe, not only bosses
+            float dmg = Def.AttackDamage * PartDamageMult * (CurMove?.DmgMult ?? 1f) * Remiris.Systems.DifficultyRows.FoeDamageMult(Target is not Remiris.Player.PlayerController pc || !pc.ChildMode);   // 12/04: the mode and NG+ on every foe, not only bosses
             var knock = to.Normalized() * Def.AttackKnockback * (CurMove?.KnockMult ?? 1f) + Vector3.Up * 1.5f;
             var hpOf = (Target.Body as Remiris.Player.PlayerController)?.Health;
             float hp0 = hpOf?.Current ?? 0f;

@@ -37,6 +37,10 @@ public partial class TrainingDummy : RigidBody3D
     public const float TestRoomIdle = 60f;
     public static readonly List<TrainingDummy> PracticeAll = new();
 
+    System.Collections.Generic.List<MeshInstance3D> _parts = new();
+    StandardMaterial3D _flashOverlay, _downOverlay;
+    /// <summary>The detailed figure's meshes (combat overhaul).</summary>
+    public int ModelParts => _parts.Count;
     Label3D _label;
     StandardMaterial3D _mat;
     Color _baseColor = Remiris.Shared.PolarityVisuals.SinteredStone; // Dark Cloud palette
@@ -70,6 +74,12 @@ public partial class TrainingDummy : RigidBody3D
         _mat = new StandardMaterial3D { AlbedoColor = _baseColor };
         foreach (var c in GetChildren())
             if (c is MeshInstance3D mi) mi.MaterialOverride = _mat;
+        // combat overhaul (Oriid 12/10): a detailed straw-and-timber practice man instead of the pill
+        _parts = DummyLook.Dress(this, IsAlly ? PolarityVisuals.Verdigris : IsTeacher ? new Color(0.75f, 0.6f, 0.2f) : null);
+        _flashOverlay = new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+            AlbedoColor = new Color(Remiris.Feedback.FeedbackCatalog.HitFlash, 0.65f) };
+        _downOverlay = new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+            AlbedoColor = new Color(0.05f, 0.04f, 0.04f, 0.45f) };
 
         Health.OnDamaged += (amt, src) =>
         {
@@ -175,6 +185,7 @@ public partial class TrainingDummy : RigidBody3D
         _mat.EmissionEnabled = _flash > 0f;
         _mat.Emission = Remiris.Feedback.FeedbackCatalog.HitFlash;
         _mat.EmissionEnergyMultiplier = 1.5f;
+        DummyLook.Tint(_parts, Health.IsDead ? _downOverlay : _flash > 0f ? _flashOverlay : null);
         if (_label != null)
         {
             var host = StatusHost.FindOn(this);

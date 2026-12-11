@@ -289,10 +289,20 @@ public partial class HumanRig
     {
         if (cb == null) return "";
         string side = WeaponSide;
+        if (cb.StrikeSwing) return $"HR_{side}_unarmed_{StrikeClip(cb.LastStepName)}";   // combat overhaul: style strikes on the fist clips
         if (cb.Grip == Grip.Tight || cb.CurrentMaulSwing != StanceCombat.MaulSwing.None)
             return cb.CurrentMaulSwing == StanceCombat.MaulSwing.Heavy || cb.MaulCharging ? $"HR_{side}_two_heavy" : $"HR_{side}_two_light";
         string move = (cb.LastStepName ?? "").ToLowerInvariant().Replace(' ', '_');
         return $"HR_{side}_{ClassTag(cb.Weapon)}_{cb.ComboStep + 1}_{move}";
+    }
+
+    /// <summary>Which fist clip a style strike borrows until it has its own: kicks and knees kick, wide blows cross, the rest punch.</summary>
+    public static string StrikeClip(string move)
+    {
+        string m = (move ?? "").ToLowerInvariant();
+        if (m.Contains("knee") || m.Contains("sweep") || m.Contains("heel") || m.Contains("kick")) return "3_kick";
+        if (m.Contains("cross") || m.Contains("hook") || m.Contains("hammer") || m.Contains("shoulder") || m.Contains("throw")) return "2_cross";
+        return "1_punch";
     }
 
     /// <summary>A swing from the clips: the step's clip over windup (0-1), active (1-2) and recover (2-3); legs follow

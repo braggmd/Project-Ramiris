@@ -290,6 +290,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         Caster.EyeAnchor = HeadAimAnchor;
         Caster.HandCanCast = HandCanCast;
         Caster.AltCastHeld = () => Movement.IsCrouching;   // v9: crouched casts are Load / Shroud / Weld prop
+        StylesSetup();   // combat overhaul: Strike, styles, attack magnet
         Combat.DominantRight = () => GameSettings.Handedness is Hand h ? h == Hand.Right : Caster.PrimaryHand == Hand.Right;   // v9 front end: the picked weapon hand leads the maul
         if (IsSeat1) Remiris.Skills.Skills.DominantHand = () => Caster.PrimaryHand;   // v6 A-5   // v5.7: maul dominant hand = the primary hand setting
         Caster.TeleportOwner = p => { Movement.Teleport(p, Rotation.Y, cause: "cast"); };
@@ -842,6 +843,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         CrouchTick(d, blocked || stag);
         bool pressL0 = Pressed(InputActions.HandLeft), pressR0 = Pressed(InputActions.HandRight);
         var moveRaw = Input.GetVector(A(InputActions.MoveLeft), A(InputActions.MoveRight), A(InputActions.MoveForward), A(InputActions.MoveBack));
+        _moveStickLen = blocked || stag ? 0f : moveRaw.Length();   // combat overhaul: lock-on run (PlayerControllerFacing.LockRunning)
         DodgeTick(d, blocked || wheel, stag, ref pressL0, ref pressR0, moveRaw);
         bool heldL0 = Held(InputActions.HandLeft) && !blocked;
         bool heldR0 = Held(InputActions.HandRight) && !blocked;
@@ -896,6 +898,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
             bool was = Lock.Locked;
             bool on = Lock.Toggle();   // v5.7: the kid can lock on too (same scheme)
             Post(on ? $"Locked on {Lock.Target.Name}" : was ? "Lock released" : "No target in view to lock");
+            if (!on && !was) RecenterCamera();   // overhaul: nothing to lock = the camera swings behind the fighter (no lock on empty space)
             if (was && !on) SimpleLockReleased();
             _lockByHold = on && !Remiris.Core.CombatAssists.IsToggle("lock_on");
         }
@@ -937,6 +940,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         // ---- the two hands (v5.7: each trigger drives whatever its slot holds - PlayerControllerV57.HandsTick)
         bool castL = false, castR = false;
         HandsTick(d, blocked || wheel, pressL0 && !blocked && !wheel, pressR0 && !blocked && !wheel, heldL0 && !wheel, heldR0 && !wheel, ctxPressed, ref castL, ref castR);
+        StylesTick(d, blocked || wheel);   // combat overhaul: the Strike button and the kit
         Combat.Tick(d);
         Caster.Tick(d, castL, castR);
         bool falling = Velocity.Y < 0f && !IsOnFloor();

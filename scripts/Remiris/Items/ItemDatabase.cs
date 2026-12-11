@@ -175,6 +175,7 @@ public static class ItemDatabase
         });
         AddV55();
         AddLootWeapons();
+        foreach (var t in Remiris.Combat.TechWeapons.Defs()) Add(t);   // 12/11 Ramiris tech weapons (Oriid card)
     }
 
     static void AddV55()

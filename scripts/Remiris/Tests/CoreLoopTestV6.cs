@@ -55,6 +55,7 @@ public partial class CoreLoopTest
         if (TagOn("volt")) await AquaThrumBeatsTests();
         if (TagOn("powersync")) await PowerSyncTests();
         if (TagOn("combat2")) await CombatDeepTests();   // v9 combat pass
+        if (TagOn("overhaul")) await OverhaulTests();   // combat overhaul (Oriid playtest 12/10): styles, kit, body parts, lock-on, friendly fire
         if (TagOn("elite")) await EliteFodderTests();   // v10 RAM-12: elites duel, fodder drops fast, Wardens never yield
         if (TagOn("campolish")) await CameraPolishTests();   // v10 polish: combat camera clipping, floating names
         if (TagOn("camsmooth")) await CameraSmoothTests();   // v10 camera feel 12/11: draw-frame smoothing, soft boom, eased lock-on, still on heal

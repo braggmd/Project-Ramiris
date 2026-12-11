@@ -15,6 +15,9 @@ public partial class PauseMenu : CanvasLayer
     public int DesktopQuits { get; private set; }
     public SaveSlotsScreen Slots { get; private set; }
     public SkillsPage SkillsUi { get; private set; }
+    /// <summary>Combat overhaul (12/10): the kit of two martial styles.</summary>
+    public KitPage KitUi { get; private set; }
+    public Button KitButton;
     public Button SkillsButton, TestGrounds, NotebookButton, MapButton, BoardButton, MerchantButton, PackButton, WorksButton;
     /// <summary>12/04: the work board (bounties), offered at a board (the Guard post by the Ring or a lit waystone).</summary>
     public WorkBoardPage BoardUi { get; private set; }
@@ -40,7 +43,7 @@ public partial class PauseMenu : CanvasLayer
 
     /// <summary>v10 polish: a page opened from the list (save slots, skills, notebook, map, settings) stands alone; the
     /// PAUSED list behind it steps back instead of showing through.</summary>
-    public bool SubOpen => (Slots?.Visible ?? false) || (SkillsUi?.Visible ?? false) || (NotebookUi?.Visible ?? false) || (MapUi?.Visible ?? false) || (SettingsUi?.IsOpen ?? false);
+    public bool SubOpen => (Slots?.Visible ?? false) || (SkillsUi?.Visible ?? false) || (KitUi?.Visible ?? false) || (NotebookUi?.Visible ?? false) || (MapUi?.Visible ?? false) || (SettingsUi?.IsOpen ?? false);
     public override void _Process(double delta)
     {
         if (_main != null && IsOpen) { bool show = !SubOpen; if (_main.Visible != show) _main.Visible = show; }
@@ -64,6 +67,7 @@ public partial class PauseMenu : CanvasLayer
         _main.AddChild(_saveWhy);
         LoadGame = Add("LOAD", () => OpenSlots(SaveSlotsScreen.Mode.Load));
         SkillsButton = Add("SKILLS", () => SkillsUi?.Open());   // v6 skills / attributes page
+        KitButton = Add("KIT", () => KitUi?.Open());   // combat overhaul (Oriid 12/10): two martial styles, Sekiro-like loadout
         NotebookButton = Add("NOTEBOOK", () => NotebookUi?.Open());   // v9: Field Grammar, Foe Codex, People
         MapButton = Add("MAP", () => MapUi?.Open());   // v9 world map thread 12/04: the drawn map and travel (M opens it)
         BoardButton = Add("WORK BOARD", OpenBoard);   // 12/04: bounties, at a board only
@@ -106,6 +110,9 @@ public partial class PauseMenu : CanvasLayer
         SkillsUi = SkillsPage.Make();
         SkillsUi.Back += () => { if (IsOpen) SkillsButton.GrabFocus(); };
         _root.AddChild(SkillsUi);
+        KitUi = KitPage.Make();
+        KitUi.Back += () => { if (IsOpen) KitButton.GrabFocus(); };
+        _root.AddChild(KitUi);
         NotebookUi = FieldBookPage.Make();
         NotebookUi.Back += () => { if (IsOpen) NotebookButton.GrabFocus(); };
         _root.AddChild(NotebookUi);

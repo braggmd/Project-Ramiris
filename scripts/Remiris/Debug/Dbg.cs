@@ -95,6 +95,15 @@ public static class Dbg
                 }
                 break;
             case "refill": p.DebugRefill(); break;
+            case "tech":   // 12/11 Ramiris tech weapons: all three into the pack, the Shard Sling in the off hand
+                foreach (var t in Remiris.Combat.TechWeapons.All)
+                    if (p.Inventory.CountOf(t.Id) == 0) p.Inventory.TryAdd(ItemDatabase.Create(t.Id));
+                {
+                    var off = p.Caster.PrimaryHand == Remiris.Field.Hand.Right ? Remiris.Inventory.EquipSlot.LeftHand : Remiris.Inventory.EquipSlot.RightHand;
+                    var sl = p.Inventory.Items.FirstOrDefault(i => i.Item.Def.Id == Remiris.Combat.TechWeapons.SlingId)?.Item;
+                    if (sl != null) p.Inventory.EquipTo(sl, off);
+                }
+                break;
             case "blade": SetState("blade", true); break;
             case "default": p.Inventory.LoadDefault(); break;
         }

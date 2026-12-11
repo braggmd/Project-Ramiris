@@ -64,9 +64,14 @@ public partial class LockOn : Node3D
             return Magnetic.All.Where(m => GodotObject.IsInstanceValid(m) && m.IsInsideTree() && !m.Captured && m.Subject != null && m.Subject != _owner && m.Subject.IsInsideTree())
                 .Select(m => m.Subject);
         return StatusHost.All.ToArray()
-            .Where(h => h.IsInsideTree() && h.Body != null && h.Body != _owner && (PreferAllies || !h.IsAlly) && HealthComponent.FindOn(h.Body) is { IsDead: false })
+            .Where(h => h.IsInsideTree() && h.Body != null && h.Body != _owner && (PreferAllies || !h.IsAlly) && HealthComponent.FindOn(h.Body) is { IsDead: false }
+                        && Shown(h.Body))
             .Select(h => h.Body);
     }
+
+    /// <summary>Combat overhaul (Oriid 12/10: "no lock-on to empty space"): a hidden body (a culled crowd member, a despawned
+    /// or not-yet-shown foe, a body whose model was turned off) is never a candidate.</summary>
+    static bool Shown(Node3D b) => b.IsVisibleInTree() && (b is not Remiris.AI.EnemyAI e || e.State != Remiris.AI.AiState.Dead);
 
     bool HasLineOfSight(Vector3 eye, Node3D t)
     {
@@ -94,7 +99,8 @@ public partial class LockOn : Node3D
     {
         float angle = fwd.AngleTo(to);
         bool ally = StatusHost.FindOn(t)?.IsAlly == true;
-        if (!PreferAllies) return angle + to.Length() * 0.002f;
+        // overhaul: a foe in view always beats a bystander, a dummy or a prop body
+        if (!PreferAllies) return angle + to.Length() * 0.002f + (t.IsInGroup("enemy") ? 0f : Constants.LockNonFoePenalty);
         if (ally) return angle;
         return 8f + angle / Mathf.Max(0.05f, NpcMagnet);
     }

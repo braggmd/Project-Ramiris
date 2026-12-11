@@ -90,7 +90,8 @@ public partial class PlayerController
             if (!Lock.Locked && CoopYaw == null && Mathf.Abs(gap) > Constants.CombatCamSwingMinGap)
             { _camSwingT = Constants.CombatCamSwing; _camSwingFrom = Rotation.Y; _camSwingTo = Rotation.Y + gap; CamSwings++; }
         }
-        if (!combat) _camSwingT = 0f;
+        if (!combat && !_recentering) _camSwingT = 0f;
+        if (_camSwingT <= 0f) _recentering = false;
         FollowLook = combat;
         if (_camSwingT > 0f)
         {   // eased (smoothstep); the look stick still adds on top, since it turned Rotation this frame
@@ -104,7 +105,7 @@ public partial class PlayerController
 
         float want = FacingYaw, rate;
         var flat = new Vector2(Velocity.X, Velocity.Z);
-        if (FacingLocked()) { want = Rotation.Y; rate = Constants.FacingSnapRate; }
+        if (FacingLocked()) { want = AimYaw ?? Rotation.Y; rate = Constants.FacingSnapRate; }   // overhaul: a swing aimed at a foe turns the model to it
         else if (combat)
         {
             want = Rotation.Y;
@@ -114,6 +115,14 @@ public partial class PlayerController
                 if (to.X * to.X + to.Z * to.Z > 0.04f) want = Mathf.Atan2(-to.X, -to.Z);
             }
             rate = Constants.FacingCombatRate;
+            // combat overhaul (Oriid 12/10): locked on and pushing the stick past LockRunStick, the body RUNS the way the stick
+            // points (a real run, not a sideways shuffle) while the head and chest keep watching the target (HumanRig.LockLook)
+            if (LockRunning)
+            {
+                want = Mathf.Atan2(-flat.X, -flat.Y);
+                rate = Constants.FacingFreeRate * (Movement?.IsSprinting == true ? Constants.FacingSprintMult : 1f);
+                LockRunFrames++;
+            }
         }
         else if (flat.Length() > Constants.FacingMoveMin)
         {   // free look: face the way the body is going
@@ -131,6 +140,29 @@ public partial class PlayerController
         }
         ApplyFacing();
     }
+
+    public int Recenters { get; private set; }
+    /// <summary>Lock pressed with nothing to lock: the camera swings in behind the way the fighter faces.</summary>
+    public void RecenterCamera()
+    {
+        float gap = Mathf.Wrap(FacingYaw - Rotation.Y, -Mathf.Pi, Mathf.Pi);
+        Recenters++;
+        if (Mathf.Abs(gap) < 0.05f || CoopYaw != null) return;
+        _camSwingT = Constants.CombatCamSwing; _camSwingFrom = Rotation.Y; _camSwingTo = Rotation.Y + gap; _recentering = true;
+    }
+    bool _recentering;
+    public int LockRunFrames { get; private set; }
+    /// <summary>Locked on and running (stick past LockRunStick, moving at more than walk pace): the model faces the run.</summary>
+    public bool LockRunning
+    {
+        get
+        {
+            if (Lock == null || !Lock.Locked || FacingLocked() || Movement == null || !IsOnFloor()) return false;
+            float speed = new Vector2(Velocity.X, Velocity.Z).Length();
+            return speed > Constants.WalkSpeed * Constants.LockRunStick && _moveStickLen > Constants.LockRunStick;
+        }
+    }
+    float _moveStickLen;
 
     static float Ease(float t) { t = Mathf.Clamp(t, 0f, 1f); return t * t * (3f - 2f * t); }
 

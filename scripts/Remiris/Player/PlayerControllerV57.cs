@@ -342,6 +342,7 @@ public partial class PlayerController
                 else if (pressed && !ChildMode && !PowersAllowed) Refuse("No power in this hand");
                 continue;
             }
+            if (TechWeapons.Is(item.Def)) { TechHand(h, pressed, held); continue; }   // 12/11 Ramiris tech weapons
             if (item.Def.Usable) { RockHand(h, pressed, held); continue; }
             if (StanceMode.SheathedFor(Seat))
             {
@@ -505,6 +506,7 @@ public partial class PlayerController
     {
         var i = HeldIn(h);
         if (i == null) return HandShowsPower(h) ? $"{Elements.Label(Caster.SelectedFor(h))}{FocusTag(Caster.SelectedFor(h))}\nhold = charge, release = cast" : "(empty)";
+        if (TechIn(h) is { } tw) return $"{i.Def.Name}  cell {Mathf.FloorToInt(i.Charge)}/{tw.Cell}\n{HandActionText(h)}";
         if (i.Def.Usable) return $"{i.Def.Name} x{i.Count}\nhold = aim, release = throw ({Prompt(InputActions.Stealth)} cancels)";
         return $"{i.Def.Name}{(Inventory.TwoHandedEquipped ? " (2H)" : "")}{(Remiris.Core.DevFlag.On ? $"  eff x{WeaponEfficiency.For(i.Def, CurrentGrip, DualWielding):0.00}" : "")}\n{HandActionText(h)}";
     }
@@ -512,6 +514,7 @@ public partial class PlayerController
     {
         var i = HeldIn(h);
         if (i == null) return HandCanCast(h) ? Elements.Label(Caster.SelectedFor(h)) : "-";
+        if (TechIn(h) is { } t2) return t2.Kind == TechWeapons.Kind.Bow ? "hold: draw, release: loose" : t2.Kind == TechWeapons.Kind.Sling ? "press: throw a shard (hold repeats)" : "press: strike the bell";
         if (i.Def.Usable) return "hold aim, release throw";
         if (CurrentGrip == Grip.Tight) return h == Hand.Left ? "light combo (tap / hold)" : "hold: heavy";
         return DualWielding ? "light (dual wield)" : "light (tap / hold)";

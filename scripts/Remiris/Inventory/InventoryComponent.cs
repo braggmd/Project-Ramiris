@@ -110,6 +110,7 @@ public partial class InventoryComponent : Node
     {
         ItemCategory.Weapon => WeaponSlot,
         ItemCategory.Magazine => EquipSlot.Magazine,
+        ItemCategory.TechWeapon => EquipSlot.LeftHand,   // 12/11 tech weapons: the off hand by default, like rocks
         _ => i.Def.Usable ? EquipSlot.LeftHand : null
     };
 

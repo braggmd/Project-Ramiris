@@ -7,6 +7,21 @@
 "marks": "res://textures/ui/icons/icons_marks.png"
 },
 "icons": {
+"item:tech_shard_sling": [
+"items",
+6,
+5
+],
+"item:tech_hum_bow": [
+"items",
+0,
+6
+],
+"item:tech_scatter_bell": [
+"items",
+4,
+13
+],
 "item:street_cleaver": [
 "items",
 0,

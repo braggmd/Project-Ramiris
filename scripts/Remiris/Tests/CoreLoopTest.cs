@@ -1196,10 +1196,12 @@ public partial class CoreLoopTest : Node
         await JoyAxis(Godot.JoyAxis.TriggerLeft, 1f); await JoyAxis(Godot.JoyAxis.TriggerLeft, 0f);
         await Frames(60);
         int inv0 = P.Hud.Inventory.IsOpen ? 1 : 0;
+        int swLt = P.Combat.SwingsStarted - sw0;
         await JoyButton(Godot.JoyButton.Y, true); await JoyButton(Godot.JoyButton.Y, false);
         bool yAlone = !P.Hud.Inventory.IsOpen;
-        Check(P.Combat.SwingsStarted == sw0 + 1 && inv0 == 0 && yAlone, "Pad: LT swings the left-hand weapon; Triangle / Y alone does not open the inventory (v6.2.10, L1 + Triangle does)",
-            $"swings+{P.Combat.SwingsStarted - sw0}, Y alone closed={yAlone} L={P.Inventory.LeftHand?.Def.Id} phase={P.Combat.Phase}");
+        // combat overhaul (12/11): Y alone is now the martial-style strike, so it may start a swing of its own
+        Check(swLt == 1 && inv0 == 0 && yAlone, "Pad: LT swings the left-hand weapon; Triangle / Y alone does not open the inventory (v6.2.10, L1 + Triangle does; since 12/11 Y alone strikes)",
+            $"swings+{swLt} (LT), Y alone closed={yAlone} L={P.Inventory.LeftHand?.Def.Id} phase={P.Combat.Phase}");
         // remap as data: rebind + reset
         var jumpKey = new InputEventKey { PhysicalKeycode = Key.K };
         InputBindings.Rebind(InputActions.Jump, jumpKey);

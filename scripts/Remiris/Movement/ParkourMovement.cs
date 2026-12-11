@@ -104,6 +104,8 @@ public partial class ParkourMovement : Node
     public int AirJumpsLeft => _airJumpsLeft;
 
     // Telemetry (HUD + tests)
+    /// <summary>The wall being run or held (outward normal). Animation reads it (combat overhaul wall-run pose).</summary>
+    public Vector3 WallNormal => _wallNormal;
     public float WallRunTimeLeft { get; private set; }
     public float TotalWallRunTime { get; private set; }
     public int WallRunCount { get; private set; }

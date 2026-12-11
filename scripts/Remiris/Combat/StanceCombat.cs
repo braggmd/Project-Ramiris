@@ -161,6 +161,7 @@ public partial class StanceCombat : Node
         LastSwingDuration = _swingTotal;
         _watchdog = 0f;
         _hitThisSwing.Clear();
+        ResetAttackKind();   // combat overhaul: a weapon swing unless a strike sets it after
         SwingsStarted++;
         FeelTrace.Motion("swing");
         OnSwing?.Invoke();
@@ -186,6 +187,7 @@ public partial class StanceCombat : Node
             if (Phase == CombatPhase.Recover) RecoverCancels++;
             if (!StartLooseSwing()) _pendingWeave = null;
         }
+        StyleTick(d);
         if (Phase == CombatPhase.Idle) { if (_sinceSwingEnd < 99f) _sinceSwingEnd += d; PoseWeapon(0f, false); return; }
 
         if (!(Phase == CombatPhase.Active && HitStop.Left > 0f)) _phaseTime += d;   // v9 feel pass: the blade holds on contact for the hit-stop
@@ -227,8 +229,8 @@ public partial class StanceCombat : Node
 
     void DoHitQuery()
     {
-        var fwd = -_owner.GlobalBasis.Z; fwd.Y = 0f; fwd = fwd.Normalized();
-        float reach = _swingProfile.Reach * ReachMult * _reachExtra;
+        var fwd = Fwd();
+        float reach = _swingProfile.Reach * ReachNow * _reachExtra;
         _hitShape.Radius = reach * 0.5f;
         var center = _owner.GlobalPosition + Vector3.Up * 1.1f + fwd * (reach * 0.6f);
         if (_arcDeg > 0f) { _hitShape.Radius = reach; center = _owner.GlobalPosition + Vector3.Up * 1.1f; }   // maul: a ring of `reach` around you, filtered by the arc
@@ -238,14 +240,14 @@ public partial class StanceCombat : Node
             Transform = new Transform3D(Basis.Identity, center),
             Exclude = new Godot.Collections.Array<Rid> { _owner.GetRid() },
         };
-        foreach (var hit in _owner.GetWorld3D().DirectSpaceState.IntersectShape(q, 16))
+        foreach (var hit in _owner.GetWorld3D().DirectSpaceState.IntersectShape(q, 64))   // overhaul: 16 filled up with city props and dropped the foe
         {
             if (hit["collider"].AsGodotObject() is not Node n) continue;
             if (_swingDmgMult > 0f && Remiris.AI.BreakableLamp.HitCollider(n, _owner.GetTree(), "weapon")) { LampHits++; continue; }   // v5.7: weapons break lamps
             if (BreakPiece.Offer(n, BreakRules.FromMelee(CurrentMaulSwing, _swingDmgMult), center, fwd)) continue;
             var hp = HealthComponent.FindOn(n);
             if (hp == null && _swingDmgMult > 0f && !_hitThisSwing.Contains(n.GetInstanceId())
-                && Remiris.World.ElementWorld.Strike(n, BaseDamage * _swingProfile.DamageMult * _swingDmgMult * Efficiency, CurrentStep.Finisher || CurrentMaulSwing == MaulSwing.Heavy, _owner))
+                && Remiris.World.ElementWorld.Strike(n, BaseNow * _swingProfile.DamageMult * _swingDmgMult * Efficiency, CurrentStep.Finisher || CurrentMaulSwing == MaulSwing.Heavy, _owner))
             { _hitThisSwing.Add(n.GetInstanceId()); WorldStrikes++; continue; }   // v9: weapons break the element sandbox's breakables
             if (hp == null || hp.IsDead) continue;
             if (_arcDeg > 0f && n is Node3D a3)
@@ -267,8 +269,9 @@ public partial class StanceCombat : Node
                 continue;
             }
             bool back = IsBackstab(n);
+            var (partDmg, partPost) = PartScale(n);   // combat overhaul: body part x damage type x material
             float broken = Remiris.AI.EnemyAI.BrokenDamageMult(n, CurrentStep.Finisher || CurrentMaulSwing == MaulSwing.Heavy);
-            float dmg = BaseDamage * _swingProfile.DamageMult * _swingDmgMult * Efficiency * (ExtraDamageMult?.Invoke() ?? 1f) * (back ? WeaponMovesets.BackstabMult : 1f) * broken
+            float dmg = BaseNow * partDmg * _swingProfile.DamageMult * _swingDmgMult * Efficiency * (ExtraDamageMult?.Invoke() ?? 1f) * (back ? WeaponMovesets.BackstabMult : 1f) * broken
                 * (CurrentWeave == Polarity.Thermal ? (Remiris.World.StatusHost.FindOn(n)?.FireDamageScale ?? 1f) : 1f)   // a Flame arc does half on a wet or steaming foe (elements thread)
                 * SmithMult(n)   // smith works: wet_bonus, finisher
                 * Remiris.AI.EnemyAI.FodderDamageMult(n, _owner);   // v10 RAM-12: fodder drops in a few hits, elites duel
@@ -278,10 +281,11 @@ public partial class StanceCombat : Node
             LastHitWasFinisher = CurrentStep.Finisher || CurrentMaulSwing == MaulSwing.Heavy;
             if (CurrentStep.Finisher) { FinishersLanded++; if (_owner is Remiris.Player.PlayerController) { Remiris.Audio.MusicLayers.Cue("finisher"); Remiris.Systems.Achievements.Note("finisher_landed"); } }   // v9 audio: downbeat slam; 12/04 fight record (RunStats)
             if (broken > 1f) BrokenHits++;
-            LastHitPosture = SwingPosture() * (back ? WeaponMovesets.BackstabMult : 1f) * (1f + SmithHooks.Of(Weapon, "posture"));
+            LastHitPosture = SwingPosture() * partPost * (back ? WeaponMovesets.BackstabMult : 1f) * (StrikeSwing ? 1f : 1f + SmithHooks.Of(Weapon, "posture"));
             float poison = SmithHooks.Of(Weapon, "poison_on_hit");
             if (poison > 0f && !hp.IsDead && GD.Randf() < poison && SmithHooks.Poison(n, _owner)) SmithPoisons++;
             Remiris.AI.EnemyAI.TakePosture(n, LastHitPosture, _owner, LastHitWasFinisher, fwd * _stepPush);
+            if (!hp.IsDead) PartLanded(n, CurrentMaulSwing == MaulSwing.Heavy || LastLightMult > 1.001f && !StrikeSwing);
             if (CurrentWeave is Polarity woven)
             {
                 WeaveHits++; float heal = WeaveArts.Apply(woven, n, _owner); if (heal > 0f) WeaveHeal?.Invoke(heal);
@@ -296,7 +300,7 @@ public partial class StanceCombat : Node
             LastHitImpulse = HitImpulse?.Invoke() ?? 3f;
             if (n is RigidBody3D rb) { rb.Sleeping = false; rb.ApplyCentralImpulse((fwd + Vector3.Up * 0.15f).Normalized() * LastHitImpulse); }
             HitsLanded++;
-            LastResult = $"Hit {n.Name} for {applied:0} ({GripNames.Of(Grip)}, {GripNames.Of(_swingProfile.Guard)})";
+            LastResult = $"Hit {n.Name} for {applied:0} ({DamageTypes.Name(CurrentType)}, {DamageTypes.Name(LastHitPart)})";
             Say(LastResult);
             OnHit?.Invoke(n, applied);
             var tgt = n is Node3D n3 ? n3.GlobalPosition + Vector3.Up * 1.1f : center;
@@ -385,6 +389,7 @@ public partial class StanceCombat : Node
         LastMaulDir = (step == 0) == right ? 1f : -1f;   // right-handed: swing 1 right-to-left, swing 2 left-to-right; left-handed mirrored
         _poseDir = LastMaulDir;
         CurrentMaulSwing = MaulSwing.Light;
+        StyleMaulKind(false);
         _swingDmgMult = Constants.MaulLightDamageMult * pend;
         _recoverOverride = Constants.MaulLightRecover; _activeOverride = -1f;
         _arcDeg = Constants.MaulLightArcDeg; _reachExtra = 1f;
@@ -407,6 +412,7 @@ public partial class StanceCombat : Node
         float c = MaulCharge; MaulCharge = 0f;
         if (!StartSwing()) return false;
         CurrentMaulSwing = MaulSwing.Heavy;
+        StyleMaulKind(true);
         LastHeavyCharge = c; LastHeavyMult = HeavyMultFor(c);
         _swingDmgMult = LastHeavyMult;
         _phaseLen = Mathf.Lerp(Constants.MaulHeavyWindupMin, Constants.MaulHeavyWindupMax, c);
@@ -525,7 +531,7 @@ public partial class StanceCombat : Node
     void WeaveOnWorld()
     {
         if (CurrentWeave is not Polarity p || _owner == null || !_owner.IsInsideTree()) return;
-        var fwd = -_owner.GlobalBasis.Z; fwd.Y = 0f; fwd = fwd.Normalized();
+        var fwd = Fwd();
         float reach = _swingProfile.Reach * ReachMult * _reachExtra;
         var at = CurrentStep.ArcDeg >= 300f ? _owner.GlobalPosition : _owner.GlobalPosition + fwd * (reach * 0.6f + CurrentStep.Lunge);
         WeaveWorldCells += Remiris.World.ElementWorld.ApplyElementAt(at, p, Constants.WeaveWorldStrength, reach, _owner, fwd);
@@ -543,6 +549,7 @@ public partial class StanceCombat : Node
         if (next > 0) StringFollowUps++;
         var step = WeaponMovesets.Step(Weapon, next);
         if (StepOverride != null) step = StepOverride(step);
+        step = StyleWeaponStep(step, next);   // combat overhaul: the step's damage type and aim; the primary style bends it
         if (_pendingWeave is Polarity wp) { step = WeaveArts.Merge(wp, step); CurrentWeave = wp; _pendingWeave = null; WeavesStarted++; Say($"{WeaveArts.Table[wp].Name}!"); }
         CurrentStep = step; LastStepName = step.Name;
         if (step.Finisher) FinishersStarted++;
@@ -565,8 +572,7 @@ public partial class StanceCombat : Node
         if (_lungeLeft <= 0f || _owner == null || !_owner.IsInsideTree()) return;
         float step = Mathf.Min(_lungeLeft, _lungeRate * d);
         _lungeLeft -= step;
-        var fwd = -_owner.GlobalBasis.Z; fwd.Y = 0f;
-        if (fwd.LengthSquared() < 1e-4f) return;
+        var fwd = Fwd();
         var from = _owner.GlobalPosition;
         using (var bump = _owner.MoveAndCollide(fwd.Normalized() * step)) if (bump != null) _lungeLeft = 0f;
         LastLungeDistance += _owner.GlobalPosition.DistanceTo(from);
