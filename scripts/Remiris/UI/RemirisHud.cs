@@ -260,6 +260,9 @@ public partial class RemirisHud : CanvasLayer
         _help.AddThemeColorOverride("font_color", new Color(0.92f, 0.92f, 0.88f));
         root.AddChild(_help);
         GetViewport().SizeChanged += ApplyHudScale;
+        AccessOptions.Changed += ApplyHudScale;   // menus overhaul 12/11: Settings > INTERFACE > HUD size
+        GameOptions.Changed += ApplyHudScale;
+        TreeExiting += () => { AccessOptions.Changed -= ApplyHudScale; GameOptions.Changed -= ApplyHudScale; };
         Callable.From(ApplyHudScale).CallDeferred();
 
         // ---- overload telegraph: screen-edge vignette ----
@@ -614,7 +617,7 @@ public partial class RemirisHud : CanvasLayer
         if (_root == null || _vitals == null) return;
         var vp = GetViewport().GetVisibleRect().Size;
         bool split = IsSplitLayout(vp);
-        float s = ScaleFor(vp);
+        float s = ScaleFor(vp) * Mathf.Clamp(AccessOptions.HudSize, AccessOptions.HudSizeMin, AccessOptions.HudSizeMax);   // menus overhaul 12/11: the player's HUD size
         HudScale = s;
         SplitLayout = split;
         _vitals.PivotOffset = Vector2.Zero;

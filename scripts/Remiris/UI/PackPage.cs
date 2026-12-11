@@ -51,7 +51,7 @@ public partial class PackPage : CanvasLayer
         _head = Ink(26, "#3A2A1A"); _head.Text = "Pack"; col.AddChild(_head);
         _worn = Ink(16, "#6A5236"); col.AddChild(_worn);
         col.AddChild(new HSeparator());
-        var scroll = new ScrollContainer { CustomMinimumSize = new Vector2(0, 430), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        var scroll = new ScrollContainer { FollowFocus = true, CustomMinimumSize = new Vector2(0, 430), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         col.AddChild(scroll);
         _list = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill }; _list.AddThemeConstantOverride("separation", 4); scroll.AddChild(_list);
         _say = Ink(16, "#7A3A1A"); _say.AutowrapMode = TextServer.AutowrapMode.WordSmart; col.AddChild(_say);

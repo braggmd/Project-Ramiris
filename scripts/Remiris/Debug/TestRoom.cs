@@ -44,6 +44,12 @@ public partial class TestRoom : Node3D
     public int SpawnedBodies { get; private set; }
     public TestRoomPanel Panel { get; private set; }
     public static TestRoom Live { get; private set; }
+    /// <summary>Menus overhaul 12/11 (Oriid: "debug / God mode ON by default in the test world"). Set by TEST GROUNDS on the
+    /// title and pause menus; the suite's own test-room loads leave it off.</summary>
+    public static bool GodOnArrive;
+    CanvasLayer _hintLayer;
+    Label _hint;
+    public string HintText => _hint?.Text ?? "";
     /// <summary>Screenshot runs set this before the title button changes scene. The fresh room writes that PNG and stops.</summary>
     public static string CaptureShot;
 
@@ -76,8 +82,39 @@ public partial class TestRoom : Node3D
             DayOneDoor.Spawn(this, new Vector3(StoryDoor.X, FloorTop, StoryDoor.Z));   // 12/11 layout: WORLD & STORY (was inside the parkour)
         if (!string.IsNullOrEmpty(CaptureShot))
             Callable.From(CaptureArrival).CallDeferred();
+        BuildHint();
+        if (GodOnArrive) { GodOnArrive = false; Callable.From(() => { if (_player?.DebugUi != null && !DebugSettings.GodmodePreset) _player.DebugUi.ToggleGodmode(); }).CallDeferred(); }
         if (System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--menu-boot") >= 0)
             Callable.From(() => Remiris.Core.MenuBootReport.Write(GetTree(), GetTree().CurrentScene?.SceneFilePath ?? "", GetNodeOrNull("Shell/RoomCeiling") != null, Panel != null, _player != null ? _player.GlobalPosition : Vector3.Zero)).CallDeferred();
+    }
+
+    /// <summary>12/11: a line at the top says how to open the test room menu and the debug menu, in the device in use (a pad
+    /// that is plugged in counts before anything is pressed). It steps back while a menu is open.</summary>
+    void BuildHint()
+    {
+        if (_hintLayer != null) return;
+        InputDevice.PreferConnectedPad();
+        _hintLayer = new CanvasLayer { Name = "TestWorldHint", Layer = 20 };
+        AddChild(_hintLayer);
+        _hint = Remiris.UI.UiKit.Text("", 20, Remiris.UI.UiKit.Ink, false, HorizontalAlignment.Center);
+        _hint.MouseFilter = Control.MouseFilterEnum.Ignore;
+        _hint.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.CenterTop);
+        _hint.GrowHorizontal = Control.GrowDirection.Both; _hint.OffsetTop = 14f;
+        _hint.AddThemeConstantOverride("outline_size", 6); _hint.AddThemeColorOverride("font_outline_color", new Color(0, 0, 0, 0.85f));
+        Remiris.UI.Keys.Bind(_hint, () => Remiris.UI.Keys.Pad
+            ? $"{Remiris.UI.Keys.Chip(InputActions.Manager)}  test room menu      {Remiris.UI.Keys.Chip(InputActions.PolarityRadial)} + {Remiris.UI.Keys.Chip(InputActions.Stealth)} + {Remiris.UI.Keys.Chip(InputActions.Sprint)}  debug menu      Start  pause"
+            : $"{Remiris.UI.Keys.Chip(InputActions.Manager)}  test room menu      F2  debug menu      F1  God mode      Esc  pause");
+        _hintLayer.AddChild(_hint);
+        GetTree().ProcessFrame += FadeHint;
+        TreeExiting += () => GetTree().ProcessFrame -= FadeHint;
+    }
+
+    /// <summary>Runs on the tree's frame signal, so it also fades out under a paused menu.</summary>
+    void FadeHint()
+    {
+        if (_hint == null || !IsInstanceValid(_hint) || !IsInsideTree()) return;
+        bool menu = TestRoomPanel.IsOpen || GetTree().Paused || Remiris.UI.UiKit.AnyMenuOpen || (_player != null && (_player.MenuOpen || _player.DebugMenuOpen || _player.SettingsOpen));
+        var m = _hint.Modulate; m.A = Mathf.MoveToward(m.A, menu ? 0f : 0.9f, 4f * (float)GetProcessDeltaTime()); _hint.Modulate = m;
     }
 
     async void CaptureArrival()
@@ -664,26 +701,37 @@ public partial class TestRoomPanel : CanvasLayer
         title.AddThemeFontSizeOverride("font_size", 22);
         title.HorizontalAlignment = HorizontalAlignment.Center;
         vb.AddChild(title);
-        var hint = new Label { Text = "Select / F10 opens    Cross confirms    Circle or Esc closes" };
+        var hint = new Label();   // 12/11: the device in use, from Keys
+        Remiris.UI.Keys.Bind(hint, () => $"{Remiris.UI.Keys.Chip(InputActions.Manager)} opens    {Remiris.UI.Keys.Accept} confirms    {Remiris.UI.Keys.Back} closes    {Remiris.UI.Keys.NavSides} element");
         hint.AddThemeFontSizeOverride("font_size", 14);
         hint.HorizontalAlignment = HorizontalAlignment.Center;
         hint.Modulate = new Color(0.75f, 0.78f, 0.82f);
         vb.AddChild(hint);
+        // menus overhaul 12/11 (Oriid: "polish its menu"): two groups, rows that are not built are not shown, a gold frame on
+        // the focused row, and the dead "hot cold wet wind unavailable" line is gone
         for (int i = 0; i < _rows.Count; i++)
         {
             int n = i;
-            var b = new Button { FocusMode = Control.FocusModeEnum.All };
+            if (_rows[i].id == "empty") vb.AddChild(Group("AREAS"));
+            if (_rows[i].id == "reset") vb.AddChild(Group("RESET"));
+            var b = new Button { FocusMode = Control.FocusModeEnum.All, Visible = _rows[i].enabled };
             b.AddThemeFontSizeOverride("font_size", 18);
+            b.AddThemeStyleboxOverride("focus", Remiris.UI.MenuNav.Frame());
+            b.AddThemeColorOverride("font_focus_color", Remiris.UI.UiKit.Gold);
             b.Pressed += () => Activate(n);
+            b.FocusEntered += () => { if (Index != n) { Index = n; RefreshLabels(); } };
             vb.AddChild(b);
             _buttons.Add(b);
         }
-        var env = new Label { Text = "hot    cold    wet    wind\nunavailable" };
-        env.AddThemeFontSizeOverride("font_size", 14);
-        env.HorizontalAlignment = HorizontalAlignment.Center;
-        env.Modulate = new Color(0.55f, 0.55f, 0.58f);
-        vb.AddChild(env);
         RefreshLabels();
+    }
+
+    static Label Group(string name)
+    {
+        var l = new Label { Text = name };
+        l.AddThemeFontSizeOverride("font_size", 13);
+        l.Modulate = new Color(0.72f, 0.66f, 0.5f);
+        return l;
     }
 
     public void Open()
@@ -707,19 +755,21 @@ public partial class TestRoomPanel : CanvasLayer
     {
         if (IsOpen && Input.MouseMode == Input.MouseModeEnum.Captured)
             Input.MouseMode = Input.MouseModeEnum.Visible;
-        if (!IsOpen) return;
-        float y = Input.GetJoyAxis(0, JoyAxis.LeftY);
-        if (y < -0.55f && _stick >= -0.55f) Move(-1);
-        else if (y > 0.55f && _stick <= 0.55f) Move(1);
-        _stick = y;
+        if (!IsOpen) { _repeat.Reset(); return; }
+        // 12/11: D-pad and stick share one path (tap = one step, hold = repeat); up / down wrap, left / right cycle the element
+        var step = _repeat.Tick(Remiris.UI.MenuNav.PadDir(), (float)_);
+        if (step.Y != 0) Move(step.Y);
+        else if (step.X != 0) CycleElement(step.X);
     }
-    float _stick;
+    readonly Remiris.UI.MenuNav.Repeat _repeat = new();
 
     public override void _Input(InputEvent e)
     {
         if (!IsOpen || e.IsEcho()) return;
-        if (e.IsActionPressed("ui_up") || (e is InputEventJoypadButton up && up.Pressed && !up.IsEcho() && up.ButtonIndex == JoyButton.DpadUp)) { Move(-1); GetViewport().SetInputAsHandled(); }
-        else if (e.IsActionPressed("ui_down") || (e is InputEventJoypadButton down && down.Pressed && !down.IsEcho() && down.ButtonIndex == JoyButton.DpadDown)) { Move(1); GetViewport().SetInputAsHandled(); }
+        Remiris.UI.MenuNav.Feed(e);
+        if (Remiris.UI.MenuNav.IsPadDirEvent(e)) { GetViewport().SetInputAsHandled(); return; }   // read in _Process
+        if (e.IsActionPressed("ui_up")) { Move(-1); GetViewport().SetInputAsHandled(); }
+        else if (e.IsActionPressed("ui_down")) { Move(1); GetViewport().SetInputAsHandled(); }
         else if (e.IsActionPressed("ui_left")) { CycleElement(-1); GetViewport().SetInputAsHandled(); }
         else if (e.IsActionPressed("ui_right")) { CycleElement(1); GetViewport().SetInputAsHandled(); }
         else if (e.IsActionPressed("ui_accept") || PadMap.IsMenuConfirm(e)) { Activate(Index); GetViewport().SetInputAsHandled(); }
@@ -731,7 +781,11 @@ public partial class TestRoomPanel : CanvasLayer
     public void Move(int dir)
     {
         if (_buttons.Count == 0) return;
-        Index = (Index + dir + _buttons.Count) % _buttons.Count;
+        for (int k = 0; k < _buttons.Count; k++)   // 12/11: skips rows that are not built
+        {
+            Index = (Index + dir + _buttons.Count) % _buttons.Count;
+            if (_rows[Index].enabled) break;
+        }
         _buttons[Index].GrabFocus();
         RefreshLabels();
     }

@@ -84,6 +84,17 @@ public static class InputDevice
         if (n.Contains("xbox")) return Kind.Xbox;
         return Kind.Generic;
     }
+    /// <summary>Menus overhaul 12/11 (test world: "auto-detect controller"): before the player has touched anything, a
+    /// connected pad wins, so the first prompts already name its buttons. A real key or button press decides after that.</summary>
+    public static bool PreferConnectedPad()
+    {
+        if (Switches > 0 || Last != Kind.Keyboard) return false;
+        var pads = Input.GetConnectedJoypads();
+        if (pads.Count == 0) return false;
+        Last = PadKind(pads[0]); Switches++;
+        Changed?.Invoke(Last);
+        return true;
+    }
     public static void Reset() { Last = Kind.Keyboard; Force = null; GlyphOverride = GlyphChoice.Auto; NeedsRearm = false; _rearmNeutral = 0; _haveSwitch = false; _switchedAt = 0; Switches = 0; }
 
     // ---- HUD kit v3.2 prompt map: action -> (keyboard, xbox, playstation) button names in hud_prompt_<action>_<dev>_<button>.png

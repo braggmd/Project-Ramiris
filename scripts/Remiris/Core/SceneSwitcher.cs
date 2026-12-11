@@ -34,6 +34,7 @@ public partial class SceneSwitcher : Node
         InputBindings.ClearPhysicalKey(InputActions.LoadPlaza, Key.F5);
         GameSettings.Load();   // v5.1 sprint / Embodiment modes, primary hand (v5.6: + GameOptions)
         ProcessMode = ProcessModeEnum.Always;
+        Remiris.UI.MenuNav.Track(GetViewport());   // 12/11: remember the last focused control for the focus guard
         if (!GcPacer.Off) AddChild(new GcPacer { Name = "GcPacer" });   // v10 clean-up: short, frequent GC pauses instead of rare long ones
         GameOptions.Apply(GetTree());
         GetTree().NodeAdded += n => { if (n is WorldEnvironment) Callable.From(() => GameOptions.ApplyBrightness(GetTree().Root)).CallDeferred(); };
@@ -88,9 +89,14 @@ public partial class SceneSwitcher : Node
 
     public override void _Input(InputEvent e)
     {
-        InputDevice.Note(e);
+        InputDevice.Note(e);   // v5.6: last-used device for the HUD prompts
         Remiris.Diagnostics.FlightRecorder.OnInput(e);
-    }   // v5.6: last-used device for the HUD prompts
+        Remiris.UI.MenuNav.Feed(e);   // 12/11: held D-pad / stick for grid menus (tap = one step, hold = repeat)
+        // menus overhaul 12/11 (Oriid: "the controller just stopped responding, but the keyboard and mouse did work. I changed
+        // to a different menu, and then the controller controls came back"): a menu whose focused row hid itself had no focus
+        // left, so D-pad and stick moved nothing. The first press now puts focus back on the nearest live control.
+        if (Remiris.UI.MenuNav.Guard(GetViewport(), e)) GetViewport().SetInputAsHandled();
+    }
 
     public override void _Process(double delta)
     {
@@ -101,6 +107,9 @@ public partial class SceneSwitcher : Node
         Remiris.Debugging.DevTools.Tick(GetTree(), (float)delta);
         if (!DisplayPreview.Active) GameOptions.FollowMonitor();
         InputDevice.Tick((float)delta);
+        // 12/11: a pad that drops out (light goes dark) sets NeedsRearm, which only cleared in the player's physics tick, so a
+        // drop-out on the title or under a paused menu could leave the pad muted. The autoload always runs: rearm here too.
+        if (InputDevice.NeedsRearm && GetTree().Paused) InputDevice.TickRearm(!AnyPadButtonDown());   // in play the player's tick owns it
         if (_menuBoot)
         {
             _menuBootFrames++;
@@ -123,6 +132,14 @@ public partial class SceneSwitcher : Node
             MenuBootReport.Write(GetTree(), GetTree().CurrentScene?.SceneFilePath ?? "timeout", false, false, Vector3.Zero);
     }
 
+    static bool AnyPadButtonDown()
+    {
+        var pads = new System.Collections.Generic.HashSet<int>(Input.GetConnectedJoypads()) { 0 };
+        foreach (var pad in pads)
+            for (int b = 0; b < (int)JoyButton.SdlMax; b++) if (Input.IsJoyButtonPressed(pad, (JoyButton)b)) return true;
+        return false;
+    }
+
     public override void _UnhandledInput(InputEvent e)
     {
         if (e.IsActionPressed(InputActions.LoadTestYard)) Load(YardPath);
@@ -135,6 +152,7 @@ public partial class SceneSwitcher : Node
     public static void GoTestGrounds(SceneTree tree)
     {
         TestGroundsRequests++;
+        if (!DryRun) Remiris.Debugging.TestRoom.GodOnArrive = true;   // 12/11: the player's test world starts in God mode
         Remiris.UI.DebugMenu.PendingCheckpoint = null;
         if (Instance != null) Instance.Load(TestGroundsPath); else if (!DryRun) tree.ChangeSceneToFile(TestGroundsPath);
     }

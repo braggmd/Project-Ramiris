@@ -41,6 +41,16 @@ public static class AccessOptions
     // ---- Thinking and reading
     // (12/04 pruned: puzzle outlines; every puzzle piece already glows by its power)
     public static bool QuestPinAlways = true;
+    // ---- Interface (menus overhaul 12/11, Oriid: "adjust the HUD size ... personalize their HUD, activate or deactivate
+    // elements"). Settings > INTERFACE. Defaults keep today's HUD.
+    public static float HudSizeMin => Remiris.Shared.Constants.HudUserSizeMin;
+    public static float HudSizeMax => Remiris.Shared.Constants.HudUserSizeMax;
+    public static float HudSize = 1f;              // multiplies the HUD's own window-fit scale
+    public static bool HudVitals = true;           // health and Ramiri bars, top left
+    public static bool HudHands = true;            // the two hand marks, bottom right
+    public static bool HudPrompts = true;          // the button prompt line, low centre
+    public static bool HudMessages = true;         // short notices at the top
+    public static bool HudBarsStay;                // off: the bars fade when you are calm and full; on: they stay
 
     public static event Action Changed;
 
@@ -61,7 +71,15 @@ public static class AccessOptions
         ToggleSprint = ToggleAim = ToggleCrouch = false; SlowOnPerfectParry = AimHelp = AutoPickUp = false;
         PuzzleTimingAssist = CardDiceTimersOff = FishingHoldOnly = false;
         QuestPinAlways = true;
+        ResetHud(false);
         Changed?.Invoke();
+    }
+
+    /// <summary>The INTERFACE tab's "Reset HUD": size 100 and every element back on.</summary>
+    public static void ResetHud(bool notify = true)
+    {
+        HudSize = 1f; HudVitals = HudHands = HudPrompts = HudMessages = true; HudBarsStay = false;
+        if (notify) Changed?.Invoke();
     }
 
     public static void Write(ConfigFile cfg)
@@ -77,6 +95,8 @@ public static class AccessOptions
         S("puzzle_timing_assist", PuzzleTimingAssist);
         S("card_dice_timers_off", CardDiceTimersOff); S("fishing_hold_only", FishingHoldOnly);
         S("quest_pin_always", QuestPinAlways);
+        S("hud_size", HudSize); S("hud_vitals", HudVitals); S("hud_hands", HudHands); S("hud_prompts", HudPrompts);
+        S("hud_messages", HudMessages); S("hud_bars_stay", HudBarsStay);
     }
 
     /// <summary>Reads the "access" section. A missing key keeps its default; out-of-range values are clamped, so an old
@@ -97,6 +117,9 @@ public static class AccessOptions
         PuzzleTimingAssist = B("puzzle_timing_assist", false);
         CardDiceTimersOff = B("card_dice_timers_off", false); FishingHoldOnly = B("fishing_hold_only", false);
         QuestPinAlways = B("quest_pin_always", true);
+        HudSize = cfg.HasSectionKey(Section, "hud_size") ? Mathf.Clamp((float)cfg.GetValue(Section, "hud_size").AsDouble(), HudSizeMin, HudSizeMax) : 1f;
+        HudVitals = B("hud_vitals", true); HudHands = B("hud_hands", true); HudPrompts = B("hud_prompts", true);
+        HudMessages = B("hud_messages", true); HudBarsStay = B("hud_bars_stay", false);
         Changed?.Invoke();
     }
 

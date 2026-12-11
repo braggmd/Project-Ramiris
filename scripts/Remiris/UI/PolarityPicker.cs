@@ -85,6 +85,9 @@ public partial class PolarityPicker : Control
         }
     }
 
+    /// <summary>Menus overhaul 12/11 (Oriid: "where's my L1 ring menu at? ... I want that back in"): the wheel opens as a child
+    /// too. Every power draws locked, nothing is picked on release, and the ring says how to reach the pack.</summary>
+    public bool PowersLocked { get; set; }
     public void Open(Hand hand = Hand.Right) { TargetHand = hand; IsOpen = true; Pointer = Vector2.Zero; Visible = true; ClickAssigns = 0; QueueRedraw(); }
 
     /// <summary>Steps the hover wedge. The D-pad does not call this. It changes the hand powers instead.</summary>
@@ -223,7 +226,7 @@ public partial class PolarityPicker : Control
         for (int i = 0; i < N; i++)
         {
             var p = ElementAt(i);
-            bool unlocked = _caster == null || _caster.Unlocked.Contains(p);
+            bool unlocked = !PowersLocked && (_caster == null || _caster.Unlocked.Contains(p));
             bool selR = _caster != null && _caster.SelectedFor(Hand.Right) == p;
             bool selL = _caster != null && _caster.SelectedFor(Hand.Left) == p;
             float a = SlotAngle(i);
@@ -262,12 +265,13 @@ public partial class PolarityPicker : Control
         DrawArc(c, InnerRadius * 0.82f, 0, Mathf.Tau, 64, gold, 5f, true);
         DrawArc(c, InnerRadius * 0.82f - 6f, 0, Mathf.Tau, 64, new Color(gold, 0.6f), 1.5f, true);
         var shown = sel >= 0 ? ElementAt(sel) : (Polarity?)null;
-        string name = shown.HasValue ? Elements.Name(shown.Value).ToUpperInvariant() : "RELEASE";
+        string name = PowersLocked ? "NO POWERS" : shown.HasValue ? Elements.Name(shown.Value).ToUpperInvariant() : "RELEASE";
         DrawString(font, c + new Vector2(-70, -6), name, HorizontalAlignment.Center, 140, 20, gold);
         DrawLine(c + new Vector2(-30, 2), c + new Vector2(30, 2), new Color(gold, 0.7f), 1f);
-        string sub = shown.HasValue ? $"{Elements.Role(shown.Value)} · {(TargetHand == Hand.Left ? "LEFT" : "RIGHT")} hand" : (TargetHand == Hand.Left ? "LEFT hand" : "RIGHT hand");
+        string sub = PowersLocked ? "not yet" : shown.HasValue ? $"{Elements.Role(shown.Value)} · {(TargetHand == Hand.Left ? "LEFT" : "RIGHT")} hand" : (TargetHand == Hand.Left ? "LEFT hand" : "RIGHT hand");
         DrawString(font, c + new Vector2(-70, 20), sub, HorizontalAlignment.Center, 140, 12, Colors.White);
         if (Pointer.Length() >= DeadZone) DrawCircle(c + Pointer.LimitLength(R * 0.5f), 4f, new Color(1, 1, 1, 0.8f));
+        if (PowersLocked) { DrawString(ThemeDB.FallbackFont, c + new Vector2(-330, R + 34), Keys.Pad ? $"{Keys.Chip(Remiris.Core.InputActions.PolarityRadial)} + {Keys.North("")}  pack" : $"{Keys.Chip(Remiris.Core.InputActions.Inventory)}  pack", HorizontalAlignment.Center, 660, 16, gold); return; }
         DrawString(ThemeDB.FallbackFont, c + new Vector2(-330, R + 34), $"hover a power:  {Keys.Chip(Remiris.Core.InputActions.HandLeft)} = LEFT hand   ·   {Keys.Chip(Remiris.Core.InputActions.HandRight)} = RIGHT hand{(Keys.Pad ? "" : "   ·   1-9 = set hotkey")}", HorizontalAlignment.Center, 660, 14, Colors.White);
         if (ClickAssigns > 0) DrawString(ThemeDB.FallbackFont, c + new Vector2(-150, R + 54), LastAssign, HorizontalAlignment.Center, 300, 14, gold);
     }

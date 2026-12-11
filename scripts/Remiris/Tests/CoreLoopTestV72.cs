@@ -718,14 +718,14 @@ public partial class CoreLoopTest
         bool quiet = Remiris.Debugging.TestRoomPanel.IsOpen && P.Caster.CastsFired == casts && !P.Caster.IsCharging;
         Input.ActionRelease(InputActions.HandLeft);
         bool densityLabel = false, narrativeLabel = false, windLabel = false;
+        // 12/11 menus overhaul: rows that are not built are hidden (still disabled), and the dead "wind unavailable" line is gone
         foreach (var n in room.Panel.FindChildren("*", "Button", true, false))
         {
             if (n is not Button b) continue;
-            if (b.Text.StartsWith("Density Lab") && b.Text.Contains("unavailable") && b.Disabled) densityLabel = true;
-            if (b.Text.StartsWith("Narrative Stage") && b.Disabled) narrativeLabel = true;
+            if (b.Text.StartsWith("Density Lab") && b.Disabled && !b.Visible) densityLabel = true;
+            if (b.Text.StartsWith("Narrative Stage") && b.Disabled && !b.Visible) narrativeLabel = true;
         }
-        foreach (var n in room.Panel.FindChildren("*", "Label", true, false))
-            if (n is Label l && l.Text.Contains("wind") && l.Text.Contains("unavailable")) windLabel = true;
+        windLabel = !System.Linq.Enumerable.Any(System.Linq.Enumerable.OfType<Label>(room.Panel.FindChildren("*", "Label", true, false)), l => l.Text.Contains("wind") && l.Text.Contains("unavailable"));
         room.Panel.Close();
 
         bool course = room.Select("movement") && room.GetNodeOrNull<Node3D>("Config_movement/LowCeiling") is { } lip

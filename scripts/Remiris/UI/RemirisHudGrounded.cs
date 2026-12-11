@@ -70,10 +70,14 @@ public partial class RemirisHud
         bool busy = _p.InCombat || (_p.Caster?.IsCharging ?? false) || (Picker?.IsOpen ?? false) || (Hotkeys?.IsOpen ?? false) || _p.InventoryOpen;
         bool changed = !Mathf.IsEqualApprox(hp, _lastHp) || Mathf.Abs(ram - _lastRam) > 0.5f;
         _lastHp = hp; _lastRam = ram;
-        _calm = (!g || busy || changed || !full) ? 0f : _calm + d;
+        _calm = (!g || busy || changed || !full || AccessOptions.HudBarsStay) ? 0f : _calm + d;   // 12/11: Settings > INTERFACE > Keep bars on screen
         float target = _calm > CalmFade || Quiet ? 0f : 1f;   // UI rework 12/10: also steps back under a page or a talk
         float rate = target > 0.5f || Quiet ? 6f : 1.2f;   // back fast, away slowly (a page or talk: away fast too)
         void Fade(Control c) { if (c != null) { var m = c.Modulate; m.A = Mathf.MoveToward(m.A, target, rate * d); c.Modulate = m; } }
-        Fade(_vitals); Fade(_polRow); Fade(_hands);
+        void FadeTo(Control c, float to) { if (c != null) { var m = c.Modulate; m.A = Mathf.MoveToward(m.A, to, Mathf.Max(rate, 6f) * d); c.Modulate = m; } }
+        // menus overhaul 12/11 (Oriid: "activate or deactivate elements"): Settings > INTERFACE hides a piece of the play HUD
+        if (AccessOptions.HudVitals) Fade(_vitals); else FadeTo(_vitals, 0f);
+        Fade(_polRow);
+        if (AccessOptions.HudHands) Fade(_hands); else FadeTo(_hands, 0f);
     }
 }

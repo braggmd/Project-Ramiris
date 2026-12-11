@@ -38,7 +38,7 @@ public partial class CollectorPage : Control
         Glints = UiKit.Text("", 22, UiKit.Ink, true); head.AddChild(Glints);
         v.AddChild(UiKit.Text("Glints are crystal chips: spend them on foci. Relics are the rare finds; a region's whole set grows one more fruit.", 17, UiKit.Muted));
         v.AddChild(new HSeparator());
-        var scroll = new ScrollContainer { CustomMinimumSize = new Vector2(1150, 520), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        var scroll = new ScrollContainer { FollowFocus = true, CustomMinimumSize = new Vector2(1150, 520), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         v.AddChild(scroll);
         List = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill }; List.AddThemeConstantOverride("separation", 8);
         scroll.AddChild(List);

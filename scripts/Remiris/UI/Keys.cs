@@ -59,6 +59,8 @@ public static class Keys
     /// <summary>Moving through a list.</summary>
     /// <summary>The pad's west face button (Xbox X, PlayStation Square), read raw by a few pages; the keyboard twin is given.</summary>
     public static string West(string keyboard) => Pad ? (Family == InputGlyphs.Family.PlayStation ? "Square" : Family == InputGlyphs.Family.Nintendo ? "Y" : "X") : keyboard;
+    /// <summary>The pad's north face button (Xbox Y, PlayStation Triangle).</summary>
+    public static string North(string keyboard) => Pad ? (Family == InputGlyphs.Family.PlayStation ? "Triangle" : Family == InputGlyphs.Family.Nintendo ? "X" : "Y") : keyboard;
     public static string Nav => Pad ? "D-pad" : "W S";
     public static string NavSides => Pad ? "D-pad" : "← →";
 

@@ -180,9 +180,9 @@ public static class UiKit
     {
         if (_glow != null) return _glow;
         var g = new Gradient();
-        g.SetColor(0, new Color(1f, 0.72f, 0.36f, 0.34f));
+        g.SetColor(0, new Color(1f, 0.72f, 0.36f, 0.52f));   // menus overhaul 12/11: was 0.34, too faint to find on a TV
         g.SetColor(1, new Color(1f, 0.6f, 0.3f, 0f));
-        g.AddPoint(0.45f, new Color(1f, 0.66f, 0.32f, 0.16f));
+        g.AddPoint(0.45f, new Color(1f, 0.66f, 0.32f, 0.26f));
         var t = new GradientTexture2D { Gradient = g, Width = 256, Height = 64, Fill = GradientTexture2D.FillEnum.Radial, FillFrom = new Vector2(0.5f, 0.5f), FillTo = new Vector2(1f, 0.5f) };
         _glow = new StyleBoxTexture { Texture = t };
         _glow.SetContentMarginAll(8);
@@ -356,7 +356,8 @@ public partial class UiToggle : TextureButton
         Modulate = HasFocus() ? new Color(1.15f, 1.1f, 1f) : Colors.White;
         if (notify) Toggled_?.Invoke(on);
     }
-    public override void _Ready() { FocusEntered += () => Modulate = new Color(1.15f, 1.1f, 1f); FocusExited += () => Modulate = Colors.White; }
+    public override void _Ready() { FocusEntered += () => { Modulate = new Color(1.15f, 1.1f, 1f); QueueRedraw(); }; FocusExited += () => { Modulate = Colors.White; QueueRedraw(); }; }
+    public override void _Draw() => MenuNav.DrawFocus(this);   // menus overhaul 12/11: a gold frame you can see from the couch
 }
 
 /// <summary>Left / right selector (Framer selector art): ← value →. Left / right keys or the arrows change it.</summary>
@@ -390,7 +391,8 @@ public partial class UiSelector : Control
         else if (e.IsActionPressed("ui_right")) { Step(1); AcceptEvent(); }
         else if (e is InputEventMouseButton mb && mb.Pressed && mb.ButtonIndex == MouseButton.Left) { Step(mb.Position.X < Size.X * 0.5f ? -1 : 1); AcceptEvent(); }
     }
-    public override void _Ready() { FocusEntered += () => Modulate = new Color(1.15f, 1.1f, 1f); FocusExited += () => Modulate = Colors.White; }
+    public override void _Ready() { FocusEntered += () => { Modulate = new Color(1.15f, 1.1f, 1f); QueueRedraw(); }; FocusExited += () => { Modulate = Colors.White; QueueRedraw(); }; }
+    public override void _Draw() => MenuNav.DrawFocus(this);   // menus overhaul 12/11: a gold frame you can see from the couch
 }
 
 /// <summary>Slider (Framer track / gold fill / knob). Left / right step it; drag with the mouse.</summary>
@@ -439,5 +441,6 @@ public partial class UiSlider : Control
         else if (e is InputEventMouseButton mb && mb.Pressed && mb.ButtonIndex == MouseButton.Left) { SetValue(Min + Mathf.Clamp(mb.Position.X / 520f, 0, 1) * (Max - Min), true); AcceptEvent(); }
         else if (e is InputEventMouseMotion mm && (mm.ButtonMask & MouseButtonMask.Left) != 0) { SetValue(Min + Mathf.Clamp(mm.Position.X / 520f, 0, 1) * (Max - Min), true); AcceptEvent(); }
     }
-    public override void _Ready() { FocusEntered += () => Modulate = new Color(1.15f, 1.1f, 1f); FocusExited += () => Modulate = Colors.White; }
+    public override void _Ready() { FocusEntered += () => { Modulate = new Color(1.15f, 1.1f, 1f); QueueRedraw(); }; FocusExited += () => { Modulate = Colors.White; QueueRedraw(); }; }
+    public override void _Draw() => MenuNav.DrawFocus(this);   // menus overhaul 12/11: a gold frame you can see from the couch
 }

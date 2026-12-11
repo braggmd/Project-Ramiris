@@ -44,7 +44,8 @@ public partial class TuningPanel : CanvasLayer
     readonly List<string> _groupLabels = new();
     readonly List<Control> _header = new();
     readonly List<string> _rowOrder = new();
-    bool _l1Down, _l1Chord, _squareDown;
+    bool _l1Down, _l1Chord, _squareDown, _r1Down;
+    readonly Remiris.UI.MenuNav.Repeat _padRepeat = new();   // menus overhaul 12/11: D-pad / stick tap = one step, hold = repeat
     bool _xHeld, _yHeld;
     float _xWait, _xGap, _yWait, _yGap;
     // PROTOTYPE stick feel. A tap steps once. Holding the value axis repeats, then speeds up.
@@ -151,6 +152,9 @@ public partial class TuningPanel : CanvasLayer
             }
             return;
         }
+        Remiris.UI.MenuNav.Feed(e);
+        bool padDir = Remiris.UI.MenuNav.IsPadDirEvent(e) && (e.IsActionPressed("ui_up") || e.IsActionPressed("ui_down") || e.IsActionPressed("ui_left") || e.IsActionPressed("ui_right"));
+        if (padDir) { GetViewport().SetInputAsHandled(); return; }   // 12/11: read in PollPad with tap / hold repeat
         if (e.IsActionPressed("ui_up")) { MoveFocus(0, -1); GetViewport().SetInputAsHandled(); return; }
         if (e.IsActionPressed("ui_down")) { MoveFocus(0, 1); GetViewport().SetInputAsHandled(); return; }
         if (Typing()) return;
@@ -987,6 +991,17 @@ public partial class TuningPanel : CanvasLayer
         if (!l1 && _l1Down && !_l1Chord) ToggleZone();
         _l1Down = l1;
 
+        // menus overhaul 12/11 (Oriid: "rewire F2 and F3 for controller, D-pad skips and cycles"): the D-pad and left stick move
+        // with tap / hold repeat and wrap round; R1 alone skips a page of rows down (with L1 held it stays the close chord)
+        if (!_engaged)
+        {
+            var step = _padRepeat.Tick(Remiris.UI.MenuNav.PadDir(), d);
+            if (step != Vector2I.Zero) MoveFocus(step.X, step.Y);
+        }
+        else _padRepeat.Reset();
+        bool r1 = Input.IsJoyButtonPressed(0, JoyButton.RightShoulder);
+        if (r1 && !_r1Down && !l1 && !_engaged && _zone == PadZone.List && _rowOrder.Count > 0) SkipRows(SkipPage);
+        _r1Down = r1;
         bool square = Input.IsJoyButtonPressed(0, PadMap.TuningRowReset);
         if (square && !_squareDown && _zone == PadZone.List && !(_engaged && _cell == CellKind.Note)) ResetFocusedRow();
         _squareDown = square;
@@ -1072,19 +1087,27 @@ public partial class TuningPanel : CanvasLayer
         }
         if (dCol != 0)
         {
-            int n = (int)_cell + dCol;
-            if (n < 0 || n > (int)CellKind.Reset) return;
+            int n = Mathf.PosMod((int)_cell + dCol, (int)CellKind.Reset + 1);   // 12/11: cycles round the row's cells
             _cell = (CellKind)n;
             ApplyFocus();
         }
         if (dRow != 0) HeaderOrRow(dRow);
     }
 
+    /// <summary>R1 in the list: jump this many rows (wraps to the top from the end).</summary>
+    public const int SkipPage = 8;
+    public void SkipRows(int n)
+    {
+        if (_rowOrder.Count == 0) return;
+        _rowIndex = _rowIndex >= _rowOrder.Count - 1 ? 0 : Math.Min(_rowOrder.Count - 1, _rowIndex + n);
+        ApplyFocus();
+    }
+
     void HeaderStep(int dir)
     {
         if (_header.Count == 0) { EnterList(0); return; }
         if (dir > 0 && _headerIndex >= _header.Count - 1) { EnterList(0); return; }
-        if (dir < 0 && _headerIndex <= 0) return;
+        if (dir < 0 && _headerIndex <= 0) { _headerIndex = _header.Count - 1; ApplyFocus(); return; }   // 12/11: cycles
         _headerIndex += dir;
         ApplyFocus();
     }
@@ -1102,7 +1125,7 @@ public partial class TuningPanel : CanvasLayer
         }
         if (_rowOrder.Count == 0) { EnterHeader(Mathf.Max(0, _header.Count - 1)); return; }
         if (dir < 0 && _rowIndex <= 0) { EnterHeader(Mathf.Max(0, _header.Count - 1)); return; }
-        if (dir > 0 && _rowIndex >= _rowOrder.Count - 1) return;
+        if (dir > 0 && _rowIndex >= _rowOrder.Count - 1) { EnterHeader(0); return; }   // 12/11: off the bottom cycles to the top
         _rowIndex += dir;
         ApplyFocus();
     }

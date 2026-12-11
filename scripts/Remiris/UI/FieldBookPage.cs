@@ -54,16 +54,55 @@ public partial class FieldBookPage : Control
         _body.AddThemeFontSizeOverride("normal_font_size", 20);
         _body.AddThemeFontSizeOverride("bold_font_size", 22);
         v.AddChild(_body);
-        var back = UiKit.MenuButton("BACK", new Vector2(240, 60), 22); back.Pressed += Close; v.AddChild(back);
+        var foot = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center }; foot.AddThemeConstantOverride("separation", 24); v.AddChild(foot);
+        var hint = UiKit.Text("", 18, UiKit.GoldDim);
+        Keys.Bind(hint, () => $"{Keys.Either("Q / E", Keys.Chip(InputActions.PolarityRadial) + " / " + Keys.Chip(InputActions.Stealth))}  page    {Keys.Either("mouse wheel", "right stick")}  scroll    {Keys.Back}  back");
+        foot.AddChild(hint);
+        var back = UiKit.MenuButton("BACK", new Vector2(240, 60), 22); back.Pressed += Close; foot.AddChild(back);
+        _foot = foot;
+        // menus overhaul 12/11 (menu audit): the tabs were not focusable, so opening the notebook left the pad on the pause list
+        // behind it and Circle did nothing here. Tabs take focus now (left / right walk them), down reaches BACK, L1 / R1 page.
+        _tabRow = new MenuNav.TabRow(_tabs, _ => _foot, ShowTab);
+    }
+    Control _foot;
+    MenuNav.TabRow _tabRow;
+
+    public void Open()
+    {
+        Visible = true; ShowTab(TabIndex);
+        if (_tabs.Count > 0) { _tabRow?.Hold(TabIndex); Callable.From(() => _tabRow?.Wire(TabIndex)).CallDeferred(); }
     }
 
-    public void Open() { Visible = true; ShowTab(TabIndex); if (_tabs.Count > 0) _tabs[TabIndex].GrabFocus(); }
+    public override void _Input(InputEvent e)
+    {
+        if (!Visible || e.IsEcho()) return;
+        bool l1 = e is InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.LeftShoulder } || e is InputEventKey { Pressed: true, PhysicalKeycode: Key.Q };
+        bool r1 = e is InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.RightShoulder } || e is InputEventKey { Pressed: true, PhysicalKeycode: Key.E };
+        if (l1 || r1)
+        {
+            ShowTab(TabIndex + (r1 ? 1 : -1));
+            if (_tabRow != null && (_tabRow.Focused || GetViewport().GuiGetFocusOwner() == null)) _tabRow.Hold(TabIndex);
+            Remiris.Audio.AudioHooks.Play("ui_move");
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+        if (PadMap.IsMenuBack(e) || e.IsActionPressed("ui_cancel") || e.IsActionPressed(InputActions.Pause)) { Close(); GetViewport().SetInputAsHandled(); }
+    }
+
+    public override void _Process(double delta)
+    {
+        if (!Visible || _body == null) return;
+        float y = 0f;
+        foreach (var pad in Input.GetConnectedJoypads()) if (Mathf.Abs(Input.GetJoyAxis(pad, JoyAxis.RightY)) > Mathf.Abs(y)) y = Input.GetJoyAxis(pad, JoyAxis.RightY);
+        if (Mathf.Abs(y) > MenuScroll.Deadzone && _body.GetVScrollBar() is { } bar) bar.Value += y * MenuScroll.PixelsPerSecond * (float)delta;
+    }
     public void Close() { Visible = false; Back?.Invoke(); }
 
     public void ShowTab(int i)
     {
         TabIndex = Mathf.PosMod(i, TabNames.Length);
         for (int k = 0; k < _tabs.Count; k++) _tabs[k].Modulate = k == TabIndex ? Colors.White : new Color(1, 1, 1, 0.6f);
+        if (_tabRow != null) Callable.From(() => _tabRow.Wire(TabIndex)).CallDeferred();
         var (count, body) = TabIndex switch { 0 => Grammar(), 1 => Foes(), 2 => People(), 3 => Record(), 4 => Feats(), 5 => EndingTracker.Roads(), 6 => CodexPages(), 7 => Guide(), _ => MoveList.Page() };
         if (_count != null) _count.Text = count;
         if (_body != null) { _body.Text = body; _body.ScrollToLine(0); }

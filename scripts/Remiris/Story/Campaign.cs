@@ -2059,7 +2059,35 @@ public partial class Campaign : Node3D
     void SetChild(bool on)
     {
         if (!_homeSet && _kid != null) { _home = _kid.GlobalPosition; _homeSet = true; }
-        if (_kid != null && IsInstanceValid(_kid)) _kid.SetChildMode(on);
+        if (_kid != null && IsInstanceValid(_kid)) { _kid.SetChildMode(on); if (on) StashKidBlades(); else ReturnKidBlades(); }
+    }
+
+    /// <summary>Menus overhaul 12/11 (Oriid playtest: "let's not start the kid out with sword"). The story's child carries no
+    /// weapon: whatever blades the pack started with go into keeping (out of the hands and the grid) and come back when the
+    /// body grows up. A blade the child takes in play (the fallen guard's) stays theirs.</summary>
+    readonly List<Remiris.Items.ItemInstance> _kidStash = new();
+    public int KidStashCount => _kidStash.Count;
+    void StashKidBlades()
+    {
+        var inv = _kid?.Inventory;
+        if (inv == null) return;
+        static bool Blade(Remiris.Items.ItemInstance i) => i != null && i.Def.Category == Remiris.Items.ItemCategory.Weapon && i.Def.Id != Remiris.Items.ItemDatabase.GuardBlade;
+        if (inv.TwoHandedEquipped && inv.TwoHandFrom is { } from) inv.TwoHand(from);
+        foreach (var hand in new[] { Remiris.Inventory.EquipSlot.LeftHand, Remiris.Inventory.EquipSlot.RightHand })
+            if (inv.Equipped(hand) is { } held && Blade(held)) { if (!_kidStash.Contains(held)) _kidStash.Add(held); inv.ForceEquip(null, hand); }
+        foreach (var it in inv.Items.Select(p => p.Item).Where(Blade).ToList()) { inv.Remove(it); if (!_kidStash.Contains(it)) _kidStash.Add(it); }
+    }
+    void ReturnKidBlades()
+    {
+        var inv = _kid?.Inventory;
+        if (inv == null || _kidStash.Count == 0) return;
+        bool first = inv.EquippedWeapon == null;
+        foreach (var it in _kidStash)
+        {
+            if (first) { inv.ForceEquip(it, Remiris.Inventory.InventoryComponent.WeaponSlot); first = false; }
+            else inv.TryAdd(it);
+        }
+        _kidStash.Clear();
     }
 
     void Lock(bool on)

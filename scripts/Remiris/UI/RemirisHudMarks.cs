@@ -82,6 +82,8 @@ public partial class RemirisHud
             _promptRow.OffsetLeft = 0f; _promptRow.OffsetRight = 0f;
             _promptRow.OffsetTop = -lift * HudScale; _promptRow.OffsetBottom = -lift * HudScale;
         }
+        if (_promptRow != null && _promptRow.Visible != AccessOptions.HudPrompts) _promptRow.Visible = AccessOptions.HudPrompts;   // 12/11 Settings > INTERFACE
+        if (_msg != null && _msg.Visible != AccessOptions.HudMessages) _msg.Visible = AccessOptions.HudMessages;
         if (_v6 != null)
         {
             var m = _v6.Modulate;

@@ -15,19 +15,24 @@ namespace Remiris.UI;
 ///   CAMERA    FOV 60-90 (72), mouse sensitivity, stick sensitivity, invert Y (mouse), invert Y (controller)
 ///   AUDIO     master / music / effects / ambience &amp; crowd
 ///   DISPLAY   window mode, resolution (only when windowed), V-Sync, brightness
+///   INTERFACE (menus overhaul 12/11) HUD size and which HUD pieces show, text size, subtitles and captions
 ///   SAVES     checkpoint auto save on/off, open the save slots
 ///   ACCESS    accessibility (systems 12/02): seeing, hearing, moving and timing, thinking and reading (AccessOptions)
-/// Q / E or LB / RB switch tab; Esc / Circle / B (or Start) goes back. Cross / A confirms.
+/// Q / E or LB / RB switch tab; Esc / Circle / B (or Start) goes back. Cross / A confirms. Menus overhaul 12/11: up from a
+/// page's first row reaches the tab strip; left / right there walks the tabs; down drops back into the page (MenuNav).
 /// </summary>
 public partial class SettingsMenu : CanvasLayer
 {
-    public static readonly string[] TabNames = { "CONTROLS", "CAMERA", "AUDIO", "DISPLAY", "SAVES", "ACCESS", "COMBAT", "DEBUG" };
+    public static readonly string[] TabNames = { "CONTROLS", "CAMERA", "AUDIO", "DISPLAY", "INTERFACE", "SAVES", "ACCESS", "COMBAT", "DEBUG" };
     public const string PadHint = "Q / E or LB / RB switch tab  ·  Cross / A confirms, Circle / B / Esc back  ·  display changes preview until you confirm";
     Control _root;
     Label _help;
     readonly Dictionary<string, Button[]> _rows = new();
     readonly List<Button> _tabs = new();
     readonly List<Control> _pages = new();
+    MenuNav.TabRow _tabRow;
+    /// <summary>The tab strip (focusable since 12/11).</summary>
+    public MenuNav.TabRow TabStrip => _tabRow;
     public bool IsOpen => _root != null && _root.Visible;
     public IReadOnlyDictionary<string, Button[]> Rows => _rows;
     public Button CloseButton { get; private set; }
@@ -71,19 +76,20 @@ public partial class SettingsMenu : CanvasLayer
         vb.AddChild(body);
         foreach (var name in TabNames)
         {
-            var sc = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, VerticalScrollMode = ScrollContainer.ScrollMode.ShowAlways, Visible = false };
+            var sc = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, VerticalScrollMode = ScrollContainer.ScrollMode.ShowAlways, Visible = false, FollowFocus = true };   // 12/11: a long page scrolls to the row the pad is on
             sc.SetAnchorsPreset(Control.LayoutPreset.FullRect);
             var list = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill }; list.AddThemeConstantOverride("separation", 10);
             sc.AddChild(list);
             body.AddChild(sc); _pages.Add(sc);
         }
-        BuildControls(Page(0)); BuildCamera(Page(1)); BuildAudio(Page(2)); BuildDisplay(Page(3)); BuildSaves(Page(4)); BuildAccess(Page(5)); BuildCombat(Page(6)); BuildDebug(Page(7));
+        BuildControls(Page(0)); BuildCamera(Page(1)); BuildAudio(Page(2)); BuildDisplay(Page(3)); BuildInterface(Page(4)); BuildSaves(Page(5)); BuildAccess(Page(6)); BuildCombat(Page(7)); BuildDebug(Page(8));
+        _tabRow = new MenuNav.TabRow(_tabs, i => _pages[i], ShowTabOnly);
         _help = UiKit.Text("", 18, UiKit.Muted); _help.AutowrapMode = TextServer.AutowrapMode.WordSmart; _help.CustomMinimumSize = new Vector2(1160, 46);
         vb.AddChild(_help);
         var foot = new HBoxContainer(); foot.AddThemeConstantOverride("separation", 20);
         vb.AddChild(foot);
         var hint = UiKit.Text(PadHint, 18, UiKit.GoldDim);
-        Keys.Bind(hint, () => $"{Keys.Either("Q / E", Keys.Chip(InputActions.PolarityRadial) + " / " + Keys.Chip(InputActions.Stealth))}  switch tab    {Keys.Accept}  confirm    {Keys.Back}  back    display changes preview until you confirm");   // UI rework 12/10
+        Keys.Bind(hint, () => $"{Keys.Either("Q / E", Keys.Chip(InputActions.PolarityRadial) + " / " + Keys.Chip(InputActions.Stealth))}  switch tab    {Keys.Either("Up", "D-pad up")}  to the tabs    {Keys.Accept}  confirm    {Keys.Back}  back");   // UI rework 12/10; 12/11 tab strip
         hint.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill; hint.VerticalAlignment = VerticalAlignment.Center;
         foot.AddChild(hint);
         CloseButton = UiKit.MenuButton("BACK", new Vector2(220, 60), 22);
@@ -108,6 +114,7 @@ public partial class SettingsMenu : CanvasLayer
         w.FocusEntered += () => _help.Text = help;
         w.MouseEntered += () => _help.Text = help;
         page.AddChild(row);
+        MenuNav.MarkRow(row, l);   // menus overhaul 12/11: the whole row lights where the pad is
         return row;
     }
     void Header(VBoxContainer page, string text) => page.AddChild(UiKit.Text(text, 20, UiKit.GoldDim, true));
@@ -187,6 +194,7 @@ public partial class SettingsMenu : CanvasLayer
             var l = UiKit.Text(d.Label, 24, UiKit.Ink); l.CustomMinimumSize = new Vector2(400, 0); l.VerticalAlignment = VerticalAlignment.Center;
             row.AddChild(l); row.AddChild(hb);
             p.AddChild(row);
+            MenuNav.MarkRow(row, l);
         }
         Header(p, "KEY / BUTTON BINDINGS  (select, then press the new key or button; Esc cancels)");
         foreach (var a in InputBindings.Table)
@@ -209,7 +217,6 @@ public partial class SettingsMenu : CanvasLayer
         Slider(p, "shake_amount", "Camera shake", "Scales shake. F7 still turns it on and off. 100 is the current strength.", 0f, 1f, 0.05f, () => GameOptions.ShakeAmount, v => GameOptions.ShakeAmount = v, v => $"{v * 100f:0}");
         Toggle_(p, "motion_blur", "Motion blur", "Off by default.", () => GameOptions.MotionBlur, v => GameOptions.MotionBlur = v);
         Toggle_(p, "hold_wheels", "Hold to open wheels", "On keeps today's hold.", () => GameOptions.HoldWheels, v => GameOptions.HoldWheels = v);
-        Toggle_(p, "subtitles", "Subtitles", "On by default, including Thrall and Warden lines.", () => GameOptions.Subtitles, v => GameOptions.Subtitles = v);
         Toggle_(p, "coaching", "Coaching lines", "People and your own thoughts point things out the first time. Off: nobody does.", () => GameOptions.Coaching, v => GameOptions.Coaching = v);
         Toggle_(p, "grab_assist", "Grab-escape assist", "A separate wider escape zone. Off on Harsh and on Easier until you turn it on.", () => GameOptions.GrabAssist, v => GameOptions.GrabAssist = v);
         Toggle_(p, "direct_hints", "Direct hints when stuck", "Off (Gentle): a stuck run only gets a light over the goal. On: it also tells you where to go.", () => GameOptions.DirectHints, v => GameOptions.DirectHints = v);
@@ -249,6 +256,34 @@ public partial class SettingsMenu : CanvasLayer
         DisplayConfirmRow = confirm;
         Toggle_(p, "vsync", "V-Sync", "Sync to the display refresh (no tearing).", () => GameOptions.VSync, v => GameOptions.VSync = v);
         Slider(p, "brightness", "Brightness", "Scene brightness (50 = neutral).", 0f, 1f, 0.05f, () => GameOptions.Brightness, v => GameOptions.Brightness = v, v => $"{v * 100f:0}");
+    }
+
+    /// <summary>Menus overhaul 12/11 (Oriid: "adjust the HUD size ... personalize their HUD, activate or deactivate elements ...
+    /// the text for me on my monitor is really small ... subtitle text, but I don't think we have a menu for that").
+    /// One tab for how the screen reads: HUD size and pieces, text size, subtitles. One setting, one place: text size and the
+    /// subtitle rows moved here from ACCESS and CAMERA (same ids, same saved keys).</summary>
+    void BuildInterface(VBoxContainer p)
+    {
+        string Pct(float v) => $"{v * 100f:0}";
+        Header(p, "TEXT");
+        Choice(p, "acc_text_size", "Text size", "Every menu, the HUD and notes grow together. Pick Large or Largest on a small screen or from across the room.", AccessOptions.TextSizes, () => AccessOptions.TextSize, i => AccessOptions.TextSize = i);
+        Header(p, "HUD");
+        Slider(p, "hud_size", "HUD size", "The play HUD only (bars, hand marks, prompts), on top of text size. 100 = as built.", AccessOptions.HudSizeMin, AccessOptions.HudSizeMax, 0.05f, () => AccessOptions.HudSize, v => AccessOptions.HudSize = v, Pct);
+        Toggle_(p, "hud_vitals", "Health and Ramiri bars", "The two slim bars, top left.", () => AccessOptions.HudVitals, v => AccessOptions.HudVitals = v);
+        Toggle_(p, "hud_bars_stay", "Keep bars on screen", "Off: the bars fade out when you are calm and full. On: they stay.", () => AccessOptions.HudBarsStay, v => AccessOptions.HudBarsStay = v);
+        Toggle_(p, "hud_hands", "Hand marks", "The two round seals, bottom right: the power in each hand.", () => AccessOptions.HudHands, v => AccessOptions.HudHands = v);
+        Toggle_(p, "hud_prompts", "Button prompts", "The line low in the middle: which button does what here.", () => AccessOptions.HudPrompts, v => AccessOptions.HudPrompts = v);
+        Toggle_(p, "hud_messages", "Notices", "Short notices at the top (picked up, saved, locked).", () => AccessOptions.HudMessages, v => AccessOptions.HudMessages = v);
+        Toggle_(p, "acc_quest_pin", "Always show the pinned quest", "Keeps the current step on screen.", () => AccessOptions.QuestPinAlways, v => AccessOptions.QuestPinAlways = v);
+        var resetHud = UiKit.MenuButton("RESET HUD", new Vector2(300, 52), 18);
+        resetHud.Pressed += () => GameOptions.Set(() => AccessOptions.ResetHud());
+        Row(p, "", "HUD size 100 and every piece back on.", resetHud);
+        Header(p, "SUBTITLES AND CAPTIONS");
+        Toggle_(p, "subtitles", "Subtitles", "On by default, including Thrall and Warden lines.", () => GameOptions.Subtitles, v => GameOptions.Subtitles = v);
+        Choice(p, "acc_subtitle_size", "Subtitle size", "How big spoken lines print.", AccessOptions.SubtitleSizes, () => AccessOptions.SubtitleSize, i => AccessOptions.SubtitleSize = i);
+        Slider(p, "acc_subtitle_bg", "Subtitle background", "0 = none, 100 = solid.", 0f, 1f, 0.05f, () => AccessOptions.SubtitleBackground, v => AccessOptions.SubtitleBackground = v, Pct);
+        Toggle_(p, "acc_speaker_names", "Speaker names", "Who is talking, before each line.", () => AccessOptions.SpeakerNames, v => AccessOptions.SpeakerNames = v);
+        Toggle_(p, "acc_sound_captions", "Sound captions", "Important sounds as text: [growl, left], [bells: warrant 2].", () => AccessOptions.SoundCaptions, v => AccessOptions.SoundCaptions = v);
     }
 
     void BuildSaves(VBoxContainer p)
@@ -333,12 +368,8 @@ public partial class SettingsMenu : CanvasLayer
         Choice(p, "acc_colour_mode", "Colour filter", "Shifts element and ward colours for colour blindness. Shapes stay on top.", AccessOptions.ColourModes, () => AccessOptions.ColourMode, i => AccessOptions.ColourMode = i);
         Toggle_(p, "acc_high_contrast", "High-contrast tells", "Outlines attacks and wards in a strong edge.", () => AccessOptions.HighContrastTells, v => AccessOptions.HighContrastTells = v);
         Toggle_(p, "acc_element_shapes", "Element shapes", "Shapes as well as colours (Volt jagged, Draw spiral). On by default.", () => AccessOptions.ElementShapes, v => AccessOptions.ElementShapes = v);
-        Choice(p, "acc_text_size", "Text size", "Menus, HUD and notes.", AccessOptions.TextSizes, () => AccessOptions.TextSize, i => AccessOptions.TextSize = i);
+        p.AddChild(UiKit.Text("Text size, HUD size, subtitles and sound captions are on the INTERFACE tab.", 16, UiKit.Muted));
         Header(p, "HEARING");
-        Choice(p, "acc_subtitle_size", "Subtitle size", "Subtitles on or off is on the CAMERA tab.", AccessOptions.SubtitleSizes, () => AccessOptions.SubtitleSize, i => AccessOptions.SubtitleSize = i);
-        Slider(p, "acc_subtitle_bg", "Subtitle background", "0 = none, 100 = solid.", 0f, 1f, 0.05f, () => AccessOptions.SubtitleBackground, v => AccessOptions.SubtitleBackground = v, Pct);
-        Toggle_(p, "acc_speaker_names", "Speaker names", "Who is talking, before each line.", () => AccessOptions.SpeakerNames, v => AccessOptions.SpeakerNames = v);
-        Toggle_(p, "acc_sound_captions", "Sound captions", "Important sounds as text: [growl, left], [bells: warrant 2].", () => AccessOptions.SoundCaptions, v => AccessOptions.SoundCaptions = v);
         Toggle_(p, "acc_beat_ring", "Visual beat ring", "Shows a rhythm as a ring (the Bellwright's fight).", () => AccessOptions.VisualBeatRing, v => AccessOptions.VisualBeatRing = v);
         Slider(p, "vol_voice", "Voice volume", "Spoken lines and barks.", 0f, 1f, 0.05f, () => AccessOptions.VolVoice, v => AccessOptions.VolVoice = v, Pct);
         Slider(p, "vol_interface", "Interface volume", "Menu moves, confirms, saves and quest stings.", 0f, 1f, 0.05f, () => AccessOptions.VolInterface, v => AccessOptions.VolInterface = v, Pct);
@@ -353,8 +384,6 @@ public partial class SettingsMenu : CanvasLayer
         Toggle_(p, "acc_card_timers_off", "No timers in card and dice games", "Tavern games wait for you.", () => AccessOptions.CardDiceTimersOff, v => AccessOptions.CardDiceTimersOff = v);
         Toggle_(p, "acc_fishing_hold", "Fishing: hold only", "No button mashing when reeling.", () => AccessOptions.FishingHoldOnly, v => AccessOptions.FishingHoldOnly = v);
         p.AddChild(UiKit.Text("Pad triggers can be rebound on the CONTROLS tab: select an action, then pull the trigger.", 16, UiKit.Muted));
-        Header(p, "THINKING AND READING");
-        Toggle_(p, "acc_quest_pin", "Always show the pinned quest", "Keeps the current step on screen.", () => AccessOptions.QuestPinAlways, v => AccessOptions.QuestPinAlways = v);
         var reset = UiKit.MenuButton("RESET ACCESSIBILITY", new Vector2(340, 52), 18);
         reset.Pressed += () => GameOptions.Set(() => { AccessOptions.ResetDefaults(); HoldToggle.ClearAll(); });
         Row(p, "", "Back to the defaults (today's game).", reset);
@@ -393,12 +422,23 @@ public partial class SettingsMenu : CanvasLayer
 
     PlayerController Player() => GetParent() as PlayerController;
 
+    /// <summary>Switch tab. Focus stays on the tab strip when it was there (L1 / R1 from the strip), else lands on the page's
+    /// first row.</summary>
     public void ShowTab(int i)
+    {
+        bool onStrip = _tabRow?.Focused ?? false;
+        ShowTabOnly(i);
+        if (!IsOpen) return;
+        if (onStrip) _tabRow.Hold(TabIndex); else FocusFirst();
+    }
+
+    /// <summary>Show tab i without moving focus (the tab strip calls this as focus lands on a tab).</summary>
+    public void ShowTabOnly(int i)
     {
         TabIndex = (i + TabNames.Length) % TabNames.Length;
         for (int k = 0; k < _pages.Count; k++) { _pages[k].Visible = k == TabIndex; _tabs[k].SetPressedNoSignal(k == TabIndex); }
-        _help.Text = TabIndex switch { 0 => GameSettings.Defs[0].Help, 1 => "Camera: FOV and look sensitivity (mouse and controller are separate).", 2 => "Volumes (0-100).", 3 => "Display options.", 4 => "Saves.", 5 => "Accessibility: nothing here changes a ward rule, a puzzle answer or an ending.", _ => "Debug: testing first. Teleports last. F2 opens the same tools as an overlay." };
-        if (IsOpen) FocusFirst();
+        _help.Text = TabNames[TabIndex] switch { "CONTROLS" => GameSettings.Defs[0].Help, "CAMERA" => "Camera: FOV and look sensitivity (mouse and controller are separate).", "AUDIO" => "Volumes (0-100).", "DISPLAY" => "Display options.", "INTERFACE" => "How the screen reads: text size, HUD size and pieces, subtitles.", "SAVES" => "Saves.", "ACCESS" => "Accessibility: nothing here changes a ward rule, a puzzle answer or an ending.", "COMBAT" => "Combat assists.", _ => "Debug: testing first. Teleports last. F2 opens the same tools as an overlay." };
+        if (_tabRow != null) Callable.From(() => _tabRow.Wire(TabIndex)).CallDeferred();
     }
 
     /// <summary>Scroll the shown page; tests and screenshots use it to reach the bottom rows.</summary>
@@ -513,6 +553,8 @@ public partial class SettingsMenu : CanvasLayer
         C("acc_colour_mode", AccessOptions.ColourMode); C("acc_text_size", AccessOptions.TextSize); C("acc_subtitle_size", AccessOptions.SubtitleSize);
         T("invert_mouse", GameOptions.InvertYMouse); T("invert_pad", GameOptions.InvertYPad); T("vsync", GameOptions.VSync); T("autosave", GameOptions.AutoSave);
         T("motion_blur", GameOptions.MotionBlur);
+        S("hud_size", AccessOptions.HudSize);
+        foreach (var (id, v) in new[] { ("hud_vitals", AccessOptions.HudVitals), ("hud_bars_stay", AccessOptions.HudBarsStay), ("hud_hands", AccessOptions.HudHands), ("hud_prompts", AccessOptions.HudPrompts), ("hud_messages", AccessOptions.HudMessages) }) T(id, v);
         T("hold_wheels", GameOptions.HoldWheels); T("subtitles", GameOptions.Subtitles); T("coaching", GameOptions.Coaching); T("grab_assist", GameOptions.GrabAssist); T("direct_hints", GameOptions.DirectHints);
         if (Widgets.TryGetValue("window_mode", out var wm) && wm is UiSelector ws) ws.SetIndex(GameOptions.WindowMode);
         if (Widgets.TryGetValue("resolution", out var rw) && rw is UiSelector rs) rs.SetIndex(GameOptions.ResolutionChoice);

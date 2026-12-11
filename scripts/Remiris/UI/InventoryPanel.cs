@@ -100,7 +100,6 @@ public partial class InventoryPanel : Control
     public Vector2I Cursor { get; private set; }
     public ItemInstance Held { get; private set; }
     public ItemInstance FocusedItem => Inv == null ? null : OnEquip ? Inv.Equipped(EquipFocus) : Inv.At(Cursor)?.Item;
-    float _stickX, _stickY;
 
     public void FocusCell(Vector2I cell)
     {
@@ -144,21 +143,23 @@ public partial class InventoryPanel : Control
         }
     }
 
-    public override void _Process(double _)
+    readonly MenuNav.Repeat _repeat = new();
+    public override void _Process(double delta)
     {
-        if (!Visible || Inv == null) return;
-        float x = Input.GetJoyAxis(0, JoyAxis.LeftX);
-        float y = Input.GetJoyAxis(0, JoyAxis.LeftY);
-        if (x > 0.55f && _stickX <= 0.55f) MoveCursor(1, 0);
-        else if (x < -0.55f && _stickX >= -0.55f) MoveCursor(-1, 0);
-        if (y > 0.55f && _stickY <= 0.55f) MoveCursor(0, 1);
-        else if (y < -0.55f && _stickY >= -0.55f) MoveCursor(0, -1);
-        _stickX = x; _stickY = y;
+        if (!Visible || Inv == null) { _repeat.Reset(); return; }
+        // menus overhaul 12/11: D-pad and stick share one path, one step on a tap and a steady repeat on a hold (the stick used to
+        // fire twice, once as ui_* and once here, and only pad 0 was read)
+        var step = _repeat.Tick(MenuNav.PadDir(), (float)delta);
+        if (step != Vector2I.Zero) MoveCursor(step.X, step.Y);
     }
 
     public override void _Input(InputEvent e)
     {
-        if (!Visible || Inv == null || e.IsEcho()) return;
+        if (!Visible || Inv == null) return;
+        MenuNav.Feed(e);   // the autoload sees events last; feed the held direction here before eating the event
+        bool dir = e.IsActionPressed("ui_left", true) || e.IsActionPressed("ui_right", true) || e.IsActionPressed("ui_up", true) || e.IsActionPressed("ui_down", true);
+        if (dir && MenuNav.IsPadDirEvent(e)) { GetViewport().SetInputAsHandled(); return; }   // read in _Process with repeat
+        if (e.IsEcho() && !dir) return;   // keyboard arrows repeat by echo
         if (PadMap.IsMenuBack(e) || e.IsActionPressed("ui_cancel"))
         {
             if (Held != null) { Held = null; LastAction = "Grab cancelled"; Refresh(); }
@@ -166,10 +167,10 @@ public partial class InventoryPanel : Control
             GetViewport().SetInputAsHandled();
             return;
         }
-        if (e.IsActionPressed("ui_left")) { MoveCursor(-1, 0); GetViewport().SetInputAsHandled(); return; }
-        if (e.IsActionPressed("ui_right")) { MoveCursor(1, 0); GetViewport().SetInputAsHandled(); return; }
-        if (e.IsActionPressed("ui_up")) { MoveCursor(0, -1); GetViewport().SetInputAsHandled(); return; }
-        if (e.IsActionPressed("ui_down")) { MoveCursor(0, 1); GetViewport().SetInputAsHandled(); return; }
+        if (e.IsActionPressed("ui_left", true)) { MoveCursor(-1, 0); GetViewport().SetInputAsHandled(); return; }
+        if (e.IsActionPressed("ui_right", true)) { MoveCursor(1, 0); GetViewport().SetInputAsHandled(); return; }
+        if (e.IsActionPressed("ui_up", true)) { MoveCursor(0, -1); GetViewport().SetInputAsHandled(); return; }
+        if (e.IsActionPressed("ui_down", true)) { MoveCursor(0, 1); GetViewport().SetInputAsHandled(); return; }
         if (e.IsActionPressed("ui_accept") || PadMap.IsMenuConfirm(e))
         {
             GrabOrPlace();
@@ -183,33 +184,54 @@ public partial class InventoryPanel : Control
         if (rotate) { RotateFocused(); GetViewport().SetInputAsHandled(); return; }
     }
 
+    /// <summary>Menus overhaul 12/11 (Oriid: "navigation between grid, left hand, right hand, magazine must work both ways ...
+    /// right from the right hand"). The pane reads as it is drawn: grid | [left hand][right hand] over [magazine].
+    /// Every edge goes somewhere: right off the grid lands on the left hand (or the magazine from the lower rows), right from the
+    /// left hand to the right hand, right from the right hand wraps round to the grid's first column; left mirrors it.
+    /// Down from a hand reaches the magazine; up from the magazine returns to the hand you came from.</summary>
     public void MoveCursor(int dx, int dy)
     {
         if (Inv == null || (dx == 0 && dy == 0)) return;
+        int lowRow = Mathf.Max(1, Inv.Rows / 2);
         if (OnEquip)
         {
-            if (dx < 0) { OnEquip = false; Cursor = new Vector2I(Inv.Cols - 1, RowFor(EquipFocus)); }
-            else if (dy != 0)
+            switch (EquipFocus)
             {
-                int i = Mathf.Clamp(IndexOf(EquipFocus) + (dy > 0 ? 1 : -1), 0, 2);
-                EquipFocus = SlotAt(i);
+                case EquipSlot.LeftHand:
+                    if (dx < 0) ToGrid(Inv.Cols - 1, 0);
+                    else if (dx > 0) EquipFocus = EquipSlot.RightHand;
+                    else if (dy > 0) { _handAbove = EquipSlot.LeftHand; EquipFocus = EquipSlot.Magazine; }
+                    break;
+                case EquipSlot.RightHand:
+                    if (dx < 0) EquipFocus = EquipSlot.LeftHand;
+                    else if (dx > 0) ToGrid(0, 0);
+                    else if (dy > 0) { _handAbove = EquipSlot.RightHand; EquipFocus = EquipSlot.Magazine; }
+                    break;
+                default:   // magazine
+                    if (dy < 0) EquipFocus = _handAbove;
+                    else if (dx < 0) ToGrid(Inv.Cols - 1, lowRow);
+                    else if (dx > 0) ToGrid(0, lowRow);
+                    break;
             }
         }
         else
         {
             int y = Mathf.Clamp(Cursor.Y + dy, 0, Inv.Rows - 1);
             int x = Cursor.X + dx;
-            if (x >= Inv.Cols) { OnEquip = true; EquipFocus = SlotForRow(Cursor.Y); }
-            else Cursor = new Vector2I(Mathf.Max(0, x), y);
+            bool low = Cursor.Y >= lowRow;
+            if (x >= Inv.Cols) { OnEquip = true; EquipFocus = low ? EquipSlot.Magazine : EquipSlot.LeftHand; _handAbove = EquipSlot.LeftHand; }
+            else if (x < 0) { OnEquip = true; EquipFocus = low ? EquipSlot.Magazine : EquipSlot.RightHand; _handAbove = EquipSlot.RightHand; }
+            else Cursor = new Vector2I(x, y);
         }
+        Remiris.Audio.AudioHooks.Play("ui_move");
         ShowInfo(FocusedItem);
         Refresh();
     }
+    EquipSlot _handAbove = EquipSlot.LeftHand;
+    void ToGrid(int x, int y) { OnEquip = false; Cursor = new Vector2I(Mathf.Clamp(x, 0, Inv.Cols - 1), Mathf.Clamp(y, 0, Inv.Rows - 1)); }
 
     static int IndexOf(EquipSlot s) => s == EquipSlot.RightHand ? 1 : s == EquipSlot.Magazine ? 2 : 0;
     static EquipSlot SlotAt(int i) => i == 1 ? EquipSlot.RightHand : i == 2 ? EquipSlot.Magazine : EquipSlot.LeftHand;
-    static int RowFor(EquipSlot s) => s == EquipSlot.RightHand ? 2 : s == EquipSlot.Magazine ? 4 : 0;
-    static EquipSlot SlotForRow(int y) => y <= 1 ? EquipSlot.LeftHand : y <= 3 ? EquipSlot.RightHand : EquipSlot.Magazine;
 
     public void GrabOrPlace()
     {

@@ -51,7 +51,7 @@ public partial class MapPage : Control
         _about = UiKit.Text("", 18, UiKit.Muted); _about.AutowrapMode = TextServer.AutowrapMode.WordSmart; _about.CustomMinimumSize = new Vector2(540, 0); right.AddChild(_about);
         _quest = UiKit.Text("", 20, UiKit.GoldDim); _quest.AutowrapMode = TextServer.AutowrapMode.WordSmart; _quest.CustomMinimumSize = new Vector2(540, 0); right.AddChild(_quest);
         right.AddChild(UiKit.Text("TRAVEL", 26, UiKit.Gold, true));
-        var scroll = new ScrollContainer { CustomMinimumSize = new Vector2(540, 430) }; right.AddChild(scroll);
+        var scroll = new ScrollContainer { FollowFocus = true, CustomMinimumSize = new Vector2(540, 430) }; right.AddChild(scroll);
         _list = new VBoxContainer(); _list.AddThemeConstantOverride("separation", 6); scroll.AddChild(_list);
         _status = UiKit.Text("", 19, new Color(1f, 0.75f, 0.55f)); _status.AutowrapMode = TextServer.AutowrapMode.WordSmart; _status.CustomMinimumSize = new Vector2(540, 0); right.AddChild(_status);
         var back = UiKit.MenuButton("BACK", new Vector2(240, 60), 22); back.Pressed += Close; right.AddChild(back);

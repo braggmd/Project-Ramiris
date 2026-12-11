@@ -88,7 +88,7 @@ public partial class DebugMenu : CanvasLayer
         _panel.AnchorLeft = RegionLeft; _panel.AnchorTop = RegionTop; _panel.AnchorRight = RegionRight; _panel.AnchorBottom = RegionBottom;
         _panel.OffsetLeft = 8; _panel.OffsetTop = 8; _panel.OffsetRight = -8; _panel.OffsetBottom = -8;
         AddChild(_panel);
-        _scroll = new ScrollContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        _scroll = new ScrollContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, FollowFocus = true };
         _scroll.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         _panel.AddChild(_scroll);
         var vb = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill }; vb.AddThemeConstantOverride("separation", 6);
@@ -187,10 +187,74 @@ public partial class DebugMenu : CanvasLayer
         vb.AddChild(_status);
 
         if (PendingCheckpoint != null) CallDeferred(MethodName.ConsumePending);
+        Callable.From(WireNav).CallDeferred();
     }
 
-    static void Section(Container vb, string name)
+    /// <summary>Menus overhaul 12/11 (Oriid: "rewire F2 and F3 for controller ... D-pad skips and cycles"). Left / right cycle
+    /// round a row; up / down step to the row above or below (wrapping top to bottom); L1 / R1 skip a whole section.</summary>
+    void WireNav()
     {
+        var rows = _rowList.Where(r => r.Count > 0).ToList();
+        for (int r = 0; r < rows.Count; r++)
+        {
+            var row = rows[r];
+            var up = rows[(r - 1 + rows.Count) % rows.Count][0];
+            var down = rows[(r + 1) % rows.Count][0];
+            for (int i = 0; i < row.Count; i++)
+            {
+                var b = row[i];
+                if (!b.IsInsideTree()) continue;
+                b.FocusNeighborLeft = row[(i - 1 + row.Count) % row.Count].GetPath();
+                b.FocusNeighborRight = row[(i + 1) % row.Count].GetPath();
+                b.FocusNeighborTop = up.GetPath();
+                b.FocusNeighborBottom = down.GetPath();
+            }
+        }
+    }
+
+    /// <summary>The section that holds the focused button (-1 none).</summary>
+    public int FocusedSection
+    {
+        get
+        {
+            var f = GetViewport()?.GuiGetFocusOwner();
+            int row = _rowList.FindIndex(r => r.Contains(f as Button));
+            if (row < 0) return -1;
+            int s = 0;
+            for (int i = 0; i < _sectionStarts.Count; i++) if (_sectionStarts[i] <= row) s = i;
+            return s;
+        }
+    }
+    public int SectionCount => _sectionStarts.Count;
+
+    /// <summary>Focus the first button of the section <paramref name="dir"/> away (wraps).</summary>
+    public void SkipSection(int dir)
+    {
+        if (_sectionStarts.Count == 0) return;
+        int cur = Math.Max(0, FocusedSection);
+        for (int k = 1; k <= _sectionStarts.Count; k++)
+        {
+            int s = Mathf.PosMod(cur + dir * k, _sectionStarts.Count);
+            int end = s + 1 < _sectionStarts.Count ? _sectionStarts[s + 1] : _rowList.Count;
+            for (int r = _sectionStarts[s]; r < end; r++)
+                if (_rowList[r].FirstOrDefault(b => b.IsVisibleInTree() && !b.Disabled) is { } first) { first.GrabFocus(); return; }
+        }
+    }
+
+    public override void _Input(InputEvent e)
+    {
+        if (!IsOpen || e is not InputEventJoypadButton jb || !jb.Pressed || jb.IsEcho()) return;
+        if (TuningPanel.Instance != null && TuningPanel.Instance.IsOpen) return;
+        if (Input.IsJoyButtonPressed(jb.Device, JoyButton.LeftShoulder) && Input.IsJoyButtonPressed(jb.Device, JoyButton.RightShoulder)) return;   // the L1 + R1 chords
+        if (jb.ButtonIndex == JoyButton.RightShoulder) { SkipSection(1); GetViewport().SetInputAsHandled(); }
+        else if (jb.ButtonIndex == JoyButton.LeftShoulder) { SkipSection(-1); GetViewport().SetInputAsHandled(); }
+    }
+
+    readonly List<List<Button>> _rowList = new();
+    readonly List<int> _sectionStarts = new();
+    void Section(Container vb, string name)
+    {
+        _sectionStarts.Add(_rowList.Count);
         var l = new Label { Text = name.ToUpperInvariant() };
         l.AddThemeFontSizeOverride("font_size", 12); l.Modulate = new Color(0.65f, 0.7f, 0.8f);
         vb.AddChild(l);
@@ -204,10 +268,13 @@ public partial class DebugMenu : CanvasLayer
             var b = new Button { Text = label, FocusMode = Control.FocusModeEnum.All };
             b.AddThemeFontSizeOverride("font_size", 13);
             b.Pressed += () => { act(); Refresh(); };
+            b.AddThemeStyleboxOverride("focus", MenuNav.Frame());   // 12/11: the focused button wears the gold frame
+            b.AddThemeColorOverride("font_focus_color", UiKit.Gold);
             hb.AddChild(b);
             _buttons[key] = b;
         }
         vb.AddChild(hb);
+        _rowList.Add(hb.GetChildren().OfType<Button>().ToList());
     }
 
     public void Toggle()

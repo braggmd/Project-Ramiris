@@ -203,7 +203,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
     public bool DebugMenuOpen => DebugUi != null && DebugUi.IsOpen;
     public bool TuningOpen => TuningUi != null && TuningUi.IsOpen;
     public bool SettingsOpen => SettingsUi != null && SettingsUi.IsOpen;
-    bool MenuOpen => InventoryOpen || DebugMenuOpen || TuningOpen || SettingsOpen;
+    public bool MenuOpen => InventoryOpen || DebugMenuOpen || TuningOpen || SettingsOpen;
 
     /// <summary>Last HUD-worthy message from any subsystem.</summary>
     public string LastMessage { get; private set; } = "";
@@ -555,7 +555,8 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
             {
                 bool clicked = Hud.Picker.ClickAssigns > 0;
                 var pick = Hud.Picker.Close();
-                if (clicked || _wheelHotkeyed || _suppressWheelSelect) pick = null;   // clicks / hotkey / inventory chord already handled; releasing L1 just closes
+                if (clicked || _wheelHotkeyed || _suppressWheelSelect) pick = null;
+                if (Hud.Picker.PowersLocked) pick = null;   // 12/11: the child's ring picks nothing   // clicks / hotkey / inventory chord already handled; releasing L1 just closes
                 _wheelHotkeyed = false;
                 if (pick.HasValue && !(Embodied.Active ? PutPowerInHand(pick.Value, _pickerHand) : Caster.Select(pick.Value, _pickerHand))) Post($"{Elements.Name(pick.Value)} is locked");
                 else if (pick.HasValue) Remiris.Audio.AudioHooks.Play("polarity_select");
@@ -586,9 +587,10 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         {   // 12/04 hold or toggle: the wheel was toggled open; this press shuts it, and its release does the picking
             _wheelToggleShut = true; GetViewport().SetInputAsHandled(); return;
         }
-        if (e.IsActionPressed(A(InputActions.PolarityRadial)) && Hud?.Picker != null && !Caster.IsCharging && PowersAllowed)
-        {
+        if (e.IsActionPressed(A(InputActions.PolarityRadial)) && Hud?.Picker != null && !Caster.IsCharging)
+        {   // menus overhaul 12/11: a child opens the ring too (powers locked), so L1 + Triangle reaches the pack without a blade
             _pickerHand = SelectionHand;
+            Hud.Picker.PowersLocked = !PowersAllowed;
             Hud.Picker.Open(_pickerHand);
         }
         // v5.7 (Oriid demo notes): while the wheel is open, hover a power and click: RMB / RT = right hand, LMB / LT = left hand
@@ -596,7 +598,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         {
             var hand = e.IsActionPressed(A(InputActions.HandRight)) ? Hand.Right : Hand.Left;
             var hov = Hud.Picker.Hovered;
-            if (hov >= 0)
+            if (hov >= 0 && !Hud.Picker.PowersLocked)
             {
                 var el = PolarityPicker.ElementAt(hov);
                 if (PutPowerInHand(el, hand)) { Hud.Picker.NoteAssigned(hand, el); Remiris.Audio.AudioHooks.Play("polarity_select"); }

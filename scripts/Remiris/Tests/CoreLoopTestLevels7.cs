@@ -526,10 +526,13 @@ public partial class CoreLoopTest
         var hand0 = GameSettings.Handedness; var prim0 = GameSettings.PrimaryHand;
         var hp = Remiris.UI.HandednessPicker.Make(); AddChild(hp); await Frames(1);
         Remiris.Field.Hand? picked = null; hp.Chosen += h => picked = h;
-        hp.Open(); hp.Move(1); hp.Confirm();
+        GameSettings.Handedness = null;
+        hp.Open();
+        bool sides = hp.Selected == Remiris.UI.HandednessPicker.IndexOf(Remiris.Field.Hand.Right) && Remiris.UI.HandednessPicker.Plates[0].hand == Remiris.Field.Hand.Left && Remiris.UI.HandednessPicker.Plates[^1].hand == Remiris.Field.Hand.Right;   // 12/11: left on the left, right on the right, right first
+        hp.Move(-1); hp.Confirm();
         bool leftPick = picked == Remiris.Field.Hand.Left && GameSettings.Handedness == Remiris.Field.Hand.Left && GameSettings.PrimaryHand == Remiris.Field.Hand.Right
                         && Remiris.Inventory.InventoryComponent.WeaponSlot == Remiris.Inventory.EquipSlot.LeftHand;
-        hp.Open(); hp.Move(-1); hp.Confirm();
+        hp.Open(); hp.Move(1); hp.Confirm();
         var blade = Remiris.Items.ItemDatabase.Create(Remiris.Items.ItemDatabase.All.Values.First(d => d.Category == Remiris.Items.ItemCategory.Weapon && d.Holdable).Id);
         bool rightPick = GameSettings.Handedness == Remiris.Field.Hand.Right && GameSettings.PrimaryHand == Remiris.Field.Hand.Left
                          && Remiris.Inventory.InventoryComponent.SlotFor(blade) == Remiris.Inventory.EquipSlot.RightHand && P.Combat.DominantRight();
@@ -538,9 +541,9 @@ public partial class CoreLoopTest
         bool legacy = Remiris.Inventory.InventoryComponent.SlotFor(blade) == Remiris.Inventory.EquipSlot.LeftHand;
         GameSettings.Save();
         GameSettings.Handedness = hand0; GameSettings.PrimaryHand = prim0;
-        Check(leftPick && rightPick && legacy,
-            "front end: New Game's weapon-hand step sets the hand a blade goes to (right-handed = right hand, powers from the left) and leads the maul; never picked keeps the old left-hand slot",
-            $"left={leftPick} right={rightPick} legacy={legacy}", "levels");
+        Check(leftPick && rightPick && legacy && sides,
+            "front end: New Game's weapon-hand step sets the hand a blade goes to (right-handed = right hand, powers from the left) and leads the maul; never picked keeps the old left-hand slot; the left plate sits left, the right plate right, right chosen first",
+            $"left={leftPick} right={rightPick} legacy={legacy} sides={sides}", "levels");
 
         // ---- world saves: manual save in the overworld, checkpoint on a waystone, Continue picks it, the sheet comes back
         var flags0 = StoryFlags.All.ToList(); float xp0 = Remiris.Skills.SoulProgress.Xp; var auto0 = GameOptions.AutoSave;

@@ -11,11 +11,14 @@ namespace Remiris.UI;
 /// Can be changed later in Settings > CONTROLS (Weapon hand).</summary>
 public partial class HandednessPicker : Control
 {
+    /// <summary>Menus overhaul 12/11 (Oriid: "put the right-handed option on the right side and the left-handed option on the
+    /// left side ... start most people on the right hand"): left plate on the left, right plate on the right, right picked first.</summary>
     public static readonly (string title, string body, Hand hand)[] Plates =
     {
-        ("RIGHT-HANDED", "Blade in the right hand\nPowers from the left", Hand.Right),
         ("LEFT-HANDED", "Blade in the left hand\nPowers from the right", Hand.Left),
+        ("RIGHT-HANDED", "Blade in the right hand\nPowers from the left", Hand.Right),
     };
+    public static int IndexOf(Hand h) => System.Array.FindIndex(Plates, p => p.hand == h);
     public readonly List<Button> PlateButtons = new();
     public int Selected { get; private set; }
     public event System.Action<Hand> Chosen;
@@ -72,7 +75,7 @@ public partial class HandednessPicker : Control
     public void Open()
     {
         Visible = true;
-        Selected = GameSettings.Handedness == Hand.Left ? 1 : 0;   // right-handed first unless the player picked left before
+        Selected = IndexOf(GameSettings.Handedness == Hand.Left ? Hand.Left : Hand.Right);   // right-handed first unless the player picked left before
         Restyle();
         PlateButtons[Selected].GrabFocus();
     }
