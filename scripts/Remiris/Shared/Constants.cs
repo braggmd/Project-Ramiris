@@ -53,6 +53,18 @@ public static class Constants
     public const float MantleDuration = 0.3f;
     public const float CameraBoomLength = 3.5f;        // m (old boom value not in the docs we have)
     public const float CameraProbeRadius = 0.25f;      // PROTOTYPE m: v10 polish, the boom's collision sphere (keeps the near plane out of walls)
+    // v10 camera feel (12/11, Oriid: "choppy and jittery"): RemirisCameraSmooth / SoftFace / pad look
+    public const float CameraSnapDistance = 1.5f;      // PROTOTYPE m: a physics step that moves further is a teleport (no smoothing)
+    public const float CameraSnapYaw = 0.6f;           // PROTOTYPE rad: a turn bigger than this in one step is shown as a cut
+    public const float CameraStepFollow = 14f;         // PROTOTYPE 1/s: on the ground, how fast the view catches up with steps and stairs
+    public const float CameraAirFollow = 24f;          // PROTOTYPE 1/s: in the air (jumps stay readable)
+    public const float CameraStepLagMax = 0.35f;       // PROTOTYPE m: the view never trails the body by more than this
+    public const float CameraBoomEaseOut = 5f;         // PROTOTYPE 1/s: the boom eases back out after a wall (in is instant)
+    public const float LockEase = 9f;                  // PROTOTYPE 1/s: lock-on turn eases toward the target (capped by LockTurnRate)
+    public const float CameraSpeedFov = 5f;            // PROTOTYPE deg: the view widens this much at full sprint (eased)
+    public const float CameraSpeedFovRate = 3f;        // PROTOTYPE 1/s
+    public const float LookCurve = 1.6f;               // PROTOTYPE: right stick response curve (1 = linear; higher = finer small moves)
+    public const float LookRamp = 28f;                 // PROTOTYPE 1/s: the stick turn rate eases in (no jerk on a flick start)
     public const float CameraExcludeRefresh = 0.25f;   // PROTOTYPE s: v10 polish, how often the boom re-reads which bodies to look through
 
     // ---- v5.1 movement (Oriid playtest notes; every number PROTOTYPE)

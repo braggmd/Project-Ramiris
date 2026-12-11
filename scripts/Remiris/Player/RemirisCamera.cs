@@ -50,8 +50,9 @@ public partial class RemirisCamera : Node3D
     public override void _Process(double delta)
     {
         if (Camera == null) return;
+        RenderSmooth((float)delta);
         if (_punchT > 0f) _punchT = Mathf.Max(0f, _punchT - (float)delta);
-        Camera.Fov = Remiris.Core.GameOptions.Fov - FovPunch;   // v5.6 Settings > Camera > Field of view (default 72); feel polish: a finisher's punch-in
+        Camera.Fov = Remiris.Core.GameOptions.Fov - FovPunch + SpeedFov((float)delta);   // v5.6 Settings > Camera > Field of view (default 72); feel polish: a finisher's punch-in
         if (Remiris.Combat.HitStop.Left > 0f) return;
         TickChildView((float)delta);
         if (!Remiris.Feedback.FeedbackSettings.ShakeEnabled) Trauma = 0f;
@@ -72,12 +73,15 @@ public partial class RemirisCamera : Node3D
         // v10 polish (12/09, playtest camera clipping): a sphere, not a thin ray, so the near plane never pokes through a wall
         Arm.Shape = new SphereShape3D { Radius = Constants.CameraProbeRadius };
         _owner = body;
-        _adultHeight = Position.Y; _adultArm = Arm.Position;
+        _adultHeight = Position.Y; _adultArm = Arm.Position; _baseH = Position.Y;
+        _visual = body.GetNodeOrNull<Node3D>("Visual");
+        ProcessPhysicsPriority = 1000;   // the shoulder probe and the tick record run after everything that moves the body
+        AddChild(new CameraTickStart { Rig = this, Name = "TickStart" });
     }
 
     // ---- v5.3 child view: the rig drops to child eye height and the boom shortens (eases over ~0.5 s)
     public bool ChildView { get; private set; }
-    public float RigHeight => Position.Y;
+    public float RigHeight => _baseH;
     public float BoomLength => Arm?.SpringLength ?? 0f;
     float _adultHeight = 1.55f; Vector3 _adultArm = new(0.75f, 0.3f, 0f);
     public void SetChildView(bool on) => ChildView = on;
@@ -100,13 +104,14 @@ public partial class RemirisCamera : Node3D
         if (pb > 0f) k = Mathf.Max(k, 1f - Mathf.Exp(-14f * d));   // the pull-back reads fast
         var wantArm = ChildView ? _adultArm * new Vector3(0.8f, 0.6f, 1f) : _adultArm;
         wantArm.X *= ShoulderRoom;   // v10 polish: a wall at the shoulder pulls the boom in over the head
-        Position = new Vector3(Position.X, Mathf.Lerp(Position.Y, wantH, k), Position.Z);
+        _baseH = Mathf.Lerp(_baseH, wantH, k);
         Arm.SpringLength = Mathf.Lerp(Arm.SpringLength, wantB, k);
         Arm.Position = Arm.Position.Lerp(wantArm, k);
         float speed = _owner is CharacterBody3D body ? new Vector3(body.Velocity.X, 0f, body.Velocity.Z).Length() : 0f;
-        if (Remiris.Core.GameOptions.HeadBob && speed > 0.4f)
-            Position += new Vector3(0f, Mathf.Sin(Time.GetTicksMsec() / 1000f * 8f) * 0.03f, 0f);
+        _bob = Remiris.Core.GameOptions.HeadBob && speed > 0.4f ? Mathf.Sin(Time.GetTicksMsec() / 1000f * 8f) * 0.03f : 0f;
+        Position = new Vector3(0f, _baseH + _bob, 0f) + _renderLocal;
     }
+    float _baseH = 1.55f, _bob;
     CollisionObject3D _owner;
 
     // ---- v10 polish (12/09, playtest: the camera clipped in fights): bodies never shove the boom in, and a wall beside the
@@ -119,6 +124,7 @@ public partial class RemirisCamera : Node3D
     public override void _PhysicsProcess(double delta)
     {
         if (Arm == null || _owner == null || !IsInsideTree()) return;
+        EndTick();
         if ((_excludeT -= (float)delta) <= 0f) { _excludeT = Constants.CameraExcludeRefresh; RefreshExclusions(); }
         var space = GetWorld3D()?.DirectSpaceState;
         if (space == null) return;
@@ -156,6 +162,6 @@ public partial class RemirisCamera : Node3D
     public void SetPitch(float p)
     {
         Pitch = Mathf.Clamp(p, MinPitch, MaxPitch);
-        Rotation = new Vector3(Pitch, 0f, 0f);
+        Rotation = new Vector3(Pitch, Rotation.Y, 0f);
     }
 }

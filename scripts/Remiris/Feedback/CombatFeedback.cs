@@ -72,7 +72,8 @@ public partial class CombatFeedback : Node
     void OnCast(Polarity p, float charge, Vector3 end, Vector3 normal, bool hit)
     {
         CastEvents++;
-        _p.Cam.AddTrauma((FeedbackCatalog.CastTraumaBase + FeedbackCatalog.CastTraumaCharge * charge) * FeedbackCatalog.CastWeight[p]);
+        // v10 camera feel (Oriid 12/11): raising an arm to heal never shakes the view; water casts are gentle
+        if (p != Polarity.Aqua) _p.Cam.AddTrauma((FeedbackCatalog.CastTraumaBase + FeedbackCatalog.CastTraumaCharge * charge) * FeedbackCatalog.CastWeight[p]);
         AudioHooks.Play(AudioCatalog.CastId(p));
         Stingers.FirstCast(p);   // sound pass 12/10: the power's motif the first time it is cast (music.json stingers)
         if (hit) HitFx.PolarityImpact(World, end, normal, p, false, charge);

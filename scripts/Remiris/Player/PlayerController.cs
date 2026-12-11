@@ -777,9 +777,11 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         else if (CoopLook(blocked ? Vector2.Zero : look, d)) { }
         else if (!blocked && look != Vector2.Zero)
         {
+            look = ShapeLook(look, d);   // v10 camera feel: response curve + a short ease-in (PlayerControllerLook.cs)
             RotateY(-look.X * Constants.JoyLookYawSpeed * GameOptions.StickSens * d);   // v5.6 controller sensitivity / invert Y (separate from the mouse)
             Cam.AddPitch(-look.Y * Constants.JoyLookPitchSpeed * GameOptions.StickSens * (GameOptions.InvertYPad ? -1f : 1f) * d);
         }
+        else _lookShaped = Vector2.Zero;
 
         if (StaggerT > 0f) StaggerT -= d;
         if (StunT > 0f && !Grabbed) StunT -= d;
@@ -1173,11 +1175,16 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         float yaw = flat.LengthSquared() > 0.01f ? Mathf.Atan2(-flat.X, -flat.Z) : Mathf.Atan2(-dir.X, -dir.Z);
         float dy = Mathf.Wrap(yaw - Rotation.Y, -Mathf.Pi, Mathf.Pi);
         float magnet = LiveTuning.LockMagnet;
-        if (Lock.PreferAllies && StatusHost.FindOn(t)?.IsAlly != true) magnet *= Lock.NpcMagnet;
-        float step = Constants.LockTurnRate * magnet * d;   // v6 magnet (PROTOTYPE strength). Aqua weakens it on non-allies.
-        RotateY(Mathf.Clamp(dy, -step, step));
+        // v10 camera feel (Oriid 12/11: "I should be able to just put my arm up and heal ... It shouldn't change my camera
+        // angle"): while water is held the lock never steers the view; the heal picks its ally on its own.
+        if (Lock.PreferAllies) { LockHeldStill++; return; }
+        float step = Constants.LockTurnRate * magnet * d;   // v6 magnet (PROTOTYPE strength): the fastest the view may turn
+        // v10 camera feel: ease toward the target (fast when far, gentle at the end) instead of a fixed-speed turn and a
+        // hard stop, which read as a snap at 60 steps a second
+        float ease = 1f - Mathf.Exp(-Constants.LockEase * magnet * d);
+        RotateY(Mathf.Clamp(dy * ease, -step, step));
         float pitch = Mathf.Asin(Mathf.Clamp(dir.Y, -1f, 1f));
-        Cam.AddPitch(Mathf.Clamp(pitch - Cam.Pitch, -step, step));
+        Cam.AddPitch(Mathf.Clamp((pitch - Cam.Pitch) * ease, -step, step));
     }
 
     void FaceNow(Node3D t, float fraction = 1f)
