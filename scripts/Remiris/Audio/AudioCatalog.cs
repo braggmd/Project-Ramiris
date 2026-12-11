@@ -35,7 +35,8 @@ public static class AudioCatalog
         ["cast_electrostatic"] = new(Wave.Square, 1800, 900, 0.13f, -20f, Decay: 14f, NoiseMix: 0.4f),
         ["cast_gravitational"] = new(Wave.Sine, 95, 48, 0.38f, -10f, Decay: 5f),
         ["cast_luminous"] = new(Wave.Sine, 1180, 1640, 0.26f, -20f, 0.03f, 6f),
-        ["cast_resonant"] = new(Wave.Sine, 440, 440, 0.65f, -16f, Decay: 4f, Note: "bell"),
+        ["cast_resonant"] = new(Wave.Sine, 58, 74, 0.7f, -10f, Decay: 2.5f, NoiseMix: 0.05f, Note: "deep hum: Thrum is gravity heard as a hum (Oriid card 12/11); rises where Draw's falls"),
+        ["thrum_wave"] = new(Wave.Sine, 66, 44, 0.9f, -8f, Decay: 2.2f, NoiseMix: 0.15f, Positional: true, Note: "the strong Thrum push: a low hum that drops as the wave goes out"),
         ["cast_aqua"] = new(Wave.Sine, 520, 260, 0.30f, -16f, Decay: 6f, NoiseMix: 0.6f),   // v6 Aqua spray (PROTOTYPE)
         ["cast_refused"] = new(Wave.Square, 160, 140, 0.11f, -20f, Decay: 12f),
         ["conduit_ring"] = new(Wave.Sine, 523, 523, 0.8f, -14f, Decay: 3.5f, Positional: true, Note: "bell"),

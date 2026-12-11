@@ -723,6 +723,7 @@ public static class Constants
     public const float AquaHealMax = 24f;            // PROTOTYPE. Close heal at a full charge.
     public const float AquaHealConeDeg = 65f;       // PROTOTYPE half-angle in front of the view where healing water finds an ally (playtest 12/10).
     // Playtest 12/10: per-part status from power shots (Powers/PartStatus.cs). Claude DRAFT.
+    public const float ThrumWaveTrauma = 0.28f;    // PROTOTYPE: camera kick when a strong Thrum push goes out (12/11 feel)
     public const float PartFrostSeconds = 4f;      // PROTOTYPE: an iced hand/feet lasts this long
     public const float PartBurnSeconds = 3f;       // PROTOTYPE: burning feet/head mark
     public const float PartShockSeconds = 1.5f;    // PROTOTYPE: jolted limb mark

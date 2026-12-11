@@ -248,11 +248,22 @@ public static class PowerLook
                         ring.Position = Vector3.Up * 0.04f;
                         Add(ring, Vector3.One * 0.15f, Vector3.One * (1.7f - 0.4f * i) * s);
                     }
-                    var up = GroundRing(1.6f, acc, 0.35f, out var um);
-                    fx.FadeMaterials.Add(um);
-                    up.Rotation = new Vector3(Mathf.Pi / 2f, 0f, 0f);
-                    up.Position = Vector3.Up * 0.8f * s;
-                    Add(up, Vector3.One * 0.2f, Vector3.One * 1.0f * s);
+                    // 12/11 (Oriid card: gravity heard as a hum): a clear shell of pushed-out space swells from the hit, bright at its
+                    // rim and see-through in the middle, so the push reads as a wave of gravity rather than a hoop.
+                    var shell = new StandardMaterial3D
+                    {
+                        AlbedoColor = new Color(acc, 0.07f), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+                        BlendMode = BaseMaterial3D.BlendModeEnum.Add, RimEnabled = false, CullMode = BaseMaterial3D.CullModeEnum.Back,
+                        EmissionEnabled = true, Emission = col, EmissionEnergyMultiplier = 0.12f,
+                    };
+                    fx.FadeMaterials.Add(shell);
+                    var dome = Part(new SphereMesh { Radius = 1f, Height = 1f, IsHemisphere = true, RadialSegments = 32, Rings = 10 }, shell);
+                    dome.Position = Vector3.Up * 0.02f;
+                    Add(dome, new Vector3(0.2f, 0.12f, 0.2f), new Vector3(1.5f, 0.9f, 1.5f) * s);
+                    var edge = GroundRing(2.4f, acc, 0.5f, out var em2);
+                    fx.FadeMaterials.Add(em2);
+                    edge.Position = Vector3.Up * 0.05f;
+                    Add(edge, Vector3.One * 0.2f, Vector3.One * 1.6f * s);
                     var dust = Dust(s, new Color("#8a8070"), 30, 0.9f);
                     var dpm = (ParticleProcessMaterial)dust.ProcessMaterial;
                     dpm.EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Ring; dpm.EmissionRingRadius = 1.2f * s; dpm.EmissionRingInnerRadius = 0.3f; dpm.EmissionRingHeight = 0.05f; dpm.EmissionRingAxis = Vector3.Up;
@@ -270,16 +281,22 @@ public static class PowerLook
                     {
                         float a = i * Mathf.Tau / 10f;
                         var outv = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
-                        var drop = Part(new SphereMesh { Radius = 0.06f * s, Height = 0.2f * s, RadialSegments = 10, Rings = 6 }, i % 3 == 0 ? foam : water);
+                        var drop = Part(new SphereMesh { Radius = 0.05f * s, Height = 0.1f * s, RadialSegments = 10, Rings = 6 }, i % 3 == 0 ? foam : water);   // 12/11 polish: round drops, not pills
                         drop.Position = outv * 0.2f * s;
                         Add(drop, Vector3.One * 0.6f, Vector3.One * 1.0f, outv * 0.6f * s + Vector3.Up * (0.65f + 0.2f * (i % 3)) * s);
                     }
                     for (int i = 0; i < 6; i++)   // the splash: a few bigger drops thrown straight up from the middle
                     {
                         float a = i * 1.7f;
-                        var up = Part(new SphereMesh { Radius = (0.05f + 0.015f * (i % 3)) * s, Height = (0.16f + 0.05f * (i % 2)) * s, RadialSegments = 10, Rings = 6 }, water);
+                        var up = Part(new SphereMesh { Radius = (0.04f + 0.012f * (i % 3)) * s, Height = (0.08f + 0.024f * (i % 3)) * s, RadialSegments = 10, Rings = 6 }, water);
                         Add(up, Vector3.One * 0.5f, Vector3.One, new Vector3(Mathf.Cos(a) * 0.12f, 0.9f + 0.25f * (i % 3), Mathf.Sin(a) * 0.12f) * s);
                     }
+                    // 12/11 polish: a splash crown, a thin open wall of water flaring up and out from the hit
+                    var crownMat = new StandardMaterial3D { AlbedoColor = new Color("#E6EEF2", 0.38f), Roughness = 0.2f, RimEnabled = true, Rim = 0.8f, Transparency = BaseMaterial3D.TransparencyEnum.Alpha, CullMode = BaseMaterial3D.CullModeEnum.Disabled };
+                    fx.FadeMaterials.Add(crownMat);
+                    var crown = Part(new CylinderMesh { TopRadius = 0.5f * s, BottomRadius = 0.26f * s, Height = 0.45f * s, CapTop = false, CapBottom = false, RadialSegments = 24, Rings = 2 }, crownMat);
+                    crown.Position = Vector3.Up * 0.19f * s;
+                    Add(crown, new Vector3(0.5f, 0.2f, 0.5f), new Vector3(1.5f, 1.1f, 1.5f), Vector3.Down * 0.12f * s);
                     var wet = Part(new CylinderMesh { TopRadius = 1f, BottomRadius = 1f, Height = 0.008f, RadialSegments = 32, Rings = 1 }, WetFloor());
                     fx.FadeMaterials.Add((StandardMaterial3D)wet.MaterialOverride);
                     wet.Position = Vector3.Up * 0.01f;
@@ -604,9 +621,14 @@ public static class PowerLook
                 root.AddChild(lh);
                 root.AddChild(new OmniLight3D { LightColor = acc, LightEnergy = 0.8f, OmniRange = 1.6f, ShadowEnabled = false });
                 break;
-            case Polarity.Gravitational:   // v10 grounded: a small dark lens with a violet rim of bent light
-                root.AddChild(Part(new QuadMesh { Size = Vector2.One * 0.34f }, Bloom(col, 0.55f)));
-                root.AddChild(Part(new QuadMesh { Size = Vector2.One * 0.2f }, new StandardMaterial3D
+            case Polarity.Gravitational:   // v10 grounded: a dark lens with a violet rim of bent light; 12/11 polish: bigger, motes fall in
+                {
+                    var motes = PolarityFx.Particles(col.Lightened(0.3f), 18, 0.7f, 0f, Vector3.Zero, 0.32f, oneShot: false, radialAccel: -2.2f, size: 0.018f, tangential: 1.6f);
+                    motes.LocalCoords = true;
+                    root.AddChild(motes);
+                }
+                root.AddChild(Part(new QuadMesh { Size = Vector2.One * 0.46f }, Bloom(col, 0.5f)));
+                root.AddChild(Part(new QuadMesh { Size = Vector2.One * 0.27f }, new StandardMaterial3D
                 {
                     AlbedoColor = new Color(PolarityVisuals.GravityCore.Darkened(0.6f), 0.95f), AlbedoTexture = SoftDot(), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
                     BillboardMode = BaseMaterial3D.BillboardModeEnum.Enabled, Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
@@ -617,7 +639,10 @@ public static class PowerLook
                     var r1 = GroundRing(0.32f, col, 0.6f, out _);
                     var r2 = GroundRing(0.22f, acc, 0.5f, out _);
                     r2.Rotation = new Vector3(Mathf.Pi / 2f, 0f, 0f);
-                    root.AddChild(r1); root.AddChild(r2);
+                    var r3 = GroundRing(0.36f, col, 0.2f, out _);
+                    r3.Rotation = new Vector3(0f, 0f, Mathf.Pi / 2f);
+                    root.AddChild(r1); root.AddChild(r2); root.AddChild(r3);
+                    root.AddChild(Part(new QuadMesh { Size = Vector2.One * 0.32f }, Bloom(acc, 0.35f)));   // 12/11 polish: the held push swells the air
                     break;
                 }
             case Polarity.Aqua:   // v10 grounded: a held ball of real water, lit and glossy, a drop beside it

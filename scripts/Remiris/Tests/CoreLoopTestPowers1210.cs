@@ -213,18 +213,21 @@ public partial class CoreLoopTest
         // a real shard into the dummy's chest marks the torso (the path from the shot)
         int marks0 = PartStatus.Marks;
         c.CancelCharge(); ReleaseAll(); c.EndHover(); P.Energy.DebugRefill();
+        bool gatePart = Remiris.Story.Labyrinths.Gating; Remiris.Story.Labyrinths.Gating = false;   // full-suite order can leave the story gate on
+        if (!c.Unlocked.Contains(Polarity.Kinetic)) c.Unlocked.Add(Polarity.Kinetic);
         c.SetHands(Polarity.Kinetic, Polarity.Kinetic);
         await Frames(4);
         int aimPart = CombatAssists.PowerAim; CombatAssists.PowerAim = 0;
         await AimFrom(origin, pd.GlobalPosition + Vector3.Up * 1.2f);
         Input.ActionPress(InputActions.HandRight); await Frames(30); Input.ActionRelease(InputActions.HandRight); await Frames(20);
-        CombatAssists.PowerAim = aimPart;
+        CombatAssists.PowerAim = aimPart; Remiris.Story.Labyrinths.Gating = gatePart;
         bool shotMarks = PartStatus.Marks > marks0;
+        string shotDbg = $"cast={c.LastComboName}/{c.LastAbility} dmg={c.LastImpactDamage:0.0} pdhp={pd.Health.Current:0}";
         string shotPart = PartStatus.LastPart.ToString();
         pd.QueueFree(); foePart.QueueFree();
         Check(iced && feet && crust && weak && hob && shotMarks,
             "Playtest 12/10: power status lands per body part: frost on a hand ices that hand only (a foe's weapon arm goes weak), fire on the feet burns the feet, iced feet hobble a foe",
-            $"hand={handPart} '{handFx}' iced={iced} feet={feetPart} '{feetFx}' crust={crust} foeArm={fp} weak={weak} foeLegs={lp} hobbled={hob} shot={shotMarks} ({shotPart})", "powers1210");
+            $"hand={handPart} '{handFx}' iced={iced} feet={feetPart} '{feetFx}' crust={crust} foeArm={fp} weak={weak} foeLegs={lp} hobbled={hob} shot={shotMarks} ({shotPart}) {shotDbg}", "powers1210");
 
         // ---- 10. arc lightning is a crackling bolt that re-strikes, not one line
         PolarityFx.Arc(_main, origin + new Vector3(0f, 1.5f, 0f), origin + new Vector3(0f, 1.5f, -6f), PolarityVisuals.Color(Polarity.Electrostatic), 0.4f, 8);
@@ -240,6 +243,27 @@ public partial class CoreLoopTest
                            && Elements.Get(Polarity.Resonant).DisplayName == "Thrum" && Elements.Get(Polarity.Resonant).Role == "Repulsion";
         Check(gravityText, "Oriid card 12/11: Thrum's text says gravity heard as a hum (not sound); the name stays Thrum",
             $"role={Elements.Get(Polarity.Resonant).Role} desc='{(tdesc.Length > 160 ? tdesc.Substring(0, 160) : tdesc)}'", "powers1210");
+
+        // ---- 12. 12/11 polish: Thrum sounds as a low rising hum (Draw's falls), the push kicks the camera, the Thrum burst is a swelling shell
+        var hum = Remiris.Audio.AudioCatalog.Tones["cast_resonant"];
+        var drawTone = Remiris.Audio.AudioCatalog.Tones["cast_gravitational"];
+        bool humOk = hum.FreqStart < 100f && hum.FreqEnd > hum.FreqStart && drawTone.FreqEnd < drawTone.FreqStart && Remiris.Audio.AudioCatalog.Tones.ContainsKey("thrum_wave");
+        await Place(origin, 0f, 6);
+        var kickFoe = MakeDummy("KickFoe", origin + new Vector3(0f, 0f, -3f), 70f);
+        await Frames(3);
+        P.Energy.DebugRefill(); c.SetHands(Polarity.Resonant, Polarity.Resonant);
+        await AimFrom(origin, kickFoe.GlobalPosition + Vector3.Up * 1.1f);
+        int w0 = c.ThrumWaves;
+        Input.ActionPress(InputActions.HandRight); await Frames(100); Input.ActionRelease(InputActions.HandRight); await Frames(2);
+        float trauma = P.Cam?.Trauma ?? 0f;
+        bool kicked = c.ThrumWaves > w0 && trauma > 0.05f;
+        await Frames(20);
+        kickFoe.QueueFree();
+        var tfx = PolarityFx.Burst(_main, origin + new Vector3(4f, 0.05f, 0f), Polarity.Resonant, false, 1f);
+        bool dome = tfx.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>().Any(m => m.Mesh is SphereMesh { IsHemisphere: true });
+        tfx.QueueFree();
+        Check(humOk && kicked && dome, "Oriid card 12/11 polish: Thrum casts with a low rising hum (Draw's falls), a strong push kicks the camera, and its burst is a swelling shell of pushed-out space",
+            $"hum={hum.FreqStart:0}->{hum.FreqEnd:0} draw={drawTone.FreqStart:0}->{drawTone.FreqEnd:0} waves+{c.ThrumWaves - w0} trauma={trauma:0.00} dome={dome}", "powers1210");
 
         c.AbortCast(); ReleaseAll();
         CombatAssists.PowerAim = aimWas;
