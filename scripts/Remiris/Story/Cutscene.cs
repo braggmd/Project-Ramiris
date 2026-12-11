@@ -227,6 +227,7 @@ public partial class Cutscene : Node3D
     async Task Run()
     {
         Playing = true;
+        Remiris.Diagnostics.FlightRecorder.Note("cutscene", "start " + Data.Id);
         _anchor = Data.Anchor switch
         {
             "player" when _player != null => _player.GlobalPosition,
@@ -308,6 +309,7 @@ public partial class Cutscene : Node3D
     {
         if (!Playing) return;
         Playing = false;
+        Remiris.Diagnostics.FlightRecorder.Note("cutscene", "end " + Data?.Id);
         Restore();
         QueueFree();
     }

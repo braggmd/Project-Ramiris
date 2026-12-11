@@ -119,7 +119,7 @@ public static class SessionLog
 
     public static void Cast(string power, string hand, string weight, string mode, float charge, string name, bool twin)
     {
-        if (!Enabled) return;
+        if (!Enabled && !Remiris.Diagnostics.FlightRecorder.On) return;   // 12/11: the always-on run log gets these too
         int pct = Mathf.Clamp(Mathf.RoundToInt(charge * 100f), 0, 100);
         Line("cast",
             "\"power\":\"" + Esc(power) + "\",\"hand\":\"" + Esc(hand) + "\",\"weight\":\"" + Esc(weight)
@@ -129,7 +129,7 @@ public static class SessionLog
 
     public static void Hit(string who, float amount, string kind, float hpAfter, bool dead, string source)
     {
-        if (!Enabled) return;
+        if (!Enabled && !Remiris.Diagnostics.FlightRecorder.On) return;   // 12/11: the always-on run log gets these too
         Line("hit",
             "\"who\":\"" + Esc(who) + "\",\"amount\":" + Num(amount) + ",\"kind\":\"" + Esc(kind)
             + "\",\"hp_after\":" + Num(hpAfter) + ",\"source\":\"" + Esc(source) + "\"");
@@ -138,7 +138,7 @@ public static class SessionLog
 
     public static void Teleport(Vector3 from, Vector3 to, string cause)
     {
-        if (!Enabled) return;
+        if (!Enabled && !Remiris.Diagnostics.FlightRecorder.On) return;   // 12/11: the always-on run log gets these too
         Line("teleport",
             "\"cause\":\"" + Esc(cause) + "\",\"from\":[" + Num(from.X) + "," + Num(from.Y) + "," + Num(from.Z)
             + "],\"to\":[" + Num(to.X) + "," + Num(to.Y) + "," + Num(to.Z) + "]");
@@ -146,25 +146,25 @@ public static class SessionLog
 
     public static void TwoHand(bool on, string hand, string item)
     {
-        if (!Enabled) return;
+        if (!Enabled && !Remiris.Diagnostics.FlightRecorder.On) return;   // 12/11: the always-on run log gets these too
         Line("two_hand", "\"on\":" + (on ? "true" : "false") + ",\"hand\":\"" + Esc(hand) + "\",\"item\":\"" + Esc(item) + "\"");
     }
 
     public static void Reload(bool ok, string polarity)
     {
-        if (!Enabled) return;
+        if (!Enabled && !Remiris.Diagnostics.FlightRecorder.On) return;   // 12/11: the always-on run log gets these too
         Line("reload", "\"ok\":" + (ok ? "true" : "false") + ",\"polarity\":\"" + Esc(polarity) + "\"");
     }
 
     public static void Heal(string phase, float amount, float hpAfter)
     {
-        if (!Enabled) return;
+        if (!Enabled && !Remiris.Diagnostics.FlightRecorder.On) return;   // 12/11: the always-on run log gets these too
         Line("heal", "\"phase\":\"" + Esc(phase) + "\",\"amount\":" + Num(amount) + ",\"hp_after\":" + Num(hpAfter));
     }
 
     public static void Embodiment(string phase, string power)
     {
-        if (!Enabled) return;
+        if (!Enabled && !Remiris.Diagnostics.FlightRecorder.On) return;   // 12/11: the always-on run log gets these too
         Line("embodiment", "\"phase\":\"" + Esc(phase) + "\",\"power\":\"" + Esc(power) + "\"");
     }
 
@@ -176,13 +176,13 @@ public static class SessionLog
 
     public static void Motion(string action, string phase)
     {
-        if (!Enabled) return;
+        if (!Enabled && !Remiris.Diagnostics.FlightRecorder.On) return;   // 12/11: the always-on run log gets these too
         Line("motion", "\"action\":\"" + Esc(action) + "\",\"phase\":\"" + Esc(phase) + "\"");
     }
 
     public static void Detection(string who, Vector3 where, float visibility)
     {
-        if (!Enabled) return;
+        if (!Enabled && !Remiris.Diagnostics.FlightRecorder.On) return;   // 12/11: the always-on run log gets these too
         Line("detection",
             "\"who\":\"" + Esc(who) + "\",\"where\":[" + Num(where.X) + "," + Num(where.Y) + "," + Num(where.Z)
             + "],\"visibility\":" + Num(visibility));
@@ -190,25 +190,25 @@ public static class SessionLog
 
     public static void Beat(string id, float seconds)
     {
-        if (!Enabled) return;
+        if (!Enabled && !Remiris.Diagnostics.FlightRecorder.On) return;   // 12/11: the always-on run log gets these too
         Line("beat", "\"id\":\"" + Esc(id) + "\",\"seconds\":" + Num(seconds));
     }
 
     public static void Checkpoint(string id, float seconds)
     {
-        if (!Enabled) return;
+        if (!Enabled && !Remiris.Diagnostics.FlightRecorder.On) return;   // 12/11: the always-on run log gets these too
         Line("checkpoint", "\"id\":\"" + Esc(id) + "\",\"seconds\":" + Num(seconds));
     }
 
     public static void Scene(string path)
     {
-        if (!Enabled) return;
+        if (!Enabled && !Remiris.Diagnostics.FlightRecorder.On) return;   // 12/11: the always-on run log gets these too
         Line("scene", "\"path\":\"" + Esc(path) + "\"");
     }
 
     public static void Room(string id)
     {
-        if (!Enabled) return;
+        if (!Enabled && !Remiris.Diagnostics.FlightRecorder.On) return;   // 12/11: the always-on run log gets these too
         Line("room", "\"id\":\"" + Esc(id) + "\"");
     }
 
@@ -271,6 +271,7 @@ public static class SessionLog
 
     static void Line(string type, string fields)
     {
+        if (type != "perf" && type != "camera" && type != "seed" && type != "session" && type != "scene") Remiris.Diagnostics.FlightRecorder.Note(type, fields.Replace("\"", ""));
         if (!Enabled || Capped || _file == null) return;
         float t = (Time.GetTicksMsec() - _t0) / 1000f;
         var text = "{\"t\":" + Num(t) + ",\"type\":\"" + type + "\"," + fields + "}";

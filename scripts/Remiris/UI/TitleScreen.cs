@@ -17,6 +17,7 @@ public partial class TitleScreen : Control
     public SettingsMenu SettingsUi { get; private set; }
     public SaveSlotsScreen Slots { get; private set; }
     public Label Footer { get; private set; }
+    public Label CrashLine { get; private set; }
     /// <summary>v9 front end: what Continue will load (place, purse, date), beside the button.</summary>
     public Label ContinueLine { get; private set; }
     public Control Menu { get; private set; }
@@ -64,6 +65,12 @@ public partial class TitleScreen : Control
         Footer = UiKit.Text(Remiris.Core.DevFlag.On ? $"alpha build {GameTitle.Build}  ·  Festival Prologue  ·  working title, not final" : $"alpha build {GameTitle.Build}", 20, UiKit.Muted);
         Footer.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomLeft); Footer.OffsetLeft = 40; Footer.OffsetTop = -50; Footer.OffsetBottom = -16; Footer.OffsetRight = 900;
         AddChild(Footer);
+        if (Remiris.Diagnostics.FlightRecorder.LastCrashReport.Length > 0)
+        {   // stability lane 12/11: the last run did not close cleanly; say where its report is
+            CrashLine = UiKit.Text("The game closed unexpectedly last time. A crash report was saved: logs/" + System.IO.Path.GetFileName(Remiris.Diagnostics.FlightRecorder.LastCrashReport), 18, UiKit.Gold);
+            CrashLine.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomLeft); CrashLine.OffsetLeft = 40; CrashLine.OffsetTop = -80; CrashLine.OffsetBottom = -52; CrashLine.OffsetRight = 1100;
+            AddChild(CrashLine);
+        }
         var hint = UiKit.Text("↑ ↓ choose  ·  E / A / Enter select" + (Remiris.Core.DevFlag.On ? "  ·  F6 test room (dev)" : ""), 18, UiKit.GoldDim);
         hint.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomRight); hint.OffsetLeft = -720; hint.OffsetRight = -30; hint.OffsetTop = -46; hint.OffsetBottom = -16;
         hint.HorizontalAlignment = HorizontalAlignment.Right;
@@ -156,7 +163,7 @@ public partial class TitleScreen : Control
     public override void _Process(double delta)
     {
         bool show = !SubOpen;
-        if (Menu != null && Menu.Visible != show) { Menu.Visible = show; if (_logo != null) _logo.Visible = show; if (Footer != null) Footer.Visible = show; }
+        if (Menu != null && Menu.Visible != show) { Menu.Visible = show; if (_logo != null) _logo.Visible = show; if (Footer != null) Footer.Visible = show; if (CrashLine != null) CrashLine.Visible = show; }
     }
 
     public override void _Input(InputEvent e)

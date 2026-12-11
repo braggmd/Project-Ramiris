@@ -37,6 +37,7 @@ public partial class LoadVeil : CanvasLayer
         Instance.Raise();
         Covers++;
         GD.Print("[veil] " + "up " + why);
+        Remiris.Diagnostics.FlightRecorder.Note("loading", "cover up " + why);
     }
 
     /// <summary>The world is built and the player is where they start: lift once a few frames have drawn.</summary>
@@ -45,6 +46,7 @@ public partial class LoadVeil : CanvasLayer
         if (Instance == null || !IsInstanceValid(Instance) || Instance._state != State.Holding) return;
         Instance._state = State.Settling; Instance._settleT = 0f; Instance._settleFrames = 0;
         GD.Print("[veil] " + "settle " + why);
+        Remiris.Vfx.PowerWarmup.Run(Instance.GetTree());   // stability lane 12/11: first-cast shader builds happen under the cover
     }
 
     /// <summary>Tests: drop it at once.</summary>
@@ -87,6 +89,7 @@ public partial class LoadVeil : CanvasLayer
         if (_state is State.Holding or State.Settling && _upT >= Remiris.Shared.Constants.VeilMaxSeconds)
         {   // never trap the player behind it
             GD.Print("[veil] " + $"timeout after {_upT:0.0}s");
+            Remiris.Diagnostics.FlightRecorder.Note("loading", $"cover TIMED OUT after {_upT:0.0} s: nothing said the start was built", flush: true);
             _state = State.Fading; _fadeT = 0f;
         }
         if (_state == State.Settling)
@@ -100,7 +103,7 @@ public partial class LoadVeil : CanvasLayer
         {
             _fadeT += d;
             if (_black != null) { _black.MouseFilter = Control.MouseFilterEnum.Ignore; _black.Modulate = new Color(1, 1, 1, Mathf.Clamp(1f - _fadeT / Remiris.Shared.Constants.VeilFadeSeconds, 0f, 1f)); }
-            if (_fadeT >= Remiris.Shared.Constants.VeilFadeSeconds) { Off(); Lifts++; GD.Print("[veil] " + $"lifted after {_upT:0.0}s"); }
+            if (_fadeT >= Remiris.Shared.Constants.VeilFadeSeconds) { Off(); Lifts++; GD.Print("[veil] " + $"lifted after {_upT:0.0}s"); Remiris.Diagnostics.FlightRecorder.Note("loading", $"cover lifted after {_upT:0.0} s"); }
         }
     }
 }

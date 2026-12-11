@@ -4,6 +4,9 @@
     <EnableDynamicLoading>true</EnableDynamicLoading>
     <RootNamespace>Remiris</RootNamespace>
     <LangVersion>latest</LangVersion>
+    <!-- stability lane 12/11: exported builds ship precompiled (ReadyToRun) code, so the first talk, menu or cast does not
+         stop to compile its C# (a "first time" stutter). Editor and test builds are unchanged. -->
+    <PublishReadyToRun Condition="'$(Configuration)' != 'Debug'">true</PublishReadyToRun>
   </PropertyGroup>
   <Target Name="WriteBuildStamp" BeforeTargets="CoreCompile">
     <!-- Windows has no bash. PowerShell writes the same file; a failure there still leaves the build able to compile. -->

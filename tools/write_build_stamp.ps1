@@ -12,7 +12,12 @@ try {
 } catch {
     $sha = 'unknown'
 }
-if ($sha -notmatch '^[0-9a-fA-F]{7}$') { $sha = 'unknown' }
+$path = Join-Path $root 'scripts/Remiris/Core/BuildStamp.Generated.cs'
+if ($sha -notmatch '^[0-9a-fA-F]{7}$') {
+    # no git (a source zip): keep the stamp the zip was made with
+    $sha = 'unknown'
+    try { $m = [regex]::Match([System.IO.File]::ReadAllText($path), '"([0-9a-fA-F]{7})"'); if ($m.Success) { $sha = $m.Groups[1].Value } } catch { }
+}
 $content = @"
 namespace Remiris.Core;
 
@@ -25,6 +30,5 @@ static class BuildStampGenerated
 $content = $content.Replace("`r`n", "`n").Replace("`r", "`n")
 if (-not $content.EndsWith("`n")) { $content += "`n" }
 $utf8 = New-Object System.Text.UTF8Encoding $false
-$path = Join-Path $root 'scripts/Remiris/Core/BuildStamp.Generated.cs'
 [System.IO.File]::WriteAllText($path, $content, $utf8)
 exit 0

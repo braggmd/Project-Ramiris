@@ -372,6 +372,12 @@ public partial class SettingsMenu : CanvasLayer
         DebugButton(p, "Max Ramiri Crystal", "PROTOTYPE. Sets the Ramiri pool to 5000. Does not grant powers.", () => Player()?.GiveRamirisCrystal());
         DebugButton(p, "Child Ramiri Crystal", "PROTOTYPE stand-in. A small Ramiri pool for tuning a child's abilities later. Does not grant powers.", () => Player()?.GiveRamirisCrystal(true));
         DebugButton(p, "Refill", "Health, stamina, energy, magazines.", () => Player()?.DebugRefill());
+        Header(p, "Logs and crash reports");
+        Toggle_(p, "frame_clock", "Frame clock", "Run clock, frame number and frame time at the bottom of the screen (Home key). Read a time off it when you note something; the run log in the game's logs folder uses the same clock.",
+            () => Remiris.Diagnostics.FrameClock.Shown, Remiris.Diagnostics.FrameClock.Set);
+        DebugButton(p, "Drop a mark", "Writes a numbered MARK line in the run log (also Insert, or both sticks clicked together).", () => Remiris.Diagnostics.FlightRecorder.Mark());
+        DebugButton(p, "Open logs folder", "Every run writes logs/run_<date>_<time>.log next to the game; a run that crashed gets a CRASH_<date>.txt at the next start. Send those files.",
+            () => { if (Remiris.Diagnostics.FlightRecorder.Folder.Length > 0) OS.ShellShowInFileManager(Remiris.Diagnostics.FlightRecorder.Folder); });
         Header(p, "Less used");
         DebugButton(p, "Open Tuning", "F3.", () => Player()?.ToggleTuningPowers());
         Header(p, "Teleports");

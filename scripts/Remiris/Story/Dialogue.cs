@@ -63,6 +63,7 @@ public static class Dialogue
     public static event System.Action<string> Ended;
     internal static void RaiseEnded(string id)
     {
+        Remiris.Diagnostics.FlightRecorder.Note("talk", "end " + id);
         if (OnEnd.TryGetValue(id, out var act)) act();
         BossMoves.OnTalkEnded(id);   // boss fight lines v2: the companion's reaction after a priest's caught talk
         Ended?.Invoke(id);
@@ -177,6 +178,7 @@ public static class Dialogue
             Data = data; _vars = vars ?? new();
             Current = data != null && data.Nodes.TryGetValue(data.Start, out var n) ? n : null;
             if (Current != null) { Path.Add(Current.Id); Remiris.Systems.Codex.Met(Who); }
+            Remiris.Diagnostics.FlightRecorder.Note("talk", "start " + (data?.Id ?? "?") + (Current != null ? " (" + Current.Who + ")" : " (no start line)"));
         }
 
         string Fill(string s) { foreach (var kv in _vars) s = s.Replace("{" + kv.Key + "}", kv.Value); return FillDefaults(s); }

@@ -115,6 +115,8 @@ public partial class WorldBatcher : Node3D
         if (g is not (CsgShape3D or MeshInstance3D)) { Why(g.GetClass()); return false; }
         if (g.GetScript().VariantType != Variant.Type.Nil) { Why("own script"); return false; }
         if (g.Transparency > 0f || g.VisibilityRangeBegin > 0f) { Why("transparent or range-begin"); return false; }
+        for (Node n = g; n != null && n != _root; n = n.GetParent())
+            if (LightPart(n.Name)) { Why("light part"); return false; }   // 12/11: a lamp that goes out re-merged its whole 128 m chunk (0.1-0.5 s each)
         for (Node n = g.GetParent(); n != null && n != _root; n = n.GetParent())
         {
             if (Moving(n) || n.IsInGroup("no_batch") || n.IsInGroup("player") || n.IsInGroup("enemy")) { Why("moving:" + n.GetClass()); return false; }
@@ -125,9 +127,24 @@ public partial class WorldBatcher : Node3D
 
     /// <summary>Why sources were left out (dev: printed with --batch-debug).</summary>
     public readonly Dictionary<string, int> Skipped = new();
-    void Why(string k) => Skipped[k] = Skipped.GetValueOrDefault(k) + 1;
+    void Why(string k)
+    {
+        Skipped[k] = Skipped.GetValueOrDefault(k) + 1;
+        if (k.StartsWith("lost:") && _notedFrame != Engine.GetProcessFrames() && IsInsideTree() && !GetTree().Root.IsQueuedForDeletion())
+        {   // 12/11: each one re-merges a whole chunk; one line a frame
+            _notedFrame = Engine.GetProcessFrames();
+            Remiris.Diagnostics.FlightRecorder.Note("batch", "merged scenery rebuilt: " + k);
+        }
+    }
+    ulong _notedFrame = ulong.MaxValue;
     /// <summary>Level-building scripts that only hold scenery (the kits) do not make their children dynamic.</summary>
-    static bool Container(Node n) => n is not (PhysicsBody3D or Area3D) && n.GetType().Namespace == "Remiris.Levels";
+    internal static bool Container(Node n) => n is not (PhysicsBody3D or Area3D or Remiris.Levels.Pickup) && n.GetType().Namespace == "Remiris.Levels";   // 12/11: pickups bob and spin
+
+    /// <summary>The parts ProxyProps.SetState switches on and off as lights change (a lamp goes out, a flame catches, a
+    /// sigil glows). They stay out of the merge and draw themselves, so a lamp row going dark one lamp at a time does not
+    /// rebuild the chunk ten times (the Festival lamp row: a 0.4 s stall per lamp on the cloud box).</summary>
+    static readonly HashSet<string> LightParts = new() { "lamp", "flame", "fire", "glow", "lit", "dark", "hum", "surge", "arc", "smoke", "heat", "sigil", "rings" };
+    internal static bool LightPart(StringName name) => LightParts.Contains(name.ToString());
 
     void Collect()
     {

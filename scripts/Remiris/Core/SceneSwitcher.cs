@@ -27,6 +27,8 @@ public partial class SceneSwitcher : Node
     public override void _Ready()
     {
         Instance = this;
+        Remiris.Diagnostics.FlightRecorder.Boot();   // 12/11: always-on run log + crash report in the game folder (logs/)
+        Remiris.Diagnostics.FrameClock.Boot(GetTree());
         PadMap.Apply();   // v6 (t75u): the pad layout lives in PadMap
         InputBindings.LoadOverrides();
         InputBindings.ClearPhysicalKey(InputActions.LoadPlaza, Key.F5);
@@ -72,17 +74,28 @@ public partial class SceneSwitcher : Node
         Remiris.Debugging.DevTools.Boot(GetTree());
     }
 
+    public override void _Notification(int what)
+    {
+        if (what == NotificationWMCloseRequest) Remiris.Diagnostics.FlightRecorder.Note("exit", "window closed");
+    }
+
     public override void _ExitTree()
     {
+        Remiris.Diagnostics.FlightRecorder.Shutdown();
         Remiris.Debugging.SessionLog.Shutdown();
         base._ExitTree();
     }
 
-    public override void _Input(InputEvent e) => InputDevice.Note(e);   // v5.6: last-used device for the HUD prompts
+    public override void _Input(InputEvent e)
+    {
+        InputDevice.Note(e);
+        Remiris.Diagnostics.FlightRecorder.OnInput(e);
+    }   // v5.6: last-used device for the HUD prompts
 
     public override void _Process(double delta)
     {
         if (Input.IsActionJustPressed(InputActions.AiDebugView)) Remiris.AI.AiDebugOverlay.Toggle();
+        Remiris.Diagnostics.FlightRecorder.Tick(GetTree());
         DisplayPreview.Tick((float)delta);
         Remiris.Debugging.SessionLog.Tick((float)delta);
         Remiris.Debugging.DevTools.Tick(GetTree(), (float)delta);
@@ -135,6 +148,7 @@ public partial class SceneSwitcher : Node
         Remiris.Feedback.WorldFreeze.Reset();
         Remiris.Debugging.SessionLog.Scene(path);
         if (DryRun) return;
+        Remiris.Diagnostics.FlightRecorder.SceneRequested(path);
         // festival scenes lane 12/11: a campaign start or a save load is covered until the start is built (UI/LoadVeil)
         if (path == PlazaPath && (Remiris.Story.Campaign.PendingChapter != null || SaveSystem.Pending != null)) Remiris.UI.LoadVeil.Cover(GetTree(), "campaign");
         GetTree().ChangeSceneToFile(path);
