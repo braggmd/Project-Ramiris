@@ -67,8 +67,9 @@ public partial class PlayerController
         LastTechShots = TechWeapons.Fire(this, s, from, TechAimPoint(s.Range), draw);
         TechShots++;
         foreach (var shot in LastTechShots) TechTracer(shot.From, shot.To, s.Kind);
+        TechImpacts(s, draw);
         Remiris.AI.WorldNoise.Emit(GetTree(), GlobalPosition, Constants.TechShotNoise, "tech");
-        AudioHooks.Play("rock_throw");
+        AudioHooks.Play(TechWeapons.FireSound(s.Kind));
         Inventory.Touch();
     }
 
@@ -123,5 +124,27 @@ public partial class PlayerController
         };
         GetParent().AddChild(mi);
         GetTree().CreateTimer(0.08f).Timeout += () => { if (IsInstanceValid(mi)) mi.QueueFree(); };
+    }
+
+    public int TechImpactsShown { get; private set; }
+
+    /// <summary>Each shard that met a body: the type's spark and sound, and a short stop (a full bow bolt lands heavy).</summary>
+    void TechImpacts(TechWeapons.Spec s, float draw)
+    {
+        var world = GetTree()?.CurrentScene ?? GetParent();
+        bool heavy = s.Kind == TechWeapons.Kind.Bow && draw >= 0.999f;
+        var cls = DamageTypes.FeelClass(s.Type);
+        bool any = false;
+        foreach (var shot in LastTechShots)
+        {
+            if (shot.Hit == null) continue;
+            var dir = (shot.To - shot.From).Normalized();
+            Remiris.Feedback.HitFx.Melee(world, shot.To, dir, cls, heavy);
+            if (!any) AudioHooks.Play(AudioCatalog.HitId(cls), shot.To);
+            any = true; TechImpactsShown++;
+        }
+        if (!any) return;
+        Remiris.Feedback.CombatJuice.Contact(GetTree(), cls, heavy, false, null);
+        Remiris.Feedback.CombatJuice.Rumble(this, heavy ? "heavy" : "hit_" + cls.ToString().ToLowerInvariant());
     }
 }

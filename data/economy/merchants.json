@@ -308,6 +308,17 @@
     {
      "item": "aqua_shard_chip",
      "fromAct": 2
+    },
+    {
+     "item": "tech_shard_sling"
+    },
+    {
+     "item": "tech_scatter_bell",
+     "fromAct": 2
+    },
+    {
+     "item": "tech_hum_bow",
+     "fromAct": 2
     }
    ],
    "rare": [

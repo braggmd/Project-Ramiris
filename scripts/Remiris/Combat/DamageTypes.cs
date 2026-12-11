@@ -82,4 +82,13 @@ public static class DamageTypes
 
     /// <summary>A short label for feedback ("HEAD", "LEGS"), empty for a plain torso hit.</summary>
     public static string Callout(BodyPart p) => p switch { BodyPart.Head => "HEAD", BodyPart.Legs => "LEGS", BodyPart.ArmL or BodyPart.ArmR => "ARM", _ => "" };
+
+    /// <summary>The weapon class whose impact feel (spark, sound, contact stop, rumble) a damage type borrows.</summary>
+    public static Remiris.Items.WeaponClass FeelClass(DamageType t) => t switch
+    {
+        DamageType.Slash => Remiris.Items.WeaponClass.Slash,
+        DamageType.Pierce => Remiris.Items.WeaponClass.Pierce,
+        DamageType.Jab => Remiris.Items.WeaponClass.Jab,
+        _ => Remiris.Items.WeaponClass.Blunt,
+    };
 }

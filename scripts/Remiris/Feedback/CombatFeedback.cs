@@ -40,8 +40,12 @@ public partial class CombatFeedback : Node
     void OnMeleeHit(Node target, float dmg, Vector3 point, Vector3 dir)
     {
         MeleeEvents++;
-        var cls = _p.Combat.Weapon?.Class ?? WeaponClass.None;
+        // combat polish (12/11): the feel follows the blow's own damage type (a sword's thrust lands like a point, a kick
+        // like a blow), and a head hit lands with a heavier stop
+        var cls = Remiris.Combat.DamageTypes.FeelClass(_p.Combat.LastHitType);
         bool heavy = dmg >= FeedbackCatalog.HeavyHitDamage || _p.Combat.LastHitWasFinisher;   // v9: a finisher always lands heavy
+        bool head = _p.Combat.LastHitPart == Remiris.Combat.BodyPart.Head;
+        LastFeelClass = cls; if (head) HeadStops++;
         HitFx.Melee(World, point, dir, cls, heavy);
         _p.Cam.AddTrauma(FeedbackCatalog.MeleeTraumaFor(cls, dmg));
         AudioHooks.Play(AudioCatalog.HitId(cls), point);
@@ -55,7 +59,7 @@ public partial class CombatFeedback : Node
             AudioHooks.Play(SoundPass.WeaveId(wp), point);   // sound pass 12/10: each of the seven powers lands with its own sound
             CombatJuice.Rumble(_p, "weave");
         }
-        CombatJuice.Contact(GetTree(), cls, heavy, fin, _p.Combat.CurrentWeave);   // the one hit-stop for melee: a local contact stop per weapon class, weight and weave (v10 clean-up: no world freeze on top)
+        CombatJuice.Contact(GetTree(), cls, heavy || head, fin, _p.Combat.CurrentWeave);   // the one hit-stop for melee: a local contact stop per weapon class, weight and weave (v10 clean-up: no world freeze on top)
         LastHitstop = CombatJuice.LastStop;
         CombatJuice.Rumble(_p, fin ? "finisher" : heavy ? "heavy" : "hit_" + cls.ToString().ToLowerInvariant());
         if (fin) _p.Cam.FinisherPunch();
@@ -67,6 +71,8 @@ public partial class CombatFeedback : Node
         ContactStops++;
     }
     public int ContactStops { get; private set; }
+    public WeaponClass LastFeelClass { get; private set; }
+    public int HeadStops { get; private set; }
     ulong _lastBroken;
 
     void OnCast(Polarity p, float charge, Vector3 end, Vector3 normal, bool hit)

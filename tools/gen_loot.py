@@ -40,7 +40,7 @@ FOE_ITEMS = [
     item("thrall_tooth", "Thrall Tooth", "material", 2, 0.05, good="medicine", art="grey, too long, root still wet"),
     item("pack_hunter_tendon", "Pack Hunter Tendon", "material", 18, 0.2, good="cloth", art="grey-black cord, stretches and snaps back; smells of rot"),
     item("skirler_reed", "Skirler Throat-reed", "material", 35, 0.1, good="medicine", art="a split bone reed slick with mucus; it still whistles if you breathe on it"),
-    item("binder_chitin", "Binder Chitin", "material", 30, 0.4, good="cloth", art="dark oil-green plates with a wet sheen, edges serrated"),
+    item("binder_chitin", "Binder Chitin", "material", 30, 0.4, good="cloth", art="dark bottle-green plates with a wet sheen, edges serrated"),
     item("binder_venom_sac", "Binder Venom Sac", "material", 70, 0.2, good="medicine", art="a swollen grey-green bladder; handle with tongs"),
     item("binder_queen_stinger", "Binder Queen's Stinger", "material", 650, 1.2, 5, good="medicine", art="a forearm-long black barb, still beading venom"),
     item("hulk_plate", "Hulk Shell Plate", "material", 60, 3.0, 10, good="metal", art="scorched black slab fused to flesh, dull orange seams that cool slowly"),
@@ -50,7 +50,7 @@ FOE_ITEMS = [
     item("warden_honour_cord", "Warden's Honour Cord", "material", 320, 0.1, 10, good="cloth", art="knotted grey sinew a Warden wears; each knot a kill it counted worthy"),
     item("warden_blade_shard", "Warden Blade Shard", "material", 140, 0.8, 10, good="metal", art="a dark, pitted shard of a Warden's blade, still keen"),
     item("rimeback_frost_hide", "Rimeback Frost-hide", "material", 90, 2.0, 10, good="cloth", art="matted grey-white hide crusted with dirty ice"),
-    item("stiltwing_quill", "Stiltwing Quill", "material", 60, 0.1, 20, good="cloth", art="a long, oily, dun-brown quill with a hooked tip"),
+    item("stiltwing_quill", "Stiltwing Quill", "material", 60, 0.1, 20, good="cloth", art="a long, greasy, dun-brown quill with a hooked tip"),
     item("hollowhorn_horn", "Hollowhorn Horn", "material", 110, 1.5, 10, good="medicine", art="a cracked, hollow grey horn that moans in wind"),
     item("brinejaw_tooth", "Brinejaw Tooth", "material", 95, 0.3, 20, good="medicine", art="a yellowed serrated tooth crusted with salt"),
     item("cult_sigil_ring", "Cult Sigil Ring", "material", 45, 0.05, 20, good="metal", fenceOnly=True, art="tarnished iron, the Cult's mark scratched in; no honest shop will take it"),
@@ -59,7 +59,7 @@ FOE_ITEMS = [
 # 12/04 Azure Expanse: the charged fauna (art thread's sea set, combat kits). Living creatures, not the Cult's abominations:
 # they keep their own glow. The sky whale is never hunted and drops nothing; the trench behemoth is one set piece.
 SEA_ITEMS = [
-    item("drake_membrane", "Drake Wing-membrane", "material", 80, 0.3, 10, good="cloth", art="blue membrane, thin as oiled paper, a glowing vein still faintly lit"),
+    item("drake_membrane", "Drake Wing-membrane", "material", 80, 0.3, 10, good="cloth", art="blue membrane, thin as waxed paper, a glowing vein still faintly lit"),
     item("drake_horn", "Azure Drake Horn", "material", 150, 0.8, 10, good="medicine", art="a swept-back blue-black horn, ridged, cold to the touch"),
     item("siren_claw", "Siren Claw", "material", 90, 0.3, 20, good="metal", art="a long hooked claw, eel-grey, sharp enough to shave with"),
     item("siren_lure", "Siren's Lure", "material", 240, 0.4, 5, good="crystal", art="the glowing bulb from a siren's brow; it pulses slower out of the water and hums when held to the ear"),
@@ -143,7 +143,21 @@ LUXURY = [
 # 12/04 combat patch 0015: Ysgar's last duel on a clean record gives his cloth (warden.ysgar.worthy); a keepsake, not a drop
 CAPTAIN_GIFTS = [item("ysgar_cloth", "Ysgar's Cloth", "gear", 0, 0.1, 1, slot="trinket", unsellable=True,
                       does="A Warden who sees it salutes before it charges", art="a strip of black war-cloth, one honour cord knotted through it")]
-NEW_ITEMS = FOE_ITEMS + ARMOUR + LAB_ITEMS + list(CAPTAINS.values()) + CAPTAIN_GIFTS + LUXURY
+# 12/11 Ramiris tech weapons (Oriid card: crystal-tech ranged, no firearms; combat lane, Combat/TechWeapons.cs holds the
+# hand item with the same id). Sold at the Inkward curio stalls beside the crystal goods.
+TECH = [
+    item("tech_shard_sling", "Shard Sling", "weapon", 450, 0.9, 1, family="pierce", material="crystal", conducts=False, burns=False, slots=0, built=True,
+         does="A palm sling of tuned crystal: each press throws one fast shard. Its cell hums back on its own.",
+         art="a palm-sized cradle of brass wire round a pale crystal, a leather loop for the fingers"),
+    item("tech_hum_bow", "Hum Bow", "weapon", 950, 1.4, 1, family="pierce", material="crystal", conducts=False, burns=False, slots=0, built=True,
+         does="Hold to draw while the hum rises; a full draw goes through the first body.",
+         art="a short recurve of dark horn with a crystal rod for a string; it hums when drawn"),
+    item("tech_scatter_bell", "Scatter Bell", "weapon", 700, 0.9, 1, family="slash", material="crystal", conducts=False, burns=False, slots=0, built=True,
+         does="Struck, it sheds a short cone of shards that knocks fodder back.",
+         art="a fist-sized bell of cloudy crystal on an iron handle, a hammer on a cord"),
+]
+
+NEW_ITEMS = FOE_ITEMS + ARMOUR + LAB_ITEMS + list(CAPTAINS.values()) + CAPTAIN_GIFTS + LUXURY + TECH
 
 # ---------------------------------------------------------------------------------------------------------- weapon re-price
 WEAPON_PRICES = {
@@ -232,7 +246,8 @@ MERCHANTS = [
      "rare": ["honey"]},
     {"district": "inkward", "name": "The Inkward curio stalls", "kind": "curio", "lean": 1.1,
      "stock": [stock("focus_incense"), stock("crystal_dust_tea"), stock("charge_salts"), stock("overload_ward", 2), stock("star_chart_folio", 2),
-               stock("thermal_shard_chip"), stock("kinetic_shard_chip"), stock("electrostatic_shard_chip", 2), stock("aqua_shard_chip", 2)],
+               stock("thermal_shard_chip"), stock("kinetic_shard_chip"), stock("electrostatic_shard_chip", 2), stock("aqua_shard_chip", 2),
+               stock("tech_shard_sling"), stock("tech_scatter_bell", 2), stock("tech_hum_bow", 2)],
      "rare": ["resonant_shard_chip", "gravitational_shard_chip", "luminous_shard_chip"], "buys": ["adept_ward_glass", "hulk_core", "siren_lure", "phantom_core"]},
     {"district": "old_castle_town", "name": "The relic dealer under the old walls", "kind": "relics", "lean": 1.2,
      "stock": [stock("lamplighters_hookblade"), stock("clan_sickle_sword"), stock("twin_stilettos", 2), stock("veyra_ore_hammer", 3),

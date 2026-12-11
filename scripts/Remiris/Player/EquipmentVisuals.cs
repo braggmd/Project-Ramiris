@@ -78,6 +78,7 @@ public partial class EquipmentVisuals : Node3D
     public void Refresh()
     {
         BuildWeapon(_inv.EquippedWeapon?.Def);
+        RefreshTech();   // 12/11: a tech weapon rides the hand that holds it
         // the weapon mesh follows the hand that holds it (left by default; a two-handed maul sits centre-left)
         if (_hand != null) _hand.Position = new Vector3(_inv.WeaponHand == EquipSlot.RightHand && !_inv.TwoHandedEquipped ? 0.25f : -0.25f, _hand.Position.Y, _hand.Position.Z);
         UpdateOrbs();
@@ -109,6 +110,7 @@ public partial class EquipmentVisuals : Node3D
     {
         UpdateOrbs();
         FollowHands();
+        FollowTech();
         if (_weapon != null && _weapon.Visible == Stowed) _weapon.Visible = !Stowed;
         if (Stowed) foreach (var o in _orbs) if (o != null) o.Visible = false;
     }

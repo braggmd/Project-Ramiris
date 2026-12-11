@@ -41,7 +41,8 @@ public partial class CoreLoopTest
 
         bool same = Sha("res://data/text/bosses.json") == "1883cb3e6f0197411bf2dbae8ec2eb77f4ef0793982a02bdd9d8280648c47091"
             && Sha("res://data/platform/steam.json") == "b96c62660f10466ad091d4b4076c78bf96ad4e443022580d1813df9a273de7b9"
-            && Sha("res://data/economy/merchants.json") == "d5c8d72cd25c3a58d0930f89384b814328ad9d141452f412ed67cc91a60cd48e";
+            && Sha("res://data/economy/merchants.json") == "46b388ed8fa773078a12e1d076f7b430fe402ff265e4325836dae2171da4bc26";   // 12/11 combat lane: the Inkward curio stalls sell the three tech weapons (tools/gen_loot.py)
+            // (was d5c8d72c)
         Check(same, "ftread bosses.json, steam.json and merchants.json are byte-unchanged",
             $"bosses={Sha("res://data/text/bosses.json")[..8]} steam={Sha("res://data/platform/steam.json")[..8]} merchants={Sha("res://data/economy/merchants.json")[..8]}", tag);
 

@@ -119,6 +119,45 @@ public partial class CoreLoopTest
             "pass2 the practice dummy's hit zones sit on its own model (head sack, stuffed torso, crossbar arms, leg stakes) and the struck part lights up",
             $"head={head} torso={torso} legs={legs} arm={arm} lit={lit}", tag);
 
+        // ---- polish (12/11): impact feel follows the blow's own type; tech shots land with their type's spark and sound; the shops sell them
+        Kit.Set(true, MartialStyles.Lantern.Id);
+        dummy.GlobalTransform = new Transform3D(Basis.Identity, at + new Vector3(0f, 0f, -1.1f));
+        dummy.Health.Heal(9000f);
+        await Place(at, 0f, 60);   // past the string window: the strike opens the style's string (Snap jab)
+        int stops0 = P.Feedback.ContactStops;
+        bool struck = P.Combat.TryStrike();
+        for (int i = 0; i < 40 && P.Combat.Phase != CombatPhase.Idle; i++) await Frame();
+        var feel = P.Feedback.LastFeelClass;
+        bool feelOk = struck && P.Feedback.ContactStops > stops0 && feel == Remiris.Items.WeaponClass.Jab;
+        Kit.Reset();
+        // tech: a sling shard at the dummy
+        dummy.GlobalTransform = new Transform3D(Basis.Identity, at + new Vector3(0f, 0f, -5f));
+        await Frames(2);
+        Remiris.Debugging.Dbg.Give("tech");
+        await Frames(2);
+        var off = Remiris.Field.PolarityCaster.OtherHand(P.Caster.PrimaryHand);
+        bool techModel = P.Gear == null || P.Gear.ShownTechId == TechWeapons.SlingId;
+        P.Lock.Release("test"); P.Lock.Targets.Add(dummy);
+        int imp0 = P.TechImpactsShown, ping0 = Remiris.Audio.AudioHooks.Count("tech_sling");
+        string act = off == Remiris.Field.Hand.Left ? InputActions.HandLeft : InputActions.HandRight;
+        Input.ActionPress(act); await Frames(3); Input.ActionRelease(act); await Frames(3);
+        bool techFeel = P.TechImpactsShown == imp0 + 1 && Remiris.Audio.AudioHooks.Count("tech_sling") == ping0 + 1;
+        P.Lock.Release("test");
+        P.Inventory.Unequip(off == Remiris.Field.Hand.Left ? Remiris.Inventory.EquipSlot.LeftHand : Remiris.Inventory.EquipSlot.RightHand);
+        foreach (var t in TechWeapons.All)
+            foreach (var it in P.Inventory.Items.Where(x => x.Item.Def.Id == t.Id).Select(x => x.Item).ToList()) P.Inventory.Remove(it);
+        // shop: the Inkward curio stalls sell all three by act 2; a bought one goes from the pack into the hands
+        var stock = Remiris.Systems.Merchants.StockNow("inkward", 2);
+        bool sold = TechWeapons.All.All(t => stock.Contains(t.Id));
+        Remiris.Systems.Items.Give(TechWeapons.BowId, 1);
+        string took = Remiris.Systems.PackGear.TakeInHand(P.Inventory, TechWeapons.BowId);
+        var bow = P.Inventory.Items.FirstOrDefault(x => x.Item.Def.Id == TechWeapons.BowId)?.Item;
+        bool inKit = took == "" && bow != null && bow.Def.Category == Remiris.Items.ItemCategory.TechWeapon;
+        if (bow != null) P.Inventory.Remove(bow);
+        Check(feelOk && techFeel && techModel && sold && inKit,
+            "pass2 impact feel follows the blow's own type (a Lantern jab lands like a jab), the tech weapon shows in the hand, tech shots land with their type's spark, stop and sound, and the Inkward curio stalls sell the three tech weapons into your hands",
+            $"struck={struck} step={P.Combat.LastStepName} type={P.Combat.LastHitType} prim={Kit.PrimaryId} feel={feel} techFeel={techFeel} model={techModel} sold={sold} took='{took}' inKit={inKit}", tag);
+
         dummy.QueueFree(); cult.QueueFree();
         P.Health.GodMode = godWas;
         await Frames(2);

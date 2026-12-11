@@ -106,7 +106,7 @@ public partial class StanceCombat
     {
         if (!CanStartNow(out bool fromRecover)) return false;
         var s = Kit.Primary;
-        bool cont = StrikeSwing || fromRecover || _sinceStrikeEnd <= ComboWindow || _sinceSwingEnd <= ComboWindow;
+        bool cont = (StrikeSwing && Phase != CombatPhase.Idle) || fromRecover || _sinceStrikeEnd <= ComboWindow || _sinceSwingEnd <= ComboWindow;   // a finished strike no longer holds the string open forever
         int next = cont ? StyleStep + 1 : 0;
         if (next >= s.Fists.Length || (cont && StyleStep < s.Fists.Length && s.Fists[StyleStep].Step.Finisher && StrikeSwing)) next = 0;
         if (fromRecover) RecoverCancels++;

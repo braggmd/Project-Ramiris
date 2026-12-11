@@ -18,6 +18,17 @@ namespace Remiris.Combat;
 /// All numbers PROTOTYPE in <see cref="Constants"/>.</summary>
 public static class TechWeapons
 {
+    /// <summary>The weapons' placeholder sounds (generated tones, like the rest of the catalog until .ogg files land).</summary>
+    [System.Runtime.CompilerServices.ModuleInitializer]
+    internal static void RegisterSounds()
+    {
+        var t = Remiris.Audio.AudioCatalog.Tones;
+        t.TryAdd("tech_sling", new(Remiris.Audio.Wave.Sine, 2300, 1500, 0.12f, -17f, 0.003f, 22f, NoiseMix: 0.25f, Positional: true, Note: "Shard Sling: a crystal ping"));
+        t.TryAdd("tech_bow", new(Remiris.Audio.Wave.Sine, 700, 2600, 0.38f, -14f, 0.01f, 8f, NoiseMix: 0.2f, Positional: true, Note: "Hum Bow: the hum lets go"));
+        t.TryAdd("tech_bell", new(Remiris.Audio.Wave.Sine, 1320, 1290, 1.0f, -13f, 0.002f, 3.5f, NoiseMix: 0.1f, Positional: true, Note: "Scatter Bell: struck"));
+    }
+    public static string FireSound(Kind k) => k switch { Kind.Bow => "tech_bow", Kind.Bell => "tech_bell", _ => "tech_sling" };
+
     public enum Kind { Sling, Bow, Bell }
 
     public sealed record Spec(string Id, Kind Kind, string Name, string Short, string Text, int Cell, float Damage, float Range,

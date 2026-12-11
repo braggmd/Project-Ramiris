@@ -863,6 +863,57 @@
    "stack": 1,
    "wear": "home",
    "by": "[DRAFT - Claude] loot 12/04"
+  },
+  {
+   "id": "tech_shard_sling",
+   "name": "Shard Sling",
+   "kind": "weapon",
+   "price": 450,
+   "weight": 0.9,
+   "stack": 1,
+   "family": "pierce",
+   "material": "crystal",
+   "conducts": false,
+   "burns": false,
+   "slots": 0,
+   "built": true,
+   "does": "A palm sling of tuned crystal: each press throws one fast shard. Its cell hums back on its own.",
+   "art": "a palm-sized cradle of brass wire round a pale crystal, a leather loop for the fingers",
+   "by": "[DRAFT - Claude] loot 12/04"
+  },
+  {
+   "id": "tech_hum_bow",
+   "name": "Hum Bow",
+   "kind": "weapon",
+   "price": 950,
+   "weight": 1.4,
+   "stack": 1,
+   "family": "pierce",
+   "material": "crystal",
+   "conducts": false,
+   "burns": false,
+   "slots": 0,
+   "built": true,
+   "does": "Hold to draw while the hum rises; a full draw goes through the first body.",
+   "art": "a short recurve of dark horn with a crystal rod for a string; it hums when drawn",
+   "by": "[DRAFT - Claude] loot 12/04"
+  },
+  {
+   "id": "tech_scatter_bell",
+   "name": "Scatter Bell",
+   "kind": "weapon",
+   "price": 700,
+   "weight": 0.9,
+   "stack": 1,
+   "family": "slash",
+   "material": "crystal",
+   "conducts": false,
+   "burns": false,
+   "slots": 0,
+   "built": true,
+   "does": "Struck, it sheds a short cone of shards that knocks fodder back.",
+   "art": "a fist-sized bell of cloudy crystal on an iron handle, a hammer on a cord",
+   "by": "[DRAFT - Claude] loot 12/04"
   }
  ]
 }
