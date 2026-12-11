@@ -835,6 +835,7 @@ public partial class PolarityCaster
         LastTarget = hit as Node3D;
         var ctx = new Ctx { From = at - shot.Velocity.Normalized(), Dir = shot.Velocity.Normalized(), End = at, Normal = normal, Collider = hit, Hit = hit != null, Charge = shot.Charge };
         float impact = shot.Cold ? ApplyShardImpact(ctx) : ApplyPyreImpact(ctx);
+        if (impact > 0f && hit != null) PartStatus.Land(hit, at, _owner.GlobalPosition, shot.Cold ? PartStatus.Kind.Frost : PartStatus.Kind.Burn, _owner);   // 12/10: the part it met
         var host = StatusHost.FindOn(hit);
         if (host != null)
         {

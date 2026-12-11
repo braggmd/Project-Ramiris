@@ -867,7 +867,10 @@ public partial class PolarityCaster : Node
                 if (el == Polarity.Thermal && c.Hit) DryMud(c.End, LiveTuning.AquaSprayRadius);   // v6 (A-4): fire dries mud
                 var fromHand = CircleCenter(hand);
                 LastCastFrom = fromHand;
-                ShowStreak(fromHand, c.End, PolarityVisuals.Color(el));
+                if (el == Polarity.Electrostatic) PolarityFx.Arc(World, fromHand, c.End, PolarityVisuals.Color(el), 0.35f, 9);   // 12/11: a crackling bolt, not a pink line
+                else ShowStreak(fromHand, c.End, PolarityVisuals.Color(el));
+                if (c.Hit && c.Host is { Living: true } && el is Polarity.Electrostatic or Polarity.Thermal or Polarity.Kinetic)   // 12/10: the limb it met
+                    PartStatus.Land(c.Collider as Node, c.End, _owner.GlobalPosition, el == Polarity.Electrostatic ? PartStatus.Kind.Shock : el == Polarity.Thermal ? PartStatus.Kind.Burn : PartStatus.Kind.Frost, _owner);
                 if (c.Hit) StampImpactSeal(c.End, c.Normal, el);
                 OnCast?.Invoke(el, c.Charge, c.End, c.Normal, c.Hit);
             }

@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
+using Remiris.AI;
 using Remiris.Core;
 using Remiris.Field;
 using Remiris.Shared;
@@ -171,6 +172,54 @@ public partial class CoreLoopTest
         wall.QueueFree();
         Check(bounced && went && straight, "Playtest 12/10: a Dawnlight teleport aimed up a wall reflects off it (with a path line) and lands on the near side; straight into the wall does not bounce",
             $"bounced={bounced} path={c.AimPathPoints.Count} went={went} to={c.LastTeleportTo} straight={straight}", "powers1210");
+
+        // ---- 9. per-part status: frost on a hand ices that hand only, fire on the feet burns the feet, a jolt on a foe's arm weakens it
+        await Place(origin, 0f, 6);
+        var pd = MakeDummy("PartDummy", origin + new Vector3(0f, 0f, -4f), 70f);
+        pd.Freeze = true;
+        await Frames(3);
+        var zones = Remiris.Combat.HitZones.ZonesOf(pd);
+        Vector3 Mid(Remiris.Combat.BodyPart bp) { foreach (var z in zones) if (z.Part == bp) return (z.A + z.B) * 0.5f; return pd.GlobalPosition; }
+        var eyeAt = P.GlobalPosition + Vector3.Up * 1.5f;
+        var handPart = PartStatus.Land(pd, Mid(Remiris.Combat.BodyPart.ArmR), eyeAt, PartStatus.Kind.Frost, P);
+        string handFx = PartStatus.LastEffect;
+        var feetPart = PartStatus.Land(pd, Mid(Remiris.Combat.BodyPart.Legs) + Vector3.Down * 0.2f, eyeAt, PartStatus.Kind.Burn, P);
+        string feetFx = PartStatus.LastEffect;
+        await Frames(4);
+        bool iced = handPart is Remiris.Combat.BodyPart.ArmR or Remiris.Combat.BodyPart.ArmL && PartStatus.Has(pd, handPart, PartStatus.Kind.Frost)
+                    && !PartStatus.Has(pd, Remiris.Combat.BodyPart.Torso, PartStatus.Kind.Frost) && handFx.Contains("iced");
+        bool feet = feetPart == Remiris.Combat.BodyPart.Legs && PartStatus.Has(pd, Remiris.Combat.BodyPart.Legs, PartStatus.Kind.Burn) && feetFx == "burning feet";
+        bool crust = _main.GetTree().CurrentScene.GetChildren().Any(n => n is PartStatus);
+        var foePart = EnemyAI.Spawn(_main, "cultist", origin + new Vector3(2.5f, 0f, -4f), 0f);
+        foePart.Freeze_(true);
+        await Frames(3);
+        Vector3 fArm = foePart.GlobalPosition + Vector3.Up * 1.1f;
+        foreach (var z in Remiris.Combat.HitZones.ZonesOf(foePart)) if (z.Part == Remiris.Combat.BodyPart.ArmR) fArm = (z.A + z.B) * 0.5f;
+        var fp = PartStatus.Land(foePart, fArm, fArm + new Vector3(1.5f, 0f, 0f), PartStatus.Kind.Frost, P);
+        bool weak = foePart.ArmWeak;
+        var lp = PartStatus.Land(foePart, foePart.GlobalPosition + Vector3.Up * 0.25f, eyeAt, PartStatus.Kind.Frost, P);
+        bool hob = foePart.Hobbled;
+        // a real shard into the dummy's chest marks the torso (the path from the shot)
+        int marks0 = PartStatus.Marks;
+        c.CancelCharge(); ReleaseAll(); c.EndHover(); P.Energy.DebugRefill();
+        c.SetHands(Polarity.Kinetic, Polarity.Kinetic);
+        await Frames(4);
+        int aimPart = CombatAssists.PowerAim; CombatAssists.PowerAim = 0;
+        await AimFrom(origin, pd.GlobalPosition + Vector3.Up * 1.2f);
+        Input.ActionPress(InputActions.HandRight); await Frames(30); Input.ActionRelease(InputActions.HandRight); await Frames(20);
+        CombatAssists.PowerAim = aimPart;
+        bool shotMarks = PartStatus.Marks > marks0;
+        string shotPart = PartStatus.LastPart.ToString();
+        pd.QueueFree(); foePart.QueueFree();
+        Check(iced && feet && crust && weak && hob && shotMarks,
+            "Playtest 12/10: power status lands per body part: frost on a hand ices that hand only (a foe's weapon arm goes weak), fire on the feet burns the feet, iced feet hobble a foe",
+            $"hand={handPart} '{handFx}' iced={iced} feet={feetPart} '{feetFx}' crust={crust} foeArm={fp} weak={weak} foeLegs={lp} hobbled={hob} shot={shotMarks} ({shotPart})", "powers1210");
+
+        // ---- 10. arc lightning is a crackling bolt that re-strikes, not one line
+        PolarityFx.Arc(_main, origin + new Vector3(0f, 1.5f, 0f), origin + new Vector3(0f, 1.5f, -6f), PolarityVisuals.Color(Polarity.Electrostatic), 0.4f, 8);
+        Check(PolarityFx.LastArcStrikes >= 3 && PolarityFx.LastArcCoreSegments >= 6,
+            "Playtest 12/10: Volt's arc is a crackling bolt with a white core, halo and two re-strikes, not one pink line",
+            $"strikes={PolarityFx.LastArcStrikes} core={PolarityFx.LastArcCoreSegments}", "powers1210");
 
         c.AbortCast(); ReleaseAll();
         CombatAssists.PowerAim = aimWas;

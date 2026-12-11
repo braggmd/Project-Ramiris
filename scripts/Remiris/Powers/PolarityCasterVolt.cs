@@ -499,6 +499,7 @@ public partial class PolarityCaster
                 float dealt = ScalePower(raw * WetBonus(host)) * FriendlyFire.Scale(host);
                 hp.Damage(dealt, _owner);
                 host.Apply(StatusIds.Stunned);
+                PartStatus.Land(hit, at, _owner.GlobalPosition, PartStatus.Kind.Shock, _owner);   // 12/10: the limb it met
                 LastImpactDamage = dealt;
                 LastStruck.Add(host.Body);
             }

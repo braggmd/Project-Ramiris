@@ -208,6 +208,9 @@ public static class PolarityFx
     /// <summary>v6.1: white-core segments drawn in the last Arc (tests).</summary>
     public static int LastArcCoreSegments;
 
+    /// <summary>How many strikes the last volt arc drew (1 + restrikes).</summary>
+    public static int LastArcStrikes { get; private set; }
+
     public static FxPulse Arc(Node world, Vector3 a, Vector3 b, Color c, float lifetime = 0.45f, int segments = 7)
     {
         var fx = Pulse(world, a, lifetime);
@@ -267,6 +270,38 @@ public static class PolarityFx
             var mid = root + off * 0.5f + new Vector3(rng.RandfRange(-1, 1), 0, rng.RandfRange(-1, 1)) * len * 0.04f;
             fx.AddChild(Bar(root, mid, 0.03f, mat));
             fx.AddChild(Bar(mid, root + off, 0.03f, mat));
+        }
+        // Playtest 12/11 (arc lightning "more than a pink line"): two more strikes on new jagged paths flicker in turn with
+        // the first, so the bolt re-strikes and crawls instead of hanging still; a spark star bursts where it lands.
+        LastArcStrikes = 1;
+        if (volt && len > 0.6f)
+        {
+            var strikes = new Node3D[2];
+            for (int sIdx = 0; sIdx < 2; sIdx++)
+            {
+                var g = new Node3D { Name = "Restrike" + sIdx, Visible = false };
+                fx.AddChild(g);
+                strikes[sIdx] = g;
+                Vector3 sp = a;
+                int n3 = Mathf.Max(5, Mathf.CeilToInt(len / 0.6f));
+                for (int i = 1; i <= n3; i++)
+                {
+                    var sn = i < n3 ? a.Lerp(b, (float)i / n3) + new Vector3(rng.RandfRange(-1, 1), rng.RandfRange(-1, 1), rng.RandfRange(-1, 1)) * Mathf.Min(0.45f, len * 0.07f) : b;
+                    g.AddChild(Bar(sp, sn, 0.05f, mat));
+                    if (coreMat != null) g.AddChild(Bar(sp, sn, 0.018f, coreMat));
+                    sp = sn;
+                }
+                LastArcStrikes++;
+            }
+            var tw = fx.CreateTween().SetLoops(Mathf.Max(1, Mathf.CeilToInt(lifetime / 0.12f)));
+            tw.TweenCallback(Callable.From(() => { if (GodotObject.IsInstanceValid(strikes[0])) { strikes[0].Visible = true; strikes[1].Visible = false; } })).SetDelay(0.04f);
+            tw.TweenCallback(Callable.From(() => { if (GodotObject.IsInstanceValid(strikes[1])) { strikes[0].Visible = false; strikes[1].Visible = true; } })).SetDelay(0.04f);
+            tw.TweenCallback(Callable.From(() => { if (GodotObject.IsInstanceValid(strikes[1])) { strikes[0].Visible = false; strikes[1].Visible = false; } })).SetDelay(0.04f);
+            for (int k = 0; k < 6; k++)
+            {
+                var d = new Vector3(rng.RandfRange(-1, 1), rng.RandfRange(-0.3f, 1), rng.RandfRange(-1, 1)).Normalized();
+                fx.AddChild(Bar(b, b + d * rng.RandfRange(0.25f, 0.5f), 0.025f, coreMat ?? mat));
+            }
         }
         fx.AddChild(Particles(c, 16, 0.4f, 3f, Vector3.Down * 6f, 0.1f));
         var l = Light(c, 3f, 4f);
