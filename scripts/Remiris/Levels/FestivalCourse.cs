@@ -528,6 +528,9 @@ public partial class FestivalCourse : Node3D
     public override void _ExitTree()
     {
         if (Live == this) Live = null;
+        Talk?.Abort();   // 12/11 audit: no card left up when the course is freed mid-talk
+        if (_foesFrozen) { _foesFrozen = false; foreach (var e in Foes) if (IsInstanceValid(e)) e.Freeze_(false); }
+        SetFolkPrompt("");
         UnregisterStages();
         Dialogue.Ended -= OnDialogueEnded;
         WorldNoise.Emitted -= OnNoise;

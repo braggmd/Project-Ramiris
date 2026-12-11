@@ -31,12 +31,15 @@ public sealed class TalkCard
     PlayerController _who;
     bool _hadLock, _holding, _exitHooked;
 
+    List<Remiris.AI.EnemyAI> _frozen;
+
     void TakeLock()
     {
         if (_holding) return;
         var ui = _ui();
         if (ui == null || !ui.IsInsideTree()) return;
         if (!_exitHooked) { ui.TreeExiting += ReleaseLock; _exitHooked = true; }
+        _frozen ??= TalkFreeze.Hold(ui.GetTree());   // 12/11: nobody swings while the card is up
         _who = ui.GetTree().GetFirstNodeInGroup("player") as PlayerController;
         if (_who == null || !GodotObject.IsInstanceValid(_who)) return;
         _hadLock = _who.CutsceneLock;
@@ -46,6 +49,7 @@ public sealed class TalkCard
 
     void ReleaseLock()
     {
+        if (_frozen != null) { TalkFreeze.Release(_frozen); _frozen = null; }
         if (!_holding) return;
         if (_who != null && GodotObject.IsInstanceValid(_who)) _who.CutsceneLock = _hadLock;
         _holding = false;
@@ -96,6 +100,20 @@ public sealed class TalkCard
         Show();
     }
 
+    /// <summary>12/11 audit: the kit that owns this card is leaving (its level was freed, the scene changed) while the
+    /// card is up. Close the card, give the player back, thaw the foes, and end the talk without its effects, so no card
+    /// is left on screen with nothing behind it.</summary>
+    public void Abort()
+    {
+        if (!Running) { ReleaseLock(); return; }
+        Session = null;
+        ReleaseLock();
+        var ui = _ui();
+        if (ui != null && GodotObject.IsInstanceValid(ui)) ui.Close();
+        Aborts++;
+    }
+    public static int Aborts { get; private set; }
+
     /// <summary>Go on through every line, picking option <paramref name="i"/> wherever there is a choice.</summary>
     public void Through(int i = 0) { for (int n = 0; n < 50 && Running; n++) Pick(i); }
 }
@@ -120,6 +138,9 @@ public abstract partial class ActKit : SiteKit
     }
 
     protected void MakeTalk() { Talk = new TalkCard(Card); Talk.Ended += OnTalkEnded; }
+
+    /// <summary>12/11 audit: a kit freed mid-talk takes its card with it (the campaign's card UI outlives the kit).</summary>
+    public override void _ExitTree() { Talk?.Abort(); base._ExitTree(); }
     protected abstract void OnTalkEnded(string id);
 
     /// <summary>A plain body (no CSG) for parts built in the hundreds: the tower's stair, the course's markers.</summary>

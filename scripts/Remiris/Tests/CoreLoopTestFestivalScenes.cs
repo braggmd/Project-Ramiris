@@ -119,6 +119,44 @@ public partial class CoreLoopTest
         Check(up && stillUp && down, "festscenes: the loading cover stays up until the start is built, then lifts",
             $"up={up} held={stillUp} down={down}", tag);
 
+        // ---- any talk card freezes every foe in the world (the Lamp Cellars' rooms, a slice room), and a kit freed
+        // mid-talk takes its card with it (no card left on screen with nothing behind it)
+        var ui = new StoryUi { Name = "AuditUi" }; AddChild(ui);
+        var foe = Remiris.AI.EnemyAI.Spawn(this, "thrall", at + new Vector3(0f, 0.05f, 30f), 0f, null, "audit");
+        await Frames(2);
+        var card = new Remiris.Levels.TalkCard(() => ui);
+        card.Start("pro_ring_lamp");
+        bool held2 = IsInstanceValid(foe) && foe.FrozenByDirector && ui.CardOpen;
+        card.Through(0);
+        bool thaw2 = IsInstanceValid(foe) && !foe.FrozenByDirector && !ui.CardOpen;
+        card.Start("pro_bell_game");
+        int aborts = Remiris.Levels.TalkCard.Aborts;
+        card.Abort();
+        bool aborted = !card.Running && !ui.CardOpen && IsInstanceValid(foe) && !foe.FrozenByDirector && Remiris.Levels.TalkCard.Aborts == aborts + 1;
+        if (IsInstanceValid(foe)) foe.QueueFree();
+        ui.QueueFree();
+        await Frames(2);
+        Check(held2 && thaw2 && aborted, "festscenes: a talk card freezes every foe in the world and thaws them after; aborting a card (its level freed) closes it and thaws them",
+            $"held={held2} thawed={thaw2} aborted={aborted}", tag);
+
+        // ---- the test room's districts: none overlap, and each station stands in its theme's area
+        var D = Remiris.Debugging.TestRoom.Districts;
+        bool apart = true;
+        for (int i = 0; i < D.Length; i++)
+            for (int j = i + 1; j < D.Length; j++)
+                if (D[i].X0 < D[j].X1 && D[j].X0 < D[i].X1 && D[i].Z0 < D[j].Z1 && D[j].Z0 < D[i].Z1) apart = false;
+        string In(Vector3 p) => Remiris.Debugging.TestRoom.DistrictAt(p)?.Id ?? "none";
+        var pad = Remiris.Debugging.TestRoom.SetupPad;
+        bool placed = In(Remiris.Debugging.TestRoom.PowersBar) == "powers" && In(Remiris.Debugging.TestRoom.PowersWater) == "powers"
+            && In(Remiris.Debugging.TestRoom.PowersWater + new Vector3(6f, 0f, 0f)) == "powers" && In(Remiris.Debugging.TestRoom.MetalAt) == "powers"
+            && In(Remiris.Debugging.TestRoom.MetalAt + new Vector3(0f, 0f, -6f)) == "powers" && In(Remiris.Debugging.TestRoom.StoryDoor) == "world"
+            && In(Remiris.Debugging.TestRoom.TestWorldPad) == "world" && In(new Vector3(-30f, 0f, -2f)) == "combat" && In(new Vector3(-38f, 0f, 12.2f)) == "combat"
+            && In(new Vector3(24f, 0f, -18f)) == "movement" && In(new Vector3(28f, 0f, 30f)) == "movement"
+            && new[] { new Vector3(16f, 0f, 6f), new Vector3(19f, 0f, 10f) }.All(o => In(pad + o) == "people")
+            && In(Vector3.Zero) == "none";
+        Check(apart && placed, "festscenes: the test room's stations are grouped by theme in districts that do not overlap (combat, movement, powers, world, people, setups)",
+            $"apart={apart} placed={placed}", tag);
+
         WorldState.Set("origin", was);
         StoryFlags.ClearPrefix("fest."); StoryFlags.ClearPrefix("course.fest."); StoryFlags.Clear("scene.pro_speech");
     }

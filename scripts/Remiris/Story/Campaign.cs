@@ -1464,6 +1464,13 @@ public partial class Campaign : Node3D
         var data = Dialogue.Load(id, errors);
         if (data == null || errors.Count > 0) { foreach (var e in errors) GD.PushWarning("[dialogue] " + e); return; }
         var s = new Dialogue.Session(data, new Dictionary<string, string> { ["speaker"] = speaker, ["household"] = Standing.HouseholdGroup() });
+        var frozen = TalkFreeze.Hold(GetTree());   // 12/11 audit: every foe in the tree holds still under a talk, not only the campaign's
+        try { await ConverseLines(g, id, speaker, s); }
+        finally { TalkFreeze.Release(frozen); }
+    }
+
+    async Task ConverseLines(int g, string id, string speaker, Dialogue.Session s)
+    {
         Talking = true;
         // plan job 8 (12/09): the main cast and companions talk on the wheel, framed in a two-shot
         bool wheel = Remiris.Systems.TalkRing.TierOf(speaker) <= 1 && WheelOn;

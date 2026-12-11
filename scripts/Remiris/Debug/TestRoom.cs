@@ -71,9 +71,9 @@ public partial class TestRoom : Node3D
         StanceMode.ArmCombat();
         Remiris.AI.YardActor.PlaceRoster(this, _player);
         if (GetNodeOrNull("ThermalBar") == null)
-            ThermalBar.Spawn(this, new Vector3(6f, FloorTop + 0.4f, 4f));
+            ThermalBar.Spawn(this, new Vector3(PowersBar.X, FloorTop + 0.4f, PowersBar.Z));   // 12/11 layout: POWERS & ELEMENTS
         if (GetNodeOrNull("DayOneDoor") == null)
-            DayOneDoor.Spawn(this, new Vector3(24f, FloorTop, 20f));
+            DayOneDoor.Spawn(this, new Vector3(StoryDoor.X, FloorTop, StoryDoor.Z));   // 12/11 layout: WORLD & STORY (was inside the parkour)
         if (!string.IsNullOrEmpty(CaptureShot))
             Callable.From(CaptureArrival).CallDeferred();
         if (System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--menu-boot") >= 0)
@@ -249,7 +249,7 @@ public partial class TestRoom : Node3D
 
     void BuildChemistry(Node3D shell)
     {
-        var at = Course(40f, 0.02f, -30f);
+        var at = new Vector3(PowersWater.X, FloorTop + 0.02f, PowersWater.Z);   // 12/11 layout: POWERS & ELEMENTS (was off on its own at 40, -30)
         var waterMat = new StandardMaterial3D { AlbedoColor = new Color(0.25f, 0.45f, 0.62f), Roughness = 0.15f, Transparency = BaseMaterial3D.TransparencyEnum.Alpha };
         var water = new WaterPatch { Name = "ChemistryWater", Radius = 3f };
         shell.AddChild(water);
@@ -294,17 +294,18 @@ public partial class TestRoom : Node3D
 
         BuildParkour(shell);
         BuildMetal(shell);
+        BuildDistricts(shell);   // 12/11 layout: stations grouped by theme, each with its floor colour, floor label and a path from the centre
     }
 
     void BuildMetal(Node3D shell)
     {
         var mat = new StandardMaterial3D { AlbedoColor = new Color(0.72f, 0.75f, 0.8f), Metallic = 0.88f, Roughness = 0.32f };
-        shell.AddChild(MetalProp("MetalCrate", new Vector3(18f, FloorTop + 0.45f, 8f), new Vector3(0.8f, 0.8f, 0.8f), mat));
-        shell.AddChild(MetalProp("MetalBar", new Vector3(20.4f, FloorTop + 0.18f, 8.2f), new Vector3(1.5f, 0.22f, 0.22f), mat));
-        shell.AddChild(MetalProp("MetalScrap", new Vector3(16.2f, FloorTop + 0.16f, 10.2f), new Vector3(0.5f, 0.18f, 0.7f), mat));
+        shell.AddChild(MetalProp("MetalCrate", new Vector3(MetalAt.X, FloorTop + 0.45f, MetalAt.Z), new Vector3(0.8f, 0.8f, 0.8f), mat));
+        shell.AddChild(MetalProp("MetalBar", new Vector3(MetalAt.X + 2.4f, FloorTop + 0.18f, MetalAt.Z + 0.2f), new Vector3(1.5f, 0.22f, 0.22f), mat));
+        shell.AddChild(MetalProp("MetalScrap", new Vector3(MetalAt.X - 1.8f, FloorTop + 0.16f, MetalAt.Z + 2.2f), new Vector3(0.5f, 0.18f, 0.7f), mat));
         var dummy = GD.Load<PackedScene>("res://scenes/dummy.tscn").Instantiate<TrainingDummy>();
         dummy.Name = "ArmoredDummy";
-        dummy.Position = new Vector3(18f, FloorTop + 0.06f, 14f);
+        dummy.Position = new Vector3(MetalAt.X, FloorTop + 0.06f, MetalAt.Z - 6f);
         shell.AddChild(dummy);
         var plate = new MeshInstance3D
         {
@@ -326,7 +327,7 @@ public partial class TestRoom : Node3D
         Magnetic.Mark(blade, weapon: true);
         dummy.AttachGear(armor: true);
         dummy.AttachGear(armor: false);
-        Mark(shell, "METAL", new Vector3(18f, 2.5f, 8f));
+        Mark(shell, "METAL", new Vector3(MetalAt.X, 2.5f, MetalAt.Z));
     }
 
     static RigidBody3D MetalProp(string name, Vector3 at, Vector3 size, Material mat)

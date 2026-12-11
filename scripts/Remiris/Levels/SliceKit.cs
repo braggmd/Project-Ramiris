@@ -267,6 +267,8 @@ public partial class SliceKit : ActKit
         var shown = new HashSet<Node3D>();
         foreach (var s in Spots.Where(s => (s.Open != null || s.TalkNow != null) && s.Body != null))
             if (!shown.Contains(s.Body) && Near(s.At, SpeakerShowReach) && Ready(s) && TalkOf(s).Length > 0) shown.Add(s.Body);
+        // 12/11 audit: the one talking stays until the talk ends, even when a line in it closes their spot
+        if (Talk.Running && _spot?.Body != null) shown.Add(_spot.Body);
         foreach (var s in Spots.Where(s => (s.Open != null || s.TalkNow != null) && s.Body != null)) s.Body.Visible = shown.Contains(s.Body);
     }
 
