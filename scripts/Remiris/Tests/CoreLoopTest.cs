@@ -1420,7 +1420,6 @@ public partial class CoreLoopTest : Node
     {
         var inv = P.Inventory;
         var panel = P.Hud.Inventory;
-        var grid = panel.Grid;
         ItemInstance Item(string id) => inv.Items.FirstOrDefault(p => p.Item.Def.Id == id)?.Item
                                         ?? (inv.LeftHand?.Def.Id == id ? inv.LeftHand : inv.RightHand?.Def.Id == id ? inv.RightHand : inv.EquippedMagazine?.Def.Id == id ? inv.EquippedMagazine : null);
 
@@ -1452,45 +1451,58 @@ public partial class CoreLoopTest : Node
         Check(panel.WeightText == $"Weight {inv.TotalWeight:0.0} / {inv.MaxWeight:0.0} kg" && Near(inv.TotalWeight, 15.8f, 0.01f),
             "Panel labels weight / max weight (15.8 kg - v5.7: no foci, was 16.6)", $"'{panel.WeightText}'");
 
-        // --- real mouse drag: echo vials from cell (0,0) to (7,5)
+        // --- belt plus list (Oriid's card 12/11, "why squares"): the pack is one list sorted by kind then name; no grid on screen
         var vial = Item(ItemDatabase.EchoVial);
-        bool dragStarted = await Drag(grid.CellCenterGlobal(new Vector2I(0, 0)), grid.CellCenterGlobal(new Vector2I(7, 5)), grid);
-        Check(inv.Find(vial)?.Pos == new Vector2I(7, 5) && inv.At(new Vector2I(0, 0)) == null,
-            "Mouse drag-and-drop moves a stack to an empty cell (_GetDragData/_CanDropData/_DropData)", $"dragOk={dragStarted} vials now at {inv.Find(vial)?.Pos} last='{panel.LastAction}'");
-
-        // --- drop onto occupied cells is refused
         var maul = Item(ItemDatabase.IronMaul);
-        var maulPos = inv.Find(maul).Pos;
         var thermal = Item(ItemDatabase.CrystalThermal);
-        bool occOk = await Drag(grid.CellCenterGlobal(inv.Find(thermal).Pos), grid.CellCenterGlobal(maulPos + new Vector2I(1, 1)), grid);
-        Check(!occOk && inv.Find(thermal).Pos == new Vector2I(2, 0) && inv.Find(maul).Pos == maulPos,
-            "Drop onto an occupied cell is refused (item stays put)", $"thermal crystal at {inv.Find(thermal).Pos}");
+        await Frames(3);
+        int Kind(ItemInstance i) => i.Def.Category switch { ItemCategory.Weapon => 0, ItemCategory.Magazine => 1, ItemCategory.Consumable => 2, _ => 3 };
+        var shown = panel.List;
+        bool sorted = shown.Count == inv.Items.Count && shown.Zip(shown.Skip(1)).All(t => Kind(t.First) < Kind(t.Second) || (Kind(t.First) == Kind(t.Second) && string.CompareOrdinal(t.First.Def.Name, t.Second.Def.Name) <= 0));
+        Check(sorted && shown.Contains(vial) && shown.Contains(maul) && panel.RowCenterGlobal(maul) != Vector2.Zero,
+            "Belt plus list: everything in the pack is one row each, sorted weapons, crystals, things to use, other, then by name", $"rows={shown.Count} order={string.Join(",", shown.Select(i => i.Def.Id))}", "hud");
 
-        // --- v5.7: the grid holds weapons + items only (no powers / foci); the right power orb shows in the free right hand
+        // --- v5.7: the pack holds weapons + items only (no powers / foci); the right power orb shows in the free right hand
         var cleaver = inv.LeftHand;
         bool noPowers = inv.Items.All(p => p.Item.Def.Category is ItemCategory.Weapon or ItemCategory.Magazine or ItemCategory.Consumable or ItemCategory.Ammunition or ItemCategory.Accessory or ItemCategory.Apparel or ItemCategory.ScholarlyArtifact or ItemCategory.ExoticTradeGood or ItemCategory.FactionToken)
                         && !inv.Items.Any(p => p.Item.Def.Id.StartsWith("focus"));
-        Check(noPowers && inv.RightHand == null && P.Gear.FocusVisible(Hand.Right) && !panel.RightHandSlot._CanDropData(Vector2.Zero, Item(ItemDatabase.EchoVial)),
+        panel.FocusItem(vial); panel.GrabOrPlace(); panel.FocusEquip(EquipSlot.RightHand); panel.GrabOrPlace();
+        bool vialRefused = inv.RightHand == null && panel.Held == vial;
+        panel.FocusItem(vial); panel.GrabOrPlace();
+        Check(noPowers && vialRefused && panel.Held == null && P.Gear.FocusVisible(Hand.Right),
             "v5.7 Inventory = weapons + items only: no focus / power entries; right hand free (power orb shows); a vial can't go in a hand",
-            $"items={string.Join(",", inv.Items.Select(p => p.Item.Def.Id))}");
-        // --- drag the Iron Maul onto the Left Hand slot: two-handed, cleaver stowed, StanceCombat reads its stats
-        await Drag(grid.CellCenterGlobal(maulPos + new Vector2I(0, 1)), panel.LeftHandSlot.CenterGlobal, panel.LeftHandSlot);
-        Check(inv.EquippedWeapon == maul && inv.LeftHand == maul && inv.RightHand == null && inv.Find(cleaver) != null
+            $"items={string.Join(",", inv.Items.Select(p => p.Item.Def.Id))} last='{panel.LastAction}'");
+        // --- real mouse: click the Iron Maul's row, click the Left Hand slot: one hand, cleaver back in the pack, combat reads it
+        var mr = panel.RowCenterGlobal(maul);
+        await MouseButton(mr, true); await MouseButton(mr, false);
+        bool clickHeld = panel.Held == maul;
+        var lh = panel.SlotCenterGlobal(InventoryPanel.BeltSlot.LeftHand);
+        await MouseButton(lh, true); await MouseButton(lh, false);
+        await Frames(2);
+        Check(clickHeld && inv.EquippedWeapon == maul && inv.LeftHand == maul && inv.RightHand == null && inv.Find(cleaver) != null
               && Near(P.Combat.BaseDamage, 32f, 0.01f) && P.Combat.WeaponName.Contains("Iron Maul") && P.Gear.ShownWeaponClass == WeaponClass.Blunt && P.Gear.FocusVisible(Hand.Right),
-            "Drag the heavy Iron Maul onto a hand slot: one hand (v5.7 Loose; two-hand it with B/Q + trigger), cleaver stowed, combat + hand mesh follow", $"L={inv.LeftHand?.Def.Id} R={inv.RightHand?.Def.Id} dmg={P.Combat.BaseDamage} hand={P.Gear.ShownWeaponClass}");
+            "Click the heavy Iron Maul, click the left hand: one hand (v5.7 Loose; two-hand it with B/Q + trigger), cleaver back in the pack, combat + hand mesh follow", $"held={clickHeld} L={inv.LeftHand?.Def.Id} R={inv.RightHand?.Def.Id} dmg={P.Combat.BaseDamage} hand={P.Gear.ShownWeaponClass}");
 
-        // --- drag the thermal crystal onto the Magazine slot: polarity follows, hip crystal recolors
+        // --- the thermal crystal into the magazine: polarity follows, hip crystal recolors
         var kin = inv.EquippedMagazine;
-        await Drag(grid.CellCenterGlobal(inv.Find(thermal).Pos), panel.MagazineSlot.CenterGlobal, panel.MagazineSlot);
+        var tr = panel.RowCenterGlobal(thermal);
+        await MouseButton(tr, true); await MouseButton(tr, false);
+        var mg = panel.SlotCenterGlobal(InventoryPanel.BeltSlot.Magazine);
+        await MouseButton(mg, true); await MouseButton(mg, false);
+        await Frames(2);
         Check(inv.EquippedMagazine == thermal && inv.Find(kin) != null && P.Caster.Selected == Polarity.Thermal && P.Energy.MagazinePolarity == Polarity.Thermal
               && ColorEq(P.Gear.CrystalColor, PolarityVisuals.Color(Polarity.Thermal)),
-            "Drag Thermal crystal onto Magazine slot: Pyre selected, magazine swapped, hip crystal orange", $"mag={inv.EquippedMagazine?.Def.Id} selected={P.Caster.Selected} crystal={Hex(P.Gear.CrystalColor)}");
+            "Put the Thermal crystal in the magazine: Pyre selected, magazine swapped, hip crystal orange", $"mag={inv.EquippedMagazine?.Def.Id} selected={P.Caster.Selected} crystal={Hex(P.Gear.CrystalColor)}");
 
-        // --- a weapon can't go in the magazine slot
+        // --- a weapon can't go in the magazine, a crystal can't go in a hand
         var needle = Item(ItemDatabase.ShadowNeedle);
-        bool wrongSlot = panel.MagazineSlot._CanDropData(Vector2.Zero, needle);
-        bool crystalInHand = panel.RightHandSlot._CanDropData(Vector2.Zero, kin);
-        Check(!wrongSlot && !crystalInHand && inv.EquippedMagazine == thermal, "Equip slots only accept their category (needle refused by Magazine, crystal refused by a hand)", $"canDrop={wrongSlot}/{crystalInHand}");
+        panel.FocusItem(needle); panel.GrabOrPlace(); panel.FocusEquip(EquipSlot.Magazine); panel.GrabOrPlace();
+        bool wrongSlot = inv.EquippedMagazine != thermal || panel.Held != needle;
+        panel.FocusItem(needle); panel.GrabOrPlace();
+        panel.FocusItem(kin); panel.GrabOrPlace(); panel.FocusEquip(EquipSlot.RightHand); panel.GrabOrPlace();
+        bool crystalInHand = inv.RightHand == kin || panel.Held != kin;
+        panel.FocusItem(kin); panel.GrabOrPlace();
+        Check(!wrongSlot && !crystalInHand && inv.EquippedMagazine == thermal && panel.Held == null, "Belt slots only take their kind (needle refused by the magazine, crystal refused by a hand)", $"wrong={wrongSlot}/{crystalInHand}");
 
         // --- weight: 25 kg slows regen, 50 kg is refused, the grid stays 8x6
         float w0 = inv.TotalWeight;
@@ -1513,12 +1525,14 @@ public partial class CoreLoopTest : Node
         // --- use consumables from the panel (right-click): count drops, effect applies
         P.Energy.TrySpendEnergy(50f);
         float e0 = P.Energy.Energy;
-        var vp = grid.CellCenterGlobal(inv.Find(vial).Pos);
+        panel.Refresh(); await Frames(2);   // rows rebuilt after the weight check: let the list lay out before clicking
+        var vp = panel.RowCenterGlobal(vial);
         await MouseButton(vp, true, Godot.MouseButton.Right); await MouseButton(vp, false, Godot.MouseButton.Right);
         P.Health.Damage(30f);
         float h0 = P.Health.Current;
         var sk = Item(ItemDatabase.FestivalSkewers);
-        var sp = grid.CellCenterGlobal(inv.Find(sk).Pos);
+        await Frames(2);
+        var sp = panel.RowCenterGlobal(sk);
         await MouseButton(sp, true, Godot.MouseButton.Right); await MouseButton(sp, false, Godot.MouseButton.Right);
         Check(inv.CountOf(ItemDatabase.EchoVial) == 2 && P.Energy.Energy > e0 + 30f && inv.CountOf(ItemDatabase.FestivalSkewers) == 1 && P.Health.Current > h0 + 20f,
             "Right-click uses echo vial (+energy) and festival skewers (+HP/stamina); counts drop", $"vials 3->{inv.CountOf(ItemDatabase.EchoVial)} energy {e0:0}->{P.Energy.Energy:0}; skewers 2->{inv.CountOf(ItemDatabase.FestivalSkewers)} hp {h0:0}->{P.Health.Current:0}");

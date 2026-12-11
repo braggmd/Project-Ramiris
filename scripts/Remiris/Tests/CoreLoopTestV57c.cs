@@ -160,8 +160,9 @@ public partial class CoreLoopTest
         inv.LoadDebugKit(); c.ResetSets(); await Frames(2);
         var flechP = inv.Items.First(p => p.Item.Def.Id == ItemDatabase.GuardFlechette);
         P.ToggleInventory(); await Frames(3);
-        var grid = P.Hud.Inventory.Grid;
-        grid._GuiInput(new InputEventMouseMotion { Position = grid.CellCenterGlobal(flechP.Pos) - grid.GlobalPosition });
+        await Frames(2);
+        var rowAt = P.Hud.Inventory.RowCenterGlobal(flechP.Item);
+        GetViewport().PushInput(new InputEventMouseMotion { Position = rowAt, GlobalPosition = rowAt }); await Frames(2);
         bool hovered = P.Hud.Inventory.HoveredItem == flechP.Item;
         await SendAction(InputActions.Hotkey(3), true); await SendAction(InputActions.Hotkey(3), false);
         bool assigned = P.Hotkeys[2].Kind == PlayerController.HotkeyKind.Item && P.Hotkeys[2].Item == flechP.Item && inv.RightHand == null;

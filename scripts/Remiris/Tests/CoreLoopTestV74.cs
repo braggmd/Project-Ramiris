@@ -460,17 +460,22 @@ public partial class CoreLoopTest
         inv.LoadDebugKit();
         var crystal = ItemDatabase.Create(ItemDatabase.RamirisMax);
         inv.TryAdd(crystal);
-        var cell = inv.Find(crystal).Pos;
         if (!P.InventoryOpen) P.ToggleInventory();
         await Frames(2);
         var ui = P.Hud.Inventory;
-        ui.FocusCell(new Vector2I(inv.Cols - 1, 4));
-        int powers = P.Caster.SelectedFor(Hand.Left) == P.Caster.SelectedFor(Hand.Left) ? P.Caster.CastsFired : 0;
+        // belt plus list (12/11): right off the list lands on the belt; left off the belt returns to the list
+        ui.FocusList(0);
+        int powers = P.Caster.CastsFired;
         var leftPower = P.Caster.SelectedFor(Hand.Left);
         await JoyButton(Godot.JoyButton.DpadRight, true);
         await JoyButton(Godot.JoyButton.DpadRight, false);
-        bool crossed = ui.OnEquip && ui.EquipFocus == Remiris.Inventory.EquipSlot.Magazine && P.Caster.SelectedFor(Hand.Left) == leftPower && P.Caster.CastsFired == powers;
-        ui.FocusCell(cell);
+        await Frames(2);
+        bool crossed = ui.OnBelt && ui.OnEquip && ui.EquipFocus == Remiris.Inventory.EquipSlot.LeftHand && P.Caster.SelectedFor(Hand.Left) == leftPower && P.Caster.CastsFired == powers;
+        await JoyButton(Godot.JoyButton.DpadLeft, true);
+        await JoyButton(Godot.JoyButton.DpadLeft, false);
+        await Frames(2);
+        bool back = !ui.OnBelt;
+        ui.FocusItem(crystal);
         await JoyButton(Godot.JoyButton.A, true);
         await JoyButton(Godot.JoyButton.A, false);
         bool grabbed = ui.Held == crystal;
@@ -480,33 +485,45 @@ public partial class CoreLoopTest
         ui.FocusEquip(Remiris.Inventory.EquipSlot.Magazine);
         ui.GrabOrPlace();
         bool holdingOff = ui.Held == crystal;
-        Vector2I empty = new Vector2I(inv.Cols - 1, inv.Rows - 1);
-        for (int y = 0; y < inv.Rows && !inv.CanPlace(crystal, empty, crystal); y++)
-            for (int x = 0; x < inv.Cols; x++)
-                if (inv.CanPlace(crystal, new Vector2I(x, y), crystal)) empty = new Vector2I(x, y);
-        ui.FocusCell(empty);
+        ui.FocusList(0);
         ui.GrabOrPlace();
-        bool backOnGrid = ui.Held == null && inv.EquippedMagazine != crystal && inv.Find(crystal) != null;
+        bool backInPack = ui.Held == null && inv.EquippedMagazine != crystal && inv.Find(crystal) != null;
         var weapon = inv.LeftHand;
         ui.FocusEquip(Remiris.Inventory.EquipSlot.LeftHand);
         await JoyButton(Godot.JoyButton.X, true);
         await JoyButton(Godot.JoyButton.X, false);
         bool stowed = weapon != null && inv.LeftHand == null && inv.Find(weapon) != null;
-        var wpos = inv.Find(weapon)?.Pos ?? Vector2I.Zero;
-        ui.FocusCell(wpos);
+        ui.FocusItem(weapon);
         ui.GrabOrPlace();
         ui.FocusEquip(Remiris.Inventory.EquipSlot.LeftHand);
         ui.GrabOrPlace();
         bool rehand = inv.LeftHand == weapon;
-        ui.FocusCell(empty);
+        // a quick slot: Cross on a thing, Cross on slot 5 sets hotkey 5; Square clears it
+        var vial = inv.Items.First(p => p.Item.Def.Category == ItemCategory.Consumable).Item;
+        ui.FocusItem(vial); ui.GrabOrPlace(); ui.FocusQuick(5); ui.GrabOrPlace();
+        bool quick = P.Hotkeys[4].Kind == PlayerController.HotkeyKind.Item && P.Hotkeys[4].Item == vial && ui.ItemIn(Remiris.UI.InventoryPanel.BeltSlot.QuickSlot(5)) == vial;
+        ui.UseFocused();
+        bool cleared = P.Hotkeys[4].Kind == PlayerController.HotkeyKind.None;
+        ui.FocusItem(crystal);
         ui.GrabOrPlace();
         await JoyButton(Godot.JoyButton.B, true);
         await JoyButton(Godot.JoyButton.B, false);
         bool cancelled = ui.Held == null && P.InventoryOpen && inv.Find(crystal) != null;
+        // tap = one step, hold = repeat (D-pad held down the list)
+        ui.FocusList(0);
+        int before = ui.ListIndex;
+        Input.ParseInputEvent(new InputEventJoypadButton { ButtonIndex = Godot.JoyButton.DpadDown, Pressed = true, Device = 0 });
+        await Frames(2);
+        int afterTap = ui.ListIndex;
+        await Frames(Mathf.CeilToInt((Constants.StickRepeatDelay + Constants.StickRepeatRate * 2.5f) * 60f));
+        int afterHold = ui.ListIndex;
+        Input.ParseInputEvent(new InputEventJoypadButton { ButtonIndex = Godot.JoyButton.DpadDown, Pressed = false, Device = 0 });
+        await Frames(2);
+        bool repeat = afterTap == (before + 1) % Mathf.Max(1, ui.List.Count) && (afterHold - afterTap + ui.List.Count) % ui.List.Count >= 2;
         if (P.InventoryOpen) P.ToggleInventory();
-        Check(crossed && grabbed && inSlot && holdingOff && backOnGrid && stowed && rehand && cancelled,
-            "v7.4 The controller cursor crosses from the grid onto the crystal slot. Cross grabs and places into the crystal slot and a hand. Square stows a hand back to the grid. Circle cancels a grab and leaves the inventory open",
-            $"cross={crossed} grab={grabbed} slot={inSlot} off={holdingOff} grid={backOnGrid} stow={stowed} hand={rehand} cancel={cancelled} action={ui.LastAction}", "hud");
+        Check(crossed && back && grabbed && inSlot && holdingOff && backInPack && stowed && rehand && quick && cleared && cancelled && repeat,
+            "Belt plus list on the controller: right off the list reaches the belt and left comes back. Cross picks up and puts into the magazine, a hand and quick slot 5. Square takes a hand off and clears a quick slot. Circle drops a held thing back and leaves the pack open. Tap moves one row, hold repeats",
+            $"cross={crossed} back={back} grab={grabbed} slot={inSlot} off={holdingOff} pack={backInPack} stow={stowed} hand={rehand} quick={quick} clear={cleared} cancel={cancelled} repeat={before}->{afterTap}->{afterHold} action={ui.LastAction}", "hud");
         await V74Frost();
     }
 
