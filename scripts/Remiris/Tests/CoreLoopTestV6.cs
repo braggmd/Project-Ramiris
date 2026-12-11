@@ -58,6 +58,7 @@ public partial class CoreLoopTest
         if (TagOn("elite")) await EliteFodderTests();   // v10 RAM-12: elites duel, fodder drops fast, Wardens never yield
         if (TagOn("campolish")) await CameraPolishTests();   // v10 polish: combat camera clipping, floating names
         if (TagOn("camsmooth")) await CameraSmoothTests();   // v10 camera feel 12/11: draw-frame smoothing, soft boom, eased lock-on, still on heal
+        if (TagOn("crashhunt")) await CrashHuntTests();   // crash hunt 12/11: crash bot findings (scenery merge, model reads, covered builds)
         if (TagOn("fightsample")) await FightSampleTests();   // v10 polish: fodder vs elite time-to-kill sample
         if (TagOn("fightbot")) await FightBotFixTests();   // v10 fight bot: the game bugs it found
         if (TagOn("stone")) await StoneTests();   // v10 job 5: stone on defeat, quick restart, companion pull-up, first death

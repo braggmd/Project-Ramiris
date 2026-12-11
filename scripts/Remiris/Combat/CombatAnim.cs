@@ -120,14 +120,27 @@ public static class CombatAnim
     /// <summary>Loads a model with its clips at runtime (no editor import needed).</summary>
     public static Node3D LoadModel(string file)
     {
+        // crash hunt 12/11: a file that failed once is not tried again (each try was an engine error and a stall, once per
+        // actor), and an exported game never reads raw .glb files (they are not in the pack): only the imported scene
+        if (_failedModels.Contains(file)) return null;
         // the imported scene when the editor has imported it; else straight from the file
-        if (ResourceLoader.Exists(Folder + file) && ResourceLoader.Load<PackedScene>(Folder + file) is { } ps && ps.Instantiate() is Node3D n) return n;
-        var doc = new GltfDocument(); var state = new GltfState();
+        if (_fromFile.TryGetValue(file, out var cached)) return cached.Instantiate() as Node3D;
+        if (ResourceLoader.Exists(Folder + file) && ResourceLoader.Load<PackedScene>(Folder + file, "", ResourceLoader.CacheMode.Reuse) is { } ps && ps.Instantiate() is Node3D n) return n;
         var path = ProjectSettings.GlobalizePath(Folder + file);
+        if (!OS.HasFeature("editor") || !System.IO.File.Exists(path)) { _failedModels.Add(file); GD.Print($"anim: {file} is not in this build"); return null; }
+        var doc = new GltfDocument(); var state = new GltfState();
         var err = doc.AppendFromFile(path, state);
-        if (err != Error.Ok) { GD.PushWarning($"anim: {file} did not load ({err})"); return null; }
-        return doc.GenerateScene(state) as Node3D;
+        if (err != Error.Ok) { _failedModels.Add(file); GD.PushWarning($"anim: {file} did not load ({err})"); return null; }
+        var made = doc.GenerateScene(state) as Node3D;
+        if (made == null) return null;
+        var pack = new PackedScene();   // read once: later actors copy it (a .glb parse per actor was a stall)
+        if (pack.Pack(made) == Error.Ok) { _fromFile[file] = pack; made.Free(); return pack.Instantiate() as Node3D; }
+        return made;
     }
+    static readonly HashSet<string> _failedModels = new();
+    /// <summary>Tests: model files that could not be loaded (each is tried once).</summary>
+    public static int FailedModels => _failedModels.Count;
+    static readonly Dictionary<string, PackedScene> _fromFile = new();
 
     /// <summary>The one call the visuals swap makes after it puts a model (named Look) under a body: picks the right driver
     /// and clip set for the body. Returns null when nothing is mapped (the model still shows, it just doesn't animate).</summary>

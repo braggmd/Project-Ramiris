@@ -895,6 +895,14 @@ public static class Constants
     public const float CutsceneAnswerAt = 0.6f;         // PROTOTYPE [GUESS]. Fraction of a shot after which the crowd's answer shows.
     public const float DevShotAfterSeconds = 3f;        // PROTOTYPE [GUESS] s. Default wait before --shot saves its picture.
     public const float DevDumpAfterSeconds = 2f;        // PROTOTYPE [GUESS] s. Default wait before --dump-state writes its file.
+    // v10 crash hunt (12/11): --crash-bot (Debug/CrashBot.cs)
+    public const float CrashBotTimeLimit = 1800f;      // PROTOTYPE s game time before the bot stops
+    public const int CrashBotChapters = 5;             // PROTOTYPE chapters it plays through (festival, lockdown, ...)
+    public const float CrashBotHitchMs = 150f;         // PROTOTYPE ms: a frame slower than this is listed (the cloud box is slow)
+    public const float CrashBotSettle = 2f;            // PROTOTYPE s after a chapter starts before the first visit
+    public const float CrashBotChapterSeconds = 300f;  // PROTOTYPE s per chapter at most
+    public const float CrashBotReach = 260f;           // PROTOTYPE m: people further than this from the start are not in the scene
+    public const int CrashBotMaxTargets = 45;          // PROTOTYPE visits per chapter
     public const float DevBotStepSeconds = 0.4f;        // PROTOTYPE [GUESS] s. How often --campaign-bot finishes the current objective.
     public const float TrialReachMargin = 0.85f;        // PROTOTYPE [GUESS]. A trial gap must fit inside this fraction of the modelled jump.
     public const float TrialMaxStepUp = 1.6f;           // PROTOTYPE [GUESS] m. Tallest rise between two trial platforms (apex ~2.3 m, mantle reach ~1.6 m).

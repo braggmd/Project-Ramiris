@@ -553,7 +553,7 @@ public partial class Campaign : Node3D
         _kid.RespawnAt(course.StartFor(origin), course.YawFor(origin));
         course.TalkSpot += id => { if (!_festTalks.Contains(id)) _festTalks.Enqueue(id); };
         WireFirstDeath(course);   // v10 job 5: the first death, by origin
-        course.Completed += () => { CloseFestival(); if (toShelter) OpenShelterFromCourse(); };
+        course.Completed += () => { CloseFestival(); if (toShelter) OpenShelterVeiled(g); };
     }
 
     /// <summary>One beat of the Festival course. A raised talk plays as a scene, which sets scene.* without a force entry.
@@ -562,7 +562,7 @@ public partial class Campaign : Node3D
     {
         if (FestivalLevel == null || !IsInstanceValid(FestivalLevel)) return false;
         var course = FestivalLevel.Course;
-        if (course == null || course.Done) { CloseFestival(); if (QuestRoute.Length > 0) OpenShelterFromCourse(); return false; }
+        if (course == null || course.Done) { CloseFestival(); if (QuestRoute.Length > 0) await OpenShelterVeiledTask(g); return false; }
         if (_firstDeathDue) { await FirstDeath(g); return true; }
         if (_festTalks.Count > 0)
         {
@@ -592,6 +592,27 @@ public partial class Campaign : Node3D
         _festTalks.Clear();
     }
 
+    // ---- crash hunt 12/11 (Oriid: "it hits a snag and just stops running"; "Don't show the player the game loading"): building
+    // the shelter rooms or a labyrinth took one 1.8-2.2 s frame on the cloud box, in plain view. The loading cover goes up
+    // first, is drawn, then the build runs, and the cover lifts once the new place has settled.
+    /// <summary>Tests: builds done under the loading cover.</summary>
+    public int VeiledBuilds { get; private set; }
+    async Task CoverForBuild(int g, string why)
+    {
+        Remiris.UI.LoadVeil.Cover(GetTree(), why);
+        VeiledBuilds++;
+        await Frame(); await Frame();   // the cover is on screen before the long frame
+    }
+    async void OpenShelterVeiled(int g) => await OpenShelterVeiledTask(g);
+    async Task OpenShelterVeiledTask(int g)
+    {
+        if (SliceLevel != null) return;
+        await CoverForBuild(g, "shelter");
+        if (!Alive(g)) { Remiris.UI.LoadVeil.LiftWhenSettled("shelter"); return; }
+        OpenShelterFromCourse();
+        Remiris.UI.LoadVeil.LiftWhenSettled("shelter");
+    }
+
     void OpenShelterFromCourse()
     {
         if (SliceLevel != null) return;
@@ -613,8 +634,11 @@ public partial class Campaign : Node3D
     {
         if (!QuestRooms || SliceLevel != null || !SliceRoomQuests.Contains(quest)) return;
         _sliceHome = _kid.GlobalPosition;
+        await CoverForBuild(g, "rooms");
+        if (!Alive(g) || SliceLevel != null) { Remiris.UI.LoadVeil.LiftWhenSettled("rooms"); return; }
         SliceLevel = Remiris.Levels.Blockout.Build(_root, "slice_spaces", Center + new Vector3(0f, 60f, -3000f), _kid, false);
         await Frame(); await Frame();
+        Remiris.UI.LoadVeil.LiftWhenSettled("rooms");
         if (!Alive(g) || !IsInstanceValid(SliceLevel)) return;
         _sliceKit = SliceLevel.Kit as Remiris.Levels.SliceKit;
         if (_sliceKit != null) { _sliceKit.ToPyre += () => _toPyre = true; _sliceKit.Rested += Autosave; }   // story lane 12/09: the shrine rests and saves
@@ -1161,6 +1185,8 @@ public partial class Campaign : Node3D
         await LabRoadIn(g, i);   // story lane 12/10: the road in
         Remiris.Levels.PyreKit.Register();
         var home = _kid.GlobalPosition;
+        await CoverForBuild(g, "labyrinth " + lab.Id);
+        if (!Alive(g)) { Remiris.UI.LoadVeil.LiftWhenSettled("labyrinth"); return; }
         var level = Remiris.Levels.Blockout.Build(_root, lab.Id, Center + new Vector3(0f, 60f, 3000f + 800f * i), _kid);
         Level = level;
         level.RoomEntered += _ => RoomsWalked++;
@@ -1168,6 +1194,7 @@ public partial class Campaign : Node3D
         var first = level.Data.Rooms.FirstOrDefault();
         if (first != null) _kid.GlobalPosition = level.Entry(first.Id);
         _kid.Velocity = Vector3.Zero;
+        Remiris.UI.LoadVeil.LiftWhenSettled("labyrinth " + lab.Id);
         bool granted = false;
         if (level.Kit is Remiris.Levels.PyreKit pyre) pyre.SourceTook += () => granted = true;
         var (keeperAt, _) = level.KeeperSpot;

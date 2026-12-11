@@ -383,6 +383,7 @@ public partial class CoreLoopTest
                 else if (i % 10 == 9) run.DebugComplete();
                 await Frames(1);
             }
+            for (int i = 0; i < 30 && run.SliceLevel == null; i++) await Frames(1);   // crash hunt 12/11: the shelter is built under the loading cover, a couple of frames on
             bool shelter = run.FestivalLevel == null && run.SliceLevel != null
                 && run.SliceLevel.SpawnAt("shelter_cots", out var cot, out _)
                 && P.GlobalPosition.DistanceTo(cot) < 2f

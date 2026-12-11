@@ -120,6 +120,7 @@ public partial class WorldBatcher : Node3D
         for (Node n = g.GetParent(); n != null && n != _root; n = n.GetParent())
         {
             if (Moving(n) || n.IsInGroup("no_batch") || n.IsInGroup("player") || n.IsInGroup("enemy")) { Why("moving:" + n.GetClass()); return false; }
+            if (Animated(n)) { Why("animated model"); return false; }   // 12/11 crash bot: a posed figure (glb Root/Hips/...) moved its limbs and re-merged its chunk every frame (0.5-2 s stalls)
             if (n.GetScript().VariantType != Variant.Type.Nil && !Container(n)) { Why("script:" + n.GetType().Name); return false; }   // a scripted object (door, foe, pickup) owns its looks
         }
         return true;
@@ -138,6 +139,14 @@ public partial class WorldBatcher : Node3D
     }
     ulong _notedFrame = ulong.MaxValue;
     /// <summary>Level-building scripts that only hold scenery (the kits) do not make their children dynamic.</summary>
+    /// <summary>A node with an animation player or tree under it moves its own children (node-animated glb figures have
+    /// no Skeleton3D, so Moving() alone missed them).</summary>
+    internal static bool Animated(Node n)
+    {
+        foreach (var ch in n.GetChildren()) if (ch is AnimationMixer) return true;
+        return false;
+    }
+
     internal static bool Container(Node n) => n is not (PhysicsBody3D or Area3D or Remiris.Levels.Pickup) && n.GetType().Namespace == "Remiris.Levels";   // 12/11: pickups bob and spin
 
     /// <summary>The parts ProxyProps.SetState switches on and off as lights change (a lamp goes out, a flame catches, a

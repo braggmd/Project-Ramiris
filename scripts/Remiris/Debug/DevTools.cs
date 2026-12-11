@@ -19,6 +19,7 @@ namespace Remiris.Debugging;
 ///   --dev                  show the developer-only bits in normal play (Remiris.Core.DevFlag; also REMIRIS_DEV=1)
 ///   --open-ui=SCREEN       with --shot: open pause, pack, map, skills, notebook or inventory a second before the picture
 ///   --new-game             start as NEW GAME does (the Festival opening), for pictures of the first minutes
+///   --crash-bot[=REPORT]   with --new-game: visit, talk to and rough-handle every person through the chapters, list errors and hitches
 ///   --campaign-bot         finish every campaign objective and pick the first option on every card
 ///   --bot-hold-cards       with --campaign-bot: leave the first card or talk up (pictures)
 ///   --cutscene=ID          play data/cutscenes/ID.json in the plaza
@@ -58,6 +59,7 @@ public static class DevTools
     {
         Remiris.Levels.PyreKit.Register();
         FightBot.Boot();   // v10: --fight-bot plays the quest route's fights
+        CrashBot.Boot();   // v10 crash hunt (12/11): --crash-bot handles every person roughly through New Game
         foreach (var a in OS.GetCmdlineUserArgs())
         {
             if (a.StartsWith("--shot=")) ShotPath = a.Substring(7);
@@ -148,6 +150,7 @@ public static class DevTools
         }
         if (Bot) BotTick(dt);
         FightBot.Active?.Tick(tree, dt);
+        CrashBot.Active?.Tick(tree, dt);
         if (OverlayOn || _overlay != null) OverlayTick(tree);
         // --toon (old name): the art kit's grounded material look (12/09, no toon bands) and dusk light, put on whatever scene is running, re-applied as things spawn
         if (Toon && tree.CurrentScene != null)
