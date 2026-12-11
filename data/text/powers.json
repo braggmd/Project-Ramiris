@@ -171,8 +171,8 @@
   },
   "thrum": {
    "name": "Thrum",
-   "tagline": "Sound with weight.",
-   "desc": "Thrum pushes with sound. It rattles foes until their guard drops, cracks hollow walls, and lets you hear what is hidden.",
+   "tagline": "Gravity you can hear.",
+   "desc": "Thrum is gravity pushing outward, heard as a deep hum. It throws foes back, rattles them until their guard drops, cracks hollow walls, and its hum lets you hear what is hidden.",
    "mark": "Rattled: guard down for a moment.",
    "syncStrike": {
     "name": "Rattle Strike",
@@ -182,7 +182,7 @@
     "hush": {
      "name": "Hush",
      "road": "lantern",
-     "desc": "Dampen sound around you and quiet your steps."
+     "desc": "Turn the hum inward: dampen sound around you and quiet your steps."
     },
     "ring": {
      "name": "Ring",
@@ -198,12 +198,12 @@
    },
    "ultimate": {
     "name": "Choir",
-    "desc": "A long chord that rattles every foe nearby and breaks their guard."
+    "desc": "A long, deep hum of outward gravity that rattles every foe nearby and breaks their guard."
    },
    "twinCast": {
     "heavy": {
      "name": "The Ram",
-     "desc": "A 10 m push of sound that slams foes into walls."
+     "desc": "A 10 m gravity push, humming like a struck bell, that slams foes into walls."
     }
    }
   },

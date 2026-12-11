@@ -79,7 +79,7 @@
       "id": "choir_lance", "name": "Choir Pipe", "power": "thrum", "shape": "lance",
       "damage": 0.9, "range": 26, "price": 180,
       "found": "Bought: the Smith, once Thrum is yours.",
-      "text": "A bone pipe. Thrum blown down it comes out as one pure tone, straight through a line of bodies."
+      "text": "A bone pipe. A Thrum push sent down it comes out as one narrow, humming lance of force, straight through a line of bodies."
     },
     {
       "id": "well_lob", "name": "Well Weight", "power": "draw", "shape": "lob", "labyrinth": "draw",

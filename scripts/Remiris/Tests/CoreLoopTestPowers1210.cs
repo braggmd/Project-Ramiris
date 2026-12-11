@@ -232,6 +232,15 @@ public partial class CoreLoopTest
             "Playtest 12/10: Volt's arc is a crackling bolt with a white core, halo and two re-strikes, not one pink line",
             $"strikes={PolarityFx.LastArcStrikes} core={PolarityFx.LastArcCoreSegments}", "powers1210");
 
+        // ---- 11. Oriid card 12/11: Thrum is gravity pushing out, heard as a hum (name and bell puzzles stay)
+        string ptext = FileAccess.GetFileAsString("res://data/text/powers.json");
+        int ti = ptext.IndexOf("\"thrum\"", System.StringComparison.Ordinal);
+        string tdesc = ti >= 0 ? ptext.Substring(ti, System.Math.Min(600, ptext.Length - ti)) : "";
+        bool gravityText = tdesc.Contains("gravity") && tdesc.Contains("hum") && !tdesc.Contains("pushes with sound")
+                           && Elements.Get(Polarity.Resonant).DisplayName == "Thrum" && Elements.Get(Polarity.Resonant).Role == "Repulsion";
+        Check(gravityText, "Oriid card 12/11: Thrum's text says gravity heard as a hum (not sound); the name stays Thrum",
+            $"role={Elements.Get(Polarity.Resonant).Role} desc='{(tdesc.Length > 160 ? tdesc.Substring(0, 160) : tdesc)}'", "powers1210");
+
         c.AbortCast(); ReleaseAll();
         CombatAssists.PowerAim = aimWas;
         foreach (var kv in fociWere) Remiris.Systems.Foci.Equip(kv.Key, kv.Value);

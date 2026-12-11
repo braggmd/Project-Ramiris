@@ -17,7 +17,7 @@ public readonly record struct ElementInfo(Polarity Id, string DisplayName, strin
 /// rename is a one-line change. Internal ids (enum Polarity, magazine/rack keys, audio ids, test names) stay stable.
 /// Pairs, roles and names are Oriid's v5 design: Thermal = Hoarfrost (ice, internal Kinetic) / Pyre (fire, internal
 /// Thermal); Radiant = Volt (electricity, Electrostatic) / Dawnlight (light + healing, Luminous); Gravitic = Draw
-/// (gravity pull, Gravitational) / Thrum (resonance push, Resonant).
+/// (gravity pull, Gravitational) / Thrum (gravity push heard as a hum, Resonant; Oriid card 12/11).
 /// </summary>
 public static class Elements
 {
@@ -29,7 +29,7 @@ public static class Elements
         { Polarity.Electrostatic, new(Polarity.Electrostatic, "Volt",        "Electricity", "Shock",          ElementPair.B, 0) },
         { Polarity.Luminous,      new(Polarity.Luminous,      "Dawnlight",   "Light",       "Mend (heal)",    ElementPair.B, 1) },
         { Polarity.Gravitational, new(Polarity.Gravitational, "Draw",        "Gravity",     "Well (pull)",    ElementPair.C, 0) },
-        { Polarity.Resonant,      new(Polarity.Resonant,      "Thrum",       "Resonance",   "Repel (push)",   ElementPair.C, 1) },
+        { Polarity.Resonant,      new(Polarity.Resonant,      "Thrum",       "Repulsion",   "Repel (push)",   ElementPair.C, 1) },
         { Polarity.Aqua,          new(Polarity.Aqua,          "Aqua",        "Water",       "Douse (spray)",  ElementPair.W, 0) },   // v6 (Oriid A-1, tentative name)
     };
 
