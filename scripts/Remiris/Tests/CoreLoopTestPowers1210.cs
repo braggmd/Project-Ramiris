@@ -20,6 +20,17 @@ public partial class CoreLoopTest
         DebugSettings.UnlimitedPowers = true;
         int aimWas = CombatAssists.PowerAim;
         CombatAssists.PowerAim = 0;
+        // plain casts only: a focus left on a power by an earlier test (the dev-tools campaign bot clears every labyrinth,
+        // which hands out their foci) reshapes the shard and the body-part check never sees it land
+        var fociWere = new System.Collections.Generic.Dictionary<string, string>();
+        foreach (Polarity pw in System.Enum.GetValues(typeof(Polarity)))
+        {
+            if (!Remiris.Systems.Foci.KnownPower(Remiris.Systems.Foci.PowerOf(pw))) continue;
+            string pid = Remiris.Systems.Foci.PowerOf(pw);
+            if (fociWere.ContainsKey(pid)) continue;
+            fociWere[pid] = Remiris.Systems.Foci.Equipped(pid)?.Id ?? "";
+            Remiris.Systems.Foci.Equip(pid, "");
+        }
         P.Inventory.Unequip(Remiris.Inventory.EquipSlot.LeftHand); P.Inventory.Unequip(Remiris.Inventory.EquipSlot.RightHand);
         var origin = new Vector3(60f, 0.05f, 60f);
 
@@ -223,6 +234,7 @@ public partial class CoreLoopTest
 
         c.AbortCast(); ReleaseAll();
         CombatAssists.PowerAim = aimWas;
+        foreach (var kv in fociWere) Remiris.Systems.Foci.Equip(kv.Key, kv.Value);
         DebugSettings.UnlimitedPowers = unlimited;
         await Frames(2);
     }
