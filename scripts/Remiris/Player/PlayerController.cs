@@ -281,6 +281,11 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         _layer = CollisionLayer; _mask = CollisionMask;
 
         Movement.Setup(this, GetNode<CollisionShape3D>("CollisionShape3D"), GetNode<Node3D>("Visual"));
+        Movement.OnAirJump = AirJumpFx;   // playtest 12/10: the air jump is gravity pushed out of the feet
+        // Oriid card 12/11: the air jump is Thrum's gravity repulsion, so it needs Thrum unlocked.
+        Movement.AirJumpGate = () => Caster == null || (Caster.Unlocked.Contains(Polarity.Resonant) && Remiris.Story.Labyrinths.Holds(Polarity.Resonant));
+        if (DisplayServer.GetName() != "headless")   // playtest 12/10: build every power's look once now, not on first use
+            Callable.From(() => Remiris.Field.PowerWarmup.Start(GetTree()?.CurrentScene ?? GetParent())).CallDeferred();
         var landingShadow = new Remiris.Movement.LandingShadow { Name = "LandingShadow" };
         AddChild(landingShadow);
         landingShadow.Track(this);
@@ -949,6 +954,8 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         bool falling = Velocity.Y < 0f && !IsOnFloor();
         float hoverG = Caster.Hovering ? Constants.DawnlightHoverGravity : 1f;
         Movement.GravityMultiplier = Caster.OperatorGravityMult * Embodied.GravityMult(falling) * hoverG * Remiris.World.Ground.GravityScale;   // v9 M5: moon prison
+        if (Caster.HoverLatched && (Input.IsActionJustPressed(A(InputActions.Dodge)) || Input.IsActionJustPressed(A(InputActions.Duck)) || Movement.IsCrouching))
+            Caster.EndHover();   // playtest 12/10: a toggled hover drops on Circle / crouch
         if (Caster.Hovering && !IsOnFloor())
         {
             var stick = Input.GetVector(A(InputActions.MoveLeft), A(InputActions.MoveRight), A(InputActions.MoveForward), A(InputActions.MoveBack));
@@ -1396,5 +1403,22 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
             ForceUpdateTransform();
             Cam.Camera.ForceUpdateTransform();
         }
+    }
+
+    /// <summary>Playtest 12/10 (Oriid): an air jump pushes gravity down out of the feet. A ring presses down under the soles,
+    /// chevrons point at the ground and a little dust falls, so the jump reads as repulsion and not a hop on nothing.</summary>
+    public int AirJumpPulses { get; private set; }
+    void AirJumpFx()
+    {
+        AirJumpPulses++;
+        var world = GetParent();
+        if (world == null || !IsInsideTree()) return;
+        var col = Remiris.Shared.PolarityVisuals.Color(Polarity.Resonant);
+        var feet = GlobalPosition + Vector3.Down * 0.05f;
+        var ring = Remiris.Field.PolarityFx.Ring(world, feet, col, 1.1f, 0.35f);
+        var ring2 = Remiris.Field.PolarityFx.Ring(world, feet + Vector3.Down * 0.35f, col, 0.7f, 0.45f);
+        Remiris.Field.PolarityFx.Chevrons(world, feet + Vector3.Down * 0.25f, Vector3.Down, col, 3, 0.3f);
+        var dust = Remiris.Field.PolarityFx.Pulse(world, feet, 0.6f);
+        dust.AddChild(Remiris.Field.PolarityFx.Particles(col.Lightened(0.3f), 18, 0.5f, 3.5f, Vector3.Down * 5f, 0.06f));
     }
 }

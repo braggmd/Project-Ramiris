@@ -356,6 +356,7 @@ public partial class SettingsMenu : CanvasLayer
         C("cb_repeat_string", "repeat_string", "Hold to continue a string", new[] { "Off", "On" }, () => CombatAssists.RepeatString ? 1 : 0, v => CombatAssists.RepeatString = v == 1);
         C("cb_simple_controls", "simple_controls", "Simple controls", new[] { "Off", "On" }, () => CombatAssists.SimpleControls ? 1 : 0, v => CombatAssists.SimpleControls = v == 1);
         C("cb_power_aim", "power_aim", "Power aim assist", CombatAssists.PowerAimLevels, () => CombatAssists.PowerAim, v => CombatAssists.PowerAim = v);
+        C("cb_friendly_fire", "friendly_fire", "Friendly fire", new[] { "Off", "On" }, () => Remiris.Field.FriendlyFire.On ? 1 : 0, v => Remiris.Field.FriendlyFire.On = v == 1);
         Header(p, "TELLS");
         C("cb_tell_colours", "tell_colours", "Tell colours", CombatAssists.ColourSets, () => CombatAssists.ColourSet, v => CombatAssists.ColourSet = v);
         C("cb_tell_size", "tell_size", "Tell size", new[] { "Normal", "Large", "Largest" }, () => CombatAssists.TellSize, v => CombatAssists.TellSize = v);
@@ -560,7 +561,7 @@ public partial class SettingsMenu : CanvasLayer
             ("acc_fishing_hold", AccessOptions.FishingHoldOnly), ("acc_quest_pin", AccessOptions.QuestPinAlways) }) T(id, v);
         void C(string id, int i) { if (Widgets.TryGetValue(id, out var w) && w is UiSelector s) s.SetIndex(i); }
         C("cb_timing_window", CombatAssists.TimingWindow); C("cb_tell_lead", CombatAssists.TellLead); C("cb_slow_perilous", CombatAssists.SlowOnPerilous ? 1 : 0);
-        C("cb_input_buffer", CombatAssists.InputBuffer); C("cb_repeat_string", CombatAssists.RepeatString ? 1 : 0); C("cb_simple_controls", CombatAssists.SimpleControls ? 1 : 0); C("cb_power_aim", CombatAssists.PowerAim); C("cb_tell_colours", CombatAssists.ColourSet);
+        C("cb_input_buffer", CombatAssists.InputBuffer); C("cb_repeat_string", CombatAssists.RepeatString ? 1 : 0); C("cb_simple_controls", CombatAssists.SimpleControls ? 1 : 0); C("cb_power_aim", CombatAssists.PowerAim); C("cb_friendly_fire", Remiris.Field.FriendlyFire.On ? 1 : 0); C("cb_tell_colours", CombatAssists.ColourSet);
         C("cb_tell_size", CombatAssists.TellSize); C("cb_offscreen_tells", CombatAssists.OffscreenTells); C("cb_tell_rumble", CombatAssists.TellRumble ? 1 : 0);
         C("cb_guard", GameOptions.HoldBlock ? 0 : 1);
         foreach (var k in CombatAssists.Toggles.Keys) if (k != "embodiment") C("cb_" + k, CombatAssists.Toggles[k] ? 1 : 0);
@@ -593,7 +594,7 @@ public static class CombatOptionText
     /// <summary>The options_combat.json rows the COMBAT tab shows (its logic is built).</summary>
     public static readonly string[] Shown =
     {
-        "parry_window", "break_time", "same_tells", "timing_window", "tell_lead", "slow_on_perilous", "input_buffer", "repeat_string", "simple_controls", "power_aim",
+        "parry_window", "break_time", "same_tells", "timing_window", "tell_lead", "slow_on_perilous", "input_buffer", "repeat_string", "simple_controls", "power_aim", "friendly_fire",
         "tell_colours", "tell_size", "offscreen_tells", "tell_rumble", "tell_sounds", "reduce_flashes", "guard", "heavy_charge", "embody",
         "lock_on", "camera_follow", "fight_chatter",
     };

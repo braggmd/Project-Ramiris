@@ -525,9 +525,15 @@ public partial class ParkourMovement : Node
         _kidCeilingY = _body.GlobalPosition.Y + LiveTuning.KidJumpHeight;
     }
 
+    /// <summary>Playtest 12/10: fires on an air jump so the body can show the push of gravity off its feet.</summary>
+    public System.Action OnAirJump;
+    /// <summary>Optional gate on the air jump (a power that must be held, for one). Null = always allowed.</summary>
+    public System.Func<bool> AirJumpGate;
+
     bool TryDoubleJump(ref Vector3 vel)
     {
         if (_airJumpsLeft <= 0 || _coyote > 0f) return false;
+        if (AirJumpGate != null && !AirJumpGate()) return false;
         if (IsCrouching) UpdateCrouch(false);
         vel.Y = LiveTuning.JumpSpeed * JumpMultiplier * LiveTuning.JumpDoubleVelocityMult;
         _coyote = 0f;
@@ -538,6 +544,7 @@ public partial class ParkourMovement : Node
         StartHold();
         if (ChildBody && !_kidCeilingOn) ArmKidCeiling();
         Dbg.Log("jump.double", $"{_body.GlobalPosition.Y:0.00}");
+        OnAirJump?.Invoke();
         return true;
     }
 

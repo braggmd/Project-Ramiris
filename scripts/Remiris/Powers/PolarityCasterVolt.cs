@@ -491,12 +491,12 @@ public partial class PolarityCaster
         LastPotency = _pot;
         float raw = Mathf.Lerp(LiveTuning.ShockDamageMin, LiveTuning.ShockDamageMax, potency) * _pot;
         bool metalOrLiving = host != null && (host.Living || host.Material == MaterialKind.Metal || host.Profile.Conductive);
-        if (host != null && !host.IsAlly && metalOrLiving)
+        if (host != null && FriendlyFire.Hurts(host) && metalOrLiving)
         {
             var hp = HealthComponent.FindOn(host.Body);
             if (hp != null && !hp.IsDead)
             {
-                float dealt = ScalePower(raw * WetBonus(host));
+                float dealt = ScalePower(raw * WetBonus(host)) * FriendlyFire.Scale(host);
                 hp.Damage(dealt, _owner);
                 host.Apply(StatusIds.Stunned);
                 LastImpactDamage = dealt;
@@ -513,12 +513,12 @@ public partial class PolarityCaster
             float splash = LiveTuning.Get("volt.splash_damage", Constants.VoltSplashDamage);
             foreach (var other in StatusHost.All.ToArray())
             {
-                if (!GodotObject.IsInstanceValid(other) || other.Body == null || other.Body == _owner || other.Body == hit || other.IsAlly) continue;
+                if (!GodotObject.IsInstanceValid(other) || other.Body == null || other.Body == _owner || other.Body == hit || !FriendlyFire.Hurts(other)) continue;
                 if (!other.Living && other.Material != MaterialKind.Metal && !other.Profile.Conductive) continue;
                 if (other.Body.GlobalPosition.DistanceTo(at) > splashR) continue;
                 var hp = HealthComponent.FindOn(other.Body);
                 if (hp == null || hp.IsDead) continue;
-                hp.Damage(ScalePower(splash * WetBonus(other)), _owner);
+                hp.Damage(ScalePower(splash * WetBonus(other)) * FriendlyFire.Scale(other), _owner);
                 other.Apply(StatusIds.Stunned);
                 LastSplashed++;
             }
@@ -553,21 +553,25 @@ public partial class PolarityCaster
         var hitHosts = new List<StatusHost>();
         foreach (var host in StatusHost.All.ToArray())
         {
-            if (!GodotObject.IsInstanceValid(host) || !GodotObject.IsInstanceValid(host.Body) || host.Body == _owner || host.IsAlly) continue;
+            if (!GodotObject.IsInstanceValid(host) || !GodotObject.IsInstanceValid(host.Body) || host.Body == _owner || !FriendlyFire.Hurts(host)) continue;
             var p = host.Body.GlobalPosition + Vector3.Up * 1.05f;
             if (DistanceToSegment(p, from, to) > 0.75f) continue;
             ShockBolt(host, dmg, conduct: true);
             hitHosts.Add(host);
         }
         int jumps = 0;
-        foreach (var host in hitHosts.ToArray())
+        // Playtest 12/10 (Oriid): the lightning chains on from each body it reaches, not just one jump from the first.
+        int maxJumps = Mathf.RoundToInt(LiveTuning.Get("volt.lightning_hops", Constants.VoltLightningHops));
+        for (int qi = 0; qi < hitHosts.Count && jumps < maxJumps; qi++)
         {
+            var host = hitHosts[qi];
             if (!GodotObject.IsInstanceValid(host) || host.Body == null) continue;
             StatusHost next = null;
             float best = chain;
             foreach (var other in StatusHost.All.ToArray())
             {
-                if (!GodotObject.IsInstanceValid(other) || !GodotObject.IsInstanceValid(other.Body) || other.IsAlly || hitHosts.Contains(other) || other == host) continue;
+                if (!GodotObject.IsInstanceValid(other) || !GodotObject.IsInstanceValid(other.Body) || other.Body == _owner || !FriendlyFire.Hurts(other) || hitHosts.Contains(other) || other == host) continue;
+                if (!other.Living && other.Material != MaterialKind.Metal && !other.Profile.Conductive) continue;
                 float dist = other.Body.GlobalPosition.DistanceTo(host.Body.GlobalPosition);
                 if (dist < best) { best = dist; next = other; }
             }
@@ -584,7 +588,7 @@ public partial class PolarityCaster
     {
         var hp = HealthComponent.FindOn(host.Body);
         if (hp == null || hp.IsDead) return;
-        float dealt = dmg * WetBonus(host);
+        float dealt = dmg * WetBonus(host) * FriendlyFire.Scale(host);
         hp.Damage(dealt, _owner);
         host.Apply(StatusIds.Stunned);
         LastTarget = host.Body;
@@ -608,7 +612,7 @@ public partial class PolarityCaster
         foreach (var other in StatusHost.All.ToArray())
         {
             if (!GodotObject.IsInstanceValid(other) || other == source || !GodotObject.IsInstanceValid(other.Body)) continue;
-            if (other.Body == _owner || other.IsAlly) continue;
+            if (other.Body == _owner || !FriendlyFire.Hurts(other)) continue;
             float dist = other.Body.GlobalPosition.DistanceTo(at);
             if (dist > radius) continue;
             float fall = 1f - dist / Mathf.Max(0.05f, radius);

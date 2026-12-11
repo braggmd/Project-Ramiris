@@ -433,12 +433,15 @@ public partial class CoreLoopTest
         bool heavyForeign = holdDawn && c.LastComboName == "Aimed teleport" && c.LastSyncHeldPower == Polarity.Luminous && c.LastSyncHeavy && c.CastsFired == casts + 1;
         Input.ActionRelease(InputActions.HandLeft);
         await Frames(4);
+        c.EndHover();   // 12/10: an air teleport hovers as a toggle; come back down before the solo casts
+        for (int i = 0; i < 180 && !P.IsOnFloor(); i++) await Frames(1);
         casts = c.CastsFired;
         Input.ActionPress(InputActions.HandLeft);
         await Frames(20);
         Input.ActionRelease(InputActions.HandLeft);
         await Frames(4);
         bool soloForeign = heavyForeign && c.LastComboName == "Light beam" && c.LastSyncHeldPower == Polarity.Luminous && c.CastsFired == casts + 1;
+        string soloDbg = $"soloName={c.LastComboName} held={c.LastSyncHeldPower} d={c.CastsFired - casts} emb={P.Embodied.Active} L={c.SelectedFor(Hand.Left)}";
         casts = c.CastsFired;
         Input.ActionPress(InputActions.HandRight);
         await Frames(100);
@@ -452,7 +455,7 @@ public partial class CoreLoopTest
                        && c.SelectedFor(Hand.Left) == Polarity.Electrostatic && c.SelectedFor(Hand.Right) == Polarity.Luminous;
         Check(cleaned,
             "v7.1 Mixed hands, Dawnlight on the right: both slots and circles show Dawnlight, light and heavy solos and duals stay Dawnlight, and exit restores the two selections",
-            $"chord={chordDawn} color={dawnColor} holdForeign={holdForeign} holdDawn={holdDawn} heavy={heavyForeign} solo={soloForeign} heavySolo={heavySolo} clean={cleaned} name={c.LastComboName}", "powers");
+            $"chord={chordDawn} color={dawnColor} holdForeign={holdForeign} holdDawn={holdDawn} heavy={heavyForeign} solo={soloForeign} heavySolo={heavySolo} clean={cleaned} name={c.LastComboName} note={c.LastCastNote} hover={c.Hovering} msg={P.LastMessage} {soloDbg}", "powers");
 
         ReleaseAll();
         c.AbortCast();

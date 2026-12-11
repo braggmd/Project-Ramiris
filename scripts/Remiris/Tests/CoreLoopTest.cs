@@ -126,6 +126,7 @@ public partial class CoreLoopTest : Node
     async Task Place(Vector3 feet, float yaw, int settle = 15)
     {
         ReleaseAll();
+        P.Caster?.EndHover();   // 12/10: an air teleport's hover is a toggle; a test placement starts on the ground
         P.ClearCrouch();   // v5.7: crouch / prone are latched toggles
         P.Movement.Teleport(feet, yaw);
         P.Cam.SetPitch(0f);

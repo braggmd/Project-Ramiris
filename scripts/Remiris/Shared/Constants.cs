@@ -626,6 +626,10 @@ public static class Constants
     public const float DawnlightHoverGravity = 0.12f; // PROTOTYPE gravity scale while hovering. Not a flight model.
     public const float DawnlightHoverSink = 0.45f;  // PROTOTYPE m/s downward cap while hovering.
     public const float DawnlightGlideSpeed = 6f;    // PROTOTYPE m/s horizontal glide while hovering.
+    public const float DawnlightBounceBonus = 3f;   // PROTOTYPE m. A teleport aimed into a wall reflects off it and goes this much farther (Oriid playtest 12/10).
+    public const float DawnlightBounceHeadOn = 0.8f; // PROTOTYPE cos. A look this square to a wall does not bounce (stops on the near side).
+    public const float DawnlightBounceLookUp = 0.3f;  // PROTOTYPE. A look this far up a wall always bounces up and away.
+    public const float DawnlightHoverMax = 8f;      // PROTOTYPE s. A teleport into open air hovers on its own (toggle) until landing, Crouch, or this cap.
     public const float DawnlightHop = 3.2f;         // PROTOTYPE m/s upward so the teleport has air time. Not a jump move.
     public const float DawnlightBeamLight = 14f;    // PROTOTYPE damage. Not a canon number.
     public const float DawnlightBeamHeavy = 32f;    // PROTOTYPE damage for the charged beam.
@@ -637,6 +641,17 @@ public static class Constants
     public const float StoreSlowSeconds = 2f;       // PROTOTYPE s. Slow drain.
     public const float StoreSlowLoss = 0.25f;       // PROTOTYPE fraction lost during the slow drain.
     public const float StoreFastSeconds = 1.5f;     // PROTOTYPE s. Fast curve down to empty. Total about 3.5 s.
+    public const float ShotHitRadius = 0.55f;       // PROTOTYPE m. Fireball, shard and arc shots are this thick: a near miss on a body still lands.
+    public const float ThrumLivingPushMult = 1.6f;  // PROTOTYPE. Thrum's repulsion on a living body is this much harder than on a crate (playtest 12/10).
+    public const float ThrumRepelDamageMin = 5f, ThrumRepelDamageMax = 16f;   // PROTOTYPE Force damage of a Thrum single on a living body.
+    public const float ThrumWaveCharge = 0.66f;     // PROTOTYPE potency at which a Thrum single also throws a repulsion cone.
+    public const float ThrumWaveRange = 7f;         // PROTOTYPE m reach of that cone.
+    public const float ThrumWaveConeDeg = 35f;      // PROTOTYPE half-angle of that cone.
+    public const float DawnlightLancePierceShare = 0.7f;   // PROTOTYPE. Charged beam damage on each body past the first (playtest 12/10 lance).
+    public const float DawnlightLanceReach = 14f;   // PROTOTYPE m the charged beam runs on past the first body.
+    public const float DawnlightLanceWidth = 0.75f;  // PROTOTYPE m. How near the line a body must be for the charged beam to run through it.
+    public const float FriendlyFireScale = 0.6f;    // PROTOTYPE. Allies hit by your powers take this share of the damage (Oriid playtest 12/10: allies must be hurtable).
+    public const float DualRechargeDelay = 1.0f;    // PROTOTYPE s. After a dual fires, the hand still held waits this long, then recharges from 0 (Oriid playtest 12/10).
     public const float ComboReleaseWindow = 0.15f;  // PROTOTYPE s. Both triggers released inside this fire the combo slot.
     public const float JoinThreshold = 0.25f;       // PROTOTYPE. At or below, the other hand fires its own light. Above, it flavors the heavy.
     public const float FlavorLinger = 0.5f;         // PROTOTYPE s. A flavor mist stays up this long.
@@ -706,7 +721,8 @@ public static class Constants
     public const float PyreNukeImplodeScale = 2.6f; // PROTOTYPE. Inward impulse over the outward push.
     public const float AquaHealMin = 12f;            // PROTOTYPE. Close heal at a tap.
     public const float AquaHealMax = 24f;            // PROTOTYPE. Close heal at a full charge.
-    public const float AquaHealReach = 2.2f;         // PROTOTYPE m. Healing water reaches an ally this close.
+    public const float AquaHealConeDeg = 65f;       // PROTOTYPE half-angle in front of the view where healing water finds an ally (playtest 12/10).
+    public const float AquaHealReach = 4.5f;         // PROTOTYPE m. Healing water reaches an ally this close.
     public const float AquaHealRate = 12f;           // PROTOTYPE HP/s while an ally is in that reach.
     public const float AquaMagnetRange = 6f;         // PROTOTYPE m. The player is pulled toward a locked or nearby ally.
     public const float AquaMagnetStrength = 7f;      // PROTOTYPE m/s. The ally is not moved.
@@ -766,7 +782,8 @@ public static class Constants
     public const float VoltLightningDamage = 5f;     // PROTOTYPE per tick.
     public const float VoltLightningTick = 0.2f;     // PROTOTYPE s.
     public const float VoltLightningPool = 8f;       // PROTOTYPE percent of the Ramiris pool per second.
-    public const float VoltLightningChain = 3.5f;    // PROTOTYPE m. One extra jump to a nearby target.
+    public const float VoltLightningChain = 4.5f;    // PROTOTYPE m. Jump reach from a struck body to the next (was 3.5, one jump).
+    public const float VoltLightningHops = 5f;       // PROTOTYPE. Most jumps one lightning tick can chain (playtest 12/10: chain more).
     public const float VoltGazePull = 1f;            // PROTOTYPE s. Faint pull starts.
     public const float VoltGazeCapture = 2f;         // PROTOTYPE s. The object is stored over the shoulder.
     public const float VoltPullSpeed = 4f;           // PROTOTYPE m/s.
@@ -1569,7 +1586,7 @@ public static class Constants
     public const float FoePerilTellMin = 0.50f;       // PROTOTYPE s: a perilous tell
 
     // ---- combat accessibility 12/04: power aim assist and simple controls ----
-    public const float PowerAimConeGentle = 7f, PowerAimConeStrong = 14f;   // PROTOTYPE: degrees off the view centre a cast may bend
+    public const float PowerAimConeFaint = 4.5f, PowerAimConeGentle = 7f, PowerAimConeStrong = 14f;   // PROTOTYPE: degrees off the view centre a cast may bend
     public const float SimpleLockGap = 0.4f;                                // PROTOTYPE: seconds between simple-controls lock tries
     // ---- companions down and up (combat 12/04) ----
     public const float CompanionReviveReach = 1.8f;      // PROTOTYPE: how close the player stands to help a companion up

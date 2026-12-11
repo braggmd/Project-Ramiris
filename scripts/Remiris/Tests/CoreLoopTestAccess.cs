@@ -105,14 +105,14 @@ public partial class CoreLoopTest
         void PutAt(float deg) { var d = cdir.Rotated(Vector3.Up, Mathf.DegToRad(deg)); foe.GlobalPosition = cpos + d * 9f - aimOff; }
         bool Bent() => P.Caster.LastAimBent == foe && P.Caster.DebugAim(20f).DistanceTo(LockOn.AimPoint(foe)) < 0.3f;
         var res = new Dictionary<string, bool>();
-        foreach (var (lvl, deg, want) in new[] { (0, 4f, false), (1, 4f, true), (1, 11f, false), (2, 11f, true), (2, 25f, false) })
+        foreach (var (lvl, deg, want) in new[] { (0, 4f, false), (1, 4f, true), (1, 7f, false), (2, 6f, true), (2, 11f, false), (3, 11f, true), (3, 25f, false) })
         {
             CombatAssists.PowerAim = lvl; PutAt(deg); await Frames(2);
             P.Caster.DebugAim(20f);
             res[$"{CombatAssists.PowerAimLevels[lvl]}@{deg:0}"] = Bent() == want;
         }
         // behind a wall: no bend
-        CombatAssists.PowerAim = 2; PutAt(4f); await Frames(1);
+        CombatAssists.PowerAim = 3; PutAt(4f); await Frames(1);
         var wallAt = cpos + cdir.Rotated(Vector3.Up, Mathf.DegToRad(4f)) * 6f;
         var wall = new StaticBody3D { Name = "AccessWall" };
         wall.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(3f, 4f, 0.4f) } });
@@ -123,7 +123,7 @@ public partial class CoreLoopTest
         wall.QueueFree(); await Frames(2);
         // a locked foe always wins over the bend
         CombatAssists.PowerAim = 0;
-        Check(res.Values.All(v => v), "Power aim assist bends a cast onto a foe near the view centre (Gentle 7 degrees, Strong 14) and never when it is off, too far off or behind a wall",
+        Check(res.Values.All(v => v), "Power aim assist bends a cast onto a foe near the view centre (Faint 4.5 degrees, the default, Gentle 7, Strong 14) and never when it is off, too far off or behind a wall",
             string.Join(" ", res.Select(kv => $"{kv.Key}={kv.Value}")), "access");
 
         // ---- 4. simple controls: one held input runs the string, its last step weaves, and the nearest foe is locked
@@ -162,7 +162,7 @@ public partial class CoreLoopTest
         var cfg = new ConfigFile();
         CombatAssists.PowerAim = 2; CombatAssists.SimpleControls = true;
         CombatAssists.Write(cfg); CombatAssists.ResetDefaults();
-        bool reset = CombatAssists.PowerAim == 0 && !CombatAssists.SimpleControls;
+        bool reset = CombatAssists.PowerAim == 1 && !CombatAssists.SimpleControls;   // 12/10: the default is Faint
         CombatAssists.Read(cfg);
         bool back = CombatAssists.PowerAim == 2 && CombatAssists.SimpleControls && CombatAssists.PowerAimNow == 2;
         CombatAssists.ResetDefaults();

@@ -298,7 +298,7 @@ public static class ElementWorld
         Grid.Apply(new Vector3(c.X, box.Position.Y, c.Z), Stimulus.Shock, strength, Mathf.Max(box.Size.X, box.Size.Z) * 0.5f, default, source);
         foreach (var h in StatusHost.All.ToArray())
         {
-            if (!GodotObject.IsInstanceValid(h) || h.Body == null || !h.Body.IsInsideTree() || h.IsAlly) continue;
+            if (!GodotObject.IsInstanceValid(h) || h.Body == null || !h.Body.IsInsideTree() || !Remiris.Field.FriendlyFire.Hurts(h)) continue;
             if (!box.Grow(0.4f).HasPoint(h.Body.GlobalPosition + Vector3.Up * 0.5f)) continue;
             ShockBody(h, strength, source);
         }
@@ -348,7 +348,7 @@ public static class ElementWorld
                     if (ns < 0.3f) continue;
                     foreach (var o in StatusHost.All.ToArray())
                     {
-                        if (seen.Contains(o) || !GodotObject.IsInstanceValid(o) || o.Body == null || !o.Body.IsInsideTree() || o.IsAlly) continue;
+                        if (seen.Contains(o) || !GodotObject.IsInstanceValid(o) || o.Body == null || !o.Body.IsInsideTree() || !Remiris.Field.FriendlyFire.Hurts(o)) continue;
                         if (o.Body.GlobalPosition.DistanceTo(from.Body.GlobalPosition) > ElementTuning.ArcReach || !Conducts(o)) continue;
                         seen.Add(o);
                         ShockBody(o, ns, source);
@@ -544,11 +544,11 @@ public static class ElementWorld
             // bodies whose origin is their middle (props, statues, CSG hosts) are looked up a metre lower too
             var c = Grid.At(h.Body.GlobalPosition) ?? Grid.At(h.Body.GlobalPosition + Vector3.Down);
             if (c == null) continue;
-            if (c.Burning && !h.IsAlly && !h.Body.IsInGroup("fire_walker")) h.Apply(StatusIds.HeatWrite, 1);
+            if (c.Burning && Remiris.Field.FriendlyFire.Hurts(h) && !h.Body.IsInGroup("fire_walker")) h.Apply(StatusIds.HeatWrite, 1);
             else if (c.Now == Surface.Metal && c.Heat >= ElementTuning.HotPlate && !h.Body.IsInGroup("fire_walker")) h.Apply(StatusIds.HeatWrite, 1);   // a red-hot iron floor burns feet   // v9 combat: a fire-born boss walks its own fire
-            if (c.Charge > 0f && (c.Now is Surface.Water or Surface.Metal || c.Wet > 0f) && !h.IsAlly) ShockBody(h, 1f, null);
+            if (c.Charge > 0f && (c.Now is Surface.Water or Surface.Metal || c.Wet > 0f) && Remiris.Field.FriendlyFire.Hurts(h)) ShockBody(h, 1f, null);
             // water that freezes round someone wading in it locks them in place (Thralls, statues, a Keeper)
-            if (c.Now == Surface.Ice && c.FreshIce > 0f && c.Base == Surface.Water && !h.IsAlly && !h.Has(StatusIds.Frozen))
+            if (c.Now == Surface.Ice && c.FreshIce > 0f && c.Base == Surface.Water && Remiris.Field.FriendlyFire.Hurts(h) && !h.Has(StatusIds.Frozen))
             { h.SetTimed(StatusIds.Frozen, 1, ElementTuning.IceLockSeconds); Emit(new ElementEvent(ElementEventKind.Freeze, h.Body.GlobalPosition, 1, null, h)); }
             if (c.Now == Surface.Sludge && !h.Has(StatusIds.Oil)) h.SetTimed(StatusIds.Oil, 1, ElementTuning.WetSeconds * 0.5f);
             if (c.Now == Surface.Water)

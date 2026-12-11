@@ -43,6 +43,8 @@ public partial class PolarityCaster : Node
         /// <summary>v7.0 seconds accumulated on this press. Cap is 3s solo and 4s in dual focus. Not rescaled when the cap grows.</summary>
         public float ChargeSec, PressAge;
         public bool WasDown, Falling, Effect;
+        /// <summary>Playtest 12/10: seconds left before a hand that is still held after its dual fired starts charging again from 0.</summary>
+        public float Recover;
         /// <summary>v7.0 seconds kept by an R1 store of a full charge. Not a live focus and not an active effect. How long it lasts, and how it is used, are not decided.</summary>
         public float BankedSec;
         /// <summary>v7.2 seconds the hand star has been drawing this press. Not the 0.7 s fill clock.</summary>
@@ -165,6 +167,12 @@ public partial class PolarityCaster : Node
     }
     Node3D _aimMark;
     MeshInstance3D _aimPlate, _aimDrop;
+    MeshInstance3D[] _aimPath;
+    /// <summary>Playtest 12/10: the teleport's travel line. Hand circle, the wall bounce if any, then the landing.</summary>
+    public readonly System.Collections.Generic.List<Vector3> AimPathPoints = new();
+    /// <summary>True when the current teleport aim reflected off a wall.</summary>
+    public bool AimBounced { get; private set; }
+    public int TeleportBounces { get; private set; }
     StandardMaterial3D _matPlate, _matDrop;
     Texture2D _texGround, _texAir, _texBlocked;
     /// <summary>"" single, "combo" = a v5.1 pair combo.</summary>
@@ -334,6 +342,8 @@ public partial class PolarityCaster : Node
         var mine = hand == Hand.Left ? s.Left : s.Right;
         if (other == p) other = mine;   // already in the other hand: swap
         _hands = hand == Hand.Left ? new PowerSet(p, other) : new PowerSet(other, p);
+        // Playtest 12/10: while dual-wielding a power, picking a new power for either hand changes what both hands cast.
+        if (PowerDualActive && !_tcEmbodied) { TwinCastPower = p; PowerDualHand = hand; }
         if (before.Left != _hands.Left || before.Right != _hands.Right) ClearStoredCharge();
         Changed();
         if (!quiet) Announce();
@@ -370,9 +380,11 @@ public partial class PolarityCaster : Node
         var power = SelectedFor(hand);
         if (PowerDualActive)
         {
-            if (hand == PowerDualHand) { EndPowerDual(); return true; }
+            // Playtest 12/10: the toggle reads the hand's power, not a stale twin. Same power as the twin = back to the pair.
+            if (hand == PowerDualHand && power == TwinCastPower) { EndPowerDual(); return true; }
             PowerDualHand = hand;
             TwinCastPower = power;
+            Changed();
             return true;
         }
         _powerDualLeft = SelectedFor(Hand.Left);
@@ -380,6 +392,7 @@ public partial class PolarityCaster : Node
         PowerDualHand = hand;
         TwinCastPower = power;
         PowerDualActive = true;
+        Changed();
         return true;
     }
 
@@ -387,6 +400,7 @@ public partial class PolarityCaster : Node
     {
         if (!PowerDualActive || _tcEmbodied) return;
         PowerDualActive = false;
+        Changed();
     }
 
     /// <summary>
@@ -411,7 +425,7 @@ public partial class PolarityCaster : Node
     Polarity _lastSelected = Polarity.Kinetic;
     void Changed()
     {
-        var p = Selected;
+        var p = PowerDualActive && EmbodimentLock == null ? TwinCastPower : Selected;
         _energy?.SwapTo(p);
         if (p != _lastSelected) { _lastSelected = p; OnSelected?.Invoke(p); }
         SetsChanged?.Invoke();
@@ -509,7 +523,7 @@ public partial class PolarityCaster : Node
         ReleaseDrawPull();
         FocusAbort();
         EndChannel(); _sustainLatched = false;
-        Clear(_left); Clear(_right); _left.Latched = _right.Latched = false;
+        Clear(_left); Clear(_right); _left.Latched = _right.Latched = false; _left.Recover = _right.Recover = 0f;
         _left.WasDown = _right.WasDown = false;
         _left.Effect = _right.Effect = false;
         _left.ChargeSec = _right.ChargeSec = 0f;
@@ -627,8 +641,8 @@ public partial class PolarityCaster : Node
         if (_owner == null || !_owner.IsInsideTree()) return;
         var cam = _camera();
         var fwd = -cam.GlobalBasis.Z;
-        bool liveL = _left.Charging && _left.ChargeSec > 0.001f;
-        bool liveR = _right.Charging && _right.ChargeSec > 0.001f;
+        bool liveL = _left.Charging && (_left.ChargeSec > 0.001f || _left.Recover > 0f);
+        bool liveR = _right.Charging && (_right.ChargeSec > 0.001f || _right.Recover > 0f);
         bool bankL = !liveL && _left.BankedSec > 0.02f;
         bool bankR = !liveR && _right.BankedSec > 0.02f;
         bool showL = liveL || _left.Pending || bankL, showR = liveR || _right.Pending || bankR;
@@ -1133,7 +1147,7 @@ public partial class PolarityCaster : Node
         z.Position = c.End + c.Normal * 0.2f + Vector3.Up * Mathf.Min(1.2f, r * 0.3f);
         World.AddChild(z);
         LastZone = z;
-        PolarityFx.SplitDisc(World, c.End + c.Normal * 0.6f, -c.Dir, true);
+        // playtest 12/10 (Oriid): the red/white split disc at impacts is gone
         Say($"MIST CLOUD r {r:0.0} m for {life:0} s: inside it you (and anything) are hidden - enemies lose track ({t * 100f:0}% charge, cost {c.Cost:0.0})");
     }
 
@@ -1165,6 +1179,7 @@ public partial class PolarityCaster : Node
         var travel = land.Point - from;
         LastLightstepDir = travel.LengthSquared() > 0.0001f ? travel.Normalized() : Vector3.Zero;
         LastLightstepDistance = travel.Length();
+        if (AimBounced) TeleportBounces++;
         ApplyTeleport(land.Point, Vector3.Zero);
         Say($"AIMED TELEPORT {LastLightstepDistance:0.0} m {land.Mark} ({t * 100f:0}% charge, cost {c.Cost:0.0})");
     }
@@ -1346,6 +1361,7 @@ public partial class PolarityCaster : Node
     Node3D PowerAimPick(Vector3 camPos, Vector3 camDir, float range, float coneDeg)
     {
         float cone = Mathf.DegToRad(coneDeg);
+        range = Mathf.Min(range, LiveTuning.Get("spirit.radius", Constants.SpiritRadius) - 2f);   // never bend onto a foe the cast would fizzle at
         Node3D best = null; float bestA = cone;
         var space = _owner.GetWorld3D().DirectSpaceState;
         foreach (var h in StatusHost.All.ToArray())
@@ -1501,6 +1517,53 @@ public partial class PolarityCaster : Node
         bool floorTarget = look.Hit && look.Floor && Flat(look.End - feet).Length() > 0.8f;
         Vector3 proposed;
         Vector3 surfaceN = Vector3.Up;
+        AimPathPoints.Clear();
+        AimPathPoints.Add(CircleCenter(DawnHand()));
+        AimBounced = false;
+        bool wallHit = look.Hit && !look.Floor && Mathf.Abs(look.Normal.Y) < 0.55f && look.Normal.LengthSquared() > 0.01f;
+        // Only a glancing look, or a look up the face, bounces. Straight into a wall still stops on the near side.
+        if (wallHit && Mathf.Abs(look.Dir.Dot(look.Normal.Normalized())) > Constants.DawnlightBounceHeadOn && look.Dir.Y < Constants.DawnlightBounceLookUp)
+            wallHit = false;
+        if (wallHit)
+        {
+            // Playtest 12/10 (Oriid): a teleport into a wall reflects off it, up and away, and goes a little farther.
+            var n = look.Normal.Normalized();
+            var r = look.Dir - 2f * look.Dir.Dot(n) * n;
+            float used = look.Eye.DistanceTo(look.End);
+            float left = Mathf.Max(0f, range - used) + LiveTuning.Get("dawnlight.bounce_bonus", Constants.DawnlightBounceBonus);
+            if (r.LengthSquared() > 0.01f && left > 0.5f)
+            {
+                r = r.Normalized();
+                var spaceB = _owner.GetWorld3D().DirectSpaceState;
+                var start = look.End + n * (radius + 0.15f);
+                var stop = start + r * left;
+                using var bq = PhysicsRayQueryParameters3D.Create(start, stop);
+                bq.Exclude = AimExclude();
+                var bh = spaceB.IntersectRay(bq);
+                AimPathPoints.Add(look.End + n * 0.05f);
+                AimBounced = true;
+                range += LiveTuning.Get("dawnlight.bounce_bonus", Constants.DawnlightBounceBonus);
+                if (bh.Count > 0)
+                {
+                    var at = (Vector3)bh["position"];
+                    var bn = ((Vector3)bh["normal"]).Normalized();
+                    if (bn.Y > 0.55f) { surfaceN = bn; proposed = at + bn * 0.02f; }
+                    else { surfaceN = bn; proposed = at - r * (radius + 0.12f) - Vector3.Up * (height * 0.5f); }
+                }
+                else proposed = stop - Vector3.Up * (height * 0.5f);
+                var feetB = proposed;
+                var deltaB = feetB - feet;
+                if (deltaB.Length() > range) proposed = feet + deltaB.Normalized() * range;
+                var shapeB = new CapsuleShape3D { Radius = radius * 0.9f, Height = height * 0.9f };
+                var landedB = FitClearFrom(spaceB, AimExclude(), shapeB, height, start - Vector3.Up * (height * 0.5f), proposed, out bool pulledB);
+                LastTravelBlocked = pulledB;
+                string markB = pulledB && proposed.DistanceTo(landedB) > 0.45f ? "obstructed" : "valid";
+                if (feet.DistanceTo(landedB) < 0.12f) return DescribeLanding(spaceB, AimExclude(), feet, "invalid", false, surfaceN);
+                var outB = DescribeLanding(spaceB, AimExclude(), landedB, markB, true, surfaceN);
+                AimPathPoints.Add(outB.Point + Vector3.Up * (height * 0.5f));
+                return outB;
+            }
+        }
         if (floorTarget)
         {
             surfaceN = look.Normal.LengthSquared() > 0.01f ? look.Normal.Normalized() : Vector3.Up;
@@ -1536,8 +1599,21 @@ public partial class PolarityCaster : Node
         string mark = "valid";
         if (pulled && proposed.DistanceTo(landed) > 0.45f) mark = "obstructed";
         else if (clamped) mark = "out of range";
+        AimPathPoints.Add(landed + Vector3.Up * (height * 0.5f));
         return DescribeLanding(space, ex, landed, mark, true, surfaceN);
     }
+
+    /// <summary>The hand that holds Dawnlight (the held hand of a dual), else the primary hand.</summary>
+    Hand DawnHand()
+    {
+        if (_left.WasDown && CastPower(Hand.Left) == Polarity.Luminous && !(_right.WasDown && CastPower(Hand.Right) == Polarity.Luminous && _pendingRel == _right)) return Hand.Left;
+        if (_right.WasDown && CastPower(Hand.Right) == Polarity.Luminous) return Hand.Right;
+        return PrimaryHand;
+    }
+
+    /// <summary>Like FitClear, but steps back toward a given start (the wall bounce point), not the body.</summary>
+    Vector3 FitClearFrom(PhysicsDirectSpaceState3D space, Godot.Collections.Array<Rid> ex, CapsuleShape3D shape, float height, Vector3 from, Vector3 proposed, out bool pulled)
+        => FitClear(space, ex, shape, height, from, proposed, out pulled);
 
     void BodyCapsule(out float radius, out float height)
     {
@@ -1704,6 +1780,32 @@ public partial class PolarityCaster : Node
         };
         _aimMark.AddChild(_aimPlate);
         _aimMark.AddChild(_aimDrop);
+        var pathMat = PolarityFx.Glow(PolarityVisuals.Color(Polarity.Luminous), 2.4f, 0.75f);
+        _aimPath = new MeshInstance3D[2];
+        for (int i = 0; i < _aimPath.Length; i++)
+        {
+            _aimPath[i] = new MeshInstance3D
+            {
+                Name = $"TeleportPath{i}",
+                Mesh = new BoxMesh { Size = Vector3.One },
+                MaterialOverride = pathMat,
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+                GIMode = GeometryInstance3D.GIModeEnum.Disabled,
+                TopLevel = true,
+                Visible = false,
+            };
+            _aimMark.AddChild(_aimPath[i]);
+        }
+    }
+
+    void ShowAimPath()
+    {
+        if (_aimPath == null) return;
+        for (int i = 0; i < _aimPath.Length; i++)
+        {
+            if (i + 1 < AimPathPoints.Count) OrientSegment(_aimPath[i], AimPathPoints[i], AimPathPoints[i + 1], 0.035f);
+            else _aimPath[i].Visible = false;
+        }
     }
 
     void UpdateAimPreview()
@@ -1722,6 +1824,7 @@ public partial class PolarityCaster : Node
         AimPreviewHasGround = land.HasGround;
         AimPreviewGround = land.GroundPoint;
         _aimMark.Visible = true;
+        ShowAimPath();
         bool blocked = land.Mark is "obstructed" or "invalid";
         bool air = !blocked && (land.Mark == "air" || !land.Supported);
         var tex = blocked ? _texBlocked : air ? _texAir : _texGround;
@@ -1789,6 +1892,7 @@ public partial class PolarityCaster : Node
         AimPreviewSupported = false;
         AimPreviewHasGround = false;
         if (_aimDrop != null) _aimDrop.Visible = false;
+        if (_aimPath != null) foreach (var seg in _aimPath) seg.Visible = false;
         if (_aimMark != null) _aimMark.Visible = false;
     }
 
@@ -1913,7 +2017,7 @@ public partial class PolarityCaster : Node
             var fx = PolarityFx.Pulse(World, c.End, 1.6f);
             fx.AddChild(PolarityFx.Particles(col, 50, 1.2f, 1.5f, Vector3.Down * 2f, 0.4f, true, 0f, 0.1f));   // frost settles
             var l = PolarityFx.Light(col, 4f, 4f); fx.AddChild(l); fx.FadeLight = l;
-            PolarityFx.SplitDisc(World, c.End + c.Normal * 0.6f, -c.Dir, true);
+            // playtest 12/10 (Oriid): the red/white split disc at impacts is gone
         }
         var h = c.Host;
         if (h == null) { Say($"Frost into {c.Name}: nothing to hold it (cost {c.Cost:0.0})"); return; }
@@ -1935,7 +2039,7 @@ public partial class PolarityCaster : Node
             var fx = PolarityFx.Pulse(World, c.End, 1.6f);
             fx.AddChild(PolarityFx.Particles(col, 60, 1.0f, 2.5f, Vector3.Up * 3f, 0.3f, true, 0f, 0.2f, 30f));     // heat rises
             var l = PolarityFx.Light(col, 4f, 4f); fx.AddChild(l); fx.FadeLight = l;
-            PolarityFx.SplitDisc(World, c.End + c.Normal * 0.6f, -c.Dir, false);
+            // playtest 12/10 (Oriid): the red/white split disc at impacts is gone
         }
         float hit = ApplyPyreImpact(c);
         var h = c.Host;
@@ -2087,10 +2191,19 @@ public partial class PolarityCaster : Node
         var h = c.Host;
         if (h != null && h.Has(StatusIds.Bound)) { h.Remove(StatusIds.Bound); Say($"Resonance unbinds {c.Name}: free to move (cost {c.Cost:0.0})"); return; }
         if (h != null && h.Profile.Crystal && h.Body is not RigidBody3D) { h.Apply(StatusIds.Detuned); Say($"Detuned crystal {c.Name} (cost {c.Cost:0.0})"); return; }
+        if (c.Charge >= Constants.ThrumWaveCharge) ThrumRepulseWave(c, c.Collider as Node3D);
         if (c.Collider is RigidBody3D rb)
         {
             float mul = h?.Profile.Kinetic ?? 1f;
             float mag = Mathf.Lerp(LiveTuning.KineticImpulseMin, LiveTuning.KineticImpulseMax, c.Charge) * mul * _pot;
+            // Playtest 12/10 (Oriid: Thrum was meant as gravitational repulsion, and felt weak): a living body is thrown harder and takes a hit.
+            if (h != null && h.Living && FriendlyFire.Hurts(h))
+            {
+                mag *= Constants.ThrumLivingPushMult;
+                if (HealthComponent.FindOn(h.Body) is { IsDead: false } thp)
+                    thp.Damage(ScalePower(Mathf.Lerp(Constants.ThrumRepelDamageMin, Constants.ThrumRepelDamageMax, c.Charge)) * FriendlyFire.Scale(h), _owner, Remiris.Characters.DamageKind.Force);
+                PolarityFx.Ring(World, c.End, col, 1.4f + c.Charge, 0.5f);
+            }
             LastImpulse = mag;
             Vector3 push = c.Dir;
             push.Y = Mathf.Max(push.Y, 0.1f);   // aiming down from shoulder height shoves the prop, not grinds it into the floor
@@ -2108,6 +2221,52 @@ public partial class PolarityCaster : Node
         World.AddChild(z);
         LastZone = z;
         Say($"Resonance hill mu={mu:0.00}pi at {c.Name}: repels for {LiveTuning.GravDuration:0}s; you pay with weight x{1f + LiveTuning.HillOperatorTax * mu:0.00} (cost {c.Cost:0.0})");
+    }
+
+    /// <summary>Thrum waves that went off on a strong cast, and how many bodies the last one threw.</summary>
+    public int ThrumWaves { get; private set; }
+    public int LastWaveThrown { get; private set; }
+
+    /// <summary>
+    /// Playtest 12/10: a strong Thrum cast also throws out a cone of repulsion from the hand, like gravity turned the wrong way.
+    /// Everything loose or living in front of you inside <see cref="Constants.ThrumWaveRange"/> is shoved away, nearest hardest.
+    /// </summary>
+    void ThrumRepulseWave(Ctx c, Node3D skip)
+    {
+        if (_owner == null) return;
+        ThrumWaves++;
+        LastWaveThrown = 0;
+        var col = PolarityVisuals.Color(Polarity.Resonant);
+        var origin = _owner.GlobalPosition + Vector3.Up * 1.0f;
+        var dir = c.Dir; dir.Y = Mathf.Clamp(dir.Y, -0.2f, 0.4f);
+        dir = dir.LengthSquared() > 0.001f ? dir.Normalized() : -_owner.GlobalBasis.Z;
+        float range = LiveTuning.Get("thrum.wave_range", Constants.ThrumWaveRange);
+        float cone = Mathf.DegToRad(Constants.ThrumWaveConeDeg);
+        foreach (var host in StatusHost.All.ToArray())
+        {
+            if (!GodotObject.IsInstanceValid(host) || host.Body == null || host.Body == _owner || host.Body == skip || !host.IsInsideTree()) continue;
+            if (host.Body is not RigidBody3D body || body.Freeze || HealthComponent.FindOn(host.Body) is not { IsDead: false }) continue;   // the cone throws bodies, not the crates around them
+            if (!FriendlyFire.Hurts(host)) continue;
+            var to = body.GlobalPosition + Vector3.Up * 0.6f - origin;
+            float dist = to.Length();
+            if (dist > range || dist < 0.2f || dir.AngleTo(to) > cone) continue;
+            float fall = 1f - dist / range;
+            var flat = new Vector3(to.X, 0f, to.Z);
+            var push = ((flat.LengthSquared() > 0.01f ? flat.Normalized() : dir) + Vector3.Up * 0.35f).Normalized();   // thrown off their feet, away from the caster
+            float mag = Mathf.Lerp(LiveTuning.KineticImpulseMin, LiveTuning.KineticImpulseMax, c.Charge) * Constants.ThrumLivingPushMult * Mathf.Lerp(0.7f, 1.2f, fall) * _pot;
+            body.Sleeping = false;
+            body.ApplyCentralImpulse(push * mag);
+            (body as IPushReactive)?.OnPushed(push * mag, "thrum");
+            LastWaveThrown++;
+        }
+        for (int i = 1; i <= 3; i++)
+        {
+            var at = origin + dir * (range * i / 3.5f);
+            var ring = PolarityFx.Ring(World, at, col, 0.6f + i * 0.55f, 0.35f + i * 0.08f);
+            var rx = dir.Cross(Mathf.Abs(dir.Y) > 0.95f ? Vector3.Right : Vector3.Up).Normalized();
+            ring.GlobalBasis = new Basis(rx, dir, rx.Cross(dir).Normalized());   // the ring faces along the push
+        }
+        PolarityFx.Chevrons(World, origin + dir * 1.2f, dir, col, 4, 0.45f);
     }
 
     void ShowStreak(Vector3 a, Vector3 b, Color col)

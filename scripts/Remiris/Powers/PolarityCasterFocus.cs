@@ -2,6 +2,7 @@ using Godot;
 using Remiris.Characters;
 using Remiris.Shared;
 using Remiris.Tuning;
+using Remiris.World;
 
 namespace Remiris.Field;
 
@@ -44,6 +45,7 @@ public partial class PolarityCaster
     static float LightMax() => LiveTuning.Get("cast.single_light_max", Constants.SingleLightMax);
     static float CapSingle() => LiveTuning.Get("cast.single_cap", Constants.SingleChargeCap);
     static float CapDual() => LiveTuning.Get("cast.dual_cap", Constants.DualChargeCap);
+    static float DualRecharge() => LiveTuning.Get("cast.dual_recharge_delay", Constants.DualRechargeDelay);
     static float HeavyPool() => LiveTuning.Get("cast.dual_heavy_pool", Constants.DualHeavyPool);
 
     /// <summary>0 idle, 1 tap, 2 single hold, 3 dual light (pooled &lt;= 3s), 4 dual heavy (pooled &gt; 3s).</summary>
@@ -231,6 +233,7 @@ public partial class PolarityCaster
         h.WasDown = false;
         h.Charging = false;
         h.Pending = false;
+        h.Recover = 0f;
         h.Charge = 0f;
         h.ChargeSec = 0f;
         h.PressAge = 0f;
@@ -401,7 +404,13 @@ public partial class PolarityCaster
             }
             var other = Other(h);
             if (other.Effect && other.WasDown) ResolveAuxiliary(other);
-            else if (h.Effect) EndOwned(h);
+            else if (h.Effect)
+            {
+                // Playtest 12/10: a hand that kept its trigger down after its dual recharged from 0. Letting go casts what it holds now.
+                float sec = h.ChargeSec;
+                EndOwned(h);
+                if (sec > Tap()) { h.ChargeSec = sec; ResolveSingle(h, heavy: sec > LightMax()); }
+            }
             else if (h.PressAge <= Tap()) ResolveSingle(h, heavy: false);
             else ResolveSingle(h, heavy: h.ChargeSec > LightMax());
         }
@@ -471,6 +480,21 @@ public partial class PolarityCaster
                 LastCastNote = "stored charge resumed";
             }
         }
+        if (down && h.Recover > 0f)
+        {
+            // Playtest 12/10: the hand that fired the dual stays up. Its circle shows empty for a beat, then fills from 0.
+            h.PressAge += d;
+            h.Recover = Mathf.Max(0f, h.Recover - d);
+            h.ChargeSec = 0f;
+            h.Charge = 0f;
+            h.Charging = true;
+            h.VisualAge = 0f;
+            h.ChargeStart = _clock;
+            h.WasDown = true;
+            h.Falling = false;
+            return;
+        }
+        if (!down) h.Recover = 0f;
         if (down)
         {
             h.PressAge += d;
@@ -656,9 +680,10 @@ public partial class PolarityCaster
         var released = Other(held);
         if (released.Effect) EndOwned(released);
         bool fired = FireHeldDual(held, heavy, pool, full);
-        if (heavy && fired) held.Latched = true;
+        if (fired && held.WasDown) held.Recover = DualRecharge();
         _left.ChargeSec = _right.ChargeSec = 0f;
         _left.Charge = _right.Charge = 0f;
+        released.Charging = false;
         _dualFocus = false;
         _together = 0f;
         _pendingRel = null;
@@ -679,7 +704,7 @@ public partial class PolarityCaster
         bool heavy = pool > HeavyPool();
         bool full = _left.ChargeSec >= CapDual() - 0.02f && _right.ChargeSec >= CapDual() - 0.02f;
         bool fired = FireHeldDual(owner, heavy, pool, full);
-        if (heavy && fired) owner.Latched = true;
+        if (fired && owner.WasDown) owner.Recover = DualRecharge();
         _left.ChargeSec = _right.ChargeSec = 0f;
         _left.Charge = _right.Charge = 0f;
         LastPooledSeconds = pool;
@@ -734,10 +759,22 @@ public partial class PolarityCaster
         else if (effect == CastMap.Effect.AimedTeleport)
         {
             ComboLightstep(c, radiant: true);
-            if (_owner != null && LastLightstepDistance > 0.05f)
-                _owner.Velocity = new Vector3(_owner.Velocity.X, Constants.DawnlightHop, _owner.Velocity.Z);
-            _hoverArm = LiveTuning.Get("dawnlight.hover_delay", Constants.DawnlightHoverDelay);
-            Hovering = false;
+            // Playtest 12/10 (Oriid): the teleport tells air from ground. Into open air it hovers on its own (a toggle:
+            // letting go does not drop you). Onto ground it just lands. Holding the trigger still hovers as before.
+            if (_owner != null && LastLightstepDistance > 0.05f && LastLightstepAirborne)
+            {
+                _owner.Velocity = new Vector3(_owner.Velocity.X, 0f, _owner.Velocity.Z);
+                _hoverLatched = true;
+                _hoverLatchT = 0f;
+                _hoverArm = 0f;
+                Hovering = true;
+                HoverLatches++;
+            }
+            else
+            {
+                _hoverArm = LiveTuning.Get("dawnlight.hover_delay", Constants.DawnlightHoverDelay);
+                Hovering = false;
+            }
         }
         else if (effect == CastMap.Effect.PyreBurst)
         {
@@ -792,6 +829,7 @@ public partial class PolarityCaster
             HealthComponent.FindOn(host.Body)?.Damage(ScalePower(dmg), _owner);
             LastStruck.Add(host.Body);
         }
+        if (heavy) DawnLance(c, CircleCenter(h.Hand), dmg, host?.Body);
         if (heavy)
         {
             float r = LiveTuning.Get("dawnlight.explosion_radius", Constants.DawnlightExplosionRadius);
@@ -813,12 +851,82 @@ public partial class PolarityCaster
         beamFx.AddChild(beamLight); beamFx.FadeLight = beamLight;
         var beamRing = PolarityFx.Ring(World, c.End + c.Normal * 0.05f, beamCol, heavy ? 1.15f : 0.7f, heavy ? 0.55f : 0.38f);
         beamRing.RotationDegrees = new Vector3(90, 0, 0);
-        if (heavy) PolarityFx.SplitDisc(World, c.End + c.Normal * 0.15f, c.Normal, true, 0.55f);
+        // playtest 12/10 (Oriid): the red/white split disc at impacts is gone
         if (c.Hit) StampImpactSeal(c.End, c.Normal, Polarity.Luminous);
         Say(heavy
             ? $"CHARGED BEAM {dmg:0} + small burst (prototype numbers, {band * 100f:0}% of the charge cap)"
             : $"LIGHT BEAM {dmg:0} (prototype numbers, {band * 100f:0}% of the charge cap)");
         _energy?.NotifyCast(c.Cost * (1f + band));
+    }
+
+    /// <summary>Bodies the last charged beam ran through after the first.</summary>
+    public int LastLancePierced { get; private set; }
+
+    /// <summary>
+    /// Playtest 12/10 (Oriid: the one-hand heavy Dawnlight was underwhelming; Kizaru and Naruto's light form are the touchstones):
+    /// the charged beam is a lance of light. It runs the whole line, hits every body near it (less after the first), dazzles them,
+    /// shoves them a little, and leaves a thick white-gold column that hangs for a moment.
+    /// </summary>
+    void DawnLance(Ctx c, Vector3 from, float firstDmg, Node3D first)
+    {
+        LastLancePierced = 0;
+        var to = c.End;
+        if (first != null)
+        {
+            // the lance does not stop at the first body: it runs on until something that is not a body (a wall) stops it
+            var dirL = c.Dir.LengthSquared() > 0.001f ? c.Dir.Normalized() : (c.End - from).Normalized();
+            var far = c.End + dirL * LiveTuning.Get("dawnlight.lance_reach", Constants.DawnlightLanceReach);
+            var space = _owner.GetWorld3D().DirectSpaceState;
+            var ex = new Godot.Collections.Array<Rid> { _owner.GetRid() };
+            if (first is CollisionObject3D fco) ex.Add(fco.GetRid());
+            var start = c.End;
+            to = far;
+            for (int i = 0; i < 6; i++)
+            {
+                using var q = PhysicsRayQueryParameters3D.Create(start, far);
+                q.Exclude = ex;
+                var hit = space.IntersectRay(q);
+                if (hit.Count == 0) break;
+                var col = hit["collider"].AsGodotObject();
+                if (col is CollisionObject3D co && HealthComponent.FindOn(co) != null) { ex.Add(co.GetRid()); start = (Vector3)hit["position"]; continue; }
+                to = (Vector3)hit["position"];
+                break;
+            }
+        }
+        float share = Constants.DawnlightLancePierceShare;
+        foreach (var host in StatusHost.All.ToArray())
+        {
+            if (!IsInstanceValid(host) || host.Body == null || host.Body == _owner || host.Body == first || !host.IsInsideTree()) continue;
+            if (!FriendlyFire.Hurts(host)) continue;
+            var p = LockOn.AimPoint(host.Body);
+            if (DistanceToSegment(p, c.From, to) > Constants.DawnlightLanceWidth) continue;   // the aim line (eye to end), not the hand's offset
+            if (HealthComponent.FindOn(host.Body) is not { IsDead: false } hp) continue;
+            hp.Damage(ScalePower(firstDmg * share) * FriendlyFire.Scale(host), _owner);
+            host.Apply(StatusIds.Dazzled);
+            if (host.Body is RigidBody3D rb && !rb.Freeze) rb.ApplyCentralImpulse((to - from).Normalized() * rb.Mass * 2.5f);
+            LastStruck.Add(host.Body);
+            LastLancePierced++;
+        }
+        if (first != null && StatusHost.FindOn(first) is StatusHost fh && FriendlyFire.Hurts(fh)) fh.Apply(StatusIds.Dazzled);
+        // the lance itself: a thick soft column, a bright core, and a bloom of light at both ends
+        var lcol = PolarityVisuals.Color(Polarity.Luminous);
+        float len = from.DistanceTo(to);
+        if (len < 0.2f) return;
+        var dir = (to - from) / len;
+        var fx = PolarityFx.Pulse(World, from, 0.45f);
+        var soft = PolarityFx.Glow(lcol, 3f, 0.35f, add: true);
+        var core = PolarityFx.Glow(new Color(1f, 0.97f, 0.88f), 9f, 1f, add: true);
+        fx.FadeMaterial = soft;
+        foreach (var (thick, mat) in new[] { (0.42f, soft), (0.11f, core) })
+        {
+            var m = new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 0.5f, BottomRadius = 0.5f, Height = 1f, RadialSegments = 12 }, MaterialOverride = mat, TopLevel = true, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+            fx.AddChild(m);
+            var x = dir.Cross(Mathf.Abs(dir.Y) > 0.95f ? Vector3.Right : Vector3.Up).Normalized();
+            var b = new Basis(x * thick, dir * len, x.Cross(dir).Normalized() * thick);
+            m.GlobalTransform = new Transform3D(b, from + dir * (len * 0.5f));
+        }
+        PolarityFx.Burst(World, from + dir * 0.3f, Polarity.Luminous, false, 1.2f);
+        PolarityFx.Ring(World, to, lcol, 2.2f, 0.5f);
     }
 
     bool Spend(Polarity p, float frac)
@@ -859,8 +967,29 @@ public partial class PolarityCaster
         }
     }
 
+    bool _hoverLatched;
+    float _hoverLatchT;
+    /// <summary>Teleports into air that switched hover on by themselves.</summary>
+    public int HoverLatches { get; private set; }
+    public bool HoverLatched => _hoverLatched;
+
+    /// <summary>Drop out of a toggled hover (Crouch, a landing, or the cap).</summary>
+    public void EndHover()
+    {
+        _hoverLatched = false;
+        _hoverLatchT = 0f;
+        Hovering = false;
+    }
+
     void TickHover(float d)
     {
+        if (_hoverLatched)
+        {
+            _hoverLatchT += d;
+            bool floor = _owner != null && _owner.IsOnFloor();
+            if ((floor && _hoverLatchT > 0.25f) || _hoverLatchT > LiveTuning.Get("dawnlight.hover_max", Constants.DawnlightHoverMax)) EndHover();
+            else { Hovering = true; return; }
+        }
         bool dawnHeld = false;
         foreach (var h in new[] { _left, _right })
         {

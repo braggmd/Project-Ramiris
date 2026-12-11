@@ -1008,7 +1008,7 @@ public partial class CoreLoopTest
         Input.ActionPress(InputActions.HandRight);
         await Frames(36);
         float apart = new Vector3(P.GlobalPosition.X - ally.GlobalPosition.X, 0f, P.GlobalPosition.Z - ally.GlobalPosition.Z).Length();
-        bool glow = c.AquaGlowOn && !c.FlameActive && c.CastsFired == casts && c.AquaPull > 1f && apart < 2.2f;
+        bool glow = c.AquaGlowOn && !c.FlameActive && c.CastsFired == casts && c.AquaPull < 0.01f && apart > 4f;   // 12/10: no magnet
         ally.GlobalPosition = P.GlobalPosition + new Vector3(0f, 0f, 1.5f);
         ally.Health.SetCurrent(40f);
         await Frames(30);
@@ -1017,7 +1017,7 @@ public partial class CoreLoopTest
         await Frames(8);
         bool released = c.CastsFired == casts && c.LastComboName == "Healing water" && !c.FlameWater;
         Check(chips && glow && healed && released,
-            "v7.4 Aqua under 100% fires nothing. The hands glow, a nearby ally is pulled, and that ally is healed while in reach",
+            "v7.4 Aqua under 100% fires nothing. The hands glow, nobody is pulled (no magnet), and an ally in front is healed while in reach",
             $"chips={chips} glow={glow} pull={c.AquaPull:0.00} apart={apart:0.00} hp={ally.Health.Current:0.0} released={released} name={c.LastComboName}", "powers");
 
         ally.GlobalPosition = P.GlobalPosition + new Vector3(0f, 0f, 18f);
@@ -1090,7 +1090,7 @@ public partial class CoreLoopTest
         await Frames(2);
         LiveTuning.Set("cast.dual_heavy_pool", 6f, "test");
         AquaWard.Grant(_main, near, 1f, AquaShieldRanks.Spl, P, sent: true);
-        await HoldDual(170);
+        Input.ActionRelease(InputActions.HandLeft); await Frames(3); await HoldDual(170);   // 12/10: the held hand now recharges, so let it go between casts
         var ward = AquaWard.On(ally);
         var nearWard = AquaWard.On(near);
         var midWard = AquaWard.On(mid);
@@ -1101,7 +1101,7 @@ public partial class CoreLoopTest
                        && ward.Rank == AquaShieldRanks.Dpl && nearWard.Rank == AquaShieldRanks.Dpl
                        && P.Lock.Target == ally && Mathf.IsEqualApprox(shield, expect, 0.6f);
         int beforeSecond = AquaWard.SentBy(P);
-        await HoldDual(170);
+        Input.ActionRelease(InputActions.HandLeft); await Frames(3); await HoldDual(170);   // 12/10: the held hand now recharges, so let it go between casts
         bool waiting = c.ShieldSendBlocked && c.LastSentShields == 0 && AquaWard.SentBy(P) == beforeSecond && AquaWard.On(far) == null;
         Input.ActionRelease(InputActions.HandLeft);
         ReleaseAll();
@@ -1114,11 +1114,11 @@ public partial class CoreLoopTest
         await Frames(2);
         bool gone = AquaWard.On(ally) == null;
         var greater = AquaWard.Grant(_main, ally, 1f, AquaShieldRanks.Dph, P, sent: true);
-        await HoldDual(170);
+        Input.ActionRelease(InputActions.HandLeft); await Frames(3); await HoldDual(170);   // 12/10: the held hand now recharges, so let it go between casts
         bool kept = c.ShieldSendBlocked && AquaWard.On(ally) == greater && greater.Rank == AquaShieldRanks.Dph;
         greater.QueueFree();
         await Frames(3);
-        await HoldDual(170);
+        Input.ActionRelease(InputActions.HandLeft); await Frames(3); await HoldDual(170);   // 12/10: the held hand now recharges, so let it go between casts
         var timed = AquaWard.On(ally);
         bool again = !c.ShieldSendBlocked && c.LastSentShields > 0 && timed != null && timed.Rank == AquaShieldRanks.Dpl;
         await Frames(330);
@@ -1914,12 +1914,12 @@ public partial class CoreLoopTest
         await Frames(20);
         float endGap = new Vector3(P.GlobalPosition.X - allyAt.X, 0f, P.GlobalPosition.Z - allyAt.Z).Length();
         float allyShift = pullAlly.GlobalPosition.DistanceTo(allyAt);
-        bool pulled = locked && P.Lock.Target == pullAlly && endGap < startGap - 0.8f && endGap < 1.3f && allyShift < 0.2f;
+        bool pulled = locked && P.Lock.Target == pullAlly && Mathf.Abs(endGap - startGap) < 0.15f && allyShift < 0.2f && c.LastHealTarget == pullAlly;
         Input.ActionRelease(InputActions.HandRight);
         c.AbortCast();
         ReleaseAll();
         Check(pulled,
-            "v7.4 Aqua's light magnet moves the player toward the locked ally. The ally stays where they are",
+            "Playtest 12/10: holding Aqua on a locked ally in front heals them without moving the player or the ally (no magnet)",
             $"gap {startGap:0.00}->{endGap:0.00} ally={allyShift:0.00} pull={c.AquaPull:0.00} lock={P.Lock.Target == pullAlly}", "powers");
 
         var spot = new Vector3(124f, 0.4f, -36f);

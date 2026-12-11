@@ -67,6 +67,7 @@ public partial class CoreLoopTest
             $"charge poses={string.Join(",", seen)} releases={string.Join(",", released)} from real casts={fired}", "powersync");
 
         // ---- step 2: each power has its own shape at the hand and at the point of impact
+        c.CancelCharge(); ReleaseAll(); await Frames(2);   // 12/10: a hand still held after a dual recharges and would cast on release
         var parts = new List<string>(); bool shapesOk = true; int built0 = PowerLook.ImpactsBuilt;
         foreach (var p in all)
         {

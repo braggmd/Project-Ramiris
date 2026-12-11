@@ -86,10 +86,10 @@ public partial class PolarityCaster
         LastImpactDamage = 0f;
         if (c.Collider is not Node n || n == _owner) return 0f;
         var host = c.Host;
-        if (host != null && host.IsAlly) return 0f;
+        if (!FriendlyFire.Hurts(host)) return 0f;
         var hp = host != null ? HealthComponent.FindOn(host.Body) : HealthComponent.FindOn(n);
         if (hp == null || hp.IsDead) return 0f;
-        float dmg = ScalePower(PyreImpactAmount(c.Charge));
+        float dmg = ScalePower(PyreImpactAmount(c.Charge)) * FriendlyFire.Scale(host);
         hp.Damage(dmg, _owner);
         LastImpactDamage = dmg;
         return dmg;
@@ -676,7 +676,7 @@ public partial class PolarityCaster
             if (HealthComponent.FindOn(host.Body) is { IsDead: true }) continue;
             var p = host.Body.GlobalPosition + Vector3.Up * 0.4f;
             if (DistanceToSegment(p, from, to) > (_flameWater ? 1.35f : 0.8f)) continue;
-            if (!SegmentClear(from, p)) continue;
+            if (!SegmentClear(from, p, host.Body as Node3D)) continue;
             if (_flameWater)
             {
                 AquaField.AquaWet(host);
@@ -743,6 +743,7 @@ public partial class PolarityCaster
         CastsFired++;
         CastsByPolarity[power]++;
         var aim = Aim(potency, RangeOf(power));
+        FatShot(ref aim);
         if (aim.Hit && IsInsideTree())
         {
             if (Remiris.AI.BreakableLamp.HitCollider(aim.Collider, GetTree(), "power")) LampBreaks++;
@@ -771,14 +772,57 @@ public partial class PolarityCaster
         var muzzle = CircleCenter(h.Hand);
         LastCastFrom = muzzle;
         var from = muzzle + aim.Dir * 0.35f;
-        if (volt && aim.Hit)
         {
+            // Playtest 12/10 (Oriid): the shot leaves the hand circle and flies to the crosshair point, not parallel to the view.
             var toTarget = aim.End - from;
             if (toTarget.LengthSquared() > 0.04f) visual.Velocity = toTarget.Normalized() * speed;
         }
         visual.GlobalPosition = from;
         LastComboName = volt ? "Arc flash" : cold ? "Ice shard" : "Pyre fireball";
         LastHand = h.Hand;
+    }
+
+    /// <summary>Shots that hit a body only because the shot has thickness (playtest 12/10 hit-box pass).</summary>
+    public int FatShotHits { get; private set; }
+
+    /// <summary>
+    /// Playtest 12/10 (Oriid: ice "hits but doesn't hit"): a shot is a ball, not a thin ray. When the aim ray misses every body,
+    /// the nearest living body whose chest is within <see cref="Constants.ShotHitRadius"/> of the ray (and in clear sight) takes it.
+    /// </summary>
+    /// <summary>Test hook: what a shot flying from <paramref name="from"/> to <paramref name="to"/> (missing every collider) would catch.</summary>
+    public Node3D FatShotProbe(Vector3 from, Vector3 to)
+    {
+        var c = new Ctx { From = from, End = to, Dir = (to - from).Normalized() };
+        FatShot(ref c);
+        return c.Collider as Node3D;
+    }
+
+    void FatShot(ref Ctx aim)
+    {
+        if (aim.Host is StatusHost already && HealthComponent.FindOn(already.Body) is { IsDead: false }) return;
+        float r = LiveTuning.Get("power.shot_radius", Constants.ShotHitRadius);
+        var from = aim.From;
+        var to = aim.End;
+        float bestAlong = float.MaxValue;
+        StatusHost best = null;
+        Vector3 bestPoint = to;
+        foreach (var h in StatusHost.All.ToArray())
+        {
+            if (!GodotObject.IsInstanceValid(h) || h.Body == null || h.Body == _owner || !h.IsInsideTree()) continue;
+            if (HealthComponent.FindOn(h.Body) is not { IsDead: false }) continue;
+            var p = LockOn.AimPoint(h.Body);
+            if (DistanceToSegment(p, from, to) > r) continue;
+            float along = (p - from).Dot((to - from).Normalized());
+            if (along < 0.3f || along >= bestAlong) continue;
+            if (!SegmentClear(from, p, h.Body as Node3D)) continue;
+            bestAlong = along; best = h; bestPoint = p;
+        }
+        if (best == null) return;
+        aim.Collider = best.Body;
+        aim.End = bestPoint;
+        aim.Hit = true;
+        aim.Normal = (from - bestPoint).LengthSquared() > 0.01f ? (from - bestPoint).Normalized() : Vector3.Up;
+        FatShotHits++;
     }
 
     /// <summary>What the heavy band added to the last fireball or shard ("", "pin", "burning ground").</summary>
@@ -841,12 +885,12 @@ public partial class PolarityCaster
         LastImpactDamage = 0f;
         if (c.Collider is not Node n || n == _owner) return 0f;
         var host = c.Host;
-        if (host != null && host.IsAlly) return 0f;
+        if (!FriendlyFire.Hurts(host)) return 0f;
         var hp = host != null ? HealthComponent.FindOn(host.Body) : HealthComponent.FindOn(n);
         if (hp == null || hp.IsDead) return 0f;
         float a = LiveTuning.Get("hoarfrost.impact_min", Constants.HoarfrostImpactMin);
         float b = LiveTuning.Get("hoarfrost.impact_max", Constants.HoarfrostImpactMax);
-        float dmg = ScalePower(Mathf.Lerp(a, b, Mathf.Clamp(c.Charge, 0f, 1f)));
+        float dmg = ScalePower(Mathf.Lerp(a, b, Mathf.Clamp(c.Charge, 0f, 1f))) * FriendlyFire.Scale(host);
         hp.Damage(dmg, _owner);
         LastImpactDamage = dmg;
         return dmg;
@@ -860,14 +904,16 @@ public partial class PolarityCaster
         return p.DistanceTo(a + ab * t);
     }
 
-    bool SegmentClear(Vector3 from, Vector3 to)
+    bool SegmentClear(Vector3 from, Vector3 to, Node3D target = null)
     {
         var space = _owner.GetWorld3D()?.DirectSpaceState;
         if (space == null) return true;
         using var q = PhysicsRayQueryParameters3D.Create(from, to);
         if (_owner is CollisionObject3D body) q.Exclude = new Godot.Collections.Array<Rid> { body.GetRid() };
         var hit = space.IntersectRay(q);
-        return hit.Count == 0 || (hit["collider"].AsGodotObject() as Node3D)?.GlobalPosition.DistanceTo(to) < 1.2f;
+        if (hit.Count == 0) return true;
+        var met = hit["collider"].AsGodotObject() as Node3D;
+        return met != null && (met == target || met.GlobalPosition.DistanceTo(to) < 1.2f);
     }
 
     /// <summary>Put the cast on the head-reticle point. A lock target must not pull a dual volume off the crosshair.</summary>
@@ -999,25 +1045,13 @@ public partial class PolarityCaster
     void PullAndHeal(Hand hand, bool held, float d)
     {
         if (!held || !H(hand).Charging || CastPower(hand) != Polarity.Aqua || H(hand).Charge >= 0.995f || _flameOn) return;
+        // Playtest 12/10 (Oriid): no magnet. Healing water never moves you or turns the camera. The heal itself picks the ally
+        // in front of you (camera cone) inside reach; one behind you is not healed. Walk up to them and raise the hand.
+        AquaPull = 0f;
         var ally = AquaAlly();
-        if (ally == null) { AquaPull = 0f; return; }
+        if (ally == null) return;
         float dist = FlatDist(_owner.GlobalPosition, ally.GlobalPosition);
-        float magnetR = LiveTuning.Get("aqua.magnet_range", Constants.AquaMagnetRange);
         float reach = LiveTuning.Get("aqua.heal_reach", Constants.AquaHealReach);
-        float pull = ScalePower(LiveTuning.Get("aqua.magnet_strength", Constants.AquaMagnetStrength));
-        if (dist <= magnetR && dist > 1.15f && _owner is CharacterBody3D body)
-        {
-            var dir = ally.GlobalPosition - _owner.GlobalPosition;
-            dir.Y = 0f;
-            if (dir.LengthSquared() > 0.01f)
-            {
-                var step = dir.Normalized() * Mathf.Min(dist - 1.15f, pull * d);
-                body.GlobalPosition += step;
-                body.Velocity = new Vector3(step.X / Mathf.Max(d, 0.001f), body.Velocity.Y, step.Z / Mathf.Max(d, 0.001f));
-                AquaPull = pull;
-            }
-        }
-        else AquaPull = 0f;
         if (dist <= reach)
         {
             float rate = ScalePower(LiveTuning.Get("aqua.heal_rate", Constants.AquaHealRate));
@@ -1030,9 +1064,30 @@ public partial class PolarityCaster
 
     Node3D AquaAlly()
     {
-        if (_owner is PlayerController pc && pc.Lock.Locked && StatusHost.FindOn(pc.Lock.Target)?.IsAlly == true)
+        float reach = LiveTuning.Get("aqua.heal_reach", Constants.AquaHealReach);
+        if (_owner is PlayerController pc && pc.Lock.Locked && StatusHost.FindOn(pc.Lock.Target)?.IsAlly == true && InHealCone(pc.Lock.Target))
             return pc.Lock.Target;
-        return NearestBody(true, LiveTuning.Get("aqua.magnet_range", Constants.AquaMagnetRange));
+        Node3D best = null;
+        float bestD = reach;
+        foreach (var host in StatusHost.All.ToArray())
+        {
+            if (!GodotObject.IsInstanceValid(host) || host.Body == null || host.Body == _owner || !host.IsAlly) continue;
+            if (HealthComponent.FindOn(host.Body) is not { IsDead: false }) continue;
+            float dd = FlatDist(_owner.GlobalPosition, host.Body.GlobalPosition);
+            if (dd < bestD && InHealCone(host.Body)) { bestD = dd; best = host.Body; }
+        }
+        return best;
+    }
+
+    /// <summary>Inside the front cone of the view (or the body when there is no camera). Very close counts from any side.</summary>
+    bool InHealCone(Node3D target)
+    {
+        var to = target.GlobalPosition - _owner.GlobalPosition; to.Y = 0f;
+        if (to.Length() < 0.9f) return true;
+        var cam = _camera?.Invoke();
+        var fwd = cam != null ? -cam.GlobalBasis.Z : -_owner.GlobalBasis.Z; fwd.Y = 0f;
+        if (fwd.LengthSquared() < 0.001f) return true;
+        return fwd.AngleTo(to) <= Mathf.DegToRad(LiveTuning.Get("aqua.heal_cone", Constants.AquaHealConeDeg));
     }
 
     void StartMiniNuke(Ctx c)

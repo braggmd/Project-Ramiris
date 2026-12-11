@@ -154,14 +154,26 @@
     {
      "key": "power_aim",
      "label": "Power aim assist",
-     "desc": "A cast aimed near a foe bends onto them. Strong reaches further from the centre of the view. A foe you have locked on to always wins.",
+     "desc": "A cast aimed near a foe bends onto them. Faint is a light pull right at the crosshair; Strong reaches further from the centre of the view. A foe you have locked on to always wins.",
      "values": [
       "Off",
+      "Faint",
       "Gentle",
       "Strong"
      ],
-     "default": "Off",
+     "default": "Faint",
      "tuning": "assist.power_aim"
+    },
+    {
+     "key": "friendly_fire",
+     "label": "Friendly fire",
+     "desc": "Your powers hurt, burn, freeze and stun your allies too, so a big cast near a friend is a choice. Off keeps allies safe from your powers.",
+     "values": [
+      "Off",
+      "On"
+     ],
+     "default": "On",
+     "tuning": "assist.friendly_fire"
     }
    ]
   },

@@ -31,15 +31,15 @@ public static class CombatAssists
     /// that has gone out of view (the look stick still adds on top).</summary>
     public static int CameraFollow;
     /// <summary>Power aim assist (12/04): 0 Off, 1 Gentle, 2 Strong. A cast aimed near a foe bends onto them (PolarityCaster).</summary>
-    public static int PowerAim;
+    public static int PowerAim = 1;   // playtest 12/10 (Oriid): a very light pull onto foes by default
     /// <summary>Simple controls (12/04, the lighter input mode): holding attack runs the string, the last step weaves the
     /// other hand's power by itself, and the nearest foe is locked when a fight starts. Turns on Gentle power aim too.</summary>
     public static bool SimpleControls;
     public static bool RepeatOn => RepeatString || SimpleControls;
-    public static int PowerAimNow => SimpleControls ? Math.Max(PowerAim, 1) : PowerAim;
-    public static float PowerAimCone => PowerAimNow switch { 2 => Constants.PowerAimConeStrong, 1 => Constants.PowerAimConeGentle, _ => 0f };
+    public static int PowerAimNow => SimpleControls ? Math.Max(PowerAim, 2) : PowerAim;
+    public static float PowerAimCone => PowerAimNow switch { 3 => Constants.PowerAimConeStrong, 2 => Constants.PowerAimConeGentle, 1 => Constants.PowerAimConeFaint, _ => 0f };
     public static int PowerAimBends;
-    public static readonly string[] PowerAimLevels = { "Off", "Gentle", "Strong" };
+    public static readonly string[] PowerAimLevels = { "Off", "Faint", "Gentle", "Strong" };
     public static readonly string[] TellSoundIds = { "enemy_tell", "perilous_horn" };
     public static float ChatterGapMult => FightChatter == 1 ? 2.5f : 1f;
     public static readonly string[] ColourSets = { "Default", "Red-green", "Blue-yellow", "Single shade" };
@@ -101,7 +101,7 @@ public static class CombatAssists
     {
         TimingWindow = TellLead = ColourSet = TellSize = 0; InputBuffer = 1; OffscreenTells = 1;
         SlowOnPerilous = TellRumble = RepeatString = false;
-        TellSounds = 1f; FightChatter = 0; CameraFollow = 0; PowerAim = 0; SimpleControls = false;
+        TellSounds = 1f; FightChatter = 0; CameraFollow = 0; PowerAim = 1; SimpleControls = false; Remiris.Field.FriendlyFire.On = true;
         Toggles["heavy_charge"] = false; Toggles["embodiment"] = true; Toggles["lock_on"] = true;
     }
 
@@ -111,7 +111,7 @@ public static class CombatAssists
         S("timing_window", TimingWindow); S("tell_lead", TellLead); S("input_buffer", InputBuffer); S("colour_set", ColourSet);
         S("tell_size", TellSize); S("offscreen_tells", OffscreenTells); S("slow_on_perilous", SlowOnPerilous); S("tell_rumble", TellRumble);
         S("repeat_string", RepeatString); S("tell_sounds", TellSounds); S("fight_chatter", FightChatter); S("camera_follow", CameraFollow);
-        S("power_aim", PowerAim); S("simple_controls", SimpleControls);
+        S("power_aim2", PowerAim); S("simple_controls", SimpleControls); S("friendly_fire", Remiris.Field.FriendlyFire.On);
         foreach (var kv in Toggles) S("toggle_" + kv.Key, kv.Value);
     }
 
@@ -124,7 +124,7 @@ public static class CombatAssists
         SlowOnPerilous = B("slow_on_perilous", false); TellRumble = B("tell_rumble", false); RepeatString = B("repeat_string", false);
         TellSounds = cfg.HasSectionKey(Section, "tell_sounds") ? Math.Clamp((float)cfg.GetValue(Section, "tell_sounds").AsDouble(), 0f, 1.5f) : 1f;
         FightChatter = I("fight_chatter", 0, 2); CameraFollow = I("camera_follow", 0, 2);
-        PowerAim = I("power_aim", 0, 2); SimpleControls = B("simple_controls", false);
+        PowerAim = I("power_aim2", 1, 3); SimpleControls = B("simple_controls", false); Remiris.Field.FriendlyFire.On = B("friendly_fire", true);
         foreach (var k in new List<string>(Toggles.Keys)) Toggles[k] = B("toggle_" + k, Toggles[k]);
     }
 }

@@ -298,9 +298,9 @@ public partial class StatusHost : Node
     void BurnTick()
     {
         BurnTicks++;
-        if (IsAlly) return;
+        if (IsAlly && !Remiris.Field.FriendlyFire.On) return;   // playtest 12/10: a burning ally takes burn damage
         float dps = BurnPerStack > 0.01f ? BurnPerStack : LiveTuning.BurnDamagePerSecond;
-        HealthComponent.FindOn(Body)?.Damage(dps * Mathf.Max(1, Stacks(StatusIds.Burn)) * LiveTuning.StatusTickInterval * FireDamageScale, Body);
+        HealthComponent.FindOn(Body)?.Damage(dps * Mathf.Max(1, Stacks(StatusIds.Burn)) * LiveTuning.StatusTickInterval * FireDamageScale * Remiris.Field.FriendlyFire.Scale(this), Body);
         var pos = Body.GlobalPosition;
         foreach (var other in All.ToList())
         {
@@ -313,9 +313,9 @@ public partial class StatusHost : Node
     void ScorchTick()
     {
         ScorchTicks++;
-        if (IsAlly || Profile.Flammable) return;
+        if ((IsAlly && !Remiris.Field.FriendlyFire.On) || Profile.Flammable) return;
         float dps = LiveTuning.BurnDamagePerSecond * LiveTuning.ScorchRatio;
-        HealthComponent.FindOn(Body)?.Damage(dps * Mathf.Max(1, Stacks(StatusIds.Scorch)) * LiveTuning.StatusTickInterval * FireDamageScale, Body);
+        HealthComponent.FindOn(Body)?.Damage(dps * Mathf.Max(1, Stacks(StatusIds.Scorch)) * LiveTuning.StatusTickInterval * FireDamageScale * Remiris.Field.FriendlyFire.Scale(this), Body);
     }
 
     /// <summary>v5 Ice: frost damage over time on organics while chilled / frozen (PROTOTYPE numbers).</summary>

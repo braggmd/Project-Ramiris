@@ -187,14 +187,15 @@ public partial class CoreLoopTest
         allyHost.Apply(StatusIds.HeatWrite, 4);
         float allyHp = ally.Health.Current;
         await Frames(70);
-        bool spared = allyHost.IsAlly && Mathf.IsEqualApprox(ally.Health.Current, allyHp, 0.05f);
+        // Playtest 12/10 (Oriid): a burning ally takes burn damage too, at the friendly-fire share.
+        bool spared = allyHost.IsAlly && ally.Health.Current < allyHp - 0.5f;
 
         LiveTuning.ResetToDefaults("test");
         c.AbortCast();
         ReleaseAll();
         DebugSettings.UnlimitedPowers = false;
         Check(stacks && ticked && lit && blocked && reignite && stoneSafe && scorched && steamed && spared && shares,
-            "v7.4 Charred is a 4 s cooldown, non-flammables take Scorch, and burn stacks to 3",
+            "v7.4 Charred is a 4 s cooldown, non-flammables take Scorch, burn stacks to 3, and a burning ally takes burn damage",
             $"stacks={stacks} tick={ticked} lit={lit} charred={charred} blocked={blocked} again={reignite} now={string.Join(",", burnHost.Active.Keys)} stone={stoneSafe} scorch={scorched} steam={steamed} spared={spared} shares={shares}", "powers");
         foreach (var n in new Node[] { burner, stone, post, wet, ally })
             if (GodotObject.IsInstanceValid(n)) n.QueueFree();

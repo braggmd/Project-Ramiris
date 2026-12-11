@@ -54,6 +54,7 @@ public partial class CoreLoopTest
         if (TagOn("volt")) await DrawDawnBeatsTests();
         if (TagOn("volt")) await AquaThrumBeatsTests();
         if (TagOn("powersync")) await PowerSyncTests();
+        if (TagOn("powers1210")) await Powers1210Tests();   // Oriid playtest 12/10, powers lane
         if (TagOn("combat2")) await CombatDeepTests();   // v9 combat pass
         if (TagOn("overhaul")) await OverhaulTests();   // combat overhaul (Oriid playtest 12/10): styles, kit, body parts, lock-on, friendly fire
         if (TagOn("pass2")) await CombatPass2Tests();   // combat feel pass 2 (12/11): foe types and styles, strafe legs, momentum, dummy zones

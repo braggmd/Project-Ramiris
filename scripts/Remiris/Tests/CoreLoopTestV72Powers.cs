@@ -129,7 +129,7 @@ public partial class CoreLoopTest
         int leftStatuses = burnHost.Active.Count;
         burner.QueueFree(); inside.QueueFree(); outside.QueueFree(); stone.QueueFree();
         await Frames(2);
-        Check(cleared, "v7.2 A burn from the Pyre burst is cleared when the dummy goes down", $"cleared={cleared} left={leftStatuses}", "combat");
+        Check(cleared, "v7.2 A burn from the Pyre burst is cleared when the dummy goes down", $"cleared={cleared} left={leftStatuses} [{string.Join(",", burnHost.Active.Keys)}]", "combat");
 
         var pad = new Vector3(24f, Remiris.Debugging.TestRoom.FloorTop + 0.45f, -50f);
         var light = MakeProp("DrawLight", pad, 8f, MaterialKind.Timber);

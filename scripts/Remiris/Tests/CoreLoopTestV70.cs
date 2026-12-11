@@ -95,7 +95,7 @@ public partial class CoreLoopTest
         bool justCancel = justFocused && c.CastsFired > cancel0 && (c.LastDual == "dpl-combo" || c.LastDual == "dph-combo");
         Check(untilFocus > 3 && twoSolos && justCancel,
             "v7.0 Holding both hands stops one frame short of dual focus and releasing both fires two solos. One frame later, the same both-release cancels",
-            $"framesToFocus={untilFocus} solos={twoSolos} casts+{c.CastsFired - solos0} justFocused={justFocused} cancel={justCancel} note={c.LastCastNote}", "powers");
+            $"framesToFocus={untilFocus} solos={twoSolos} casts+{c.CastsFired - solos0} justFocused={justFocused} cancel={justCancel} note={c.LastCastNote} before={beforeFocus} msg={P.LastMessage} hover={c.Hovering}", "powers");
 
         // Release one hand: the hand still held picks the effect. Dawnlight light is Flash Step. No primary-hand fallback.
         await Place(new Vector3(0f, 0.05f, 8f), 0f, 6);
@@ -124,14 +124,18 @@ public partial class CoreLoopTest
         bool heavyTel = leftAfter > 2.5f && c.LastComboName == "Aimed teleport" && c.LastSyncHeavy && c.LastSyncHeldPower == Polarity.Luminous;
         int teleports = c.CastsFired;
         await Frames(8);
-        bool stillAir = !c.Hovering && c.CastsFired == teleports;
+        // Playtest 12/10 (Oriid): a teleport into open air hovers at once and keeps hovering after the trigger is let go (a toggle).
+        bool stillAir = c.LastLightstepAirborne && c.Hovering && c.HoverLatched && c.CastsFired == teleports;
         await Frames(32);
         bool hovering = c.Hovering && c.CastsFired == teleports;
         Input.ActionRelease(InputActions.HandLeft);
         await Frames(4);
+        bool kept = c.Hovering;
+        c.EndHover();
+        await Frames(2);
         bool hoverOff = !c.Hovering;
-        Check(heavyTel && stillAir && hovering && hoverOff, "v7.0 Retained charge counts in the pool. Held Dawnlight aims the teleport once, waits about half a second, then hovers only while that trigger stays down",
-            $"leftSec={leftAfter:0.00} name={c.LastComboName} air={stillAir} hover={hovering} off={hoverOff} casts={c.CastsFired - teleports}", "powers");
+        Check(heavyTel && stillAir && hovering && kept && hoverOff, "v7.0 Retained charge counts in the pool. Held Dawnlight aims the teleport once. Into open air it hovers at once, keeps hovering after the trigger is let go, and drops on EndHover",
+            $"leftSec={leftAfter:0.00} name={c.LastComboName} air={stillAir} hover={hovering} kept={kept} off={hoverOff} casts={c.CastsFired - teleports}", "powers");
 
         // Volt's dual is pending. It does not borrow Chain lightning.
         c.SetHands(Polarity.Electrostatic, Polarity.Luminous);
@@ -614,7 +618,7 @@ public partial class CoreLoopTest
         await Frames(4);
         Check(at15 && over15 && pool3 && poolOver,
             "v7.0 Boundaries: a single hold at 1.5s is the light beam and the next frame is the charged beam. A resolved pool at 3s is Flash Step and just over 3s is the aimed teleport",
-            $"light={lightSec:0.000} heavy={heavySec:0.000} under={underPool:0.00}->{resolvedUnder:0.00} over={overPool:0.00}->{resolvedOver:0.00} name={c.LastComboName}", "powers");
+            $"light={lightSec:0.000} heavy={heavySec:0.000} under={underPool:0.00}->{resolvedUnder:0.00} over={overPool:0.00}->{resolvedOver:0.00} name={c.LastComboName} at15={at15} over15={over15} pool3={pool3} poolOver={poolOver}", "powers");
 
         // After Flash Step the held Dawnlight hand recharges on its own. A later release of the other hand uses that new pool and teleports once.
         await Place(new Vector3(0f, 0.05f, 40f), 0f, 6);
@@ -642,6 +646,8 @@ public partial class CoreLoopTest
         bool noRepeat = c.CastsFired == afterLight + 1;
         Input.ActionRelease(InputActions.HandLeft);
         await Frames(6);
+        c.EndHover();   // playtest 12/10: an air teleport's hover is a toggle now
+        await Frames(2);
         bool auxEnded = !c.Hovering && c.CastsFired == afterLight + 1;
         Check(auxLight && auxHeavy && noRepeat && auxEnded,
             "v7.0 After Flash Step the held Dawnlight hand recharges. Releasing the other hand again, once the pool is over 3s, teleports once and does not repeat",

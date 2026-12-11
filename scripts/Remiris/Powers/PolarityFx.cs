@@ -228,7 +228,7 @@ public static class PolarityFx
             float sl = prev.DistanceTo(next);
             if (sl > 0.01f)
             {
-                var seg = new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(0.05f, 0.05f, 1f) }, MaterialOverride = mat, TopLevel = true };
+                var seg = new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(volt ? 0.07f : 0.05f, volt ? 0.07f : 0.05f, 1f) }, MaterialOverride = mat, TopLevel = true };
                 fx.AddChild(seg);
                 var up = Mathf.Abs((next - prev).Normalized().Dot(Vector3.Up)) > 0.95f ? Vector3.Right : Vector3.Up;
                 seg.GlobalTransform = new Transform3D(Basis.Identity, (prev + next) * 0.5f).LookingAt(next, up).ScaledLocal(new Vector3(1, 1, sl));
@@ -240,8 +240,27 @@ public static class PolarityFx
             }
             prev = next;
         }
+        // Playtest 12/10 (Oriid: "just a pink line"): a wide soft halo along the bolt and a second, finer strand
+        // that wanders off the first, so the arc reads as crackling electricity and not one thin line.
+        if (volt && len > 0.3f)
+        {
+            var halo = Glow(c, 2.2f, 0.28f, add: true);
+            var fine = Glow(PolarityVisuals.VoltCore, 6f, 0.85f, add: true);
+            int n2 = Mathf.Max(segments, Mathf.CeilToInt(len / 0.45f));
+            Vector3 hp = a, fp = a;
+            for (int i = 1; i <= n2; i++)
+            {
+                float t = (float)i / n2;
+                var baseP = a.Lerp(b, t);
+                var hn = i < n2 ? baseP + new Vector3(rng.RandfRange(-1, 1), rng.RandfRange(-1, 1), rng.RandfRange(-1, 1)) * Mathf.Min(0.35f, len * 0.05f) : b;
+                var fn = i < n2 ? baseP + new Vector3(rng.RandfRange(-1, 1), rng.RandfRange(-1, 1), rng.RandfRange(-1, 1)) * Mathf.Min(0.5f, len * 0.08f) : b;
+                fx.AddChild(Bar(hp, hn, 0.2f, halo));
+                fx.AddChild(Bar(fp, fn, 0.018f, fine));
+                hp = hn; fp = fn;
+            }
+        }
         // Art sheet: "jagged branching zigzags" - two short side branches off the main bolt.
-        for (int bIdx = 0; bIdx < 2 && len > 0.8f; bIdx++)
+        for (int bIdx = 0; bIdx < (volt ? 4 : 2) && len > 0.8f; bIdx++)
         {
             var root = a.Lerp(b, rng.RandfRange(0.3f, 0.7f));
             var off = new Vector3(rng.RandfRange(-1, 1), rng.RandfRange(-0.5f, 1), rng.RandfRange(-1, 1)).Normalized() * len * 0.18f;
