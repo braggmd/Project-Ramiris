@@ -125,6 +125,20 @@ public partial class SaveSlotsScreen : Control
         Loaded?.Invoke();
         SaveSystem.Load(slot, GetTree(), remember);
     }
+    /// <summary>12/13 pad pass: the card's two buttons are the only places the D-pad can go while it is up (the save rows
+    /// behind it stayed reachable, and Cross on one of them loaded that row instead).</summary>
+    void LockChoiceFocus()
+    {
+        if (_choiceLocked || !RememberButton.IsInsideTree()) return;
+        _choiceLocked = true;
+        MenuNav.Trap(_choice);
+        NodePath r = RememberButton.GetPath(), c = CleanButton.GetPath();
+        RememberButton.FocusNeighborRight = c; RememberButton.FocusNeighborLeft = r; RememberButton.FocusNeighborTop = r; RememberButton.FocusNeighborBottom = r;
+        CleanButton.FocusNeighborLeft = r; CleanButton.FocusNeighborRight = c; CleanButton.FocusNeighborTop = c; CleanButton.FocusNeighborBottom = c;
+        RememberButton.FocusNext = c; RememberButton.FocusPrevious = c; CleanButton.FocusNext = r; CleanButton.FocusPrevious = r;
+    }
+    bool _choiceLocked;
+
     void CloseChoice() { _choice.Visible = false; int i = System.Array.IndexOf(SaveSystem.Slots, _choiceSlot); if (i >= 0) SlotButtons[i].GrabFocus(); }
 
     void StyleRow(int i, bool focus)
@@ -192,6 +206,7 @@ public partial class SaveSlotsScreen : Control
         {   // 12/13: Remember or Clean load (only once this playthrough has reached the end of Chapter 1)
             _choiceSlot = slot;
             _choice.Visible = true;
+            LockChoiceFocus();
             RememberButton.GrabFocus();
             return;
         }

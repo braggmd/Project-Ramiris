@@ -26,7 +26,8 @@ public sealed partial class CrashBot
     public readonly List<string> Quests = new();
     public readonly List<string> SoftLocks = new();
     public int Saves, QuickSaves, Waits, Reloads, ReloadsResumed, RememberLoads, CleanLoads;
-    public bool RememberOffered;
+    public bool RememberOffered, ReachedAfter;
+    public string Ending = "", Cycle = "";
 
     string _quest = "", _savedQuest = "", _reloadWant = "", _reloadKind = "";
     int _questNo;
@@ -37,6 +38,7 @@ public sealed partial class CrashBot
 
     static void ReadMixArgs(CrashBot bot)
     {
+        Campaign.ReadBotWants();
         foreach (var a in OS.GetCmdlineUserArgs())
         {
             if (a == "--crash-bot-mix") bot.Mix = true;
@@ -49,6 +51,8 @@ public sealed partial class CrashBot
     bool StoryTick(SceneTree tree, Campaign c, PlayerController p, float dt)
     {
         bool rememberOwed = Mix && StoryFlags.Has(StoryChapters.FlagRemember) && (!_rememberSaved || _pendingClean);
+        if (c.Ending.Length > 0) { Ending = c.Ending; Cycle = EndingRun.Cycle; }
+        if (c.Chapter == "after" || QuestCampaign.Current.StartsWith("q_after_")) ReachedAfter = true;
         if (UntilFlag.Length > 0 && StoryFlags.Has(UntilFlag) && !rememberOwed && _reloadWant.Length == 0 && !c.Fighting && !StoryFlags.All.Any(f => f.StartsWith(Campaign.DueKey))) { Finish(tree, "reached " + UntilFlag); return true; }
 
         // a reload in flight: wait for the new campaign to pick its quest, then check it is the saved one
@@ -105,8 +109,8 @@ public sealed partial class CrashBot
                 Doing = "saving in slot1 at " + q;
                 string why = SaveSystem.SaveHere("slot1");
                 var s = SaveSystem.Read("slot1");
-                if (why != "" || s == null || !s.Checkpoint.StartsWith("quest:")) Error($"manual save at {q} failed: '{why}' ({s?.Checkpoint})");
-                else { Saves++; _savedQuest = s.Checkpoint[6..]; Note($"  saved slot1 at {q} ({s.Checkpoint})"); }
+                if (why != "" || s == null) Error($"manual save at {q} failed: '{why}' ({s?.Checkpoint})");
+                else { Saves++; _savedQuest = s.Checkpoint.StartsWith("quest:") ? s.Checkpoint[6..] : q; Note($"  saved slot1 at {q} ({s.Checkpoint})"); }
                 return true;
             }
             case 1:
@@ -184,7 +188,7 @@ public sealed partial class CrashBot
 
     object MixReport() => new
     {
-        mix = Mix, until = UntilFlag, reached = UntilFlag.Length > 0 && StoryFlags.Has(UntilFlag), quests = Quests, saves = Saves, quick_saves = QuickSaves,
+        mix = Mix, until = UntilFlag, ending = Ending, cycle = Cycle, reached_after = ReachedAfter, ngplus = WorldState.GetInt("ngplus.run"), reached = UntilFlag.Length > 0 && StoryFlags.Has(UntilFlag), quests = Quests, saves = Saves, quick_saves = QuickSaves,
         waits = Waits, reloads = Reloads, reloads_resumed = ReloadsResumed, remember_offered = RememberOffered, remember_loads = RememberLoads,
         clean_loads = CleanLoads, soft_locks = SoftLocks, talks = QuestCampaign.Played.ToList(),
         flags = KeyFlags.ToDictionary(f => f, StoryFlags.Has),

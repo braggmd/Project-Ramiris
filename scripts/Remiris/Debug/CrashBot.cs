@@ -112,7 +112,7 @@ public sealed partial class CrashBot
         var p = DevTools.FindPlayer(tree);
         if (c == null || !GodotObject.IsInstanceValid(c) || p == null || !GodotObject.IsInstanceValid(p)) { Doing = "waiting for the game"; return; }
         if (StoryTick(tree, c, p, dt)) return;   // 12/13: saves, waits and reloads mixed in; stop at a story flag
-        if (c.Finished || c.QuestRunDone) { Finish(tree, "story done"); return; }
+        if (c.Finished || c.QuestRunDone && UntilFlag.Length == 0) { Finish(tree, "story done"); return; }   // with --crash-bot-until the run goes on past an act route into the next
 
         // a new place (scene, level, child or grown): settle, then list its people. Quests change often inside one place.
         string place = $"{tree.CurrentScene?.SceneFilePath?.GetFile().GetBaseName()}/{(c.Level != null && GodotObject.IsInstanceValid(c.Level) ? c.Level.Name : "-")}/{(p.ChildMode ? "child" : "grown")}";

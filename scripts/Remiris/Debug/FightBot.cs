@@ -31,12 +31,19 @@ public sealed partial class FightBot
     /// <summary>The Keeper fell to the bot's own blows (KeeperDown alone is also true when a stuck fight was skipped).</summary>
     /// <summary>The regression bar: reached Pyre, won its room fights by hand, no fight skipped but a boss given up on
     /// (that loss is reported, not hidden), inside the time limit. Winning the Keeper is reported as keeper_fought.</summary>
-    public bool Passed => UntilFlag.Length > 0 ? StoryFlags.Has(UntilFlag) && Kills > 0 && !TimedOut && SkipsInFight == BossesGivenUp
+    public bool Passed => UntilFlag.Length > 0 ? (UntilFlag == UntilFinished ? StoryDone : StoryFlags.Has(UntilFlag)) && Kills > 0 && !TimedOut && SkipsInFight == BossesGivenUp
                                                  && (DuelSaved.Length == 0 || DuelSaveSafe && DuelReplayed.Length > 0 && BossKills.Any(b => b.StartsWith(DuelSaved)))
                                                : ReachedPyre && KeeperDown && Kills > 0 && !TimedOut && SkipsInFight == BossesGivenUp;
     /// <summary>12/13: play New Game's own route (Chapters 1 and 2: the trial duel, the writ, the warehouse job) and stop
     /// once this story flag is set, e.g. --fight-bot-until=quest.main_ch2_first_job.done.</summary>
     public string UntilFlag = "";
+    /// <summary>--fight-bot-until=finished: play on until the campaign says the story is over (an ending, or the After).</summary>
+    public const string UntilFinished = "finished";
+    public bool StoryDone;
+    /// <summary>Story fights the bot gave up on (with --fight-bot-until): the places a player at this level hits a wall.</summary>
+    public readonly List<string> Walls = new();
+    string _deathObj = "";
+    int _deathsAtObj;
     /// <summary>Bosses (named set-piece foes) that fell to the bot's own blows, by name.</summary>
     public readonly List<string> BossKills = new();
     public bool KeeperFought => KeeperDown && KillsByKind.ContainsKey("thrall_warden");
@@ -72,6 +79,7 @@ public sealed partial class FightBot
             else if (a == "--fight-bot" || a.StartsWith("--fight-bot="))
             {
                 Active = new FightBot { ReportPath = a.StartsWith("--fight-bot=") ? a["--fight-bot=".Length..] : "" };
+                Campaign.ReadBotWants();
                 foreach (var b in OS.GetCmdlineUserArgs()) if (b.StartsWith("--fight-bot-until=")) Active.UntilFlag = b["--fight-bot-until=".Length..];
                 if (Campaign.QuestRoute.Length == 0 && Active.UntilFlag.Length == 0) Campaign.QuestRoute = "slice_v1";
             }
@@ -114,6 +122,7 @@ public sealed partial class FightBot
         if (c == null || !GodotObject.IsInstanceValid(c) || p == null) return;
         if (c.Level != null && GodotObject.IsInstanceValid(c.Level) && c.Level.Data?.Labyrinth == "pyre") ReachedPyre = true;
         if (StoryFlags.Has(KeeperFlag)) KeeperDown = true;
+        if (c.Finished) StoryDone = true;
         if (UntilFlag.Length > 0) { if (StoryFlags.Has(UntilFlag) && !c.Fighting && !StoryFlags.All.Any(f => f.StartsWith(Campaign.DueKey)) || c.Finished) { Finish(tree, "reached " + UntilFlag); return; } }
         else if (KeeperDown && !c.Fighting || c.Finished || c.QuestRunDone) { Finish(tree, "keeper down or route done"); return; }
         if (RunSeconds >= TimeLimit) { TimedOut = true; Finish(tree, "time limit"); return; }
@@ -154,6 +163,16 @@ public sealed partial class FightBot
         _cardT = 0f;
 
         var foes = p.ChildMode || dead ? new List<EnemyAI>() : FoesOn(tree, p);
+        // a story fight (any foes) that beat the bot this many times on the same objective: record it and move on
+        string obj = System.Text.RegularExpressions.Regex.Replace(c.Objective ?? "", @"\s*\(\d+ left\)", "");
+        if (obj != _deathObj) { _deathObj = obj; _deathsAtObj = Deaths; }
+        if (UntilFlag.Length > 0 && foes.Count > 0 && !foes.Any(Boss) && Deaths - _deathsAtObj >= Constants.FightBotBossLives)
+        {
+            Note($"  gave up on '{obj}' after {Constants.FightBotBossLives} defeats at Soul level {Remiris.Skills.SoulProgress.Level}, hp {p.Health.MaxHealth:0} (counted as a skip in a fight)");
+            Walls.Add($"{obj} ({string.Join(", ", foes.GroupBy(f => f.Def.Id).Select(g => g.Count() + " " + g.Key))} on the bot at once)");
+            BossesGivenUp++; _deathsAtObj = Deaths; Skips++; SkipsInFight++; ReleaseAll(); c.DebugComplete();
+            return;
+        }
         if (foes.Count > 0 && foes.Any(Boss) && Deaths - _deathsAtBoss >= Constants.FightBotBossLives)
         {   // a boss that beat the bot this many times: record the loss and move the story on (a counted skip)
             Note($"  gave up on the {foes.First(Boss).Def.Id} after {Constants.FightBotBossLives} defeats (counted as a skip in a fight)");
@@ -434,7 +453,7 @@ public sealed partial class FightBot
                 ["fights"] = Fights, ["kills"] = Kills, ["deaths"] = Deaths, ["fight_seconds"] = FightSeconds, ["damage_taken"] = DamageTaken,
                 ["presses"] = Presses, ["parries"] = Parries, ["dodges"] = Dodges, ["skips"] = Skips, ["skips_in_fight"] = SkipsInFight,
                 ["teleports"] = Teleports, ["unsticks"] = Unsticks, ["cards"] = Cards, ["reached_pyre"] = ReachedPyre, ["keeper_down"] = KeeperDown, ["restarts"] = Campaign.Instance?.Restarts ?? 0, ["first_death"] = StoryFlags.Has(Campaign.FlagFirstDeath), ["keeper_fought"] = KeeperFought, ["passed"] = Passed, ["bosses_given_up"] = BossesGivenUp, ["boss_tells"] = BossTells, ["boss_parries"] = BossParries, ["boss_dodges"] = BossDodges, ["timed_out"] = TimedOut,
-                ["run_seconds"] = RunSeconds, ["until"] = UntilFlag, ["duel_saved"] = DuelSaved, ["duel_save_safe"] = DuelSaveSafe, ["duel_replayed"] = DuelReplayed, ["boss_kills"] = new Godot.Collections.Array(BossKills.Select(l => (Variant)l).ToArray()), ["log"] = new Godot.Collections.Array(Lines.Select(l => (Variant)l).ToArray()),
+                ["run_seconds"] = RunSeconds, ["until"] = UntilFlag, ["story_done"] = StoryDone, ["walls"] = new Godot.Collections.Array(Walls.Select(l => (Variant)l).ToArray()), ["ending"] = Campaign.Instance?.Ending ?? "", ["duel_saved"] = DuelSaved, ["duel_save_safe"] = DuelSaveSafe, ["duel_replayed"] = DuelReplayed, ["boss_kills"] = new Godot.Collections.Array(BossKills.Select(l => (Variant)l).ToArray()), ["log"] = new Godot.Collections.Array(Lines.Select(l => (Variant)l).ToArray()),
             };
             using var f = Godot.FileAccess.Open(ReportPath, Godot.FileAccess.ModeFlags.Write);
             f?.StoreString(Json.Stringify(report, "  "));

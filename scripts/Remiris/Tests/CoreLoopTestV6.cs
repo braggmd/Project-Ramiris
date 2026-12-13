@@ -92,7 +92,8 @@ public partial class CoreLoopTest
         if (TagOn("act2art")) await Act2ArtTests();   // v10 art: the Act 2 opening rooms (talk spots, obstacles) (art thread 12/04)
         if (TagOn("devflag")) await DevFlagTests();   // v10 clean-up: dev-only text stays out of a player's game
         if (TagOn("recenter")) await RecenterTests();   // v10 recentering: one of each system (plan job 3)
-        if (TagOn("saves13")) await Saves1213Tests();   // 12/13 saves lane: save anywhere, Remember / Clean load, boss retreat, three meters
+        if (TagOn("saves13")) await Saves1213Tests();
+        if (TagOn("padpass") || TagFilter != null && TagOn("menus")) await PadPass1213Tests();   // 12/13 controller-only pass: WAIT, Remember / Clean card, talk cards   // 12/13 saves lane: save anywhere, Remember / Clean load, boss retreat, three meters
         if (TagFilter != null && TagOn("livebrain")) { if (TagOn("aigym")) { await V41AiGym(); await V75AiLive(); } await V75AiMenu(); await V75LiveBrain(); }   // v10: the F2 AI menu then the live brain, in full-suite order
         if (TagOn("chapters")) ChapterTests();   // direction rethink 12/13: chapters over the act ids (Oriid card)
         if (TagOn("ambient")) await AmbientLineTests();   // systems lane 12/10: barks, walking banter, law and street lines

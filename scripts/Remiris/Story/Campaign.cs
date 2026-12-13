@@ -363,6 +363,7 @@ public partial class Campaign : Node3D
         bool Past(string q) => route is Act2Route or Act3Route or Act4Route or Act5Route or AfterRoute || order.IndexOf(q) >= 0 && at > order.IndexOf(q);
         if (Past("q_main_sc_1_04")) StoryFlags.Set("aging.teen");    // the years are behind
         if (Past("q_main_sc_1_06")) StoryFlags.Set("aging.adult");   // the Awakening is behind
+        if (Past("q_main_ch1_writ")) StoryFlags.Set(StoryChapters.FlagRemember);   // 12/13: a start past Chapter 1 (a chapter jump) has had the dream
         if (!StoryFlags.Has("aging.teen") && !StoryFlags.Has("aging.adult")) { SetChild(true); AgeStage.Set(Age.Child); }
         SyncAge();
         void Quest(string q) { if (q.Length > 0) QuestOrder.Add(q); }
@@ -1667,12 +1668,23 @@ public partial class Campaign : Node3D
                 pick = said.Count == 0 ? 0 : said[Ui.Choice];
                 Ui.Close();
             }
+            if (BotWants.TryGetValue(id, out var want))
+                for (int i = 0; i < opts.Count; i++) if (opts[i].Set.Contains(want)) { pick = i; break; }   // a play bot steering one talk
             s.Choose(pick);
         }
         EndTwoShot(shot);
         Talking = false; StreetDirector.Note("talk");
         Lock(false);
         ConversationsHeld++; LastConversationPath = string.Join(">", s.Path);
+    }
+
+    /// <summary>12/13 play bots: talk id -> a flag the bot wants that talk to set (its option that sets it is taken
+    /// whatever was pressed). --bot-want=after_echo:after.go_back makes a bot go back for New Game+.</summary>
+    public static readonly Dictionary<string, string> BotWants = new();
+    public static void ReadBotWants()
+    {
+        foreach (var a in OS.GetCmdlineUserArgs())
+            if (a.StartsWith("--bot-want=") && a["--bot-want=".Length..].Split(':') is { Length: 2 } kv) BotWants[kv[0]] = kv[1];
     }
 
     /// <summary>Tests: the paragraphs of the card shown last.</summary>
