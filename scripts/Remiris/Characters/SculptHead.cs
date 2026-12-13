@@ -18,6 +18,32 @@ public static class SculptHead
     public static bool On = !OS.GetCmdlineUserArgs().Contains("--old-head");
 
     const float R = 0.115f;
+
+    /// <summary>12/13: one face per cast member (Claude DRAFT): width, jaw, chin, brow, cheekbones, nose, face length,
+    /// age lines, softness and stubble. 1 = the player's face.</summary>
+    public sealed class Face
+    {
+        public float Wd = 1f, JawW = 0.8f, Jaw = 1f, Chin = 1f, Brow = 1f, Cheek = 1f, Nose = 1f, Long = 1.12f, Age = 0f, Soft = 0f, Stubble = 0f;
+        public static readonly Face Default = new();
+    }
+    /// <summary>The face being built (the head builder runs on the main thread, one head at a time).</summary>
+    static Face F = Face.Default;
+
+    public static Face FaceFor(string cast) => cast switch
+    {
+        "wade" => new() { Wd = 1.06f, JawW = 0.9f, Jaw = 1.9f, Chin = 1.5f, Brow = 1.7f, Cheek = 1.1f, Nose = 1.15f, Long = 1.15f, Age = 0.3f, Stubble = 0.45f },
+        "holm" => new() { Wd = 1.08f, JawW = 0.92f, Jaw = 1.4f, Chin = 1.1f, Brow = 1.4f, Cheek = 0.9f, Nose = 1.28f, Long = 1.1f, Age = 0.8f },
+        "aldric" => new() { Wd = 1.0f, JawW = 0.88f, Jaw = 1.5f, Chin = 1.4f, Brow = 1.35f, Cheek = 1.1f, Nose = 1.18f, Long = 1.17f, Age = 0.4f },
+        "rhen" => new() { Wd = 0.98f, JawW = 0.84f, Jaw = 1.25f, Chin = 1.1f, Brow = 1.15f, Cheek = 1.7f, Nose = 1.12f, Long = 1.13f, Age = 0.25f },
+        "lirael" => new() { Wd = 0.95f, JawW = 0.79f, Jaw = 0.8f, Chin = 1.05f, Brow = 0.7f, Cheek = 1.35f, Nose = 1.02f, Long = 1.15f, Soft = 0.6f },
+        "katrina" => new() { Wd = 0.97f, JawW = 0.77f, Jaw = 0.6f, Chin = 0.9f, Brow = 0.6f, Cheek = 1.1f, Nose = 0.94f, Long = 1.1f, Soft = 1f, Age = 0.15f },
+        "saiya" => new() { Wd = 0.94f, JawW = 0.75f, Jaw = 0.5f, Chin = 0.8f, Brow = 0.5f, Cheek = 1.25f, Nose = 0.9f, Long = 1.08f, Soft = 1f },
+        "kaelin" => new() { Wd = 1.0f, JawW = 0.78f, Jaw = 0.5f, Chin = 0.75f, Brow = 0.55f, Cheek = 0.9f, Nose = 0.9f, Long = 1.06f, Soft = 0.9f },
+        "irena" => new() { Wd = 1.03f, JawW = 0.8f, Jaw = 0.6f, Chin = 0.95f, Brow = 0.75f, Cheek = 0.8f, Nose = 1.12f, Long = 1.08f, Age = 1f, Soft = 0.6f },
+        "vale" => new() { Wd = 0.98f, JawW = 0.82f, Jaw = 1.05f, Chin = 1.15f, Brow = 0.85f, Cheek = 1.35f, Nose = 1.05f, Long = 1.13f, Soft = 0.5f, Age = 0.3f },
+        "mirela" => new() { Soft = 0.9f, Jaw = 0.7f, Brow = 0.6f, JawW = 0.78f },
+        _ => Face.Default,
+    };
     static readonly Vector3 C = new(0f, R * 0.9f, 0.004f);
 
     sealed class B
@@ -58,20 +84,21 @@ public static class SculptHead
         var d = Dir(t, e);
         // smooth falloffs only (no clamps on the face): a clamp's edge showed as a crease from temple to jaw under side light
         float lower = S(-d.Y * 1.1f), front = Mathf.Pow(Mathf.Max(0f, -d.Z), 1.5f);
-        var p = new Vector3(d.X * 0.094f * Mathf.Lerp(1f, 0.8f, lower * (0.4f + 0.6f * front)), d.Y * 0.12f, d.Z * (d.Z < 0f ? 0.103f : 0.112f));
+        var p = new Vector3(d.X * 0.094f * F.Wd * Mathf.Lerp(1f, F.JawW, lower * (0.4f + 0.6f * front)), d.Y * 0.12f, d.Z * (d.Z < 0f ? 0.103f : 0.112f));
         if (d.Z > 0f) p.Z *= Mathf.Lerp(1f, 0.58f, lower);            // the back of the lower head tucks into the neck
-        if (d.Y < 0f) p.Y *= Mathf.Lerp(1f, 1.12f, front * lower);     // a longer face than skull
+        if (d.Y < 0f) p.Y *= Mathf.Lerp(1f, F.Long, front * lower);     // a longer face than skull
         if (d.Z < 0f) p.Z *= 1f - 0.12f * d.X * d.X * front;   // the face is flatter across than a ball
-        float off = 0.008f * G(t, e, 0f, 0.27f, 0.62f, 0.075f)        // brow ridge
+        float off = 0.008f * F.Brow * G(t, e, 0f, 0.27f, 0.62f, 0.075f)        // brow ridge
                   - 0.011f * G2(t, e, 0.36f, 0.13f, 0.17f, 0.09f)     // eye sockets
-                  + 0.004f * G2(t, e, 0.62f, -0.05f, 0.3f, 0.16f)    // cheekbones
+                  + 0.004f * F.Cheek * G2(t, e, 0.62f, -0.05f, 0.3f, 0.16f)    // cheekbones
+                  - 0.003f * F.Age * G2(t, e, 0.6f, -0.32f, 0.18f, 0.12f)    // age: the cheeks hollow under the bone
                   - 0.0f
                   + 0.004f * G(t, e, 0f, -0.42f, 0.55f, 0.18f)        // the mouth's muzzle
                   + 0.004f * G2(t, e, 0.55f, -0.45f, 0.35f, 0.28f)    // fills the cheek between muzzle and jaw (no valley under side light)
                   - 0.004f * G(t, e, 0f, -0.6f, 0.22f, 0.05f)         // under the lower lip
-                  + 0.008f * G(t, e, 0f, -0.82f, 0.36f, 0.14f)        // chin, broad
+                  + 0.008f * F.Chin * G(t, e, 0f, -0.82f, 0.36f, 0.14f)        // chin, broad
                   - 0.006f * G2(t, e, 1.15f, 0.3f, 0.25f, 0.2f)       // temples
-                  + 0.005f * G2(t, e, 1.0f, -0.55f, 0.4f, 0.3f);    // jaw angle
+                  + 0.005f * F.Jaw * G2(t, e, 1.0f, -0.55f, 0.4f, 0.3f);    // jaw angle
         return C + p + d * off;
     }
 
@@ -105,13 +132,17 @@ public static class SculptHead
         var hair = look.Hair ?? new Color(0.26f, 0.17f, 0.10f);
         var lip = skin.Darkened(0.2f).Lerp(new Color("#A0524A"), 0.3f);
         var shade = skin.Darkened(0.16f);
+        F = FaceFor(look.Cast);
+        if (F.Soft > 0f) lip = lip.Lerp(new Color("#B0605A"), 0.25f * F.Soft);
         var b = new B();
-        Skull(b, skin, lip, shade);
+        Skull(b, skin, lip, shade, hair);
         Nose(b, skin, shade);
         foreach (var sx in new[] { -1f, 1f }) Ear(b, sx, skin);
         foreach (var sx in new[] { -1f, 1f }) Eye(b, sx, look, skin, hair);
         Mouth(b, lip);
         if (hairOn) HairShell(b, hair, underHelm ? "cropped" : look.HairStyle ?? "short");
+        if (look.Beard != null) Beard(b, hair, look.Beard);
+        F = Face.Default;
 
         var arr = new Godot.Collections.Array(); arr.Resize((int)Mesh.ArrayType.Max);
         arr[(int)Mesh.ArrayType.Vertex] = b.V.ToArray();
@@ -136,7 +167,7 @@ public static class SculptHead
     /// <summary>For tests: vertex count of the last head built.</summary>
     public static int LastVerts { get; private set; }
 
-    static void Skull(B b, Color skin, Color lip, Color shade)
+    static void Skull(B b, Color skin, Color lip, Color shade, Color hair)
     {
         const int nt = 56, ne = 60;
         int st = b.V.Count;
@@ -150,7 +181,16 @@ public static class SculptHead
                 c = c.Lerp(shade, 0.55f * S(G2(t, e, 0.36f, 0.12f, 0.2f, 0.1f) * 1.3f));          // the sockets read set in
                 c = c.Lerp(shade, 0.35f * S(G2(t, e, 0.6f, -0.32f, 0.17f, 0.1f)));               // under the cheekbones
                 c = c.Lerp(skin.Lerp(new Color("#C86A5A"), 0.25f), 0.35f * S(G2(t, e, 0.55f, -0.18f, 0.2f, 0.12f)));   // a little colour in the cheeks
-                c = c.Lerp(lip, S(G(t, e, 0f, -0.45f, 0.16f, 0.05f) * 1.6f));                     // lips
+                c = c.Lerp(lip, S(G(t, e, 0f, -0.45f, 0.16f, 0.05f * (1f + 0.35f * F.Soft)) * 1.6f));   // lips (fuller when soft)
+                if (F.Age > 0f)
+                {   // age lines: from the nose to the mouth's corners, under the eyes, crow's feet, across the brow
+                    c = c.Lerp(shade.Darkened(0.12f), 0.45f * F.Age * S(G2(t, e, 0.25f, -0.32f, 0.04f, 0.12f) * 1.4f));
+                    c = c.Lerp(shade, 0.35f * F.Age * S(G2(t, e, 0.38f, 0.02f, 0.12f, 0.03f) * 1.3f));
+                    c = c.Lerp(shade, 0.3f * F.Age * S(G2(t, e, 0.72f, 0.12f, 0.05f, 0.06f) * 1.3f));
+                    c = c.Lerp(shade, 0.22f * F.Age * Mathf.Abs(Mathf.Sin(e * 70f)) * S(G(t, e, 0f, 0.42f, 0.35f, 0.07f) * 1.3f));
+                }
+                if (F.Stubble > 0f)   // a shadow of beard over the jaw and the lip
+                    c = c.Lerp(hair.Darkened(0.25f), F.Stubble * BeardMask(t, e, "beard") * (0.75f + 0.25f * Mathf.Sin(t * 90f) * Mathf.Sin(e * 80f)));
                 c = c.Lerp(shade, 0.3f * S(G(t, e, 0f, -0.88f, 0.5f, 0.12f)));                    // under the jaw
                 b.Add(Surface(t, e), c);
             }
@@ -181,7 +221,7 @@ public static class SculptHead
             {
                 float a = Mathf.Lerp(-Mathf.Pi / 2f, Mathf.Pi / 2f, j / (float)(k - 1));
                 float side = Mathf.Sin(a), fwd = Mathf.Cos(a);
-                var p = c + new Vector3(side * st[i].w * (1f + 0.25f * (1f - fwd)), 0f, -(fwd * st[i].p) + 0.004f * (1f - fwd));
+                var p = c + new Vector3(side * st[i].w * Mathf.Lerp(1f, F.Nose, 0.5f) * (1f + 0.25f * (1f - fwd)), 0f, -(fwd * st[i].p * F.Nose) + 0.004f * (1f - fwd));
                 var col = i >= st.Length - 2 && Mathf.Abs(side) > 0.6f ? skin.Lerp(shade, 0.5f) : skin;   // the wings
                 b.Add(p, col);
             }
@@ -329,6 +369,48 @@ public static class SculptHead
             b.Add(Surface(t, e) + d * 0.0012f - Vector3.Up * w, line);
         }
         for (int i = 0; i < n; i++) { int a = s0 + i * 2; b.Tri(a, a + 1, a + 2, Vector3.Forward); b.Tri(a + 1, a + 3, a + 2, Vector3.Forward); }
+        b.Normals(s0);
+    }
+
+    /// <summary>How much of the skin at (t, e) a beard (or a moustache) covers, 0..1, soft at the edge.</summary>
+    static float BeardMask(float t, float e, string kind)
+    {
+        float a = Mathf.Abs(t);
+        float mou = S((0.3f - a) / 0.06f) * S((e + 0.44f) / 0.03f) * S((-0.3f - e) / 0.03f);   // over the upper lip
+        if (kind == "moustache")
+            return Mathf.Max(mou, S((0.32f - a) / 0.05f) * S((a - 0.17f) / 0.04f) * S((e + 0.54f) / 0.03f) * S((-0.38f - e) / 0.03f));   // and down past the corners
+        float line = -0.32f + 0.3f * S((a - 0.35f) / 0.8f);   // the beard line climbs to the sideburns
+        float beard = S((line - e) / 0.06f) * S((1.38f - a) / 0.1f) * S((e + 1.05f) / 0.1f);
+        float lipGap = S((0.2f - a) / 0.04f) * S((e + 0.53f) / 0.025f) * S((-0.4f - e) / 0.025f);   // the mouth stays bare
+        return Mathf.Max(mou, beard * (1f - lipGap));
+    }
+
+    /// <summary>A beard or moustache: a thin clumped shell over the lower face where <see cref="BeardMask"/> covers it.</summary>
+    static void Beard(B b, Color hair, string kind)
+    {
+        const int nt = 48, ne = 26;
+        var ids = new int[ne + 1, nt + 1];
+        var light = hair.Lightened(0.18f);
+        int s0 = b.V.Count;
+        for (int j = 0; j <= ne; j++)
+            for (int i = 0; i <= nt; i++)
+            {
+                float t = Mathf.Lerp(-1.45f, 1.45f, i / (float)nt), e = Mathf.Lerp(-1.1f, -0.05f, j / (float)ne);
+                float m = BeardMask(t, e, kind);
+                if (m < 0.05f) { ids[j, i] = -1; continue; }
+                float clump = 0.5f + 0.5f * Mathf.Sin(t * 23f + e * 11f);
+                float h = (kind == "moustache" ? 0.003f : 0.0045f) * (0.4f + 0.6f * m) * (0.8f + 0.4f * clump) + 0.0008f;
+                if (kind != "moustache") h += 0.004f * G(t, e, 0f, -0.86f, 0.4f, 0.14f);   // fuller at the chin
+                ids[j, i] = b.Add(Surface(t, e) + Normal(t, e) * h, hair.Lerp(light, 0.3f * clump).Darkened(0.12f * (1f - m)));
+            }
+        for (int j = 0; j < ne; j++)
+            for (int i = 0; i < nt; i++)
+            {
+                int a = ids[j, i], bb = ids[j, i + 1], c = ids[j + 1, i], d = ids[j + 1, i + 1];
+                if (a < 0 || bb < 0 || c < 0 || d < 0) continue;
+                var o = b.V[a] - C;
+                b.Tri(a, bb, c, o); b.Tri(bb, d, c, o);
+            }
         b.Normals(s0);
     }
 

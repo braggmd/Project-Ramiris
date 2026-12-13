@@ -158,7 +158,7 @@ public partial class CompanionCombat
 
     void IdleClip()
     {
-        _rig ??= Me.GetNodeOrNull<HumanRig>("Human");
+        if (_rig == null || !IsInstanceValid(_rig) || _rig.IsQueuedForDeletion()) _rig = Me.GetNodeOrNull<HumanRig>("Human");   // the body is rebuilt when the companion changes (12/13)
         if (_rig == null) return;
         _atFireT = Pose == "sit" ? _atFireT : 0f;
         _overlay ??= (r, d) =>

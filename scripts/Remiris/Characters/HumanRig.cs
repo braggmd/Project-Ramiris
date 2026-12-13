@@ -123,6 +123,9 @@ public partial class HumanRig : Node3D
         public bool FlameHelm;
         /// <summary>The Flame cloak: 0 none, 1 worn with the hood up (in the city), 2 thrown back over the left shoulder.</summary>
         public int FlameCloak;
+        /// <summary>12/13: a named cast member (wade, katrina, saiya, kaelin, rhen, lirael, irena, holm, vale, aldric, mirela).
+        /// Set by <see cref="CastLook"/>; such a look goes on the rigged body with that person's build, outfit and face.</summary>
+        public string Cast;
     }
 
     // ---- NPC mode: no PlayerController. Speed comes from how far the rig moved; poses are set by the owner. ----
@@ -149,7 +152,9 @@ public partial class HumanRig : Node3D
         parent.AddChild(rig);
         rig.Scale = Vector3.One * (height / 1.83f);
         // 12/13 lane C: the Veiled Flame armor lives on the rigged body, so Flame members wear it (other folk keep the pieces)
-        rig._noBody = SkinnedBody.On && look != null && (look.Flame != null || look.FlameCloak > 0);
+        rig._noBody = SkinnedBody.On && look != null && (look.Flame != null || look.FlameCloak > 0 || look.Cast != null);
+        // 12/13: the named cast wear the rigged body too, each in their own build (BodyShape.ForCast)
+        if (rig._noBody && look.Cast != null) rig._shape = BodyShape.ForCast(look.Cast);
         rig.Build(look);
         return rig;
     }
@@ -257,7 +262,7 @@ public partial class HumanRig : Node3D
         (ShoulderR, ElbowR, HandR) = Arm(1, shirt, skin);
         (ThighL, KneeL) = Leg(-1, pants, boots);
         (ThighR, KneeR) = Leg(1, pants, boots);
-        if (look.Skirt is Color sk)
+        if (look.Skirt is Color sk && !_noBody)   // the rigged body draws its own skirt
             Part(Hips, new CylinderMesh { TopRadius = 0.17f, BottomRadius = 0.33f, Height = 0.62f }, Mat(sk), new Vector3(0, -0.28f, 0));
         if (look.Shards)
         {
@@ -292,7 +297,7 @@ public partial class HumanRig : Node3D
         return new Look
         {
             Shirt = l.Shirt, Pants = l.Pants, Boots = l.Boots, Skirt = l.Skirt, HairCap = l.HairCap, Silhouette = l.Silhouette,
-            Coat = l.Coat, Tabard = l.Tabard, EyeScale = l.EyeScale, Shards = l.Shards, Barefoot = l.Barefoot, Cape = l.Cape, Cuirass = l.Cuirass, Hood = l.Hood, HoodEars = l.HoodEars, Cap = l.Cap, NeckCloth = l.NeckCloth,
+            Coat = l.Coat, Tabard = l.Tabard, EyeScale = l.EyeScale, Shards = l.Shards, Barefoot = l.Barefoot, Cape = l.Cape, Cuirass = l.Cuirass, Hood = l.Hood, HoodEars = l.HoodEars, Cap = l.Cap, NeckCloth = l.NeckCloth, Cast = l.Cast,
             Flame = l.Flame, FlameHelm = l.FlameHelm, FlameCloak = l.FlameCloak,
             Skin = l.Skin ?? SkinTones[(h >> 3) % (uint)SkinTones.Length],
             Hair = l.Hair ?? (grey ? HairTones[7] : HairTones[(h >> 6) % 7]),
@@ -351,13 +356,14 @@ public partial class HumanRig : Node3D
                 Part(Head, new CapsuleMesh { Radius = 0.03f, Height = 0.2f, RadialSegments = 10, Rings = 3 }, hair, new Vector3(-0.01f, R * 1.72f, -R * 0.62f), new Vector3(1f, 1f, 0.8f)).Rotation = new Vector3(0, 0, Mathf.DegToRad(80f));
                 break;
             case "swept":   // brushed back with lift at the front
-                Part(Head, new SphereMesh { Radius = 0.07f, Height = 0.1f, RadialSegments = 12, Rings = 6 }, hair, new Vector3(0, R * 1.95f, -R * 0.35f), new Vector3(1.2f, 0.7f, 1.1f));
+                if (shell) Part(Head, new SphereMesh { Radius = 0.07f, Height = 0.1f, RadialSegments = 12, Rings = 6 }, hair, new Vector3(0, R * 1.74f, -R * 0.4f), new Vector3(1.1f, 0.5f, 1.0f));   // 12/13: sits into the sculpted skull's shell
+                else Part(Head, new SphereMesh { Radius = 0.07f, Height = 0.1f, RadialSegments = 12, Rings = 6 }, hair, new Vector3(0, R * 1.95f, -R * 0.35f), new Vector3(1.2f, 0.7f, 1.1f));
                 break;
             case "pinned":  // pinned up at the back, a pen through the knot (Katrina, DRAFT look)
                 Part(Head, new SphereMesh { Radius = 0.055f, Height = 0.1f, RadialSegments = 12, Rings = 6 }, hair, new Vector3(0, R * 1.6f, R * 1.05f));
                 Part(Head, new CylinderMesh { TopRadius = 0.004f, BottomRadius = 0.004f, Height = 0.15f, RadialSegments = 6 }, Mat(new Color("#2A2420"), 0.4f), new Vector3(0.0f, R * 1.65f, R * 1.08f)).Rotation = new Vector3(0, 0, Mathf.DegToRad(70f));
                 foreach (var sx in new[] { -1f, 1f })
-                    Part(Head, new CapsuleMesh { Radius = 0.012f, Height = 0.09f, RadialSegments = 8, Rings = 2 }, hair, new Vector3(sx * R * 0.82f, R * 0.95f, -R * 0.3f));   // loose strands by the face
+                    Part(Head, new CapsuleMesh { Radius = shell ? 0.007f : 0.012f, Height = 0.09f, RadialSegments = 8, Rings = 2 }, hair, new Vector3(sx * R * (shell ? 0.8f : 0.82f), R * 0.95f, -R * (shell ? 0.2f : 0.3f)));   // loose strands by the face
                 break;
             case "tied":    // a low tail at the nape
                 Part(Head, new CapsuleMesh { Radius = 0.026f, Height = 0.2f, RadialSegments = 10, Rings = 3 }, hair, new Vector3(0, R * 0.5f, R * 1.08f)).Rotation = new Vector3(Mathf.DegToRad(-12f), 0, 0);
@@ -373,9 +379,9 @@ public partial class HumanRig : Node3D
                 break;
             }
             case "long":    // falls to the shoulders
-                Part(Head, new CapsuleMesh { Radius = 0.1f, Height = 0.3f, RadialSegments = 14, Rings = 4 }, hair, new Vector3(0, R * 0.62f, R * 0.62f), new Vector3(1.08f, 1f, 0.55f));
-                foreach (var sx in new[] { -1f, 1f })
-                    Part(Head, new CapsuleMesh { Radius = 0.025f, Height = 0.2f, RadialSegments = 8, Rings = 2 }, hair, new Vector3(sx * R * 0.92f, R * 0.7f, -R * 0.05f));
+                Part(Head, new CapsuleMesh { Radius = 0.1f, Height = 0.3f, RadialSegments = 14, Rings = 4 }, hair, new Vector3(0, R * 0.62f, R * (shell ? 0.7f : 0.62f)), new Vector3(shell ? 0.98f : 1.08f, 1f, 0.55f));
+                foreach (var sx in new[] { -1f, 1f })   // 12/13: thinner locks behind the ears on the sculpted head
+                    Part(Head, new CapsuleMesh { Radius = shell ? 0.016f : 0.025f, Height = 0.2f, RadialSegments = 8, Rings = 2 }, hair, new Vector3(sx * R * (shell ? 0.84f : 0.92f), R * 0.7f, R * (shell ? 0.22f : -0.05f)));
                 break;
             case "spiky":   // rough and unkempt (Wade, Guts-like)
                 for (int i = 0; i < 9; i++)
@@ -473,7 +479,7 @@ public partial class HumanRig : Node3D
     void CastKit(Look look)
     {
         float R = HeadR;
-        if (look.Cuirass is Color cu)
+        if (look.Cuirass is Color cu && !_noBody)   // 12/13: the rigged body models the cuirass and cape itself
         {
             var metal = new StandardMaterial3D { AlbedoColor = cu, Metallic = 0.8f, Roughness = 0.35f, RimEnabled = true, Rim = 0.25f, RimTint = 0.5f };
             Part(Chest, new CylinderMesh { TopRadius = 0.205f, BottomRadius = 0.165f, Height = ChestLen * 0.95f, RadialSegments = 20 }, metal, new Vector3(0, ChestLen * 0.48f, -0.004f), new Vector3(1f, 1f, 0.72f));
@@ -488,7 +494,7 @@ public partial class HumanRig : Node3D
             foreach (var sh in new[] { ShoulderL, ShoulderR })
                 Part(sh, new SphereMesh { Radius = 0.08f, Height = 0.085f, IsHemisphere = true, RadialSegments = 16, Rings = 5 }, metal, Vector3.Zero, new Vector3(1.15f, 1f, 1.15f));
         }
-        if (look.Cape is Color ca)
+        if (look.Cape is Color ca && !_noBody)
         {
             var cape = Mat(ca, 0.9f);
             var c = Part(Chest, new BoxMesh { Size = new Vector3(0.42f, 1.05f, 0.02f) }, cape, new Vector3(0, ChestLen - 0.5f, 0.15f));
@@ -515,7 +521,24 @@ public partial class HumanRig : Node3D
     }
 
     /// <summary>The named cast's looks (12/09, bible DRAFT unless marked canon). Null for anyone else.</summary>
-    public static Look CastLook(string id) => (id ?? "").ToLowerInvariant() switch
+    public static Look CastLook(string id)
+    {
+        var l = CastLookOf(id);
+        if (l != null) l.Cast ??= CastKey(id);
+        return l;
+    }
+    /// <summary>12/13: the short cast id for a speaker name ("Sergeant Holm" -> holm, "Dame Ysra Vale" -> vale). Null for
+    /// anyone else and for the Flame's unnamed members.</summary>
+    public static string CastKey(string id)
+    {
+        string x = (id ?? "").ToLowerInvariant();
+        if (x.StartsWith("dame ysra") || x.StartsWith("ysra")) return "vale";
+        if (x.StartsWith("sergeant holm") || x == "holm") return "holm";
+        foreach (var k in new[] { "wade", "katrina", "saiya", "kaelin", "rhen", "lirael", "irena", "aldric", "mirela" })
+            if (x.StartsWith(k)) return k;
+        return null;
+    }
+    static Look CastLookOf(string id) => (id ?? "").ToLowerInvariant() switch
     {
         var x when x.StartsWith("katrina") => new Look { Shirt = new Color("#D8CDB4"), Coat = new Color("#3A4658"), Pants = new Color("#3A3034"), Skirt = new Color("#3A3034"), Hair = new Color("#3A2418"), HairStyle = "pinned", Eyes = new Color("#5A4A3A") },   // Guard clerk's coat, hair pinned with a pen
         var x when x.StartsWith("aldric") => new Look { Shirt = new Color("#6A2A2A"), Pants = new Color("#3A3030"), Cuirass = new Color("#B8B4AA"), Cape = new Color("#8A2424"), Hair = new Color("#5A4A3C"), HairStyle = "swept", Beard = "beard", Eyes = new Color("#4A5A6A") },   // canon style D: sun cuirass, red cape
@@ -528,6 +551,8 @@ public partial class HumanRig : Node3D
         var x when x.StartsWith("veiled knight") => FlameLook("vale", 1),                         // a Flame member in the city: hood up
         var x when x.StartsWith("flame scout") => FlameLook("scout", 0, true),
         var x when x.StartsWith("flame bulwark") => FlameLook("bulwark", 0, true),
+        var x when x.StartsWith("saiya") => new Look { Shirt = new Color("#3A3D4A"), Coat = new Color("#2A2C36"), Pants = new Color("#2E2F38"), Skirt = new Color("#3A3D4A"), Skin = new Color("#E0C0A4"), Hair = new Color("#ECE8E0"), HairStyle = "cropped", Eyes = new Color("#4A5D8A") },   // canon v1.1: charcoal hooded travel cloak, indigo lining, white hair
+        var x when x.StartsWith("sergeant holm") || x == "holm" => new Look { Shirt = new Color("#5E6066"), Pants = new Color("#2A2A30"), Tabard = new Color("#2E4A6B"), Beard = "moustache", Hair = new Color("#8A8680"), Skin = new Color("#C08A66") },   // Oriid card 12/09: sergeant helm and tabard over mail; grey crop
         var x when x.StartsWith("kaelin") => new Look { Shirt = new Color("#6E7C6C"), Pants = new Color("#4A5248"), Skirt = new Color("#5E6C5C"), Hair = new Color("#C8B89A"), HairStyle = "long", Eyes = new Color("#8A9A8A"), Shards = true, Barefoot = true },
         _ => null,
     };
@@ -543,6 +568,7 @@ public partial class HumanRig : Node3D
     {
         var x when x.StartsWith("aldric") => 1.9f, var x when x.StartsWith("lirael") => 1.9f, var x when x.StartsWith("rhen") => 1.8f,
         var x when x.StartsWith("irena") => 1.3f, var x when x.StartsWith("kaelin") => 1.62f, var x when x.StartsWith("katrina") => 1.7f,
+        var x when x.StartsWith("wade") => 1.86f, var x when x.StartsWith("saiya") => 1.7f, var x when x.StartsWith("sergeant holm") || x == "holm" => 1.82f,
         _ => fallback,
     };
 
@@ -555,6 +581,7 @@ public partial class HumanRig : Node3D
         Part(Head, new SphereMesh { Radius = HeadR * 1.12f, Height = HeadR * 1.12f, IsHemisphere = true, RadialSegments = 24, Rings = 8 }, steel, new Vector3(0, HeadR * 1.22f, 0.005f), new Vector3(0.96f, 1.05f, 1.02f));
         Part(Head, new CylinderMesh { TopRadius = HeadR * 1.62f, BottomRadius = HeadR * 1.7f, Height = 0.014f, RadialSegments = 28 }, steel, new Vector3(0, HeadR * 1.2f, 0.005f));
         Part(Head, new BoxMesh { Size = new Vector3(0.012f, 0.03f, HeadR * 2.0f) }, steel, new Vector3(0, HeadR * 2.32f, 0.005f));
+        if (_noBody) return;   // 12/13: the rigged body models the tabard, crest, shoulder cops and belt (the sculpted head has its own hair)
         Part(Head, new BoxMesh { Size = new Vector3(0.2f, 0.05f, 0.05f) }, hair, new Vector3(0, HeadR * 0.95f, HeadR * 0.8f));   // hair under the rim at the back
         // tabard: front and back panels from the shoulders to mid-thigh, a crest on the chest
         foreach (var z in new[] { -1f, 1f })

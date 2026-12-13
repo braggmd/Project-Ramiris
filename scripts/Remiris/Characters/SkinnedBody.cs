@@ -471,10 +471,10 @@ public partial class SkinnedBody : Node3D
         var coat = T(coatC);
         var linen = S(shirt ?? HumanRig.Mat(new Color("#D8CDB4"), 0.9f), true);
         var trousers = T(fit switch { "coat" => new Color("#2E2C33"), "scout" => new Color("#4A4A3A"), "cape" => new Color("#5C5248"), _ => look.Pants ?? new Color(0.25f, 0.24f, 0.30f) });
-        var leatherC = fit == "period" ? look.Boots ?? new Color(0.22f, 0.15f, 0.10f) : new Color("#4A3226");
+        var leatherC = look.Barefoot ? look.Skin ?? new Color(0.86f, 0.68f, 0.54f) : fit == "period" ? look.Boots ?? new Color(0.22f, 0.15f, 0.10f) : new Color("#4A3226");
         var leather = T(leatherC);
-        var leatherWorn = T(leatherC.Lightened(0.16f).Lerp(new Color("#8A6A4A"), 0.15f));   // 12/13 detail pass: boot cuffs and toe caps worn paler
-        var sole = T(leatherC.Darkened(0.55f));
+        var leatherWorn = T(look.Barefoot ? leatherC : leatherC.Lightened(0.16f).Lerp(new Color("#8A6A4A"), 0.15f));   // 12/13 detail pass: boot cuffs and toe caps worn paler
+        var sole = T(look.Barefoot ? leatherC.Darkened(0.12f) : leatherC.Darkened(0.55f));
         var seam = T(coatC.Darkened(0.32f));
         var skin = T(look.Skin ?? new Color(0.86f, 0.68f, 0.54f));
         var brass = T(new Color("#B08A4A"));
@@ -486,7 +486,9 @@ public partial class SkinnedBody : Node3D
         var gold = T(new Color("#E8C060"));
         // sleeves: the linen shirt (period, half-cape tunic) or the coat / jacket cloth
         var sleeve = fit switch { "coat" => longCoat, "scout" => coat, _ => linen };
-        bool openFront = fit is "period" or "coat";
+        bool vest = fit != "period" || look.Coat != null;   // 12/13: a cast member with no coat wears the shirt to the collar (Wade, Holm, Kaelin)
+        bool openFront = (fit is "period" or "coat") && vest;
+        if (!vest) coat = linen;
 
         float ch = sh.Chest, wa = sh.Waist, hp = sh.Hip, lb = sh.Limb, th = sh.Thigh, nk = sh.Neck;
         float cw = 1f + (ch - 1f) * 0.45f;   // a heavier chest deepens more than it widens (the arms need room)
@@ -689,7 +691,7 @@ public partial class SkinnedBody : Node3D
         }
 
         // ---- coat tails: two curved panels behind, hip to knee (the front stays open so a stride never cuts them)
-        if (fit == "period")
+        if (fit == "period" && vest && CastTails(look.Cast))
         foreach (var (s, tb) in new[] { (-1f, BTailL), (1f, BTailR) })
         {
             var rows = new List<Vector3[]>(); var rb = new List<(int, int, float)>();
@@ -715,6 +717,7 @@ public partial class SkinnedBody : Node3D
         }
 
         Outfit(fit, sh, longCoat, cape, cloth, wrap, steel, gold, leather);
+        CastKit(look, sh, surfs);
         if (look.Flame != null || look.FlameCloak > 0) FlameKit(look, sh, surfs);
         foreach (var x in surfs) Warp(x);
 
@@ -924,6 +927,289 @@ public partial class SkinnedBody : Node3D
     public int GlowSurface { get; private set; } = -1;
 
     /// <summary>Ramiri teal (the Ramiri bar's colour), lit: the Flame armor's seams, nodes and visor.</summary>
+    // ---- 12/13 the named cast on the rigged body (Claude DRAFT): each keeps their look (HumanRig.CastLook colours,
+    // bible and canon notes) and gets pieces that make their shape read apart at a distance.
+    /// <summary>Which cast members keep the period coat tails (the rest wear a long coat, cloak, robe or jacket instead).</summary>
+    static bool CastTails(string cast) => cast is null or "lirael" or "mirela";
+
+    /// <summary>Half-width and half-depth that clear both thighs at the hip (the skirts and long coats start out from here).</summary>
+    static (float rx, float rz) HipClear(BodyShape sh) =>
+        (HipHalfW * sh.Hip * sh.Stance + 0.006f + 0.088f * sh.Hip * sh.Thigh + 0.012f, 0.094f * sh.Hip * sh.Thigh + 0.03f);
+
+    void CastKit(HumanRig.Look look, BodyShape sh, List<Surf> surfs)
+    {
+        if (look.Cast == null || look.Flame != null || look.FlameCloak > 0) return;
+        Surf T(Color c) { var x = new Surf { Tint = c }; surfs.Add(x); return x; }
+        float ch = sh.Chest, wa = sh.Waist, hp = sh.Hip, lb = sh.Limb, bt = sh.Boot, shd = sh.Shoulder;
+        var (hx0, hz0) = HipClear(sh);
+
+        // a skirt (or a coat's skirts) from the waist down: two halves on the tail bones, so a stride opens a slit
+        void Skirt(Surf m, float bottom, float flare, float a0 = 0f, float a1 = Mathf.Pi, float top = 0.975f, float extra = 0f)
+        {
+            foreach (var (s, tail) in new[] { (-1f, BTailL), (1f, BTailR) })
+                Wrap(m, Steps(top, bottom, 10), a0 * s, a1 * s, 13, y =>
+                {
+                    if (y >= 0.9f)
+                    {
+                        float k = Mathf.Clamp((y - 0.9f) / 0.075f, 0f, 1f);
+                        return (Mathf.Lerp(hx0, 0.172f * wa + 0.008f, k) + extra, Mathf.Lerp(hz0, 0.116f * wa + 0.008f, k) + extra, 0.006f);
+                    }
+                    float u = Mathf.Clamp((0.9f - y) / (0.9f - bottom), 0f, 1f);
+                    return (hx0 + flare * u + extra, hz0 + flare * 0.8f * u + extra, 0.006f);
+                }, y => TorsoBones(y, tail));
+        }
+        // a band round the waist (belt, sash)
+        void Band(Surf m, float y0, float y1, float grow = 0f)
+        {
+            Loft(m, new[]
+            {
+                R(new(0, y0, 0.004f), 0.178f * hp + grow, 0.114f * hp + grow, 0.128f * hp + grow, BHips),
+                R(new(0, y1, 0.004f), 0.17f * wa + grow, 0.112f * wa + grow, 0.12f * wa + grow, BHips, BSpine, 0.3f),
+            }, 20, false, false);
+        }
+        // a front or back panel (tabard): centred on the back (+Z) when back, else the front; below the hips it rides both tails
+        void Tabard(Surf m, bool back, float halfAngle, float bottom)
+        {
+            float c = back ? 0f : Mathf.Pi;
+            var ys = new[] { 1.47f, 1.40f, 1.30f, 1.20f, 1.10f, 1.0f, 0.93f, 0.84f, 0.74f, bottom };
+            Wrap(m, ys, c - halfAngle, c + halfAngle, 6, y => y > 1.25f ? (0.19f * ch + 0.012f, 0.134f * ch + 0.012f, 0f)
+                : y > 0.95f ? (Mathf.Lerp(0.172f * wa, 0.19f * ch, (y - 0.95f) / 0.3f) + 0.014f, Mathf.Lerp(0.118f * wa, 0.134f * ch, (y - 0.95f) / 0.3f) + 0.014f, 0f)
+                : (hx0 + 0.01f, hz0 + 0.012f + (0.93f - y) * 0.06f, 0f),
+                y => y >= 0.92f ? TorsoBones(y, BTailL) : (BTailL, BTailR, 0.5f));
+        }
+        // a dome of plates over a shoulder (pauldron), stacked lames
+        void Pauldron(Surf m, Surf m2, float s, int ua, float size)
+        {
+            float x = ShoulderHalfW * s;
+            Loft(m, new[]
+            {
+                R(new(x - 0.03f * s, 1.545f, 0f), 0.05f * size, 0.06f * size, 0.06f * size, ua),
+                R(new(x + 0.005f * s, 1.51f, 0f), 0.088f * size, 0.092f * size, 0.094f * size, ua),
+                R(new(x + 0.014f * s, 1.455f, 0f), 0.1f * size, 0.1f * size, 0.102f * size, ua),
+            }, 16, true, false);
+            for (int i = 0; i < 2; i++)
+                Loft(m2, new[]
+                {
+                    R(new(x + (0.016f + 0.004f * i) * s, 1.44f - i * 0.045f, 0f), 0.098f * size - i * 0.006f, 0.098f * size - i * 0.006f, 0.1f * size - i * 0.006f, ua),
+                    R(new(x + (0.02f + 0.004f * i) * s, 1.405f - i * 0.045f, 0f), 0.095f * size - i * 0.008f, 0.095f * size - i * 0.008f, 0.097f * size - i * 0.008f, ua),
+                }, 16, false, false);
+        }
+        // a plate or cloth sleeve over the forearm, top to bottom
+        void Forearm(Surf m, float s, float top, float bottom, float rTop, float rBot)
+        {
+            int la = s < 0 ? BLowerArmL : BLowerArmR;
+            float x = ShoulderHalfW * s;
+            Loft(m, new[] { R(new(x, top, 0f), rTop * lb, rTop * lb, rTop * lb, la), R(new(x, bottom, 0f), rBot * lb, rBot * lb, rBot * lb, la) }, 14, false, false);
+        }
+        // over the shin, knee to ankle (greaves, wraps)
+        void Shin(Surf m, float s, float top, float bottom, float r)
+        {
+            int ll = s < 0 ? BLowerLegL : BLowerLegR;
+            float x = HipHalfW * s;
+            Loft(m, new[] { R(new(x, top, 0f), (r + 0.004f) * bt, (r + 0.006f) * bt, (r + 0.004f) * bt, ll), R(new(x, bottom, 0.004f), r * 0.86f * bt, r * 0.86f * bt, r * 0.9f * bt, ll) }, 14, false, false);
+        }
+        // a mantle or shawl round the shoulders
+        void Mantle(Surf m, float drop, float bulk)
+        {
+            Loft(m, new[]
+            {
+                R(new(0, 1.555f, 0.012f), 0.1f + bulk * 0.3f, 0.09f + bulk * 0.3f, 0.095f + bulk * 0.3f, BNeck, BChest, 0.5f),
+                R(new(0, 1.5f, 0.01f), 0.2f * shd + bulk, 0.13f * ch + bulk, 0.13f * ch + bulk, BChest),
+                R(new(0, 1.44f, 0.01f), 0.27f * shd + bulk, 0.16f * ch + bulk, 0.16f * ch + bulk, BChest),
+                R(new(0, 1.44f - drop, 0.01f), 0.275f * shd + bulk, 0.165f * ch + bulk, 0.165f * ch + bulk, BChest),
+            }, 22, false, false);
+        }
+
+        switch (look.Cast)
+        {
+            case "wade":
+            {   // canon: worn dark plate over leather, the Cult's grey only as a tabard; old Guard plate, crest filed off (DRAFT)
+                var plate = T(new Color("#41434A")); var plate2 = T(new Color("#55585F")); var grey = T(new Color("#5E5C5A")); var strap = T(new Color("#2E2420"));
+                Loft(plate, new[]
+                {
+                    R(new(0, 1.12f, 0.004f), 0.17f * wa * 1.06f, 0.118f * ch * 1.08f, 0.114f * ch * 1.04f, BSpine, BChest, 0.4f),
+                    R(new(0, 1.30f, 0.0f), 0.19f * ch * 1.04f, 0.136f * ch * 1.07f, 0.122f * ch * 1.05f, BChest),
+                    R(new(0, 1.42f, 0.004f), 0.198f * shd * 1.04f, 0.128f * ch * 1.06f, 0.12f * ch * 1.05f, BChest),
+                    R(new(0, 1.475f, 0.008f), 0.16f * shd, 0.1f, 0.1f, BChest),
+                }, 22, false, false);
+                Box(plate2, new(0, 1.33f, -0.146f * ch), new(0.03f, 0.03f, 0.004f), BChest, new Basis(Vector3.Back, Mathf.Pi / 4f));   // the filed-off crest: a bright scar on the plate
+                Loft(plate2, new[] { R(new(0, 1.47f, 0.01f), 0.1f, 0.098f, 0.096f, BChest, BNeck, 0.3f), R(new(0, 1.53f, 0.012f), 0.084f, 0.084f, 0.082f, BNeck) }, 16, false, false);   // gorget
+                foreach (var (s, ua) in new[] { (-1f, BUpperArmL), (1f, BUpperArmR) }) Pauldron(plate, plate2, s, ua, 1.28f);
+                Tabard(grey, false, 0.4f, 0.56f); Tabard(grey, true, 0.5f, 0.5f);
+                Band(strap, 0.93f, 0.975f, 0.02f);
+                Box(T(new Color("#8A7A5A")), new(0, 0.952f, -0.13f * hp - 0.024f), new(0.03f, 0.022f, 0.006f), BHips);
+                foreach (var s in new[] { -1f, 1f })
+                {
+                    Forearm(plate, s, 1.13f, 0.98f, 0.058f, 0.054f);
+                    Forearm(plate2, s, 0.985f, 0.955f, 0.062f, 0.064f);
+                    Shin(plate, s, 0.47f, 0.13f, 0.074f);
+                    Box(plate2, new(HipHalfW * s, 0.5f, -0.07f * lb), new(0.04f, 0.04f, 0.014f), s < 0 ? BLowerLegL : BLowerLegR);   // knee cop
+                }
+                // the baldric: a strap across the chest from the left shoulder to the right hip (the sword rides the back)
+                Box(strap, new(0, 1.24f, -0.15f * ch), new(0.022f, 0.26f, 0.006f), BChest, new Basis(Vector3.Back, -0.62f));
+                Box(strap, new(0, 1.24f, 0.142f * ch), new(0.022f, 0.26f, 0.006f), BChest, new Basis(Vector3.Back, 0.62f));
+                break;
+            }
+            case "holm":
+            {   // Oriid card 12/09: kettle helm (head pieces), the city tabard with a crest, belt over mail sleeves
+                var navy = T(look.Tabard ?? new Color("#2E4A6B")); var steel = T(new Color("#6A6E74")); var mail = T(new Color("#6A6E76")); var crest = T(new Color("#D8C08A")); var belt = T(new Color("#3A2A20"));
+                Tabard(navy, false, 0.62f, 0.6f); Tabard(navy, true, 0.7f, 0.58f);
+                Box(crest, new(0, 1.3f, -0.15f * ch - 0.008f), new(0.04f, 0.04f, 0.004f), BChest, new Basis(Vector3.Back, Mathf.Pi / 4f));
+                Box(crest, new(0, 1.3f, -0.15f * ch - 0.011f), new(0.012f, 0.055f, 0.003f), BChest);
+                Skirt(mail, 0.7f, 0.02f, 0f, Mathf.Pi, 0.94f);   // the mail's hem below the tabard
+                foreach (var (s, ua) in new[] { (-1f, BUpperArmL), (1f, BUpperArmR) }) Pauldron(steel, steel, s, ua, 1.0f);
+                Band(belt, 0.93f, 0.975f, 0.024f);
+                Box(T(new Color("#B08A4A")), new(0, 0.952f, -0.13f * hp - 0.028f), new(0.026f, 0.02f, 0.006f), BHips);
+                foreach (var s in new[] { -1f, 1f }) Forearm(T(new Color("#4A3A2C")), s, 1.06f, 0.96f, 0.054f, 0.058f);   // leather bracers over the mail
+                break;
+            }
+            case "aldric":
+            {   // canon style D: the sun cuirass and the red cape
+                var metal = T((look.Cuirass ?? new Color("#B8B4AA")).Darkened(0.32f)); var metal2 = T((look.Cuirass ?? new Color("#B8B4AA")).Darkened(0.45f));
+                var sun = T(new Color("#E8C060")); var red = T(look.Cape ?? new Color("#8A2424"));   // vertex colour has no metal sheen: a shade darker reads as steel
+                Loft(metal, new[]
+                {
+                    R(new(0, 1.1f, 0.004f), 0.17f * wa * 1.06f, 0.12f * ch * 1.08f, 0.114f * ch * 1.04f, BSpine, BChest, 0.4f),
+                    R(new(0, 1.30f, 0.0f), 0.19f * ch * 1.04f, 0.14f * ch * 1.07f, 0.122f * ch * 1.05f, BChest),
+                    R(new(0, 1.42f, 0.004f), 0.198f * shd * 1.04f, 0.128f * ch * 1.06f, 0.12f * ch * 1.05f, BChest),
+                    R(new(0, 1.475f, 0.008f), 0.16f * shd, 0.1f, 0.1f, BChest),
+                }, 22, false, false);
+                Box(sun, new(0, 1.32f, -0.15f * ch - 0.006f), new(0.038f, 0.038f, 0.005f), BChest);
+                for (int i = 0; i < 8; i++)
+                {
+                    float a = i * Mathf.Tau / 8f;
+                    Box(sun, new(Mathf.Sin(a) * 0.062f, 1.32f + Mathf.Cos(a) * 0.062f, -0.15f * ch - 0.004f), new(0.008f, 0.02f, 0.004f), BChest, new Basis(Vector3.Back, -a));
+                }
+                foreach (var (s, ua) in new[] { (-1f, BUpperArmL), (1f, BUpperArmR) }) Pauldron(metal, metal2, s, ua, 1.12f);
+                // the cape: from the shoulders round the back to the calves
+                foreach (var (s, tail) in new[] { (-1f, BTailL), (1f, BTailR) })
+                    Wrap(red, new[] { 1.5f, 1.4f, 1.25f, 1.1f, 0.95f, 0.8f, 0.6f, 0.4f, 0.28f }, 0f, 1.45f * s, 7,
+                        y => y > 1.3f ? (0.27f * shd, 0.17f * ch, 0.01f) : (0.27f * shd + (1.3f - y) * 0.08f, 0.17f * ch + (1.3f - y) * 0.06f, 0.012f),
+                        y => y >= 1.25f ? (BChest, BChest, 0f) : y > 0.95f ? (BSpine, BChest, 0.4f) : (BHips, tail, Mathf.Clamp((0.95f - y) * 1.4f, 0f, 1f)));
+                Loft(red, new[] { R(new(0, 1.47f, 0.02f), 0.2f * shd, 0.11f * ch, 0.15f * ch, BChest), R(new(0, 1.53f, 0.02f), 0.13f, 0.09f, 0.12f, BChest, BNeck, 0.4f) }, 18, false, false);   // folded collar
+                break;
+            }
+            case "katrina":
+            {   // DRAFT: the Guard clerk's long coat with ink-stained cuffs, a skirt, the ledger key on a cord
+                var coat = T(look.Coat ?? new Color("#3A4658")); var ink = T(new Color("#1A1C28")); var brass = T(new Color("#B08A4A"));
+                Skirt(T(look.Skirt ?? new Color("#3A3034")), 0.16f, 0.07f);
+                Skirt(coat, 0.34f, 0.08f, 0.04f, Mathf.Pi - 0.5f, 0.92f, 0.014f);   // the coat's skirts over it, open at the front
+                foreach (var s in new[] { -1f, 1f }) { Forearm(coat, s, 1.02f, 0.95f, 0.056f, 0.06f); Forearm(ink, s, 0.968f, 0.948f, 0.061f, 0.062f); }
+                Loft(coat, new[] { R(new(0, 1.44f, 0.012f), 0.118f, 0.1f, 0.112f, BChest), R(new(0, 1.6f, 0.03f), 0.098f, 0.07f, 0.1f, BNeck) }, 14, false, false);   // a high collar
+                Box(brass, new(0.035f, 1.3f, -0.128f * ch - 0.012f), new(0.009f, 0.016f, 0.003f), BChest);
+                Box(T(new Color("#3A2A20")), new(0.02f, 1.4f, -0.12f * ch - 0.006f), new(0.002f, 0.09f, 0.002f), BChest, new Basis(Vector3.Back, 0.35f));
+                break;
+            }
+            case "saiya":
+            {   // canon v1.1: full-length charcoal hooded travel cloak, indigo lining, gold crescent pin at the collarbone,
+                // a merchant's pack frame that hides the shoulder shape
+                var cloak = T(look.Coat ?? new Color("#2A2C36")); var lining = T(new Color("#33356A")); var gold = T(new Color("#E0B850"));
+                var wood = T(new Color("#6A4E34")); var bundle = T(new Color("#7A6A50")); var roll = T(new Color("#5A4A3A"));
+                Skirt(T(look.Skirt ?? new Color("#3A3D4A")), 0.12f, 0.06f);
+                var ys = new[] { 1.545f, 1.5f, 1.45f, 1.36f, 1.22f, 1.06f, 0.92f, 0.74f, 0.52f, 0.3f, 0.12f };
+                (float, float, float) Rad(float y) => y > 1.45f ? (Mathf.Lerp(0.27f * shd, 0.11f, (y - 1.45f) / 0.095f), Mathf.Lerp(0.17f * ch, 0.1f, (y - 1.45f) / 0.095f), 0.01f)
+                    : y > 0.92f ? (0.28f * shd, 0.17f * ch, 0.01f) : (0.28f * shd + (0.92f - y) * 0.06f, 0.17f * ch + (0.92f - y) * 0.06f, 0.012f);
+                (int, int, float) Bones(float y, int tail) => y >= 1.25f ? (BChest, BChest, 0f) : y > 0.92f ? (BSpine, BChest, 0.4f) : (BHips, tail, Mathf.Clamp((0.92f - y) * 1.3f, 0f, 1f));
+                foreach (var (s, tail) in new[] { (-1f, BTailL), (1f, BTailR) })
+                {
+                    Wrap(cloak, ys, 0f, (Mathf.Pi - 0.26f) * s, 13, Rad, y => Bones(y, tail));
+                    Wrap(lining, ys, (Mathf.Pi - 0.5f) * s, (Mathf.Pi - 0.27f) * s, 3, y => { var (rx, rz, zc) = Rad(y); return (rx - 0.006f, rz - 0.006f, zc); }, y => Bones(y, tail));   // the lining shows at the open edge
+                }
+                Loft(cloak, new[]
+                {   // the hood up, deep, set back so the face shows in its shadow
+                    R(new(0, 1.56f, 0.04f), 0.13f, 0.1f, 0.13f, BNeck, BHead, 0.5f),
+                    R(new(0, 1.70f, 0.03f), 0.142f, 0.125f, 0.15f, BHead),
+                    R(new(0, 1.84f, 0.035f), 0.124f, 0.11f, 0.135f, BHead),
+                    R(new(0, 1.915f, 0.05f), 0.062f, 0.05f, 0.075f, BHead),
+                }, 18, false, true);
+                Box(gold, new(-0.075f, 1.44f, -0.16f * ch - 0.006f), new(0.016f, 0.016f, 0.004f), BChest, new Basis(Vector3.Back, 0.6f));
+                // the pack frame on her back: two rails, cross bars, a bundle and a bedroll on top
+                float z = 0.17f * ch + 0.045f;
+                foreach (var sx in new[] { -1f, 1f }) Box(wood, new(0.13f * sx, 1.34f, z), new(0.012f, 0.4f, 0.012f), BChest);
+                foreach (var y in new[] { 1.05f, 1.42f, 1.68f }) Box(wood, new(0, y, z), new(0.142f, 0.011f, 0.011f), BChest);
+                Box(bundle, new(0, 1.26f, z + 0.06f), new(0.115f, 0.15f, 0.06f), BChest);
+                Loft(roll, new[] { R(new(-0.17f, 1.74f, z + 0.02f), 0.05f, 0.05f, 0.05f, BChest, -1, 0f, true), R(new(0.17f, 1.74f, z + 0.02f), 0.05f, 0.05f, 0.05f, BChest, -1, 0f, true) }, 12, true, true);
+                break;
+            }
+            case "kaelin":
+            {   // bible DRAFT: small, grey-green robes, bare feet, a string of Whisper Shards at the wrist (head pieces)
+                var robe = T(look.Skirt ?? new Color("#5E6C5C")); var top = T(look.Shirt ?? new Color("#6E7C6C")); var sash = T(new Color("#8A7A5A")); var satchel = T(new Color("#6B5236"));
+                Skirt(robe, 0.22f, 0.07f);
+                foreach (var s in new[] { -1f, 1f }) Forearm(top, s, 1.12f, 0.97f, 0.052f, 0.082f);   // wide sleeves
+                Band(sash, 0.93f, 1.0f, 0.014f);
+                Box(sash, new(0.1f, 0.84f, -0.11f * hp), new(0.026f, 0.09f, 0.006f), BHips, new Basis(Vector3.Back, 0.12f));
+                Box(satchel, new(0.2f * hp, 0.86f, 0.0f), new(0.025f, 0.06f, 0.07f), BHips);
+                Box(satchel, new(0, 1.22f, -0.14f * ch), new(0.012f, 0.3f, 0.004f), BChest, new Basis(Vector3.Back, 0.66f));
+                Box(satchel, new(0, 1.22f, 0.13f * ch), new(0.012f, 0.3f, 0.004f), BChest, new Basis(Vector3.Back, -0.66f));
+                break;
+            }
+            case "rhen":
+            {   // bible DRAFT: a lean rider in layered hides, a braid with storm-glass beads (head pieces), wind-burned
+                var hide = T(look.Coat ?? new Color("#5A4230")); var fur = T(new Color("#8A765A")); var sash = T(new Color("#A5533A")); var wrap = T(new Color("#7A6A50"));
+                Skirt(hide, 0.66f, 0.05f, 0.05f, Mathf.Pi - 0.32f, 0.96f, 0.01f);   // the hide coat's skirts, split at the front
+                for (int i = 0; i < 14; i++)
+                {   // the ragged hem: tabs cut into the hide
+                    float a = Mathf.Lerp(-2.7f, 2.7f, i / 13f);
+                    Box(hide, new(Mathf.Sin(a) * (hx0 + 0.05f), 0.63f, Mathf.Cos(a) * (hz0 + 0.04f) + 0.006f), new(0.018f, 0.03f, 0.004f), a < 0 ? BTailL : BTailR, new Basis(Vector3.Up, a));
+                }
+                Mantle(fur, 0.11f, 0.02f);
+                for (int i = 0; i < 18; i++)
+                {   // fur tufts round the mantle's edge
+                    float a = i * Mathf.Tau / 18f;
+                    Box(fur, new(Mathf.Sin(a) * 0.29f * shd, 1.33f, Mathf.Cos(a) * 0.18f * ch + 0.01f), new(0.03f, 0.03f, 0.012f), BChest, new Basis(Vector3.Up, a) * new Basis(Vector3.Right, 0.4f));
+                }
+                Band(sash, 0.94f, 1.0f, 0.02f);
+                Box(sash, new(-0.12f, 0.84f, -0.12f * hp), new(0.024f, 0.1f, 0.006f), BHips, new Basis(Vector3.Back, -0.15f));
+                foreach (var s in new[] { -1f, 1f }) { Forearm(wrap, s, 1.1f, 0.965f, 0.054f, 0.052f); Shin(wrap, s, 0.45f, 0.2f, 0.07f); }
+                break;
+            }
+            case "lirael":
+            {   // bible DRAFT: tall, moss-dyed leathers, living vines grown into the seams, a pruning knife on a cord
+                var moss = T(new Color("#4F6B3A")); var vine = T(new Color("#3E6A2E")); var leaf = T(new Color("#5E8A3E")); var cord = T(new Color("#5A4A32")); var blade = T(new Color("#A8ACB0"));
+                // the hood down at the nape and a short capelet over the shoulders, its hem cut like leaves
+                Loft(moss, new[] { R(new(0, 1.45f, 0.02f), 0.16f, 0.105f, 0.13f, BChest), R(new(0, 1.55f, 0.05f), 0.125f, 0.06f, 0.13f, BChest, BNeck, 0.5f), R(new(0, 1.64f, 0.08f), 0.09f, 0.03f, 0.1f, BNeck) }, 16, false, true);
+                Mantle(moss, 0.12f, 0.008f);
+                for (int i = 0; i < 16; i++)
+                {
+                    float a = i * Mathf.Tau / 16f;
+                    Box(moss, new(Mathf.Sin(a) * 0.278f * shd, 1.3f, Mathf.Cos(a) * 0.168f * ch + 0.01f), new(0.022f, 0.032f, 0.004f), BChest, new Basis(Vector3.Up, a) * new Basis(Vector3.Back, 0.785f));
+                }
+                // vines up the left sleeve and down the right side seam, small leaves along them
+                for (int i = 0; i < 10; i++)
+                {
+                    float u = i / 9f, y = Mathf.Lerp(1.44f, 1.0f, u), a = u * 7f;
+                    int bone = y > 1.2f ? BUpperArmL : BLowerArmL;
+                    var p = new Vector3(-ShoulderHalfW + Mathf.Sin(a) * 0.058f * lb, y, Mathf.Cos(a) * 0.058f * lb);
+                    Box(vine, p, new(0.006f, 0.026f, 0.006f), bone, new Basis(Vector3.Up, a) * new Basis(Vector3.Back, 0.6f));
+                    if (i % 2 == 0) Box(leaf, p + new Vector3(0f, 0.012f, 0f), new(0.012f, 0.004f, 0.008f), bone, new Basis(Vector3.Up, a));
+                }
+                for (int i = 0; i < 9; i++)
+                {
+                    float y = Mathf.Lerp(1.28f, 0.66f, i / 8f);
+                    int bone = y > 1.1f ? BChest : y > 0.93f ? BSpine : BTailR;
+                    Box(vine, new(0.172f * wa + 0.012f + Mathf.Sin(i * 1.7f) * 0.006f, y, 0.01f), new(0.005f, 0.04f, 0.005f), bone);
+                    if (i % 2 == 1) Box(leaf, new(0.172f * wa + 0.022f, y, 0.0f), new(0.006f, 0.012f, 0.01f), bone);
+                }
+                Box(cord, new(-0.13f * hp, 0.9f, -0.1f * hp), new(0.002f, 0.06f, 0.002f), BHips);
+                Box(blade, new(-0.13f * hp, 0.83f, -0.1f * hp - 0.004f), new(0.006f, 0.03f, 0.014f), BHips, new Basis(Vector3.Back, 0.3f));
+                foreach (var s in new[] { -1f, 1f }) Forearm(T(new Color("#3A4A2A")), s, 1.08f, 0.97f, 0.053f, 0.055f);
+                break;
+            }
+            case "irena":
+            {   // old Rabbit Folk elder: long skirt, a shawl over the shoulders, hood with the ears (head pieces), a stick
+                var shawl = T(new Color("#7A6A54")); var wood = T(new Color("#5A4632"));
+                Skirt(T(look.Skirt ?? new Color("#6A5A48")), 0.1f, 0.06f);
+                Mantle(shawl, 0.16f, 0.012f);
+                Box(shawl, new(0.0f, 1.25f, -0.17f * ch), new(0.04f, 0.05f, 0.008f), BChest, new Basis(Vector3.Back, Mathf.Pi / 4f));   // the knot
+                Box(wood, new(ShoulderHalfW + 0.004f, 0.48f, -0.02f), new(0.012f, 0.46f, 0.012f), BHandR);   // the walking stick, held at the top
+                Box(wood, new(ShoulderHalfW + 0.004f, 0.94f, -0.02f), new(0.02f, 0.02f, 0.03f), BHandR);
+                break;
+            }
+            case "mirela":
+                break;   // the period clothes and her cap (head piece) already read
+        }
+    }
+
     public static readonly Color FlameGlow = new("#9CD8CF");
     static StandardMaterial3D _glowMat;
     static StandardMaterial3D GlowMat => _glowMat ??= new StandardMaterial3D
@@ -1148,6 +1434,36 @@ public sealed class BodyShape
     public static readonly BodyShape B = Sturdy.With("scout", "spiky");
     /// <summary>[DRAFT] C half-cape runner.</summary>
     public static readonly BodyShape C = Sturdy.With("cape", "short");
+
+    // ---- 12/13 the named cast on the rigged body (DRAFT, Claude's calls): one build each so the silhouettes read apart.
+    /// <summary>[DRAFT] Slight: narrower shoulders and waist, fuller hip, a little bigger head (Katrina, Saiya, Kaelin, Mirela).</summary>
+    public static readonly BodyShape Slight = new() { Id = "slight", Stance = 1.0f, LegLen = 0.95f, ArmLen = 0.96f, ShoulderW = 0.19f, Shoulder = 1.0f, Chest = 1.06f, Waist = 0.84f, Hip = 1.1f, Limb = 1.1f, Thigh = 1.14f, Neck = 1.0f, NeckLen = 0.86f, Hand = 1.08f, Boot = 1.06f, Head = 1.17f, ArmOut = 0.04f };
+
+    /// <summary>The build for a cast id (<see cref="HumanRig.CastKey"/>); null for anyone else.</summary>
+    public static BodyShape ForCast(string cast) => cast switch
+    {
+        "wade" => Heavy.Tuned("wade", b => { b.Shoulder = 1.36f; b.ShoulderW = 0.25f; b.Waist = 1.22f; b.Chest = 1.52f; }),   // Guts-like: the biggest frame in the cast
+        "holm" => Sturdy.Tuned("holm", b => { b.Waist = 1.24f; b.Chest = 1.38f; b.Hip = 1.14f; b.NeckLen = 0.62f; }),          // a sergeant going thick at the middle
+        "aldric" => Sturdy.Tuned("aldric", b => { b.Shoulder = 1.26f; b.ShoulderW = 0.232f; b.LegLen = 0.95f; }),               // the Captain: broad, upright
+        "rhen" => Athletic.Tuned("rhen", b => { b.Waist = 0.9f; b.Limb = 1.26f; }),                                            // lean rider
+        "lirael" => Athletic.Tuned("lirael", b => { b.LegLen = 1.0f; b.ArmLen = 1.0f; b.Shoulder = 1.08f; b.Chest = 1.1f; b.Waist = 0.84f; b.Hip = 1.06f; b.Limb = 1.12f; b.Thigh = 1.1f; }),   // tall and long-limbed
+        "vale" => Athletic.Tuned("vale", b => { b.Hip = 1.04f; }),
+        "katrina" => Slight.Tuned("katrina", b => { b.Waist = 0.88f; }),
+        "saiya" => Slight.Tuned("saiya", b => { b.Shoulder = 0.98f; b.Limb = 1.04f; }),   // small and composed
+        "kaelin" => Slight.Tuned("kaelin", b => { b.Hip = 1.04f; b.Head = 1.2f; }),
+        "irena" => Slight.Tuned("irena", b => { b.Head = 1.3f; b.Waist = 1.02f; b.Hip = 1.12f; b.LegLen = 0.88f; b.Limb = 1.0f; b.NeckLen = 0.7f; }),   // old Rabbit Folk elder, small
+        "mirela" => Slight,
+        _ => null,
+    };
+
+    /// <summary>A copy of this build with a few numbers changed and its own id.</summary>
+    public BodyShape Tuned(string id, System.Action<BodyShape> change)
+    {
+        var b = (BodyShape)MemberwiseClone();
+        b.Id = id;
+        change(b);
+        return b;
+    }
 
     public static BodyShape Current
     {

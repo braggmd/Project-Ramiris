@@ -37,7 +37,18 @@ public partial class Companion : CompanionActor
     public string Who
     {
         get => _who;
-        set { _who = value; if (GetNodeOrNull<HumanRig>("Human") is HumanRig rig) Remiris.Art.ProxyRig.Dress(rig, value); }
+        set
+        {
+            bool changed = value != _who;
+            _who = value;
+            if (GetNodeOrNull<HumanRig>("Human") is not HumanRig rig) return;
+            if (changed && HumanRig.CastLook(value) is { } look)
+            {   // 12/13: the body is that companion's own (build, clothes and face on the rigged body), not Kaelin's in another name
+                RemoveChild(rig); rig.QueueFree();
+                rig = HumanRig.MakeNpc(this, HumanRig.CastHeight(value, 1.62f), look);
+            }
+            Remiris.Art.ProxyRig.Dress(rig, value);
+        }
     }
     string _who = Id;
     public CompanionCombat Combat { get; private set; }

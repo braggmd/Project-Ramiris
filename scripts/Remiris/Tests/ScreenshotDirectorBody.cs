@@ -257,4 +257,90 @@ public partial class ScreenshotDirector
         Clear();
         GD.Print($"[flame-sheet] done -> {dir}");
     }
+
+    /// <summary>12/13: the companions and key NPCs on the rigged body (before/after). Lineups front and back, faces, a shared clip.
+    /// godot --path . res://tests/screenshots.tscn -- --cast-sheet. Frames go to user://cast_sheet/.</summary>
+    async Task CastSheet()
+    {
+        var size = new Vector2I(1600, 900);
+        DisplayServer.WindowSetSize(size); GetWindow().Size = size;
+        var dir = ProjectSettings.GlobalizePath("user://cast_sheet");
+        DirAccess.MakeDirRecursiveAbsolute(dir);
+        var root = new Node3D();
+        AddChild(root);
+        root.AddChild(new WorldEnvironment { Environment = new Godot.Environment { BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = new Color("#2a2c36"), AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = new Color(0.62f, 0.6f, 0.62f), AmbientLightEnergy = 0.55f, TonemapMode = Godot.Environment.ToneMapper.Filmic, GlowEnabled = true, GlowIntensity = 0.6f } });
+        root.AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-35f, 35f, 0f), LightEnergy = 1.1f, LightColor = new Color("#ffe6c4"), ShadowEnabled = true });
+        root.AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-20f, 200f, 0f), LightEnergy = 0.35f, LightColor = new Color("#9fb4d8") });
+        root.AddChild(new MeshInstance3D { Mesh = new PlaneMesh { Size = new Vector2(80f, 80f) }, MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color("#4a4640"), Roughness = 1f } });
+        var cam = new Camera3D { Projection = Camera3D.ProjectionType.Orthogonal };
+        root.AddChild(cam);
+        var made = new List<Node3D>();
+        var cast = new (string id, string label)[]
+        {
+            ("Wade", "Wade"), ("Katrina", "Katrina"), ("Saiya", "Saiya"), ("Kaelin", "Kaelin"), ("Rhen", "Rhen"),
+            ("Lirael", "Lirael"), ("Irena", "Irena"), ("Sergeant Holm", "Holm"), ("Dame Ysra Vale", "Dame Vale"), ("Aldric", "Aldric"),
+        };
+        HumanRig Put(float x, float yawDeg, string id, string label)
+        {
+            var holder = new Node3D { Position = new Vector3(x, 0f, 0f), RotationDegrees = new Vector3(0f, yawDeg, 0f) };
+            root.AddChild(holder); made.Add(holder);
+            var rig = HumanRig.MakeNpc(holder, HumanRig.CastHeight(id, 1.76f), HumanRig.CastLook(id) ?? new HumanRig.Look());
+            GD.Print($"[cast-sheet] {label}: skinned={rig.Skinned != null} shape={rig.Skinned?.Shape.Id} verts={rig.Skinned?.VertexCount}");
+            if (label.Length > 0)
+            {
+                var lab = new Label3D { Text = label, FontSize = 40, PixelSize = 0.004f, Modulate = new Color("#f3e6c8"), Position = new Vector3(x, 2.2f, 0f) };
+                root.AddChild(lab); made.Add(lab);
+            }
+            return rig;
+        }
+        void Clear() { foreach (var m in made) m.QueueFree(); made.Clear(); }
+        async Task Snap(string name, float camSize, Vector3 at, float back = 0f)
+        {
+            cam.Size = camSize;
+            cam.GlobalPosition = at + new Vector3(0f, 0.12f, 1f) * 14f; cam.LookAt(at, Vector3.Up); cam.MakeCurrent();
+            await Frames(8);
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            GetViewport().GetTexture().GetImage().SavePng($"{dir}/{name}.png");
+            GD.Print($"[cast-sheet] {dir}/{name}.png");
+        }
+        // 1. two lineups of five, three-quarter front, then the back
+        for (int half = 0; half < 2; half++)
+            foreach (var (yaw, tag) in new[] { (205f, "front"), (25f, "back") })
+            {
+                for (int i = 0; i < 5; i++) { var c = cast[half * 5 + i]; Put(-3.2f + i * 1.6f, yaw, c.id, c.label); }
+                await Snap($"1{(char)('a' + half)}_lineup_{tag}", 4.6f, new Vector3(0f, 1.05f, 0f));
+                Clear();
+            }
+        // 2. black shapes, all ten (the silhouettes must read apart)
+        var ink = new StandardMaterial3D { AlbedoColor = new Color("#141414"), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
+        for (int i = 0; i < cast.Length; i++)
+        {
+            var r = Put(-6.3f + i * 1.4f, 205f, cast[i].id, cast[i].label);
+            await Frames(1);
+            foreach (var n in r.FindChildren("*", "MeshInstance3D", true, false)) ((MeshInstance3D)n).MaterialOverride = ink;
+        }
+        await Snap("2_silhouettes", 8.2f, new Vector3(0f, 1.1f, 0f));
+        Clear();
+        // 3. faces: one close-up each
+        for (int i = 0; i < cast.Length; i++)
+        {
+            var r = Put(0f, 200f, cast[i].id, "");
+            await Frames(2);
+            var head = r.Head != null ? r.Head.GlobalPosition + Vector3.Up * 0.1f * r.Scale.Y : new Vector3(0f, 1.6f, 0f);
+            await Snap($"3_face_{i}_{cast[i].label.Replace(' ', '_')}", 0.62f * r.Scale.Y, head);
+            Clear();
+        }
+        // 4. the shared clip sets: everyone in the same strike and dodge
+        foreach (var (clip, u, tag) in new[] { ("HR_R_slash_1_rising_cut", 1.6f, "strike"), ("HR_mv_dodge_R", 0.12f, "dodge") })
+        {
+            for (int i = 0; i < 5; i++)
+            {
+                var r = Put(-3.2f + i * 1.6f, 235f, cast[i * 2].id, cast[i * 2].label);
+                r.PreviewClip = HumanRig.HasClip(clip) ? clip : null; r.PreviewU = u;
+            }
+            await Snap($"4_clip_{tag}", 4.6f, new Vector3(0f, 1.05f, 0f));
+            Clear();
+        }
+        GD.Print($"[cast-sheet] done -> {dir}");
+    }
 }

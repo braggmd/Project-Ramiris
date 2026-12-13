@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
@@ -147,5 +148,35 @@ public partial class CoreLoopTest
         holder.QueueFree();
         Check(allFit, "human the Flame armor builds on the player's own rigged body for every proportion set (lit seams, 25 bones, the suit's underlayer instead of linen)",
             fits, "human");
+
+        // 12/13: the companions and key NPCs wear the rigged body too, each in their own build, with a sculpted head,
+        // still in two or three draws (shirt, vertex colours, no glow), and their silhouettes differ
+        var castHold = new Node3D { Name = "CastFitTest" };
+        P.GetParent().AddChild(castHold);
+        string castLog = ""; bool castOk = true;
+        var shapes = new HashSet<string>(); var verts = new HashSet<int>();
+        foreach (var id in new[] { "Wade", "Katrina", "Saiya", "Kaelin", "Rhen", "Lirael", "Irena", "Sergeant Holm", "Dame Ysra Vale" })
+        {
+            var look = HumanRig.CastLook(id);
+            var r = HumanRig.MakeNpc(castHold, HumanRig.CastHeight(id, 1.76f), look);
+            var sb = r.Skinned;
+            bool ok = look?.Cast != null && sb != null && sb.Skeleton?.GetBoneCount() == 25 && sb.Mesh.Mesh.GetSurfaceCount() <= 3
+                      && (!SculptHead.On || r.Head.GetNodeOrNull<MeshInstance3D>("SculptHead") != null);
+            if (sb != null) { shapes.Add(sb.Shape.Id); verts.Add(sb.VertexCount); }
+            castOk &= ok;
+            castLog += $"{look?.Cast}:{(ok ? sb.Shape.Id : "FAIL")} ";
+        }
+        // the companion's body follows who it fights as (it used to stay Kaelin's under another name)
+        var comp = new Remiris.Story.Companion { Name = "CompBodyTest" };
+        castHold.AddChild(comp);
+        HumanRig.MakeNpc(comp, 1.62f, HumanRig.CastLook("kaelin"));
+        comp.Who = "wade";
+        await Frames(2);
+        var compRig = comp.GetChildren().OfType<HumanRig>().FirstOrDefault(h => !h.IsQueuedForDeletion());
+        bool follows = compRig?.Skinned?.Shape.Id == "wade";
+        castHold.QueueFree();
+        Check(castOk && shapes.Count == 9 && verts.Count >= 8 && follows,
+            "human the companions and key NPCs wear the rigged body in their own build and outfit (nine builds, a sculpted head, at most 3 surfaces), and a companion's body follows who it is",
+            $"{castLog} builds={shapes.Count} distinct meshes={verts.Count} companion as wade={compRig?.Skinned?.Shape.Id}", "human");
     }
 }
