@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] The edge Moment, Hollow side. Major choice row 30.
+  // 12/13 story lane: Chapter 5 'The Break' as paragraph cards with tone-tagged replies (lines DRAFT; node ids kept for route picks).
   "id": "a4_edge_envoy",
   "draft": true,
   "need": [
@@ -10,7 +11,7 @@
     {
       "id": "offer",
       "who": "Cassius's envoy",
-      "line": "The Almoner's ledger. Every debt in the city. For one name. Anyone you like.",
+      "line": "The Almoner's ledger. Every debt in the city, every name she ever wrote. For one name of yours. Anyone you like.",
       "options": [
         {
           "text": "Give him a name.",
@@ -20,7 +21,9 @@
           ],
           "adult": true,
           "heart": "evil",
-          "major_choice": 30
+          "major_choice": 30,
+          "tone": "hard",
+          "short": "Give him a name"
         },
         {
           "text": "Walk away.",
@@ -28,7 +31,9 @@
           "set": [
             "edge.walked"
           ],
-          "major_choice": 30
+          "major_choice": 30,
+          "tone": "reason",
+          "short": "Walk away"
         }
       ]
     },

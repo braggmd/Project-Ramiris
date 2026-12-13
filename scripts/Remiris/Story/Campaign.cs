@@ -1649,6 +1649,7 @@ public partial class Campaign : Node3D
         ["fl_flame_surrendered"] = "Veiled knight",
         ["ch4_flame_verdict"] = "Dame Ysra Vale",
         ["vf_oath"] = "Dame Ysra Vale",
+        ["ch5_flame_muster"] = "Dame Ysra Vale",
     };
 
     /// <summary>A still body for <paramref name="who"/> a few steps in front of the player, facing them, in the cast look.</summary>

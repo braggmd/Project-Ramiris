@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Radomir Kessel's Stand. Major choice row 16.
+  // 12/13 story lane: Chapter 4 'The Open Board' as paragraph cards with tone-tagged replies (lines DRAFT; node ids kept for route picks).
   "id": "a3_stand_kessel",
   "draft": true,
   "start": "stand",
@@ -7,13 +8,13 @@
     {
       "id": "stand",
       "who": "Radomir Kessel",
-      "line": "I fed them when nobody else would. Tell me who you feed.",
+      "line": "I fed them when nobody else would. All winter, while the Houses counted grain. Tell me who you feed, Flame.",
       "next": "after"
     },
     {
       "id": "after",
       "who": "Narration",
-      "line": "The fight is over. What is left is the choice.",
+      "line": "The fight is over. What's left is the choice, and everyone in the room is waiting for you to make it.",
       "options": [
         {
           "text": "Open the pens. Let the lines go slack.",
@@ -23,7 +24,9 @@
           ],
           "heart": "good",
           "road": "lantern",
-          "major_choice": 16
+          "major_choice": 16,
+          "tone": "kind",
+          "short": "Open the pens"
         },
         {
           "text": "The pens are a convoy asset now.",
@@ -32,7 +35,9 @@
             "cult.kessel.stand_iron"
           ],
           "road": "iron",
-          "major_choice": 16
+          "major_choice": 16,
+          "tone": "reason",
+          "short": "Take the pens"
         },
         {
           "text": "Sell the pens back to the Cult.",
@@ -42,7 +47,9 @@
           ],
           "adult": true,
           "heart": "evil",
-          "major_choice": 16
+          "major_choice": 16,
+          "tone": "hard",
+          "short": "Sell the pens"
         }
       ]
     },

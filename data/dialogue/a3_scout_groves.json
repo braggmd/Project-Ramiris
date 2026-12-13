@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] A Cult scout squad stops the road to Kaelin. Plays before the fight; the walk to her was pure talk (pacing fix P1).
+  // 12/13 story lane: Chapter 4 'The Open Board' as paragraph cards with tone-tagged replies (lines DRAFT; node ids kept for route picks).
   "id": "a3_scout_groves",
   "draft": true,
   "start": "stop",
@@ -7,22 +8,26 @@
     {
       "id": "stop",
       "who": "Cult scout",
-      "line": "Road's shut. Whoever is up the hill with that shard, the Cult wants her first.",
+      "line": "Road's shut, Flame. Whoever's up the hill with that chiming shard, the Cult wants her first. Turn your horse round and we'll forget you came.",
       "options": [
         {
-          "text": "She isn't yours to take.",
-          "goto": "loud"
+          "text": "She isn't yours to take. Step off the road.",
+          "goto": "loud",
+          "tone": "kind",
+          "short": "She isn't yours"
         },
         {
           "text": "Then I'll walk through you.",
-          "goto": "loud"
+          "goto": "loud",
+          "tone": "hard",
+          "short": "Walk through them"
         }
       ]
     },
     {
       "id": "loud",
       "who": "Cult scout",
-      "line": "Then we do it loud."
+      "line": "Then we do it loud. Up the hill they'll hear every bit of it."
     }
   ]
 }

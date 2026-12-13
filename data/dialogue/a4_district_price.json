@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] District Price, Moment 5. Which district to shield first. Major choice row 28.
+  // 12/13 story lane: Chapter 5 'The Break' as paragraph cards with tone-tagged replies (lines DRAFT; node ids kept for route picks). Remember: knows.overtime_road.
   "id": "a4_district_price",
   "draft": true,
   "start": "choose",
@@ -7,7 +8,7 @@
     {
       "id": "choose",
       "who": "Aldric Sterling",
-      "line": "I have men for one district before dark. Tell me which.",
+      "line": "I have men for one district before dark. One. Tell me which, and I'll take the blame for the rest myself.",
       "options": [
         {
           "text": "The poorest one. They've got nothing else.",
@@ -17,7 +18,9 @@
           ],
           "heart": "good",
           "road": "lantern",
-          "major_choice": 28
+          "major_choice": 28,
+          "tone": "kind",
+          "short": "The poorest one"
         },
         {
           "text": "The key route. If it falls, they all fall.",
@@ -26,7 +29,9 @@
             "ws.shield_first=route"
           ],
           "road": "iron",
-          "major_choice": 28
+          "major_choice": 28,
+          "tone": "reason",
+          "short": "The key route"
         },
         {
           "text": "Whoever pays the Guard most for it.",
@@ -36,6 +41,23 @@
           ],
           "adult": true,
           "heart": "evil",
+          "major_choice": 28,
+          "tone": "hard",
+          "short": "Whoever pays most"
+        },
+        {
+          "text": "The old road to the gate. The Cult's wagons come that way, and they don't stop for anyone.",
+          "goto": "route",
+          "tone": "investigate",
+          "short": "The wagons' road",
+          "set": [
+            "ws.shield_first=route",
+            "ch5.price.ahead"
+          ],
+          "need": [
+            "knows.overtime_road"
+          ],
+          "road": "iron",
           "major_choice": 28
         }
       ]
@@ -49,7 +71,7 @@
     {
       "id": "poor_n2",
       "who": "Aldric Sterling",
-      "line": "Warrenrow. I'll hold the door."
+      "line": "Warrenrow. I'll hold the door myself."
     },
     {
       "id": "route",

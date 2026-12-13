@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Pull the Lever, Moment 4, the Vow. Major choice row 25: never good or evil.
+  // 12/13 story lane: Chapter 4 'The Open Board' as paragraph cards with tone-tagged replies (lines DRAFT; node ids kept for route picks).
   "id": "a3_vow",
   "draft": true,
   "start": "bell",
@@ -7,37 +8,41 @@
     {
       "id": "bell",
       "who": "Bell-keeper",
-      "line": "Ring it and you can't take it back. What are you ringing it for?",
+      "line": "Ring it and you can't take it back. The whole city will hear what you rang it for. So tell me. What are you ringing it for?",
       "options": [
         {
-          "text": "For the people. Keep them safe, even if it costs time.",
+          "text": "For the people. Keep them safe, even if it costs us time.",
           "goto": "shelter",
           "set": [
             "ws.vow=shelter"
           ],
           "road": "lantern",
-          "major_choice": 25
+          "major_choice": 25,
+          "tone": "kind",
+          "short": "For the people"
         },
         {
-          "text": "For time. Find the priests before the clock runs down.",
+          "text": "For time. Find the priests fast, before more districts go dark.",
           "goto": "strike",
           "set": [
             "ws.vow=strike"
           ],
           "road": "iron",
-          "major_choice": 25
+          "major_choice": 25,
+          "tone": "hard",
+          "short": "For time"
         }
       ]
     },
     {
       "id": "shelter",
       "who": "Bell-keeper",
-      "line": "The Shelter Vow. You ring it low and slow, and the whole city hears."
+      "line": "The Shelter Vow. You ring it low and slow, and the whole city hears it."
     },
     {
       "id": "strike",
       "who": "Bell-keeper",
-      "line": "The Strike Vow. You ring it fast, and the whole city hears."
+      "line": "The Strike Vow. You ring it fast, and the whole city hears it."
     }
   ]
 }

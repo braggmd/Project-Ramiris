@@ -1,0 +1,84 @@
+{
+  // 12/13 story lane, Chapter 5 'The Break' opens (lines DRAFT): the Veiled Flame go out in the open; the sworn player wears their own plate (flame.armor.worn).
+  "id": "ch5_flame_muster",
+  "draft": true,
+  "start": "yard",
+  "nodes": [
+    {
+      "id": "yard",
+      "who": "Narration",
+      "line": "In the Old Castle yard, for the first time in living memory, the Veiled Flame stand in the open without their cloaks. A dozen suits of pewter plate catch the grey morning, and every seam is lit.",
+      "next": "vale"
+    },
+    {
+      "id": "vale",
+      "who": "Dame Ysra Vale",
+      "line": "The Rabbit Folk say something under the city has started singing, and the Flame is done hiding from it. Every district will need someone it trusts on the street tonight. The Flame goes out in the open, and the city finally sees what it's been paying for.",
+      "options": [
+        {
+          "text": "My plates are by the door. I'll wear them where people can see.",
+          "goto": "sworn",
+          "tone": "kind",
+          "short": "Wear the armor",
+          "set": [
+            "flame.armor.worn"
+          ],
+          "need": [
+            "veiled_flame.sworn"
+          ]
+        },
+        {
+          "text": "Put me on the worst street you have. That's what the armor's for.",
+          "goto": "sworn",
+          "tone": "hard",
+          "short": "The worst street",
+          "set": [
+            "flame.armor.worn",
+            "ch5.muster.hard"
+          ],
+          "need": [
+            "veiled_flame.sworn"
+          ]
+        },
+        {
+          "text": "I walked out of your hall. I'll still stand beside you tonight.",
+          "goto": "unsworn",
+          "tone": "reason",
+          "short": "Beside you, unsworn",
+          "need": [
+            "!veiled_flame.sworn"
+          ]
+        },
+        {
+          "text": "What happens to the Flame if the city learns who you all are?",
+          "goto": "known",
+          "tone": "investigate",
+          "short": "What if they know you?"
+        }
+      ]
+    },
+    {
+      "id": "sworn",
+      "who": "Dame Ysra Vale",
+      "line": "Good. Let them see a nobody from the Lumen Ring in Flame plate. It will do more for this city than any speech of mine.",
+      "next": "close"
+    },
+    {
+      "id": "unsworn",
+      "who": "Dame Ysra Vale",
+      "line": "Then you'll be the only grey cloak on the street tonight, and the Cult will think you're one of us anyway. Try not to prove them right by dying.",
+      "next": "close"
+    },
+    {
+      "id": "known",
+      "who": "Dame Ysra Vale",
+      "line": "Then we stop being a rumour and start being a promise. Promises are harder to keep. We'll manage.",
+      "next": "close"
+    },
+    {
+      "id": "close",
+      "who": "Narration",
+      "line": "Orren Mask hands out district pins from a tin box. Yours goes on the map last, in the Lumen Ring, where it started."
+    }
+  ]
+}

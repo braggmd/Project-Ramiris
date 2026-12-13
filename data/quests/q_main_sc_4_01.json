@@ -10,9 +10,17 @@
   "heard": [],
   "start": [],
   "talk": [
+    "ch5_flame_muster",
     "a4_counter_starts"
   ],
   "steps": [
+    {
+      "id": "muster",
+      "goal": "The Veiled Flame muster in the Old Castle yard, in the open.",
+      "done": [
+        "scene:ch5_flame_muster"
+      ]
+    },
     {
       "id": "scene",
       "goal": "Cassius begins the rite below. The Rabbit Folk hear it first",

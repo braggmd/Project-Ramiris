@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Unknown Pressure, Moment 6. The infected district. Major choice row 29.
+  // 12/13 story lane: Chapter 5 'The Break' as paragraph cards with tone-tagged replies (lines DRAFT; node ids kept for route picks).
   "id": "a4_infected_district",
   "draft": true,
   "start": "report",
@@ -7,13 +8,13 @@
     {
       "id": "report",
       "who": "Lirael Mossvein",
-      "line": "Go. I'll keep it out of the trees. Don't make me keep it out of you.",
+      "line": "Go. I'll keep it out of the trees on the canal. Don't make me keep it out of you.",
       "next": "choose"
     },
     {
       "id": "choose",
       "who": "Narration",
-      "line": "The infection has a whole street. People are still in the houses.",
+      "line": "The infection has a whole street. Black sludge runs in the gutters, and people are still in the houses with the shutters closed.",
       "options": [
         {
           "text": "Cleanse it, house by house.",
@@ -23,7 +24,9 @@
           ],
           "heart": "good",
           "road": "lantern",
-          "major_choice": 29
+          "major_choice": 29,
+          "tone": "kind",
+          "short": "Cleanse it"
         },
         {
           "text": "Clear the houses, then burn the street.",
@@ -32,7 +35,9 @@
             "ws.infected=burned_after"
           ],
           "road": "iron",
-          "major_choice": 29
+          "major_choice": 29,
+          "tone": "reason",
+          "short": "Clear, then burn"
         },
         {
           "text": "Burn it now, with them inside.",
@@ -42,7 +47,9 @@
           ],
           "adult": true,
           "heart": "evil",
-          "major_choice": 29
+          "major_choice": 29,
+          "tone": "hard",
+          "short": "Burn it now"
         }
       ]
     },

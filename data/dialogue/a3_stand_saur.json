@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Mathilde Saur's Stand. Major choice row 19.
+  // 12/13 story lane: Chapter 4 'The Open Board' as paragraph cards with tone-tagged replies (lines DRAFT; node ids kept for route picks).
   "id": "a3_stand_saur",
   "draft": true,
   "start": "stand",
@@ -7,13 +8,13 @@
     {
       "id": "stand",
       "who": "Mathilde Saur",
-      "line": "The city burns more than it earns. Somebody has to keep the books.",
+      "line": "The city burns more than it earns. Somebody has to keep the books, and nobody thanks the one who does.",
       "next": "after"
     },
     {
       "id": "after",
       "who": "Narration",
-      "line": "The fight is over. What is left is the choice.",
+      "line": "The fight is over. What's left is the choice, and everyone in the room is waiting for you to make it.",
       "options": [
         {
           "text": "Restore the true mains.",
@@ -23,7 +24,9 @@
           ],
           "heart": "good",
           "road": "lantern",
-          "major_choice": 19
+          "major_choice": 19,
+          "tone": "kind",
+          "short": "Restore the mains"
         },
         {
           "text": "Seize the crystal mains.",
@@ -32,7 +35,9 @@
             "cult.saur.stand_iron"
           ],
           "road": "iron",
-          "major_choice": 19
+          "major_choice": 19,
+          "tone": "reason",
+          "short": "Seize the mains"
         },
         {
           "text": "Keep her rationing. It's useful.",
@@ -42,7 +47,9 @@
           ],
           "adult": true,
           "heart": "evil",
-          "major_choice": 19
+          "major_choice": 19,
+          "tone": "hard",
+          "short": "Keep the rationing"
         }
       ]
     },

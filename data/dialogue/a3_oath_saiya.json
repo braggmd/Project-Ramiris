@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] The companion oath, Saiya. Major choice row 24: swearing is tagged when the promise is kept or broken, by code.
+  // 12/13 story lane: Chapter 4 'The Open Board' as paragraph cards with tone-tagged replies (lines DRAFT; node ids kept for route picks).
   "id": "a3_oath_saiya",
   "draft": true,
   "need": [
@@ -10,10 +11,10 @@
     {
       "id": "ask",
       "who": "Saiya",
-      "line": "If I'm lost, come and get me. I hate waiting.",
+      "line": "If I'm lost, come and get me. I hate waiting, and I hate owing more. Say it once and mean it.",
       "options": [
         {
-          "text": "Where you fall, I'll come for you.",
+          "text": "Where you fall, I'll come for you. Wherever it is.",
           "goto": "sworn",
           "set": [
             "companion.saiya.oath"
@@ -22,12 +23,16 @@
             "id": "oath_saiya",
             "text": "come for Saiya wherever they fall"
           },
-          "major_choice": 24
+          "major_choice": 24,
+          "tone": "kind",
+          "short": "I'll come for you"
         },
         {
-          "text": "Not yet.",
+          "text": "Not yet. Ask me again when I've earned it.",
           "goto": "later",
-          "major_choice": 24
+          "major_choice": 24,
+          "tone": "reason",
+          "short": "Not yet"
         }
       ]
     },

@@ -1,6 +1,7 @@
 {
   // [DRAFT - Claude] 12/13 story lane, no-fail rule (Oriid card 12/13): a district lost to Overtime can be won back in
   // Chapter 5. Rhen gathers the riders at the bike line; going in relights the district (DistrictPrice.Retake, on talk end).
+  // 12/13 story lane: Chapter 5 'The Break' as paragraph cards with tone-tagged replies (lines DRAFT; node ids kept for route picks).
   "id": "qd_sq_lumen_retake_work",
   "draft": true,
   "start": "a",
@@ -21,11 +22,15 @@
           "set": [
             "sq.lumen_retake.go"
           ],
-          "heart": "good"
+          "heart": "good",
+          "tone": "kind",
+          "short": "Take it back tonight"
         },
         {
           "text": "Not yet. Keep watching it for me.",
-          "goto": "wait"
+          "goto": "wait",
+          "tone": "reason",
+          "short": "Not yet"
         }
       ]
     },

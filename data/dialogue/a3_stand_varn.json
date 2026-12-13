@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Ysolde Varn's Stand. Major choice row 15.
+  // 12/13 story lane: Chapter 4 'The Open Board' as paragraph cards with tone-tagged replies (lines DRAFT; node ids kept for route picks).
   "id": "a3_stand_varn",
   "draft": true,
   "start": "stand",
@@ -7,13 +8,13 @@
     {
       "id": "stand",
       "who": "Ysolde Varn",
-      "line": "Everyone here has a name. Do you want to hear them, or the sum?",
+      "line": "Everyone here has a name. I wrote every one of them down. Do you want to hear them, or the sum?",
       "next": "after"
     },
     {
       "id": "after",
       "who": "Narration",
-      "line": "The fight is over. What is left is the choice.",
+      "line": "The fight is over. What's left is the choice, and everyone in the room is waiting for you to make it.",
       "options": [
         {
           "text": "Pay their debts. All of them.",
@@ -23,7 +24,9 @@
           ],
           "heart": "good",
           "road": "lantern",
-          "major_choice": 15
+          "major_choice": 15,
+          "tone": "kind",
+          "short": "Pay their debts"
         },
         {
           "text": "Keep the ledger. These people answer to new hands now.",
@@ -32,7 +35,9 @@
             "cult.varn.stand_iron"
           ],
           "road": "iron",
-          "major_choice": 15
+          "major_choice": 15,
+          "tone": "reason",
+          "short": "Keep the ledger"
         },
         {
           "text": "Keep the ledger and own every name in it.",
@@ -42,7 +47,9 @@
           ],
           "adult": true,
           "heart": "evil",
-          "major_choice": 15
+          "major_choice": 15,
+          "tone": "hard",
+          "short": "Own every name"
         }
       ]
     },

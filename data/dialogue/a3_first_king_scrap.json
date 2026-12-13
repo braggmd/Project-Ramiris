@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] The First King Scrap. Why the seal failed.
+  // 12/13 story lane: Chapter 4 'The Open Board' as paragraph cards with tone-tagged replies (lines DRAFT; node ids kept for route picks).
   "id": "a3_first_king_scrap",
   "draft": true,
   "start": "read",
@@ -7,28 +8,32 @@
     {
       "id": "read",
       "who": "Scholar",
-      "line": "'I have done what I could and I have stopped.' He signed it. Then he crossed out his name.",
+      "line": "'I have done what I could and I have stopped.' He signed it, the First King. Then he crossed out his own name, so hard the nib went through the page.",
       "options": [
         {
-          "text": "Why stop?",
+          "text": "Why would a king stop?",
           "goto": "why",
           "set": [
             "lore.first_king"
-          ]
+          ],
+          "tone": "investigate",
+          "short": "Why stop?"
         },
         {
-          "text": "Read it again.",
+          "text": "Read it again, slowly.",
           "goto": "again",
           "set": [
             "lore.first_king"
-          ]
+          ],
+          "tone": "kind",
+          "short": "Read it again"
         }
       ]
     },
     {
       "id": "why",
       "who": "Scholar",
-      "line": "Nobody knows. The page after it is blank. Clean, as if he meant to come back."
+      "line": "Nobody knows. The page after it is blank. It's clean, as if he meant to come back and finish it."
     },
     {
       "id": "again",

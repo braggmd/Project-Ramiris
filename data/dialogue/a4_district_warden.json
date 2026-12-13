@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] District Price. Every delay has a face.
+  // 12/13 story lane: Chapter 5 'The Break' as paragraph cards with tone-tagged replies (lines DRAFT; node ids kept for route picks).
   "id": "a4_district_warden",
   "draft": true,
   "start": "held",
@@ -7,39 +8,43 @@
     {
       "id": "held",
       "who": "District warden",
-      "line": "We held as long as you said. You said a day.",
+      "line": "We held as long as you said. You said a day, and it's been most of two. The wall on the far side is giving, and the lamps are going out one street at a time.",
       "options": [
         {
           "text": "I'm here now. Show me the gap.",
           "goto": "go",
           "set": [
             "district.hold_started"
-          ]
+          ],
+          "tone": "kind",
+          "short": "Show me the gap"
         },
         {
           "text": "I can't come. Send word to the Guard.",
           "goto": "word",
           "set": [
             "district.sent_word"
-          ]
+          ],
+          "tone": "reason",
+          "short": "Send word to the Guard"
         }
       ]
     },
     {
       "id": "go",
       "who": "District warden",
-      "line": "The far wall. Bring light if you've got any."
+      "line": "The far wall. Bring light if you've got any. The Cult hates light more than they hate us."
     },
     {
       "id": "word",
       "who": "District warden",
-      "line": "Word. Right.",
+      "line": "Word. Right. The Guard's been getting word all week.",
       "next": "word_n2"
     },
     {
       "id": "word_n2",
       "who": "Narration",
-      "line": "He turns back to the dark street."
+      "line": "He turns back to the dark street without another look."
     }
   ]
 }

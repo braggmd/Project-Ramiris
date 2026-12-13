@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] The plaza push is held (pacing fix P2). Plays after the third wave, then a3_vow follows.
+  // 12/13 story lane: Chapter 4 'The Open Board' as paragraph cards with tone-tagged replies (lines DRAFT; node ids kept for route picks).
   "id": "a3_bell_push_post",
   "draft": true,
   "start": "held",
@@ -7,7 +8,7 @@
     {
       "id": "held",
       "who": "Bell-keeper",
-      "line": "That was the last of them. My hands won't stop shaking. Give me a moment, and then we ring it."
+      "line": "That was the last of them. My hands won't stop shaking. Give me a moment, and then we ring it together."
     }
   ]
 }

@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Kaelin's test. The Whisper Shard memory. Major choice row 11.
+  // 12/13 story lane: Chapter 4 'The Open Board' as paragraph cards with tone-tagged replies (lines DRAFT; node ids kept for route picks).
   "id": "a3_kaelin_test",
   "draft": true,
   "start": "ask",
@@ -7,32 +8,36 @@
     {
       "id": "ask",
       "who": "Kaelin Windreed",
-      "line": "If it's a lie, I'd rather know the whole lie.",
+      "line": "If it's a lie, I'd rather know the whole lie. That's what my teachers never understood. A half-heard memory is worse than a false one.",
       "next": "ask_s2"
     },
     {
       "id": "ask_s2",
       "who": "Kaelin Windreed",
-      "line": "It'll spread through the grove if it plays long.",
+      "line": "But it'll spread through the grove if it plays long, and the trees will start to remember it too. Choose for me. I can't.",
       "options": [
         {
-          "text": "Let it play through.",
+          "text": "Let it play through. You deserve the whole of it.",
           "goto": "whole",
           "set": [
             "kaelin.shard_whole"
           ],
           "heart": "good",
           "road": "lantern",
-          "major_choice": 11
+          "major_choice": 11,
+          "tone": "kind",
+          "short": "Let it play through"
         },
         {
-          "text": "Cut it short before it spreads.",
+          "text": "Cut it short before it spreads into the grove.",
           "goto": "cut",
           "set": [
             "kaelin.shard_cut"
           ],
           "road": "iron",
-          "major_choice": 11
+          "major_choice": 11,
+          "tone": "reason",
+          "short": "Cut it short"
         },
         {
           "text": "Sell the shard to the Reader's people.",
@@ -42,25 +47,27 @@
           ],
           "adult": true,
           "heart": "evil",
-          "major_choice": 11
+          "major_choice": 11,
+          "tone": "hard",
+          "short": "Sell the shard"
         }
       ]
     },
     {
       "id": "whole",
       "who": "Narration",
-      "line": "The memory plays to its end. She cries. You don't ask, and she doesn't say."
+      "line": "The memory plays to its end. She cries quietly. You don't ask what it showed her, and she doesn't say."
     },
     {
       "id": "cut",
       "who": "Narration",
-      "line": "The chiming stops. She nods.",
+      "line": "The chiming stops all at once. She nods without looking up.",
       "next": "cut_n3"
     },
     {
       "id": "cut_n3",
       "who": "Kaelin Windreed",
-      "line": "Quicker is sometimes kinder. Sometimes."
+      "line": "Quicker is sometimes kinder. Sometimes. I'll tell myself it was this time."
     },
     {
       "id": "sold",

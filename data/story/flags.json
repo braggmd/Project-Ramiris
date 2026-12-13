@@ -12408,6 +12408,61 @@
    "from": [
     "quests"
    ]
+  },
+  {
+   "name": "flame.armor.worn",
+   "type": "flag",
+   "set_by": [
+    "ch5_flame_muster"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ch5.muster.hard",
+   "type": "flag",
+   "set_by": [
+    "ch5_flame_muster"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ch4.saiya.ahead",
+   "type": "flag",
+   "set_by": [
+    "a3_saiya_clock"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ch5.price.ahead",
+   "type": "flag",
+   "set_by": [
+    "a4_district_price"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ch5.overtime.ahead",
+   "type": "flag",
+   "set_by": [
+    "a4_overtime_again"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
   }
  ]
 }

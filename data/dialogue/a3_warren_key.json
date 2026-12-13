@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Open Cells and the Warren Key. The vaults open.
+  // 12/13 story lane: Chapter 4 'The Open Board' as paragraph cards with tone-tagged replies (lines DRAFT; node ids kept for route picks).
   "id": "a3_warren_key",
   "draft": true,
   "start": "key",
@@ -7,21 +8,23 @@
     {
       "id": "key",
       "who": "{speaker}",
-      "line": "Every key opens two doors. One of them you'll wish you hadn't.",
+      "line": "Every key opens two doors, and one of them you'll wish you hadn't. This one opens the Warren's vault stair. Since the bell plaza, half the city has been trying to buy it from me.",
       "options": [
         {
-          "text": "Take the key.",
+          "text": "Take the key. I'll choose the right door when I get there.",
           "goto": "took",
           "set": [
             "warren.key"
-          ]
+          ],
+          "tone": "reason",
+          "short": "Take the key"
         }
       ]
     },
     {
       "id": "took",
       "who": "{speaker}",
-      "line": "It's warm, and heavier than it looks."
+      "line": "It's warm, and heavier than it looks. Somewhere under your feet, something old shifts in its sleep."
     }
   ]
 }

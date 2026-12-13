@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Lirael's test. The Veil's Wound. Major choice row 12.
+  // 12/13 story lane: Chapter 4 'The Open Board' as paragraph cards with tone-tagged replies (lines DRAFT; node ids kept for route picks).
   "id": "a3_lirael_test",
   "draft": true,
   "start": "ask",
@@ -7,35 +8,39 @@
     {
       "id": "ask",
       "who": "Lirael Mossvein",
-      "line": "The Wound grows a stride a day. Healing it takes weeks.",
+      "line": "The Wound grows a stride a day. Healing it takes weeks, and I can't promise weeks will be enough.",
       "next": "ask_s2"
     },
     {
       "id": "ask_s2",
       "who": "Lirael Mossvein",
-      "line": "My people are still in the grove.",
+      "line": "And my people are still in the grove past it. They won't leave without being asked twice.",
       "options": [
         {
-          "text": "We heal it slowly.",
+          "text": "We heal it slowly, however long it takes.",
           "goto": "heal",
           "set": [
             "lirael.wound_healed"
           ],
           "heart": "good",
           "road": "lantern",
-          "major_choice": 12
+          "major_choice": 12,
+          "tone": "kind",
+          "short": "Heal it slowly"
         },
         {
-          "text": "Warn them out, then burn it.",
+          "text": "Warn your people out, then burn it.",
           "goto": "burn",
           "set": [
             "lirael.wound_burned"
           ],
           "road": "iron",
-          "major_choice": 12
+          "major_choice": 12,
+          "tone": "reason",
+          "short": "Warn them, then burn"
         },
         {
-          "text": "Burn it now.",
+          "text": "Burn it now. There's no time.",
           "goto": "burn_in",
           "set": [
             "lirael.wound_burned",
@@ -43,30 +48,32 @@
           ],
           "adult": true,
           "heart": "evil",
-          "major_choice": 12
+          "major_choice": 12,
+          "tone": "hard",
+          "short": "Burn it now"
         }
       ]
     },
     {
       "id": "heal",
       "who": "Lirael Mossvein",
-      "line": "Good. Growing takes time. So does this."
+      "line": "Good. Growing takes time. So does this. I'll stay with it, every day of it."
     },
     {
       "id": "burn",
       "who": "Narration",
-      "line": "She clears the grove herself, tree by tree. Then she lets you light it."
+      "line": "She clears the grove herself, tree by tree, family by family. Then she lets you light it."
     },
     {
       "id": "burn_in",
       "who": "Narration",
-      "line": "She runs into the smoke. Later she finds you.",
+      "line": "She runs into the smoke shouting names. Later, much later, she finds you.",
       "next": "burn_in_n2"
     },
     {
       "id": "burn_in_n2",
       "who": "Lirael Mossvein",
-      "line": "I'll remember you did that."
+      "line": "I'll remember you did that. Every spring, I'll remember."
     }
   ]
 }

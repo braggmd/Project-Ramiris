@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] The tomb. Saiya's rite. Major choice row 32.
+  // 12/13 story lane: Chapter 5 'The Break' as paragraph cards with tone-tagged replies (lines DRAFT; node ids kept for route picks).
   "id": "a5_tomb_rite",
   "draft": true,
   "start": "rite",
@@ -10,10 +11,10 @@
     {
       "id": "rite",
       "who": "Saiya",
-      "line": "I can finish this part. Let me.",
+      "line": "I can finish this part. The monastery taught me the whole rite, start to end. Let me.",
       "options": [
         {
-          "text": "Finish it.",
+          "text": "Finish it, Saiya. It's yours to sing.",
           "goto": "finish",
           "need": [
             "saiya.rite_whole"
@@ -23,7 +24,9 @@
             "saiya.mastered"
           ],
           "heart": "good",
-          "major_choice": 32
+          "major_choice": 32,
+          "tone": "kind",
+          "short": "Let her finish it"
         },
         {
           "text": "Take Dawnlight as it is.",
@@ -31,7 +34,9 @@
           "set": [
             "dawn.base"
           ],
-          "major_choice": 32
+          "major_choice": 32,
+          "tone": "reason",
+          "short": "Take it as it is"
         },
         {
           "text": "Take her Ramiri for your own Dawnlight.",
@@ -42,7 +47,9 @@
           ],
           "adult": true,
           "heart": "evil",
-          "major_choice": 32
+          "major_choice": 32,
+          "tone": "hard",
+          "short": "Take her Ramiri"
         }
       ]
     },
@@ -60,7 +67,7 @@
     {
       "id": "as_is_n2",
       "who": "Saiya",
-      "line": "As you like.",
+      "line": "As you like. It's your light.",
       "next": "as_is_n3"
     },
     {

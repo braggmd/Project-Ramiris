@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Wade's thread. Katrina asks. Major choice row 14.
+  // 12/13 story lane: Chapter 4 'The Open Board' as paragraph cards with tone-tagged replies (lines DRAFT; node ids kept for route picks).
   "id": "a3_wade_thread",
   "draft": true,
   "start": "ask",
@@ -7,21 +8,25 @@
     {
       "id": "ask",
       "who": "Katrina",
-      "line": "He held your hand on that stair. I need to know if that was him or habit.",
+      "line": "He held your hand on that stair, the night of the Festival. I need to know if that was him or habit. You're the only one who's been close enough to tell.",
       "options": [
         {
-          "text": "You thanked him. He told me, once.",
+          "text": "You thanked him that night. He told me once.",
           "goto": "told_line",
           "need": [
             "fest.thanked_wade"
-          ]
+          ],
+          "tone": "kind",
+          "short": "You thanked him"
         },
         {
           "text": "I'll find out.",
           "goto": "find",
           "need": [
             "!fest.thanked_wade"
-          ]
+          ],
+          "tone": "investigate",
+          "short": "I'll find out"
         }
       ]
     },
@@ -34,19 +39,19 @@
     {
       "id": "told_line_p2",
       "who": "Katrina",
-      "line": "Then find out. Please.",
+      "line": "Then find out. Please. Whatever it is.",
       "next": "end_of_thread"
     },
     {
       "id": "find",
       "who": "Katrina",
-      "line": "Then find out. Please.",
+      "line": "Then find out. Please. Whatever it is.",
       "next": "end_of_thread"
     },
     {
       "id": "end_of_thread",
       "who": "Katrina",
-      "line": "Days later. What did you find?",
+      "line": "Days later she finds you on the Guard post steps. What did you find? Don't soften it.",
       "options": [
         {
           "text": "He's still in there. I'll bring him back to you.",
@@ -57,7 +62,9 @@
           ],
           "heart": "good",
           "road": "lantern",
-          "major_choice": 14
+          "major_choice": 14,
+          "tone": "kind",
+          "short": "He's still in there"
         },
         {
           "text": "I'll keep his name out of this until it's over.",
@@ -67,7 +74,9 @@
             "wade.thread_kept"
           ],
           "road": "iron",
-          "major_choice": 14
+          "major_choice": 14,
+          "tone": "reason",
+          "short": "Keep his name out of it"
         },
         {
           "text": "I know the name the Cult holds him with. I'll use it.",
@@ -78,7 +87,9 @@
           ],
           "adult": true,
           "heart": "evil",
-          "major_choice": 14
+          "major_choice": 14,
+          "tone": "hard",
+          "short": "Use the name"
         }
       ]
     },

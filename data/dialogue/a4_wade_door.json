@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Choke 4. Wade. Major choice row 31. The branch is set in code from wade.thread; these options play after the fight.
+  // 12/13 story lane: Chapter 5 'The Break' as paragraph cards with tone-tagged replies (lines DRAFT; node ids kept for route picks).
   "id": "a4_wade_door",
   "draft": true,
   "start": "after",
@@ -7,7 +8,7 @@
     {
       "id": "after",
       "who": "Narration",
-      "line": "He's down on one knee. He doesn't raise the sword again.",
+      "line": "He's down on one knee. He doesn't raise the sword again, and he doesn't look away from you.",
       "options": [
         {
           "text": "Give him your hand. Take him home.",
@@ -19,7 +20,9 @@
             "ws.wade_branch=good"
           ],
           "heart": "good",
-          "major_choice": 31
+          "major_choice": 31,
+          "tone": "kind",
+          "short": "Take him home"
         },
         {
           "text": "Let him walk away.",
@@ -27,7 +30,9 @@
           "set": [
             "ws.wade_branch=ugly"
           ],
-          "major_choice": 31
+          "major_choice": 31,
+          "tone": "reason",
+          "short": "Let him go"
         },
         {
           "text": "Finish the duel.",
@@ -38,7 +43,9 @@
           "set": [
             "ws.wade_branch=bad"
           ],
-          "major_choice": 31
+          "major_choice": 31,
+          "tone": "hard",
+          "short": "Finish the duel"
         },
         {
           "text": "He yielded. Kill him anyway.",
@@ -48,7 +55,9 @@
           ],
           "adult": true,
           "heart": "evil",
-          "major_choice": 31
+          "major_choice": 31,
+          "tone": "hard",
+          "short": "Kill him anyway"
         }
       ]
     },

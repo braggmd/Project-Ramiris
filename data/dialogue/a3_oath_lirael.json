@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] The companion oath, Lirael Mossvein. Major choice row 24: swearing is tagged when the promise is kept or broken, by code.
+  // 12/13 story lane: Chapter 4 'The Open Board' as paragraph cards with tone-tagged replies (lines DRAFT; node ids kept for route picks).
   "id": "a3_oath_lirael",
   "draft": true,
   "need": [
@@ -10,10 +11,10 @@
     {
       "id": "ask",
       "who": "Lirael Mossvein",
-      "line": "Keep one green thing alive for me. And come for me, if I fall.",
+      "line": "Keep one green thing alive for me in your city. And come for me, if I fall.",
       "options": [
         {
-          "text": "Where you fall, I'll come for you.",
+          "text": "Where you fall, I'll come for you. Wherever it is.",
           "goto": "sworn",
           "set": [
             "companion.lirael.oath"
@@ -22,12 +23,16 @@
             "id": "oath_lirael",
             "text": "come for Lirael wherever they fall"
           },
-          "major_choice": 24
+          "major_choice": 24,
+          "tone": "kind",
+          "short": "I'll come for you"
         },
         {
-          "text": "Not yet.",
+          "text": "Not yet. Ask me again when I've earned it.",
           "goto": "later",
-          "major_choice": 24
+          "major_choice": 24,
+          "tone": "reason",
+          "short": "Not yet"
         }
       ]
     },

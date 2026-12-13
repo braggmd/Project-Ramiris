@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Kaelin Windreed joins.
+  // 12/13 story lane: Chapter 4 'The Open Board' as paragraph cards with tone-tagged replies (lines DRAFT; node ids kept for route picks).
   "id": "a3_kaelin_meet",
   "draft": true,
   "start": "shard",
@@ -7,41 +8,45 @@
     {
       "id": "shard",
       "who": "Kaelin Windreed",
-      "line": "Do you hear it? No. Of course not. It's a memory, and it's only halfway through.",
+      "line": "Do you hear it? No. Of course not. It's a memory, and it's only halfway through. The shards on my wrist have been playing it since the bell rang in the city.",
       "options": [
         {
-          "text": "Walk with me and hear the rest.",
+          "text": "Walk with me, and I'll listen to the rest of it with you.",
           "goto": "join",
           "set": [
             "companion.kaelin.met",
             "companion.kaelin.recruited",
             "comp.kaelin.state=party"
-          ]
+          ],
+          "tone": "kind",
+          "short": "Walk with me"
         },
         {
-          "text": "Another time.",
+          "text": "Another time. I have the Cult on the road behind me.",
           "goto": "later",
           "set": [
             "companion.kaelin.met"
-          ]
+          ],
+          "tone": "reason",
+          "short": "Another time"
         }
       ]
     },
     {
       "id": "join",
       "who": "Narration",
-      "line": "She covers the shard with her hand, then takes it away.",
+      "line": "She covers the shard with her hand, listens to the quiet for a moment, then takes her hand away.",
       "next": "join_p2"
     },
     {
       "id": "join_p2",
       "who": "Kaelin Windreed",
-      "line": "All right."
+      "line": "All right. Walk slowly. It's easier to hear when nobody's in a hurry."
     },
     {
       "id": "later",
       "who": "Kaelin Windreed",
-      "line": "The Groves aren't going anywhere. Neither am I."
+      "line": "The Groves aren't going anywhere. Neither am I. The shards will still be playing when you come back."
     }
   ]
 }

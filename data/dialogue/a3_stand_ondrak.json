@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Baltasar Ondrák's Stand. Major choice row 17.
+  // 12/13 story lane: Chapter 4 'The Open Board' as paragraph cards with tone-tagged replies (lines DRAFT; node ids kept for route picks).
   "id": "a3_stand_ondrak",
   "draft": true,
   "start": "stand",
@@ -7,13 +8,13 @@
     {
       "id": "stand",
       "who": "Baltasar Ondrák",
-      "line": "I made them better than I found them. I can prove it.",
+      "line": "I made them better than I found them. Stronger, and warmer. I can prove it, if you'll let me.",
       "next": "after"
     },
     {
       "id": "after",
       "who": "Narration",
-      "line": "The fight is over. What is left is the choice.",
+      "line": "The fight is over. What's left is the choice, and everyone in the room is waiting for you to make it.",
       "options": [
         {
           "text": "Cleanse the sludge.",
@@ -23,7 +24,9 @@
           ],
           "heart": "good",
           "road": "lantern",
-          "major_choice": 17
+          "major_choice": 17,
+          "tone": "kind",
+          "short": "Cleanse the sludge"
         },
         {
           "text": "Take the formula and lock it away.",
@@ -32,7 +35,9 @@
             "cult.ondrak.stand_iron"
           ],
           "road": "iron",
-          "major_choice": 17
+          "major_choice": 17,
+          "tone": "reason",
+          "short": "Lock the formula away"
         },
         {
           "text": "Take the formula. Field his hybrids.",
@@ -42,7 +47,9 @@
           ],
           "adult": true,
           "heart": "evil",
-          "major_choice": 17
+          "major_choice": 17,
+          "tone": "hard",
+          "short": "Field the hybrids"
         }
       ]
     },

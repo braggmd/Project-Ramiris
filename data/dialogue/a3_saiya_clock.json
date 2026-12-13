@@ -1,6 +1,7 @@
 {
   // [DRAFT - Claude] Saiya's monastery clock. Major choice row 13.
-      // 12/13 no-fail rule (Oriid card): being late costs the rite pages, not the rite. They can be bought back.
+  // 12/13 no-fail rule (Oriid card): being late costs the rite pages, not the rite. They can be bought back.
+  // 12/13 story lane: Chapter 4 'The Open Board' as paragraph cards with tone-tagged replies (lines DRAFT; node ids kept for route picks). Remember: knows.saiya_monastery.
   "id": "a3_saiya_clock",
   "draft": true,
   "start": "warn",
@@ -8,17 +9,19 @@
     {
       "id": "warn",
       "who": "Saiya",
-      "line": "They asked for me by name. They've never done that.",
+      "line": "They asked for me by name at the pawnbroker's this morning. They've never done that. The monastery where I learned the rite is three days north, and whoever asked knows it too.",
       "options": [
         {
-          "text": "We go now.",
+          "text": "We go now. Everything else can wait.",
           "goto": "now",
           "set": [
             "saiya.monastery_early",
             "saiya.rite_whole"
           ],
           "heart": "good",
-          "major_choice": 13
+          "major_choice": 13,
+          "tone": "kind",
+          "short": "We go now"
         },
         {
           "text": "Strip the outer halls for supplies first.",
@@ -26,7 +29,9 @@
           "set": [
             "saiya.monastery_looted"
           ],
-          "major_choice": 13
+          "major_choice": 13,
+          "tone": "reason",
+          "short": "Strip the halls first"
         },
         {
           "text": "Sell the monastery's location to the Cult.",
@@ -36,6 +41,24 @@
           ],
           "adult": true,
           "heart": "evil",
+          "major_choice": 13,
+          "tone": "hard",
+          "short": "Sell the location"
+        },
+        {
+          "text": "I know how this ends if we wait. We go now, and we take the north pass.",
+          "goto": "now",
+          "tone": "investigate",
+          "short": "I know how this ends",
+          "set": [
+            "saiya.monastery_early",
+            "saiya.rite_whole",
+            "ch4.saiya.ahead"
+          ],
+          "need": [
+            "knows.saiya_monastery"
+          ],
+          "heart": "good",
           "major_choice": 13
         }
       ]
@@ -43,12 +66,12 @@
     {
       "id": "now",
       "who": "Narration",
-      "line": "She's already walking. Her hand isn't on the pin."
+      "line": "She's already walking. For once her hand isn't on the crescent pin."
     },
     {
       "id": "loot",
       "who": "Saiya",
-      "line": "Fine. Quickly.",
+      "line": "Fine. Quickly. And I'm counting what you take.",
       "next": "loot_n2"
     },
     {

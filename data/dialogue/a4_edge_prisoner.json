@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] The edge Moment, Radiant side. Major choice row 30.
+  // 12/13 story lane: Chapter 5 'The Break' as paragraph cards with tone-tagged replies (lines DRAFT; node ids kept for route picks).
   "id": "a4_edge_prisoner",
   "draft": true,
   "need": [
@@ -10,7 +11,7 @@
     {
       "id": "beg",
       "who": "Cult prisoner",
-      "line": "Please. Before he spends me. Do it yourself, it's kinder.",
+      "line": "Please. Before he spends me. Do it yourself. It's kinder than what he does.",
       "options": [
         {
           "text": "No. You'll live through this.",
@@ -19,7 +20,9 @@
             "edge.prisoner_refused"
           ],
           "heart": "good",
-          "major_choice": 30
+          "major_choice": 30,
+          "tone": "kind",
+          "short": "You'll live"
         },
         {
           "text": "Walk away.",
@@ -27,7 +30,9 @@
           "set": [
             "edge.walked"
           ],
-          "major_choice": 30
+          "major_choice": 30,
+          "tone": "reason",
+          "short": "Walk away"
         }
       ]
     },

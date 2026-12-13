@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Lirael Mossvein joins at Ironroot.
+  // 12/13 story lane: Chapter 4 'The Open Board' as paragraph cards with tone-tagged replies (lines DRAFT; node ids kept for route picks).
   "id": "a3_lirael_meet",
   "draft": true,
   "start": "tree",
@@ -7,7 +8,7 @@
     {
       "id": "tree",
       "who": "Lirael Mossvein",
-      "line": "Not one tree in your city. How do you breathe?",
+      "line": "Not one tree in your whole city. How do you breathe in there? I've smelled your smoke from the Veil all winter.",
       "options": [
         {
           "text": "Show me how you keep this place alive.",
@@ -16,14 +17,18 @@
             "companion.lirael.met",
             "companion.lirael.recruited",
             "comp.lirael.state=party"
-          ]
+          ],
+          "tone": "kind",
+          "short": "Show me"
         },
         {
-          "text": "I manage.",
+          "text": "I manage. The city has its own kind of green.",
           "goto": "later",
           "set": [
             "companion.lirael.met"
-          ]
+          ],
+          "tone": "reason",
+          "short": "I manage"
         }
       ]
     },
@@ -36,12 +41,12 @@
     {
       "id": "join_n2",
       "who": "Lirael Mossvein",
-      "line": "Keep up."
+      "line": "Keep up, and step where I step. The roots here bite."
     },
     {
       "id": "later",
       "who": "Lirael Mossvein",
-      "line": "Badly, by the look of you."
+      "line": "Badly, by the look of you. Come back when you want to learn."
     }
   ]
 }

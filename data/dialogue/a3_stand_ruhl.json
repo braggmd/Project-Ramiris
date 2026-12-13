@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Konstantin Ruhl's Stand. Major choice row 18.
+  // 12/13 story lane: Chapter 4 'The Open Board' as paragraph cards with tone-tagged replies (lines DRAFT; node ids kept for route picks).
   "id": "a3_stand_ruhl",
   "draft": true,
   "start": "stand",
@@ -7,13 +8,13 @@
     {
       "id": "stand",
       "who": "Konstantin Ruhl",
-      "line": "You've read three pages of this. I've read all of it. Sit down.",
+      "line": "You've read three pages of this. I've read all of it, twice. Sit down, and I'll tell you what the seals are for.",
       "next": "after"
     },
     {
       "id": "after",
       "who": "Narration",
-      "line": "The fight is over. What is left is the choice.",
+      "line": "The fight is over. What's left is the choice, and everyone in the room is waiting for you to make it.",
       "options": [
         {
           "text": "Return the clauses to the archive.",
@@ -23,7 +24,9 @@
           ],
           "heart": "good",
           "road": "lantern",
-          "major_choice": 18
+          "major_choice": 18,
+          "tone": "kind",
+          "short": "Return the clauses"
         },
         {
           "text": "Seal them in the Scholars' vault.",
@@ -32,7 +35,9 @@
             "cult.ruhl.stand_iron"
           ],
           "road": "iron",
-          "major_choice": 18
+          "major_choice": 18,
+          "tone": "reason",
+          "short": "Seal them away"
         },
         {
           "text": "Keep the clauses. You'll break seals yourself.",
@@ -42,7 +47,9 @@
           ],
           "adult": true,
           "heart": "evil",
-          "major_choice": 18
+          "major_choice": 18,
+          "tone": "hard",
+          "short": "Keep the clauses"
         }
       ]
     },

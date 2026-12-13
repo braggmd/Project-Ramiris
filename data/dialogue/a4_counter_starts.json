@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] The Counter Starts. The bell is heard below.
+  // 12/13 story lane: Chapter 5 'The Break' as paragraph cards with tone-tagged replies (lines DRAFT; node ids kept for route picks).
   "id": "a4_counter_starts",
   "draft": true,
   "start": "listen",
@@ -7,21 +8,23 @@
     {
       "id": "listen",
       "who": "Listener",
-      "line": "Someone's singing down there. Old words.",
+      "line": "Someone's singing down there, under the Lumen Ring. Old words. It started the night the bell rang, and it's louder every night since.",
       "options": [
         {
           "text": "What are they singing?",
           "goto": "what",
           "set": [
             "clock.on"
-          ]
+          ],
+          "tone": "investigate",
+          "short": "What are they singing?"
         }
       ]
     },
     {
       "id": "what",
       "who": "Listener",
-      "line": "A name, over and over. I don't know whose. It's very old."
+      "line": "A name, over and over. I don't know whose. It's very old, and whoever it belongs to is starting to listen back."
     }
   ]
 }

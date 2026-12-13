@@ -84,6 +84,23 @@ public partial class CoreLoopTest
         bool passes = verdict != null && verdict.Nodes["book"].Options.All(o => o.Set.Contains("veiled_flame.test_passed"));
         Check(ch3Order && ch4Order && ch3Talks && toned && knows && passes, "chapters: Chapter 3 runs in arc order as paragraph cards with tone-tagged replies and Remember (knows.*) options; the Flame's errand, Test and oath sit in Chapter 4 before the Vow",
             $"ch3={ch3Order} ch4={ch4Order} talks={ch3Talks} toned={toned} knows={knows} passes={passes} {string.Join("; ", _chErrs.Take(3))}", "chapters");
+        // Chapters 4 and 5 (12/13): every main talk with replies is a paragraph card with tone-tagged replies; Remember options where they fit;
+        // the Flame musters in the open at Chapter 5's start
+        string[] lateIds = { "a3_warren_key", "a3_scout_groves", "a3_kaelin_meet", "a3_kaelin_test", "a3_scout_veil", "a3_lirael_meet", "a3_lirael_test", "a3_saiya_clock", "a3_first_king_scrap",
+            "a3_oath_saiya", "a3_oath_rhen", "a3_oath_kaelin", "a3_oath_lirael", "a3_wade_thread", "a3_stand_kessel", "a3_stand_varn", "a3_stand_ondrak", "a3_stand_ruhl", "a3_stand_saur",
+            "a3_bell_push_pre", "a3_vow", "ch5_flame_muster", "a4_counter_starts", "a4_district_warden", "a4_district_price", "a4_infected_district", "a4_edge_prisoner", "a4_edge_envoy",
+            "a4_door_katrina", "a4_wade_door", "a4_overtime_again", "qd_sq_lumen_retake_work", "a5_accounts", "a5_tomb_rite" };
+        var late = lateIds.Select(t => (t, d: Dialogue.Load(t, new List<string>()))).ToList();
+        bool lateClean = late.All(x => x.d != null && LoadErrs(x.t) == 0);
+        bool lateToned = late.Where(x => x.d != null).SelectMany(x => x.d.Nodes.Values).SelectMany(n => n.Options).All(o => o.Tone != "" && o.Short != "");
+        bool lateKnows = new[] { "a3_saiya_clock", "a4_district_price", "a4_overtime_again" }
+            .All(t => Dialogue.Load(t, new List<string>())?.Nodes.Values.SelectMany(n => n.Options).Any(o => o.Need.Any(x => x.StartsWith("knows."))) == true);
+        var muster = Dialogue.Load("ch5_flame_muster", new List<string>());
+        bool mustered = muster != null && muster.Nodes["vale"].Options.Any(o => o.Need.Contains("veiled_flame.sworn") && o.Set.Contains("flame.armor.worn"))
+            && muster.Nodes["vale"].Options.Any(o => o.Need.Contains("!veiled_flame.sworn"))
+            && Godot.FileAccess.GetFileAsString("res://data/quests/q_main_sc_4_01.json") is { } q401 && q401.IndexOf("\"ch5_flame_muster\"") >= 0 && q401.IndexOf("\"ch5_flame_muster\"") < q401.IndexOf("\"a4_counter_starts\"");
+        Check(lateClean && lateToned && lateKnows && mustered, "chapters: Chapters 4 and 5 run as paragraph cards with tone-tagged replies and Remember options; the Veiled Flame muster in the open as Chapter 5 starts",
+            $"clean={lateClean} toned={lateToned} knows={lateKnows} muster={mustered} {string.Join("; ", _chErrs.Take(3))}", "chapters");
         // the Veiled Flame armor (12/13 lane C): Vale wears it on the rigged body, with its lit seams on their own surface
         var holder = new Node3D(); AddChild(holder);
         var plain = HumanRig.MakeNpc(holder, 1.76f, HumanRig.FlameLook(null, 0));

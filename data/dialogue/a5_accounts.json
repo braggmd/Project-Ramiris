@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] The accounts. The city reads back the run.
+  // 12/13 story lane: Chapter 5 'The Break' as paragraph cards with tone-tagged replies (lines DRAFT; node ids kept for route picks).
   "id": "a5_accounts",
   "draft": true,
   "start": "read",
@@ -7,11 +8,13 @@
     {
       "id": "read",
       "who": "Narration",
-      "line": "The voices name what was kept and what was lost. Your parent speaks last.",
+      "line": "The voices under the tomb name what was kept and what was lost, house by house, all the way back to the Festival. Your parent speaks last.",
       "options": [
         {
           "text": "Listen.",
-          "goto": "last"
+          "goto": "last",
+          "tone": "kind",
+          "short": "Listen"
         }
       ]
     },
