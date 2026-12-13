@@ -648,6 +648,31 @@ public partial class HumanRig : Node3D
     public void SetRoot(Vector3 pos, Vector3 rot) { _rootPosT = pos; _rootRotT = rot; }
     public void SetPoseName(string name) => Pose = name;
 
+    // ---- clip set 1 (12/13): jump rise / fall / land over the procedural air poses
+    float _airT, _landT = -1f;
+    public const float LandClipLen = 0.4f;
+    /// <summary>For tests: seconds into the landing clip (-1: not landing).</summary>
+    public float LandT => _landT;
+
+    void JumpClips(float d, MoveState state)
+    {
+        bool air = state == MoveState.Airborne;
+        if (air) { _airT += d; _landT = -1f; }
+        else { if (_airT > 0.25f && state == MoveState.Grounded) _landT = 0f; _airT = 0f; }
+        if (!UseClips) return;
+        if (air)
+        {
+            if (Pose == "jump") Blend("HR_loco_jump_rise", _airT);
+            else if (Pose == "fall") Blend("HR_loco_jump_fall", _airT);
+            return;
+        }
+        if (_landT < 0f) return;
+        if (state != MoveState.Grounded || _landT >= LandClipLen) { _landT = -1f; return; }
+        float k = _landT / LandClipLen, w = 1f - k * k;   // full weight on impact, eased back into the gait
+        Blend("HR_loco_land", _landT, w * 0.6f, w);
+        _landT += d;
+    }
+
     void Animate(float d)
     {
         Array.Clear(_target, 0, _target.Length);
@@ -774,6 +799,7 @@ public partial class HumanRig : Node3D
             if (state == MoveState.Grounded && !crouch) LocoFeel(d, hs, runN, sprintN, s);   // combat feel pass 2: momentum, bank, sprint twist
         }
         _runN = runN;
+        JumpClips(d, state);
 
         if (_dodgeT > 0f)
         {   // dodge: tuck low and lean into the roll

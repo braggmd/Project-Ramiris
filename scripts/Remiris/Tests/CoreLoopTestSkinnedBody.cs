@@ -49,5 +49,25 @@ public partial class CoreLoopTest
             $"worst knee/elbow={worst:0.000} m hands={worstHand:0.000} m", "human");
         Check(tails > 0.04f, "human walking swings the coat tails", $"max tail swing={tails:0.00} rad", "human");
         await Frames(20);
+
+        // clip set 1 (12/13): a jump plays the rise and fall clips, the landing plays the land clip
+        var rig2 = P.Rig;
+        P.Movement.Teleport(Remiris.Debugging.TestRoom.SetupPad, 0f);
+        await Frames(20);
+        bool rise = false, fall = false, land = false;
+        Input.ActionPress(InputActions.Jump);
+        for (int i = 0; i < 120; i++)
+        {
+            await Frame();
+            if (i == 6) Input.ActionRelease(InputActions.Jump);
+            rise |= rig2.Clip == "HR_loco_jump_rise";
+            fall |= rig2.Clip == "HR_loco_jump_fall";
+            land |= rig2.LandT >= 0f && rig2.Clip == "HR_loco_land";
+            if (land && i > 30) break;
+        }
+        Input.ActionRelease(InputActions.Jump);
+        Check(rise && land, "human a jump plays the rise clip in the air and the land clip on touchdown (the fall clip when the drop is long)",
+            $"rise={rise} fall={fall} land={land}", "human");
+        await Frames(30);
     }
 }

@@ -86,14 +86,14 @@ public partial class ScreenshotDirector
         {
             ("HR_loco_walk", 0.25f, "walk"), ("HR_loco_run", 0.25f, "run"), ("HR_loco_sprint", 0.3f, "sprint"),
             ("HR_R_slash_1_rising_cut", 0.9f, "R slash windup"), ("HR_R_slash_1_rising_cut", 1.6f, "R slash strike"),
-            ("HR_L_slash_1_rising_cut", 1.6f, "L slash strike"), ("HR_R_block", 1.2f, "block"), ("HR_R_power_press", 1.5f, "power press"),
+            ("HR_L_slash_1_rising_cut", 1.6f, "L slash strike"), ("HR_loco_jump_rise", 0.22f, "jump tuck"), ("HR_loco_jump_fall", 0.1f, "fall"), ("HR_loco_land", 0.12f, "land"),
         };
         for (int i = 0; i < poses.Length; i++)
         {
-            var r = Put(-5.6f + i * 1.6f, 215f, label: poses[i].label);
+            var r = Put(-6.4f + i * 1.6f, 215f, BodyShape.Sturdy, label: poses[i].label);
             r.PreviewClip = HumanRig.HasClip(poses[i].clip) ? poses[i].clip : null; r.PreviewU = poses[i].u;
         }
-        await Snap("3_poses_R_L", 7.0f, new Vector3(0f, 1.05f, 0f));
+        await Snap("3_poses_R_L", 7.6f, new Vector3(0f, 1.05f, 0f));
         Clear();
 
         // 5. the 12/13 silhouette sheet on the real model: colour and black shape, front; then three-quarter and back
