@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Act 1. The names stair at the Citadel Spine: the herald's horn hangs beside three new names.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "kf_names_stair",
   "draft": true,
   "start": "a",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "I saw them die.",
+          "short": "I saw them die",
+          "tone": "hard",
           "goto": "b",
           "set": [
             "king_finger.names_heard"
@@ -18,6 +21,8 @@
         },
         {
           "text": "Who were they?",
+          "short": "Who were they?",
+          "tone": "investigate",
           "goto": "c",
           "set": [
             "king_finger.names_heard"

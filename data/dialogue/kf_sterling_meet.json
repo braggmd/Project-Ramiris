@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Act 2. Aldric Sterling, the right thumb, meets the player after the Guard's work orders add up.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "kf_sterling_meet",
   "draft": true,
   "start": "a",
@@ -11,10 +12,14 @@
       "options": [
         {
           "text": "What other hand?",
+          "short": "What other hand?",
+          "tone": "investigate",
           "goto": "c"
         },
         {
           "text": "Understood.",
+          "short": "Understood",
+          "tone": "reason",
           "goto": "d",
           "set": [
             "king_finger.sterling.met"

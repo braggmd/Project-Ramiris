@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Act 4. The player asks Hesk to open the jail so its prisoners can fight for their districts.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "kf_hesk_open",
   "draft": true,
   "start": "a",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "I'll talk. Open the cells. Let them fight for their streets.",
+          "short": "Open the cells",
+          "tone": "kind",
           "goto": "b",
           "set": [
             "king_finger.hesk.jail_opened"
@@ -19,6 +22,8 @@
         },
         {
           "text": "Keep them locked.",
+          "short": "Keep them locked",
+          "tone": "hard",
           "goto": "c"
         }
       ]

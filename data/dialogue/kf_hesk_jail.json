@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Act 3 or 4. Hesk the jailer speaks only to prisoners; the player hears him only from inside a cell.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "kf_hesk_jail",
   "draft": true,
   "start": "a",
@@ -11,10 +12,14 @@
       "options": [
         {
           "text": "You're the jailer?",
+          "short": "You're the jailer?",
+          "tone": "investigate",
           "goto": "b"
         },
         {
           "text": "Let me out.",
+          "short": "Let me out",
+          "tone": "hard",
           "goto": "c"
         }
       ]

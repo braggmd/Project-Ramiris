@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Act 1 onward. The drillmaster in the Spine yard: sparring and the Guard's first work orders.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "kf_holt_yard",
   "draft": true,
   "start": "a",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "Spar with me.",
+          "short": "Spar with me",
+          "tone": "hard",
           "goto": "spar",
           "set": [
             "king_finger.holt.sparred"
@@ -18,10 +21,14 @@
         },
         {
           "text": "Any work going?",
+          "short": "Any work going?",
+          "tone": "investigate",
           "goto": "work"
         },
         {
           "text": "Later.",
+          "short": "Later",
+          "tone": "reason",
           "goto": "bye"
         }
       ]

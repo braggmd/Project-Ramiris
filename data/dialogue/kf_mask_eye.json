@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Act 4. The player learns from the Reader's ledger or the Shepherd's kill board that Orren's signet ring is one of Cassius's eyes. Major choice 47.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "kf_mask_eye",
   "draft": true,
   "start": "a",
@@ -17,6 +18,8 @@
       "options": [
         {
           "text": "Tell Orren.",
+          "short": "Tell Orren",
+          "tone": "kind",
           "goto": "tell",
           "set": [
             "king_finger.mask.told"
@@ -26,6 +29,8 @@
         },
         {
           "text": "Keep it quiet. Feed the Cult false moves through the ring.",
+          "short": "Feed them false moves",
+          "tone": "hard",
           "goto": "use",
           "set": [
             "king_finger.mask.ring_used"
@@ -35,6 +40,8 @@
         },
         {
           "text": "Close the ledger.",
+          "short": "Close the ledger",
+          "tone": "reason",
           "goto": "quiet"
         }
       ]
