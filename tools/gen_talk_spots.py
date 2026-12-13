@@ -42,7 +42,8 @@ TALKS = [
     ("qd_sq_ink_reading_act4", "Reading teacher", ""), ("qd_sq_ink_reading_turn", "Reading teacher", ""), ("qd_sq_ink_reading_work", "Narration", "noon"),
     ("qd_sq_lumen_arcade_turn", "Arcade stall-keeper", ""), ("qd_sq_lumen_arcade_work", "The lender", ""),
     ("qd_sq_lumen_halo_act4", "Lamplighter", ""), ("qd_sq_lumen_halo_turn", "Lamplighter", ""), ("qd_sq_lumen_halo_work", "Lamplighter", ""),
-    ("qd_sq_lumen_rite_work", "Pawnbroker", ""),  # 12/13 story lane: Saiya's rite pages (no-fail clock)
+    ("qd_sq_lumen_rite_work", "Pawnbroker", ""),
+    ("qd_sq_lumen_retake_work", "Rhen Windmane", ""),  # 12/13 story lane: win back a dark district (no-fail Overtime)  # 12/13 story lane: Saiya's rite pages (no-fail clock)
     ("qd_sq_lumen_hours_turn", "Pillar keeper", "dusk"), ("qd_sq_lumen_hours_work", "Pillar keeper", ""),
     ("qd_sq_spine_bell_turn", "Bell-keeper", ""), ("qd_sq_spine_bell_work", "Bell-keeper", "noon"),
     ("qd_sq_spine_kit_turn", "Guard recruit", ""), ("qd_sq_spine_kit_work", "Narration", ""),

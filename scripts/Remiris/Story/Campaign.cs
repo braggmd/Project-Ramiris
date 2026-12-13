@@ -303,6 +303,7 @@ public partial class Campaign : Node3D
     static readonly Dictionary<string, (System.Func<Campaign, int, Task> Before, System.Func<Campaign, int, Task> After)> SetPieces = new()
     {
         ["a1_choke2_moment"] = ((c, g) => c.CascadeHold(g), (c, g) => c.CascadeWarden(g)),
+        ["ch1_writ"] = ((c, g) => c.TrialDuel(g), null),   // 12/13 Chapter 1 trial: one duel before the man in the Guard coat is cornered
         ["a2_winter_brin"] = ((c, g) => c.CraneIntro(g), null),
         ["a2_winter_pell"] = ((c, g) => c.CraneIntro(g), null),
         ["a2_winter_rook"] = ((c, g) => c.CraneIntro(g), null),
@@ -745,6 +746,16 @@ public partial class Campaign : Node3D
             Boss("thrall_warden", Ring(0.5f, 14f), "Warden", 1f, "warden"), Spawn("thrall_pack", Ring(0.9f, 16f)), Spawn("thrall_pack", Ring(0.1f, 16f)),
         });
         await Card(g, "1.3.done");
+    }
+
+    /// <summary>12/13 Chapter 1 trial (Oriid's chapter map card): one duel that shows the player can fight. The Cult paymaster
+    /// who hands the Guardsman his coin stands between the player and the cellar; the writ talk follows (ch1_writ).</summary>
+    async Task TrialDuel(int g)
+    {
+        await Fight(g, "Under the guardhouse: bring down the paymaster", () => new[]
+        {
+            Boss("handler", Ring(0.5f, 10f), "The paymaster", Constants.CampaignTrialDuelHealthMult, "paymaster"),
+        });
     }
 
     bool _craneIntro;

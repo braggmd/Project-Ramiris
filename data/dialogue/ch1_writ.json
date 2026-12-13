@@ -7,7 +7,7 @@
     {
       "id": "cornered",
       "who": "Narration",
-      "line": "With Pyre in your hands and Mathilde Saur's ledger in your coat, the trail ends in a cellar under the Ring guardhouse. The man in the grey coat has his back to the wall and a censer at his feet, unlit. He is younger than you expected, and more afraid.",
+      "line": "With Pyre in your hands and Mathilde Saur's ledger in your coat, the trail ends in a cellar under the Ring guardhouse. The paymaster who brought the coin lies on the flagstones where you put him. The man in the grey coat has his back to the wall and a censer at his feet, unlit. He is younger than you expected, and more afraid.",
       "next": "choice"
     },
     {

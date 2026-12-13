@@ -1,0 +1,38 @@
+// [DRAFT - Claude] 12/13 story lane, no-fail rule (Oriid card 12/13): the district lost to Overtime can be won back in Chapter 5.
+{
+  "id": "q_sq_lumen_retake",
+  "draft": true,
+  "kind": "companion",
+  "title": "Lamps back on",
+  "acts": [
+    "5"
+  ],
+  "giver": "Rhen Windmane",
+  "where": "lumen_ring",
+  "heard": [],
+  "start": [
+    "ws.overtime_lost>=1"
+  ],
+  "talk": [
+    "qd_sq_lumen_retake_work"
+  ],
+  "steps": [
+    {
+      "id": "retake",
+      "goal": "Win back the district that went dark when the wagons got in.",
+      "done": [
+        "district.retaken"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.sq_lumen_retake.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

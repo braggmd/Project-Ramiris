@@ -1029,11 +1029,11 @@ public partial class CoreLoopTest
 
     async Task SilentContentTests()
     {
-        // ---- 12/04 v10: the written-but-silent content plays: 74 quest talks (73 + the 12/13 rite pages) at speaker spots, the city works people, 27 road meetings
+        // ---- 12/04 v10: the written-but-silent content plays: 75 quest talks (73 + the 12/13 rite pages and district retake) at speaker spots, the city works people, 27 road meetings
         var flags0 = StoryFlags.All.ToList(); var hour0 = TalkSpots.Hour;
         var errs = TalkSpots.Validate();
         var all = TalkSpots.Entries();
-        bool data = all.Count == 74 && all.Select(e => e.Group).Distinct().Count() == 32 && all.All(e => Dialogue.Playable(e.Talk) || Dialogue.Load(e.Talk, new List<string>()) != null);
+        bool data = all.Count == 75 && all.Select(e => e.Group).Distinct().Count() == 33 && all.All(e => Dialogue.Playable(e.Talk) || Dialogue.Load(e.Talk, new List<string>()) != null);
         // a talk is ready once its own need holds, at its time of day, until played
         var work = all.First(e => e.Talk == "qd_sq_lumen_hours_work"); var turn = all.First(e => e.Talk == "qd_sq_lumen_hours_turn");
         StoryFlags.Clear("sq.lumen_hours.on"); StoryFlags.Clear("scene." + work.Talk);
@@ -1056,7 +1056,7 @@ public partial class CoreLoopTest
         string playedId = "", worksTalk = "", next0 = "";
         try
         {
-            placed = k.TalkGroups.Count == 32 && k.WorksPeople.Count == 9 && CityWorks.WalkUp && k.TalkGroups.ContainsKey(work.Group);
+            placed = k.TalkGroups.Count == 33 && k.WorksPeople.Count == 9 && CityWorks.WalkUp && k.TalkGroups.ContainsKey(work.Group);
             var spot = k.TalkGroups[work.Group];
             var far = k.TalkGroups.First(g => g.Key.StartsWith("fac_guard")).Value;
             k.Feet = spot.At + new Vector3(30f, 0f, 0f); await Frames(40);

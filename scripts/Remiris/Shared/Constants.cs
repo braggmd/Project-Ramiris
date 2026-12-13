@@ -910,6 +910,7 @@ public static class Constants
     public const float CampaignPriestHealthMult = 3f;   // PROTOTYPE [GUESS]. Priests are cultists with this much more health.
     public const float CampaignCassiusHealthMult = 6f;  // PROTOTYPE [GUESS].
     public const float CampaignMerrickHealthMult = 1.5f; // PROTOTYPE [GUESS]. Wade Merrick (a Hulk stand-in).
+    public const float CampaignTrialDuelHealthMult = 1.6f; // DRAFT (story lane 12/13). The Chapter 1 trial paymaster: a handler made an elite (one duel).
     public const int CampaignSealPerSpared = 15;        // PROTOTYPE [GUESS]. Seal integrity lost per spared priest in Act 4.
     public const int CampaignSealPerAlive = 10;         // PROTOTYPE [GUESS]. Seal integrity lost per unhunted priest.
     public const float CampaignTrialSeconds = 75f;      // PROTOTYPE [GUESS]. Time to run a King's Trial climbing course.

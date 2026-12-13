@@ -77,6 +77,7 @@ public static class Dialogue
     public static readonly Dictionary<string, System.Action> OnEnd = new()
     {
         ["a4_overtime_lost"] = () => { WorldState.Set(Remiris.Systems.DistrictPrice.OvertimeLostKey, 1); Remiris.Systems.DistrictPrice.Begin(); },
+        ["qd_sq_lumen_retake_work"] = () => { if (StoryFlags.Has("sq.lumen_retake.go")) Remiris.Systems.DistrictPrice.Retake(); },   // 12/13 no-fail rule
     };
     /// <summary>Raised with the conversation id when any session reaches its end.</summary>
     public static event System.Action<string> Ended;

@@ -39,7 +39,10 @@ public partial class CoreLoopTest
         bool sets = writ != null && dream != null
             && writ.Nodes["vale"].Options.All(o => o.Set.Contains(StoryChapters.FlagWrit))
             && dream.Nodes.Values.SelectMany(n => n.Options).Any(o => o.Set.Contains(StoryChapters.FlagRemember))
-            && new[] { "ch1_papers", "ch1_saw", "ch1_writ", "ch1_dream", "qd_sq_lumen_rite_work", "a4_overtime_again" }.All(t => Dialogue.Load(t, new List<string>()) is { } d && LoadErrs(t) == 0);
+            && new[] { "ch1_papers", "ch1_saw", "ch1_writ", "ch1_dream", "qd_sq_lumen_rite_work", "a4_overtime_again", "qd_sq_lumen_retake_work" }.All(t => Dialogue.Load(t, new List<string>()) is { } d && LoadErrs(t) == 0);
+        var dp = Remiris.Systems.DistrictPrice.Validate();
+        Check(dp.Count == 0, "chapters: no-fail rule (12/13): a district lost to Overtime can be won back once (Chapter 5 retake talk or a finished city work there)",
+            string.Join("; ", dp), "chapters");
         Check(order && sets, "chapters: Chapter 1's new quests (No papers, What I saw, The writ) sit in the act1 route around Pyre and the Chandler's lamps; the writ ends Chapter 1 and the dream unlocks Remember",
             $"order={order} ({string.Join(",", q.Skip(Math.Max(0, I("q_main_sc_1_06"))).Take(7))}) talks={sets} {string.Join("; ", _chErrs.Take(3))}", "chapters");
     }

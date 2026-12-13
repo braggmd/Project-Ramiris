@@ -12032,6 +12032,34 @@
     "quests"
    ],
    "note": "the Remember (keep-knowledge) reload is offered from now on (Oriid's reload card 12/13)"
+  },
+  {
+   "name": "district.retaken",
+   "type": "flag",
+   "set_by": [
+    "scripts/Remiris/Systems/DistrictPrice.cs"
+   ],
+   "read_by": [
+    "qd_sq_lumen_retake_work",
+    "q_sq_lumen_retake"
+   ],
+   "from": [
+    "code"
+   ],
+   "note": "12/13: a district lost to Overtime was won back"
+  },
+  {
+   "name": "sq.lumen_retake.go",
+   "type": "flag",
+   "set_by": [
+    "qd_sq_lumen_retake_work"
+   ],
+   "read_by": [
+    "scripts/Remiris/Story/Dialogue.cs"
+   ],
+   "from": [
+    "quests"
+   ]
   }
  ]
 }
