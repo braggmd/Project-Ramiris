@@ -19,7 +19,7 @@ public partial class ScreenshotDirector
         var root = new Node3D();
         AddChild(root);
         root.AddChild(new WorldEnvironment { Environment = new Godot.Environment { BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = new Color("#2a2c36"), AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = new Color(0.62f, 0.6f, 0.62f), AmbientLightEnergy = 0.55f, TonemapMode = Godot.Environment.ToneMapper.Filmic } });
-        root.AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-35f, 35f, 0f), LightEnergy = 1.25f, LightColor = new Color("#ffe6c4"), ShadowEnabled = true });
+        root.AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-35f, 35f, 0f), LightEnergy = 1.0f, LightColor = new Color("#ffe6c4"), ShadowEnabled = true });
         root.AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-20f, 200f, 0f), LightEnergy = 0.35f, LightColor = new Color("#9fb4d8") });
         root.AddChild(new MeshInstance3D { Mesh = new PlaneMesh { Size = new Vector2(80f, 80f) }, MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color("#4a4640"), Roughness = 1f } });
         var cam = new Camera3D { Projection = Camera3D.ProjectionType.Orthogonal };
@@ -57,14 +57,29 @@ public partial class ScreenshotDirector
         await Snap("1_turnaround", 3.6f, new Vector3(0f, 1.05f, 0f));
         Clear();
 
-        // 2. old pieces vs rigged body, and the three DRAFT shapes
-        Put(-3.6f, 200f, rigged: false, label: "old pieces");
-        Put(-1.8f, 200f, BodyShape.Draft, label: "rigged (draft)");
-        Put(0f, 200f, BodyShape.A, label: "A lean [draft]");
-        Put(1.8f, 200f, BodyShape.B, label: "B broad [draft]");
-        Put(3.6f, 200f, BodyShape.C, label: "C wiry [draft]");
-        await Snap("2_old_vs_rigged_shapes", 4.9f, new Vector3(0f, 1.05f, 0f));
-        Clear();
+        // 2. the 12/13 rethink: the thin first draft vs three proportion sets, colour then black shape, then 3/4 and a stride
+        var ink0 = new StandardMaterial3D { AlbedoColor = new Color("#141414"), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
+        var sets = new (BodyShape shape, string name)[] { (BodyShape.Draft, "first draft (thin)"), (BodyShape.Sturdy, "1 Sturdy"), (BodyShape.Heavy, "2 Heavy"), (BodyShape.Athletic, "3 Athletic") };
+        async Task Row(string name, float yaw, bool black, string clip = null, float u = 0f)
+        {
+            for (int i = 0; i < sets.Length; i++)
+            {
+                var r = Put(-2.85f + i * 1.9f, yaw, sets[i].shape, label: sets[i].name);
+                if (clip != null) { r.PreviewClip = clip; r.PreviewU = u; }
+                if (black)
+                {
+                    await Frames(1);
+                    foreach (var n in r.FindChildren("*", "MeshInstance3D", true, false)) ((MeshInstance3D)n).MaterialOverride = ink0;
+                }
+            }
+            await Snap(name, 4.0f, new Vector3(0f, 1.0f, 0f));
+            Clear();
+        }
+        await Row("2a_proportions_front", 180f, false);
+        await Row("2b_proportions_black", 180f, true);
+        await Row("2c_proportions_threequarter", 215f, false);
+        await Row("2d_proportions_strike", 215f, false, "HR_R_slash_1_rising_cut", 1.6f);
+        await Row("2e_proportions_run_black", 250f, true, "HR_loco_run", 0.25f);
 
         // 3. poses, right- and left-handed (side-ish view so limbs read)
         var poses = new (string clip, float u, string label)[]
@@ -79,6 +94,40 @@ public partial class ScreenshotDirector
             r.PreviewClip = HumanRig.HasClip(poses[i].clip) ? poses[i].clip : null; r.PreviewU = poses[i].u;
         }
         await Snap("3_poses_R_L", 7.0f, new Vector3(0f, 1.05f, 0f));
+        Clear();
+
+        // 5. the 12/13 silhouette sheet on the real model: colour and black shape, front; then three-quarter and back
+        var ink = new StandardMaterial3D { AlbedoColor = new Color("#141414"), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
+        var opts = new (BodyShape shape, string name)[] { (BodyShape.A, "A coat and ring"), (BodyShape.B, "B scout"), (BodyShape.C, "C half-cape runner") };
+        for (int i = 0; i < 3; i++)
+        {
+            float x0 = -4.6f + i * 3.4f;
+            Put(x0, 180f, opts[i].shape, label: opts[i].name);
+            var black = Put(x0 + 1.25f, 180f, opts[i].shape);
+            await Frames(1);
+            foreach (var n in black.FindChildren("*", "MeshInstance3D", true, false)) ((MeshInstance3D)n).MaterialOverlay = null;
+            foreach (var n in black.FindChildren("*", "MeshInstance3D", true, false)) ((MeshInstance3D)n).MaterialOverride = ink;
+        }
+        await Snap("5_silhouettes_front", 5.3f, new Vector3(-0.6f, 1.0f, 0f));
+        Clear();
+        for (int i = 0; i < 3; i++)
+        {
+            float x0 = -4.6f + i * 3.4f;
+            Put(x0, 215f, opts[i].shape, label: opts[i].name);
+            Put(x0 + 1.25f, 20f, opts[i].shape);
+        }
+        await Snap("6_silhouettes_back", 5.3f, new Vector3(-0.6f, 1.0f, 0f));
+        Clear();
+        // the same three in motion: run and a right-hand strike
+        for (int i = 0; i < 3; i++)
+        {
+            float x0 = -4.6f + i * 3.4f;
+            var a1 = Put(x0, 240f, opts[i].shape, label: opts[i].name);
+            a1.PreviewClip = "HR_loco_run"; a1.PreviewU = 0.25f;
+            var a2 = Put(x0 + 1.4f, 215f, opts[i].shape);
+            a2.PreviewClip = "HR_R_slash_1_rising_cut"; a2.PreviewU = 1.6f;
+        }
+        await Snap("7_silhouettes_motion", 5.3f, new Vector3(-0.6f, 1.0f, 0f));
         Clear();
 
         // 4. close-up, three-quarter

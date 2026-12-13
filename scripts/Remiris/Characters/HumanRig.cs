@@ -151,10 +151,15 @@ public partial class HumanRig : Node3D
     {
         var rig = new HumanRig { Name = "Human", _noBody = rigged, _shape = shape };
         parent.AddChild(rig);
-        rig.BuildParts(PlayerLook(), rig._linen);
+        rig.BuildParts(PlayerLook(rigged ? shape ?? BodyShape.Current : null), rig._linen);
         return rig;
     }
     BodyShape _shape;
+    float _hipY = HipY, _shinTip = ShinLen + 0.06f;
+    /// <summary>A body with other leg lengths (the rigged body's proportions): standing hip height and knee-to-sole.</summary>
+    /// <summary>Radians the arms hang out from the body (the rigged body's girth needs the room).</summary>
+    public float ArmOut;
+    public void FitLegs(float hipY, float shinTip) { _hipY = hipY; _shinTip = shinTip; if (Hips != null) Hips.Position = new Vector3(0f, hipY, 0f); }
 
     /// <summary>Move a hat or prop onto a rig joint, keeping where it sits at rest.</summary>
     public void Adopt(Node3D piece, Node3D joint)
@@ -180,7 +185,7 @@ public partial class HumanRig : Node3D
         var shirtMat = (_body?.GetActiveMaterial(0) as Material) ?? Mat(new Color(0.145f, 0.69f, 0.57f));
         _shirtFrom = _bodyMat0 = shirtMat;
         _noBody = SkinnedBody.On;   // 12/13: the rigged body replaces the primitive pieces (--old-body: the pieces)
-        BuildParts(PlayerLook(), _linen);   // linen shirt; condition tints and the embodied look still swap in (SyncShirt)
+        BuildParts(PlayerLook(_noBody ? BodyShape.Current : null), _linen);   // linen shirt; condition tints and the embodied look still swap in (SyncShirt)
     }
 
     void BuildParts(Look look, Material shirtOverride)
@@ -360,6 +365,9 @@ public partial class HumanRig : Node3D
     }
 
     /// <summary>The player's clothes (Oriid card 12/09: period clothes, not a modern T-shirt).</summary>
+    /// <summary>The player's look in a body shape's hair (12/13 silhouette sheet).</summary>
+    public static Look PlayerLook(BodyShape shape) { var l = PlayerLook(); if (shape?.Hair != null) l.HairStyle = shape.Hair; return l; }
+
     public static Look PlayerLook() => new() { Coat = new Color("#4A3A2C"), NeckCloth = new Color("#25B091"), HairStyle = "short", Eyes = new Color("#3E5A3A") };
 
     static readonly Color Brass = new("#B08A4A"), Steel = new("#8C9096");
@@ -1181,15 +1189,15 @@ public partial class HumanRig : Node3D
         _rootPos = _rootPos.Lerp(_rootPosT, k);
         Rotation = _rootRot;
         Position = _rootPos;
-        var hp = new Vector3(0f, HipY + _a[Joint.HipDrop], 0f);
+        var hp = new Vector3(0f, _hipY + _a[Joint.HipDrop], 0f);
         Hips.Position = hp;
         if (_jIndex.TryGetValue(Hips, out var hi)) _jPos[hi] = hp;
         J(Hips, new Vector3(_a[Joint.HipsX], -_a[Joint.SpineY] * 0.35f, 0f));
         J(Spine, new Vector3(_a[Joint.SpineX], _a[Joint.SpineY], _a[Joint.SpineZ]));
         J(Chest, new Vector3(_a[Joint.ChestX], _a[Joint.SpineY] * 0.4f, 0f));
         J(Head, new Vector3(_a[Joint.HeadX], _a[Joint.HeadY] - _a[Joint.SpineY] * 1.1f, 0f));
-        J(ShoulderL, new Vector3(_a[Joint.ShLX], 0f, _a[Joint.ShLZ]));
-        J(ShoulderR, new Vector3(_a[Joint.ShRX], 0f, _a[Joint.ShRZ]));
+        J(ShoulderL, new Vector3(_a[Joint.ShLX], 0f, _a[Joint.ShLZ] - ArmOut));   // a heavier body hangs its arms a little out
+        J(ShoulderR, new Vector3(_a[Joint.ShRX], 0f, _a[Joint.ShRZ] + ArmOut));
         J(ElbowL, new Vector3(_a[Joint.ElL], 0f, 0f));
         J(ElbowR, new Vector3(_a[Joint.ElR], 0f, 0f));
         // undo the spine lean on the legs so the feet stay under the body
@@ -1209,7 +1217,7 @@ public partial class HumanRig : Node3D
         float y = float.MaxValue;
         foreach (var kn in new[] { KneeL, KneeR })
         {
-            var tip = kn.GlobalTransform * new Vector3(0, -ShinLen - 0.06f, 0);
+            var tip = kn.GlobalTransform * new Vector3(0, -_shinTip, 0);
             y = Mathf.Min(y, tip.Y);
         }
         return y - _visual.GlobalPosition.Y;
