@@ -91,6 +91,10 @@ public partial class PowerWarmup : Node
             Try(() => { var t = PowerFlair.Trail(p, 0.3f); _root.AddChild(t); t.Position = at + Vector3.Down; Built++; });
             j++;
         }
+        Try(() => { PowerFlair.Beam(_root, new Vector3(-3f, 1f, 0f), new Vector3(3f, 1f, 0f), Polarity.Luminous, true); Built++; });
+        Try(() => { var n = new Node3D(); _root.AddChild(n); PowerFlair.PullField(n, 3f, 0.3f, blast: true); Built++; });
+        Try(() => { PowerFlair.ThrumWave(_root, Vector3.Up, Vector3.Forward, 6f); Built++; });
+        Try(() => { PowerFlair.Catch(_root, Vector3.Zero); PowerFlair.FrostCrack(_root, Vector3.Zero, 8); PowerFlair.GroundArcs(_root, Vector3.Zero, 6); PowerFlair.Hiss(_root, Vector3.Zero, true); Built++; });
         Try(() => { var s = HandSigil.Create(Polarity.Luminous, dark: true); _root.AddChild(s); s.Drive(new Vector3(4f, 2.2f, 0f), Vector3.Back, 0.6f); Built++; });
     }
 

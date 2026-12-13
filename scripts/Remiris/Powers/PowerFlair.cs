@@ -19,7 +19,7 @@ namespace Remiris.Field;
 /// trails carry no light of their own (the release flash keeps its short one). Cost while casting: a held hand adds 3
 /// draws (circle, echo, wind-up; Hoarfrost 4), a release flash 4-6 for under half a second, a shot trail 1-3.
 /// All sizes and counts PROTOTYPE [GUESS], tuned by eye.</summary>
-public static class PowerFlair
+public static partial class PowerFlair
 {
     public static int SigilsBuilt { get; internal set; }
     public static int FlashesPlayed { get; private set; }
@@ -499,10 +499,13 @@ public static class PowerFlair
                 }
             case Polarity.Aqua:
                 {
-                    var spray = Emitter(new Color(0.75f, 0.84f, 0.95f, 0.8f), 16, 0.45f, 0.03f, add: false, oneShot: false, local: false);
+                    var spray = Emitter(new Color(0.75f, 0.84f, 0.95f, 0.85f), 26, 0.5f, 0.05f, add: false, oneShot: false, local: false);
                     var pm = (ParticleProcessMaterial)spray.ProcessMaterial;
-                    pm.InitialVelocityMax = 0.8f; pm.Gravity = Vector3.Down * 6f;
+                    pm.InitialVelocityMax = 0.8f; pm.Gravity = Vector3.Down * 3.5f; pm.EmissionSphereRadius = 0.12f;
                     root.AddChild(spray);
+                    var mist = Emitter(new Color(0.85f, 0.9f, 0.96f, 0.25f), 10, 0.6f, 0.22f, add: false, oneShot: false, local: false);
+                    ((ParticleProcessMaterial)mist.ProcessMaterial).ScaleCurve = new CurveTexture { Curve = Grow() };
+                    root.AddChild(mist);
                     break;
                 }
             default:

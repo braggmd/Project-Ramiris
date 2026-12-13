@@ -13,6 +13,8 @@ public partial class DrawTug : Node3D
     public Node3D OwnerBody;
     public float Age { get; private set; }
 
+    public override void _Ready() => PowerFlair.PullField(this, PullRadius, Life);   // 12/13 flair: the pull is seen
+
     public override void _PhysicsProcess(double delta)
     {
         Age += (float)delta;
@@ -52,6 +54,8 @@ public partial class DrawSingularity : Node3D
     public int Pulled { get; private set; }
     public int Blasted { get; private set; }
     readonly System.Collections.Generic.HashSet<ulong> _pulled = new();
+
+    public override void _Ready() => PowerFlair.PullField(this, PullRadius, PullTime, blast: true);   // 12/13 flair: pull, implode, blast
 
     public override void _PhysicsProcess(double delta)
     {

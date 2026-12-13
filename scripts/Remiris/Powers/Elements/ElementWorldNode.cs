@@ -14,6 +14,7 @@ public partial class ElementWorldNode : Node
         ProcessMode = ProcessModeEnum.Pausable;
         AddChild(new ElementView { Name = "ElementView" });
         AddChild(new Remiris.Vfx.VfxDirector { Name = "Vfx" });
+        AddChild(new Remiris.Field.WorldFlair { Name = "WorldFlair" });   // 12/13 flair: the moments the world changes under a power
         AddChild(new ElementAudio { Name = "ElementAudio" });
         AddChild(new ElementProgress { Name = "ElementProgress" });
         AddChild(new ElementHints { Name = "ElementHints" });   // first-time hints for the world rules (OPTION 12/04)

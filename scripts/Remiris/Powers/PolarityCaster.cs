@@ -2270,6 +2270,7 @@ public partial class PolarityCaster : Node
             ring.GlobalBasis = new Basis(rx, dir, rx.Cross(dir).Normalized());   // the ring faces along the push
         }
         PolarityFx.Chevrons(World, origin + dir * 1.2f, dir, col, 4, 0.45f);
+        PowerFlair.ThrumWave(World, origin, dir, range);   // 12/13 flair: a wave of pressed air and thrown dust
         // 12/11 feel: the push has weight. A low falling hum, a short camera kick and a rumble on the caster's pad.
         Remiris.Audio.AudioHooks.Play("thrum_wave", origin + dir * 2f);
         if (_owner is Remiris.Player.PlayerController pc)

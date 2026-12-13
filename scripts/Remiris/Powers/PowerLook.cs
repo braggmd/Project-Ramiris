@@ -518,7 +518,7 @@ public static class PowerLook
     static ImageTexture _shaftImg;
 
     /// <summary>A flat soft ring on the ground (or tilted by the caller), diameter d, additive light by default.</summary>
-    static MeshInstance3D GroundRing(float d, Color c, float alpha, out StandardMaterial3D mat, bool add = true)
+    internal static MeshInstance3D GroundRing(float d, Color c, float alpha, out StandardMaterial3D mat, bool add = true)
     {
         mat = new StandardMaterial3D
         {

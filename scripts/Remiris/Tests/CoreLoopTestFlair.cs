@@ -155,6 +155,76 @@ public partial class CoreLoopTest
             "flair every power has a wind-up, a peak flash and a trail; Shadow's peak darkens instead of lighting; a Steam Deck gets half the particles",
             $"{string.Join(" ", parts)} deck N(20)={deck}", "flair");
 
+        // ---- 7. round 2: Dawnlight's beam is a clean shaft of light that snaps open, then thins and fades
+        c.AbortCast(); ReleaseAll(); P.Energy.DebugRefill();
+        await AimFrom(origin, origin + new Vector3(0f, 0.6f, -14f));
+        c.Assign(Polarity.Luminous, Hand.Right, true); await Frames(3);
+        int beams0 = PowerFlair.BeamsBuilt;
+        Input.ActionPress(InputActions.HandRight); await Frames(20);
+        Input.ActionRelease(InputActions.HandRight);
+        BeamFx beam = null; float openMax = 0f, openLate = 1f;
+        for (int n = 0; n < 40; n++)
+        {
+            await Frame();
+            beam ??= GetTree().Root.FindChildren("FlairBeam_*", "", true, false).OfType<BeamFx>().FirstOrDefault();
+            if (beam != null && IsInstanceValid(beam)) { openMax = Mathf.Max(openMax, beam.Open); if (beam.Age > beam.Life * 0.8f) { openLate = beam.Open; break; } }
+        }
+        Check(PowerFlair.BeamsBuilt > beams0 && beam != null && openMax > 0.8f && openLate < openMax * 0.6f,
+            "flair Dawnlight's beam is a shaft of light from the hand circle that snaps open, then thins and fades",
+            $"beams+{PowerFlair.BeamsBuilt - beams0} open max={openMax:0.00} late={openLate:0.00} last={c.LastComboName}", "flair");
+
+        // ---- 8. round 2: Draw's pull is seen (a lens, grit winding in) and ends in an implode-pop
+        c.AbortCast(); ReleaseAll(); P.Energy.DebugRefill(); await Frames(30);
+        c.Assign(Polarity.Gravitational, Hand.Right, true); await Frames(3);
+        int fields0 = PowerFlair.FieldsBuilt, pops0 = PowerFlair.PopsPlayed;
+        Input.ActionPress(InputActions.HandRight); await Frames(20);
+        Input.ActionRelease(InputActions.HandRight);
+        PullFx pull = null;
+        for (int n = 0; n < 30 && pull == null; n++) { await Frame(); pull = GetTree().Root.FindChildren("FlairPull", "", true, false).OfType<PullFx>().FirstOrDefault(); }
+        bool grit = pull != null && pull.GetNodeOrNull<GpuParticles3D>("Grit") is { Emitting: true };
+        float life = pull?.Life ?? 0f;
+        for (int n = 0; n < Mathf.CeilToInt((life + 0.5f) * 60f) && PowerFlair.PopsPlayed == pops0; n++) await Frame();
+        Check(PowerFlair.FieldsBuilt > fields0 && pull != null && grit && PowerFlair.PopsPlayed > pops0,
+            "flair Draw's pull shows a dark lens with grit winding in from the edge, and implodes with a pop when it ends",
+            $"fields+{PowerFlair.FieldsBuilt - fields0} grit={grit} life={life:0.0}s pops+{PowerFlair.PopsPlayed - pops0} name={c.LastComboName}", "flair");
+
+        // ---- 9. round 2: Thrum's push is a wave of pressed air that stays ahead of the caster, with dust thrown off the ground
+        var wo = P.GlobalPosition + Vector3.Up;
+        FxPulse.DebugHoldK = 0f;
+        var wave = PowerFlair.ThrumWave(GetTree().CurrentScene ?? _main, wo, Vector3.Forward, 10f);
+        await Frames(2);
+        FxPulse.DebugHoldK = 0.95f; await Frames(2);
+        var shell = wave?.GetNodeOrNull<Node3D>("Shell");
+        float nearEnd = shell != null ? shell.GlobalPosition.DistanceTo(wo) : 0f;
+        FxPulse.DebugHoldK = null;
+        Check(shell != null && nearEnd > 5f && wave.GetChildren().OfType<GpuParticles3D>().Any(),
+            "flair Thrum's push shows as a wave of pressed air travelling ahead of the caster, with dust thrown off the ground",
+            $"shell={shell != null} far={nearEnd:0.0} m", "flair");
+        wave?.QueueFree();
+
+        // ---- 10. round 2: the world answers: fire catches, frost cracks out, current races over water, flame hisses out
+        WorldFlair.Played.Clear();
+        bool flairOn = WorldFlair.Instance != null;
+        var g = P.GlobalPosition + new Vector3(4f, 0.02f, -6f);
+        Remiris.World.ElementWorld.Paint(g, new Vector2(4f, 4f), Remiris.World.Surface.Water);
+        Remiris.World.ElementWorld.ApplyStimulusAt(g, Remiris.World.Stimulus.Shock, 1.2f, 1.5f);
+        var g2 = g + new Vector3(-8f, 0f, 0f);
+        Remiris.World.ElementWorld.Paint(g2, new Vector2(4f, 4f), Remiris.World.Surface.Water);
+        Remiris.World.ElementWorld.ApplyStimulusAt(g2, Remiris.World.Stimulus.Cold, 1.4f, 1.5f);
+        var g3 = g + new Vector3(0f, 0f, -6f);
+        Remiris.World.ElementWorld.Paint(g3, new Vector2(4f, 4f), Remiris.World.Surface.Grass);
+        Remiris.World.ElementWorld.ApplyStimulusAt(g3, Remiris.World.Stimulus.Heat, 1.5f, 1.2f);
+        Remiris.World.ElementWorld.ApplyStimulusAt(g3, Remiris.World.Stimulus.Wet, 1.5f, 1.2f);
+        await Frames(3);
+        int Got(Remiris.World.ElementEventKind k) => WorldFlair.Played.TryGetValue(k, out int v) ? v : 0;
+        string got = string.Join(" ", WorldFlair.Played.Select(kv => $"{kv.Key}={kv.Value}"));
+        bool cracks = GetTree().Root.FindChildren("FlairFrostCrack*", "", true, false).Count > 0;
+        Check(flairOn && Got(Remiris.World.ElementEventKind.Electrify) > 0 && Got(Remiris.World.ElementEventKind.Freeze) > 0 && cracks
+              && Got(Remiris.World.ElementEventKind.Ignite) > 0 && Got(Remiris.World.ElementEventKind.Douse) > 0,
+            "flair the world answers the powers: grass catches with a lick of flame, frost cracks out over water, current races across the pool, and doused flame hisses",
+            $"on={flairOn} {got} cracks={cracks}", "flair");
+        Remiris.World.ElementWorld.Reset();
+
         c.AbortCast(); ReleaseAll();
         foreach (var kv in fociWere) Remiris.Systems.Foci.Equip(kv.Key, kv.Value);
         CombatAssists.PowerAim = aimWas;

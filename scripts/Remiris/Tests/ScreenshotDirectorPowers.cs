@@ -49,13 +49,13 @@ public partial class ScreenshotDirector
         }
         P.Rig.DebugCastPose = null;
 
-        // 12/13 flair: what the player sees from behind the shoulder: the hand circle at charge, the peak flash, a shot in flight
+        // 12/13 flair: a strip per power from behind the shoulder: the circle opening, half and full charge, the peak,
+        // the power in flight (shot, beam, pull field or wave), and where it lands with the world's answer. Saved as
+        // <power>_flair_1..6.png; tools/flair_strips.sh turns them into strips and slow GIFs.
         var shoulder = new Vector3(0.9f, 0.55f, 2.6f);
-        foreach (var p in System.Enum.GetValues<Polarity>())
+        async Task Snap(string file, int frames = 6)
         {
-            string id = CastPoses.For(p).Id;
-            P.Rig.DebugCastPose = p; P.Rig.DebugCastRelease = false; P.Rig.DebugCastCharge = 0.85f;
-            for (int i = 0; i < 30; i++)
+            for (int i = 0; i < frames; i++)
             {
                 var at = P.GlobalPosition + new Vector3(0, 1.3f, 0);
                 cam.GlobalPosition = at + P.GlobalBasis * shoulder;
@@ -63,31 +63,90 @@ public partial class ScreenshotDirector
                 await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             }
             RenderingServer.ForceDraw();
-            GetViewport().GetTexture().GetImage().SavePng($"{dir}/{id}_0_circle.png");
+            GetViewport().GetTexture().GetImage().SavePng($"{dir}/{file}");
+        }
+        var fwd = -(P.GlobalBasis.Z);
+        foreach (var p in System.Enum.GetValues<Polarity>())
+        {
+            string id = CastPoses.For(p).Id;
+            P.Rig.DebugCastPose = p; P.Rig.DebugCastRelease = false;
+            float[] charges = { 0.15f, 0.55f, 1f };
+            for (int k = 0; k < 3; k++) { P.Rig.DebugCastCharge = charges[k]; await Snap($"{id}_flair_{k + 1}.png", k == 0 ? 8 : 20); }
+            var hand = P.Rig.HandR != null ? P.Rig.HandR.GlobalTransform * new Vector3(0f, -0.26f, 0f) : P.GlobalPosition + Vector3.Up * 1.3f;
             P.Rig.DebugCastPose = null;
-            await Frames(2);
-            var hand = P.GlobalPosition + P.GlobalBasis * new Vector3(0.35f, 1.25f, -0.6f);
-            var fwd = -(P.GlobalBasis.Z);
             Remiris.Field.FxPulse.DebugHoldK = 0.12f;
-            var fx = Remiris.Field.PowerFlair.Release(_main, hand, fwd, p, 1f);
-            for (int i = 0; i < 6; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-            RenderingServer.ForceDraw();
-            GetViewport().GetTexture().GetImage().SavePng($"{dir}/{id}_0_peak.png");
+            var peak = Remiris.Field.PowerFlair.Release(_main, hand, fwd, p, 1f);
+            await Snap($"{id}_flair_4.png", 5);
+            peak?.QueueFree();
             Remiris.Field.FxPulse.DebugHoldK = null;
-            fx?.QueueFree();
-            if (p is Polarity.Thermal or Polarity.Kinetic or Polarity.Electrostatic)
+            var land = P.GlobalPosition + fwd * 8f + Vector3.Up * 0.05f;
+            Node3D flight = null;
+            switch (p)
             {
-                var shot = new Remiris.Field.PyreShot { Charge = 0.8f, Bar = 0.8f, Cold = p == Polarity.Kinetic, Volt = p == Polarity.Electrostatic, VisualOnly = true, Velocity = fwd * 9f, Range = 30f, TopLevel = true };
-                _main.AddChild(shot);
-                shot.GlobalPosition = hand;
-                for (int i = 0; i < 16; i++) await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
-                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-                RenderingServer.ForceDraw();
-                GetViewport().GetTexture().GetImage().SavePng($"{dir}/{id}_0_flight.png");
-                if (IsInstanceValid(shot)) shot.QueueFree();
+                case Polarity.Thermal or Polarity.Kinetic or Polarity.Electrostatic:
+                    {
+                        var shot = new Remiris.Field.PyreShot { Charge = 0.8f, Bar = 0.8f, Cold = p == Polarity.Kinetic, Volt = p == Polarity.Electrostatic, VisualOnly = true, Velocity = fwd * 9f, Range = 30f, TopLevel = true };
+                        _main.AddChild(shot);
+                        shot.GlobalPosition = hand;
+                        for (int i = 0; i < 18; i++) await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+                        await Snap($"{id}_flair_5.png", 1);
+                        flight = shot;
+                        break;
+                    }
+                case Polarity.Luminous:
+                    Remiris.Field.BeamFx.DebugHoldK = 0.18f;
+                    flight = Remiris.Field.PowerFlair.Beam(_main, hand, land + Vector3.Up * 0.9f, p, heavy: true);
+                    await Snap($"{id}_flair_5.png", 6);
+                    Remiris.Field.BeamFx.DebugHoldK = null;
+                    break;
+                case Polarity.Gravitational:
+                    {
+                        var holder = new Node3D { TopLevel = true };
+                        _main.AddChild(holder);
+                        holder.GlobalPosition = land + Vector3.Up * 0.6f;
+                        Remiris.Field.PowerFlair.PullField(holder, 3.5f, 9f);
+                        await Snap($"{id}_flair_5.png", 40);
+                        flight = holder;
+                        break;
+                    }
+                case Polarity.Resonant:
+                    Remiris.Field.FxPulse.DebugHoldK = 0.35f;
+                    flight = Remiris.Field.PowerFlair.ThrumWave(_main, P.GlobalPosition + Vector3.Up, fwd, 10f);
+                    await Snap($"{id}_flair_5.png", 6);
+                    Remiris.Field.FxPulse.DebugHoldK = null;
+                    break;
+                default:   // Aqua: its water leaves the hand in a lob; show the throw's spray mid-air
+                    {
+                        var tr = Remiris.Field.PowerFlair.Trail(p, 0.3f);
+                        var holder = new Node3D { TopLevel = true };
+                        _main.AddChild(holder); holder.AddChild(tr);
+                        var ball = Remiris.Field.PowerLook.Hand(p); holder.AddChild(ball); ball.Scale = Vector3.One * 1.8f;
+                        for (int i = 0; i < 20; i++) { holder.GlobalPosition = hand + fwd * (0.3f * i) + Vector3.Up * Mathf.Sin(i * 0.15f) * 0.8f; await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
+                        await Snap($"{id}_flair_5.png", 1);
+                        flight = holder;
+                        break;
+                    }
             }
-            GD.Print($"[power-shot] {id} flair circle/peak");
-            await Frames(10);
+            if (flight != null && IsInstanceValid(flight)) flight.QueueFree();
+            // where it lands, and the world's answer
+            Remiris.Field.FxPulse.DebugHoldK = 0.3f;
+            var burst = Remiris.Field.PolarityFx.Burst(_main, land, p, false, 1.2f);
+            Remiris.Field.WorldFlair.DebugAll = true;
+            Remiris.Field.FxPulse world = p switch
+            {
+                Polarity.Thermal => Remiris.Field.PowerFlair.Catch(_main, land + fwd * 1.2f),
+                Polarity.Kinetic => Remiris.Field.PowerFlair.FrostCrack(_main, land, 14),
+                Polarity.Electrostatic => Remiris.Field.PowerFlair.GroundArcs(_main, land, 12),
+                Polarity.Aqua => Remiris.Field.PowerFlair.Hiss(_main, land + fwd * 0.8f, splash: true),
+                Polarity.Gravitational => Remiris.Field.PowerFlair.Pop(_main, land + Vector3.Up * 0.6f, 3.5f, big: true),
+                _ => null,
+            };
+            Remiris.Field.WorldFlair.DebugAll = false;
+            await Snap($"{id}_flair_6.png", 10);
+            burst?.QueueFree(); world?.QueueFree();
+            Remiris.Field.FxPulse.DebugHoldK = null;
+            GD.Print($"[power-shot] {id} flair strip");
+            await Frames(20);
         }
         P.Rig.DebugCastCharge = 1f;
 
