@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] FINAL DRAFT. Origin night, Orphan. Sets the run goal: the hidden Dustveil stair.
+  // 12/13 Before pass (story lane): every reply carries a tone tag; key beats are paragraph cards (Wonder-and-play opening, a nobody with nothing left by the end of the Festival). Lines DRAFT.
   "id": "pro_origin_orphan",
   "draft": true,
   "start": "warn",
@@ -7,7 +8,7 @@
     {
       "id": "warn",
       "who": "Shelter kid",
-      "line": "Listen. If the grates start shaking, you don't look, you go. The stair behind the rope stall. Nobody follows you down it.",
+      "line": "Listen. Tonight the whole Ring is sweets and lanterns and nobody counts shelter kids, so go and have the best night of your life. Only, if the grates start shaking, you don't look, you go. The stair behind the rope stall. Nobody follows you down it.",
       "options": [
         {
           "text": "Show me where.",
@@ -15,14 +16,16 @@
           "set": [
             "origin.orphan",
             "origin.goal_stair"
-          ]
+          ],
+          "tone": "reason"
         },
         {
           "text": "Why would the grates shake?",
           "goto": "why",
           "set": [
             "origin.orphan"
-          ]
+          ],
+          "tone": "investigate"
         }
       ]
     },

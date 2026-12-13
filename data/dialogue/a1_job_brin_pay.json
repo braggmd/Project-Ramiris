@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Teen job, Brin: the first wage and the noodle stall.
+  // 12/13 Before pass (story lane): every reply carries a tone tag; key beats are paragraph cards (Wonder-and-play opening, a nobody with nothing left by the end of the Festival). Lines DRAFT.
   "id": "a1_job_brin_pay",
   "draft": true,
   "start": "pay",
@@ -20,14 +21,16 @@
           "goto": "eat",
           "set": [
             "tut.shop.done"
-          ]
+          ],
+          "tone": "kind"
         },
         {
           "text": "Save it.",
           "goto": "save",
           "set": [
             "tut.shop.done"
-          ]
+          ],
+          "tone": "reason"
         }
       ]
     },

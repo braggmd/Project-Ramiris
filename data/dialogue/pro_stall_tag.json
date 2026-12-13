@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] FINAL DRAFT. Stall-roof tag. Teaches the child's climb on roofs the escape will use later.
+  // 12/13 Before pass (story lane): every reply carries a tone tag; key beats are paragraph cards (Wonder-and-play opening, a nobody with nothing left by the end of the Festival). Lines DRAFT.
   "id": "pro_stall_tag",
   "draft": true,
   "start": "a",
@@ -14,11 +15,13 @@
           "goto": "chase",
           "set": [
             "fest.played_tag"
-          ]
+          ],
+          "tone": "hard"
         },
         {
           "text": "Not now.",
-          "goto": "no"
+          "goto": "no",
+          "tone": "reason"
         }
       ]
     },

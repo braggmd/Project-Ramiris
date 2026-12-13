@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Lockdown Day 1. Tovik Reed's door. Taste, commit, or walk on.
+  // 12/13 Before pass (story lane): every reply carries a tone tag; key beats are paragraph cards (Wonder-and-play opening, a nobody with nothing left by the end of the Festival). Lines DRAFT.
   "id": "a1_door_tovik",
   "draft": true,
   "start": "open",
@@ -14,7 +15,8 @@
           "goto": "taste",
           "set": [
             "household.tasted_tovik"
-          ]
+          ],
+          "tone": "investigate"
         },
         {
           "text": "I'll stay. If you'll have me.",
@@ -24,11 +26,13 @@
           ],
           "standing": {
             "nomads": 2
-          }
+          },
+          "tone": "kind"
         },
         {
           "text": "Not this door.",
-          "goto": "walk"
+          "goto": "walk",
+          "tone": "hard"
         }
       ]
     },

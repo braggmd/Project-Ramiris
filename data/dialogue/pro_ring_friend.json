@@ -2,6 +2,7 @@
   // [DRAFT - Claude] FINAL DRAFT. Ring entry. A friend runs ahead; the first sprint.
   // Festival scenes lane 12/11: "Run." ends the talk and the race starts; "run" (the player won) or "won" (Tam won) is
   // Tam's line at the halo stair, played by FestivalCourse as a bark when the player gets there.
+  // 12/13 Before pass (story lane): every reply carries a tone tag; key beats are paragraph cards (Wonder-and-play opening, a nobody with nothing left by the end of the Festival). Lines DRAFT.
   "id": "pro_ring_friend",
   "draft": true,
   "start": "a",
@@ -16,11 +17,13 @@
           "goto": "",
           "set": [
             "fest.raced"
-          ]
+          ],
+          "tone": "hard"
         },
         {
           "text": "You go. I'll walk.",
-          "goto": "walk"
+          "goto": "walk",
+          "tone": "kind"
         }
       ]
     },

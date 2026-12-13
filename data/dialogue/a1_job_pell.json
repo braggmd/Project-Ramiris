@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Teen job, Pell (the clerks): carry a sealed ledger across the Inkward before the bell. Teaches the map and the crowd's right of way.
+  // 12/13 Before pass (story lane): every reply carries a tone tag; key beats are paragraph cards (Wonder-and-play opening, a nobody with nothing left by the end of the Festival). Lines DRAFT.
   "id": "a1_job_pell",
   "draft": true,
   "start": "ledger",
@@ -17,11 +18,13 @@
       "options": [
         {
           "text": "Show me the stacks.",
-          "goto": "stacks"
+          "goto": "stacks",
+          "tone": "investigate"
         },
         {
           "text": "I'll go round by the steps.",
-          "goto": "steps"
+          "goto": "steps",
+          "tone": "reason"
         }
       ]
     },

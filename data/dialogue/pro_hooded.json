@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] FINAL DRAFT. The hooded child pulls the player into a crawl-gap. The Rabbit Folk's first touch.
+  // 12/13 Before pass (story lane): every reply carries a tone tag; key beats are paragraph cards (Wonder-and-play opening, a nobody with nothing left by the end of the Festival). Lines DRAFT.
   "id": "pro_hooded",
   "draft": true,
   "start": "pull",
@@ -15,14 +16,16 @@
           "set": [
             "rf.prologue_child",
             "rf.prologue_followed"
-          ]
+          ],
+          "tone": "investigate"
         },
         {
           "text": "Stay and watch the plaza.",
           "goto": "stay",
           "set": [
             "rf.prologue_child"
-          ]
+          ],
+          "tone": "reason"
         }
       ]
     },

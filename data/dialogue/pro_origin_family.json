@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] FINAL DRAFT. Origin night, Loving family. Sets the run goal: find the parents.
+  // 12/13 Before pass (story lane): every reply carries a tone tag; key beats are paragraph cards (Wonder-and-play opening, a nobody with nothing left by the end of the Festival). Lines DRAFT.
   "id": "pro_origin_family",
   "draft": true,
   "start": "door",
@@ -7,7 +8,7 @@
     {
       "id": "door",
       "who": "{speaker}",
-      "line": "Coat. Yes, the coat, it's cold on the Ring after dark. Back before the horn.",
+      "line": "Coat. Yes, the coat. It's cold on the Ring after dark, and you'll be up on the walls with everyone else watching the lanterns go out over the water. Stay where the lamps are, don't follow the bands down the stairs, and come home before the horn. It's the one night a year this city remembers how to laugh. Go and laugh with it.",
       "options": [
         {
           "text": "Before the horn. Promise.",
@@ -19,14 +20,16 @@
           "promise": {
             "id": "origin_home",
             "text": "come home before the horn"
-          }
+          },
+          "tone": "kind"
         },
         {
           "text": "Can't I stay for the fireworks?",
           "goto": "plead",
           "set": [
             "origin.family"
-          ]
+          ],
+          "tone": "reason"
         }
       ]
     },

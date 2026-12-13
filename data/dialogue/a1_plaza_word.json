@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Lockdown. A neighbour asks for a word: carry her boy's medicine from the Almoner's hall. Sets up major choice row 2.
+  // 12/13 Before pass (story lane): every reply carries a tone tag; key beats are paragraph cards (Wonder-and-play opening, a nobody with nothing left by the end of the Festival). Lines DRAFT.
   "id": "a1_plaza_word",
   "draft": true,
   "start": "ask",
@@ -15,11 +16,13 @@
           "promise": {
             "id": "medicine_neighbor",
             "text": "carry the medicine to the neighbour's boy"
-          }
+          },
+          "tone": "kind"
         },
         {
           "text": "I can't promise that.",
-          "goto": "no"
+          "goto": "no",
+          "tone": "reason"
         }
       ]
     },

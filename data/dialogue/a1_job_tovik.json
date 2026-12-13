@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Teen job, Tovik (the night door): walk a lost old man home after curfew. Teaches moving in the dark and the crystal shrines.
+  // 12/13 Before pass (story lane): every reply carries a tone tag; key beats are paragraph cards (Wonder-and-play opening, a nobody with nothing left by the end of the Festival). Lines DRAFT.
   "id": "a1_job_tovik",
   "draft": true,
   "start": "whistle",
@@ -17,11 +18,13 @@
       "options": [
         {
           "text": "Take his arm.",
-          "goto": "arm"
+          "goto": "arm",
+          "tone": "kind"
         },
         {
           "text": "Ask where he was going.",
-          "goto": "ask"
+          "goto": "ask",
+          "tone": "investigate"
         }
       ]
     },

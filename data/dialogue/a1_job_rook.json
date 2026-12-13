@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Teen job, Rook (the underside): lift a parcel back out of a Guard lockbox without being seen. Teaches sight lines and hiding.
+  // 12/13 Before pass (story lane): every reply carries a tone tag; key beats are paragraph cards (Wonder-and-play opening, a nobody with nothing left by the end of the Festival). Lines DRAFT.
   "id": "a1_job_rook",
   "draft": true,
   "start": "lift",
@@ -11,11 +12,13 @@
       "options": [
         {
           "text": "The clever way.",
-          "goto": "clever"
+          "goto": "clever",
+          "tone": "investigate"
         },
         {
           "text": "The easy way.",
-          "goto": "easy"
+          "goto": "easy",
+          "tone": "reason"
         },
         {
           "text": "I won't do it.",
@@ -23,7 +26,8 @@
           "set": [
             "quest.main_sc_1_05.job_paid",
             "tut.shop.done"
-          ]
+          ],
+          "tone": "hard"
         }
       ]
     },

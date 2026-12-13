@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] FINAL DRAFT. Origin night, Escaped slave. No one speaks; the tally is the voice. Sets the run goal: the Warrenrow debt-shelter.
+  // 12/13 Before pass (story lane): every reply carries a tone tag; key beats are paragraph cards (Wonder-and-play opening, a nobody with nothing left by the end of the Festival). Lines DRAFT.
   "id": "pro_origin_escaped",
   "draft": true,
   "start": "tally",
@@ -7,7 +8,7 @@
     {
       "id": "tally",
       "who": "The wall",
-      "line": "Fourteen marks scratched beside the door. A fifteenth, still pale where the knife went in.",
+      "line": "Fourteen marks scratched beside the door. A fifteenth, still pale where the knife went in. Through the shutter the Festival is already loud with drums and fireworks, and a whole city that loud won't hear one door open tonight.",
       "options": [
         {
           "text": "Count the steps to the shelter again.",
@@ -15,7 +16,8 @@
           "set": [
             "origin.escaped",
             "origin.goal_shelter"
-          ]
+          ],
+          "tone": "reason"
         },
         {
           "text": "Add a mark.",
@@ -24,7 +26,8 @@
             "origin.escaped",
             "origin.goal_shelter",
             "origin.tally_marked"
-          ]
+          ],
+          "tone": "hard"
         }
       ]
     },

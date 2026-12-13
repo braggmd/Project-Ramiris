@@ -2,6 +2,7 @@
   // [DRAFT - Claude] The Awakening. The turn from witness to agent.
   // Story lane 12/09: the stone line and the vision play in cs_1_awakening first; the talk opens on the keeper's question.
   // "stone" and "vision" stay for tools that read the file in order (voice script).
+  // 12/13 Before pass (story lane): every reply carries a tone tag; key beats are paragraph cards (Wonder-and-play opening, a nobody with nothing left by the end of the Festival). Lines DRAFT.
   "id": "a1_awaken",
   "draft": true,
   "start": "where",
@@ -30,7 +31,8 @@
             "labyrinth.pyre.known",
             "record.awakening.told",
             "aging.adult"
-          ]
+          ],
+          "tone": "reason"
         },
         {
           "text": "Nowhere. Nothing happened.",
@@ -39,7 +41,8 @@
             "labyrinth.pyre.known",
             "record.awakening.kept",
             "aging.adult"
-          ]
+          ],
+          "tone": "hard"
         }
       ]
     },

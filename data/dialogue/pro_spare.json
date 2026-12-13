@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] FINAL DRAFT. The one spare scene kept (CANON). Major choice row 1.
+  // 12/13 Before pass (story lane): every reply carries a tone tag; key beats are paragraph cards (Wonder-and-play opening, a nobody with nothing left by the end of the Festival). Lines DRAFT.
   "id": "pro_spare",
   "draft": true,
   "start": "pinned",
@@ -17,7 +18,8 @@
           ],
           "heart": "good",
           "road": "lantern",
-          "major_choice": 1
+          "major_choice": 1,
+          "tone": "kind"
         },
         {
           "text": "Walk past.",
@@ -25,7 +27,8 @@
           "set": [
             "fest.mercy.left"
           ],
-          "major_choice": 1
+          "major_choice": 1,
+          "tone": "reason"
         },
         {
           "text": "Take the satchel off their shoulder.",
@@ -34,7 +37,8 @@
             "fest.took_satchel"
           ],
           "road": "iron",
-          "major_choice": 1
+          "major_choice": 1,
+          "tone": "hard"
         }
       ]
     },

@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Prologue. The youngest finger, a runner, at the foot of the Dais. Killed shielding the herald.
+  // 12/13 Before pass (story lane): every reply carries a tone tag; key beats are paragraph cards (Wonder-and-play opening, a nobody with nothing left by the end of the Festival). Lines DRAFT.
   "id": "kf_arden_dais",
   "draft": true,
   "start": "a",
@@ -11,11 +12,13 @@
       "options": [
         {
           "text": "You'll hear it tonight.",
-          "goto": "b"
+          "goto": "b",
+          "tone": "kind"
         },
         {
           "text": "Who are you shielding up there?",
-          "goto": "c"
+          "goto": "c",
+          "tone": "investigate"
         }
       ]
     },

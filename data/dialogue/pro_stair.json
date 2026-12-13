@@ -1,6 +1,7 @@
 {
   // [DRAFT - Claude] FINAL DRAFT. The Citadel stair. Wade kills the Pack Hunter and holds the wound. Katrina's first line.
   // Main cast pass 12/13: tone tags, and Katrina answers the thanks (she knows Wade).
+  // 12/13 Before pass (story lane): every reply carries a tone tag; key beats are paragraph cards (Wonder-and-play opening, a nobody with nothing left by the end of the Festival). Lines DRAFT.
   "id": "pro_stair",
   "draft": true,
   "start": "wound",
@@ -35,7 +36,8 @@
           "set": [
             "fest.wade_seen"
           ],
-          "short": "Say nothing"
+          "short": "Say nothing",
+          "tone": "reason"
         }
       ]
     },
@@ -61,6 +63,26 @@
             "fest.thanked_wade"
           ],
           "line": "He heard you. He won't turn round for it; he never does. Eyes on me now. On me. You're all right. Keep your hand where he put it, and climb, and I'll be one step behind you the whole way."
+        }
+      ],
+      "next": "after"
+    },
+    {
+      "id": "after",
+      "who": "Narration",
+      "line": "The morning after the Festival, the shelter by the gate is a ring of soot, and the wall with the names on it has new names. You have a shelter chip with no number on it, the clothes you ran in, and nothing else. The Guard has started asking every child on the lower Ring who they belong to, and nobody likes the answers.",
+      "alts": [
+        {
+          "need": [
+            "origin.family"
+          ],
+          "line": "The morning after the Festival, your street is ash. Nobody can tell you yet whether your family got out. The clerks say the lists go up when they go up. You have a shelter chip with no number on it, the clothes you ran in, and nothing else, and the Guard has started asking every child on the lower Ring who they belong to."
+        },
+        {
+          "need": [
+            "origin.escaped"
+          ],
+          "line": "The morning after the Festival, nobody has come looking for you. Two hundred and twelve steps took you out of that room, and the room and whoever kept you in it are somewhere behind the smoke. You have the clothes you ran in, a shelter chip with no number, and nothing else. The Guard has started asking every child on the lower Ring who they belong to, and you don't have an answer they'd like."
         }
       ]
     }

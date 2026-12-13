@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Teen job, Tovik: the green door, and no wage at first.
+  // 12/13 Before pass (story lane): every reply carries a tone tag; key beats are paragraph cards (Wonder-and-play opening, a nobody with nothing left by the end of the Festival). Lines DRAFT.
   "id": "a1_job_tovik_pay",
   "draft": true,
   "start": "door",
@@ -20,7 +21,8 @@
           "goto": "means",
           "set": [
             "tut.shop.done"
-          ]
+          ],
+          "tone": "investigate"
         }
       ]
     },

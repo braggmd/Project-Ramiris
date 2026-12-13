@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Prologue escape. The player finds Nell's Flechette knife on the Dais stone after Cassius's kills. The first Flechette the player sees.
+  // 12/13 Before pass (story lane): every reply carries a tone tag; key beats are paragraph cards (Wonder-and-play opening, a nobody with nothing left by the end of the Festival). Lines DRAFT.
   "id": "kf_fane_knife",
   "draft": true,
   "start": "a",
@@ -14,11 +15,13 @@
           "goto": "b",
           "set": [
             "king_finger.fane.knife_taken"
-          ]
+          ],
+          "tone": "investigate"
         },
         {
           "text": "Leave it.",
-          "goto": "c"
+          "goto": "c",
+          "tone": "reason"
         }
       ]
     },

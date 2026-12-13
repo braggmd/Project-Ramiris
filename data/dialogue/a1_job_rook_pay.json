@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Teen job, Rook: the first wage, and a question.
+  // 12/13 Before pass (story lane): every reply carries a tone tag; key beats are paragraph cards (Wonder-and-play opening, a nobody with nothing left by the end of the Festival). Lines DRAFT.
   "id": "a1_job_rook_pay",
   "draft": true,
   "start": "pay",
@@ -14,14 +15,16 @@
           "goto": "clean",
           "set": [
             "tut.shop.done"
-          ]
+          ],
+          "tone": "reason"
         },
         {
           "text": "A kid on the awning. She didn't say anything.",
           "goto": "kid",
           "set": [
             "tut.shop.done"
-          ]
+          ],
+          "tone": "kind"
         }
       ]
     },

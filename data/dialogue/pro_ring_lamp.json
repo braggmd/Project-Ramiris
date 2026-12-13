@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] FINAL DRAFT. Equinox in the Ring. A lamp-tender lets the child light a wick. The first fire the player makes, and the first Pyre echo.
+  // 12/13 Before pass (story lane): every reply carries a tone tag; key beats are paragraph cards (Wonder-and-play opening, a nobody with nothing left by the end of the Festival). Lines DRAFT.
   "id": "pro_ring_lamp",
   "draft": true,
   "start": "wick",
@@ -14,11 +15,13 @@
           "goto": "lit",
           "set": [
             "fest.lit_wick"
-          ]
+          ],
+          "tone": "kind"
         },
         {
           "text": "Shake your head.",
-          "goto": "no"
+          "goto": "no",
+          "tone": "reason"
         }
       ]
     },

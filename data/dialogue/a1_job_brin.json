@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Teen job, Brin: the roll and the roofs shortcut.
+  // 12/13 Before pass (story lane): every reply carries a tone tag; key beats are paragraph cards (Wonder-and-play opening, a nobody with nothing left by the end of the Festival). Lines DRAFT.
   "id": "a1_job_brin",
   "draft": true,
   "start": "roll",
@@ -17,11 +18,13 @@
       "options": [
         {
           "text": "Show me.",
-          "goto": "shown"
+          "goto": "shown",
+          "tone": "investigate"
         },
         {
           "text": "I'll take the street.",
-          "goto": "street"
+          "goto": "street",
+          "tone": "reason"
         }
       ]
     },

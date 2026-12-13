@@ -107,4 +107,30 @@ public partial class CoreLoopTest
             "going back at the echo gathers the soul with what the knowledge ledger holds, and the next life starts knowing it with the Remember reload already open",
             $"carries={carries} applied={applied} knows=[{string.Join(",", soul?.Knows ?? new List<string>())}]", "after");
     }
+
+    /// <summary>12/13 Before pass: every reply in the Festival and the years carries a tone tag, and the Festival ends on
+    /// the card that leaves the player a nobody with nothing left (with its own line for each origin). Tag: chapters.</summary>
+    void BeforePassTests()
+    {
+        var route = QuestData.LoadRoute(Campaign.Act1Route, new List<string>(), null);
+        var before = (route?.Quests ?? System.Array.Empty<string>()).TakeWhile(q => q != "q_main_sc_1_06").ToList();
+        var untagged = new List<string>(); int talks = 0;
+        foreach (var q in before)
+            foreach (var t in QuestData.Load(q, new List<string>())?.Talk ?? System.Array.Empty<string>())
+            {
+                var errs = new List<string>();
+                var s = Dialogue.Load(t, errs);
+                if (s == null) continue;
+                talks++;
+                foreach (var n in s.Nodes.Values)
+                    foreach (var o in n.Options)
+                        if (string.IsNullOrEmpty(o.Tone)) untagged.Add(t + ":" + n.Id);
+            }
+        var stair = Dialogue.Load("pro_stair", new List<string>());
+        bool nothingLeft = stair != null && stair.Nodes.TryGetValue("after", out var last) && last.Line.Contains("nothing else")
+                           && last.Alts.Count == 2 && last.Alts.All(a => a.Line.Contains("nothing else"));
+        Check(talks >= 30 && untagged.Count == 0 && nothingLeft,
+            "the Before (the Festival and the years) tags every reply with a tone, and the Festival ends on the card that leaves you with nothing (one line per origin)",
+            $"talks={talks} untagged=[{string.Join(",", untagged.Take(6))}] nothingLeft={nothingLeft}", "chapters");
+    }
 }

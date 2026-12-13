@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] The word is tested. A buyer wants the medicine. Major choice row 2: keep it (good), sell it when it costs the boy (evil), drop it to keep yourself safe (neither).
+  // 12/13 Before pass (story lane): every reply carries a tone tag; key beats are paragraph cards (Wonder-and-play opening, a nobody with nothing left by the end of the Festival). Lines DRAFT.
   "id": "a1_plaza_word_test",
   "draft": true,
   "start": "offer",
@@ -22,7 +23,8 @@
             "word.plaza_kept"
           ],
           "heart": "good",
-          "major_choice": 2
+          "major_choice": 2,
+          "tone": "hard"
         },
         {
           "text": "Ten times. Hand it over.",
@@ -31,7 +33,8 @@
             "word.plaza_sold"
           ],
           "heart": "evil",
-          "major_choice": 2
+          "major_choice": 2,
+          "tone": "reason"
         },
         {
           "text": "Curfew bells. Leave it on the step and run home.",
@@ -42,7 +45,8 @@
           "standing": {
             "{household}": 1
           },
-          "major_choice": 2
+          "major_choice": 2,
+          "tone": "kind"
         }
       ]
     },
