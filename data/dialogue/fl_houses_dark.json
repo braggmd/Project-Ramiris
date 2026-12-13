@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Houses line, Turn. The dark districts. Major choice row 27.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "fl_houses_dark",
   "draft": true,
   "start": "open",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "Spend the House's credit on the poor districts instead.",
+          "short": "Spend it on the poor",
+          "tone": "kind",
           "goto": "r1",
           "set": [
             "fl_houses.spent_on_poor"
@@ -20,6 +23,8 @@
         },
         {
           "text": "Sign.",
+          "short": "Sign",
+          "tone": "reason",
           "goto": "r2",
           "set": [
             "fl_houses.kept_own"

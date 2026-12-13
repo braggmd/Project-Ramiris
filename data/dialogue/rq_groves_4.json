@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Groves step 4 (Cult site): Inkward thieves cracking Shards with Cult tools. Drive them off, or follow them to the Reader's buyer.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "rq_groves_4",
   "draft": true,
   "start": "n0",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "Drive them off.",
+          "short": "Drive them off",
+          "tone": "hard",
           "goto": "drive",
           "set": [
             "rq.groves.4",
@@ -19,6 +22,8 @@
         },
         {
           "text": "Let them run. Follow.",
+          "short": "Let them run, follow",
+          "tone": "investigate",
           "goto": "follow",
           "set": [
             "rq.groves.4",

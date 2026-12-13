@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Sea step 5 (hunt): an Azure Drake sick with the Mender's sludge follows the bell. Aqua cleanses it; without Aqua, drive it off.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "rq_sea_5",
   "draft": true,
   "start": "n0",
@@ -17,6 +18,8 @@
       "options": [
         {
           "text": "Cleanse it.",
+          "short": "Cleanse it",
+          "tone": "kind",
           "goto": "clean",
           "need": [
             "power.aqua"
@@ -29,6 +32,8 @@
         },
         {
           "text": "Drive it off.",
+          "short": "Drive it off",
+          "tone": "hard",
           "goto": "off",
           "set": [
             "rq.sea.5",

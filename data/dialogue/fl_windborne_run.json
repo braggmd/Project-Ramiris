@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Windborne, Turn. The outskirts run. Major choice row 37.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "fl_windborne_run",
   "draft": true,
   "start": "open",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "Whoever's in more danger. Look at the sky.",
+          "short": "Read the sky",
+          "tone": "investigate",
           "goto": "r1",
           "set": [
             "ws.fl_windborne.run=danger"
@@ -23,6 +26,8 @@
         },
         {
           "text": "The camps.",
+          "short": "The camps",
+          "tone": "kind",
           "goto": "r2",
           "set": [
             "ws.fl_windborne.run=camps"
@@ -34,6 +39,8 @@
         },
         {
           "text": "The farms.",
+          "short": "The farms",
+          "tone": "kind",
           "goto": "r3",
           "set": [
             "ws.fl_windborne.run=farms"
@@ -42,6 +49,8 @@
         },
         {
           "text": "A House will pay for the Clans' route. Sell it.",
+          "short": "Sell the route",
+          "tone": "hard",
           "goto": "r4",
           "set": [
             "ws.fl_windborne.run=sold"

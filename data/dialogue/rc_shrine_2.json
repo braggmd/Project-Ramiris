@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Step 2. Under the shrine's floor: an engine core, still faintly warm. The colony's.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "rc_shrine_2",
   "draft": true,
   "start": "l1",
@@ -17,6 +18,8 @@
       "options": [
         {
           "text": "Shut it down properly.",
+          "short": "Shut it down",
+          "tone": "kind",
           "goto": "r0",
           "set": [
             "rc.shrine.end=shutdown"
@@ -25,6 +28,8 @@
         },
         {
           "text": "Sell the core to the Veinworks.",
+          "short": "Sell the core to the Veinworks",
+          "tone": "hard",
           "goto": "r1",
           "set": [
             "rc.shrine.end=sold"
@@ -33,6 +38,8 @@
         },
         {
           "text": "Leave it buried and seal the floor.",
+          "short": "Seal the floor",
+          "tone": "reason",
           "goto": "r2",
           "set": [
             "rc.shrine.end=sealed"

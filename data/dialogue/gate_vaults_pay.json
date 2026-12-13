@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] The Council Hall vaults: Wen, a records clerk paid by the line and badly. The paid back way.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "gate_vaults_pay",
   "draft": true,
   "start": "offer",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "200. Done.",
+          "short": "200",
+          "tone": "reason",
           "goto": "paid",
           "set": [
             "gate.vaults.paid",
@@ -19,6 +22,8 @@
         },
         {
           "text": "Keep quiet about this, or I'll make sure they hear your name.",
+          "short": "Keep quiet, or else",
+          "tone": "hard",
           "goto": "threat",
           "set": [
             "gate.vaults.paid",
@@ -29,6 +34,8 @@
         },
         {
           "text": "No.",
+          "short": "No",
+          "tone": "reason",
           "goto": "no"
         }
       ]

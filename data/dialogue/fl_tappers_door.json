@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Tappers line opens with the first heist.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "fl_tappers_door",
   "draft": true,
   "start": "open",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "I'm in.",
+          "short": "I'm in",
+          "tone": "kind",
           "goto": "r1",
           "set": [
             "fl_tappers.door"
@@ -21,6 +24,8 @@
         },
         {
           "text": "Not this time.",
+          "short": "Not this time",
+          "tone": "reason",
           "goto": "r2"
         }
       ]

@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Step 1. A Kin scout, Ash, is lost: the trees moved and the bark-letters lie.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "rc_path_1",
   "draft": true,
   "start": "l1",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "I'll find her.",
+          "short": "I'll find her",
+          "tone": "kind",
           "goto": "r0",
           "set": [
             "rc.path.on"

@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Step 2. The Stormcaller captain, Vasha Gale, on her ship in the Veils.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "rc_storm_2",
   "draft": true,
   "start": "l1",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "Pay the ransom.",
+          "short": "Pay the ransom",
+          "tone": "reason",
           "goto": "r0",
           "set": [
             "rc.storm.end=paid"
@@ -18,6 +21,8 @@
         },
         {
           "text": "Fight for him.",
+          "short": "Fight for him",
+          "tone": "hard",
           "goto": "r1",
           "set": [
             "rc.storm.end=fought"
@@ -26,6 +31,8 @@
         },
         {
           "text": "Offer to dive for her instead.",
+          "short": "Dive for her",
+          "tone": "kind",
           "goto": "r2",
           "set": [
             "rc.storm.end=traded"

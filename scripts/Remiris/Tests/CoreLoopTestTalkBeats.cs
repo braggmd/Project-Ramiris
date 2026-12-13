@@ -287,9 +287,13 @@ public partial class CoreLoopTest
         }
         foreach (var id in Dialogue.Ids().Where(i => i.StartsWith("qd_sq_") || i.StartsWith("sq_")))
         { var t = Dialogue.Load(id, new List<string>()); if (t == null) continue; foreach (var o in t.Nodes.Values.SelectMany(n => n.Options)) { sqOpts++; if (o.Tone.Length > 0 && o.Short.Length > 0) sqStyled++; } }
-        bool side = givers.Count == 21 && givers.All(e => e.Quest == "q_" + e.Talk) && !kitAct3 && kitAct1 && c1First && !c2First && c2Next && !c1Next
+        int regOpts = 0, regStyled = 0;
+        foreach (var id in Dialogue.Ids().Where(i => i.StartsWith("rq_") || i.StartsWith("rc_") || i.StartsWith("kf_") || i.StartsWith("gate_") || i.StartsWith("fl_")))
+        { var t = Dialogue.Load(id, new List<string>()); if (t == null) continue; foreach (var o in t.Nodes.Values.SelectMany(n => n.Options)) { regOpts++; if (o.Tone.Length > 0 && o.Short.Length > 0) regStyled++; } }
+        int regionSpots = spots.Count(e => e.Step.Length > 0);
+        bool side = regOpts > 200 && regStyled == regOpts && regionSpots > 70 && givers.Count == 21 && givers.All(e => e.Quest == "q_" + e.Talk) && !kitAct3 && kitAct1 && c1First && !c2First && c2Next && !c1Next
             && giverDeep == 21 && giverAlts == 21 && sqOpts > 100 && sqStyled == sqOpts;
-        Check(side, "side quests (12/13): the 21 city side-quest givers stand in their districts only while their quest's chapter is on, a region quest's talks play in step order at its place, every giver opens with a paragraph that reacts to the crowd, the writ or what you remember, and every side-quest reply has a tone",
-            $"givers {givers.Count} act3={kitAct3} act1={kitAct1} crowns first {c1First}/{c2First} next {c2Next}/{c1Next} deep {giverDeep} alts {giverAlts} replies {sqStyled}/{sqOpts}", "talkbeats");
+        Check(side, "side quests (12/13): the 21 city side-quest givers stand in their districts only while their quest's chapter is on, a region quest's talks play in step order at its place, every giver opens with a paragraph that reacts to the crowd, the writ or what you remember, and every side-quest, region, Festival finger, faction and gate reply has a tone",
+            $"givers {givers.Count} act3={kitAct3} act1={kitAct1} crowns first {c1First}/{c2First} next {c2Next}/{c1Next} deep {giverDeep} alts {giverAlts} replies {sqStyled}/{sqOpts} region replies {regStyled}/{regOpts} region spots {regionSpots}", "talkbeats");
     }
 }

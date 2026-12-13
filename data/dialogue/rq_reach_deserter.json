@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Major choices row 39: the deserter
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "rq_reach_deserter",
   "draft": true,
   "start": "start",
@@ -17,6 +18,8 @@
       "options": [
         {
           "text": "I didn't see anyone.",
+          "short": "I didn't see anyone",
+          "tone": "kind",
           "goto": "keep",
           "set": [
             "ws.reach_deserter=kept"
@@ -26,6 +29,8 @@
         },
         {
           "text": "I'll have to tell the Guard.",
+          "short": "Tell the Guard",
+          "tone": "reason",
           "goto": "report",
           "set": [
             "ws.reach_deserter=reported"
@@ -38,6 +43,8 @@
         },
         {
           "text": "There's a bounty on your name.",
+          "short": "There's a bounty",
+          "tone": "hard",
           "goto": "sell",
           "set": [
             "ws.reach_deserter=sold"

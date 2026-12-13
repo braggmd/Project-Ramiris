@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Major choices row 41: the Warrenkin runner
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "rq_peaks_runner",
   "draft": true,
   "start": "start",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "Come with me. Keep your hood up.",
+          "short": "Come with me",
+          "tone": "kind",
           "goto": "take",
           "set": [
             "ws.peaks_runner=taken"
@@ -24,6 +27,8 @@
         },
         {
           "text": "Stay here. It's safer.",
+          "short": "Stay here",
+          "tone": "reason",
           "goto": "leave",
           "set": [
             "ws.peaks_runner=left"
@@ -32,6 +37,8 @@
         },
         {
           "text": "People would pay to see you.",
+          "short": "People would pay",
+          "tone": "hard",
           "goto": "sell",
           "set": [
             "ws.peaks_runner=sold"

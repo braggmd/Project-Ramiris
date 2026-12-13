@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Step 3. Corvin Dask, the agent. The end of the chain.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "rc_obs_3",
   "draft": true,
   "start": "l1",
@@ -17,6 +18,8 @@
       "options": [
         {
           "text": "Pay it back, all of it, and I'll keep quiet.",
+          "short": "Pay it all back",
+          "tone": "kind",
           "goto": "r0",
           "set": [
             "rc.obs.end=repaid"
@@ -26,6 +29,8 @@
         },
         {
           "text": "Tell the House. Let them deal with you.",
+          "short": "Tell the House",
+          "tone": "hard",
           "goto": "r1",
           "set": [
             "rc.obs.end=house"
@@ -34,6 +39,8 @@
         },
         {
           "text": "Split it with me and the hill goes to the quarry.",
+          "short": "Split it with me",
+          "tone": "hard",
           "goto": "r2",
           "set": [
             "rc.obs.end=split"

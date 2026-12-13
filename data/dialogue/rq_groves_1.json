@@ -1,5 +1,7 @@
 {
   // [DRAFT - Claude] Whispering Groves chain, step 1: Sorrel and the wrong chime
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
+  // Region quest pass (12/13, dialogue thread): the opener speaks in a paragraph; lines follow the party, the writ, Heart and Remember.
   "id": "rq_groves_1",
   "draft": true,
   "start": "start",
@@ -7,10 +9,12 @@
     {
       "id": "start",
       "who": "Sorrel",
-      "line": "You were on the wall in the storm. Did you hear the one chime that was wrong?",
+      "line": "You were on the wall in the storm. Did you hear it? The chimes all ring when the wind comes, hundreds of them, and every one has its own voice. Last night one of them was wrong. It rang a note none of the others knew, and then it rang it again, closer.",
       "options": [
         {
           "text": "I heard it.",
+          "short": "I heard it",
+          "tone": "kind",
           "goto": "heard",
           "set": [
             "rq.groves.on"
@@ -18,22 +22,38 @@
         },
         {
           "text": "They all sounded the same to me.",
+          "short": "They sounded the same",
+          "tone": "reason",
           "goto": "same",
           "set": [
             "rq.groves.on"
           ]
+        }
+      ],
+      "alts": [
+        {
+          "need": [
+            "party:kaelin"
+          ],
+          "line": "You were on the wall in the storm, and you brought someone who hears shards. Good. Last night one of the chimes was wrong. It rang a note none of the others knew. Ask her what it sounded like to her."
+        },
+        {
+          "need": [
+            "remember.unlocked"
+          ],
+          "line": "You were on the wall in the storm. ...You flinched before the wrong chime rang. I saw you. You've heard it before, haven't you? Last night it rang a note none of the others knew, and then it rang it closer."
         }
       ]
     },
     {
       "id": "heard",
       "who": "Sorrel",
-      "line": "Then stand in the next storm and point where it comes from. The Matron won't believe me alone."
+      "line": "Then stand in the next storm and point to where it comes from. The Matron won't believe me alone. She thinks I'm young and hear things. I do hear things. That's the job."
     },
     {
       "id": "same",
       "who": "Sorrel",
-      "line": "Then you'll learn. Stand in the next storm with me, and listen until one of them lies."
+      "line": "Then you'll learn. Stand in the next storm with me, and listen until one of them lies. You'll know it when it happens. It makes your teeth ache."
     }
   ]
 }

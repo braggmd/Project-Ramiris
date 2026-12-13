@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Reach step 5 (hunt): the Thunderhoof herd bull, maddened by a Cult censer in the grass. Calm it or bring it down.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "rq_reach_5",
   "draft": true,
   "start": "n0",
@@ -17,6 +18,8 @@
       "options": [
         {
           "text": "Put out the censer. Calm him.",
+          "short": "Calm him",
+          "tone": "kind",
           "goto": "calm",
           "set": [
             "rq.reach.5",
@@ -26,6 +29,8 @@
         },
         {
           "text": "He's too far gone. Bring him down.",
+          "short": "Bring him down",
+          "tone": "hard",
           "goto": "down",
           "set": [
             "rq.reach.5",

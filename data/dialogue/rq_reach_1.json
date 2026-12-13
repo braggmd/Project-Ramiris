@@ -1,5 +1,7 @@
 {
   // [DRAFT - Claude] Endless Reach chain, step 1: the riderless beast
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
+  // Region quest pass (12/13, dialogue thread): the opener speaks in a paragraph; lines follow the party, the writ, Heart and Remember.
   "id": "rq_reach_1",
   "draft": true,
   "start": "start",
@@ -7,10 +9,12 @@
     {
       "id": "start",
       "who": "Stable hand",
-      "line": "Clan beast came in at dawn. Saddle on, rider gone, the girth torn through. Nobody here speaks its tongue.",
+      "line": "A Clan beast came in at dawn. Saddle on, rider gone, and the girth torn through like paper. It walked all night to get here; look at its hooves. Nobody at the stable speaks its tongue, and it won't let us near the saddlebags. Something out there took its rider off its back.",
       "options": [
         {
           "text": "I'll follow its trail back.",
+          "short": "Follow its trail",
+          "tone": "investigate",
           "goto": "go",
           "set": [
             "rq.reach.on"
@@ -18,24 +22,44 @@
         },
         {
           "text": "Send word to the Clans.",
+          "short": "Send word to the Clans",
+          "tone": "reason",
           "goto": "word",
           "set": [
             "rq.reach.on"
           ]
+        }
+      ],
+      "alts": [
+        {
+          "need": [
+            "party:rhen"
+          ],
+          "line": "A Clan beast came in at dawn, saddle on, rider gone. ...Your friend there knows the knotwork on that bridle. Look at her face. She knows whose beast this is."
+        },
+        {
+          "need": [
+            "ws.heart.band=evil"
+          ],
+          "line": "A Clan beast came in at dawn, saddle on, rider gone. I wouldn't normally ask somebody with your name to help with anything. But nobody else is going out there."
         }
       ]
     },
     {
       "id": "word",
       "who": "Stable hand",
-      "line": "Word takes a week. That rider hasn't got one.",
+      "line": "Word takes a week to reach the Clans. That rider hasn't got a week. If they're alive, they're alive today.",
       "options": [
         {
           "text": "Then I'll go.",
+          "short": "Then I'll go",
+          "tone": "kind",
           "goto": "go"
         },
         {
           "text": "Then they'll have to wait.",
+          "short": "They'll have to wait",
+          "tone": "reason",
           "goto": "wait"
         }
       ]
@@ -43,7 +67,7 @@
     {
       "id": "go",
       "who": "Stable hand",
-      "line": "Take the Herd's Highway. Watch the grass. If it laughs, run."
+      "line": "Take the Herd's Highway, and watch the grass. If it laughs, run. I'm not joking. Ask anyone from out there."
     },
     {
       "id": "wait",

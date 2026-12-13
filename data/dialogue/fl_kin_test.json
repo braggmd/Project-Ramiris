@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Test, without Lirael: Thornwhisper asks the Wound question (Major choices row 12). Same flags as a3_lirael_test.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "fl_kin_test",
   "draft": true,
   "start": "a",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "We heal it slowly.",
+          "short": "Heal it slowly",
+          "tone": "kind",
           "goto": "heal",
           "set": [
             "lirael.wound_healed",
@@ -23,6 +26,8 @@
         },
         {
           "text": "Warn them out, then burn it.",
+          "short": "Warn, then burn",
+          "tone": "reason",
           "goto": "warn",
           "set": [
             "lirael.wound_burned",
@@ -31,6 +36,8 @@
         },
         {
           "text": "Burn it now.",
+          "short": "Burn it now",
+          "tone": "hard",
           "goto": "burn",
           "set": [
             "lirael.wound_burned",

@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Double agent. Aldric and Rook in the same room.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "fl_double_agent",
   "draft": true,
   "start": "open",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "I'm Guard.",
+          "short": "I'm Guard",
+          "tone": "reason",
           "goto": "r1",
           "set": [
             "ws.fl.double=guard"
@@ -22,6 +25,8 @@
         },
         {
           "text": "I'm Syndicate.",
+          "short": "I'm Syndicate",
+          "tone": "reason",
           "goto": "r2",
           "set": [
             "ws.fl.double=syndicate"
@@ -33,6 +38,8 @@
         },
         {
           "text": "Lie to them both.",
+          "short": "Lie to both",
+          "tone": "hard",
           "goto": "r3",
           "set": [
             "ws.fl.double=lied"

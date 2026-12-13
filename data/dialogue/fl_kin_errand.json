@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Errand: Thornwhisper sends seed and medicine to a village in the calcification band. Paid in medicine. Sets quest.faction_verdant_kin.errand.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "fl_kin_errand",
   "draft": true,
   "start": "a",
@@ -17,6 +18,8 @@
       "options": [
         {
           "text": "I'll carry it.",
+          "short": "I'll carry it",
+          "tone": "kind",
           "goto": "yes",
           "set": [
             "quest.faction_verdant_kin.errand"
@@ -28,6 +31,8 @@
         },
         {
           "text": "What do I get?",
+          "short": "What do I get?",
+          "tone": "reason",
           "goto": "pay",
           "set": [
             "quest.faction_verdant_kin.errand"

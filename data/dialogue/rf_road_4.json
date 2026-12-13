@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Step 4. Elder Irena Havel, at home for the first time in the player's sight.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "rf_road_4",
   "draft": true,
   "start": "l1",
@@ -17,6 +18,8 @@
       "options": [
         {
           "text": "Thank you.",
+          "short": "Thank you",
+          "tone": "kind",
           "goto": "r0",
           "set": [
             "rf.road.end=guest"
@@ -25,6 +28,8 @@
         },
         {
           "text": "I came for the labyrinth.",
+          "short": "I came for the labyrinth",
+          "tone": "reason",
           "goto": "r1",
           "set": [
             "rf.road.end=errand"

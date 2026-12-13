@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Major choices row 38: the ice toll
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "rq_ice_5",
   "draft": true,
   "start": "start",
@@ -17,6 +18,8 @@
       "options": [
         {
           "text": "I'll pay his toll from my own goods.",
+          "short": "I'll pay his toll",
+          "tone": "kind",
           "goto": "pay",
           "set": [
             "rq.ice.5",
@@ -27,6 +30,8 @@
         },
         {
           "text": "Settle it between yourselves.",
+          "short": "Settle it yourselves",
+          "tone": "reason",
           "goto": "argue",
           "set": [
             "rq.ice.5",
@@ -36,6 +41,8 @@
         },
         {
           "text": "I'll take the ice to the city and sell it.",
+          "short": "Sell the ice",
+          "tone": "hard",
           "goto": "sell",
           "set": [
             "rq.ice.5",

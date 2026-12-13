@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Verdant Veil chain, step 1: Bryn climbs down
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "rq_veil_1",
   "draft": true,
   "start": "start",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "Show me the way.",
+          "short": "Show me the way",
+          "tone": "kind",
           "goto": "go",
           "set": [
             "rq.veil.on"
@@ -18,6 +21,8 @@
         },
         {
           "text": "Where are the grown-ups?",
+          "short": "Where are the grown-ups?",
+          "tone": "investigate",
           "goto": "adults"
         }
       ]
@@ -29,6 +34,8 @@
       "options": [
         {
           "text": "Show me the way.",
+          "short": "Show me the way",
+          "tone": "kind",
           "goto": "go",
           "set": [
             "rq.veil.on"
@@ -36,6 +43,8 @@
         },
         {
           "text": "This forest is too much for me yet.",
+          "short": "Not yet",
+          "tone": "reason",
           "goto": "no"
         }
       ]

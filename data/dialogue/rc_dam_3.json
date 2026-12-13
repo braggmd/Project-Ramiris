@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Step 3. Hanne's thanks, and what the dam remembers.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "rc_dam_3",
   "draft": true,
   "start": "l1",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "Take her reward.",
+          "short": "Take the reward",
+          "tone": "reason",
           "goto": "r0",
           "set": [
             "rc.dam.end=done"

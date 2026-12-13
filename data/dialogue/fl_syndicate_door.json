@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Syndicate line, Door. A pickpocket offers a job instead.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "fl_syndicate_door",
   "draft": true,
   "start": "open",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "What kind of work?",
+          "short": "What kind of work?",
+          "tone": "investigate",
           "goto": "r1",
           "set": [
             "fl_syndicate.door"
@@ -21,6 +24,8 @@
         },
         {
           "text": "Give it back.",
+          "short": "Give it back",
+          "tone": "reason",
           "goto": "r2"
         }
       ]

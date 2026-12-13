@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Scholars line, Door. The player reads a glyph nobody else can.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "fl_scholars_door",
   "draft": true,
   "start": "open",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "What does it say?",
+          "short": "What does it say?",
+          "tone": "investigate",
           "goto": "r1",
           "set": [
             "fl_scholars.door"

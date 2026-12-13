@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Peaks local quest: a cracked anchor stone of the edge storm. The Warrenkin keep it sealed with an old song. Learn it with Thrum, or carry stone to patch it.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "rq_peaks_anchor",
   "draft": true,
   "start": "n0",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "Teach me the song.",
+          "short": "Teach me the song",
+          "tone": "kind",
           "goto": "song",
           "need": [
             "power.thrum"
@@ -21,6 +24,8 @@
         },
         {
           "text": "I'll carry stone.",
+          "short": "I'll carry stone",
+          "tone": "kind",
           "goto": "stone",
           "set": [
             "rq.peaks.anchor"

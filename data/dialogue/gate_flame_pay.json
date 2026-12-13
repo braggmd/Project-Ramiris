@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] The Old Castle's knight halls: Bram, a squire who owes dice money in Dustveil. The paid back way.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "gate_flame_pay",
   "draft": true,
   "start": "offer",
@@ -17,6 +18,8 @@
       "options": [
         {
           "text": "250. Done.",
+          "short": "250",
+          "tone": "reason",
           "goto": "paid",
           "set": [
             "gate.flame.paid",
@@ -25,6 +28,8 @@
         },
         {
           "text": "Keep quiet about this, or I'll make sure they hear your name.",
+          "short": "Keep quiet, or else",
+          "tone": "hard",
           "goto": "threat",
           "set": [
             "gate.flame.paid",
@@ -35,6 +40,8 @@
         },
         {
           "text": "No.",
+          "short": "No",
+          "tone": "reason",
           "goto": "no"
         }
       ]

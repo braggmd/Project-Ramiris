@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Step 1: the ice fishers at Greyglass Lake. Maren's son Tobin went out to the far holes and did not come back. Sets rc.lake.on.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "rc_lake_1",
   "draft": true,
   "start": "a",
@@ -17,6 +18,8 @@
       "options": [
         {
           "text": "I'll find him.",
+          "short": "I'll find him",
+          "tone": "kind",
           "goto": "y",
           "set": [
             "rc.lake.on"
@@ -24,6 +27,8 @@
         },
         {
           "text": "What's under the lake?",
+          "short": "What's under the lake?",
+          "tone": "investigate",
           "goto": "w",
           "set": [
             "rc.lake.on"

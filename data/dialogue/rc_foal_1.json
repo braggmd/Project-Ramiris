@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Step 1. A Windborne foal was born in a Thunderstep storm and sparks when it runs. The Clan wants it gone; the Tallow Men want it.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "rc_foal_1",
   "draft": true,
   "start": "l1",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "Let me see the foal.",
+          "short": "Let me see the foal",
+          "tone": "investigate",
           "goto": "r0",
           "set": [
             "rc.foal.on"

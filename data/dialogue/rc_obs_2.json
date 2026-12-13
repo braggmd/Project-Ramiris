@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Step 2. The ledgers show the rent was paid; the quarry House's agent pocketed it.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "rc_obs_2",
   "draft": true,
   "start": "l1",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "Take the receipts to the House.",
+          "short": "Take them to the House",
+          "tone": "reason",
           "goto": "r0",
           "set": [
             "rc.obs.receipts"
@@ -18,6 +21,8 @@
         },
         {
           "text": "Find the agent first.",
+          "short": "Find the agent",
+          "tone": "investigate",
           "goto": "r1",
           "set": [
             "rc.obs.agent"

@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Tappers, the last job: the Chandler's power ledger. Major choice row 22.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "fl_tappers_last",
   "draft": true,
   "start": "open",
@@ -17,6 +18,8 @@
       "options": [
         {
           "text": "Burn the debts. Give the light back to the lower city.",
+          "short": "Burn the debts",
+          "tone": "kind",
           "goto": "r1",
           "set": [
             "ws.fl_tappers.last=gave"
@@ -29,6 +32,8 @@
         },
         {
           "text": "Sell it to the Chandler's buyers.",
+          "short": "Sell to the Chandler",
+          "tone": "hard",
           "goto": "r2",
           "set": [
             "ws.fl_tappers.last=sold"

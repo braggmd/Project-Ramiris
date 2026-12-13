@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] The Reefborn stilts: the keeper reads Standing. Honest: ws.standing.sea>=wary|quest.rq_sea_4.done.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "gate_reefborn_door",
   "draft": true,
   "start": "door",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "You know me.",
+          "short": "You know me",
+          "tone": "reason",
           "goto": "welcome",
           "need": [
             "ws.standing.sea>=wary|quest.rq_sea_4.done"
@@ -21,6 +24,8 @@
         },
         {
           "text": "Nobody. I'm asking.",
+          "short": "Nobody, I'm asking",
+          "tone": "investigate",
           "goto": "refused",
           "need": [
             "!ws.standing.sea>=wary"
@@ -43,6 +48,8 @@
       "options": [
         {
           "text": "I'll do it.",
+          "short": "I'll do it",
+          "tone": "kind",
           "goto": "took",
           "set": [
             "reef.earn.dive"
@@ -50,6 +57,8 @@
         },
         {
           "text": "Not today.",
+          "short": "Not today",
+          "tone": "hard",
           "goto": "bye"
         }
       ]

@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] The Reefborn stilts: the reckoning on the way out after a back way. Major choice row 44.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "gate_reefborn_reckoning",
   "draft": true,
   "start": "wait",
@@ -17,6 +18,8 @@
       "options": [
         {
           "text": "I'll mend what I cut, with my own hands.",
+          "short": "Mend what I cut",
+          "tone": "kind",
           "goto": "a",
           "set": [
             "ws.gate.reefborn=sentenced"
@@ -26,6 +29,8 @@
         },
         {
           "text": "I'll pay for the nets.",
+          "short": "Pay for the nets",
+          "tone": "reason",
           "goto": "b",
           "set": [
             "ws.gate.reefborn=paid_off",
@@ -34,6 +39,8 @@
         },
         {
           "text": "Odo only rowed. Don't put him ashore for me.",
+          "short": "Leave Odo be",
+          "tone": "kind",
           "goto": "c",
           "need": [
             "gate.reefborn.paid"
@@ -46,6 +53,8 @@
         },
         {
           "text": "Leave the one who helped me to you.",
+          "short": "Leave my helper to me",
+          "tone": "kind",
           "goto": "sell",
           "need": [
             "gate.reefborn.paid"
@@ -58,6 +67,8 @@
         },
         {
           "text": "Swim for it.",
+          "short": "Swim for it",
+          "tone": "hard",
           "goto": "run",
           "set": [
             "ws.gate.reefborn=hostile"

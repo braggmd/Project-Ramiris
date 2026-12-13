@@ -1,5 +1,7 @@
 {
   // [DRAFT - Claude] Ice range chain, step 1: the quiet camp
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
+  // Region quest pass (12/13, dialogue thread): the opener speaks in a paragraph; lines follow the party, the writ, Heart and Remember.
   "id": "rq_ice_1",
   "draft": true,
   "start": "start",
@@ -7,10 +9,12 @@
     {
       "id": "start",
       "who": "Edda Lorn",
-      "line": "The cutters' camp hasn't sent smoke for three days. They always send smoke.",
+      "line": "The cutters' camp hasn't sent smoke for three days. They always send smoke: morning and evening, so we know the ice is holding and so are they. Three days of nothing. The toll bridge is still up. Nobody's come down it.",
       "options": [
         {
           "text": "I'll go up.",
+          "short": "I'll go up",
+          "tone": "kind",
           "goto": "go",
           "set": [
             "rq.ice.on"
@@ -18,17 +22,35 @@
         },
         {
           "text": "Maybe they moved on.",
+          "short": "Maybe they moved on",
+          "tone": "reason",
           "goto": "moved"
+        }
+      ],
+      "alts": [
+        {
+          "need": [
+            "party:rhen"
+          ],
+          "line": "The cutters' camp hasn't sent smoke for three days. Your Clan friend will tell you what that means on the steppe. Up here it means the same. Somebody should go up, and I'm too old to come back down."
+        },
+        {
+          "need": [
+            "flame.writ.taken"
+          ],
+          "line": "The cutters' camp hasn't sent smoke for three days. You carry the Flame's writ. Well, the Flame's never come this far up the ice. Would you, candidate?"
         }
       ]
     },
     {
       "id": "moved",
       "who": "Edda Lorn",
-      "line": "With their tools still in the ice? Cutters don't leave tools.",
+      "line": "With their tools still in the ice? I can see the sledges from here with a glass. Cutters don't leave tools. They'd sooner leave their boots.",
       "options": [
         {
           "text": "I'll go up.",
+          "short": "I'll go up",
+          "tone": "kind",
           "goto": "go",
           "set": [
             "rq.ice.on"
@@ -36,6 +58,8 @@
         },
         {
           "text": "Then I'll look later.",
+          "short": "I'll look later",
+          "tone": "reason",
           "goto": "later"
         }
       ]
@@ -43,12 +67,12 @@
     {
       "id": "go",
       "who": "Edda Lorn",
-      "line": "Take the toll bridge. If it's down, you know how to make another."
+      "line": "Take the toll bridge. If it's down, you know how to make another. And if the cutters are dead, don't touch what killed them. Come and tell me first."
     },
     {
       "id": "later",
       "who": "Edda Lorn",
-      "line": "Later is cold up there."
+      "line": "Later is cold up there. Later is how people stay on the ice for good."
     }
   ]
 }

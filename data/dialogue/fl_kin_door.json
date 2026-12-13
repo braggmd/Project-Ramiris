@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Door: a Kin healer by the moving trees asks for water from a clean spring. Sets quest.faction_verdant_kin.door.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "fl_kin_door",
   "draft": true,
   "start": "a",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "I'll bring it.",
+          "short": "I'll bring it",
+          "tone": "kind",
           "goto": "yes",
           "set": [
             "quest.faction_verdant_kin.door"
@@ -21,6 +24,8 @@
         },
         {
           "text": "Not today.",
+          "short": "Not today",
+          "tone": "reason",
           "goto": "no"
         }
       ]

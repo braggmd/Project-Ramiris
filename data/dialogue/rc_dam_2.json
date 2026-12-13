@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Step 2. At night: Grey Choir cultists opening the sluice, singing low.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "rc_dam_2",
   "draft": true,
   "start": "l1",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "Drive them off and close the sluice.",
+          "short": "Drive them off",
+          "tone": "hard",
           "goto": "r0",
           "set": [
             "rc.dam.closed"
@@ -19,6 +22,8 @@
         },
         {
           "text": "Follow them to their camp.",
+          "short": "Follow them to their camp",
+          "tone": "investigate",
           "goto": "r1",
           "set": [
             "rc.dam.followed",

@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Grove Wardens, Turn. The Shards. Major choice row 36.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "fl_grove_shards",
   "draft": true,
   "start": "open",
@@ -17,6 +18,8 @@
       "options": [
         {
           "text": "To the Inkward archive. Everyone hears them.",
+          "short": "To the archive",
+          "tone": "kind",
           "goto": "r1",
           "set": [
             "fl_grove.shards_city"
@@ -26,6 +29,8 @@
         },
         {
           "text": "Keep them hidden in the groves.",
+          "short": "Hide them in the groves",
+          "tone": "reason",
           "goto": "r2",
           "set": [
             "fl_grove.shards_hidden"
@@ -34,6 +39,8 @@
         },
         {
           "text": "Sell them to the Reader.",
+          "short": "Sell them to the Reader",
+          "tone": "hard",
           "goto": "r3",
           "set": [
             "fl_grove.shards_sold"

@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Step 3. The end of the Ford.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "rc_ford_3",
   "draft": true,
   "start": "l1",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "Corran's band farms the Ford for a share. No more fires.",
+          "short": "Corran farms the Ford",
+          "tone": "kind",
           "goto": "r0",
           "set": [
             "rc.ford.end=peace",
@@ -21,6 +24,8 @@
         },
         {
           "text": "The Redcaps are gone. All of them.",
+          "short": "The Redcaps are gone",
+          "tone": "hard",
           "goto": "r1",
           "set": [
             "rc.ford.end=cleared",
@@ -30,6 +35,8 @@
         },
         {
           "text": "Pay the Redcaps to burn someone else's ford.",
+          "short": "Pay them to burn elsewhere",
+          "tone": "hard",
           "goto": "r2",
           "set": [
             "rc.ford.end=moved"

@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] The Windborne camp: the keeper reads Standing. Honest: ws.standing.windborne>=trusted|companion.rhen.recruited.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "gate_windborne_door",
   "draft": true,
   "start": "door",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "You know me.",
+          "short": "You know me",
+          "tone": "reason",
           "goto": "welcome",
           "need": [
             "ws.standing.windborne>=trusted|companion.rhen.recruited"
@@ -21,6 +24,8 @@
         },
         {
           "text": "Nobody. I'm asking.",
+          "short": "Nobody, I'm asking",
+          "tone": "investigate",
           "goto": "refused",
           "need": [
             "!ws.standing.windborne>=trusted"
@@ -43,6 +48,8 @@
       "options": [
         {
           "text": "I'll do it.",
+          "short": "I'll do it",
+          "tone": "kind",
           "goto": "took",
           "set": [
             "clan.earn.watch"
@@ -50,6 +57,8 @@
         },
         {
           "text": "Not today.",
+          "short": "Not today",
+          "tone": "hard",
           "goto": "bye"
         }
       ]

@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Step 1. Hesper says her people's real home is past the edge of the map, far to the southeast, where the storm breaks on the Peaks.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "rf_road_1",
   "draft": true,
   "start": "l1",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "Show me.",
+          "short": "Show me",
+          "tone": "investigate",
           "goto": "r0",
           "set": [
             "rf.road.on"
@@ -18,6 +21,8 @@
         },
         {
           "text": "Why tell me at all?",
+          "short": "Why tell me at all?",
+          "tone": "investigate",
           "goto": "r1",
           "set": [
             "rf.road.on"

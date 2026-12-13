@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Step 1. The city's river meets the sea at the Reefborn village. Something upriver is poisoning the koi.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "rc_mouth_1",
   "draft": true,
   "start": "l1",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "I'll walk the river up.",
+          "short": "I'll walk the river up",
+          "tone": "kind",
           "goto": "r0",
           "set": [
             "rc.mouth.on"

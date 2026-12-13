@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] The Council Hall vaults: the reckoning on the way out after a back way. Major choice row 46.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "gate_vaults_reckoning",
   "draft": true,
   "start": "wait",
@@ -17,6 +18,8 @@
       "options": [
         {
           "text": "I'll go to the hearing.",
+          "short": "I'll go to the hearing",
+          "tone": "kind",
           "goto": "a",
           "set": [
             "ws.gate.vaults=sentenced"
@@ -26,6 +29,8 @@
         },
         {
           "text": "Here's a reason.",
+          "short": "Here's a reason",
+          "tone": "reason",
           "goto": "b",
           "set": [
             "ws.gate.vaults=paid_off",
@@ -34,6 +39,8 @@
         },
         {
           "text": "The clerk didn't know what I was after. Charge me.",
+          "short": "Charge me, not the clerk",
+          "tone": "kind",
           "goto": "c",
           "need": [
             "gate.vaults.paid"
@@ -46,6 +53,8 @@
         },
         {
           "text": "Leave the one who helped me to you.",
+          "short": "Leave my helper to me",
+          "tone": "kind",
           "goto": "sell",
           "need": [
             "gate.vaults.paid"
@@ -58,6 +67,8 @@
         },
         {
           "text": "Run.",
+          "short": "Run",
+          "tone": "hard",
           "goto": "run",
           "set": [
             "ws.gate.vaults=hostile"

@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Step 1: the courier hut below the pass. Ilka runs post over the range and her last runner did not come back. Sets rc.post.on.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "rc_post_1",
   "draft": true,
   "start": "a",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "I'll walk it.",
+          "short": "I'll walk it",
+          "tone": "kind",
           "goto": "y",
           "set": [
             "rc.post.on"
@@ -18,6 +21,8 @@
         },
         {
           "text": "Why not wait for spring?",
+          "short": "Why not wait?",
+          "tone": "investigate",
           "goto": "w",
           "set": [
             "rc.post.on"

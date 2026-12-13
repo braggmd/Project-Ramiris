@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Guard line, Door. Aldric notices the player.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "fl_guard_door",
   "draft": true,
   "start": "open",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "Put my name on it.",
+          "short": "Put my name on it",
+          "tone": "kind",
           "goto": "r1",
           "set": [
             "fl_guard.door"
@@ -21,6 +24,8 @@
         },
         {
           "text": "Not yet.",
+          "short": "Not yet",
+          "tone": "reason",
           "goto": "r2"
         }
       ]

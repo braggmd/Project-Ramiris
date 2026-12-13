@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Crowns local quest: Scholar children stuck at the observatory, who climbed to see the moon close up.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "rq_crowns_kids",
   "draft": true,
   "start": "n0",
@@ -17,6 +18,8 @@
       "options": [
         {
           "text": "One at a time. Hold on to me.",
+          "short": "One at a time",
+          "tone": "kind",
           "goto": "carry",
           "set": [
             "rq.crowns.kids"
@@ -25,6 +28,8 @@
         },
         {
           "text": "There's a long path. I'll show you.",
+          "short": "The long path",
+          "tone": "reason",
           "goto": "path",
           "set": [
             "rq.crowns.kids"

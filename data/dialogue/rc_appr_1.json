@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Step 1. A Grove Warden apprentice, Fen, has stopped answering the chimes and won't say why.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "rc_appr_1",
   "draft": true,
   "start": "l1",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "I'll talk to him.",
+          "short": "I'll talk to him",
+          "tone": "kind",
           "goto": "r0",
           "set": [
             "rc.appr.on"

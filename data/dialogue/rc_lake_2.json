@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Step 2: after the vault fight. What to do with the vault. A major small choice; sets rc.lake.end.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "rc_lake_2",
   "draft": true,
   "start": "a",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "Seal the shaft. Nobody takes another one.",
+          "short": "Seal the shaft",
+          "tone": "kind",
           "goto": "seal",
           "set": [
             "rc.lake.end=sealed"
@@ -19,6 +22,8 @@
         },
         {
           "text": "Tell the Scholars. They'll know what these are.",
+          "short": "Tell the Scholars",
+          "tone": "investigate",
           "goto": "sch",
           "set": [
             "rc.lake.end=scholars"
@@ -26,6 +31,8 @@
         },
         {
           "text": "The Cult pays for these. So will someone else.",
+          "short": "Sell them",
+          "tone": "hard",
           "goto": "sold",
           "set": [
             "rc.lake.end=sold"

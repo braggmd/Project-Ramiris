@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Oath: the Verdant Heart. The Kin show the player what Focusing was meant to be. Sets quest.faction_verdant_kin.oath.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "fl_kin_oath",
   "draft": true,
   "start": "a",
@@ -29,6 +30,8 @@
       "options": [
         {
           "text": "I'll stand with it.",
+          "short": "I'll stand with it",
+          "tone": "kind",
           "goto": "yes",
           "set": [
             "quest.faction_verdant_kin.oath"
@@ -39,6 +42,8 @@
         },
         {
           "text": "Not yet.",
+          "short": "Not yet",
+          "tone": "reason",
           "goto": "no"
         }
       ]

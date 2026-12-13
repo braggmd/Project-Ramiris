@@ -1,5 +1,7 @@
 {
   // [DRAFT - Claude] Verdant Crowns chain, step 1: Mattis Glen's survey
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
+  // Region quest pass (12/13, dialogue thread): the opener speaks in a paragraph; lines follow the party, the writ, Heart and Remember.
   "id": "rq_crowns_1",
   "draft": true,
   "start": "start",
@@ -7,10 +9,12 @@
     {
       "id": "start",
       "who": "Mattis Glen",
-      "line": "You read the notice? Seven censers on the Crowns, and the map says nobody lives up there.",
+      "line": "You read the notice? Seven censers burning on the Crowns, and the map says nobody lives up there. I drew that map. Twenty years ago, with better knees. Somebody's living where my map says nobody does, and they're burning resin by the barrel to keep something away. I'd like to know what.",
       "options": [
         {
           "text": "I'll walk the survey line with you.",
+          "short": "I'll walk the survey line with you",
+          "tone": "kind",
           "goto": "yes",
           "set": [
             "rq.crowns.on"
@@ -18,21 +22,41 @@
         },
         {
           "text": "Who's burning them?",
+          "short": "Who's burning them?",
+          "tone": "investigate",
           "goto": "who"
         },
         {
           "text": "Not now.",
+          "short": "Not now",
+          "tone": "hard",
           "goto": "no"
+        }
+      ],
+      "alts": [
+        {
+          "need": [
+            "flame.writ.taken"
+          ],
+          "line": "You read the notice? Seven censers burning on the Crowns, where my map says nobody lives. A Flame candidate ought to want to know who's burning resin by the barrel up there. I certainly do."
+        },
+        {
+          "need": [
+            "party:saiya"
+          ],
+          "line": "You read the notice? And you've brought the trader. Good: she'll want to know what resin costs by the barrel. Seven censers burning on the Crowns, and nobody lives up there. Somebody's paying for that smoke."
         }
       ]
     },
     {
       "id": "who",
       "who": "Mattis Glen",
-      "line": "That's the question I'm paying for. My eyes are good for a mile. My knees are good for none.",
+      "line": "That's the question I'm paying for. My eyes are good for a mile; my knees are good for none. I can count the censers from the quarry road. I can't climb to them.",
       "options": [
         {
           "text": "I'll come.",
+          "short": "I'll come",
+          "tone": "kind",
           "goto": "yes",
           "set": [
             "rq.crowns.on"
@@ -40,6 +64,8 @@
         },
         {
           "text": "Not now.",
+          "short": "Not now",
+          "tone": "hard",
           "goto": "no"
         }
       ]
@@ -47,12 +73,12 @@
     {
       "id": "yes",
       "who": "Mattis Glen",
-      "line": "The quarry road, then. I count, you climb."
+      "line": "The quarry road, then. I count, you climb. If anything up there counts back, come down faster than you went up."
     },
     {
       "id": "no",
       "who": "Mattis Glen",
-      "line": "The notice stays up. So does the smoke."
+      "line": "The notice stays up. So does the smoke. It's been up there a month; it'll be there when you come back."
     }
   ]
 }

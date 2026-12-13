@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] The Old Castle's knight halls: the reckoning on the way out after a back way. Major choice row 45.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "gate_flame_reckoning",
   "draft": true,
   "start": "wait",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "I'll swear your silence, and keep it.",
+          "short": "Swear silence",
+          "tone": "kind",
           "goto": "a",
           "set": [
             "ws.gate.flame=sentenced"
@@ -20,6 +23,8 @@
         },
         {
           "text": "Name your price.",
+          "short": "Name your price",
+          "tone": "reason",
           "goto": "b",
           "set": [
             "ws.gate.flame=paid_off",
@@ -28,6 +33,8 @@
         },
         {
           "text": "Bram was just a door. Leave him be.",
+          "short": "Leave Bram be",
+          "tone": "kind",
           "goto": "c",
           "need": [
             "gate.flame.paid"
@@ -40,6 +47,8 @@
         },
         {
           "text": "Leave the one who helped me to you.",
+          "short": "Leave my helper to me",
+          "tone": "kind",
           "goto": "sell",
           "need": [
             "gate.flame.paid"
@@ -52,6 +61,8 @@
         },
         {
           "text": "Run.",
+          "short": "Run",
+          "tone": "hard",
           "goto": "run",
           "set": [
             "ws.gate.flame=hostile"

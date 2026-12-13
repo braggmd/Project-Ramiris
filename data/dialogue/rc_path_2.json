@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Step 2. Ash, found, refusing to come back: the moving trees showed her the Veil's Wound spreading.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "rc_path_2",
   "draft": true,
   "start": "l1",
@@ -17,6 +18,8 @@
       "options": [
         {
           "text": "Come back and tell them. I'll stand with you.",
+          "short": "I'll stand with you",
+          "tone": "kind",
           "goto": "r0",
           "set": [
             "rc.path.end=told"
@@ -26,6 +29,8 @@
         },
         {
           "text": "Show me where. We'll mark it ourselves.",
+          "short": "Show me where",
+          "tone": "investigate",
           "goto": "r1",
           "set": [
             "rc.path.end=mapped"

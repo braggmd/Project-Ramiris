@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Sea groups, Test. One wreck, three groups. Major choice row 35.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "fl_sea_wreck",
   "draft": true,
   "start": "open",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "It's shared. All three.",
+          "short": "Shared by all three",
+          "tone": "kind",
           "goto": "r1",
           "set": [
             "fl_sea.truce"
@@ -23,6 +26,8 @@
         },
         {
           "text": "Reefborn salvaged it. It's theirs.",
+          "short": "It's the Reefborn's",
+          "tone": "reason",
           "goto": "r2",
           "set": [
             "ws.fl_sea.sided=reefborn"
@@ -30,7 +35,9 @@
           "major_choice": 35
         },
         {
-          "text": "The Legion has guns. Let them take it, and the rest.",
+          "text": "The Legion has the numbers. Let them take it, and the rest with it.",
+          "short": "Let the Legion take it",
+          "tone": "hard",
           "goto": "r3",
           "set": [
             "fl_sea.sold_out"
@@ -54,7 +61,7 @@
     {
       "id": "r3",
       "who": "Reefborn diver",
-      "line": "The Legion's guns open up on the other boats."
+      "line": "The Legion's crossbows open up on the other boats."
     }
   ]
 }

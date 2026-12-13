@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Major choices row 40: the drowned bell
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "rq_sea_4",
   "draft": true,
   "start": "start",
@@ -17,6 +18,8 @@
       "options": [
         {
           "text": "Take it. Call them home.",
+          "short": "Call them home",
+          "tone": "kind",
           "goto": "legion",
           "set": [
             "rq.sea.4",
@@ -27,6 +30,8 @@
         },
         {
           "text": "The Stormcallers will silence it.",
+          "short": "Let them silence it",
+          "tone": "reason",
           "goto": "silence",
           "set": [
             "rq.sea.4",
@@ -36,6 +41,8 @@
         },
         {
           "text": "The Chandler's people pay well for old bells.",
+          "short": "Sell the bell",
+          "tone": "hard",
           "goto": "sell",
           "set": [
             "rq.sea.4",

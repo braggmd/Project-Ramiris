@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Crowns local quest: a quarryman alive under a rockfall. Pyre or tools clear it; the crew remembers either way.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "rq_crowns_quarry",
   "draft": true,
   "start": "n0",
@@ -11,10 +12,14 @@
       "options": [
         {
           "text": "Stand back.",
+          "short": "Stand back",
+          "tone": "hard",
           "goto": "clear"
         },
         {
           "text": "Give me a pick.",
+          "short": "Give me a pick",
+          "tone": "kind",
           "goto": "dig"
         }
       ]

@@ -1,5 +1,7 @@
 {
   // [DRAFT - Claude] Azure Expanse chain, step 1: Maren Shoal and the bell
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
+  // Region quest pass (12/13, dialogue thread): the opener speaks in a paragraph; lines follow the party, the writ, Heart and Remember.
   "id": "rq_sea_1",
   "draft": true,
   "start": "start",
@@ -7,28 +9,48 @@
     {
       "id": "start",
       "who": "Maren Shoal",
-      "line": "Hear it? Low tide, and the bell's ringing under the water again. Fishers say it rings before someone drowns.",
+      "line": "Hear it? Low tide, and the bell's ringing under the water again. There's no bell out there. There's never been a bell. The fishers say it rings before someone drowns, and three of them have stopped going out. The Legion's boats have started coming in close at night, listening.",
       "options": [
         {
           "text": "Do you believe them?",
+          "short": "Do you believe them?",
+          "tone": "investigate",
           "goto": "believe"
         },
         {
           "text": "Let's find it.",
+          "short": "Let's find it",
+          "tone": "kind",
           "goto": "go",
           "set": [
             "rq.sea.on"
           ]
+        }
+      ],
+      "alts": [
+        {
+          "need": [
+            "party:lirael"
+          ],
+          "line": "Hear it? Low tide, and the bell's ringing under the water. ...Your healer's gone pale. Things that grow hear this sort of thing, I suppose. The fishers say it rings before someone drowns."
+        },
+        {
+          "need": [
+            "remember.unlocked"
+          ],
+          "line": "Hear it? Low tide, and the bell's ringing under the water. You're counting the rings before they come. How are you doing that? The fishers say it rings before someone drowns."
         }
       ]
     },
     {
       "id": "believe",
       "who": "Maren Shoal",
-      "line": "I believe the Legion wants it. That's enough for me.",
+      "line": "I believe the Legion wants whatever it is. That's enough for me. If the Legion wants it, the Shallows ought to have it first.",
       "options": [
         {
           "text": "Then let's find it first.",
+          "short": "Find it first",
+          "tone": "kind",
           "goto": "go",
           "set": [
             "rq.sea.on"
@@ -36,6 +58,8 @@
         },
         {
           "text": "Find someone else.",
+          "short": "Find someone else",
+          "tone": "hard",
           "goto": "no"
         }
       ]
@@ -43,12 +67,12 @@
     {
       "id": "go",
       "who": "Maren Shoal",
-      "line": "I've got the skiff. You've got two good arms. Low tide's short."
+      "line": "I've got the skiff. You've got two good arms. Low tide's short, so row like the bell's ringing for you."
     },
     {
       "id": "no",
       "who": "Maren Shoal",
-      "line": "I'll go alone, then. I always do."
+      "line": "I'll go alone, then. I always do. The sea and I have an arrangement."
     }
   ]
 }

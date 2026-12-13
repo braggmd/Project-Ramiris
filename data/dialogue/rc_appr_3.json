@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Step 3. The end. What Fen becomes.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "rc_appr_3",
   "draft": true,
   "start": "a",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "He rang the low tree this morning.",
+          "short": "He rang this morning",
+          "tone": "kind",
           "goto": "w",
           "need": [
             "rc.appr.held"
@@ -21,6 +24,8 @@
         },
         {
           "text": "He doesn't ring anything now.",
+          "short": "He doesn't ring now",
+          "tone": "hard",
           "goto": "l",
           "need": [
             "rc.appr.answered"

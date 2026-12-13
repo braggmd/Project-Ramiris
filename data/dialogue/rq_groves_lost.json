@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Groves local quest: a pilgrim following a Shard's voice that sounds like her dead sister, into a Chime Storm.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "rq_groves_lost",
   "draft": true,
   "start": "n0",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "It's a Shard. Come with me.",
+          "short": "It's a Shard",
+          "tone": "kind",
           "goto": "lead",
           "set": [
             "rq.groves.lost"
@@ -19,6 +22,8 @@
         },
         {
           "text": "Go and hear it, then. I'll wait.",
+          "short": "I'll wait",
+          "tone": "reason",
           "goto": "hear",
           "set": [
             "rq.groves.lost"

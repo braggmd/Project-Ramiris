@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Step 3: Maren, after. Three versions by rc.lake.end.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "rc_lake_3",
   "draft": true,
   "start": "a",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "And the holes?",
+          "short": "And the holes?",
+          "tone": "investigate",
           "goto": "h"
         }
       ]

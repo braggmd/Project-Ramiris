@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Step 2. A Mender's outflow pipe hidden in the riverbank: hybrid lab runoff.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "rc_mouth_2",
   "draft": true,
   "start": "l1",
@@ -17,6 +18,8 @@
       "options": [
         {
           "text": "Block it and follow the humming.",
+          "short": "Follow the humming",
+          "tone": "investigate",
           "goto": "r0",
           "set": [
             "rc.mouth.blocked",
@@ -26,6 +29,8 @@
         },
         {
           "text": "Block it and walk away.",
+          "short": "Block it and go",
+          "tone": "reason",
           "goto": "r1",
           "set": [
             "rc.mouth.blocked"

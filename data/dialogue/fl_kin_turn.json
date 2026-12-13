@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Turn: Act 4, the infection reaches the Veil's edge. Hold the edge while the Kin move their sick. No Heart tag. Sets quest.faction_verdant_kin.turn.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "fl_kin_turn",
   "draft": true,
   "start": "a",
@@ -17,6 +18,8 @@
       "options": [
         {
           "text": "Hold the edge.",
+          "short": "Hold the edge",
+          "tone": "kind",
           "goto": "hold",
           "set": [
             "quest.faction_verdant_kin.turn"

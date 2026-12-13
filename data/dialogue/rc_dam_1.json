@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Step 1. The dam on the great lake feeds the city. Its keepers say someone is opening the sluices at night.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "rc_dam_1",
   "draft": true,
   "start": "l1",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "I'll watch the sluices tonight.",
+          "short": "I'll watch the sluices tonight",
+          "tone": "kind",
           "goto": "r0",
           "set": [
             "rc.dam.on"

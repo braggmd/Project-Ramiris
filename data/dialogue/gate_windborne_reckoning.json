@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] The Windborne camp: the reckoning on the way out after a back way. Major choice row 43.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "gate_windborne_reckoning",
   "draft": true,
   "start": "wait",
@@ -17,6 +18,8 @@
       "options": [
         {
           "text": "Fight me. One rider, one blade.",
+          "short": "One rider, one blade",
+          "tone": "hard",
           "goto": "a",
           "set": [
             "ws.gate.windborne=sentenced"
@@ -26,6 +29,8 @@
         },
         {
           "text": "I'll pay the death-price.",
+          "short": "Pay the death-price",
+          "tone": "reason",
           "goto": "b",
           "set": [
             "ws.gate.windborne=paid_off",
@@ -34,6 +39,8 @@
         },
         {
           "text": "Arlo did nothing but take my money. Leave him out of it.",
+          "short": "Leave Arlo out",
+          "tone": "kind",
           "goto": "c",
           "need": [
             "gate.windborne.paid"
@@ -46,6 +53,8 @@
         },
         {
           "text": "Leave the one who helped me to you.",
+          "short": "Leave my helper to me",
+          "tone": "kind",
           "goto": "sell",
           "need": [
             "gate.windborne.paid"
@@ -58,6 +67,8 @@
         },
         {
           "text": "Ride.",
+          "short": "Ride",
+          "tone": "hard",
           "goto": "run",
           "set": [
             "ws.gate.windborne=hostile"
