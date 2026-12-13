@@ -151,6 +151,18 @@ for _p in ("kessel", "ondrak", "ruhl", "saur", "varn"):
 for _p in ("almoner", "chandler", "mender", "reader", "shepherd"):
     for _k in ("iron", "lantern"):
         ECHO_AT[f"ec_hunt_{_p}_{_k}"] = "city"
+# overheard chatter (amb_<place>_<when>_<n>): a street line where it is set; dawn/day/dusk/night wait for that time,
+# the weather ones answer the weather turning there, act4 waits for the late game.
+AMB_AT = {
+    "canopy_village": "verdant_veil", "citadel_spine": "citadel_spine", "city": "city", "civic_heart": "civic_heart",
+    "coast_road": "azure_expanse", "crown_terraces": "crown_terraces", "cutters_hamlet": "ice_range",
+    "deep_warren_village": "w_warren_falls", "dustveil": "dustveil", "east_farms": "east_farms", "grove_road": "gr_road",
+    "herds_highway": "endless_reach", "inkward": "inkward", "lumen_ring": "lumen_ring", "old_castle_town": "old_castle",
+    "outskirts_city": "wild", "outskirts": "east_farms", "parkside": "parkside", "quarry_village": "verdant_crowns",
+    "reefborn_village": "w_saltmouth", "road_crowns": "verdant_crowns", "veil_floor": "verdant_veil", "veinworks": "veinworks",
+    "warden_village": "whispering_groves", "warrenrow": "warrenrow", "windborne_camp": "w_riders_camp",
+}
+AMB_WEATHER = {"rain": "Rain", "fog": "Fog", "blizzard": "Blizzard", "thunderstep": "Storm"}
 EMBODY_FIRST = ("aqua", "dawnlight", "draw", "hoarfrost", "thrum", "volt")
 EMBODY_COMPANION = ("kaelin", "lirael", "rhen", "saiya", "wade")
 
@@ -197,6 +209,21 @@ def main():
     for t in sorted(ECHO_AT):
         if t in ids:
             rows.append(dict(talk=t, kind="street", on="street", key="", who="", at=ECHO_AT[t], gap=0, order=0, need=[]))
+    for t in ids:
+        m = re.match(r"amb_(.+)_([a-z0-9]+)_(\d+)$", t)
+        if not m:
+            continue
+        place, when = m.group(1), m.group(2)
+        if place not in AMB_AT:
+            sys.exit(f"gen_ambient_lines: no place for {t}")
+        on, key, need = "street", "", []
+        if when in ("dawn", "day", "dusk", "night"):
+            need = [f"time:{when}"]
+        elif when in AMB_WEATHER:
+            on, key = "weather", AMB_WEATHER[when]
+        elif when == "act4":
+            need = ["ws.act>=4"]
+        rows.append(dict(talk=t, kind="street", on=on, key=key, who="", at=AMB_AT[place], gap=0, order=0, need=need))
     for pw in EMBODY_FIRST:
         if f"emb_first_{pw}" in ids:
             rows.append(dict(talk=f"emb_first_{pw}", kind="street", on="embody", key=pw, who="", at="", gap=0, order=0, need=[]))

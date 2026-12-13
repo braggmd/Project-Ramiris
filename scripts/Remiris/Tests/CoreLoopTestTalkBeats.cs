@@ -313,14 +313,18 @@ public partial class CoreLoopTest
         int echoRows = AmbientLines.Rows.Count(r => r.Talk.StartsWith("ec_") && r.Kind == "street");
         bool embodyRow = AmbientLines.Rows.Any(r => r.Talk == "emb_first_aqua" && r.On == "embody" && r.Key == "aqua")
             && AmbientLines.Rows.Any(r => r.Talk == "emb_comp_saiya" && r.On == "embody" && r.Who == "saiya");
+        var ambRows = AmbientLines.Rows.Where(r => r.Talk.StartsWith("amb_")).ToList();
+        bool ambOk = ambRows.Count >= 60 && ambRows.All(r => r.Kind == "street" && r.At.Length > 0)
+            && ambRows.Any(r => r.Talk == "amb_lumen_ring_night_1" && r.Need.Contains("time:night"))
+            && ambRows.Any(r => r.Talk == "amb_lumen_ring_rain_1" && r.On == "weather" && r.Key == "Rain");
         int run0 = WorldState.GetInt("ngplus.run"); string last0 = WorldState.Get("ngplus.last"); bool allSevenHad = StoryFlags.Has("scene.rb_unlock_all_seven");
         WorldState.Set("ngplus.run", 2); WorldState.Set("ngplus.last", "the_watch");
         var wake = Campaign.RebirthWake();
         WorldState.Set("ngplus.run", run0); WorldState.Set("ngplus.last", last0);
         bool wakeOk = Remiris.Systems.EndingTracker.SeenCount >= 7 ? wake.Count >= 2 : wake.SequenceEqual(new[] { "rb_run_2", "rb_unlock_the_watch", "rb_echo_the_watch" });
         bool wakeFiles = wake.All(t => Dialogue.Load(t, new List<string>()) != null);
-        bool rest = unspotted.Count == 0 && fenceStep && echoRows >= 60 && embodyRow && wakeOk && wakeFiles;
-        Check(rest, "remaining callers (12/13): the Azure, Rabbit Folk and gate openers and the faction middle beats stand at talk spots (a middle beat ends its quest step), echoes play as street lines where the deed is remembered, first embodiments and a companion's first look answer the embody moment, and the New Game+ wake plays the run's line, the last ending's unlock and its echo",
-            $"unspotted=[{string.Join(",", unspotted)}] fenceStep={fenceStep} echoes={echoRows} embody={embodyRow} wake=[{string.Join(",", wake)}] files={wakeFiles}", "talkbeats");
+        bool rest = unspotted.Count == 0 && fenceStep && echoRows >= 60 && embodyRow && wakeOk && wakeFiles && ambOk;
+        Check(rest, "remaining callers (12/13): the Azure, Rabbit Folk and gate openers and the faction middle beats stand at talk spots (a middle beat ends its quest step), echoes play as street lines where the deed is remembered, first embodiments and a companion's first look answer the embody moment, and the New Game+ wake plays the run's line, the last ending's unlock and its echo; overheard amb_ chatter plays where it is set (time, weather, late game)",
+            $"unspotted=[{string.Join(",", unspotted)}] fenceStep={fenceStep} echoes={echoRows} embody={embodyRow} wake=[{string.Join(",", wake)}] files={wakeFiles} amb={ambRows.Count}/{ambOk}", "talkbeats");
     }
 }

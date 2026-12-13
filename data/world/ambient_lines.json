@@ -3002,6 +3002,821 @@
    "need": []
   },
   {
+   "talk": "amb_canopy_village_day_1",
+   "kind": "street",
+   "on": "street",
+   "key": "",
+   "who": "",
+   "at": "verdant_veil",
+   "gap": 0,
+   "order": 0,
+   "need": [
+    "time:day"
+   ]
+  },
+  {
+   "talk": "amb_canopy_village_dusk_1",
+   "kind": "street",
+   "on": "street",
+   "key": "",
+   "who": "",
+   "at": "verdant_veil",
+   "gap": 0,
+   "order": 0,
+   "need": [
+    "time:dusk"
+   ]
+  },
+  {
+   "talk": "amb_canopy_village_veil_1",
+   "kind": "street",
+   "on": "street",
+   "key": "",
+   "who": "",
+   "at": "verdant_veil",
+   "gap": 0,
+   "order": 0,
+   "need": []
+  },
+  {
+   "talk": "amb_citadel_spine_day_1",
+   "kind": "street",
+   "on": "street",
+   "key": "",
+   "who": "",
+   "at": "citadel_spine",
+   "gap": 0,
+   "order": 0,
+   "need": [
+    "time:day"
+   ]
+  },
+  {
+   "talk": "amb_citadel_spine_dusk_1",
+   "kind": "street",
+   "on": "street",
+   "key": "",
+   "who": "",
+   "at": "citadel_spine",
+   "gap": 0,
+   "order": 0,
+   "need": [
+    "time:dusk"
+   ]
+  },
+  {
+   "talk": "amb_citadel_spine_night_1",
+   "kind": "street",
+   "on": "street",
+   "key": "",
+   "who": "",
+   "at": "citadel_spine",
+   "gap": 0,
+   "order": 0,
+   "need": [
+    "time:night"
+   ]
+  },
+  {
+   "talk": "amb_city_act4_1",
+   "kind": "street",
+   "on": "street",
+   "key": "",
+   "who": "",
+   "at": "city",
+   "gap": 0,
+   "order": 0,
+   "need": [
+    "ws.act>=4"
+   ]
+  },
+  {
+   "talk": "amb_city_act4_2",
+   "kind": "street",
+   "on": "street",
+   "key": "",
+   "who": "",
+   "at": "city",
+   "gap": 0,
+   "order": 0,
+   "need": [
+    "ws.act>=4"
+   ]
+  },
+  {
+   "talk": "amb_city_act4_3",
+   "kind": "street",
+   "on": "street",
+   "key": "",
+   "who": "",
+   "at": "city",
+   "gap": 0,
+   "order": 0,
+   "need": [
+    "ws.act>=4"
+   ]
+  },
+  {
+   "talk": "amb_civic_heart_day_1",
+   "kind": "street",
+   "on": "street",
+   "key": "",
+   "who": "",
+   "at": "civic_heart",
+   "gap": 0,
+   "order": 0,
+   "need": [
+    "time:day"
+   ]
+  },
+  {
+   "talk": "amb_civic_heart_dusk_1",
+   "kind": "street",
+   "on": "street",
+   "key": "",
+   "who": "",
+   "at": "civic_heart",
+   "gap": 0,
+   "order": 0,
+   "need": [
+    "time:dusk"
+   ]
+  },
+  {
+   "talk": "amb_coast_road_day_1",
+   "kind": "street",
+   "on": "street",
+   "key": "",
+   "who": "",
+   "at": "azure_expanse",
+   "gap": 0,
+   "order": 0,
+   "need": [
+    "time:day"
+   ]
+  },
+  {
+   "talk": "amb_coast_road_rain_1",
+   "kind": "street",
+   "on": "weather",
+   "key": "Rain",
+   "who": "",
+   "at": "azure_expanse",
+   "gap": 0,
+   "order": 0,
+   "need": []
+  },
+  {
+   "talk": "amb_crown_terraces_day_1",
+   "kind": "street",
+   "on": "street",
+   "key": "",
+   "who": "",
+   "at": "crown_terraces",
+   "gap": 0,
+   "order": 0,
+   "need": [
+    "time:day"
+   ]
+  },
+  {
+   "talk": "amb_crown_terraces_night_1",
+   "kind": "street",
+   "on": "street",
+   "key": "",
+   "who": "",
+   "at": "crown_terraces",
+   "gap": 0,
+   "order": 0,
+   "need": [
+    "time:night"
+   ]
+  },
+  {
+   "talk": "amb_crown_terraces_rain_1",
+   "kind": "street",
+   "on": "weather",
+   "key": "Rain",
+   "who": "",
+   "at": "crown_terraces",
+   "gap": 0,
+   "order": 0,
+   "need": []
+  },
+  {
+   "talk": "amb_cutters_hamlet_blizzard_1",
+   "kind": "street",
+   "on": "weather",
+   "key": "Blizzard",
+   "who": "",
+   "at": "ice_range",
+   "gap": 0,
+   "order": 0,
+   "need": []
+  },
+  {
+   "talk": "amb_cutters_hamlet_day_1",
+   "kind": "street",
+   "on": "street",
+   "key": "",
+   "who": "",
+   "at": "ice_range",
+   "gap": 0,
+   "order": 0,
+   "need": [
+    "time:day"
+   ]
+  },
+  {
+   "talk": "amb_deep_warren_village_day_1",
+   "kind": "street",
+   "on": "street",
+   "key": "",
+   "who": "",
+   "at": "w_warren_falls",
+   "gap": 0,
+   "order": 0,
+   "need": [
+    "time:day"
+   ]
+  },
+  {
+   "talk": "amb_deep_warren_village_night_1",
+   "kind": "street",
+   "on": "street",
+   "key": "",
+   "who": "",
+   "at": "w_warren_falls",
+   "gap": 0,
+   "order": 0,
+   "need": [
+    "time:night"
+   ]
+  },
+  {
+   "talk": "amb_dustveil_day_1",
+   "kind": "street",
+   "on": "street",
+   "key": "",
+   "who": "",
+   "at": "dustveil",
+   "gap": 0,
+   "order": 0,
+   "need": [
+    "time:day"
+   ]
+  },
+  {
+   "talk": "amb_dustveil_dusk_1",
+   "kind": "street",
+   "on": "street",
+   "key": "",
+   "who": "",
+   "at": "dustveil",
+   "gap": 0,
+   "order": 0,
+   "need": [
+    "time:dusk"
+   ]
+  },
+  {
+   "talk": "amb_dustveil_night_1",
+   "kind": "street",
+   "on": "street",
+   "key": "",
+   "who": "",
+   "at": "dustveil",
+   "gap": 0,
+   "order": 0,
+   "need": [
+    "time:night"
+   ]
+  },
+  {
+   "talk": "amb_east_farms_dawn_1",
+   "kind": "street",
+   "on": "street",
+   "key": "",
+   "who": "",
+   "at": "east_farms",
+   "gap": 0,
+   "order": 0,
+   "need": [
+    "time:dawn"
+   ]
+  },
+  {
+   "talk": "amb_east_farms_rain_1",
+   "kind": "street",
+   "on": "weather",
+   "key": "Rain",
+   "who": "",
+   "at": "east_farms",
+   "gap": 0,
+   "order": 0,
+   "need": []
+  },
+  {
+   "talk": "amb_grove_road_chime_1",
+   "kind": "street",
+   "on": "street",
+   "key": "",
+   "who": "",
+   "at": "gr_road",
+   "gap": 0,
+   "order": 0,
+   "need": []
+  },
+  {
+   "talk": "amb_grove_road_dawn_1",
+   "kind": "street",
+   "on": "street",
+   "key": "",
+   "who": "",
+   "at": "gr_road",
+   "gap": 0,
+   "order": 0,
+   "need": [
+    "time:dawn"
+   ]
+  },
+  {
+   "talk": "amb_herds_highway_day_1",
+   "kind": "street",
+   "on": "street",
+   "key": "",
+   "who": "",
+   "at": "endless_reach",
+   "gap": 0,
+   "order": 0,
+   "need": [
+    "time:day"
+   ]
+  },
+  {
+   "talk": "amb_herds_highway_night_1",
+   "kind": "street",
+   "on": "street",
+   "key": "",
+   "who": "",
+   "at": "endless_reach",
+   "gap": 0,
+   "order": 0,
+   "need": [
+    "time:night"
+   ]
+  },
+  {
+   "talk": "amb_herds_highway_thunderstep_1",
+   "kind": "street",
+   "on": "weather",
+   "key": "Storm",
+   "who": "",
+   "at": "endless_reach",
+   "gap": 0,
+   "order": 0,
+   "need": []
+  },
+  {
+   "talk": "amb_inkward_dawn_1",
+   "kind": "street",
+   "on": "street",
+   "key": "",
+   "who": "",
+   "at": "inkward",
+   "gap": 0,
+   "order": 0,
+   "need": [
+    "time:dawn"
+   ]
+  },
+  {
+   "talk": "amb_inkward_day_1",
+   "kind": "street",
+   "on": "street",
+   "key": "",
+   "who": "",
+   "at": "inkward",
+   "gap": 0,
+   "order": 0,
+   "need": [
+    "time:day"
+   ]
+  },
+  {
+   "talk": "amb_inkward_night_1",
+   "kind": "street",
+   "on": "street",
+   "key": "",
+   "who": "",
+   "at": "inkward",
+   "gap": 0,
+   "order": 0,
+   "need": [
+    "time:night"
+   ]
+  },
+  {
+   "talk": "amb_lumen_ring_dawn_1",
+   "kind": "street",
+   "on": "street",
+   "key": "",
+   "who": "",
+   "at": "lumen_ring",
+   "gap": 0,
+   "order": 0,
+   "need": [
+    "time:dawn"
+   ]
+  },
+  {
+   "talk": "amb_lumen_ring_day_1",
+   "kind": "street",
+   "on": "street",
+   "key": "",
+   "who": "",
+   "at": "lumen_ring",
+   "gap": 0,
+   "order": 0,
+   "need": [
+    "time:day"
+   ]
+  },
+  {
+   "talk": "amb_lumen_ring_night_1",
+   "kind": "street",
+   "on": "street",
+   "key": "",
+   "who": "",
+   "at": "lumen_ring",
+   "gap": 0,
+   "order": 0,
+   "need": [
+    "time:night"
+   ]
+  },
+  {
+   "talk": "amb_lumen_ring_rain_1",
+   "kind": "street",
+   "on": "weather",
+   "key": "Rain",
+   "who": "",
+   "at": "lumen_ring",
+   "gap": 0,
+   "order": 0,
+   "need": []
+  },
+  {
+   "talk": "amb_old_castle_town_day_1",
+   "kind": "street",
+   "on": "street",
+   "key": "",
+   "who": "",
+   "at": "old_castle",
+   "gap": 0,
+   "order": 0,
+   "need": [
+    "time:day"
+   ]
+  },
+  {
+   "talk": "amb_old_castle_town_night_1",
+   "kind": "street",
+   "on": "street",
+   "key": "",
+   "who": "",
+   "at": "old_castle",
+   "gap": 0,
+   "order": 0,
+   "need": [
+    "time:night"
+   ]
+  },
+  {
+   "talk": "amb_outskirts_city_day_1",
+   "kind": "street",
+   "on": "street",
+   "key": "",
+   "who": "",
+   "at": "wild",
+   "gap": 0,
+   "order": 0,
+   "need": [
+    "time:day"
+   ]
+  },
+  {
+   "talk": "amb_outskirts_city_night_1",
+   "kind": "street",
+   "on": "street",
+   "key": "",
+   "who": "",
+   "at": "wild",
+   "gap": 0,
+   "order": 0,
+   "need": [
+    "time:night"
+   ]
+  },
+  {
+   "talk": "amb_outskirts_day_1",
+   "kind": "street",
+   "on": "street",
+   "key": "",
+   "who": "",
+   "at": "east_farms",
+   "gap": 0,
+   "order": 0,
+   "need": [
+    "time:day"
+   ]
+  },
+  {
+   "talk": "amb_outskirts_night_1",
+   "kind": "street",
+   "on": "street",
+   "key": "",
+   "who": "",
+   "at": "east_farms",
+   "gap": 0,
+   "order": 0,
+   "need": [
+    "time:night"
+   ]
+  },
+  {
+   "talk": "amb_parkside_day_1",
+   "kind": "street",
+   "on": "street",
+   "key": "",
+   "who": "",
+   "at": "parkside",
+   "gap": 0,
+   "order": 0,
+   "need": [
+    "time:day"
+   ]
+  },
+  {
+   "talk": "amb_parkside_night_1",
+   "kind": "street",
+   "on": "street",
+   "key": "",
+   "who": "",
+   "at": "parkside",
+   "gap": 0,
+   "order": 0,
+   "need": [
+    "time:night"
+   ]
+  },
+  {
+   "talk": "amb_quarry_village_day_1",
+   "kind": "street",
+   "on": "street",
+   "key": "",
+   "who": "",
+   "at": "verdant_crowns",
+   "gap": 0,
+   "order": 0,
+   "need": [
+    "time:day"
+   ]
+  },
+  {
+   "talk": "amb_quarry_village_dusk_1",
+   "kind": "street",
+   "on": "street",
+   "key": "",
+   "who": "",
+   "at": "verdant_crowns",
+   "gap": 0,
+   "order": 0,
+   "need": [
+    "time:dusk"
+   ]
+  },
+  {
+   "talk": "amb_reefborn_village_day_1",
+   "kind": "street",
+   "on": "street",
+   "key": "",
+   "who": "",
+   "at": "w_saltmouth",
+   "gap": 0,
+   "order": 0,
+   "need": [
+    "time:day"
+   ]
+  },
+  {
+   "talk": "amb_reefborn_village_fog_1",
+   "kind": "street",
+   "on": "weather",
+   "key": "Fog",
+   "who": "",
+   "at": "w_saltmouth",
+   "gap": 0,
+   "order": 0,
+   "need": []
+  },
+  {
+   "talk": "amb_reefborn_village_night_1",
+   "kind": "street",
+   "on": "street",
+   "key": "",
+   "who": "",
+   "at": "w_saltmouth",
+   "gap": 0,
+   "order": 0,
+   "need": [
+    "time:night"
+   ]
+  },
+  {
+   "talk": "amb_road_crowns_day_1",
+   "kind": "street",
+   "on": "street",
+   "key": "",
+   "who": "",
+   "at": "verdant_crowns",
+   "gap": 0,
+   "order": 0,
+   "need": [
+    "time:day"
+   ]
+  },
+  {
+   "talk": "amb_road_crowns_rain_1",
+   "kind": "street",
+   "on": "weather",
+   "key": "Rain",
+   "who": "",
+   "at": "verdant_crowns",
+   "gap": 0,
+   "order": 0,
+   "need": []
+  },
+  {
+   "talk": "amb_veil_floor_night_1",
+   "kind": "street",
+   "on": "street",
+   "key": "",
+   "who": "",
+   "at": "verdant_veil",
+   "gap": 0,
+   "order": 0,
+   "need": [
+    "time:night"
+   ]
+  },
+  {
+   "talk": "amb_veil_floor_veil_1",
+   "kind": "street",
+   "on": "street",
+   "key": "",
+   "who": "",
+   "at": "verdant_veil",
+   "gap": 0,
+   "order": 0,
+   "need": []
+  },
+  {
+   "talk": "amb_veinworks_day_1",
+   "kind": "street",
+   "on": "street",
+   "key": "",
+   "who": "",
+   "at": "veinworks",
+   "gap": 0,
+   "order": 0,
+   "need": [
+    "time:day"
+   ]
+  },
+  {
+   "talk": "amb_veinworks_night_1",
+   "kind": "street",
+   "on": "street",
+   "key": "",
+   "who": "",
+   "at": "veinworks",
+   "gap": 0,
+   "order": 0,
+   "need": [
+    "time:night"
+   ]
+  },
+  {
+   "talk": "amb_veinworks_rain_1",
+   "kind": "street",
+   "on": "weather",
+   "key": "Rain",
+   "who": "",
+   "at": "veinworks",
+   "gap": 0,
+   "order": 0,
+   "need": []
+  },
+  {
+   "talk": "amb_warden_village_chime_1",
+   "kind": "street",
+   "on": "street",
+   "key": "",
+   "who": "",
+   "at": "whispering_groves",
+   "gap": 0,
+   "order": 0,
+   "need": []
+  },
+  {
+   "talk": "amb_warden_village_night_1",
+   "kind": "street",
+   "on": "street",
+   "key": "",
+   "who": "",
+   "at": "whispering_groves",
+   "gap": 0,
+   "order": 0,
+   "need": [
+    "time:night"
+   ]
+  },
+  {
+   "talk": "amb_warrenrow_day_1",
+   "kind": "street",
+   "on": "street",
+   "key": "",
+   "who": "",
+   "at": "warrenrow",
+   "gap": 0,
+   "order": 0,
+   "need": [
+    "time:day"
+   ]
+  },
+  {
+   "talk": "amb_warrenrow_night_1",
+   "kind": "street",
+   "on": "street",
+   "key": "",
+   "who": "",
+   "at": "warrenrow",
+   "gap": 0,
+   "order": 0,
+   "need": [
+    "time:night"
+   ]
+  },
+  {
+   "talk": "amb_warrenrow_rain_1",
+   "kind": "street",
+   "on": "weather",
+   "key": "Rain",
+   "who": "",
+   "at": "warrenrow",
+   "gap": 0,
+   "order": 0,
+   "need": []
+  },
+  {
+   "talk": "amb_windborne_camp_dawn_1",
+   "kind": "street",
+   "on": "street",
+   "key": "",
+   "who": "",
+   "at": "w_riders_camp",
+   "gap": 0,
+   "order": 0,
+   "need": [
+    "time:dawn"
+   ]
+  },
+  {
+   "talk": "amb_windborne_camp_night_1",
+   "kind": "street",
+   "on": "street",
+   "key": "",
+   "who": "",
+   "at": "w_riders_camp",
+   "gap": 0,
+   "order": 0,
+   "need": [
+    "time:night"
+   ]
+  },
+  {
+   "talk": "amb_windborne_camp_thunderstep_1",
+   "kind": "street",
+   "on": "weather",
+   "key": "Storm",
+   "who": "",
+   "at": "w_riders_camp",
+   "gap": 0,
+   "order": 0,
+   "need": []
+  },
+  {
    "talk": "emb_first_aqua",
    "kind": "street",
    "on": "embody",
