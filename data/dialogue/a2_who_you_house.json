@@ -1,6 +1,8 @@
 {
   // [DRAFT - Claude] Who You House. A ransom note for a parent. Major choice row 6.
   // 12/13 story lane: Chapter 3 'Pressure' as paragraph cards with tone-tagged replies (lines DRAFT; node ids kept for route picks).
+  // 12/13 continuity pass (minor call): origins without a parent (orphan, escaped) hear their household instead of a parent.
+  // 12/13 continuity pass (minor call): origins without a parent (orphan, escaped) hear their household instead of a parent.
   "id": "a2_who_you_house",
   "draft": true,
   "start": "note",
@@ -60,12 +62,28 @@
           "tone": "hard",
           "short": "Give up another family"
         }
+      ],
+      "alts": [
+        {
+          "need": [
+            "!origin.family"
+          ],
+          "line": "The note is pinned to the house door with a fish-hook. Whoever raised you, for the Shepherd's map. Tonight, at the cold door. Come alone, and come without the grey cloak."
+        }
       ]
     },
     {
       "id": "paid",
       "who": "Narration",
-      "line": "The map changes hands in the snow. By midnight your parent is home, shaking and alive, and the kettle's on."
+      "line": "The map changes hands in the snow. By midnight your parent is home, shaking and alive, and the kettle's on.",
+      "alts": [
+        {
+          "need": [
+            "!origin.family"
+          ],
+          "line": "The map changes hands in the snow. By midnight the one who raised you is home, shaking and alive, and the kettle's on."
+        }
+      ]
     },
     {
       "id": "rescue",

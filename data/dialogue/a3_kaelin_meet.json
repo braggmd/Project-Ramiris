@@ -1,4 +1,5 @@
 {
+  // 12/13 continuity pass (minor call): the Citadel bell rings at the Vow, later in this chapter, so this line dates things from the Spine gate.
   // [DRAFT - Claude] Kaelin Windreed joins.
   // 12/13 story lane: Chapter 4 'The Open Board' as paragraph cards with tone-tagged replies (lines DRAFT; node ids kept for route picks).
   // Main cast pass Ch3-5 (12/13, dialogue thread): paragraph lines; alts follow camp talks, companion quests, Heart, the writ and Remember.
@@ -9,7 +10,7 @@
     {
       "id": "shard",
       "who": "Kaelin Windreed",
-      "line": "Do you hear it? No. Of course not. It's a memory, and it's only halfway through. The shards on my wrist have been playing it since the bell rang in the city.",
+      "line": "Do you hear it? No. Of course not. It's a memory, and it's only halfway through. The shards on my wrist have been playing it since the night the Spine gate burned.",
       "options": [
         {
           "text": "Walk with me, and I'll listen to the rest of it with you.",
@@ -37,13 +38,13 @@
           "need": [
             "remember.unlocked"
           ],
-          "line": "Do you hear it? No. Of course not. ...Wait. You do, almost. Your memories ring before they're struck. I've never met anyone like that. The shards on my wrist have been playing this one since the bell rang in the city, and it's only halfway through."
+          "line": "Do you hear it? No. Of course not. ...Wait. You do, almost. Your memories ring before they're struck. I've never met anyone like that. The shards on my wrist have been playing this one since the night the Spine gate burned, and it's only halfway through."
         },
         {
           "need": [
             "flame.writ.taken"
           ],
-          "line": "Do you hear it? No. Of course not. A Flame candidate wouldn't; they train the listening out of you. It's a memory, only halfway through. The shards on my wrist have been playing it since the bell rang in the city."
+          "line": "Do you hear it? No. Of course not. A Flame candidate wouldn't; they train the listening out of you. It's a memory, only halfway through. The shards on my wrist have been playing it since the night the Spine gate burned."
         }
       ]
     },

@@ -12,13 +12,13 @@
     },
     {
       "id": "rules",
-      "who": "Quartermaster Nell Ambry",
+      "who": "Quartermaster Ida Ambry",
       "line": "Three things about the writ, and then it's yours. It opens every door below the Crown, from a Guard post to the city gates. It does not open a House's own ground. For that you need a second seal from a Crown clerk, and clerks take their time. And nobody knows you carry it unless you show it. Show it as seldom as you can. Every time you do, someone remembers your face.",
       "next": "life"
     },
     {
       "id": "life",
-      "who": "Quartermaster Nell Ambry",
+      "who": "Quartermaster Ida Ambry",
       "line": "The room is yours, and so is a small purse each week that you won't live on. Nobody here gives you orders. Dame Vale gives you problems. The first one is the coin your Guardsman was paid in. Somebody in this city is buying censers by the crate.",
       "options": [
         {
@@ -48,13 +48,13 @@
     },
     {
       "id": "ahead",
-      "who": "Quartermaster Nell Ambry",
+      "who": "Quartermaster Ida Ambry",
       "line": "Do you. Then you're a day ahead of us, and I won't ask how. Go before they move the crates.",
       "next": "go"
     },
     {
       "id": "start",
-      "who": "Quartermaster Nell Ambry",
+      "who": "Quartermaster Ida Ambry",
       "line": "Start where the coin goes. Mathilde Saur's ledger says her censers are paid for out of the Veinworks, on a House's account.",
       "next": "go"
     },

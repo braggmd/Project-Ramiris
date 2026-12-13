@@ -6,7 +6,7 @@
   "nodes": [
     {
       "id": "table",
-      "who": "Quartermaster Nell Ambry",
+      "who": "Quartermaster Ida Ambry",
       "line": "One more thing, and it isn't a job. The Flame doesn't recruit heroes. It recruits people who act when nobody gave them the right to. You know a few of those now. Name one, and the writ goes to them from your hand.",
       "options": [
         {
@@ -28,10 +28,10 @@
           ]
         },
         {
-          "text": "The Rabbit Folk girl from the Well. She ran messages through the Counter when grown people hid.",
+          "text": "The hooded child from the Festival night. A stranger's child pulled me into a crawl-gap before the thralls passed, and never stayed to be thanked.",
           "goto": "girl",
           "tone": "kind",
-          "short": "The girl from the Well",
+          "short": "The hooded child",
           "set": [
             "after.candidate.girl"
           ]
@@ -41,7 +41,7 @@
     {
       "id": "aldo",
       "who": "Narration",
-      "line": "You find him on a night shift at the Ring guardhouse, alone in the cellar where you cornered him. You stand in the doorway with your hood up and wait for him to notice. He turns, sees the cloak, and goes very still.",
+      "line": "You find him on a night shift at the Ring guardhouse, back in a Guard coat after a hard winter, alone in the cellar where you cornered him. You stand in the doorway with your hood up and wait for him to notice. He turns, sees the cloak, and goes very still.",
       "next": "give"
     },
     {
@@ -53,7 +53,7 @@
     {
       "id": "girl",
       "who": "Narration",
-      "line": "You find her on the Well's lip at dusk, counting the lamps on the far side of the city. You stand in the alley mouth with your hood up and wait for her to notice. She sees the cloak, and her ears go flat.",
+      "line": "The hooded child isn't a child any more. The Rabbit Folk point you to the Well's lip at dusk, where a figure in a hood sits counting the lamps on the far side of the city. You stand in the alley mouth with your own hood up and wait. The hood turns before you make a sound. Cold eyes, the same as that night.",
       "next": "give"
     },
     {

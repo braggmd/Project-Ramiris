@@ -1,4 +1,5 @@
 {
+  // 12/13 continuity pass (minor call): the Citadel bell rings at the Vow, later in this chapter, so this line dates things from the Spine gate.
   // [DRAFT - Claude] Open Cells and the Warren Key. The vaults open.
   // 12/13 story lane: Chapter 4 'The Open Board' as paragraph cards with tone-tagged replies (lines DRAFT; node ids kept for route picks).
   "id": "a3_warren_key",
@@ -8,7 +9,7 @@
     {
       "id": "key",
       "who": "{speaker}",
-      "line": "Every key opens two doors, and one of them you'll wish you hadn't. This one opens the Warren's vault stair. Since the bell plaza, half the city has been trying to buy it from me.",
+      "line": "Every key opens two doors, and one of them you'll wish you hadn't. This one opens the Warren's vault stair. Since the Spine gate burned, half the city has been trying to buy it from me.",
       "options": [
         {
           "text": "Take the key. I'll choose the right door when I get there.",

@@ -1,6 +1,7 @@
 {
   // [DRAFT - Claude] The accounts. The city reads back the run.
   // 12/13 story lane: Chapter 5 'The Break' as paragraph cards with tone-tagged replies (lines DRAFT; node ids kept for route picks).
+  // 12/13 continuity pass (minor call): origins without a parent (orphan, escaped) hear their household instead of a parent.
   "id": "a5_accounts",
   "draft": true,
   "start": "read",
@@ -15,6 +16,14 @@
           "goto": "last",
           "tone": "kind",
           "short": "Listen"
+        }
+      ],
+      "alts": [
+        {
+          "need": [
+            "!origin.family"
+          ],
+          "line": "The voices under the tomb name what was kept and what was lost, house by house, all the way back to the Festival. The house that took you in speaks last."
         }
       ]
     },

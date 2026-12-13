@@ -20,7 +20,7 @@
     },
     {
       "id": "nell",
-      "who": "Quartermaster Nell Ambry",
+      "who": "Quartermaster Ida Ambry",
       "line": "Everyone knows where we are now. A baker brought bread this morning and asked if the Flame takes apprentices. The cloaks still go on for the work, because a face people know is a face people can buy. But the door is open, and Dame Vale says it stays open.",
       "alts": [
         {
@@ -53,21 +53,21 @@
     },
     {
       "id": "watch",
-      "who": "Quartermaster Nell Ambry",
+      "who": "Quartermaster Ida Ambry",
       "line": "Orren does, mostly. There's also a bell on the stair that I'd like to see anyone get past. Go up. She's been waiting since the bells.",
       "next": "vale"
     },
     {
       "id": "vale",
       "who": "Dame Ysra Vale",
-      "line": "You came back, and there's a city to come back to. I promised you that at the gate and I'm glad I didn't have to lie. There is work, and it's the same work as before: Houses that think the night changed nothing, a Cult cell that missed the ending, and streets still dark. Nell has the jobs.",
+      "line": "You came back, and there's a city to come back to. I promised you that at the gate and I'm glad I didn't have to lie. There is work, and it's the same work as before: Houses that think the night changed nothing, a Cult cell that missed the ending, and streets still dark. Ida has the jobs.",
       "alts": [
         {
           "need": [
             "veiled_flame.sworn",
             "after.open"
           ],
-          "line": "You came back, and there's a city to come back to. Sit down, because I have something to say before Nell gives you the jobs. I've held this table since before you could walk. It's time someone else did, and the table voted while you were on the stair. Orren takes it. He'll need someone at his side who has been where you've been."
+          "line": "You came back, and there's a city to come back to. Sit down, because I have something to say before Ida gives you the jobs. I've held this table since before you could walk. It's time someone else did, and the table voted while you were on the stair. Orren takes it. He'll need someone at his side who has been where you've been."
         }
       ],
       "options": [
@@ -121,7 +121,7 @@
     },
     {
       "id": "jobs",
-      "who": "Quartermaster Nell Ambry",
+      "who": "Quartermaster Ida Ambry",
       "line": "Three jobs, in no order. A House in the Crown Terraces won't open its ground. A Cult cell is still meeting under the Warrenrow. And the Dustveil hasn't had a lit street since the Counter. Take them as you like. Each one goes on the writ."
     }
   ]
