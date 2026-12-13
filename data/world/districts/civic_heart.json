@@ -21,7 +21,8 @@
       "clerk",
       "guard",
       "letter_runner",
-      "sweeper"
+      "sweeper",
+      "flame"
     ],
     "passersBy": {
       "dawn": 0.3,
@@ -53,6 +54,12 @@
       "dawn": "street",
       "day": "street",
       "dusk": "home",
+      "night": "home"
+    },
+    "flame": {
+      "dawn": "home",
+      "day": "errand",
+      "dusk": "errand",
       "night": "home"
     }
   },

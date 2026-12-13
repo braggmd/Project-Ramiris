@@ -97,13 +97,31 @@ public partial class SkinnedBody : Node3D
 
     /// <summary>Build the body under <paramref name="rig"/>. <paramref name="shirt"/> is the shirt material the rig keeps
     /// swapping (linen, condition tints).</summary>
-    public static SkinnedBody Make(HumanRig rig, HumanRig.Look look, Material shirt, BodyShape shape = null)
+    public static SkinnedBody Make(HumanRig rig, HumanRig.Look look, Material shirt, BodyShape shape = null, bool crowd = false)
     {
-        var b = new SkinnedBody { Name = "SkinnedBody", _rig = rig, Shape = shape ?? BodyShape.Current };
-        b._shirt = shirt;
+        var b = new SkinnedBody { Name = "SkinnedBody", _rig = rig, Shape = shape ?? BodyShape.Current, _crowd = crowd };
+        b._shirt = crowd ? null : shirt;
         b._off = RestOffsets(b.Shape);
         b.BuildSkeleton();
-        b.BuildMesh(look ?? HumanRig.PlayerLook(), shirt);
+        if (crowd && look?.CrowdKey != null && _crowdMeshes.TryGetValue(look.CrowdKey + "|" + b.Shape.Id, out var cached))
+        {   // 12/13 crowd: the same person-kind shares one mesh and skin (each body keeps its own skeleton)
+            b.Mesh = new MeshInstance3D { Name = "Body", Mesh = cached.mesh, Skin = cached.skin, CustomAabb = new Aabb(new Vector3(-1.2f, -0.6f, -1.2f), new Vector3(2.4f, 2.8f, 2.4f)) };
+            b.Skeleton.AddChild(b.Mesh);
+            b.Mesh.Skeleton = b.Mesh.GetPathTo(b.Skeleton);
+            b.VertexCount = cached.verts;
+            CrowdMeshHits++;
+        }
+        else
+        {
+            b.BuildMesh(look ?? HumanRig.PlayerLook(), b._shirt);
+            if (crowd && b.Mesh.Mesh is ArrayMesh am && !NoCrowdLods) b.Mesh.Mesh = WithLods(am);   // a street away: fewer triangles, shadows too
+            if (crowd && look?.CrowdKey != null)
+            {
+                if (_crowdMeshes.Count >= CrowdMeshCap) _crowdMeshes.Clear();   // a long run through many districts: start the cache over
+                _crowdMeshes[look.CrowdKey + "|" + b.Shape.Id] = ((ArrayMesh)b.Mesh.Mesh, b.Mesh.Skin, b.VertexCount);
+                CrowdMeshBuilds++;
+            }
+        }
         rig.AddChild(b);
         b._neckJoint = rig.Chest?.GetNodeOrNull<Node3D>("Neck");
         b.FitRig(rig);
@@ -113,6 +131,31 @@ public partial class SkinnedBody : Node3D
 
     /// <summary>Move the rig's joints to this body's proportions (rotations stay the rig's): shoulders, elbows, hands, knees,
     /// hip height, head size and neck. Weapons, orbs and props ride those joints, so they stay in the hands.</summary>
+    bool _crowd;
+    static readonly Dictionary<string, (ArrayMesh mesh, Skin skin, int verts)> _crowdMeshes = new();
+    /// <summary>12/13 crowd: shared meshes kept at once (each is one person-kind in one build, ~0.3 MB).</summary>
+    public const int CrowdMeshCap = 96;
+    /// <summary>For tests and the street sheet: crowd meshes built and reused.</summary>
+    public static int CrowdMeshBuilds, CrowdMeshHits;
+    public static int CrowdMeshesCached => _crowdMeshes.Count;
+    /// <summary>--no-crowd-lods: crowd meshes without the level-of-detail chain (for comparison).</summary>
+    public static bool NoCrowdLods => System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--no-crowd-lods") >= 0;
+    /// <summary>The same mesh with generated levels of detail (meshoptimizer, as the glTF import does); bones and weights kept.</summary>
+    static ArrayMesh WithLods(ArrayMesh m)
+    {
+        var im = new ImporterMesh();
+        for (int i = 0; i < m.GetSurfaceCount(); i++)
+            im.AddSurface(m.SurfaceGetPrimitiveType(i), m.SurfaceGetArrays(i), null, null, m.SurfaceGetMaterial(i), m.SurfaceGetName(i), 0UL);
+        im.GenerateLods(25f, 60f, new Godot.Collections.Array());
+        var lm = im.GetMesh(null);
+        if (lm == null || lm.GetSurfaceCount() != m.GetSurfaceCount()) return m;
+        CrowdLodMeshes++;
+        return lm;
+    }
+    public static int CrowdLodMeshes;
+    /// <summary>Mean vertices of the cached crowd meshes.</summary>
+    public static int CrowdMeshVertsMean => _crowdMeshes.Count == 0 ? 0 : (int)_crowdMeshes.Values.Average(v => v.verts);
+
     void FitRig(HumanRig rig)
     {
         var o = _off;
@@ -168,7 +211,13 @@ public partial class SkinnedBody : Node3D
     public float PlantR { get; private set; }
     public float TailSwing => Mathf.Max(Mathf.Abs(_tailL), Mathf.Abs(_tailR));
 
-    public override void _Process(double delta) => Pose(Mathf.Min((float)delta, 0.05f));
+    public override void _Process(double delta)
+    {
+        if (!_crowd) { Pose(Mathf.Min((float)delta, 0.05f)); return; }
+        long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
+        Pose(Mathf.Min((float)delta, 0.05f));
+        HumanRig.CrowdTicks += System.Diagnostics.Stopwatch.GetTimestamp() - t0;
+    }
 
     static Quaternion Q(Node3D n) => n != null && IsInstanceValid(n) ? n.Quaternion : Quaternion.Identity;
     static Quaternion Rx(float a) => new(Vector3.Right, a);
@@ -330,6 +379,8 @@ public partial class SkinnedBody : Node3D
         public Material Mat;
         /// <summary>Drawn in the shared vertex-colour surface with this colour (null: its own surface).</summary>
         public Color? Tint;
+        /// <summary>Per-vertex colours (the crowd's merged head); used in place of Tint when set.</summary>
+        public List<Color> C;
         public bool Shirt;
         /// <summary>Drawn on its own emissive surface (the Flame armor's lit seams).</summary>
         public bool Glow;
@@ -469,7 +520,7 @@ public partial class SkinnedBody : Node3D
         Surf T(Color c) { var x = new Surf { Tint = c }; surfs.Add(x); return x; }
         // perf (12/13): everything but the shirt draws as ONE vertex-coloured surface (2 draws a view, not 7)
         var coat = T(coatC);
-        var linen = S(shirt ?? HumanRig.Mat(new Color("#D8CDB4"), 0.9f), true);
+        var linen = _crowd ? T(look.Shirt ?? new Color("#D8CDB4")) : S(shirt ?? HumanRig.Mat(new Color("#D8CDB4"), 0.9f), true);   // crowd: the shirt joins the one vertex-coloured draw
         var trousers = T(fit switch { "coat" => new Color("#2E2C33"), "scout" => new Color("#4A4A3A"), "cape" => new Color("#5C5248"), _ => look.Pants ?? new Color(0.25f, 0.24f, 0.30f) });
         var leatherC = look.Barefoot ? look.Skin ?? new Color(0.86f, 0.68f, 0.54f) : fit == "period" ? look.Boots ?? new Color(0.22f, 0.15f, 0.10f) : new Color("#4A3226");
         var leather = T(leatherC);
@@ -691,7 +742,7 @@ public partial class SkinnedBody : Node3D
         }
 
         // ---- coat tails: two curved panels behind, hip to knee (the front stays open so a stride never cuts them)
-        if (fit == "period" && vest && CastTails(look.Cast))
+        if (fit == "period" && vest && CastTails(look.Cast ?? look.Folk))
         foreach (var (s, tb) in new[] { (-1f, BTailL), (1f, BTailR) })
         {
             var rows = new List<Vector3[]>(); var rb = new List<(int, int, float)>();
@@ -718,6 +769,7 @@ public partial class SkinnedBody : Node3D
 
         Outfit(fit, sh, longCoat, cape, cloth, wrap, steel, gold, leather);
         CastKit(look, sh, surfs);
+        if (_crowd) CrowdHead(look, sh, surfs);
         if (look.Flame != null || look.FlameCloak > 0) FlameKit(look, sh, surfs);
         foreach (var x in surfs) Warp(x);
 
@@ -733,7 +785,8 @@ public partial class SkinnedBody : Node3D
                 v.AddRange(s.V); n.AddRange(s.N); b.AddRange(s.B); w.AddRange(s.W);
                 foreach (var k in s.I) idx.Add(k + o);
                 var c = s.Tint ?? Colors.White;
-                for (int k = 0; k < s.V.Count; k++) col.Add(c);
+                if (s.C != null) col.AddRange(s.C);
+                else for (int k = 0; k < s.V.Count; k++) col.Add(c);
             }
             if (v.Count == 0) return;
             var arr = new Godot.Collections.Array();
@@ -749,11 +802,11 @@ public partial class SkinnedBody : Node3D
             if (shirtSurf) _shirtSurface = si;
             si++;
         }
-        Commit(surfs.FindAll(x => x.Tint == null && !x.Glow), linen.Mat, true);
+        Commit(surfs.FindAll(x => x.Tint == null && x.C == null && !x.Glow), linen.Mat, true);
         if (surfs.Exists(x => x.Glow)) { Commit(surfs.FindAll(x => x.Glow), GlowMat, false); GlowSurface = si - 1; }
         var tinted = HumanRig.Mat(Colors.White, 0.78f);
         tinted.VertexColorUseAsAlbedo = true; tinted.VertexColorIsSrgb = true;
-        Commit(surfs.FindAll(x => x.Tint != null), tinted, false);
+        Commit(surfs.FindAll(x => x.Tint != null || x.C != null), tinted, false);
         var skinRes = new Skin();
         for (int i = 0; i < BoneNames.Length; i++)
             skinRes.AddNamedBind(BoneNames[i], new Transform3D(Basis.Identity, RestGlobal(i)).AffineInverse());
@@ -929,8 +982,21 @@ public partial class SkinnedBody : Node3D
     /// <summary>Ramiri teal (the Ramiri bar's colour), lit: the Flame armor's seams, nodes and visor.</summary>
     // ---- 12/13 the named cast on the rigged body (Claude DRAFT): each keeps their look (HumanRig.CastLook colours,
     // bible and canon notes) and gets pieces that make their shape read apart at a distance.
+    /// <summary>12/13 crowd: the sculpted head (a lighter grid) merged into the body's one mesh on the head bone, so a
+    /// townsperson is one draw (and one shadow draw).</summary>
+    void CrowdHead(HumanRig.Look look, BodyShape sh, List<Surf> surfs)
+    {
+        bool underHelm = look.Folk is "f_guard" || (look.FlameCloak == 1) || look.FlameHelm;
+        var (v, n, c, idx) = SculptHead.Arrays(look, look.HairCap && !look.FlameHelm, underHelm);
+        var head = new Surf { C = new List<Color>() };
+        var at = RestGlobal(BHead, Off);
+        for (int k = 0; k < v.Count; k++) { Vert(head, at + v[k] * sh.Head, n[k], BHead, BHead, 0f); head.C.Add(c[k]); }
+        head.I.AddRange(idx);
+        surfs.Add(head);
+    }
+
     /// <summary>Which cast members keep the period coat tails (the rest wear a long coat, cloak, robe or jacket instead).</summary>
-    static bool CastTails(string cast) => cast is null or "lirael" or "mirela";
+    static bool CastTails(string cast) => cast is null or "lirael" or "mirela" or "f_busker";
 
     /// <summary>Half-width and half-depth that clear both thighs at the hip (the skirts and long coats start out from here).</summary>
     static (float rx, float rz) HipClear(BodyShape sh) =>
@@ -938,7 +1004,17 @@ public partial class SkinnedBody : Node3D
 
     void CastKit(HumanRig.Look look, BodyShape sh, List<Surf> surfs)
     {
-        if (look.Cast == null || look.Flame != null || look.FlameCloak > 0) return;
+        string kit = look.Cast ?? look.Folk;
+        if (kit == "f_flame" && look.FlameCloak == 1)
+        {   // a Flame member about the city (12/13 crowd): the cloak closes in front; only a hand's width of plate and seam shows
+            var cl = T(new Color("#4A4944"));
+            foreach (var sg in new[] { -1f, 1f })
+                Wrap(cl, new[] { 1.5f, 1.38f, 1.2f, 1.0f, 0.8f, 0.55f, 0.3f, 0.08f }, 1.6f * sg, (Mathf.Pi - 0.13f) * sg, 6,
+                    y => { float u = (1.5f - y) / 1.42f, fl = 1f + u * 0.55f; return (0.215f * fl, 0.165f * fl + 0.012f, 0.01f); },
+                    y => y > 1.18f ? (BChest, BChest, 0f) : y > 0.98f ? (BSpine, BChest, 0.3f) : y > 0.9f ? (BHips, BHips, 0f) : (BHips, sg > 0 ? BTailR : BTailL, Mathf.Clamp((0.9f - y) * 1.6f, 0f, 1f)));
+            return;
+        }
+        if (kit == null || look.Flame != null || look.FlameCloak > 0) return;
         Surf T(Color c) { var x = new Surf { Tint = c }; surfs.Add(x); return x; }
         float ch = sh.Chest, wa = sh.Waist, hp = sh.Hip, lb = sh.Limb, bt = sh.Boot, shd = sh.Shoulder;
         var (hx0, hz0) = HipClear(sh);
@@ -1020,7 +1096,53 @@ public partial class SkinnedBody : Node3D
             }, 22, false, false);
         }
 
-        switch (look.Cast)
+        // 12/13 crowd: pieces on the head, in the sculpted head's own frame (scaled with the head)
+        var headAt = RestGlobal(BHead, Off); float hs = sh.Head;
+        Vector3 HeadAt(float x, float y, float z) => headAt + new Vector3(x, y, z) * hs;
+        // rings round the skull (y up the head, x half-width, z half-depth), from the bottom ring up; closed at the top
+        void HeadLoft(Surf m, (float y, float rx, float rz)[] rings, bool capTop = false)
+        {
+            var rs = new Ring[rings.Length];
+            for (int i = 0; i < rings.Length; i++) rs[i] = R(HeadAt(0f, rings[i].y, 0.004f), rings[i].rx * hs, rings[i].rz * hs, rings[i].rz * hs, BHead);
+            Loft(m, rs, 18, false, capTop);
+        }
+        void FlatCap(Surf m)
+        {
+            HeadLoft(m, new[] { (0.155f, 0.124f, 0.13f), (0.205f, 0.13f, 0.136f), (0.235f, 0.08f, 0.09f) }, true);
+            Box(m, HeadAt(0f, 0.16f, -0.13f), new Vector3(0.075f, 0.006f, 0.04f) * hs, BHead, new Basis(Vector3.Right, -0.2f));   // the peak
+        }
+        void StrawHat(Surf m)
+        {
+            HeadLoft(m, new[] { (0.165f, 0.26f, 0.26f), (0.175f, 0.24f, 0.24f) });
+            HeadLoft(m, new[] { (0.17f, 0.12f, 0.125f), (0.26f, 0.1f, 0.106f), (0.275f, 0.04f, 0.04f) }, true);
+        }
+        // a pole held in the right hand: <down> metres below the grip, <up> above; tilted back by the carry pose's arm pitch
+        // (NpcCarry 4 raises the forearm ~1.1 rad), so it stands upright in the street
+        var gripR = RestGlobal(BHandR, Off) + new Vector3(0f, -0.06f, 0f);
+        void Pole(Surf m, float down, float up, float half, float tilt = 1.1f)
+        {
+            var bs = new Basis(Vector3.Right, -tilt);
+            Box(m, gripR + bs * new Vector3(0f, (up - down) * 0.5f, 0f), new Vector3(half, (up + down) * 0.5f, half), BHandR, bs);
+        }
+        Vector3 PoleAt(float y, float tilt = 1.1f) => gripR + new Basis(Vector3.Right, -tilt) * new Vector3(0f, y, 0f);
+        void Kerchief(Surf m) => HeadLoft(m, new[] { (0.06f, 0.1f, 0.122f), (0.14f, 0.124f, 0.13f), (0.22f, 0.112f, 0.118f), (0.245f, 0.05f, 0.05f) }, true);
+        // an apron from the waist (or the chest, a bib) to <bottom>; width as a share of the front
+        void Apron(Surf m, float bottom, float width, bool bib = false)
+        {
+            float half = 0.55f * width + 0.25f;
+            var ys = new List<float>();
+            if (bib) ys.AddRange(new[] { 1.38f, 1.28f, 1.15f, 1.02f });
+            ys.AddRange(new[] { 0.95f, 0.86f, 0.74f, 0.62f });
+            if (bottom < 0.55f) ys.Add(0.5f);
+            if (bottom < 0.42f) ys.Add(0.4f);
+            ys.Add(bottom);
+            Wrap(m, ys.ToArray(), Mathf.Pi - half, Mathf.Pi + half, 6, y => y > 1.25f ? (0.19f * ch + 0.012f, 0.134f * ch + 0.012f, 0f)
+                : y > 0.95f ? (Mathf.Lerp(0.172f * wa, 0.19f * ch, (y - 0.95f) / 0.3f) + 0.014f, Mathf.Lerp(0.118f * wa, 0.134f * ch, (y - 0.95f) / 0.3f) + 0.014f, 0f)
+                : (hx0 + 0.012f, hz0 + 0.014f + (0.93f - y) * 0.05f, 0f),
+                y => y >= 0.92f ? TorsoBones(y, BTailL) : (BTailL, BTailR, 0.5f));
+        }
+
+        switch (kit)
         {
             case "wade":
             {   // canon: worn dark plate over leather, the Cult's grey only as a tabard; old Guard plate, crest filed off (DRAFT)
@@ -1207,6 +1329,192 @@ public partial class SkinnedBody : Node3D
             }
             case "mirela":
                 break;   // the period clothes and her cap (head piece) already read
+            // ---- 12/13 crowd (tier 1, DRAFT): a class's outfit, hat and the thing in their hands (all in the one mesh)
+            case "f_noble":
+            {
+                var coat = T(look.Coat ?? new Color("#5A1E2E")); var trim = T(new Color("#C8A050")); var black = T(new Color("#1E1C20")); var wood = T(new Color("#3A2A1E"));
+                if (look.Skirt is Color sk)
+                {   // a full gown to the floor, a short fitted jacket, a hat with a brim and a ribbon
+                    Skirt(T(sk), 0.06f, 0.13f);
+                    Band(trim, 0.955f, 0.975f, 0.016f);
+                    HeadLoft(T(sk.Darkened(0.2f)), new[] { (0.165f, 0.2f, 0.19f), (0.172f, 0.2f, 0.19f) });   // the brim
+                    HeadLoft(T(sk.Darkened(0.2f)), new[] { (0.17f, 0.118f, 0.122f), (0.26f, 0.1f, 0.1f), (0.275f, 0.05f, 0.05f) }, true);
+                    HeadLoft(trim, new[] { (0.175f, 0.12f, 0.124f), (0.195f, 0.118f, 0.122f) });
+                }
+                else
+                {   // a frock coat to the knee with a gilt edge, a top hat
+                    Skirt(coat, 0.5f, 0.05f, 0.06f, Mathf.Pi - 0.42f, 0.94f, 0.012f);
+                    foreach (var s in new[] { -1f, 1f }) { Forearm(coat, s, 1.02f, 0.95f, 0.056f, 0.06f); Forearm(trim, s, 0.962f, 0.952f, 0.061f, 0.062f); }
+                    HeadLoft(black, new[] { (0.165f, 0.17f, 0.17f), (0.172f, 0.17f, 0.17f) });   // brim
+                    HeadLoft(black, new[] { (0.17f, 0.112f, 0.118f), (0.34f, 0.108f, 0.112f), (0.35f, 0.1f, 0.104f) }, true);
+                    HeadLoft(trim, new[] { (0.18f, 0.116f, 0.12f), (0.2f, 0.115f, 0.119f) });
+                }
+                Pole(wood, 0.86f, 0.04f, 0.01f);   // cane
+                Box(trim, PoleAt(0.05f), new(0.016f, 0.016f, 0.016f), BHandR);
+                break;
+            }
+            case "f_scholar":
+            {   // Inkward: a gown to the calf with ink-dark cuffs, a soft cap, a book under the arm
+                var gown = T(look.Coat ?? new Color("#2C3448")); var ink = T(new Color("#14161E")); var book = T(new Color("#6A2A2A")); var page = T(new Color("#E8DCC0"));
+                if (look.Skirt is Color sk) Skirt(T(sk), 0.1f, 0.06f);
+                Skirt(gown, 0.24f, 0.08f, 0.05f, Mathf.Pi - 0.36f, 0.94f, 0.014f);
+                Mantle(gown, 0.05f, 0.004f);
+                foreach (var s in new[] { -1f, 1f }) { Forearm(gown, s, 1.1f, 0.97f, 0.06f, 0.075f); Forearm(ink, s, 0.975f, 0.962f, 0.076f, 0.077f); }
+                HeadLoft(ink, new[] { (0.16f, 0.12f, 0.124f), (0.22f, 0.118f, 0.122f), (0.25f, 0.06f, 0.06f) }, true);   // soft cap
+                Box(book, new(-ShoulderHalfW - 0.03f, 0.95f, -0.04f), new(0.022f, 0.08f, 0.06f), BHandL);
+                Box(page, new(-ShoulderHalfW - 0.03f, 0.95f, -0.04f), new(0.017f, 0.075f, 0.062f), BHandL);
+                break;
+            }
+            case "f_clerk":
+            {   // the civic heart: a frock coat to the knee, a ledger
+                var coat = T(look.Coat ?? new Color("#2E3A50")); var book = T(new Color("#3A2A1E"));
+                if (look.Skirt is Color sk) Skirt(T(sk), 0.1f, 0.06f);
+                Skirt(coat, 0.48f, 0.04f, 0.06f, Mathf.Pi - 0.4f, 0.94f, 0.012f);
+                foreach (var s in new[] { -1f, 1f }) Forearm(coat, s, 1.02f, 0.95f, 0.056f, 0.06f);
+                Box(book, new(-ShoulderHalfW - 0.03f, 0.95f, -0.04f), new(0.02f, 0.09f, 0.07f), BHandL);
+                break;
+            }
+            case "f_runner":
+            {   // a short jacket, a satchel on a strap, a flat cap
+                var bag = T(new Color("#6B5236")); var cap = T(look.Pants?.Darkened(0.1f) ?? new Color("#3A3A3A"));
+                foreach (var s in new[] { -1f, 1f }) Shin(T(new Color("#8A7A5A")), s, 0.4f, 0.2f, 0.066f);
+                Box(bag, new(0.2f * hp, 0.88f, 0.02f), new(0.03f, 0.07f, 0.09f), BHips);
+                Box(bag, new(0, 1.22f, -0.142f * ch), new(0.012f, 0.3f, 0.004f), BChest, new Basis(Vector3.Back, 0.66f));
+                Box(bag, new(0, 1.22f, 0.132f * ch), new(0.012f, 0.3f, 0.004f), BChest, new Basis(Vector3.Back, -0.66f));
+                FlatCap(cap);
+                break;
+            }
+            case "f_lamplighter":
+            {   // a long coat, a cap and the trimming pole with its hook
+                var coat = T(look.Coat ?? new Color("#2A3448")); var pole = T(new Color("#4A3A2A")); var brass = T(new Color("#B08A4A"));
+                if (look.Skirt is Color sk) Skirt(T(sk), 0.1f, 0.06f);
+                Skirt(coat, 0.3f, 0.07f, 0.05f, Mathf.Pi - 0.4f, 0.94f, 0.014f);
+                foreach (var s in new[] { -1f, 1f }) Forearm(coat, s, 1.02f, 0.95f, 0.056f, 0.06f);
+                FlatCap(T(new Color("#24242A")));
+                Pole(pole, 0.6f, 1.5f, 0.01f);
+                Box(brass, PoleAt(1.5f) + new Vector3(0.025f, 0f, 0f), new(0.03f, 0.008f, 0.008f), BHandR);
+                break;
+            }
+            case "f_sweeper":
+            {   // a long apron, a kerchief, the broom
+                var apron = T(new Color("#8A8270")); var stick = T(new Color("#5A4632")); var straw = T(new Color("#C8A860"));
+                if (look.Skirt is Color sk) Skirt(T(sk), 0.1f, 0.05f);
+                Apron(apron, 0.36f, 0.5f);
+                Pole(stick, 0.8f, 0.3f, 0.01f);
+                Box(straw, PoleAt(-0.84f), new(0.06f, 0.08f, 0.03f), BHandR, new Basis(Vector3.Right, -1.1f));
+                Kerchief(T(new Color("#7A3A2A")));
+                break;
+            }
+            case "f_porter":
+            {   // Veinworks and the docks: braces, a leather shoulder pad, a knit cap, a sack on the shoulder
+                var braces = T(new Color("#3A2A20")); var pad = T(new Color("#5A4030")); var sack = T(new Color("#7E6A48")); var cap = T(new Color("#4A3E36"));
+                foreach (var sx in new[] { -1f, 1f })
+                {
+                    Box(braces, new(sx * 0.07f, 1.2f, -0.128f * ch), new(0.012f, 0.25f, 0.004f), BChest);
+                    Box(braces, new(sx * 0.07f, 1.2f, 0.12f * ch), new(0.012f, 0.25f, 0.004f), BChest);
+                }
+                Box(pad, new(0.17f * shd, 1.47f, 0f), new(0.07f, 0.014f, 0.08f), BChest, new Basis(Vector3.Back, -0.3f));
+                HeadLoft(cap, new[] { (0.12f, 0.122f, 0.126f), (0.2f, 0.12f, 0.124f), (0.24f, 0.06f, 0.07f) }, true);
+                Loft(sack, new[] { R(new(0.19f * shd, 1.55f, -0.24f), 0.08f, 0.07f, 0.07f, BChest, -1, 0f, true), R(new(0.19f * shd, 1.62f, -0.02f), 0.14f, 0.12f, 0.12f, BChest, -1, 0f, true), R(new(0.19f * shd, 1.6f, 0.22f), 0.11f, 0.1f, 0.1f, BChest, -1, 0f, true) }, 12, true, true);
+                foreach (var s in new[] { -1f, 1f }) Shin(T(new Color("#6A5A44")), s, 0.42f, 0.2f, 0.068f);
+                break;
+            }
+            case "f_smith":
+            {   // a leather bib apron, heavy gloves, the hammer
+                var leather = T(new Color("#4A3226")); var iron = T(new Color("#4A4C52")); var haft = T(new Color("#5A4632"));
+                Apron(leather, 0.46f, 1.0f, true);
+                foreach (var s in new[] { -1f, 1f }) Forearm(leather, s, 1.04f, 0.93f, 0.06f, 0.07f);
+                Box(haft, new(ShoulderHalfW + 0.004f, 0.72f, -0.02f), new(0.012f, 0.16f, 0.012f), BHandR);
+                Box(iron, new(ShoulderHalfW + 0.004f, 0.57f, -0.02f), new(0.03f, 0.035f, 0.06f), BHandR);
+                break;
+            }
+            case "f_servant":
+            {   // the great houses: a dark dress or waistcoat under a white bib apron, a cap for the maids
+                var white = T(new Color("#F0ECE2"));
+                if (look.Skirt is Color sk) Skirt(T(sk.Darkened(0.3f)), 0.08f, 0.07f);
+                Apron(white, 0.3f, 0.55f, look.Skirt != null);
+                if (look.Skirt != null) HeadLoft(white, new[] { (0.17f, 0.118f, 0.122f), (0.22f, 0.11f, 0.115f), (0.24f, 0.06f, 0.06f) }, true);
+                break;
+            }
+            case "f_gardener":
+            {   // a canvas apron, a wide straw hat
+                var canvas = T(new Color("#A89A78")); var straw = T(new Color("#C8B070"));
+                if (look.Skirt is Color sk) Skirt(T(sk), 0.12f, 0.06f);
+                Apron(canvas, 0.5f, 0.5f);
+                StrawHat(straw);
+                break;
+            }
+            case "f_trader":
+            {   // a market apron, a headscarf or a cap, a basket on the arm
+                var apron = T(new Color("#D8CCB0")); var basket = T(new Color("#9A7A4A"));
+                if (look.Skirt is Color sk) Skirt(T(sk), 0.1f, 0.07f);
+                Apron(apron, 0.46f, 0.5f);
+                if (look.Skirt != null) Kerchief(T(new Color("#8A4A3A").Lerp(look.Pants ?? Colors.Gray, 0.3f))); else FlatCap(T(new Color("#3A3430")));
+                Loft(basket, new[] { R(new(-ShoulderHalfW - 0.05f, 0.98f, -0.05f), 0.08f, 0.06f, 0.06f, BLowerArmL), R(new(-ShoulderHalfW - 0.05f, 1.06f, -0.05f), 0.1f, 0.075f, 0.075f, BLowerArmL) }, 12, true, false);
+                break;
+            }
+            case "f_beggar":
+            {   // Dustveil and the Warrenrow: a ragged hooded cloak, patched, a torn hem
+                var rag = T((look.Shirt ?? new Color("#6A5E48")).Darkened(0.15f)); var patch = T(new Color("#8A7A5A")); var patch2 = T(new Color("#5A4A3A"));
+                if (look.Skirt is Color sk) Skirt(T(sk.Darkened(0.2f)), 0.1f, 0.05f);
+                foreach (var (s, tail) in new[] { (-1f, BTailL), (1f, BTailR) })
+                    Wrap(rag, new[] { 1.545f, 1.5f, 1.45f, 1.3f, 1.1f, 0.92f, 0.7f, 0.5f }, 0f, (Mathf.Pi - 0.5f) * s, 9,
+                        y => y > 1.45f ? (Mathf.Lerp(0.26f * shd, 0.11f, (y - 1.45f) / 0.095f), Mathf.Lerp(0.16f * ch, 0.1f, (y - 1.45f) / 0.095f), 0.01f) : (0.265f * shd + (1.45f - y) * 0.04f, 0.165f * ch + (1.45f - y) * 0.03f, 0.012f),
+                        y => y >= 1.25f ? (BChest, BChest, 0f) : y > 0.92f ? (BSpine, BChest, 0.4f) : (BHips, tail, Mathf.Clamp((0.92f - y) * 1.3f, 0f, 1f)));
+                for (int i = 0; i < 12; i++)
+                {
+                    float a = Mathf.Lerp(-2.5f, 2.5f, i / 11f);
+                    Box(rag, new(Mathf.Sin(a) * 0.29f * shd, 0.47f, Mathf.Cos(a) * 0.19f * ch + 0.012f), new(0.022f, 0.035f + 0.015f * (i % 3), 0.004f), a < 0 ? BTailL : BTailR, new Basis(Vector3.Up, a));
+                }
+                Box(patch, new(-0.12f, 1.15f, 0.2f * ch), new(0.04f, 0.035f, 0.004f), BSpine);
+                Box(patch2, new(0.16f, 0.8f, -0.16f), new(0.035f, 0.04f, 0.004f), BTailR, new Basis(Vector3.Up, 2.3f));
+                Loft(rag, new[] { R(new(0, 1.56f, 0.04f), 0.13f, 0.1f, 0.13f, BNeck, BHead, 0.5f), R(new(0, 1.70f, 0.03f), 0.14f, 0.12f, 0.148f, BHead), R(new(0, 1.84f, 0.035f), 0.122f, 0.105f, 0.134f, BHead), R(new(0, 1.91f, 0.05f), 0.06f, 0.05f, 0.075f, BHead) }, 14, false, true);
+                break;
+            }
+            case "f_busker":
+            {   // a bright short cape over one shoulder, a feathered hat, a lute on the back
+                var cape = T((look.Coat ?? new Color("#8A3A2A")).Lightened(0.1f)); var wood = T(new Color("#8A5A30")); var feather = T(new Color("#D8D0B0"));
+                if (look.Skirt is Color sk) Skirt(T(sk), 0.12f, 0.08f);
+                Wrap(cape, new[] { 1.5f, 1.4f, 1.25f, 1.1f, 1.0f }, 0.2f, -2.0f, 7, y => (0.26f * shd + (1.5f - y) * 0.05f, 0.16f * ch + (1.5f - y) * 0.04f, 0.01f), y => y >= 1.25f ? (BChest, BChest, 0f) : (BSpine, BChest, 0.4f));
+                HeadLoft(cape, new[] { (0.165f, 0.16f, 0.16f), (0.172f, 0.16f, 0.16f) });
+                HeadLoft(cape, new[] { (0.17f, 0.115f, 0.12f), (0.25f, 0.1f, 0.106f), (0.27f, 0.04f, 0.04f) }, true);
+                Box(feather, HeadAt(0.07f, 0.28f, 0.06f), new(0.006f, 0.08f, 0.012f), BHead, new Basis(Vector3.Back, -0.5f));
+                Loft(wood, new[] { R(new(0.05f, 1.0f, 0.2f * ch + 0.05f), 0.09f, 0.04f, 0.04f, BChest), R(new(0.05f, 1.14f, 0.2f * ch + 0.05f), 0.11f, 0.045f, 0.045f, BChest), R(new(0.05f, 1.26f, 0.2f * ch + 0.05f), 0.06f, 0.035f, 0.035f, BChest) }, 12, true, true);
+                Box(wood, new(0.05f, 1.48f, 0.2f * ch + 0.05f), new(0.014f, 0.2f, 0.01f), BChest);
+                break;
+            }
+            case "f_fence":
+            {   // a long dark coat with the collar up, a low hat brim over the eyes
+                var coat = T(look.Coat ?? new Color("#2A2A2E")); var hat = T(new Color("#1E1C1C"));
+                if (look.Skirt is Color sk) Skirt(T(sk), 0.1f, 0.06f);
+                Skirt(coat, 0.28f, 0.07f, 0.05f, Mathf.Pi - 0.3f, 0.94f, 0.014f);
+                foreach (var s in new[] { -1f, 1f }) Forearm(coat, s, 1.04f, 0.95f, 0.058f, 0.062f);
+                Loft(coat, new[] { R(new(0, 1.44f, 0.01f), 0.122f, 0.1f, 0.114f, BChest), R(new(0, 1.62f, 0.035f), 0.11f, 0.075f, 0.106f, BNeck) }, 14, false, false);   // collar up
+                HeadLoft(hat, new[] { (0.16f, 0.2f, 0.2f), (0.168f, 0.2f, 0.2f) });
+                HeadLoft(hat, new[] { (0.165f, 0.116f, 0.122f), (0.25f, 0.1f, 0.108f), (0.26f, 0.05f, 0.05f) }, true);
+                break;
+            }
+            case "f_guard":
+            {   // the city Guard: kettle helm, tabard with the crest over mail, the spear
+                var navy = T(new Color("#2E4A6B")); var steel = T(new Color("#6A6E74")); var mail = T(new Color("#5A5E66")); var crest = T(new Color("#D8C08A")); var belt = T(new Color("#3A2A20")); var haft = T(new Color("#5A4632"));
+                Tabard(navy, false, 0.6f, 0.6f); Tabard(navy, true, 0.68f, 0.58f);
+                Box(crest, new(0, 1.3f, -0.15f * ch - 0.008f), new(0.035f, 0.035f, 0.004f), BChest, new Basis(Vector3.Back, Mathf.Pi / 4f));
+                Skirt(mail, 0.72f, 0.02f, 0f, Mathf.Pi, 0.94f);
+                Band(belt, 0.93f, 0.975f, 0.024f);
+                foreach (var (s, ua) in new[] { (-1f, BUpperArmL), (1f, BUpperArmR) }) Pauldron(steel, steel, s, ua, 0.9f);
+                HeadLoft(steel, new[] { (0.135f, 0.19f, 0.19f), (0.15f, 0.185f, 0.185f) });   // the kettle's brim
+                HeadLoft(steel, new[] { (0.14f, 0.124f, 0.128f), (0.2f, 0.122f, 0.126f), (0.25f, 0.085f, 0.09f), (0.268f, 0.02f, 0.02f) }, true);
+                Pole(haft, 0.85f, 1.05f, 0.011f);
+                Box(steel, PoleAt(1.12f), new(0.014f, 0.07f, 0.004f), BHandR, new Basis(Vector3.Right, -1.1f));
+                break;
+            }
+            case "f_farm":
+            {   // the outskirts and the farms: a smock, a straw hat
+                var smock = T((look.Shirt ?? new Color("#C0B090")).Darkened(0.08f));
+                if (look.Skirt is Color sk) Skirt(T(sk), 0.12f, 0.06f); else Skirt(smock, 0.7f, 0.04f, 0f, Mathf.Pi, 0.95f, 0.006f);
+                StrawHat(T(new Color("#C8B070")));
+                break;
+            }
         }
     }
 

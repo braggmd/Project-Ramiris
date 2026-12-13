@@ -81,7 +81,7 @@ public static class LivingBodies
 
     public static bool FolkReady(string job, string district, int seed)
     {
-        if (!ProxyArt.On || Immediate) return true;
+        if (Crowd || !ProxyArt.On || Immediate) return true;   // 12/13: crowd bodies are made in code, nothing to load
         var file = FolkFile(job, district, seed);
         if (file == null) return true;
         var path = FolkFolder + file;
@@ -261,9 +261,44 @@ public static class LivingBodies
         return null;
     }
 
+    /// <summary>12/13 crowd (tier 1): townsfolk wear the rigged body (CrowdLooks: class and district outfits, builds,
+    /// ages, each person's walk). --old-folk keeps the proxy glb townsfolk.</summary>
+    public static bool Crowd => Remiris.Characters.SkinnedBody.On && System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--old-folk") < 0 && !ForceOldFolk;
+    /// <summary>Tests: the proxy glb townsfolk even with the rigged body on.</summary>
+    public static bool ForceOldFolk;
+    /// <summary>Jobs that only the rigged-body crowd dresses (no proxy glb): the Crown terraces' nobles, Flame members about the city.</summary>
+    public static readonly HashSet<string> CrowdOnlyJobs = new() { "noble", "flame" };
+    static readonly StringName RigMeta = "living_rig";
+
+    /// <summary>A townsperson on the rigged body, facing +Z with feet at 0 (the holder turns the rig, which faces -Z).</summary>
+    public static Node3D CrowdFolk(string job, string district, int seed)
+    {
+        var p = Remiris.Characters.CrowdLooks.For(job, district, seed);
+        var n = new Node3D { Name = ProxyArt.LookName };
+        var inner = new Node3D { Name = "Turn", Rotation = new Vector3(0f, Mathf.Pi, 0f) };
+        n.AddChild(inner);
+        var rig = Remiris.Characters.HumanRig.MakeCrowd(inner, p.Height, p.Look, p.Shape);
+        rig.NpcStride = p.Stride; rig.NpcArmAmp = p.ArmAmp; rig.NpcHunch = p.Hunch; rig.NpcCarry = p.Carry;
+        rig.NpcIdleClip = p.Idle;
+        uint h = (uint)seed * 2246822519u;
+        rig.NpcIdleRate = 0.85f + (h % 300) / 1000f; rig.NpcIdlePhase = (h / 300 % 1000) / 100f;   // no two idle in step
+        n.SetMeta("living", "folk");
+        n.SetMeta("living_crowd", p.Class);
+        n.SetMeta("living_speed", p.Speed);
+        n.SetMeta("living_idle", p.Idle ?? "");
+        n.SetMeta("living_work", p.Work ?? "");
+        n.SetMeta(RigMeta, rig);
+        return n;
+    }
+
+    /// <summary>The crowd rig under a body made by CrowdFolk (null for other bodies).</summary>
+    public static Remiris.Characters.HumanRig CrowdRig(Node3D look) =>
+        look != null && look.HasMeta(RigMeta) && look.GetMeta(RigMeta).AsGodotObject() is Remiris.Characters.HumanRig r && GodotObject.IsInstanceValid(r) ? r : null;
+
     /// <summary>A townsperson's body (toon-banded, varied by the seed), or null when the art is not unpacked.</summary>
     public static Node3D Folk(string job, string district, int seed)
     {
+        if (Crowd) return CrowdFolk(job, district, seed);   // (--old-folk: nobles and Flame members have no proxy model and stay capsules)
         var file = FolkFile(job, district, seed);
         var n = file == null ? null : TakePrebuilt(FolkFolder + file) ?? Load(FolkFolder + file);
         if (n == null) return null;
@@ -320,9 +355,35 @@ public static class LivingBodies
 
     public static string Play(Node3D look, string word)
     {
+        if (CrowdRig(look) is { } rig) return PlayCrowd(look, rig, word);
         var clip = ClipFor(look, word);
         if (clip == null || PlayerOf(look) is not AnimationPlayer ap || !ap.HasAnimation(clip)) return clip;
         if (ap.CurrentAnimation != clip && !(Once.Contains(word) && ap.AssignedAnimation == clip)) ap.Play(clip, 0.15);
+        look.SetMeta("living_clip", clip);
+        return clip;
+    }
+
+    /// <summary>12/13 crowd: the pose word sets the rig's walk and stance (the rig poses itself every frame). Returns
+    /// "crowd_" + the word it took.</summary>
+    static string PlayCrowd(Node3D look, Remiris.Characters.HumanRig rig, string word)
+    {
+        if (!FolkWords.Contains(word ?? "")) word = "idle";
+        float speed = look.GetMeta("living_speed", 1.4f).AsSingle();
+        string idle = look.GetMeta("living_idle", "").AsString(), work = look.GetMeta("living_work", "").AsString();
+        rig.NpcPanic = word is "run" or "cower";
+        rig.NpcSwing = 0f;
+        switch (word)
+        {
+            case "walk": rig.NpcGaitSpeed = speed; rig.NpcIdleClip = idle; break;
+            case "run": rig.NpcGaitSpeed = Remiris.Shared.Constants.LifePanicSpeed; rig.NpcIdleClip = idle; break;
+            case "work": rig.NpcGaitSpeed = 0f; rig.NpcIdleClip = string.IsNullOrEmpty(work) ? idle : work; break;
+            case "cower": rig.NpcGaitSpeed = 0f; rig.NpcIdleClip = "HR_loco_crouch"; break;
+            case "cry": rig.NpcGaitSpeed = 0f; rig.NpcIdleClip = "HR_EM_palm"; break;
+            case "shout": rig.NpcGaitSpeed = 0f; rig.NpcIdleClip = "HR_EM_point"; break;
+            default: rig.NpcGaitSpeed = 0f; rig.NpcIdleClip = idle; break;
+        }
+        if (string.IsNullOrEmpty(rig.NpcIdleClip)) rig.NpcIdleClip = null;
+        var clip = "crowd_" + word;
         look.SetMeta("living_clip", clip);
         return clip;
     }

@@ -343,4 +343,113 @@ public partial class ScreenshotDirector
         }
         GD.Print($"[cast-sheet] done -> {dir}");
     }
+
+    /// <summary>12/13: the crowd (tier 1) on a street, by district and class: before/after sheet and draw/frame numbers.
+    /// godot --path . res://tests/screenshots.tscn -- --street-sheet [--old-folk]. Frames go to user://street_sheet/.</summary>
+    async Task StreetSheet()
+    {
+        bool headless = DisplayServer.GetName() == "headless";   // CPU numbers: no pictures
+        var size = new Vector2I(1600, 900);
+        DisplayServer.WindowSetSize(size); GetWindow().Size = size;
+        var dir = ProjectSettings.GlobalizePath("user://street_sheet");
+        DirAccess.MakeDirRecursiveAbsolute(dir);
+        Remiris.Art.LivingBodies.Immediate = true;
+        var root = new Node3D();
+        AddChild(root);
+        root.AddChild(new WorldEnvironment { Environment = new Godot.Environment { BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = new Color("#8a8f9a"), AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = new Color(0.62f, 0.6f, 0.62f), AmbientLightEnergy = 0.55f, TonemapMode = Godot.Environment.ToneMapper.Filmic, GlowEnabled = true, GlowIntensity = 0.5f } });
+        root.AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-38f, 30f, 0f), LightEnergy = 1.1f, LightColor = new Color("#ffe6c4"), ShadowEnabled = true });
+        root.AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-20f, 200f, 0f), LightEnergy = 0.3f, LightColor = new Color("#9fb4d8") });
+        // a street: paving, kerbs and two rows of plain house fronts
+        var stone = new StandardMaterial3D { AlbedoColor = new Color("#6e6a62"), Roughness = 1f };
+        var wall = new StandardMaterial3D { AlbedoColor = new Color("#a89a84"), Roughness = 1f };
+        var wall2 = new StandardMaterial3D { AlbedoColor = new Color("#8c7f6e"), Roughness = 1f };
+        root.AddChild(new MeshInstance3D { Mesh = new PlaneMesh { Size = new Vector2(120f, 120f) }, MaterialOverride = stone });
+        for (int i = 0; i < 9; i++)
+        {
+            float x = -18f + i * 4.5f, h = 6f + (i * 37 % 5);
+            root.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(4.3f, h, 3f) }, MaterialOverride = i % 2 == 0 ? wall : wall2, Position = new Vector3(x, h * 0.5f, -7.5f) });
+        }
+        var cam = new Camera3D { Fov = 40f };
+        root.AddChild(cam);
+        var made = new List<Node3D>();
+        void Clear() { foreach (var m in made) m.QueueFree(); made.Clear(); }
+        // district groups: (label, district, jobs)
+        var groups = new (string label, string district, string[] jobs)[]
+        {
+            ("Inkward", "inkward", new[] { "scholar", "letter_runner", "lamp_trimmer", "scholar", "sweeper" }),
+            ("Veinworks", "veinworks", new[] { "crane_worker", "dock_porter", "smith", "dock_porter", "sweeper" }),
+            ("Crown terraces", "crown_terraces", new[] { "noble", "noble", "house_servant", "gardener", "noble" }),
+            ("Dustveil", "dustveil", new[] { "stall_keeper", "beggar", "busker", "fence", "dock_porter" }),
+            ("Guard", "citadel_spine", new[] { "guard", "guard", "guard", "guard", "guard" }),
+            ("Veiled Flame", "civic_heart", new[] { "flame", "flame", "flame", "flame", "flame" }),
+        };
+        int people = 0;
+        Node3D Person(string job, string district, int seed, Vector3 at, float yawDeg, string word)
+        {
+            var n = Remiris.Art.LivingBodies.Folk(job, district, seed);
+            if (n == null && job == "flame")
+            {   // before the crowd system: the cast's hooded knight stands in
+                n = new Node3D { Name = Remiris.Art.ProxyArt.LookName };
+                var inner = new Node3D { Rotation = new Vector3(0f, Mathf.Pi, 0f) }; n.AddChild(inner);
+                HumanRig.MakeNpc(inner, 1.76f, HumanRig.CastLook("Veiled knight"));
+            }
+            if (n == null) return null;
+            var holder = new Node3D { Position = at, RotationDegrees = new Vector3(0f, yawDeg, 0f) };
+            root.AddChild(holder); made.Add(holder); holder.AddChild(n);
+            Remiris.Art.LivingBodies.Play(n, word);
+            people++;
+            return n;
+        }
+        string[] words = { "walk", "idle", "work", "walk", "idle" };
+        // 1. lineups: each district's five, front-ish, in an ortho strip (two shots of three groups)
+        var ortho = new Camera3D { Projection = Camera3D.ProjectionType.Orthogonal, Size = 4.4f };
+        root.AddChild(ortho);
+        for (int half = 0; half < 2; half++)
+        {
+            for (int g = 0; g < 3; g++)
+            {
+                var gr = groups[half * 3 + g];
+                for (int i = 0; i < 5; i++)
+                    Person(gr.jobs[i], gr.district, 11 + i * 7 + g * 3, new Vector3(-6.6f + g * 4.9f + i * 0.82f, 0f, 0f), 20f, i % 2 == 0 ? "idle" : "walk");
+                var lab = new Label3D { Text = gr.label, FontSize = 44, PixelSize = 0.004f, Modulate = new Color("#f3e6c8"), OutlineSize = 10, Position = new Vector3(-4.95f + g * 4.9f, 2.25f, 0f) };
+                root.AddChild(lab); made.Add(lab);
+            }
+            ortho.GlobalPosition = new Vector3(0f, 2.6f, 14f); ortho.LookAt(new Vector3(0f, 1.6f, 0f), Vector3.Up); ortho.Size = 8.6f; ortho.MakeCurrent();
+            await Frames(10);
+            if (!headless) await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            if (!headless) GetViewport().GetTexture().GetImage().SavePng($"{dir}/1{(char)('a' + half)}_districts.png");
+            Clear();
+        }
+        // 2. the street: 36 people, mixed, walking both ways and standing
+        people = 0;
+        var rng = new RandomNumberGenerator { Seed = 1213 };
+        for (int k = 0; k < 36; k++)
+        {
+            var gr = groups[k % groups.Length];
+            string job = gr.jobs[rng.RandiRange(0, 4)];
+            var at = new Vector3(rng.RandfRange(-12f, 12f), 0f, rng.RandfRange(-4.5f, 4.5f));
+            string w = words[rng.RandiRange(0, words.Length - 1)];
+            Person(job, gr.district, 100 + k * 13, at, w == "walk" ? (k % 2 == 0 ? 90f : 270f) : rng.RandfRange(0f, 360f), w);
+        }
+        cam.GlobalPosition = new Vector3(4f, 4.2f, 15f); cam.LookAt(new Vector3(0f, 0.9f, -1f), Vector3.Up); cam.MakeCurrent();
+        await Frames(12);
+        // numbers: draws in this frame, and the process time with the crowd walking
+        double proc = 0; int nf = 90;
+        HumanRig.CrowdTicks = 0;
+        for (int f = 0; f < nf; f++) { await Frames(1); proc += Performance.GetMonitor(Performance.Monitor.TimeProcess); }
+        double crowdMs = HumanRig.CrowdTicks * 1000.0 / System.Diagnostics.Stopwatch.Frequency / nf;
+        var draws = RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame);
+        var prims = RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalPrimitivesInFrame);
+        if (!headless) await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        if (!headless) GetViewport().GetTexture().GetImage().SavePng($"{dir}/2_street.png");
+        GD.Print($"[street-sheet] people={people} draws={draws} prims={prims} process_ms={proc / nf * 1000.0:0.00} old_folk={System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--old-folk") >= 0} crowd_meshes={SkinnedBody.CrowdMeshesCached} builds={SkinnedBody.CrowdMeshBuilds} hits={SkinnedBody.CrowdMeshHits} mean_verts={SkinnedBody.CrowdMeshVertsMean} lods={SkinnedBody.CrowdLodMeshes} crowd_pose_ms_per_frame={crowdMs:0.000}");
+        // the empty street, for the crowd's share of the draws
+        Clear();
+        await Frames(6);
+        double proc0 = 0;
+        for (int f = 0; f < 30; f++) { await Frames(1); proc0 += Performance.GetMonitor(Performance.Monitor.TimeProcess); }
+        GD.Print($"[street-sheet] empty street draws={RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame)} process_ms={proc0 / 30 * 1000.0:0.00}");
+        // 3. close: a few faces in the street
+        GD.Print($"[street-sheet] done -> {dir}");
+    }
 }

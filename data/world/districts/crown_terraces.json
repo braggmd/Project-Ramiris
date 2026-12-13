@@ -22,7 +22,8 @@
       "house_servant",
       "guard",
       "gardener",
-      "letter_runner"
+      "letter_runner",
+      "noble"
     ],
     "passersBy": {
       "dawn": 0.2,
@@ -55,6 +56,12 @@
       "day": "route",
       "dusk": "route",
       "night": "home"
+    },
+    "noble": {
+      "dawn": "manor",
+      "day": "promenade",
+      "dusk": "promenade",
+      "night": "manor"
     }
   },
   "foes": {

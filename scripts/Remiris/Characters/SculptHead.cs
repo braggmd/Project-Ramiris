@@ -128,11 +128,29 @@ public static class SculptHead
     /// <summary>Build the head on <paramref name="head"/> (the rig's Head joint). The colours come from the look.</summary>
     public static MeshInstance3D Build(Node3D head, HumanRig.Look look, bool hairOn, bool underHelm)
     {
+        var b = Make(look, hairOn, underHelm, false);
+        return Attach(head, b);
+    }
+
+    /// <summary>12/13 crowd: the head's triangles in head-joint space (a lighter grid), for merging into a crowd body's
+    /// one mesh: positions, normals, colours, indices.</summary>
+    public static (List<Vector3> v, List<Vector3> n, List<Color> c, List<int> i) Arrays(HumanRig.Look look, bool hairOn, bool underHelm)
+    {
+        var b = Make(look, hairOn, underHelm, true);
+        return (b.V, b.N, b.Col, b.I);
+    }
+
+    /// <summary>Crowd heads: fewer rows and columns (about a third of the hero head's triangles).</summary>
+    static bool Low;
+
+    static B Make(HumanRig.Look look, bool hairOn, bool underHelm, bool low)
+    {
+        Low = low;
         var skin = look.Skin ?? new Color(0.86f, 0.68f, 0.54f);
         var hair = look.Hair ?? new Color(0.26f, 0.17f, 0.10f);
         var lip = skin.Darkened(0.2f).Lerp(new Color("#A0524A"), 0.3f);
         var shade = skin.Darkened(0.16f);
-        F = FaceFor(look.Cast);
+        F = look.FaceShape ?? FaceFor(look.Cast);
         if (F.Soft > 0f) lip = lip.Lerp(new Color("#B0605A"), 0.25f * F.Soft);
         var b = new B();
         Skull(b, skin, lip, shade, hair);
@@ -143,6 +161,12 @@ public static class SculptHead
         if (hairOn) HairShell(b, hair, underHelm ? "cropped" : look.HairStyle ?? "short");
         if (look.Beard != null) Beard(b, hair, look.Beard);
         F = Face.Default;
+        Low = false;
+        return b;
+    }
+
+    static MeshInstance3D Attach(Node3D head, B b)
+    {
 
         var arr = new Godot.Collections.Array(); arr.Resize((int)Mesh.ArrayType.Max);
         arr[(int)Mesh.ArrayType.Vertex] = b.V.ToArray();
@@ -169,7 +193,7 @@ public static class SculptHead
 
     static void Skull(B b, Color skin, Color lip, Color shade, Color hair)
     {
-        const int nt = 56, ne = 60;
+        int nt = Low ? 32 : 56, ne = Low ? 30 : 60;
         int st = b.V.Count;
         for (int j = 0; j <= ne; j++)
         {
@@ -329,7 +353,7 @@ public static class SculptHead
     /// <summary>A small UV ball; colour per direction (null leaves that patch out: lids are partial shells).</summary>
     static void Ball(B b, Vector3 centre, float r, Vector3 fwd, System.Func<Vector3, Vector3, Color?> colour)
     {
-        const int nu = 22, nv = 14;
+        int nu = Low ? 12 : 22, nv = Low ? 8 : 14;
         int s0 = b.V.Count;
         var basis = Basis.LookingAt(fwd, Vector3.Up);   // -Z of this basis = fwd
         var ids = new int[nv + 1, nu];
@@ -388,7 +412,7 @@ public static class SculptHead
     /// <summary>A beard or moustache: a thin clumped shell over the lower face where <see cref="BeardMask"/> covers it.</summary>
     static void Beard(B b, Color hair, string kind)
     {
-        const int nt = 48, ne = 26;
+        int nt = Low ? 28 : 48, ne = Low ? 16 : 26;
         var ids = new int[ne + 1, nt + 1];
         var light = hair.Lightened(0.18f);
         int s0 = b.V.Count;
@@ -416,7 +440,7 @@ public static class SculptHead
 
     static void HairShell(B b, Color hair, string style)
     {
-        const int nt = 64, ne = 30;
+        int nt = Low ? 36 : 64, ne = Low ? 14 : 30;
         float thick = style switch { "cropped" => 0.004f, "tied" or "pinned" => 0.006f, "spiky" => 0.013f, "long" => 0.01f, _ => 0.008f };
         var light = hair.Lightened(0.22f);
         int s0 = b.V.Count;

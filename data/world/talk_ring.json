@@ -102,7 +102,9 @@
   "errand child": "child",
   "child": "child",
   "clerk": "noble",
-  "house_servant": "labourer"
+  "house_servant": "labourer",
+  "noble": "noble",
+  "flame": "default"
  },
  "lines": {
   "default": {

@@ -126,6 +126,13 @@ public partial class HumanRig : Node3D
         /// <summary>12/13: a named cast member (wade, katrina, saiya, kaelin, rhen, lirael, irena, holm, vale, aldric, mirela).
         /// Set by <see cref="CastLook"/>; such a look goes on the rigged body with that person's build, outfit and face.</summary>
         public string Cast;
+        /// <summary>12/13 crowd (tier 1): the outfit kit of a townsperson ("f_noble", "f_porter", ...), drawn by
+        /// SkinnedBody.CastKit; set by CrowdLooks. Null for anyone else.</summary>
+        public string Folk;
+        /// <summary>12/13 crowd: this person's own face (null: the cast's or the player's).</summary>
+        public SculptHead.Face FaceShape;
+        /// <summary>12/13 crowd: the shared mesh's cache key (same key, same mesh).</summary>
+        public string CrowdKey;
     }
 
     // ---- NPC mode: no PlayerController. Speed comes from how far the rig moved; poses are set by the owner. ----
@@ -141,6 +148,16 @@ public partial class HumanRig : Node3D
     /// <summary>NPC: guard stance between swings (arms up, front foot forward).</summary>
     public bool Guarding;
     public float NpcWalkRef = 1.4f;
+    // ---- 12/13 crowd: each townsperson's own walk and stance (set by CrowdLooks / LivingBodies.Play)
+    /// <summary>Gait speed in rig m/s when the owner moves the body in steps (the city's life step); -1 = from motion.</summary>
+    public float NpcGaitSpeed = -1f;
+    /// <summary>Stride length and arm swing (1 = the default walk), and a forward stoop in radians (the old, the tired).</summary>
+    public float NpcStride = 1f, NpcArmAmp = 1f, NpcHunch;
+    /// <summary>Standing still: a looping clip (browse, lean and wait, warm hands, nods), at this rate and phase.</summary>
+    public string NpcIdleClip; public float NpcIdleRate = 1f, NpcIdlePhase;
+    /// <summary>Arms while walking or standing: 0 free, 1 hands behind the back, 2 a load on the right shoulder,
+    /// 3 arms folded, 4 a staff or spear held upright in the right hand, 5 a basket or book on the left arm.</summary>
+    public int NpcCarry;
     Vector3 _lastPos;
     bool _hasLast;
     float _npcSpeed;
@@ -158,6 +175,22 @@ public partial class HumanRig : Node3D
         rig.Build(look);
         return rig;
     }
+
+    /// <summary>12/13 crowd (tier 1): a townsperson on the rigged body. One shared mesh per person-kind (head, clothes and
+    /// props merged: one draw and one shadow draw), its own skeleton, the NPC gait with this person's walk.</summary>
+    public static HumanRig MakeCrowd(Node3D parent, float height, Look look, BodyShape shape)
+    {
+        var rig = new HumanRig { Name = "Human", _noBody = true, _crowd = true, _shape = shape };
+        parent.AddChild(rig);
+        rig.Scale = Vector3.One * (height / 1.83f);
+        rig.Build(look);
+        return rig;
+    }
+    bool _crowd;
+    /// <summary>12/13 crowd: CPU spent posing crowd rigs and their bodies (Stopwatch ticks; the street sheet reads it).</summary>
+    public static long CrowdTicks;
+    /// <summary>A crowd body (MakeCrowd).</summary>
+    public bool IsCrowd => _crowd;
 
     /// <summary>12/13: a stand-alone rig in the player's rigged body (pose sheets, the silhouette pick, cutscenes).
     /// <paramref name="shape"/> null = the current body shape.</summary>
@@ -246,7 +279,8 @@ public partial class HumanRig : Node3D
         BodyPart(neck, new CylinderMesh { TopRadius = 0.05f, BottomRadius = 0.06f, Height = NeckLen + 0.04f }, skin, new Vector3(0, NeckLen * 0.5f, 0));
         Head = Joint3(neck, "Head", new Vector3(0, NeckLen, 0));
         bool underHelm = look.Tabard != null || look.Hood != null;
-        if (_noBody && SculptHead.On)
+        if (_crowd) { }   // the head is merged into the crowd body's mesh (SkinnedBody.CrowdHead)
+        else if (_noBody && SculptHead.On)
         {   // 12/13 detail pass: the rigged body's sculpted head (skull, nose, ears, eyes and lids, brows, hair shell)
             SculptHead.Build(Head, look, look.HairCap, underHelm);
             if (look.HairCap) Hair(look, hair, underHelm, shell: true);
@@ -264,7 +298,7 @@ public partial class HumanRig : Node3D
         (ThighR, KneeR) = Leg(1, pants, boots);
         if (look.Skirt is Color sk && !_noBody)   // the rigged body draws its own skirt
             Part(Hips, new CylinderMesh { TopRadius = 0.17f, BottomRadius = 0.33f, Height = 0.62f }, Mat(sk), new Vector3(0, -0.28f, 0));
-        if (look.Shards)
+        if (look.Shards && !_crowd)
         {
             var glow = new StandardMaterial3D { AlbedoColor = new Color("#CFE8F0"), EmissionEnabled = true, Emission = new Color("#9FD8F0"), EmissionEnergyMultiplier = 0.8f, Roughness = 0.2f };
             Part(HandL, new TorusMesh { InnerRadius = 0.04f, OuterRadius = 0.048f, Rings = 12, RingSegments = 6 }, Mat(new Color("#4A3A2A")), new Vector3(0, 0.03f, 0));
@@ -274,8 +308,9 @@ public partial class HumanRig : Node3D
                 Part(HandL, new PrismMesh { Size = new Vector3(0.016f, 0.03f, 0.016f) }, glow, new Vector3(Mathf.Cos(a) * 0.05f, 0.015f, Mathf.Sin(a) * 0.05f)).Rotation = new Vector3(Mathf.Pi, 0, 0);
             }
         }
-        if (_noBody) Skinned = SkinnedBody.Make(this, look, look.Flame != null ? Mat(look.Shirt ?? FlameUnder) : shirtOverride ?? shirt, _shape);   // NPCs wear their own shirt; under Flame plate, the dark underlayer   // NPCs in the rigged body wear their own shirt
+        if (_noBody) Skinned = SkinnedBody.Make(this, look, look.Flame != null ? Mat(look.Shirt ?? FlameUnder) : shirtOverride ?? shirt, _shape, _crowd);   // NPCs wear their own shirt; under Flame plate, the dark underlayer   // NPCs in the rigged body wear their own shirt
         else if (look.Coat is Color cc) PeriodClothes(Mat(cc, 0.7f), shirt, boots, Mat(look.NeckCloth ?? (look.Shirt ?? cc).Darkened(0.35f), 0.8f));
+        if (_crowd) { Apply(1f); return; }   // crowd: no primitive pieces at all
         if (look.Tabard is Color tc) SergeantKit(Mat(tc, 0.9f), boots, hair);
         CastKit(look);
         Apply(1f);
@@ -713,10 +748,12 @@ public partial class HumanRig : Node3D
         if (_p == null)
         {
             if (d <= 0f) return;
+            long t0 = _crowd ? System.Diagnostics.Stopwatch.GetTimestamp() : 0;
             _t += d;
             NpcAnimate(d);
             _overlaid = PoseOverlay != null && PoseOverlay(this, d);   // v9 AI (12/04): companions' camp and town idles (CompanionLife.IdleClip)
             Apply(1f - Mathf.Exp(-Constants.HumanPoseBlend * d));
+            if (_crowd) CrowdTicks += System.Diagnostics.Stopwatch.GetTimestamp() - t0;
             return;
         }
         if (!IsInstanceValid(_p)) return;
@@ -1007,6 +1044,7 @@ public partial class HumanRig : Node3D
         float k = Scale.X > 0.01f ? Scale.X : 1f;
         float raw = moved.Length() / d / k;   // rig metres per second
         if (raw > 20f) raw = 0f;              // a teleport, not a step
+        if (NpcGaitSpeed >= 0f) raw = NpcGaitSpeed;   // 12/13 crowd: the body moves in life steps; the gait keeps a steady pace
         _npcSpeed = Mathf.Lerp(_npcSpeed, raw, 1f - Mathf.Exp(-10f * d));
         float hs = _npcSpeed;
         if (NpcFallen)
@@ -1027,14 +1065,14 @@ public partial class HumanRig : Node3D
         }
         float runN = Mathf.Clamp(hs / NpcWalkRef, 0f, 2.2f);
         float walkN = Mathf.Min(runN, 1f), sprintN = Mathf.Clamp(runN - 1f, 0f, 1f);
-        float stride = Mathf.Lerp(Constants.HumanStrideWalk * 0.8f, Constants.HumanStrideSprint, sprintN);
+        float stride = Mathf.Lerp(Constants.HumanStrideWalk * 0.8f, Constants.HumanStrideSprint, sprintN) * NpcStride;
         GaitPhase = Mathf.PosMod(GaitPhase + hs * d / stride * Mathf.Pi, Mathf.Tau);
         float s = Mathf.Sin(GaitPhase), c = Mathf.Cos(GaitPhase);
         float amp = Mathf.Lerp(Constants.HumanSwingWalk * 0.8f, Constants.HumanSwingSprint, sprintN) * walkN;
         Pose = hs < 0.1f ? "idle" : sprintN > 0.3f ? "run" : "walk";
         Set(Joint.ThLX, s * amp); Set(Joint.ThRX, -s * amp);
         Set(Joint.KnL, -(0.06f + Mathf.Max(0f, c) * amp * 1.5f)); Set(Joint.KnR, -(0.06f + Mathf.Max(0f, -c) * amp * 1.5f));
-        Set(Joint.ShLX, -s * amp * 0.8f); Set(Joint.ShRX, s * amp * 0.8f);
+        Set(Joint.ShLX, -s * amp * 0.8f * NpcArmAmp); Set(Joint.ShRX, s * amp * 0.8f * NpcArmAmp);
         Set(Joint.ElL, 0.2f + 0.9f * sprintN); Set(Joint.ElR, 0.2f + 0.9f * sprintN);
         Set(Joint.ShLZ, -0.08f); Set(Joint.ShRZ, 0.08f);
         Set(Joint.HipDrop, -Mathf.Abs(c) * 0.03f * walkN);
@@ -1046,6 +1084,21 @@ public partial class HumanRig : Node3D
             Set(Joint.ChestX, br * 0.02f);
             Set(Joint.ShLZ, -0.1f); Set(Joint.ShRZ, 0.1f); Set(Joint.ElL, 0.15f); Set(Joint.ElR, 0.15f);
             Set(Joint.HeadY, Mathf.Sin(_t * 0.3f + GetInstanceId() % 5) * 0.25f);
+            if (NpcIdleClip != null && Clips.TryGetValue(NpcIdleClip, out var ic) && ic.Length > 0.01f)
+            {   // 12/13 crowd: an idle of their own, looping
+                Sample(ic, Mathf.PosMod(_t * NpcIdleRate + NpcIdlePhase, ic.Length), _s0);
+                for (int i = 0; i < Joint.Count; i++) if (!float.IsNaN(_s0[i])) _target[i] = _s0[i];
+                if (ic.RootY != null) _rootPosT = new Vector3(0f, RootYAt(ic, Mathf.PosMod(_t * NpcIdleRate + NpcIdlePhase, ic.Length)), 0f);
+            }
+        }
+        if (NpcHunch != 0f) { Set(Joint.SpineX, _target[Joint.SpineX] - NpcHunch); Set(Joint.HeadX, _target[Joint.HeadX] + NpcHunch * 0.6f); }
+        switch (NpcCarry)
+        {
+            case 1: Set(Joint.ShLX, -0.45f); Set(Joint.ShRX, -0.45f); Set(Joint.ElL, 1.1f); Set(Joint.ElR, 1.1f); Set(Joint.ShLZ, -0.15f); Set(Joint.ShRZ, 0.15f); break;   // hands behind the back
+            case 2: Set(Joint.ShRX, 0.9f); Set(Joint.ElR, 2.1f); Set(Joint.ShRZ, 0.55f); break;   // hand up steadying it                                                                        // a load on the right shoulder
+            case 3: Set(Joint.ShLX, 0.55f); Set(Joint.ShRX, 0.55f); Set(Joint.ElL, 1.9f); Set(Joint.ElR, 1.9f); Set(Joint.ShLZ, 0.2f); Set(Joint.ShRZ, -0.2f); break;   // arms folded
+            case 4: Set(Joint.ShRX, 0.35f); Set(Joint.ElR, 0.75f); break;                                                                                             // staff or spear upright
+            case 5: Set(Joint.ShLX, 0.25f); Set(Joint.ElL, 1.45f); break;                                                                                             // basket or book on the left arm
         }
         if (NpcPanic && hs > 0.1f)
         {
