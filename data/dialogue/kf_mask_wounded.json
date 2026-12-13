@@ -1,0 +1,14 @@
+{
+  // [DRAFT - Claude] Act 4, the Seal Break. Orren never learned of the ring; the Cult knew the Flame's plan and was waiting.
+  // 12/13 continuity (minor call): Orren lives (the After hands him the table and the walked-out slide keeps his chair), so he is carried out wounded; was kf_mask_death.
+  "id": "kf_mask_wounded",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Dame Ysra Vale",
+      "line": "They were in the stair before we were. They knew the hour. They knew the door. Orren went in first. He always goes in first. Two of ours carried him out on a door. He'll live, and he'll walk with a stick, and he'll complain about the stick until the day he dies in his bed."
+    }
+  ]
+}

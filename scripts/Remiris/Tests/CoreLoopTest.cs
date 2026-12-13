@@ -56,6 +56,7 @@ public partial class CoreLoopTest : Node
         Remiris.Skills.Skills.Reset(); Remiris.Shared.SaveFlags.Reset();
         GameSettings.ResetDefaults(); WeatherHooks.Reset();   // v5.1: tests run on default settings (Toggle / Toggle / Right)
         Remiris.Debugging.TestRoom.KeepLegacy = true;
+        Remiris.Story.Campaign.WritesSoul = false;   // 12/13: campaign runs here never leave a soul file (the title would offer NEW LIFE)
         _main = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<Node3D>();
         AddChild(_main);
         P = _main.GetNode<PlayerController>("Player");

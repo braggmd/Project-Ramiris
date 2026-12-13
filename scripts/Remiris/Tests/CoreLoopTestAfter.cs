@@ -79,6 +79,30 @@ public partial class CoreLoopTest
         Check(finished && open && stayed && cellFight && darkFight,
             "the After chapter plays from the morning at the Flame's house through the three writ jobs (the cistern cell and the Dustveil lamps are fights) and your own candidate to the echo, and staying ends the campaign",
             $"finished={finished} open={open} stayed={stayed} cell={cellFight} dark={darkFight} order={order}", "after");
+        // 12/13 continuity: NEW LIFE on the title begins again from the soul a finished run left; NEW GAME drops it
+        {
+            UI.TitleScreen.DryRun = true; SceneSwitcher.DryRun = true;
+            var title = GD.Load<PackedScene>(SceneSwitcher.TitlePath).Instantiate<UI.TitleScreen>();
+            AddChild(title); await Frames(4);
+            bool soulOnDisk = Rebirth.Read() != null;
+            bool shown = title.NewLife != null && title.NewLife.Visible == soulOnDisk;
+            bool picked = true, dropped;
+            if (soulOnDisk) { title.NewLife.EmitSignal(BaseButton.SignalName.Pressed); await Frames(2); picked = Campaign.PendingRebirth != null; }
+            title.NewGame.EmitSignal(BaseButton.SignalName.Pressed); await Frames(2);
+            dropped = Campaign.PendingRebirth == null;
+            title.QueueFree(); await Frames(2);
+            UI.TitleScreen.DryRun = false; SceneSwitcher.DryRun = false; Campaign.PendingRebirth = null;
+            bool keepsOff = !Campaign.WritesSoul;   // the suite never writes a soul from its campaign runs
+            Check(shown && picked && dropped && keepsOff,
+                "the title shows NEW LIFE only when a finished run left a soul, picking it carries that soul into the next Festival night, and NEW GAME starts clean",
+                $"soul={soulOnDisk} shown={shown} picked={picked} dropped={dropped} suiteWrites={Campaign.WritesSoul}", "after");
+        }
+
+        // 12/13 continuity: Orren lives in every talk that is played or waits to be wired (the After gives him the table)
+        var orrenErrs = new List<string>();
+        bool wounded = Dialogue.Load("kf_mask_wounded", orrenErrs) != null && !Dialogue.Ids().Contains("kf_mask_death");
+        Check(wounded && orrenErrs.Count == 0, "Orren is carried out wounded at the Seal Break (kf_mask_wounded), so he lives to take the Flame's table in the After",
+            $"wounded={wounded} errs=[{string.Join("; ", orrenErrs)}]", "after");
         Check(carries && applied,
             "going back at the echo gathers the soul with what the knowledge ledger holds, and the next life starts knowing it with the Remember reload already open",
             $"carries={carries} applied={applied} knows=[{string.Join(",", soul?.Knows ?? new List<string>())}]", "after");

@@ -10,7 +10,7 @@ namespace Remiris.UI;
 public partial class TitleScreen : Control
 {
     public static TitleScreen Instance { get; private set; }
-    public Button NewGame, Continue, Load, Settings, Quit, TestGrounds;
+    public Button NewGame, Continue, Load, Settings, Quit, TestGrounds, NewLife;
     public DifficultyPicker Difficulty { get; private set; }
     /// <summary>v9 front end: New Game's second step (right- or left-handed).</summary>
     public HandednessPicker Handed { get; private set; }
@@ -55,6 +55,7 @@ public partial class TitleScreen : Control
         AddChild(vb);
         NewGame = Add(vb, "NEW GAME", OnNewGame);
         Continue = Add(vb, "CONTINUE", OnContinue);
+        NewLife = Add(vb, "NEW LIFE", OnNewLife);   // 12/13: New Game+ from the soul a finished run left (Campaign.KeepSoul)
         ContinueLine = UiKit.Text("", 20, UiKit.Muted); ContinueLine.Position = new Vector2(420, 22); ContinueLine.MouseFilter = MouseFilterEnum.Ignore;
         Continue.AddChild(ContinueLine);
         Load = Add(vb, "LOAD", () => Slots.Open(SaveSlotsScreen.Mode.Load));
@@ -130,9 +131,20 @@ public partial class TitleScreen : Control
         Continue.Disabled = latest == null;
         if (ContinueLine != null) ContinueLine.Text = latest == null ? "" : $"{latest.Location}{(latest.PurseMarks > 0 ? $"  ·  {latest.PurseMarks:N0} marks" : "")}  ·  {latest.DateLine}";
         Load.Disabled = !SaveSystem.AnyExists;
+        if (NewLife != null) NewLife.Visible = Remiris.Levels.Rebirth.Read() != null;
     }
 
-    void OnNewGame() => Difficulty.Open();
+    void OnNewGame() { Remiris.Story.Campaign.PendingRebirth = null; Difficulty.Open(); }
+
+    /// <summary>NEW LIFE: the next life from the soul on disk (the regression). The usual picks, then the Festival night with
+    /// the soul applied before it starts (PlazaBoot), so the knowledge ledger and Remember come with it.</summary>
+    void OnNewLife()
+    {
+        var soul = Remiris.Levels.Rebirth.Read();
+        if (soul == null) return;
+        Remiris.Story.Campaign.PendingRebirth = soul;
+        Difficulty.Open();
+    }
 
     /// <summary>The campaign chapter New Game starts at: the Festival prologue on the Festival course.</summary>
     public const string NewGameChapter = "festival";

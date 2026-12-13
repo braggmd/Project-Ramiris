@@ -21,6 +21,22 @@ public partial class Campaign
 
     /// <summary>Tests turn this off: the soul is still gathered (<see cref="NextLife"/>), but nothing is written or loaded.</summary>
     public static bool AfterRestarts = true;
+    /// <summary>The soul file is written when a run ends (the credits, the echo), so the title's NEW LIFE can start the next
+    /// life later. The test suite turns it off so its runs never leave a soul on disk.</summary>
+    public static bool WritesSoul = true;
+
+    /// <summary>The soul on disk if an earlier life wrote it; null if this life already did (the credits write it, the echo
+    /// may write it again), so the run count goes up once a life.</summary>
+    static Rebirth.Carry PriorSoul()
+        => Rebirth.Read() is { } s && s.Run <= WorldState.GetInt("ngplus.run") ? s : null;
+
+    /// <summary>12/13 continuity pass: a run that ended keeps its soul on disk, so a player who stayed at the echo (or saw
+    /// an ending with no After) can begin again from the title's NEW LIFE.</summary>
+    public static void KeepSoul(string cycle)
+    {
+        if (!WritesSoul || !EndingRun.Rebirths(cycle)) return;
+        Rebirth.Write(Rebirth.Gather(cycle, last: PriorSoul()));
+    }
     /// <summary>The soul the echo gathered when the player chose to go back (null until then).</summary>
     public Rebirth.Carry NextLife { get; private set; }
     /// <summary>Set by the echo before the plaza reloads; PlazaBoot applies it before the Festival starts.</summary>
@@ -68,11 +84,11 @@ public partial class Campaign
     /// <summary>The echo on the steps: going back gathers the soul with the knowledge ledger and starts the next life.</summary>
     internal async Task AfterEcho(int g)
     {
-        if (!StoryFlags.Has(FlagGoBack)) return;
-        var carry = Rebirth.Gather(EndingRun.Cycle);
+        if (!StoryFlags.Has(FlagGoBack)) { KeepSoul(EndingRun.Cycle); return; }   // stayed: the title's NEW LIFE can still begin again
+        var carry = Rebirth.Gather(EndingRun.Cycle, last: PriorSoul());
         NextLife = carry;
         if (!AfterRestarts) return;
-        Rebirth.Write(carry);
+        if (WritesSoul) Rebirth.Write(carry);
         await Card(g, "after.go_back");
         if (!Alive(g)) return;
         PendingRebirth = carry;

@@ -1226,6 +1226,7 @@ public partial class Campaign : Node3D
             if (StoryScenesPlayed > before || StoryFlags.Has("scene." + id)) EndingFiles.Add(id);
         }
         if (EndingRun.Credits(cycle)) await Card(g, "credits");
+        KeepSoul(cycle);   // 12/13: every ending that rebirths leaves its soul for the title's NEW LIFE
         if (Alive(g) && OpensAfter(cycle)) await After(g);   // 12/13: the After chapter (CampaignAfter.cs)
     }
     /// <summary>The ending files this run reached, in order (talks played and cutscenes started).</summary>
