@@ -1,5 +1,6 @@
 {
-  // [DRAFT - Claude] Camp talk 4 with Rhen Windmane. Unlocked by bond; talk 4 is the late romance hook, after the Oath.
+  // [DRAFT - Claude] Camp talk 4 with Rhen. Unlocked by bond (data/companions/talk_rules.json).
+  // Camp pass 12/13: scene, a paragraph answer, one follow-up reply; lines react to the crowd, the Flame writ, Heart, who else walks with you, and what you remember.
   "id": "ct_rhen_4",
   "draft": true,
   "start": "ask",
@@ -7,34 +8,74 @@
     {
       "id": "ask",
       "who": "Narration",
-      "line": "The fire's low.",
+      "line": "The fire's low. Rhen is whittling something, badly. It might be a horse. It might be a dog that's given up.",
+      "alts": [
+        {
+          "need": [
+            "ws.heart.band=evil"
+          ],
+          "line": "The fire's low. Rhen is whittling, and he doesn't offer you a look at it tonight. Things have been quiet between you since the last town."
+        }
+      ],
       "options": [
         {
           "text": "If all this ends and you get to go home, what would you build there? Not what you'd fight for. What you'd build.",
+          "short": "What would you build?",
+          "tone": "reason",
           "goto": "a",
           "set": [
             "ct.rhen.4"
-          ],
-          "short": "What would you build?",
-          "tone": "reason"
+          ]
         },
         {
-          "text": "(Sit down beside them and say nothing.) The fire's doing the talking tonight, and that's fine by me.",
-          "goto": "sit",
+          "text": "(Sit down beside him and say nothing.) The fire's doing the talking tonight, and that's fine by me.",
           "short": "Just sit",
-          "tone": "kind"
+          "tone": "kind",
+          "goto": "sit"
         }
       ]
     },
     {
       "id": "a",
       "who": "Rhen Windmane",
-      "line": "A road the Clans could ride all the way into the Ring, and be cheered."
+      "line": "A road the Clans could ride all the way into the Ring, and be cheered. Stone, wide enough for two horses abreast, with a waystation every day's ride where nobody asks whose grass you're from. I've drawn it on the back of every map I own. It's the one thing I want that a sword can't get me.",
+      "alts": [
+        {
+          "need": [
+            "ws.heart.band=evil"
+          ],
+          "line": "A road the Clans could ride into the Ring and be cheered. ...I'm not sure the person you've been lately would want to walk it with me. I hope I'm wrong. I'd build it anyway."
+        }
+      ],
+      "options": [
+        {
+          "text": "I'll help you build it. First stone's mine.",
+          "short": "First stone's mine",
+          "tone": "kind",
+          "goto": "b1"
+        },
+        {
+          "text": "The city won't cheer. You know that.",
+          "short": "The city won't cheer",
+          "tone": "hard",
+          "goto": "b2"
+        }
+      ]
+    },
+    {
+      "id": "b1",
+      "who": "Rhen Windmane",
+      "line": "Done! And I'll carve your name on it, so the first horse to step there knows who to thank. ...Badly. I'll carve it badly. Look at this horse."
+    },
+    {
+      "id": "b2",
+      "who": "Rhen Windmane",
+      "line": "Not at first. They'll stare, and then they'll get used to it, and then one day a child will wave. That's how cheering starts. I can wait for the child."
     },
     {
       "id": "sit",
       "who": "Narration",
-      "line": "You sit together until the fire's out."
+      "line": "You sit together until the fire's out. The whittled thing gets a tail. It's definitely a horse now. Probably."
     }
   ]
 }

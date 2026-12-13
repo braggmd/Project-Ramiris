@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Street event for the AI director (give or take; Windborne Door). Never moves the Heart.
+  // Ambient pass 12/13: replies in your own words with tone tags and short forms; some openers follow the crowd and the writ.
   "id": "ev_reach_rider",
   "draft": true,
   "start": "open",
@@ -10,24 +11,28 @@
       "line": "Water. And my beast. Don't let it run.",
       "options": [
         {
-          "text": "Help the rider.",
+          "text": "Easy. Drink. I've got your beast's rein. Tell me where your people are.",
           "goto": "r1",
           "set": [
             "fl_windborne.door"
           ],
           "standing": {
             "nomads": 1
-          }
+          },
+          "short": "Help the rider",
+          "tone": "kind"
         },
         {
-          "text": "Take the beast.",
+          "text": "You won't be riding it like that. The beast comes with me.",
           "goto": "r2",
           "set": [
             "ev.reach_beast_taken"
           ],
           "standing": {
             "nomads": -2
-          }
+          },
+          "short": "Take the beast",
+          "tone": "hard"
         }
       ]
     },

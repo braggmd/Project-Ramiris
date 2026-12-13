@@ -1,5 +1,6 @@
 {
-  // [DRAFT - Claude] Camp talk 2 with Lirael Mossvein. Unlocked by bond; talk 4 is the late romance hook, after the Oath.
+  // [DRAFT - Claude] Camp talk 2 with Lirael. Unlocked by bond (data/companions/talk_rules.json).
+  // Camp pass 12/13: scene, a paragraph answer, one follow-up reply; lines react to the crowd, the Flame writ, Heart, who else walks with you, and what you remember.
   "id": "ct_lirael_2",
   "draft": true,
   "start": "ask",
@@ -7,34 +8,66 @@
     {
       "id": "ask",
       "who": "Narration",
-      "line": "The fire's low.",
+      "line": "The fire's low. Lirael is coaxing a seed open in her cupped hands with a faint green glow, and frowning at how long it takes.",
       "options": [
         {
           "text": "Before the Cult got their hands on it, what was Focusing meant to be? I'd like to hear it from someone who believed in it.",
+          "short": "What was Focusing for?",
+          "tone": "investigate",
           "goto": "a",
           "set": [
             "ct.lirael.2"
-          ],
-          "short": "What was Focusing meant to be?",
-          "tone": "investigate"
+          ]
         },
         {
-          "text": "(Sit down beside them and say nothing.) The fire's doing the talking tonight, and that's fine by me.",
-          "goto": "sit",
+          "text": "(Sit down beside her and say nothing.) The fire's doing the talking tonight, and that's fine by me.",
           "short": "Just sit",
-          "tone": "kind"
+          "tone": "kind",
+          "goto": "sit"
         }
       ]
     },
     {
       "id": "a",
       "who": "Lirael Mossvein",
-      "line": "Growing. Somebody took it and made it burning."
+      "line": "Growing. Somebody took it and made it burning. That's the whole story, really. We were taught to hold a living thing in our attention until it remembered how to be well. The Cult learned the same holding, and pointed it at people until they forgot how to be anything at all.",
+      "alts": [
+        {
+          "need": [
+            "knows.almoner_ledger"
+          ],
+          "line": "Growing. Somebody took it and made it burning. And you know about the Almoner's ledger, don't you? Who was fed and who was taken. That's what they use it for now. Holding a person still until they're easy to carry off."
+        }
+      ],
+      "options": [
+        {
+          "text": "Then teach me the old way. I'd rather learn it from you.",
+          "short": "Teach me the old way",
+          "tone": "kind",
+          "goto": "b1"
+        },
+        {
+          "text": "Could the old way fight back against what they made?",
+          "short": "Can it fight back?",
+          "tone": "hard",
+          "goto": "b2"
+        }
+      ]
+    },
+    {
+      "id": "b1",
+      "who": "Lirael Mossvein",
+      "line": "Hold out your hands. Not like that, softer. You're trying to grab it. You have to wait for it to want to grow. ...Better. You're a slow student. I like slow students."
+    },
+    {
+      "id": "b2",
+      "who": "Lirael Mossvein",
+      "line": "It isn't for fighting. That's the point of it. ...But a thing that's well doesn't stay burnt. If we heal enough of what they hurt, there's less of it left for them to use."
     },
     {
       "id": "sit",
       "who": "Narration",
-      "line": "You sit together until the fire's out."
+      "line": "You sit together until the fire's out. The seed opens at last, just before the embers go dark."
     }
   ]
 }

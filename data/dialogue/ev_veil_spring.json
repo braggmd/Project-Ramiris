@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Street event for the AI director (give; Verdant Kin Door). Never moves the Heart.
+  // Ambient pass 12/13: replies in your own words with tone tags and short forms; some openers follow the crowd and the writ.
   "id": "ev_veil_spring",
   "draft": true,
   "start": "open",
@@ -10,11 +11,13 @@
       "line": "Clean water, from the spring above. My hands are too full.",
       "options": [
         {
-          "text": "Fetch it.",
+          "text": "Give me the bucket. I'll fetch it from the top, where it's cleanest.",
           "goto": "r1",
           "set": [
             "fl_verdant.door"
-          ]
+          ],
+          "short": "Fetch it",
+          "tone": "kind"
         }
       ]
     },

@@ -1,5 +1,6 @@
 {
-  // [DRAFT - Claude] Camp talk 4 with Lirael Mossvein. Unlocked by bond; talk 4 is the late romance hook, after the Oath.
+  // [DRAFT - Claude] Camp talk 4 with Lirael. Unlocked by bond (data/companions/talk_rules.json).
+  // Camp pass 12/13: scene, a paragraph answer, one follow-up reply; lines react to the crowd, the Flame writ, Heart, who else walks with you, and what you remember.
   "id": "ct_lirael_4",
   "draft": true,
   "start": "ask",
@@ -7,34 +8,66 @@
     {
       "id": "ask",
       "who": "Narration",
-      "line": "The fire's low.",
+      "line": "The fire's low. Lirael is tracing shapes in the dirt with a stick: a ring of trees, a stream, a small house in the middle.",
       "options": [
         {
           "text": "You said once you'd like a grove of your own someday. Did you mean that, or was it just something to say at a fire?",
+          "short": "Did you mean the grove?",
+          "tone": "investigate",
           "goto": "a",
           "set": [
             "ct.lirael.4"
-          ],
-          "short": "A grove of your own?",
-          "tone": "investigate"
+          ]
         },
         {
-          "text": "(Sit down beside them and say nothing.) The fire's doing the talking tonight, and that's fine by me.",
-          "goto": "sit",
+          "text": "(Sit down beside her and say nothing.) The fire's doing the talking tonight, and that's fine by me.",
           "short": "Just sit",
-          "tone": "kind"
+          "tone": "kind",
+          "goto": "sit"
         }
       ]
     },
     {
       "id": "a",
       "who": "Lirael Mossvein",
-      "line": "Somewhere nobody's ever burned. I'd like to plant it with you."
+      "line": "Somewhere nobody's ever burned. I'd like to plant it with you. I've drawn it a hundred times. Oak at the north edge, for shelter, and a stream for the willows. I never drew anyone else in it before. I've been drawing two of us for a month.",
+      "alts": [
+        {
+          "need": [
+            "party:rhen"
+          ],
+          "line": "Somewhere nobody's ever burned. I'd like to plant it with you. Rhen says a grove is just a pasture that's given up, and I've told him he isn't invited. You are. I've been drawing two of us in it for a month."
+        }
+      ],
+      "options": [
+        {
+          "text": "Draw me in, then. I'll dig wherever you tell me.",
+          "short": "Draw me in",
+          "tone": "kind",
+          "goto": "b1"
+        },
+        {
+          "text": "After this is over? You think there'll be an after?",
+          "short": "Will there be an after?",
+          "tone": "reason",
+          "goto": "b2"
+        }
+      ]
+    },
+    {
+      "id": "b1",
+      "who": "Lirael Mossvein",
+      "line": "You're already in. Look there, by the stream. I gave you the side with the better view. Don't let it go to your head."
+    },
+    {
+      "id": "b2",
+      "who": "Lirael Mossvein",
+      "line": "There has to be. That's what groves are for: you plant them for an after you won't see the end of. I'm planting this one now, in my head, so it's ready when we are."
     },
     {
       "id": "sit",
       "who": "Narration",
-      "line": "You sit together until the fire's out."
+      "line": "You sit together until the fire's out. She doesn't scuff the drawing away when you leave."
     }
   ]
 }

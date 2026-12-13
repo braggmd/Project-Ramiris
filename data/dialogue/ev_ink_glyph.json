@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Street event for the AI director (plain; leads to fl_scholars_door). Never moves the Heart.
+  // Ambient pass 12/13: replies in your own words with tone tags and short forms; some openers follow the crowd and the writ.
   "id": "ev_ink_glyph",
   "draft": true,
   "start": "open",
@@ -10,11 +11,13 @@
       "line": "A glyph on the door glows as you pass. Nobody else looks.",
       "options": [
         {
-          "text": "Read it.",
+          "text": "Nobody else sees it glow. That makes it mine to read.",
           "goto": "r1",
           "set": [
             "ev.ink_glyph"
-          ]
+          ],
+          "short": "Read it",
+          "tone": "investigate"
         }
       ]
     },

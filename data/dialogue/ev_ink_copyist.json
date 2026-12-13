@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Street event for the AI director (give; leads to sq_ink_copyist). Never moves the Heart.
+  // Ambient pass 12/13: replies in your own words with tone tags and short forms; some openers follow the crowd and the writ.
   "id": "ev_ink_copyist",
   "draft": true,
   "start": "open",
@@ -10,11 +11,13 @@
       "line": "Would you sign for me? My hand won't.",
       "options": [
         {
-          "text": "Sign for her.",
+          "text": "Of course. Show me where. I'll keep my letters as neat as yours.",
           "goto": "r1",
           "set": [
             "ev.ink_copyist"
-          ]
+          ],
+          "short": "Sign for her",
+          "tone": "kind"
         }
       ]
     },

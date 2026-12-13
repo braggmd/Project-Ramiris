@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Street event for the AI director (give; leads to sq_spine_names). Never moves the Heart.
+  // Ambient pass 12/13: replies in your own words with tone tags and short forms; some openers follow the crowd and the writ.
   "id": "ev_spine_carver",
   "draft": true,
   "start": "open",
@@ -10,11 +11,13 @@
       "line": "My hand won't do the last letter.",
       "options": [
         {
-          "text": "Sit with her.",
+          "text": "(Sit down beside her and wait, as long as she needs.)",
           "goto": "r1",
           "set": [
             "ev.spine_carver"
-          ]
+          ],
+          "short": "Sit with her",
+          "tone": "kind"
         }
       ]
     },

@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Street event for the AI director (plain; Almoner trail). Never moves the Heart.
+  // Ambient pass 12/13: replies in your own words with tone tags and short forms; some openers follow the crowd and the writ.
   "id": "ev_lumen_preacher",
   "draft": true,
   "start": "open",
@@ -10,12 +11,24 @@
       "line": "Bread for anyone. Patience for everyone. It's coming, friends. Wait with us.",
       "options": [
         {
-          "text": "Take the bread.",
-          "goto": "r1"
+          "text": "I'll take the bread. I won't take the waiting.",
+          "goto": "r1",
+          "short": "Take the bread",
+          "tone": "reason"
         },
         {
-          "text": "Walk on.",
-          "goto": "r2"
+          "text": "Keep your bread. I know who pays for it.",
+          "goto": "r2",
+          "short": "Walk on",
+          "tone": "hard"
+        }
+      ],
+      "alts": [
+        {
+          "need": [
+            "crowd:hostile"
+          ],
+          "line": "Bread for anyone. Even you, friend; the city says hard things about you, and we don't. It's coming. Wait with us."
         }
       ]
     },

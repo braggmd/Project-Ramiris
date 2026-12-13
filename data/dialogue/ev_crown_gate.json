@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Street event for the AI director (plain; leads to sq_crown_garden). Never moves the Heart.
+  // Ambient pass 12/13: replies in your own words with tone tags and short forms; some openers follow the crowd and the writ.
   "id": "ev_crown_gate",
   "draft": true,
   "start": "open",
@@ -10,8 +11,10 @@
       "line": "I don't see any children on my gate.",
       "options": [
         {
-          "text": "Climb it.",
-          "goto": "r1"
+          "text": "Then you won't see me either. Over I go.",
+          "goto": "r1",
+          "short": "Climb it",
+          "tone": "hard"
         }
       ]
     },

@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Street event for the AI director (give or take). Never moves the Heart.
+  // Ambient pass 12/13: replies in your own words with tone tags and short forms; some openers follow the crowd and the writ.
   "id": "ev_dark_boats",
   "draft": true,
   "start": "open",
@@ -10,15 +11,19 @@
       "line": "One more family. Room for one. Who's it going to be?",
       "options": [
         {
-          "text": "The family with children.",
-          "goto": "r1"
+          "text": "The family with the children. Nobody argues with that tonight.",
+          "goto": "r1",
+          "short": "The family with children",
+          "tone": "kind"
         },
         {
-          "text": "Whoever pays.",
+          "text": "Whoever pays. You're the one who'll be rowing, so it's your call.",
           "goto": "r2",
           "standing": {
             "undercroft": 1
-          }
+          },
+          "short": "Whoever pays",
+          "tone": "hard"
         }
       ]
     },

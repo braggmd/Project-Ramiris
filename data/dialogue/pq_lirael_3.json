@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] The Four I Can't Help, End, a choice: the cure works on three of the four, and the fourth's lungs are too far gone. Sets companion.lirael.loyal either way.
+  // Companion pass 12/13: paragraph replies with tone tags and wheel short forms.
   "id": "pq_lirael_3",
   "draft": true,
   "start": "n0",
@@ -16,21 +17,25 @@
       "line": "She's eight.",
       "options": [
         {
-          "text": "Give her the season.",
+          "text": "Give her the season. Every day of it. We'll make sure she sees everything she's ever wanted to see.",
           "goto": "season",
           "set": [
             "companion.lirael.loyal",
             "pq.lirael.season"
           ],
-          "heart": "good"
+          "heart": "good",
+          "short": "Give her the season",
+          "tone": "kind"
         },
         {
-          "text": "Ask Ash.",
+          "text": "Ask Ash. It's her life. She's old enough to know what she wants done with it, even if we don't like the answer.",
           "goto": "ask",
           "set": [
             "companion.lirael.loyal",
             "pq.lirael.asked"
-          ]
+          ],
+          "short": "Ask Ash",
+          "tone": "reason"
         }
       ]
     },

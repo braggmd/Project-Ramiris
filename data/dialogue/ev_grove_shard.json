@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Street event for the AI director (plain; Kaelin's meet). Never moves the Heart.
+  // Ambient pass 12/13: replies in your own words with tone tags and short forms; some openers follow the crowd and the writ.
   "id": "ev_grove_shard",
   "draft": true,
   "start": "open",
@@ -10,11 +11,13 @@
       "line": "A crystal in the grass chimes on its own.",
       "options": [
         {
-          "text": "Pick it up.",
+          "text": "(Pick up the chiming crystal and listen to it.)",
           "goto": "r1",
           "set": [
             "ev.grove_shard"
-          ]
+          ],
+          "short": "Pick it up",
+          "tone": "investigate"
         }
       ]
     },

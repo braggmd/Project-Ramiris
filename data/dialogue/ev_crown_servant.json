@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Street event for the AI director (take). Never moves the Heart.
+  // Ambient pass 12/13: replies in your own words with tone tags and short forms; some openers follow the crowd and the writ.
   "id": "ev_crown_servant",
   "draft": true,
   "start": "open",
@@ -10,18 +11,30 @@
       "line": "The silver! Please, help me pick it up before they see.",
       "options": [
         {
-          "text": "Help him.",
+          "text": "Here, I've got the spoons. Breathe. Nobody saw it fall.",
           "goto": "r1",
           "standing": {
             "court": 1
-          }
+          },
+          "short": "Help him",
+          "tone": "kind"
         },
         {
-          "text": "Pocket a spoon.",
+          "text": "They won't miss one spoon. I'll be quick about it.",
           "goto": "r2",
           "set": [
             "ev.crown_spoon"
-          ]
+          ],
+          "short": "Pocket a spoon",
+          "tone": "hard"
+        }
+      ],
+      "alts": [
+        {
+          "need": [
+            "crowd:loved"
+          ],
+          "line": "The silver! You, I know you, they say you're kind. Please, help me pick it up before they see."
         }
       ]
     },

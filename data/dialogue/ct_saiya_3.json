@@ -1,5 +1,6 @@
 {
-  // [DRAFT - Claude] Camp talk 3 with Saiya. Unlocked by bond; talk 4 is the late romance hook, after the Oath.
+  // [DRAFT - Claude] Camp talk 3 with Saiya. Unlocked by bond (data/companions/talk_rules.json).
+  // Camp pass 12/13: scene, a paragraph answer, one follow-up reply; lines react to the crowd, the Flame writ, Heart, who else walks with you, and what you remember.
   "id": "ct_saiya_3",
   "draft": true,
   "start": "ask",
@@ -7,34 +8,74 @@
     {
       "id": "ask",
       "who": "Narration",
-      "line": "The fire's low.",
+      "line": "The fire's low. Saiya is counting coins into stacks of ten, and the stacks keep coming out wrong. She sweeps them together and starts again.",
+      "alts": [
+        {
+          "need": [
+            "flame.writ.taken"
+          ],
+          "line": "The fire's low. Saiya is turning your Flame writ over in her fingers, reading the seal the way she reads a forged receipt. She hands it back before you can ask."
+        }
+      ],
       "options": [
         {
           "text": "What did you give up to get out of there? Nobody walks away from a room like that for free.",
+          "short": "What did it cost you?",
+          "tone": "investigate",
           "goto": "a",
           "set": [
             "ct.saiya.3"
-          ],
-          "short": "What did you give up?",
-          "tone": "investigate"
+          ]
         },
         {
-          "text": "(Sit down beside them and say nothing.) The fire's doing the talking tonight, and that's fine by me.",
-          "goto": "sit",
+          "text": "(Sit down beside her and say nothing.) The fire's doing the talking tonight, and that's fine by me.",
           "short": "Just sit",
-          "tone": "kind"
+          "tone": "kind",
+          "goto": "sit"
         }
       ]
     },
     {
       "id": "a",
       "who": "Saiya",
-      "line": "Two of the seven. Dawn Light and Volt. I bought my way out with them."
+      "line": "Two of the seven. Dawn Light and Volt. I bought my way out with them. Don't ask me how a person sells a power. It isn't pretty, and the man who bought them had very clean hands. I tell myself it was a good trade. Most days I believe it, because I'm good at selling things.",
+      "alts": [
+        {
+          "need": [
+            "flame.writ.taken"
+          ],
+          "line": "Two of the seven. Dawn Light and Volt. I bought my way out with them. The man who bought them gave me a door, and a paper with a seal on it to prove the door was mine. Your writ has a nicer seal. I'd still read the small print."
+        }
+      ],
+      "options": [
+        {
+          "text": "Then you paid more than anyone should. And you still came out kinder than the people who took it.",
+          "short": "You came out kinder",
+          "tone": "kind",
+          "goto": "b1"
+        },
+        {
+          "text": "Could you get them back? If we found where they went?",
+          "short": "Could you get them back?",
+          "tone": "reason",
+          "goto": "b2"
+        }
+      ]
+    },
+    {
+      "id": "b1",
+      "who": "Saiya",
+      "line": "Kinder. Hm. Don't let the farmers hear you say that; my prices will never recover. ...Thank you. I'll pretend I didn't hear it, and keep it anyway."
+    },
+    {
+      "id": "b2",
+      "who": "Saiya",
+      "line": "Maybe. I've thought about it every night since. And every night I decide I'd rather be the person who walked out than the person who climbed back in to fetch what she left. Some nights I decide the other way."
     },
     {
       "id": "sit",
       "who": "Narration",
-      "line": "You sit together until the fire's out."
+      "line": "You sit together until the fire's out. She never does get the stacks to come out even."
     }
   ]
 }

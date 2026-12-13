@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Street event for the AI director (take). Never moves the Heart.
+  // Ambient pass 12/13: replies in your own words with tone tags and short forms; some openers follow the crowd and the writ.
   "id": "ev_dust_cells",
   "draft": true,
   "start": "open",
@@ -10,15 +11,26 @@
       "line": "Five coins and I didn't see you go in.",
       "options": [
         {
-          "text": "Pay.",
+          "text": "Five coins. And you didn't see me come out, either.",
           "goto": "r1",
           "set": [
             "ev.dust_cells_paid"
-          ]
+          ],
+          "short": "Pay",
+          "tone": "reason"
         },
         {
-          "text": "Walk on.",
-          "goto": "r2"
+          "text": "Keep your eyes. I'm not going in.",
+          "goto": "r2",
+          "short": "Walk on"
+        }
+      ],
+      "alts": [
+        {
+          "need": [
+            "crowd:hostile"
+          ],
+          "line": "Ten coins for you. I've heard about you. And I didn't see you go in."
         }
       ]
     },

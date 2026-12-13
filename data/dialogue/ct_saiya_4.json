@@ -1,5 +1,6 @@
 {
-  // [DRAFT - Claude] Camp talk 4 with Saiya. Unlocked by bond; talk 4 is the late romance hook, after the Oath.
+  // [DRAFT - Claude] Camp talk 4 with Saiya. Unlocked by bond (data/companions/talk_rules.json).
+  // Camp pass 12/13: scene, a paragraph answer, one follow-up reply; lines react to the crowd, the Flame writ, Heart, who else walks with you, and what you remember.
   "id": "ct_saiya_4",
   "draft": true,
   "start": "ask",
@@ -7,34 +8,66 @@
     {
       "id": "ask",
       "who": "Narration",
-      "line": "The fire's low.",
+      "line": "The fire's low. Saiya's hand keeps drifting to the crescent pin at her collar, and every time it does, she looks at you to see if you noticed.",
       "options": [
         {
           "text": "You touch that pin every time you lie. Why do you still wear it?",
+          "short": "Why wear the pin?",
+          "tone": "investigate",
           "goto": "a",
           "set": [
             "ct.saiya.4"
-          ],
-          "short": "Why the pin?",
-          "tone": "investigate"
+          ]
         },
         {
-          "text": "(Sit down beside them and say nothing.) The fire's doing the talking tonight, and that's fine by me.",
-          "goto": "sit",
+          "text": "(Sit down beside her and say nothing.) The fire's doing the talking tonight, and that's fine by me.",
           "short": "Just sit",
-          "tone": "kind"
+          "tone": "kind",
+          "goto": "sit"
         }
       ]
     },
     {
       "id": "a",
       "who": "Saiya",
-      "line": "The missionaries gave it to me. The first gift I ever had. I turn it when I lie. You knew that. I let you."
+      "line": "The missionaries gave it to me. The first gift I ever had. I turn it when I lie. You knew that. I let you. Do you understand what that means? I've never once let anyone see the tell. It's the most expensive thing I own, and I've just put it on the table in front of you.",
+      "alts": [
+        {
+          "need": [
+            "knows.saiya_monastery"
+          ],
+          "line": "The missionaries gave it to me. The first gift I ever had. I turn it when I lie. You knew that. I let you. Somehow you know about the monastery too, so I've no secrets left worth selling. I find I don't mind as much as I thought I would."
+        }
+      ],
+      "options": [
+        {
+          "text": "Then I'll guard it. Nobody hears about the pin from me, ever.",
+          "short": "I'll guard it",
+          "tone": "kind",
+          "goto": "b1"
+        },
+        {
+          "text": "Why me? You could have kept it hidden forever.",
+          "short": "Why me?",
+          "tone": "investigate",
+          "goto": "b2"
+        }
+      ]
+    },
+    {
+      "id": "b1",
+      "who": "Saiya",
+      "line": "I know. That's why I let you see it. ...Come here. It's cold, and I'm told this is what people do when the fire's low."
+    },
+    {
+      "id": "b2",
+      "who": "Saiya",
+      "line": "Because I got tired of being the only one who knew when I was lying. It's lonely, keeping your own books. I wanted someone else to check the sums."
     },
     {
       "id": "sit",
       "who": "Narration",
-      "line": "You sit together until the fire's out."
+      "line": "You sit together until the fire's out. Her hand stays away from the pin all night."
     }
   ]
 }

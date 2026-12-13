@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Street event for the AI director (plain). Never moves the Heart.
+  // Ambient pass 12/13: replies in your own words with tone tags and short forms; some openers follow the crowd and the writ.
   "id": "ev_lumen_race",
   "draft": true,
   "start": "open",
@@ -10,12 +11,23 @@
       "line": "Round the halo and back. Last one's a Thrall.",
       "options": [
         {
-          "text": "Race.",
-          "goto": "r1"
+          "text": "You're on. Last one round the halo's a Thrall!",
+          "goto": "r1",
+          "short": "Race",
+          "tone": "kind"
         },
         {
-          "text": "Not now.",
-          "goto": "r2"
+          "text": "Not now. Ask me tomorrow and I'll race you twice.",
+          "goto": "r2",
+          "short": "Not now"
+        }
+      ],
+      "alts": [
+        {
+          "need": [
+            "crowd:loved"
+          ],
+          "line": "It's them! Race us! Round the halo and back. Last one's a Thrall!"
         }
       ]
     },

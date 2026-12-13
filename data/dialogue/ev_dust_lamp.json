@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Street event for the AI director (give or take; leads to sq_dust_lamps). Never moves the Heart.
+  // Ambient pass 12/13: replies in your own words with tone tags and short forms; some openers follow the crowd and the writ.
   "id": "ev_dust_lamp",
   "draft": true,
   "start": "open",
@@ -10,18 +11,22 @@
       "line": "Light for the stalls. Free. Don't ask from where.",
       "options": [
         {
-          "text": "Take a chit for a stall.",
+          "text": "Give me a chit for that stall there. They've been working in the dark all week.",
           "goto": "r1",
           "standing": {
             "shelter": 1
-          }
+          },
+          "short": "Take a chit for a stall",
+          "tone": "kind"
         },
         {
-          "text": "Take one for yourself.",
+          "text": "I'll take one for myself, thanks. I won't ask where it came from.",
           "goto": "r2",
           "standing": {
             "undercroft": 1
-          }
+          },
+          "short": "Take one for yourself",
+          "tone": "hard"
         }
       ]
     },

@@ -1,5 +1,6 @@
 {
-  // [DRAFT - Claude] Camp talk 3 with Lirael Mossvein. Unlocked by bond; talk 4 is the late romance hook, after the Oath.
+  // [DRAFT - Claude] Camp talk 3 with Lirael. Unlocked by bond (data/companions/talk_rules.json).
+  // Camp pass 12/13: scene, a paragraph answer, one follow-up reply; lines react to the crowd, the Flame writ, Heart, who else walks with you, and what you remember.
   "id": "ct_lirael_3",
   "draft": true,
   "start": "ask",
@@ -7,34 +8,66 @@
     {
       "id": "ask",
       "who": "Narration",
-      "line": "The fire's low.",
+      "line": "The fire's low. Lirael is writing a letter home by firelight, and she has started it four times.",
+      "alts": [
+        {
+          "need": [
+            "crowd:loved"
+          ],
+          "line": "The fire's low. Lirael is writing a letter home. She's added a line about you, you notice, and crossed it out, and written it again."
+        }
+      ],
       "options": [
         {
           "text": "The sick you look after back home. You haven't mentioned them in days. How are they holding up without you?",
+          "short": "How are your sick?",
+          "tone": "kind",
           "goto": "a",
           "set": [
             "ct.lirael.3"
-          ],
-          "short": "Your sick",
-          "tone": "investigate"
+          ]
         },
         {
-          "text": "(Sit down beside them and say nothing.) The fire's doing the talking tonight, and that's fine by me.",
-          "goto": "sit",
+          "text": "(Sit down beside her and say nothing.) The fire's doing the talking tonight, and that's fine by me.",
           "short": "Just sit",
-          "tone": "kind"
+          "tone": "kind",
+          "goto": "sit"
         }
       ]
     },
     {
       "id": "a",
       "who": "Lirael Mossvein",
-      "line": "Nine in the healing houses. Four I can't help."
+      "line": "Nine in the healing houses. Four I can't help. I write to each of the nine every week, and I write to the four as if I could. My sister reads the letters out. She says they like the ones about you best; apparently you're the only interesting thing that's happened to me in years.",
+      "options": [
+        {
+          "text": "Tell me their names. I'd like to know who we're doing this for.",
+          "short": "Tell me their names",
+          "tone": "kind",
+          "goto": "b1"
+        },
+        {
+          "text": "You can't carry four people you can't help. It'll break you.",
+          "short": "It'll break you",
+          "tone": "hard",
+          "goto": "b2"
+        }
+      ]
+    },
+    {
+      "id": "b1",
+      "who": "Lirael Mossvein",
+      "line": "Oren and Bel. Little Tasha. The twins... I'll write the other names down for you. It helps that someone else carries them, even for a night."
+    },
+    {
+      "id": "b2",
+      "who": "Lirael Mossvein",
+      "line": "Maybe. But if I set them down, nobody else will pick them up. I'd rather be broken carrying them than whole without them. I know that's not wise. It's what I've got."
     },
     {
       "id": "sit",
       "who": "Narration",
-      "line": "You sit together until the fire's out."
+      "line": "You sit together until the fire's out. The fifth letter is the one she sends."
     }
   ]
 }

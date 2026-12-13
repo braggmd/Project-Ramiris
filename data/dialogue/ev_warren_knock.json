@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Street event for the AI director (plain; leads to sq_warren_shelter). Never moves the Heart.
+  // Ambient pass 12/13: replies in your own words with tone tags and short forms; some openers follow the crowd and the writ.
   "id": "ev_warren_knock",
   "draft": true,
   "start": "open",
@@ -10,11 +11,13 @@
       "line": "One long, two short, one long. The door shuts in your face.",
       "options": [
         {
-          "text": "Try the knock.",
+          "text": "(Knock it the way she did: one long, two short, one long.)",
           "goto": "r1",
           "set": [
             "sq.warren_shelter.known"
-          ]
+          ],
+          "short": "Try the knock",
+          "tone": "investigate"
         }
       ]
     },

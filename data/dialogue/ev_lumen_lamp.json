@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Street event for the AI director (plain; leads to sq_lumen_halo). Never moves the Heart.
+  // Ambient pass 12/13: replies in your own words with tone tags and short forms; some openers follow the crowd and the writ.
   "id": "ev_lumen_lamp",
   "draft": true,
   "start": "open",
@@ -10,8 +11,10 @@
       "line": "There goes another. Third this week on the halo.",
       "options": [
         {
-          "text": "Who's putting them out?",
-          "goto": "r1"
+          "text": "Three in a week isn't wind. Who's putting them out?",
+          "goto": "r1",
+          "short": "Who's putting them out?",
+          "tone": "investigate"
         }
       ]
     },

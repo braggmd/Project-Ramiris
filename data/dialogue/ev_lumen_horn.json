@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Street event for the AI director (take; leads to sq_lumen_arcade). Never moves the Heart.
+  // Ambient pass 12/13: replies in your own words with tone tags and short forms; some openers follow the crowd and the writ.
   "id": "ev_lumen_horn",
   "draft": true,
   "start": "open",
@@ -10,18 +11,21 @@
       "line": "Reach trophy. Real horn. Ward off bad luck.",
       "options": [
         {
-          "text": "Where's it really from?",
+          "text": "Real horn, from the Reach? Which clan? Where's it really from?",
           "goto": "r1",
           "set": [
             "ev.lumen_horn_asked"
-          ]
+          ],
+          "short": "Where's it really from?",
+          "tone": "investigate"
         },
         {
-          "text": "I'll buy it.",
+          "text": "I could use the luck. I'll buy it.",
           "goto": "r2",
           "set": [
             "ev.lumen_horn_bought"
-          ]
+          ],
+          "short": "I'll buy it"
         }
       ]
     },

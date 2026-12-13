@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] quests thread 12/04 (companion pass): Camp talk 1 with Wade, a gesture card. He does not speak. The story thread owns the wording.
+  // Camp pass 12/13: scene, a paragraph answer, one follow-up reply; lines react to the crowd, the Flame writ, Heart, who else walks with you, and what you remember.
   "id": "ct_wade_1",
   "draft": true,
   "start": "n0",
@@ -8,22 +9,44 @@
       "id": "n0",
       "who": "Narration",
       "line": "Wade sits with his back to the fire, facing the dark. Every so often he turns his head toward a sound you didn't hear. When you sit down beside him he shifts over to give you the warm side. Then he goes back to watching.",
+      "alts": [
+        {
+          "need": [
+            "party:saiya"
+          ],
+          "line": "Wade sits with his back to the fire, facing the dark. Saiya has given up trying to sell him anything and gone to sleep. When you sit down, he shifts over to give you the warm side."
+        }
+      ],
       "options": [
         {
           "text": "(Sit down on the warm side he left you, and keep watch with him.)",
+          "short": "Keep watch with him",
+          "tone": "kind",
           "goto": "end",
           "set": [
             "ct.wade.1"
-          ],
-          "short": "Sit with him",
-          "tone": "kind"
+          ]
+        },
+        {
+          "text": "(Take the cold side instead, and nudge him toward the fire.)",
+          "short": "Give him the warm side",
+          "tone": "kind",
+          "goto": "end2",
+          "set": [
+            "ct.wade.1"
+          ]
         }
       ]
     },
     {
       "id": "end",
       "who": "Narration",
-      "line": "The fire settles."
+      "line": "You keep watch together. Near midnight he touches your arm and points: a fox, crossing the edge of the light. He watches it until it's gone, and you think he might have smiled."
+    },
+    {
+      "id": "end2",
+      "who": "Narration",
+      "line": "He looks at you for a long moment. Then he moves back to the warm side, very slowly, as if it's a thing he has to practise."
     }
   ]
 }

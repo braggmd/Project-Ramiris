@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Street event for the AI director (plain; sea groups Door). Never moves the Heart.
+  // Ambient pass 12/13: replies in your own words with tone tags and short forms; some openers follow the crowd and the writ.
   "id": "ev_shore_wreck",
   "draft": true,
   "start": "open",
@@ -10,25 +11,31 @@
       "line": "Wreck! Before the Legion gets here!",
       "options": [
         {
-          "text": "Help the divers.",
+          "text": "Show me where to dive. I'll take the deep crates.",
           "goto": "r1",
           "set": [
             "ws.fl_sea.door=reefborn"
-          ]
+          ],
+          "short": "Help the divers",
+          "tone": "kind"
         },
         {
-          "text": "Wait for the Legion.",
+          "text": "Let the Legion have it. I'm not fighting the tide for salvage.",
           "goto": "r2",
           "set": [
             "ws.fl_sea.door=legion"
-          ]
+          ],
+          "short": "Wait for the Legion",
+          "tone": "reason"
         },
         {
-          "text": "Help the Stormcallers bless the dead.",
+          "text": "The cargo can wait. Help me give the drowned a proper blessing first.",
           "goto": "r3",
           "set": [
             "ws.fl_sea.door=stormcallers"
-          ]
+          ],
+          "short": "Help the Stormcallers bless the dead",
+          "tone": "kind"
         }
       ]
     },

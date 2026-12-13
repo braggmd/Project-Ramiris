@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Street event for the AI director (plain; leads to sq_vein_shift). Never moves the Heart.
+  // Ambient pass 12/13: replies in your own words with tone tags and short forms; some openers follow the crowd and the writ.
   "id": "ev_vein_shift",
   "draft": true,
   "start": "open",
@@ -10,8 +11,10 @@
       "line": "Osric. Osric? Hessel. Brant. Nobody?",
       "options": [
         {
-          "text": "Ask about them.",
-          "goto": "r1"
+          "text": "Three names with no answer. What happened to them?",
+          "goto": "r1",
+          "short": "Ask about them",
+          "tone": "investigate"
         }
       ]
     },

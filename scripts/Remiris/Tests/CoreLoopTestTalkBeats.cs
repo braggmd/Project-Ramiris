@@ -166,5 +166,31 @@ public partial class CoreLoopTest
                     && saiyaOver.Contains("full price") && saiyaOver != saiyaPlain && holmKnows == holmOpts + 1 && saiyaKnows == saiyaOpts + 2;
         Check(cast, "main cast (12/13): Holm's board talk follows how 'What I saw' went and the Flame writ, the yard line notices the writ, Saiya remembers the stall, and remembered facts open new replies with both",
             $"errs=[{string.Join("; ", castErrs.Take(2))}] holm {holmPlain.Length}/{holmPushed.Length}/{holmWrit.Length} opts {holmOpts}->{holmKnows} yard {yardPlain.Length}/{yardWrit.Length} saiya {saiyaPlain.Length}/{saiyaOver.Length} opts {saiyaOpts}->{saiyaKnows}", "talkbeats");
+
+        // camp talks (12/13): every camp talk answers in a paragraph with a follow-up reply, and lines follow Heart, the party and Remember
+        int campFiles = 0, campDeep = 0;
+        foreach (var id in Dialogue.Ids().Where(i => i.StartsWith("ct_")))
+        {
+            var t = Dialogue.Load(id, new List<string>());
+            if (t == null) continue;
+            campFiles++;
+            bool deep = id.StartsWith("ct_wade_") ? t.Nodes.Values.Sum(n => n.Options.Count) >= 2 && t.Nodes.Values.Sum(n => n.Alts.Count + 1) >= 3
+                : t.Nodes.TryGetValue("a", out var a) && a.Line.Length >= 200 && a.Options.Count == 2 && a.Options.All(o => o.Tone.Length > 0 && o.Short.Length > 0);
+            if (deep) campDeep++;
+        }
+        string lirPlain = Hello("ct_lirael_1"), kaePlainA = "", kaeRemember = "";
+        string heartWas = WorldState.Get("heart.band"); WorldState.Set("heart.band", "evil"); string lirEvil = Hello("ct_lirael_1"); WorldState.Set("heart.band", heartWas);
+        { var t = Dialogue.Load("ct_kaelin_1", new List<string>()); if (t != null) { bool had = StoryFlags.Has("remember.unlocked"); StoryFlags.Clear("remember.unlocked"); kaePlainA = Dialogue.LineNow(t.Nodes["a"]); StoryFlags.Set("remember.unlocked"); kaeRemember = Dialogue.LineNow(t.Nodes["a"]); if (!had) StoryFlags.Clear("remember.unlocked"); } }
+        var partyErrs = new List<string>(); Dialogue.Parse("x_party", "{\"id\":\"x_party\",\"start\":\"a\",\"nodes\":[{\"id\":\"a\",\"who\":\"Saiya\",\"line\":\"Hm.\",\"alts\":[{\"need\":[\"party:nobody\"],\"line\":\"Hm!\"}]}]}", partyErrs);
+        int evOpts = 0, evStyled = 0;
+        foreach (var id in Dialogue.Ids().Where(i => i.StartsWith("ev_") || i.StartsWith("pq_") || i.StartsWith("companion_")))
+        {
+            var t = Dialogue.Load(id, new List<string>());
+            if (t == null) continue;
+            foreach (var o in t.Nodes.Values.SelectMany(n => n.Options)) { evOpts++; if (o.Short.Length > 0) evStyled++; }
+        }
+        bool camp = campFiles == 20 && campDeep == 20 && lirEvil != lirPlain && kaeRemember != kaePlainA && partyErrs.Count == 1 && evOpts > 70 && evStyled == evOpts;
+        Check(camp, "camp talks (12/13): all 20 camp talks answer in a paragraph with a follow-up reply (Wade by gesture), Lirael feels a hard Heart, Kaelin hears that you remember, a bad party: need is reported, and street events and companion quests reply in your own words",
+            $"camp {campDeep}/{campFiles} lirael {lirPlain.Length}/{lirEvil.Length} kaelin {kaePlainA.Length}/{kaeRemember.Length} party errs {partyErrs.Count} replies {evStyled}/{evOpts}", "talkbeats");
     }
 }

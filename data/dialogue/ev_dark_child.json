@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Street event for the AI director (give). Never moves the Heart.
+  // Ambient pass 12/13: replies in your own words with tone tags and short forms; some openers follow the crowd and the writ.
   "id": "ev_dark_child",
   "draft": true,
   "start": "open",
@@ -10,11 +11,13 @@
       "line": "One long, two short, one long. Nobody answers.",
       "options": [
         {
-          "text": "Take them to the right door.",
+          "text": "That's the shelter knock. Come on, I know the door. Hold my hand.",
           "goto": "r1",
           "standing": {
             "shelter": 1
-          }
+          },
+          "short": "Take them to the right door",
+          "tone": "kind"
         }
       ]
     },

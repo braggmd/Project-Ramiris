@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] A stand-in companion, so the companion rules can be played. Who the companion really is, is Oriid's to choose.
+  // Companion pass 12/13: paragraph replies with tone tags; Kaelin notices the Flame writ.
   "id": "companion_recruit",
   "draft": true,
   "start": "offer",
@@ -9,11 +10,40 @@
       "who": "Kaelin",
       "line": "You are going after the six with a ledger and a blade. I ran letters past their pens for two years. I know which doors they use, and I am tired of knowing it from the outside.",
       "options": [
-        { "text": "Walk with me, then.", "goto": "yes", "set": ["companion.kaelin.recruited"] },
-        { "text": "I go alone.", "goto": "no" }
+        {
+          "text": "Then walk with me. You know their doors, and I'm tired of guessing at them.",
+          "goto": "yes",
+          "set": [
+            "companion.kaelin.recruited"
+          ],
+          "short": "Walk with me",
+          "tone": "kind"
+        },
+        {
+          "text": "I go alone. Whatever's behind those doors, I won't drag anyone else through them.",
+          "goto": "no",
+          "short": "I go alone",
+          "tone": "hard"
+        }
+      ],
+      "alts": [
+        {
+          "need": [
+            "flame.writ.taken"
+          ],
+          "line": "You are going after the six with a ledger and a blade, and the Flame's seal in your coat. I ran letters past their pens for two years. I know which doors they use, and I am tired of knowing it from the outside."
+        }
       ]
     },
-    { "id": "yes", "who": "Kaelin", "line": "I will keep to your left. If it goes badly, do not look back for me." },
-    { "id": "no", "who": "Kaelin", "line": "Then I will be at the bread stall when you change your mind." }
+    {
+      "id": "yes",
+      "who": "Kaelin",
+      "line": "I will keep to your left. If it goes badly, do not look back for me."
+    },
+    {
+      "id": "no",
+      "who": "Kaelin",
+      "line": "Then I will be at the bread stall when you change your mind."
+    }
   ]
 }

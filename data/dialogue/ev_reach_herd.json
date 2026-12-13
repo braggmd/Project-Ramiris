@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Street event for the AI director (plain; Windborne Errand). Never moves the Heart.
+  // Ambient pass 12/13: replies in your own words with tone tags and short forms; some openers follow the crowd and the writ.
   "id": "ev_reach_herd",
   "draft": true,
   "start": "open",
@@ -10,11 +11,13 @@
       "line": "They scattered at the laughing. Help me round them up?",
       "options": [
         {
-          "text": "Help.",
+          "text": "Point me at the stragglers. I'll bring them round from the far side.",
           "goto": "r1",
           "standing": {
             "nomads": 1
-          }
+          },
+          "short": "Help",
+          "tone": "kind"
         }
       ]
     },

@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Street event for the AI director (plain; leads to sq_crown_son). Never moves the Heart.
+  // Ambient pass 12/13: replies in your own words with tone tags and short forms; some openers follow the crowd and the writ.
   "id": "ev_crown_letter",
   "draft": true,
   "start": "open",
@@ -10,11 +11,13 @@
       "line": "Take this. Don't read it. Run.",
       "options": [
         {
-          "text": "Take the letter.",
+          "text": "Fine. I won't read it. But if this gets me hurt, I'm finding you.",
           "goto": "r1",
           "set": [
             "ev.crown_letter"
-          ]
+          ],
+          "short": "Take the letter",
+          "tone": "reason"
         }
       ]
     },

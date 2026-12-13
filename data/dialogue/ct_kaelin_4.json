@@ -1,5 +1,6 @@
 {
-  // [DRAFT - Claude] Camp talk 4 with Kaelin Windreed. Unlocked by bond; talk 4 is the late romance hook, after the Oath.
+  // [DRAFT - Claude] Camp talk 4 with Kaelin. Unlocked by bond (data/companions/talk_rules.json).
+  // Camp pass 12/13: scene, a paragraph answer, one follow-up reply; lines react to the crowd, the Flame writ, Heart, who else walks with you, and what you remember.
   "id": "ct_kaelin_4",
   "draft": true,
   "start": "ask",
@@ -7,34 +8,66 @@
     {
       "id": "ask",
       "who": "Narration",
-      "line": "The fire's low.",
+      "line": "The fire's low. Kaelin's shard case is open. She runs a finger along every shard in turn and skips one, the same one as every night.",
       "options": [
         {
           "text": "There's one in your case you never play. I've seen you skip it every night. Whose is it?",
+          "short": "Whose is that shard?",
+          "tone": "investigate",
           "goto": "a",
           "set": [
             "ct.kaelin.4"
-          ],
-          "short": "The one you never play",
-          "tone": "investigate"
+          ]
         },
         {
-          "text": "(Sit down beside them and say nothing.) The fire's doing the talking tonight, and that's fine by me.",
-          "goto": "sit",
+          "text": "(Sit down beside her and say nothing.) The fire's doing the talking tonight, and that's fine by me.",
           "short": "Just sit",
-          "tone": "kind"
+          "tone": "kind",
+          "goto": "sit"
         }
       ]
     },
     {
       "id": "a",
       "who": "Kaelin Windreed",
-      "line": "My mother's last day. Not yet. Ask me again."
+      "line": "My mother's last day. Not yet. Ask me again. I've carried it eleven years. I know the shape of it from outside, the weight, the warmth. I don't know what she was thinking at the end, and as long as I don't play it, she could have been thinking about me.",
+      "alts": [
+        {
+          "need": [
+            "party:lirael"
+          ],
+          "line": "My mother's last day. Not yet. Ask me again. Lirael says you keep grief clean the way you keep a wound clean, and you don't stitch it shut too early. She's probably right. She usually is, about wounds. I'm still not ready to open this one."
+        }
+      ],
+      "options": [
+        {
+          "text": "I'll ask again. As many times as it takes.",
+          "short": "I'll ask again",
+          "tone": "kind",
+          "goto": "b1"
+        },
+        {
+          "text": "Whatever's in it, it won't change that she was your mother.",
+          "short": "She's still your mother",
+          "tone": "reason",
+          "goto": "b2"
+        }
+      ]
+    },
+    {
+      "id": "b1",
+      "who": "Kaelin Windreed",
+      "line": "Good. Keep asking. One night I'll say yes, and I'll need you to be there when I do."
+    },
+    {
+      "id": "b2",
+      "who": "Kaelin Windreed",
+      "line": "No. It won't. ...That's the first time that's made it easier instead of harder. Ask me again soon."
     },
     {
       "id": "sit",
       "who": "Narration",
-      "line": "You sit together until the fire's out."
+      "line": "You sit together until the fire's out. She closes the case gently, the skipped shard last."
     }
   ]
 }

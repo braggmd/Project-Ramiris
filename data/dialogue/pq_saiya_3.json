@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] The Hummer, End, a choice: what Saiya does with the Hummer. Sets companion.saiya.loyal either way.
+  // Companion pass 12/13: paragraph replies with tone tags and wheel short forms.
   "id": "pq_saiya_3",
   "draft": true,
   "start": "n0",
@@ -22,29 +23,35 @@
       "line": "He was. That's the worst part. What do I do with a kind man who keeps children in tanks?",
       "options": [
         {
-          "text": "Tell him your name. Then leave.",
+          "text": "Tell him your name. Make him say it back to you instead of the number. Then we walk out of here and leave him with it.",
           "goto": "name",
           "set": [
             "companion.saiya.loyal",
             "pq.saiya.name"
           ],
-          "heart": "good"
+          "heart": "good",
+          "short": "Tell him your name",
+          "tone": "kind"
         },
         {
-          "text": "Make him tell the Guard everything.",
+          "text": "Make him tell the Guard everything: the book, the tanks, who paid him. Kind or not, he doesn't get to keep it quiet.",
           "goto": "guard",
           "set": [
             "companion.saiya.loyal",
             "pq.saiya.guard"
-          ]
+          ],
+          "short": "Make him tell the Guard",
+          "tone": "hard"
         },
         {
-          "text": "That's yours to decide.",
+          "text": "This one's yours, Saiya. Whatever you decide, I'll stand behind it, and I won't ask you why.",
           "goto": "hers",
           "set": [
             "companion.saiya.loyal",
             "pq.saiya.hers"
-          ]
+          ],
+          "short": "It's yours to decide",
+          "tone": "reason"
         }
       ]
     },

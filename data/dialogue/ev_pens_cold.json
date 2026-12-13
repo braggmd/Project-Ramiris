@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Street event for the AI director (plain; the Shepherd's pens). Never moves the Heart.
+  // Ambient pass 12/13: replies in your own words with tone tags and short forms; some openers follow the crowd and the writ.
   "id": "ev_pens_cold",
   "draft": true,
   "start": "open",
@@ -10,11 +11,13 @@
       "line": "Cold breath from a door in the hill. Chains, inside.",
       "options": [
         {
-          "text": "Look closer.",
+          "text": "Chains don't freeze like that on their own. I'm going to look closer.",
           "goto": "r1",
           "set": [
             "cult.shepherd_trace"
-          ]
+          ],
+          "short": "Look closer",
+          "tone": "investigate"
         }
       ]
     },

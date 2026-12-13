@@ -1,5 +1,6 @@
 {
-  // [DRAFT - Claude] Camp talk 2 with Rhen Windmane. Unlocked by bond; talk 4 is the late romance hook, after the Oath.
+  // [DRAFT - Claude] Camp talk 2 with Rhen. Unlocked by bond (data/companions/talk_rules.json).
+  // Camp pass 12/13: scene, a paragraph answer, one follow-up reply; lines react to the crowd, the Flame writ, Heart, who else walks with you, and what you remember.
   "id": "ct_rhen_2",
   "draft": true,
   "start": "ask",
@@ -7,34 +8,66 @@
     {
       "id": "ask",
       "who": "Narration",
-      "line": "The fire's low.",
+      "line": "The fire's low. Rhen is arguing with himself under his breath, ticking points off on his fingers, the way the Clans argue at moot.",
       "options": [
         {
           "text": "Explain the herd rights to me. Every time the Clans come up you mention them, and I still don't know what they are.",
+          "short": "Explain the herd rights",
+          "tone": "investigate",
           "goto": "a",
           "set": [
             "ct.rhen.2"
-          ],
-          "short": "The herd rights",
-          "tone": "investigate"
+          ]
         },
         {
-          "text": "(Sit down beside them and say nothing.) The fire's doing the talking tonight, and that's fine by me.",
-          "goto": "sit",
+          "text": "(Sit down beside him and say nothing.) The fire's doing the talking tonight, and that's fine by me.",
           "short": "Just sit",
-          "tone": "kind"
+          "tone": "kind",
+          "goto": "sit"
         }
       ]
     },
     {
       "id": "a",
       "who": "Rhen Windmane",
-      "line": "Grass is the only thing we own. Owning it is the only thing we argue about."
+      "line": "Grass is the only thing we own. Owning it is the only thing we argue about. Each clan grazes a stretch by right of the last moot, and the moot moves the lines every nine years. The city thinks we're wild because we move. We think the city's mad because it doesn't.",
+      "alts": [
+        {
+          "need": [
+            "crowd:loved"
+          ],
+          "line": "Grass is the only thing we own. Owning it is the only thing we argue about. Each clan grazes a stretch by right of the moot. The city's started cheering you in the streets, I hear. At moot, that would make you a clan of one, and we'd argue about your grass for a week."
+        }
+      ],
+      "options": [
+        {
+          "text": "Sounds fairer than how the city does it.",
+          "short": "Fairer than the city",
+          "tone": "reason",
+          "goto": "b1"
+        },
+        {
+          "text": "And when the lines move, who loses?",
+          "short": "Who loses?",
+          "tone": "hard",
+          "goto": "b2"
+        }
+      ]
+    },
+    {
+      "id": "b1",
+      "who": "Rhen Windmane",
+      "line": "It is fairer! Nobody listens when I say it, because I say it loudly. You say it. You're quieter. People trust quiet."
+    },
+    {
+      "id": "b2",
+      "who": "Rhen Windmane",
+      "line": "Somebody always does. That's what the arguing is for. A clan that loses at moot can talk about it for nine years. A man who loses his field in the city has nobody to shout at."
     },
     {
       "id": "sit",
       "who": "Narration",
-      "line": "You sit together until the fire's out."
+      "line": "You sit together until the fire's out. He's still ticking off points on his fingers when you fall asleep."
     }
   ]
 }

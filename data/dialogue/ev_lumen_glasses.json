@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Street event for the AI director (give; leads to sq_lumen_hours). Never moves the Heart.
+  // Ambient pass 12/13: replies in your own words with tone tags and short forms; some openers follow the crowd and the writ.
   "id": "ev_lumen_glasses",
   "draft": true,
   "start": "open",
@@ -10,11 +11,13 @@
       "line": "My glasses. I had them a moment ago.",
       "options": [
         {
-          "text": "Help her look.",
+          "text": "I'll help you look. Where did you last have them?",
           "goto": "r1",
           "set": [
             "ev.lumen_glasses"
-          ]
+          ],
+          "short": "Help her look",
+          "tone": "kind"
         }
       ]
     },

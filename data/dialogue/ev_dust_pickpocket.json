@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Street event for the AI director (take; leads to fl_syndicate_door). Never moves the Heart.
+  // Ambient pass 12/13: replies in your own words with tone tags and short forms; some openers follow the crowd and the writ.
   "id": "ev_dust_pickpocket",
   "draft": true,
   "start": "open",
@@ -10,8 +11,10 @@
       "line": "You felt that. Nobody feels that.",
       "options": [
         {
-          "text": "Hand it back.",
-          "goto": "r1"
+          "text": "I felt it. Give it back, and we'll both pretend you're better at this than you are.",
+          "goto": "r1",
+          "short": "Hand it back",
+          "tone": "reason"
         }
       ]
     },

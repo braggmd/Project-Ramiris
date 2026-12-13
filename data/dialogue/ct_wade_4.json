@@ -1,5 +1,6 @@
 {
-  // [DRAFT - Claude] quests thread 12/04 (companion pass): Camp talk 4 with Wade, after his oath, a gesture card. The story thread owns the wording.
+  // [DRAFT - Claude] quests thread 12/04 (companion pass): Camp talk 4 with Wade, a gesture card. He does not speak. The story thread owns the wording.
+  // Camp pass 12/13: scene, a paragraph answer, one follow-up reply; lines react to the crowd, the Flame writ, Heart, who else walks with you, and what you remember.
   "id": "ct_wade_4",
   "draft": true,
   "start": "n0",
@@ -8,22 +9,44 @@
       "id": "n0",
       "who": "Narration",
       "line": "He takes the first watch without being asked, and the second. In the grey before dawn you wake to find his coat over you. He's standing at the edge of the light, sword point down in the earth, the way the old guards stood over the gates. He nods once when he sees you're awake.",
+      "alts": [
+        {
+          "need": [
+            "flame.writ.taken"
+          ],
+          "line": "He takes the first watch without being asked, and the second. In the grey before dawn you wake to find his coat over you, folded so your Flame cloak doesn't show to the road. He's standing at the edge of the light, sword point down. He nods once when he sees you're awake."
+        }
+      ],
       "options": [
         {
-          "text": "(Sit down on the warm side he left you, and keep watch with him.)",
+          "text": "(Get up and stand the last watch beside him.)",
+          "short": "Stand the watch with him",
+          "tone": "kind",
           "goto": "end",
           "set": [
             "ct.wade.4"
-          ],
-          "short": "Sit with him",
-          "tone": "kind"
+          ]
+        },
+        {
+          "text": "(Hold out his coat, and point him to the warm bedroll.)",
+          "short": "Send him to sleep",
+          "tone": "kind",
+          "goto": "end2",
+          "set": [
+            "ct.wade.4"
+          ]
         }
       ]
     },
     {
       "id": "end",
       "who": "Narration",
-      "line": "The fire settles."
+      "line": "You stand together until the sun comes up. He doesn't move, and neither do you. When the light comes, he claps you on the shoulder hard enough to count."
+    },
+    {
+      "id": "end2",
+      "who": "Narration",
+      "line": "He hesitates. Then he takes the coat, lies down, and is asleep before you've finished sitting up. You stand his watch. It's the first time you've seen him sleep."
     }
   ]
 }

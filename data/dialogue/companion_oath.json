@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] The companion oath. After it, the companion's soul is tied to the player's and can be claimed back after a death.
+  // Companion pass 12/13: paragraph replies with tone tags and wheel short forms.
   "id": "companion_oath",
   "draft": true,
   "start": "ask",
@@ -9,11 +10,36 @@
       "who": "Kaelin",
       "line": "People say the ones who walk with you come back. I do not know what you are. I would like to find out the slow way.",
       "options": [
-        { "text": "Give me your hand. Where I go, you go, and where you fall, I will come for you.", "goto": "sworn", "set": ["companion.kaelin.oath"], "promise": { "id": "oath_kaelin", "text": "come for Kaelin wherever she falls" } },
-        { "text": "Not yet. An oath like that should cost me something to say.", "goto": "later" }
+        {
+          "text": "Give me your hand. Where I go, you go, and where you fall, I will come for you.",
+          "goto": "sworn",
+          "set": [
+            "companion.kaelin.oath"
+          ],
+          "promise": {
+            "id": "oath_kaelin",
+            "text": "come for Kaelin wherever she falls"
+          },
+          "short": "Give me your hand",
+          "tone": "kind"
+        },
+        {
+          "text": "Not yet. An oath like that should cost me something to say.",
+          "goto": "later",
+          "short": "Not yet",
+          "tone": "reason"
+        }
       ]
     },
-    { "id": "sworn", "who": "Kaelin", "line": "It is warm. I thought it would feel like a rope. It feels like a lamp somebody else is holding." },
-    { "id": "later", "who": "Kaelin", "line": "Then say it when it does." }
+    {
+      "id": "sworn",
+      "who": "Kaelin",
+      "line": "It is warm. I thought it would feel like a rope. It feels like a lamp somebody else is holding."
+    },
+    {
+      "id": "later",
+      "who": "Kaelin",
+      "line": "Then say it when it does."
+    }
   ]
 }

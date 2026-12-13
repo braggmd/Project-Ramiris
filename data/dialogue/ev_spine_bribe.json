@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Street event for the AI director (take). Never moves the Heart.
+  // Ambient pass 12/13: replies in your own words with tone tags and short forms; some openers follow the crowd and the writ.
   "id": "ev_spine_bribe",
   "draft": true,
   "start": "open",
@@ -10,24 +11,36 @@
       "line": "Papers go missing all the time. For the right price.",
       "options": [
         {
-          "text": "Pay him.",
+          "text": "Name your price. One prisoner's papers, gone by morning.",
           "goto": "r1",
           "set": [
             "ev.spine_bribe_paid"
           ],
           "standing": {
             "undercroft": 1
-          }
+          },
+          "short": "Pay him",
+          "tone": "hard"
         },
         {
-          "text": "Report him.",
+          "text": "Papers don't go missing. Sergeants sell them. I'm reporting you.",
           "goto": "r2",
           "set": [
             "ev.spine_bribe_reported"
           ],
           "standing": {
             "guard": 1
-          }
+          },
+          "short": "Report him",
+          "tone": "hard"
+        }
+      ],
+      "alts": [
+        {
+          "need": [
+            "flame.writ.taken"
+          ],
+          "line": "Papers go missing all the time. For the right price. ...That's a Flame cloak. For you the price is double, and I never saw you."
         }
       ]
     },

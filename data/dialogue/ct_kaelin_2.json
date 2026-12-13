@@ -1,5 +1,6 @@
 {
-  // [DRAFT - Claude] Camp talk 2 with Kaelin Windreed. Unlocked by bond; talk 4 is the late romance hook, after the Oath.
+  // [DRAFT - Claude] Camp talk 2 with Kaelin. Unlocked by bond (data/companions/talk_rules.json).
+  // Camp pass 12/13: scene, a paragraph answer, one follow-up reply; lines react to the crowd, the Flame writ, Heart, who else walks with you, and what you remember.
   "id": "ct_kaelin_2",
   "draft": true,
   "start": "ask",
@@ -7,34 +8,66 @@
     {
       "id": "ask",
       "who": "Narration",
-      "line": "The fire's low.",
+      "line": "The fire's low. Kaelin is holding the King's shard at arm's length, the way you'd hold a letter you haven't decided to open.",
       "options": [
         {
           "text": "You played the First King's memory once and stopped halfway. What did you hear in it that made you stop?",
+          "short": "Why did you stop?",
+          "tone": "investigate",
           "goto": "a",
           "set": [
             "ct.kaelin.2"
-          ],
-          "short": "The First King",
-          "tone": "investigate"
+          ]
         },
         {
-          "text": "(Sit down beside them and say nothing.) The fire's doing the talking tonight, and that's fine by me.",
-          "goto": "sit",
+          "text": "(Sit down beside her and say nothing.) The fire's doing the talking tonight, and that's fine by me.",
           "short": "Just sit",
-          "tone": "kind"
+          "tone": "kind",
+          "goto": "sit"
         }
       ]
     },
     {
       "id": "a",
       "who": "Kaelin Windreed",
-      "line": "If he lied, I want the whole lie. I'm afraid it's worse than a lie."
+      "line": "If he lied, I want the whole lie. I'm afraid it's worse than a lie. Half a memory is easy to argue with. A whole one isn't. The city was built on what he said happened that night, and if I play the rest, I may have to tell people that their walls stand on something else.",
+      "alts": [
+        {
+          "need": [
+            "flame.writ.taken"
+          ],
+          "line": "If he lied, I want the whole lie. I'm afraid it's worse than a lie. And you carry the Flame's writ now; they'd want this shard locked in a vault, I think, or ground to dust. I haven't decided if that makes you the worst person to tell, or the only one."
+        }
+      ],
+      "options": [
+        {
+          "text": "Then play it with me here. Whatever's in it, you won't hear it alone.",
+          "short": "Play it with me",
+          "tone": "kind",
+          "goto": "b1"
+        },
+        {
+          "text": "People deserve to know what their city stands on. Play it.",
+          "short": "They deserve the truth",
+          "tone": "hard",
+          "goto": "b2"
+        }
+      ]
+    },
+    {
+      "id": "b1",
+      "who": "Kaelin Windreed",
+      "line": "Not tonight. But that's the first time anyone's offered to sit in the room with me when the bell rings. When I'm ready, I'll come and find you."
+    },
+    {
+      "id": "b2",
+      "who": "Kaelin Windreed",
+      "line": "They do. And when I tell them, they'll hate the one who told them. I want to be sure it's worth it before I spend myself on it. Give me a little longer."
     },
     {
       "id": "sit",
       "who": "Narration",
-      "line": "You sit together until the fire's out."
+      "line": "You sit together until the fire's out. The shard stays wrapped."
     }
   ]
 }

@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Street event for the AI director (take). Never moves the Heart.
+  // Ambient pass 12/13: replies in your own words with tone tags and short forms; some openers follow the crowd and the writ.
   "id": "ev_crown_duel",
   "draft": true,
   "start": "open",
@@ -10,15 +11,19 @@
       "line": "Five on Solari's boy. You in?",
       "options": [
         {
-          "text": "Bet on Solari.",
-          "goto": "r1"
+          "text": "Five on Solari's boy, then. He's the one who hasn't looked at the crowd once.",
+          "goto": "r1",
+          "short": "Bet on Solari",
+          "tone": "investigate"
         },
         {
-          "text": "Stop the duel.",
+          "text": "Put the swords down, both of you. Nobody's dying in a square over a bet.",
           "goto": "r2",
           "standing": {
             "court": 1
-          }
+          },
+          "short": "Stop the duel",
+          "tone": "hard"
         }
       ]
     },

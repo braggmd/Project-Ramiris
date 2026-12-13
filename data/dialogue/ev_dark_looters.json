@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Street event for the AI director (give or take). Never moves the Heart.
+  // Ambient pass 12/13: replies in your own words with tone tags and short forms; some openers follow the crowd and the writ.
   "id": "ev_dark_looters",
   "draft": true,
   "start": "open",
@@ -10,22 +11,28 @@
       "line": "House stores. They had it coming. Grab what you can.",
       "options": [
         {
-          "text": "Stop them.",
+          "text": "Put it back. Those stores are what the street eats next week.",
           "goto": "r1",
           "standing": {
             "court": 1
-          }
+          },
+          "short": "Stop them",
+          "tone": "hard"
         },
         {
-          "text": "Grab what you can.",
-          "goto": "r2"
+          "text": "If it's going anyway, I'm taking my share before it's gone.",
+          "goto": "r2",
+          "short": "Grab what you can",
+          "tone": "hard"
         },
         {
-          "text": "Hand it out to the street.",
+          "text": "Don't carry it off. Open the doors and hand it out to everyone on this street.",
           "goto": "r3",
           "standing": {
             "shelter": 1
-          }
+          },
+          "short": "Hand it out to the street",
+          "tone": "kind"
         }
       ]
     },

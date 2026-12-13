@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Street event for the AI director (plain; leads to sq_warren_walls). Never moves the Heart.
+  // Ambient pass 12/13: replies in your own words with tone tags and short forms; some openers follow the crowd and the writ.
   "id": "ev_warren_wall",
   "draft": true,
   "start": "open",
@@ -10,8 +11,10 @@
       "line": "There. Hear it? Scratching.",
       "options": [
         {
-          "text": "Put your ear to the wall.",
-          "goto": "r1"
+          "text": "(Put your ear flat to the wall and hold your breath.)",
+          "goto": "r1",
+          "short": "Put your ear to the wall",
+          "tone": "investigate"
         }
       ]
     },

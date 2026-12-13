@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Street event for the AI director (give). Never moves the Heart.
+  // Ambient pass 12/13: replies in your own words with tone tags and short forms; some openers follow the crowd and the writ.
   "id": "ev_crown_carriage",
   "draft": true,
   "start": "open",
@@ -10,18 +11,36 @@
       "line": "The wheel's gone. Escort me home and I'll make it worth your while.",
       "options": [
         {
-          "text": "Escort her.",
+          "text": "Wheel's gone, so I'll walk beside you. Keep the curtain open so I can see who's following.",
           "goto": "r1",
           "set": [
             "ev.crown_carriage"
           ],
           "standing": {
             "court": 1
-          }
+          },
+          "short": "Escort her",
+          "tone": "kind"
         },
         {
-          "text": "Not my problem.",
-          "goto": "r2"
+          "text": "Your house has servants. Send one. I've got my own road.",
+          "goto": "r2",
+          "short": "Not my problem",
+          "tone": "hard"
+        }
+      ],
+      "alts": [
+        {
+          "need": [
+            "crowd:hostile"
+          ],
+          "line": "The wheel's gone. You're the one they talk about, aren't you? ...I've no choice. Escort me home, and I'll pretend I don't know your face."
+        },
+        {
+          "need": [
+            "crowd:loved"
+          ],
+          "line": "The wheel's gone. Oh, it's you! The whole street says you're good for it. Escort me home and I'll make it worth your while."
         }
       ]
     },

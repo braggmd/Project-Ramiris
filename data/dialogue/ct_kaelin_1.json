@@ -1,5 +1,6 @@
 {
-  // [DRAFT - Claude] Camp talk 1 with Kaelin Windreed. Unlocked by bond; talk 4 is the late romance hook, after the Oath.
+  // [DRAFT - Claude] Camp talk 1 with Kaelin. Unlocked by bond (data/companions/talk_rules.json).
+  // Camp pass 12/13: scene, a paragraph answer, one follow-up reply; lines react to the crowd, the Flame writ, Heart, who else walks with you, and what you remember.
   "id": "ct_kaelin_1",
   "draft": true,
   "start": "ask",
@@ -7,34 +8,74 @@
     {
       "id": "ask",
       "who": "Narration",
-      "line": "The fire's low.",
+      "line": "The fire's low. Kaelin has a shard cupped in both hands, head tilted, listening to something you can't hear. She lets it go quiet when you sit down.",
+      "alts": [
+        {
+          "need": [
+            "party:saiya"
+          ],
+          "line": "The fire's low. Kaelin has a shard cupped in both hands, listening. Across the fire Saiya is pretending not to watch her, and pricing the shard in her head."
+        }
+      ],
       "options": [
         {
           "text": "You listen to everything. I've always wondered what a memory sounds like to you. Is it a voice, or is it more like music?",
+          "short": "What does a memory sound like?",
+          "tone": "investigate",
           "goto": "a",
           "set": [
             "ct.kaelin.1"
-          ],
-          "short": "What does a memory sound like?",
-          "tone": "investigate"
+          ]
         },
         {
-          "text": "(Sit down beside them and say nothing.) The fire's doing the talking tonight, and that's fine by me.",
-          "goto": "sit",
+          "text": "(Sit down beside her and say nothing.) The fire's doing the talking tonight, and that's fine by me.",
           "short": "Just sit",
-          "tone": "kind"
+          "tone": "kind",
+          "goto": "sit"
         }
       ]
     },
     {
       "id": "a",
       "who": "Kaelin Windreed",
-      "line": "Like a bell rung in another room."
+      "line": "Like a bell rung in another room. You know it's a bell. You can tell how big it is, and whether the hand that rang it was angry. The words come later, if they come at all. Most people's memories are mostly bells. The loud ones are the ones they're ashamed of.",
+      "alts": [
+        {
+          "need": [
+            "remember.unlocked"
+          ],
+          "line": "Like a bell rung in another room. ...Yours is strange. Sometimes I hear the bell before it's rung, as if you'd lived the day once already and come back for something you left. I won't ask. I'd like to know, but I won't ask."
+        }
+      ],
+      "options": [
+        {
+          "text": "What does mine sound like?",
+          "short": "What does mine sound like?",
+          "tone": "investigate",
+          "goto": "b1"
+        },
+        {
+          "text": "Does it ever stop? All that ringing?",
+          "short": "Does it ever stop?",
+          "tone": "kind",
+          "goto": "b2"
+        }
+      ]
+    },
+    {
+      "id": "b1",
+      "who": "Kaelin Windreed",
+      "line": "Loud, today. Not ashamed. Something that hasn't finished ringing. I'll tell you when it settles, if you still want to know."
+    },
+    {
+      "id": "b2",
+      "who": "Kaelin Windreed",
+      "line": "Here, a little. By a fire with someone who isn't thinking about me. That's the quietest place I know. Thank you for it."
     },
     {
       "id": "sit",
       "who": "Narration",
-      "line": "You sit together until the fire's out."
+      "line": "You sit together until the fire's out. Once, she smiles at nothing, as if a bell somewhere rang the right note."
     }
   ]
 }

@@ -1,5 +1,6 @@
 {
-  // [DRAFT - Claude] Camp talk 2 with Saiya. Unlocked by bond; talk 4 is the late romance hook, after the Oath.
+  // [DRAFT - Claude] Camp talk 2 with Saiya. Unlocked by bond (data/companions/talk_rules.json).
+  // Camp pass 12/13: scene, a paragraph answer, one follow-up reply; lines react to the crowd, the Flame writ, Heart, who else walks with you, and what you remember.
   "id": "ct_saiya_2",
   "draft": true,
   "start": "ask",
@@ -7,34 +8,72 @@
     {
       "id": "ask",
       "who": "Narration",
-      "line": "The fire's low.",
+      "line": "The fire's low. Saiya is humming without noticing, three notes over and over, and stops the moment she hears herself.",
       "options": [
         {
           "text": "Tell me about the lab. Only as much as you want to. I'd rather hear it from you than guess.",
+          "short": "Tell me about the lab",
+          "tone": "kind",
           "goto": "a",
           "set": [
             "ct.saiya.2"
-          ],
-          "short": "Tell me about the lab",
-          "tone": "kind"
+          ]
         },
         {
-          "text": "(Sit down beside them and say nothing.) The fire's doing the talking tonight, and that's fine by me.",
-          "goto": "sit",
+          "text": "(Sit down beside her and say nothing.) The fire's doing the talking tonight, and that's fine by me.",
           "short": "Just sit",
-          "tone": "kind"
+          "tone": "kind",
+          "goto": "sit"
         }
       ]
     },
     {
       "id": "a",
       "who": "Saiya",
-      "line": "Black tanks. A man who hummed. I was the one that worked."
+      "line": "Black tanks. A man who hummed. That's what I remember first, every time: the humming, then the glass. There were others in the tanks beside mine. I was the one that worked. That's what he said to the men who paid him, the day they came to look. The one that worked. As if I were a lock.",
+      "alts": [
+        {
+          "need": [
+            "remember.unlocked"
+          ],
+          "line": "Black tanks. A man who hummed. I was the one that worked. ...You listen like someone who's heard a story twice and is waiting to see if it changes. It doesn't. I've tried telling it differently. The glass is always cold and he's always humming."
+        },
+        {
+          "need": [
+            "ws.heart.band=evil"
+          ],
+          "line": "Black tanks. A man who hummed. I was the one that worked. I don't tell that to people who look at the world the way he did. I'm telling you, so either I'm wrong about you or I'm hoping I am."
+        }
+      ],
+      "options": [
+        {
+          "text": "You're not a lock. You walked out of there. Locks don't do that.",
+          "short": "You walked out",
+          "tone": "kind",
+          "goto": "b1"
+        },
+        {
+          "text": "When we find him, what do you want to happen?",
+          "short": "What do you want for him?",
+          "tone": "investigate",
+          "goto": "b2"
+        }
+      ]
+    },
+    {
+      "id": "b1",
+      "who": "Saiya",
+      "line": "No. Locks don't. ...Say it again some night when I'm not listening so hard. It'll go in easier."
+    },
+    {
+      "id": "b2",
+      "who": "Saiya",
+      "line": "I want to look at him. That's all I've ever been sure of. I want him to see me and know which tank I came out of. After that, I don't know. Ask me again when he's in front of us."
     },
     {
       "id": "sit",
       "who": "Narration",
-      "line": "You sit together until the fire's out."
+      "line": "You sit together until the fire's out. The humming doesn't come back."
     }
   ]
 }

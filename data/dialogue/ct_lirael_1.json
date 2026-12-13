@@ -1,5 +1,6 @@
 {
-  // [DRAFT - Claude] Camp talk 1 with Lirael Mossvein. Unlocked by bond; talk 4 is the late romance hook, after the Oath.
+  // [DRAFT - Claude] Camp talk 1 with Lirael. Unlocked by bond (data/companions/talk_rules.json).
+  // Camp pass 12/13: scene, a paragraph answer, one follow-up reply; lines react to the crowd, the Flame writ, Heart, who else walks with you, and what you remember.
   "id": "ct_lirael_1",
   "draft": true,
   "start": "ask",
@@ -7,34 +8,74 @@
     {
       "id": "ask",
       "who": "Narration",
-      "line": "The fire's low.",
+      "line": "The fire's low. Lirael has her palm flat on the earth beside the fire, eyes closed, like someone listening for a heartbeat through a door.",
+      "alts": [
+        {
+          "need": [
+            "ws.heart.band=evil"
+          ],
+          "line": "The fire's low. Lirael has her palm flat on the earth, and she's sitting a little further from you than she used to."
+        }
+      ],
       "options": [
         {
           "text": "You talk about the Verdant Heart like it's a person. What was it like, before the blight got into it?",
+          "short": "What was the Heart like?",
+          "tone": "investigate",
           "goto": "a",
           "set": [
             "ct.lirael.1"
-          ],
-          "short": "The Verdant Heart",
-          "tone": "investigate"
+          ]
         },
         {
-          "text": "(Sit down beside them and say nothing.) The fire's doing the talking tonight, and that's fine by me.",
-          "goto": "sit",
+          "text": "(Sit down beside her and say nothing.) The fire's doing the talking tonight, and that's fine by me.",
           "short": "Just sit",
-          "tone": "kind"
+          "tone": "kind",
+          "goto": "sit"
         }
       ]
     },
     {
       "id": "a",
       "who": "Lirael Mossvein",
-      "line": "It beats once a season. You'll feel it if you're still."
+      "line": "It beats once a season. You'll feel it if you're still. Before the blight it was slow and warm, like a sleeping animal under the whole forest. Now it stumbles. I lie awake some nights waiting for the next beat and counting, the way you'd count for someone with a fever.",
+      "alts": [
+        {
+          "need": [
+            "ws.heart.band=evil"
+          ],
+          "line": "It beats once a season. You'll feel it if you're still. ...I'm not sure you'd want to, lately. Things that grow feel it when someone near them has decided to stop caring what gets hurt. I'm telling you because I think you can still decide otherwise."
+        }
+      ],
+      "options": [
+        {
+          "text": "Show me. I'll be still.",
+          "short": "Show me",
+          "tone": "kind",
+          "goto": "b1"
+        },
+        {
+          "text": "Can it be healed, or are we keeping it comfortable?",
+          "short": "Can it be healed?",
+          "tone": "reason",
+          "goto": "b2"
+        }
+      ]
+    },
+    {
+      "id": "b1",
+      "who": "Lirael Mossvein",
+      "line": "Put your hand here, beside mine. ...There. Did you feel it? Small, and late. But it's still there."
+    },
+    {
+      "id": "b2",
+      "who": "Lirael Mossvein",
+      "line": "I don't know yet. I've stopped lying to the families in the healing houses about that question, so I won't lie to you either. I think so. I have to think so."
     },
     {
       "id": "sit",
       "who": "Narration",
-      "line": "You sit together until the fire's out."
+      "line": "You sit together until the fire's out. Neither of you feels the beat, but she keeps her hand on the ground anyway."
     }
   ]
 }

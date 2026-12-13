@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Street event for the AI director (give; Grove Wardens Door). Never moves the Heart.
+  // Ambient pass 12/13: replies in your own words with tone tags and short forms; some openers follow the crowd and the writ.
   "id": "ev_grove_blight",
   "draft": true,
   "start": "open",
@@ -10,11 +11,13 @@
       "line": "Grey blight across the road. We can't burn it. You can.",
       "options": [
         {
-          "text": "Burn a path.",
+          "text": "Stand back. I'll burn you a path, and only the path.",
           "goto": "r1",
           "set": [
             "fl_grove.door"
-          ]
+          ],
+          "short": "Burn a path",
+          "tone": "kind"
         }
       ]
     },

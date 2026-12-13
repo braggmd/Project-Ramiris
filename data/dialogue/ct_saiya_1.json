@@ -1,5 +1,6 @@
 {
-  // [DRAFT - Claude] Camp talk 1 with Saiya. Unlocked by bond; talk 4 is the late romance hook, after the Oath.
+  // [DRAFT - Claude] Camp talk 1 with Saiya. Unlocked by bond (data/companions/talk_rules.json).
+  // Camp pass 12/13: scene, a paragraph answer, one follow-up reply; lines react to the crowd, the Flame writ, Heart, who else walks with you, and what you remember.
   "id": "ct_saiya_1",
   "draft": true,
   "start": "ask",
@@ -7,34 +8,80 @@
     {
       "id": "ask",
       "who": "Narration",
-      "line": "The fire's low.",
+      "line": "The fire's low. Saiya has her boots off and her ledger open on her knees, and she isn't writing in it. She's been on the same line for a while.",
+      "alts": [
+        {
+          "need": [
+            "crowd:hostile"
+          ],
+          "line": "The fire's low. Saiya has her ledger open and her back to the road, the way she sits when she's heard what the city calls you and decided not to repeat it."
+        }
+      ],
       "options": [
         {
           "text": "You sell everything, and you'd sell the rest if the price was right. So what's the one thing you'd never sell?",
+          "short": "What will you never sell?",
+          "tone": "investigate",
           "goto": "a",
           "set": [
             "ct.saiya.1"
-          ],
-          "short": "What will you never sell?",
-          "tone": "investigate"
+          ]
         },
         {
-          "text": "(Sit down beside them and say nothing.) The fire's doing the talking tonight, and that's fine by me.",
-          "goto": "sit",
+          "text": "(Sit down beside her and say nothing.) The fire's doing the talking tonight, and that's fine by me.",
           "short": "Just sit",
-          "tone": "kind"
+          "tone": "kind",
+          "goto": "sit"
         }
       ]
     },
     {
       "id": "a",
       "who": "Saiya",
-      "line": "My name. The real one. Nobody's offered enough."
+      "line": "My name. The real one. Nobody's offered enough, and nobody will, because the price goes up every time someone asks. Saiya is what the market calls me. It fits. It's cheap to say and easy to shout across a square. The other one I keep where nobody can haggle for it.",
+      "alts": [
+        {
+          "need": [
+            "knows.saiya_monastery"
+          ],
+          "line": "My name. The real one. ...You're looking at me like you already know where it's kept. Don't. Saiya is what the market calls me, and it fits. The other one stays with the people at the monastery who gave it to me, and I'd like it to stay there a while longer."
+        },
+        {
+          "need": [
+            "party:kaelin"
+          ],
+          "line": "My name. The real one. Nobody's offered enough. And don't let Kaelin near it with her shards; she'd hear it in an afternoon and then I'd have to charge her. Saiya is what the market calls me. The other one I keep where nobody can haggle for it."
+        }
+      ],
+      "options": [
+        {
+          "text": "I won't ask for it. When you want me to have it, you'll tell me, and I'll pay whatever it costs you to say it.",
+          "short": "I won't ask",
+          "tone": "kind",
+          "goto": "b1"
+        },
+        {
+          "text": "Everything has a price. You told me that yourself. I'll find yours.",
+          "short": "I'll find your price",
+          "tone": "hard",
+          "goto": "b2"
+        }
+      ]
+    },
+    {
+      "id": "b1",
+      "who": "Saiya",
+      "line": "Careful. That's the kind of offer that makes a merchant stupid. ...Keep it open. I might take you up on it, one day when the market's slow."
+    },
+    {
+      "id": "b2",
+      "who": "Saiya",
+      "line": "You'll go broke trying. People have. Though you'd be the first who meant it as a compliment, so I'll let you keep the coin you were going to lose."
     },
     {
       "id": "sit",
       "who": "Narration",
-      "line": "You sit together until the fire's out."
+      "line": "You sit together until the fire's out. At some point she closes the ledger without writing anything, and doesn't open it again."
     }
   ]
 }

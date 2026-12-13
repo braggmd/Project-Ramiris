@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Street event for the AI director (plain; leads to sq_spine_bell). Never moves the Heart.
+  // Ambient pass 12/13: replies in your own words with tone tags and short forms; some openers follow the crowd and the writ.
   "id": "ev_spine_bell",
   "draft": true,
   "start": "open",
@@ -10,8 +11,10 @@
       "line": "Did the bell just ring once too many?",
       "options": [
         {
-          "text": "I counted it too.",
-          "goto": "r1"
+          "text": "I counted it too. One too many. Somebody up there knows something.",
+          "goto": "r1",
+          "short": "I counted it too",
+          "tone": "investigate"
         }
       ]
     },

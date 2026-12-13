@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Street event for the AI director (give; leads to sq_warren_bread). Never moves the Heart.
+  // Ambient pass 12/13: replies in your own words with tone tags and short forms; some openers follow the crowd and the writ.
   "id": "ev_warren_bread",
   "draft": true,
   "start": "open",
@@ -10,15 +11,27 @@
       "line": "I was here first. I was.",
       "options": [
         {
-          "text": "Give him your place.",
+          "text": "He was here first. Take my place, friend.",
           "goto": "r1",
           "standing": {
             "shelter": 1
-          }
+          },
+          "short": "Give him your place",
+          "tone": "kind"
         },
         {
-          "text": "Stay in line.",
-          "goto": "r2"
+          "text": "Everyone's hungry. I'm staying in line.",
+          "goto": "r2",
+          "short": "Stay in line",
+          "tone": "hard"
+        }
+      ],
+      "alts": [
+        {
+          "need": [
+            "crowd:hostile"
+          ],
+          "line": "I was here first. I was. And I'm not giving my place to the likes of you."
         }
       ]
     },

@@ -36,14 +36,16 @@ public static class Dialogue
         public readonly List<Option> Options = new();
         /// <summary>12/13 (tier 2 depth): other ways to say this line. The first alt whose needs all hold is said instead.
         /// A need is a QuestCheck (flag, !flag, a|b, ws.key=value) or "crowd:&lt;band&gt;" (the city crowd's mood: loved,
-        /// warm, neutral, wary, hostile). Lets a shopkeeper react to how the city sees you and to what you remember.</summary>
+        /// warm, neutral, wary, hostile) or "party:&lt;companion id&gt;" (that companion is with you). Lets a shopkeeper react to how the city sees you and to what you remember.</summary>
         public readonly List<(List<string> Need, string Line)> Alts = new();
     }
     public static readonly string[] CrowdBands = { "loved", "warm", "neutral", "wary", "hostile" };
     /// <summary>Does an alt's need hold now?</summary>
-    public static bool AltHolds(string need) => need.StartsWith("crowd:")
-        ? Remiris.Systems.TalkRing.CrowdBand() == need[6..]
+    public static bool AltHolds(string need) => need.StartsWith("crowd:") ? Remiris.Systems.TalkRing.CrowdBand() == need[6..]
+        : need.StartsWith("party:") ? Remiris.Systems.CompanionRules.InParty(need[6..])
         : QuestCheck.Holds(need);
+    /// <summary>Companion ids an alt's "party:&lt;id&gt;" need may name (that companion walks with you now).</summary>
+    public static readonly string[] PartyIds = { "saiya", "kaelin", "lirael", "rhen", "wade" };
     /// <summary>The line a node says now: its first alt whose needs hold, else its own line.</summary>
     public static string LineNow(Node_ n)
     {
@@ -168,6 +170,7 @@ public static class Dialogue
                             {
                                 string check = c.GetString() ?? "";
                                 if (check.StartsWith("crowd:")) { if (!CrowdBands.Contains(check[6..])) errors.Add($"{id}: node \"{x.Id}\" alt needs \"{check}\"; bands are {string.Join(", ", CrowdBands)}"); }
+                                else if (check.StartsWith("party:")) { if (!PartyIds.Contains(check[6..])) errors.Add($"{id}: node \"{x.Id}\" alt needs \"{check}\"; companions are {string.Join(", ", PartyIds)}"); }
                                 else if (QuestCheck.Problem(check) is string why) errors.Add($"{id}: node \"{x.Id}\" alt need \"{check}\": {why}");
                                 need.Add(check);
                             }

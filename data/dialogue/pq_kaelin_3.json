@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Her Mother's Last Day, End, a choice: the Matron knew and never told Kaelin. Sets companion.kaelin.loyal either way.
+  // Companion pass 12/13: paragraph replies with tone tags and wheel short forms.
   "id": "pq_kaelin_3",
   "draft": true,
   "start": "n0",
@@ -16,21 +17,25 @@
       "line": "Eleven years. She raised me on a kind lie.",
       "options": [
         {
-          "text": "Tell the Matron you know. Together.",
+          "text": "Then we tell her you know. Together. You shouldn't have to stand in front of her alone with this.",
           "goto": "face",
           "set": [
             "companion.kaelin.loyal",
             "pq.kaelin.faced"
           ],
-          "heart": "good"
+          "heart": "good",
+          "short": "Face her together",
+          "tone": "kind"
         },
         {
-          "text": "Keep it. The lie kept you safe.",
+          "text": "Keep it. The lie kept you safe when you needed it, and you don't owe her the truth back.",
           "goto": "keep",
           "set": [
             "companion.kaelin.loyal",
             "pq.kaelin.kept"
-          ]
+          ],
+          "short": "Keep it",
+          "tone": "reason"
         }
       ]
     },

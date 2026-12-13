@@ -1,5 +1,6 @@
 {
-  // [DRAFT - Claude] Camp talk 3 with Kaelin Windreed. Unlocked by bond; talk 4 is the late romance hook, after the Oath.
+  // [DRAFT - Claude] Camp talk 3 with Kaelin. Unlocked by bond (data/companions/talk_rules.json).
+  // Camp pass 12/13: scene, a paragraph answer, one follow-up reply; lines react to the crowd, the Flame writ, Heart, who else walks with you, and what you remember.
   "id": "ct_kaelin_3",
   "draft": true,
   "start": "ask",
@@ -7,34 +8,66 @@
     {
       "id": "ask",
       "who": "Narration",
-      "line": "The fire's low.",
+      "line": "The fire's low. Somebody on the road behind you said the word Matron an hour ago, and Kaelin hasn't spoken since.",
       "options": [
         {
           "text": "Tell me about the Matron. You go quiet every time somebody says her name.",
+          "short": "Tell me about the Matron",
+          "tone": "investigate",
           "goto": "a",
           "set": [
             "ct.kaelin.3"
-          ],
-          "short": "The Matron",
-          "tone": "investigate"
+          ]
         },
         {
-          "text": "(Sit down beside them and say nothing.) The fire's doing the talking tonight, and that's fine by me.",
-          "goto": "sit",
+          "text": "(Sit down beside her and say nothing.) The fire's doing the talking tonight, and that's fine by me.",
           "short": "Just sit",
-          "tone": "kind"
+          "tone": "kind",
+          "goto": "sit"
         }
       ]
     },
     {
       "id": "a",
       "who": "Kaelin Windreed",
-      "line": "She raised me. She never once asked what I heard."
+      "line": "She raised me. She never once asked what I heard. Forty children in that house and she knew every one of their birthdays, and she never asked the one who could hear memories what it was like. I used to think she was afraid of me. Now I think she was afraid of what I'd hear in her.",
+      "alts": [
+        {
+          "need": [
+            "crowd:loved"
+          ],
+          "line": "She raised me. She never once asked what I heard. She'd like you, I think. The whole city seems to, lately. She always liked people who were liked; it made them easier to trust. It took me years to see that isn't the same as kindness."
+        }
+      ],
+      "options": [
+        {
+          "text": "Then I'm asking. What did you hear in her?",
+          "short": "What did you hear in her?",
+          "tone": "investigate",
+          "goto": "b1"
+        },
+        {
+          "text": "She raised you. That counts for something, even if she never asked.",
+          "short": "She still raised you",
+          "tone": "reason",
+          "goto": "b2"
+        }
+      ]
+    },
+    {
+      "id": "b1",
+      "who": "Kaelin Windreed",
+      "line": "Tiredness, mostly. And one memory she kept turning over, like a stone in a pocket. A child she didn't take in. I never found out who. I've never told anyone that."
+    },
+    {
+      "id": "b2",
+      "who": "Kaelin Windreed",
+      "line": "It does. I know it does. I just wanted it to count for more. ...That's an ugly thing to say about someone who fed me. Thank you for letting me say it anyway."
     },
     {
       "id": "sit",
       "who": "Narration",
-      "line": "You sit together until the fire's out."
+      "line": "You sit together until the fire's out. She says the Matron's name once, very quietly, as if testing whether it still rings."
     }
   ]
 }

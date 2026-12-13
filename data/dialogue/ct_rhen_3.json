@@ -1,5 +1,6 @@
 {
-  // [DRAFT - Claude] Camp talk 3 with Rhen Windmane. Unlocked by bond; talk 4 is the late romance hook, after the Oath.
+  // [DRAFT - Claude] Camp talk 3 with Rhen. Unlocked by bond (data/companions/talk_rules.json).
+  // Camp pass 12/13: scene, a paragraph answer, one follow-up reply; lines react to the crowd, the Flame writ, Heart, who else walks with you, and what you remember.
   "id": "ct_rhen_3",
   "draft": true,
   "start": "ask",
@@ -7,34 +8,66 @@
     {
       "id": "ask",
       "who": "Narration",
-      "line": "The fire's low.",
+      "line": "The fire's low. Rhen is facing the storm wall on the horizon. He's been facing it for an hour.",
       "options": [
         {
           "text": "Tell me about the riders past the storm. Are they real, or a story the Clans tell their children?",
+          "short": "Are the riders real?",
+          "tone": "investigate",
           "goto": "a",
           "set": [
             "ct.rhen.3"
-          ],
-          "short": "The riders past the storm",
-          "tone": "investigate"
+          ]
         },
         {
-          "text": "(Sit down beside them and say nothing.) The fire's doing the talking tonight, and that's fine by me.",
-          "goto": "sit",
+          "text": "(Sit down beside him and say nothing.) The fire's doing the talking tonight, and that's fine by me.",
           "short": "Just sit",
-          "tone": "kind"
+          "tone": "kind",
+          "goto": "sit"
         }
       ]
     },
     {
       "id": "a",
       "who": "Rhen Windmane",
-      "line": "My great-great-grandmother waved them off. She waited forty years."
+      "line": "My great-great-grandmother waved them off. She waited forty years. Forty years at the edge of the storm with a lamp in the window, in case they came back in the dark and needed to see the way. They're real. Whether they're still alive is the story.",
+      "alts": [
+        {
+          "need": [
+            "knows.overtime_road"
+          ],
+          "line": "My great-great-grandmother waved them off. She waited forty years. And you, you've got that look again, like you know where a road goes before we ride it. If you ever learn where the storm road goes, I'll want to know. Even if it's bad."
+        }
+      ],
+      "options": [
+        {
+          "text": "Then one day we ride out and find out.",
+          "short": "We'll ride out one day",
+          "tone": "kind",
+          "goto": "b1"
+        },
+        {
+          "text": "Forty years is a long time to wait on a story.",
+          "short": "Forty years is long",
+          "tone": "reason",
+          "goto": "b2"
+        }
+      ]
+    },
+    {
+      "id": "b1",
+      "who": "Rhen Windmane",
+      "line": "You'd ride into the storm with me? You're madder than I am. ...Yes. One day. After the city stops needing you."
+    },
+    {
+      "id": "b2",
+      "who": "Rhen Windmane",
+      "line": "It is. She said waiting was easier than not knowing. I used to think that was foolish. Then I lost my father, and now I think she was the wisest of us."
     },
     {
       "id": "sit",
       "who": "Narration",
-      "line": "You sit together until the fire's out."
+      "line": "You sit together until the fire's out. He doesn't look away from the storm until it's dark enough that he can't see it."
     }
   ]
 }

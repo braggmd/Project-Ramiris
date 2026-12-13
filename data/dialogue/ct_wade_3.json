@@ -1,5 +1,6 @@
 {
-  // [DRAFT - Claude] quests thread 12/04 (companion pass): Camp talk 3 with Wade, a gesture card. The story thread owns the wording.
+  // [DRAFT - Claude] quests thread 12/04 (companion pass): Camp talk 3 with Wade, a gesture card. He does not speak. The story thread owns the wording.
+  // Camp pass 12/13: scene, a paragraph answer, one follow-up reply; lines react to the crowd, the Flame writ, Heart, who else walks with you, and what you remember.
   "id": "ct_wade_3",
   "draft": true,
   "start": "n0",
@@ -8,22 +9,44 @@
       "id": "n0",
       "who": "Narration",
       "line": "He has a scrap of cloth with a woman's name stitched into the hem. He folds it and unfolds it. He holds it out to you for a moment, then takes it back before you can read the name, and puts it inside his coat over his heart.",
+      "alts": [
+        {
+          "need": [
+            "remember.unlocked"
+          ],
+          "line": "He has a scrap of cloth with a woman's name stitched into the hem. He holds it out, then takes it back. Something in how you look at it makes him go very still, as if you'd already read the name somewhere he can't see."
+        }
+      ],
       "options": [
         {
-          "text": "(Sit down on the warm side he left you, and keep watch with him.)",
+          "text": "(Put your hand over your own heart, and leave it there.)",
+          "short": "Hand over your heart",
+          "tone": "kind",
           "goto": "end",
           "set": [
             "ct.wade.3"
-          ],
-          "short": "Sit with him",
-          "tone": "kind"
+          ]
+        },
+        {
+          "text": "(Look away, so he can keep it private.)",
+          "short": "Look away",
+          "tone": "reason",
+          "goto": "end2",
+          "set": [
+            "ct.wade.3"
+          ]
         }
       ]
     },
     {
       "id": "end",
       "who": "Narration",
-      "line": "The fire settles."
+      "line": "He watches your hand for a long time. Then he puts his own over the place where the cloth is, and you sit like that, two people keeping something safe."
+    },
+    {
+      "id": "end2",
+      "who": "Narration",
+      "line": "When you look back, the cloth is gone, and he's set a cup of something hot by your boot."
     }
   ]
 }

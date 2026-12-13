@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Street event for the AI director (give; leads to sq_spine_kit). Never moves the Heart.
+  // Ambient pass 12/13: replies in your own words with tone tags and short forms; some openers follow the crowd and the writ.
   "id": "ev_spine_helmet",
   "draft": true,
   "start": "open",
@@ -10,11 +11,13 @@
       "line": "My helmet! Stop it, stop it!",
       "options": [
         {
-          "text": "Catch it.",
+          "text": "Got it! Here, and the strap goes under the chin.",
           "goto": "r1",
           "set": [
             "ev.spine_helmet"
-          ]
+          ],
+          "short": "Catch it",
+          "tone": "kind"
         }
       ]
     },

@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] The Riders' Road, End, a choice: what Rhen takes home. Sets companion.rhen.loyal either way.
+  // Companion pass 12/13: paragraph replies with tone tags and wheel short forms.
   "id": "pq_rhen_3",
   "draft": true,
   "start": "n0",
@@ -16,21 +17,25 @@
       "line": "It should be a song about riders who nearly did.",
       "options": [
         {
-          "text": "Take the pole home. Change the song.",
+          "text": "Take the pole home and make them change the song. Nine riders who nearly made it deserve the right verse.",
           "goto": "pole",
           "set": [
             "companion.rhen.loyal",
             "pq.rhen.pole"
           ],
-          "heart": "good"
+          "heart": "good",
+          "short": "Take the pole home",
+          "tone": "hard"
         },
         {
-          "text": "Leave it. They were nearly home here.",
+          "text": "Leave it here. They were nearly home in this place. Let them keep it.",
           "goto": "leave",
           "set": [
             "companion.rhen.loyal",
             "pq.rhen.leave"
-          ]
+          ],
+          "short": "Leave it here",
+          "tone": "kind"
         }
       ]
     },

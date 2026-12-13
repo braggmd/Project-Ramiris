@@ -1,5 +1,6 @@
 {
-  // [DRAFT - Claude] Camp talk 1 with Rhen Windmane. Unlocked by bond; talk 4 is the late romance hook, after the Oath.
+  // [DRAFT - Claude] Camp talk 1 with Rhen. Unlocked by bond (data/companions/talk_rules.json).
+  // Camp pass 12/13: scene, a paragraph answer, one follow-up reply; lines react to the crowd, the Flame writ, Heart, who else walks with you, and what you remember.
   "id": "ct_rhen_1",
   "draft": true,
   "start": "ask",
@@ -7,34 +8,74 @@
     {
       "id": "ask",
       "who": "Narration",
-      "line": "The fire's low.",
+      "line": "The fire's low. Rhen is sitting upwind of it, the way the Clans do, so he can smell weather coming before he sees it.",
+      "alts": [
+        {
+          "need": [
+            "crowd:hostile"
+          ],
+          "line": "The fire's low. Rhen sits upwind, as always. He catches you looking back toward the city and snorts. \"They don't like you either? Good. Now we match.\""
+        }
+      ],
       "options": [
         {
           "text": "You said you're the last of your line. You say it lightly, but I don't think you mean it lightly. What happened to the rest?",
+          "short": "What happened to your line?",
+          "tone": "investigate",
           "goto": "a",
           "set": [
             "ct.rhen.1"
-          ],
-          "short": "The last of your line?",
-          "tone": "investigate"
+          ]
         },
         {
-          "text": "(Sit down beside them and say nothing.) The fire's doing the talking tonight, and that's fine by me.",
-          "goto": "sit",
+          "text": "(Sit down beside him and say nothing.) The fire's doing the talking tonight, and that's fine by me.",
           "short": "Just sit",
-          "tone": "kind"
+          "tone": "kind",
+          "goto": "sit"
         }
       ]
     },
     {
       "id": "a",
       "who": "Rhen Windmane",
-      "line": "My father had nine brothers. I have the sky."
+      "line": "My father had nine brothers. I have the sky. Fever took three, the war took four, and two rode out past the storm and didn't come back. My father raised me to be ten men at once. I'm one, most days, and on the good ones I'm loud enough to sound like two.",
+      "alts": [
+        {
+          "need": [
+            "flame.writ.taken"
+          ],
+          "line": "My father had nine brothers. I have the sky. Fever, war and the storm took them all. He'd laugh to see me riding with a Flame writ-carrier; the Clans hang men who carry city seals. Don't worry. He'd also say you ride well enough to be forgiven."
+        }
+      ],
+      "options": [
+        {
+          "text": "Then I'll ride with you. That makes two at least.",
+          "short": "That makes two",
+          "tone": "kind",
+          "goto": "b1"
+        },
+        {
+          "text": "Does it weigh on you? Being the last?",
+          "short": "Does it weigh on you?",
+          "tone": "investigate",
+          "goto": "b2"
+        }
+      ]
+    },
+    {
+      "id": "b1",
+      "who": "Rhen Windmane",
+      "line": "Two! Hah. Then we're already twice what we were. My father would say that's how a line starts again: one fool agrees to ride with another."
+    },
+    {
+      "id": "b2",
+      "who": "Rhen Windmane",
+      "line": "Every time I sleep. So I don't sleep much. ...That was supposed to be a joke. It came out true. Don't tell the others."
     },
     {
       "id": "sit",
       "who": "Narration",
-      "line": "You sit together until the fire's out."
+      "line": "You sit together until the fire's out. He names each of his uncles to the wind, quietly."
     }
   ]
 }

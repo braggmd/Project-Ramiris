@@ -1,5 +1,6 @@
 {
-  // [DRAFT - Claude] quests thread 12/04 (companion pass): Camp talk 2 with Wade, a gesture card. The story thread owns the wording.
+  // [DRAFT - Claude] quests thread 12/04 (companion pass): Camp talk 2 with Wade, a gesture card. He does not speak. The story thread owns the wording.
+  // Camp pass 12/13: scene, a paragraph answer, one follow-up reply; lines react to the crowd, the Flame writ, Heart, who else walks with you, and what you remember.
   "id": "ct_wade_2",
   "draft": true,
   "start": "n0",
@@ -7,23 +8,37 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "He's oiling the whole length of the sword, slowly. The edge has old nicks he doesn't grind out. He catches you looking and turns the blade so you can see one notch. Then he points at the scar on his own forearm that matches it.",
+      "line": "He's working a tallow rag along the whole length of the sword, slowly. The edge has old nicks he doesn't grind out. He catches you looking and turns the blade so you can see one notch. Then he points at the scar on his own forearm that matches it.",
       "options": [
         {
-          "text": "(Sit down on the warm side he left you, and keep watch with him.)",
+          "text": "(Show him a scar of your own, and where it came from.)",
+          "short": "Show him your scar",
+          "tone": "kind",
           "goto": "end",
           "set": [
             "ct.wade.2"
-          ],
-          "short": "Sit with him",
-          "tone": "kind"
+          ]
+        },
+        {
+          "text": "(Point at the notch, then at him, and raise an eyebrow: who won?)",
+          "short": "Ask who won",
+          "tone": "investigate",
+          "goto": "end2",
+          "set": [
+            "ct.wade.2"
+          ]
         }
       ]
     },
     {
       "id": "end",
       "who": "Narration",
-      "line": "The fire settles."
+      "line": "He studies your scar like a map. Then he gives one nod, the way he'd nod to someone who had stood in the same line as him."
+    },
+    {
+      "id": "end2",
+      "who": "Narration",
+      "line": "He taps the notch, then his own chest. Then he holds up two fingers, and folds one down. He won. Barely."
     }
   ]
 }

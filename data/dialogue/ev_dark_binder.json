@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Street event for the AI director (give). Never moves the Heart.
+  // Ambient pass 12/13: replies in your own words with tone tags and short forms; some openers follow the crowd and the writ.
   "id": "ev_dark_binder",
   "draft": true,
   "start": "open",
@@ -10,11 +11,13 @@
       "line": "Help! It won't let go!",
       "options": [
         {
-          "text": "Go after it.",
+          "text": "Hold on! I'm coming after it. Keep shouting so I can follow you!",
           "goto": "r1",
           "set": [
             "ev.dark_binder_chased"
-          ]
+          ],
+          "short": "Go after it",
+          "tone": "hard"
         }
       ]
     },
