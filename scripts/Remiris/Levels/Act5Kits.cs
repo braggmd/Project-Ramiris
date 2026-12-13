@@ -318,7 +318,8 @@ public partial class RingTowerKit : ActKit
 ///   the Cult's cargo wagons set off from the village toward the city gate (WagonSpeed). The bike: forward speeds up to
 ///   BikeSpeed, back brakes, left and right steer; walls bounce it back. Stop a wagon with any power cast at it, or by
 ///   ramming it faster than RamSpeed; it goes in the ditch. Every wagon stopped: won (ws.overtime=won, a4_overtime_won).
-///   A wagon reaching the gate line: lost [Oriid via card - 17:20 - 12/02/2026: a district pays]. The end district's lamps
+///   A wagon reaching the gate line first offers the ride again (a4_overtime_again; 12/13 no-fail rule, Oriid card), and
+///   letting it go is lost [Oriid via card - 17:20 - 12/02/2026: a district pays]. The end district's lamps
 ///   go dark in the Ring, ws.overtime_lost and ws.overtime_district are set, and a4_overtime_lost plays (the game thread's
 ///   end-of-talk hook starts the District Price).</summary>
 public partial class OvertimeKit : ActKit
@@ -476,19 +477,55 @@ public partial class OvertimeKit : ActKit
     {
         if (Result != "") return;
         Racing = false;
-        Result = won ? "won" : "lost";
-        WorldState.Set("overtime", Result);
         if (won)
         {
+            Result = "won";
+            WorldState.Set("overtime", Result);
             Say("Every wagon's in the ditch.");
             Talk.Start("a4_overtime_won");
             return;
         }
+        // Cassius on the road (OvertimeCassius): his rites are the story's beat, so that loss stands as it was.
+        if (CassiusWalks) { Lose(); return; }
+        // 12/13 no-fail rule (Oriid card 12/13): a wagon at the gate offers the ride again before the district pays.
+        Retries++;
+        Say("A wagon reaches the gate. The gate guard hasn't opened it yet.");
+        Talk.Start(AgainTalk);
+    }
+
+    public const string AgainTalk = "a4_overtime_again", AgainFlag = "overtime.again";
+    /// <summary>How many times a wagon reached the gate and the ride was offered again.</summary>
+    public int Retries { get; private set; }
+
+    /// <summary>The player let it go: the wagon gets in and the end district pays (Oriid card 12/02).</summary>
+    void Lose()
+    {
+        Result = "lost";
+        WorldState.Set("overtime", Result);
         WorldState.Set("overtime_lost", 1);
         WorldState.Set("overtime_district", EndsIn);
         foreach (var l in Lamps) l.Material = Dead;
         Say("A wagon rolls in under the gate. Down in the city, " + EndsIn + "'s lamps go out.");
         Talk.Start("a4_overtime_lost");
+    }
+
+    /// <summary>Ride it again: the wagons go back to the village, the player stands by the bike.</summary>
+    void Rerun()
+    {
+        Riding = Racing = false;
+        Speed = 0f; RaceTime = 0f;
+        Yaw = Level.GlobalRotation.Y + Mathf.Pi;
+        for (int i = 0; i < Wagons.Count; i++)
+        {
+            var w = Wagons[i];
+            w.S = -i * LevelTuning.WagonGap; w.Stopped = w.Through = false;
+            w.Body.RotationDegrees = w.Body.RotationDegrees with { Z = 0f };
+        }
+        PlaceWagons();
+        if (_bike != null) { _bike.GlobalPosition = BikeAt + Vector3.Up * 0.4f; _bike.Rotation = Vector3.Zero; }
+        if (Feet != null) Feet = BikeAt;
+        else Put(BikeAt);
+        Say("Back at the bike. The wagons are rolling again from the village.");
     }
 
     protected override void Tick(float d)
@@ -521,5 +558,10 @@ public partial class OvertimeKit : ActKit
     protected override void OnTalkEnded(string id)
     {
         if (id is "a4_overtime_won" or "a4_overtime_lost") Riding = false;
+        if (id == AgainTalk)
+        {
+            if (StoryFlags.Has(AgainFlag)) { StoryFlags.Clear(AgainFlag); Rerun(); }
+            else Lose();
+        }
     }
 }

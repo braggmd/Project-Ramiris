@@ -98,8 +98,17 @@ public partial class CoreLoopTest
             await Frames(3);
             var k2 = (OvertimeKit)ov2.Kit;
             k2.Feet = k2.BikeAt; k2.Step(0.1f, true);
-            for (int i = 0; i < 80 && k2.Result == ""; i++) k2.Step(1f);
-            bool lost = k2.Result == "lost" && WorldState.GetInt("overtime_lost") == 1 && WorldState.Get("overtime_district") == k2.EndsIn && k2.Talk.Id == "a4_overtime_lost";
+            for (int i = 0; i < 80 && !k2.Talk.Running; i++) k2.Step(1f);
+            // 12/13 no-fail rule: a wagon at the gate offers the ride again first; riding again puts the wagons back
+            bool offered = k2.Result == "" && k2.Talk.Id == OvertimeKit.AgainTalk && k2.Retries == 1 && WorldState.GetInt("overtime_lost") == 0;
+            k2.Talk.Through(0);
+            bool rerun = k2.Result == "" && !k2.Racing && !k2.Riding && k2.Wagons.All(w => w.S <= 0f && !w.Through && !w.Stopped)
+                && !StoryFlags.Has(OvertimeKit.AgainFlag) && WorldState.GetInt("overtime_lost") == 0;
+            k2.Feet = k2.BikeAt; k2.Step(0.1f, true);
+            for (int i = 0; i < 80 && !k2.Talk.Running; i++) k2.Step(1f);
+            bool again = k2.Talk.Id == OvertimeKit.AgainTalk && k2.Retries == 2;
+            k2.Talk.Through(1);   // let it go
+            bool lost = offered && rerun && again && k2.Result == "lost" && WorldState.GetInt("overtime_lost") == 1 && WorldState.Get("overtime_district") == k2.EndsIn && k2.Talk.Id == "a4_overtime_lost";
             k2.Talk.Through();
             bool priced = WorldState.Get(Remiris.Systems.DistrictPrice.StateKey(k2.EndsIn)) == "lost";
             bool dark = k2.Lamps.Count == 7 && k2.Lamps.All(l => ((StandardMaterial3D)l.Material).AlbedoColor.IsEqualApprox(new Color("#5A5A60")));
@@ -108,8 +117,8 @@ public partial class CoreLoopTest
             StoryFlags.Clear("overtime"); WorldState.Set("overtime", ""); WorldState.Set("overtime_lost", 0); WorldState.Set("overtime_district", ""); WorldState.Set("district_price.overtime_applied", 0); WorldState.Set(Remiris.Systems.DistrictPrice.StateKey(ends), "");
             OvertimeKit.AllPriestsDead = keepDead;
             Check(rhen && ride && road && mounted && rolling && fast && rammed && won && lost && dark && priced,
-                "levels (Overtime): Rhen at the Lumen Ring's bike line starts the race; on the hover bike the wagons roll from the village toward the gate; the bike speeds up to 30 m/s up the road; ramming a wagon or casting any power at it puts it in the ditch and every wagon stopped wins; a wagon through the gate loses: ws.overtime_lost and the end district are set, its lamps go dark in the Ring and a4_overtime_lost plays, whose end starts the District Price with that district lost",
-                $"rhen={rhen}/{ride} road={road} ({roadLen:0}) bike={mounted}/{rolling}/{fast} stop={rammed}/{won} lost={lost}/{dark}/{priced} ({took:0} s, {ends})", "levels");
+                "levels (Overtime): Rhen at the Lumen Ring's bike line starts the race; on the hover bike the wagons roll from the village toward the gate; the bike speeds up to 30 m/s up the road; ramming a wagon or casting any power at it puts it in the ditch and every wagon stopped wins; a wagon at the gate offers the ride again (12/13 no-fail) and riding again resets the wagons; letting it go loses: ws.overtime_lost and the end district are set, its lamps go dark in the Ring and a4_overtime_lost plays, whose end starts the District Price with that district lost",
+                $"rhen={rhen}/{ride} road={road} ({roadLen:0}) bike={mounted}/{rolling}/{fast} stop={rammed}/{won} again={offered}/{rerun}/{again} lost={lost}/{dark}/{priced} ({took:0} s, {ends})", "levels");
         }
 
         // ---- 20. the co-op tether (open map)

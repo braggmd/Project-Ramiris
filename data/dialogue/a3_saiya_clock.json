@@ -13,7 +13,8 @@
           "text": "We go now.",
           "goto": "now",
           "set": [
-            "saiya.monastery_early"
+            "saiya.monastery_early",
+            "saiya.rite_whole"
           ],
           "heart": "good",
           "major_choice": 13
@@ -52,7 +53,14 @@
     {
       "id": "loot_n2",
       "who": "Narration",
-      "line": "She counts under her breath the whole time."
+      "line": "She counts under her breath the whole time.",
+      "next": "loot_n3"
+    },
+    {
+      // 12/13 no-fail rule (Oriid card): being late costs the rite pages, not the rite. They can be bought back.
+      "id": "loot_n3",
+      "who": "Narration",
+      "line": "When you reach the rite room, the shelf is bare. Someone stripped the pages before you did, and Saiya says nothing about it all the way home."
     },
     {
       "id": "sold",

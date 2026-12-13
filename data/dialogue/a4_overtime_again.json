@@ -1,0 +1,37 @@
+{
+  // [DRAFT - Claude] 12/13 story lane, no-fail rule (Oriid card 12/13: the Act 4 clocks never close a path on a timer).
+  // A wagon at the gate offers the ride again; letting it go is a choice, and then the district pays (card 12/02).
+  "id": "a4_overtime_again",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Rhen Windmane",
+      "line": "One's at the gate, and the guard's still fumbling the bar. That buys us minutes, no more. I can drag the lead wagon back down the road if you can catch the rest this time.",
+      "options": [
+        {
+          "text": "Ride it again.",
+          "goto": "again",
+          "set": [
+            "overtime.again"
+          ]
+        },
+        {
+          "text": "Let it go. We can't stop them all.",
+          "goto": "go"
+        }
+      ]
+    },
+    {
+      "id": "again",
+      "who": "Rhen Windmane",
+      "line": "Then go. I'll hold the first one."
+    },
+    {
+      "id": "go",
+      "who": "Narration",
+      "line": "Rhen watches the gate open, and says nothing."
+    }
+  ]
+}

@@ -16,7 +16,7 @@
           "text": "Finish it.",
           "goto": "finish",
           "need": [
-            "saiya.monastery_early"
+            "saiya.rite_whole"
           ],
           "set": [
             "dawn.full",

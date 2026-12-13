@@ -4830,6 +4830,20 @@
    ]
   },
   {
+   "name": "overtime.again",
+   "type": "flag",
+   "set_by": [
+    "a4_overtime_again"
+   ],
+   "read_by": [
+    "scripts/Remiris/Levels/Act5Kits.cs"
+   ],
+   "from": [
+    "quests"
+   ],
+   "note": "ride Overtime again (cleared at once by the kit)"
+  },
+  {
    "name": "power.aqua",
    "type": "flag",
    "set_by": [
@@ -7238,6 +7252,17 @@
    ]
   },
   {
+   "name": "quest.sq_lumen_rite.done",
+   "type": "flag",
+   "set_by": [
+    "q_sq_lumen_rite"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
    "name": "quest.sq_spine_bell.do",
    "type": "flag",
    "set_by": [],
@@ -8431,9 +8456,7 @@
    "set_by": [
     "a3_saiya_clock"
    ],
-   "read_by": [
-    "a5_tomb_rite"
-   ],
+   "read_by": [],
    "from": [
     "quests"
    ]
@@ -8444,7 +8467,10 @@
    "set_by": [
     "a3_saiya_clock"
    ],
-   "read_by": [],
+   "read_by": [
+    "q_sq_lumen_rite",
+    "qd_sq_lumen_rite_work"
+   ],
    "from": [
     "quests"
    ]
@@ -8467,6 +8493,44 @@
     "a5_tomb_rite"
    ],
    "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "saiya.rite_bought",
+   "type": "flag",
+   "set_by": [
+    "qd_sq_lumen_rite_work"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "saiya.rite_stolen",
+   "type": "flag",
+   "set_by": [
+    "qd_sq_lumen_rite_work"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "saiya.rite_whole",
+   "type": "flag",
+   "set_by": [
+    "a3_saiya_clock",
+    "qd_sq_lumen_rite_work"
+   ],
+   "read_by": [
+    "a5_tomb_rite",
+    "q_sq_lumen_rite",
+    "qd_sq_lumen_rite_work"
+   ],
    "from": [
     "quests"
    ]

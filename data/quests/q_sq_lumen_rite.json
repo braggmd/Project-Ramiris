@@ -1,0 +1,42 @@
+// [DRAFT - Claude] 12/13 story lane, no-fail rule (Oriid card 12/13: Saiya's clock never closes a path).
+// Late to the monastery, the rite pages were stripped and sold. A Lumen pawnbroker has them; buying them back keeps
+// Saiya's rite whole for the tomb in Act 5.
+{
+  "id": "q_sq_lumen_rite",
+  "draft": true,
+  "kind": "companion",
+  "title": "The rite pages",
+  "acts": [
+    "3",
+    "4",
+    "5"
+  ],
+  "giver": "Saiya",
+  "where": "lumen_ring",
+  "heard": [],
+  "start": [
+    "saiya.monastery_looted"
+  ],
+  "talk": [
+    "qd_sq_lumen_rite_work"
+  ],
+  "steps": [
+    {
+      "id": "find",
+      "goal": "Find who bought the monastery's rite pages, and get them back for Saiya.",
+      "done": [
+        "saiya.rite_whole"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.sq_lumen_rite.done"
+  ],
+  "reward": {
+    "xp": "S"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

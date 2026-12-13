@@ -1,0 +1,64 @@
+{
+  // [DRAFT - Claude] 12/13 story lane. The stripped rite pages turn up at a Lumen pawnbroker (q_sq_lumen_rite).
+  // Every way out gets the pages back; the choice is only what it costs. No-fail rule, Oriid card 12/13.
+  "id": "qd_sq_lumen_rite_work",
+  "draft": true,
+  "start": "a",
+  "need": [
+    "saiya.monastery_looted",
+    "!saiya.rite_whole"
+  ],
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Pawnbroker",
+      "line": "Old vellum, monastery hand, a crescent on every page. A woman with a crescent pin has walked past my window four times this week without coming in. I take it she's yours. They're not for sale to the Cult, if that's what you're wondering. Everything else is.",
+      "options": [
+        {
+          "text": "Name your price. I'll pay it.",
+          "goto": "paid",
+          "set": [
+            "saiya.rite_whole",
+            "saiya.rite_bought"
+          ],
+          "heart": "good"
+        },
+        {
+          "text": "You bought stolen holy pages. The Guard would like to hear that.",
+          "goto": "pressed",
+          "set": [
+            "saiya.rite_whole"
+          ],
+          "standing": {
+            "guard": 1
+          },
+          "road": "iron"
+        },
+        {
+          "text": "Say nothing, and take them when he turns his back.",
+          "goto": "taken",
+          "set": [
+            "saiya.rite_whole",
+            "saiya.rite_stolen"
+          ],
+          "heart": "evil"
+        }
+      ]
+    },
+    {
+      "id": "paid",
+      "who": "Narration",
+      "line": "It costs more than it should. Saiya holds the bundle like a sleeping child the whole way back, and that night she reads every page aloud, twice."
+    },
+    {
+      "id": "pressed",
+      "who": "Pawnbroker",
+      "line": "Take them. Take them and go. I never saw a crescent in my life."
+    },
+    {
+      "id": "taken",
+      "who": "Narration",
+      "line": "He never sees you do it. Saiya sees. She takes the pages from you without a word, and doesn't ask where they came from."
+    }
+  ]
+}
