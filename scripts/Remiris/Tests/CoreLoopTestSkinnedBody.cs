@@ -123,6 +123,13 @@ public partial class CoreLoopTest
             $"flash={flash} frozen={frozen} tipped={tipDeg:0}deg unfrozen={!rig.Frozen}", "human");
         await Frames(20);
 
+        // detail pass (12/13): the player's head is one sculpted mesh (skull, nose, ears, eyes, brows, hair), not the old pieces
+        int headMeshes = P.Rig.Head.GetChildren().OfType<MeshInstance3D>().Count();
+        var sculpt = P.Rig.Head.GetNodeOrNull<MeshInstance3D>("SculptHead");
+        Check(!SculptHead.On || (sculpt != null && headMeshes <= 4 && sculpt.Mesh.GetFaces().Length / 3 > 4000),
+            "human the player's head is one sculpted mesh (face, ears, eyes, brows and hair in one), with at most a few style pieces beside it",
+            $"sculpt={(sculpt != null)} head meshes={headMeshes} tris={(sculpt?.Mesh.GetFaces().Length ?? 0) / 3}", "human");
+
         // the Flame armor on the player's own body, on every proportion set (12/13: --player-flame)
         var holder = new Node3D { Name = "FlameFitTest" };
         P.GetParent().AddChild(holder);

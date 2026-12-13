@@ -240,9 +240,18 @@ public partial class HumanRig : Node3D
         var neck = Joint3(Chest, "Neck", new Vector3(0, ChestLen, 0));
         BodyPart(neck, new CylinderMesh { TopRadius = 0.05f, BottomRadius = 0.06f, Height = NeckLen + 0.04f }, skin, new Vector3(0, NeckLen * 0.5f, 0));
         Head = Joint3(neck, "Head", new Vector3(0, NeckLen, 0));
-        Part(Head, new SphereMesh { Radius = HeadR, Height = HeadR * 2.15f }, skin, new Vector3(0, HeadR, 0), new Vector3(0.92f, 1f, 1f));
-        Face(look, skin, hair);
-        if (look.HairCap) Hair(look, hair, look.Tabard != null || look.Hood != null);
+        bool underHelm = look.Tabard != null || look.Hood != null;
+        if (_noBody && SculptHead.On)
+        {   // 12/13 detail pass: the rigged body's sculpted head (skull, nose, ears, eyes and lids, brows, hair shell)
+            SculptHead.Build(Head, look, look.HairCap, underHelm);
+            if (look.HairCap) Hair(look, hair, underHelm, shell: true);
+        }
+        else
+        {
+            Part(Head, new SphereMesh { Radius = HeadR, Height = HeadR * 2.15f }, skin, new Vector3(0, HeadR, 0), new Vector3(0.92f, 1f, 1f));
+            Face(look, skin, hair);
+            if (look.HairCap) Hair(look, hair, underHelm);
+        }
 
         (ShoulderL, ElbowL, HandL) = Arm(-1, shirt, skin);
         (ShoulderR, ElbowR, HandR) = Arm(1, shirt, skin);
@@ -323,16 +332,21 @@ public partial class HumanRig : Node3D
 
     /// <summary>Hair at the lamp ceiling (12/09): a close cap over the crown and back, then one shape per style.
     /// <paramref name="underHelm"/> keeps only what shows under a helm.</summary>
-    void Hair(Look look, Material hair, bool underHelm)
+    void Hair(Look look, Material hair, bool underHelm, bool shell = false)
     {
         float R = HeadR;
         var style = underHelm ? "cropped" : (look.HairStyle ?? "short");
-        Part(Head, new SphereMesh { Radius = R * 1.07f, Height = R * 2.14f, RadialSegments = 20, Rings = 10 }, hair, new Vector3(0, R * 1.2f, R * 0.12f), new Vector3(0.97f, style == "cropped" ? 0.85f : 0.86f, 1f));
-        Part(Head, new BoxMesh { Size = new Vector3(0.19f, 0.1f, 0.05f) }, hair, new Vector3(0, R * 0.9f, R * 0.8f));   // back of the head, down to the nape
-        foreach (var sx in new[] { -1f, 1f })
-            Part(Head, new BoxMesh { Size = new Vector3(0.016f, 0.05f, 0.028f) }, hair, new Vector3(sx * R * 0.9f, R * 1.25f, -R * 0.2f));   // sideburn above the ear
+        if (!shell)
+        {   // the sculpted head (SculptHead) grows its own hair shell; these are the old pieces' cap, nape and sideburns
+            Part(Head, new SphereMesh { Radius = R * 1.07f, Height = R * 2.14f, RadialSegments = 20, Rings = 10 }, hair, new Vector3(0, R * 1.2f, R * 0.12f), new Vector3(0.97f, style == "cropped" ? 0.85f : 0.86f, 1f));
+            Part(Head, new BoxMesh { Size = new Vector3(0.19f, 0.1f, 0.05f) }, hair, new Vector3(0, R * 0.9f, R * 0.8f));   // back of the head, down to the nape
+            foreach (var sx in new[] { -1f, 1f })
+                Part(Head, new BoxMesh { Size = new Vector3(0.016f, 0.05f, 0.028f) }, hair, new Vector3(sx * R * 0.9f, R * 1.25f, -R * 0.2f));   // sideburn above the ear
+        }
         switch (style)
         {
+            case "short" when shell:   // the shell carries the fringe
+                break;
             case "short":   // a fringe swept to one side
                 Part(Head, new CapsuleMesh { Radius = 0.03f, Height = 0.2f, RadialSegments = 10, Rings = 3 }, hair, new Vector3(-0.01f, R * 1.72f, -R * 0.62f), new Vector3(1f, 1f, 0.8f)).Rotation = new Vector3(0, 0, Mathf.DegToRad(80f));
                 break;

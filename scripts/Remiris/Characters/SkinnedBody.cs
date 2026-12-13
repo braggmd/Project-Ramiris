@@ -471,7 +471,11 @@ public partial class SkinnedBody : Node3D
         var coat = T(coatC);
         var linen = S(shirt ?? HumanRig.Mat(new Color("#D8CDB4"), 0.9f), true);
         var trousers = T(fit switch { "coat" => new Color("#2E2C33"), "scout" => new Color("#4A4A3A"), "cape" => new Color("#5C5248"), _ => look.Pants ?? new Color(0.25f, 0.24f, 0.30f) });
-        var leather = T(fit == "period" ? look.Boots ?? new Color(0.22f, 0.15f, 0.10f) : new Color("#4A3226"));
+        var leatherC = fit == "period" ? look.Boots ?? new Color(0.22f, 0.15f, 0.10f) : new Color("#4A3226");
+        var leather = T(leatherC);
+        var leatherWorn = T(leatherC.Lightened(0.16f).Lerp(new Color("#8A6A4A"), 0.15f));   // 12/13 detail pass: boot cuffs and toe caps worn paler
+        var sole = T(leatherC.Darkened(0.55f));
+        var seam = T(coatC.Darkened(0.32f));
         var skin = T(look.Skin ?? new Color(0.86f, 0.68f, 0.54f));
         var brass = T(new Color("#B08A4A"));
         var cloth = T(fit == "period" ? look.NeckCloth ?? coatC.Darkened(0.35f) : emerald);
@@ -489,13 +493,16 @@ public partial class SkinnedBody : Node3D
         // ---- pelvis (trousers) and the waistcoat torso (coat cloth), one loft each
         Loft(trousers, new[]
         {
-            R(new(0, 0.85f, 0.005f), 0.15f * hp, 0.09f * hp, 0.1f * hp, BHips),
-            R(new(0, 0.885f, 0.005f), 0.165f * hp, 0.1f * hp, 0.115f * hp, BHips),
-            R(new(0, 0.95f, 0.005f), 0.158f * wa, 0.098f * wa, 0.108f * wa, BHips),
-        }, 16, true, false);
+            R(new(0, 0.825f, 0.016f), 0.04f * hp, 0.028f * hp, 0.05f * hp, BHips),
+            R(new(0, 0.85f, 0.01f), 0.1f * hp, 0.062f * hp, 0.092f * hp, BHips),
+            R(new(0, 0.885f, 0.005f), 0.152f * hp, 0.094f * hp, 0.11f * hp, BHips),
+            R(new(0, 0.95f, 0.005f), 0.156f * wa, 0.097f * wa, 0.107f * wa, BHips),
+        }, 20, true, false);
         Loft(coat, new[]
         {
-            R(new(0, 0.90f, 0.004f), 0.172f * hp, 0.108f * hp, 0.122f * hp, BHips),
+            R(new(0, 0.872f, 0.004f), 0.158f * hp, 0.1f * hp, 0.114f * hp, BHips),
+            R(new(0, 0.878f, 0.004f), 0.166f * hp, 0.106f * hp, 0.12f * hp, BHips),
+            R(new(0, 0.92f, 0.004f), 0.166f * Mathf.Lerp(hp, wa, 0.3f), 0.106f * hp, 0.118f * hp, BHips),
             R(new(0, 1.00f, 0.004f), 0.16f * wa, 0.104f * wa, 0.112f * wa, BHips, BSpine, 0.5f),
             R(new(0, 1.10f, 0.004f), 0.152f * wa, 0.104f * wa, 0.106f * wa, BSpine),
             R(new(0, 1.20f, 0.004f), 0.166f * cw, 0.116f * ch, 0.11f * ch, BSpine, BChest, 0.5f),
@@ -503,7 +510,7 @@ public partial class SkinnedBody : Node3D
             R(new(0, 1.40f, 0.004f), 0.192f * Mathf.Lerp(1f, sh.Shoulder, 0.6f), 0.118f * ch, 0.112f * ch, BChest),
             R(new(0, 1.46f, 0.008f), 0.176f * sh.Shoulder, 0.098f * cw, 0.096f * cw, BChest),
             R(new(0, 1.50f, 0.01f), 0.115f, 0.072f, 0.07f, BChest, BNeck, 0.2f),
-        }, 20, true, true);
+        }, 20, false, true);   // no bottom cap: its point poked below the hem (the trousers fill the inside)
         // the shirt down the open front of the waistcoat, three brass buttons on its edge
         if (openFront)
         {
@@ -522,6 +529,16 @@ public partial class SkinnedBody : Node3D
             }
             for (int i = 0; i < 3; i++)
                 Box(brass, new(0.03f, 1.02f + 0.075f * i, -0.108f * wa - 0.006f), new(0.008f, 0.008f, 0.005f), i == 0 ? BSpine : BSpine);
+        }
+        // seams (12/13 detail pass): centre back and both sides, and the pocket welts
+        if (openFront)
+        {
+            Box(seam, new(0, 1.12f, 0.104f * wa + 0.001f), new(0.0025f, 0.2f, 0.002f), BSpine);
+            foreach (var sx in new[] { -1f, 1f })
+            {
+                Box(seam, new(sx * 0.158f * wa, 1.1f, 0.012f), new(0.002f, 0.18f, 0.0025f), BSpine, new Basis(Vector3.Forward, sx * 0.05f));
+                Box(seam, new(sx * 0.085f, 1.03f, -0.106f * wa - 0.002f), new(0.028f, 0.003f, 0.002f), BSpine, new Basis(Vector3.Up, sx * 0.25f));   // pocket welt
+            }
         }
         // belt and buckle
         Loft(leather, new[]
@@ -559,34 +576,59 @@ public partial class SkinnedBody : Node3D
                 R(new(x + 0.004f * s, 1.455f, 0.0f), 0.06f * lb, 0.06f * lb, 0.06f * lb, ua, cl, 0.35f),
                 R(new(x + 0.004f * s, 1.35f, 0.0f), 0.058f * lb, 0.058f * lb, 0.058f * lb, ua),
                 R(new(x, 1.25f, 0.0f), 0.052f * lb, 0.052f * lb, 0.052f * lb, ua),
-                R(new(x, 1.185f, 0.0f), 0.05f * lb, 0.05f * lb, 0.05f * lb, ua, la, 0.5f),
+                // folds bunch in the crook of the elbow (12/13 detail pass)
+                R(new(x, 1.215f, 0.001f), 0.053f * lb, 0.054f * lb, 0.05f * lb, ua, la, 0.3f),
+                R(new(x, 1.195f, 0.0f), 0.049f * lb, 0.048f * lb, 0.049f * lb, ua, la, 0.5f),
+                R(new(x, 1.175f, 0.001f), 0.052f * lb, 0.053f * lb, 0.05f * lb, ua, la, 0.6f),
                 R(new(x, 1.13f, 0.0f), 0.049f * lb, 0.049f * lb, 0.049f * lb, la, ua, 0.15f),
-                R(new(x, 1.04f, 0.0f), 0.045f * lb, 0.045f * lb, 0.045f * lb, la),
+                R(new(x, 1.07f, 0.0f), 0.046f * lb, 0.046f * lb, 0.046f * lb, la),
+                // the sleeve gathers above the cuff
+                R(new(x, 1.035f, 0.0f), 0.047f * lb, 0.047f * lb, 0.047f * lb, la),
+                R(new(x, 1.02f, 0.0f), 0.044f * lb, 0.044f * lb, 0.044f * lb, la),
+                R(new(x, 1.005f, 0.0f), 0.045f * lb, 0.045f * lb, 0.045f * lb, la),
                 R(new(x, 0.985f, 0.0f), 0.041f * lb, 0.041f * lb, 0.041f * lb, la),
-            }, 12, true, false);
+            }, 16, true, false);
             Loft(coat, new[]
             {
-                R(new(x, 1.0f, 0.0f), 0.051f * lb, 0.051f * lb, 0.051f * lb, la),
-                R(new(x, 0.955f, 0.0f), 0.054f * lb, 0.054f * lb, 0.054f * lb, la),
-            }, 12, false, false);
-            // hand: wrist, a flat palm (palm faces the thigh), then the finger block on its own bone
+                R(new(x, 0.998f, 0.0f), 0.043f * lb, 0.043f * lb, 0.043f * lb, la),
+                R(new(x, 0.992f, 0.0f), 0.0465f * lb, 0.0465f * lb, 0.0465f * lb, la),
+                R(new(x, 0.958f, 0.0f), 0.0475f * lb, 0.0475f * lb, 0.0475f * lb, la),
+                R(new(x, 0.952f, 0.0f), 0.043f * lb, 0.043f * lb, 0.043f * lb, la),
+            }, 16, false, false);
+            // hand (12/13 detail pass): wrist, palm and the knuckle ridge on the hand bone; four fingers and a thumb in two
+            // and three joints on the finger bone (it curls them round a grip). The palm faces the thigh; the thumb is forward (-Z).
             float hx = x;
             float hs = sh.Hand;
             Loft(skin, new[]
             {
-                R(new(hx, 0.965f, 0.0f), 0.032f * hs, 0.034f * hs, 0.034f * hs, la, ha, 0.6f),
-                R(new(hx, 0.93f, 0.0f), 0.022f * hs, 0.042f * hs, 0.042f * hs, ha),
-                R(new(hx, 0.885f, 0.002f), 0.021f * hs, 0.047f * hs, 0.045f * hs, ha),
-                R(new(hx, 0.85f, 0.002f), 0.019f * hs, 0.046f * hs, 0.043f * hs, ha, fi, 0.5f),
-                R(new(hx, 0.81f, 0.002f), 0.016f * hs, 0.043f * hs, 0.04f * hs, fi),
-                R(new(hx, 0.78f, 0.002f), 0.012f * hs, 0.036f * hs, 0.033f * hs, fi),
-            }, 10, false, true);
-            // thumb, forward of the palm
+                R(new(hx, 0.965f, 0.0f), 0.03f * hs, 0.032f * hs, 0.032f * hs, la, ha, 0.6f),
+                R(new(hx, 0.935f, 0.0f), 0.021f * hs, 0.038f * hs, 0.038f * hs, ha),
+                R(new(hx + 0.001f * s, 0.895f, 0.001f), 0.02f * hs, 0.045f * hs, 0.043f * hs, ha),
+                R(new(hx + 0.002f * s, 0.862f, 0.001f), 0.018f * hs, 0.046f * hs, 0.042f * hs, ha),   // the knuckle line
+                R(new(hx + 0.001f * s, 0.85f, 0.001f), 0.013f * hs, 0.042f * hs, 0.038f * hs, ha, fi, 0.3f),
+            }, 12, false, true);
+            var fz = new[] { -0.029f, -0.0098f, 0.0098f, 0.028f };
+            var fl = new[] { 0.062f, 0.07f, 0.066f, 0.053f };
+            var fr = new[] { 0.0104f, 0.0108f, 0.0102f, 0.0092f };
+            for (int f = 0; f < 4; f++)
+            {
+                float z = fz[f] * hs, l = fl[f] * hs, r = fr[f] * hs, top = 0.858f;
+                float curl = 0.004f * hs;   // a relaxed hand: fingertips drift toward the palm
+                Loft(skin, new[]
+                {
+                    R(new(hx + 0.002f * s, top, z), r * 1.05f, r * 1.05f, r * 1.05f, ha, fi, 0.6f),
+                    R(new(hx + 0.001f * s, top - l * 0.42f, z * 1.03f), r * 1.08f, r, r, fi),   // middle knuckle
+                    R(new(hx - curl * 0.5f * s, top - l * 0.7f, z * 1.04f), r * 0.9f, r * 0.9f, r * 0.9f, fi),
+                    R(new(hx - curl * s, top - l * 0.95f, z * 1.05f), r * 0.78f, r * 0.75f, r * 0.75f, fi),
+                }, 8, false, true);
+            }
+            // thumb: out of the palm's heel, forward and down
             Loft(skin, new[]
             {
-                R(new(hx - 0.004f * s, 0.92f, -0.036f * hs), 0.014f * hs, 0.014f * hs, 0.014f * hs, ha),
-                R(new(hx - 0.01f * s, 0.88f, -0.048f * hs), 0.012f * hs, 0.012f * hs, 0.012f * hs, ha),
-                R(new(hx - 0.014f * s, 0.85f, -0.05f * hs), 0.01f * hs, 0.01f * hs, 0.01f * hs, ha),
+                R(new(hx - 0.004f * s, 0.93f, -0.03f * hs), 0.016f * hs, 0.016f * hs, 0.016f * hs, ha),
+                R(new(hx - 0.007f * s, 0.9f, -0.046f * hs), 0.0125f * hs, 0.0125f * hs, 0.0125f * hs, ha),
+                R(new(hx - 0.01f * s, 0.872f, -0.053f * hs), 0.011f * hs, 0.011f * hs, 0.011f * hs, ha, fi, 0.4f),
+                R(new(hx - 0.013f * s, 0.85f, -0.054f * hs), 0.0085f * hs, 0.0085f * hs, 0.0085f * hs, fi),
             }, 8, false, true);
         }
 
@@ -599,11 +641,25 @@ public partial class SkinnedBody : Node3D
                 R(new(x + 0.006f * s, 0.9f, 0.005f), 0.086f * hp * th, 0.088f * hp * th, 0.092f * hp * th, BHips, ul, 0.5f),
                 R(new(x + 0.004f * s, 0.8f, 0.004f), 0.08f * th, 0.08f * th, 0.084f * th, ul),
                 R(new(x, 0.66f, 0.0f), 0.068f * th, 0.068f * th, 0.07f * th, ul),
-                R(new(x, 0.52f, 0.0f), 0.058f * lb, 0.06f * lb, 0.058f * lb, ul, ll, 0.35f),
-                R(new(x, 0.46f, 0.0f), 0.056f * lb, 0.058f * lb, 0.056f * lb, ll, ul, 0.3f),
+                R(new(x, 0.55f, -0.002f), 0.06f * lb, 0.062f * lb, 0.058f * lb, ul, ll, 0.2f),
+                // the knee: cloth pulled over the front, creased behind
+                R(new(x, 0.515f, -0.004f), 0.058f * lb, 0.063f * lb, 0.054f * lb, ul, ll, 0.4f),
+                R(new(x, 0.495f, 0.0f), 0.057f * lb, 0.06f * lb, 0.05f * lb, ul, ll, 0.55f),
+                R(new(x, 0.475f, 0.0f), 0.056f * lb, 0.058f * lb, 0.055f * lb, ll, ul, 0.3f),
+                // stacked folds where the trousers go into the boot
+                R(new(x, 0.43f, 0.0f), 0.058f * lb, 0.06f * lb, 0.06f * lb, ll),
+                R(new(x, 0.415f, 0.0f), 0.055f * lb, 0.056f * lb, 0.056f * lb, ll),
+                R(new(x, 0.4f, 0.0f), 0.059f * lb, 0.06f * lb, 0.061f * lb, ll),
                 R(new(x, 0.38f, 0.0f), 0.054f * lb, 0.054f * lb, 0.058f * lb, ll),
-            }, 12, false, false);
+            }, 16, false, false);
             float bt = sh.Boot;
+            Loft(leatherWorn, new[]
+            {
+                R(new(x, 0.375f, 0.0f), 0.064f * bt, 0.065f * bt, 0.067f * bt, ll),
+                R(new(x, 0.395f, 0.0f), 0.07f * bt, 0.071f * bt, 0.073f * bt, ll),
+                R(new(x, 0.445f, 0.0f), 0.071f * bt, 0.072f * bt, 0.074f * bt, ll),
+                R(new(x, 0.45f, 0.0f), 0.066f * bt, 0.067f * bt, 0.069f * bt, ll),
+            }, 16, false, false);
             Loft(leather, new[]
             {
                 R(new(x, 0.40f, 0.0f), 0.063f * bt, 0.064f * bt, 0.066f * bt, ll),
@@ -621,6 +677,15 @@ public partial class SkinnedBody : Node3D
                 R(new(x, 0.026f, -0.175f), 0.042f * bt, 0.026f, 0.02f, to, -1, 0f, true),
                 R(new(x, 0.022f, -0.2f), 0.03f * bt, 0.02f, 0.016f, to, -1, 0f, true),
             }, 12, true, true);
+            // sole and heel, a darker band round the bottom of the foot
+            Loft(sole, new[]
+            {
+                R(new(x, 0.012f, 0.06f), 0.044f * bt, 0.012f, 0.012f, ft, -1, 0f, true),
+                R(new(x, 0.012f, 0.0f), 0.051f * bt, 0.012f, 0.012f, ft, -1, 0f, true),
+                R(new(x, 0.012f, -0.13f), 0.052f * bt, 0.012f, 0.012f, ft, to, 0.5f, true),
+                R(new(x, 0.012f, -0.2f), 0.034f * bt, 0.012f, 0.012f, to, -1, 0f, true),
+            }, 10, true, true);
+
         }
 
         // ---- coat tails: two curved panels behind, hip to knee (the front stays open so a stride never cuts them)

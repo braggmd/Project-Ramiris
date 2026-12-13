@@ -173,6 +173,20 @@ public partial class ScreenshotDirector
         Put(0f, 215f);
         await Snap("4_closeup", 1.15f, new Vector3(0f, 1.25f, 0f));
         Clear();
+
+        // 8. detail pass (12/13), on Sturdy: full body front / three-quarter / back, then face and hands up close
+        Put(-1.15f, 180f, BodyShape.Sturdy); Put(0f, 215f, BodyShape.Sturdy); Put(1.15f, 0f, BodyShape.Sturdy);
+        await Snap("8a_detail_body", 2.5f, new Vector3(0f, 1.0f, 0f));
+        Clear();
+        var f1 = Put(-0.22f, 180f, BodyShape.Sturdy); var f2 = Put(0.22f, 215f, BodyShape.Sturdy);
+        await Frames(2);
+        float headY = f1.Head.GlobalPosition.Y + 0.11f;
+        await Snap("8b_detail_face", 0.5f, new Vector3(0f, headY, 0f));
+        Clear();
+        var h1 = Put(-0.12f, 270f, BodyShape.Sturdy); var h2 = Put(0.3f, 180f, BodyShape.Sturdy);
+        await Frames(2);
+        await Snap("8c_detail_hands", 0.45f, new Vector3(h1.HandR.GlobalPosition.X * 0f + 0.1f, h1.HandR.GlobalPosition.Y - 0.06f, 0f));
+        Clear();
         GD.Print($"[body-sheet] done -> {dir}");
     }
 
