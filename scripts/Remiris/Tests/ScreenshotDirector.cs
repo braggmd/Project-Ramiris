@@ -62,6 +62,7 @@ public partial class ScreenshotDirector : Node
         if (System.Array.IndexOf(args, "--powers") >= 0) { await PowerShots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--auras") >= 0) { await AuraShots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--foe-flair") >= 0) { await FoeFlairShots(); GetTree().Quit(); return; }
+        if (System.Array.IndexOf(args, "--weather-flair") >= 0) { await WeatherFlairShots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--combat-clip") >= 0) { await CombatClip(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--foe-clip") >= 0) { await FoeClip(); GetTree().Quit(); return; }
         if (System.Array.Exists(args, a => a.StartsWith("--keeper-clip"))) { await KeeperClip(); GetTree().Quit(); return; }

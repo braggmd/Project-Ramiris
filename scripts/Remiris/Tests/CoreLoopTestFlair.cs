@@ -7,6 +7,8 @@ using Remiris.Characters;
 using Remiris.Core;
 using Remiris.Field;
 using Remiris.Shared;
+using Remiris.Story;
+using Remiris.World;
 
 namespace Remiris.Tests;
 
@@ -382,6 +384,127 @@ public partial class CoreLoopTest
             "flair foe flair keeps to its budget: in a crowd of twelve only the eight nearest the camera wear it",
             $"worn={worn} shown={shown}", "flair");
         await Frames(2);
+
+        // ---- 20. weather: rain splashes, a near bolt forks and scorches, wind drifts grit and streaks, mist lies low, snow by kind
+        {
+            bool wxActive = Weather.Active; var wxForced = Weather.Forced; var wxZone = Weather.ForcedZone; var wxLead = Weather.Lead;
+            Weather.Active = true; Weather.Lead = P; Weather.ForcedZone = ClimateZone.Heartland;
+            var sky = SkyDriver.Attach(_main, P);
+            await Frames(2);
+            var wf = sky.Flair;
+            async Task Wx(WeatherKind k, Vector2 wind) { Weather.Forced = k; Weather.Tick(0.01f); ElementWorld.Grid.Wind = wind; await Frames(4); }
+            await Wx(WeatherKind.Rain, Vector2.Zero);
+            bool rainSplash = wf != null && wf.Splashing && !wf.Misting;
+            await Wx(WeatherKind.Clear, Vector2.Zero);
+            bool clearQuiet = wf != null && !wf.Splashing && !wf.Drifting && !wf.Streaking && !wf.Misting;
+            await Wx(WeatherKind.Storm, new Vector2(1f, 0.2f));
+            int bolts0 = LightningBolt.Bolts;
+            LightningBolt.DebugHold = 0.05f;
+            Weather.RaiseLightning(P.GlobalPosition + new Vector3(12f, 0f, 4f));
+            await Frames(2);
+            var bolt = LightningBolt.Last;
+            bool near = bolt != null && IsInstanceValid(bolt) && !bolt.Far && bolt.Branches >= 3 && bolt.GetNodeOrNull("Scorch") != null;
+            bool stormDrift = wf.Splashing && wf.Drifting;
+            Check(rainSplash && clearQuiet && near && stormDrift && LightningBolt.Bolts > bolts0,
+                "flair weather: rain splashes on the ground, a lightning strike is a forked bolt from the cloud that scorches where it lands, and clear weather shows none of it",
+                $"rain={rainSplash} clear={clearQuiet} near={near} branches={bolt?.Branches} storm drift={stormDrift}", "flair");
+            LightningBolt.DebugHold = -1f;
+
+            await Wx(WeatherKind.Gale, new Vector2(1.3f, 0f));
+            bool gale = wf.Drifting && wf.Streaking && !wf.Splashing;
+            await Wx(WeatherKind.Mist, Vector2.Zero);
+            bool misty = wf.Misting && !wf.Streaking;
+            Check(gale && misty, "flair weather: a gale blows grit and leaves and streaks of wind across the view, mist lies low on the ground",
+                $"gale={gale} mist={misty}", "flair");
+
+            var looks = new List<string>();
+            foreach (var k in new[] { WeatherKind.Flurry, WeatherKind.Snow, WeatherKind.HeavySnow, WeatherKind.Blizzard, WeatherKind.Sleet })
+            {
+                Weather.ForcedZone = ClimateZone.IceRange;
+                await Wx(k, k == WeatherKind.Blizzard ? new Vector2(1.3f, 0f) : Vector2.Zero);
+                looks.Add($"{wf.SnowLook}:{sky.SnowEmitter?.Amount}");
+            }
+            bool snowKinds = looks.Select(s => s.Split(':')[0]).SequenceEqual(new[] { "flurry", "snow", "heavy", "blizzard", "sleet" })
+                && int.Parse(looks[0].Split(':')[1]) < int.Parse(looks[2].Split(':')[1]);
+            Check(snowKinds, "flair weather: each snow kind looks its own (a few big flakes in a flurry, thick heavy snow, a fast blizzard, grey sleet)",
+                string.Join(" ", looks), "flair");
+
+            // wind carries fire: flame and smoke particles lean downwind
+            var vfx = Remiris.Vfx.VfxDirector.Instance;
+            bool lean = false; string leanInfo = "no director";
+            if (vfx != null)
+            {
+                var fp = vfx.Play("fx_fire_s", P.GlobalPosition + new Vector3(3f, 0f, 0f));
+                int n = vfx.Lean(new Vector2(1.2f, 0f));
+                var gv = (fp?.ProcessMaterial as ParticleProcessMaterial)?.Gravity ?? Vector3.Zero;
+                lean = n > 0 && gv.X > 1f;
+                leanInfo = $"pools leaned={n} gravity={gv}";
+                vfx.Lean(Vector2.Zero);
+            }
+            Check(lean, "flair weather: wind carries fire, flames and smoke lean downwind", leanInfo, "flair");
+
+            sky.QueueFree();
+            Weather.Active = wxActive; Weather.Forced = wxForced; Weather.ForcedZone = wxZone; Weather.Lead = wxLead;
+            Weather.Tick(0.01f);   // clears WeatherHooks.Raining, which would damp every fire after this
+            ElementWorld.Reset();
+            await Frames(2);
+        }
+
+        // ---- 21. the labyrinth Keepers: the power's aura deepens each stage, each big move has its own look
+        {
+            async Task<(EnemyAI body, BossMoves mv, KeeperFlair kf)> Keeper(string id)
+            {
+                var errs = new List<string>();
+                var d = BossData.Load(id, errs);
+                var body = EnemyAI.Spawn(_main, d.Body, P.GlobalPosition + new Vector3(0f, 0.05f, 7f), Mathf.Pi);
+                body.Health.MaxHealth = d.Health; body.Health.Heal(d.Health);
+                await Frames(3);
+                body.Freeze_(true);
+                var mv = BossRunner.Attach(body, d, P, _ => true).Moves;
+                mv.Calm(999f);
+                await Frames(4);
+                return (body, mv, body.GetChildren().OfType<KeeperFlair>().FirstOrDefault());
+            }
+            async Task<HashSet<string>> Move((EnemyAI body, BossMoves mv, KeeperFlair kf) k, string move)
+            {
+                var seen = new HashSet<string>();
+                k.mv.DebugStart(move);
+                for (int i = 0; i < 400 && (i < 3 || k.mv.Now != BossMoves.Step.Idle); i++)
+                {
+                    await Frame();
+                    if (k.kf != null) { seen.Add(k.kf.LastFx); if (k.kf.Trail != null && IsInstanceValid(k.kf.Trail)) seen.Add("trail"); }
+                }
+                await Frames(3);
+                return seen;
+            }
+
+            var cw = await Keeper("keeper_cinder_warden");
+            bool cwAura = cw.kf != null && cw.kf.Aura is { Power: Polarity.Thermal } && cw.body.GetNodeOrNull<FoeFlair>("FoeFlair") == null
+                && cw.body.GetChildren().OfType<FoeFlair>().Count() == 0;
+            float lv0 = cw.kf?.Aura?.Level ?? 0f;
+            cw.mv.ForceStage(cw.mv.Stage + 1);
+            await Frames(4);
+            float lv1 = cw.kf?.Aura?.Level ?? 0f;
+            var drink = await Move(cw, "drink_fire");
+            var rush = await Move(cw, "cinder_rush");
+            var slam = await Move(cw, "lamp_slam");
+            Check(cwAura && lv1 > lv0 && drink.Contains("drink") && rush.Contains("rush") && rush.Contains("trail") && slam.Contains("slam"),
+                "flair the Cinder Warden burns with the Pyre aura, deeper each stage; drinking fire pulls a ring of flame in, his rush leaves a fire trail, the lamp slam bursts",
+                $"aura={cwAura} level {lv0:0.00}->{lv1:0.00} drink=[{string.Join(",", drink)}] rush=[{string.Join(",", rush)}] slam=[{string.Join(",", slam)}]", "flair");
+            cw.body.QueueFree();
+            await Frames(2);
+
+            var rb = await Keeper("keeper_rime_bride");
+            bool rbAura = rb.kf != null && rb.kf.Aura is { Power: Polarity.Kinetic } && rb.body.GetChildren().OfType<FoeFlair>().Count() == 0;
+            var veil = await Move(rb, "frost_veil");
+            var lance = await Move(rb, "ice_lance");
+            Check(rbAura && veil.Contains("veil_wind") && veil.Contains("veil") && lance.Contains("lance_wind") && lance.Contains("lance"),
+                "flair the Rime Bride wears the Hoarfrost aura; her frost veil shows a growing ring then cracks the ground, her ice lance marks its line then splits it with frost",
+                $"aura={rbAura} veil=[{string.Join(",", veil)}] lance=[{string.Join(",", lance)}]", "flair");
+            rb.body.QueueFree();
+            ElementWorld.Reset();
+            await Frames(2);
+        }
 
         c.AbortCast(); ReleaseAll();
         foreach (var kv in fociWere) Remiris.Systems.Foci.Equip(kv.Key, kv.Value);

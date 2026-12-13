@@ -43,6 +43,28 @@ public partial class VfxDirector : Node3D
     public IEnumerable<Vector3> FireLightSpots => _fireLights.Where(l => l.Visible).Select(l => l.GlobalPosition);
     public int Played { get; private set; }
 
+    /// <summary>12/13 flair round 5 (Oriid 12/04: wind carries fire): flame, smoke, embers and steam lean and drift
+    /// downwind. Adds the wind sideways onto each pooled emitter's gravity (its own up/down pull is kept). Returns how
+    /// many emitters it bent.</summary>
+    public int Lean(Vector2 wind)
+    {
+        int n = 0;
+        foreach (var (id, slots) in _pools)
+        {
+            float k = id.Contains("embers") ? 3f : id.Contains("smoke") ? 2.2f : id.Contains("fire") || id.Contains("burn") ? 1.6f : id.Contains("steam") ? 1.8f : 0f;
+            if (k <= 0f) continue;
+            foreach (var sl in slots)
+            {
+                if (sl.P?.ProcessMaterial is not ParticleProcessMaterial pm) continue;
+                pm.Gravity = new Vector3(wind.X * k, pm.Gravity.Y, wind.Y * k);
+                n++;
+            }
+        }
+        LeanedWind = wind;
+        return n;
+    }
+    public Vector2 LeanedWind { get; private set; }
+
     public override void _EnterTree() => Instance = this;
     public override void _ExitTree() { if (Instance == this) Instance = null; }
 

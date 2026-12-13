@@ -50,7 +50,8 @@ public partial class FoeFlair : Node3D
     bool _wasTell, _dead;
 
     /// <summary>True for the Cult's creatures: every thrall kind and the Binder. Cultists (people) and wildlife are not.</summary>
-    public static bool Wants(EnemyAI e) => e?.Def != null && (e.Def.IsThrall || e.Def.Id == "binder");
+    public static bool Wants(EnemyAI e) => e?.Def != null && (e.Def.IsThrall || e.Def.Id == "binder")
+        && !(e.GetNodeOrNull<Remiris.Story.BossRunner>("BossRunner") is { } r && KeeperFlair.Wants(r.Data));   // a Keeper wears its own (KeeperFlair)
 
     public static FoeFlair Create(EnemyAI e)
     {

@@ -679,6 +679,8 @@ public static class Constants
     public const float AquaFilmAlpha = 0.025f;          // PROTOTYPE Aqua bubble: alpha face-on (was a 0.16 blue ball)
     public const float AquaFilmEdge = 0.28f;             // PROTOTYPE extra alpha at the silhouette (fresnel)
     public const float AquaFilmShellAlpha = 0.06f;
+    // 12/13 flair round 5: weather flair (World/WeatherFlair.cs)
+    public const float WeatherDriftWind = 0.35f;        // PROTOTYPE grid wind strength from which grit and leaves blow past the player
     // 12/13 flair round 4: foe flair (Powers/FoeFlair.cs)
     public const int FoeFlairMax = 8;                   // PROTOTYPE only the 8 foes nearest the camera wear the flair (draw budget)
     public const float FoeFlairNear = 32f;              // PROTOTYPE metres from the camera

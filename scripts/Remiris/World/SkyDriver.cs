@@ -35,6 +35,9 @@ public partial class SkyDriver : Node3D
     readonly System.Random _rng = new(1717);
     public bool RainFalling => _rain != null && _rain.Emitting;
     public bool SnowFalling => _snow != null && _snow.Emitting;
+    /// <summary>12/13 flair round 5: WeatherFlair tunes the snow variants on this emitter.</summary>
+    public CpuParticles3D SnowEmitter => _snow;
+    public WeatherFlair Flair { get; private set; }
     public float SunEnergy => _sun?.LightEnergy ?? 0f;
     public Color SunColor => _sun?.LightColor ?? Colors.White;
     public Vector3 SunFrom => _sun != null ? _sun.GlobalBasis.Z : Vector3.Up;
@@ -122,6 +125,8 @@ public partial class SkyDriver : Node3D
             },
         };
         AddChild(_snow);
+        Flair = new WeatherFlair { Name = "WeatherFlair", Follow = _follow, Sky = this };
+        AddChild(Flair);
         var shader = new Shader { Code = MoonShader };
         _moonMat = new ShaderMaterial { Shader = shader };
         _moonMat.SetShaderParameter("tint", new Color("#F2E8D0"));
