@@ -1,0 +1,97 @@
+{
+  // [DRAFT - Claude] 12/13 story lane, Chapter 2 'The Writ' ends (chapter map card 12/13; lines DRAFT). Vale after the Second Cascade: the Houses now know a grey cloak opened their crates; winter (Chapter 3) is coming.
+  "id": "ch2_after_cascade",
+  "draft": true,
+  "start": "roof",
+  "nodes": [
+    {
+      "id": "roof",
+      "who": "Narration",
+      "line": "By dawn the grates are shut again and the Lumen Ring smells of wet ash. Up on the bookbinder's roof, Dame Ysra Vale is waiting for you with her hood down and two cups of something hot.",
+      "next": "vale"
+    },
+    {
+      "id": "vale",
+      "who": "Dame Ysra Vale",
+      "line": "You gave the Guard a night and a place two weeks early, and they still met it with half a watch. That is the city you live in now. The censers were paid for on House Veyra's credit, and by noon every House will know a grey cloak opened their crates. You have made the right enemies early. Most of us take years.",
+      "options": [
+        {
+          "text": "People got out because the stair held. That's what I'll remember.",
+          "goto": "kind",
+          "set": [
+            "ch2.after.kind"
+          ],
+          "tone": "kind"
+        },
+        {
+          "text": "Then let them know. Next time I won't wait for a seal.",
+          "goto": "hard",
+          "set": [
+            "ch2.after.hard"
+          ],
+          "tone": "hard"
+        },
+        {
+          "text": "Who in House Veyra signed for the crates?",
+          "goto": "ask",
+          "set": [
+            "ch2.after.asked"
+          ],
+          "tone": "investigate"
+        },
+        {
+          "text": "If the Houses close ranks, the writ won't get me anywhere. What's the plan?",
+          "goto": "plan",
+          "set": [
+            "ch2.after.plan"
+          ],
+          "tone": "reason"
+        }
+      ]
+    },
+    {
+      "id": "kind",
+      "who": "Dame Ysra Vale",
+      "line": "Good. Keep that. It's the only thing the work doesn't take from you.",
+      "next": "close"
+    },
+    {
+      "id": "hard",
+      "who": "Dame Ysra Vale",
+      "line": "Wait when it costs you, move when it costs them. You'll learn the difference, or you'll learn it from a cell.",
+      "next": "close"
+    },
+    {
+      "id": "ask",
+      "who": "Dame Ysra Vale",
+      "line": "A steward's hand on every slip, and a name above his that nobody will say aloud yet. That one is a long road.",
+      "next": "close"
+    },
+    {
+      "id": "plan",
+      "who": "Dame Ysra Vale",
+      "line": "Winter is coming, the roads close, and the Cult will try to starve the city into opening its gates. We will be busy.",
+      "next": "close"
+    },
+    {
+      "id": "close",
+      "who": "Narration",
+      "line": "She leaves the second cup on the ledge for you. Below, the first carts of the morning are already rolling through the ash, and the city goes on as if nothing happened.",
+      "options": [
+        {
+          "text": "Drink it.",
+          "goto": "end",
+          "set": [
+            "flame.ch2.done"
+          ],
+          "tone": "kind"
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "who": "Narration",
+      "line": "It's still warm."
+    }
+  ]
+}

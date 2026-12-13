@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Named after Lockdown. Brin Calder names the Ice Dungeon.
+  // 12/13 story lane: rewritten as Chapter 2 paragraph cards with tone-tagged replies (the ice door).
   "id": "a1_named_brin",
   "draft": true,
   "start": "name",
@@ -7,22 +8,38 @@
     {
       "id": "name",
       "who": "Brin Calder",
-      "line": "There's a door in the hills west of here. The Guard won't post anyone near it. After the stone, I think it's been waiting for you.",
-      "next": "known"
-    },
-    {
-      "id": "known",
-      "who": "Brin Calder",
-      "line": "West, past the Old Castle and up into the hills. March till your breath shows.",
+      "line": "There's a door in the hills west of here, past the Old Castle, and the Guard won't post a man within a mile of it. I've thought about it since the stone. Whatever you are now, I think that door has been waiting for you. March till your breath shows and you'll find it.",
       "options": [
         {
-          "text": "I'll go.",
+          "text": "I'll go, and I'll come back the same way.",
           "goto": "end_ok",
           "set": [
             "labyrinth.hoarfrost.known"
-          ]
+          ],
+          "tone": "kind"
+        },
+        {
+          "text": "Why didn't anyone tell me before the stone?",
+          "goto": "why",
+          "set": [
+            "labyrinth.hoarfrost.known"
+          ],
+          "tone": "investigate"
+        },
+        {
+          "text": "Cold doesn't scare me. Point me at it.",
+          "goto": "end_ok",
+          "set": [
+            "labyrinth.hoarfrost.known"
+          ],
+          "tone": "hard"
         }
       ]
+    },
+    {
+      "id": "why",
+      "who": "Brin Calder",
+      "line": "Before the stone, it would have killed you. Take a coat. That's an order."
     },
     {
       "id": "end_ok",

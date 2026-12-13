@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Choke 2, Moment 1: how the plaza is held. The first Road Gift. Major choice row 3.
+  // 12/13 story lane: rewritten as Chapter 2 paragraph cards with tone-tagged replies (the Second Cascade, the night on the loading slip).
   "id": "a1_choke2_moment",
   "draft": true,
   "start": "line",
@@ -7,16 +8,17 @@
     {
       "id": "line",
       "who": "{speaker}",
-      "line": "The Warden's line is at the fountain. The crowd's behind you. Decide.",
+      "line": "It is the night on the loading slip. The grates are open, the censers are lit, and the Warden's line has the fountain. Behind you the crowd is pressed against the stair with nowhere to go. You knew this was coming, and nobody listened. Decide.",
       "options": [
         {
-          "text": "Hold the stair so the crowd can get out.",
+          "text": "Hold the stair. Everyone gets out first.",
           "goto": "hold",
           "set": [
             "road.gift1.lantern"
           ],
           "road": "lantern",
-          "major_choice": 3
+          "major_choice": 3,
+          "tone": "kind"
         },
         {
           "text": "Break the Warden's line and end it fast.",
@@ -25,34 +27,36 @@
             "road.gift1.iron"
           ],
           "road": "iron",
-          "major_choice": 3
+          "major_choice": 3,
+          "tone": "hard"
         },
         {
-          "text": "Push the crowd between you and the Warden.",
+          "text": "Put the crowd between me and the Warden. It's the only way the numbers work.",
           "goto": "shield",
           "set": [
             "choke2.crowd_shield"
           ],
           "adult": true,
           "heart": "evil",
-          "major_choice": 3
+          "major_choice": 3,
+          "tone": "reason"
         }
       ]
     },
     {
       "id": "hold",
       "who": "Narration",
-      "line": "The stair holds. People pour past you into the dark streets."
+      "line": "The stair holds. People pour past you into the dark streets, and some of them look back at the grey cloak on the steps."
     },
     {
       "id": "break",
       "who": "Narration",
-      "line": "The Warden falls and the line breaks with it."
+      "line": "The Warden falls and the line breaks with it. The censers go dark one by one as the Guard finally arrives."
     },
     {
       "id": "shield",
       "who": "Narration",
-      "line": "It works. The Warden's charge stops in the crowd. Nobody who was there forgets who pushed them."
+      "line": "It works. The Warden's charge dies in the crowd. Nobody who was there forgets who pushed them."
     }
   ]
 }

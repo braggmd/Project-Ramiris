@@ -15,7 +15,8 @@
     "a1_choke2_rook",
     "a1_choke2_tovik",
     "a1_choke2_none",
-    "a1_choke2_moment"
+    "a1_choke2_moment",
+    "ch2_after_cascade"
   ],
   "steps": [
     {
@@ -28,6 +29,13 @@
         "scene:a1_choke2_tovik",
         "scene:a1_choke2_none",
         "scene:a1_choke2_moment"
+      ]
+    },
+    {
+      "id": "after",
+      "goal": "Find out what the night cost, and who knows your cloak now.",
+      "done": [
+        "scene:ch2_after_cascade"
       ]
     }
   ],

@@ -12129,6 +12129,61 @@
    "from": [
     "quests"
    ]
+  },
+  {
+   "name": "ch2.after.kind",
+   "type": "flag",
+   "set_by": [
+    "ch2_after_cascade"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ch2.after.hard",
+   "type": "flag",
+   "set_by": [
+    "ch2_after_cascade"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ch2.after.asked",
+   "type": "flag",
+   "set_by": [
+    "ch2_after_cascade"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ch2.after.plan",
+   "type": "flag",
+   "set_by": [
+    "ch2_after_cascade"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "flame.ch2.done",
+   "type": "flag",
+   "set_by": [
+    "ch2_after_cascade"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
   }
  ]
 }

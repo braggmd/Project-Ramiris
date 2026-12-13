@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Saiya at the stall. Meet the companion who will matter most, and dislike her prices.
+  // 12/13 story lane: rewritten as Chapter 2 paragraph cards with tone-tagged replies (Saiya sees the grey cloak).
   "id": "a1_saiya_stall",
   "draft": true,
   "start": "sell",
@@ -7,15 +8,16 @@
     {
       "id": "sell",
       "who": "Saiya",
-      "line": "Everything's for sale. Some things cost more if you ask what they are.",
+      "line": "Everything on this table is for sale, and some of it costs more if you ask what it is. That cloak is plain grey, which is clever, and the people who wear plain grey cloaks never haggle, which isn't. Pick something.",
       "options": [
         {
-          "text": "I'll take the cheap one.",
+          "text": "The cheap one. I like a good eye.",
           "goto": "cheap",
           "set": [
             "companion.saiya.met"
           ],
-          "road": "lantern"
+          "road": "lantern",
+          "tone": "kind"
         },
         {
           "text": "The expensive one. Don't wrap it.",
@@ -23,23 +25,25 @@
           "set": [
             "companion.saiya.met",
             "comp.saiya.overpaid"
-          ]
+          ],
+          "tone": "hard"
         },
         {
-          "text": "Where are you from?",
+          "text": "How do you know what the cloak means?",
           "goto": "from",
           "set": [
             "companion.saiya.met",
             "comp.saiya.pressed"
           ],
-          "road": "iron"
+          "road": "iron",
+          "tone": "investigate"
         }
       ]
     },
     {
       "id": "cheap",
       "who": "Narration",
-      "line": "She looks up for the first time.",
+      "line": "She looks up at you properly for the first time, and nods.",
       "next": "cheap_n2"
     },
     {
@@ -50,18 +54,18 @@
     {
       "id": "dear",
       "who": "Narration",
-      "line": "She takes the money without counting it. The next morning it's on your doorstep, every coin."
+      "line": "She takes the money without counting it. The next morning it's on your doorstep, every coin, folded in a note that says only: not from you."
     },
     {
       "id": "from",
       "who": "Saiya",
-      "line": "Somewhere with fewer questions.",
+      "line": "I know a lot of things that aren't for sale. You're the first one who's looked at my hands instead of my stock.",
       "next": "from_n2"
     },
     {
       "id": "from_n2",
       "who": "Narration",
-      "line": "Her fingers turn a small pin at her collar, half hidden under the fold."
+      "line": "Her fingers turn a small pin at her collar, half hidden under the fold. A crescent."
     }
   ]
 }

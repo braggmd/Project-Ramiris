@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Named after Lockdown. Esen Pell names the Ice Dungeon.
+  // 12/13 story lane: rewritten as Chapter 2 paragraph cards with tone-tagged replies (the ice door).
   "id": "a1_named_pell",
   "draft": true,
   "start": "name",
@@ -7,22 +8,38 @@
     {
       "id": "name",
       "who": "Esen Pell",
-      "line": "Look. A dungeon on the old maps, outside the walls. Taxed for nine hundred years. Never once visited.",
-      "next": "known"
-    },
-    {
-      "id": "known",
-      "who": "Esen Pell",
-      "line": "West, in the hills past the Old Castle. The old survey marks it in blue ink.",
+      "line": "Look at this. A dungeon on the old survey, outside the walls, west past the Old Castle, marked in blue ink. Taxed for nine hundred years and never once visited. The Crown's toll-keepers on the ice road will want to know your business, and for once you have an answer they can't argue with.",
       "options": [
         {
-          "text": "I'll go.",
+          "text": "I'll go, and I'll come back the same way.",
           "goto": "end_ok",
           "set": [
             "labyrinth.hoarfrost.known"
-          ]
+          ],
+          "tone": "kind"
+        },
+        {
+          "text": "Why didn't anyone tell me before the stone?",
+          "goto": "why",
+          "set": [
+            "labyrinth.hoarfrost.known"
+          ],
+          "tone": "investigate"
+        },
+        {
+          "text": "Cold doesn't scare me. Point me at it.",
+          "goto": "end_ok",
+          "set": [
+            "labyrinth.hoarfrost.known"
+          ],
+          "tone": "hard"
         }
       ]
+    },
+    {
+      "id": "why",
+      "who": "Esen Pell",
+      "line": "Before the stone, it would have killed you. Take a coat. And bring it back."
     },
     {
       "id": "end_ok",

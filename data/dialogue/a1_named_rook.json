@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Named after Lockdown. Rook Vane names the Ice Dungeon.
+  // 12/13 story lane: rewritten as Chapter 2 paragraph cards with tone-tagged replies (the ice door).
   "id": "a1_named_rook",
   "draft": true,
   "start": "name",
@@ -7,22 +8,38 @@
     {
       "id": "name",
       "who": "Rook Vane",
-      "line": "There's a rumour about an ice door out west, in the hills. For you, family price. Free.",
-      "next": "known"
-    },
-    {
-      "id": "known",
-      "who": "Rook Vane",
-      "line": "West, in the hills past the Old Castle. Follow the cold. Hard to miss, isn't it?",
+      "line": "There's a rumour about an ice door out west, in the hills past the Old Castle. For you, family price: free. Follow the cold, and when the toll-keepers on the ice road ask what a nobody wants up there, show them that paper you think nobody knows about.",
       "options": [
         {
-          "text": "I'll go.",
+          "text": "I'll go, and I'll come back the same way.",
           "goto": "end_ok",
           "set": [
             "labyrinth.hoarfrost.known"
-          ]
+          ],
+          "tone": "kind"
+        },
+        {
+          "text": "Why didn't anyone tell me before the stone?",
+          "goto": "why",
+          "set": [
+            "labyrinth.hoarfrost.known"
+          ],
+          "tone": "investigate"
+        },
+        {
+          "text": "Cold doesn't scare me. Point me at it.",
+          "goto": "end_ok",
+          "set": [
+            "labyrinth.hoarfrost.known"
+          ],
+          "tone": "hard"
         }
       ]
+    },
+    {
+      "id": "why",
+      "who": "Rook Vane",
+      "line": "Before the stone, it would have killed you. Take a coat. A plain one."
     },
     {
       "id": "end_ok",

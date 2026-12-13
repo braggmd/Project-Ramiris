@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Named after Lockdown. Tovik Reed names the Ice Dungeon.
+  // 12/13 story lane: rewritten as Chapter 2 paragraph cards with tone-tagged replies (the ice door).
   "id": "a1_named_tovik",
   "draft": true,
   "start": "name",
@@ -7,20 +8,29 @@
     {
       "id": "name",
       "who": "Narration",
-      "line": "He whistles twice and starts walking west, toward the hills. You follow. At a door of ice he stops.",
+      "line": "He whistles twice and starts walking west, toward the hills past the Old Castle, without checking that you follow. At the toll post on the ice road he whistles again and the keeper lifts the bar without a word. At a door of ice, he stops.",
       "next": "known"
     },
     {
       "id": "known",
       "who": "Tovik Reed",
-      "line": "This is it. Come home the same way.",
+      "line": "This is it. I won't come in. Come home the same way you went.",
       "options": [
         {
           "text": "I'll go.",
           "goto": "end_ok",
           "set": [
             "labyrinth.hoarfrost.known"
-          ]
+          ],
+          "tone": "kind"
+        },
+        {
+          "text": "How long have you known it was here?",
+          "goto": "end_ok",
+          "set": [
+            "labyrinth.hoarfrost.known"
+          ],
+          "tone": "investigate"
         }
       ]
     },

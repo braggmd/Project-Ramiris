@@ -42,7 +42,7 @@ public partial class CoreLoopTest
             && new[] { "ch1_papers", "ch1_saw", "ch1_writ", "ch1_dream", "qd_sq_lumen_rite_work", "a4_overtime_again", "qd_sq_lumen_retake_work" }.All(t => Dialogue.Load(t, new List<string>()) is { } d && LoadErrs(t) == 0);
         // Chapter 2 (12/13): the Flame house and the first writ job follow the writ; the job's way in passes time
         bool ch2Order = I("q_main_ch1_writ") < I("q_main_ch2_safehouse") && I("q_main_ch2_safehouse") < I("q_main_ch2_first_job") && I("q_main_ch2_first_job") < I("q_main_sc_1_09");
-        bool ch2Talks = new[] { "ch2_safehouse", "ch2_job", "ch2_job_inside" }.All(t => Dialogue.Load(t, new List<string>()) != null && LoadErrs(t) == 0);
+        bool ch2Talks = new[] { "ch2_safehouse", "ch2_job", "ch2_job_inside", "ch2_after_cascade", "a1_saiya_stall", "a1_choke2_moment", "a1_named_brin", "a1_named_pell", "a1_named_rook", "a1_named_tovik", "a1_named_none" }.All(t => Dialogue.Load(t, new List<string>()) != null && LoadErrs(t) == 0);
         var keepFlags = StoryFlags.All.ToList(); int clock0 = Remiris.World.CityClock.Minutes;
         bool night;
         try
