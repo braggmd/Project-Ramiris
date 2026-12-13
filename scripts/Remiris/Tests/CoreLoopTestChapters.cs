@@ -68,7 +68,8 @@ public partial class CoreLoopTest
         var act2 = QuestData.LoadRoute(Campaign.Act2Route, new List<string>());
         var q2 = (act2?.Quests ?? System.Array.Empty<string>()).ToList();
         int J(string id) => q2.IndexOf(id);
-        bool ch3Order = J("q_main_sc_2_02") < J("q_main_ch3_orders") && J("q_main_ch3_orders") < J("q_lab_volt") && J("q_lab_thrum") < J("q_main_sc_2_12") && J("q_main_sc_2_12") < J("q_main_sc_2_06");
+        bool ch3Order = J("q_main_sc_2_02") < J("q_main_ch3_orders") && J("q_main_ch3_orders") < J("q_lab_volt") && J("q_lab_thrum") < J("q_main_sc_2_12")
+            && J("q_lab_volt") < J("q_main_sc_2_06") && J("q_main_sc_2_07") < J("q_lab_aqua") && J("q_lab_aqua") < J("q_main_sc_2_08") && J("q_main_sc_2_10") < J("q_lab_thrum");   // 12/13 pacing: labyrinths interleaved
         var act3 = QuestData.LoadRoute(Campaign.Act3Route, new List<string>());
         var q3 = (act3?.Quests ?? System.Array.Empty<string>()).ToList();
         int K(string id) => q3.IndexOf(id);
@@ -168,6 +169,12 @@ public partial class CoreLoopTest
         var inside = Dialogue.Load("ch2_job_inside", new List<string>());
         bool shift = inside != null && LoadErrs("ch2_job_inside") == 0 && inside.Nodes["by_night"].Next == "found_shift" && inside.Nodes["by_force"].Next == "found_shift"
             && inside.Nodes["by_seal"].Next != "found_shift" && Campaign.HasSetPiece("ch2_job_inside");
+        // Chapter 3 pass (12/13): the digs fight before the Mender, his stage direction out of his mouth, plain goals for two cryptic quests
+        var mender = Dialogue.Load("a2_mender_sickbed", new List<string>());
+        bool ch3 = Campaign.HasSetPiece("a2_mender_sickbed") && mender != null && LoadErrs("a2_mender_sickbed") == 0 && mender.Nodes[mender.Start].Who == "Narration"
+            && QuestText.Goal("q_main_sc_2_13").Contains("crane line") && QuestText.Goal("q_main_sc_2_12").Contains("Preview Chamber");
+        Check(ch3, "chapters: Chapter 3 pass: a fight under the Warrenrow digs before the Mender, the lab described by the narration, and plain goals for the Preview Chamber and the crane line",
+            $"piece={Campaign.HasSetPiece("a2_mender_sickbed")} start={mender?.Start} goal13=\"{QuestText.Goal("q_main_sc_2_13")}\"", "chapters");
         Check(missing.Count == 0 && devTitles.Count == 0 && pages && trail && shift,
             "chapters: Ch1-2 slice pass: every route quest has a journal entry, no quest title carries a dev id, the journal names Chapters 1 to 5 and keeps Cassius off the page until Chapter 3, the chandler's ledger points to the guardhouse cellar, and the warehouse night shift fights",
             $"missing=[{string.Join(",", missing.Take(6))}] dev=[{string.Join(",", devTitles)}] pages={pages} trail={trail} shift={shift} {string.Join("; ", _chErrs.Take(3))}", "chapters");

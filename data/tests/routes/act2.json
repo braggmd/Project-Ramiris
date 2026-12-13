@@ -2,6 +2,9 @@
   // [DRAFT - Claude] Story lane 12/10 (audit gap 1): Act 2 on quest files. The main route's Act 2 main quests and the three
   // open labyrinths (Volt, Aqua, Thrum), in main.json's order, through Choke 3 at the Spine gate. Side, region and companion
   // quests stay out until they have places. The campaign runs it after act1 (or from chapter 2.1 or 2.2), then chapter 3.
+  // 12/13 Chapter 3 pacing pass: the three labyrinths no longer run back to back (45-75 min with only short talks between);
+  // each is followed by the quests on its side of the city (Volt then the Reach quests, Aqua then Dustveil and Warrenrow),
+  // and Thrum leads into the Preview Chamber as before.
 
  "id": "route_act2",
  "draft": true,
@@ -12,14 +15,14 @@
   "q_main_sc_2_02",
   "q_main_ch3_orders",
   "q_lab_volt",
-  "q_lab_aqua",
-  "q_lab_thrum",
-  "q_main_sc_2_12",
   "q_main_sc_2_06",
   "q_main_sc_2_07",
+  "q_lab_aqua",
   "q_main_sc_2_08",
   "q_main_sc_2_09",
   "q_main_sc_2_10",
+  "q_lab_thrum",
+  "q_main_sc_2_12",
   "q_main_sc_2_11",
   "q_main_sc_2_13",
   "q_main_sc_2_14"

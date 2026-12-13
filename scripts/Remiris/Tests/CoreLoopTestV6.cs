@@ -37,6 +37,7 @@ public partial class CoreLoopTest
         if (TagOn("lockdown")) await LockdownTests();
         if (TagOn("hints")) await HintTests();
         if (TagOn("campaign")) await CampaignTests();
+        if (TagOn("places")) await PlaceWalkTests();   // 12/13: talks in other districts wait at their plaza gate
         if (TagOn("devtools")) await DevToolsTests();
         if (TagOn("levels")) await MissingTalkTests();
         if (TagOn("talkui")) await TalkUiTests();

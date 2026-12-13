@@ -1,14 +1,21 @@
 {
   // [DRAFT - Claude] The Mender's sickbed. The Cult's kindest voice.
   // 12/13 story lane: Chapter 3 'Pressure' as paragraph cards with tone-tagged replies (lines DRAFT; node ids kept for route picks).
+  // 12/13 Chapter 3 pass: the stage direction comes back out of the Mender's mouth (a merge put it in his line); the digs fight plays before this talk.
   "id": "a2_mender_sickbed",
   "draft": true,
-  "start": "tend",
+  "start": "lab",
   "nodes": [
+    {
+      "id": "lab",
+      "who": "Narration",
+      "line": "Past the last of his flock, the digs open into a dark lab. Baltasar Ondrák bends over a cot, tending something that breathes too slowly.",
+      "next": "tend"
+    },
     {
       "id": "tend",
       "who": "Baltasar Ondrák",
-      "line": "Baltasar Ondrák bends over a cot in the dark lab, tending something that breathes too slowly. It hurts less than it did. That is all medicine is, in the end. Less than it did.",
+      "line": "It hurts less than it did. That is all medicine is, in the end. Less than it did.",
       "options": [
         {
           "text": "What was it, before you started on it?",

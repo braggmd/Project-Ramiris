@@ -1040,6 +1040,8 @@ public static class Constants
     public const int JournalGoalMaxChars = 120;          // PROTOTYPE (story thread: a journal goal fits the HUD line)
     public const float QuestDemoCardSeconds = 3f;   // PROTOTYPE [GUESS] capture pacing: how long a card stays up when the game plays itself
     public const float QuestDemoIdleFactor = 1.5f;  // PROTOTYPE [GUESS] capture pacing: a walk or fight is passed after this many card-times
+    public const float QuestPlaceGateInset = 6f;         // PROTOTYPE [GUESS] 12/13: a talk in another district waits this far inside its plaza gate sign
+    public const float QuestPlaceReach = 2.6f;           // PROTOTYPE [GUESS] 12/13: how close the player walks to that waiting speaker
     public const float QuestCampaignStartHour = 10f;     // PROTOTYPE [GUESS] the Festival morning
     public const float FirstSurgeHealthFraction = 0.3f;  // PROTOTYPE (story thread: the first Embodiment comes under 30% health)
     public const float BossMoveMinRange = 2f;            // PROTOTYPE [GUESS] a fight-block move reaches at least this far

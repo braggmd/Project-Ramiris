@@ -306,7 +306,8 @@ public partial class Campaign : Node3D
     static readonly Dictionary<string, (System.Func<Campaign, int, Task> Before, System.Func<Campaign, int, Task> After)> SetPieces = new()
     {
         ["a1_choke2_moment"] = ((c, g) => c.CascadeHold(g), (c, g) => c.CascadeWarden(g)),
-        ["ch2_job_inside"] = (null, (c, g) => c.NightShift(g)),   // 12/13 Ch1-2 slice pass: Chapter 2 opened on four talks in a row with no fight
+        ["ch2_job_inside"] = (null, (c, g) => c.NightShift(g)),
+        ["a2_mender_sickbed"] = ((c, g) => c.DigsFight(g), null),   // 12/13 Chapter 3 pacing pass: six talk quests in a row had no fight   // 12/13 Ch1-2 slice pass: Chapter 2 opened on four talks in a row with no fight
         ["ch1_writ"] = ((c, g) => c.TrialDuel(g), null),   // 12/13 Chapter 1 trial: one duel before the man in the Guard coat is cornered
         ["a2_winter_brin"] = ((c, g) => c.CraneIntro(g), null),
         ["a2_winter_pell"] = ((c, g) => c.CraneIntro(g), null),
@@ -471,6 +472,8 @@ public partial class Campaign : Node3D
                 }
                 if (pick.StartsWith("a1_skip_")) await TheYears(g);   // story lane 12/09: the three frames and the montage first
                 if (!Alive(g)) break;
+                if (!StoryFlags.Has("scene." + pick)) await WalkToPlace(g, quest, pick);   // 12/13: a talk in another district waits at its gate
+                if (!Alive(g)) break;
                 if (!StoryFlags.Has("scene." + pick) && SetPieces.TryGetValue(pick, out var piece) && piece.Before != null) await piece.Before(this, g);   // story lane 12/10: the chapter's fight around its talk
                 if (!Alive(g)) break;
                 bool firstTime = !StoryFlags.Has("scene." + pick);
@@ -479,6 +482,7 @@ public partial class Campaign : Node3D
                 var stand = TalkBodies.TryGetValue(pick, out var standWho) ? Stand(standWho, TalkFirstLook.GetValueOrDefault(pick)) : null;   // 12/13: the speaker stands in the scene
                 await Scene(g, pick, "");
                 if (stand != null && IsInstanceValid(stand)) { Speakers.Remove(stand); stand.QueueFree(); }
+                FreeWaiter();
                 if (pick == "ch5_flame_muster" && StoryFlags.Has("flame.armor.worn")) _kid?.Rig?.WearFlame();   // 12/13: the sworn player puts on their own Flame suit
                 if (!Alive(g)) break;
                 if (due) await RunDueSetPieces(g);
@@ -821,6 +825,17 @@ public partial class Campaign : Node3D
         await Fight(g, "The night shift: put down the carters", () => new[]
         {
             Spawn("cultist", at + new Vector3(5f, 0f, 6f)), Spawn("cultist", at + new Vector3(-5f, 0f, 6f)), Spawn("cultist", at + new Vector3(0f, 0f, 10f)),
+        });
+    }
+
+    /// <summary>Chapter 3 pacing pass (12/13): the way down under the Warrenrow digs to the Mender's lab is held by what he
+    /// makes. Fight under the low roof, where the flock can't dive.</summary>
+    async Task DigsFight(int g)
+    {
+        var at = _kid.GlobalPosition;
+        await Fight(g, "Under the digs: get past the Mender's flock", () => new[]
+        {
+            Spawn("skirler", at + new Vector3(6f, 0f, 6f)), Spawn("skirler", at + new Vector3(-6f, 0f, 6f)), Spawn("thrall", at + new Vector3(0f, 0f, 10f)),
         });
     }
 
