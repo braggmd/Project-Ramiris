@@ -165,9 +165,9 @@ public partial class DebugMenu : CanvasLayer
             ("30s", () => SetEmbodiedDuration(30f), "emb30"), ("infinite", () => DebugSettings.InfiniteEmbodied = !DebugSettings.InfiniteEmbodied, "embinf"));
         Row(vb, TimeScales.Select(t => ($"x{t}", (Action)(() => SetTimeScale(t)), $"time{t}")).ToArray());
         Row(vb, ("Festival (New Game)", () => Remiris.Story.Campaign.Request(_p, "festival"), "festival"), ("Lockdown, Day 1", () => Remiris.Story.LockdownDay1.Request(_p), "lockdown"));
-        Row(vb, ("Act 1", () => Remiris.Story.Campaign.Request(_p, "1.1"), "act1"), ("Act 2", () => Remiris.Story.Campaign.Request(_p, "2.1"), "act2"),
-            ("Act 3", () => Remiris.Story.Campaign.Request(_p, "3"), "act3"), ("Act 4", () => Remiris.Story.Campaign.Request(_p, "4"), "act4"),
-            ("Act 5", () => Remiris.Story.Campaign.Request(_p, "5"), "act5"), ("Skip objective", () => Remiris.Story.Campaign.Instance?.DebugComplete(), "skipobj"));
+        Row(vb, ("Act 1 (Ch 1-2)", () => Remiris.Story.Campaign.Request(_p, "1.1"), "act1"), ("Act 2 (Ch 3)", () => Remiris.Story.Campaign.Request(_p, "2.1"), "act2"),
+            ("Act 3 (Ch 4)", () => Remiris.Story.Campaign.Request(_p, "3"), "act3"), ("Act 4 (Ch 5)", () => Remiris.Story.Campaign.Request(_p, "4"), "act4"),
+            ("Act 5 (Ch 5)", () => Remiris.Story.Campaign.Request(_p, "5"), "act5"), ("Skip objective", () => Remiris.Story.Campaign.Instance?.DebugComplete(), "skipobj"));
         Row(vb, Remiris.Story.Cutscene.Ids().Select(id => ($"Cutscene: {id}", (Action)(() => PlayCutscene(id)), $"cut_{id}")).ToArray());
         Row(vb, ("Story overlay", () => Remiris.Debugging.DevTools.SetOverlay(GetTree(), !Remiris.Debugging.DevTools.OverlayOn), "storyoverlay"),
             ("Save screenshot", () => DevShot(), "devshot"), ("Dump state", () => DevDump(), "devdump"), ("Export story text", () => DevExportStory(), "devstory"),

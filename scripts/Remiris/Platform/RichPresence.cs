@@ -11,6 +11,8 @@ public static class RichPresence
     {
         public bool Menu, Demo;
         public string Act = "prologue", Place = "city", Labyrinth = "";
+        /// <summary>Chapter id (before, 1 to 5, after). Empty: read from <see cref="Act"/> (Oriid's chapter map, 12/13).</summary>
+        public string Chapter = "";
         public int Seats = 1;
     }
 
@@ -19,7 +21,7 @@ public static class RichPresence
         var a = new Dictionary<string, string>();
         if (s.Menu) return ("#Status_Menu", a);
         string act = System.Array.IndexOf(Remiris.Story.QuestData.ActNames, s.Act) >= 0 ? s.Act : "prologue";
-        a["act"] = act;
+        a["ch"] = Remiris.Story.StoryChapters.Known(s.Chapter) ? s.Chapter : Remiris.Story.StoryChapters.OfAct(act);
         if (s.Demo) return ("#Status_Demo", a);
         if (!string.IsNullOrEmpty(s.Labyrinth))
         {
@@ -64,17 +66,17 @@ public static class RichPresence
             foreach (var bad in new[] { "heart", "virtue", "evil", "good path", "ending", "celestial", "moon", "cassius" })
                 if (low.Contains(bad)) errs.Add($"presence: {kv.Key} gives away '{bad}'");
         }
-        foreach (var act in Remiris.Story.QuestData.ActNames) if (!c.Tokens.ContainsKey("#Act_" + act)) errs.Add("presence: no token for act " + act);
+        foreach (var ch in Remiris.Story.StoryChapters.Ids) if (!c.Tokens.ContainsKey("#Chapter_" + ch)) errs.Add("presence: no token for chapter " + ch);
         foreach (var r in Remiris.Systems.Achievements.Regions)
             if (!c.HiddenPlaces.Contains(r) && !c.Tokens.ContainsKey("#Place_" + r)) errs.Add("presence: region has no place token: " + r);
         var cases = new (State s, string want)[]
         {
             (new State { Menu = true }, "In the menus"),
-            (new State { Act = "1", Place = "city" }, "Act 1, the city"),
-            (new State { Act = "4", Place = "kings_tomb" }, "Act 4, the wilds"),
-            (new State { Act = "3", Labyrinth = "draw" }, "Act 3, in an old labyrinth"),
-            (new State { Act = "2", Labyrinth = "volt" }, "Act 2, in the Volt labyrinth"),
-            (new State { Act = "2", Place = "twin_mirrors", Seats = 2 }, "Act 2, the Twin Mirrors, two players"),
+            (new State { Chapter = "1", Place = "city" }, "Chapter 1: Nobody, the city"),
+            (new State { Act = "4", Place = "kings_tomb" }, "Chapter 5: The Break, the wilds"),
+            (new State { Act = "3", Labyrinth = "draw" }, "Chapter 4: The Open Board, in an old labyrinth"),
+            (new State { Act = "2", Labyrinth = "volt" }, "Chapter 3: Pressure, in the Volt labyrinth"),
+            (new State { Act = "2", Place = "twin_mirrors", Seats = 2 }, "Chapter 3: Pressure, the Twin Mirrors, two players"),
             (new State { Demo = true, Act = "prologue" }, "Playing the demo: The Festival"),
         };
         foreach (var (s, want) in cases)

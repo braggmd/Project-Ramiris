@@ -325,7 +325,7 @@ public static class SaveSystem
             Version = GameTitle.Build,
             Phase = "campaign",
             Checkpoint = chapter,
-            Location = "Campaign: " + chapter,
+            Location = Remiris.Story.StoryChapters.Label(Remiris.Story.StoryChapters.OfAct(Remiris.Story.Campaign.ActOf(chapter))),   // 12/13: the chapter the player sees, not the internal id
             Difficulty = StealthTuning.Mode.ToString(),
             SavedUnix = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
             X = p.GlobalPosition.X,

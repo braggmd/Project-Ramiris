@@ -40,7 +40,7 @@ public partial class CoreLoopTest
         // MusicDirector was removed in the v10 clean-up (the layered score replaced it), so there is nothing left to keep off.
 
         bool same = Sha("res://data/text/bosses.json") == "1883cb3e6f0197411bf2dbae8ec2eb77f4ef0793982a02bdd9d8280648c47091"
-            && Sha("res://data/platform/steam.json") == "b96c62660f10466ad091d4b4076c78bf96ad4e443022580d1813df9a273de7b9"
+            && Sha("res://data/platform/steam.json") == "5e49541a86b8bb1eb675dd86df43e1ed1a3149239f679866ad7430f5f4151ac9"   // 12/13 story lane: #Act_ tokens became #Chapter_ (was b96c6266)
             && Sha("res://data/economy/merchants.json") == "46b388ed8fa773078a12e1d076f7b430fe402ff265e4325836dae2171da4bc26";   // 12/11 combat lane: the Inkward curio stalls sell the three tech weapons (tools/gen_loot.py)
             // (was d5c8d72c)
         Check(same, "ftread bosses.json, steam.json and merchants.json are byte-unchanged",

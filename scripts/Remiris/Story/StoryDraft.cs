@@ -15,6 +15,13 @@ public static class StoryDraft
 {
     public const string Tag = "[DRAFT - Claude]";
 
+    /// <summary>Chapter titles (direction rethink 12/13; the chapter map is Oriid's card 12/13, the titles are DRAFT).
+    /// Ids: before, 1 to 5, after. See <see cref="StoryChapters"/>.</summary>
+    public static readonly (string Id, string Title)[] ChapterTitles =
+    {
+        ("before", "Before"), ("1", "Nobody"), ("2", "The Writ"), ("3", "Pressure"), ("4", "The Open Board"), ("5", "The Break"), ("after", "After"),
+    };
+
     /// <summary>The Cult's seven leaders: Cassius Thorne (canon) and six priests, each a virtue turned inward
     /// (Oriid 12/02, see the vault note Team/Claude/Cult_enemy_bible_v1_OPTION.md). The first five priest names are
     /// Luna's Set A options, the sixth and all titles are DRAFT. Wade Merrick is not a priest and is not in this list.</summary>
