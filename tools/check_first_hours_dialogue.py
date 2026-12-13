@@ -61,6 +61,11 @@ def callers(ids):
 
 # talks kept on purpose though nothing plays them, and nodes nothing reaches on purpose (with the reason)
 KNOWN_SILENT = {"morning_errand": "docs/dev/DIALOGUE.md's worked example of the dialogue runner"}
+# the old Stone Day opening (household morning, temple road walk): unplayed by design, kept for the story lane's planned
+# temple-road walk before the Awakening (story lane, 12/13)
+KNOWN_SILENT.update({t: "old Stone Day opening, kept for the planned temple-road walk (story lane 12/13)" for t in (
+    "at1_home_brin", "at1_home_pell", "at1_home_rook", "at1_home_tovik", "at1_morning_brin", "at1_morning_pell",
+    "at1_morning_rook", "at1_morning_tovik", "at1_road_pilgrim", "at1_road_vendor")})
 KNOWN_DEAD = {("a1_awaken", "stone"): "cs_1_awakening shows the stone and the vision; the talk starts at 'where'",
               ("a1_awaken", "vision"): "cs_1_awakening shows the stone and the vision; the talk starts at 'where'"}
 
