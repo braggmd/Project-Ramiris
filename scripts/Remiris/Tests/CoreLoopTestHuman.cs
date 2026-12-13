@@ -67,6 +67,7 @@ public partial class CoreLoopTest
         await Frames(2);
         bool tint = false;
         foreach (var n in rig.Spine.GetChildren()) if (n is MeshInstance3D m && m.MaterialOverride == mat) tint = true;
+        if (rig.Skinned is { } sbody && sbody.ShirtMaterial == mat && sbody.Mesh.GetSurfaceOverrideMaterial(sbody.ShirtSurface) == mat) tint = true;   // 12/13 rigged body
         body.SetSurfaceOverrideMaterial(0, oldSurf);
         body.MaterialOverride = old;
         await Frames(2);

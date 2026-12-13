@@ -145,6 +145,17 @@ public partial class HumanRig : Node3D
         return rig;
     }
 
+    /// <summary>12/13: a stand-alone rig in the player's rigged body (pose sheets, the silhouette pick, cutscenes).
+    /// <paramref name="shape"/> null = the current body shape.</summary>
+    public static HumanRig MakePlayerBody(Node3D parent, BodyShape shape = null, bool rigged = true)
+    {
+        var rig = new HumanRig { Name = "Human", _noBody = rigged, _shape = shape };
+        parent.AddChild(rig);
+        rig.BuildParts(PlayerLook(), rig._linen);
+        return rig;
+    }
+    BodyShape _shape;
+
     /// <summary>Move a hat or prop onto a rig joint, keeping where it sits at rest.</summary>
     public void Adopt(Node3D piece, Node3D joint)
     {
@@ -168,6 +179,7 @@ public partial class HumanRig : Node3D
 
         var shirtMat = (_body?.GetActiveMaterial(0) as Material) ?? Mat(new Color(0.145f, 0.69f, 0.57f));
         _shirtFrom = _bodyMat0 = shirtMat;
+        _noBody = SkinnedBody.On;   // 12/13: the rigged body replaces the primitive pieces (--old-body: the pieces)
         BuildParts(PlayerLook(), _linen);   // linen shirt; condition tints and the embodied look still swap in (SyncShirt)
     }
 
@@ -203,16 +215,16 @@ public partial class HumanRig : Node3D
         var shirt = shirtOverride ?? Mat(look.Shirt ?? new Color(0.145f, 0.69f, 0.57f));
 
         Hips = Joint3(this, "Hips", new Vector3(0, HipY, 0));
-        Part(Hips, new BoxMesh { Size = new Vector3(0.32f, 0.16f, 0.2f) }, pants, new Vector3(0, -0.02f, 0));
+        BodyPart(Hips, new BoxMesh { Size = new Vector3(0.32f, 0.16f, 0.2f) }, pants, new Vector3(0, -0.02f, 0));
         Spine = Joint3(Hips, "Spine", new Vector3(0, 0.06f, 0));
-        Shirt(Part(Spine, new CylinderMesh { TopRadius = 0.15f, BottomRadius = 0.14f, Height = SpineLen }, shirt, new Vector3(0, SpineLen * 0.5f, 0), new Vector3(1f, 1f, 0.68f)));
+        Shirt(BodyPart(Spine, new CylinderMesh { TopRadius = 0.15f, BottomRadius = 0.14f, Height = SpineLen }, shirt, new Vector3(0, SpineLen * 0.5f, 0), new Vector3(1f, 1f, 0.68f)));
         Chest = Joint3(Spine, "Chest", new Vector3(0, SpineLen, 0));
-        Shirt(Part(Chest, new CylinderMesh { TopRadius = 0.19f, BottomRadius = 0.15f, Height = ChestLen }, shirt, new Vector3(0, ChestLen * 0.5f, 0), new Vector3(1f, 1f, 0.62f)));
+        Shirt(BodyPart(Chest, new CylinderMesh { TopRadius = 0.19f, BottomRadius = 0.15f, Height = ChestLen }, shirt, new Vector3(0, ChestLen * 0.5f, 0), new Vector3(1f, 1f, 0.62f)));
         // belt line
-        Part(Hips, new CylinderMesh { TopRadius = 0.15f, BottomRadius = 0.15f, Height = 0.05f }, boots, new Vector3(0, 0.07f, 0), new Vector3(1f, 1f, 0.7f));
+        BodyPart(Hips, new CylinderMesh { TopRadius = 0.15f, BottomRadius = 0.15f, Height = 0.05f }, boots, new Vector3(0, 0.07f, 0), new Vector3(1f, 1f, 0.7f));
 
         var neck = Joint3(Chest, "Neck", new Vector3(0, ChestLen, 0));
-        Part(neck, new CylinderMesh { TopRadius = 0.05f, BottomRadius = 0.06f, Height = NeckLen + 0.04f }, skin, new Vector3(0, NeckLen * 0.5f, 0));
+        BodyPart(neck, new CylinderMesh { TopRadius = 0.05f, BottomRadius = 0.06f, Height = NeckLen + 0.04f }, skin, new Vector3(0, NeckLen * 0.5f, 0));
         Head = Joint3(neck, "Head", new Vector3(0, NeckLen, 0));
         Part(Head, new SphereMesh { Radius = HeadR, Height = HeadR * 2.15f }, skin, new Vector3(0, HeadR, 0), new Vector3(0.92f, 1f, 1f));
         Face(look, skin, hair);
@@ -234,7 +246,8 @@ public partial class HumanRig : Node3D
                 Part(HandL, new PrismMesh { Size = new Vector3(0.016f, 0.03f, 0.016f) }, glow, new Vector3(Mathf.Cos(a) * 0.05f, 0.015f, Mathf.Sin(a) * 0.05f)).Rotation = new Vector3(Mathf.Pi, 0, 0);
             }
         }
-        if (look.Coat is Color cc) PeriodClothes(Mat(cc, 0.7f), shirt, boots, Mat(look.NeckCloth ?? (look.Shirt ?? cc).Darkened(0.35f), 0.8f));
+        if (_noBody) Skinned = SkinnedBody.Make(this, look, shirtOverride, _shape);
+        else if (look.Coat is Color cc) PeriodClothes(Mat(cc, 0.7f), shirt, boots, Mat(look.NeckCloth ?? (look.Shirt ?? cc).Darkened(0.35f), 0.8f));
         if (look.Tabard is Color tc) SergeantKit(Mat(tc, 0.9f), boots, hair);
         CastKit(look);
         Apply(1f);
@@ -478,22 +491,22 @@ public partial class HumanRig : Node3D
     (Node3D sh, Node3D el, Node3D hand) Arm(int side, Material shirt, Material skin)
     {
         var sh = Joint3(Chest, side < 0 ? "ShoulderL" : "ShoulderR", new Vector3(ShoulderHalfW * side, ChestLen - 0.04f, 0));
-        Shirt(Part(sh, new CapsuleMesh { Radius = 0.055f, Height = UpperArmLen + 0.06f }, shirt, new Vector3(0, -UpperArmLen * 0.5f, 0)));
+        Shirt(BodyPart(sh, new CapsuleMesh { Radius = 0.055f, Height = UpperArmLen + 0.06f }, shirt, new Vector3(0, -UpperArmLen * 0.5f, 0)));
         var el = Joint3(sh, side < 0 ? "ElbowL" : "ElbowR", new Vector3(0, -UpperArmLen, 0));
-        Part(el, new CapsuleMesh { Radius = 0.045f, Height = ForearmLen + 0.05f }, skin, new Vector3(0, -ForearmLen * 0.5f, 0));
+        BodyPart(el, new CapsuleMesh { Radius = 0.045f, Height = ForearmLen + 0.05f }, skin, new Vector3(0, -ForearmLen * 0.5f, 0));
         var hand = Joint3(el, side < 0 ? "HandL" : "HandR", new Vector3(0, -ForearmLen, 0));
-        Part(hand, new SphereMesh { Radius = 0.05f, Height = 0.11f }, skin, new Vector3(0, -0.04f, 0), new Vector3(0.8f, 1f, 1f));
+        BodyPart(hand, new SphereMesh { Radius = 0.05f, Height = 0.11f }, skin, new Vector3(0, -0.04f, 0), new Vector3(0.8f, 1f, 1f));
         return (sh, el, hand);
     }
 
     (Node3D thigh, Node3D knee) Leg(int side, Material pants, Material boots)
     {
         var th = Joint3(Hips, side < 0 ? "ThighL" : "ThighR", new Vector3(HipHalfW * side, -0.04f, 0));
-        Part(th, new CapsuleMesh { Radius = 0.075f, Height = ThighLen + 0.08f }, pants, new Vector3(0, -ThighLen * 0.5f, 0));
+        BodyPart(th, new CapsuleMesh { Radius = 0.075f, Height = ThighLen + 0.08f }, pants, new Vector3(0, -ThighLen * 0.5f, 0));
         var kn = Joint3(th, side < 0 ? "KneeL" : "KneeR", new Vector3(0, -ThighLen, 0));
-        Part(kn, new CapsuleMesh { Radius = 0.062f, Height = ShinLen + 0.06f }, pants, new Vector3(0, -ShinLen * 0.5f, 0));
-        Part(kn, new CylinderMesh { TopRadius = 0.07f, BottomRadius = 0.072f, Height = 0.16f }, boots, new Vector3(0, -ShinLen + 0.06f, 0));
-        Part(kn, new BoxMesh { Size = new Vector3(0.1f, 0.08f, 0.24f) }, boots, new Vector3(0, -ShinLen - 0.02f, -0.05f));   // foot, toes forward (-Z)
+        BodyPart(kn, new CapsuleMesh { Radius = 0.062f, Height = ShinLen + 0.06f }, pants, new Vector3(0, -ShinLen * 0.5f, 0));
+        BodyPart(kn, new CylinderMesh { TopRadius = 0.07f, BottomRadius = 0.072f, Height = 0.16f }, boots, new Vector3(0, -ShinLen + 0.06f, 0));
+        BodyPart(kn, new BoxMesh { Size = new Vector3(0.1f, 0.08f, 0.24f) }, boots, new Vector3(0, -ShinLen - 0.02f, -0.05f));   // foot, toes forward (-Z)
         return (th, kn);
     }
 
@@ -558,7 +571,17 @@ public partial class HumanRig : Node3D
         return m;
     }
 
-    void Shirt(MeshInstance3D m) => _shirt.Add(m);
+    void Shirt(MeshInstance3D m) { if (m != null) _shirt.Add(m); }
+
+    /// <summary>12/13: the rigged body that replaced the primitive pieces (null with --old-body and for NPCs).</summary>
+    public SkinnedBody Skinned { get; private set; }
+    bool _noBody;
+
+    /// <summary>A primitive body piece: none when the rigged body draws the body instead.</summary>
+    MeshInstance3D BodyPart(Node3D parent, Mesh mesh, Material mat, Vector3 at, Vector3? scale = null) => _noBody ? null : Part(parent, mesh, mat, at, scale);
+
+    /// <summary>Whether the left (or right) hand holds something (the rigged body's fingers close on it).</summary>
+    public bool GripsWith(bool left) => _p?.Inventory is { } inv && inv.Equipped(left ? Remiris.Inventory.EquipSlot.LeftHand : Remiris.Inventory.EquipSlot.RightHand) != null;
 
     /// <summary>v9 draw-call pass 2: the rig's 35 pieces draw as one skinned mesh per material (BodyMerge).</summary>
     public override void _Ready() => Remiris.World.BodyMerge.Track(this);
@@ -602,6 +625,7 @@ public partial class HumanRig : Node3D
         _shirtFrom = m;
         var wear = m == _bodyMat0 ? _linen : m;   // the plain pill colour means "no tint": the shirt is linen
         foreach (var s in _shirt) s.MaterialOverride = wear;
+        Skinned?.SetShirt(wear);
     }
 
     void Set(int j, float v) => _target[j] = v;

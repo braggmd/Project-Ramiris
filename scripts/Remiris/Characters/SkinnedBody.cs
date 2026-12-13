@@ -1,0 +1,677 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using Remiris.Shared;
+
+namespace Remiris.Characters;
+
+/// <summary>
+/// Rigged player body (12/13, Oriid's card: "a new rigged player model" in place of the ~30 primitive pieces). One
+/// skinned mesh on a real <see cref="Skeleton3D"/> (25 bones), built in code so it can never go missing from a build
+/// (no LFS asset to fetch). The <see cref="HumanRig"/> keeps doing all the posing (movement, combat, clips, emotes,
+/// overlays: everything that drives its 20 joint channels), and every frame this body copies those joints onto its
+/// bones, then adds what the old pieces never had:
+/// - clavicles that lift and reach when the arm goes high or forward;
+/// - wrists that lag and snap through a swing (and the weapon follows: the hand joint turns with them);
+/// - hands that close on whatever they hold;
+/// - feet that stay flat on the ground while planted and roll onto the ball, toes that bend;
+/// - a neck that shares the head's turn;
+/// - coat tails on springs that trail a run and kick off the thighs.
+/// The look (proportions, girth, coat) comes from a <see cref="BodyShape"/>. The final silhouette waits on Oriid's pick
+/// from the three-silhouette sheet: the presets here are placeholders (DRAFT), and the bone lengths still match the
+/// HumanRig joints so the weapons, power orbs and props that ride the joints line up.
+/// <c>--old-body</c> gives the primitive pieces back.
+/// </summary>
+public partial class SkinnedBody : Node3D
+{
+    public static bool On => _on ??= !OS.GetCmdlineUserArgs().Contains("--old-body");
+    static bool? _on;
+
+    // ---- bones ----
+    public static readonly string[] BoneNames =
+    {
+        "Hips", "Spine", "Chest", "Neck", "Head",
+        "ClavicleL", "UpperArmL", "LowerArmL", "HandL", "FingersL",
+        "ClavicleR", "UpperArmR", "LowerArmR", "HandR", "FingersR",
+        "UpperLegL", "LowerLegL", "FootL", "ToesL",
+        "UpperLegR", "LowerLegR", "FootR", "ToesR",
+        "TailL", "TailR",
+    };
+    public const int BHips = 0, BSpine = 1, BChest = 2, BNeck = 3, BHead = 4;
+    public const int BClavL = 5, BUpperArmL = 6, BLowerArmL = 7, BHandL = 8, BFingersL = 9;
+    public const int BClavR = 10, BUpperArmR = 11, BLowerArmR = 12, BHandR = 13, BFingersR = 14;
+    public const int BUpperLegL = 15, BLowerLegL = 16, BFootL = 17, BToesL = 18;
+    public const int BUpperLegR = 19, BLowerLegR = 20, BFootR = 21, BToesR = 22;
+    public const int BTailL = 23, BTailR = 24;
+    static readonly int[] Parent = { -1, 0, 1, 2, 3, 2, 5, 6, 7, 8, 2, 10, 11, 12, 13, 0, 15, 16, 17, 0, 19, 20, 21, 0, 0 };
+
+    // rig frame (metres; feet at y = 0, facing -Z, the character's right is +X); matches HumanRig's joints
+    const float HipY = 0.94f, HipHalfW = 0.095f, ThighLen = 0.44f, ShinLen = 0.38f;
+    const float SpineLen = 0.26f, ChestLen = 0.24f, NeckLen = 0.08f;
+    const float ShoulderHalfW = 0.19f, UpperArmLen = 0.28f, ForearmLen = 0.25f, ClavIn = 0.04f;
+
+    static readonly Vector3[] Off = RestOffsets();
+
+    static Vector3[] RestOffsets()
+    {
+        var o = new Vector3[BoneNames.Length];
+        o[BHips] = new(0, HipY, 0); o[BSpine] = new(0, 0.06f, 0); o[BChest] = new(0, SpineLen, 0);
+        o[BNeck] = new(0, ChestLen, 0); o[BHead] = new(0, NeckLen, 0);
+        foreach (var (s, cl, ua, la, ha, fi) in new[] { (-1f, BClavL, BUpperArmL, BLowerArmL, BHandL, BFingersL), (1f, BClavR, BUpperArmR, BLowerArmR, BHandR, BFingersR) })
+        {
+            o[cl] = new(ClavIn * s, ChestLen - 0.04f, 0); o[ua] = new((ShoulderHalfW - ClavIn) * s, 0, 0);
+            o[la] = new(0, -UpperArmLen, 0); o[ha] = new(0, -ForearmLen, 0); o[fi] = new(0, -0.085f, 0);
+        }
+        foreach (var (s, ul, ll, ft, to) in new[] { (-1f, BUpperLegL, BLowerLegL, BFootL, BToesL), (1f, BUpperLegR, BLowerLegR, BFootR, BToesR) })
+        {
+            o[ul] = new(HipHalfW * s, -0.04f, 0); o[ll] = new(0, -ThighLen, 0);
+            o[ft] = new(0, -ShinLen, 0); o[to] = new(0, -0.07f, -0.13f);
+        }
+        o[BTailL] = new(-0.08f, -0.01f, 0.12f); o[BTailR] = new(0.08f, -0.01f, 0.12f);
+        return o;
+    }
+
+    public Skeleton3D Skeleton { get; private set; }
+    public MeshInstance3D Mesh { get; private set; }
+    public BodyShape Shape { get; private set; }
+    HumanRig _rig;
+    Node3D _neckJoint;
+    int _shirtSurface = -1;
+    Material _shirt;
+
+    public Material ShirtMaterial => _shirt;
+    public int ShirtSurface => _shirtSurface;
+
+    /// <summary>The live shirt material (the rig swaps condition tints in through this).</summary>
+    public void SetShirt(Material m)
+    {
+        if (m == null || m == _shirt || Mesh == null) return;
+        _shirt = m;
+        if (_shirtSurface >= 0) Mesh.SetSurfaceOverrideMaterial(_shirtSurface, m);
+    }
+
+    /// <summary>Build the body under <paramref name="rig"/>. <paramref name="shirt"/> is the shirt material the rig keeps
+    /// swapping (linen, condition tints).</summary>
+    public static SkinnedBody Make(HumanRig rig, HumanRig.Look look, Material shirt, BodyShape shape = null)
+    {
+        var b = new SkinnedBody { Name = "SkinnedBody", _rig = rig, Shape = shape ?? BodyShape.Current };
+        b._shirt = shirt;
+        b.BuildSkeleton();
+        b.BuildMesh(look ?? HumanRig.PlayerLook(), shirt);
+        rig.AddChild(b);
+        b._neckJoint = rig.Chest?.GetNodeOrNull<Node3D>("Neck");
+        b.Pose(0f);
+        return b;
+    }
+
+    void BuildSkeleton()
+    {
+        Skeleton = new Skeleton3D { Name = "Skeleton" };
+        AddChild(Skeleton);
+        var off = Off;
+        for (int i = 0; i < BoneNames.Length; i++)
+        {
+            Skeleton.AddBone(BoneNames[i]);
+            if (Parent[i] >= 0) Skeleton.SetBoneParent(i, Parent[i]);
+            Skeleton.SetBoneRest(i, new Transform3D(Basis.Identity, off[i]));
+        }
+        Skeleton.ResetBonePoses();
+    }
+
+    /// <summary>A bone's rest position in the rig frame.</summary>
+    public static Vector3 RestGlobal(int bone)
+    {
+        var off = Off;
+        var p = Vector3.Zero;
+        for (int i = bone; i >= 0; i = Parent[i]) p += off[i];
+        return p;
+    }
+
+    // ================================================================= posing
+    readonly Quaternion[] _q = new Quaternion[25];
+    Quaternion _wristLagL = Quaternion.Identity, _wristLagR = Quaternion.Identity;
+    float _tailL, _tailR, _tailVL, _tailVR, _fingersL = 0.35f, _fingersR = 0.35f;
+    Vector3 _lastPos; bool _hasLast;
+    /// <summary>For tests: the last frame's foot sole tilt from flat (radians, left/right) and the planted weights.</summary>
+    public float SoleTiltL { get; private set; }
+    public float SoleTiltR { get; private set; }
+    public float PlantL { get; private set; }
+    public float PlantR { get; private set; }
+    public float TailSwing => Mathf.Max(Mathf.Abs(_tailL), Mathf.Abs(_tailR));
+
+    public override void _Process(double delta) => Pose(Mathf.Min((float)delta, 0.05f));
+
+    static Quaternion Q(Node3D n) => n != null && IsInstanceValid(n) ? n.Quaternion : Quaternion.Identity;
+    static Quaternion Rx(float a) => new(Vector3.Right, a);
+    static Quaternion Ry(float a) => new(Vector3.Up, a);
+    static Quaternion Rz(float a) => new(Vector3.Back, a);
+
+    /// <summary>Copy the rig's joints onto the bones, then the secondary layer. d = 0 snaps (no springs).</summary>
+    public void Pose(float d)
+    {
+        var r = _rig;
+        if (r == null || !IsInstanceValid(r) || Skeleton == null || r.Hips == null) return;
+        var sk = Skeleton;
+        for (int i = 0; i < _q.Length; i++) _q[i] = Quaternion.Identity;
+
+        // torso and head: the neck takes 40 % of the head's turn
+        _q[BHips] = Q(r.Hips); _q[BSpine] = Q(r.Spine); _q[BChest] = Q(r.Chest);
+        var head = (_neckJoint != null ? Q(_neckJoint) : Quaternion.Identity) * Q(r.Head);
+        _q[BNeck] = Quaternion.Identity.Slerp(head, 0.4f);
+        _q[BHead] = _q[BNeck].Inverse() * head;
+
+        // arms: clavicle lift and reach, then the arm keeps the rig's direction exactly
+        ArmChain(-1f, r.ShoulderL, r.ElbowL, BClavL, BUpperArmL, BLowerArmL);
+        ArmChain(1f, r.ShoulderR, r.ElbowR, BClavR, BUpperArmR, BLowerArmR);
+
+        // wrists: lag behind the forearm and catch up (follow-through), clamped
+        float kw = d <= 0f ? 1f : 1f - Mathf.Exp(-Constants.SkinWristFollow * d);
+        _q[BHandL] = Wrist(BLowerArmL, ref _wristLagL, kw, r.HandL);
+        _q[BHandR] = Wrist(BLowerArmR, ref _wristLagR, kw, r.HandR);
+
+        // hands close on what they hold
+        float kf = d <= 0f ? 1f : 1f - Mathf.Exp(-12f * d);
+        _fingersL = Mathf.Lerp(_fingersL, r.GripsWith(true) ? 1.35f : 0.35f, kf);
+        _fingersR = Mathf.Lerp(_fingersR, r.GripsWith(false) ? 1.35f : 0.35f, kf);
+        _q[BFingersL] = Rz(_fingersL);
+        _q[BFingersR] = Rz(-_fingersR);
+
+        // legs, then feet flat while planted
+        _q[BUpperLegL] = Q(r.ThighL); _q[BLowerLegL] = Q(r.KneeL);
+        _q[BUpperLegR] = Q(r.ThighR); _q[BLowerLegR] = Q(r.KneeR);
+        (SoleTiltL, PlantL) = Foot(BUpperLegL, BLowerLegL, BFootL, BToesL);
+        (SoleTiltR, PlantR) = Foot(BUpperLegR, BLowerLegR, BFootR, BToesR);
+
+        Tails(d);
+
+        sk.SetBonePosePosition(BHips, r.Hips.Position);
+        for (int i = 0; i < _q.Length; i++) sk.SetBonePoseRotation(i, _q[i]);
+    }
+
+    void ArmChain(float s, Node3D shoulder, Node3D elbow, int cl, int ua, int la)
+    {
+        var sh = Q(shoulder);
+        var e = shoulder != null ? shoulder.Rotation : Vector3.Zero;
+        float fwd = e.X, abd = e.Z * s;   // forward swing, sideways raise (both positive away from the body)
+        float lift = Mathf.Clamp(Mathf.Max(fwd - 1.1f, 0f) * 0.22f + Mathf.Max(abd - 0.9f, 0f) * 0.3f, 0f, 0.3f);
+        float reach = Mathf.Clamp(Mathf.Max(fwd - 0.4f, 0f) * 0.18f, 0f, 0.22f) - Mathf.Clamp(-fwd - 0.3f, 0f, 0.5f) * 0.2f;
+        var clav = Rz(lift * s) * Ry(reach * s);
+        _q[cl] = clav;
+        _q[ua] = clav.Inverse() * sh;
+        _q[la] = Q(elbow);
+    }
+
+    Quaternion Wrist(int forearm, ref Quaternion lag, float k, Node3D handJoint)
+    {
+        var fq = RigRot(forearm);
+        lag = lag.Slerp(fq, k).Normalized();
+        var rel = fq.Inverse() * lag;
+        float ang = rel.GetAngle();
+        float max = 0.55f;
+        if (ang > max) rel = Quaternion.Identity.Slerp(rel, max / ang);
+        if (handJoint != null && IsInstanceValid(handJoint)) handJoint.Quaternion = rel;   // the weapon rides the hand joint
+        return rel;
+    }
+
+    /// <summary>A bone's rotation in the rig frame from this frame's _q (walks the parents).</summary>
+    Quaternion RigRot(int bone)
+    {
+        var q = Quaternion.Identity;
+        for (int i = bone; i >= 0; i = Parent[i]) q = _q[i] * q;
+        return q;
+    }
+
+    Vector3 RigPos(int bone)
+    {
+        // rest offsets rotated by the parents' poses; the hips carry the rig's hip drop
+        // walk up from the bone: p = parent.rot * p + offset (no allocation)
+        var p = Vector3.Zero;
+        for (int i = bone; i >= 0; i = Parent[i])
+        {
+            var o = i == BHips && _rig?.Hips != null ? _rig.Hips.Position : Off[i];
+            p = _q[i] * p + o;
+        }
+        return p;
+    }
+
+    (float tilt, float plant) Foot(int ul, int ll, int ft, int to)
+    {
+        var shin = RigRot(ll);
+        var ankle = RigPos(ft);
+        // planted: ankle near its standing height (8 cm); lifted: let the foot hang a little toe-down
+        float plant = Mathf.Clamp(1f - (ankle.Y - 0.08f) / 0.14f, 0f, 1f);
+        var flat = shin.Inverse();   // local rotation that turns the foot back to the rig's level
+        var hang = shin.Inverse() * Rx(-0.32f);   // in the air: toes a little down from level, not dragged by the shin
+        var fq = hang.Slerp(flat, plant);
+        float ang = fq.GetAngle();
+        if (ang > 0.9f) fq = Quaternion.Identity.Slerp(fq, 0.9f / ang);
+        _q[ft] = fq;
+        // toes: bend back to flat when the ball is on the ground and the heel is up
+        var footWorld = shin * fq;
+        var toeDown = footWorld * new Vector3(0, -0.07f, -0.13f);
+        float heelUp = Mathf.Clamp(-(footWorld * Vector3.Forward).Y * 3f, 0f, 1f);   // the sole points down: heel is up
+        _q[to] = Rx(Mathf.Clamp(Mathf.Asin(Mathf.Clamp(-(footWorld * Vector3.Forward).Y, -1f, 1f)), 0f, 0.7f) * heelUp * plant);
+        _ = toeDown;
+        var up = footWorld * Vector3.Up;
+        return (Mathf.Acos(Mathf.Clamp(up.Dot(Vector3.Up), -1f, 1f)), plant);
+    }
+
+    void Tails(float d)
+    {
+        var r = _rig;
+        // the body's forward speed (m/s) from its own movement
+        float fwd = 0f;
+        if (IsInsideTree())
+        {
+            var p = GlobalPosition;
+            if (_hasLast && d > 0f) fwd = ((p - _lastPos) / d).Dot(-GlobalBasis.Z.Normalized());
+            _lastPos = p; _hasLast = true;
+        }
+        float thL = r.ThighL != null ? r.ThighL.Rotation.X : 0f, thR = r.ThighR != null ? r.ThighR.Rotation.X : 0f;
+        // tails trail a run (swing back, +Z) and get kicked up by a thigh swinging forward under them
+        float drag = Mathf.Clamp(Mathf.Abs(fwd) * 0.11f, 0f, 0.7f);
+        float tgtL = Mathf.Clamp(Mathf.Max(thL, 0f) * 0.55f, 0f, 1.1f) - drag;
+        float tgtR = Mathf.Clamp(Mathf.Max(thR, 0f) * 0.55f, 0f, 1.1f) - drag;
+        if (d <= 0f) { _tailL = tgtL; _tailR = tgtR; _tailVL = _tailVR = 0f; }
+        else
+        {
+            Spring(ref _tailL, ref _tailVL, tgtL, d);
+            Spring(ref _tailR, ref _tailVR, tgtR, d);
+        }
+        // positive X swings the bottom forward; the tail sits behind the thigh, so it only follows, never cuts through
+        _q[BTailL] = Rx(_tailL) * Rz(-0.05f);
+        _q[BTailR] = Rx(_tailR) * Rz(0.05f);
+    }
+
+    static void Spring(ref float x, ref float v, float target, float d)
+    {
+        float k = Constants.SkinTailStiffness, c = Constants.SkinTailDamping;
+        v += ((target - x) * k - v * c) * d;
+        x += v * d;
+        x = Mathf.Clamp(x, -1.2f, 1.2f);
+    }
+
+    // ================================================================= the mesh
+    sealed class Surf
+    {
+        public readonly List<Vector3> V = new(), N = new();
+        public readonly List<int> B = new(), I = new();
+        public readonly List<float> W = new();
+        public Material Mat;
+        /// <summary>Drawn in the shared vertex-colour surface with this colour (null: its own surface).</summary>
+        public Color? Tint;
+        public bool Shirt;
+    }
+
+    /// <summary>One cross-section of a loft: centre, two axes (a = width, b = depth), radii (a, b toward -b, b toward
+    /// +b) and up to two bones with weights.</summary>
+    struct Ring
+    {
+        public Vector3 C, A, Bx;
+        public float Ra, Rneg, Rpos;
+        public int B0, B1; public float W1;
+    }
+
+    static Ring R(Vector3 c, float ra, float rneg, float rpos, int b0, int b1 = -1, float w1 = 0f, bool horizontal = false) => new()
+    {
+        C = c, A = Vector3.Right, Bx = horizontal ? Vector3.Up : Vector3.Back,
+        Ra = ra, Rneg = rneg, Rpos = rpos, B0 = b0, B1 = b1 < 0 ? b0 : b1, W1 = b1 < 0 ? 0f : w1,
+    };
+
+    static void Vert(Surf s, Vector3 p, Vector3 n, int b0, int b1, float w1)
+    {
+        s.V.Add(p); s.N.Add(n);
+        if (b0 == b1 || w1 <= 0f) { s.B.Add(b0); s.B.Add(0); s.B.Add(0); s.B.Add(0); s.W.Add(1f); s.W.Add(0f); s.W.Add(0f); s.W.Add(0f); }
+        else if (w1 >= 1f) { s.B.Add(b1); s.B.Add(0); s.B.Add(0); s.B.Add(0); s.W.Add(1f); s.W.Add(0f); s.W.Add(0f); s.W.Add(0f); }
+        else { s.B.Add(b0); s.B.Add(b1); s.B.Add(0); s.B.Add(0); s.W.Add(1f - w1); s.W.Add(w1); s.W.Add(0f); s.W.Add(0f); }
+    }
+
+    /// <summary>Godot's front faces wind clockwise: flip a triangle whose cross product points out.</summary>
+    static void Tri(Surf s, int a, int b, int c, Vector3 outward)
+    {
+        var n = (s.V[b] - s.V[a]).Cross(s.V[c] - s.V[a]);
+        if (n.Dot(outward) > 0f) { s.I.Add(a); s.I.Add(c); s.I.Add(b); }
+        else { s.I.Add(a); s.I.Add(b); s.I.Add(c); }
+    }
+
+    static void Loft(Surf s, IList<Ring> rings, int seg, bool capStart = true, bool capEnd = true)
+    {
+        int start = s.V.Count;
+        foreach (var r in rings)
+            for (int k = 0; k < seg; k++)
+            {
+                float a = Mathf.Tau * k / seg, ca = Mathf.Cos(a), sa = Mathf.Sin(a);
+                float rb = sa < 0f ? r.Rneg : r.Rpos;
+                var off = r.A * (ca * r.Ra) + r.Bx * (sa * rb);
+                var nrm = (r.A * (ca / Mathf.Max(r.Ra, 1e-3f)) + r.Bx * (sa / Mathf.Max(rb, 1e-3f))).Normalized();
+                Vert(s, r.C + off, nrm, r.B0, r.B1, r.W1);
+            }
+        for (int i = 0; i + 1 < rings.Count; i++)
+            for (int k = 0; k < seg; k++)
+            {
+                int k1 = (k + 1) % seg;
+                int a = start + i * seg + k, b = start + i * seg + k1, c = start + (i + 1) * seg + k, e = start + (i + 1) * seg + k1;
+                var o = s.N[a] + s.N[b];
+                Tri(s, a, b, c, o); Tri(s, b, e, c, o);
+            }
+        SmoothLoftNormals(s, start, rings.Count, seg);
+        if (capStart) Cap(s, rings[0], rings.Count > 1 ? (rings[0].C - rings[1].C).Normalized() : Vector3.Down, start, seg);
+        if (capEnd) Cap(s, rings[^1], rings.Count > 1 ? (rings[^1].C - rings[^2].C).Normalized() : Vector3.Up, start + (rings.Count - 1) * seg, seg);
+    }
+
+    /// <summary>Normals along the loft follow the surface's slope too (a cone's normals tilt), not just the ring.</summary>
+    static void SmoothLoftNormals(Surf s, int start, int n, int seg)
+    {
+        if (n < 2) return;
+        var acc = new Vector3[n * seg];
+        for (int i = 0; i + 1 < n; i++)
+            for (int k = 0; k < seg; k++)
+            {
+                int k1 = (k + 1) % seg;
+                int a = start + i * seg + k, b = start + i * seg + k1, c = start + (i + 1) * seg + k;
+                var fn = (s.V[b] - s.V[a]).Cross(s.V[c] - s.V[a]);
+                if (fn.Dot(s.N[a]) < 0f) fn = -fn;
+                acc[i * seg + k] += fn; acc[i * seg + k1] += fn; acc[(i + 1) * seg + k] += fn; acc[(i + 1) * seg + k1] += fn;
+            }
+        for (int j = 0; j < acc.Length; j++)
+            if (acc[j].LengthSquared() > 1e-12f) s.N[start + j] = acc[j].Normalized();
+    }
+
+    static void Cap(Surf s, Ring r, Vector3 outward, int ringStart, int seg)
+    {
+        int c = s.V.Count;
+        Vert(s, r.C + outward * Mathf.Min(r.Ra, Mathf.Min(r.Rneg, r.Rpos)) * 0.45f, outward, r.B0, r.B1, r.W1);
+        for (int k = 0; k < seg; k++) Tri(s, c, ringStart + k, ringStart + (k + 1) % seg, outward);
+    }
+
+    /// <summary>A curved panel (coat tails): rows top to bottom, each a list of points; two-sided.</summary>
+    static void Panel(Surf s, List<Vector3[]> rows, List<(int b0, int b1, float w1)> rowBones, Vector3 outHint)
+    {
+        for (int side = 0; side < 2; side++)
+        {
+            int start = s.V.Count; int cols = rows[0].Length;
+            for (int i = 0; i < rows.Count; i++)
+                for (int j = 0; j < cols; j++)
+                {
+                    var p = rows[i][j];
+                    var nOut = new Vector3(p.X * 0.6f, 0f, Mathf.Max(p.Z, 0.02f)).Normalized() * (side == 0 ? 1f : -1f);
+                    Vert(s, p - nOut * (side == 0 ? 0f : -0.006f), nOut, rowBones[i].b0, rowBones[i].b1, rowBones[i].w1);
+                }
+            for (int i = 0; i + 1 < rows.Count; i++)
+                for (int j = 0; j + 1 < cols; j++)
+                {
+                    int a = start + i * cols + j, b = a + 1, c = a + cols, e = c + 1;
+                    var o = s.N[a];
+                    Tri(s, a, b, c, o); Tri(s, b, e, c, o);
+                }
+        }
+        _ = outHint;
+    }
+
+    static void Box(Surf s, Vector3 c, Vector3 half, int bone, Basis? rot = null)
+    {
+        var bs = rot ?? Basis.Identity;
+        var faces = new[] { Vector3.Right, Vector3.Left, Vector3.Up, Vector3.Down, Vector3.Back, Vector3.Forward };
+        foreach (var f in faces)
+        {
+            var u = Mathf.Abs(f.Y) > 0.5f ? Vector3.Right : Vector3.Up;
+            var v = f.Cross(u);
+            int st = s.V.Count;
+            var n = bs * f;
+            foreach (var (a, b) in new[] { (-1f, -1f), (1f, -1f), (1f, 1f), (-1f, 1f) })
+                Vert(s, c + bs * ((f + u * a + v * b) * half), n, bone, bone, 0f);
+            Tri(s, st, st + 1, st + 2, n); Tri(s, st, st + 2, st + 3, n);
+        }
+    }
+
+    void BuildMesh(HumanRig.Look look, Material shirt)
+    {
+        var sh = Shape;
+        var coatC = look.Coat ?? new Color("#4A3A2C");
+        var surfs = new List<Surf>();
+        Surf S(Material m, bool isShirt = false) { var x = new Surf { Mat = m, Shirt = isShirt }; surfs.Add(x); return x; }
+        Surf T(Color c) { var x = new Surf { Tint = c }; surfs.Add(x); return x; }
+        // perf (12/13): everything but the shirt draws as ONE vertex-coloured surface (2 draws a view, not 7)
+        var coat = T(coatC);
+        var linen = S(shirt ?? HumanRig.Mat(new Color("#D8CDB4"), 0.9f), true);
+        var trousers = T(look.Pants ?? new Color(0.25f, 0.24f, 0.30f));
+        var leather = T(look.Boots ?? new Color(0.22f, 0.15f, 0.10f));
+        var skin = T(look.Skin ?? new Color(0.86f, 0.68f, 0.54f));
+        var brass = T(new Color("#B08A4A"));
+        var cloth = T(look.NeckCloth ?? coatC.Darkened(0.35f));
+
+        float ch = sh.Chest, wa = sh.Waist, hp = sh.Hip, lb = sh.Limb;
+        // ---- pelvis (trousers) and the waistcoat torso (coat cloth), one loft each
+        Loft(trousers, new[]
+        {
+            R(new(0, 0.80f, 0.005f), 0.13f * hp, 0.085f * hp, 0.095f * hp, BHips),
+            R(new(0, 0.87f, 0.005f), 0.165f * hp, 0.1f * hp, 0.115f * hp, BHips),
+            R(new(0, 0.95f, 0.005f), 0.158f * wa, 0.098f * wa, 0.108f * wa, BHips),
+        }, 16, true, false);
+        Loft(coat, new[]
+        {
+            R(new(0, 0.90f, 0.004f), 0.172f * hp, 0.108f * hp, 0.122f * hp, BHips),
+            R(new(0, 1.00f, 0.004f), 0.16f * wa, 0.104f * wa, 0.112f * wa, BHips, BSpine, 0.5f),
+            R(new(0, 1.10f, 0.004f), 0.152f * wa, 0.104f * wa, 0.106f * wa, BSpine),
+            R(new(0, 1.20f, 0.004f), 0.166f * ch, 0.116f * ch, 0.11f * ch, BSpine, BChest, 0.5f),
+            R(new(0, 1.30f, 0.0f), 0.182f * ch, 0.126f * ch, 0.115f * ch, BChest),
+            R(new(0, 1.40f, 0.004f), 0.192f * sh.Shoulder, 0.118f * ch, 0.112f * ch, BChest),
+            R(new(0, 1.46f, 0.008f), 0.176f * sh.Shoulder, 0.098f, 0.096f, BChest),
+            R(new(0, 1.50f, 0.01f), 0.115f, 0.072f, 0.07f, BChest, BNeck, 0.2f),
+        }, 20, true, true);
+        // the shirt down the open front of the waistcoat, three brass buttons on its edge
+        {
+            int st = linen.V.Count;
+            float[] ys = { 1.22f, 1.31f, 1.40f, 1.48f }; float[] hw = { 0.012f, 0.035f, 0.05f, 0.045f };
+            float[] zs = { -0.115f * wa - 0.004f, -0.127f * ch - 0.004f, -0.12f * ch - 0.004f, -0.1f - 0.004f };
+            for (int i = 0; i < ys.Length; i++)
+            {
+                int bone = ys[i] < 1.25f ? BSpine : BChest;
+                Vert(linen, new(-hw[i], ys[i], zs[i]), Vector3.Forward, bone, bone, 0f);
+                Vert(linen, new(hw[i], ys[i], zs[i]), Vector3.Forward, bone, bone, 0f);
+            }
+            for (int i = 0; i + 1 < ys.Length; i++)
+            {
+                int a = st + i * 2; Tri(linen, a, a + 1, a + 2, Vector3.Forward); Tri(linen, a + 1, a + 3, a + 2, Vector3.Forward);
+            }
+            for (int i = 0; i < 3; i++)
+                Box(brass, new(0.03f, 1.02f + 0.075f * i, -0.108f * wa - 0.006f), new(0.008f, 0.008f, 0.005f), i == 0 ? BSpine : BSpine);
+        }
+        // belt and buckle
+        Loft(leather, new[]
+        {
+            R(new(0, 0.935f, 0.004f), 0.176f * hp, 0.112f * hp, 0.126f * hp, BHips),
+            R(new(0, 0.975f, 0.004f), 0.168f * wa, 0.11f * wa, 0.118f * wa, BHips),
+        }, 20, false, false);
+        Box(brass, new(0, 0.955f, -0.112f * hp - 0.006f), new(0.024f, 0.018f, 0.006f), BHips);
+
+        // ---- neck, collar and neck cloth
+        Loft(skin, new[]
+        {
+            R(new(0, 1.45f, 0.012f), 0.05f, 0.048f, 0.05f, BNeck),
+            R(new(0, 1.55f, 0.012f), 0.048f, 0.046f, 0.048f, BNeck, BHead, 0.3f),
+            R(new(0, 1.64f, 0.02f), 0.046f, 0.044f, 0.046f, BHead),
+        }, 12, false, false);
+        Loft(linen, new[]
+        {
+            R(new(0, 1.47f, 0.01f), 0.074f, 0.074f, 0.072f, BNeck),
+            R(new(0, 1.545f, 0.012f), 0.066f, 0.066f, 0.066f, BNeck),
+        }, 14, false, false);
+        Box(cloth, new(0, 1.49f, -0.072f), new(0.034f, 0.026f, 0.014f), BNeck);
+        Box(cloth, new(0, 1.445f, -0.082f), new(0.018f, 0.035f, 0.008f), BChest, new Basis(Vector3.Right, 0.15f));
+
+        // ---- arms: linen sleeves, coat-cloth cuffs, hands
+        foreach (var (s, cl, ua, la, ha, fi) in new[] { (-1f, BClavL, BUpperArmL, BLowerArmL, BHandL, BFingersL), (1f, BClavR, BUpperArmR, BLowerArmR, BHandR, BFingersR) })
+        {
+            float x = ShoulderHalfW * s;
+            Loft(linen, new[]
+            {
+                R(new(x - 0.012f * s, 1.5f, 0.004f), 0.042f * lb, 0.042f * lb, 0.042f * lb, cl, ua, 0.15f),
+                R(new(x + 0.004f * s, 1.455f, 0.0f), 0.06f * lb, 0.06f * lb, 0.06f * lb, ua, cl, 0.35f),
+                R(new(x + 0.004f * s, 1.35f, 0.0f), 0.058f * lb, 0.058f * lb, 0.058f * lb, ua),
+                R(new(x, 1.25f, 0.0f), 0.052f * lb, 0.052f * lb, 0.052f * lb, ua),
+                R(new(x, 1.185f, 0.0f), 0.05f * lb, 0.05f * lb, 0.05f * lb, ua, la, 0.5f),
+                R(new(x, 1.13f, 0.0f), 0.049f * lb, 0.049f * lb, 0.049f * lb, la, ua, 0.15f),
+                R(new(x, 1.04f, 0.0f), 0.045f * lb, 0.045f * lb, 0.045f * lb, la),
+                R(new(x, 0.985f, 0.0f), 0.041f * lb, 0.041f * lb, 0.041f * lb, la),
+            }, 12, true, false);
+            Loft(coat, new[]
+            {
+                R(new(x, 1.0f, 0.0f), 0.051f * lb, 0.051f * lb, 0.051f * lb, la),
+                R(new(x, 0.955f, 0.0f), 0.054f * lb, 0.054f * lb, 0.054f * lb, la),
+            }, 12, false, false);
+            // hand: wrist, a flat palm (palm faces the thigh), then the finger block on its own bone
+            float hx = x;
+            float hs = sh.Hand;
+            Loft(skin, new[]
+            {
+                R(new(hx, 0.965f, 0.0f), 0.032f * hs, 0.034f * hs, 0.034f * hs, la, ha, 0.6f),
+                R(new(hx, 0.93f, 0.0f), 0.022f * hs, 0.042f * hs, 0.042f * hs, ha),
+                R(new(hx, 0.885f, 0.002f), 0.021f * hs, 0.047f * hs, 0.045f * hs, ha),
+                R(new(hx, 0.85f, 0.002f), 0.019f * hs, 0.046f * hs, 0.043f * hs, ha, fi, 0.5f),
+                R(new(hx, 0.81f, 0.002f), 0.016f * hs, 0.043f * hs, 0.04f * hs, fi),
+                R(new(hx, 0.78f, 0.002f), 0.012f * hs, 0.036f * hs, 0.033f * hs, fi),
+            }, 10, false, true);
+            // thumb, forward of the palm
+            Loft(skin, new[]
+            {
+                R(new(hx - 0.004f * s, 0.92f, -0.036f * hs), 0.014f * hs, 0.014f * hs, 0.014f * hs, ha),
+                R(new(hx - 0.01f * s, 0.88f, -0.048f * hs), 0.012f * hs, 0.012f * hs, 0.012f * hs, ha),
+                R(new(hx - 0.014f * s, 0.85f, -0.05f * hs), 0.01f * hs, 0.01f * hs, 0.01f * hs, ha),
+            }, 8, false, true);
+        }
+
+        // ---- legs: trousers to mid-shin, tall boots, feet on their own bones
+        foreach (var (s, ul, ll, ft, to) in new[] { (-1f, BUpperLegL, BLowerLegL, BFootL, BToesL), (1f, BUpperLegR, BLowerLegR, BFootR, BToesR) })
+        {
+            float x = HipHalfW * s;
+            Loft(trousers, new[]
+            {
+                R(new(x + 0.006f * s, 0.9f, 0.005f), 0.086f * lb * hp, 0.088f * lb * hp, 0.092f * lb * hp, BHips, ul, 0.5f),
+                R(new(x + 0.004f * s, 0.8f, 0.004f), 0.08f * lb, 0.08f * lb, 0.084f * lb, ul),
+                R(new(x, 0.66f, 0.0f), 0.068f * lb, 0.068f * lb, 0.07f * lb, ul),
+                R(new(x, 0.52f, 0.0f), 0.058f * lb, 0.06f * lb, 0.058f * lb, ul, ll, 0.35f),
+                R(new(x, 0.46f, 0.0f), 0.056f * lb, 0.058f * lb, 0.056f * lb, ll, ul, 0.3f),
+                R(new(x, 0.38f, 0.0f), 0.054f * lb, 0.054f * lb, 0.058f * lb, ll),
+            }, 12, false, false);
+            float bt = sh.Boot;
+            Loft(leather, new[]
+            {
+                R(new(x, 0.40f, 0.0f), 0.063f * bt, 0.064f * bt, 0.066f * bt, ll),
+                R(new(x, 0.30f, 0.002f), 0.058f * bt, 0.058f * bt, 0.062f * bt, ll),
+                R(new(x, 0.18f, 0.006f), 0.05f * bt, 0.05f * bt, 0.054f * bt, ll),
+                R(new(x, 0.11f, 0.01f), 0.047f * bt, 0.048f * bt, 0.05f * bt, ll, ft, 0.5f),
+            }, 12, false, false);
+            // the foot, along -Z: heel to toe
+            Loft(leather, new[]
+            {
+                R(new(x, 0.05f, 0.055f), 0.04f * bt, 0.05f, 0.04f, ft, -1, 0f, true),
+                R(new(x, 0.055f, 0.0f), 0.047f * bt, 0.055f, 0.05f, ft, -1, 0f, true),
+                R(new(x, 0.042f, -0.085f), 0.05f * bt, 0.042f, 0.036f, ft, -1, 0f, true),
+                R(new(x, 0.032f, -0.13f), 0.048f * bt, 0.032f, 0.026f, ft, to, 0.5f, true),
+                R(new(x, 0.026f, -0.175f), 0.042f * bt, 0.026f, 0.02f, to, -1, 0f, true),
+                R(new(x, 0.022f, -0.2f), 0.03f * bt, 0.02f, 0.016f, to, -1, 0f, true),
+            }, 12, true, true);
+        }
+
+        // ---- coat tails: two curved panels behind, hip to knee (the front stays open so a stride never cuts them)
+        foreach (var (s, tb) in new[] { (-1f, BTailL), (1f, BTailR) })
+        {
+            var rows = new List<Vector3[]>(); var rb = new List<(int, int, float)>();
+            float len = 0.46f * sh.CoatLen;
+            int nr = 6, nc = 5;
+            for (int i = 0; i < nr; i++)
+            {
+                float u = i / (float)(nr - 1);
+                float y = 0.93f - u * len;
+                float flare = 1f + u * 0.18f;
+                var row = new Vector3[nc];
+                for (int j = 0; j < nc; j++)
+                {
+                    float v = j / (float)(nc - 1);              // 0 = centre back, 1 = the side
+                    float a = Mathf.Lerp(0.04f, 1.38f, v);       // angle round the body from the back
+                    float rx = 0.178f * hp * flare, rz = 0.128f * hp * flare;
+                    row[j] = new Vector3(Mathf.Sin(a) * rx * s, y, Mathf.Cos(a) * rz + 0.006f);
+                }
+                rows.Add(row);
+                rb.Add(u < 0.08f ? (BHips, BHips, 0f) : (BHips, tb, Mathf.Clamp(u * 1.6f, 0f, 1f)));
+            }
+            Panel(coat, rows, rb, Vector3.Back);
+        }
+
+        // ---- commit: the shirt on its own surface (it swaps tints), the rest merged with vertex colours
+        var am = new ArrayMesh();
+        int si = 0;
+        void Commit(List<Surf> group, Material mat, bool shirtSurf)
+        {
+            var v = new List<Vector3>(); var n = new List<Vector3>(); var b = new List<int>(); var w = new List<float>(); var idx = new List<int>(); var col = new List<Color>();
+            foreach (var s in group)
+            {
+                int o = v.Count;
+                v.AddRange(s.V); n.AddRange(s.N); b.AddRange(s.B); w.AddRange(s.W);
+                foreach (var k in s.I) idx.Add(k + o);
+                var c = s.Tint ?? Colors.White;
+                for (int k = 0; k < s.V.Count; k++) col.Add(c);
+            }
+            if (v.Count == 0) return;
+            var arr = new Godot.Collections.Array();
+            arr.Resize((int)Godot.Mesh.ArrayType.Max);
+            arr[(int)Godot.Mesh.ArrayType.Vertex] = v.ToArray();
+            arr[(int)Godot.Mesh.ArrayType.Normal] = n.ToArray();
+            if (!shirtSurf) arr[(int)Godot.Mesh.ArrayType.Color] = col.ToArray();
+            arr[(int)Godot.Mesh.ArrayType.Bones] = b.ToArray();
+            arr[(int)Godot.Mesh.ArrayType.Weights] = w.ToArray();
+            arr[(int)Godot.Mesh.ArrayType.Index] = idx.ToArray();
+            am.AddSurfaceFromArrays(Godot.Mesh.PrimitiveType.Triangles, arr);
+            am.SurfaceSetMaterial(si, mat);
+            if (shirtSurf) _shirtSurface = si;
+            si++;
+        }
+        Commit(surfs.FindAll(x => x.Tint == null), linen.Mat, true);
+        var tinted = HumanRig.Mat(Colors.White, 0.78f);
+        tinted.VertexColorUseAsAlbedo = true; tinted.VertexColorIsSrgb = true;
+        Commit(surfs.FindAll(x => x.Tint != null), tinted, false);
+        var skinRes = new Skin();
+        for (int i = 0; i < BoneNames.Length; i++)
+            skinRes.AddNamedBind(BoneNames[i], new Transform3D(Basis.Identity, RestGlobal(i)).AffineInverse());
+        Mesh = new MeshInstance3D
+        {
+            Name = "Body", Mesh = am, Skin = skinRes,
+            CustomAabb = new Aabb(new Vector3(-1.2f, -0.6f, -1.2f), new Vector3(2.4f, 2.8f, 2.4f)),   // posed limbs reach past the rest box
+        };
+        Skeleton.AddChild(Mesh);
+        Mesh.Skeleton = Mesh.GetPathTo(Skeleton);
+        VertexCount = 0; foreach (var s in surfs) VertexCount += s.V.Count;
+        if (_shirtSurface >= 0 && _shirt != null) Mesh.SetSurfaceOverrideMaterial(_shirtSurface, _shirt);
+    }
+
+    /// <summary>For the perf budget and tests.</summary>
+    public int VertexCount { get; private set; }
+}
+
+/// <summary>Body proportions for <see cref="SkinnedBody"/>. DRAFT placeholders until Oriid picks from the
+/// three-silhouette sheet; the pick becomes <see cref="Current"/>. <c>--body=a|b|c</c> previews one.</summary>
+public sealed class BodyShape
+{
+    public string Id = "draft";
+    public float Shoulder = 1f, Chest = 1f, Waist = 1f, Hip = 1f, Limb = 1f, Hand = 1f, CoatLen = 1f, Boot = 1f;
+
+    public static readonly BodyShape Draft = new();
+    /// <summary>[DRAFT] lean drifter: narrow, long coat to the knee.</summary>
+    public static readonly BodyShape A = new() { Id = "a", Chest = 0.94f, Waist = 0.9f, Hip = 0.95f, Limb = 0.92f, CoatLen = 1.15f };
+    /// <summary>[DRAFT] broad labourer: wide chest, heavy limbs and hands, short coat.</summary>
+    public static readonly BodyShape B = new() { Id = "b", Shoulder = 1.08f, Chest = 1.12f, Waist = 1.06f, Hip = 1.02f, Limb = 1.12f, Hand = 1.1f, CoatLen = 0.8f, Boot = 1.06f };
+    /// <summary>[DRAFT] wiry duelist: tapered V, slim waist, mid coat.</summary>
+    public static readonly BodyShape C = new() { Id = "c", Shoulder = 1.04f, Chest = 1.05f, Waist = 0.86f, Hip = 0.92f, Limb = 0.96f, CoatLen = 1.0f };
+
+    public static BodyShape Current
+    {
+        get
+        {
+            foreach (var a in OS.GetCmdlineUserArgs())
+                if (a.StartsWith("--body="))
+                    return a[7..].ToLowerInvariant() switch { "a" => A, "b" => B, "c" => C, _ => Draft };
+            return Draft;
+        }
+    }
+}

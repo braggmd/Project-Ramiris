@@ -852,6 +852,10 @@ public static class Constants
     // ---- Low-poly human player (placeholder body until Framer's rig; Oriid 12/01 picked the built-in human) ----
     public static readonly bool HumanPlayerModel = true;  // PROTOTYPE. false = the old capsule + visor read.
     public const float HumanPoseBlend = 18f;            // PROTOTYPE [GUESS] 1/s. How fast joints ease toward the target pose.
+    // Rigged player body (12/13, SkinnedBody): the secondary layer over the rig's joints.
+    public const float SkinWristFollow = 14f;           // PROTOTYPE [GUESS] 1/s. How fast a lagging wrist catches its forearm (lower = more follow-through).
+    public const float SkinTailStiffness = 90f;         // PROTOTYPE [GUESS] coat-tail spring stiffness (1/s^2).
+    public const float SkinTailDamping = 11f;           // PROTOTYPE [GUESS] coat-tail spring damping (1/s).
     public const float HumanStrideWalk = 1.05f;         // PROTOTYPE [GUESS] m per step at walk speed.
     public const float HumanStrideSprint = 1.7f;        // PROTOTYPE [GUESS] m per step at full sprint.
     public const float HumanSwingWalk = 0.5f;           // PROTOTYPE [GUESS] rad thigh / arm swing at walk.

@@ -68,6 +68,7 @@ public partial class ScreenshotDirector : Node
         if (System.Array.Exists(args, a => a == "--juice-clip")) { await JuiceClip(); GetTree().Quit(); return; }   // combat feel polish
         if (System.Array.Exists(args, a => a == "--tribes-clip")) { await TribesClip(); GetTree().Quit(); return; }   // Beast tribe kits
         if (System.Array.Exists(args, a => a == "--foes-clip")) { await FoesClip(); GetTree().Quit(); return; }   // v9 foe rework
+        if (System.Array.IndexOf(args, "--body-sheet") >= 0) { await BodySheet(); GetTree().Quit(); return; }   // 12/13 rigged player body
         if (System.Array.IndexOf(args, "--human") >= 0) { await HumanShots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--art-swap") >= 0) { await ArtSwapShots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--labyrinth-art") >= 0) { await LabyrinthArtShots(); GetTree().Quit(); return; }
