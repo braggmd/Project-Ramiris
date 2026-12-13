@@ -43,7 +43,7 @@ public partial class CoreLoopTest
         var mid = Quests.Visible("3").ToList();
         bool later = mid.Any(x => x.Q.Id == "Q01" && x.S == Quests.State.Done) && mid.Any(x => x.Q.Id == "Q28" && x.S == Quests.State.Active)
                      && mid.All(x => x.Q.Id != "Q03") && mid.All(x => x.Q.Id != "Q51") && mid.All(x => x.Q.Id != "Q42");
-        string journal = StoryJournal.Build("3");
+        string journal = StoryJournal.Build("3", questCampaign: false);   // the old chapter code's page (the quest campaign names chapters instead)
         bool shown = journal.Contains("Q01 The Morning After") && journal.Contains("Q28 Six Faces") && !journal.Contains("The Fourth Parent") && !journal.Contains("Q45");
         Check(list && start && whistle && later && shown,
             "m1 the journal lists quests by their Q01 to Q51 titles, only once reached, by household, with the hidden Q51 shown only after the whistle",
