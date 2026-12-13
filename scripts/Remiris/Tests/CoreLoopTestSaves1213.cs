@@ -17,6 +17,7 @@ public partial class CoreLoopTest
     async Task Saves1213Tests()
     {
         var flags0 = StoryFlags.All.ToList();
+        string act0 = QuestLog.Act, route0 = Campaign.QuestRoute;
         float xp0 = Remiris.Skills.SoulProgress.Xp;
         bool auto0 = GameOptions.AutoSave; GameOptions.AutoSave = true;
         SaveSystem.DeleteAll();
@@ -98,7 +99,7 @@ public partial class CoreLoopTest
         Check(door && retreated && back,
             "saves 12/13 a boss writes a safe save at the door; after two defeats Retreat takes the player back with 10% of the XP toward the next level left in the statue, and the win gives it back",
             $"door={door} retreated={retreated} (retreats={c.Retreats} statue={statue} xp {xpBefore} -> {Remiris.Skills.SoulProgress.Xp}) back={back} done={fight.IsCompleted}", "saves13");
-        c.Shutdown(); await Frames(3);
+        Remiris.Systems.QuestCampaign.Stop(); c.Shutdown(); await Frames(3);   // the campaign's quest driver would keep moving QuestLog.Act for later tests
         AgeStage.Set(age0); P.SetChildMode(child0);
 
         // ---- rotating autosaves
@@ -237,7 +238,8 @@ public partial class CoreLoopTest
             $"forward={forward} ({m0}->{m1}->{m2}->{m3}) refused={refused} shut={shut} open={dayOpen}", "saves13");
 
         SaveSystem.DeleteAll();
-        StoryFlags.Load(flags0); Remiris.Skills.SoulProgress.Restore(xp0); GameOptions.AutoSave = auto0; Vessel.SetEcho(0f);
+        Remiris.Systems.QuestCampaign.Stop(); Campaign.QuestRoute = route0;
+        StoryFlags.Load(flags0); QuestLog.Act = act0; Remiris.Skills.SoulProgress.Restore(xp0); GameOptions.AutoSave = auto0; Vessel.SetEcho(0f);
         await Frames(2);
     }
 }
