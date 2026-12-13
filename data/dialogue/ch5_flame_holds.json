@@ -1,0 +1,89 @@
+{
+  // 12/13 story lane, Chapter 5's end (lines DRAFT): the Veiled Flame hold the city while the player goes through the final gate.
+  "id": "ch5_flame_holds",
+  "draft": true,
+  "start": "gate",
+  "nodes": [
+    {
+      "id": "gate",
+      "who": "Narration",
+      "line": "The city behind you is dark except for the districts the Flame is holding. From the final gate you can see their seams of teal light moving street by street, a dozen small lamps against the whole night. Dame Ysra Vale walks up the last of the road in full plate, her helm folded back.",
+      "next": "vale"
+    },
+    {
+      "id": "vale",
+      "who": "Dame Ysra Vale",
+      "line": "Whatever is through there, it isn't ours to fight. We can't follow you. What we can do is keep the lamps lit down there until you come back, so there's a city left to come back to. That much the Flame has always been good at.",
+      "options": [
+        {
+          "text": "Hold it for me, then. I'll be back before the lamps go out.",
+          "goto": "sworn",
+          "tone": "kind",
+          "short": "Hold it for me",
+          "set": [
+            "ch5.holds.kind"
+          ],
+          "need": [
+            "veiled_flame.sworn"
+          ]
+        },
+        {
+          "text": "If I don't come back, give my plates to whoever holds the next gate.",
+          "goto": "sworn",
+          "tone": "hard",
+          "short": "Give my plates on",
+          "set": [
+            "ch5.holds.hard"
+          ],
+          "need": [
+            "veiled_flame.sworn"
+          ]
+        },
+        {
+          "text": "I never knelt in your hall. You're holding the city for me anyway.",
+          "goto": "unsworn",
+          "tone": "reason",
+          "short": "You hold it anyway",
+          "set": [
+            "ch5.holds.unsworn"
+          ],
+          "need": [
+            "!veiled_flame.sworn"
+          ]
+        },
+        {
+          "text": "What did the First King ask the Flame to do, the night he stopped?",
+          "goto": "king",
+          "tone": "investigate",
+          "short": "What did the King ask?",
+          "set": [
+            "ch5.holds.asked"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sworn",
+      "who": "Dame Ysra Vale",
+      "line": "Then go. Orren's already arguing with the Guard about where to put your chair.",
+      "next": "close"
+    },
+    {
+      "id": "unsworn",
+      "who": "Dame Ysra Vale",
+      "line": "We hold it for everyone. That's the part nobody ever believes. Go on.",
+      "next": "close"
+    },
+    {
+      "id": "king",
+      "who": "Dame Ysra Vale",
+      "line": "To keep the city lit until somebody finished what he couldn't. We've been holding that lamp a long time. Go and finish it.",
+      "next": "close"
+    },
+    {
+      "id": "close",
+      "who": "Narration",
+      "line": "She folds the helm up over her face. The visor lights, and she turns back down the road toward the city without looking round."
+    }
+  ]
+}

@@ -11,6 +11,7 @@
   "heard": [],
   "start": [],
   "talk": [
+    "ch5_flame_holds",
     "a5c_wade_gate",
     "a5c_saiya_hall",
     "a5c_rhen_hall",
@@ -19,6 +20,13 @@
     "a5_shadow_cassius"
   ],
   "steps": [
+    {
+      "id": "flame",
+      "goal": "At the final gate, the Flame take the city from you for the night.",
+      "done": [
+        "scene:ch5_flame_holds"
+      ]
+    },
     {
       "id": "scene",
       "goal": "The player goes through the final gate as through any labyrinth gate, unaware that it leads to the false moon. Two or three rooms let them settle into a labyrinth like no other [Oriid Direct - 16:15 - 12/02/2026].",

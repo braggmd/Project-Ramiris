@@ -844,6 +844,15 @@ public partial class SkinnedBody : Node3D
         }
     }
 
+    /// <summary>12/13: build the mesh again in another look (the player putting on their Flame suit). Same skeleton.</summary>
+    public void Rebuild(HumanRig.Look look)
+    {
+        if (Mesh != null) { Skeleton.RemoveChild(Mesh); Mesh.QueueFree(); Mesh = null; }
+        _shirtSurface = -1; GlowSurface = -1;
+        if (look.Flame != null) _shirt = HumanRig.Mat(look.Shirt ?? HumanRig.FlameUnder);   // the dark underlayer under the plates
+        BuildMesh(look, _shirt);
+    }
+
     /// <summary>For the perf budget and tests.</summary>
     public int VertexCount { get; private set; }
     /// <summary>The surface of the Flame armor's lit seams, or -1.</summary>
@@ -901,8 +910,9 @@ public partial class SkinnedBody : Node3D
             foreach (var (s, ua, la, ul, ll) in new[] { (-1f, BUpperArmL, BLowerArmL, BUpperLegL, BLowerLegL), (1f, BUpperArmR, BLowerArmR, BUpperLegR, BLowerLegR) })
             {
                 float x = ShoulderHalfW * s, hx = HipHalfW * s;
-                bool wide = look.Flame == "bulwark" && s < 0f;
-                if (look.Flame != "scout")
+                bool wide = (look.Flame == "bulwark" && s < 0f) || (look.Flame == "mantle" && s > 0f);   // the mantle's wide pauldron is on the sword side
+                bool light = look.Flame is "scout" or "runner";
+                if (!light)
                     Box(plate, new(s * 0.205f, 1.478f, 0.0f), wide ? new(0.1f, 0.03f, 0.1f) : new(0.075f, 0.028f, 0.085f), ua, new Basis(Vector3.Back, -s * (wide ? 0.45f : 0.38f)));
                 Box(plate2, new(s * 0.232f, 1.432f, 0.0f), new(0.055f, 0.022f, 0.075f), ua, new Basis(Vector3.Back, -s * 0.6f));
                 // forearm plate with its lit node
@@ -914,10 +924,23 @@ public partial class SkinnedBody : Node3D
                 Box(glow, new(x + s * 0.06f * lb, 1.045f, 0.0f), new(0.004f, 0.016f, 0.016f), la);
                 if (look.Flame == "scout")
                     Box(plate2, new(x + s * 0.075f, 1.05f, 0.0f), new(0.008f, 0.075f, 0.03f), la, new Basis(Vector3.Forward, s * 0.25f));
-                if (wide)
+                if (wide && look.Flame == "bulwark")
                 {
                     Box(plate, new(x - 0.075f, 1.04f, 0.0f), new(0.018f, 0.12f, 0.08f), la);
                     Box(glow, new(x - 0.095f, 1.04f, 0.0f), new(0.003f, 0.1f, 0.006f), la);
+                }
+                if (look.Flame == "lantern")
+                {   // the player's suit A: a lit ring at each wrist where the hand circles form (the powers' focus)
+                    Loft(glow, new[]
+                    {
+                        R(new(x, 0.965f, 0.0f), 0.058f * lb, 0.06f * lb, 0.06f * lb, la),
+                        R(new(x, 0.978f, 0.0f), 0.058f * lb, 0.06f * lb, 0.06f * lb, la),
+                    }, 12, false, false);
+                }
+                if (look.Flame == "runner")
+                {   // the player's suit C: calf fins for the rooftop run, lit heel nodes
+                    Box(plate2, new(hx + s * 0.06f * bt, 0.3f, 0.03f), new(0.008f, 0.12f, 0.035f), ll, new Basis(Vector3.Forward, -s * 0.12f));
+                    Box(glow, new(hx, 0.06f, 0.06f), new(0.02f, 0.012f, 0.004f), ll);
                 }
                 // thigh plate, greave with a lit seam, knee node
                 Loft(plate, new[]
@@ -944,6 +967,27 @@ public partial class SkinnedBody : Node3D
                     R(new(0, 1.885f, 0.02f), 0.075f, 0.08f, 0.08f, BHead),
                 }, 16, false, true);
                 Box(glow, new(0, 1.735f, -0.162f), new(0.07f, 0.008f, 0.004f), BHead);
+            }
+            if (look.Flame == "lantern")
+                Box(glow, new(0, 1.28f, 0.142f * ch + 0.004f), new(0.006f, 0.16f, 0.004f), BChest);   // suit A: a lit seam down the spine plate too
+            if (look.Flame == "mantle")
+            {   // the player's suit B: a short half-cape off the left shoulder, cut at the hip so it never fouls a stride
+                var cape = T(new Color("#3C3E44"));
+                var rows = new List<Vector3[]>(); var rb = new List<(int, int, float)>();
+                for (int i = 0; i < 5; i++)
+                {
+                    float u = i / 4f, y = 1.49f - u * 0.5f;
+                    var row = new Vector3[4];
+                    for (int j = 0; j < 4; j++)
+                    {
+                        float a = Mathf.Lerp(-1.6f, -0.1f, j / 3f), flare = 1f + u * 0.25f;
+                        row[j] = new Vector3(Mathf.Sin(a) * 0.215f * flare, y, Mathf.Cos(a) * 0.15f * flare + 0.02f);
+                    }
+                    rows.Add(row);
+                    rb.Add(y > 1.18f ? (BChest, BChest, 0f) : (BSpine, BChest, 0.3f));
+                }
+                Panel(cape, rows, rb, Vector3.Back);
+                Box(glow, new(-0.12f, 1.0f, 0.2f), new(0.16f, 0.004f, 0.004f), BSpine);   // a lit hem line
             }
         }
         if (look.FlameCloak > 0)

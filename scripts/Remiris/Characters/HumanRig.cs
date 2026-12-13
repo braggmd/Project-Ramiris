@@ -194,7 +194,7 @@ public partial class HumanRig : Node3D
         var shirtMat = (_body?.GetActiveMaterial(0) as Material) ?? Mat(new Color(0.145f, 0.69f, 0.57f));
         _shirtFrom = _bodyMat0 = shirtMat;
         _noBody = SkinnedBody.On;   // 12/13: the rigged body replaces the primitive pieces (--old-body: the pieces)
-        BuildParts(PlayerLook(_noBody ? BodyShape.Current : null, _noBody ? PlayerFlame : null), _noBody && PlayerFlame != null ? null : _linen);   // linen shirt; condition tints and the embodied look still swap in (SyncShirt)
+        BuildParts(PlayerLook(_noBody ? BodyShape.Current : null, _noBody ? PlayerFlameNow : null), _noBody && PlayerFlameNow != null ? null : _linen);   // linen shirt; condition tints and the embodied look still swap in (SyncShirt)
     }
 
     void BuildParts(Look look, Material shirtOverride)
@@ -260,7 +260,7 @@ public partial class HumanRig : Node3D
                 Part(HandL, new PrismMesh { Size = new Vector3(0.016f, 0.03f, 0.016f) }, glow, new Vector3(Mathf.Cos(a) * 0.05f, 0.015f, Mathf.Sin(a) * 0.05f)).Rotation = new Vector3(Mathf.Pi, 0, 0);
             }
         }
-        if (_noBody) Skinned = SkinnedBody.Make(this, look, shirtOverride ?? shirt, _shape);   // NPCs in the rigged body wear their own shirt
+        if (_noBody) Skinned = SkinnedBody.Make(this, look, look.Flame != null ? Mat(look.Shirt ?? FlameUnder) : shirtOverride ?? shirt, _shape);   // NPCs wear their own shirt; under Flame plate, the dark underlayer   // NPCs in the rigged body wear their own shirt
         else if (look.Coat is Color cc) PeriodClothes(Mat(cc, 0.7f), shirt, boots, Mat(look.NeckCloth ?? (look.Shirt ?? cc).Darkened(0.35f), 0.8f));
         if (look.Tabard is Color tc) SergeantKit(Mat(tc, 0.9f), boots, hair);
         CastKit(look);
@@ -378,7 +378,7 @@ public partial class HumanRig : Node3D
     /// <summary>The player's look in a body shape's hair (12/13 silhouette sheet).</summary>
     public static Look PlayerLook(BodyShape shape, string flame = null)
     {
-        var l = flame != null ? FlameLook(flame, 2) : PlayerLook();   // 2 = cloak thrown back (the armor shows)
+        var l = flame != null ? FlameLook(flame, System.Array.IndexOf(PlayerSuits, flame) >= 0 ? 0 : 2) : PlayerLook();   // Vale's suits: cloak thrown back; the player's own suits (12/13): no cloak in play
         if (flame != null) { l.Skin = null; l.Hair = null; l.Eyes = new Color("#3E5A3A"); }   // the player keeps their own face and hair
         if (shape?.Hair != null) l.HairStyle = shape.Hair;
         return l;
@@ -388,6 +388,8 @@ public partial class HumanRig : Node3D
     /// player's own body: --player-flame=scout. Null = the period clothes. When the player joins the Flame in the story,
     /// the story sets this.</summary>
     public static string PlayerFlame = ReadPlayerFlame();
+    /// <summary>The suit the player wears now: the --player-flame try-on, else the story's suit once flame.armor.worn is set (12/13).</summary>
+    public static string PlayerFlameNow => PlayerFlame ?? PlayerSuit();
     static string ReadPlayerFlame()
     {
         foreach (var a in OS.GetCmdlineUserArgs()) if (a.StartsWith("--player-flame=")) return a["--player-flame=".Length..];
@@ -395,6 +397,26 @@ public partial class HumanRig : Node3D
     }
 
     public static Look PlayerLook() => new() { Coat = new Color("#4A3A2C"), NeckCloth = new Color("#25B091"), HairStyle = "short", Eyes = new Color("#3E5A3A") };
+
+    /// <summary>12/13: the player's own Veiled Flame suits (DRAFT sheet, Oriid picks one): lantern (lit wrist rings where the hand
+    /// circles form, lit spine seam), mantle (half-cape, wide sword-side pauldron), runner (light plates, calf fins).</summary>
+    public static readonly Color FlameUnder = new("#2B2E33");
+    public static readonly string[] PlayerSuits = { "lantern", "mantle", "runner" };
+    /// <summary>The suit the player wears once sworn and mustered (flame.armor.worn): world value flame.suit, else the first.
+    /// Null before then, so the period clothes stay.</summary>
+    public static string PlayerSuit()
+    {
+        if (!Remiris.Core.StoryFlags.Has("flame.armor.worn")) return null;
+        string pick = Remiris.Story.WorldState.Get("flame.suit");
+        return System.Array.IndexOf(PlayerSuits, pick) >= 0 ? pick : PlayerSuits[0];
+    }
+
+    /// <summary>12/13: rebuild the player's rigged body in their Flame suit (after the muster) or back to the period clothes.</summary>
+    public void WearFlame()
+    {
+        if (Skinned == null) return;
+        Skinned.Rebuild(PlayerLook(_shape ?? BodyShape.Current, PlayerFlameNow));
+    }
 
     static readonly Color Brass = new("#B08A4A"), Steel = new("#8C9096");
 
@@ -670,7 +692,7 @@ public partial class HumanRig : Node3D
         var m = _body.GetActiveMaterial(0);
         if (m == null || m == _shirtFrom) return;
         _shirtFrom = m;
-        var wear = m == _bodyMat0 ? (_noBody && PlayerFlame != null ? null : _linen) : m;   // a Flame suit keeps its underlayer; the plain pill colour means "no tint": the shirt is linen
+        var wear = m == _bodyMat0 ? (_noBody && PlayerFlameNow != null ? null : _linen) : m;   // a Flame suit keeps its underlayer; the plain pill colour means "no tint": the shirt is linen
         foreach (var s in _shirt) s.MaterialOverride = wear;
         Skinned?.SetShirt(wear);
     }

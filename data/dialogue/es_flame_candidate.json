@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] 12/13 Ending slide, group flame (the Veiled Flame after the ending).
+  "id": "es_flame_candidate",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The candidate's writ is still in your coat, the ink gone soft at the folds. Nobody from the Flame has asked for it back."
+    }
+  ],
+  "need": [
+    "flame.writ.offered"
+  ]
+}

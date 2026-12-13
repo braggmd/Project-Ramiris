@@ -221,6 +221,22 @@ public partial class ScreenshotDirector
         Put(3.6f, 200f, HumanRig.CastLook("Flame bulwark"), "5 bulwark");
         await Snap("1_lineup", 4.9f, new Vector3(0f, 1.05f, 0f));
         Clear();
+        // 12/13: the player's own suit, three DRAFT options on the player's rigged body (front, then back)
+        foreach (var (yaw, file) in new[] { (200f, "3_player_suits"), (20f, "4_player_suits_back") })
+        {
+            float px = -3.6f;
+            foreach (var suit in new[] { "", "lantern", "mantle", "runner" })
+            {
+                var holder = new Node3D { Position = new Vector3(px, 0f, 0f), RotationDegrees = new Vector3(0f, yaw, 0f) };
+                root.AddChild(holder); made.Add(holder);
+                HumanRig.MakePlayerBody(holder, null, true, suit.Length > 0 ? suit : null);
+                var lab = new Label3D { Text = suit.Length > 0 ? $"{"ABC"[System.Array.IndexOf(HumanRig.PlayerSuits, suit)]} {suit}" : "before the oath", FontSize = 40, PixelSize = 0.004f, Modulate = new Color("#f3e6c8"), Position = new Vector3(px, 2.15f, 0f) };
+                root.AddChild(lab); made.Add(lab);
+                px += 2.4f;
+            }
+            await Snap(file, 4.9f, new Vector3(0f, 1.05f, 0f));
+            Clear();
+        }
         Put(-0.9f, 0f, HumanRig.CastLook("Dame Ysra Vale"), "back");
         Put(0.9f, 215f, HumanRig.CastLook("Dame Ysra Vale"), "three-quarter");
         await Snap("2_vale_back_34", 2.6f, new Vector3(0f, 1.05f, 0f));

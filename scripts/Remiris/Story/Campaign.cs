@@ -475,6 +475,7 @@ public partial class Campaign : Node3D
                 var stand = TalkBodies.TryGetValue(pick, out var standWho) ? Stand(standWho, TalkFirstLook.GetValueOrDefault(pick)) : null;   // 12/13: the speaker stands in the scene
                 await Scene(g, pick, "");
                 if (stand != null && IsInstanceValid(stand)) { Speakers.Remove(stand); stand.QueueFree(); }
+                if (pick == "ch5_flame_muster" && StoryFlags.Has("flame.armor.worn")) _kid?.Rig?.WearFlame();   // 12/13: the sworn player puts on their own Flame suit
                 if (!Alive(g)) break;
                 if (due) await RunDueSetPieces(g);
                 if (!Alive(g)) break;
@@ -1651,6 +1652,7 @@ public partial class Campaign : Node3D
         ["ch4_flame_verdict"] = "Dame Ysra Vale",
         ["vf_oath"] = "Dame Ysra Vale",
         ["ch5_flame_muster"] = "Dame Ysra Vale",
+        ["ch5_flame_holds"] = "Dame Ysra Vale",
     };
 
     /// <summary>Talks whose standing speaker starts in another look (Vale hooded in the cellar doorway, before she throws the cloak back).</summary>

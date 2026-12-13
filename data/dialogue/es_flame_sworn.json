@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] 12/13 Ending slide, group flame (the Veiled Flame after the ending).
+  "id": "es_flame_sworn",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The Veiled Flame went back under their cloaks once the city was quiet. Your plates hang on the hook in the room above the press, and some nights Nell leaves the window open in case you need them."
+    }
+  ],
+  "need": [
+    "veiled_flame.sworn"
+  ]
+}

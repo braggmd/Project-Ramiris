@@ -12463,6 +12463,50 @@
    "from": [
     "quests"
    ]
+  },
+  {
+   "name": "ch5.holds.kind",
+   "type": "flag",
+   "set_by": [
+    "ch5_flame_holds"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ch5.holds.hard",
+   "type": "flag",
+   "set_by": [
+    "ch5_flame_holds"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ch5.holds.unsworn",
+   "type": "flag",
+   "set_by": [
+    "ch5_flame_holds"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ch5.holds.asked",
+   "type": "flag",
+   "set_by": [
+    "ch5_flame_holds"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
   }
  ]
 }

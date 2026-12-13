@@ -101,6 +101,21 @@ public partial class CoreLoopTest
             && Godot.FileAccess.GetFileAsString("res://data/quests/q_main_sc_4_01.json") is { } q401 && q401.IndexOf("\"ch5_flame_muster\"") >= 0 && q401.IndexOf("\"ch5_flame_muster\"") < q401.IndexOf("\"a4_counter_starts\"");
         Check(lateClean && lateToned && lateKnows && mustered, "chapters: Chapters 4 and 5 run as paragraph cards with tone-tagged replies and Remember options; the Veiled Flame muster in the open as Chapter 5 starts",
             $"clean={lateClean} toned={lateToned} knows={lateKnows} muster={mustered} {string.Join("; ", _chErrs.Take(3))}", "chapters");
+        // the Flame's finale (12/13): Vale holds the city at the final gate, the Flame has an ending slide, and the sworn player's own suit
+        var holds = Dialogue.Load("ch5_flame_holds", new List<string>());
+        bool finale = holds != null && LoadErrs("ch5_flame_holds") == 0 && new[] { "es_flame_sworn", "es_flame_walked", "es_flame_candidate" }.All(t => Dialogue.Load(t, new List<string>()) != null && LoadErrs(t) == 0)
+            && Godot.FileAccess.GetFileAsString("res://data/quests/q_main_sc_5_04.json").Contains("\"ch5_flame_holds\"") && Campaign.TalkBodies.ContainsKey("ch5_flame_holds");
+        var fl0 = StoryFlags.All.ToList();
+        string suitBefore, suitAfter;
+        try { StoryFlags.Clear("flame.armor.worn"); suitBefore = HumanRig.PlayerFlameNow; StoryFlags.Set("flame.armor.worn"); suitAfter = HumanRig.PlayerFlameNow; }
+        finally { StoryFlags.Load(fl0); }
+        var suitHolder = new Node3D(); AddChild(suitHolder);
+        var suits = HumanRig.PlayerSuits.Select(x => HumanRig.MakePlayerBody(suitHolder, null, true, x)).ToList();
+        bool suitsBuilt = suits.All(r => r.Skinned != null && r.Skinned.GlowSurface >= 0) && suits.Select(r => r.Skinned.VertexCount).Distinct().Count() == suits.Count;
+        int v0 = suits[0].Skinned.VertexCount; suits[0].Skinned.Rebuild(HumanRig.PlayerLook(null, "mantle")); bool rebuilt = suits[0].Skinned.Mesh != null;
+        suitHolder.QueueFree();
+        Check(finale && suitBefore == null && suitAfter == HumanRig.PlayerSuits[0] && suitsBuilt && rebuilt, "chapters: the Flame holds the city at the final gate and has an ending slide; after the oath and muster the player wears their own Flame suit (three DRAFT options)",
+            $"finale={finale} before={suitBefore} after={suitAfter} suits={suitsBuilt} rebuilt={rebuilt} {string.Join("; ", _chErrs.Take(3))}", "chapters");
         // the Veiled Flame armor (12/13 lane C): Vale wears it on the rigged body, with its lit seams on their own surface
         var holder = new Node3D(); AddChild(holder);
         var plain = HumanRig.MakeNpc(holder, 1.76f, HumanRig.FlameLook(null, 0));

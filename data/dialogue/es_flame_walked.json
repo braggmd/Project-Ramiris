@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] 12/13 Ending slide, group flame (the Veiled Flame after the ending).
+  "id": "es_flame_walked",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "You never knelt in the great hall. The Flame kept a chair for you all the same, and Orren still argues with anyone who tries to sit in it."
+    }
+  ],
+  "need": [
+    "scene.vf_oath",
+    "!veiled_flame.sworn"
+  ]
+}
