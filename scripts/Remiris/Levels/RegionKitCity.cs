@@ -32,9 +32,53 @@ public partial class RegionKit
         string d = CityDistrictOf(P.GlobalPosition, "lumen_ring");
         CityDistrictNow = d;
         CityLifeNow = CityLife.Attach(this, P, CityDistricts[d], d, CityBusy);
+        if (CityLifeNow?.Dealer != null) CityLifeNow.Dealer.Play = StreetMoment;
         Remiris.Story.StreetDirector.Attach(this, P, CityBusy);
         ShopOpened += OpenShop;
         PlaceRooftopRun();
+    }
+
+    // ---- dialogue round 9 (12/13): street events as playable moments. The dealer used to post "Something is happening
+    // nearby" and nothing played the written talk; now its first speaker steps into the street a few paces ahead of the
+    // player and walking up plays the event. The moment goes when it has been heard, when the player walks away
+    // (StreetMomentReach) or after StreetMomentSeconds.
+    public Spot StreetMomentSpot { get; private set; }
+    public string StreetMomentHeard { get; private set; } = "";
+    float _momentAge;
+    public static float StreetMomentReach = 60f, StreetMomentSeconds = 180f, StreetMomentAhead = 4f;   // PROTOTYPE
+
+    public void StreetMoment(CityData.StreetEvent e)
+    {
+        if (e == null || P == null || !IsInstanceValid(P)) return;
+        var t = Remiris.Story.Dialogue.Load(e.Talk, new List<string>());
+        if (t == null) { P.Post($"Something is happening nearby ({e.Id.Replace("ev_", "").Replace('_', ' ')})."); return; }
+        ClearStreetMoment();
+        var fwd = -P.GlobalBasis.Z with { Y = 0f };
+        if (fwd.LengthSquared() < 0.01f) fwd = Vector3.Forward;
+        var at = P.GlobalPosition + fwd.Normalized() * StreetMomentAhead;
+        string who = t.Nodes.Values.Select(n => n.Who).FirstOrDefault(w => w.Length > 0 && w != "Narration") ?? "";
+        var spot = new Spot { Id = "street_" + e.Id, Talk = e.Talk, Speaker = who, At = at, Open = () => true };
+        spot.Body = Block("StreetMoment_" + e.Id, at + Vector3.Up * 0.9f, new Vector3(0.6f, 1.8f, 0.6f), QuestSpeakerMat, false);
+        Spots.Add(spot);
+        StreetMomentSpot = spot; _momentAge = 0f;
+        P.Post(who.Length > 0 ? $"{who} is trying to get your attention." : "Something is happening nearby.");
+    }
+
+    void ClearStreetMoment()
+    {
+        if (StreetMomentSpot == null) return;
+        if (StreetMomentSpot.Done) StreetMomentHeard = StreetMomentSpot.Talk;
+        if (StreetMomentSpot.Body != null && IsInstanceValid(StreetMomentSpot.Body)) StreetMomentSpot.Body.QueueFree();
+        Spots.Remove(StreetMomentSpot);
+        StreetMomentSpot = null;
+    }
+
+    void StreetMomentTick(float d)
+    {
+        if (StreetMomentSpot == null || Talk.Running) return;
+        _momentAge += d;
+        bool far = P != null && IsInstanceValid(P) && (P.GlobalPosition with { Y = 0f }).DistanceTo(StreetMomentSpot.At with { Y = 0f }) > StreetMomentReach;
+        if (StreetMomentSpot.Done || far || _momentAge > StreetMomentSeconds) ClearStreetMoment();
     }
 
     bool CityBusy() => Remiris.AI.PacingDirector.Fight.Enabled && Remiris.AI.PacingDirector.Fight.Now is not (Remiris.AI.PacingDirector.Fight.Phase.Calm or Remiris.AI.PacingDirector.Fight.Phase.Relax)
@@ -51,6 +95,7 @@ public partial class RegionKit
     {
         if (!CitySwitch.On && !_cityOn) return;
         if (!_cityOn) { CityOn(); return; }
+        StreetMomentTick(d);
         _cityT += d;
         if (_cityT < 1f) return;
         _cityT = 0f;

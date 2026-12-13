@@ -77,6 +77,36 @@ public partial class CoreLoopTest
             "city switched on: a district's stall, bakery or tavern door opens that district's merchant counter; its forge opens the Smith",
             $"counter={counter} smith={smith} door={door} ({k.LastShop})", "cityon");
 
+        // ---- dialogue round 9 (12/13): a dealt street event is a playable moment: its speaker steps up ahead of the
+        // player, walking up plays the written talk, and the moment goes once heard (or when the player walks away)
+        CityData.Ensure();
+        var ev = CityData.Events.FirstOrDefault(e => e.Place == "warrenrow" && Dialogue.Load(e.Talk, new System.Collections.Generic.List<string>()) != null)
+                 ?? CityData.Events.First(e => Dialogue.Load(e.Talk, new System.Collections.Generic.List<string>()) != null);
+        StoryFlags.Clear("scene." + ev.Talk);
+        k.StreetMoment(ev);
+        var ms = k.StreetMomentSpot;
+        bool ahead = ms != null && ms.Talk == ev.Talk && (ms.At with { Y = 0f }).DistanceTo(P.GlobalPosition with { Y = 0f }) < 6f && ms.Body != null;
+        string momentWho = ms?.Speaker ?? "";
+        string momentTalk = "";
+        if (ms != null)
+        {
+            k.Feet = ms.At; await Frames(3);
+            momentTalk = k.Talk.Running ? k.Talk.Id : "";
+            if (k.Talk.Running) k.Talk.Through();
+            await Frames(2);
+            k.Feet = null;
+            for (int i = 0; i < 3; i++) { k.Step(0.5f); await Frame(); }
+        }
+        bool gone = k.StreetMomentSpot == null && k.StreetMomentHeard == ev.Talk;
+        // walking away lets an unheard moment go
+        k.StreetMoment(ev);
+        var ms2 = k.StreetMomentSpot;
+        if (ms2 != null) { P.TeleportTo(ms2.At + new Vector3(80f, 0f, 0f), 0f); for (int i = 0; i < 3; i++) { k.Step(0.5f); await Frame(); } }
+        bool walkedOff = ms2 != null && k.StreetMomentSpot == null;
+        Check(ahead && momentTalk == ev.Talk && gone && walkedOff,
+            "street events (12/13): a dealt street event is a playable moment: its speaker steps up a few paces ahead, walking up plays the written talk, and the moment goes once heard or when the player walks away",
+            $"event={ev.Id} ahead={ahead} who='{momentWho}' played={momentTalk} gone={gone} walkedOff={walkedOff}", "cityon");
+
         // ---- the Warrenrow rooftop run stands in Warrenrow on a clear lane
         var run = k.CityRun;
         bool inWarren = run != null && k.CityDistrictOf(run.StartAt) == "warrenrow";
