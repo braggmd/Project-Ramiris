@@ -22,19 +22,25 @@
     {
       "id": "what",
       "who": "Kaelin Windreed",
-      "line": "He knew the seal wouldn't hold forever. He knew someone would have to go further than he could. He stopped writing. because I think every page he wrote said he was the last King anyone would need. He couldn't make himself write anything else.",
+      "line": "He knew the seal wouldn't hold forever. He knew someone would have to go further than he could. He stopped writing because I think every page he wrote said he was the last King anyone would need. He couldn't make himself write anything else.",
       "options": [
         {
-          "text": "He was proud.",
-          "goto": "proud"
+          "text": "He was proud. He built a city and couldn't stand the thought of anyone building after him.",
+          "goto": "proud",
+          "short": "He was proud",
+          "tone": "hard"
         },
         {
-          "text": "He was afraid.",
-          "goto": "afraid"
+          "text": "He was afraid. Writing it down every page was how he kept himself from believing otherwise.",
+          "goto": "afraid",
+          "short": "He was afraid",
+          "tone": "kind"
         },
         {
-          "text": "Is he still listening?",
-          "goto": "listen"
+          "text": "You can hear him in this place. Is he still listening, after all this time?",
+          "goto": "listen",
+          "short": "Is he still listening?",
+          "tone": "investigate"
         }
       ]
     },

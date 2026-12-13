@@ -7,7 +7,7 @@
     {
       "id": "a",
       "who": "Narration",
-      "line": "Grey creeps out of the Wound in long fingers. Behind you, the Kin are carrying their sick down the root stair,. two to a stretcher, slowly.",
+      "line": "Grey creeps out of the Wound in long fingers. Behind you, the Kin are carrying their sick down the root stair, two to a stretcher, slowly.",
       "next": "b"
     },
     {
@@ -30,7 +30,7 @@
     {
       "id": "hold",
       "who": "Narration",
-      "line": "You hold it. At dusk the last stretcher goes down the stair, and the Elder,. last of all, walks down after it on her own feet."
+      "line": "You hold it. At dusk the last stretcher goes down the stair, and the Elder, last of all, walks down after it on her own feet."
     }
   ],
   "need": [

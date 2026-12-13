@@ -1,0 +1,27 @@
+{
+  // [DRAFT - Claude] 12/13 tier 2 regular: Hesper the lamp trimmer. Jittery and superstitious, talks too fast, proud of
+  // every lamp on her round. The first to notice the chandler's new lamps are wrong, and afraid to say it out loud.
+  "id": "ring_hesper",
+  "draft": true,
+  "start": "hello",
+  "nodes": [
+    {
+      "id": "hello",
+      "who": "Hesper",
+      "line": "Mind the pole, mind the pole. Forty lamps on this round and every one of them lit by me since I was twelve. Did you want something? I've a wick going black on the corner.",
+      "alts": [
+        { "need": ["knows.wrong_lamps"], "line": "You've seen it too, haven't you? The new lamps. Don't say it loud. I've been trimming them a week and the flame sits wrong, low and greenish at the root, like it's hungry." },
+        { "need": ["crowd:hostile"], "line": "I don't want trouble. Whatever they're saying about you, I've a round to finish and I'd like to finish it without the Guard asking me who I talk to." },
+        { "need": ["crowd:loved"], "line": "Oh, it's you! I lit the corner lamp early tonight so you'd have light on the steps. Don't tell anyone, it's against the schedule." }
+      ],
+      "options": [
+        { "text": "Forty lamps since you were twelve. Tell me how a round works. Who pays for the tallow, and who decides which streets stay lit?", "short": "How does a round work?", "tone": "investigate", "goto": "round" },
+        { "text": "The chandler's new lamps burn the wrong colour. You trim them every night, so you've seen it closer than anyone. What's wrong with them?", "short": "The lamps burn wrong", "tone": "investigate", "goto": "wrong", "need": ["knows.wrong_lamps"] },
+        { "text": "Go on, then. Don't let the corner go dark on my account.", "short": "Go on", "goto": "bye" }
+      ]
+    },
+    { "id": "round", "who": "Hesper", "line": "It's tallow and crystal, and the crystal's dear. The Council pays for the main streets. The rest of the Ring pays me in bread and favours, and the streets that can't pay stay dark. That's how it's always been.", "next": "bye" },
+    { "id": "wrong", "who": "Hesper", "line": "The tallow's cut with something. It doesn't smell like fat when it burns, it smells sweet, and the smoke clings to the glass. I said so to Mathilde's boy and he gave me double wages to stop saying so. I'm still saying so. Just quietly.", "next": "bye" },
+    { "id": "bye", "who": "Hesper", "line": "Light keep you. Mind the pole." }
+  ]
+}

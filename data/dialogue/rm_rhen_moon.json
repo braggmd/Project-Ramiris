@@ -16,12 +16,16 @@
       "line": "If I don't come down, tell the Clans I named a star and got the name wrong.",
       "options": [
         {
-          "text": "You're coming down.",
-          "goto": "a"
+          "text": "You're coming down. I'm not carrying that message to the Clans, and you're not getting out of naming the next star.",
+          "goto": "a",
+          "short": "You're coming down",
+          "tone": "hard"
         },
         {
-          "text": "Tell them yourself.",
-          "goto": "b"
+          "text": "Tell them yourself. I'll stand beside you while you do it and I won't correct the name.",
+          "goto": "b",
+          "short": "Tell them yourself",
+          "tone": "kind"
         }
       ]
     },

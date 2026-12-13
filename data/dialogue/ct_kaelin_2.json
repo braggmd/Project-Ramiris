@@ -10,15 +10,19 @@
       "line": "The fire's low.",
       "options": [
         {
-          "text": "The First King.",
+          "text": "You played the First King's memory once and stopped halfway. What did you hear in it that made you stop?",
           "goto": "a",
           "set": [
             "ct.kaelin.2"
-          ]
+          ],
+          "short": "The First King",
+          "tone": "investigate"
         },
         {
-          "text": "Just sit.",
-          "goto": "sit"
+          "text": "(Sit down beside them and say nothing.) The fire's doing the talking tonight, and that's fine by me.",
+          "goto": "sit",
+          "short": "Just sit",
+          "tone": "kind"
         }
       ]
     },

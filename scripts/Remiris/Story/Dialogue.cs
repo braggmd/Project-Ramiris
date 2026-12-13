@@ -34,6 +34,21 @@ public static class Dialogue
     {
         public string Id = "", Who = "", Line = "", Next = "";
         public readonly List<Option> Options = new();
+        /// <summary>12/13 (tier 2 depth): other ways to say this line. The first alt whose needs all hold is said instead.
+        /// A need is a QuestCheck (flag, !flag, a|b, ws.key=value) or "crowd:&lt;band&gt;" (the city crowd's mood: loved,
+        /// warm, neutral, wary, hostile). Lets a shopkeeper react to how the city sees you and to what you remember.</summary>
+        public readonly List<(List<string> Need, string Line)> Alts = new();
+    }
+    public static readonly string[] CrowdBands = { "loved", "warm", "neutral", "wary", "hostile" };
+    /// <summary>Does an alt's need hold now?</summary>
+    public static bool AltHolds(string need) => need.StartsWith("crowd:")
+        ? Remiris.Systems.TalkRing.CrowdBand() == need[6..]
+        : QuestCheck.Holds(need);
+    /// <summary>The line a node says now: its first alt whose needs hold, else its own line.</summary>
+    public static string LineNow(Node_ n)
+    {
+        foreach (var (need, line) in n.Alts) if (need.All(AltHolds)) return line;
+        return n.Line;
     }
     public sealed class Script
     {
@@ -144,6 +159,23 @@ public static class Dialogue
                 if (s.Nodes.ContainsKey(x.Id)) { errors.Add($"{id}: node id \"{x.Id}\" is used twice"); continue; }
                 if (x.Line.Length == 0) errors.Add($"{id}: node \"{x.Id}\" has no \"line\"");
                 StoryLint.Line(errors, $"{id}: node \"{x.Id}\"", x.Line);
+                if (n.TryGetProperty("alts", out var alts) && alts.ValueKind == JsonValueKind.Array)
+                    foreach (var a in alts.EnumerateArray())
+                    {
+                        var need = new List<string>();
+                        if (a.TryGetProperty("need", out var an) && an.ValueKind == JsonValueKind.Array)
+                            foreach (var c in an.EnumerateArray())
+                            {
+                                string check = c.GetString() ?? "";
+                                if (check.StartsWith("crowd:")) { if (!CrowdBands.Contains(check[6..])) errors.Add($"{id}: node \"{x.Id}\" alt needs \"{check}\"; bands are {string.Join(", ", CrowdBands)}"); }
+                                else if (QuestCheck.Problem(check) is string why) errors.Add($"{id}: node \"{x.Id}\" alt need \"{check}\": {why}");
+                                need.Add(check);
+                            }
+                        string al = Str(a, "line");
+                        if (need.Count == 0 || al.Length == 0) { errors.Add($"{id}: node \"{x.Id}\" has an alt without \"need\" and \"line\""); continue; }
+                        StoryLint.Line(errors, $"{id}: node \"{x.Id}\" alt", al);
+                        x.Alts.Add((need, al));
+                    }
                 if (n.TryGetProperty("options", out var opts) && opts.ValueKind == JsonValueKind.Array)
                     foreach (var o in opts.EnumerateArray())
                     {
@@ -229,7 +261,7 @@ public static class Dialogue
             }).Replace("  ", " ").Trim();
         }
         public string Who => Current == null ? "" : Fill(Current.Who);
-        public string Line => Current == null ? "" : Fill(Current.Line);
+        public string Line => Current == null ? "" : Fill(LineNow(Current));
 
         /// <summary>One paragraph of a talk card: who says it and the filled line.</summary>
         public readonly record struct Para(string Who, string Line);

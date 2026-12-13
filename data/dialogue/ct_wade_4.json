@@ -10,11 +10,13 @@
       "line": "He takes the first watch without being asked, and the second. In the grey before dawn you wake to find his coat over you. He's standing at the edge of the light, sword point down in the earth, the way the old guards stood over the gates. He nods once when he sees you're awake.",
       "options": [
         {
-          "text": "(Sit with him.)",
+          "text": "(Sit down on the warm side he left you, and keep watch with him.)",
           "goto": "end",
           "set": [
             "ct.wade.4"
-          ]
+          ],
+          "short": "Sit with him",
+          "tone": "kind"
         }
       ]
     },

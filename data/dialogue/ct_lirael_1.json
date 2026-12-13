@@ -10,15 +10,19 @@
       "line": "The fire's low.",
       "options": [
         {
-          "text": "The Verdant Heart.",
+          "text": "You talk about the Verdant Heart like it's a person. What was it like, before the blight got into it?",
           "goto": "a",
           "set": [
             "ct.lirael.1"
-          ]
+          ],
+          "short": "The Verdant Heart",
+          "tone": "investigate"
         },
         {
-          "text": "Just sit.",
-          "goto": "sit"
+          "text": "(Sit down beside them and say nothing.) The fire's doing the talking tonight, and that's fine by me.",
+          "goto": "sit",
+          "short": "Just sit",
+          "tone": "kind"
         }
       ]
     },

@@ -7,7 +7,7 @@
     {
       "id": "set",
       "who": "Narration",
-      "line": "Her tent, late. The Shards on her belt are murmuring the way they always do,. other people's memories leaking out like heat.",
+      "line": "Her tent, late. The Shards on her belt are murmuring the way they always do, other people's memories leaking out like heat.",
       "next": "talk"
     },
     {
@@ -16,16 +16,22 @@
       "line": "They never stop. Every one of them is somebody's best night or somebody's worst. I've lived through hundreds of both.",
       "options": [
         {
-          "text": "What about yours?",
-          "goto": "a1"
+          "text": "And what about yours? Out of all those nights, which one belongs to you?",
+          "goto": "a1",
+          "short": "What about yours?",
+          "tone": "investigate"
         },
         {
-          "text": "Take them off.",
-          "goto": "a2"
+          "text": "Take them off for a while. Just for tonight, let the only thing you hear be what's in this room.",
+          "goto": "a2",
+          "short": "Take them off",
+          "tone": "kind"
         },
         {
-          "text": "Get some sleep. I'll sit outside.",
-          "goto": "later"
+          "text": "Get some sleep. I'll sit outside and keep the door. We can talk in the morning.",
+          "goto": "later",
+          "short": "Get some sleep",
+          "tone": "reason"
         }
       ]
     },
@@ -59,15 +65,19 @@
       "line": "That's mine. That isn't a recording. I want tonight to be the first memory nobody else can hear. If you want that too, say so.",
       "options": [
         {
-          "text": "Yes.",
+          "text": "Yes. I want that too. Let it be ours.",
           "goto": "yes",
           "set": [
             "romance.kaelin.night"
-          ]
+          ],
+          "short": "Yes",
+          "tone": "kind"
         },
         {
-          "text": "Not tonight.",
-          "goto": "later"
+          "text": "Not tonight. Ask me again, though. I mean that.",
+          "goto": "later",
+          "short": "Not tonight",
+          "tone": "reason"
         }
       ]
     },
@@ -80,7 +90,7 @@
     {
       "id": "fade",
       "who": "Narration",
-      "line": "Outside, the fire burns down and nobody gets up to feed it. Morning. Every Shard on her belt is out of order,. and she's looking at them as if they're someone else's mess.",
+      "line": "Outside, the fire burns down and nobody gets up to feed it. Morning. Every Shard on her belt is out of order, and she's looking at them as if they're someone else's mess.",
       "next": "order"
     },
     {
@@ -89,12 +99,16 @@
       "line": "I always put them back in order. Every night, since I was small.",
       "options": [
         {
-          "text": "Want help?",
-          "goto": "m1"
+          "text": "Want a hand with them? You'll have to tell me the order. I'll only get it wrong once.",
+          "goto": "m1",
+          "short": "Want help?",
+          "tone": "kind"
         },
         {
-          "text": "Leave them.",
-          "goto": "m2"
+          "text": "Leave them out of order, just this once. They'll keep till morning.",
+          "goto": "m2",
+          "short": "Leave them",
+          "tone": "reason"
         }
       ]
     },

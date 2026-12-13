@@ -7,7 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "He's teaching you a rider's knot. and won't let go of your hands when you've learned it.",
+      "line": "He's teaching you a rider's knot and won't let go of your hands when you've learned it.",
       "next": "n1"
     },
     {
@@ -22,15 +22,19 @@
       "line": "You've got it wrong. He hasn't. He's smiling at the sky.",
       "options": [
         {
-          "text": "Stay a while.",
+          "text": "Stay a while. I'm in no hurry to be anywhere else.",
           "goto": "stay",
           "set": [
             "romance.rhen.spark"
-          ]
+          ],
+          "short": "Stay a while",
+          "tone": "kind"
         },
         {
-          "text": "Goodnight.",
-          "goto": "bye"
+          "text": "Goodnight. I mean it. Sleep well.",
+          "goto": "bye",
+          "short": "Goodnight",
+          "tone": "reason"
         }
       ]
     },

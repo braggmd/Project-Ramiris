@@ -281,7 +281,7 @@ public static class TalkRing
         var s = Dialogue.Load(talkId, errs);
         if (s == null || q == null || !s.Nodes.TryGetValue(q.Goto, out var n)) return _askEmpty;
         Remiris.Playtest.PlaytestLog.Ev("talk.ask", ("talk", talkId), ("goto", q.Goto));
-        return $"{Dialogue.Session.FillDefaults(n.Who)}: \"{Dialogue.Session.FillDefaults(n.Line)}\"";
+        return $"{Dialogue.Session.FillDefaults(n.Who)}: \"{Dialogue.Session.FillDefaults(Dialogue.LineNow(n))}\"";
     }
     public static string AskEmpty { get { Ensure(); return _askEmpty; } }
 

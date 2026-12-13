@@ -10,15 +10,19 @@
       "line": "The fire's low.",
       "options": [
         {
-          "text": "The herd rights.",
+          "text": "Explain the herd rights to me. Every time the Clans come up you mention them, and I still don't know what they are.",
           "goto": "a",
           "set": [
             "ct.rhen.2"
-          ]
+          ],
+          "short": "The herd rights",
+          "tone": "investigate"
         },
         {
-          "text": "Just sit.",
-          "goto": "sit"
+          "text": "(Sit down beside them and say nothing.) The fire's doing the talking tonight, and that's fine by me.",
+          "goto": "sit",
+          "short": "Just sit",
+          "tone": "kind"
         }
       ]
     },

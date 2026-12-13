@@ -10,15 +10,19 @@
       "line": "The fire's low.",
       "options": [
         {
-          "text": "A grove of our own?",
+          "text": "You said once you'd like a grove of your own someday. Did you mean that, or was it just something to say at a fire?",
           "goto": "a",
           "set": [
             "ct.lirael.4"
-          ]
+          ],
+          "short": "A grove of your own?",
+          "tone": "investigate"
         },
         {
-          "text": "Just sit.",
-          "goto": "sit"
+          "text": "(Sit down beside them and say nothing.) The fire's doing the talking tonight, and that's fine by me.",
+          "goto": "sit",
+          "short": "Just sit",
+          "tone": "kind"
         }
       ]
     },

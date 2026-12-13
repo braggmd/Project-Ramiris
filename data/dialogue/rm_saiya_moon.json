@@ -16,12 +16,16 @@
       "line": "I checked the hinges. I checked the window. I've run out of things to check.",
       "options": [
         {
-          "text": "Then stop checking.",
-          "goto": "a"
+          "text": "Then stop checking. The hinges are fine. The window's fine. Tonight nothing else needs you.",
+          "goto": "a",
+          "short": "Stop checking",
+          "tone": "reason"
         },
         {
-          "text": "Sit with me.",
-          "goto": "b"
+          "text": "Come and sit with me. I'll keep an eye on the door so you don't have to.",
+          "goto": "b",
+          "short": "Sit with me",
+          "tone": "kind"
         }
       ]
     },

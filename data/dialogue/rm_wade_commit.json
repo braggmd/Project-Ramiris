@@ -10,7 +10,7 @@
       "line": "He hasn't said a word all night. He doesn't now. He takes off one gauntlet and holds out his hand, palm up. He waits.",
       "options": [
         {
-          "text": "Take his hand.",
+          "text": "(Take his bare hand in yours, and hold it.)",
           "goto": "yes",
           "set": [
             "romance.wade",
@@ -18,18 +18,24 @@
             "romance.kaelin=false",
             "romance.lirael=false",
             "romance.rhen=false"
-          ]
+          ],
+          "short": "Take his hand",
+          "tone": "kind"
         },
         {
-          "text": "Not yet.",
-          "goto": "later"
+          "text": "(Close his fingers gently over his palm.) Not yet. I'm not saying no.",
+          "goto": "later",
+          "short": "Not yet",
+          "tone": "reason"
         },
         {
-          "text": "Let's stay as we are.",
+          "text": "(Clasp his forearm the way soldiers do.) Let's stay as we are. You matter to me just like this.",
           "goto": "friend",
           "set": [
             "romance.wade.closed"
-          ]
+          ],
+          "short": "Let's stay as we are",
+          "tone": "reason"
         }
       ]
     },
@@ -46,7 +52,7 @@
     {
       "id": "friend",
       "who": "Narration",
-      "line": "He nods once. Then he stays by the fire anyway,. which is how he says he's still yours, the other way."
+      "line": "He nods once. Then he stays by the fire anyway, which is how he says he's still yours, the other way."
     }
   ]
 }

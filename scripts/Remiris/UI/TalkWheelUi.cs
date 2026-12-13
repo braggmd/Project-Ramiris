@@ -41,15 +41,16 @@ public partial class TalkWheelUi : CanvasLayer
         _root = new Control { Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore };
         _root.SetAnchorsPreset(Control.LayoutPreset.FullRect); AddChild(_root);
         var shade = new ColorRect { Color = new Color(0, 0, 0, 0.35f), MouseFilter = Control.MouseFilterEnum.Ignore };
-        shade.SetAnchorsPreset(Control.LayoutPreset.BottomWide); shade.OffsetTop = -330f; _root.AddChild(shade);
+        shade.SetAnchorsPreset(Control.LayoutPreset.BottomWide); shade.OffsetTop = -560f; _root.AddChild(shade);   // 12/13: covers the whole beat above the wheel
         var centre = _centre = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
         centre.SetAnchorsPreset(Control.LayoutPreset.CenterBottom); centre.OffsetTop = -170f; centre.OffsetBottom = -170f; _root.AddChild(centre);
         // dialogue overhaul (12/13): the speaker's whole beat (up to three paragraphs) sits above the wheel and grows upward
         var head = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore, GrowVertical = Control.GrowDirection.Begin };
         head.AddThemeConstantOverride("separation", 4);
-        head.Position = new Vector2(-380, -150); head.Size = new Vector2(760, 88); centre.AddChild(head);
+        head.Position = new Vector2(-380, -240); head.Size = new Vector2(760, 100); centre.AddChild(head);   // bottom edge stays above the upper spokes
         _who = UiKit.Text("", 22, UiKit.Gold, true, HorizontalAlignment.Center); _who.CustomMinimumSize = new Vector2(760, 30); head.AddChild(_who);
         _line = UiKit.Text("", 20, UiKit.Ink, false, HorizontalAlignment.Center); _line.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        _line.AddThemeColorOverride("font_outline_color", new Color(0.04f, 0.03f, 0.05f, 0.85f)); _line.AddThemeConstantOverride("outline_size", 4);
         _line.CustomMinimumSize = new Vector2(760, 0); head.AddChild(_line);
         var hub = new Panel { MouseFilter = Control.MouseFilterEnum.Ignore }; Place(hub, new Vector2(-34, -34), new Vector2(68, 68));
         var hs = new StyleBoxFlat { BgColor = new Color(0.08f, 0.07f, 0.06f, 0.8f), BorderColor = UiKit.GoldDim }; hs.SetBorderWidthAll(2); hs.SetCornerRadiusAll(34);
@@ -67,11 +68,19 @@ public partial class TalkWheelUi : CanvasLayer
         }
         _preview = UiKit.Text("", 19, UiKit.Ink, false, HorizontalAlignment.Center); _preview.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         Place(_preview, new Vector2(-420, 128), new Vector2(840, 56)); centre.AddChild(_preview);
-        _interruptBox = new VBoxContainer { Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore };
-        _interruptBox.SetAnchorsPreset(Control.LayoutPreset.CenterBottom); _interruptBox.OffsetTop = -260f; _interruptBox.OffsetLeft = -200f; _interruptBox.OffsetRight = 200f;
+        // 12/13: the cut-in sits mid-screen above the talk card (it used to land on the card's own words), on a dark band
+        var band = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
+        var bs = new StyleBoxFlat { BgColor = new Color(0.05f, 0.03f, 0.03f, 0.72f), BorderColor = new Color("#E8705A"), BorderWidthLeft = 3 };
+        bs.SetContentMarginAll(10); band.AddThemeStyleboxOverride("panel", bs);
+        _interruptBox = new VBoxContainer { Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore, GrowHorizontal = Control.GrowDirection.Both };
+        _interruptBox.SetAnchorsPreset(Control.LayoutPreset.Center); _interruptBox.OffsetTop = -150f; _interruptBox.OffsetLeft = -260f; _interruptBox.OffsetRight = 260f;
         AddChild(_interruptBox);
-        _interrupt = UiKit.Text("", 22, new Color("#E8705A"), true, HorizontalAlignment.Center); _interruptBox.AddChild(_interrupt);
-        _interruptBar = new ProgressBar { CustomMinimumSize = new Vector2(400, 8), ShowPercentage = false, MaxValue = 1, Value = 1 }; _interruptBox.AddChild(_interruptBar);
+        _interruptBox.AddChild(band);
+        var inner = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore }; inner.AddThemeConstantOverride("separation", 6); band.AddChild(inner);
+        _interrupt = UiKit.Text("", 26, new Color("#F08A6E"), true, HorizontalAlignment.Center);
+        _interrupt.AddThemeColorOverride("font_outline_color", new Color(0.05f, 0.03f, 0.03f, 0.9f)); _interrupt.AddThemeConstantOverride("outline_size", 5);
+        inner.AddChild(_interrupt);
+        _interruptBar = new ProgressBar { CustomMinimumSize = new Vector2(500, 6), ShowPercentage = false, MaxValue = 1, Value = 1 }; inner.AddChild(_interruptBar);
     }
 
     static void Place(Control c, Vector2 pos, Vector2 size) { c.Position = pos; c.Size = size; c.CustomMinimumSize = size; }

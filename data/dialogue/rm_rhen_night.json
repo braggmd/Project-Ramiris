@@ -7,7 +7,7 @@
     {
       "id": "set",
       "who": "Narration",
-      "line": "He takes you up to the Sky Sentinel Grove. after dark and names the stars the Clans steer by. About half of them he's making up.",
+      "line": "He takes you up to the Sky Sentinel Grove after dark and names the stars the Clans steer by. About half of them he's making up.",
       "next": "talk"
     },
     {
@@ -16,16 +16,22 @@
       "line": "That one's the Lame Mare. That one beside it is the Second Lame Mare. We had a lot of lame mares.",
       "options": [
         {
-          "text": "You're making these up.",
-          "goto": "a1"
+          "text": "You're making these up as you go. There aren't that many lame mares in the whole sky.",
+          "goto": "a1",
+          "short": "You're making these up",
+          "tone": "hard"
         },
         {
-          "text": "Name one for me.",
-          "goto": "a2"
+          "text": "Name one for me, then. Make it a good one, and I'll hold you to it.",
+          "goto": "a2",
+          "short": "Name one for me",
+          "tone": "kind"
         },
         {
-          "text": "Let's ride back. It's late.",
-          "goto": "later"
+          "text": "Let's ride back. It's late, and the horses are cold even if you're not.",
+          "goto": "later",
+          "short": "Let's ride back",
+          "tone": "reason"
         }
       ]
     },
@@ -53,28 +59,32 @@
       "line": "I'll ask you plainly, because the Clans do. Do you want to stay up here with me tonight?",
       "options": [
         {
-          "text": "Yes.",
+          "text": "Yes. Plainly, the way the Clans would. I want to stay.",
           "goto": "yes",
           "set": [
             "romance.rhen.night"
-          ]
+          ],
+          "short": "Yes",
+          "tone": "kind"
         },
         {
-          "text": "Not tonight.",
-          "goto": "later"
+          "text": "Not tonight. Ask me again plainly, and I'll answer you plainly.",
+          "goto": "later",
+          "short": "Not tonight",
+          "tone": "reason"
         }
       ]
     },
     {
       "id": "yes",
       "who": "Narration",
-      "line": "He spreads his riding cloak on the grass. Down the slope the horses turn their heads away together,. the way they do when they've been told to.",
+      "line": "He spreads his riding cloak on the grass. Down the slope the horses turn their heads away together, the way they do when they've been told to.",
       "next": "fade"
     },
     {
       "id": "fade",
       "who": "Narration",
-      "line": "The wind comes up over the Grove and takes the rest. Dawn. He's sitting up with the cloak round both of you,. and he looks like a man who didn't sleep and doesn't mind.",
+      "line": "The wind comes up over the Grove and takes the rest. Dawn. He's sitting up with the cloak round both of you, and he looks like a man who didn't sleep and doesn't mind.",
       "next": "star"
     },
     {
@@ -83,12 +93,16 @@
       "line": "I made up one more. Low in the east, the bright one. It's you. It's the worst name I've ever given a star.",
       "options": [
         {
-          "text": "What's it called?",
-          "goto": "m1"
+          "text": "Go on, then. What's it called? I can take it.",
+          "goto": "m1",
+          "short": "What's it called?",
+          "tone": "investigate"
         },
         {
-          "text": "Keep it to yourself.",
-          "goto": "m2"
+          "text": "Keep that one to yourself. Some names are better kept.",
+          "goto": "m2",
+          "short": "Keep it to yourself",
+          "tone": "kind"
         }
       ]
     },

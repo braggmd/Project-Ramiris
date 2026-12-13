@@ -79,7 +79,9 @@ def join_lines(a, b):
     a = a.rstrip()
     if not a:
         return b.strip()
-    if a[-1] not in ".!?\"')]…:;-—":
+    if b.strip()[:1].islower():
+        return a + " " + b.strip()   # the line was split mid-sentence: join it back as one
+    if a[-1] not in ".!?\"')]…:;,-—":
         a += "."
     return a + " " + b.strip()
 

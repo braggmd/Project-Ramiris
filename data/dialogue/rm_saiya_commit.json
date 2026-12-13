@@ -7,7 +7,7 @@
     {
       "id": "set",
       "who": "Narration",
-      "line": "The fire's down to coals. She reaches for the pin and stops her hand,. which means she's about to say something true.",
+      "line": "The fire's down to coals. She reaches for the pin and stops her hand, which means she's about to say something true.",
       "next": "ask"
     },
     {
@@ -16,7 +16,7 @@
       "line": "I don't do this. I want that on record. I sell things, and this isn't for sale. Well? I'm not quoting you a price on this one.",
       "options": [
         {
-          "text": "Then don't sell it.",
+          "text": "Then don't sell it. Keep it. For once, something of yours that has no price on it at all.",
           "goto": "yes",
           "set": [
             "romance.saiya",
@@ -24,18 +24,24 @@
             "romance.lirael=false",
             "romance.rhen=false",
             "romance.wade=false"
-          ]
+          ],
+          "short": "Don't sell it",
+          "tone": "kind"
         },
         {
-          "text": "Not yet.",
-          "goto": "later"
+          "text": "Not yet. Ask me again when this is over. I want to give you an answer I can keep.",
+          "goto": "later",
+          "short": "Not yet",
+          "tone": "reason"
         },
         {
-          "text": "Let's stay as we are.",
+          "text": "I'd rather we stay as we are. What we have already matters to me, and I don't want to risk it.",
           "goto": "friend",
           "set": [
             "romance.saiya.closed"
-          ]
+          ],
+          "short": "Let's stay as we are",
+          "tone": "reason"
         }
       ]
     },

@@ -7,19 +7,25 @@
     {
       "id": "set",
       "who": "Narration",
-      "line": "The last camp before the Seal. He's been sharpening the same sword for an hour,. and the edge stopped needing it long ago. He sets it down and starts on the armour instead: the gauntlets first,. then each strap undone slowly, like a man counting.",
+      "line": "The last camp before the Seal. He's been sharpening the same sword for an hour, and the edge stopped needing it long ago. He sets it down and starts on the armour instead: the gauntlets first, then each strap undone slowly, like a man counting.",
       "options": [
         {
-          "text": "Help him with the buckles.",
-          "goto": "a1"
+          "text": "(Kneel and help him with the buckles, one strap at a time.)",
+          "goto": "a1",
+          "short": "Help with the buckles",
+          "tone": "kind"
         },
         {
-          "text": "Sit and wait.",
-          "goto": "a2"
+          "text": "(Sit down and wait while he counts each strap undone.)",
+          "goto": "a2",
+          "short": "Sit and wait",
+          "tone": "reason"
         },
         {
-          "text": "Leave him to it and turn in.",
-          "goto": "later"
+          "text": "(Leave him to it, touch his shoulder on the way past, and turn in.)",
+          "goto": "later",
+          "short": "Leave him to it",
+          "tone": "reason"
         }
       ]
     },
@@ -41,15 +47,19 @@
       "line": "Under the plate every scar is old. He looks at you and lifts his brows: the question, asked plainly. When you don't answer at once, he asks again the same way.",
       "options": [
         {
-          "text": "Nod.",
+          "text": "(Nod slowly, so he can't mistake it.)",
           "goto": "yes",
           "set": [
             "romance.wade.night"
-          ]
+          ],
+          "short": "Nod",
+          "tone": "kind"
         },
         {
-          "text": "Shake your head, gently.",
-          "goto": "later"
+          "text": "(Shake your head gently, and keep your hand on his.)",
+          "goto": "later",
+          "short": "Shake your head",
+          "tone": "reason"
         }
       ]
     },
@@ -65,19 +75,23 @@
       "line": "The dark is very quiet for a while. In the morning the armour is where he left it, in a neat pile. He's beside it, asleep. You've never once seen him sleep.",
       "options": [
         {
-          "text": "Let him sleep.",
-          "goto": "m1"
+          "text": "(Let him sleep. Pull the blanket over his shoulder.)",
+          "goto": "m1",
+          "short": "Let him sleep",
+          "tone": "kind"
         },
         {
-          "text": "Wake him.",
-          "goto": "m2"
+          "text": "(Wake him with a hand on his chest. He should see this morning.)",
+          "goto": "m2",
+          "short": "Wake him",
+          "tone": "hard"
         }
       ]
     },
     {
       "id": "m1",
       "who": "Narration",
-      "line": "You let him. When he wakes he finds your hand without opening his eyes,. as if he'd always known where it would be."
+      "line": "You let him. When he wakes he finds your hand without opening his eyes, as if he'd always known where it would be."
     },
     {
       "id": "m2",

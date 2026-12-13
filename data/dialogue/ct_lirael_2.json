@@ -10,15 +10,19 @@
       "line": "The fire's low.",
       "options": [
         {
-          "text": "What was Focusing meant to be?",
+          "text": "Before the Cult got their hands on it, what was Focusing meant to be? I'd like to hear it from someone who believed in it.",
           "goto": "a",
           "set": [
             "ct.lirael.2"
-          ]
+          ],
+          "short": "What was Focusing meant to be?",
+          "tone": "investigate"
         },
         {
-          "text": "Just sit.",
-          "goto": "sit"
+          "text": "(Sit down beside them and say nothing.) The fire's doing the talking tonight, and that's fine by me.",
+          "goto": "sit",
+          "short": "Just sit",
+          "tone": "kind"
         }
       ]
     },

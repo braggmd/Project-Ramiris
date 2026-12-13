@@ -10,15 +10,19 @@
       "line": "The fire's low.",
       "options": [
         {
-          "text": "What does a memory sound like?",
+          "text": "You listen to everything. I've always wondered what a memory sounds like to you. Is it a voice, or is it more like music?",
           "goto": "a",
           "set": [
             "ct.kaelin.1"
-          ]
+          ],
+          "short": "What does a memory sound like?",
+          "tone": "investigate"
         },
         {
-          "text": "Just sit.",
-          "goto": "sit"
+          "text": "(Sit down beside them and say nothing.) The fire's doing the talking tonight, and that's fine by me.",
+          "goto": "sit",
+          "short": "Just sit",
+          "tone": "kind"
         }
       ]
     },

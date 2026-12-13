@@ -7,7 +7,7 @@
     {
       "id": "set",
       "who": "Narration",
-      "line": "The night before the hunt. She's on the roof with her boots off and her knees drawn up,. and for once she isn't selling anything.",
+      "line": "The night before the hunt. She's on the roof with her boots off and her knees drawn up, and for once she isn't selling anything.",
       "next": "talk"
     },
     {
@@ -16,16 +16,22 @@
       "line": "Look at me. No stock, no pitch. I keep reaching for a price and there isn't one. I was made in a room with no windows. Did I ever tell you that? Everything I've had since, I picked.",
       "options": [
         {
-          "text": "And tonight?",
-          "goto": "a1"
+          "text": "And tonight? Did you pick tonight too, or did it just happen?",
+          "goto": "a1",
+          "short": "And tonight?",
+          "tone": "investigate"
         },
         {
-          "text": "You picked me.",
-          "goto": "a2"
+          "text": "You picked me. I noticed. I'm glad you did.",
+          "goto": "a2",
+          "short": "You picked me",
+          "tone": "kind"
         },
         {
-          "text": "We don't have to do anything tonight.",
-          "goto": "later"
+          "text": "We don't have to do anything tonight. I'm happy just sitting here with you.",
+          "goto": "later",
+          "short": "We don't have to",
+          "tone": "reason"
         }
       ]
     },
@@ -53,15 +59,19 @@
       "line": "Come inside with me. Say yes or say no, out loud. I've had enough things decided for me.",
       "options": [
         {
-          "text": "Yes.",
+          "text": "Yes. Out loud, the way you asked. Yes.",
           "goto": "yes",
           "set": [
             "romance.saiya.night"
-          ]
+          ],
+          "short": "Yes",
+          "tone": "kind"
         },
         {
-          "text": "Not tonight.",
-          "goto": "later"
+          "text": "Not tonight. That's my answer, and it's mine to give. Ask me again.",
+          "goto": "later",
+          "short": "Not tonight",
+          "tone": "reason"
         }
       ]
     },
@@ -74,7 +84,7 @@
     {
       "id": "fade",
       "who": "Narration",
-      "line": "Somewhere a dog barks twice and gives up. The shutter stays down until morning. Morning. She's up first, sitting cross-legged on the bed in your shirt,. with the ledger open on her knee.",
+      "line": "Somewhere a dog barks twice and gives up. The shutter stays down until morning. Morning. She's up first, sitting cross-legged on the bed in your shirt, with the ledger open on her knee.",
       "next": "log"
     },
     {
@@ -83,12 +93,16 @@
       "line": "I'm logging it. Don't look. Your side of the ledger is blank, and I've decided I don't mind owing this one.",
       "options": [
         {
-          "text": "What did you write on your side?",
-          "goto": "m1"
+          "text": "What did you write on your side? I promise not to look. Much.",
+          "goto": "m1",
+          "short": "What did you write?",
+          "tone": "investigate"
         },
         {
-          "text": "Come back to bed.",
-          "goto": "m2"
+          "text": "Put the ledger down and come back to bed. It'll keep till morning.",
+          "goto": "m2",
+          "short": "Come back to bed",
+          "tone": "kind"
         }
       ]
     },

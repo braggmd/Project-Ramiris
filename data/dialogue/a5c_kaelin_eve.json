@@ -19,26 +19,32 @@
       "line": "If I hear it first, up there, do you want me to tell you? Even if it's bad?",
       "options": [
         {
-          "text": "Tell me everything.",
+          "text": "Tell me everything, even the bad. I'd rather hear it from you than have it surprise me up there.",
           "goto": "all",
           "set": [
             "companion.kaelin.last_word=all"
-          ]
+          ],
+          "short": "Tell me everything",
+          "tone": "reason"
         },
         {
-          "text": "Only if it helps.",
+          "text": "Only if it helps. If it's just going to sit in my head and hurt, keep it.",
           "goto": "help",
           "set": [
             "companion.kaelin.last_word=help"
-          ]
+          ],
+          "short": "Only if it helps",
+          "tone": "reason"
         },
         {
-          "text": "Keep it. You've carried enough of other people's voices.",
+          "text": "Keep it. You've carried enough of other people's voices. This one doesn't have to be yours to carry.",
           "goto": "keep",
           "set": [
             "companion.kaelin.last_word=keep"
           ],
-          "heart": "good"
+          "heart": "good",
+          "short": "Keep it",
+          "tone": "kind"
         }
       ]
     },

@@ -10,15 +10,19 @@
       "line": "The fire's low.",
       "options": [
         {
-          "text": "What would you build?",
+          "text": "If all this ends and you get to go home, what would you build there? Not what you'd fight for. What you'd build.",
           "goto": "a",
           "set": [
             "ct.rhen.4"
-          ]
+          ],
+          "short": "What would you build?",
+          "tone": "reason"
         },
         {
-          "text": "Just sit.",
-          "goto": "sit"
+          "text": "(Sit down beside them and say nothing.) The fire's doing the talking tonight, and that's fine by me.",
+          "goto": "sit",
+          "short": "Just sit",
+          "tone": "kind"
         }
       ]
     },

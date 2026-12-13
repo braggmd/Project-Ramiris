@@ -10,24 +10,34 @@
       "line": "Say it. I'm not going anywhere.",
       "options": [
         {
-          "text": "The stair?",
-          "goto": "stair"
+          "text": "The stair. It goes up further than the tower does. What's at the top of it?",
+          "goto": "stair",
+          "short": "The stair?",
+          "tone": "investigate"
         },
         {
-          "text": "The white stone?",
-          "goto": "stone"
+          "text": "The white stone. It's the same as the one in the temple, the one that woke me. Why is it up there?",
+          "goto": "stone",
+          "short": "The white stone?",
+          "tone": "investigate"
         },
         {
-          "text": "That iron ring?",
-          "goto": "ring"
+          "text": "That iron ring. Somebody forged it to hold something. What was it made to hold?",
+          "goto": "ring",
+          "short": "That iron ring?",
+          "tone": "investigate"
         },
         {
-          "text": "The thing behind the light?",
-          "goto": "it"
+          "text": "The thing behind the light. You've seen it too, haven't you? Tell me what you saw.",
+          "goto": "it",
+          "short": "The thing behind the light?",
+          "tone": "investigate"
         },
         {
-          "text": "Nothing. Just stay close.",
-          "goto": "close"
+          "text": "Nothing. I don't need answers tonight. Just stay close.",
+          "goto": "close",
+          "short": "Just stay close",
+          "tone": "kind"
         }
       ]
     },

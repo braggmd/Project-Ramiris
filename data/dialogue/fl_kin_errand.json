@@ -7,13 +7,13 @@
     {
       "id": "a",
       "who": "Narration",
-      "line": "Elder Thornwhisper is very old and very small,. and she sits in a chair grown from the floor of the canopy hall.",
+      "line": "Elder Thornwhisper is very old and very small, and she sits in a chair grown from the floor of the canopy hall.",
       "next": "b"
     },
     {
       "id": "b",
       "who": "Elder Thornwhisper",
-      "line": "There's a village on the Reach side. where the people are turning to stone a little at a time. Seed for their fields. Medicine for the stiffness. Our runners won't go near it. They're afraid it catches. It doesn't. Will you carry it?",
+      "line": "There's a village on the Reach side where the people are turning to stone a little at a time. Seed for their fields. Medicine for the stiffness. Our runners won't go near it. They're afraid it catches. It doesn't. Will you carry it?",
       "options": [
         {
           "text": "I'll carry it.",

@@ -16,7 +16,7 @@
       "line": "My line ends with me. I'd made my peace with that. I'm unmaking it now, a little. Well? Don't leave me sitting out in the wind.",
       "options": [
         {
-          "text": "Then don't make peace with it.",
+          "text": "Then don't make peace with it. Your line doesn't have to end with you, and I'm not leaving you out in the wind.",
           "goto": "yes",
           "set": [
             "romance.rhen",
@@ -24,18 +24,24 @@
             "romance.kaelin=false",
             "romance.lirael=false",
             "romance.wade=false"
-          ]
+          ],
+          "short": "Don't make peace with it",
+          "tone": "kind"
         },
         {
-          "text": "Not yet.",
-          "goto": "later"
+          "text": "Not yet. Ask me again when this is over. I want to give you an answer I can keep.",
+          "goto": "later",
+          "short": "Not yet",
+          "tone": "reason"
         },
         {
-          "text": "Let's stay as we are.",
+          "text": "I'd rather we stay as we are. What we have already matters to me, and I don't want to risk it.",
           "goto": "friend",
           "set": [
             "romance.rhen.closed"
-          ]
+          ],
+          "short": "Let's stay as we are",
+          "tone": "reason"
         }
       ]
     },

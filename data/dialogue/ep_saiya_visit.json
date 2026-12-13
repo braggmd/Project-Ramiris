@@ -44,7 +44,7 @@
     {
       "id": "quiet",
       "who": "Narration",
-      "line": "She turns the crescent pin at your collar with two fingers,. the way she used to when she lied. She isn't lying.",
+      "line": "She turns the crescent pin at your collar with two fingers, the way she used to when she lied. She isn't lying.",
       "next": "go"
     },
     {

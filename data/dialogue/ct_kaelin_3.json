@@ -10,15 +10,19 @@
       "line": "The fire's low.",
       "options": [
         {
-          "text": "The Matron.",
+          "text": "Tell me about the Matron. You go quiet every time somebody says her name.",
           "goto": "a",
           "set": [
             "ct.kaelin.3"
-          ]
+          ],
+          "short": "The Matron",
+          "tone": "investigate"
         },
         {
-          "text": "Just sit.",
-          "goto": "sit"
+          "text": "(Sit down beside them and say nothing.) The fire's doing the talking tonight, and that's fine by me.",
+          "goto": "sit",
+          "short": "Just sit",
+          "tone": "kind"
         }
       ]
     },

@@ -10,15 +10,19 @@
       "line": "He's polishing his gauntlets by the fire. He stops, and hands you one, and waits. It's warm from his hand. He goes back to the other one.",
       "options": [
         {
-          "text": "Stay a while.",
+          "text": "Stay a while. I'm in no hurry to be anywhere else.",
           "goto": "stay",
           "set": [
             "romance.wade.spark"
-          ]
+          ],
+          "short": "Stay a while",
+          "tone": "kind"
         },
         {
-          "text": "Goodnight.",
-          "goto": "bye"
+          "text": "Goodnight. I mean it. Sleep well.",
+          "goto": "bye",
+          "short": "Goodnight",
+          "tone": "reason"
         }
       ]
     },

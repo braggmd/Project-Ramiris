@@ -10,15 +10,19 @@
       "line": "The fire's low.",
       "options": [
         {
-          "text": "The riders past the storm.",
+          "text": "Tell me about the riders past the storm. Are they real, or a story the Clans tell their children?",
           "goto": "a",
           "set": [
             "ct.rhen.3"
-          ]
+          ],
+          "short": "The riders past the storm",
+          "tone": "investigate"
         },
         {
-          "text": "Just sit.",
-          "goto": "sit"
+          "text": "(Sit down beside them and say nothing.) The fire's doing the talking tonight, and that's fine by me.",
+          "goto": "sit",
+          "short": "Just sit",
+          "tone": "kind"
         }
       ]
     },

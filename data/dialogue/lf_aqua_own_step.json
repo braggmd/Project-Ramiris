@@ -7,7 +7,7 @@
     {
       "id": "a",
       "who": "Narration",
-      "line": "Everything in this room is hurt, and everything in it attacks you. One of them is someone you left hurt. while you were looking at what somebody else had.",
+      "line": "Everything in this room is hurt, and everything in it attacks you. One of them is someone you left hurt while you were looking at what somebody else had.",
       "next": "b"
     },
     {

@@ -7,7 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "Your blade comes round bright. In the flash, a robed figure you hadn't seen is suddenly very visible. and very blind.",
+      "line": "Your blade comes round bright. In the flash, a robed figure you hadn't seen is suddenly very visible and very blind.",
       "next": "n1"
     },
     {

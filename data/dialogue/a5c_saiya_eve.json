@@ -19,26 +19,32 @@
       "line": "and I can climb it for you, will you let me?",
       "options": [
         {
-          "text": "If it comes to that, it's yours.",
+          "text": "If it comes to that, it's yours. I won't argue with you on the stair.",
           "goto": "yes",
           "set": [
             "companion.saiya.last_word=offered"
           ],
-          "heart": "good"
+          "heart": "good",
+          "short": "It's yours",
+          "tone": "kind"
         },
         {
-          "text": "No. I'm not trading you for anything.",
+          "text": "No. I'm not trading you for anything up there, so don't bother pricing it.",
           "goto": "no",
           "set": [
             "companion.saiya.last_word=kept"
-          ]
+          ],
+          "short": "No trade",
+          "tone": "hard"
         },
         {
-          "text": "We'll see who's standing.",
+          "text": "We'll see who's still standing when we get there, and decide then.",
           "goto": "see",
           "set": [
             "companion.saiya.last_word=open"
-          ]
+          ],
+          "short": "We'll see",
+          "tone": "reason"
         }
       ]
     },

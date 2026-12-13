@@ -1,5 +1,7 @@
 {
   // [DRAFT - Claude] Old Marn the bread seller. A small promise the player can keep or break.
+  // Tier 2 regular (12/13): warm and nosy, remembers faces better than sums, hears everything on the row first.
+  // Her greeting follows the city crowd's mood (alts), and she notices what the player already knows.
   "id": "ring_marn",
   "draft": true,
   "start": "hello",
@@ -8,14 +10,22 @@
       "id": "hello",
       "who": "Old Marn",
       "line": "Still warm. I bake with a Pyre stone my mother left me, and it has never once gone cold. You look like you skipped a meal.",
+      "alts": [
+        { "need": ["crowd:hostile"], "line": "I'll sell to you. I sell to anyone with a mouth. But the whole row is watching my stall right now, so be quick and don't make me sorry." },
+        { "need": ["crowd:wary"], "line": "Morning. People on the row have been saying things about you. I told them I'd make my own mind up. Don't make a liar of me." },
+        { "need": ["crowd:loved"], "line": "There's my favourite stray! Half the row has been in asking after you. Sit. You're having the end of the loaf, and you're not paying for it." },
+        { "need": ["crowd:warm"], "line": "Ah, you. They're saying good things about you on the row, and I'd like to think I said them first. You look like you skipped a meal." }
+      ],
       "options": [
-        { "text": "I have nothing to pay with today. I will bring it tomorrow.", "goto": "credit", "promise": { "id": "pay_marn", "text": "pay Old Marn for the bread" }, "standing": { "shelter": 1 } },
-        { "text": "Tell me about the stone.", "goto": "stone" },
-        { "text": "Not today.", "goto": "bye" }
+        { "text": "I've nothing to pay with today. Put it on my face, since you remember those better than sums, and I'll bring the coin tomorrow.", "short": "Pay you tomorrow", "tone": "kind", "goto": "credit", "promise": { "id": "pay_marn", "text": "pay Old Marn for the bread" }, "standing": { "shelter": 1 } },
+        { "text": "Tell me about that stone. An oven that never goes cold sounds like a story worth hearing.", "short": "Tell me about the stone", "tone": "investigate", "goto": "stone" },
+        { "text": "You hear everything on this row before the Guard does. The smoke in the arcade, the night the censer went up. Who was talking about it before it happened?", "short": "Who saw the smoke coming?", "tone": "investigate", "goto": "smoke", "need": ["knows.guard_coat"] },
+        { "text": "Not today, Marn. Keep it warm for me.", "short": "Not today", "goto": "bye" }
       ]
     },
     { "id": "credit", "who": "Old Marn", "line": "Tomorrow, then. I remember faces better than sums, so mind you come back with yours." },
     { "id": "stone", "who": "Old Marn", "line": "Every oven on this row has one. No wood, no smoke, no ash to carry out. My grandmother said the city was built around them the way a village is built around a well.", "next": "bye" },
+    { "id": "smoke", "who": "Old Marn", "line": "Nobody talks before. Everybody talks after. But I'll tell you one thing that sat wrong with me: the night watch bought bread from me at noon that day, and the night watch never buys at noon. They sleep at noon.", "next": "bye" },
     { "id": "bye", "who": "Old Marn", "line": "Mind the lamps when the weather turns." }
   ]
 }

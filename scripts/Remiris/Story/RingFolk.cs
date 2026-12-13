@@ -28,7 +28,7 @@ public partial class RingFolk : Node3D
     };
 
     /// <summary>Who has something to say (data/dialogue file per name).</summary>
-    public static readonly Dictionary<string, string> Talks = new() { ["Old Marn"] = "ring_marn", ["Dace"] = "ring_dace", ["Garrow"] = SmithTalk };
+    public static readonly Dictionary<string, string> Talks = new() { ["Old Marn"] = "ring_marn", ["Dace"] = "ring_dace", ["Garrow"] = SmithTalk, ["Hesper"] = "ring_hesper", ["Widow Ansel"] = "ring_ansel" };   // 12/13: tier 2 regulars
     /// <summary>Talking to the smith opens the smith's catalog page, not a conversation.</summary>
     public const string SmithTalk = "@smith";
 

@@ -16,7 +16,7 @@
       "line": "Every memory I've heard was someone else's. I'd like one of my own. With you in it. Well? I'm listening for it.",
       "options": [
         {
-          "text": "Make one now.",
+          "text": "Then let's make one now, right here. One that's only yours and mine, and nobody else ever gets to hear it.",
           "goto": "yes",
           "set": [
             "romance.kaelin",
@@ -24,18 +24,24 @@
             "romance.lirael=false",
             "romance.rhen=false",
             "romance.wade=false"
-          ]
+          ],
+          "short": "Make one now",
+          "tone": "kind"
         },
         {
-          "text": "Not yet.",
-          "goto": "later"
+          "text": "Not yet. Ask me again when this is over. I want to give you an answer I can keep.",
+          "goto": "later",
+          "short": "Not yet",
+          "tone": "reason"
         },
         {
-          "text": "Let's stay as we are.",
+          "text": "I'd rather we stay as we are. What we have already matters to me, and I don't want to risk it.",
           "goto": "friend",
           "set": [
             "romance.kaelin.closed"
-          ]
+          ],
+          "short": "Let's stay as we are",
+          "tone": "reason"
         }
       ]
     },

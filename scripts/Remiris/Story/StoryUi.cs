@@ -96,7 +96,7 @@ public partial class StoryUi : CanvasLayer
         ocol.AddThemeConstantOverride("separation", 2);
         _opts.AddChild(ocol);
         _buttons = new VBoxContainer();
-        _buttons.AddThemeConstantOverride("separation", 2);
+        _buttons.AddThemeConstantOverride("separation", 10);   // 12/13: paragraph replies need air between them
         ocol.AddChild(_buttons);
         _hint = L(12, new Color(0.85f, 0.82f, 0.75f, 0.7f), 3);
         Remiris.UI.Keys.Bind(_hint, () => $"{Remiris.UI.Keys.Nav}  choose    {Remiris.UI.Keys.Take}  answer");   // UI rework 12/10

@@ -118,8 +118,32 @@ public partial class CoreLoopTest
         }
         bool ch1 = ch1Errs == "" && interrupts == 3 && longReplies == nReplies && nReplies > 0 && replyChars / nReplies >= 80;   // a reply is a paragraph now
 
-        Check(errs.Count == 0 && first && second && shown && replies && ends && card && merged && hive && bands && ch1,
-            "talk beats (Oriid 12/13): a card shows the whole beat (up to three paragraphs, a speaker's run as one paragraph), replies are the player's own words with a tone tag, the data's same-speaker chains are merged, tiers are 1 crowd (one hive per city), 2 mid, 3 main cast; the crowd's band moves prices, greetings and street mutters; Chapter 1 has paragraph replies and a cut-in in each talk",
-            $"errs=[{string.Join("; ", errs.Take(2))}] first={first} ({b1.Count}, at {s.Current?.Id}) second={second} shown={shown} replies={replies} ({reply}) ends={ends} card={card} chains={chains} ({firstChain}) hive={hive} ({before}/{greeted}/{after}) bands={bands} (price {pNeutral}/{pHostile}/{pLoved}, greet {gHostile} | {guardHostile}, bark {bark1}|{bark2}) ch1={ch1} ({interrupts} cut-ins, {longReplies}/{nReplies} replies) {ch1Errs}", "talkbeats");
+        // tier 2 regulars (12/13 round 3): named Ring folk say their line by the crowd's mood and by what the player remembers
+        StoryFlags.ClearPrefix(WorldState.ValuePrefix + "talk."); StoryFlags.Clear("knows.wrong_lamps"); StoryFlags.Clear("knows.guard_coat");
+        string Hello(string talk) { var e = new List<string>(); var t = Dialogue.Load(talk, e); return t == null || e.Count > 0 ? "ERR " + string.Join(",", e.Take(1)) : new Dialogue.Session(t).Line; }
+        string hesPlain = Hello("ring_hesper"), marnPlain = Hello("ring_marn");
+        WorldState.Set(TalkRing.CrowdKey + "lucendra", -40);
+        string marnHostile = Hello("ring_marn"), anselHostile = Hello("ring_ansel");
+        StoryFlags.Set("knows.wrong_lamps");
+        string hesKnows = Hello("ring_hesper");
+        int hesAsk = TalkRing.AskOf("ring_hesper").Count;
+        StoryFlags.Clear("knows.wrong_lamps"); StoryFlags.ClearPrefix(WorldState.ValuePrefix + "talk.");
+        bool regulars = !hesPlain.StartsWith("ERR") && hesPlain != hesKnows && hesKnows.Contains("new lamps") && marnPlain != marnHostile && marnHostile.Contains("watching")
+                        && anselHostile.Contains("dearer") && hesAsk == 2 && TalkRing.TierOf("Hesper") == TalkRing.Mid && TalkRing.TierOf("Widow Ansel") == TalkRing.Mid
+                        && Remiris.Story.RingFolk.Talks.ContainsKey("Hesper") && Remiris.Story.RingFolk.Talks.ContainsKey("Widow Ansel");
+
+        // companions talk in the same style: every reply in their talks has a tone and a short form
+        int compOpts = 0, compStyled = 0;
+        foreach (var id in Dialogue.Ids().Where(i => i.StartsWith("ct_") || i.StartsWith("rm_") || i.StartsWith("a5c_")))
+        {
+            var t = Dialogue.Load(id, new List<string>());
+            if (t == null) continue;
+            foreach (var o in t.Nodes.Values.SelectMany(n => n.Options)) { compOpts++; if (o.Tone.Length > 0 && o.Short.Length > 0) compStyled++; }
+        }
+        bool companions = compOpts > 100 && compStyled == compOpts;
+
+        Check(errs.Count == 0 && first && second && shown && replies && ends && card && merged && hive && bands && ch1 && regulars && companions,
+            "talk beats (Oriid 12/13): a card shows the whole beat (up to three paragraphs, a speaker's run as one paragraph), replies are the player's own words with a tone tag, the data's same-speaker chains are merged, tiers are 1 crowd (one hive per city), 2 mid, 3 main cast; the crowd's band moves prices, greetings and street mutters; Chapter 1 has paragraph replies and a cut-in in each talk; named tier 2 regulars react to the crowd and to what you remember; companion replies are styled",
+            $"errs=[{string.Join("; ", errs.Take(2))}] first={first} ({b1.Count}, at {s.Current?.Id}) second={second} shown={shown} replies={replies} ({reply}) ends={ends} card={card} chains={chains} ({firstChain}) hive={hive} ({before}/{greeted}/{after}) bands={bands} (price {pNeutral}/{pHostile}/{pLoved}, greet {gHostile} | {guardHostile}, bark {bark1}|{bark2}) ch1={ch1} ({interrupts} cut-ins, {longReplies}/{nReplies} replies) {ch1Errs} regulars={regulars} (hesper {hesPlain.Length}/{hesKnows.Length} ask {hesAsk}, marn {marnHostile.Length}, ansel {anselHostile.Length}) companions={compStyled}/{compOpts}", "talkbeats");
     }
 }

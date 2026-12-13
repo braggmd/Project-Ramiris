@@ -7,7 +7,7 @@
     {
       "id": "set",
       "who": "Narration",
-      "line": "She's pressed a seed into the ground by the fire and is waiting for it,. which can take years.",
+      "line": "She's pressed a seed into the ground by the fire and is waiting for it, which can take years.",
       "next": "ask"
     },
     {
@@ -16,7 +16,7 @@
       "line": "The grove I told you about. I meant it. I'd like to plant it with you, and stay to watch it. Well? Take your time. Just not all of it.",
       "options": [
         {
-          "text": "Plant it with me.",
+          "text": "Plant it with me. I'll carry the water and I'll stay to watch it grow, however long trees take.",
           "goto": "yes",
           "set": [
             "romance.lirael",
@@ -24,18 +24,24 @@
             "romance.kaelin=false",
             "romance.rhen=false",
             "romance.wade=false"
-          ]
+          ],
+          "short": "Plant it with me",
+          "tone": "kind"
         },
         {
-          "text": "Not yet.",
-          "goto": "later"
+          "text": "Not yet. Ask me again when this is over. I want to give you an answer I can keep.",
+          "goto": "later",
+          "short": "Not yet",
+          "tone": "reason"
         },
         {
-          "text": "Let's stay as we are.",
+          "text": "I'd rather we stay as we are. What we have already matters to me, and I don't want to risk it.",
           "goto": "friend",
           "set": [
             "romance.lirael.closed"
-          ]
+          ],
+          "short": "Let's stay as we are",
+          "tone": "reason"
         }
       ]
     },

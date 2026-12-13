@@ -16,15 +16,19 @@
       "line": "It's a weed. Don't look so pleased. ...It's a weed I chose.",
       "options": [
         {
-          "text": "Stay a while.",
+          "text": "Stay a while. I'm in no hurry to be anywhere else.",
           "goto": "stay",
           "set": [
             "romance.lirael.spark"
-          ]
+          ],
+          "short": "Stay a while",
+          "tone": "kind"
         },
         {
-          "text": "Goodnight.",
-          "goto": "bye"
+          "text": "Goodnight. I mean it. Sleep well.",
+          "goto": "bye",
+          "short": "Goodnight",
+          "tone": "reason"
         }
       ]
     },

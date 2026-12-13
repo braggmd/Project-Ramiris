@@ -28,7 +28,7 @@ def load(rel):
 MAIN_CAST = ["saiya", "rhen", "kaelin", "lirael", "wade", "cassius", "aldric", "katrina", "irena"]
 
 # Ring folk with a talk file (Story/RingFolk.Talks): secondary people.
-RING_TALKERS = ["Old Marn", "Dace"]
+RING_TALKERS = ["Old Marn", "Dace", "Hesper", "Widow Ansel"]   # 12/13: tier 2 regulars
 
 # What kind of person a Ring folk role or a crowd job is, for the line sets.
 KINDS = {

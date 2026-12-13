@@ -16,12 +16,16 @@
       "line": "It's been growing here alone since before the castle stood. I thought it deserved some company.",
       "options": [
         {
-          "text": "Stay with it tonight.",
-          "goto": "a"
+          "text": "Stay with it tonight. It's waited long enough for company. I'll keep watch from the stair.",
+          "goto": "a",
+          "short": "Stay with it",
+          "tone": "reason"
         },
         {
-          "text": "Stay with me tonight.",
-          "goto": "b"
+          "text": "Stay with me tonight. The tree can have you tomorrow.",
+          "goto": "b",
+          "short": "Stay with me",
+          "tone": "kind"
         }
       ]
     },

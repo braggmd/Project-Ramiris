@@ -10,11 +10,13 @@
       "line": "Wade sits with his back to the fire, facing the dark. Every so often he turns his head toward a sound you didn't hear. When you sit down beside him he shifts over to give you the warm side. Then he goes back to watching.",
       "options": [
         {
-          "text": "(Sit with him.)",
+          "text": "(Sit down on the warm side he left you, and keep watch with him.)",
           "goto": "end",
           "set": [
             "ct.wade.1"
-          ]
+          ],
+          "short": "Sit with him",
+          "tone": "kind"
         }
       ]
     },

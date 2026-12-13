@@ -7,13 +7,13 @@
     {
       "id": "still",
       "who": "The stopped world",
-      "line": "Your strength runs out, and so does its. Neither of you can finish. It knows it is ahead. It always was. Then every light you were ever healed by turns at once. Every hearth in the Ring. Every band of green at the edge of the world. The light gathers into someone standing beside you. Her shape, nearly. Saiya's height and the set of her shoulders,. the crescent pin a bright point at the collar.",
+      "line": "Your strength runs out, and so does its. Neither of you can finish. It knows it is ahead. It always was. Then every light you were ever healed by turns at once. Every hearth in the Ring. Every band of green at the edge of the world. The light gathers into someone standing beside you. Her shape, nearly. Saiya's height and the set of her shoulders, the crescent pin a bright point at the collar.",
       "next": "form_s4"
     },
     {
       "id": "form_s4",
       "who": "The stopped world",
-      "line": "Only the face is calm in a way hers never is. She turns the light at her collar with two fingers,. the way Saiya does when she lies. Then she lets it go. She isn't lying.",
+      "line": "Only the face is calm in a way hers never is. She turns the light at her collar with two fingers, the way Saiya does when she lies. Then she lets it go. She isn't lying.",
       "next": "her"
     },
     {

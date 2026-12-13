@@ -10,31 +10,37 @@
     {
       "id": "start",
       "who": "Rhen Windmane",
-      "line": "On the Reach, the night before a long ride,. you tell someone where to leave your saddle. Mine goes to my sister's boy. Where does yours go?",
+      "line": "On the Reach, the night before a long ride, you tell someone where to leave your saddle. Mine goes to my sister's boy. Where does yours go?",
       "options": [
         {
-          "text": "My family's door.",
+          "text": "My family's door. Leave it there, and if nobody opens it, leave it anyway.",
           "goto": "home",
           "set": [
             "companion.rhen.last_word=home"
-          ]
+          ],
+          "short": "My family's door",
+          "tone": "kind"
         },
         {
-          "text": "I'm coming back for it.",
+          "text": "Nowhere. I'm coming back for it, and so are you. Tell your sister's boy he'll have to wait.",
           "goto": "back",
           "set": [
             "companion.rhen.last_word=back"
-          ]
+          ],
+          "short": "I'm coming back for it",
+          "tone": "hard"
         },
         {
-          "text": "Burn it. Nobody should carry what I've done.",
+          "text": "Burn it. Nobody should have to ride on what I've done to get here.",
           "goto": "burn",
           "need": [
             "heart.evil_run"
           ],
           "set": [
             "companion.rhen.last_word=burn"
-          ]
+          ],
+          "short": "Burn it",
+          "tone": "hard"
         }
       ]
     },

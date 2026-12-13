@@ -13,26 +13,32 @@
       "line": "I brought seed from the grove. I don't know why. Nothing grows where we're going. Hold some? If one of us doesn't come back, the other plants it.",
       "options": [
         {
-          "text": "Take the seed.",
+          "text": "I'll take the seed. And if it comes to it, I'll find you good ground.",
           "goto": "take",
           "set": [
             "companion.lirael.last_word=seed",
             "item.grove_seed"
-          ]
+          ],
+          "short": "Take the seed",
+          "tone": "kind"
         },
         {
-          "text": "You hold it. You're the one who knows how.",
+          "text": "You hold it. You're the one who knows how to make it grow, so you're the one coming back with it.",
           "goto": "hold",
           "set": [
             "companion.lirael.last_word=hers"
-          ]
+          ],
+          "short": "You hold it",
+          "tone": "reason"
         },
         {
-          "text": "Seeds won't help up there.",
+          "text": "Seeds won't help us up there. Keep your hands free for the climb.",
           "goto": "cold",
           "set": [
             "companion.lirael.last_word=cold"
-          ]
+          ],
+          "short": "Seeds won't help",
+          "tone": "hard"
         }
       ]
     },

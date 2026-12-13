@@ -7,7 +7,7 @@
     {
       "id": "set",
       "who": "Narration",
-      "line": "The canopy room, at the top of the oldest tree. She shows you the rings in a cut branch,. one for every year, and sets your fingers on the outermost.",
+      "line": "The canopy room, at the top of the oldest tree. She shows you the rings in a cut branch, one for every year, and sets your fingers on the outermost.",
       "next": "talk"
     },
     {
@@ -16,16 +16,22 @@
       "line": "This one's ours. It isn't finished. Trees don't hurry, and I've decided I won't either.",
       "options": [
         {
-          "text": "How long does a ring take?",
-          "goto": "a1"
+          "text": "How long does one ring take? I've never thought to ask a tree.",
+          "goto": "a1",
+          "short": "How long does a ring take?",
+          "tone": "investigate"
         },
         {
-          "text": "You've been thinking about this.",
-          "goto": "a2"
+          "text": "You've been thinking about this for a while, haven't you? Longer than tonight.",
+          "goto": "a2",
+          "short": "You've been thinking about this",
+          "tone": "kind"
         },
         {
-          "text": "Let's go down. It's cold up here.",
-          "goto": "later"
+          "text": "Let's go down. It's cold up here, and the tree won't mind if we come back another night.",
+          "goto": "later",
+          "short": "Let's go down",
+          "tone": "reason"
         }
       ]
     },
@@ -44,7 +50,7 @@
     {
       "id": "hand",
       "who": "Narration",
-      "line": "The leaves above close like a hand and the room goes green and dim. She unpins her hair, and the moss on the walls glows a little brighter,. as if it were listening.",
+      "line": "The leaves above close like a hand and the room goes green and dim. She unpins her hair, and the moss on the walls glows a little brighter, as if it were listening.",
       "next": "ask"
     },
     {
@@ -53,15 +59,19 @@
       "line": "I'm asking once, the way you'd ask a tree before you cut. Do you want to stay?",
       "options": [
         {
-          "text": "Yes.",
+          "text": "Yes. I want to stay.",
           "goto": "yes",
           "set": [
             "romance.lirael.night"
-          ]
+          ],
+          "short": "Yes",
+          "tone": "kind"
         },
         {
-          "text": "Not tonight.",
-          "goto": "later"
+          "text": "Not tonight. But don't stop asking.",
+          "goto": "later",
+          "short": "Not tonight",
+          "tone": "reason"
         }
       ]
     },
@@ -74,7 +84,7 @@
     {
       "id": "fade",
       "who": "Narration",
-      "line": "The moss glows for a long while, and then it doesn't. First light. There's a pressed leaf by your boot with two small dents in it,. where fingers held it hard.",
+      "line": "The moss glows for a long while, and then it doesn't. First light. There's a pressed leaf by your boot with two small dents in it, where fingers held it hard.",
       "next": "leaf"
     },
     {
@@ -83,12 +93,16 @@
       "line": "I don't remember leaving that.",
       "options": [
         {
-          "text": "Liar.",
-          "goto": "m1"
+          "text": "Liar. You left it there on purpose, and you know it.",
+          "goto": "m1",
+          "short": "Liar",
+          "tone": "hard"
         },
         {
-          "text": "Keep it.",
-          "goto": "m2"
+          "text": "Keep it where it is. I like it there.",
+          "goto": "m2",
+          "short": "Keep it",
+          "tone": "kind"
         }
       ]
     },

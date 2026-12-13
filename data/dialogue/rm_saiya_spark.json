@@ -7,7 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "It's late. She's doing her books by lamplight. and getting the sums wrong on purpose so you'll correct them. She lets you. She doesn't look up.",
+      "line": "It's late. She's doing her books by lamplight and getting the sums wrong on purpose so you'll correct them. She lets you. She doesn't look up.",
       "next": "n1_p2"
     },
     {
@@ -16,15 +16,19 @@
       "line": "You'd make a terrible merchant. You're honest about the wrong things.",
       "options": [
         {
-          "text": "Stay a while.",
+          "text": "Stay a while. I'm in no hurry to be anywhere else.",
           "goto": "stay",
           "set": [
             "romance.saiya.spark"
-          ]
+          ],
+          "short": "Stay a while",
+          "tone": "kind"
         },
         {
-          "text": "Goodnight.",
-          "goto": "bye"
+          "text": "Goodnight. I mean it. Sleep well.",
+          "goto": "bye",
+          "short": "Goodnight",
+          "tone": "reason"
         }
       ]
     },

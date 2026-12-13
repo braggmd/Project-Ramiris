@@ -1,5 +1,7 @@
 {
   // [DRAFT - Claude] Dace of the Ring Guard, on night watch. Tells the player what the Guard knows about the labyrinths.
+  // Tier 2 regular (12/13): tired and decent, does it by the book because the book is all that keeps the watch honest.
+  // Hears the complaints about the player first (crowd mood alts); uneasy once the player knows about the Guard coat.
   "id": "ring_dace",
   "draft": true,
   "start": "hello",
@@ -8,14 +10,21 @@
       "id": "hello",
       "who": "Dace",
       "line": "Quiet watch so far. You are the one who came back up out of the old stair.",
+      "alts": [
+        { "need": ["knows.guard_coat"], "line": "You keep looking at my cuffs. Whatever you think you saw that night, it wasn't me. I was on the east gate with Perrin, and I'll swear it." },
+        { "need": ["crowd:hostile"], "line": "Three complaints about you since the evening bells. I wrote every one of them down, because that's the job. Walk carefully in my Ring." },
+        { "need": ["crowd:loved"], "line": "Half the Ring asked me to keep an eye out for you tonight. The friendly half. It makes a change from the other kind of asking." }
+      ],
       "options": [
-        { "text": "What does the Guard know about the labyrinths?", "goto": "labs" },
-        { "text": "Anything moving out there tonight?", "goto": "night" },
-        { "text": "Keep well, Dace.", "goto": "bye" }
+        { "text": "What does the Guard actually know about the labyrinths? Not what you tell the Council. What you know.", "short": "What about the labyrinths?", "tone": "investigate", "goto": "labs" },
+        { "text": "Anything moving out there tonight? I'd rather hear it from the watch than find out in the dark.", "short": "Anything moving tonight?", "tone": "investigate", "goto": "night" },
+        { "text": "Who on the night watch wears red thread on the cuff? I'm not accusing you. I'm asking the one Guardsman I'd trust to answer straight.", "short": "Red thread on the cuff?", "tone": "reason", "goto": "thread", "need": ["knows.guard_coat"] },
+        { "text": "Keep well, Dace. Stay in the light.", "short": "Keep well", "goto": "bye" }
       ]
     },
     { "id": "labs", "who": "Dace", "line": "Less than we pretend. Two are on our maps because people walked into them and came back. The archivist swears there are more past the walls, and that walking the second one shows you where.", "next": "bye" },
     { "id": "night", "who": "Dace", "line": "Fog brings them closer than rain does. In rain everything out there is soaked through, and a soaked Thrall does not like a spark.", "next": "bye" },
+    { "id": "thread", "who": "Dace", "line": "Red thread is the night roster. Forty names, and I know every one. I can't give you a name. I can tell you the roster's kept in the guardhouse cellar, and that the cellar door doesn't lock the way it should.", "next": "bye" },
     { "id": "bye", "who": "Dace", "line": "Walk in the light where you can." }
   ]
 }

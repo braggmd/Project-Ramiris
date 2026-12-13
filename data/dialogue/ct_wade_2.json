@@ -10,11 +10,13 @@
       "line": "He's oiling the whole length of the sword, slowly. The edge has old nicks he doesn't grind out. He catches you looking and turns the blade so you can see one notch. Then he points at the scar on his own forearm that matches it.",
       "options": [
         {
-          "text": "(Sit with him.)",
+          "text": "(Sit down on the warm side he left you, and keep watch with him.)",
           "goto": "end",
           "set": [
             "ct.wade.2"
-          ]
+          ],
+          "short": "Sit with him",
+          "tone": "kind"
         }
       ]
     },

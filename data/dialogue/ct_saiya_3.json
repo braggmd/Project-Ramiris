@@ -10,15 +10,19 @@
       "line": "The fire's low.",
       "options": [
         {
-          "text": "What did you give up?",
+          "text": "What did you give up to get out of there? Nobody walks away from a room like that for free.",
           "goto": "a",
           "set": [
             "ct.saiya.3"
-          ]
+          ],
+          "short": "What did you give up?",
+          "tone": "investigate"
         },
         {
-          "text": "Just sit.",
-          "goto": "sit"
+          "text": "(Sit down beside them and say nothing.) The fire's doing the talking tonight, and that's fine by me.",
+          "goto": "sit",
+          "short": "Just sit",
+          "tone": "kind"
         }
       ]
     },

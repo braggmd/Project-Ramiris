@@ -16,15 +16,19 @@
       "line": "That's the only memory I have that's mine. I wanted someone else to have it too.",
       "options": [
         {
-          "text": "Stay a while.",
+          "text": "Stay a while. I'm in no hurry to be anywhere else.",
           "goto": "stay",
           "set": [
             "romance.kaelin.spark"
-          ]
+          ],
+          "short": "Stay a while",
+          "tone": "kind"
         },
         {
-          "text": "Goodnight.",
-          "goto": "bye"
+          "text": "Goodnight. I mean it. Sleep well.",
+          "goto": "bye",
+          "short": "Goodnight",
+          "tone": "reason"
         }
       ]
     },

@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] 12/13 tier 2 regular: Widow Ansel, stall keeper. Dry, sharp-tongued, trades in gossip as much as in
+  // thread and buttons. Prices follow the crowd's mood like everyone's, and she says so to your face.
+  "id": "ring_ansel",
+  "draft": true,
+  "start": "hello",
+  "nodes": [
+    {
+      "id": "hello",
+      "who": "Widow Ansel",
+      "line": "Buttons and thread and needles, and whatever you've heard is true, probably. Buying or browsing? Browsers stand to the left so the buyers can find me.",
+      "alts": [
+        { "need": ["knows.closed_eye"], "line": "You've the face of someone who's seen a coin they shouldn't have. Don't look so startled. I've been taking coin on this row for thirty years and I know that face." },
+        { "need": ["crowd:hostile"], "line": "Everything's dearer for you today. Don't look at me like that, it's not personal. The row's decided about you, and I have to live on this row." },
+        { "need": ["crowd:wary"], "line": "You again. People are talking. I listen to people for a living, so mind what you give them to say." },
+        { "need": ["crowd:loved"], "line": "Well, look who the whole row's been talking about. Good talk, for once. Have a needle on me. Don't get used to it." }
+      ],
+      "options": [
+        { "text": "You hear everything that comes through this row. What's the talk this week? I'll buy a spool of thread for my trouble.", "short": "What's the talk?", "tone": "investigate", "goto": "talk" },
+        { "text": "Have you ever been paid in coin with a closed eye stamped on it? Think before you answer. It matters more than it looks.", "short": "A coin with a closed eye?", "tone": "investigate", "goto": "coin", "need": ["knows.closed_eye"] },
+        { "text": "Just browsing. I'll stand to the left.", "short": "Just browsing", "goto": "bye" }
+      ]
+    },
+    { "id": "talk", "who": "Widow Ansel", "line": "The talk is the Guard's table turned away more of you gifted strays than it wrote down. The talk is the chandler's boy has new boots. And the talk is somebody's been buying up every censer on the row and paying in a hurry. That last one's worth more than a spool.", "next": "bye" },
+    { "id": "coin", "who": "Widow Ansel", "line": "Twice. Both times from a young Guardsman with his hood up, both times for needles he never came back for. I kept the coins. I don't keep coins I don't understand, as a rule, but those I kept.", "next": "bye" },
+    { "id": "bye", "who": "Widow Ansel", "line": "To the left, dear. To the left." }
+  ]
+}

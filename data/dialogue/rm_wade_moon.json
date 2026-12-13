@@ -10,12 +10,16 @@
       "line": "He's taken his armour off without being asked. It's already on the stone in its neat pile. He holds out his bare hand, palm up, the way he did the first time.",
       "options": [
         {
-          "text": "Take it.",
-          "goto": "a"
+          "text": "(Take his hand.)",
+          "goto": "a",
+          "short": "Take it",
+          "tone": "kind"
         },
         {
-          "text": "Take it, and hold on.",
-          "goto": "b"
+          "text": "(Take his hand, and hold on, and don't let go when he does.)",
+          "goto": "b",
+          "short": "Take it, and hold on",
+          "tone": "kind"
         }
       ]
     },

@@ -7,7 +7,7 @@
     {
       "id": "set",
       "who": "Narration",
-      "line": "She's taken every Shard off her belt and shut them in a box,. and she's sitting on the lid.",
+      "line": "She's taken every Shard off her belt and shut them in a box, and she's sitting on the lid.",
       "next": "talk"
     },
     {
@@ -16,12 +16,16 @@
       "line": "Whatever's up there, I want to walk in carrying one memory. Mine.",
       "options": [
         {
-          "text": "Then let's make it a good one.",
-          "goto": "a"
+          "text": "Then let's make it a good one tonight before we climb. Something worth carrying.",
+          "goto": "a",
+          "short": "Let's make it a good one",
+          "tone": "kind"
         },
         {
-          "text": "You already have it.",
-          "goto": "b"
+          "text": "You already have it. You've been making it this whole time, every night by the fire.",
+          "goto": "b",
+          "short": "You already have it",
+          "tone": "kind"
         }
       ]
     },

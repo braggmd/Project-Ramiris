@@ -10,15 +10,19 @@
       "line": "The fire's low.",
       "options": [
         {
-          "text": "What will you never sell?",
+          "text": "You sell everything, and you'd sell the rest if the price was right. So what's the one thing you'd never sell?",
           "goto": "a",
           "set": [
             "ct.saiya.1"
-          ]
+          ],
+          "short": "What will you never sell?",
+          "tone": "investigate"
         },
         {
-          "text": "Just sit.",
-          "goto": "sit"
+          "text": "(Sit down beside them and say nothing.) The fire's doing the talking tonight, and that's fine by me.",
+          "goto": "sit",
+          "short": "Just sit",
+          "tone": "kind"
         }
       ]
     },
