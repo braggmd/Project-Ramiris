@@ -49,7 +49,13 @@ public partial class RegionKit
             string shown = ShownName(n), kind = TalkRing.KindOf(n.Job);
             p.MarkTalkTarget();
             if (p.Seat == 0) Remiris.Story.CombatPrompts.Show(p, TalkRing.TeachCard);
-            if (!TalkRing.FocusHeld(p)) { p.Hud.SetRingPrompt(TalkRing.HintFor(shown, false)); continue; }
+            if (!TalkRing.FocusHeld(p))
+            {
+                p.Hud.SetRingPrompt(TalkRing.HintFor(shown, false));
+                // 12/13: when the city's crowd has an opinion of you, passers-by say so
+                if (TalkRing.CrowdBark(n.Id, shown, kind) is { Length: > 0 } bark) { LastRingLine = bark; Say(n, bark); }
+                continue;
+            }
             const int tier = TalkRing.Crowd;   // crowds: Greet and Antagonise (Oriid 12/06: no Ask for ordinary people; tier 1 since 12/13)
             p.Hud.SetRingPrompt(TalkRing.PromptFor(shown, tier));
             string line = "";

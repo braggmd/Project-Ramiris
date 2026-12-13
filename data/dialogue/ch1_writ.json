@@ -13,25 +13,38 @@
     {
       "id": "choice",
       "who": "Guardsman Aldo Lusk",
-      "line": "You don't know who pays for this. You don't know what they do to people who stop. Take me up those stairs and I'm dead by the bells, and so is my sister.",
+      "line": "You don't know who pays for this. You don't know what they do to people who stop. Take me up those stairs and I'm dead by the bells, and so is my sister. His heel slides an inch toward the censer at his feet.",
       "options": [
         {
-          "text": "Up the stairs. Sergeant Holm takes you, by the book.",
+          "text": "Then the safest place in this city for you is a cell with Sergeant Holm's key on it. Up the stairs. He takes you by the book, and your sister's name goes nowhere near the paperwork.",
           "goto": "book",
           "set": [
             "ch1.trial.book"
           ],
           "tone": "reason",
-          "road": "lantern"
+          "road": "lantern",
+          "short": "Up the stairs, by the book"
         },
         {
-          "text": "Then talk now. Here, before anyone else comes down.",
+          "text": "Then talk now. Right here, before anyone else comes down those stairs. Give me the name that paid you, and I'll decide what happens to you after.",
           "goto": "talk",
           "set": [
             "ch1.trial.pressed"
           ],
           "tone": "hard",
-          "road": "iron"
+          "road": "iron",
+          "short": "Talk. Now."
+        },
+        {
+          "text": "(Kick the censer away before his heel reaches it.) Not today.",
+          "short": "Kick the censer away",
+          "goto": "kick",
+          "set": [
+            "ch1.trial.pressed"
+          ],
+          "tone": "hard",
+          "interrupt": true,
+          "window": 2.5
         }
       ]
     },
@@ -48,6 +61,12 @@
       "next": "cloak"
     },
     {
+      "id": "kick",
+      "who": "Narration",
+      "line": "Your boot gets there first. The censer skids into the corner and cracks, and whatever was in it spills out as a grey powder that doesn't catch. He looks at it, then at you, and the fight goes out of him.",
+      "next": "talk"
+    },
+    {
       "id": "cloak",
       "who": "Narration",
       "line": "Someone has been standing in the cellar doorway the whole time. A cloak, a hood, no footsteps on the stair. The figure throws the cloak back, and under it is armor like nothing the Guard owns: slim plates that fit like a second skin, seams that glow faintly with Ramiri, a helm that folds back into the collar as you watch.",
@@ -59,40 +78,44 @@
       "line": "You did in three days what the Guard could not do in three months, and you did it with no house behind you and no reason to be believed. The Veiled Flame does not recruit heroes. We recruit people who act when nobody gave them the right to. This is a candidate's writ, and it is the right. It answers to the Crown and nobody below it. Doors open. Sergeants step aside. And when it goes wrong, nobody comes for you.",
       "options": [
         {
-          "text": "If it means the next person who sees something gets believed, I'll take it.",
+          "text": "If it means the next person who sees something gets believed, I'll take it. I know what it's like to stand at that table with nobody to vouch for you.",
           "goto": "taken",
           "set": [
             "flame.writ.offered",
             "flame.writ.taken"
           ],
           "tone": "kind",
-          "heart": "good"
+          "heart": "good",
+          "short": "I'll take it, for the next one"
         },
         {
-          "text": "Doors open and sergeants step aside. That's all I needed to hear.",
+          "text": "Doors open and sergeants step aside. That's all I needed to hear. Give it here.",
           "goto": "taken",
           "set": [
             "flame.writ.offered",
             "flame.writ.taken"
           ],
-          "tone": "hard"
+          "tone": "hard",
+          "short": "Doors open. Give it here"
         },
         {
-          "text": "Why me, and why now? You watched the whole thing and did nothing.",
+          "text": "Why me, and why now? You were standing in that doorway the whole time. You watched a frightened man and a stray settle it in a cellar, and you did nothing.",
           "goto": "why",
           "set": [
             "flame.writ.offered"
           ],
-          "tone": "investigate"
+          "tone": "investigate",
+          "short": "Why me? You watched"
         },
         {
-          "text": "Not yet. I want to know what you are before I wear your name.",
+          "text": "Not yet. I don't wear a name until I know what it costs and who pays for it. Tell me what you are first.",
           "goto": "later",
           "set": [
             "flame.writ.offered",
             "flame.writ.later"
           ],
-          "tone": "reason"
+          "tone": "reason",
+          "short": "Not yet"
         }
       ]
     },
@@ -102,20 +125,22 @@
       "line": "Because a writ given to someone who needed help to earn it is worth nothing. Now. Yes or no?",
       "options": [
         {
-          "text": "Yes.",
+          "text": "Yes. I'll take it, and I'll remember you said nobody comes.",
           "goto": "taken",
           "set": [
             "flame.writ.taken"
           ],
-          "tone": "kind"
+          "tone": "kind",
+          "short": "Yes"
         },
         {
-          "text": "Not yet.",
+          "text": "Not yet. Ask me again when I've seen what you do with it.",
           "goto": "later",
           "set": [
             "flame.writ.later"
           ],
-          "tone": "reason"
+          "tone": "reason",
+          "short": "Not yet"
         }
       ]
     },

@@ -84,11 +84,42 @@ public partial class CoreLoopTest
         bool hive = TalkRing.TierOf("Tam") == TalkRing.Crowd && TalkRing.TierOf("Saiya") == TalkRing.MainCast && TalkRing.TierOf("Dace") == TalkRing.Mid
                     && greeted == before + TalkRing.CrowdGreet && after == greeted + TalkRing.CrowdRude && TalkRing.CrowdStanding() == after
                     && TalkRing.CrowdStanding("verdant") == 0;
+        // the crowd's standing shows (12/13 round 2): shop prices, how folk and guards greet you, what passers-by mutter
+        StoryFlags.ClearPrefix(WorldState.ValuePrefix + "talk.");
+        int pNeutral = Purse.BuyPrice(100) ?? 0;
+        string gNeutral = TalkRing.Greet("Tam", "labourer");
+        TalkRing.ResetCrowdBark();
+        string barkNeutral = TalkRing.CrowdBark("Tam");
+        WorldState.Set(TalkRing.CrowdKey + "lucendra", -40);
+        int pHostile = Purse.BuyPrice(100) ?? 0;
+        string gHostile = TalkRing.Greet("Tam", "labourer"), guardHostile = TalkRing.Greet("Gate guard", "guard");
+        TalkRing.ResetCrowdBark();
+        string bark1 = TalkRing.CrowdBark("Tam"), bark2 = TalkRing.CrowdBark("Tam");
+        bool shopsHostile = TalkRing.CrowdBand() == "hostile" && pHostile > pNeutral;
+        WorldState.Set(TalkRing.CrowdKey + "lucendra", 45);
+        int pLoved = Purse.BuyPrice(100) ?? 0;
+        string gLoved = TalkRing.Greet("Tam", "labourer");
+        bool bands = barkNeutral == "" && shopsHostile && gHostile != gNeutral && guardHostile.StartsWith("Gate guard: ") && bark1.StartsWith("Tam: \"") && bark2 == ""
+                     && TalkRing.CrowdBand() == "loved" && pLoved < pNeutral && gLoved != gHostile && TalkRing.CrowdLine("greet", "Saiya").Length > 0;
         TalkRing.City = city;
         StoryFlags.ClearPrefix(WorldState.ValuePrefix + "talk.");
+        TalkRing.ResetCrowdBark();
 
-        Check(errs.Count == 0 && first && second && shown && replies && ends && card && merged && hive,
-            "talk beats (Oriid 12/13): a card shows the whole beat (up to three paragraphs, a speaker's run as one paragraph), replies are the player's own words with a tone tag, the data's same-speaker chains are merged, tiers are 1 crowd (one hive per city), 2 mid, 3 main cast",
-            $"errs=[{string.Join("; ", errs.Take(2))}] first={first} ({b1.Count}, at {s.Current?.Id}) second={second} shown={shown} replies={replies} ({reply}) ends={ends} card={card} chains={chains} ({firstChain}) hive={hive} ({before}/{greeted}/{after})", "talkbeats");
+        // Chapter 1 shows the new style: paragraph replies, a short form for the wheel, and a cut-in in each talk
+        int interrupts = 0, nReplies = 0, longReplies = 0, replyChars = 0; string ch1Errs = "";
+        foreach (var t in new[] { "ch1_papers", "ch1_saw", "ch1_writ" })
+        {
+            var e = new List<string>();
+            var cd = Dialogue.Load(t, e);
+            if (cd == null || e.Count > 0) { ch1Errs += t + ":" + string.Join(",", e.Take(1)) + " "; continue; }
+            var os = cd.Nodes.Values.SelectMany(n => n.Options).ToList();
+            if (os.Any(o => o.Interrupt && o.Short.Length > 0 && o.Goto.Length > 0)) interrupts++;
+            nReplies += os.Count(o => !o.Interrupt); longReplies += os.Count(o => !o.Interrupt && o.Short.Length > 0); replyChars += os.Where(o => !o.Interrupt).Sum(o => o.Text.Length);
+        }
+        bool ch1 = ch1Errs == "" && interrupts == 3 && longReplies == nReplies && nReplies > 0 && replyChars / nReplies >= 80;   // a reply is a paragraph now
+
+        Check(errs.Count == 0 && first && second && shown && replies && ends && card && merged && hive && bands && ch1,
+            "talk beats (Oriid 12/13): a card shows the whole beat (up to three paragraphs, a speaker's run as one paragraph), replies are the player's own words with a tone tag, the data's same-speaker chains are merged, tiers are 1 crowd (one hive per city), 2 mid, 3 main cast; the crowd's band moves prices, greetings and street mutters; Chapter 1 has paragraph replies and a cut-in in each talk",
+            $"errs=[{string.Join("; ", errs.Take(2))}] first={first} ({b1.Count}, at {s.Current?.Id}) second={second} shown={shown} replies={replies} ({reply}) ends={ends} card={card} chains={chains} ({firstChain}) hive={hive} ({before}/{greeted}/{after}) bands={bands} (price {pNeutral}/{pHostile}/{pLoved}, greet {gHostile} | {guardHostile}, bark {bark1}|{bark2}) ch1={ch1} ({interrupts} cut-ins, {longReplies}/{nReplies} replies) {ch1Errs}", "talkbeats");
     }
 }

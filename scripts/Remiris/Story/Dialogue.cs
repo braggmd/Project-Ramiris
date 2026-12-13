@@ -239,11 +239,13 @@ public static class Dialogue
         /// on through lines that offer no choice (any speaker), until a line with options, the talk's last line, or
         /// <paramref name="max"/> paragraphs. Leaves <see cref="Current"/> on the beat's last line, so its options (or
         /// "go on") are what the card offers; a same-speaker run reads as one paragraph.</summary>
-        public List<Para> TakeBeat(int max = BeatMax)
+        public List<Para> TakeBeat(int max = BeatMax, System.Func<string, bool> skipWho = null)
         {
             var list = new List<Para>();
             while (Current != null)
             {
+                // a line by someone who is not here (a companion left behind) is passed over without a card
+                if (list.Count == 0 && skipWho != null && Options.Count == 0 && skipWho(Who)) { Choose(0); continue; }
                 string who = Who, line = Line;
                 if (list.Count > 0 && list[^1].Who == who) list[^1] = new Para(who, list[^1].Line + " " + line);
                 else if (list.Count >= max) break;
@@ -251,6 +253,8 @@ public static class Dialogue
                 if (Options.Count > 0 || Current.Next.Length == 0 || !Data.Nodes.ContainsKey(Current.Next)) break;
                 if (list.Count >= max && Data.Nodes[Current.Next].Who != Current.Who) break;
                 if (BeatStops != null && BeatStops(Current)) break;
+                // the next line's speaker is not here: end the card on this line (the next card passes theirs over)
+                if (skipWho != null && Data.Nodes[Current.Next] is { } nx && nx.Options.Count == 0 && skipWho(Fill(nx.Who))) break;
                 Choose(0);
             }
             return list;

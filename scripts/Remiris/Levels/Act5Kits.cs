@@ -73,15 +73,19 @@ public sealed class TalkCard
     string _first = "";
     void Show()
     {
-        while (Session.Current != null && Session.Options.Count == 0 && _skip(Session.Who)) Session.Choose(0);
-        if (Session.Done) { ReleaseLock(); _ui().Close(); Ended?.Invoke(Id); return; }
-        if (_first == "") _first = Session.Who;
-        string who = _as != "" && Session.Who == _first ? _as : Session.Who;
-        Shown.Add(who);
+        if (_first == "") { while (Session.Current != null && Session.Options.Count == 0 && _skip(Session.Who)) Session.Choose(0); if (Session.Current != null) _first = Session.Who; }
+        // dialogue overhaul (12/13): the whole beat on one card; lines by someone who is not here are passed over
+        Session.BeatStops = n => n.Id == "w";   // a5m_gate: the bell starts on its own card
+        var beat = Session.TakeBeat(Dialogue.Session.BeatMax, _skip);
+        if (beat.Count == 0) { ReleaseLock(); _ui().Close(); Ended?.Invoke(Id); return; }
+        string As(string w) => _as != "" && w == _first ? _as : w;
+        beat = beat.Select(p => new Dialogue.Session.Para(As(p.Who), p.Line)).ToList();
+        foreach (var p in beat) if (!Shown.Contains(p.Who) || Shown[^1] != p.Who) Shown.Add(p.Who);
+        string who = beat[^1].Who;
         var opts = Session.Options;
         _ui().Anchor = who == "Narration" ? null : AnchorFor?.Invoke(who);
-        _ui().Open(who, (who == "Narration" ? "" : "\"") + Session.Line + (who == "Narration" ? "" : "\"") + (Session.Data.Draft ? "\n\n[color=#b08a3a]" + StoryDraft.Tag + "[/color]" : ""),
-            opts.Count == 0 ? new[] { "Go on" } : opts.Select(o => o.Text).ToArray());
+        _ui().Open(who == "Narration" ? "" : who, StoryUi.BeatText(beat, who) + (Session.Data.Draft ? "\n\n[color=#b08a3a]" + StoryDraft.Tag + "[/color]" : ""),
+            opts.Count == 0 ? new[] { "Go on" } : opts.Select(StoryUi.ReplyText).ToArray());
     }
 
     /// <summary>Once a frame: takes the card's choice when there is one.</summary>

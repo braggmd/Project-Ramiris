@@ -39,7 +39,11 @@ public static class TalkRing
     public const int Crowd = 1, Mid = 2, MainCast = 3;
     /// <summary>Each city's crowd is one hive mind (Oriid 12/13): world value talk.crowd.&lt;city&gt;, -100..100.</summary>
     public const string CrowdKey = "talk.crowd.";
-    public const int CrowdGreet = 1, CrowdRude = -3;   // PROTOTYPE [GUESS]: a kind word moves the crowd a little, an insult more
+    /// <summary>How far one greeting / one insult moves the crowd (talk_ring.json crowd.greet / crowd.rude).</summary>
+    public static int CrowdGreet { get { Ensure(); return _crowdGreet; } }
+    public static int CrowdRude { get { Ensure(); return _crowdRude; } }
+    static int _crowdGreet = 1, _crowdRude = -3;
+    static float _crowdBarkGap = 25f;
     /// <summary>The city the player stands in, for the crowd standing (region kits set it; the campaign is Lucendra).</summary>
     public static string City = "lucendra";
     public static int CrowdStanding(string city = null) => WorldState.GetInt(CrowdKey + (city ?? City));
@@ -48,6 +52,51 @@ public static class TalkRing
         if (TierOf(name) != Crowd) return;
         WorldState.Set(CrowdKey + City, Math.Clamp(CrowdStanding() + by, -100, 100));
     }
+
+    public sealed record Band(string Id, int At, float Price);
+    static readonly List<Band> Bands = new();
+    static readonly Dictionary<string, Dictionary<string, string[]>> CrowdLines = new();
+    /// <summary>The crowd's band in a city: loved, warm, neutral, wary or hostile (talk_ring.json crowd.bands).</summary>
+    public static string CrowdBand(string city = null)
+    {
+        Ensure();
+        int v = CrowdStanding(city);
+        foreach (var b in Bands) if (v >= b.At) return b.Id;
+        return "neutral";
+    }
+    /// <summary>What shops in the city ask, times this (Purse.BuyPrice).</summary>
+    public static float CrowdPriceMult(string city = null)
+    {
+        Ensure();
+        string id = CrowdBand(city);
+        foreach (var b in Bands) if (b.Id == id) return b.Price;
+        return 1f;
+    }
+    /// <summary>A line from the crowd's band set ("greet", "guard" or "bark"), or "" in the neutral band (the kind's own
+    /// lines stand).</summary>
+    public static string CrowdLine(string set, string name, int salt = 0)
+    {
+        Ensure();
+        string band = CrowdBand();
+        if (band == "neutral" || !CrowdLines.TryGetValue(band, out var sets) || !sets.TryGetValue(set, out var lines)) return "";
+        return PickLine(lines, name, salt);
+    }
+    static ulong _lastBarkMs;
+    /// <summary>Street folk mutter as the player passes when the crowd is not neutral: at most one line per gap
+    /// (talk_ring.json crowd.barkGap). Returns "Name: line" or "".</summary>
+    public static string CrowdBark(string name, string shown = null, string kind = null)
+    {
+        if (TierOf(name) != Crowd) return "";
+        ulong now = Time.GetTicksMsec();
+        if (_lastBarkMs != 0 && now - _lastBarkMs < (ulong)(CrowdBarkGapSeconds * 1000f)) return "";
+        string line = CrowdLine(kind == "guard" ? "guard" : "bark", name, (int)(now / 1000));
+        if (line.Length == 0) return "";
+        _lastBarkMs = now;
+        return $"{shown ?? name}: \"{line}\"";
+    }
+    public static float CrowdBarkGapSeconds { get { Ensure(); return _crowdBarkGap; } }
+    /// <summary>Tests: the next CrowdBark may play at once.</summary>
+    public static void ResetCrowdBark() => _lastBarkMs = 0;
     static readonly Dictionary<string, int> Tiers = new(StringComparer.OrdinalIgnoreCase);
     static readonly Dictionary<string, string> Kinds = new(StringComparer.OrdinalIgnoreCase);
     static readonly Dictionary<string, (string[] greet, string[] rude)> Lines = new();
@@ -61,7 +110,7 @@ public static class TalkRing
     {
         var errs = new List<string>();
         _loaded = true;
-        Tiers.Clear(); Kinds.Clear(); Lines.Clear(); React.Clear(); ReactLines.Clear();
+        Tiers.Clear(); Kinds.Clear(); Lines.Clear(); React.Clear(); ReactLines.Clear(); Bands.Clear(); CrowdLines.Clear();
         if (!Godot.FileAccess.FileExists(DataPath)) { errs.Add("talk ring: data/world/talk_ring.json is missing"); return errs; }
         try
         {
@@ -74,6 +123,16 @@ public static class TalkRing
                                   kv.Value.GetProperty("antagonise").EnumerateArray().Select(x => x.GetString() ?? "").ToArray());
             foreach (var kv in r.GetProperty("react").EnumerateObject()) React[kv.Name] = kv.Value.EnumerateArray().Select(x => x.GetString() ?? "").ToArray();
             foreach (var kv in r.GetProperty("reactLines").EnumerateObject()) ReactLines[kv.Name] = kv.Value.GetString() ?? "";
+            if (r.TryGetProperty("crowd", out var cr))
+            {   // Oriid 12/13: the crowd hive's bands and lines
+                foreach (var b in cr.GetProperty("bands").EnumerateArray())
+                    Bands.Add(new Band(b.GetProperty("id").GetString() ?? "", b.GetProperty("at").GetInt32(), b.GetProperty("price").GetSingle()));
+                Bands.Sort((x, y) => y.At.CompareTo(x.At));
+                _crowdGreet = cr.GetProperty("greet").GetInt32(); _crowdRude = cr.GetProperty("rude").GetInt32();
+                _crowdBarkGap = cr.GetProperty("barkGap").GetSingle();
+                foreach (var band in cr.GetProperty("lines").EnumerateObject())
+                    CrowdLines[band.Name] = band.Value.EnumerateObject().ToDictionary(x => x.Name, x => x.Value.EnumerateArray().Select(v => v.GetString() ?? "").ToArray());
+            }
             var ask = r.GetProperty("ask");
             _askMax = ask.GetProperty("max").GetInt32(); _askEmpty = ask.GetProperty("empty").GetString() ?? "";
         }
@@ -147,6 +206,7 @@ public static class TalkRing
     public static string Greet(string name, string kind, string shown = null)
     {
         var line = PickLine(SetOf(kind).greet, name, WorldState.GetInt(MoodKey + name) + 3);
+        if (TierOf(name) == Crowd && CrowdLine(kind == "guard" ? "guard" : "greet", name, WorldState.GetInt(MoodKey + name)) is { Length: > 0 } c) line = c;   // 12/13: the city's crowd remembers
         Mood(name, +1);
         MoveCrowd(name, CrowdGreet);
         Remiris.Playtest.PlaytestLog.Ev("talk.greet", ("who", name));
@@ -233,6 +293,10 @@ public static class TalkRing
         foreach (var a in Actions) if (!InputMap.HasAction(a)) errs.Add($"talk ring: input action {a} is not in project.godot");
         foreach (var (n, t) in Tiers) if (t is < 1 or > 3) errs.Add($"talk ring: {n} has tier {t}");
         if (!Lines.ContainsKey("default")) errs.Add("talk ring: no default line set");
+        if (Bands.Count == 0 || !Bands.Any(b => b.Id == "neutral")) errs.Add("talk ring: crowd bands missing (or no neutral band)");
+        foreach (var b in Bands.Where(b => b.Id != "neutral"))
+            foreach (var set in new[] { "greet", "guard", "bark" })
+                if (!CrowdLines.TryGetValue(b.Id, out var cs) || !cs.TryGetValue(set, out var l) || l.Length == 0) errs.Add($"talk ring: crowd band {b.Id} has no {set} lines");
         foreach (var (k, l) in Lines) if (l.greet.Length == 0 || l.rude.Length == 0) errs.Add($"talk ring: kind {k} needs greet and antagonise lines");
         foreach (var k in Kinds.Values.Distinct()) if (!Lines.ContainsKey(k)) errs.Add($"talk ring: kind {k} has no lines");
         foreach (var (k, rs) in React) foreach (var r in rs) if (!ReactLines.ContainsKey(r)) errs.Add($"talk ring: {k} reacts with {r}, which has no line");

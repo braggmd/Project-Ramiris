@@ -72,6 +72,44 @@ LINES = {
     },
 }
 
+# Oriid 12/13: each city's crowd (tier 1) is one hive mind. Its standing (WorldState talk.crowd.<city>, -100..100) sits in
+# a band; the band changes what the crowd says when greeted, how the Guard greets you, what passers-by mutter, and what
+# shops in that city ask. "at" is the lowest standing of the band; bands are checked from the top.
+CROWD = {
+    "bands": [
+        {"id": "loved", "at": 30, "price": 0.9},
+        {"id": "warm", "at": 10, "price": 0.95},
+        {"id": "neutral", "at": -9, "price": 1.0},
+        {"id": "wary", "at": -29, "price": 1.08},
+        {"id": "hostile", "at": -100, "price": 1.18},
+    ],
+    "greet": 1,
+    "rude": -3,
+    "barkGap": 25,
+    "lines": {
+        "loved": {
+            "greet": ["It's you! Light keep you, friend.", "My cousin says you pulled a man out of the smoke. Is it true?", "Anything you need, you only ask."],
+            "guard": ["Evening. Good to have you on the street.", "Go on through. Nobody's stopping you here."],
+            "bark": ["That's the one. The one who helped.", "Make room, make room.", "Mam, look who it is."],
+        },
+        "warm": {
+            "greet": ["Evening to you.", "Heard good things. Keep it up.", "Fair light."],
+            "guard": ["Citizen. Keep safe tonight.", "You're all right. Move along."],
+            "bark": ["That one's decent, I heard.", "Nod back, it costs nothing.", "Saw them help with the carts."],
+        },
+        "wary": {
+            "greet": ["What do you want?", "Say it quick.", "We've heard about you."],
+            "guard": ["Hands where I can see them.", "I've got my eye on you."],
+            "bark": ["Keep your purse close.", "That's the one they talk about.", "Don't look at them."],
+        },
+        "hostile": {
+            "greet": ["Get away from me.", "Somebody fetch the Guard.", "You've got some nerve, showing your face."],
+            "guard": ["One wrong step and you're in the cells.", "Walk on. Now."],
+            "bark": ["Stray.", "Lock the shutters.", "They shouldn't let that one in the Ring."],
+        },
+    },
+}
+
 # How an antagonised person reacts, by kind: the first time, then when it keeps happening.
 REACT = {
     "default": ["walk_off", "shove"],
@@ -117,6 +155,7 @@ def main():
             "warn": "{name} warns you off.",
         },
         "ask": {"max": 3, "empty": "Nothing more to ask."},
+        "crowd": CROWD,
     }
     with open(os.path.join(ROOT, "data/world/talk_ring.json"), "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=1)

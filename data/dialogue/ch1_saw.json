@@ -16,28 +16,42 @@
       "line": "A Guard coat. On a man you didn't see the face of, in a crowd, in smoke. Listen to me. I believe you saw a coat. I can't take a coat to the Captain, and if you say it to anyone else in this city, they'll hear a stray who got turned away at the table and wants to get even.",
       "options": [
         {
-          "text": "Then I'll bring you more than a coat.",
+          "text": "Then I'll bring you more than a coat. A face and a name, and whoever paid for the smoke. You don't stick your neck out until I've got something that holds.",
           "goto": "more",
           "set": [
             "ch1.saw.vow"
           ],
-          "tone": "kind"
+          "tone": "kind",
+          "short": "I'll bring you more"
         },
         {
-          "text": "You believe me. Say it to the Captain, then.",
+          "text": "You believe me. You just said so. Then walk in there and say it to the Captain yourself, because if a sergeant won't say it out loud, nobody in this city is going to hear it from me.",
           "goto": "push",
           "set": [
             "ch1.saw.pushed"
           ],
-          "tone": "hard"
+          "tone": "hard",
+          "short": "Tell the Captain"
         },
         {
-          "text": "Who buys censers that burn like that?",
+          "text": "That smoke was wrong. It was too sweet and it stuck to everything it touched. Who sells censers that burn like that, and who buys them?",
           "goto": "trail",
           "set": [
             "ch1.saw.asked"
           ],
-          "tone": "investigate"
+          "tone": "investigate",
+          "short": "Who sells that smoke?"
+        },
+        {
+          "text": "Wait. The cuff was turned back and stitched with red thread. That's not a coat somebody just picks up off a hook.",
+          "short": "The cuff had red thread",
+          "goto": "cuff",
+          "set": [
+            "ch1.saw.asked"
+          ],
+          "tone": "investigate",
+          "interrupt": true,
+          "window": 3
         }
       ]
     },
@@ -51,6 +65,12 @@
       "id": "push",
       "who": "Sergeant Holm",
       "line": "I said I believe you saw a coat. That's as far as my neck goes. Find who sells that kind of smoke.",
+      "next": "trail"
+    },
+    {
+      "id": "cuff",
+      "who": "Sergeant Holm",
+      "line": "Red thread on the cuff. That's the Ring night watch. That narrows it to forty men, and I drink with half of them. Don't say it again where anyone can hear you. Find who sells that kind of smoke, and do it quietly.",
       "next": "trail"
     },
     {

@@ -16,28 +16,42 @@
       "line": "Your name and your house, and the seal of whoever vouches for you. No house? Then a guild, a temple, a master. No? Then I can write you down as a person of no standing who claims a gift, and that paper will open exactly no doors. Next.",
       "options": [
         {
-          "text": "The temple keeper saw it happen. Ask him.",
+          "text": "The temple keeper was standing right there when the stone went warm under my hand. He wrote it down himself. Send a runner up the hill and ask him what he saw.",
           "goto": "keeper",
           "set": [
             "ch1.papers.keeper"
           ],
-          "tone": "investigate"
+          "tone": "investigate",
+          "short": "The keeper saw it"
         },
         {
-          "text": "Write me down anyway. Ink is cheap.",
+          "text": "Write me down anyway. Ink is cheap and I'm not going anywhere. When this city needs one more pair of hands with a gift in them, I want my name already on your list.",
           "goto": "anyway",
           "set": [
             "ch1.papers.written"
           ],
-          "tone": "hard"
+          "tone": "hard",
+          "short": "Write me down anyway"
         },
         {
-          "text": "Walk away before he says 'next' again.",
+          "text": "(Say nothing and step out of the queue.) There's no seal I can show him. Arguing at this table only makes me the stray who argued at the table.",
           "goto": "walk",
           "set": [
             "ch1.papers.walked"
           ],
-          "tone": "reason"
+          "tone": "reason",
+          "short": "Walk away"
+        },
+        {
+          "text": "Stop saying next. I was at the Festival. I carried people out of that smoke while your Guard was still looking for its boots.",
+          "short": "Cut him off",
+          "goto": "cut",
+          "set": [
+            "ch1.papers.written"
+          ],
+          "tone": "hard",
+          "interrupt": true,
+          "window": 3
         }
       ]
     },
@@ -57,6 +71,12 @@
       "id": "walk",
       "who": "Narration",
       "line": "Behind you the clerk says it anyway.",
+      "next": "crowd"
+    },
+    {
+      "id": "cut",
+      "who": "Guard clerk",
+      "line": "And I was at this table, writing down every one of you who says the same thing. Person of no standing, claims a gift. I'll add that you raised your voice to the Guard. There. Next.",
       "next": "crowd"
     },
     {

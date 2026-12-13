@@ -1422,6 +1422,7 @@ public partial class Campaign : Node3D
         {
             AskOpen = null;
             Ui.Prompt = Remiris.Systems.TalkRing.HintFor(name, hasTalk);
+            if (Remiris.Systems.TalkRing.CrowdBark(name, null, Remiris.Systems.TalkRing.KindOf(who.Role)) is { Length: > 0 } bark) Say(bark);   // 12/13: the crowd's opinion, out loud
             return hasTalk && Input.IsActionJustPressed(InputActions.Use) ? name : null;
         }
         Ui.Anchor = body;
@@ -1522,9 +1523,10 @@ public partial class Campaign : Node3D
             bool told = s.Who.Length == 0 || s.Who == "Narration";   // narration is not speech: no quote marks; the card shows the draft tag itself
             string shownLine = StoryUi.BeatText(beat, told ? "" : s.Who);
             LastBeat = beat;
-            var said = Enumerable.Range(0, opts.Count).Where(i => !(wheel && opts[i].Interrupt)).ToList();   // interrupts never sit on the list or wheel
+            var said = Enumerable.Range(0, opts.Count).Where(i => !opts[i].Interrupt || opts.All(o => o.Interrupt)).ToList();   // interrupts never sit on the list or wheel
             int pick = -1;
-            if (wheel && !told && Remiris.Systems.TalkWheel.InterruptOf(opts) is { } intr)
+            // 12/13: anyone who speaks can be cut in on (the list as well as the wheel), while their beat is on screen
+            if (!told && said.Count < opts.Count && Remiris.Systems.TalkWheel.InterruptOf(opts) is { } intr)
             {   // the line plays; for a moment the player can cut in
                 Wheel.ShowInterrupt(Remiris.Systems.TalkWheel.ShortOf(opts[intr.index]), intr.window);
                 Ui.Anchor = SpeakerBody(s.Who);
