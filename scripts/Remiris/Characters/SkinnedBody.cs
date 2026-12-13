@@ -103,7 +103,10 @@ public partial class SkinnedBody : Node3D
         b._shirt = crowd ? null : shirt;
         b._off = RestOffsets(b.Shape);
         b.BuildSkeleton();
-        if (crowd && look?.CrowdKey != null && _crowdMeshes.TryGetValue(look.CrowdKey + "|" + b.Shape.Id, out var cached))
+        (ArrayMesh mesh, Skin skin, int verts) cached = default;
+        bool hit = false;
+        if (crowd && look?.CrowdKey != null) lock (_crowdLock) hit = _crowdMeshes.TryGetValue(look.CrowdKey + "|" + b.Shape.Id, out cached);
+        if (hit)
         {   // 12/13 crowd: the same person-kind shares one mesh and skin (each body keeps its own skeleton)
             b.Mesh = new MeshInstance3D { Name = "Body", Mesh = cached.mesh, Skin = cached.skin, CustomAabb = new Aabb(new Vector3(-1.2f, -0.6f, -1.2f), new Vector3(2.4f, 2.8f, 2.4f)) };
             b.Skeleton.AddChild(b.Mesh);
@@ -113,14 +116,10 @@ public partial class SkinnedBody : Node3D
         }
         else
         {
+            if (crowd) CrowdMats();
             b.BuildMesh(look ?? HumanRig.PlayerLook(), b._shirt);
             if (crowd && b.Mesh.Mesh is ArrayMesh am && !NoCrowdLods) b.Mesh.Mesh = WithLods(am);   // a street away: fewer triangles, shadows too
-            if (crowd && look?.CrowdKey != null)
-            {
-                if (_crowdMeshes.Count >= CrowdMeshCap) _crowdMeshes.Clear();   // a long run through many districts: start the cache over
-                _crowdMeshes[look.CrowdKey + "|" + b.Shape.Id] = ((ArrayMesh)b.Mesh.Mesh, b.Mesh.Skin, b.VertexCount);
-                CrowdMeshBuilds++;
-            }
+            if (crowd && look?.CrowdKey != null) Keep(look.CrowdKey + "|" + b.Shape.Id, ((ArrayMesh)b.Mesh.Mesh, b.Mesh.Skin, b.VertexCount));
         }
         rig.AddChild(b);
         b._neckJoint = rig.Chest?.GetNodeOrNull<Node3D>("Neck");
@@ -133,11 +132,74 @@ public partial class SkinnedBody : Node3D
     /// hip height, head size and neck. Weapons, orbs and props ride those joints, so they stay in the hands.</summary>
     bool _crowd;
     static readonly Dictionary<string, (ArrayMesh mesh, Skin skin, int verts)> _crowdMeshes = new();
+    static readonly HashSet<string> _crowdPending = new();
+    static readonly object _crowdLock = new();
+    /// <summary>Crowd meshes being built on worker threads at once.</summary>
+    public const int CrowdBuildersMax = 2;
+    static void Keep(string key, (ArrayMesh, Skin, int) m)
+    {
+        lock (_crowdLock)
+        {
+            if (_crowdMeshes.Count >= CrowdMeshCap) _crowdMeshes.Clear();   // a long run through many districts: start the cache over
+            _crowdMeshes[key] = m;
+            _crowdPending.Remove(key);
+            CrowdMeshBuilds++;
+        }
+    }
+    // the crowd's materials are made on the main thread before any worker builds (HumanRig.Mat keeps a shared cache)
+    static StandardMaterial3D _crowdTinted;
+    static void CrowdMats()
+    {
+        if (_crowdTinted != null) return;
+        var t = (StandardMaterial3D)HumanRig.Mat(Colors.White, 0.78f).Duplicate();
+        t.VertexColorUseAsAlbedo = true; t.VertexColorIsSrgb = true;
+        _ = GlowMat;
+        _crowdTinted = t;
+    }
+
+    /// <summary>12/13 crowd: true when this person-kind's mesh is built. Otherwise its build starts on a worker thread (the
+    /// geometry, skin and levels of detail cost ~20 ms, which a life step cannot spend) and this says false until it lands.</summary>
+    public static bool CrowdReady(HumanRig.Look look, BodyShape shape)
+    {
+        if (look?.CrowdKey == null) return true;
+        string key = look.CrowdKey + "|" + shape.Id;
+        lock (_crowdLock)
+        {
+            if (_crowdMeshes.ContainsKey(key)) return true;
+            if (_crowdPending.Contains(key) || _crowdPending.Count >= CrowdBuildersMax) return false;
+            _crowdPending.Add(key);
+        }
+        CrowdMats();
+        System.Threading.Tasks.Task.Run(() =>
+        {
+            SkinnedBody tmp = null;
+            try
+            {
+                tmp = new SkinnedBody { Name = "SkinnedBody", Shape = shape, _crowd = true };
+                tmp._off = RestOffsets(shape);
+                tmp.BuildSkeleton();
+                tmp.BuildMesh(look, null);
+                var m = tmp.Mesh.Mesh is ArrayMesh am && !NoCrowdLods ? WithLods(am) : (ArrayMesh)tmp.Mesh.Mesh;
+                Keep(key, (m, tmp.Mesh.Skin, tmp.VertexCount));
+                CrowdAsyncBuilds++;
+            }
+            catch (System.Exception e)
+            {
+                GD.PushWarning($"[crowd] worker build of {key} failed ({e.Message}); it is built on the main thread");
+                lock (_crowdLock) { _crowdPending.Remove(key); _crowdFailed.Add(key); }
+            }
+            finally { if (tmp != null) Callable.From(tmp.Free).CallDeferred(); }
+        });
+        return false;
+    }
+    static readonly HashSet<string> _crowdFailed = new();
+    /// <summary>Crowd meshes built on worker threads (tests).</summary>
+    public static int CrowdAsyncBuilds;
     /// <summary>12/13 crowd: shared meshes kept at once (each is one person-kind in one build, ~0.3 MB).</summary>
     public const int CrowdMeshCap = 96;
     /// <summary>For tests and the street sheet: crowd meshes built and reused.</summary>
     public static int CrowdMeshBuilds, CrowdMeshHits;
-    public static int CrowdMeshesCached => _crowdMeshes.Count;
+    public static int CrowdMeshesCached { get { lock (_crowdLock) return _crowdMeshes.Count; } }
     /// <summary>--no-crowd-lods: crowd meshes without the level-of-detail chain (for comparison).</summary>
     public static bool NoCrowdLods => System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--no-crowd-lods") >= 0;
     /// <summary>The same mesh with generated levels of detail (meshoptimizer, as the glTF import does); bones and weights kept.</summary>
@@ -154,7 +216,7 @@ public partial class SkinnedBody : Node3D
     }
     public static int CrowdLodMeshes;
     /// <summary>Mean vertices of the cached crowd meshes.</summary>
-    public static int CrowdMeshVertsMean => _crowdMeshes.Count == 0 ? 0 : (int)_crowdMeshes.Values.Average(v => v.verts);
+    public static int CrowdMeshVertsMean { get { lock (_crowdLock) return _crowdMeshes.Count == 0 ? 0 : (int)_crowdMeshes.Values.Average(v => v.verts); } }
 
     void FitRig(HumanRig rig)
     {
@@ -804,8 +866,9 @@ public partial class SkinnedBody : Node3D
         }
         Commit(surfs.FindAll(x => x.Tint == null && x.C == null && !x.Glow), linen.Mat, true);
         if (surfs.Exists(x => x.Glow)) { Commit(surfs.FindAll(x => x.Glow), GlowMat, false); GlowSurface = si - 1; }
-        var tinted = HumanRig.Mat(Colors.White, 0.78f);
-        tinted.VertexColorUseAsAlbedo = true; tinted.VertexColorIsSrgb = true;
+        StandardMaterial3D tinted;
+        if (_crowd && _crowdTinted != null) tinted = _crowdTinted;
+        else { tinted = HumanRig.Mat(Colors.White, 0.78f); tinted.VertexColorUseAsAlbedo = true; tinted.VertexColorIsSrgb = true; }
         Commit(surfs.FindAll(x => x.Tint != null || x.C != null), tinted, false);
         var skinRes = new Skin();
         for (int i = 0; i < BoneNames.Length; i++)

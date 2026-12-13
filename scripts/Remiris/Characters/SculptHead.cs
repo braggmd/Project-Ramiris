@@ -27,7 +27,8 @@ public static class SculptHead
         public static readonly Face Default = new();
     }
     /// <summary>The face being built (the head builder runs on the main thread, one head at a time).</summary>
-    static Face F = Face.Default;
+    [System.ThreadStatic] static Face _f;   // 12/13: crowd heads are built on worker threads too
+    static Face F { get => _f ?? Face.Default; set => _f = value; }
 
     public static Face FaceFor(string cast) => cast switch
     {
@@ -141,7 +142,7 @@ public static class SculptHead
     }
 
     /// <summary>Crowd heads: fewer rows and columns (about a third of the hero head's triangles).</summary>
-    static bool Low;
+    [System.ThreadStatic] static bool Low;
 
     static B Make(HumanRig.Look look, bool hairOn, bool underHelm, bool low)
     {

@@ -79,6 +79,15 @@ public partial class CoreLoopTest
         Check(w == "crowd_walk" && gw > 0.5f && c == "crowd_cower" && cp && i == "crowd_idle" && ip && pose == "idle" && speeds.Count >= 6 && strides.Count >= 6 && carries.Count >= 4 && idles.Count >= 4,
             "livingbodies crowd: each townsperson walks at their own pace and stride with their own carry (hands behind, a sack on the shoulder, a staff, a book) and idle; walk, cower and idle set the rig's gait",
             $"walk={w}/{gw:0.00} cower={c}/{cp} idle={i}/{ip} pose={pose} speeds={speeds.Count} strides={strides.Count} carries={carries.Count} idles={idles.Count}", tag);
+        // a new kind's mesh is built on a worker: the street waits for it (a life step never spends the ~20 ms), then it is shared
+        var fresh = Remiris.Characters.CrowdLooks.For("gardener", "crown_terraces", 4);
+        fresh.Look.CrowdKey += "|test" + Time.GetTicksMsec();
+        int async0 = Remiris.Characters.SkinnedBody.CrowdAsyncBuilds;
+        bool first = Remiris.Characters.SkinnedBody.CrowdReady(fresh.Look, fresh.Shape), later = false; int waited = 0;
+        for (; waited < 600 && !later; waited++) { await Frame(); later = Remiris.Characters.SkinnedBody.CrowdReady(fresh.Look, fresh.Shape); }
+        Check(!first && later && Remiris.Characters.SkinnedBody.CrowdAsyncBuilds > async0,
+            "livingbodies crowd: a townsperson of a kind not seen yet waits for their mesh, built off the main thread, then steps out",
+            $"first={first} later={later} frames={waited} async={Remiris.Characters.SkinnedBody.CrowdAsyncBuilds - async0}", tag);
         foreach (var n in made) n.QueueFree();
         await Frames(2);
     }

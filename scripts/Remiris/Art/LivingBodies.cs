@@ -81,7 +81,8 @@ public static class LivingBodies
 
     public static bool FolkReady(string job, string district, int seed)
     {
-        if (Crowd || !ProxyArt.On || Immediate) return true;   // 12/13: crowd bodies are made in code, nothing to load
+        if (Crowd) return Immediate || Remiris.Characters.SkinnedBody.CrowdReady(PersonOf(job, district, seed).Look, PersonOf(job, district, seed).Shape);   // 12/13: the shared mesh is built on a worker first
+        if (!ProxyArt.On || Immediate) return true;
         var file = FolkFile(job, district, seed);
         if (file == null) return true;
         var path = FolkFolder + file;
@@ -271,9 +272,18 @@ public static class LivingBodies
     static readonly StringName RigMeta = "living_rig";
 
     /// <summary>A townsperson on the rigged body, facing +Z with feet at 0 (the holder turns the rig, which faces -Z).</summary>
+    // the person a (job, district, seed) makes, kept while their body is waiting on its mesh (FolkReady asks every step)
+    static readonly Dictionary<(string, string, int), Remiris.Characters.CrowdLooks.Person> _people = new();
+    static Remiris.Characters.CrowdLooks.Person PersonOf(string job, string district, int seed)
+    {
+        if (_people.TryGetValue((job, district, seed), out var p)) return p;
+        if (_people.Count > 256) _people.Clear();
+        return _people[(job, district, seed)] = Remiris.Characters.CrowdLooks.For(job, district, seed);
+    }
+
     public static Node3D CrowdFolk(string job, string district, int seed)
     {
-        var p = Remiris.Characters.CrowdLooks.For(job, district, seed);
+        var p = PersonOf(job, district, seed);
         var n = new Node3D { Name = ProxyArt.LookName };
         var inner = new Node3D { Name = "Turn", Rotation = new Vector3(0f, Mathf.Pi, 0f) };
         n.AddChild(inner);
