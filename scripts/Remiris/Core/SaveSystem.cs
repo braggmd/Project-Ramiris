@@ -365,7 +365,7 @@ public static class SaveSystem
 
     static void Write(SaveData s, Image thumb)
     {
-        if (s.KnowMark <= 0) s.KnowMark = Remiris.Systems.Knowledge.Mark;
+        if (s.KnowMark <= 0) { Remiris.Systems.Knowledge.Absorb(); s.KnowMark = Remiris.Systems.Knowledge.Mark; }
         Saving?.Invoke(s.Slot);
         DirAccess.MakeDirRecursiveAbsolute(ProjectSettings.GlobalizePath(Dir));
         WriteSafely(JsonPath(s.Slot), Json.Stringify(s.ToDict(), "  "));
@@ -435,7 +435,7 @@ public static class SaveSystem
             Character = Remiris.Levels.WorldSaves.CharacterJson(p),
             Kind = kind,
             Exact = exact,
-            KnowMark = Remiris.Systems.Knowledge.Mark,
+            KnowMark = Remiris.Systems.Knowledge.Absorb() >= 0 ? Remiris.Systems.Knowledge.Mark : 0,
             Zone = Remiris.Story.Campaign.Instance?.Zone ?? "",
         };
     }

@@ -30,7 +30,18 @@ public static class Knowledge
     /// <summary>Facts trimmed by Clean loads this playthrough (the broken branches).</summary>
     public static int BrokenBranches { get; private set; }
 
-    public static bool Counts(string flag) => flag != null && (flag.StartsWith(Prefix, StringComparison.Ordinal) || flag == StoryChapters.FlagRemember);
+    public static bool Counts(string flag) => flag != null && (flag.StartsWith(Prefix, StringComparison.Ordinal) || flag.StartsWith(KnowledgeLedger.Prefix, StringComparison.Ordinal)
+                                                               || flag == StoryChapters.FlagRemember);
+
+    /// <summary>The story lane's ledger (Story/KnowledgeLedger, data/story/knowledge.json) says which facts the player knows
+    /// now; each one is written here as its knows.&lt;id&gt; flag, so it survives a restart and a Clean load can trim it.
+    /// Called before every save is written and before every load.</summary>
+    public static int Absorb()
+    {
+        int n = 0;
+        foreach (var id in KnowledgeLedger.Snapshot()) if (Record(KnowledgeLedger.Prefix + id)) n++;   // no flag now: knows.* is set only by a Remember
+        return n;
+    }
 
     /// <summary>This playthrough's id; made (and stored as ws.playthrough) the first time it is needed.</summary>
     public static string Playthrough
@@ -112,6 +123,12 @@ public static class Knowledge
         if (!Counts(fact)) return false;
         Ensure();
         if (!StoryFlags.Has(fact)) StoryFlags.Set(fact);   // the flag hook comes back here and stops below
+        return Record(fact);
+    }
+    /// <summary>Write a fact to the ledger without touching the flags. True when it is new.</summary>
+    static bool Record(string fact)
+    {
+        Ensure();
         if (_facts.ContainsKey(fact)) return false;
         _facts[fact] = ++_seq;
         Write();
@@ -243,6 +260,7 @@ public static class Rewind
     {
         _mode = Pending == Mode.Remember && Knowledge.RememberUnlocked ? Mode.Remember : Mode.Clean;
         Pending = Mode.Clean;
+        Knowledge.Absorb();   // what the player knows in this life goes into the ledger before the older save comes in
         _curXp = Remiris.Skills.SoulProgress.Xp;
         _curSheet = _mode == Mode.Remember ? Remiris.Levels.WorldSaves.CharacterJson(null) : "";
     }

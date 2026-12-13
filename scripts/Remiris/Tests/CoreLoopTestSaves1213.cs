@@ -137,6 +137,7 @@ public partial class CoreLoopTest
         Knowledge.Learn(StoryChapters.FlagRemember);
         bool open = Knowledge.RememberOpenFor(save) && Knowledge.RememberUnlocked;
         Remiris.Skills.SoulProgress.Restore(Vessel.XpFor(20));
+        StoryFlags.Set("labyrinth.pyre.known");   // a story-lane fact (data/story/knowledge.json) learned in the life being left
         Rewind.Pending = Rewind.Mode.Remember;
         Rewind.Prepare();
         StoryFlags.Load(save.Flags);
@@ -144,7 +145,8 @@ public partial class CoreLoopTest
         Rewind.Finish(save);
         int lvl = Remiris.Skills.SoulProgress.Level;
         float echo = Vessel.Echo;
-        bool remember = lvl == Vessel.Cap(4, "prologue") && echo > 0f && StoryFlags.Has("know.test.first") && Rewind.LastRemember.Levels == lvl - 4;
+        bool remember = lvl == Vessel.Cap(4, "prologue") && echo > 0f && StoryFlags.Has("know.test.first") && Rewind.LastRemember.Levels == lvl - 4
+                        && StoryFlags.Has(KnowledgeLedger.Prefix + "pyre_cellars") && !StoryFlags.Has("labyrinth.pyre.known");   // the knowing comes back, not the event
         float xpE = Remiris.Skills.SoulProgress.Xp;
         Remiris.Skills.SoulProgress.NoteUse(10f);
         bool doubled = Mathf.IsEqualApprox(Remiris.Skills.SoulProgress.Xp, xpE + 20f) && Mathf.IsEqualApprox(Vessel.Echo, echo - 10f);
