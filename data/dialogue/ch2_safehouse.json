@@ -30,7 +30,8 @@
           "set": [
             "ch2.job.ahead"
           ],
-          "tone": "investigate"
+          "tone": "investigate",
+          "short": "I know where to look"
         },
         {
           "text": "Where do I start?",
@@ -40,7 +41,8 @@
         {
           "text": "Nobody gives me orders. Good. I'll find it my own way.",
           "goto": "start",
-          "tone": "hard"
+          "tone": "hard",
+          "short": "My own way, then"
         }
       ]
     },

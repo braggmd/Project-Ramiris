@@ -18,7 +18,8 @@
           "set": [
             "ch2.job.done"
           ],
-          "tone": "investigate"
+          "tone": "investigate",
+          "short": "The coal door"
         },
         {
           "text": "Hand the steward the sealed order and watch his face.",
@@ -29,7 +30,8 @@
           "set": [
             "ch2.job.done"
           ],
-          "tone": "reason"
+          "tone": "reason",
+          "short": "Show the sealed order"
         },
         {
           "text": "Walk past the steward and start opening crates.",
@@ -40,7 +42,8 @@
           "set": [
             "ch2.job.done"
           ],
-          "tone": "hard"
+          "tone": "hard",
+          "short": "Open the crates"
         }
       ]
     },

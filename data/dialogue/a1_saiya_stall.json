@@ -17,7 +17,8 @@
             "companion.saiya.met"
           ],
           "road": "lantern",
-          "tone": "kind"
+          "tone": "kind",
+          "short": "The cheap one"
         },
         {
           "text": "The expensive one. Don't wrap it.",
@@ -26,7 +27,8 @@
             "companion.saiya.met",
             "comp.saiya.overpaid"
           ],
-          "tone": "hard"
+          "tone": "hard",
+          "short": "The expensive one"
         },
         {
           "text": "How do you know what the cloak means?",
@@ -36,7 +38,8 @@
             "comp.saiya.pressed"
           ],
           "road": "iron",
-          "tone": "investigate"
+          "tone": "investigate",
+          "short": "You know the cloak?"
         }
       ]
     },

@@ -30,7 +30,8 @@
           "set": [
             "labyrinth.hoarfrost.known"
           ],
-          "tone": "investigate"
+          "tone": "investigate",
+          "short": "How long have you known?"
         }
       ]
     },

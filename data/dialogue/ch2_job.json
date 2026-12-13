@@ -21,7 +21,8 @@
           "set": [
             "ch2.job.night"
           ],
-          "tone": "reason"
+          "tone": "reason",
+          "short": "Come back tonight"
         },
         {
           "text": "Then I'll find a clerk. A day won't kill anyone.",
@@ -30,6 +31,7 @@
             "ch2.job.seal"
           ],
           "tone": "kind",
+          "short": "Find a clerk, wait a day",
           "road": "lantern"
         },
         {
@@ -39,6 +41,7 @@
             "ch2.job.lean"
           ],
           "tone": "hard",
+          "short": "Step aside",
           "road": "iron"
         }
       ]

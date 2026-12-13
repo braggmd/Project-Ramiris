@@ -16,7 +16,8 @@
           "set": [
             "labyrinth.hoarfrost.known"
           ],
-          "tone": "kind"
+          "tone": "kind",
+          "short": "I'll go, and come back"
         },
         {
           "text": "Why didn't anyone tell me before the stone?",
@@ -24,7 +25,8 @@
           "set": [
             "labyrinth.hoarfrost.known"
           ],
-          "tone": "investigate"
+          "tone": "investigate",
+          "short": "Why tell me only now?"
         },
         {
           "text": "Cold doesn't scare me. Point me at it.",
@@ -32,7 +34,8 @@
           "set": [
             "labyrinth.hoarfrost.known"
           ],
-          "tone": "hard"
+          "tone": "hard",
+          "short": "Point me at it"
         }
       ]
     },

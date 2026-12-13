@@ -21,7 +21,8 @@
           "set": [
             "ch2.after.kind"
           ],
-          "tone": "kind"
+          "tone": "kind",
+          "short": "They got out. That's what counts"
         },
         {
           "text": "Then let them know. Next time I won't wait for a seal.",
@@ -29,7 +30,8 @@
           "set": [
             "ch2.after.hard"
           ],
-          "tone": "hard"
+          "tone": "hard",
+          "short": "Next time, no waiting"
         },
         {
           "text": "Who in House Veyra signed for the crates?",
@@ -37,7 +39,8 @@
           "set": [
             "ch2.after.asked"
           ],
-          "tone": "investigate"
+          "tone": "investigate",
+          "short": "Who signed for the crates?"
         },
         {
           "text": "If the Houses close ranks, the writ won't get me anywhere. What's the plan?",
@@ -45,7 +48,8 @@
           "set": [
             "ch2.after.plan"
           ],
-          "tone": "reason"
+          "tone": "reason",
+          "short": "What's the plan?"
         }
       ]
     },

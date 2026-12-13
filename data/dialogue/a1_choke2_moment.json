@@ -18,7 +18,8 @@
           ],
           "road": "lantern",
           "major_choice": 3,
-          "tone": "kind"
+          "tone": "kind",
+          "short": "Hold the stair"
         },
         {
           "text": "Break the Warden's line and end it fast.",
@@ -28,7 +29,8 @@
           ],
           "road": "iron",
           "major_choice": 3,
-          "tone": "hard"
+          "tone": "hard",
+          "short": "Break the line"
         },
         {
           "text": "Put the crowd between me and the Warden. It's the only way the numbers work.",
@@ -39,7 +41,8 @@
           "adult": true,
           "heart": "evil",
           "major_choice": 3,
-          "tone": "reason"
+          "tone": "reason",
+          "short": "Use the crowd as a shield"
         }
       ]
     },
