@@ -412,13 +412,13 @@ public static class Bounties
             if (!Regions().Any(r => BoardIds(r).Count > 0)) errs.Add("bounties: dawn posted nothing in act 3");
             string id = Id("hulk_empty", "verdant_veil");
             Post("hulk_empty", "verdant_veil", 100, false);
+            int pay1 = PayFor(id, 3, 100);   // the first pay on the day it went up: the repeat and seed checks below compare by day
             if (Take(id) != "") errs.Add("bounties: could not take " + id);
             if (Encounters.Get(EncounterOf(id)) is not { } def || !def.Waves.SelectMany(w => w.Foes).Any(f => f.Kind == "thrall_hulk" && f.Boss)) errs.Add("bounties: the taken bounty has no Hulk fight");
             Encounters.Report(EncounterOf(id), "won");
             OnEnded(EncounterOf(id), "won");   // (validate runs without Install's hooks; a second call is a no-op)
             int due = PayFor(id);   // 12/13: read right before Collect; taking and winning can move the city clock out of the seed window
             int got = Collect(id);
-            int pay1 = got;
             if (got != due || !StoryFlags.Has(FirstPaidFlag)) errs.Add($"bounties: collect paid {got}, expected {due}, or work.first_paid not set");
             Post("hulk_empty", "verdant_veil", 101, false);
             if (PayFor(id, 3, 101) >= pay1) errs.Add("bounties: a repeat in the same region did not pay less");
