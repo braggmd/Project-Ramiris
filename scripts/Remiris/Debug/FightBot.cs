@@ -114,7 +114,7 @@ public sealed partial class FightBot
         if (c == null || !GodotObject.IsInstanceValid(c) || p == null) return;
         if (c.Level != null && GodotObject.IsInstanceValid(c.Level) && c.Level.Data?.Labyrinth == "pyre") ReachedPyre = true;
         if (StoryFlags.Has(KeeperFlag)) KeeperDown = true;
-        if (UntilFlag.Length > 0) { if (StoryFlags.Has(UntilFlag) && !c.Fighting || c.Finished) { Finish(tree, "reached " + UntilFlag); return; } }
+        if (UntilFlag.Length > 0) { if (StoryFlags.Has(UntilFlag) && !c.Fighting && !StoryFlags.All.Any(f => f.StartsWith(Campaign.DueKey)) || c.Finished) { Finish(tree, "reached " + UntilFlag); return; } }
         else if (KeeperDown && !c.Fighting || c.Finished || c.QuestRunDone) { Finish(tree, "keeper down or route done"); return; }
         if (RunSeconds >= TimeLimit) { TimedOut = true; Finish(tree, "time limit"); return; }
 

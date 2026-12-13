@@ -49,7 +49,7 @@ public sealed partial class CrashBot
     bool StoryTick(SceneTree tree, Campaign c, PlayerController p, float dt)
     {
         bool rememberOwed = Mix && StoryFlags.Has(StoryChapters.FlagRemember) && (!_rememberSaved || _pendingClean);
-        if (UntilFlag.Length > 0 && StoryFlags.Has(UntilFlag) && !rememberOwed && _reloadWant.Length == 0) { Finish(tree, "reached " + UntilFlag); return true; }
+        if (UntilFlag.Length > 0 && StoryFlags.Has(UntilFlag) && !rememberOwed && _reloadWant.Length == 0 && !c.Fighting && !StoryFlags.All.Any(f => f.StartsWith(Campaign.DueKey))) { Finish(tree, "reached " + UntilFlag); return true; }
 
         // a reload in flight: wait for the new campaign to pick its quest, then check it is the saved one
         if (_reloadWant.Length > 0)
@@ -84,7 +84,12 @@ public sealed partial class CrashBot
             SoftLocks.Add(msg); Error(msg);
         }
         bool hold = UntilFlag.Length > 0 && StoryFlags.Has(UntilFlag) && rememberOwed;   // the story stops here until Remember is tried
-        _holdStory = hold;
+        _holdStory = hold && !c.Fighting;   // a fight still gets skipped (the crash bot doesn't fight), or the hold never ends
+        if (_holdStory && (_heldT += dt) > Constants.CrashBotSoftLockSeconds * 2f && _softLocked.Add("hold"))
+        {
+            string msg = $"soft-lock: no quiet moment for the Remember save in {_heldT:0} s (quest {q}, objective '{c.Objective}', talking={c.Talking}, card={c.Ui?.CardOpen}, lock={p.CutsceneLock})";
+            SoftLocks.Add(msg); Error(msg); _rememberSaved = true; _pendingClean = false;
+        }
         if (!Mix || q.Length == 0 || _questT < 0.5f) return false;
         if (c.Fighting || c.Talking || c.Ui != null && c.Ui.CardOpen || p.Health.IsDead || p.IsStone || p.Downed || p.CutsceneLock) return false;
         if (StoryFlags.Has(StoryChapters.FlagRemember) && !_rememberSaved) return RememberStart(tree);
@@ -130,6 +135,7 @@ public sealed partial class CrashBot
 
     int _owed, _habit;
     bool _holdStory;
+    float _heldT;
 
     /// <summary>Remember is open (the dream ended Chapter 1): save, check the Load screen would ask, load with Remember.
     /// The clean load of the same save follows once the Remember load has resumed.</summary>
