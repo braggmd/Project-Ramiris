@@ -1,0 +1,34 @@
+// [DRAFT - Claude] 12/13 After chapter (story lane): the Flame's open-air life after a good ending, and the New Game+ hook tied to Remember. Beats and lines DRAFT.
+{
+  "id": "q_after_echo",
+  "draft": true,
+  "kind": "main",
+  "title": "The echo on the steps",
+  "acts": [
+    "epilogue"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "after_echo"
+  ],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "Climb the temple steps at dusk.",
+      "done": [
+        "scene:after_echo"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.after_echo.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

@@ -1,0 +1,88 @@
+{
+  // [DRAFT - Claude] 12/13 After chapter (Oriid's chapter map: Before, 1-5, After; Flame stays in the open after a good ending, Oriid 12/13). Beats and lines DRAFT.
+  "id": "after_echo",
+  "draft": true,
+  "start": "dusk",
+  "nodes": [
+    {
+      "id": "dusk",
+      "who": "Narration",
+      "line": "At dusk you climb to the temple steps where it began. The false moon is gone, or sealed, or scarred, depending on how you left it, and the city below is lit as far as you can see. Then the echo comes, the same pull you felt every time you reached back for a moment you got wrong. Only this time it reaches back much further.",
+      "alts": [
+        {
+          "need": [
+            "!after.open"
+          ],
+          "line": "At dusk you climb to the temple steps where it began. Whole districts below are still dark, and the Flame is down there in its cloaks, working them a street at a time. Then the echo comes, the same pull you felt every time you reached back for a moment you got wrong. Only this time it reaches back much further."
+        }
+      ],
+      "next": "voice"
+    },
+    {
+      "id": "voice",
+      "who": "Ramiris",
+      "line": "You could stay. This life is finished well enough, and the city will remember you a little while. Or you could go back to the Festival night and live it again, with all you know. Everyone you lost would be alive. Nobody would remember you. You would be a nobody again, with a head full of doors you already opened.",
+      "options": [
+        {
+          "text": "I'll stay. Let the city have its morning. I've earned one too.",
+          "goto": "stay",
+          "tone": "kind",
+          "short": "Stay",
+          "set": [
+            "after.stayed"
+          ]
+        },
+        {
+          "text": "Take me back. Let me keep what I know, and I'll do it better.",
+          "goto": "back",
+          "tone": "reason",
+          "short": "Go back, knowing",
+          "set": [
+            "after.go_back"
+          ]
+        },
+        {
+          "text": "Why offer me this at all?",
+          "goto": "why",
+          "tone": "investigate",
+          "short": "Why offer this?"
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "who": "Ramiris",
+      "line": "Because the clock you've been turning back is mine, and it was never meant for one small life. It was meant for getting it right. Whether this was right is yours to say.",
+      "options": [
+        {
+          "text": "It's right enough. I'll stay.",
+          "goto": "stay",
+          "tone": "kind",
+          "short": "Stay",
+          "set": [
+            "after.stayed"
+          ]
+        },
+        {
+          "text": "Not yet. Take me back.",
+          "goto": "back",
+          "tone": "hard",
+          "short": "Go back",
+          "set": [
+            "after.go_back"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stay",
+      "who": "Narration",
+      "line": "The pull fades. Below, Nell is shouting up the stair about supper. The echo will come back if you climb these steps again."
+    },
+    {
+      "id": "back",
+      "who": "Narration",
+      "line": "The lamps blur. Somewhere a band starts a Festival song you know by heart, and somebody is frying dough."
+    }
+  ]
+}

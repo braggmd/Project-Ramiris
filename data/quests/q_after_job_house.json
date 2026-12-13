@@ -1,0 +1,35 @@
+// [DRAFT - Claude] 12/13 After chapter (story lane): the Flame's open-air life after a good ending, and the New Game+ hook tied to Remember. Beats and lines DRAFT.
+{
+  "id": "q_after_job_house",
+  "draft": true,
+  "kind": "main",
+  "title": "House Veyra's ground",
+  "acts": [
+    "epilogue"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "after_job_house"
+  ],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "Go to House Veyra's gate in the Crown Terraces and get it opened.",
+      "done": [
+        "scene:after_job_house"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.after_job_house.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  },
+  "where": "crown_terraces"
+}

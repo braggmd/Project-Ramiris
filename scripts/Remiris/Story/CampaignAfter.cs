@@ -1,0 +1,89 @@
+using System.Linq;
+using System.Threading.Tasks;
+using Godot;
+using Remiris.Core;
+using Remiris.Levels;
+
+namespace Remiris.Story;
+
+/// <summary>[DRAFT - Claude] 12/13 After chapter (Oriid's chapter map: Before, Chapters 1 to 5, After). After the credits
+/// of an ending that leaves a world to live in, the campaign plays a short chapter on quest files (route "after"):
+/// the morning after at the Flame's house, three writ jobs, the player naming their own candidate for the writ, and
+/// the echo on the temple steps. The Flame stays in the open after a good ending (Oriid 12/13); after a scarred one
+/// (Redemption, Iron Seal) it is back under its cloaks working the dark districts (flag after.open off).
+/// The echo is the New Game+ hook tied to Remember: choosing to go back writes the soul file with everything the
+/// knowledge ledger holds (<see cref="Rebirth.Carry.Knows"/>), and the next life starts on the Festival night with that
+/// knowledge and the Remember reload already open.</summary>
+public partial class Campaign
+{
+    public const string AfterRoute = "after", AfterFirstQuest = "q_after_morning";
+    public const string FlagAfterOpen = "after.open", FlagGoBack = "after.go_back";
+
+    /// <summary>Tests turn this off: the soul is still gathered (<see cref="NextLife"/>), but nothing is written or loaded.</summary>
+    public static bool AfterRestarts = true;
+    /// <summary>The soul the echo gathered when the player chose to go back (null until then).</summary>
+    public Rebirth.Carry NextLife { get; private set; }
+    /// <summary>Set by the echo before the plaza reloads; PlazaBoot applies it before the Festival starts.</summary>
+    public static Rebirth.Carry PendingRebirth;
+
+    /// <summary>Endings that keep a world to live in. Damnation and the Unmaking have no after.</summary>
+    public static bool OpensAfter(string cycle) => cycle is not ("" or "damnation" or "the_unmaking");
+    /// <summary>Endings that keep the city whole: the Flame stays in the open (Oriid 12/13).</summary>
+    public static bool AfterInOpen(string cycle) => cycle is "ascension" or "saiyas_ascension" or "the_watch" or "the_parting" or "the_final_king";
+
+    async Task After(int g)
+    {
+        string cycle = EndingRun.Cycle;
+        if (cycle.Length > 0 && !OpensAfter(cycle)) return;
+        if (cycle.Length == 0 || AfterInOpen(cycle)) StoryFlags.Set(FlagAfterOpen);   // a dev jump with no ending plays the open after
+        Chapter = "after";
+        QuestLog.Act = "epilogue";
+        await QuestRun(g, AfterRoute, AfterFirstQuest);
+    }
+
+    /// <summary>The Cult cell under the Warrenrow: the reader and the ones who stayed for the reading.</summary>
+    async Task AfterCell(int g)
+    {
+        var at = _kid.GlobalPosition;
+        await Fight(g, "The cistern cell: break it up", () => new[]
+        {
+            Spawn("cultist", at + new Vector3(5f, 0f, 6f)), Spawn("cultist", at + new Vector3(-5f, 0f, 6f)),
+            Spawn("cultist", at + new Vector3(0f, 0f, 9f)), Spawn("cultist", at + new Vector3(3f, 0f, 11f)),
+        });
+    }
+
+    /// <summary>The Dustveil's dark street: hold the thralls off while the lamps are lit, then the district is won back
+    /// (the 12/13 no-fail rule: a dark district can always be retaken).</summary>
+    async Task AfterDark(int g)
+    {
+        var at = _kid.GlobalPosition;
+        await Fight(g, "The Dustveil: keep them off the lamp-tender", () => new[]
+        {
+            Spawn("thrall", at + new Vector3(5f, 0f, 7f)), Spawn("thrall", at + new Vector3(-5f, 0f, 7f)), Spawn("thrall", at + new Vector3(0f, 0f, 11f)),
+        });
+        if (!Alive(g)) return;
+        Remiris.Systems.DistrictPrice.Retake();
+    }
+
+    /// <summary>The echo on the steps: going back gathers the soul with the knowledge ledger and starts the next life.</summary>
+    internal async Task AfterEcho(int g)
+    {
+        if (!StoryFlags.Has(FlagGoBack)) return;
+        var carry = Rebirth.Gather(EndingRun.Cycle);
+        NextLife = carry;
+        if (!AfterRestarts) return;
+        Rebirth.Write(carry);
+        await Card(g, "after.go_back");
+        if (!Alive(g)) return;
+        PendingRebirth = carry;
+        PendingChapter = UI.TitleScreen.NewGameChapter;
+        SceneSwitcher.Instance?.Load(SceneSwitcher.PlazaPath);
+    }
+
+    /// <summary>A New Game+ start: the wake line plays once on the Festival night.</summary>
+    async Task NgWake(int g)
+    {
+        if (WorldState.GetInt("ngplus.run") < 1 || StoryFlags.Has("scene.ng_wake")) return;
+        await Scene(g, "ng_wake", "");
+    }
+}

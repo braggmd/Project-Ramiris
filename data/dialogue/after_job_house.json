@@ -1,0 +1,62 @@
+{
+  // [DRAFT - Claude] 12/13 After chapter (Oriid's chapter map: Before, 1-5, After; Flame stays in the open after a good ending, Oriid 12/13). Beats and lines DRAFT.
+  "id": "after_job_house",
+  "draft": true,
+  "start": "gate",
+  "nodes": [
+    {
+      "id": "gate",
+      "who": "Narration",
+      "line": "House Veyra's terrace gate is shut and chained, though nobody has chained a gate in the Crown since before you were born. A steward stands behind it with a key ring he clearly doesn't mean to use.",
+      "next": "steward"
+    },
+    {
+      "id": "steward",
+      "who": "Steward of House Veyra",
+      "line": "The writ opens every door below the Crown. This is the Crown. My lady was very clear: the night is over, the Houses are what they were before it, and the Veiled Flame can go back to whatever cellar it came out of.",
+      "options": [
+        {
+          "text": "(Show the Crown clerk's seal beside the writ.) The second seal. Your lady knows what it means.",
+          "goto": "seal",
+          "tone": "reason",
+          "short": "Show the second seal"
+        },
+        {
+          "text": "There were crates of censers in your warehouse in the Veinworks. I opened them myself. Open the gate before I tell the Council where.",
+          "goto": "crates",
+          "tone": "hard",
+          "short": "I know about the crates"
+        },
+        {
+          "text": "Your lady sat through the same night as everyone. Ask her if she wants the Houses to be what they were before it.",
+          "goto": "ask",
+          "tone": "kind",
+          "short": "Ask her, then"
+        }
+      ]
+    },
+    {
+      "id": "seal",
+      "who": "Steward of House Veyra",
+      "line": "He reads it twice, and his face goes the colour of the paper. The chain comes off without another word.",
+      "next": "ground"
+    },
+    {
+      "id": "crates",
+      "who": "Steward of House Veyra",
+      "line": "His hand tightens on the keys. Then he looks past you at the street, where people have stopped to watch, and the key goes into the lock.",
+      "next": "ground"
+    },
+    {
+      "id": "ask",
+      "who": "Steward of House Veyra",
+      "line": "He's gone a long while. When he comes back the chain is in his hand, and he says only that his lady will see you in the garden.",
+      "next": "ground"
+    },
+    {
+      "id": "ground",
+      "who": "Narration",
+      "line": "Under the terrace garden there is a cold room with an empty rack where censers used to stand. Somebody has scrubbed the floor very hard. On the back wall, low down where a brush missed it, someone has scratched a closed eye. You copy it into the writ's margin. Nell will know what to do with it."
+    }
+  ]
+}

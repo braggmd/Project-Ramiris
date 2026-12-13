@@ -1,0 +1,35 @@
+// [DRAFT - Claude] 12/13 After chapter (story lane): the Flame's open-air life after a good ending, and the New Game+ hook tied to Remember. Beats and lines DRAFT.
+{
+  "id": "q_after_candidate",
+  "draft": true,
+  "kind": "main",
+  "title": "A writ from your hand",
+  "acts": [
+    "epilogue"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "after_candidate"
+  ],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "Go back to the room above the press in Inkward and name a candidate for the writ.",
+      "done": [
+        "scene:after_candidate"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.after_candidate.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  },
+  "where": "inkward"
+}

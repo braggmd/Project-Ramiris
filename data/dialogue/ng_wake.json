@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] The first line of a New Game+ run: the player wakes on the Festival night again and remembers (the regression).
+  // 12/13 After chapter: the wake now says the knowledge carried (Rebirth.Carry.Knows) and that Remember is open from the start.
   "id": "ng_wake",
   "draft": true,
   "start": "wake",
@@ -7,7 +8,7 @@
     {
       "id": "wake",
       "who": "Narration",
-      "line": "Lamps going up. Music. Somebody's frying dough. You've been here before. Overhead, the second moon. {echo}"
+      "line": "Lamps going up. Music. Somebody's frying dough. You've been here before. Overhead, the second moon. {echo} You remember more than the night, too. When a face or a door is one you knew before, the knowing comes back, and the echo that lets you reach back is already yours."
     }
   ]
 }

@@ -103,7 +103,7 @@ public partial class Campaign : Node3D
     public static string ChapterId(string chapter)
     {
         if (string.IsNullOrEmpty(chapter)) return "1.1";
-        if (System.Array.IndexOf(Order, chapter) >= 0) return chapter;
+        if (System.Array.IndexOf(Order, chapter) >= 0 || chapter == "after") return chapter;
         if (chapter.StartsWith("quest:") && chapter.Length > 6) return chapter;   // story lane 12/10: a save made inside an act on quest files
         if (System.Array.IndexOf(Order, chapter + ".1") >= 0) return chapter + ".1";
         GD.PushError($"[campaign] unknown chapter '{chapter}'; starting at 1.1. Chapters: {string.Join(", ", Order)}");
@@ -182,6 +182,7 @@ public partial class Campaign : Node3D
         await Frame();
         LiftVeilSoon(g);   // festival scenes lane 12/11: the loading cover lifts once the start is built and drawn
         if (QuestRoute.Length > 0) { await QuestRun(g); return; }
+        if (chapter == "after") { await After(g); if (Alive(g)) Finished = true; return; }   // 12/13: a jump to the After chapter
         int from = System.Array.IndexOf(Order, chapter);
         bool resume = chapter.StartsWith("quest:");   // a save made inside an act on quest files resumes there, whatever the switch says
         while (Alive(g))
@@ -322,12 +323,15 @@ public partial class Campaign : Node3D
         ["a4_wade_door"] = ((c, g) => c.SealFight(g), null),
         ["a5_accounts"] = (null, async (c, g) => await c.TombOpens(g)),
         ["a5_cassius"] = ((c, g) => c.CassiusApproach(g), (c, g) => c.CassiusFight(g)),
+        ["after_job_cell"] = (null, (c, g) => c.AfterCell(g)),   // 12/13 After chapter (CampaignAfter.cs)
+        ["after_job_dark"] = (null, (c, g) => c.AfterDark(g)),
+        ["after_echo"] = (null, (c, g) => c.AfterEcho(g)),
     };
     /// <summary>The chapter that follows each act on quest files.</summary>
-    public static readonly Dictionary<string, string> ActHandBack = new() { [Act1Route] = "2.1", [Act2Route] = "3", [Act3Route] = "4", [Act4Route] = "5", [Act5Route] = "end" };
+    public static readonly Dictionary<string, string> ActHandBack = new() { [Act1Route] = "2.1", [Act2Route] = "3", [Act3Route] = "4", [Act4Route] = "5", [Act5Route] = "end", [AfterRoute] = "done" };
     /// <summary>The act route a saved quest belongs to (the latest act route that holds it, else act1).</summary>
     static string ActRouteOf(string quest)
-        => new[] { Act5Route, Act4Route, Act3Route, Act2Route }.FirstOrDefault(r => QuestData.LoadRoute(r, new List<string>(), null)?.Quests.Contains(quest) == true) ?? Act1Route;
+        => new[] { AfterRoute, Act5Route, Act4Route, Act3Route, Act2Route }.FirstOrDefault(r => QuestData.LoadRoute(r, new List<string>(), null)?.Quests.Contains(quest) == true) ?? Act1Route;
     /// <summary>Act 3's quests the Open Board serves in the player's own order; the bell ends the board.</summary>
     public static readonly HashSet<string> BoardQuests = new() { "q_lab_draw", "q_hunt_shepherd", "q_hunt_almoner", "q_hunt_mender", "q_hunt_reader", "q_hunt_chandler" };
     /// <summary>Board quests left undone when the bell rang (marked failed, not forced).</summary>
@@ -355,7 +359,7 @@ public partial class Campaign : Node3D
         // the body's age at the start: a child for the Prologue; a start past the Awakening (or in Act 2) is an adult
         var order = (QuestData.LoadRoute(route, new List<string>(), null)?.Quests ?? System.Array.Empty<string>()).ToList();
         int at = startAt.Length > 0 ? order.IndexOf(startAt) : 0;
-        bool Past(string q) => route is Act2Route or Act3Route or Act4Route or Act5Route || order.IndexOf(q) >= 0 && at > order.IndexOf(q);
+        bool Past(string q) => route is Act2Route or Act3Route or Act4Route or Act5Route or AfterRoute || order.IndexOf(q) >= 0 && at > order.IndexOf(q);
         if (Past("q_main_sc_1_04")) StoryFlags.Set("aging.teen");    // the years are behind
         if (Past("q_main_sc_1_06")) StoryFlags.Set("aging.adult");   // the Awakening is behind
         if (!StoryFlags.Has("aging.teen") && !StoryFlags.Has("aging.adult")) { SetChild(true); AgeStage.Set(Age.Child); }
@@ -375,7 +379,7 @@ public partial class Campaign : Node3D
         if (QuestSkipTo.Length > 0) { AutoSkipTo(g, QuestSkipTo); _kid.HelpVisible = false; }
         else if (QuestDemoPace > 0f) { AutoDemo(g); _kid.HelpVisible = false; }
         // the first hour (the slice and Act 1) keeps the goal line bare; from Act 2 on the vitals, stamina and boss bars show as they did in the chapters
-        bool bareHud = route is not (Act2Route or Act3Route or Act4Route or Act5Route);
+        bool bareHud = route is not (Act2Route or Act3Route or Act4Route or Act5Route or AfterRoute);
         Remiris.UI.RemirisHud.HideStamina = bareHud;
         Remiris.UI.RemirisHud.HideVitals = bareHud;
         StripShadowNeedle();
@@ -388,6 +392,7 @@ public partial class Campaign : Node3D
         bool skipCourse = QuestSkipTo.Length > 0 && !QuestSkipTo.StartsWith("q_main_sc_p_")
                           || !Remiris.Systems.QuestCampaign.Current.StartsWith("q_main_sc_p_");   // story lane 12/10: a later chapter start
         if (!skipCourse) OpenFestival(g);
+        if (!skipCourse) await NgWake(g);   // 12/13: a New Game+ run opens on the wake line
         bool board = route == Act3Route, boardRun = false;
         if (board)
         {   // story lane 12/10: Act 3 opens as the chapter did (the city's clock, crowds and law; the board's intro once)
@@ -1220,6 +1225,7 @@ public partial class Campaign : Node3D
             if (StoryScenesPlayed > before || StoryFlags.Has("scene." + id)) EndingFiles.Add(id);
         }
         if (EndingRun.Credits(cycle)) await Card(g, "credits");
+        if (Alive(g) && OpensAfter(cycle)) await After(g);   // 12/13: the After chapter (CampaignAfter.cs)
     }
     /// <summary>The ending files this run reached, in order (talks played and cutscenes started).</summary>
     public readonly List<string> EndingFiles = new();

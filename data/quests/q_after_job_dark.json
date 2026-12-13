@@ -1,0 +1,35 @@
+// [DRAFT - Claude] 12/13 After chapter (story lane): the Flame's open-air life after a good ending, and the New Game+ hook tied to Remember. Beats and lines DRAFT.
+{
+  "id": "q_after_job_dark",
+  "draft": true,
+  "kind": "main",
+  "title": "Lamps in the Dustveil",
+  "acts": [
+    "epilogue"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "after_job_dark"
+  ],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "Go to the dark streets of the Dustveil and help the lamp-tender relight them.",
+      "done": [
+        "scene:after_job_dark"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.after_job_dark.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  },
+  "where": "dustveil"
+}

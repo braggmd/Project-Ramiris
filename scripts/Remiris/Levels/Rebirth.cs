@@ -60,6 +60,9 @@ public static class Rebirth
         /// <summary>12/04: everything every life finished (Systems/Completion keys); the record counts them in later lives.
         /// Souls written before 12/04 have none: the next rebirth starts the ledger from that life.</summary>
         public List<string> Ever = new();
+        /// <summary>12/13 After chapter: the knowledge ledger's facts (knows.&lt;id&gt;), carried like a Remember reload; the
+        /// next life knows them from the Festival night, and the Remember reload is open from the start.</summary>
+        public List<string> Knows = new();
     }
 
     public static readonly string[] Sexes = { "male", "female" };
@@ -123,6 +126,9 @@ public static class Rebirth
         if (last != null) foreach (var s in last.Seen.Where(s => !c.Seen.Contains(s))) c.Seen.Add(s);
         c.Powers.Sort(); c.Seen.Sort();
         c.Ever = Remiris.Systems.Completion.Gather(last?.Ever);
+        c.Knows.AddRange(Remiris.Story.KnowledgeLedger.Snapshot());
+        if (last != null) foreach (var k in (last.Knows ?? new()).Where(k => !c.Knows.Contains(k))) c.Knows.Add(k);
+        c.Knows.Sort();
         return c;
     }
 
@@ -177,6 +183,8 @@ public static class Rebirth
         WorldState.Set("ngplus.run", c.Run);
         GearRestore?.Invoke(c.Gear ?? "");
         WakeFlags(c);
+        Remiris.Story.KnowledgeLedger.CarryBack(c.Knows ?? new());
+        StoryFlags.Set(Remiris.Story.StoryChapters.FlagRemember);   // the reborn know what the echo is: Remember is open from the Festival
         WorldState.Set(Remiris.Systems.Purse.MoneyKey, c.Marks);
         WorldState.Set("body.build", c.Body.Build);
         WorldState.Set("player.body", c.Body.Sex is "female" ? "female" : "male");

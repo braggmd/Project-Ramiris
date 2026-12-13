@@ -1,0 +1,35 @@
+// [DRAFT - Claude] 12/13 After chapter (story lane): the Flame's open-air life after a good ending, and the New Game+ hook tied to Remember. Beats and lines DRAFT.
+{
+  "id": "q_after_job_cell",
+  "draft": true,
+  "kind": "main",
+  "title": "The cistern cell",
+  "acts": [
+    "epilogue"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "after_job_cell"
+  ],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "Find the Cult cell meeting under the Warrenrow and break it up.",
+      "done": [
+        "scene:after_job_cell"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.after_job_cell.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  },
+  "where": "warrenrow"
+}

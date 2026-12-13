@@ -7,6 +7,12 @@
  "about": "Journal entries for the chapter quests added in the 12/13 direction rethink (Chapters 1 to 4). Same format as journal.json. Without these the HUD showed the quest files' designer notes. Chapter 3-5 passes (12/13): clearer goals override journal_act2.json and journal_act3_5.json for quests whose goal named no place (this file loads last).",
  "source": "Ch1-2 vertical-slice pass 12/13 (story thread)",
  "quests": {
+  "q_after_morning": {"title": "The morning after", "goal": "Go to the bookbinder's in Inkward and hear what the Flame does now.", "start": "The city came through the night. The Flame will want to know what comes next, and so do I.", "done": "Nell has three jobs for the writ, and the Flame's door stays as open as the city lets it.", "extra": []},
+  "q_after_job_house": {"title": "House Veyra's ground", "goal": "Go to House Veyra's gate in the Crown Terraces and get it opened.", "start": "House Veyra has chained its terrace gate and says the writ stops at the Crown.", "done": "The cold room under the garden was scrubbed bare, except for one closed eye scratched low on the wall. Nell has it now.", "extra": []},
+  "q_after_job_cell": {"title": "The cistern cell", "goal": "Find the Cult cell meeting under the Warrenrow and break it up.", "start": "A Cult cell missed the ending. It meets in a flooded cistern under the Warrenrow.", "done": "The reader's book is ash and the cistern is empty. Somebody taught them words the priests never used.", "extra": []},
+  "q_after_job_dark": {"title": "Lamps in the Dustveil", "goal": "Go to the dark streets of the Dustveil and help the lamp-tender relight them.", "start": "The Dustveil hasn't had a lit street since the Counter.", "done": "Five lamps going, shutters open, and somebody singing very badly. The Dustveil is back.", "extra": []},
+  "q_after_candidate": {"title": "A writ from your hand", "goal": "Go back to the room above the press in Inkward and name a candidate for the writ.", "start": "Nell says the Flame recruits people who act when nobody gave them the right to. I know a few.", "done": "I stood in the doorway in the cloak this time, and handed the writ on.", "extra": []},
+  "q_after_echo": {"title": "The echo on the steps", "goal": "Climb the temple steps at dusk.", "start": "The echo has been quiet since the gate. Tonight it pulls at me from the temple steps.", "done": "I've made my choice on the steps.", "extra": []},
   "q_main_ch1_papers": {
    "title": "No papers, no name",
    "goal": "Answer the Guard's call to register at the Ring guardhouse.",

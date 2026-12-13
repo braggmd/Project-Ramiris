@@ -1,0 +1,35 @@
+// [DRAFT - Claude] 12/13 After chapter (story lane): the Flame's open-air life after a good ending, and the New Game+ hook tied to Remember. Beats and lines DRAFT.
+{
+  "id": "q_after_morning",
+  "draft": true,
+  "kind": "main",
+  "title": "The morning after",
+  "acts": [
+    "epilogue"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "after_morning"
+  ],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "Go to the bookbinder's in Inkward and hear what the Flame does now.",
+      "done": [
+        "scene:after_morning"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.after_morning.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  },
+  "where": "inkward"
+}

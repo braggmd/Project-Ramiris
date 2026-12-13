@@ -1,0 +1,44 @@
+{
+  // [DRAFT - Claude] 12/13 After chapter (Oriid's chapter map: Before, 1-5, After; Flame stays in the open after a good ending, Oriid 12/13). Beats and lines DRAFT.
+  "id": "after_job_cell",
+  "draft": true,
+  "start": "stair",
+  "nodes": [
+    {
+      "id": "stair",
+      "who": "Narration",
+      "line": "The cell meets in a flooded cistern under the Warrenrow, reached by a stair the Rabbit Folk say nobody uses. Somebody has been using it. There are fresh tallow drips on every third step and voices below, reading something out loud in turns.",
+      "next": "voice"
+    },
+    {
+      "id": "voice",
+      "who": "Cult reader",
+      "line": "The moon is quiet but the moon is not gone. The priests fell because they were weak. We are not weak. We are patient. When the city forgets, and it always forgets, we will light the censers again.",
+      "options": [
+        {
+          "text": "(Step into the lamplight.) The city has a better memory these days.",
+          "goto": "fight",
+          "tone": "hard",
+          "short": "Step into the light"
+        },
+        {
+          "text": "You're reading to six people in a puddle. Put the book down and walk out, and I'll forget I saw your faces.",
+          "goto": "fight",
+          "tone": "kind",
+          "short": "Walk out and I forget you"
+        },
+        {
+          "text": "Who taught you that reading? It isn't one of the priests' words.",
+          "goto": "fight",
+          "tone": "investigate",
+          "short": "Who taught you that?"
+        }
+      ]
+    },
+    {
+      "id": "fight",
+      "who": "Narration",
+      "line": "The reader drops the book and reaches for the censer at his feet, and the others come up off the steps with knives."
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  // [DRAFT - Claude] 12/13 After chapter (Oriid's chapter map: Before, 1-5, After; Flame stays in the open after a good ending, Oriid 12/13). Beats and lines DRAFT.
+  "id": "after_job_dark",
+  "draft": true,
+  "start": "street",
+  "nodes": [
+    {
+      "id": "street",
+      "who": "Narration",
+      "line": "The Dustveil after dark is the way the whole city looked on the worst night: shutters nailed, lamps cold, and something moving at the far end of the street that walks like it used to be a person.",
+      "next": "tender"
+    },
+    {
+      "id": "tender",
+      "who": "Lamp-tender",
+      "line": "You're the Flame? Then help me with the lamps, or help me with whatever that is. I can't do both, and I've been trying since the Counter.",
+      "options": [
+        {
+          "text": "Light them. I'll keep it off you.",
+          "goto": "hold",
+          "tone": "kind",
+          "short": "Light them; I'll cover you"
+        },
+        {
+          "text": "Stay behind me until it's done. Then we light them together.",
+          "goto": "hold",
+          "tone": "hard",
+          "short": "Behind me first"
+        }
+      ]
+    },
+    {
+      "id": "hold",
+      "who": "Narration",
+      "line": "Three of them come out of the dark between the lamp posts, slow and certain, the way thralls always come."
+    }
+  ]
+}

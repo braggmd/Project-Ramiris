@@ -38,6 +38,7 @@ public partial class CoreLoopTest
         if (TagOn("hints")) await HintTests();
         if (TagOn("campaign")) await CampaignTests();
         if (TagOn("places")) await PlaceWalkTests();   // 12/13: talks in other districts wait at their plaza gate
+        if (TagOn("after")) await AfterChapterTests();   // 12/13 After chapter and the echo (New Game+)
         if (TagOn("devtools")) await DevToolsTests();
         if (TagOn("levels")) await MissingTalkTests();
         if (TagOn("talkui")) await TalkUiTests();

@@ -1,0 +1,20 @@
+{
+  // [DRAFT - Claude] 12/13 After chapter (story lane): the Flame's open-air life after a good ending, and the New Game+ hook tied to Remember. Beats and lines DRAFT.
+ "id": "route_after",
+ "draft": true,
+ "about": "The After chapter: the morning after a good ending, three writ jobs, your own candidate, and the echo on the temple steps (New Game+).",
+ "choices": {},
+ "quests": [
+  "q_after_morning",
+  "q_after_job_house",
+  "q_after_job_cell",
+  "q_after_job_dark",
+  "q_after_candidate",
+  "q_after_echo"
+ ],
+ "expect": {
+  "flags": [
+   "quest.after_echo.done"
+  ]
+ }
+}

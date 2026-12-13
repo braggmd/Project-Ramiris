@@ -162,6 +162,7 @@ public static class StoryDraft
         ["epilogue"] = new("Epilogue", "The houses argue for a month over who should hold the city. In the end they ask you to choose a council. The Ring rebuilds its bunks with real roofs."),
         ["affinity.crown"] = new("Something Settles", "What you practised most has worn a groove in you. The power you lean on leans back."),
         ["retry.down"] = new("You Went Down", "Someone drags you clear and pours water on your face. Get up and try again."),
+        ["after.go_back"] = new("Again", "The Festival night, from the beginning. Everyone you lost is alive, and nobody remembers you. You remember everything."),   // [DRAFT - Claude] 12/13 After chapter
         ["credits"] = new("Project Ramiris", "Thank you for playing this draft build. Story text marked [DRAFT - Claude] is a stand-in for Oriid and Luna's writing."),
     };
 

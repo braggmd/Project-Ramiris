@@ -664,6 +664,12 @@
    "type": "flag",
    "setBy": "Story/Campaign.cs (TitleChapter)",
    "note": "12/13 Ch1-2 slice pass: the chapter name line has been shown once (chapter.titled.<1..5|after>)"
+  },
+  {
+   "prefix": "after.",
+   "type": "flag",
+   "setBy": "data/dialogue/after_*.json and Story/CampaignAfter.cs",
+   "note": "12/13 After chapter: after.open (the Flame stays in the open; good endings), after.vale_down, after.candidate.<aldo|mother|girl|given>, after.stayed, after.go_back (the echo on the steps starts New Game+)"
   }
  ],
  "renames": [

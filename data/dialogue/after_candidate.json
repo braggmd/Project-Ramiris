@@ -1,0 +1,90 @@
+{
+  // [DRAFT - Claude] 12/13 After chapter (Oriid's chapter map: Before, 1-5, After; Flame stays in the open after a good ending, Oriid 12/13). Beats and lines DRAFT.
+  "id": "after_candidate",
+  "draft": true,
+  "start": "table",
+  "nodes": [
+    {
+      "id": "table",
+      "who": "Quartermaster Nell Ambry",
+      "line": "One more thing, and it isn't a job. The Flame doesn't recruit heroes. It recruits people who act when nobody gave them the right to. You know a few of those now. Name one, and the writ goes to them from your hand.",
+      "options": [
+        {
+          "text": "Aldo Lusk. The Guardsman from the cellar. He talked when it could have killed him.",
+          "goto": "aldo",
+          "tone": "reason",
+          "short": "Aldo Lusk, the Guardsman",
+          "set": [
+            "after.candidate.aldo"
+          ]
+        },
+        {
+          "text": "The woman who sits with the stone boy on the Reach. She walked out there every week through a war.",
+          "goto": "mother",
+          "tone": "kind",
+          "short": "The mother on the Reach",
+          "set": [
+            "after.candidate.mother"
+          ]
+        },
+        {
+          "text": "The Rabbit Folk girl from the Well. She ran messages through the Counter when grown people hid.",
+          "goto": "girl",
+          "tone": "kind",
+          "short": "The girl from the Well",
+          "set": [
+            "after.candidate.girl"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aldo",
+      "who": "Narration",
+      "line": "You find him on a night shift at the Ring guardhouse, alone in the cellar where you cornered him. You stand in the doorway with your hood up and wait for him to notice. He turns, sees the cloak, and goes very still.",
+      "next": "give"
+    },
+    {
+      "id": "mother",
+      "who": "Narration",
+      "line": "You find her on the Reach at dusk, on the stool she keeps beside the stone. You stand at the edge of the grass with your hood up and wait for her to notice. She looks up, sees the cloak, and doesn't look away.",
+      "next": "give"
+    },
+    {
+      "id": "girl",
+      "who": "Narration",
+      "line": "You find her on the Well's lip at dusk, counting the lamps on the far side of the city. You stand in the alley mouth with your hood up and wait for her to notice. She sees the cloak, and her ears go flat.",
+      "next": "give"
+    },
+    {
+      "id": "give",
+      "who": "Narration",
+      "line": "You throw the cloak back. You remember being on the other side of this, and how the plates looked in a dark doorway, and how little you believed it.",
+      "options": [
+        {
+          "text": "You did what nobody gave you the right to do. This is a candidate's writ. It opens doors, and it asks a lot.",
+          "goto": "given",
+          "tone": "kind",
+          "short": "Offer the writ",
+          "set": [
+            "after.candidate.given"
+          ]
+        },
+        {
+          "text": "Nobody comes when you need them. That's why we do. Take it.",
+          "goto": "given",
+          "tone": "hard",
+          "short": "Nobody comes. Take it",
+          "set": [
+            "after.candidate.given"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "given",
+      "who": "Narration",
+      "line": "The writ is a strip of grey vellum with a seal you have only seen on the backs of coins. It weighs nothing. When they look up from it, you are already gone."
+    }
+  ]
+}
