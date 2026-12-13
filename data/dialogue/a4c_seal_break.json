@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Act 4, Choke 4's end: the Seal Break. Cassius on the Dais, where it began. Spared priests are spent here.
+  // Villain pass (12/13, dialogue thread): Cassius at the seal follows Heart.
   "id": "a4c_seal_break",
   "draft": true,
   "start": "a",
@@ -8,7 +9,21 @@
       "id": "a",
       "who": "Cassius Thorne",
       "line": "Same stone. You were smaller. The ones you spared, I spend. That was always the arrangement. They knew it, mostly.",
-      "next": "c"
+      "next": "c",
+      "alts": [
+        {
+          "need": [
+            "ws.heart.band=absolute_evil"
+          ],
+          "line": "Same stone. You were smaller. The ones you spared, I spend. ...But you haven't spared many lately, have you? You've been spending them yourself. We could have saved each other so much time."
+        },
+        {
+          "need": [
+            "ws.heart.band=absolute_good"
+          ],
+          "line": "Same stone. You were smaller. The ones you spared, I spend. You've spared so many. Do you know how long it takes to spend them all? I've had nine hundred years. I'll manage."
+        }
+      ]
     },
     {
       "id": "c",

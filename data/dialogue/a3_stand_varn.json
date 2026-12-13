@@ -1,6 +1,7 @@
 {
   // [DRAFT - Claude] Ysolde Varn's Stand. Major choice row 15.
   // 12/13 story lane: Chapter 4 'The Open Board' as paragraph cards with tone-tagged replies (lines DRAFT; node ids kept for route picks).
+  // Villain pass (12/13, dialogue thread): the priest's last word before the choice, with menace; it follows Heart, the writ and what you remember.
   "id": "a3_stand_varn",
   "draft": true,
   "start": "stand",
@@ -8,8 +9,22 @@
     {
       "id": "stand",
       "who": "Ysolde Varn",
-      "line": "Everyone here has a name. I wrote every one of them down. Do you want to hear them, or the sum?",
-      "next": "after"
+      "line": "Everyone here has a name. I wrote every one of them down: what they ate, what they owed, what they'd sell to eat again. Do you want to hear them, or the sum? The sum is smaller. People always are, when you add them up.",
+      "next": "after",
+      "alts": [
+        {
+          "need": [
+            "knows.almoner_ledger"
+          ],
+          "line": "You knew about the ledger before you came. Of course you did. Everyone here has a name, and I wrote every one of them down. Do you want to hear yours? It's on page one. I fed you on the stair when you were small."
+        },
+        {
+          "need": [
+            "record.met.ysolde_varn"
+          ],
+          "line": "Everyone here has a name. Yours is in my book from the day you came to my hall, a stair child, and I gave you a second roll. I always write the second roll down. Do you want to hear the sum?"
+        }
+      ]
     },
     {
       "id": "after",

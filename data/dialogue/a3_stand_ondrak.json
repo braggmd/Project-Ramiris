@@ -1,6 +1,7 @@
 {
   // [DRAFT - Claude] Baltasar Ondrák's Stand. Major choice row 17.
   // 12/13 story lane: Chapter 4 'The Open Board' as paragraph cards with tone-tagged replies (lines DRAFT; node ids kept for route picks).
+  // Villain pass (12/13, dialogue thread): the priest's last word before the choice, with menace; it follows Heart, the writ and what you remember.
   "id": "a3_stand_ondrak",
   "draft": true,
   "start": "stand",
@@ -8,8 +9,22 @@
     {
       "id": "stand",
       "who": "Baltasar Ondrák",
-      "line": "I made them better than I found them. Stronger, and warmer. I can prove it, if you'll let me.",
-      "next": "after"
+      "line": "I made them better than I found them. Stronger, and warmer. I can prove it, if you'll let me. Lie down on the cot. It won't hurt more than living does. Less, in the end. That's all medicine is.",
+      "next": "after",
+      "alts": [
+        {
+          "need": [
+            "pq.lirael.season"
+          ],
+          "line": "I made them better than I found them. The little one in the Veil, the one with ash in her chest: I could have made her better too. Your healer chose a season instead. Let me show you what a season could have been."
+        },
+        {
+          "need": [
+            "ws.heart.band=absolute_evil"
+          ],
+          "line": "I made them better than I found them. You'd understand, I think. You've been improving people too, haven't you? Lie down on the cot. We'll compare notes."
+        }
+      ]
     },
     {
       "id": "after",

@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] The Cult's scaffold, first sight of the sludge. Kaelin Windreed, if with the player.
+  // Main cast pass Ch3-5 (12/13, dialogue thread): paragraph lines; alts follow camp talks, companion quests, Heart, the writ and Remember.
   "id": "a5c_kaelin_hall",
   "draft": true,
   "need": [
@@ -10,7 +11,21 @@
     {
       "id": "l",
       "who": "Kaelin Windreed",
-      "line": "There are voices in the iron. Cult voices. They worked here for centuries and they were happy."
+      "line": "There are voices in the iron. Cult voices. They worked here for centuries, and they were happy. That's the part I can't bear. Not one of them ever heard a bell and wondered.",
+      "alts": [
+        {
+          "need": [
+            "remember.unlocked"
+          ],
+          "line": "There are voices in the iron, and one of them is yours. Not now. Later. You've been here before, haven't you, in a day that didn't keep? Don't answer. Just walk faster."
+        },
+        {
+          "need": [
+            "pq.kaelin.faced"
+          ],
+          "line": "There are voices in the iron. Cult voices. They were happy here. My mother went down to listen to voices like these, and never came up. I'm going up. Stay where I can hear you."
+        }
+      ]
     }
   ]
 }

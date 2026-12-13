@@ -1,6 +1,7 @@
 {
   // [DRAFT - Claude] The companion oath, Kaelin Windreed. Major choice row 24: swearing is tagged when the promise is kept or broken, by code.
   // 12/13 story lane: Chapter 4 'The Open Board' as paragraph cards with tone-tagged replies (lines DRAFT; node ids kept for route picks).
+  // Main cast pass Ch3-5 (12/13, dialogue thread): paragraph lines; alts follow camp talks, companion quests, Heart, the writ and Remember.
   "id": "a3_oath_kaelin",
   "draft": true,
   "need": [
@@ -11,10 +12,10 @@
     {
       "id": "ask",
       "who": "Kaelin Windreed",
-      "line": "Hear me when I can't speak. The shards go quiet sometimes, and so do I. Promise you'll come looking.",
+      "line": "Hear me when I can't speak. The shards go quiet sometimes, and so do I, for days. People think I've gone away. I haven't. I'm listening too hard to answer. Promise you'll come looking when that happens.",
       "options": [
         {
-          "text": "Where you fall, I'll come for you. Wherever it is.",
+          "text": "Where you fall, I'll come for you. Wherever it is, however long it takes. You won't have to ask twice.",
           "goto": "sworn",
           "set": [
             "companion.kaelin.oath"
@@ -28,23 +29,43 @@
           "short": "I'll come for you"
         },
         {
-          "text": "Not yet. Ask me again when I've earned it.",
+          "text": "Not yet. An oath like that should cost me something to say, and I haven't paid for it. Ask me again when I've earned it.",
           "goto": "later",
           "major_choice": 24,
           "tone": "reason",
           "short": "Not yet"
+        }
+      ],
+      "alts": [
+        {
+          "need": [
+            "remember.unlocked"
+          ],
+          "line": "Hear me when I can't speak. And I'll hear you when you come back from wherever it is you go: the days you live twice. I know you do. Promise you'll come looking for me, in every one of them."
+        },
+        {
+          "need": [
+            "pq.kaelin.faced"
+          ],
+          "line": "You stood beside me in front of the Matron. Nobody's ever stood on my side of a memory before. Hear me when I can't speak. Promise you'll come looking."
+        },
+        {
+          "need": [
+            "ws.heart.band=evil"
+          ],
+          "line": "Your memories have gone loud and ugly lately. I hear them at night. I'm still asking, because I think you can still hear yourself too. Promise you'll come looking for me."
         }
       ]
     },
     {
       "id": "sworn",
       "who": "Kaelin Windreed",
-      "line": "I'll keep the sound of you saying that. It's how I keep things."
+      "line": "I'll keep the sound of you saying that. It's how I keep things. ...It rings clean. I'd hoped it would."
     },
     {
       "id": "later",
       "who": "Kaelin Windreed",
-      "line": "Then say it when it's yours to say. I'll know the difference."
+      "line": "Then say it when it's yours to say. I'll know the difference. I always hear the difference."
     }
   ]
 }

@@ -1,6 +1,7 @@
 {
   // [DRAFT - Claude] The companion oath, Saiya. Major choice row 24: swearing is tagged when the promise is kept or broken, by code.
   // 12/13 story lane: Chapter 4 'The Open Board' as paragraph cards with tone-tagged replies (lines DRAFT; node ids kept for route picks).
+  // Main cast pass Ch3-5 (12/13, dialogue thread): paragraph lines; alts follow camp talks, companion quests, Heart, the writ and Remember.
   "id": "a3_oath_saiya",
   "draft": true,
   "need": [
@@ -11,10 +12,10 @@
     {
       "id": "ask",
       "who": "Saiya",
-      "line": "If I'm lost, come and get me. I hate waiting, and I hate owing more. Say it once and mean it.",
+      "line": "If I'm lost, come and get me. I hate waiting, and I hate owing more, so this is the worst deal I've ever offered anyone. Say it once and mean it. I'll know if you don't; I always know.",
       "options": [
         {
-          "text": "Where you fall, I'll come for you. Wherever it is.",
+          "text": "Where you fall, I'll come for you. Wherever it is, however long it takes. You won't have to ask twice.",
           "goto": "sworn",
           "set": [
             "companion.saiya.oath"
@@ -28,23 +29,43 @@
           "short": "I'll come for you"
         },
         {
-          "text": "Not yet. Ask me again when I've earned it.",
+          "text": "Not yet. An oath like that should cost me something to say, and I haven't paid for it. Ask me again when I've earned it.",
           "goto": "later",
           "major_choice": 24,
           "tone": "reason",
           "short": "Not yet"
+        }
+      ],
+      "alts": [
+        {
+          "need": [
+            "ct.saiya.4"
+          ],
+          "line": "You've seen me turn the pin. You know when I'm lying. So listen: I'm not lying now. If I'm lost, come and get me. I hate waiting, and I hate owing more. Say it once and mean it."
+        },
+        {
+          "need": [
+            "pq.saiya.name"
+          ],
+          "line": "You stood there while I told him my name. Nobody's ever stood there for me before. If I'm lost, come and get me. Say it once and mean it, and I'll stop counting what I owe you."
+        },
+        {
+          "need": [
+            "ws.heart.band=evil"
+          ],
+          "line": "I've watched what you've been doing lately. I'm asking anyway, which tells you how bad my judgement is. If I'm lost, come and get me. Say it once and mean it."
         }
       ]
     },
     {
       "id": "sworn",
       "who": "Saiya",
-      "line": "Done. No refunds. I mean it this time."
+      "line": "Done. No refunds. I mean it this time. ...Don't look at me like that. I'm writing it in the ledger where I keep the things I can't sell."
     },
     {
       "id": "later",
       "who": "Saiya",
-      "line": "Fine. The offer stands. It doesn't go up."
+      "line": "Fine. The offer stands. It doesn't go up. It doesn't go down either, which for me is practically a confession."
     }
   ]
 }

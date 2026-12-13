@@ -1,6 +1,7 @@
 {
   // [DRAFT - Claude] The companion oath, Lirael Mossvein. Major choice row 24: swearing is tagged when the promise is kept or broken, by code.
   // 12/13 story lane: Chapter 4 'The Open Board' as paragraph cards with tone-tagged replies (lines DRAFT; node ids kept for route picks).
+  // Main cast pass Ch3-5 (12/13, dialogue thread): paragraph lines; alts follow camp talks, companion quests, Heart, the writ and Remember.
   "id": "a3_oath_lirael",
   "draft": true,
   "need": [
@@ -11,10 +12,10 @@
     {
       "id": "ask",
       "who": "Lirael Mossvein",
-      "line": "Keep one green thing alive for me in your city. And come for me, if I fall.",
+      "line": "Keep one green thing alive for me in your city. Something small, on a sill. And come for me, if I fall. Out here, a fallen thing goes back into the ground quickly. I'd like someone to get to me first.",
       "options": [
         {
-          "text": "Where you fall, I'll come for you. Wherever it is.",
+          "text": "Where you fall, I'll come for you. Wherever it is, however long it takes. You won't have to ask twice.",
           "goto": "sworn",
           "set": [
             "companion.lirael.oath"
@@ -28,23 +29,43 @@
           "short": "I'll come for you"
         },
         {
-          "text": "Not yet. Ask me again when I've earned it.",
+          "text": "Not yet. An oath like that should cost me something to say, and I haven't paid for it. Ask me again when I've earned it.",
           "goto": "later",
           "major_choice": 24,
           "tone": "reason",
           "short": "Not yet"
+        }
+      ],
+      "alts": [
+        {
+          "need": [
+            "ct.lirael.4"
+          ],
+          "line": "You know about the grove I keep drawing. You're in it. So I suppose I have to ask properly: come for me, if I fall. And keep one green thing alive in your city until we can plant the rest."
+        },
+        {
+          "need": [
+            "pq.lirael.season"
+          ],
+          "line": "Ash has seen the sea now. You gave her that. Keep one green thing alive for me in your city, and come for me, if I fall. I'd trust you with the hard part now."
+        },
+        {
+          "need": [
+            "ws.heart.band=evil"
+          ],
+          "line": "Things that grow feel it when someone near them stops caring what gets hurt. I've felt it from you. I'm asking anyway: come for me, if I fall. Prove the ground wrong."
         }
       ]
     },
     {
       "id": "sworn",
       "who": "Lirael Mossvein",
-      "line": "Then it's planted. Don't dig it up to check on it."
+      "line": "Then it's planted. Don't dig it up to check on it. Things that are promised grow best when nobody pokes them."
     },
     {
       "id": "later",
       "who": "Lirael Mossvein",
-      "line": "Not every seed takes the first spring. Ask me again."
+      "line": "Not every seed takes the first spring. Ask me again. I'm patient; it's the only thing the Veil teaches properly."
     }
   ]
 }

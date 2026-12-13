@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Act 5. Cassius's last words, after his fight at the prison door (non-Shadow runs; a5_shadow_cassius covers the Shadow).
+  // Villain pass (12/13, dialogue thread): replies with tones.
   "id": "a5m_cassius_last",
   "draft": true,
   "need": [
@@ -13,15 +14,19 @@
       "line": "Nine hundred years of other people's lives. Keeping young is easy. Staying the same man isn't. I thought I was saving everyone. I want someone to know that. It doesn't help. I'd still like it known.",
       "options": [
         {
-          "text": "I'll remember.",
+          "text": "I'll remember. All of it: the council, the bargain, what it cost you. Somebody should.",
           "goto": "c",
           "set": [
             "cassius.heard"
-          ]
+          ],
+          "short": "I'll remember",
+          "tone": "kind"
         },
         {
-          "text": "Nobody will know.",
-          "goto": "d"
+          "text": "Nobody will know. You don't get to be understood after what you did.",
+          "goto": "d",
+          "short": "Nobody will know",
+          "tone": "hard"
         }
       ]
     },

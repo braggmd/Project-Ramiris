@@ -1,6 +1,7 @@
 {
   // [DRAFT - Claude] Konstantin Ruhl's Stand. Major choice row 18.
   // 12/13 story lane: Chapter 4 'The Open Board' as paragraph cards with tone-tagged replies (lines DRAFT; node ids kept for route picks).
+  // Villain pass (12/13, dialogue thread): the priest's last word before the choice, with menace; it follows Heart, the writ and what you remember.
   "id": "a3_stand_ruhl",
   "draft": true,
   "start": "stand",
@@ -8,8 +9,22 @@
     {
       "id": "stand",
       "who": "Konstantin Ruhl",
-      "line": "You've read three pages of this. I've read all of it, twice. Sit down, and I'll tell you what the seals are for.",
-      "next": "after"
+      "line": "You've read three pages of this. I've read all of it, twice. Sit down, and I'll tell you what the seals are for. Then you'll understand why I broke them, and you'll hate that you understand.",
+      "next": "after",
+      "alts": [
+        {
+          "need": [
+            "remember.unlocked"
+          ],
+          "line": "You've read this before. Not in this life. I can tell; you turn the pages like someone who knows where they end. Sit down. I'll tell you what the seals are for, and you can tell me whether it went differently last time."
+        },
+        {
+          "need": [
+            "flame.writ.taken"
+          ],
+          "line": "A Flame candidate, reading clauses. The Flame burned the last copy of this they found. Sit down, and I'll tell you what the seals are for. Then you can decide whether your writ is worth the paper."
+        }
+      ]
     },
     {
       "id": "after",

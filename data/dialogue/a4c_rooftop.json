@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Act 4, after the Overtime. Cassius appears on a roof beside the player. The only time he talks before the end.
+  // Villain pass (12/13, dialogue thread): Cassius's replies in your own words; he answers Remember and the writ.
   "id": "a4c_rooftop",
   "draft": true,
   "start": "a",
@@ -10,12 +11,30 @@
       "line": "Don't. If I wanted you dead you'd have died on the Dais when you were small. I sat on a council once. We ran the whole world, very well, for a while. We were proud of how well.",
       "options": [
         {
-          "text": "What happened?",
-          "goto": "c"
+          "text": "What happened to your council? Tell me, since you came all this way to be heard.",
+          "goto": "c",
+          "short": "What happened?",
+          "tone": "investigate"
         },
         {
-          "text": "I don't care what you were.",
-          "goto": "d"
+          "text": "I don't care what you were. I care what you've done to this city, and I'm going to make you answer for it.",
+          "goto": "d",
+          "short": "I don't care",
+          "tone": "hard"
+        }
+      ],
+      "alts": [
+        {
+          "need": [
+            "remember.unlocked"
+          ],
+          "line": "Don't. You've already tried that, in a day that didn't keep. I can smell it on you: time worn thin. If I wanted you dead you'd have died on the Dais when you were small. I sat on a council once. We ran the whole world, very well, for a while."
+        },
+        {
+          "need": [
+            "flame.writ.taken"
+          ],
+          "line": "Don't. The Flame sent you up here with a writ and a blade, and both are for show. If I wanted you dead you'd have died on the Dais when you were small. I sat on a council once. We ran the whole world, very well, for a while. We were proud of how well."
         }
       ]
     },

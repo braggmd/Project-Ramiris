@@ -1,6 +1,7 @@
 {
   // [DRAFT - Claude] The companion oath, Rhen Windmane. Major choice row 24: swearing is tagged when the promise is kept or broken, by code.
   // 12/13 story lane: Chapter 4 'The Open Board' as paragraph cards with tone-tagged replies (lines DRAFT; node ids kept for route picks).
+  // Main cast pass Ch3-5 (12/13, dialogue thread): paragraph lines; alts follow camp talks, companion quests, Heart, the writ and Remember.
   "id": "a3_oath_rhen",
   "draft": true,
   "need": [
@@ -11,10 +12,10 @@
     {
       "id": "ask",
       "who": "Rhen Windmane",
-      "line": "Ride where I ride. And if I fall out there, come and get me. The Clans tie a knot for this. I'm asking you to tie it.",
+      "line": "Ride where I ride. And if I fall out there, come and get me. The Clans tie a knot for this, one strand each, pulled tight in front of the fire. My father tied his with nine brothers. I'm asking you to tie it with me.",
       "options": [
         {
-          "text": "Where you fall, I'll come for you. Wherever it is.",
+          "text": "Where you fall, I'll come for you. Wherever it is, however long it takes. You won't have to ask twice.",
           "goto": "sworn",
           "set": [
             "companion.rhen.oath"
@@ -28,23 +29,43 @@
           "short": "I'll come for you"
         },
         {
-          "text": "Not yet. Ask me again when I've earned it.",
+          "text": "Not yet. An oath like that should cost me something to say, and I haven't paid for it. Ask me again when I've earned it.",
           "goto": "later",
           "major_choice": 24,
           "tone": "reason",
           "short": "Not yet"
+        }
+      ],
+      "alts": [
+        {
+          "need": [
+            "ct.rhen.4"
+          ],
+          "line": "You asked me what I'd build, once. A road. Well, a road needs two ends. Ride where I ride, and if I fall out there, come and get me. The Clans tie a knot for this. I'm asking you to tie it."
+        },
+        {
+          "need": [
+            "pq.rhen.pole"
+          ],
+          "line": "The song's changing because of you. The Khaness cried and said it was dust. So: ride where I ride, and if I fall out there, come and get me. I'm asking you to tie the knot my grandmother's riders tied."
+        },
+        {
+          "need": [
+            "ws.heart.band=evil"
+          ],
+          "line": "I don't like what you've been doing. The Clans would call it cutting the herd's throat to keep it quiet. But I don't leave people behind, so I'm asking. If I fall out there, come and get me."
         }
       ]
     },
     {
       "id": "sworn",
       "who": "Rhen Windmane",
-      "line": "Then it's a knot. Clan knots don't slip."
+      "line": "Then it's a knot. Clan knots don't slip. ...There. Now if you die stupidly, I have to come and get you too. That's how it works. Nobody explains that part first."
     },
     {
       "id": "later",
       "who": "Rhen Windmane",
-      "line": "Then I'll ask again when the weather's better."
+      "line": "Then I'll ask again when the weather's better. Knots tied in a bad wind come loose."
     }
   ]
 }

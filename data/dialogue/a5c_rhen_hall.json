@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] The Cult's scaffold, first sight of the sludge. Rhen Windmane, if with the player.
+  // Main cast pass Ch3-5 (12/13, dialogue thread): paragraph lines; alts follow camp talks, companion quests, Heart, the writ and Remember.
   "id": "a5c_rhen_hall",
   "draft": true,
   "need": [
@@ -10,7 +11,21 @@
     {
       "id": "l",
       "who": "Rhen Windmane",
-      "line": "No wind. Not even a draught. I don't trust a place with no weather."
+      "line": "No wind. Not even a draught. I don't trust a place with no weather. Everything that lives makes wind. Whatever lives here doesn't need to.",
+      "alts": [
+        {
+          "need": [
+            "pq.rhen.pole"
+          ],
+          "line": "No wind. Not even a draught. My grandmother's riders died with the White Wall at their backs and the storm in their faces. Even that's better than this. At least the storm was honest."
+        },
+        {
+          "need": [
+            "ws.heart.band=evil"
+          ],
+          "line": "No wind. Not even a draught. ...You'd fit in here, lately. Don't take that as a compliment."
+        }
+      ]
     }
   ]
 }

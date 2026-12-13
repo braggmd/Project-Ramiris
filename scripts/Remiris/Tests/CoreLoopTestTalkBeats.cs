@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -221,5 +222,35 @@ public partial class CoreLoopTest
         bool camp = campFiles == 20 && campDeep == 20 && lirEvil != lirPlain && kaeRemember != kaePlainA && partyErrs.Count == 1 && evOpts > 70 && evStyled == evOpts;
         Check(camp, "camp talks (12/13): all 20 camp talks answer in a paragraph with a follow-up reply (Wade by gesture), Lirael feels a hard Heart, Kaelin hears that you remember, a bad party: need is reported, and street events and companion quests reply in your own words",
             $"camp {campDeep}/{campFiles} lirael {lirPlain.Length}/{lirEvil.Length} kaelin {kaePlainA.Length}/{kaeRemember.Length} party errs {partyErrs.Count} replies {evStyled}/{evOpts}", "talkbeats");
+
+        // Chapters 3-5 main cast and villains (12/13): oaths, meetings, Katrina's door and the Act 5 hall follow camp talks,
+        // companion quests, Heart and Remember; the priests' stands and Cassius answer what you know; captains open with menace
+        string LineWith(string tid, string node, string[] clear, Action set)
+        {
+            var t = Dialogue.Load(tid, new List<string>());
+            if (t == null || !t.Nodes.TryGetValue(node, out var n)) return "";
+            var had = clear.Where(StoryFlags.Has).ToList(); foreach (var f in clear) StoryFlags.Clear(f);
+            string hb = WorldState.Get("heart.band"); WorldState.Set("heart.band", "neutral");
+            set?.Invoke(); string line = Dialogue.LineNow(n);
+            foreach (var f in clear) StoryFlags.Clear(f); foreach (var f in had) StoryFlags.Set(f); WorldState.Set("heart.band", hb);
+            return line;
+        }
+        string[] oathFlags = { "ct.rhen.4", "pq.rhen.pole", "remember.unlocked", "pq.kaelin.faced", "flame.writ.taken", "knows.almoner_ledger", "record.met.ysolde_varn", "fest.thanked_wade", "pq.wade.stair" };
+        string rhenPlain = LineWith("a3_oath_rhen", "ask", oathFlags, null), rhenEvil = LineWith("a3_oath_rhen", "ask", oathFlags, () => WorldState.Set("heart.band", "evil"));
+        string hallPlain = LineWith("a5c_kaelin_hall", "l", oathFlags, null), hallRem = LineWith("a5c_kaelin_hall", "l", oathFlags, () => StoryFlags.Set("remember.unlocked"));
+        string varnPlain = LineWith("a3_stand_varn", "stand", oathFlags, null), varnKnows = LineWith("a3_stand_varn", "stand", oathFlags, () => StoryFlags.Set("knows.almoner_ledger"));
+        string katPlain = LineWith("a4_door_katrina", "warn", oathFlags, null), katStair = LineWith("a4_door_katrina", "warn", oathFlags, () => StoryFlags.Set("pq.wade.stair"));
+        string[] lateTalks = { "a3_oath_saiya", "a3_oath_rhen", "a3_oath_kaelin", "a3_oath_lirael", "a4_door_katrina", "a4c_rooftop", "a5m_cassius_last", "a1_varn_hall" };
+        int lateOpts = 0, lateToned = 0;
+        foreach (var id in lateTalks) { var t = Dialogue.Load(id, new List<string>()); if (t == null) continue; foreach (var o in t.Nodes.Values.SelectMany(n => n.Options)) { lateOpts++; if (o.Tone.Length > 0 && o.Short.Length > 0) lateToned++; } }
+        int stands = 0;
+        foreach (var id in new[] { "a3_stand_saur", "a3_stand_ondrak", "a3_stand_varn", "a3_stand_ruhl", "a3_stand_kessel" })
+        { var t = Dialogue.Load(id, new List<string>()); if (t != null && t.Nodes.TryGetValue("stand", out var n) && n.Line.Length >= 150 && n.Alts.Count >= 2) stands++; }
+        string capText = Godot.FileAccess.GetFileAsString("res://data/text/endgame_fight_lines.json");
+        var capFirst = new[] { "nine hundred of your kind", "little human", "never been tired" }.Where(capText.Contains).ToList();
+        bool capOk = capFirst.Count == 3;
+        bool late = rhenEvil != rhenPlain && hallRem != hallPlain && varnKnows != varnPlain && katStair != katPlain && lateOpts >= 17 && lateToned == lateOpts && stands == 5 && capOk;
+        Check(late, "Chapters 3-5 main cast and villains (12/13): the oaths feel a hard Heart, Kaelin's hall line hears that you remember, Katrina remembers the stair, Varn knows you found the ledger, every reply in the oaths, Katrina's door and Cassius's talks is styled, all five priests stand with a paragraph and alts, and the captains open with their own threat",
+            $"rhen {rhenPlain.Length}/{rhenEvil.Length} hall {hallPlain.Length}/{hallRem.Length} varn {varnPlain.Length}/{varnKnows.Length} katrina {katPlain.Length}/{katStair.Length} replies {lateToned}/{lateOpts} stands {stands}/5 captains {string.Join(" | ", capFirst.Select(l => l.Length > 30 ? l[..30] : l))}", "talkbeats");
     }
 }

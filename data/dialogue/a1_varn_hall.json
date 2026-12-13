@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] The Almoner's hall. The first Cult face that smiles; the player must like her.
+  // Villain pass (12/13, dialogue thread): Varn's first meeting, warm on top; replies styled.
   "id": "a1_varn_hall",
   "draft": true,
   "start": "bread",
@@ -7,10 +8,10 @@
     {
       "id": "bread",
       "who": "Ysolde Varn",
-      "line": "You're one of the stair children. Eat first. Talk after.",
+      "line": "You're one of the stair children. Eat first. Talk after. Nobody leaves my hall hungry, and nobody leaves it without being written down. It's only a little book. It helps me remember who needs me.",
       "options": [
         {
-          "text": "Thank you.",
+          "text": "Thank you. I haven't eaten since the Festival.",
           "goto": "thanks",
           "set": [
             "cult.almoner_met",
@@ -18,15 +19,19 @@
           ],
           "standing": {
             "shelter": 1
-          }
+          },
+          "short": "Thank you",
+          "tone": "kind"
         },
         {
-          "text": "Where does the bread come from?",
+          "text": "Where does the bread come from? A hall this full doesn't feed itself.",
           "goto": "source",
           "set": [
             "cult.almoner_met",
             "record.varn.asked_source"
-          ]
+          ],
+          "short": "Where's the bread from?",
+          "tone": "investigate"
         }
       ]
     },
@@ -36,14 +41,18 @@
       "line": "She writes something in a small book and smiles at you over it.",
       "options": [
         {
-          "text": "Take the roll.",
+          "text": "I'll take the roll. And I'll remember whose hall it came from.",
+          "short": "Take the roll",
+          "tone": "reason",
           "goto": "stamp",
           "need": [
             "fest.took_satchel"
           ]
         },
         {
-          "text": "Take the roll.",
+          "text": "I'll take the roll. And I'll remember whose hall it came from.",
+          "short": "Take the roll",
+          "tone": "reason",
           "goto": "roll",
           "need": [
             "!fest.took_satchel"
@@ -57,14 +66,18 @@
       "line": "Donors. The bakers on the Ring, and some people who'd rather not be thanked.",
       "options": [
         {
-          "text": "Take the roll.",
+          "text": "I'll take the roll. And I'll remember whose hall it came from.",
+          "short": "Take the roll",
+          "tone": "reason",
           "goto": "stamp",
           "need": [
             "fest.took_satchel"
           ]
         },
         {
-          "text": "Take the roll.",
+          "text": "I'll take the roll. And I'll remember whose hall it came from.",
+          "short": "Take the roll",
+          "tone": "reason",
           "goto": "roll",
           "need": [
             "!fest.took_satchel"

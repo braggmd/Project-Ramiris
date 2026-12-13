@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] The Cult's scaffold, first sight of the sludge. Lirael Mossvein, if with the player.
+  // Main cast pass Ch3-5 (12/13, dialogue thread): paragraph lines; alts follow camp talks, companion quests, Heart, the writ and Remember.
   "id": "a5c_lirael_hall",
   "draft": true,
   "need": [
@@ -10,7 +11,21 @@
     {
       "id": "l",
       "who": "Lirael Mossvein",
-      "line": "The sludge in the walls is the same as the Wound in the Veil. This is where it starts."
+      "line": "The sludge in the walls is the same as the Wound in the Veil. This is where it starts. Every sick root I've ever cut out came from here. I want to burn it, and I've never wanted to burn anything.",
+      "alts": [
+        {
+          "need": [
+            "pq.lirael.season"
+          ],
+          "line": "The sludge in the walls is the same as what's in Ash's chest. This is where it starts. I want to burn it, and I've never wanted to burn anything. Help me make sure she gets her whole season."
+        },
+        {
+          "need": [
+            "ws.heart.band=evil"
+          ],
+          "line": "The sludge in the walls is the same as the Wound. This is where it starts. ...It likes you. It's leaning toward you. I don't know what you've been doing, but stop."
+        }
+      ]
     }
   ]
 }

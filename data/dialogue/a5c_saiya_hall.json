@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] The Cult's scaffold, first sight of the sludge. Saiya, if with the player.
+  // Main cast pass Ch3-5 (12/13, dialogue thread): paragraph lines; alts follow camp talks, companion quests, Heart, the writ and Remember.
   "id": "a5c_saiya_hall",
   "draft": true,
   "need": [
@@ -10,7 +11,21 @@
     {
       "id": "l",
       "who": "Saiya",
-      "line": "These walls are breathing. I'd like to go back to overpricing things."
+      "line": "These walls are breathing. I'd like to go back to overpricing things. Somewhere with a counter between me and the world, and a door I can shut.",
+      "alts": [
+        {
+          "need": [
+            "pq.saiya.name"
+          ],
+          "line": "These walls are breathing. Same as the tanks did. ...I told a man my name once, in a room like this, and walked out. I can do it again. Stay close anyway."
+        },
+        {
+          "need": [
+            "party:kaelin"
+          ],
+          "line": "These walls are breathing. Kaelin, don't tell me what they remember. I'd rather overprice things in ignorance."
+        }
+      ]
     }
   ]
 }

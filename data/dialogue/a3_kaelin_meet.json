@@ -1,6 +1,7 @@
 {
   // [DRAFT - Claude] Kaelin Windreed joins.
   // 12/13 story lane: Chapter 4 'The Open Board' as paragraph cards with tone-tagged replies (lines DRAFT; node ids kept for route picks).
+  // Main cast pass Ch3-5 (12/13, dialogue thread): paragraph lines; alts follow camp talks, companion quests, Heart, the writ and Remember.
   "id": "a3_kaelin_meet",
   "draft": true,
   "start": "shard",
@@ -30,6 +31,20 @@
           "tone": "reason",
           "short": "Another time"
         }
+      ],
+      "alts": [
+        {
+          "need": [
+            "remember.unlocked"
+          ],
+          "line": "Do you hear it? No. Of course not. ...Wait. You do, almost. Your memories ring before they're struck. I've never met anyone like that. The shards on my wrist have been playing this one since the bell rang in the city, and it's only halfway through."
+        },
+        {
+          "need": [
+            "flame.writ.taken"
+          ],
+          "line": "Do you hear it? No. Of course not. A Flame candidate wouldn't; they train the listening out of you. It's a memory, only halfway through. The shards on my wrist have been playing it since the bell rang in the city."
+        }
       ]
     },
     {
@@ -41,7 +56,7 @@
     {
       "id": "join_p2",
       "who": "Kaelin Windreed",
-      "line": "All right. Walk slowly. It's easier to hear when nobody's in a hurry."
+      "line": "All right. Walk slowly. It's easier to hear when nobody's in a hurry. And if I stop in the road with my head on one side, don't shake me. I'm not broken. I'm listening."
     },
     {
       "id": "later",

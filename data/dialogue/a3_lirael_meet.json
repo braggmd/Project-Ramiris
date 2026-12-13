@@ -1,6 +1,7 @@
 {
   // [DRAFT - Claude] Lirael Mossvein joins at Ironroot.
   // 12/13 story lane: Chapter 4 'The Open Board' as paragraph cards with tone-tagged replies (lines DRAFT; node ids kept for route picks).
+  // Main cast pass Ch3-5 (12/13, dialogue thread): paragraph lines; alts follow camp talks, companion quests, Heart, the writ and Remember.
   "id": "a3_lirael_meet",
   "draft": true,
   "start": "tree",
@@ -30,6 +31,20 @@
           "tone": "reason",
           "short": "I manage"
         }
+      ],
+      "alts": [
+        {
+          "need": [
+            "flame.writ.taken"
+          ],
+          "line": "Not one tree in your whole city, and now they send a Flame candidate to the Veil. I've smelled your smoke from here all winter. Tell me you came to listen, and I'll pretend to believe you."
+        },
+        {
+          "need": [
+            "ws.heart.band=evil"
+          ],
+          "line": "Not one tree in your whole city. How do you breathe in there? ...Something on you smells like the Wound. Stand where I can see you."
+        }
       ]
     },
     {
@@ -41,7 +56,7 @@
     {
       "id": "join_n2",
       "who": "Lirael Mossvein",
-      "line": "Keep up, and step where I step. The roots here bite."
+      "line": "Keep up, and step where I step. The roots here bite, and they remember who stepped on them. So do I."
     },
     {
       "id": "later",

@@ -1,6 +1,7 @@
 {
   // [DRAFT - Claude] Mathilde Saur's Stand. Major choice row 19.
   // 12/13 story lane: Chapter 4 'The Open Board' as paragraph cards with tone-tagged replies (lines DRAFT; node ids kept for route picks).
+  // Villain pass (12/13, dialogue thread): the priest's last word before the choice, with menace; it follows Heart, the writ and what you remember.
   "id": "a3_stand_saur",
   "draft": true,
   "start": "stand",
@@ -8,8 +9,22 @@
     {
       "id": "stand",
       "who": "Mathilde Saur",
-      "line": "The city burns more than it earns. Somebody has to keep the books, and nobody thanks the one who does.",
-      "next": "after"
+      "line": "The city burns more than it earns. Somebody has to keep the books, and nobody thanks the one who does. Every lamp I lit was a debt I collected. Put me out if you like. You'll still be sitting in the dark, counting what it costs to see.",
+      "next": "after",
+      "alts": [
+        {
+          "need": [
+            "knows.wrong_lamps"
+          ],
+          "line": "You knew. You knew before you ever walked into my shop; I saw it in how you looked at the flame. The city burns more than it earns, and somebody has to keep the books. Put me out. You'll still be counting in the dark."
+        },
+        {
+          "need": [
+            "ws.heart.band=absolute_evil"
+          ],
+          "line": "The city burns more than it earns. You understand that now; I can see it on you. Somebody has to keep the books. Take mine. You'll find you already know how."
+        }
+      ]
     },
     {
       "id": "after",

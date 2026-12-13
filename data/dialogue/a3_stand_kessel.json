@@ -1,6 +1,7 @@
 {
   // [DRAFT - Claude] Radomir Kessel's Stand. Major choice row 16.
   // 12/13 story lane: Chapter 4 'The Open Board' as paragraph cards with tone-tagged replies (lines DRAFT; node ids kept for route picks).
+  // Villain pass (12/13, dialogue thread): the priest's last word before the choice, with menace; it follows Heart, the writ and what you remember.
   "id": "a3_stand_kessel",
   "draft": true,
   "start": "stand",
@@ -8,8 +9,22 @@
     {
       "id": "stand",
       "who": "Radomir Kessel",
-      "line": "I fed them when nobody else would. All winter, while the Houses counted grain. Tell me who you feed, Flame.",
-      "next": "after"
+      "line": "I fed them when nobody else would. All winter, while the Houses counted grain. Tell me who you feed, Flame. Tell me, and then look at my flock, and tell me which of us the city will remember kindly.",
+      "next": "after",
+      "alts": [
+        {
+          "need": [
+            "knows.shepherd_trail"
+          ],
+          "line": "You found me fast. Faster than anyone should. I fed them when nobody else would, all winter. Tell me who you feed, Flame. Then tell me how you knew which road to take."
+        },
+        {
+          "need": [
+            "ws.heart.band=evil"
+          ],
+          "line": "I fed them when nobody else would. Lately you've been feeding things too, haven't you? Hungry ones. Tell me who you feed, Flame. I think we'd get on."
+        }
+      ]
     },
     {
       "id": "after",
