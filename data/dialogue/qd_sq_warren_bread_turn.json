@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Acts 1 to 3. After the player gets out of the relief hall (enc_sq_sq_warren_bread), or simply after the hand-out early on.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "qd_sq_warren_bread_turn",
   "draft": true,
   "start": "a",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "The names who don't come back are in her ledger.",
+          "short": "The names are in her ledger",
+          "tone": "investigate",
           "goto": "b",
           "need": [
             "almoner.ledger.found"
@@ -23,6 +26,8 @@
         },
         {
           "text": "Don't send anyone else to that hall.",
+          "short": "Don't send anyone",
+          "tone": "hard",
           "goto": "c",
           "need": [
             "almoner.ledger.found"
@@ -34,6 +39,8 @@
         },
         {
           "text": "Same time tomorrow?",
+          "short": "Same time tomorrow?",
+          "tone": "kind",
           "goto": "d",
           "need": [
             "!almoner.ledger.found"

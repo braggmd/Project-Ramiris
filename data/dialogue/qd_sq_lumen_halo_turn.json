@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Act 3. The same round, after the lamps go false: Skirlers roost on the viaduct (enc_sq_sq_lumen_halo).
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "qd_sq_lumen_halo_turn",
   "draft": true,
   "start": "a",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "Light them the old way, with a wick.",
+          "short": "Light them with a wick",
+          "tone": "kind",
           "goto": "c",
           "set": [
             "quest.sq_lumen_halo.finish",
@@ -20,6 +23,8 @@
         },
         {
           "text": "Leave the cold ones. Mark them for the Guard.",
+          "short": "Mark them for the Guard",
+          "tone": "investigate",
           "goto": "d",
           "set": [
             "quest.sq_lumen_halo.finish",

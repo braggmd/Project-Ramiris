@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] District side quest, Crown Terraces. Opens the quest. Side quests never move the Heart.
+  // Side quest pass (12/13, dialogue thread): the giver speaks in a paragraph; replies in your words; lines follow the crowd, the writ and what you remember.
   "id": "sq_crown_credit",
   "draft": true,
   "start": "open",
@@ -7,10 +8,10 @@
     {
       "id": "open",
       "who": "House steward",
-      "line": "Each House says the others are broke. One of them is right. Find out which, and our House pays.",
+      "line": "Each House swears the other two are broke. One of them is right, and my masters would very much like to know which before they lend it a single crown. You've got the face of somebody nobody up here bothers to watch. Find out who's really empty, and our House pays you well.",
       "options": [
         {
-          "text": "Solari first.",
+          "text": "Solari first. Their counting rooms are the busiest, and busy rooms hide things.",
           "goto": "r1",
           "set": [
             "sq.crown_credit.on",
@@ -18,10 +19,12 @@
           ],
           "standing": {
             "court": 1
-          }
+          },
+          "short": "Solari first",
+          "tone": "investigate"
         },
         {
-          "text": "Veyra first.",
+          "text": "Veyra first. Their servants look tired lately, and tired servants talk.",
           "goto": "r2",
           "set": [
             "sq.crown_credit.on",
@@ -29,10 +32,12 @@
           ],
           "standing": {
             "court": 1
-          }
+          },
+          "short": "Veyra first",
+          "tone": "investigate"
         },
         {
-          "text": "Thalor first.",
+          "text": "Thalor first. A House that smiles that much is counting something.",
           "goto": "r3",
           "set": [
             "sq.crown_credit.on",
@@ -40,24 +45,40 @@
           ],
           "standing": {
             "court": 1
-          }
+          },
+          "short": "Thalor first",
+          "tone": "reason"
+        }
+      ],
+      "alts": [
+        {
+          "need": [
+            "flame.writ.taken"
+          ],
+          "line": "A Flame candidate, up on the Terraces. How convenient. Each House swears the other two are broke, and one of them is right. Find out which without a fuss, and our House will remember your name when the Flame comes asking who's loyal."
+        },
+        {
+          "need": [
+            "crowd:hostile"
+          ],
+          "line": "I know what the streets say about you. Up here that's a recommendation. Each House swears the other two are broke. Find out which is right, and our House pays."
         }
       ]
     },
     {
       "id": "r1",
       "who": "House steward",
-      "line": "Start in the counting rooms. Be polite. Be quick."
+      "line": "Start in the counting rooms. Be polite, and be quick. Clerks notice a stranger who stays past the second bell."
     },
     {
       "id": "r2",
       "who": "House steward",
-      "line": "Veyra's servants talk. Their masters don't."
+      "line": "Veyra's servants talk. Their masters don't. Buy the cook a drink, and listen for whatever she won't say twice."
     },
     {
       "id": "r3",
       "who": "House steward",
-      "line": "Thalor keeps two sets of books. Find the second."
+      "line": "Thalor keeps two sets of books. Everyone knows it, and nobody's seen the second one. Find it, and you'll know where the money went."
     }
   ]
 }

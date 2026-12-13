@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] District side quest, Warrenrow. Opens the quest. Side quests never move the Heart.
+  // Side quest pass (12/13, dialogue thread): the giver speaks in a paragraph; replies in your words; lines follow the crowd, the writ and what you remember.
   "id": "sq_warren_shelter",
   "draft": true,
   "start": "open",
@@ -7,7 +8,7 @@
     {
       "id": "open",
       "who": "Shelter child",
-      "line": "Knock it right or it doesn't open. One long, two short, one long.",
+      "line": "Knock it right or it doesn't open. One long, two short, one long. The grown-ups taught us after the Cult came the first time. If you knock wrong, we go quiet and wait for you to leave. We're very good at waiting.",
       "options": [
         {
           "text": "One long, two short, one long.",
@@ -17,14 +18,24 @@
           ],
           "standing": {
             "shelter": 1
-          }
+          },
+          "short": "Knock",
+          "tone": "kind"
+        }
+      ],
+      "alts": [
+        {
+          "need": [
+            "crowd:loved"
+          ],
+          "line": "You're the one from the stories! You still have to knock it right or it won't open. One long, two short, one long."
         }
       ]
     },
     {
       "id": "r1",
       "who": "Shelter child",
-      "line": "The door opens a crack. Quick, in."
+      "line": "The door opens a crack. A dozen eyes look up at you from the dark. Quick, in. Don't let the warm out."
     }
   ]
 }

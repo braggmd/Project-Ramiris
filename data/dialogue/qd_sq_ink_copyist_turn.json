@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Acts 2 to 3. The copyist hears the player read the King's script. Leads to the Reader's Door.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "qd_sq_ink_copyist_turn",
   "draft": true,
   "start": "a",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "Then keep my name out of his hearing.",
+          "short": "Keep my name out of it",
+          "tone": "reason",
           "goto": "c",
           "set": [
             "quest.sq_ink_copyist.finish",
@@ -20,6 +23,8 @@
         },
         {
           "text": "Then show me the door.",
+          "short": "Show me the door",
+          "tone": "investigate",
           "goto": "d",
           "set": [
             "quest.sq_ink_copyist.finish",

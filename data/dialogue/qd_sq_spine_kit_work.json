@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Act 1, child. Finding the recruit's helmet on the Spine stair.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "qd_sq_spine_kit_work",
   "draft": true,
   "start": "a",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "Pull it out.",
+          "short": "Pull it out",
+          "tone": "kind",
           "goto": "b",
           "set": [
             "quest.sq_spine_kit.do"

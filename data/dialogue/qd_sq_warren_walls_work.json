@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Acts 1 to 2. The three houses with sounds in the walls. Each is a Rabbit Folk listening post.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "qd_sq_warren_walls_work",
   "draft": true,
   "start": "a",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "Tap twice, gently.",
+          "short": "Tap twice",
+          "tone": "kind",
           "goto": "c",
           "set": [
             "quest.sq_warren_walls.do"
@@ -19,6 +22,8 @@
         },
         {
           "text": "Mark the holes for the Guard.",
+          "short": "Mark the holes",
+          "tone": "investigate",
           "goto": "d",
           "set": [
             "quest.sq_warren_walls.do",

@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] District side quest, Veinworks. Opens the quest. Side quests never move the Heart.
+  // Side quest pass (12/13, dialogue thread): the giver speaks in a paragraph; replies in your words; lines follow the crowd, the writ and what you remember.
   "id": "sq_vein_gate",
   "draft": true,
   "start": "open",
@@ -7,30 +8,42 @@
     {
       "id": "open",
       "who": "Gatekeeper",
-      "line": "Winch is jammed. If they come tonight, this gate closes like a tired man.",
+      "line": "The winch is jammed. If the Cult comes tonight, this gate closes like a tired man getting out of bed. The pin's sheared, the spare's at the bottom of the canal, and the foreman's gone home. I can't leave the gate. You can.",
       "options": [
         {
-          "text": "I'll fix it.",
+          "text": "I'll fix it. Tell me where a new pin is.",
           "goto": "r1",
           "set": [
             "sq.vein_gate.on"
-          ]
+          ],
+          "short": "I'll fix it",
+          "tone": "kind"
         },
         {
-          "text": "Find someone else.",
-          "goto": "r2"
+          "text": "Find someone else. I'm no smith.",
+          "goto": "r2",
+          "short": "Find someone else",
+          "tone": "hard"
+        }
+      ],
+      "alts": [
+        {
+          "need": [
+            "crowd:hostile"
+          ],
+          "line": "The winch is jammed. I'd ask somebody else, but somebody else won't come down here at night. You will. People say worse things about you than about this gate. Fix it?"
         }
       ]
     },
     {
       "id": "r1",
       "who": "Gatekeeper",
-      "line": "A new pin and a lot of swearing. Go on."
+      "line": "A new pin and a lot of swearing. The smithy two streets over keeps spares. Wake him if you have to. He'll forgive you by morning."
     },
     {
       "id": "r2",
       "who": "Gatekeeper",
-      "line": "There isn't anyone else."
+      "line": "There isn't anyone else. That's the whole Veinworks. Nobody's ever anyone else."
     }
   ]
 }

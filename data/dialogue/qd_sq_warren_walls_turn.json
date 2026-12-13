@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Acts 1 to 2. Back with the neighbour. Keeping quiet opens the Listening Well kindly; reporting brings the dogs.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "qd_sq_warren_walls_turn",
   "draft": true,
   "start": "a",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "It's rats. Leave them be and they'll leave you be.",
+          "short": "It's rats",
+          "tone": "reason",
           "goto": "b",
           "need": [
             "!sq.warren_walls.marked"
@@ -23,6 +26,8 @@
         },
         {
           "text": "It isn't rats. The Guard should look.",
+          "short": "It isn't rats",
+          "tone": "investigate",
           "goto": "c",
           "set": [
             "quest.sq_warren_walls.finish",

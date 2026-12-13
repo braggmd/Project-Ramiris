@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Act 2. Catching the page-cutter: a student paid by the Reader.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "qd_sq_ink_pages_work",
   "draft": true,
   "start": "a",
@@ -17,6 +18,8 @@
       "options": [
         {
           "text": "Who pays you?",
+          "short": "Who pays you?",
+          "tone": "investigate",
           "goto": "c",
           "set": [
             "quest.sq_ink_pages.do"
@@ -24,6 +27,8 @@
         },
         {
           "text": "Give me the blade.",
+          "short": "Give me the blade",
+          "tone": "hard",
           "goto": "c",
           "set": [
             "quest.sq_ink_pages.do"

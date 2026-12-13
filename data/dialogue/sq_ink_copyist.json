@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] District side quest, Inkward. Opens the quest. Side quests never move the Heart.
+  // Side quest pass (12/13, dialogue thread): the giver speaks in a paragraph; replies in your words; lines follow the crowd, the writ and what you remember.
   "id": "sq_ink_copyist",
   "draft": true,
   "start": "open",
@@ -7,10 +8,10 @@
     {
       "id": "open",
       "who": "Old copyist",
-      "line": "I can't hold the pen. Three fragments left to copy. Will you be my hand?",
+      "line": "I can't hold the pen any more. Look. The hand shakes before the ink's even wet. I have three fragments left to copy before the originals crumble, and nobody in Inkward has the patience for old letters. Will you be my hand? I'll be the eyes. That's always been the harder half.",
       "options": [
         {
-          "text": "Show me the first.",
+          "text": "Show me the first one. I'll go slowly.",
           "goto": "r1",
           "set": [
             "sq.ink_copyist.on"
@@ -18,23 +19,35 @@
           "promise": {
             "id": "copyist",
             "text": "copy the old copyist's three fragments"
-          }
+          },
+          "short": "Show me the first",
+          "tone": "kind"
         },
         {
-          "text": "I don't write well.",
-          "goto": "r2"
+          "text": "I don't write well. You'd do better with someone else.",
+          "goto": "r2",
+          "short": "I don't write well",
+          "tone": "reason"
+        }
+      ],
+      "alts": [
+        {
+          "need": [
+            "flame.writ.taken"
+          ],
+          "line": "I can't hold the pen any more. And you're a Flame candidate, so you'll want to know what's in these before anyone else does. Fine. Be my hand, and read all you like. Three fragments left before they crumble."
         }
       ]
     },
     {
       "id": "r1",
       "who": "Old copyist",
-      "line": "Slowly. Slower than that. Good."
+      "line": "Slowly. Slower than that. Good. The ink should feel like it's going somewhere it wants to be."
     },
     {
       "id": "r2",
       "who": "Old copyist",
-      "line": "Nobody does at first."
+      "line": "Nobody does at first. I didn't. My master made me copy the same line for a year. Sit down. We'll start smaller."
     }
   ]
 }

@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] District side quest, Warrenrow. Opens the quest. Side quests never move the Heart.
+  // Side quest pass (12/13, dialogue thread): the giver speaks in a paragraph; replies in your words; lines follow the crowd, the writ and what you remember.
   "id": "sq_warren_walls",
   "draft": true,
   "start": "open",
@@ -7,15 +8,17 @@
     {
       "id": "open",
       "who": "Warrenrow neighbour",
-      "line": "There's something in my wall. It stops when I stop.",
+      "line": "There's something in my wall. It scratches at night. It stops when I stop, and it starts when I start, like it's listening for me. My husband says it's rats. Rats don't wait for you to finish breathing.",
       "options": [
         {
-          "text": "I'll listen with you.",
+          "text": "I'll listen with you. Let's find out what it wants.",
           "goto": "r1",
           "set": [
             "sq.warren_walls.on"
           ],
-          "road": "lantern"
+          "road": "lantern",
+          "short": "I'll listen",
+          "tone": "kind"
         },
         {
           "text": "Call the Guard. They have dogs.",
@@ -27,19 +30,29 @@
           "standing": {
             "guard": 1
           },
-          "road": "iron"
+          "road": "iron",
+          "short": "Call the Guard",
+          "tone": "reason"
+        }
+      ],
+      "alts": [
+        {
+          "need": [
+            "remember.unlocked"
+          ],
+          "line": "There's something in my wall. It stops when I stop. ...You've gone pale. Have you heard it somewhere before?"
         }
       ]
     },
     {
       "id": "r1",
       "who": "Warrenrow neighbour",
-      "line": "You hear it too? Then I'm not mad."
+      "line": "You hear it too? Then I'm not mad. Good. That's worse, isn't it?"
     },
     {
       "id": "r2",
       "who": "Warrenrow neighbour",
-      "line": "Dogs. Yes. That'll settle it."
+      "line": "Dogs. Yes. That'll settle it. Dogs always know."
     }
   ]
 }

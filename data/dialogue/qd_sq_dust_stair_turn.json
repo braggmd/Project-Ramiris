@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Act 1, child. The tin box.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "qd_sq_dust_stair_turn",
   "draft": true,
   "start": "a",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "Leave it as you found it.",
+          "short": "Leave it as you found it",
+          "tone": "kind",
           "goto": "b",
           "set": [
             "quest.sq_dust_stair.finish"
@@ -19,6 +22,8 @@
         },
         {
           "text": "Take the top.",
+          "short": "Take the top",
+          "tone": "reason",
           "goto": "c",
           "set": [
             "quest.sq_dust_stair.finish",

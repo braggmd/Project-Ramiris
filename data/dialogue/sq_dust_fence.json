@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] District side quest, Dustveil. Opens the quest. Side quests never move the Heart.
+  // Side quest pass (12/13, dialogue thread): the giver speaks in a paragraph; replies in your words; lines follow the crowd, the writ and what you remember.
   "id": "sq_dust_fence",
   "draft": true,
   "start": "open",
@@ -7,33 +8,51 @@
     {
       "id": "open",
       "who": "Syndicate crew boss",
-      "line": "Our fence is missing and they say we did it. Find him and we'll owe you.",
+      "line": "Our fence is missing, and the street says we did it. We didn't. Fences are worth more breathing; anyone in the trade knows that. Somebody wants the Syndicate blamed while they empty his stock. Find him, and we'll owe you, which in Dustveil is worth more than coin.",
       "options": [
         {
-          "text": "I'll find him.",
+          "text": "I'll find him. Tell me who he owed.",
           "goto": "r1",
           "set": [
             "sq.dust_fence.on"
           ],
           "standing": {
             "undercroft": 1
-          }
+          },
+          "short": "I'll find him",
+          "tone": "kind"
         },
         {
-          "text": "Sort it yourselves.",
-          "goto": "r2"
+          "text": "Sort it yourselves. I'm not walking into a Syndicate feud.",
+          "goto": "r2",
+          "short": "Sort it yourselves",
+          "tone": "hard"
+        }
+      ],
+      "alts": [
+        {
+          "need": [
+            "crowd:hostile"
+          ],
+          "line": "Our fence is missing and they say we did it. They say a lot about you too, and I don't believe half of it. Find him, and we'll owe you."
+        },
+        {
+          "need": [
+            "flame.writ.taken"
+          ],
+          "line": "Flame candidate. Of course. Well, our fence is missing, and somebody wants us blamed. Find him before your Flame decides it's easier to hang the lot of us."
         }
       ]
     },
     {
       "id": "r1",
       "who": "Syndicate crew boss",
-      "line": "Start with who he owed. That's everyone."
+      "line": "Start with who he owed. That's everyone, so start with whoever's richer this week than last."
     },
     {
       "id": "r2",
       "who": "Syndicate crew boss",
-      "line": "We will. With knives."
+      "line": "We will. With knives. You'll hear about it, and you'll wish you'd been the one asking questions."
     }
   ]
 }

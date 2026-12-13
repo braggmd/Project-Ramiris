@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Acts 2 to 3. After the fire is kept off the reading room (enc_sq_sq_ink_reading).
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "qd_sq_ink_reading_turn",
   "draft": true,
   "start": "a",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "Keep teaching. I'll come by at noon.",
+          "short": "Keep teaching",
+          "tone": "kind",
           "goto": "b",
           "set": [
             "quest.sq_ink_reading.finish"
@@ -19,6 +22,8 @@
         },
         {
           "text": "Teach somewhere he doesn't know.",
+          "short": "Teach somewhere else",
+          "tone": "reason",
           "goto": "c",
           "set": [
             "quest.sq_ink_reading.finish",

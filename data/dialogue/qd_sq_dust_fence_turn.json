@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Acts 2 to 3. After the pens (enc_sq_sq_dust_fence). Bring him out, or bring the crews the proof.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "qd_sq_dust_fence_turn",
   "draft": true,
   "start": "a",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "He's here. Get him somewhere safe.",
+          "short": "Get him somewhere safe",
+          "tone": "kind",
           "goto": "b",
           "set": [
             "quest.sq_dust_fence.finish",
@@ -23,6 +26,8 @@
         },
         {
           "text": "Here's his chalk number. You know who did it now.",
+          "short": "Here's the proof",
+          "tone": "hard",
           "goto": "c",
           "set": [
             "quest.sq_dust_fence.finish",

@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Act 1 to 3. Handing out bread; after the Almoner's ledger is found, the player sees who never came back.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "qd_sq_warren_bread_work",
   "draft": true,
   "start": "a",
@@ -23,6 +24,8 @@
       "options": [
         {
           "text": "Look at the ledger.",
+          "short": "Look at the ledger",
+          "tone": "investigate",
           "goto": "d",
           "need": [
             "almoner.ledger.found"
@@ -33,6 +36,8 @@
         },
         {
           "text": "Keep handing out.",
+          "short": "Keep handing out",
+          "tone": "kind",
           "goto": "e",
           "set": [
             "quest.sq_warren_bread.do"

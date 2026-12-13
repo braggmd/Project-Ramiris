@@ -252,5 +252,44 @@ public partial class CoreLoopTest
         bool late = rhenEvil != rhenPlain && hallRem != hallPlain && varnKnows != varnPlain && katStair != katPlain && lateOpts >= 17 && lateToned == lateOpts && stands == 5 && capOk;
         Check(late, "Chapters 3-5 main cast and villains (12/13): the oaths feel a hard Heart, Kaelin's hall line hears that you remember, Katrina remembers the stair, Varn knows you found the ledger, every reply in the oaths, Katrina's door and Cassius's talks is styled, all five priests stand with a paragraph and alts, and the captains open with their own threat",
             $"rhen {rhenPlain.Length}/{rhenEvil.Length} hall {hallPlain.Length}/{hallRem.Length} varn {varnPlain.Length}/{varnKnows.Length} katrina {katPlain.Length}/{katStair.Length} replies {lateToned}/{lateOpts} stands {stands}/5 captains {string.Join(" | ", capFirst.Select(l => l.Length > 30 ? l[..30] : l))}", "talkbeats");
+
+        // side quests (round 8, 12/13): the city side quests' givers stand in their districts while their quest's act is on;
+        // a region quest's talks play in step order at its place; givers speak in a paragraph with styled replies
+        var spots = TalkSpots.Entries();
+        var givers = spots.Where(e => e.Talk.StartsWith("sq_")).ToList();
+        if (!QuestLog.Loaded) QuestLog.Load(new List<string>());
+        string act0 = QuestLog.Act; var sqFlags = new[] { "scene.sq_spine_kit", "scene.rq_crowns_1", "scene.rq_crowns_2", "quest.q_region_crowns.step.s1" };
+        var sqHad = sqFlags.Where(StoryFlags.Has).ToList(); foreach (var f in sqFlags) StoryFlags.Clear(f);
+        string kitState = QuestLog.State("q_sq_spine_kit"), crownState = QuestLog.State("q_region_crowns");
+        WorldState.Set(QuestLog.Key("q_sq_spine_kit"), ""); WorldState.Set(QuestLog.Key("q_region_crowns"), "");
+        var kit = givers.FirstOrDefault(e => e.Talk == "sq_spine_kit");
+        var c1 = spots.FirstOrDefault(e => e.Talk == "rq_crowns_1"); var c2 = spots.FirstOrDefault(e => e.Talk == "rq_crowns_2");
+        bool kitAct3 = true, kitAct1 = false, c1First = false, c2First = true, c2Next = false, c1Next = true;
+        if (kit != null && c1 != null && c2 != null)
+        {
+            TalkSpots.Hour = () => 12f;
+            QuestLog.Act = "3"; kitAct3 = TalkSpots.Ready(kit);
+            QuestLog.Act = "1"; kitAct1 = TalkSpots.Ready(kit);
+            c1First = TalkSpots.Ready(c1); c2First = TalkSpots.Ready(c2);
+            WorldState.Set(QuestLog.Key("q_region_crowns"), "active"); StoryFlags.Set("scene.rq_crowns_1"); StoryFlags.Set("quest.q_region_crowns.step.s1");
+            c2Next = TalkSpots.Ready(c2); c1Next = TalkSpots.Ready(c1);
+            TalkSpots.Hour = () => Remiris.World.CityClock.Hour;
+        }
+        foreach (var f in sqFlags) StoryFlags.Clear(f); foreach (var f in sqHad) StoryFlags.Set(f);
+        WorldState.Set(QuestLog.Key("q_sq_spine_kit"), kitState); WorldState.Set(QuestLog.Key("q_region_crowns"), crownState); QuestLog.Act = act0;
+        int giverDeep = 0, giverAlts = 0, sqOpts = 0, sqStyled = 0;
+        foreach (var g in givers)
+        {
+            var t = Dialogue.Load(g.Talk, new List<string>());
+            if (t == null || !t.Nodes.TryGetValue("open", out var o)) continue;
+            if (o.Line.Length >= 180) giverDeep++;
+            if (o.Alts.Count > 0) giverAlts++;
+        }
+        foreach (var id in Dialogue.Ids().Where(i => i.StartsWith("qd_sq_") || i.StartsWith("sq_")))
+        { var t = Dialogue.Load(id, new List<string>()); if (t == null) continue; foreach (var o in t.Nodes.Values.SelectMany(n => n.Options)) { sqOpts++; if (o.Tone.Length > 0 && o.Short.Length > 0) sqStyled++; } }
+        bool side = givers.Count == 21 && givers.All(e => e.Quest == "q_" + e.Talk) && !kitAct3 && kitAct1 && c1First && !c2First && c2Next && !c1Next
+            && giverDeep == 21 && giverAlts == 21 && sqOpts > 100 && sqStyled == sqOpts;
+        Check(side, "side quests (12/13): the 21 city side-quest givers stand in their districts only while their quest's chapter is on, a region quest's talks play in step order at its place, every giver opens with a paragraph that reacts to the crowd, the writ or what you remember, and every side-quest reply has a tone",
+            $"givers {givers.Count} act3={kitAct3} act1={kitAct1} crowns first {c1First}/{c2First} next {c2Next}/{c1Next} deep {giverDeep} alts {giverAlts} replies {sqStyled}/{sqOpts}", "talkbeats");
     }
 }

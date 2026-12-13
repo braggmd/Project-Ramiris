@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Act 4. The House closes the garden gate on people fleeing the dark districts.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "qd_sq_crown_garden_act4",
   "draft": true,
   "start": "a",
@@ -17,6 +18,8 @@
       "options": [
         {
           "text": "Open it. Now.",
+          "short": "Open it now",
+          "tone": "hard",
           "goto": "c",
           "set": [
             "sq.crown_garden.act4.opened"
@@ -25,6 +28,8 @@
         },
         {
           "text": "Buy it open from the steward.",
+          "short": "Buy it open",
+          "tone": "reason",
           "goto": "d",
           "set": [
             "sq.crown_garden.act4.bought"
@@ -32,6 +37,8 @@
         },
         {
           "text": "Hold it open with me.",
+          "short": "Hold it open with me",
+          "tone": "kind",
           "goto": "e",
           "set": [
             "sq.crown_garden.act4.held"

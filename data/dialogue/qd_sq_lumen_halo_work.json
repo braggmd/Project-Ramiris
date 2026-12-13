@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Act 1 onward. The lamp round on the halo viaduct.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "qd_sq_lumen_halo_work",
   "draft": true,
   "start": "a",
@@ -17,6 +18,8 @@
       "options": [
         {
           "text": "Light the next one.",
+          "short": "Light the next one",
+          "tone": "kind",
           "goto": "c"
         }
       ]
@@ -28,6 +31,8 @@
       "options": [
         {
           "text": "Then let's beat the bells.",
+          "short": "Beat the bells",
+          "tone": "kind",
           "goto": "e",
           "set": [
             "quest.sq_lumen_halo.do"

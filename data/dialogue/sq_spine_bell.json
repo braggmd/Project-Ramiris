@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] District side quest, Citadel Spine. Opens the quest. Side quests never move the Heart.
+  // Side quest pass (12/13, dialogue thread): the giver speaks in a paragraph; replies in your words; lines follow the crowd, the writ and what you remember.
   "id": "sq_spine_bell",
   "draft": true,
   "start": "open",
@@ -7,19 +8,21 @@
     {
       "id": "open",
       "who": "Bell-keeper",
-      "line": "You counted too? Then keep counting, and keep it to yourself.",
+      "line": "You counted too? The extra ring at the change of watch, one more than there should be. Then keep counting, and keep it to yourself. Nobody in the Guard has noticed, and I'd like it to stay that way for a little while longer.",
       "options": [
         {
-          "text": "Who's the extra ring for?",
+          "text": "Who's the extra ring for? Tell me before I decide.",
           "goto": "r1",
           "set": [
             "sq.spine_bell.on",
             "sq.spine_bell.asked"
           ],
-          "road": "lantern"
+          "road": "lantern",
+          "short": "Who's it for?",
+          "tone": "investigate"
         },
         {
-          "text": "Aldric should hear about this.",
+          "text": "Aldric should hear about this. The Guard needs to know.",
           "goto": "r2",
           "set": [
             "sq.spine_bell.on",
@@ -28,7 +31,23 @@
           "standing": {
             "guard": 1
           },
-          "road": "iron"
+          "road": "iron",
+          "short": "Tell Aldric",
+          "tone": "hard"
+        }
+      ],
+      "alts": [
+        {
+          "need": [
+            "flame.writ.taken"
+          ],
+          "line": "You counted too. And you carry the Flame's writ. ...I'm going to ask you not to tell them. Just for a day. There's a reason for the extra ring, and it's a reason a father has."
+        },
+        {
+          "need": [
+            "crowd:hostile"
+          ],
+          "line": "You counted too? Then you know. I've heard what the street says about you, so maybe you'll understand people who do the wrong thing for the right reason."
         }
       ]
     },
@@ -41,12 +60,12 @@
     {
       "id": "r1_n2",
       "who": "Bell-keeper",
-      "line": "My son. He's with them. I'm telling him where the patrols are."
+      "line": "My son. He's with them. I'm telling him where the patrols are, one ring at a time, so he never walks into one. I know what that makes me."
     },
     {
       "id": "r2",
       "who": "Bell-keeper",
-      "line": "Then I'll ask you for one day before you tell him."
+      "line": "Then I'll ask you for one day before you tell him. One day, so I can talk to my boy first."
     }
   ]
 }

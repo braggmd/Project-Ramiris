@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Acts 2 to 3. The three Houses' books. The steward's House is the one picked at the hook.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "qd_sq_crown_credit_work",
   "draft": true,
   "start": "a",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "Take the proof to the steward.",
+          "short": "Take the proof back",
+          "tone": "reason",
           "goto": "c",
           "set": [
             "quest.sq_crown_credit.do"

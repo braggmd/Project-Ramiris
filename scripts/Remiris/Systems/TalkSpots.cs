@@ -29,7 +29,7 @@ namespace Remiris.Systems;
 public static class TalkSpots
 {
     public const string DataPath = "res://data/world/talk_spots.json", RoadPrefix = "roadmeet.";
-    public sealed record Entry(string Talk, string Group, string At, float Dx, float Dz, string Who, string When);
+    public sealed record Entry(string Talk, string Group, string At, float Dx, float Dz, string Who, string When, string Quest = "", string Step = "");
     public static readonly List<Entry> All = new();
     /// <summary>The time of day now (tests replace it).</summary>
     public static Func<float> Hour = () => CityClock.Hour;
@@ -45,7 +45,7 @@ public static class TalkSpots
             if (f == null) { errs.Add("talk spots: no file at " + path); return errs; }
             using var doc = JsonDocument.Parse(f.GetAsText(), new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true });
             foreach (var s in doc.RootElement.GetProperty("spots").EnumerateArray())
-                All.Add(new Entry(S(s, "talk"), S(s, "group"), S(s, "at"), s.GetProperty("dx").GetSingle(), s.GetProperty("dz").GetSingle(), S(s, "who"), S(s, "when")));
+                All.Add(new Entry(S(s, "talk"), S(s, "group"), S(s, "at"), s.GetProperty("dx").GetSingle(), s.GetProperty("dz").GetSingle(), S(s, "who"), S(s, "when"), S(s, "quest"), S(s, "step")));
         }
         catch (Exception ex) when (ex is JsonException or KeyNotFoundException or InvalidOperationException) { errs.Add("talk spots: " + ex.Message); }
         return errs;
@@ -68,7 +68,25 @@ public static class TalkSpots
     }
 
     /// <summary>The talk would play if the player walked up now: not played, its need holds, right time.</summary>
-    public static bool Ready(Entry e) => !StoryFlags.Has("scene." + e.Talk) && WhenOk(e.When) && Dialogue.Playable(e.Talk);
+    public static bool Ready(Entry e) => !StoryFlags.Has("scene." + e.Talk) && WhenOk(e.When) && Dialogue.Playable(e.Talk) && QuestOpen(e.Quest, e.Step);
+
+    /// <summary>Dialogue round 8 (12/13): a side quest's giver (a spot with "quest") stands only while the quest can be
+    /// offered: the story is in one of its acts, what it must have heard holds, and it isn't done or failed. A region
+    /// quest's talk (a spot with "quest" and "step") plays only while the quest is active and that step is the current one,
+    /// so a chain of talks at one place plays in order.</summary>
+    public static bool QuestOpen(string quest, string step = "")
+    {
+        if (string.IsNullOrEmpty(quest)) return true;
+        if (!QuestLog.Loaded) QuestLog.Load(new List<string>());
+        if (!QuestLog.All.TryGetValue(quest, out var q)) return false;
+        string st = QuestLog.State(quest);
+        if (st is "done" or "failed") return false;
+        bool inAct = q.Acts.Contains(QuestLog.Act) && q.Heard.All(QuestCheck.Holds);
+        if (string.IsNullOrEmpty(step)) return st is "heard" or "active" || inAct;
+        if (st != "active" && !(inAct && q.Start.Length == 0)) return false;   // a quest with no start opens with its act
+        string cur = st == "active" ? QuestLog.Current(quest)?.Id : q.Steps.FirstOrDefault()?.Id;
+        return cur == step;
+    }
 
     /// <summary>A place's point on the world map (district or map place), or null.</summary>
     public static (float x, float z)? PlaceAt(string at)
@@ -145,10 +163,13 @@ public static class TalkSpots
     {
         var errs = Load();
         var ids = Dialogue.Ids().ToHashSet();
+        if (!QuestLog.Loaded) QuestLog.Load(new List<string>());
         foreach (var e in All)
         {
             if (!ids.Contains(e.Talk)) errs.Add($"talk spots: {e.Talk} is not a dialogue file");
             if (PlaceAt(e.At) == null) errs.Add($"talk spots: {e.Talk} stands at \"{e.At}\", which is not a district or map place");
+            if (e.Quest.Length > 0 && !QuestLog.All.ContainsKey(e.Quest)) errs.Add($"talk spots: {e.Talk} names quest {e.Quest}, which is not a quest file");
+            else if (e.Step.Length > 0 && !QuestLog.All[e.Quest].Steps.Any(st => st.Id == e.Step)) errs.Add($"talk spots: {e.Talk} names step {e.Step}, which quest {e.Quest} has not got");
             if (e.When is not ("" or "night" or "dusk" or "dawn" or "day" or "noon")) errs.Add($"talk spots: {e.Talk} when \"{e.When}\"");
         }
         if (!QuestLog.Loaded) QuestLog.Load(new List<string>());

@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Acts 2 to 3. The second and third fragments. The third is in the First King's script.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "qd_sq_ink_copyist_work",
   "draft": true,
   "start": "a",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "Copy it.",
+          "short": "Copy it",
+          "tone": "kind",
           "goto": "b"
         }
       ]
@@ -28,6 +31,8 @@
       "options": [
         {
           "text": "Copy it, and read it aloud.",
+          "short": "Read it aloud",
+          "tone": "investigate",
           "goto": "d",
           "set": [
             "quest.sq_ink_copyist.do"

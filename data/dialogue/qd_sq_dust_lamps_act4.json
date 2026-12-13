@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Act 4. Dustveil is dark unless the player kept its lamps going.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "qd_sq_dust_lamps_act4",
   "draft": true,
   "start": "a",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "Let them stand. Share the credit.",
+          "short": "Let them stand",
+          "tone": "kind",
           "goto": "b",
           "set": [
             "sq.dust_lamps.act4.shared"
@@ -19,6 +22,8 @@
         },
         {
           "text": "Guard the junction box. Lights for those who hold the line.",
+          "short": "Guard the box",
+          "tone": "hard",
           "goto": "c",
           "set": [
             "sq.dust_lamps.act4.guarded"

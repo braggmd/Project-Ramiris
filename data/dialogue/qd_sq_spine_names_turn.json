@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Any act. The widow's last word; the Epilogue shows the stair as the player left it.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "qd_sq_spine_names_turn",
   "draft": true,
   "start": "a",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "I'll keep the dust off with you.",
+          "short": "I'll keep the dust off with you",
+          "tone": "kind",
           "goto": "b",
           "set": [
             "quest.sq_spine_names.finish"
@@ -19,6 +22,8 @@
         },
         {
           "text": "The stone doesn't need us.",
+          "short": "The stone doesn't need us",
+          "tone": "reason",
           "goto": "c",
           "set": [
             "quest.sq_spine_names.finish"

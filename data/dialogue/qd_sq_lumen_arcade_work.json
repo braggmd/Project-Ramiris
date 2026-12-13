@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Acts 2 to 3. The lender's office over the arcade. Lantern: talk a new deal. Iron: the back room.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "qd_sq_lumen_arcade_work",
   "draft": true,
   "start": "a",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "They can't pay at this rate. Give them a year.",
+          "short": "Give them a year",
+          "tone": "kind",
           "goto": "b",
           "need": [
             "sq.lumen_arcade.talk"
@@ -19,11 +22,15 @@
         },
         {
           "text": "What's in your back room?",
+          "short": "What's in your back room?",
+          "tone": "investigate",
           "goto": "c",
           "road": "iron"
         },
         {
           "text": "Just looking.",
+          "short": "Just looking",
+          "tone": "reason",
           "goto": "x"
         }
       ]
@@ -53,6 +60,8 @@
       "options": [
         {
           "text": "Let them come.",
+          "short": "Let them come",
+          "tone": "hard",
           "goto": "e",
           "set": [
             "quest.sq_lumen_arcade.do"

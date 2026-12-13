@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Act 1, child. Learning the crane whistles (Tovik's household child learns all of them).
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "qd_sq_vein_whistle_work",
   "draft": true,
   "start": "a",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "Whistle them back.",
+          "short": "Whistle them back",
+          "tone": "kind",
           "goto": "b",
           "set": [
             "quest.sq_vein_whistle.do"

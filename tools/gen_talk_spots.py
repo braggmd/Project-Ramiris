@@ -56,23 +56,90 @@ TALKS = [
     ("qd_sq_warren_walls_turn", "Warrenrow neighbour", ""), ("qd_sq_warren_walls_work", "Narration", ""),
 ]
 
+# Dialogue round 8 (12/13): the city side quests' givers. A quest's "start" is its giver's talk (scene:sq_*), and nothing
+# played those talks, so no city side quest could start. The giver stands with the quest's work and turn-in speaker
+# (same group) and only while the quest can be offered (spot "quest": TalkSpots.QuestOpen checks its acts).
+GIVERS = [
+    ("sq_crown_credit", "House steward", ""), ("sq_crown_garden", "Gardener", ""), ("sq_crown_son", "House son", ""),
+    ("sq_dust_fence", "Syndicate crew boss", ""), ("sq_dust_lamps", "Tapper", ""), ("sq_dust_stair", "Narration", ""),
+    ("sq_ink_copyist", "Old copyist", ""), ("sq_ink_pages", "Scholar", ""), ("sq_ink_reading", "Reading teacher", ""),
+    ("sq_lumen_arcade", "Arcade stall-keeper", ""), ("sq_lumen_halo", "Lamplighter", "dusk"), ("sq_lumen_hours", "Pillar keeper", "day"),
+    ("sq_spine_bell", "Bell-keeper", ""), ("sq_spine_kit", "Guard recruit", ""), ("sq_spine_names", "Guard widow", ""),
+    ("sq_vein_gate", "Gatekeeper", ""), ("sq_vein_shift", "Shift foreman", ""), ("sq_vein_whistle", "Crane foreman", ""),
+    ("sq_warren_bread", "Relief hall cook", ""), ("sq_warren_shelter", "Shelter child", ""), ("sq_warren_walls", "Warrenrow neighbour", ""),
+]
+TALKS += GIVERS
+
+# Dialogue round 8 (12/13): the region quests' talks (rq_*, rc_*) had nothing to play them either. Each quest's talks
+# stand at one map place, in step order: a talk is ready only while its step is the quest's current one (spot "quest"
+# and "step", TalkSpots.QuestOpen). Places: the quest's fight place or its giver's home.
+REGION_AT = {
+    "q_region_crowns": "cr_first_lamp", "q_region_groves": "gr_sorrel", "q_region_ice": "ic_toll_house",
+    "q_region_reach": "w_two_wells", "q_region_sea": "w_saltmouth", "q_region_veil": "vv_kin_camp",
+    "q_rq_crowns_kids": "cr_dome_path", "q_rq_crowns_quarry": "rc_obs", "q_rq_groves_blight": "gr_blight",
+    "q_rq_groves_lost": "gr_post", "q_rq_ice_springs": "ic_under_lake", "q_rq_ice_statue": "ic_courier_pass",
+    "q_rq_peaks_anchor": "fp_anchor_stone", "q_rq_peaks_runner": "rc_road", "q_rq_reach_birds": "w_redfield",
+    "q_rq_reach_deserter": "w_hollin_farm", "q_rq_sea_koi": "w_saltmouth", "q_rq_sea_whale": "w_reef",
+    "q_rq_veil_seed": "vv_band_village", "q_rq_veil_stone": "vv_kin_camp",
+    "q_rc_appr": "gr_pools", "q_rc_dam": "rc_dam", "q_rc_foal": "rc_foal", "q_rc_ford": "rc_ford", "q_rc_heal": "rc_heal",
+    "q_rc_lake": "ic_under_lake", "q_rc_mouth": "rc_mouth", "q_rc_obs": "rc_obs", "q_rc_path": "rc_path",
+    "q_rc_post": "ic_courier_pass", "q_rc_road": "rc_road", "q_rc_shrine": "rc_shrine", "q_rc_storm": "rc_storm",
+}
+
+
+def _load(p):
+    import re
+    return json.loads(re.sub(r"^\s*//.*$", "", open(p, encoding="utf-8").read(), flags=re.M))
+
+
+def region_talks():
+    """(talk, who, quest, step, place) for every scene: talk a region quest's steps end on, in step order."""
+    out = []
+    for qid, at in REGION_AT.items():
+        q = _load(os.path.join(ROOT, "data/quests", qid + ".json"))
+        for st in q["steps"]:
+            for c in st["done"]:
+                for side in c.split("|"):
+                    side = side.strip()
+                    if not side.startswith("scene:"):
+                        continue
+                    talk = side[6:]
+                    d = _load(os.path.join(ROOT, "data/dialogue", talk + ".json"))
+                    who = next((n["who"] for n in d["nodes"] if n.get("who") not in (None, "Narration")), "Narration")
+                    out.append((talk, who, qid, st["id"], at))
+    return out
+
 
 def group(talk):
+    if talk in _REGION:
+        return _REGION[talk][0]
     """The quest or faction a talk belongs to: its talks share one speaker spot."""
     if talk.startswith("qd_sq_"):
         return "sq_" + "_".join(talk[6:].split("_")[:2])
+    if talk.startswith("sq_"):
+        return "sq_" + "_".join(talk[3:].split("_")[:2])
     f = talk[7:].split("_")[0]
     return "fac_" + (f + "_door" if talk.endswith("_door") else f)
 
 
+_REGION = {}
+
+
 def place(talk):
+    if talk in _REGION:
+        return _REGION[talk][2]
     if talk.startswith("qd_sq_"):
         return DISTRICT[talk[6:].split("_")[0]]
+    if talk.startswith("sq_"):
+        return DISTRICT[talk[3:].split("_")[0]]
     f = talk[7:].split("_")[0]
     return FACTION.get(f + "_door") if talk.endswith("_door") and f + "_door" in FACTION else FACTION[f]
 
 
 def main():
+    for talk, who, qid, step, at in region_talks():
+        _REGION[talk] = (qid, step, at)
+        TALKS.append((talk, who, ""))
     groups = {}
     for t, _, _ in TALKS: groups.setdefault(place(t), [])
     for t, _, _ in TALKS:
@@ -84,8 +151,11 @@ def main():
         # speakers of one place stand on a ring round it, clear of the district's centre (the Lumen pillar, the hall)
         r = 26.0 + 4.0 * (i % 2)
         a = math.tau * (i + 0.5) / max(len(gs), 1)
-        spots.append({"talk": t, "group": group(t), "at": p, "dx": round(math.cos(a) * r, 1), "dz": round(math.sin(a) * r, 1),
-                      "who": who, "when": when})
+        spot = {"talk": t, "group": group(t), "at": p, "dx": round(math.cos(a) * r, 1), "dz": round(math.sin(a) * r, 1),
+                "who": who, "when": when}
+        if t.startswith("sq_"): spot["quest"] = "q_" + t
+        if t in _REGION: spot["quest"], spot["step"] = _REGION[t][0], _REGION[t][1]
+        spots.append(spot)
     data = {"_comment": "[DRAFT - Claude] generated by tools/gen_talk_spots.py (quests thread 12/04, v10 silent content). Edit the tool.",
             "schemaVersion": 1, "status": "DRAFT", "spots": spots}
     with open(os.path.join(ROOT, "data/world/talk_spots.json"), "w", encoding="utf-8") as fh:

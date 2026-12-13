@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Act 2, teen. Back with the House son.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "qd_sq_crown_son_turn",
   "draft": true,
   "start": "a",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "She'd written you the same letter.",
+          "short": "She wrote you the same",
+          "tone": "kind",
           "goto": "b",
           "need": [
             "sq.crown_son.told"
@@ -22,6 +25,8 @@
         },
         {
           "text": "It's delivered. That's all I know.",
+          "short": "It's delivered",
+          "tone": "reason",
           "goto": "c",
           "set": [
             "quest.sq_crown_son.finish"

@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Act 1, child. Reading the shadow marks on the Lumen pillar for the keeper.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "qd_sq_lumen_hours_work",
   "draft": true,
   "start": "a",
@@ -17,10 +18,14 @@
       "options": [
         {
           "text": "The one with the little star.",
+          "short": "The little star",
+          "tone": "investigate",
           "goto": "c"
         },
         {
           "text": "Between two. I can't tell.",
+          "short": "Between two",
+          "tone": "reason",
           "goto": "d"
         }
       ]
@@ -44,6 +49,8 @@
       "options": [
         {
           "text": "Keep reading.",
+          "short": "Keep reading",
+          "tone": "kind",
           "goto": "f",
           "set": [
             "quest.sq_lumen_hours.do"

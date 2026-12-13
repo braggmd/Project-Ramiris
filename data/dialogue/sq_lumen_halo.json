@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] District side quest, Lumen Ring. Opens the quest. Side quests never move the Heart.
+  // Side quest pass (12/13, dialogue thread): the giver speaks in a paragraph; replies in your words; lines follow the crowd, the writ and what you remember.
   "id": "sq_lumen_halo",
   "draft": true,
   "start": "open",
@@ -7,30 +8,42 @@
     {
       "id": "open",
       "who": "Lamplighter",
-      "line": "The round up top is forty lamps long. My knees are older than the viaduct. Walk it with me?",
+      "line": "The round up top is forty lamps long, all along the viaduct, and my knees are older than the viaduct. I've lit it every night for thirty years. One night I won't make it, and the Ring goes dark along the high road, and people fall. Walk it with me? Just tonight.",
       "options": [
         {
-          "text": "Lead the way.",
+          "text": "Lead the way. I'll carry the pole.",
           "goto": "r1",
           "set": [
             "sq.lumen_halo.on"
-          ]
+          ],
+          "short": "Lead the way",
+          "tone": "kind"
         },
         {
-          "text": "Some other night.",
-          "goto": "r2"
+          "text": "Some other night. I've got somewhere to be.",
+          "goto": "r2",
+          "short": "Some other night",
+          "tone": "reason"
+        }
+      ],
+      "alts": [
+        {
+          "need": [
+            "crowd:loved"
+          ],
+          "line": "The round up top is forty lamps long, and my knees are older than the viaduct. The whole Ring's talking about you. Walk it with me tonight, and let them see you up there. They'll sleep better."
         }
       ]
     },
     {
       "id": "r1",
       "who": "Lamplighter",
-      "line": "Mind the edge. Light them left to right, never the other way."
+      "line": "Mind the edge. Light them left to right, never the other way. That's how my master did it, and his, and nobody's ever told me why."
     },
     {
       "id": "r2",
       "who": "Lamplighter",
-      "line": "Another night, then. The lamps will keep."
+      "line": "Another night, then. The lamps will keep. I'm less sure about the knees."
     }
   ]
 }

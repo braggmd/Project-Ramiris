@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Act 1 to 3, child. The gardener, as the children go back over the gate.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "qd_sq_crown_garden_turn",
   "draft": true,
   "start": "a",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "Can we come back?",
+          "short": "Can we come back?",
+          "tone": "kind",
           "goto": "b",
           "set": [
             "quest.sq_crown_garden.finish"
@@ -19,6 +22,8 @@
         },
         {
           "text": "What if he sees us?",
+          "short": "What if he sees us?",
+          "tone": "investigate",
           "goto": "c",
           "set": [
             "quest.sq_crown_garden.finish"

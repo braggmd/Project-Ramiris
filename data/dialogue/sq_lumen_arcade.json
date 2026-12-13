@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] District side quest, Lumen Ring. Opens the quest. Side quests never move the Heart.
+  // Side quest pass (12/13, dialogue thread): the giver speaks in a paragraph; replies in your words; lines follow the crowd, the writ and what you remember.
   "id": "sq_lumen_arcade",
   "draft": true,
   "start": "open",
@@ -7,37 +8,55 @@
     {
       "id": "open",
       "who": "Arcade stall-keeper",
-      "line": "Three of us owe the same lender. He's patient. That's what scares me.",
+      "line": "Three of us owe the same lender. He's patient. He never threatens anybody, and he never comes to collect. He just sends a little card each week with the new sum, in very nice handwriting. That's what scares me. Patient men are waiting for something.",
       "options": [
         {
-          "text": "I'll talk to him for you.",
+          "text": "I'll talk to him for you. Patient men like to explain themselves.",
           "goto": "r1",
           "set": [
             "sq.lumen_arcade.on",
             "sq.lumen_arcade.talk"
           ],
-          "road": "lantern"
+          "road": "lantern",
+          "short": "I'll talk to him",
+          "tone": "reason"
         },
         {
-          "text": "I'll find out what he's hiding.",
+          "text": "I'll find out what he's hiding. A man like that has a back room.",
           "goto": "r2",
           "set": [
             "sq.lumen_arcade.on",
             "sq.lumen_arcade.dig"
           ],
-          "road": "iron"
+          "road": "iron",
+          "short": "I'll dig",
+          "tone": "investigate"
+        }
+      ],
+      "alts": [
+        {
+          "need": [
+            "crowd:hostile"
+          ],
+          "line": "Three of us owe the same lender. I know what people say about you. Good. Maybe he'll be scared of somebody for once. He's patient, and that's what scares me."
+        },
+        {
+          "need": [
+            "knows.almoner_ledger"
+          ],
+          "line": "Three of us owe the same lender. His cards are in the same hand as the Almoner's ledger. You've seen that ledger, haven't you? Then you know what I'm afraid of."
         }
       ]
     },
     {
       "id": "r1",
       "who": "Arcade stall-keeper",
-      "line": "He'll laugh. Talk anyway."
+      "line": "He'll laugh. Talk anyway. He's never been laughed back at, and I'd pay to see it."
     },
     {
       "id": "r2",
       "who": "Arcade stall-keeper",
-      "line": "He keeps a back room. Nobody's been in it."
+      "line": "He keeps a back room behind the arcade. Nobody's been in it. Nobody who owes him wants to be."
     }
   ]
 }

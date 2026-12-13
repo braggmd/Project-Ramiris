@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Act 1, child. Inside the debt-shelter.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "qd_sq_warren_shelter_work",
   "draft": true,
   "start": "a",
@@ -17,6 +18,8 @@
       "options": [
         {
           "text": "Can I play?",
+          "short": "Can I play?",
+          "tone": "kind",
           "goto": "c",
           "set": [
             "quest.sq_warren_shelter.do"

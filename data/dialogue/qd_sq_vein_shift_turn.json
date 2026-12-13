@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Acts 2 to 3. After the convoy (enc_sq_sq_vein_shift). Leads into the Hulk hunt and the Almoner's Stand.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "qd_sq_vein_shift_turn",
   "draft": true,
   "start": "a",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "Out past the wall, in pens. We can still get them out.",
+          "short": "We can get them out",
+          "tone": "kind",
           "goto": "b",
           "set": [
             "quest.sq_vein_shift.finish",
@@ -21,6 +24,8 @@
         },
         {
           "text": "Stop asking. Arm your shift.",
+          "short": "Arm your shift",
+          "tone": "hard",
           "goto": "c",
           "set": [
             "quest.sq_vein_shift.finish",

@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] District side quest, Dustveil. Opens the quest. Side quests never move the Heart.
+  // Side quest pass (12/13, dialogue thread): the giver speaks in a paragraph; replies in your words; lines follow the crowd, the writ and what you remember.
   "id": "sq_dust_lamps",
   "draft": true,
   "start": "open",
@@ -7,10 +8,10 @@
     {
       "id": "open",
       "who": "Tapper",
-      "line": "The Chandler cut our power first. Want a cut of the light we're taking back?",
+      "line": "The Chandler cut Dustveil's light first. Whole streets went black in a night, and the stalls are trading by tallow stubs. So we're taking it back, line by line, off the Chandler's own feed. Want a cut of the light? Everyone else on this street's had one.",
       "options": [
         {
-          "text": "Give the chits to the stalls.",
+          "text": "Give the chits to the stalls. They're the ones trading in the dark.",
           "goto": "r1",
           "set": [
             "sq.dust_lamps.on",
@@ -18,10 +19,12 @@
           ],
           "standing": {
             "shelter": 1
-          }
+          },
+          "short": "Give it to the stalls",
+          "tone": "kind"
         },
         {
-          "text": "I'll take my cut.",
+          "text": "I'll take my cut. Light's worth paying for, and I'm the one taking the risk.",
           "goto": "r2",
           "set": [
             "sq.dust_lamps.on",
@@ -29,19 +32,35 @@
           ],
           "standing": {
             "undercroft": 1
-          }
+          },
+          "short": "I'll take my cut",
+          "tone": "hard"
+        }
+      ],
+      "alts": [
+        {
+          "need": [
+            "knows.wrong_lamps"
+          ],
+          "line": "You know about the lamps already. I can see it. Then you know why we're doing this. The Chandler cut our light first. We're taking it back, line by line. Want a cut?"
+        },
+        {
+          "need": [
+            "flame.writ.taken"
+          ],
+          "line": "A writ-bearer at a tap. If the Flame hears, we're both in trouble. The Chandler cut our light first, and we're taking it back. You can have a cut or you can have a clean conscience. Pick one."
         }
       ]
     },
     {
       "id": "r1",
       "who": "Tapper",
-      "line": "Ha. Generous thief. All right."
+      "line": "Ha. A generous thief. All right, the stalls get it. They'll light a candle for you, which round here is practically a shrine."
     },
     {
       "id": "r2",
       "who": "Tapper",
-      "line": "Here. Spend it somewhere dark."
+      "line": "Here. Spend it somewhere dark. And if the Chandler's men ask, you've never met a Tapper in your life."
     }
   ]
 }

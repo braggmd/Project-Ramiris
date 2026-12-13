@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Acts 2 to 3. Counting the bell with the keeper, and finding where the message goes.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "qd_sq_spine_bell_work",
   "draft": true,
   "start": "a",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "Then I'll see for you.",
+          "short": "I'll see for you",
+          "tone": "kind",
           "goto": "c",
           "need": [
             "sq.spine_bell.asked"
@@ -19,6 +22,8 @@
         },
         {
           "text": "Aldric's men can wait at the back stair.",
+          "short": "Aldric's men wait",
+          "tone": "reason",
           "goto": "d",
           "need": [
             "sq.spine_bell.report"
@@ -27,6 +32,8 @@
         },
         {
           "text": "Ring it. I'll watch.",
+          "short": "Ring it",
+          "tone": "investigate",
           "goto": "c"
         }
       ]
@@ -38,6 +45,8 @@
       "options": [
         {
           "text": "Cut them off.",
+          "short": "Cut them off",
+          "tone": "hard",
           "goto": "e",
           "set": [
             "quest.sq_spine_bell.do"
@@ -52,6 +61,8 @@
       "options": [
         {
           "text": "Don't wait for them.",
+          "short": "Don't wait",
+          "tone": "hard",
           "goto": "e",
           "set": [
             "quest.sq_spine_bell.do"

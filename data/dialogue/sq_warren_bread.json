@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] District side quest, Warrenrow. Opens the quest. Side quests never move the Heart.
+  // Side quest pass (12/13, dialogue thread): the giver speaks in a paragraph; replies in your words; lines follow the crowd, the writ and what you remember.
   "id": "sq_warren_bread",
   "draft": true,
   "start": "open",
@@ -7,33 +8,51 @@
     {
       "id": "open",
       "who": "Relief hall cook",
-      "line": "Line's long tonight. Help me hand out, or get in it.",
+      "line": "Line's long tonight. Longer than last night, and that was longer than the night before. The Almoner's hall stopped sending us flour, so it's whatever the Warren can spare. Help me hand out, or get in it. Nobody stands in the middle here.",
       "options": [
         {
-          "text": "I'll hand out.",
+          "text": "I'll hand out. Show me how much each.",
           "goto": "r1",
           "set": [
             "sq.warren_bread.on"
           ],
           "standing": {
             "shelter": 1
-          }
+          },
+          "short": "I'll hand out",
+          "tone": "kind"
         },
         {
-          "text": "I'll get in it.",
-          "goto": "r2"
+          "text": "I'll get in it. I'm hungry too.",
+          "goto": "r2",
+          "short": "I'll get in line",
+          "tone": "reason"
+        }
+      ],
+      "alts": [
+        {
+          "need": [
+            "crowd:loved"
+          ],
+          "line": "Line's long tonight. You'd better hand out with me; half of them will smile just to see you doing it. Two rolls each."
+        },
+        {
+          "need": [
+            "knows.almoner_ledger"
+          ],
+          "line": "Line's long tonight. The Almoner's hall stopped sending flour, and you know why, don't you? The names in that book. Help me hand out."
         }
       ]
     },
     {
       "id": "r1",
       "who": "Relief hall cook",
-      "line": "Two rolls each. Three for the little ones."
+      "line": "Two rolls each. Three for the little ones, and don't let the big ones tell you they're little."
     },
     {
       "id": "r2",
       "who": "Relief hall cook",
-      "line": "Then you're the forty-first. Wait your turn."
+      "line": "Then you're the forty-first. Wait your turn. Nobody's ashamed in this line, so don't start."
     }
   ]
 }

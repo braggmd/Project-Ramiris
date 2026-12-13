@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Side quest, the garden. Hesper of the Rabbit Folk gives the player a moonbell seed; a moonbell in bloom is a guest-gift among her people.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "sq_rabbit_garden",
   "draft": true,
   "start": "a",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "I'll grow it.",
+          "short": "I'll grow it",
+          "tone": "kind",
           "goto": "c",
           "set": [
             "sq.rabbit_garden.on"
@@ -18,6 +21,8 @@
         },
         {
           "text": "What if it dies?",
+          "short": "What if it dies?",
+          "tone": "investigate",
           "goto": "d"
         }
       ]

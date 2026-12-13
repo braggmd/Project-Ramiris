@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] District side quest, Crown Terraces. Opens the quest. Side quests never move the Heart.
+  // Side quest pass (12/13, dialogue thread): the giver speaks in a paragraph; replies in your words; lines follow the crowd, the writ and what you remember.
   "id": "sq_crown_garden",
   "draft": true,
   "start": "open",
@@ -7,33 +8,45 @@
     {
       "id": "open",
       "who": "Gardener",
-      "line": "I don't see children on that gate. I never have.",
+      "line": "You came over the gate. I saw you. I don't see children on that gate, and I never have, and I'm not about to start seeing grown ones either. ...The roses by the wall are dying. Something in the soil. If you're going to trespass, you might as well be useful.",
       "options": [
         {
-          "text": "Thanks.",
+          "text": "Thanks for not seeing me. I'll look at the roses.",
           "goto": "r1",
           "set": [
             "sq.crown_garden.on"
-          ]
+          ],
+          "short": "Thanks",
+          "tone": "kind"
         },
         {
-          "text": "Why not?",
+          "text": "Why not? You'd get a reward for turning me in.",
           "goto": "r2",
           "set": [
             "sq.crown_garden.on"
-          ]
+          ],
+          "short": "Why not?",
+          "tone": "investigate"
+        }
+      ],
+      "alts": [
+        {
+          "need": [
+            "crowd:loved"
+          ],
+          "line": "You came over the gate. Half the Terraces talk about you now, and the other half pretend not to. I don't see anybody on that gate. The roses by the wall are dying, though. Something in the soil. Have a look, since you're here."
         }
       ]
     },
     {
       "id": "r1",
       "who": "Gardener",
-      "line": "For what? I didn't see you either."
+      "line": "For what? I didn't see you either. Mind the thorns. They've got more sense than the people who planted them."
     },
     {
       "id": "r2",
       "who": "Gardener",
-      "line": "I climbed it too, once. Go on."
+      "line": "I climbed it too when I was younger than you were. Nobody saw me either. Go on. The roses won't wait."
     }
   ]
 }

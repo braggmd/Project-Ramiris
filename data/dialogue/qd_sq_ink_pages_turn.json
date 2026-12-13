@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Act 2. Turn him in, or turn him round (he cuts blanks and reports back).
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "qd_sq_ink_pages_turn",
   "draft": true,
   "start": "a",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "A student. He'll cut blanks now, and tell us who buys.",
+          "short": "He'll spy for us",
+          "tone": "reason",
           "goto": "b",
           "set": [
             "quest.sq_ink_pages.finish",
@@ -21,6 +24,8 @@
         },
         {
           "text": "A student. Here's his name.",
+          "short": "Here's his name",
+          "tone": "hard",
           "goto": "c",
           "set": [
             "quest.sq_ink_pages.finish",

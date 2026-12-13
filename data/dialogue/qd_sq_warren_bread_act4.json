@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Act 4. The hall is a refuge the player keeps open, or the place Binders carry people from.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "qd_sq_warren_bread_act4",
   "draft": true,
   "start": "a",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "Board the windows. I'll keep it open.",
+          "short": "Keep it open",
+          "tone": "kind",
           "goto": "b",
           "set": [
             "sq.warren_bread.act4.refuge"
@@ -19,6 +22,8 @@
         },
         {
           "text": "Empty it. Nobody sleeps where they hunt.",
+          "short": "Empty it",
+          "tone": "hard",
           "goto": "c",
           "set": [
             "sq.warren_bread.act4.emptied"

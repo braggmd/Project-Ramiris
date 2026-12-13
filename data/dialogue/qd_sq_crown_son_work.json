@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Act 2, teen. Carrying the letter to the Veyra gate. If the player read it first, they know it ends the contract.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "qd_sq_crown_son_work",
   "draft": true,
   "start": "a",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "Hand it over sealed.",
+          "short": "Hand it over sealed",
+          "tone": "kind",
           "goto": "b",
           "set": [
             "quest.sq_crown_son.do"
@@ -18,6 +21,8 @@
         },
         {
           "text": "It says he won't marry her. Thought you should know.",
+          "short": "Tell the porter",
+          "tone": "hard",
           "goto": "c",
           "need": [
             "sq.crown_son.read"

@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Acts 2 to 3. The stall-keepers after the fight with the lender's men.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "qd_sq_lumen_arcade_turn",
   "draft": true,
   "start": "a",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "He'll take half the rate, for a year.",
+          "short": "Half the rate",
+          "tone": "reason",
           "goto": "b",
           "set": [
             "quest.sq_lumen_arcade.finish",
@@ -23,6 +26,8 @@
         },
         {
           "text": "He sells horn. The buyer marks his crates with a crook.",
+          "short": "He sells horn",
+          "tone": "investigate",
           "goto": "c",
           "set": [
             "quest.sq_lumen_arcade.finish",

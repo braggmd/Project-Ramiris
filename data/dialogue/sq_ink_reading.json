@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] District side quest, Inkward. Opens the quest. Side quests never move the Heart.
+  // Side quest pass (12/13, dialogue thread): the giver speaks in a paragraph; replies in your words; lines follow the crowd, the writ and what you remember.
   "id": "sq_ink_reading",
   "draft": true,
   "start": "open",
@@ -7,36 +8,54 @@
     {
       "id": "open",
       "who": "Reading teacher",
-      "line": "Twelve children, one primer, and the Reader's people watching the door.",
+      "line": "Twelve children, one primer, and the Reader's people watching the door. They never come in. They just stand there at noon, writing down who comes and goes. The parents are starting to keep the children home. If I lose another week, I lose the class.",
       "options": [
         {
-          "text": "I'll watch the door.",
+          "text": "I'll watch the door. Let them write my name down instead.",
           "goto": "r1",
           "set": [
             "sq.ink_reading.on"
           ],
-          "road": "lantern"
+          "road": "lantern",
+          "short": "I'll watch the door",
+          "tone": "kind"
         },
         {
-          "text": "Find out who's watching.",
+          "text": "Find out who's watching first. I want to know who sends them.",
           "goto": "r2",
           "set": [
             "sq.ink_reading.on",
             "sq.ink_reading.watcher"
           ],
-          "road": "iron"
+          "road": "iron",
+          "short": "Find out who's watching",
+          "tone": "investigate"
+        }
+      ],
+      "alts": [
+        {
+          "need": [
+            "knows.closed_eye"
+          ],
+          "line": "Twelve children, one primer, and the Reader's people at the door. They wear the closed eye on their cuffs; you know the one. If I lose another week, I lose the class."
+        },
+        {
+          "need": [
+            "crowd:loved"
+          ],
+          "line": "Twelve children, one primer, and the Reader's people at the door. The children talk about you, you know. They'd come back if you stood there. Will you?"
         }
       ]
     },
     {
       "id": "r1",
       "who": "Reading teacher",
-      "line": "Then I'll teach faster."
+      "line": "Then I'll teach faster. Twelve children can learn a lot of letters in a safe hour."
     },
     {
       "id": "r2",
       "who": "Reading teacher",
-      "line": "A thin man with ink on his cuffs. He's always there at noon."
+      "line": "A thin man with ink on his cuffs. He's always there at noon, and he always leaves the same way, toward the Reader's archive."
     }
   ]
 }

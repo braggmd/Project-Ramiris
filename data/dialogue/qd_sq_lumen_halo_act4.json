@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Act 4. The halo is the last light in the centre. Keep it lit for one night.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "qd_sq_lumen_halo_act4",
   "draft": true,
   "start": "a",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "We'll keep it lit.",
+          "short": "Keep it lit",
+          "tone": "kind",
           "goto": "c",
           "set": [
             "sq.lumen_halo.act4.kept"
@@ -19,6 +22,8 @@
         },
         {
           "text": "Take the tallow for the gates instead.",
+          "short": "Tallow for the gates",
+          "tone": "reason",
           "goto": "d",
           "set": [
             "sq.lumen_halo.act4.oil"

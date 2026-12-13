@@ -1,6 +1,7 @@
 {
   // [DRAFT - Claude] 12/13 story lane. The stripped rite pages turn up at a Lumen pawnbroker (q_sq_lumen_rite).
   // Every way out gets the pages back; the choice is only what it costs. No-fail rule, Oriid card 12/13.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "qd_sq_lumen_rite_work",
   "draft": true,
   "start": "a",
@@ -16,6 +17,8 @@
       "options": [
         {
           "text": "Name your price. I'll pay it.",
+          "short": "Name your price",
+          "tone": "kind",
           "goto": "paid",
           "set": [
             "saiya.rite_whole",
@@ -25,6 +28,8 @@
         },
         {
           "text": "You bought stolen holy pages. The Guard would like to hear that.",
+          "short": "Stolen holy pages",
+          "tone": "hard",
           "goto": "pressed",
           "set": [
             "saiya.rite_whole"
@@ -36,6 +41,8 @@
         },
         {
           "text": "Say nothing, and take them when he turns his back.",
+          "short": "Take them quietly",
+          "tone": "reason",
           "goto": "taken",
           "set": [
             "saiya.rite_whole",

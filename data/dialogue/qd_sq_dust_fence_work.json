@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Acts 2 to 3. Tracing the fence to the pens where he is kept as stock for the rite.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "qd_sq_dust_fence_work",
   "draft": true,
   "start": "a",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "Open the pen.",
+          "short": "Open the pen",
+          "tone": "kind",
           "goto": "d",
           "set": [
             "quest.sq_dust_fence.do"

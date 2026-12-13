@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Act 1, child. Dusk at the pillar: the keeper teaches the hour-marks.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "qd_sq_lumen_hours_turn",
   "draft": true,
   "start": "a",
@@ -17,6 +18,8 @@
       "options": [
         {
           "text": "I'll come back tomorrow.",
+          "short": "I'll come back tomorrow",
+          "tone": "kind",
           "goto": "d",
           "set": [
             "quest.sq_lumen_hours.finish",
@@ -26,6 +29,8 @@
         },
         {
           "text": "Can I keep a notch for myself?",
+          "short": "Keep a notch?",
+          "tone": "reason",
           "goto": "e",
           "set": [
             "quest.sq_lumen_hours.finish",

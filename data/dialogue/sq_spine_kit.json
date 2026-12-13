@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] District side quest, Citadel Spine. Opens the quest. Side quests never move the Heart.
+  // Side quest pass (12/13, dialogue thread): the giver speaks in a paragraph; replies in your words; lines follow the crowd, the writ and what you remember.
   "id": "sq_spine_kit",
   "draft": true,
   "start": "open",
@@ -7,30 +8,48 @@
     {
       "id": "open",
       "who": "Guard recruit",
-      "line": "Have you seen a helmet? Dented. Mine. The sergeant will skin me.",
+      "line": "Have you seen a helmet? Dented, about so big, with my name scratched inside the brim? Mine. I took it off for one minute to wipe my face, and now it's gone. The sergeant will skin me and hang me off the gate for the crows.",
       "options": [
         {
-          "text": "I'll look for it.",
+          "text": "I'll look for it. Where did you put it down?",
           "goto": "r1",
           "set": [
             "sq.spine_kit.on"
-          ]
+          ],
+          "short": "I'll look for it",
+          "tone": "kind"
         },
         {
-          "text": "No.",
-          "goto": "r2"
+          "text": "No. Keep better track of your gear.",
+          "goto": "r2",
+          "short": "No",
+          "tone": "hard"
+        }
+      ],
+      "alts": [
+        {
+          "need": [
+            "crowd:loved"
+          ],
+          "line": "Have you seen a helmet? Dented, mine. Wait, you're the one everyone talks about. Would you help? The sergeant would never shout at me in front of you."
+        },
+        {
+          "need": [
+            "crowd:wary"
+          ],
+          "line": "Have you seen a helmet? Dented. Mine. ...Sorry, the sergeant said not to talk to you. But the sergeant will skin me anyway, so."
         }
       ]
     },
     {
       "id": "r1",
       "who": "Guard recruit",
-      "line": "You will? I'll owe you. I don't forget owing."
+      "line": "You will? I'll owe you. I don't forget owing. Ask anyone. Ask the sergeant. Actually, don't ask the sergeant."
     },
     {
       "id": "r2",
       "who": "Narration",
-      "line": "He goes on looking, under every step."
+      "line": "He goes on looking, under every step and in every water trough, getting closer to tears by the minute."
     }
   ]
 }

@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Act 1, child. Giving the helmet back.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "qd_sq_spine_kit_turn",
   "draft": true,
   "start": "a",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "It was under the ninety-first step.",
+          "short": "Under the 91st step",
+          "tone": "kind",
           "goto": "b",
           "set": [
             "quest.sq_spine_kit.finish",
@@ -20,6 +23,8 @@
         },
         {
           "text": "You owe me now. You said.",
+          "short": "You owe me",
+          "tone": "hard",
           "goto": "c",
           "set": [
             "quest.sq_spine_kit.finish",

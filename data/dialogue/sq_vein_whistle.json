@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] District side quest, Veinworks. Opens the quest. Side quests never move the Heart.
+  // Side quest pass (12/13, dialogue thread): the giver speaks in a paragraph; replies in your words; lines follow the crowd, the writ and what you remember.
   "id": "sq_vein_whistle",
   "draft": true,
   "start": "open",
@@ -7,30 +8,42 @@
     {
       "id": "open",
       "who": "Crane foreman",
-      "line": "You heard that whistle and moved. Most kids don't. Want to learn the rest?",
+      "line": "You heard that whistle and moved. Most people round here don't. They just look up and get flattened by a swinging load. You've got good ears and better feet. Want to learn the rest of the calls? Could save your life down here. Could save somebody else's.",
       "options": [
         {
-          "text": "Teach me.",
+          "text": "Teach me. I'd rather know than guess.",
           "goto": "r1",
           "set": [
             "sq.vein_whistle.on"
-          ]
+          ],
+          "short": "Teach me",
+          "tone": "kind"
         },
         {
           "text": "I just got lucky.",
-          "goto": "r2"
+          "goto": "r2",
+          "short": "I got lucky",
+          "tone": "reason"
+        }
+      ],
+      "alts": [
+        {
+          "need": [
+            "remember.unlocked"
+          ],
+          "line": "You heard that whistle and moved before it blew. Before. I watched you. ...Never mind. Want to learn the rest of the calls?"
         }
       ]
     },
     {
       "id": "r1",
       "who": "Crane foreman",
-      "line": "Two short is stop. Three short is run."
+      "line": "Two short is stop. Three short is run. One long is the crane's swinging back, so duck. Learn the long ones. Those are the ones that kill."
     },
     {
       "id": "r2",
       "who": "Crane foreman",
-      "line": "Luck's a whistle you didn't hear."
+      "line": "Luck's a whistle you didn't hear. One day it's the one you needed."
     }
   ]
 }

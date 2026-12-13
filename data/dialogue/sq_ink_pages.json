@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] District side quest, Inkward. Opens the quest. Side quests never move the Heart.
+  // Side quest pass (12/13, dialogue thread): the giver speaks in a paragraph; replies in your words; lines follow the crowd, the writ and what you remember.
   "id": "sq_ink_pages",
   "draft": true,
   "start": "open",
@@ -7,33 +8,51 @@
     {
       "id": "open",
       "who": "Scholar",
-      "line": "Someone's cutting pages out of the old books. Clean cuts. A trained hand.",
+      "line": "Somebody's cutting pages out of the old books. Clean cuts, right at the spine, with a trained hand. Always the same kind of page: the ones with seals drawn in the margins. The rest of the scholars think it's mice. Mice don't use a straight edge.",
       "options": [
         {
-          "text": "I'll find the cutter.",
+          "text": "I'll find the cutter. Show me which books.",
           "goto": "r1",
           "set": [
             "sq.ink_pages.on"
           ],
           "standing": {
             "court": 1
-          }
+          },
+          "short": "I'll find the cutter",
+          "tone": "investigate"
         },
         {
-          "text": "Not my problem.",
-          "goto": "r2"
+          "text": "Not my problem. Lock the books up.",
+          "goto": "r2",
+          "short": "Not my problem",
+          "tone": "hard"
+        }
+      ],
+      "alts": [
+        {
+          "need": [
+            "remember.unlocked"
+          ],
+          "line": "Somebody's cutting pages out of the old books, the ones with seals in the margins. ...You've looked at me like you already know who. Have we had this talk before? Never mind. Find the cutter."
+        },
+        {
+          "need": [
+            "flame.writ.taken"
+          ],
+          "line": "Somebody's cutting pages out of the old books, the ones with seals in the margins. If the Flame wanted those pages, they'd have asked. Wouldn't they? Find the cutter, candidate."
         }
       ]
     },
     {
       "id": "r1",
       "who": "Scholar",
-      "line": "Quietly, please. Scholars panic loudly."
+      "line": "Quietly, please. Scholars panic loudly, and the last time we panicked we burned a wing to be safe."
     },
     {
       "id": "r2",
       "who": "Scholar",
-      "line": "It will be, when the pages are gone."
+      "line": "It will be, when the pages are gone. Whatever those seals hold back, someone wants it held back less."
     }
   ]
 }

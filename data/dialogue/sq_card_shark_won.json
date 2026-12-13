@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Side quest, Sevens. The player beats Dace. His tally of debtors' names is under the table, marked with a sheaf.
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "sq_card_shark_won",
   "draft": true,
   "start": "a",
@@ -23,6 +24,8 @@
       "options": [
         {
           "text": "Burn the tally. Every name walks free.",
+          "short": "Burn the tally",
+          "tone": "kind",
           "goto": "burn",
           "set": [
             "sq.card_shark.burned"
@@ -31,6 +34,8 @@
         },
         {
           "text": "Hand Dace and the tally to the Guard.",
+          "short": "Hand him to the Guard",
+          "tone": "reason",
           "goto": "guard",
           "set": [
             "sq.card_shark.guard"
@@ -38,6 +43,8 @@
         },
         {
           "text": "Keep the tally. Those debts are yours now.",
+          "short": "Keep the tally",
+          "tone": "hard",
           "goto": "keep",
           "set": [
             "sq.card_shark.kept"

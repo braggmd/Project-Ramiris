@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] District side quest, Lumen Ring. Opens the quest. Side quests never move the Heart.
+  // Side quest pass (12/13, dialogue thread): the giver speaks in a paragraph; replies in your words; lines follow the crowd, the writ and what you remember.
   "id": "sq_lumen_hours",
   "draft": true,
   "start": "open",
@@ -7,10 +8,10 @@
     {
       "id": "open",
       "who": "Pillar keeper",
-      "line": "I've lost my glasses and the pillar's hours with them. Read the shadow marks for me?",
+      "line": "I've lost my glasses, and the pillar's hours with them. The shadow marks run down the stone, and someone has to call them out so the bells ring true. Without me the bells guess, and when the bells guess the whole Ring is late for everything. Read the marks for me?",
       "options": [
         {
-          "text": "I'll read them.",
+          "text": "I'll read them. Tell me where to start.",
           "goto": "r1",
           "set": [
             "sq.lumen_hours.on"
@@ -18,23 +19,35 @@
           "promise": {
             "id": "lumen_hours",
             "text": "read the pillar's hours for the keeper today"
-          }
+          },
+          "short": "I'll read them",
+          "tone": "kind"
         },
         {
-          "text": "Not today.",
-          "goto": "r2"
+          "text": "Not today. Find your glasses first.",
+          "goto": "r2",
+          "short": "Not today",
+          "tone": "reason"
+        }
+      ],
+      "alts": [
+        {
+          "need": [
+            "time:dusk"
+          ],
+          "line": "I've lost my glasses, and the light's going. The last marks are the hardest. Read the shadow on the pillar for me before the dark takes it."
         }
       ]
     },
     {
       "id": "r1",
       "who": "Pillar keeper",
-      "line": "Thank you. Every mark from the shadow to the step. Call them out as they come."
+      "line": "Thank you. Every mark from the shadow to the step. Call them out loud as they come so the bell-ringers hear."
     },
     {
       "id": "r2",
       "who": "Pillar keeper",
-      "line": "Then the city goes without its hours. It's managed before."
+      "line": "Then the city goes without its hours. It's managed before. It just argues more."
     }
   ]
 }

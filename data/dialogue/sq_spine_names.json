@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] District side quest, Citadel Spine. Opens the quest. Side quests never move the Heart.
+  // Side quest pass (12/13, dialogue thread): the giver speaks in a paragraph; replies in your words; lines follow the crowd, the writ and what you remember.
   "id": "sq_spine_names",
   "draft": true,
   "start": "open",
@@ -7,18 +8,30 @@
     {
       "id": "open",
       "who": "Guard widow",
-      "line": "I can't finish his name. My hand won't do the last letter.",
+      "line": "I can't finish his name. I've carved every other letter on this wall. My hand won't do the last one. Eleven years in the Guard, and they gave him a line of stone and a chisel to share with his widow. Would you? I'll hold the lamp.",
       "options": [
         {
-          "text": "I'll finish it.",
+          "text": "I'll finish it. Hold the lamp steady.",
           "goto": "r1",
           "set": [
             "sq.spine_names.carved"
-          ]
+          ],
+          "short": "I'll finish it",
+          "tone": "kind"
         },
         {
-          "text": "Leave it like that.",
-          "goto": "r2"
+          "text": "Leave it like that. Some names should stay unfinished.",
+          "goto": "r2",
+          "short": "Leave it",
+          "tone": "reason"
+        }
+      ],
+      "alts": [
+        {
+          "need": [
+            "flame.writ.taken"
+          ],
+          "line": "I can't finish his name. You wear the Flame's writ, so maybe you'll understand: he served twenty years, and this is what they gave him. My hand won't do the last letter. Would you?"
         }
       ]
     },
@@ -31,12 +44,12 @@
     {
       "id": "r1_n2",
       "who": "Guard widow",
-      "line": "Thank you."
+      "line": "Thank you. ...It looks like him now. He'd have said the letters were crooked. They are."
     },
     {
       "id": "r2",
       "who": "Guard widow",
-      "line": "Maybe that's right. He never finished anything either."
+      "line": "Maybe that's right. He never finished anything either. I'll leave the chisel where it is."
     }
   ]
 }

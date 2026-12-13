@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] District side quest, Crown Terraces. Opens the quest. Side quests never move the Heart.
+  // Side quest pass (12/13, dialogue thread): the giver speaks in a paragraph; replies in your words; lines follow the crowd, the writ and what you remember.
   "id": "sq_crown_son",
   "draft": true,
   "start": "open",
@@ -7,10 +8,10 @@
     {
       "id": "open",
       "who": "House son",
-      "line": "Take this to the Veyra gate. Don't read it.",
+      "line": "Take this to the Veyra gate. Don't read it. ...I know how that sounds. My father reads everything I send, and my courier reads everything my father doesn't. You're the only person on this terrace who doesn't owe anybody. Keep it sealed, and you'll be the first.",
       "options": [
         {
-          "text": "I'll carry it sealed.",
+          "text": "I'll carry it sealed. Whatever's in it is yours to say.",
           "goto": "r1",
           "set": [
             "sq.crown_son.on"
@@ -18,15 +19,27 @@
           "promise": {
             "id": "son_letter",
             "text": "carry the House son's letter sealed"
-          }
+          },
+          "short": "I'll carry it sealed",
+          "tone": "kind"
         },
         {
-          "text": "I'll read it first.",
+          "text": "I'll read it first. I don't carry what I can't vouch for.",
           "goto": "r2",
           "set": [
             "sq.crown_son.on",
             "sq.crown_son.read"
-          ]
+          ],
+          "short": "I'll read it first",
+          "tone": "hard"
+        }
+      ],
+      "alts": [
+        {
+          "need": [
+            "flame.writ.taken"
+          ],
+          "line": "You wear the Flame's writ. Good. Nobody stops a candidate at a gate. Take this to the Veyra gate, and don't read it. My father reads everything I send. Keep it sealed, and you'll have a friend in a House that hasn't got many."
         }
       ]
     },
@@ -39,7 +52,7 @@
     {
       "id": "r1_n2",
       "who": "House son",
-      "line": "You're a better courier than mine."
+      "line": "You're a better courier than mine. ...If anyone asks, it's about horses. It isn't about horses."
     },
     {
       "id": "r2",
@@ -50,7 +63,7 @@
     {
       "id": "r2_n2",
       "who": "House son",
-      "line": "Fine. Read it. Then carry it."
+      "line": "Fine. Read it. Then carry it. At least one of us will know what I've done."
     }
   ]
 }

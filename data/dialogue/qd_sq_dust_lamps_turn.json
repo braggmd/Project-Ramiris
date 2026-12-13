@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Act 2. After the lamp-cutters are beaten (enc_sq_sq_dust_lamps).
+  // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
   "id": "qd_sq_dust_lamps_turn",
   "draft": true,
   "start": "a",
@@ -11,6 +12,8 @@
       "options": [
         {
           "text": "Keep the stalls lit. Charge them nothing.",
+          "short": "Keep the stalls lit",
+          "tone": "kind",
           "goto": "b",
           "set": [
             "quest.sq_dust_lamps.finish",
@@ -20,6 +23,8 @@
         },
         {
           "text": "Charge what you like. Just keep them lit.",
+          "short": "Charge what you like",
+          "tone": "hard",
           "goto": "c",
           "set": [
             "quest.sq_dust_lamps.finish",
