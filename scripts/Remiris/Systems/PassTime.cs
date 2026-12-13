@@ -21,6 +21,9 @@ public static class PassTime
     public static int Waits { get; private set; }
     public static int HoursPassed { get; private set; }
     public static string LastLine { get; private set; } = "";
+    /// <summary>Time passed by the player's own hand: "wait" (Wait page hours or until an hour) or "sleep". Companions and
+    /// the street answer it (AmbientLines "wait" rows; dialogue round 6, 12/13).</summary>
+    public static event Action<string> Passed;
     /// <summary>The player who waits (set by whoever opens the Wait page); null in tests that only move the clock.</summary>
     public static Remiris.Player.PlayerController Who;
 
@@ -50,6 +53,7 @@ public static class PassTime
         hours = Math.Clamp(hours, 1, 24);
         Move(hours * 60);
         LastLine = hours == 1 ? "An hour passes." : $"{hours} hours pass.";
+        Passed?.Invoke("wait");
         return "";
     }
 
@@ -62,6 +66,7 @@ public static class PassTime
         int minutes = target > now ? target - now : 1440 - now + target;
         Move(minutes);
         LastLine = $"You wait until {Word(hour)}.";
+        Passed?.Invoke("wait");
         return "";
     }
 
@@ -77,6 +82,7 @@ public static class PassTime
         if (Who != null && Godot.GodotObject.IsInstanceValid(Who)) Who.Health.Heal(Who.Health.MaxHealth);
         StoryFlags.Set("time.slept");
         LastLine = "You sleep. Morning comes.";
+        Passed?.Invoke("sleep");
         return "";
     }
 

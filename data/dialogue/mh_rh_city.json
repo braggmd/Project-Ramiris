@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] First time through the city gate with Rhen.
+  // Dialogue round 6 (12/13): alts follow the hour, the crowd and the writ.
   "id": "mh_rh_city",
   "draft": true,
   "start": "n0",
@@ -7,7 +8,21 @@
     {
       "id": "n0",
       "who": "Rhen Windmane",
-      "line": "Walls. All this stone, and still they're scared of grass. Don't tell them I said that. Tell them I said it louder."
+      "line": "Walls. All this stone, and still they're scared of grass. Don't tell them I said that. Tell them I said it louder.",
+      "alts": [
+        {
+          "need": [
+            "time:night"
+          ],
+          "line": "Walls. All this stone, and at night they bar the doors against grass. Don't tell them I said that. Tell them I said it louder."
+        },
+        {
+          "need": [
+            "flame.writ.taken"
+          ],
+          "line": "Walls. All this stone, and still they're scared of grass. And now you're half of their wall, with that seal. Don't tell them I said that. Tell them I said it louder."
+        }
+      ]
     }
   ],
   "need": [

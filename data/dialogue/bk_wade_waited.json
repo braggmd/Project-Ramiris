@@ -1,0 +1,21 @@
+{
+  // [DRAFT - Claude] Dialogue round 6 (12/13): Wade (gesture) after the player waits (Wait page). Alts follow the hour, the crowd, the writ, Heart and Remember.
+  "id": "bk_wade_waited",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Wade has used the time to check every buckle on his armour, twice.",
+      "alts": [
+        {
+          "need": [
+            "time:night"
+          ],
+          "line": "Wade has moved to where he can see both ends of the street. He hasn't sat down."
+        }
+      ]
+    }
+  ]
+}

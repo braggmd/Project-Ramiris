@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Bark, Saiya. One line.
+  // Dialogue round 6 (12/13): alts follow the hour, the crowd and the writ.
   "id": "bk_saiya_hurt",
   "draft": true,
   "start": "b",
@@ -7,7 +8,15 @@
     {
       "id": "b",
       "who": "Saiya",
-      "line": "Sit down before you fall down."
+      "line": "Sit down before you fall down.",
+      "alts": [
+        {
+          "need": [
+            "time:night"
+          ],
+          "line": "Sit down before you fall down. Nobody's buying heroics at this hour."
+        }
+      ]
     }
   ]
 }

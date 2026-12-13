@@ -1,0 +1,21 @@
+{
+  // [DRAFT - Claude] Dialogue round 6 (12/13): Wade (gesture) after a night's sleep. Alts follow the hour, the crowd, the writ, Heart and Remember.
+  "id": "bk_wade_slept",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Wade is already awake and armoured. There's a cup of something hot set by your hand.",
+      "alts": [
+        {
+          "need": [
+            "crowd:hostile"
+          ],
+          "line": "Wade is awake at the door with his sword across his knees. From the look of him, he didn't sleep."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Dialogue round 6 (12/13): walking banter, walking at night.
+  "id": "bt_lirael_saiya_1",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Lirael Mossvein",
+      "line": "You never sleep before midnight.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Saiya",
+      "line": "Midnight's when the honest prices come out. So do the moths. I like the moths."
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Dialogue round 6 (12/13): walking banter, once the player carries the Flame writ.
+  "id": "bt_saiya_rhen_1",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Rhen Windmane",
+      "line": "Our friend carries a city seal now. The Flame's own writ.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Saiya",
+      "line": "And still pays for their own bread. I checked. The seal doesn't do discounts."
+    }
+  ]
+}

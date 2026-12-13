@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Bark, Saiya. One line.
+  // Dialogue round 6 (12/13): alts follow the hour, the crowd and the writ.
   "id": "bk_saiya_evil",
   "draft": true,
   "start": "b",
@@ -7,7 +8,15 @@
     {
       "id": "b",
       "who": "Saiya",
-      "line": "I've seen people start like this."
+      "line": "I've seen people start like this.",
+      "alts": [
+        {
+          "need": [
+            "flame.writ.taken"
+          ],
+          "line": "I've seen people start like this. Usually they had a seal that said they could."
+        }
+      ]
     }
   ]
 }

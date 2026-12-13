@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Bark, Lirael Mossvein. One line.
+  // Dialogue round 6 (12/13): alts follow the hour, the crowd and the writ.
   "id": "bk_lirael_city",
   "draft": true,
   "start": "b",
@@ -7,7 +8,21 @@
     {
       "id": "b",
       "who": "Lirael Mossvein",
-      "line": "Not one tree. How do you breathe?"
+      "line": "Not one tree. How do you breathe?",
+      "alts": [
+        {
+          "need": [
+            "crowd:hostile"
+          ],
+          "line": "Not one tree, and not one friendly face. How do you breathe here?"
+        },
+        {
+          "need": [
+            "crowd:loved"
+          ],
+          "line": "Not one tree. But they smile at you here. That's something green, of a kind."
+        }
+      ]
     }
   ]
 }

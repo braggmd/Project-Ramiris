@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Bark, Saiya. One line.
+  // Dialogue round 6 (12/13): alts follow the hour, the crowd and the writ.
   "id": "bk_saiya_road",
   "draft": true,
   "start": "b",
@@ -7,7 +8,15 @@
     {
       "id": "b",
       "who": "Saiya",
-      "line": "Business, or company? I sell both, at different prices."
+      "line": "Business, or company? I sell both, at different prices.",
+      "alts": [
+        {
+          "need": [
+            "time:night"
+          ],
+          "line": "Business, or company? At this hour, only company. Nobody honest buys at night."
+        }
+      ]
     }
   ]
 }

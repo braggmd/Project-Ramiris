@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Bark, Kaelin Windreed. One line.
+  // Dialogue round 6 (12/13): alts follow the hour, the crowd and the writ.
   "id": "bk_kaelin_good",
   "draft": true,
   "start": "b",
@@ -7,7 +8,15 @@
     {
       "id": "b",
       "who": "Kaelin Windreed",
-      "line": "I'll keep that one."
+      "line": "I'll keep that one.",
+      "alts": [
+        {
+          "need": [
+            "crowd:loved"
+          ],
+          "line": "I'll keep that one. So will they. Listen to the street; it's already telling it."
+        }
+      ]
     }
   ]
 }

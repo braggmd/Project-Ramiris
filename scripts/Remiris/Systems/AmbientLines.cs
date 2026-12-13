@@ -78,7 +78,7 @@ public static class AmbientLines
         return errs;
     }
 
-    public static readonly string[] Ons = { "deed", "track", "hurt", "arrive", "weather", "echo", "road", "spotted", "spared", "pulledup", "stone", "relic", "talk", "law", "street", "walk" };
+    public static readonly string[] Ons = { "deed", "track", "hurt", "arrive", "weather", "echo", "road", "spotted", "spared", "pulledup", "stone", "relic", "talk", "law", "street", "walk", "wait" };
 
     // ---------------------------------------------------------------- where the player is
     /// <summary>The place (sticky, PlaceWatch), district and region the lead player is in now.</summary>
@@ -175,7 +175,7 @@ public static class AmbientLines
         int guard = 0;
         while (n != null && guard++ < 16)
         {
-            foreach (var piece in Dialogue.Sentences(Dialogue.Session.FillDefaults(n.Line))) _lines.Enqueue((n.Who, piece));   // 12/13: paragraphs float in pieces
+            foreach (var piece in Dialogue.Sentences(Dialogue.Session.FillDefaults(Dialogue.LineNow(n)))) _lines.Enqueue((n.Who, piece));   // 12/13: paragraphs float in pieces; alts follow crowd, writ, time
             n = n.Next.Length > 0 && d.Nodes.TryGetValue(n.Next, out var nx) ? nx : null;
         }
         Current = r.Talk; _currentWho = r.Who;
@@ -302,6 +302,7 @@ public static class AmbientLines
             var d = Dialogue.Load(id, new List<string>());
             if (d != null && d.Nodes.Values.Any(n => n.Who.Contains("Katrina") || n.Line.Contains("Katrina"))) Fire("talk", "katrina");
         };
+        PassTime.Passed += how => Fire("wait", how);   // 12/13: a companion answers a wait or a night's sleep
         LawDriver.Said += (role, state) => Fire("law", role + "_" + state);
         LawDriver.LevelChanged += (was, now) => Fire("law", LevelPool(was, now));
         PlaceWatch.Arrived += p =>

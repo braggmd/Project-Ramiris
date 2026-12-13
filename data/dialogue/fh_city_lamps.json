@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] City bark after Pyre: the cellar lamps came back.
+  // Dialogue round 6 (12/13): alts follow the hour, the crowd and the writ.
   "id": "fh_city_lamps",
   "draft": true,
   "start": "n0",
@@ -7,7 +8,21 @@
     {
       "id": "n0",
       "who": "Woman at a well",
-      "line": "The cellar lamps came back on last night. All of them at once. My husband says it's the pipes. My husband says everything's the pipes."
+      "line": "The cellar lamps came back on last night. All of them at once. My husband says it's the pipes. My husband says everything's the pipes.",
+      "alts": [
+        {
+          "need": [
+            "knows.wrong_lamps"
+          ],
+          "line": "The cellar lamps came back on last night, all of them at once. Greenish at the root, if you ask me, but my husband says it's the pipes. My husband says everything's the pipes."
+        },
+        {
+          "need": [
+            "time:night"
+          ],
+          "line": "See that? The cellar lamps, all lit at once. Came on last night the same way. My husband says it's the pipes. My husband says everything's the pipes."
+        }
+      ]
     }
   ],
   "need": [

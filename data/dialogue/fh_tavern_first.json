@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] The first tavern visit after Hoarfrost. Opens the tavern's rumours (three a day, from world_content_v1).
+  // Dialogue round 6 (12/13): alts follow the hour, the crowd and the writ.
   "id": "fh_tavern_first",
   "draft": true,
   "start": "a",
@@ -7,7 +8,21 @@
     {
       "id": "a",
       "who": "Tavern keeper Brannoc",
-      "line": "You're the one with the fire and the frost. Sit down before somebody buys you a drink you don't want. Everyone's got something to tell you tonight. Most of it's wrong. Listen anyway."
+      "line": "You're the one with the fire and the frost. Sit down before somebody buys you a drink you don't want. Everyone's got something to tell you tonight. Most of it's wrong. Listen anyway.",
+      "alts": [
+        {
+          "need": [
+            "flame.writ.taken"
+          ],
+          "line": "You're the one with the fire and the frost, and a grey cloak besides. Sit down before somebody buys you a drink you don't want. Everyone's got something to tell a Flame candidate tonight. Most of it's wrong. Listen anyway."
+        },
+        {
+          "need": [
+            "crowd:hostile"
+          ],
+          "line": "You're the one with the fire and the frost. Half this room wants you gone, so sit by me where I can keep the peace. Everyone's got something to say about you tonight. Most of it's wrong."
+        }
+      ]
     }
   ],
   "need": [

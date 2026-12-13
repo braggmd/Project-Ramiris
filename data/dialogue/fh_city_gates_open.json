@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] City bark after Pyre: the lockdown gates are open again.
+  // Dialogue round 6 (12/13): alts follow the hour, the crowd and the writ.
   "id": "fh_city_gates_open",
   "draft": true,
   "start": "n0",
@@ -7,7 +8,21 @@
     {
       "id": "n0",
       "who": "Porter",
-      "line": "Gates are open to the farms again. First time since the horn. My sister's walking in with a cart of turnips. I've never been so glad to see turnips."
+      "line": "Gates are open to the farms again. First time since the horn. My sister's walking in with a cart of turnips. I've never been so glad to see turnips.",
+      "alts": [
+        {
+          "need": [
+            "crowd:loved"
+          ],
+          "line": "Gates are open to the farms again, and folk say we've you to thank for it. My sister's walking in with a cart of turnips. Have a turnip. I insist."
+        },
+        {
+          "need": [
+            "crowd:hostile"
+          ],
+          "line": "Gates are open to the farms again. First time since the horn. ...You're the one they talk about. Keep walking, friend. Keep your hands where I can see them."
+        }
+      ]
     }
   ],
   "need": [

@@ -1,0 +1,27 @@
+{
+  // [DRAFT - Claude] Dialogue round 6 (12/13): Saiya after the player waits (Wait page). Alts follow the hour, the crowd, the writ, Heart and Remember.
+  "id": "bk_saiya_waited",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Saiya",
+      "line": "Time's money. We just spent some. I hope you enjoyed it.",
+      "alts": [
+        {
+          "need": [
+            "time:night"
+          ],
+          "line": "Night already. The good stalls are shut and the bad ones are open. Stay close to me."
+        },
+        {
+          "need": [
+            "time:dawn"
+          ],
+          "line": "Dawn. The bakers are up. So am I, which nobody asked me about."
+        }
+      ]
+    }
+  ]
+}

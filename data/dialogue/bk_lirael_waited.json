@@ -1,0 +1,27 @@
+{
+  // [DRAFT - Claude] Dialogue round 6 (12/13): Lirael Mossvein after the player waits (Wait page). Alts follow the hour, the crowd, the writ, Heart and Remember.
+  "id": "bk_lirael_waited",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Lirael Mossvein",
+      "line": "Did you feel the light move? Everything that grows did.",
+      "alts": [
+        {
+          "need": [
+            "time:night"
+          ],
+          "line": "The night-blooms are open. Small mercies."
+        },
+        {
+          "need": [
+            "crowd:hostile"
+          ],
+          "line": "They watched us the whole time we stood there. I watched them back."
+        }
+      ]
+    }
+  ]
+}

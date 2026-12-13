@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Wade gesture card. He does not speak.
+  // Dialogue round 6 (12/13): alts follow the hour, the crowd and the writ.
   "id": "bk_wade_lantern",
   "draft": true,
   "start": "b",
@@ -7,7 +8,15 @@
     {
       "id": "b",
       "who": "Narration",
-      "line": "Wade gives a short nod."
+      "line": "Wade gives a short nod.",
+      "alts": [
+        {
+          "need": [
+            "time:night"
+          ],
+          "line": "Wade gives a short nod, barely visible in the dark. You feel it more than see it."
+        }
+      ]
     }
   ]
 }

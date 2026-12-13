@@ -1,0 +1,21 @@
+{
+  // [DRAFT - Claude] Dialogue round 6 (12/13): Rhen Windmane after a night's sleep. Alts follow the hour, the crowd, the writ, Heart and Remember.
+  "id": "bk_rhen_slept",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Rhen Windmane",
+      "line": "Up! The sun's been working for an hour and we haven't.",
+      "alts": [
+        {
+          "need": [
+            "flame.writ.taken"
+          ],
+          "line": "Up! Slept like a lord under a Flame seal. If my uncles could see me now."
+        }
+      ]
+    }
+  ]
+}

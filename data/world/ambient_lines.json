@@ -117,6 +117,17 @@
    "need": []
   },
   {
+   "talk": "bk_kaelin_slept",
+   "kind": "bark",
+   "on": "wait",
+   "key": "sleep",
+   "who": "kaelin",
+   "at": "",
+   "gap": 600,
+   "order": 0,
+   "need": []
+  },
+  {
    "talk": "bk_kaelin_tomb",
    "kind": "bark",
    "on": "arrive",
@@ -124,6 +135,17 @@
    "who": "kaelin",
    "at": "kings_tomb",
    "gap": 0,
+   "order": 0,
+   "need": []
+  },
+  {
+   "talk": "bk_kaelin_waited",
+   "kind": "bark",
+   "on": "wait",
+   "key": "wait",
+   "who": "kaelin",
+   "at": "",
+   "gap": 600,
    "order": 0,
    "need": []
   },
@@ -207,10 +229,32 @@
    "need": []
   },
   {
+   "talk": "bk_lirael_slept",
+   "kind": "bark",
+   "on": "wait",
+   "key": "sleep",
+   "who": "lirael",
+   "at": "",
+   "gap": 600,
+   "order": 0,
+   "need": []
+  },
+  {
    "talk": "bk_lirael_stone",
    "kind": "bark",
    "on": "stone",
    "key": "",
+   "who": "lirael",
+   "at": "",
+   "gap": 600,
+   "order": 0,
+   "need": []
+  },
+  {
+   "talk": "bk_lirael_waited",
+   "kind": "bark",
+   "on": "wait",
+   "key": "wait",
    "who": "lirael",
    "at": "",
    "gap": 600,
@@ -317,10 +361,32 @@
    "need": []
   },
   {
+   "talk": "bk_rhen_slept",
+   "kind": "bark",
+   "on": "wait",
+   "key": "sleep",
+   "who": "rhen",
+   "at": "",
+   "gap": 600,
+   "order": 0,
+   "need": []
+  },
+  {
    "talk": "bk_rhen_storm",
    "kind": "bark",
    "on": "weather",
    "key": "Storm",
+   "who": "rhen",
+   "at": "",
+   "gap": 600,
+   "order": 0,
+   "need": []
+  },
+  {
+   "talk": "bk_rhen_waited",
+   "kind": "bark",
+   "on": "wait",
+   "key": "wait",
    "who": "rhen",
    "at": "",
    "gap": 600,
@@ -416,6 +482,28 @@
    "need": []
   },
   {
+   "talk": "bk_saiya_slept",
+   "kind": "bark",
+   "on": "wait",
+   "key": "sleep",
+   "who": "saiya",
+   "at": "",
+   "gap": 600,
+   "order": 0,
+   "need": []
+  },
+  {
+   "talk": "bk_saiya_waited",
+   "kind": "bark",
+   "on": "wait",
+   "key": "wait",
+   "who": "saiya",
+   "at": "",
+   "gap": 600,
+   "order": 0,
+   "need": []
+  },
+  {
    "talk": "bk_wade_evil",
    "kind": "bark",
    "on": "deed",
@@ -460,6 +548,17 @@
    "need": []
   },
   {
+   "talk": "bk_wade_slept",
+   "kind": "bark",
+   "on": "wait",
+   "key": "sleep",
+   "who": "wade",
+   "at": "",
+   "gap": 600,
+   "order": 0,
+   "need": []
+  },
+  {
    "talk": "bk_wade_spare",
    "kind": "bark",
    "on": "spared",
@@ -477,6 +576,17 @@
    "key": "cult_camp",
    "who": "wade",
    "at": "cult_camp",
+   "gap": 600,
+   "order": 0,
+   "need": []
+  },
+  {
+   "talk": "bk_wade_waited",
+   "kind": "bark",
+   "on": "wait",
+   "key": "wait",
+   "who": "wade",
+   "at": "",
    "gap": 600,
    "order": 0,
    "need": []
@@ -524,6 +634,32 @@
    "gap": 0,
    "order": 3,
    "need": []
+  },
+  {
+   "talk": "bt_kaelin_wade_1",
+   "kind": "banter",
+   "on": "walk",
+   "key": "kaelin+wade",
+   "who": "kaelin+wade",
+   "at": "",
+   "gap": 0,
+   "order": 1,
+   "need": [
+    "remember.unlocked"
+   ]
+  },
+  {
+   "talk": "bt_lirael_saiya_1",
+   "kind": "banter",
+   "on": "walk",
+   "key": "lirael+saiya",
+   "who": "lirael+saiya",
+   "at": "",
+   "gap": 0,
+   "order": 1,
+   "need": [
+    "time:night"
+   ]
   },
   {
    "talk": "bt_rhen_kaelin_1",
@@ -623,6 +759,19 @@
    "gap": 0,
    "order": 3,
    "need": []
+  },
+  {
+   "talk": "bt_saiya_rhen_1",
+   "kind": "banter",
+   "on": "walk",
+   "key": "saiya+rhen",
+   "who": "saiya+rhen",
+   "at": "",
+   "gap": 0,
+   "order": 1,
+   "need": [
+    "flame.writ.taken"
+   ]
   },
   {
    "talk": "bt_wade_saiya_1",

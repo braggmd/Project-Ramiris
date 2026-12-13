@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Dialogue round 6 (12/13): walking banter, once the player can Remember.
+  "id": "bt_kaelin_wade_1",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Kaelin Windreed",
+      "line": "His memories are very quiet. Yours aren't. Yours ring early, like a bell somebody struck before the hour.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "Wade looks from her to you, and frowns, and moves half a step closer to you."
+    }
+  ]
+}

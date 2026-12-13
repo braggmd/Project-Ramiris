@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Bark, Kaelin Windreed. One line.
+  // Dialogue round 6 (12/13): alts follow the hour, the crowd and the writ.
   "id": "bk_kaelin_hurt",
   "draft": true,
   "start": "b",
@@ -7,7 +8,15 @@
     {
       "id": "b",
       "who": "Kaelin Windreed",
-      "line": "Your heartbeat's wrong. Rest."
+      "line": "Your heartbeat's wrong. Rest.",
+      "alts": [
+        {
+          "need": [
+            "time:night"
+          ],
+          "line": "Your heartbeat's wrong. Rest. The night will keep."
+        }
+      ]
     }
   ]
 }

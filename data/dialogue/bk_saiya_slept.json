@@ -1,0 +1,27 @@
+{
+  // [DRAFT - Claude] Dialogue round 6 (12/13): Saiya after a night's sleep. Alts follow the hour, the crowd, the writ, Heart and Remember.
+  "id": "bk_saiya_slept",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Saiya",
+      "line": "You snore. I'm adding it to your bill.",
+      "alts": [
+        {
+          "need": [
+            "crowd:hostile"
+          ],
+          "line": "Nobody came for us in the night. Lately, in this city, that counts as a kindness."
+        },
+        {
+          "need": [
+            "flame.writ.taken"
+          ],
+          "line": "You sleep with that writ under your pillow. I checked. It's still there, before you ask."
+        }
+      ]
+    }
+  ]
+}

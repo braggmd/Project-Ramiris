@@ -1,0 +1,27 @@
+{
+  // [DRAFT - Claude] Dialogue round 6 (12/13): Lirael Mossvein after a night's sleep. Alts follow the hour, the crowd, the writ, Heart and Remember.
+  "id": "bk_lirael_slept",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Lirael Mossvein",
+      "line": "Good. You needed that more than you'd admit. Your colour's back.",
+      "alts": [
+        {
+          "need": [
+            "ws.heart.band=evil"
+          ],
+          "line": "You slept like nothing troubles you. I wish I could say the same."
+        },
+        {
+          "need": [
+            "ws.heart.band=absolute_evil"
+          ],
+          "line": "You slept like nothing troubles you. I didn't sleep at all."
+        }
+      ]
+    }
+  ]
+}

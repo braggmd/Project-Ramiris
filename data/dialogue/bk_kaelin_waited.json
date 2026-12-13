@@ -1,0 +1,27 @@
+{
+  // [DRAFT - Claude] Dialogue round 6 (12/13): Kaelin Windreed after the player waits (Wait page). Alts follow the hour, the crowd, the writ, Heart and Remember.
+  "id": "bk_kaelin_waited",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Kaelin Windreed",
+      "line": "The street's memory changed while we stood here. New footsteps. Old ones fading.",
+      "alts": [
+        {
+          "need": [
+            "time:night"
+          ],
+          "line": "Night voices are quieter. More honest, too. Let's walk slowly."
+        },
+        {
+          "need": [
+            "time:dusk"
+          ],
+          "line": "Dusk. Everyone remembers home at this hour. I can hear it all over the city."
+        }
+      ]
+    }
+  ]
+}

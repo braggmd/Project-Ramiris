@@ -189,6 +189,35 @@ public partial class CoreLoopTest
             if (t == null) continue;
             foreach (var o in t.Nodes.Values.SelectMany(n => n.Options)) { evOpts++; if (o.Short.Length > 0) evStyled++; }
         }
+        // first-two-hours read-through (12/13, the same rules as tools/check_first_hours_dialogue.py): every node is reached
+        // from the start (or entered by name from code), and no paragraph or reply runs past the card
+        string[] firstPrefixes = { "pro_", "kf_", "a1_", "ch1_", "ch2_", "at1_", "fh_", "ob_yard", "ring_", "lab_pyre", "lab_hoar" };
+        var codeEntered = new HashSet<string> { "pro_ring_friend:run", "pro_ring_friend:won", "a1_awaken:stone", "a1_awaken:vision" };
+        var firstErrs = new List<string>(); int firstTalks = 0;
+        foreach (var id in Dialogue.Ids().Where(i => firstPrefixes.Any(i.StartsWith)))
+        {
+            var t = Dialogue.Load(id, new List<string>());
+            if (t == null) { firstErrs.Add(id + " does not load"); continue; }
+            firstTalks++;
+            var seen = new HashSet<string>(); var todo = new Stack<string>(); todo.Push(t.Start);
+            foreach (var n in t.Nodes.Keys.Where(k => codeEntered.Contains(id + ":" + k))) todo.Push(n);
+            while (todo.Count > 0)
+            {
+                var k = todo.Pop();
+                if (!seen.Add(k) || !t.Nodes.TryGetValue(k, out var n)) continue;
+                if (n.Next.Length > 0) todo.Push(n.Next);
+                foreach (var o in n.Options) if (o.Goto.Length > 0) todo.Push(o.Goto);
+            }
+            foreach (var k in t.Nodes.Keys.Where(k => !seen.Contains(k))) firstErrs.Add($"{id}:{k} orphaned");
+            foreach (var n in t.Nodes.Values)
+            {
+                if (n.Line.Length > 520 || n.Alts.Any(a => a.Line.Length > 520)) firstErrs.Add($"{id}:{n.Id} paragraph too long");
+                foreach (var o in n.Options) if (o.Text.Length > 240) firstErrs.Add($"{id}:{n.Id} reply too long");
+            }
+        }
+        Check(firstTalks > 150 && firstErrs.Count == 0, "first two hours read-through (12/13): every node of every first-hours talk is reached, and no paragraph (520) or reply (240) runs past the card",
+            $"talks={firstTalks} errs=[{string.Join("; ", firstErrs.Take(4))}] ({firstErrs.Count})", "talkbeats");
+
         bool camp = campFiles == 20 && campDeep == 20 && lirEvil != lirPlain && kaeRemember != kaePlainA && partyErrs.Count == 1 && evOpts > 70 && evStyled == evOpts;
         Check(camp, "camp talks (12/13): all 20 camp talks answer in a paragraph with a follow-up reply (Wade by gesture), Lirael feels a hard Heart, Kaelin hears that you remember, a bad party: need is reported, and street events and companion quests reply in your own words",
             $"camp {campDeep}/{campFiles} lirael {lirPlain.Length}/{lirEvil.Length} kaelin {kaePlainA.Length}/{kaeRemember.Length} party errs {partyErrs.Count} replies {evStyled}/{evOpts}", "talkbeats");

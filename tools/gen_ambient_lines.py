@@ -23,6 +23,7 @@ Row fields:
            law       key <role>_<state>   the law moment (pool: every lb_<role>_<state>_N file)
            street                         any time the player is where "at" says and the file's need holds
            walk      key <pair>           both companions in the party, walking with no fight (in order)
+           wait      key wait | sleep     the player waited (Wait page) or slept (Systems/PassTime.Passed; round 6, 12/13)
   who    the companion who speaks (barks, banter), or the law role, or "" (a passer-by)
   at     where it may play: "" anywhere, "city" any Lucendra district, "wild" outside the city, "settlement" a farm or
          village place, or a district, region or map place id
@@ -50,6 +51,8 @@ BARK = {
     "lantern": ("track", "lantern", "", BARK_GAP),
     "iron": ("track", "iron", "", BARK_GAP),
     "hurt": ("hurt", "", "", BARK_GAP),
+    "waited": ("wait", "wait", "", BARK_GAP),   # dialogue round 6 (12/13): after a wait; alts follow the hour
+    "slept": ("wait", "sleep", "", BARK_GAP),   # after a night's sleep
     # Kaelin
     "inkward": ("arrive", "inkward", "inkward", BARK_GAP),
     "ironroot": ("arrive", "w_lab_thrum", "w_lab_thrum", 0),
@@ -81,6 +84,8 @@ BARK = {
 # settlement (extra need below); Wade's "wound" is the pull-up, Lirael's "wound" the Verdant blight.
 BARK_OVERRIDE = {("wade", "wound"): ("pulledup", "", "", BARK_GAP), ("lirael", "wound"): ("arrive", "gr_blight", "gr_blight", BARK_GAP)}
 EXTRA_NEED = {"bk_lirael_burned": ["ws.settle.last=burned"]}
+# banter that waits on a moment (dialogue round 6, 12/13): the writ, the hour, Remember
+BANTER_NEED = {"bt_saiya_rhen_1": ["flame.writ.taken"], "bt_lirael_saiya_1": ["time:night"], "bt_kaelin_wade_1": ["remember.unlocked"]}
 
 # street lines: where each one may play (from its own comment), and a trigger when it is not "any time there"
 STREET_AT = {
@@ -146,7 +151,7 @@ def main():
         elif t.startswith("bt_"):
             m = re.match(r"bt_([a-z]+)_([a-z]+)_(\d+)$", t)
             rows.append(dict(talk=t, kind="banter", on="walk", key=f"{m.group(1)}+{m.group(2)}", who=f"{m.group(1)}+{m.group(2)}",
-                             at="", gap=0, order=int(m.group(3)), need=[]))
+                             at="", gap=0, order=int(m.group(3)), need=BANTER_NEED.get(t, [])))
         elif t.startswith("lb_"):
             m = re.match(r"lb_(.+)_(\d+)$", t)
             pool = m.group(1)

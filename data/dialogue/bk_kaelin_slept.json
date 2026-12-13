@@ -1,0 +1,21 @@
+{
+  // [DRAFT - Claude] Dialogue round 6 (12/13): Kaelin Windreed after a night's sleep. Alts follow the hour, the crowd, the writ, Heart and Remember.
+  "id": "bk_kaelin_slept",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Kaelin Windreed",
+      "line": "You dreamed loudly. I didn't listen. Much.",
+      "alts": [
+        {
+          "need": [
+            "remember.unlocked"
+          ],
+          "line": "You dreamed of a day that hasn't happened yet. I'm sure of it now. I won't ask."
+        }
+      ]
+    }
+  ]
+}

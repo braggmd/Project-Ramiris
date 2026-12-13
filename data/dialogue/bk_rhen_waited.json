@@ -1,0 +1,27 @@
+{
+  // [DRAFT - Claude] Dialogue round 6 (12/13): Rhen Windmane after the player waits (Wait page). Alts follow the hour, the crowd, the writ, Heart and Remember.
+  "id": "bk_rhen_waited",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Rhen Windmane",
+      "line": "Standing still. The Clans would call it a sickness.",
+      "alts": [
+        {
+          "need": [
+            "time:dawn"
+          ],
+          "line": "Dawn wind from the west. Good riding. Let's not waste it."
+        },
+        {
+          "need": [
+            "time:night"
+          ],
+          "line": "Night. The stars here are wrong; the city lamps drown them."
+        }
+      ]
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Bark, Rhen Windmane. One line.
+  // Dialogue round 6 (12/13): alts follow the hour, the crowd and the writ.
   "id": "bk_rhen_evil",
   "draft": true,
   "start": "b",
@@ -7,7 +8,15 @@
     {
       "id": "b",
       "who": "Rhen Windmane",
-      "line": "The Reach remembers that kind of thing."
+      "line": "The Reach remembers that kind of thing.",
+      "alts": [
+        {
+          "need": [
+            "crowd:hostile"
+          ],
+          "line": "The Reach remembers that kind of thing. So does this city, by the way they look at us."
+        }
+      ]
     }
   ]
 }

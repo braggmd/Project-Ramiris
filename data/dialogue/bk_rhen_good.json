@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Bark, Rhen Windmane. One line.
+  // Dialogue round 6 (12/13): alts follow the hour, the crowd and the writ.
   "id": "bk_rhen_good",
   "draft": true,
   "start": "b",
@@ -7,7 +8,15 @@
     {
       "id": "b",
       "who": "Rhen Windmane",
-      "line": "Now that's a story I'll tell."
+      "line": "Now that's a story I'll tell.",
+      "alts": [
+        {
+          "need": [
+            "flame.writ.taken"
+          ],
+          "line": "Now that's a story I'll tell. Even the Flame would have to cheer that one."
+        }
+      ]
     }
   ]
 }

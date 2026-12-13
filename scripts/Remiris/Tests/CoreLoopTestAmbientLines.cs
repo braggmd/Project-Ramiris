@@ -27,7 +27,7 @@ public partial class CoreLoopTest
         // ---- the table covers every silent line, with known triggers and places
         var errs = AmbientLines.Validate();
         var kinds = AmbientLines.Rows.GroupBy(r => r.Kind).ToDictionary(g => g.Key, g => g.Count());
-        Check(errs.Count == 0 && kinds.GetValueOrDefault("bark") == 42 && kinds.GetValueOrDefault("banter") == 13 && kinds.GetValueOrDefault("law") == 49 && kinds.GetValueOrDefault("street") >= 80,
+        Check(errs.Count == 0 && kinds.GetValueOrDefault("bark") == 52 && kinds.GetValueOrDefault("banter") == 16 && kinds.GetValueOrDefault("law") == 49 && kinds.GetValueOrDefault("street") >= 80,
             "ambient: every companion bark, walking banter, law bark and street line has a row saying when it plays (a known trigger, place and speaker)",
             $"errs=[{string.Join("; ", errs.Take(3))}] kinds={string.Join(",", kinds.Select(k => k.Key + "=" + k.Value))}", "ambient");
 
@@ -91,9 +91,9 @@ public partial class CoreLoopTest
         AmbientLines.SyncFlags();
         bool sync = StoryFlags.Has("comp.kaelin.state=party") && StoryFlags.Has("comp.lirael.state=party") && !StoryFlags.Has("comp.wade.state=party");
         foreach (var t in new[] { "bt_kaelin_lirael_1", "bt_kaelin_lirael_2", "bt_kaelin_lirael_3" }) StoryFlags.Clear("scene." + t);
-        int shownBefore = shown.Count;
+        int shownWait = shown.Count;
         string w1 = AmbientLines.Walk(); Finish();
-        int lines1 = shown.Count - shownBefore;
+        int lines1 = shown.Count - shownWait;
         string w2 = AmbientLines.Walk(); Finish();
         Check(sync && w1 == "bt_kaelin_lirael_1" && w2 == "bt_kaelin_lirael_2" && lines1 == 2,
             "ambient: walking banter plays a travelling pair's exchanges in order, each line in turn; comp.<id>.state=party follows the party",
@@ -109,6 +109,23 @@ public partial class CoreLoopTest
         Check(inFight == null && lawInFight != null && lawInFight.StartsWith("lb_guard_l2_"),
             "ambient: no bark or street line in a fight; the guard's warrant call still comes",
             $"inFight={inFight} law={lawInFight}", "ambient");
+
+        // ---- round 6 (12/13): a wait or a night's sleep gets a companion's answer, and its line follows the writ
+        Party("saiya");
+        now += AmbientLines.BarkGapSeconds + 1;
+        AmbientLines.InFight = () => false; Finish(); int shownSlept = shown.Count;
+        string waitWhy = Remiris.Systems.PassTime.Hours(1);
+        bool waited = waitWhy == "" && AmbientLines.Played.LastOrDefault() == "bk_saiya_waited" && shown.Count > shownSlept;
+        Finish();
+        bool writHad = StoryFlags.Has("flame.writ.taken"); StoryFlags.Set("flame.writ.taken");
+        now += AmbientLines.BarkGapSeconds + 1;
+        string slept = AmbientLines.Fire("wait", "sleep");
+        string sleptLine = shown.LastOrDefault().line ?? "";
+        Finish();
+        if (!writHad) StoryFlags.Clear("flame.writ.taken");
+        Check(waited && slept == "bk_saiya_slept" && sleptLine.Contains("writ"),
+            "ambient: waiting an hour or sleeping gets a companion's line, and the line follows the Flame writ (alts)",
+            $"wait={waitWhy}|{AmbientLines.Played.LastOrDefault()} waited={waited} slept={slept} line={sleptLine}", "ambient");
 
         AmbientLines.Show = show0; AmbientLines.InFight = fight0; AmbientLines.Busy = busy0; AmbientLines.Clock = clock0; AmbientLines.PlayTalk = talk0;
         AmbientLines.Reset();
