@@ -1,0 +1,39 @@
+{
+  // [DRAFT - Claude] 12/13 story lane, Chapter 1 'Nobody' (Oriid's chapter map card 12/13; beats and lines DRAFT). The night after the writ: the white flash from the first death comes back and unlocks Remember (Oriid's reload card 12/13). The voice stays unnamed (spoiler rule 12/06).
+  "id": "ch1_dream",
+  "draft": true,
+  "start": "dream",
+  "nodes": [
+    {
+      "id": "dream",
+      "who": "Narration",
+      "line": "That night you dream the white light again, the one from the Festival that you have never told anyone about. It is not warm. It is very patient.",
+      "next": "voice"
+    },
+    {
+      "id": "voice",
+      "who": "A voice",
+      "line": "You have done this before. You may carry it back, but not all of it.",
+      "next": "wake"
+    },
+    {
+      "id": "wake",
+      "who": "Narration",
+      "line": "You wake with the feeling of having forgotten something you will need. It does not go away.",
+      "options": [
+        {
+          "text": "Get up.",
+          "goto": "end",
+          "set": [
+            "remember.unlocked"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "who": "Narration",
+      "line": "Somewhere behind your eyes, a door you didn't know about stands open."
+    }
+  ]
+}

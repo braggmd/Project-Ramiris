@@ -1,0 +1,62 @@
+{
+  // [DRAFT - Claude] 12/13 story lane, Chapter 1 'Nobody' (Oriid's chapter map card 12/13; beats and lines DRAFT). The player saw who lit the censer. Nobody believes a nobody.
+  "id": "ch1_saw",
+  "draft": true,
+  "start": "saw",
+  "nodes": [
+    {
+      "id": "saw",
+      "who": "Narration",
+      "line": "You keep seeing it when you close your eyes: the censer, the hand that set it down, the grey Guard coat sleeve with the cuff turned back. Not a cultist in a hood. A Guardsman, walking away at a Guardsman's pace while the smoke went up behind him.",
+      "next": "sergeant"
+    },
+    {
+      "id": "sergeant",
+      "who": "Sergeant Holm",
+      "line": "A Guard coat. On a man you didn't see the face of, in a crowd, in smoke. Listen to me. I believe you saw a coat. I can't take a coat to the Captain, and if you say it to anyone else in this city, they'll hear a stray who got turned away at the table and wants to get even.",
+      "options": [
+        {
+          "text": "Then I'll bring you more than a coat.",
+          "goto": "more",
+          "set": [
+            "ch1.saw.vow"
+          ],
+          "tone": "kind"
+        },
+        {
+          "text": "You believe me. Say it to the Captain, then.",
+          "goto": "push",
+          "set": [
+            "ch1.saw.pushed"
+          ],
+          "tone": "hard"
+        },
+        {
+          "text": "Who buys censers that burn like that?",
+          "goto": "trail",
+          "set": [
+            "ch1.saw.asked"
+          ],
+          "tone": "investigate"
+        }
+      ]
+    },
+    {
+      "id": "more",
+      "who": "Sergeant Holm",
+      "line": "Do it quietly. Start with whoever sells that kind of smoke.",
+      "next": "trail"
+    },
+    {
+      "id": "push",
+      "who": "Sergeant Holm",
+      "line": "I said I believe you saw a coat. That's as far as my neck goes. Find who sells that kind of smoke.",
+      "next": "trail"
+    },
+    {
+      "id": "trail",
+      "who": "Narration",
+      "line": "Censers like that are not sold in the Ring. They come up from the chandlers' row, the same lamp trade that lights half the city on credit."
+    }
+  ]
+}

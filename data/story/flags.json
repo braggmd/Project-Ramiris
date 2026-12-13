@@ -11896,6 +11896,142 @@
    "from": [
     "code"
    ]
+  },
+  {
+   "name": "ch1.papers.keeper",
+   "type": "flag",
+   "set_by": [
+    "ch1_papers"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ch1.papers.written",
+   "type": "flag",
+   "set_by": [
+    "ch1_papers"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ch1.papers.walked",
+   "type": "flag",
+   "set_by": [
+    "ch1_papers"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ch1.saw.vow",
+   "type": "flag",
+   "set_by": [
+    "ch1_saw"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ch1.saw.pushed",
+   "type": "flag",
+   "set_by": [
+    "ch1_saw"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ch1.saw.asked",
+   "type": "flag",
+   "set_by": [
+    "ch1_saw"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ch1.trial.book",
+   "type": "flag",
+   "set_by": [
+    "ch1_writ"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ch1.trial.pressed",
+   "type": "flag",
+   "set_by": [
+    "ch1_writ"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "flame.writ.offered",
+   "type": "flag",
+   "set_by": [
+    "ch1_writ"
+   ],
+   "read_by": [
+    "scripts/Remiris/Story/StoryChapters.cs"
+   ],
+   "from": [
+    "quests"
+   ],
+   "note": "ends Chapter 1 (Oriid's chapter map card 12/13)"
+  },
+  {
+   "name": "flame.writ.taken",
+   "type": "flag",
+   "set_by": [
+    "ch1_writ"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "flame.writ.later",
+   "type": "flag",
+   "set_by": [
+    "ch1_writ"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "remember.unlocked",
+   "type": "flag",
+   "set_by": [
+    "ch1_dream"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ],
+   "note": "the Remember (keep-knowledge) reload is offered from now on (Oriid's reload card 12/13)"
   }
  ]
 }

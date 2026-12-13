@@ -1,0 +1,35 @@
+// [DRAFT - Claude] 12/13 story lane, Chapter 1 'Nobody' (Oriid's chapter map card 12/13; beats and lines DRAFT). Beat 3: the player saw a Guard coat light the censer; the trail runs to the chandlers (q_main_sc_1_08).
+{
+  "id": "q_main_ch1_saw",
+  "draft": true,
+  "kind": "main",
+  "title": "What I saw",
+  "acts": [
+    "1"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "ch1_saw"
+  ],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "Tell someone what you saw at the censer fire.",
+      "done": [
+        "scene:ch1_saw"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.main_ch1_saw.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  },
+  "where": "lumen_ring"
+}

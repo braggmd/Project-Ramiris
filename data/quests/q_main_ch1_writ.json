@@ -1,0 +1,43 @@
+// [DRAFT - Claude] 12/13 story lane, Chapter 1 'Nobody' (Oriid's chapter map card 12/13; beats and lines DRAFT). Beats 4-5: the trial's choice, Dame Ysra Vale's writ, and the dream that unlocks Remember. Ends Chapter 1.
+{
+  "id": "q_main_ch1_writ",
+  "draft": true,
+  "kind": "main",
+  "title": "The writ",
+  "acts": [
+    "1"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "ch1_writ",
+    "ch1_dream"
+  ],
+  "steps": [
+    {
+      "id": "writ",
+      "goal": "Corner the man in the Guard coat, decide what to do with him, and hear out the cloaked figure.",
+      "done": [
+        "scene:ch1_writ"
+      ]
+    },
+    {
+      "id": "dream",
+      "goal": "Sleep.",
+      "done": [
+        "scene:ch1_dream"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.main_ch1_writ.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  },
+  "where": "lumen_ring"
+}

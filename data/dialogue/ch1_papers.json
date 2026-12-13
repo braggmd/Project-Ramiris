@@ -1,0 +1,68 @@
+{
+  // [DRAFT - Claude] 12/13 story lane, Chapter 1 'Nobody' (Oriid's chapter map card 12/13; beats and lines DRAFT). The Guard registers new channelers; with no house behind them, the player is turned away.
+  "id": "ch1_papers",
+  "draft": true,
+  "start": "fire",
+  "nodes": [
+    {
+      "id": "fire",
+      "who": "Narration",
+      "line": "Two days after the Awakening, a censer goes up in the Lumen Ring at the hour of the evening bells. It is small next to the Festival: one stall burnt out, three people taken to the healers, a smell of wrong smoke that hangs in the arcade until morning. By noon the Guard has a table outside the Ring guardhouse and a queue in front of it: everyone who woke to Ramiri this season, to be written down.",
+      "next": "clerk"
+    },
+    {
+      "id": "clerk",
+      "who": "Guard clerk",
+      "line": "Your name and your house, and the seal of whoever vouches for you. No house? Then a guild, a temple, a master. No? Then I can write you down as a person of no standing who claims a gift, and that paper will open exactly no doors. Next.",
+      "options": [
+        {
+          "text": "The temple keeper saw it happen. Ask him.",
+          "goto": "keeper",
+          "set": [
+            "ch1.papers.keeper"
+          ],
+          "tone": "investigate"
+        },
+        {
+          "text": "Write me down anyway. Ink is cheap.",
+          "goto": "anyway",
+          "set": [
+            "ch1.papers.written"
+          ],
+          "tone": "hard"
+        },
+        {
+          "text": "Walk away before he says 'next' again.",
+          "goto": "walk",
+          "set": [
+            "ch1.papers.walked"
+          ],
+          "tone": "reason"
+        }
+      ]
+    },
+    {
+      "id": "keeper",
+      "who": "Guard clerk",
+      "line": "A temple keeper is not a seal. I'll note that a keeper says so. Next.",
+      "next": "crowd"
+    },
+    {
+      "id": "anyway",
+      "who": "Guard clerk",
+      "line": "Person of no standing, claims a gift. There. Frame it. Next.",
+      "next": "crowd"
+    },
+    {
+      "id": "walk",
+      "who": "Narration",
+      "line": "Behind you the clerk says it anyway.",
+      "next": "crowd"
+    },
+    {
+      "id": "crowd",
+      "who": "Narration",
+      "line": "On the way out of the queue, people step back to let you past. Not out of respect. A woman pulls her boy in by the collar. In the Ring, the city has already decided what you are: one more stray with a gift and nobody to answer for it."
+    }
+  ]
+}

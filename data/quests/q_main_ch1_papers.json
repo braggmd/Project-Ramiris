@@ -1,0 +1,35 @@
+// [DRAFT - Claude] 12/13 story lane, Chapter 1 'Nobody' (Oriid's chapter map card 12/13; beats and lines DRAFT). Beat 2: the Guard turns away a nobody; City standing is first felt here.
+{
+  "id": "q_main_ch1_papers",
+  "draft": true,
+  "kind": "main",
+  "title": "No papers, no name",
+  "acts": [
+    "1"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "ch1_papers"
+  ],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "Answer the Guard's call to register, with nobody to vouch for you.",
+      "done": [
+        "scene:ch1_papers"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.main_ch1_papers.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  },
+  "where": "lumen_ring"
+}
