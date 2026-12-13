@@ -16,7 +16,8 @@
           "tone": "kind",
           "goto": "r1",
           "set": [
-            "fl_guard.door"
+            "fl_guard.door",
+            "quest.faction_guard.door"
           ],
           "standing": {
             "guard": 1

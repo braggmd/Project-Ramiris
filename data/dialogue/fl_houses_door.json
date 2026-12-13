@@ -16,7 +16,8 @@
           "tone": "reason",
           "goto": "r1",
           "set": [
-            "fl_houses.door"
+            "fl_houses.door",
+            "quest.faction_houses.door"
           ],
           "standing": {
             "court": 1

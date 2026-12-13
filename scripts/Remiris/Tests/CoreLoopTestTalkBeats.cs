@@ -291,9 +291,12 @@ public partial class CoreLoopTest
         foreach (var id in Dialogue.Ids().Where(i => i.StartsWith("rq_") || i.StartsWith("rc_") || i.StartsWith("kf_") || i.StartsWith("gate_") || i.StartsWith("fl_")))
         { var t = Dialogue.Load(id, new List<string>()); if (t == null) continue; foreach (var o in t.Nodes.Values.SelectMany(n => n.Options)) { regOpts++; if (o.Tone.Length > 0 && o.Short.Length > 0) regStyled++; } }
         int regionSpots = spots.Count(e => e.Step.Length > 0);
-        bool side = regOpts > 200 && regStyled == regOpts && regionSpots > 70 && givers.Count == 21 && givers.All(e => e.Quest == "q_" + e.Talk) && !kitAct3 && kitAct1 && c1First && !c2First && c2Next && !c1Next
+        int doorSpots = spots.Count(e => e.Talk.StartsWith("fl_") && e.Quest.StartsWith("q_faction_"));
+        bool doorStep = new[] { ("fl_guard_door", "faction_guard"), ("fl_houses_door", "faction_houses"), ("fl_scholars_door", "faction_scholars"), ("fl_syndicate_door", "faction_syndicates") }
+            .All(x => Dialogue.Load(x.Item1, new List<string>()) is { } t && t.Nodes.Values.SelectMany(n => n.Options).Any(o => o.Set.Contains($"quest.{x.Item2}.door")));
+        bool side = doorSpots == 11 && doorStep && regOpts > 200 && regStyled == regOpts && regionSpots > 70 && givers.Count == 21 && givers.All(e => e.Quest == "q_" + e.Talk) && !kitAct3 && kitAct1 && c1First && !c2First && c2Next && !c1Next
             && giverDeep == 21 && giverAlts == 21 && sqOpts > 100 && sqStyled == sqOpts;
-        Check(side, "side quests (12/13): the 21 city side-quest givers stand in their districts only while their quest's chapter is on, a region quest's talks play in step order at its place, every giver opens with a paragraph that reacts to the crowd, the writ or what you remember, and every side-quest, region, Festival finger, faction and gate reply has a tone",
-            $"givers {givers.Count} act3={kitAct3} act1={kitAct1} crowns first {c1First}/{c2First} next {c2Next}/{c1Next} deep {giverDeep} alts {giverAlts} replies {sqStyled}/{sqOpts} region replies {regStyled}/{regOpts} region spots {regionSpots}", "talkbeats");
+        Check(side, "side quests (12/13): the 21 city side-quest givers stand in their districts only while their quest's chapter is on, a region quest's talks play in step order at its place, the faction doors stand with their faction and move its journal, every giver opens with a paragraph that reacts to the crowd, the writ or what you remember, and every side-quest, region, Festival finger, faction and gate reply has a tone",
+            $"givers {givers.Count} act3={kitAct3} act1={kitAct1} crowns first {c1First}/{c2First} next {c2Next}/{c1Next} deep {giverDeep} alts {giverAlts} replies {sqStyled}/{sqOpts} region replies {regStyled}/{regOpts} region spots {regionSpots} faction doors {doorSpots} step={doorStep}", "talkbeats");
     }
 }

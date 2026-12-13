@@ -16,7 +16,8 @@
           "tone": "investigate",
           "goto": "r1",
           "set": [
-            "fl_syndicate.door"
+            "fl_syndicate.door",
+            "quest.faction_syndicates.door"
           ],
           "standing": {
             "undercroft": 1

@@ -16,7 +16,8 @@
           "tone": "investigate",
           "goto": "r1",
           "set": [
-            "fl_scholars.door"
+            "fl_scholars.door",
+            "quest.faction_scholars.door"
           ],
           "standing": {
             "court": 1
