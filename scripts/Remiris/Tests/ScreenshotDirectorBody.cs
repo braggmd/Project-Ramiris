@@ -136,4 +136,56 @@ public partial class ScreenshotDirector
         Clear();
         GD.Print($"[body-sheet] done -> {dir}");
     }
+
+    /// <summary>12/13 lane C: the Veiled Flame armor on the rigged body (concept v1): Vale in the city (hood up), cloak
+    /// thrown back, helm up, the scout and bulwark suits, and Vale's back and close-up.
+    /// godot --path . res://tests/screenshots.tscn -- --flame-sheet. Frames go to user://flame_sheet/.</summary>
+    async Task FlameSheet()
+    {
+        var size = new Vector2I(1600, 900);
+        DisplayServer.WindowSetSize(size); GetWindow().Size = size;
+        var dir = ProjectSettings.GlobalizePath("user://flame_sheet");
+        DirAccess.MakeDirRecursiveAbsolute(dir);
+        var root = new Node3D();
+        AddChild(root);
+        root.AddChild(new WorldEnvironment { Environment = new Godot.Environment { BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = new Color("#2a2c36"), AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = new Color(0.62f, 0.6f, 0.62f), AmbientLightEnergy = 0.55f, TonemapMode = Godot.Environment.ToneMapper.Filmic, GlowEnabled = true, GlowIntensity = 0.6f } });
+        root.AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-35f, 35f, 0f), LightEnergy = 1.25f, LightColor = new Color("#ffe6c4"), ShadowEnabled = true });
+        root.AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-20f, 200f, 0f), LightEnergy = 0.35f, LightColor = new Color("#9fb4d8") });
+        root.AddChild(new MeshInstance3D { Mesh = new PlaneMesh { Size = new Vector2(80f, 80f) }, MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color("#4a4640"), Roughness = 1f } });
+        var cam = new Camera3D { Projection = Camera3D.ProjectionType.Orthogonal };
+        root.AddChild(cam);
+        var made = new List<Node3D>();
+        void Put(float x, float yawDeg, HumanRig.Look look, string label)
+        {
+            var holder = new Node3D { Position = new Vector3(x, 0f, 0f), RotationDegrees = new Vector3(0f, yawDeg, 0f) };
+            root.AddChild(holder); made.Add(holder);
+            var rig = HumanRig.MakeNpc(holder, 1.76f, look);
+            GD.Print($"[flame-sheet] {label}: flame={look.Flame} skinned={rig.Skinned != null} verts={rig.Skinned?.VertexCount} glow={rig.Skinned?.GlowSurface}");
+            var lab = new Label3D { Text = label, FontSize = 40, PixelSize = 0.004f, Modulate = new Color("#f3e6c8"), Position = new Vector3(x, 2.15f, 0f) };
+            root.AddChild(lab); made.Add(lab);
+        }
+        void Clear() { foreach (var m in made) m.QueueFree(); made.Clear(); }
+        async Task Snap(string name, float camSize, Vector3 at)
+        {
+            cam.Size = camSize;
+            cam.GlobalPosition = at + new Vector3(0f, 0.12f, 1f) * 14f; cam.LookAt(at, Vector3.Up); cam.MakeCurrent();
+            await Frames(8);
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            GetViewport().GetTexture().GetImage().SavePng($"{dir}/{name}.png");
+            GD.Print($"[flame-sheet] {dir}/{name}.png");
+        }
+        Put(-3.6f, 200f, HumanRig.CastLook("Veiled knight"), "1 in the city");
+        Put(-1.8f, 200f, HumanRig.CastLook("Dame Ysra Vale"), "2 Vale, cloak back");
+        var helm = HumanRig.FlameLook("vale", 0, true);
+        Put(0f, 200f, helm, "3 helm up");
+        Put(1.8f, 200f, HumanRig.CastLook("Flame scout"), "4 scout");
+        Put(3.6f, 200f, HumanRig.CastLook("Flame bulwark"), "5 bulwark");
+        await Snap("1_lineup", 4.9f, new Vector3(0f, 1.05f, 0f));
+        Clear();
+        Put(-0.9f, 0f, HumanRig.CastLook("Dame Ysra Vale"), "back");
+        Put(0.9f, 215f, HumanRig.CastLook("Dame Ysra Vale"), "three-quarter");
+        await Snap("2_vale_back_34", 2.6f, new Vector3(0f, 1.05f, 0f));
+        Clear();
+        GD.Print($"[flame-sheet] done -> {dir}");
+    }
 }

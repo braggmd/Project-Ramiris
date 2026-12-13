@@ -472,7 +472,9 @@ public partial class Campaign : Node3D
                 bool firstTime = !StoryFlags.Has("scene." + pick);
                 bool due = firstTime && SetPieces.TryGetValue(pick, out var after) && after.After != null;
                 if (due) StoryFlags.Set(DueKey + pick);   // 12/13: until it is won, a save comes back to this fight
+                var stand = TalkBodies.TryGetValue(pick, out var standWho) ? Stand(standWho) : null;   // 12/13: the speaker stands in the scene
                 await Scene(g, pick, "");
+                if (stand != null && IsInstanceValid(stand)) { Speakers.Remove(stand); stand.QueueFree(); }
                 if (!Alive(g)) break;
                 if (due) await RunDueSetPieces(g);
                 if (!Alive(g)) break;
@@ -1634,6 +1636,30 @@ public partial class Campaign : Node3D
         if (SmithUi == null || !IsInstanceValid(SmithUi)) { SmithUi = new Remiris.UI.SmithPage { Name = "SmithPage" }; AddChild(SmithUi); await Frame(); }
         SmithUi.Open(_kid);
         while (Alive(g) && SmithUi.IsOpen) { if (_skip) { _skip = false; SmithUi.Close(); } await Frame(); }
+    }
+
+    /// <summary>12/13 lane C: talks whose speaker stands in front of the player in their cast look while the cards play
+    /// (Dame Ysra Vale in her Flame armor, cloak thrown back).</summary>
+    public static readonly Dictionary<string, string> TalkBodies = new()
+    {
+        ["ch1_writ"] = "Dame Ysra Vale",
+        ["ch2_after_cascade"] = "Dame Ysra Vale",
+    };
+
+    /// <summary>A still body for <paramref name="who"/> a few steps in front of the player, facing them, in the cast look.</summary>
+    public Node3D Stand(string who)
+    {
+        if (_kid == null || !IsInstanceValid(_kid) || SpeakerBody(who) is { } there && Speakers.Contains(there)) return null;
+        var npc = new Node3D { Name = "Speaker" };
+        npc.SetMeta("who", who);
+        AddChild(npc);
+        var fwd = -_kid.GlobalBasis.Z; fwd.Y = 0f;
+        npc.GlobalPosition = Clear(_kid.GlobalPosition + (fwd.LengthSquared() > 0.01f ? fwd.Normalized() : Vector3.Forward) * 2.4f);
+        var to = _kid.GlobalPosition - npc.GlobalPosition; to.Y = 0f;
+        if (to.LengthSquared() > 0.01f) npc.LookAt(npc.GlobalPosition + to, Vector3.Up);
+        HumanRig.MakeNpc(npc, HumanRig.CastHeight(who, 1.76f), HumanRig.CastLook(who) ?? new HumanRig.Look());
+        Speakers.Add(npc);
+        return npc;
     }
 
     /// <summary>The body in the scene that stands for <paramref name="who"/> (a campaign speaker or a Ring person), or null.</summary>

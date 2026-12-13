@@ -116,6 +116,13 @@ public partial class HumanRig : Node3D
         public Color? NeckCloth;
         /// <summary>Dark stand-in. No eyes, no nose, one colour.</summary>
         public bool Silhouette;
+        /// <summary>12/13 lane C (Oriid's direction 12/13): Veiled Flame armor on the rigged body, slim pewter plates with
+        /// seams lit in Ramiri. "vale", "scout" or "bulwark" (each member's suit has its own signature part). Null = none.</summary>
+        public string Flame;
+        /// <summary>The Flame helm, folded up out of the collar: one shell with a lit visor slit (hides the face).</summary>
+        public bool FlameHelm;
+        /// <summary>The Flame cloak: 0 none, 1 worn with the hood up (in the city), 2 thrown back over the left shoulder.</summary>
+        public int FlameCloak;
     }
 
     // ---- NPC mode: no PlayerController. Speed comes from how far the rig moved; poses are set by the owner. ----
@@ -141,6 +148,8 @@ public partial class HumanRig : Node3D
         var rig = new HumanRig { Name = "Human" };
         parent.AddChild(rig);
         rig.Scale = Vector3.One * (height / 1.83f);
+        // 12/13 lane C: the Veiled Flame armor lives on the rigged body, so Flame members wear it (other folk keep the pieces)
+        rig._noBody = SkinnedBody.On && look != null && (look.Flame != null || look.FlameCloak > 0);
         rig.Build(look);
         return rig;
     }
@@ -251,7 +260,7 @@ public partial class HumanRig : Node3D
                 Part(HandL, new PrismMesh { Size = new Vector3(0.016f, 0.03f, 0.016f) }, glow, new Vector3(Mathf.Cos(a) * 0.05f, 0.015f, Mathf.Sin(a) * 0.05f)).Rotation = new Vector3(Mathf.Pi, 0, 0);
             }
         }
-        if (_noBody) Skinned = SkinnedBody.Make(this, look, shirtOverride, _shape);
+        if (_noBody) Skinned = SkinnedBody.Make(this, look, shirtOverride ?? shirt, _shape);   // NPCs in the rigged body wear their own shirt
         else if (look.Coat is Color cc) PeriodClothes(Mat(cc, 0.7f), shirt, boots, Mat(look.NeckCloth ?? (look.Shirt ?? cc).Darkened(0.35f), 0.8f));
         if (look.Tabard is Color tc) SergeantKit(Mat(tc, 0.9f), boots, hair);
         CastKit(look);
@@ -275,6 +284,7 @@ public partial class HumanRig : Node3D
         {
             Shirt = l.Shirt, Pants = l.Pants, Boots = l.Boots, Skirt = l.Skirt, HairCap = l.HairCap, Silhouette = l.Silhouette,
             Coat = l.Coat, Tabard = l.Tabard, EyeScale = l.EyeScale, Shards = l.Shards, Barefoot = l.Barefoot, Cape = l.Cape, Cuirass = l.Cuirass, Hood = l.Hood, HoodEars = l.HoodEars, Cap = l.Cap, NeckCloth = l.NeckCloth,
+            Flame = l.Flame, FlameHelm = l.FlameHelm, FlameCloak = l.FlameCloak,
             Skin = l.Skin ?? SkinTones[(h >> 3) % (uint)SkinTones.Length],
             Hair = l.Hair ?? (grey ? HairTones[7] : HairTones[(h >> 6) % 7]),
             Eyes = l.Eyes ?? EyeTones[(h >> 12) % (uint)EyeTones.Length],
@@ -460,8 +470,20 @@ public partial class HumanRig : Node3D
         var x when x.StartsWith("irena") => new Look { Shirt = new Color("#7A6A58"), Pants = new Color("#5A4E40"), Skirt = new Color("#6A5A48"), Hood = new Color("#8A7A64"), HoodEars = true, Skin = new Color("#D8B898"), Hair = new Color("#C8C4BC"), HairStyle = "short", Eyes = new Color("#C8CCD0") },   // old Rabbit Folk elder, clouded eyes
         var x when x.StartsWith("mirela") => new Look { Shirt = new Color("#B8A888"), Coat = new Color("#2A3448"), Pants = new Color("#2A2A30"), Cap = new Color("#2A2A34"), Hair = new Color("#1A1A1C"), HairStyle = "tied", Eyes = new Color("#4A3426") },   // night lamplighter
         var x when x.StartsWith("wade") => new Look { Shirt = new Color("#2A2A30"), Pants = new Color("#1E1E24"), Hair = new Color("#4A3020"), HairStyle = "spiky", Eyes = new Color("#4A6A8A") },   // canon: brown hair, blue eyes
+        var x when x.StartsWith("dame ysra") || x.StartsWith("ysra") => FlameLook("vale", 2),   // 12/13 concept v1: cloak thrown back, face bare
+        var x when x.StartsWith("veiled knight") => FlameLook("vale", 1),                         // a Flame member in the city: hood up
+        var x when x.StartsWith("flame scout") => FlameLook("scout", 0, true),
+        var x when x.StartsWith("flame bulwark") => FlameLook("bulwark", 0, true),
         var x when x.StartsWith("kaelin") => new Look { Shirt = new Color("#6E7C6C"), Pants = new Color("#4A5248"), Skirt = new Color("#5E6C5C"), Hair = new Color("#C8B89A"), HairStyle = "long", Eyes = new Color("#8A9A8A"), Shards = true, Barefoot = true },
         _ => null,
+    };
+    /// <summary>A Veiled Flame member (12/13 lane C, concept v1): a near-black underlayer under the plates, auburn hair
+    /// kept short for Dame Ysra Vale (DRAFT), the cloak as given.</summary>
+    public static Look FlameLook(string suit, int cloak, bool helm = false) => new()
+    {
+        Shirt = new Color("#2B2E33"), Coat = new Color("#2B2E33"), Pants = new Color("#2B2E33"), Boots = new Color("#3A3530"),
+        NeckCloth = new Color("#2B2E33"), Hair = new Color("#5A3326"), HairStyle = "short", Eyes = new Color("#4A5A5A"),
+        Flame = suit, FlameCloak = cloak, FlameHelm = helm, HairCap = !helm,
     };
     public static float CastHeight(string id, float fallback) => (id ?? "").ToLowerInvariant() switch
     {

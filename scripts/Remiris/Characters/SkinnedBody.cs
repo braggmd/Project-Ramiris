@@ -330,6 +330,8 @@ public partial class SkinnedBody : Node3D
         /// <summary>Drawn in the shared vertex-colour surface with this colour (null: its own surface).</summary>
         public Color? Tint;
         public bool Shirt;
+        /// <summary>Drawn on its own emissive surface (the Flame armor's lit seams).</summary>
+        public bool Glow;
     }
 
     /// <summary>One cross-section of a loft: centre, two axes (a = width, b = depth), radii (a, b toward -b, b toward
@@ -457,7 +459,7 @@ public partial class SkinnedBody : Node3D
     void BuildMesh(HumanRig.Look look, Material shirt)
     {
         var sh = Shape;
-        string fit = sh.Outfit;
+        string fit = look.Flame != null || look.FlameCloak > 0 ? "period" : sh.Outfit;   // the Flame armor sits over the plain period cut
         var coatC = fit switch { "coat" => new Color("#5C4634"), "scout" => new Color("#8A4A2A"), "cape" => new Color("#CFC3A8"), _ => look.Coat ?? new Color("#4A3A2C") };
         var emerald = new Color("#1F7A5A");
         var wrapC = new Color("#BFA77A");
@@ -647,6 +649,7 @@ public partial class SkinnedBody : Node3D
         }
 
         Outfit(fit, sh, longCoat, cape, cloth, wrap, steel, gold, leather);
+        if (look.Flame != null || look.FlameCloak > 0) FlameKit(look, sh, surfs);
         foreach (var x in surfs) Warp(x);
 
         // ---- commit: the shirt on its own surface (it swaps tints), the rest merged with vertex colours
@@ -677,7 +680,8 @@ public partial class SkinnedBody : Node3D
             if (shirtSurf) _shirtSurface = si;
             si++;
         }
-        Commit(surfs.FindAll(x => x.Tint == null), linen.Mat, true);
+        Commit(surfs.FindAll(x => x.Tint == null && !x.Glow), linen.Mat, true);
+        if (surfs.Exists(x => x.Glow)) { Commit(surfs.FindAll(x => x.Glow), GlowMat, false); GlowSurface = si - 1; }
         var tinted = HumanRig.Mat(Colors.White, 0.78f);
         tinted.VertexColorUseAsAlbedo = true; tinted.VertexColorIsSrgb = true;
         Commit(surfs.FindAll(x => x.Tint != null), tinted, false);
@@ -841,6 +845,147 @@ public partial class SkinnedBody : Node3D
 
     /// <summary>For the perf budget and tests.</summary>
     public int VertexCount { get; private set; }
+    /// <summary>The surface of the Flame armor's lit seams, or -1.</summary>
+    public int GlowSurface { get; private set; } = -1;
+
+    /// <summary>Ramiri teal (the Ramiri bar's colour), lit: the Flame armor's seams, nodes and visor.</summary>
+    public static readonly Color FlameGlow = new("#9CD8CF");
+    static StandardMaterial3D _glowMat;
+    static StandardMaterial3D GlowMat => _glowMat ??= new StandardMaterial3D
+    {
+        AlbedoColor = FlameGlow, EmissionEnabled = true, Emission = FlameGlow, EmissionEnergyMultiplier = 1.6f, Roughness = 0.3f,
+    };
+
+    /// <summary>
+    /// 12/13 lane C: the Veiled Flame armor (concept v1, vault Claude/art/Flame_armor_concept_2026-12-13_v1_OPTION.md),
+    /// skinned into the body so it moves with it. Slim plates over the underlayer: a two-part cuirass with a lit centre
+    /// seam, three abdomen bands, layered pauldrons, forearm plates with a lit node, thigh plates, greaves with a lit
+    /// seam and knee nodes, a high collar the helm folds out of. One signature part per suit (scout: forearm fins;
+    /// bulwark: a shield forearm and a wide left pauldron). The cloak hangs worn (hood up) or thrown back.
+    /// </summary>
+    void FlameKit(HumanRig.Look look, BodyShape sh, List<Surf> surfs)
+    {
+        Surf T(Color c) { var x = new Surf { Tint = c }; surfs.Add(x); return x; }
+        var glow = new Surf { Glow = true }; surfs.Add(glow);
+        float ch = sh.Chest, wa = sh.Waist, lb = sh.Limb, bt = sh.Boot;
+        if (look.Flame != null)
+        {
+            var plate = T(new Color("#5D636C"));
+            var plate2 = T(new Color("#7C838C"));
+            // cuirass: open top and bottom, a touch proud of the torso, lit seam down the front
+            Loft(plate, new[]
+            {
+                R(new(0, 1.16f, 0.004f), 0.172f * wa * 1.08f, 0.118f * ch * 1.1f, 0.114f * ch * 1.06f, BSpine, BChest, 0.5f),
+                R(new(0, 1.30f, 0.0f), 0.188f * ch * 1.07f, 0.134f * ch * 1.08f, 0.121f * ch * 1.06f, BChest),
+                R(new(0, 1.41f, 0.004f), 0.196f * sh.Shoulder * 1.06f, 0.126f * ch * 1.08f, 0.118f * ch * 1.06f, BChest),
+                R(new(0, 1.47f, 0.008f), 0.17f * sh.Shoulder, 0.1f, 0.098f, BChest),
+            }, 20, false, false);
+            Box(glow, new(0, 1.30f, -0.145f * ch - 0.004f), new(0.006f, 0.1f, 0.004f), BChest);
+            for (int i = 0; i < 3; i++)
+            {
+                float y = 1.03f + 0.05f * i;
+                int b0 = y < 1.06f ? BHips : BSpine, b1 = BSpine;
+                Loft(plate2, new[]
+                {
+                    R(new(0, y - 0.018f, 0.004f), 0.164f * wa * 1.1f, 0.112f * wa * 1.12f, 0.112f * wa * 1.06f, b0, b1, 0.5f),
+                    R(new(0, y + 0.018f, 0.004f), 0.16f * wa * 1.1f, 0.11f * wa * 1.12f, 0.11f * wa * 1.06f, b1),
+                }, 20, false, false);
+            }
+            // high collar (the helm folds out of it)
+            Loft(plate2, new[]
+            {
+                R(new(0, 1.465f, 0.01f), 0.092f, 0.088f, 0.086f, BChest, BNeck, 0.3f),
+                R(new(0, 1.535f, 0.012f), 0.082f, 0.08f, 0.08f, BNeck),
+            }, 14, false, false);
+            foreach (var (s, ua, la, ul, ll) in new[] { (-1f, BUpperArmL, BLowerArmL, BUpperLegL, BLowerLegL), (1f, BUpperArmR, BLowerArmR, BUpperLegR, BLowerLegR) })
+            {
+                float x = ShoulderHalfW * s, hx = HipHalfW * s;
+                bool wide = look.Flame == "bulwark" && s < 0f;
+                if (look.Flame != "scout")
+                    Box(plate, new(s * 0.205f, 1.478f, 0.0f), wide ? new(0.1f, 0.03f, 0.1f) : new(0.075f, 0.028f, 0.085f), ua, new Basis(Vector3.Back, -s * (wide ? 0.45f : 0.38f)));
+                Box(plate2, new(s * 0.232f, 1.432f, 0.0f), new(0.055f, 0.022f, 0.075f), ua, new Basis(Vector3.Back, -s * 0.6f));
+                // forearm plate with its lit node
+                Loft(plate, new[]
+                {
+                    R(new(x, 0.985f, 0.0f), 0.053f * lb, 0.055f * lb, 0.055f * lb, la),
+                    R(new(x, 1.10f, 0.0f), 0.061f * lb, 0.063f * lb, 0.063f * lb, la),
+                }, 12, true, true);
+                Box(glow, new(x + s * 0.06f * lb, 1.045f, 0.0f), new(0.004f, 0.016f, 0.016f), la);
+                if (look.Flame == "scout")
+                    Box(plate2, new(x + s * 0.075f, 1.05f, 0.0f), new(0.008f, 0.075f, 0.03f), la, new Basis(Vector3.Forward, s * 0.25f));
+                if (wide)
+                {
+                    Box(plate, new(x - 0.075f, 1.04f, 0.0f), new(0.018f, 0.12f, 0.08f), la);
+                    Box(glow, new(x - 0.095f, 1.04f, 0.0f), new(0.003f, 0.1f, 0.006f), la);
+                }
+                // thigh plate, greave with a lit seam, knee node
+                Loft(plate, new[]
+                {
+                    R(new(hx, 0.64f, 0.0f), 0.075f * lb, 0.079f * lb, 0.073f * lb, ul),
+                    R(new(hx, 0.82f, 0.004f), 0.089f * lb, 0.093f * lb, 0.091f * lb, ul),
+                }, 12, false, false);
+                Loft(plate, new[]
+                {
+                    R(new(hx, 0.13f, 0.008f), 0.057f * bt, 0.057f * bt, 0.059f * bt, ll),
+                    R(new(hx, 0.27f, 0.002f), 0.067f * bt, 0.069f * bt, 0.069f * bt, ll),
+                    R(new(hx, 0.43f, 0.0f), 0.071f * bt, 0.073f * bt, 0.071f * bt, ll),
+                }, 12, false, false);
+                Box(glow, new(hx, 0.28f, -0.07f * bt - 0.004f), new(0.004f, 0.11f, 0.003f), ll);
+                Box(glow, new(hx, 0.50f, -0.066f), new(0.015f, 0.015f, 0.004f), ll);
+            }
+            if (look.FlameHelm)
+            {
+                Loft(plate, new[]
+                {
+                    R(new(0, 1.575f, 0.02f), 0.108f, 0.15f, 0.12f, BHead),   // deep in front: the shell closes over the face
+                    R(new(0, 1.70f, 0.015f), 0.128f, 0.162f, 0.135f, BHead),
+                    R(new(0, 1.80f, 0.02f), 0.12f, 0.142f, 0.125f, BHead),
+                    R(new(0, 1.885f, 0.02f), 0.075f, 0.08f, 0.08f, BHead),
+                }, 16, false, true);
+                Box(glow, new(0, 1.735f, -0.162f), new(0.07f, 0.008f, 0.004f), BHead);
+            }
+        }
+        if (look.FlameCloak > 0)
+        {
+            var cloak = T(new Color("#4A4944"));
+            var rows = new List<Vector3[]>(); var rb = new List<(int, int, float)>();
+            bool worn = look.FlameCloak == 1;
+            int nr = 8, nc = worn ? 9 : 5;
+            for (int i = 0; i < nr; i++)
+            {
+                float u = i / (float)(nr - 1);
+                float y = 1.5f - u * (worn ? 1.42f : 1.2f);
+                var row = new Vector3[nc];
+                for (int j = 0; j < nc; j++)
+                {
+                    float v = j / (float)(nc - 1);
+                    if (worn)
+                    {   // round the back and both sides, the front left open; flares toward the hem
+                        float a = Mathf.Lerp(-1.75f, 1.75f, v), flare = 1f + u * 0.55f;
+                        row[j] = new Vector3(Mathf.Sin(a) * 0.21f * flare, y, Mathf.Cos(a) * 0.15f * flare + 0.01f);
+                    }
+                    else
+                    {   // thrown back: off the left shoulder, hanging down the back on that side
+                        float a = Mathf.Lerp(-1.45f, 0.15f, v), flare = 1f + u * 0.3f;
+                        row[j] = new Vector3(Mathf.Sin(a) * 0.215f * flare, y, Mathf.Cos(a) * 0.15f * flare + 0.02f);
+                    }
+                }
+                rows.Add(row);
+                rb.Add(y > 1.18f ? (BChest, BChest, 0f) : y > 0.98f ? (BSpine, BChest, 0.3f) : y > 0.9f ? (BHips, BHips, 0f) : (BHips, worn ? BTailR : BTailL, Mathf.Clamp((0.9f - y) * 1.6f, 0f, 1f)));
+            }
+            Panel(cloak, rows, rb, Vector3.Back);
+            if (worn)
+                Loft(cloak, new[]
+                {   // the hood, set back so the face shows in its shadow
+                    R(new(0, 1.56f, 0.05f), 0.13f, 0.1f, 0.13f, BNeck, BHead, 0.5f),
+                    R(new(0, 1.70f, 0.04f), 0.14f, 0.12f, 0.145f, BHead),
+                    R(new(0, 1.84f, 0.04f), 0.12f, 0.1f, 0.13f, BHead),
+                    R(new(0, 1.9f, 0.05f), 0.06f, 0.05f, 0.07f, BHead),
+                }, 16, false, true);
+            else
+                Box(cloak, new(-0.17f, 1.5f, 0.03f), new(0.075f, 0.022f, 0.1f), BChest);   // the fold over the left shoulder
+        }
+    }
 }
 
 /// <summary>Body proportions for <see cref="SkinnedBody"/>. DRAFT placeholders until Oriid picks from the

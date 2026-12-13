@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Remiris.Core;
+using Godot;
+using Remiris.Characters;
 using Remiris.Story;
 
 namespace Remiris.Tests;
@@ -61,6 +63,18 @@ public partial class CoreLoopTest
         var dp = Remiris.Systems.DistrictPrice.Validate();
         Check(dp.Count == 0, "chapters: no-fail rule (12/13): a district lost to Overtime can be won back once (Chapter 5 retake talk or a finished city work there)",
             string.Join("; ", dp), "chapters");
+        // the Veiled Flame armor (12/13 lane C): Vale wears it on the rigged body, with its lit seams on their own surface
+        var holder = new Node3D(); AddChild(holder);
+        var plain = HumanRig.MakeNpc(holder, 1.76f, HumanRig.FlameLook(null, 0));
+        var vale = HumanRig.MakeNpc(holder, 1.76f, HumanRig.CastLook("Dame Ysra Vale"));
+        var hood = HumanRig.MakeNpc(holder, 1.76f, HumanRig.CastLook("Veiled knight"));
+        bool armor = HumanRig.CastLook("Dame Ysra Vale")?.Flame == "vale" && vale.Skinned != null && vale.Skinned.GlowSurface >= 0
+            && plain.Skinned == null && hood.Skinned != null && hood.Skinned.VertexCount > vale.Skinned.VertexCount
+            && Campaign.TalkBodies.TryGetValue("ch1_writ", out var wb) && wb == "Dame Ysra Vale" && Campaign.TalkBodies.ContainsKey("ch2_after_cascade");
+        string armorNote = $"vale={vale.Skinned?.VertexCount}/{vale.Skinned?.GlowSurface} hood={hood.Skinned?.VertexCount} plain={plain.Skinned != null}";
+        holder.QueueFree();
+        Check(armor, "chapters: Dame Ysra Vale wears the Veiled Flame armor on the rigged body (slim plates, lit seams, cloak) and stands in the writ and rooftop talks",
+            armorNote, "chapters");
         Check(order && sets, "chapters: Chapter 1's new quests (No papers, What I saw, The writ) sit in the act1 route around Pyre and the Chandler's lamps; the writ ends Chapter 1 and the dream unlocks Remember",
             $"order={order} ({string.Join(",", q.Skip(Math.Max(0, I("q_main_sc_1_06"))).Take(7))}) talks={sets} {string.Join("; ", _chErrs.Take(3))}", "chapters");
     }
