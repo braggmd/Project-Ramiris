@@ -472,7 +472,7 @@ public partial class Campaign : Node3D
                 bool firstTime = !StoryFlags.Has("scene." + pick);
                 bool due = firstTime && SetPieces.TryGetValue(pick, out var after) && after.After != null;
                 if (due) StoryFlags.Set(DueKey + pick);   // 12/13: until it is won, a save comes back to this fight
-                var stand = TalkBodies.TryGetValue(pick, out var standWho) ? Stand(standWho) : null;   // 12/13: the speaker stands in the scene
+                var stand = TalkBodies.TryGetValue(pick, out var standWho) ? Stand(standWho, TalkFirstLook.GetValueOrDefault(pick)) : null;   // 12/13: the speaker stands in the scene
                 await Scene(g, pick, "");
                 if (stand != null && IsInstanceValid(stand)) { Speakers.Remove(stand); stand.QueueFree(); }
                 if (!Alive(g)) break;
@@ -1527,6 +1527,7 @@ public partial class Campaign : Node3D
     {
         Talking = true;
         // plan job 8 (12/09): the main cast and companions talk on the wheel, framed in a two-shot
+        s.Shown = n => { if (NodeCues.TryGetValue(id + ":" + n.Id, out var cue)) cue(this); };   // 12/13: scene cues on a line
         bool wheel = Remiris.Systems.TalkRing.TierOf(speaker) >= Remiris.Systems.TalkRing.MainCast && WheelOn;
         var shot = wheel ? TwoShot(SpeakerBody(speaker)) : null;
         while (Alive(g) && !s.Done)
@@ -1652,8 +1653,25 @@ public partial class Campaign : Node3D
         ["ch5_flame_muster"] = "Dame Ysra Vale",
     };
 
+    /// <summary>Talks whose standing speaker starts in another look (Vale hooded in the cellar doorway, before she throws the cloak back).</summary>
+    public static readonly Dictionary<string, string> TalkFirstLook = new() { ["ch1_writ"] = "Veiled knight" };
+
+    /// <summary>12/13: cues played as a line goes onto a card, keyed "talk:node".</summary>
+    public static readonly Dictionary<string, System.Action<Campaign>> NodeCues = new()
+    {
+        ["ch1_writ:cloak"] = c => c.Restyle("Dame Ysra Vale"),   // the figure in the doorway throws the cloak back: the Flame armor shows
+    };
+
+    /// <summary>Rebuild a standing speaker's body in their cast look where they stand.</summary>
+    public void Restyle(string who, string lookId = null)
+    {
+        if (SpeakerBody(who) is not { } npc || !Speakers.Contains(npc)) return;
+        foreach (var ch in npc.GetChildren()) if (ch is HumanRig) { npc.RemoveChild(ch); ch.QueueFree(); }
+        HumanRig.MakeNpc(npc, HumanRig.CastHeight(who, 1.76f), HumanRig.CastLook(lookId ?? who) ?? new HumanRig.Look());
+    }
+
     /// <summary>A still body for <paramref name="who"/> a few steps in front of the player, facing them, in the cast look.</summary>
-    public Node3D Stand(string who)
+    public Node3D Stand(string who, string lookId = null)
     {
         if (_kid == null || !IsInstanceValid(_kid) || SpeakerBody(who) is { } there && Speakers.Contains(there)) return null;
         var npc = new Node3D { Name = "Speaker" };
@@ -1663,7 +1681,7 @@ public partial class Campaign : Node3D
         npc.GlobalPosition = Clear(_kid.GlobalPosition + (fwd.LengthSquared() > 0.01f ? fwd.Normalized() : Vector3.Forward) * 2.4f);
         var to = _kid.GlobalPosition - npc.GlobalPosition; to.Y = 0f;
         if (to.LengthSquared() > 0.01f) npc.LookAt(npc.GlobalPosition + to, Vector3.Up);
-        HumanRig.MakeNpc(npc, HumanRig.CastHeight(who, 1.76f), HumanRig.CastLook(who) ?? new HumanRig.Look());
+        HumanRig.MakeNpc(npc, HumanRig.CastHeight(who, 1.76f), HumanRig.CastLook(lookId ?? who) ?? new HumanRig.Look());
         Speakers.Add(npc);
         return npc;
     }

@@ -45,7 +45,7 @@
     },
     {
       "id": "ending",
-      "goal": "Chase: through flooded tunnels as the lab drains. Let go: he keeps making lines, and Act 4 has more hybrids",
+      "goal": "Chase: through flooded tunnels as the lab drains. Let go: he keeps making lines, and Chapter 5 has more hybrids",
       "done": [
         "campaign.priest.dead.mender|campaign.priest.spared.mender"
       ]

@@ -282,6 +282,7 @@ public static class Dialogue
                 if (list.Count > 0 && list[^1].Who == who) list[^1] = new Para(who, list[^1].Line + " " + line);
                 else if (list.Count >= max) break;
                 else list.Add(new Para(who, line));
+                Shown?.Invoke(Current);
                 if (Options.Count > 0 || Current.Next.Length == 0 || !Data.Nodes.ContainsKey(Current.Next)) break;
                 if (list.Count >= max && Data.Nodes[Current.Next].Who != Current.Who) break;
                 if (BeatStops != null && BeatStops(Current)) break;
@@ -293,6 +294,8 @@ public static class Dialogue
         }
         /// <summary>A line that must end its card (a scene beat hangs on it). Null: none.</summary>
         public System.Func<Node_, bool> BeatStops;
+        /// <summary>12/13: called for each line as it goes onto a card (scene cues such as a cloak thrown back). Null: none.</summary>
+        public System.Action<Node_> Shown;
 
         /// <summary>The options the player may pick now: needs met, and adult-only ones hidden unless the adult stage is set.</summary>
         public List<Option> Options => Current == null ? new() : Current.Options

@@ -15,7 +15,7 @@
     { "id": "guard_coat", "kind": "person", "from": ["ch1.saw.vow", "ch1.saw.pushed", "ch1.saw.asked"], "says": "A man in a Guard coat set down the censer in the Lumen Ring." },
     { "id": "closed_eye", "kind": "secret", "from": ["ch1.trial.pressed"], "says": "The Cult pays in coin marked with a closed eye, from a warehouse in the Veinworks." },
     { "id": "wrong_lamps", "kind": "secret", "from": ["cult.chandler_seen"], "says": "Mathilde Saur's new lamps burn the wrong colour." },
-    { "id": "almoner_ledger", "kind": "secret", "from": ["almoner.ledger.found"], "says": "The Almoner keeps a ledger of who was fed and who was taken." },
+    { "id": "almoner_ledger", "kind": "secret", "from": ["almoner.ledger.found", "veiled_flame.book_read"], "says": "The Almoner keeps a ledger of who was fed and who was taken." },
     { "id": "shepherd_trail", "kind": "person", "from": ["shepherd.clue_favor", "shepherd.clue_paid", "shepherd.clue_threat"], "says": "How to find the Shepherd." },
     { "id": "saiya_monastery", "kind": "warning", "from": ["saiya.monastery_looted", "saiya.monastery_sold"], "says": "When they ask for Saiya by name, her monastery has no time to spare." },
     { "id": "overtime_road", "kind": "warning", "from": ["scene.a4_overtime_again", "ws.overtime_lost"], "says": "The Cult's wagons take the old road to the gate, and they do not stop for anyone." }

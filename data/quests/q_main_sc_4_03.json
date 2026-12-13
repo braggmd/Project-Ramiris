@@ -13,7 +13,7 @@
   "steps": [
     {
       "id": "scene",
-      "goal": "Hunt the priests still living. Each one left alive when the seal breaks feeds the break (no timer: 12/13 no-fail rule)",
+      "goal": "Hunt the priests still living. Each one left alive when the seal breaks feeds the break",
       "done": [
         "quest.main_sc_4_03.done"
       ]

@@ -15,7 +15,7 @@
   "steps": [
     {
       "id": "scene",
-      "goal": "Four warning stages. Saved: she can complete Dawnlight at the tomb in Act 5.",
+      "goal": "Four warning stages. Saved: she can complete Dawnlight at the tomb in Chapter 5.",
       "done": [
         "scene:a3_saiya_clock"
       ]

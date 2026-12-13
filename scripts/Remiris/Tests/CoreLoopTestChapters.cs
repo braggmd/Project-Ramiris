@@ -108,7 +108,8 @@ public partial class CoreLoopTest
         var hood = HumanRig.MakeNpc(holder, 1.76f, HumanRig.CastLook("Veiled knight"));
         bool armor = HumanRig.CastLook("Dame Ysra Vale")?.Flame == "vale" && vale.Skinned != null && vale.Skinned.GlowSurface >= 0
             && plain.Skinned == null && hood.Skinned != null && hood.Skinned.VertexCount > vale.Skinned.VertexCount
-            && Campaign.TalkBodies.TryGetValue("ch1_writ", out var wb) && wb == "Dame Ysra Vale" && Campaign.TalkBodies.ContainsKey("ch2_after_cascade");
+            && Campaign.TalkBodies.TryGetValue("ch1_writ", out var wb) && wb == "Dame Ysra Vale" && Campaign.TalkBodies.ContainsKey("ch2_after_cascade")
+            && Campaign.TalkFirstLook.GetValueOrDefault("ch1_writ") == "Veiled knight" && Campaign.NodeCues.ContainsKey("ch1_writ:cloak");
         string armorNote = $"vale={vale.Skinned?.VertexCount}/{vale.Skinned?.GlowSurface} hood={hood.Skinned?.VertexCount} plain={plain.Skinned != null}";
         holder.QueueFree();
         Check(armor, "chapters: Dame Ysra Vale wears the Veiled Flame armor on the rigged body (slim plates, lit seams, cloak) and stands in the writ and rooftop talks",
