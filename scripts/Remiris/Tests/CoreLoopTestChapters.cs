@@ -40,6 +40,9 @@ public partial class CoreLoopTest
             && writ.Nodes["vale"].Options.All(o => o.Set.Contains(StoryChapters.FlagWrit))
             && dream.Nodes.Values.SelectMany(n => n.Options).Any(o => o.Set.Contains(StoryChapters.FlagRemember))
             && new[] { "ch1_papers", "ch1_saw", "ch1_writ", "ch1_dream", "qd_sq_lumen_rite_work", "a4_overtime_again", "qd_sq_lumen_retake_work" }.All(t => Dialogue.Load(t, new List<string>()) is { } d && LoadErrs(t) == 0);
+        var kl = KnowledgeLedger.Validate();
+        Check(kl.Count == 0, "chapters: the knowledge ledger (12/13 lane C): what you learned comes back with Remember as knows.<id>, and what happened does not",
+            $"entries={KnowledgeLedger.Entries.Count} {string.Join("; ", kl.Take(3))}", "chapters");
         var dp = Remiris.Systems.DistrictPrice.Validate();
         Check(dp.Count == 0, "chapters: no-fail rule (12/13): a district lost to Overtime can be won back once (Chapter 5 retake talk or a finished city work there)",
             string.Join("; ", dp), "chapters");

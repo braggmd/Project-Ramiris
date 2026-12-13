@@ -1,0 +1,23 @@
+{
+  // [DRAFT - Claude] 12/13 lane C: the knowledge ledger. What the Remember reload carries back (Oriid's reload card 12/13:
+  // keep knowledge, power carry-back capped at 25%; the power cap is lane B's). Only facts come back, never outcomes:
+  // a "from" flag held in the life being left sets the entry's "knows." flag in the life being returned to. Talks can
+  // then offer what the player knows (need "knows.<id>"). "says" is the journal line; keep it spoiler-safe.
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "entries": [
+    { "id": "pyre_cellars", "kind": "place", "from": ["labyrinth.pyre.known"], "says": "The shaking hand in the vision pointed west, to the cellars under the observatory." },
+    { "id": "hoarfrost_door", "kind": "place", "from": ["labyrinth.hoarfrost.known"], "says": "There is a door in the ice." },
+    { "id": "volt_way", "kind": "place", "from": ["labyrinth.volt.known"], "says": "Where the Volt labyrinth opens." },
+    { "id": "aqua_way", "kind": "place", "from": ["labyrinth.aqua.known"], "says": "Where the Aqua labyrinth opens." },
+    { "id": "thrum_way", "kind": "place", "from": ["labyrinth.thrum.known"], "says": "Where the Thrum labyrinth opens." },
+    { "id": "draw_way", "kind": "place", "from": ["labyrinth.draw.known"], "says": "Where the Draw labyrinth opens." },
+    { "id": "guard_coat", "kind": "person", "from": ["ch1.saw.vow", "ch1.saw.pushed", "ch1.saw.asked"], "says": "A man in a Guard coat set down the censer in the Lumen Ring." },
+    { "id": "closed_eye", "kind": "secret", "from": ["ch1.trial.pressed"], "says": "The Cult pays in coin marked with a closed eye, from a warehouse in the Veinworks." },
+    { "id": "wrong_lamps", "kind": "secret", "from": ["cult.chandler_seen"], "says": "Mathilde Saur's new lamps burn the wrong colour." },
+    { "id": "almoner_ledger", "kind": "secret", "from": ["almoner.ledger.found"], "says": "The Almoner keeps a ledger of who was fed and who was taken." },
+    { "id": "shepherd_trail", "kind": "person", "from": ["shepherd.clue_favor", "shepherd.clue_paid", "shepherd.clue_threat"], "says": "How to find the Shepherd." },
+    { "id": "saiya_monastery", "kind": "warning", "from": ["saiya.monastery_looted", "saiya.monastery_sold"], "says": "When they ask for Saiya by name, her monastery has no time to spare." },
+    { "id": "overtime_road", "kind": "warning", "from": ["scene.a4_overtime_again", "ws.overtime_lost"], "says": "The Cult's wagons take the old road to the gate, and they do not stop for anyone." }
+  ]
+}

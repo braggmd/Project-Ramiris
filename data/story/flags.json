@@ -652,6 +652,12 @@
    "type": "value",
    "setBy": "Systems/CompanionTalks.cs (PlaceWatch) (quests thread 12/04)",
    "note": "the map place the player is at"
+  },
+  {
+   "prefix": "knows.",
+   "type": "flag",
+   "setBy": "Story/KnowledgeLedger.cs (CarryBack)",
+   "note": "12/13: a fact carried back by the Remember reload (data/story/knowledge.json); knows.<entry id>"
   }
  ],
  "renames": [
