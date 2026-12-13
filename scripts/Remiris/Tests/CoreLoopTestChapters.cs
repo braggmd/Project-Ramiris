@@ -114,7 +114,7 @@ public partial class CoreLoopTest
         bool suitsBuilt = suits.All(r => r.Skinned != null && r.Skinned.GlowSurface >= 0) && suits.Select(r => r.Skinned.VertexCount).Distinct().Count() == suits.Count;
         int v0 = suits[0].Skinned.VertexCount; suits[0].Skinned.Rebuild(HumanRig.PlayerLook(null, "mantle")); bool rebuilt = suits[0].Skinned.Mesh != null;
         suitHolder.QueueFree();
-        Check(finale && suitBefore == null && suitAfter == HumanRig.PlayerSuits[0] && suitsBuilt && rebuilt, "chapters: the Flame holds the city at the final gate and has an ending slide; after the oath and muster the player wears their own Flame suit (three DRAFT options)",
+        Check(finale && suitBefore == null && suitAfter == HumanRig.DefaultSuit && suitsBuilt && rebuilt, "chapters: the Flame holds the city at the final gate and has an ending slide; after the oath and muster the player wears their own Flame suit (the mantle by default, Oriid 12/13)",
             $"finale={finale} before={suitBefore} after={suitAfter} suits={suitsBuilt} rebuilt={rebuilt} {string.Join("; ", _chErrs.Take(3))}", "chapters");
         // the Veiled Flame armor (12/13 lane C): Vale wears it on the rigged body, with its lit seams on their own surface
         var holder = new Node3D(); AddChild(holder);
@@ -131,5 +131,45 @@ public partial class CoreLoopTest
             armorNote, "chapters");
         Check(order && sets, "chapters: Chapter 1's new quests (No papers, What I saw, The writ) sit in the act1 route around Pyre and the Chandler's lamps; the writ ends Chapter 1 and the dream unlocks Remember",
             $"order={order} ({string.Join(",", q.Skip(Math.Max(0, I("q_main_sc_1_06"))).Take(7))}) talks={sets} {string.Join("; ", _chErrs.Take(3))}", "chapters");
+        SlicePassTests();
+    }
+
+    /// <summary>Ch1-2 vertical-slice pass (12/13): signposting in chapter terms.</summary>
+    void SlicePassTests()
+    {
+        // every quest on the five routes has the player's own journal entry, so the HUD never shows a quest file's designer note
+        QuestText.Load();
+        var missing = new List<string>(); var devTitles = new List<string>();
+        foreach (var r in new[] { Campaign.Act1Route, Campaign.Act2Route, Campaign.Act3Route, Campaign.Act4Route, Campaign.Act5Route })
+            foreach (var id in QuestData.LoadRoute(r, new List<string>())?.Quests ?? System.Array.Empty<string>())
+            {
+                if (QuestText.For(id) == null) missing.Add(id);
+                if (QuestLog.All.TryGetValue(id, out var qd) && System.Text.RegularExpressions.Regex.IsMatch(qd.Title, @"\(Q\d")) devTitles.Add(id);
+            }
+        // the journal page names chapters as the player knows them and keeps the Cult's leaders off the page in Chapters 1 and 2
+        var saved = StoryFlags.All.ToList(); string act = QuestLog.Act;
+        string page1, page3;
+        try
+        {
+            StoryFlags.Set(StoryChapters.FlagAwakened); StoryFlags.Clear(StoryChapters.FlagWrit); StoryFlags.Clear(StoryChapters.FlagPastWrit);
+            StoryFlags.ClearPrefix(Campaign.FlagPriestDead); StoryFlags.ClearPrefix(Campaign.FlagPriestSpared);
+            QuestLog.Act = "1";
+            page1 = StoryJournal.Build("", true);
+            QuestLog.Act = "2";
+            page3 = StoryJournal.Build("", true);
+        }
+        finally { QuestLog.Act = act; StoryFlags.Load(saved); }
+        bool pages = page1.Contains("Chapter 1: " + StoryChapters.Title("1")) && !page1.Contains("Chapter 2:") && !page1.Contains("Q01") && !page1.Contains("Cassius")
+            && !page1.Contains("Lockdown, Day 1") && page3.Contains("Chapter 3: " + StoryChapters.Title("3")) && page3.Contains("Cassius");
+        // the chandler's ledger names the cellar the writ scene opens in; the warehouse's night shift fights unless the seal was used
+        var lamps = Dialogue.Load("a1_chandler_lamps", new List<string>());
+        bool trail = lamps != null && LoadErrs("a1_chandler_lamps") == 0 && lamps.Nodes.TryGetValue("ledger", out var ledger) && ledger.Line.Contains("cellar under the Ring guardhouse")
+            && new[] { "wrong", "pays" }.All(n => lamps.Nodes[n].Next == "ledger") && lamps.Nodes["lamp"].Options.All(o => o.Tone.Length > 0);
+        var inside = Dialogue.Load("ch2_job_inside", new List<string>());
+        bool shift = inside != null && LoadErrs("ch2_job_inside") == 0 && inside.Nodes["by_night"].Next == "found_shift" && inside.Nodes["by_force"].Next == "found_shift"
+            && inside.Nodes["by_seal"].Next != "found_shift" && Campaign.HasSetPiece("ch2_job_inside");
+        Check(missing.Count == 0 && devTitles.Count == 0 && pages && trail && shift,
+            "chapters: Ch1-2 slice pass: every route quest has a journal entry, no quest title carries a dev id, the journal names Chapters 1 to 5 and keeps Cassius off the page until Chapter 3, the chandler's ledger points to the guardhouse cellar, and the warehouse night shift fights",
+            $"missing=[{string.Join(",", missing.Take(6))}] dev=[{string.Join(",", devTitles)}] pages={pages} trail={trail} shift={shift} {string.Join("; ", _chErrs.Take(3))}", "chapters");
     }
 }

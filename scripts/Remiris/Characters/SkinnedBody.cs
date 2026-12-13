@@ -937,6 +937,16 @@ public partial class SkinnedBody : Node3D
                         R(new(x, 0.978f, 0.0f), 0.058f * lb, 0.06f * lb, 0.06f * lb, la),
                     }, 12, false, false);
                 }
+                if (look.Flame == "mantle")
+                {   // the player's suit B (Oriid's pick 12/13): two lit cuff bands at each wrist so the hand circles still read
+                    // as coming from the armor, as the lantern's ring did
+                    foreach (float y in new[] { 0.958f, 0.985f })
+                        Loft(glow, new[]
+                        {
+                            R(new(x, y, 0.0f), 0.056f * lb, 0.058f * lb, 0.058f * lb, la),
+                            R(new(x, y + 0.008f, 0.0f), 0.056f * lb, 0.058f * lb, 0.058f * lb, la),
+                        }, 12, false, false);
+                }
                 if (look.Flame == "runner")
                 {   // the player's suit C: calf fins for the rooftop run, lit heel nodes
                     Box(plate2, new(hx + s * 0.06f * bt, 0.3f, 0.03f), new(0.008f, 0.12f, 0.035f), ll, new Basis(Vector3.Forward, -s * 0.12f));

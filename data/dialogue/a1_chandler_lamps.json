@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] The Chandler's lamps. The player sees a Cult flame after clearing Pyre.
+  // 12/13 Ch1-2 slice pass: paragraph card; both answers end on her ledger, which names the guardhouse cellar the writ scene opens in (the trail had no step from the chandler to the cellar).
   "id": "a1_chandler_lamps",
   "draft": true,
   "start": "lamp",
@@ -7,36 +8,63 @@
     {
       "id": "lamp",
       "who": "Mathilde Saur",
-      "line": "New lamps for the lower Ring. Cheaper tallow, longer wicks. After the Festival, nobody wants a dark street.",
+      "line": "New lamps for the lower Ring. Cheaper tallow, longer wicks, and they burn sweet, so the street smells of something besides ash. After the Festival nobody wants a dark street, and the Houses are buying them by the crate for every arcade below the Crown.",
       "options": [
         {
-          "text": "That flame is the wrong colour.",
+          "text": "That flame is the wrong colour. I've been down where fire comes from, and it doesn't burn like that.",
           "goto": "wrong",
           "need": [
             "labyrinth.pyre.cleared"
           ],
           "set": [
             "cult.chandler_seen"
-          ]
+          ],
+          "tone": "investigate",
+          "short": "The flame is wrong"
         },
         {
-          "text": "Who pays for them?",
+          "text": "Who pays for them? Lamps that cheap, by the crate, in a city that can't pay its bakers.",
           "goto": "pays",
           "set": [
             "cult.chandler_seen"
-          ]
+          ],
+          "tone": "reason",
+          "short": "Who pays?"
         }
       ]
     },
     {
       "id": "wrong",
       "who": "Narration",
-      "line": "She trims the wick shorter and won't look at you. The flame leans your way, as if it's listening."
+      "line": "She trims the wick shorter and won't look at you. The flame leans your way, as if it's listening, and the smoke off it is the same sweet smoke that hung in the arcade the night the censer went up.",
+      "next": "ledger"
     },
     {
       "id": "pays",
       "who": "Mathilde Saur",
-      "line": "The Houses, on credit. Everyone pays in the end."
+      "line": "The Houses, on credit. Everyone pays in the end. Now are you buying a lamp, or are you blocking my counter?",
+      "next": "ledger"
+    },
+    {
+      "id": "ledger",
+      "who": "Narration",
+      "line": "When she turns to serve a woman with a basket, her ledger lies open on the counter. Forty censers on credit, signed for by a Guardsman, to be fetched from the cellar under the Ring guardhouse. The book is in your coat before she turns back.",
+      "options": [
+        {
+          "text": "Go. The cellar under the guardhouse.",
+          "goto": "end",
+          "tone": "investigate",
+          "short": "To the guardhouse cellar",
+          "set": [
+            "ch1.ledger.taken"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "who": "Narration",
+      "line": "Nobody on the chandlers' row looks up as you leave."
     }
   ]
 }

@@ -658,6 +658,12 @@
    "type": "flag",
    "setBy": "Story/KnowledgeLedger.cs (CarryBack)",
    "note": "12/13: a fact carried back by the Remember reload (data/story/knowledge.json); knows.<entry id>"
+  },
+  {
+   "prefix": "chapter.titled.",
+   "type": "flag",
+   "setBy": "Story/Campaign.cs (TitleChapter)",
+   "note": "12/13 Ch1-2 slice pass: the chapter name line has been shown once (chapter.titled.<1..5|after>)"
   }
  ],
  "renames": [
@@ -12502,6 +12508,17 @@
    "type": "flag",
    "set_by": [
     "ch5_flame_holds"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ch1.ledger.taken",
+   "type": "flag",
+   "set_by": [
+    "a1_chandler_lamps"
    ],
    "read_by": [],
    "from": [

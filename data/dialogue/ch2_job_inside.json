@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] 12/13 story lane, Chapter 2 'The Writ' (chapter map card 12/13; beats and lines DRAFT). Inside the warehouse: what the first job finds, by the way in. It points at the Second Cascade (q_main_sc_1_12).
+  // 12/13 Ch1-2 slice pass: the coal door and the open-crate roads end on the night shift (a short fight, Campaign.NightShift); the sealed order does not.
   "id": "ch2_job_inside",
   "draft": true,
   "start": "in",
@@ -51,24 +52,23 @@
       "id": "by_night",
       "who": "Narration",
       "line": "Half the crates are already on the carts, headed for the Ring. The half that are left hold censer crystal packed in straw, enough for every grate in the Lumen Ring.",
-      "next": "found"
+      "next": "found_shift"
     },
     {
       "id": "by_seal",
       "who": "Narration",
-      "line": "The steward reads the seal twice. By the time he steps aside, most of the crates have gone out through the back in the night. The ones that are left are enough.",
-      "next": "found"
+      "line": "The steward reads the seal twice. By the time he steps aside, most of the crates have gone out through the back in the night. The ones that are left are enough. A loading slip is nailed to the last crate. It names the Lumen Ring grates and a night two weeks from now. Someone is planning a second Cascade, and they are planning it on a House's credit."
     },
     {
       "id": "by_force",
       "who": "Narration",
       "line": "The first crate you prise open is packed with censer crystal, and the steward stops talking about his lady.",
-      "next": "found"
+      "next": "found_shift"
     },
     {
-      "id": "found",
+      "id": "found_shift",
       "who": "Narration",
-      "line": "A loading slip is nailed to the last crate. It names the Lumen Ring grates and a night two weeks from now. Someone is planning a second Cascade, and they are planning it on a House's credit."
+      "line": "A loading slip is nailed to the last crate. It names the Lumen Ring grates and a night two weeks from now. Someone is planning a second Cascade, and they are planning it on a House's credit. Then boots on the loading stair. The night shift has put down the crates and picked up their hooks, and they are not Veyra's men."
     }
   ]
 }

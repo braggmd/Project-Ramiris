@@ -1,0 +1,204 @@
+{
+  // [DRAFT - Claude] Journal entries for the chapter quests (12/13) and the Chapter 4 hunts. Same format as journal.json.
+
+ "schemaVersion": 1,
+ "status": "DRAFT",
+ "draft": true,
+ "about": "Journal entries for the chapter quests added in the 12/13 direction rethink (Chapters 1 to 4). Same format as journal.json. Without these the HUD showed the quest files' designer notes.",
+ "source": "Ch1-2 vertical-slice pass 12/13 (story thread)",
+ "quests": {
+  "q_main_ch1_papers": {
+   "title": "No papers, no name",
+   "goal": "Answer the Guard's call to register at the Ring guardhouse.",
+   "start": "Two days after the stone, a censer went up in the Ring. Now the Guard wants every new gift written down, with a seal to vouch for it.",
+   "done": "Person of no standing, claims a gift. That's what the paper says I am.",
+   "extra": [
+    {
+     "if": "ch1.papers.keeper",
+     "text": "I told the clerk to ask the temple keeper. He wrote down that a keeper says so, and nothing more."
+    },
+    {
+     "if": "ch1.papers.walked",
+     "text": "I stepped out of the queue without a word. He wrote me down anyway."
+    }
+   ]
+  },
+  "q_main_ch1_saw": {
+   "title": "What I saw",
+   "goal": "Tell Sergeant Holm what you saw at the censer fire.",
+   "start": "A Guard coat walked away from that censer. I keep seeing the sleeve.",
+   "done": "Holm believes I saw a coat. Smoke like that comes up from the chandlers' row, so that's where I start.",
+   "extra": [
+    {
+     "if": "ch1.saw.vow",
+     "text": "I told Holm I'd bring him more than a coat. Now I have to."
+    },
+    {
+     "if": "ch1.saw.pushed",
+     "text": "I told him to take it to the Captain himself. His neck only goes so far."
+    }
+   ]
+  },
+  "q_main_sc_1_08": {
+   "title": "The Chandler's lamps",
+   "goal": "Find the chandler on the chandlers' row who sells the sweet-smoke censers.",
+   "start": "Censers that burn sweet and sticky come up from the chandlers' row, the same trade that lights half the city on credit.",
+   "done": "Mathilde Saur's ledger lies open on her counter. Forty censers, signed for by a Guardsman, to be fetched from the cellar under the Ring guardhouse.",
+   "extra": [
+    {
+     "if": "labyrinth.pyre.cleared",
+     "text": "Her new flames leaned my way while she talked. Since the cellars, fire listens to me."
+    }
+   ]
+  },
+  "q_main_ch1_writ": {
+   "title": "The writ",
+   "goal": "Go down to the cellar under the Ring guardhouse and corner the man in the grey coat.",
+   "start": "The ledger points to a cellar under the guardhouse. Someone will come to collect.",
+   "done": "A strip of grey vellum with a Crown seal on it: a candidate's writ. That night I dreamt of the white light again.",
+   "extra": [
+    {
+     "if": "ch1.trial.book",
+     "text": "Holm took the Guardsman up the stairs by the book, and kept his sister's name off the paper."
+    },
+    {
+     "if": "ch1.trial.pressed",
+     "text": "The Guardsman gave me a warehouse in the Veinworks and a coin with a closed eye on it."
+    },
+    {
+     "if": "flame.writ.later",
+     "text": "I told the cloaked knight not yet. She said the writ keeps."
+    },
+    {
+     "if": "remember.unlocked",
+     "text": "I woke up sure I'd forgotten something I'll need. Somewhere behind my eyes, a door stands open."
+    }
+   ]
+  },
+  "q_main_ch2_safehouse": {
+   "title": "A room above the press",
+   "goal": "Find the bookbinder's in Inkward named on the back of the writ.",
+   "start": "The writ has an address on the back, in a hand that doesn't waste ink.",
+   "done": "A cot, a cloak hook and a quartermaster called Nell Ambry. My first problem is the coin the Guardsman was paid in.",
+   "extra": []
+  },
+  "q_main_ch2_first_job": {
+   "title": "The first writ",
+   "goal": "Follow the closed-eye coin to House Veyra's warehouse in the Veinworks.",
+   "start": "Nell says the censers are paid for out of the Veinworks, on a House's account.",
+   "done": "Censer crystal packed in straw, and a loading slip naming the Lumen Ring grates. Someone is planning a second Cascade.",
+   "extra": [
+    {
+     "if": "ch2.job.night",
+     "text": "I went in by the coal door while the carts loaded. The night shift met me with hooks."
+    },
+    {
+     "if": "ch2.job.seal",
+     "text": "I waited a day for a clerk's seal. Half the crates were gone by then."
+    },
+    {
+     "if": "ch2.job.lean",
+     "text": "I walked past the steward and started opening crates. His lady will hear my name before supper."
+    }
+   ]
+  },
+  "q_main_sc_1_09": {
+   "title": "A door in the ice",
+   "goal": "Ask someone you trust about the cold door the Guard won't go near.",
+   "start": "Two weeks until the night on the slip. Whatever sleeps in that cold door may help me stand in front of it.",
+   "done": "A door in the hills west of the Old Castle. The Guard won't post a man within a mile of it.",
+   "extra": []
+  },
+  "q_main_sc_1_11": {
+   "title": "Saiya at the stall",
+   "goal": "Look over the stall in the Lumen Ring where everything costs too much.",
+   "start": "The stall-keeper by the arcade charges more if you ask what a thing is.",
+   "done": "Her name is Saiya. She noticed the cloak before she noticed me.",
+   "extra": []
+  },
+  "q_main_sc_1_12": {
+   "title": "The Second Cascade",
+   "goal": "The grates are lifting again. Stand with your household and hold the plaza.",
+   "start": "It's the night on the slip. The Guard sent half a watch.",
+   "done": "By dawn the grates were shut again. Dame Vale left a second cup on the ledge for me, and it was still warm.",
+   "extra": []
+  },
+  "q_main_ch3_orders": {
+   "title": "The winter writ",
+   "goal": "Read the map Nell pinned over your cot and choose where to start.",
+   "start": "Snow on the press-room skylight, and three pins in the Endless Reach.",
+   "done": "Caravans go missing in the Reach while horns fill the trophy markets. Dame Vale wants to know who's buying.",
+   "extra": []
+  },
+  "q_main_ch4_flame_errand": {
+   "title": "The Flame's errand",
+   "goal": "Go to the Old Castle by the side door after dark, then fetch the Almoner's book.",
+   "start": "The Flame's Test comes in two parts. The first is an errand a knight can't run.",
+   "done": "The Almoner's book is in my coat. I know which pages I read.",
+   "extra": []
+  },
+  "q_main_ch4_flame_test": {
+   "title": "The Flame's Test",
+   "goal": "The Flame wants a surrendered cultist dead. Decide, then bring Dame Vale your answer.",
+   "start": "A cultist on his knees in a cellar, and a knight waiting to see what I do.",
+   "done": "Dame Vale heard my answer. There is an empty place at their table.",
+   "extra": [
+    {
+     "if": "fl_flame.refused",
+     "text": "I said no to a knight of the Flame, to her face."
+    },
+    {
+     "if": "fl_flame.killed",
+     "text": "It's done. The Flame doesn't keep prisoners, and now neither do I."
+    }
+   ]
+  },
+  "q_main_ch4_oath": {
+   "title": "The oath",
+   "goal": "Midnight in the Old Castle's great hall. Kneel, or walk out.",
+   "start": "Every shutter closed, and the only light comes from the seams of their armor.",
+   "done": "I made my choice in the great hall, and nobody there will ever speak of it.",
+   "extra": [
+    {
+     "if": "flame.armor.yours",
+     "text": "I knelt. Each knight laid a hand on my back on the way past. The armor fits like it was waiting."
+    }
+   ]
+  },
+  "q_hunt_shepherd": {
+   "title": "The Shepherd",
+   "goal": "Find Radomir Kessel's thrall pens on the edge of the Endless Reach.",
+   "start": "A feed cart with no animals to feed, and talk of pens beyond the wall.",
+   "done": "Kessel's pens are empty now, one way or another.",
+   "extra": []
+  },
+  "q_hunt_almoner": {
+   "title": "The Almoner",
+   "goal": "Find the ledger of debts in Ysolde Varn's relief hall, then face her.",
+   "start": "The relief hall feeds the shelter, and its keeper remembers every name.",
+   "done": "The Almoner's ledger is out of her hands.",
+   "extra": []
+  },
+  "q_hunt_mender": {
+   "title": "The Mender",
+   "goal": "Follow the digs under Warrenrow to Baltasar Ondrák's lab.",
+   "start": "Black sludge in the Azure Shallows tide, and digging under Warrenrow at night.",
+   "done": "The lab under Warrenrow is drained.",
+   "extra": []
+  },
+  "q_hunt_reader": {
+   "title": "The Reader",
+   "goal": "Follow the cut pages through Inkward to the deep stacks.",
+   "start": "A scholar complains of pages cut out of Inkward's books.",
+   "done": "Konstantin Ruhl has stopped reading aloud in the stacks.",
+   "extra": []
+  },
+  "q_hunt_chandler": {
+   "title": "The Chandler",
+   "goal": "Follow Mathilde Saur's House credit to the substation yard under the Lumen Ring.",
+   "start": "The chandler who sold the sweet-smoke censers sells crystal power on House credit now.",
+   "done": "The mains under the Lumen Ring hold steady again.",
+   "extra": []
+  }
+ }
+}

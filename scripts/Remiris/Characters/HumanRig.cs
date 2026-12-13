@@ -398,17 +398,19 @@ public partial class HumanRig : Node3D
 
     public static Look PlayerLook() => new() { Coat = new Color("#4A3A2C"), NeckCloth = new Color("#25B091"), HairStyle = "short", Eyes = new Color("#3E5A3A") };
 
-    /// <summary>12/13: the player's own Veiled Flame suits (DRAFT sheet, Oriid picks one): lantern (lit wrist rings where the hand
-    /// circles form, lit spine seam), mantle (half-cape, wide sword-side pauldron), runner (light plates, calf fins).</summary>
+    /// <summary>12/13: the player's own Veiled Flame suits: lantern (lit wrist rings where the hand circles form, lit spine seam),
+    /// mantle (half-cape, wide sword-side pauldron, lit double cuffs at the wrists), runner (light plates, calf fins).
+    /// Oriid picked B, the mantle, on 12/13; it is the default.</summary>
     public static readonly Color FlameUnder = new("#2B2E33");
     public static readonly string[] PlayerSuits = { "lantern", "mantle", "runner" };
-    /// <summary>The suit the player wears once sworn and mustered (flame.armor.worn): world value flame.suit, else the first.
+    public const string DefaultSuit = "mantle";   // Oriid's pick 12/13 (suit B)
+    /// <summary>The suit the player wears once sworn and mustered (flame.armor.worn): world value flame.suit, else the mantle.
     /// Null before then, so the period clothes stay.</summary>
     public static string PlayerSuit()
     {
         if (!Remiris.Core.StoryFlags.Has("flame.armor.worn")) return null;
         string pick = Remiris.Story.WorldState.Get("flame.suit");
-        return System.Array.IndexOf(PlayerSuits, pick) >= 0 ? pick : PlayerSuits[0];
+        return System.Array.IndexOf(PlayerSuits, pick) >= 0 ? pick : DefaultSuit;
     }
 
     /// <summary>12/13: rebuild the player's rigged body in their Flame suit (after the muster) or back to the period clothes.</summary>

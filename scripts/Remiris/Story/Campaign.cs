@@ -301,9 +301,12 @@ public partial class Campaign : Node3D
         ["5"] = (Act5Route, "q_main_sc_5_03"),
     };
     /// <summary>The chapters' fights, played around their talk when an act runs from quest files, so the act keeps them.</summary>
+    /// <summary>Tests: a talk has a fight before or after it.</summary>
+    public static bool HasSetPiece(string talk) => SetPieces.ContainsKey(talk);
     static readonly Dictionary<string, (System.Func<Campaign, int, Task> Before, System.Func<Campaign, int, Task> After)> SetPieces = new()
     {
         ["a1_choke2_moment"] = ((c, g) => c.CascadeHold(g), (c, g) => c.CascadeWarden(g)),
+        ["ch2_job_inside"] = (null, (c, g) => c.NightShift(g)),   // 12/13 Ch1-2 slice pass: Chapter 2 opened on four talks in a row with no fight
         ["ch1_writ"] = ((c, g) => c.TrialDuel(g), null),   // 12/13 Chapter 1 trial: one duel before the man in the Guard coat is cornered
         ["a2_winter_brin"] = ((c, g) => c.CraneIntro(g), null),
         ["a2_winter_pell"] = ((c, g) => c.CraneIntro(g), null),
@@ -412,6 +415,7 @@ public partial class Campaign : Node3D
             foreach (var (ch, st) in QuestActStart) if (st.Route == route && st.Quest == quest) StoryFlags.Set(FlagChapter + ch);   // the chapter this quest begins
             Objective = Remiris.Systems.QuestTracker.Objective(quest);   // the player's tracked quest, else this one
             SyncAge();
+            TitleChapter();
             if (board && BoardQuests.Contains(quest) && !boardRun)
             {   // the Open Board serves its quests in the player's order until the bell; what is left then is failed, not forced
                 boardRun = true;
@@ -548,6 +552,8 @@ public partial class Campaign : Node3D
     public Remiris.Levels.Blockout FestivalLevel { get; private set; }
     readonly Queue<string> _festTalks = new();
     public int QuestTalksWalked { get; private set; }
+    /// <summary>Speakers in the slice rooms that wore the "..." story mark while the story wanted them (Ch1-2 slice pass 12/13).</summary>
+    public int QuestSpotsMarked { get; private set; }
     Remiris.Levels.SliceKit _sliceKit;
     Vector3 _sliceHome;
     bool _toPyre;
@@ -680,6 +686,19 @@ public partial class Campaign : Node3D
         await Frame();
     }
 
+    /// <summary>Ch1-2 slice pass (12/13): the first time the story crosses into a chapter, its name comes up as a line
+    /// ("Chapter 2: The Writ"), once per playthrough. Before (the Festival and the years) gets no line.</summary>
+    public const string FlagChapterTitled = "chapter.titled.";
+    public string LastChapterTitle { get; private set; } = "";
+    void TitleChapter()
+    {
+        string ch = Remiris.Story.StoryChapters.Current;
+        if (ch == Remiris.Story.StoryChapters.Before || StoryFlags.Has(FlagChapterTitled + ch)) return;
+        StoryFlags.Set(FlagChapterTitled + ch);
+        LastChapterTitle = Remiris.Story.StoryChapters.Label(ch);
+        if (LastChapterTitle.Length > 0) Ui?.Subtitle(LastChapterTitle);
+    }
+
     /// <summary>True when one of these talks has a speaker standing in the slice rooms and it has now been played there.</summary>
     async Task<bool> WalkToTalk(int g, List<string> either)
     {
@@ -687,19 +706,38 @@ public partial class Campaign : Node3D
         bool Open(Remiris.Levels.SliceKit.Spot s) => either.Contains(s.Talk) && !s.Done && (s.Need.Length == 0 || Dialogue.Session.Met(s.Need)) && (s.When != "night" || _sliceKit.IsNight());
         bool stone = either.Contains("a1_awaken") && _sliceKit.StoneAt != Vector3.Zero;
         if (!stone && !_sliceKit.Spots.Any(Open)) return false;
-        while (Alive(g) && IsInstanceValid(_sliceKit) && !either.Any(t => StoryFlags.Has("scene." + t)))
-        {
-            if (_skip && Cutscene.Instance != null && IsInstanceValid(Cutscene.Instance) && Cutscene.Instance.Playing) { _skip = false; Cutscene.Instance.DebugSkip(); }
-            else if (_skip)
+        var marks = new Dictionary<Remiris.Levels.SliceKit.Spot, Label3D>();
+        void Mark()
+        {   // Ch1-2 slice pass (12/13): the speaker the story wants now wears the same "..." as a speaker who comes to you
+            foreach (var s in _sliceKit.Spots)
             {
-                _skip = false;
-                if (_sliceKit.Talk.Running) _sliceKit.Talk.Through();
-                else if (stone) { _kid.GlobalPosition = _sliceKit.StoneAt + new Vector3(0f, 0.3f, -1.5f); _kid.Velocity = Vector3.Zero; _sliceKit.Talk.Start("a1_awaken"); }
-                else if (_sliceKit.Spots.FirstOrDefault(Open) is { } s) { _kid.GlobalPosition = s.At + new Vector3(0f, 0.3f, -1.2f); _kid.Velocity = Vector3.Zero; }
-                else return false;
+                bool want = Open(s) && !_sliceKit.Talk.Running && s.Body != null && IsInstanceValid(s.Body);
+                if (want && !marks.ContainsKey(s))
+                {
+                    var m = new Label3D { Name = "StoryMark", Text = "...", Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 64, PixelSize = 0.004f, OutlineSize = 10, Position = new Vector3(0f, 1.55f, 0f), Modulate = new Color(1f, 0.85f, 0.4f) };
+                    s.Body.AddChild(m); marks[s] = m; QuestSpotsMarked++;
+                }
+                else if (!want && marks.Remove(s, out var gone) && IsInstanceValid(gone)) gone.QueueFree();
             }
-            await Frame();
         }
+        try
+        {
+            while (Alive(g) && IsInstanceValid(_sliceKit) && !either.Any(t => StoryFlags.Has("scene." + t)))
+            {
+                Mark();
+                if (_skip && Cutscene.Instance != null && IsInstanceValid(Cutscene.Instance) && Cutscene.Instance.Playing) { _skip = false; Cutscene.Instance.DebugSkip(); }
+                else if (_skip)
+                {
+                    _skip = false;
+                    if (_sliceKit.Talk.Running) _sliceKit.Talk.Through();
+                    else if (stone) { _kid.GlobalPosition = _sliceKit.StoneAt + new Vector3(0f, 0.3f, -1.5f); _kid.Velocity = Vector3.Zero; _sliceKit.Talk.Start("a1_awaken"); }
+                    else if (_sliceKit.Spots.FirstOrDefault(Open) is { } s) { _kid.GlobalPosition = s.At + new Vector3(0f, 0.3f, -1.2f); _kid.Velocity = Vector3.Zero; }
+                    else return false;
+                }
+                await Frame();
+            }
+        }
+        finally { foreach (var m in marks.Values) if (IsInstanceValid(m)) m.QueueFree(); }
         return Alive(g) && either.Any(t => StoryFlags.Has("scene." + t));
     }
 
@@ -771,6 +809,18 @@ public partial class Campaign : Node3D
         await Fight(g, "Under the guardhouse: bring down the paymaster", () => new[]
         {
             Boss("handler", Ring(0.5f, 10f), "The paymaster", Constants.CampaignTrialDuelHealthMult, "paymaster"),
+        });
+    }
+
+    /// <summary>Ch1-2 slice pass (12/13): the Cult's night shift at House Veyra's warehouse, when the player came in by the coal
+    /// door or forced the crates. The sealed order (a day's wait) skips it: the crates had already gone.</summary>
+    async Task NightShift(int g)
+    {
+        if (StoryFlags.Has("ch2.job.seal")) return;
+        var at = _kid.GlobalPosition;
+        await Fight(g, "The night shift: put down the carters", () => new[]
+        {
+            Spawn("cultist", at + new Vector3(5f, 0f, 6f)), Spawn("cultist", at + new Vector3(-5f, 0f, 6f)), Spawn("cultist", at + new Vector3(0f, 0f, 10f)),
         });
     }
 

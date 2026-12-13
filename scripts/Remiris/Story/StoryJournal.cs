@@ -56,7 +56,16 @@ public partial class StoryJournal : CanvasLayer
         if (Owner != null && !(Owner.Ui?.CardOpen ?? false)) Input.MouseMode = DisplayServer.GetName() == "headless" ? Input.MouseModeEnum.Visible : Input.MouseModeEnum.Captured;
     }
 
-    public static string Build(string current)
+    /// <summary>Ch1-2 slice pass (12/13): in the quest campaign the Cult's leaders (Cassius by name) stay off the page until
+    /// Chapter 3 or until one of them has fallen or fled; the old chapter code always showed them.</summary>
+    public static bool FacesKnown(bool questCampaign) => !questCampaign
+        || StoryChapters.Current is not (StoryChapters.Before or "1" or "2")
+        || StoryDraft.Priests.Any(p => StoryFlags.Has(Campaign.FlagPriestDead + p.Id) || StoryFlags.Has(Campaign.FlagPriestSpared + p.Id));
+
+    public static string Build(string current) => Build(current, Remiris.Systems.QuestCampaign.Enabled);
+
+    /// <summary>The page; questCampaign picks the quest campaign's chapter list (tests pass it without starting a route).</summary>
+    public static string Build(string current, bool questCampaign)
     {
         var sb = new StringBuilder();
         sb.Append("[b]JOURNAL[/b]   [color=#b08a3a]" + StoryDraft.Tag + "[/color]   (J to close)\n" + (Remiris.World.Weather.Active ? Remiris.World.CityClock.Label + ", " + Remiris.World.Weather.Label + "\n" : "") + "\n[b]Story[/b]\n");
@@ -86,8 +95,21 @@ public partial class StoryJournal : CanvasLayer
                 if (id == tracked) sb.Append("      " + Remiris.Systems.QuestTracker.Objective() + "\n");
             }
         }
-        int cur = System.Array.FindIndex(Chapters, c => c.Id == current);
-        for (int i = 0; i < Chapters.Length; i++)
+        if (questCampaign)
+        {   // Ch1-2 slice pass (12/13): the quest campaign names its chapters as the player knows them (Before, Chapter 1 to 5, After);
+            // the old chapter code's list (Q-numbers, "Lockdown, Day 1") and its 51-quest board stay out of this page
+            var ids = StoryChapters.Ids.ToList();
+            int now = ids.IndexOf(StoryChapters.Current);
+            sb.Append("\n[b]Chapters[/b]\n");
+            for (int i = 0; i < ids.Count; i++)
+            {
+                string label = ids[i] is StoryChapters.Before or StoryChapters.After ? StoryChapters.Title(ids[i]) : StoryChapters.Label(ids[i]);
+                if (i > now) break;   // what is ahead stays unnamed
+                sb.Append($" {(i == now ? "[color=#ffd27a]>[/color]" : "[color=#7fbf7f]x[/color]")}  {(i == now ? "[b]" + label + "[/b]" : label)}\n");
+            }
+        }
+        int cur = questCampaign ? -2 : System.Array.FindIndex(Chapters, c => c.Id == current);
+        for (int i = 0; i < Chapters.Length && cur != -2; i++)
         {
             var (id, title) = Chapters[i];
             bool done = StoryFlags.Has(Campaign.FlagChapter + id) && i < cur || cur < 0 && StoryFlags.Has(Campaign.FlagChapter + id);
@@ -95,21 +117,24 @@ public partial class StoryJournal : CanvasLayer
             sb.Append($" {mark}  {(i == cur ? "[b]" + title + "[/b]" : title)}\n");
         }
         if (Remiris.AI.StuckHints.Sketch != "") sb.Append("\n[i]" + Remiris.AI.StuckHints.Sketch + "[/i]\n");
-        var quests = Quests.Visible(current).ToList();
+        var quests = Quests.Visible(current).Where(_ => !questCampaign).ToList();
         if (quests.Count > 0)
         {
             sb.Append("\n[b]Quests[/b]\n");
             foreach (var (q, st) in quests)
                 sb.Append($"  {(st == Quests.State.Done ? "[color=#7fbf7f]x[/color]" : "[color=#ffd27a]>[/color]")}  {Quests.Label(q)}  [color=#888888]{q.Track}[/color]\n");
         }
-        sb.Append("\n[b]Six Faces[/b]  (priests down " + Campaign.PriestsDown() + "/" + Campaign.PriestCount + ")\n");
-        foreach (var p in StoryDraft.Priests.Where(x => x.Id != "cassius"))
+        if (FacesKnown(questCampaign))
         {
-            string st = StoryFlags.Has(Campaign.FlagPriestDead + p.Id) ? "[color=#e07070]DOWN[/color]"
-                : StoryFlags.Has(Campaign.FlagPriestSpared + p.Id) ? "[color=#d0b070]GOT AWAY[/color]" : "at large";
-            sb.Append($"  {p.Name}, {p.Post}  -  {st}\n");
+            sb.Append("\n[b]Six Faces[/b]  (priests down " + Campaign.PriestsDown() + "/" + Campaign.PriestCount + ")\n");
+            foreach (var p in StoryDraft.Priests.Where(x => x.Id != "cassius"))
+            {
+                string st = StoryFlags.Has(Campaign.FlagPriestDead + p.Id) ? "[color=#e07070]DOWN[/color]"
+                    : StoryFlags.Has(Campaign.FlagPriestSpared + p.Id) ? "[color=#d0b070]GOT AWAY[/color]" : "at large";
+                sb.Append($"  {p.Name}, {p.Post}  -  {st}\n");
+            }
+            sb.Append("  Cassius Thorne, the Archon  -  " + (StoryFlags.Has(Campaign.FlagPriestDead + "cassius") ? "[color=#e07070]DOWN[/color]" : "waiting at the last door") + "\n");
         }
-        sb.Append("  Cassius Thorne, the Archon  -  " + (StoryFlags.Has(Campaign.FlagPriestDead + "cassius") ? "[color=#e07070]DOWN[/color]" : "waiting at the last door") + "\n");
         WorldState.Hook();
         if (Companion.JournalLine.Length > 0) sb.Append("\n[b]Companion[/b]  [color=#b08a3a]" + StoryDraft.Tag + "[/color]\n  " + Companion.JournalLine + "\n");
         // 12/13 (Oriid's card): the six hidden meters fold into three the player can feel
