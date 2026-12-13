@@ -1,0 +1,43 @@
+// [DRAFT - Claude] 12/13 story lane, Chapter 2 'The Writ' (chapter map card 12/13; beats and lines DRAFT). Beats 2-3: the first job; the writ moves the Guard but stops at a House's door; every way in takes time.
+{
+  "id": "q_main_ch2_first_job",
+  "draft": true,
+  "kind": "main",
+  "title": "The first writ",
+  "acts": [
+    "1"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "ch2_job",
+    "ch2_job_inside"
+  ],
+  "steps": [
+    {
+      "id": "door",
+      "goal": "Follow the closed-eye coin to House Veyra's warehouse in the Veinworks.",
+      "done": [
+        "scene:ch2_job"
+      ]
+    },
+    {
+      "id": "inside",
+      "goal": "Find out what the crates are for.",
+      "done": [
+        "scene:ch2_job_inside"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.main_ch2_first_job.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  },
+  "where": "veinworks"
+}

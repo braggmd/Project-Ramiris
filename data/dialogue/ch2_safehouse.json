@@ -1,0 +1,65 @@
+{
+  // [DRAFT - Claude] 12/13 story lane, Chapter 2 'The Writ' (chapter map card 12/13; beats and lines DRAFT). Flame free-agent life: the hidden house, the writ's reach and its limits. A knows.closed_eye option shows what Remember is for (no spoiler: the player just knows).
+  "id": "ch2_safehouse",
+  "draft": true,
+  "start": "door",
+  "nodes": [
+    {
+      "id": "door",
+      "who": "Narration",
+      "line": "The address on the writ is a bookbinder's in Inkward. Behind the press there is a stair, and at the top of the stair a quiet room with a cot and a cloak hook. A woman with ink on her fingers is waiting for you.",
+      "next": "rules"
+    },
+    {
+      "id": "rules",
+      "who": "Quartermaster Nell Ambry",
+      "line": "Three things about the writ, and then it's yours. It opens every door below the Crown, from a Guard post to the city gates. It does not open a House's own ground. For that you need a second seal from a Crown clerk, and clerks take their time. And nobody knows you carry it unless you show it. Show it as seldom as you can. Every time you do, someone remembers your face.",
+      "next": "life"
+    },
+    {
+      "id": "life",
+      "who": "Quartermaster Nell Ambry",
+      "line": "The room is yours, and so is a small purse each week that you won't live on. Nobody here gives you orders. Dame Vale gives you problems. The first one is the coin your Guardsman was paid in. Somebody in this city is buying censers by the crate.",
+      "options": [
+        {
+          "text": "I already know where to look. A warehouse in the Veinworks, coin marked with a closed eye.",
+          "goto": "ahead",
+          "need": [
+            "knows.closed_eye"
+          ],
+          "set": [
+            "ch2.job.ahead"
+          ],
+          "tone": "investigate"
+        },
+        {
+          "text": "Where do I start?",
+          "goto": "start",
+          "tone": "investigate"
+        },
+        {
+          "text": "Nobody gives me orders. Good. I'll find it my own way.",
+          "goto": "start",
+          "tone": "hard"
+        }
+      ]
+    },
+    {
+      "id": "ahead",
+      "who": "Quartermaster Nell Ambry",
+      "line": "Do you. Then you're a day ahead of us, and I won't ask how. Go before they move the crates.",
+      "next": "go"
+    },
+    {
+      "id": "start",
+      "who": "Quartermaster Nell Ambry",
+      "line": "Start where the coin goes. Mathilde Saur's ledger says her censers are paid for out of the Veinworks, on a House's account.",
+      "next": "go"
+    },
+    {
+      "id": "go",
+      "who": "Narration",
+      "line": "The cloak on the hook is your size. It is plain grey, and it smells faintly of the press."
+    }
+  ]
+}

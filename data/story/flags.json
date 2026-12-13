@@ -12066,6 +12066,69 @@
    "from": [
     "quests"
    ]
+  },
+  {
+   "name": "ch2.job.ahead",
+   "type": "flag",
+   "set_by": [
+    "ch2_safehouse"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ch2.job.night",
+   "type": "flag",
+   "set_by": [
+    "ch2_job"
+   ],
+   "read_by": [
+    "ch2_job_inside",
+    "scripts/Remiris/Story/Dialogue.cs"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ch2.job.seal",
+   "type": "flag",
+   "set_by": [
+    "ch2_job"
+   ],
+   "read_by": [
+    "ch2_job_inside",
+    "scripts/Remiris/Story/Dialogue.cs"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ch2.job.lean",
+   "type": "flag",
+   "set_by": [
+    "ch2_job"
+   ],
+   "read_by": [
+    "ch2_job_inside"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ch2.job.done",
+   "type": "flag",
+   "set_by": [
+    "ch2_job_inside"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
   }
  ]
 }

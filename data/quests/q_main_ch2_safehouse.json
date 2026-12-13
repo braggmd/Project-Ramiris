@@ -1,0 +1,35 @@
+// [DRAFT - Claude] 12/13 story lane, Chapter 2 'The Writ' (chapter map card 12/13; beats and lines DRAFT). Beat 1: free-agent life; the writ's reach and its limit.
+{
+  "id": "q_main_ch2_safehouse",
+  "draft": true,
+  "kind": "main",
+  "title": "A room above the press",
+  "acts": [
+    "1"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "ch2_safehouse"
+  ],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "Find the address on the writ and hear what it allows.",
+      "done": [
+        "scene:ch2_safehouse"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.main_ch2_safehouse.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  },
+  "where": "inkward"
+}

@@ -1,0 +1,71 @@
+{
+  // [DRAFT - Claude] 12/13 story lane, Chapter 2 'The Writ' (chapter map card 12/13; beats and lines DRAFT). Inside the warehouse: what the first job finds, by the way in. It points at the Second Cascade (q_main_sc_1_12).
+  "id": "ch2_job_inside",
+  "draft": true,
+  "start": "in",
+  "nodes": [
+    {
+      "id": "in",
+      "who": "Narration",
+      "line": "Crates stacked to the rafters, every one stamped with the hammer, with a small closed eye burned into the wood beneath it.",
+      "options": [
+        {
+          "text": "Go in through the coal door while the carts are loading.",
+          "goto": "by_night",
+          "need": [
+            "ch2.job.night"
+          ],
+          "set": [
+            "ch2.job.done"
+          ],
+          "tone": "investigate"
+        },
+        {
+          "text": "Hand the steward the sealed order and watch his face.",
+          "goto": "by_seal",
+          "need": [
+            "ch2.job.seal"
+          ],
+          "set": [
+            "ch2.job.done"
+          ],
+          "tone": "reason"
+        },
+        {
+          "text": "Walk past the steward and start opening crates.",
+          "goto": "by_force",
+          "need": [
+            "ch2.job.lean"
+          ],
+          "set": [
+            "ch2.job.done"
+          ],
+          "tone": "hard"
+        }
+      ]
+    },
+    {
+      "id": "by_night",
+      "who": "Narration",
+      "line": "Half the crates are already on the carts, headed for the Ring. The half that are left hold censer crystal packed in straw, enough for every grate in the Lumen Ring.",
+      "next": "found"
+    },
+    {
+      "id": "by_seal",
+      "who": "Narration",
+      "line": "The steward reads the seal twice. By the time he steps aside, most of the crates have gone out through the back in the night. The ones that are left are enough.",
+      "next": "found"
+    },
+    {
+      "id": "by_force",
+      "who": "Narration",
+      "line": "The first crate you prise open is packed with censer crystal, and the steward stops talking about his lady.",
+      "next": "found"
+    },
+    {
+      "id": "found",
+      "who": "Narration",
+      "line": "A loading slip is nailed to the last crate. It names the Lumen Ring grates and a night two weeks from now. Someone is planning a second Cascade, and they are planning it on a House's credit."
+    }
+  ]
+}

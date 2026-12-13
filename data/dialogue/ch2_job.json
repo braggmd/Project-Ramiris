@@ -1,0 +1,70 @@
+{
+  // [DRAFT - Claude] 12/13 story lane, Chapter 2 'The Writ' (chapter map card 12/13; beats and lines DRAFT). The first writ job. Authority (the Guard steps aside) and its limit (a House's own ground). Each way in passes time: the night shift, a Crown seal by morning, or pressure now with a cost.
+  "id": "ch2_job",
+  "draft": true,
+  "start": "street",
+  "nodes": [
+    {
+      "id": "street",
+      "who": "Narration",
+      "line": "The warehouse sits at the end of a Veinworks lane under House Veyra's hammer sign. A Guard sergeant is moving people along; when you show him the writ he looks at it a long time, then moves his own men along instead.",
+      "next": "steward"
+    },
+    {
+      "id": "steward",
+      "who": "Veyra steward",
+      "line": "This is House Veyra's ground. I don't care whose seal that is. Below the Crown is the street outside; in here, it's my lady's word, and her word is no. Come back with a Crown clerk's seal, if you can find a clerk who'll write one against a House.",
+      "options": [
+        {
+          "text": "Then I'll come back tonight, when the night shift loads the carts.",
+          "goto": "night",
+          "set": [
+            "ch2.job.night"
+          ],
+          "tone": "reason"
+        },
+        {
+          "text": "Then I'll find a clerk. A day won't kill anyone.",
+          "goto": "seal",
+          "set": [
+            "ch2.job.seal"
+          ],
+          "tone": "kind",
+          "road": "lantern"
+        },
+        {
+          "text": "Your lady's word won't help you when the Guard reads what's in those crates. Step aside.",
+          "goto": "lean",
+          "set": [
+            "ch2.job.lean"
+          ],
+          "tone": "hard",
+          "road": "iron"
+        }
+      ]
+    },
+    {
+      "id": "night",
+      "who": "Narration",
+      "line": "You find a roof across the lane and wait for the bells.",
+      "next": "wait"
+    },
+    {
+      "id": "seal",
+      "who": "Narration",
+      "line": "The clerk keeps you until the lamps are lit and gives you the seal at dawn, as if it cost him a finger.",
+      "next": "wait"
+    },
+    {
+      "id": "lean",
+      "who": "Veyra steward",
+      "line": "Go on, then. My lady will hear your name before supper.",
+      "next": "wait"
+    },
+    {
+      "id": "wait",
+      "who": "Narration",
+      "line": "The warehouse is still there when you go in."
+    }
+  ]
+}

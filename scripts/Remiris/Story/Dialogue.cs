@@ -77,6 +77,11 @@ public static class Dialogue
     public static readonly Dictionary<string, System.Action> OnEnd = new()
     {
         ["a4_overtime_lost"] = () => { WorldState.Set(Remiris.Systems.DistrictPrice.OvertimeLostKey, 1); Remiris.Systems.DistrictPrice.Begin(); },
+        ["ch2_job"] = () =>
+        {   // 12/13 Chapter 2: the writ stops at a House's door, and every way in costs time (Oriid 12/13: time as a game element)
+            if (StoryFlags.Has("ch2.job.night")) Remiris.World.CityClock.SkipTo(22f);
+            else if (StoryFlags.Has("ch2.job.seal")) Remiris.World.CityClock.SkipTo(7f);
+        },
         ["qd_sq_lumen_retake_work"] = () => { if (StoryFlags.Has("sq.lumen_retake.go")) Remiris.Systems.DistrictPrice.Retake(); },   // 12/13 no-fail rule
     };
     /// <summary>Raised with the conversation id when any session reaches its end.</summary>

@@ -40,6 +40,21 @@ public partial class CoreLoopTest
             && writ.Nodes["vale"].Options.All(o => o.Set.Contains(StoryChapters.FlagWrit))
             && dream.Nodes.Values.SelectMany(n => n.Options).Any(o => o.Set.Contains(StoryChapters.FlagRemember))
             && new[] { "ch1_papers", "ch1_saw", "ch1_writ", "ch1_dream", "qd_sq_lumen_rite_work", "a4_overtime_again", "qd_sq_lumen_retake_work" }.All(t => Dialogue.Load(t, new List<string>()) is { } d && LoadErrs(t) == 0);
+        // Chapter 2 (12/13): the Flame house and the first writ job follow the writ; the job's way in passes time
+        bool ch2Order = I("q_main_ch1_writ") < I("q_main_ch2_safehouse") && I("q_main_ch2_safehouse") < I("q_main_ch2_first_job") && I("q_main_ch2_first_job") < I("q_main_sc_1_09");
+        bool ch2Talks = new[] { "ch2_safehouse", "ch2_job", "ch2_job_inside" }.All(t => Dialogue.Load(t, new List<string>()) != null && LoadErrs(t) == 0);
+        var keepFlags = StoryFlags.All.ToList(); int clock0 = Remiris.World.CityClock.Minutes;
+        bool night;
+        try
+        {
+            Remiris.World.CityClock.SkipTo(12f);
+            StoryFlags.Set("ch2.job.night");
+            Dialogue.OnEnd["ch2_job"]();
+            night = Remiris.World.CityClock.Part == Remiris.World.DayPart.Night;
+        }
+        finally { StoryFlags.Load(keepFlags); WorldState.Set("clock.minutes", clock0); }
+        Check(ch2Order && ch2Talks && night, "chapters: Chapter 2 opens with the Flame's house and the first writ job; the writ stops at a House's door, and waiting for the night shift passes time to night",
+            $"order={ch2Order} talks={ch2Talks} night={night} {string.Join("; ", _chErrs.Take(3))}", "chapters");
         var kl = KnowledgeLedger.Validate();
         Check(kl.Count == 0, "chapters: the knowledge ledger (12/13 lane C): what you learned comes back with Remember as knows.<id>, and what happened does not",
             $"entries={KnowledgeLedger.Entries.Count} {string.Join("; ", kl.Take(3))}", "chapters");
