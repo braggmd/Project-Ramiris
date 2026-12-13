@@ -156,11 +156,11 @@ public partial class HumanRig : Node3D
 
     /// <summary>12/13: a stand-alone rig in the player's rigged body (pose sheets, the silhouette pick, cutscenes).
     /// <paramref name="shape"/> null = the current body shape.</summary>
-    public static HumanRig MakePlayerBody(Node3D parent, BodyShape shape = null, bool rigged = true)
+    public static HumanRig MakePlayerBody(Node3D parent, BodyShape shape = null, bool rigged = true, string flame = null)
     {
         var rig = new HumanRig { Name = "Human", _noBody = rigged, _shape = shape };
         parent.AddChild(rig);
-        rig.BuildParts(PlayerLook(rigged ? shape ?? BodyShape.Current : null), rig._linen);
+        rig.BuildParts(PlayerLook(rigged ? shape ?? BodyShape.Current : null, rigged ? flame : null), rigged && flame != null ? null : rig._linen);   // the suit's dark underlayer, not linen
         return rig;
     }
     BodyShape _shape;
@@ -194,7 +194,7 @@ public partial class HumanRig : Node3D
         var shirtMat = (_body?.GetActiveMaterial(0) as Material) ?? Mat(new Color(0.145f, 0.69f, 0.57f));
         _shirtFrom = _bodyMat0 = shirtMat;
         _noBody = SkinnedBody.On;   // 12/13: the rigged body replaces the primitive pieces (--old-body: the pieces)
-        BuildParts(PlayerLook(_noBody ? BodyShape.Current : null), _linen);   // linen shirt; condition tints and the embodied look still swap in (SyncShirt)
+        BuildParts(PlayerLook(_noBody ? BodyShape.Current : null, _noBody ? PlayerFlame : null), _noBody && PlayerFlame != null ? null : _linen);   // linen shirt; condition tints and the embodied look still swap in (SyncShirt)
     }
 
     void BuildParts(Look look, Material shirtOverride)
@@ -376,7 +376,23 @@ public partial class HumanRig : Node3D
 
     /// <summary>The player's clothes (Oriid card 12/09: period clothes, not a modern T-shirt).</summary>
     /// <summary>The player's look in a body shape's hair (12/13 silhouette sheet).</summary>
-    public static Look PlayerLook(BodyShape shape) { var l = PlayerLook(); if (shape?.Hair != null) l.HairStyle = shape.Hair; return l; }
+    public static Look PlayerLook(BodyShape shape, string flame = null)
+    {
+        var l = flame != null ? FlameLook(flame, 2) : PlayerLook();   // 2 = cloak thrown back (the armor shows)
+        if (flame != null) { l.Skin = null; l.Hair = null; l.Eyes = new Color("#3E5A3A"); }   // the player keeps their own face and hair
+        if (shape?.Hair != null) l.HairStyle = shape.Hair;
+        return l;
+    }
+
+    /// <summary>12/13 (DRAFT): the player in a Veiled Flame suit (vale, scout or bulwark) for trying the armor on the
+    /// player's own body: --player-flame=scout. Null = the period clothes. When the player joins the Flame in the story,
+    /// the story sets this.</summary>
+    public static string PlayerFlame = ReadPlayerFlame();
+    static string ReadPlayerFlame()
+    {
+        foreach (var a in OS.GetCmdlineUserArgs()) if (a.StartsWith("--player-flame=")) return a["--player-flame=".Length..];
+        return null;
+    }
 
     public static Look PlayerLook() => new() { Coat = new Color("#4A3A2C"), NeckCloth = new Color("#25B091"), HairStyle = "short", Eyes = new Color("#3E5A3A") };
 
@@ -654,7 +670,7 @@ public partial class HumanRig : Node3D
         var m = _body.GetActiveMaterial(0);
         if (m == null || m == _shirtFrom) return;
         _shirtFrom = m;
-        var wear = m == _bodyMat0 ? _linen : m;   // the plain pill colour means "no tint": the shirt is linen
+        var wear = m == _bodyMat0 ? (_noBody && PlayerFlame != null ? null : _linen) : m;   // a Flame suit keeps its underlayer; the plain pill colour means "no tint": the shirt is linen
         foreach (var s in _shirt) s.MaterialOverride = wear;
         Skinned?.SetShirt(wear);
     }

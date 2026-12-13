@@ -26,11 +26,11 @@ public partial class ScreenshotDirector
         root.AddChild(cam);
 
         var made = new List<Node3D>();
-        HumanRig Put(float x, float yawDeg, BodyShape shape = null, bool rigged = true, string label = null)
+        HumanRig Put(float x, float yawDeg, BodyShape shape = null, bool rigged = true, string label = null, string flame = null)
         {
             var holder = new Node3D { Position = new Vector3(x, 0f, 0f), RotationDegrees = new Vector3(0f, yawDeg, 0f) };
             root.AddChild(holder); made.Add(holder);
-            var rig = HumanRig.MakePlayerBody(holder, shape, rigged);
+            var rig = HumanRig.MakePlayerBody(holder, shape, rigged, flame);
             if (label != null)
             {
                 var lab = new Label3D { Text = label, FontSize = 40, PixelSize = 0.004f, Modulate = new Color("#f3e6c8"), Position = new Vector3(x, 2.05f, 0f) };
@@ -108,6 +108,22 @@ public partial class ScreenshotDirector
             ("HR_tr_hang", 0f, "hang"), ("HR_tr_shimmy", 0.2f, "shimmy"), ("HR_tr_climb_up", 0.35f, "climb up 1"), ("HR_tr_climb_up", 0.7f, "climb up 2"),
             ("HR_tr_climb", 0.2f, "wall climb"), ("HR_tr_mantle", 0.45f, "mantle"), ("HR_hit_B", 0.08f, "hit back"), ("HR_mv_dodge_B", 0.12f, "dodge back"), ("HR_hit_L", 0.08f, "hit left"),
         };
+        // 3d. the Flame armor on the player's own body (12/13): each proportion set, then the suits in motion
+        var fit = new (BodyShape shape, string suit, string clip, float u, string label)[]
+        {
+            (BodyShape.Sturdy, "vale", null, 0f, "Sturdy"), (BodyShape.Heavy, "vale", null, 0f, "Heavy"), (BodyShape.Athletic, "vale", null, 0f, "Athletic"),
+            (BodyShape.Sturdy, "scout", "HR_R_slash_1_rising_cut", 1.6f, "scout strike"), (BodyShape.Sturdy, "bulwark", "HR_R_block", 0.2f, "bulwark block"),
+            (BodyShape.Sturdy, "vale", "HR_loco_crouch_walk", 0.25f, "sneak"), (BodyShape.Sturdy, "scout", "HR_mv_dodge_R", 0.12f, "dodge"),
+            (BodyShape.Sturdy, "vale", "HR_tr_climb", 0.2f, "climb"), (BodyShape.Sturdy, "bulwark", "HR_loco_land_hard", 0.16f, "hard landing"),
+        };
+        for (int i = 0; i < fit.Length; i++)
+        {
+            var r = Put(-6.4f + i * 1.6f, 215f, fit[i].shape, label: fit[i].label, flame: fit[i].suit);
+            if (fit[i].clip != null && HumanRig.HasClip(fit[i].clip)) { r.PreviewClip = fit[i].clip; r.PreviewU = fit[i].u; }
+        }
+        await Snap("3d_flame_fit", 7.6f, new Vector3(0f, 1.05f, 0f));
+        Clear();
+
         foreach (var (sheet, set) in new[] { ("3b_poses_set2", set2), ("3c_poses_set2_climb", set3) })
         {
             for (int i = 0; i < set.Length; i++)

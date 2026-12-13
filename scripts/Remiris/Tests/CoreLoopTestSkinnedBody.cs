@@ -122,5 +122,23 @@ public partial class CoreLoopTest
             "human turning to stone strikes the flash pose, holds it, and the statue tips over (flesh again moves)",
             $"flash={flash} frozen={frozen} tipped={tipDeg:0}deg unfrozen={!rig.Frozen}", "human");
         await Frames(20);
+
+        // the Flame armor on the player's own body, on every proportion set (12/13: --player-flame)
+        var holder = new Node3D { Name = "FlameFitTest" };
+        P.GetParent().AddChild(holder);
+        string fits = "";
+        bool allFit = true;
+        foreach (var (shape, suit) in new[] { (BodyShape.Sturdy, "vale"), (BodyShape.Heavy, "bulwark"), (BodyShape.Athletic, "scout") })
+        {
+            var b = HumanRig.MakePlayerBody(holder, shape, true, suit);
+            var sb = b.Skinned;
+            bool ok = sb != null && sb.GlowSurface >= 0 && sb.Skeleton?.GetBoneCount() == 25
+                      && (sb.ShirtMaterial as BaseMaterial3D)?.AlbedoColor.Luminance < 0.3f;   // dark underlayer, not linen
+            allFit &= ok;
+            fits += $"{shape.Id}/{suit}:{(ok ? "ok" : $"glow={sb?.GlowSurface} shirt={(sb?.ShirtMaterial as BaseMaterial3D)?.AlbedoColor}")} ";
+        }
+        holder.QueueFree();
+        Check(allFit, "human the Flame armor builds on the player's own rigged body for every proportion set (lit seams, 25 bones, the suit's underlayer instead of linen)",
+            fits, "human");
     }
 }
