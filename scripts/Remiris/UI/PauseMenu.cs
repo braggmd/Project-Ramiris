@@ -18,6 +18,9 @@ public partial class PauseMenu : CanvasLayer
     /// <summary>Combat overhaul (12/10): the kit of two martial styles.</summary>
     public KitPage KitUi { get; private set; }
     public Button KitButton;
+    /// <summary>12/13: Pause > WAIT (pass time).</summary>
+    public WaitPage WaitUi { get; private set; }
+    public Button WaitButton;
     public Button SkillsButton, TestGrounds, NotebookButton, MapButton, BoardButton, MerchantButton, PackButton, WorksButton;
     /// <summary>12/04: the work board (bounties), offered at a board (the Guard post by the Ring or a lit waystone).</summary>
     public WorkBoardPage BoardUi { get; private set; }
@@ -43,7 +46,7 @@ public partial class PauseMenu : CanvasLayer
 
     /// <summary>v10 polish: a page opened from the list (save slots, skills, notebook, map, settings) stands alone; the
     /// PAUSED list behind it steps back instead of showing through.</summary>
-    public bool SubOpen => (Slots?.Visible ?? false) || (SkillsUi?.Visible ?? false) || (KitUi?.Visible ?? false) || (NotebookUi?.Visible ?? false) || (MapUi?.Visible ?? false) || (SettingsUi?.IsOpen ?? false);
+    public bool SubOpen => (Slots?.Visible ?? false) || (SkillsUi?.Visible ?? false) || (WaitUi?.Visible ?? false) || (KitUi?.Visible ?? false) || (NotebookUi?.Visible ?? false) || (MapUi?.Visible ?? false) || (SettingsUi?.IsOpen ?? false);
     public override void _Process(double delta)
     {
         if (_main != null && IsOpen) { bool show = !SubOpen; if (_main.Visible != show) _main.Visible = show; }
@@ -70,6 +73,7 @@ public partial class PauseMenu : CanvasLayer
         KitButton = Add("KIT", () => KitUi?.Open());   // combat overhaul (Oriid 12/10): two martial styles, Sekiro-like loadout
         NotebookButton = Add("NOTEBOOK", () => NotebookUi?.Open());   // v9: Field Grammar, Foe Codex, People
         MapButton = Add("MAP", () => MapUi?.Open());   // v9 world map thread 12/04: the drawn map and travel (M opens it)
+        WaitButton = Add("WAIT", () => WaitUi?.Open(GetParent() as Remiris.Player.PlayerController));   // 12/13: pass time, only forward
         BoardButton = Add("WORK BOARD", OpenBoard);   // 12/04: bounties, at a board only
         PackButton = Add("PACK", OpenPack);   // 12/04: foe parts, armour to wear, trinkets
         MerchantButton = Add("TRADE", OpenMerchant);   // 12/04: the district's merchant, in a district only
@@ -116,6 +120,9 @@ public partial class PauseMenu : CanvasLayer
         NotebookUi = FieldBookPage.Make();
         NotebookUi.Back += () => { if (IsOpen) NotebookButton.GrabFocus(); };
         _root.AddChild(NotebookUi);
+        WaitUi = WaitPage.Make();
+        WaitUi.Back += () => { if (IsOpen) WaitButton.GrabFocus(); };
+        _root.AddChild(WaitUi);
         MapUi = MapPage.Make();
         MapUi.Back += () => { if (IsOpen) MapButton.GrabFocus(); };
         MapUi.Traveled += Close;
@@ -224,7 +231,7 @@ public partial class PauseMenu : CanvasLayer
     public void Close()
     {
         if (!IsOpen) return;
-        _root.Visible = false; Slots.Visible = false; _confirm.Visible = false; if (SkillsUi != null) SkillsUi.Visible = false; if (NotebookUi != null) NotebookUi.Visible = false; if (MapUi != null) MapUi.Visible = false;
+        _root.Visible = false; Slots.Visible = false; _confirm.Visible = false; if (SkillsUi != null) SkillsUi.Visible = false; if (NotebookUi != null) NotebookUi.Visible = false; if (MapUi != null) MapUi.Visible = false; if (WaitUi != null) WaitUi.Visible = false;
         if (SettingsUi != null && SettingsUi.IsOpen) SettingsUi.Toggle();
         GetTree().Paused = false;
         Resumed?.Invoke();
@@ -254,7 +261,7 @@ public partial class PauseMenu : CanvasLayer
     {
         if (!IsOpen && MapUi != null && e.IsActionPressed(InputActions.Map) && !e.IsEcho() && Remiris.Systems.WorldMap.PlayerAt?.Invoke() != null)
         { Open(); MapUi.Open(); GetViewport().SetInputAsHandled(); return; }   // M opens the map straight from play (on the world level)
-        if (!IsOpen || Slots.Visible || (SkillsUi != null && SkillsUi.Visible) || (NotebookUi != null && NotebookUi.Visible) || (MapUi != null && MapUi.Visible) || (SettingsUi != null && SettingsUi.IsOpen)) return;
+        if (!IsOpen || Slots.Visible || (SkillsUi != null && SkillsUi.Visible) || (NotebookUi != null && NotebookUi.Visible) || (MapUi != null && MapUi.Visible) || (WaitUi != null && WaitUi.Visible) || (SettingsUi != null && SettingsUi.IsOpen)) return;
         if (!_confirm.Visible && e is InputEventJoypadButton qb && qb.Pressed && qb.ButtonIndex == JoyButton.Y)
         { QuickSaveHere(); GetViewport().SetInputAsHandled(); return; }   // 12/13: Triangle / Y on the PAUSED list is quick save
         bool back = e.IsActionPressed(InputActions.Pause) || e is InputEventJoypadButton jb && jb.Pressed && jb.ButtonIndex == PadMap.MenuBack;

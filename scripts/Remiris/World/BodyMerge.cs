@@ -228,7 +228,7 @@ public partial class BodyMerge : Node
     void Pose(Body b, bool force = false)
     {
         if (b.Merged.Count == 0) return;
-        if (!b.Root.IsVisibleInTree()) return;
+        if (!b.Root.IsInsideTree() || !b.Root.IsVisibleInTree()) return;   // taken out of the tree (a scene reload) before the 8-frame sweep
         if (b.Last.Length != b.Pieces.Count) { b.Last = new Transform3D[b.Pieces.Count]; force = true; }
         if (!force && b.Every > 1 && (_frame + b.Phase) % b.Every != 0) return;
         var at = b.Root.GlobalTransform;

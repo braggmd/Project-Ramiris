@@ -5,6 +5,7 @@ using Remiris.Core;
 using Remiris.Story;
 using Remiris.Systems;
 using Remiris.UI;
+using Remiris.World;
 
 namespace Remiris.Tests;
 
@@ -203,6 +204,37 @@ public partial class CoreLoopTest
         bool hostile = Meters.CityWord() == "Hostile" && Meters.PriceLean() > 1f;
         Check(meters && hostile, "saves 12/13 the six hidden meters fold into three the player can feel (City standing, Bonds, Heart); City standing drifts to Neutral and leans prices",
             $"meters={meters} (c0={c0} c1={c1} warm={warm} drift={drifted} lean={lean} lines={string.Join(" | ", lines)}) hostile={hostile}", "saves13");
+
+        // ---- pass time: waits and sleep move the city clock forward only; none in a fight; shops shut at night
+        StoryFlags.Clear();
+        bool wt0 = WorldTime.Enabled;
+        PassTime.Who = null;
+        int m0 = CityClock.Minutes;
+        string w1 = PassTime.Hours(3);
+        int m1 = CityClock.Minutes;
+        string w2 = PassTime.UntilHour(6f);
+        int m2 = CityClock.Minutes;
+        string w3 = PassTime.Sleep();
+        int m3 = CityClock.Minutes;
+        bool forward = w1 == "" && w2 == "" && w3 == "" && m1 == m0 + 180 && m2 > m1 && m2 % 1440 == 360 && m3 > m2 && m3 % 1440 == 420
+                       && m3 - m2 >= (int)Remiris.Shared.Constants.SleepMinMinutes && StoryFlags.Has("time.slept");
+        var camp = Campaign.Instance;
+        bool refused = true;
+        if (camp != null && GodotObject.IsInstanceValid(camp))
+        {
+            camp.DebugFighting(true);
+            int mf = CityClock.Minutes;
+            refused = PassTime.Hours(2) != "" && CityClock.Minutes == mf;
+            camp.DebugFighting(false);
+        }
+        WorldTime.Enabled = true;
+        PassTime.UntilHour(22f);
+        bool shut = PassTime.ShopShut(false) && !PassTime.ShopShut(true);
+        PassTime.UntilHour(12f);
+        bool dayOpen = !PassTime.ShopShut(false);
+        WorldTime.Enabled = wt0;
+        Check(forward && refused && shut && dayOpen, "saves 12/13 waiting and sleeping move the city clock forward (never back), not in a fight, and ordinary shops shut at night",
+            $"forward={forward} ({m0}->{m1}->{m2}->{m3}) refused={refused} shut={shut} open={dayOpen}", "saves13");
 
         SaveSystem.DeleteAll();
         StoryFlags.Load(flags0); Remiris.Skills.SoulProgress.Restore(xp0); GameOptions.AutoSave = auto0; Vessel.SetEcho(0f);

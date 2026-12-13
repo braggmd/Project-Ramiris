@@ -108,6 +108,7 @@ public static class Merchants
         if (WorldState.Get(DistrictPrice.StateKey(district)) == "lost") return "The shutters are nailed. The district has gone dark.";
         if (d.Needs.Length > 0 && !StoryFlags.Has(d.Needs)) return d.Post ? "The hatch stays shut. Nobody here knows you." : "The doorman looks at your boots and says they're closed to you.";
         if (d.Settlement.Length > 0 && RaidCycle.StateOf(d.Settlement) is "raided" or "burned") return "The yard is empty. Everyone who could leave has left.";
+        if (PassTime.ShopShut(d.Fence)) return "Shut for the night. The counter opens at dawn.";   // 12/13: shops keep hours
         return "";
     }
 

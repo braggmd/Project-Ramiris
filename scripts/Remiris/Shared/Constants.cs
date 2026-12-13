@@ -1720,5 +1720,9 @@ public static class Constants
     public const float RetreatBackRadius = 9f;          // PROTOTYPE m: walking this close to the boss's spot starts the fight again
     public const float SafeSnapshotEvery = 4f;          // PROTOTYPE s: how often the world keeps an out-of-fight snapshot for a save made mid-fight
     public const float ZoneSaveDelay = 1.5f;            // PROTOTYPE s: a new zone's autosave waits this long after the player arrives
+    public const float SaveBotTimeLimit = 600f;          // PROTOTYPE s: the save bot gives up after this
+    public const float SaveBotSettle = 4f;              // PROTOTYPE s: the save bot lets a fresh scene settle first
+    public const int SleepMinMinutes = 60;              // PROTOTYPE min: sleeping less than this from morning sleeps to the next one
+    public const float WaitHealPerHour = 0.25f;         // PROTOTYPE share of max health back per hour waited (sleep heals fully)
     public const float CityStandingDrift = 2f;          // PROTOTYPE points a dawn: City standing drifts back toward Neutral
 }
