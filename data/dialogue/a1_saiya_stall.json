@@ -1,9 +1,10 @@
 {
   // [DRAFT - Claude] Saiya at the stall. Meet the companion who will matter most, and dislike her prices.
   // 12/13 story lane: rewritten as Chapter 2 paragraph cards with tone-tagged replies (Saiya sees the grey cloak).
+  // 12/13 story lane: early main-cast cameo (coordinator's dialogue audit; minor call, Claude DRAFT). Rhen Windmane passes the stall before his Chapter 3 meeting.
   "id": "a1_saiya_stall",
   "draft": true,
-  "start": "sell",
+  "start": "rider",
   "nodes": [
     {
       "id": "sell",
@@ -69,6 +70,18 @@
       "id": "from_n2",
       "who": "Narration",
       "line": "Her fingers turn a small pin at her collar, half hidden under the fold. A crescent."
+    },
+    {
+      "id": "rider",
+      "who": "Narration",
+      "line": "A Clan rider in a wind-bleached coat is haggling with the stall-keeper over a horse bridle, and losing badly. He lays the coins down anyway and laughs, then gives you a nod as he passes.",
+      "next": "rider_line"
+    },
+    {
+      "id": "rider_line",
+      "who": "Rhen Windmane",
+      "line": "Her prices would make a Clan raider blush. Don't let the smile fool you, city cloak.",
+      "next": "sell"
     }
   ]
 }

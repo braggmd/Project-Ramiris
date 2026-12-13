@@ -1,8 +1,9 @@
 {
   // [DRAFT - Claude] 12/13 story lane, Chapter 2 'The Writ' (chapter map card 12/13; beats and lines DRAFT). The first writ job. Authority (the Guard steps aside) and its limit (a House's own ground). Each way in passes time: the night shift, a Crown seal by morning, or pressure now with a cost.
+  // 12/13 story lane: early main-cast cameo (coordinator's dialogue audit; minor call, Claude DRAFT). Aldric Sterling, before his kf_sterling_meet.
   "id": "ch2_job",
   "draft": true,
-  "start": "street",
+  "start": "officer",
   "nodes": [
     {
       "id": "street",
@@ -68,6 +69,18 @@
       "id": "wait",
       "who": "Narration",
       "line": "The warehouse is still there when you go in."
+    },
+    {
+      "id": "officer",
+      "who": "Narration",
+      "line": "On the way into the Veinworks, a tall officer of the King's Guard reins in his grey horse beside you. He reads the writ in your hand without asking for it, and hands it back.",
+      "next": "officer_line"
+    },
+    {
+      "id": "officer_line",
+      "who": "Aldric Sterling",
+      "line": "A candidate's writ. I haven't seen one of those in years. It opens a lot of doors below the Crown. It won't open a House's own ground, whatever they told you. Good luck with that.",
+      "next": "street"
     }
   ]
 }

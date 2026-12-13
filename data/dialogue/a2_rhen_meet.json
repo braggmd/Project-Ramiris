@@ -1,6 +1,7 @@
 {
   // [DRAFT - Claude] Rhen Windmane joins. He pulls the player out of the storm's skirt.
   // 12/13 story lane: Chapter 3 'Pressure' as paragraph cards with tone-tagged replies (lines DRAFT; node ids kept for route picks).
+  // 12/13 story lane: early main-cast cameo (coordinator's dialogue audit; minor call, Claude DRAFT).
   "id": "a2_rhen_meet",
   "draft": true,
   "start": "pull",
@@ -33,7 +34,7 @@
     {
       "id": "who",
       "who": "Rhen Windmane",
-      "line": "Rhen. Windborne. The last of a line that used to be long. The Clans lost the low grass this autumn, and the city didn't send so much as a letter.",
+      "line": "Rhen. Windborne. We've met, at the pawn stall in the Ring, though you'd not remember a man losing to a bridle. I'm the last of a line that used to be long. The Clans lost the low grass this autumn, and the city didn't send so much as a letter.",
       "next": "join"
     },
     {
