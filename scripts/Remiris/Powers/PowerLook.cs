@@ -365,7 +365,7 @@ public static class PowerLook
         return Part(new QuadMesh { Size = new Vector2(w, h), CenterOffset = new Vector3(0f, h * 0.5f, 0f) }, m);
     }
 
-    static StandardMaterial3D Bloom(Color c, float alpha) => new()
+    internal static StandardMaterial3D Bloom(Color c, float alpha) => new()
     {
         AlbedoColor = new Color(c, alpha), AlbedoTexture = SoftDot(), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
         BillboardMode = BaseMaterial3D.BillboardModeEnum.Enabled, Transparency = BaseMaterial3D.TransparencyEnum.Alpha, BlendMode = BaseMaterial3D.BlendModeEnum.Add,
@@ -426,7 +426,7 @@ public static class PowerLook
         return p;
     }
 
-    static GpuParticles3D Steam(float s, int amount, float life)
+    internal static GpuParticles3D Steam(float s, int amount, float life)
     {
         var ramp = new Gradient();
         ramp.SetColor(0, new Color(0.9f, 0.92f, 0.94f, 0f));
@@ -440,7 +440,7 @@ public static class PowerLook
         return p;
     }
 
-    static GpuParticles3D Embers(float s, int amount)
+    internal static GpuParticles3D Embers(float s, int amount)
     {
         var p = PolarityFx.Particles(new Color("#FFB060"), amount, 1.3f, 2.6f * s, new Vector3(0f, 0.8f, 0f), 0.3f * s, size: 0.035f, spread: 35f);
         var pm = (ParticleProcessMaterial)p.ProcessMaterial;
@@ -530,7 +530,7 @@ public static class PowerLook
     }
 
     /// <summary>Lit dust or mist puffs (mixed, not glowing).</summary>
-    static GpuParticles3D Dust(float s, Color c, int amount, float life)
+    internal static GpuParticles3D Dust(float s, Color c, int amount, float life)
     {
         var ramp = new Gradient();
         ramp.SetColor(0, new Color(c, 0f)); ramp.AddPoint(0.15f, new Color(c, 0.45f)); ramp.SetColor(ramp.GetPointCount() - 1, new Color(c, 0f));
@@ -561,7 +561,7 @@ public static class PowerLook
     }
 
     /// <summary>A six-sided ice crystal: prism body and a short point, base at the origin, pointing along dir.</summary>
-    static Node3D Crystal(Vector3 dir, float len, float r, StandardMaterial3D mat)
+    internal static Node3D Crystal(Vector3 dir, float len, float r, StandardMaterial3D mat)
     {
         var pivot = new Node3D();
         float body = len * 0.72f, tip = len - body;

@@ -1012,6 +1012,15 @@ public partial class HumanRig : Node3D
         if (!l && !r) { var h = c?.HandOf(pol) ?? c?.PrimaryHand ?? Remiris.Field.Hand.Right; l = h == Remiris.Field.Hand.Left; r = !l; }
         if (ReleaseLeft > 0f && _relL == l && _relR == r && l && r) return;   // a two-hand cast fires OnCast twice; one beat
         _relPol = pol; _relL = l; _relR = r;
+        // 12/13 flair: the peak beat. Each releasing hand's circle blows out where it stands (or a fresh flash at the palm).
+        for (int i = 0; i < 2; i++)
+        {
+            if (!(i == 0 ? l : r)) continue;
+            var sg = _sigil[i];
+            if (sg != null && IsInstanceValid(sg) && !sg.Fading && sg.Power == pol) sg.Release(GetTree()?.CurrentScene ?? GetParent());
+            else if (IsInsideTree()) Remiris.Field.PowerFlair.Release(GetTree()?.CurrentScene ?? GetParent(), Palm(i == 0), AimFacing(), pol, 0.6f);
+            _sigil[i] = null;
+        }
         _relTime = CastPoses.For(pol).ReleaseTime;
         ReleaseLeft = _relTime; ReleasesPlayed++;
     }
@@ -1022,9 +1031,51 @@ public partial class HumanRig : Node3D
     public string HandShapeLeft => _handFxPol[0] is { } p ? CastPoses.For(p).Id : "";
     public string HandShapeRight => _handFxPol[1] is { } p ? CastPoses.For(p).Id : "";
 
+    // 12/13 flair: the hand circle in the world (see Field.HandSigil). Fades when a charge is let go; blows out on release.
+    readonly Remiris.Field.HandSigil[] _sigil = new Remiris.Field.HandSigil[2];
+    public Remiris.Field.HandSigil SigilLeft => _sigil[0] != null && IsInstanceValid(_sigil[0]) ? _sigil[0] : null;
+    public Remiris.Field.HandSigil SigilRight => _sigil[1] != null && IsInstanceValid(_sigil[1]) ? _sigil[1] : null;
+
+    /// <summary>The palm point of a hand in the world (where the hand shape and the circle sit).</summary>
+    Vector3 Palm(bool left)
+    {
+        var hand = left ? HandL : HandR;
+        return hand != null && hand.IsInsideTree() ? hand.GlobalTransform * new Vector3(0f, -0.26f, 0f) : GlobalPosition + Vector3.Up * 1.2f;
+    }
+
+    /// <summary>Where the circles face: the camera's aim when there is one, else the body's front.</summary>
+    Vector3 AimFacing()
+    {
+        var cam = IsInsideTree() ? GetViewport()?.GetCamera3D() : null;
+        if (cam != null) return -cam.GlobalBasis.Z;
+        var f = -GlobalBasis.Z; f.Y = 0f;
+        return f.LengthSquared() > 0.001f ? f.Normalized() : Vector3.Forward;
+    }
+
+    void Sigil(int i, Polarity? pol, float charge)
+    {
+        var sg = _sigil[i] != null && IsInstanceValid(_sigil[i]) ? _sigil[i] : null;
+        if (pol is not { } p)
+        {
+            sg?.FadeOut();
+            _sigil[i] = null;
+            return;
+        }
+        if (sg != null && sg.Power != p) { sg.FadeOut(); sg = null; }
+        if (sg == null)
+        {
+            if (!IsInsideTree()) return;
+            sg = Remiris.Field.HandSigil.Create(p);
+            AddChild(sg);
+            _sigil[i] = sg;
+        }
+        sg.Drive(Palm(i == 0), AimFacing(), charge);
+    }
+
     void HandShape(bool left, Polarity? pol, float charge)
     {
         int i = left ? 0 : 1;
+        Sigil(i, pol, charge);
         if (_handFxPol[i] != pol)
         {
             if (_handFx[i] != null && IsInstanceValid(_handFx[i])) _handFx[i].QueueFree();

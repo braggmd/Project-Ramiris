@@ -49,6 +49,48 @@ public partial class ScreenshotDirector
         }
         P.Rig.DebugCastPose = null;
 
+        // 12/13 flair: what the player sees from behind the shoulder: the hand circle at charge, the peak flash, a shot in flight
+        var shoulder = new Vector3(0.9f, 0.55f, 2.6f);
+        foreach (var p in System.Enum.GetValues<Polarity>())
+        {
+            string id = CastPoses.For(p).Id;
+            P.Rig.DebugCastPose = p; P.Rig.DebugCastRelease = false; P.Rig.DebugCastCharge = 0.85f;
+            for (int i = 0; i < 30; i++)
+            {
+                var at = P.GlobalPosition + new Vector3(0, 1.3f, 0);
+                cam.GlobalPosition = at + P.GlobalBasis * shoulder;
+                cam.LookAt(at + P.GlobalBasis * new Vector3(0f, 0f, -4f), Vector3.Up);
+                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            }
+            RenderingServer.ForceDraw();
+            GetViewport().GetTexture().GetImage().SavePng($"{dir}/{id}_0_circle.png");
+            P.Rig.DebugCastPose = null;
+            await Frames(2);
+            var hand = P.GlobalPosition + P.GlobalBasis * new Vector3(0.35f, 1.25f, -0.6f);
+            var fwd = -(P.GlobalBasis.Z);
+            Remiris.Field.FxPulse.DebugHoldK = 0.12f;
+            var fx = Remiris.Field.PowerFlair.Release(_main, hand, fwd, p, 1f);
+            for (int i = 0; i < 6; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            RenderingServer.ForceDraw();
+            GetViewport().GetTexture().GetImage().SavePng($"{dir}/{id}_0_peak.png");
+            Remiris.Field.FxPulse.DebugHoldK = null;
+            fx?.QueueFree();
+            if (p is Polarity.Thermal or Polarity.Kinetic or Polarity.Electrostatic)
+            {
+                var shot = new Remiris.Field.PyreShot { Charge = 0.8f, Bar = 0.8f, Cold = p == Polarity.Kinetic, Volt = p == Polarity.Electrostatic, VisualOnly = true, Velocity = fwd * 9f, Range = 30f, TopLevel = true };
+                _main.AddChild(shot);
+                shot.GlobalPosition = hand;
+                for (int i = 0; i < 16; i++) await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                RenderingServer.ForceDraw();
+                GetViewport().GetTexture().GetImage().SavePng($"{dir}/{id}_0_flight.png");
+                if (IsInstanceValid(shot)) shot.QueueFree();
+            }
+            GD.Print($"[power-shot] {id} flair circle/peak");
+            await Frames(10);
+        }
+        P.Rig.DebugCastCharge = 1f;
+
         // impacts: each power's burst held a third of the way through its life, on open floor
         Remiris.Field.FxPulse.DebugHoldK = 0.3f;
         var spot = P.GlobalPosition + P.GlobalBasis * new Vector3(0f, 0.05f, -9f);

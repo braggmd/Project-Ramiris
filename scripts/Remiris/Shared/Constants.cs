@@ -662,6 +662,14 @@ public static class Constants
     public const float DrawTcPull = 7f;             // PROTOTYPE m. Twin-Cast Draw light.
     public const float DrawTcWellSeconds = 2f;      // PROTOTYPE s. Twin-Cast Draw heavy. Not the 9 m blast.
     public const float ChargeFillSeconds = 0.7f;    // PROTOTYPE s. One completed fill. Old 8 s dual pool × 0.70 / 8. No extra 15% cut.
+    // 12/13 power flair pass (Oriid: "the powers lost their visual flair"). Hand circle in the world at the casting hand,
+    // wind-up particles into it, a peak flash on release, a soft fade, and a trail on every thrown shot.
+    public const float FlairSigilRadius = 0.17f;     // PROTOTYPE m. Hand circle radius at the start of a charge.
+    public const float FlairSigilFullRadius = 0.3f;  // PROTOTYPE m. Hand circle radius at full charge.
+    public const float FlairSigilAppear = 0.12f;     // PROTOTYPE s. Wind-up: the circle opens this fast (with a small overshoot).
+    public const float FlairSigilFade = 0.25f;       // PROTOTYPE s. A charge let go without a cast fades out this long, never pops.
+    public const float FlairFlashLife = 0.38f;       // PROTOTYPE s. Peak on release: the circle blows out and fades over this.
+    public const float FlairFlashLight = 1.8f;       // PROTOTYPE light energy of the release flash at full charge.
     public const float HandCircleTraceSeconds = 3f; // PROTOTYPE s. How long the hand star takes to draw once. The old single-hand ring pace. Not a fill and not a light/heavy gate.
     public const float AimedTeleportStart = 25f;    // PROTOTYPE m. Aimed-teleport range when a dual-heavy aim begins. Not a Flash Step distance.
     public const float AimedTeleportMax = 100f;     // PROTOTYPE m. Aimed-teleport cap. Not the beam range and not Flash Step.

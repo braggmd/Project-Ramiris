@@ -81,6 +81,17 @@ public partial class PowerWarmup : Node
                 Built++;
             });
         Try(() => { PowerLook.Fire(0.5f, 8, 0.4f, true); Built++; });
+        // 12/13 flair: hand circles (their pictures are drawn once here), wind-ups, peaks and trails for every power
+        int j = 0;
+        foreach (Polarity p in Enum.GetValues(typeof(Polarity)))
+        {
+            var at = new Vector3(-3f + j * 1f, 2.2f, 0f);
+            Try(() => { var s = HandSigil.Create(p); _root.AddChild(s); s.Drive(at, Vector3.Back, 0.6f); Built++; });
+            Try(() => { PowerFlair.Release(_root, at, Vector3.Back, p, 0.6f); Built++; });
+            Try(() => { var t = PowerFlair.Trail(p, 0.3f); _root.AddChild(t); t.Position = at + Vector3.Down; Built++; });
+            j++;
+        }
+        Try(() => { var s = HandSigil.Create(Polarity.Luminous, dark: true); _root.AddChild(s); s.Drive(new Vector3(4f, 2.2f, 0f), Vector3.Back, 0.6f); Built++; });
     }
 
     static void Try(Action a)

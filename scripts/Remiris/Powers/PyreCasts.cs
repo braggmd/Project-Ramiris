@@ -28,21 +28,53 @@ public partial class PyreShot : Node3D
         var col = PolarityVisuals.Color(Volt ? Polarity.Electrostatic : Cold ? Polarity.Kinetic : Polarity.Thermal);
         float s = Mathf.Lerp(0.18f, 0.72f, Mathf.Clamp(Charge, 0f, 1f));
         AddToGroup("remiris_cast");
-        AddChild(new MeshInstance3D
+        var pol = Volt ? Polarity.Electrostatic : Cold ? Polarity.Kinetic : Polarity.Thermal;
+        if (Cold)
         {
-            Mesh = new SphereMesh { Radius = s, Height = s * 2f },
-            MaterialOverride = PolarityFx.Glow(col, 2.4f, 0.9f),
-        });
+            // 12/13 flair: a spinning shard of real ice, not a glowing ball
+            var (ice, frost) = PowerLook.IceMats();
+            _body = new Node3D { Name = "Shard" };
+            float k = Mathf.Lerp(0.16f, 0.34f, Mathf.Clamp(Charge, 0f, 1f));   // a shard, not a boulder: length 0.5-1.1 m
+            var fwd = PowerLook.Crystal(Vector3.Forward, k * 3.2f, k * 0.28f, ice);
+            var back = PowerLook.Crystal(Vector3.Back, k * 1.1f, k * 0.26f, frost);
+            _body.AddChild(fwd); _body.AddChild(back);
+            AddChild(_body);
+        }
+        else
+        {
+            // 12/13 flair: a smaller hot core; the trail and its light carry the size
+            AddChild(new MeshInstance3D
+            {
+                Name = "Core",
+                Mesh = new SphereMesh { Radius = s * (Volt ? 0.3f : 0.32f), Height = s * (Volt ? 0.6f : 0.64f), RadialSegments = 16, Rings = 8 },
+                MaterialOverride = PolarityFx.Glow(Volt ? col : new Color("#FFB070"), 1.6f, 0.9f),
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            });
+            AddChild(new MeshInstance3D { Name = "Glow", Mesh = new QuadMesh { Size = Vector2.One * s * 2f }, MaterialOverride = PowerLook.Bloom(col, Volt ? 0.4f : 0.3f), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
+        }
+        _trail = PowerFlair.Trail(pol, s);
+        AddChild(_trail);
+    }
+
+    Node3D _trail, _body;
+    float _roll;
+
+    /// <summary>The shot is done: leave the trail to fade where it is, then go.</summary>
+    void End()
+    {
+        PowerFlair.Leave(_trail);
+        _trail = null;
+        QueueFree();
     }
 
     public override void _PhysicsProcess(double delta)
     {
-        if (VoltField.Halt(this, GlobalPosition, OwnerBody)) { QueueFree(); return; }
+        if (VoltField.Halt(this, GlobalPosition, OwnerBody)) { End(); return; }
         float d = (float)delta;
         var step = Velocity * d;
         var to = GlobalPosition + step;
         var space = GetWorld3D()?.DirectSpaceState;
-        if (space == null) { QueueFree(); return; }
+        if (space == null) { End(); return; }
         using var q = PhysicsRayQueryParameters3D.Create(GlobalPosition, to);
         if (OwnerBody is CollisionObject3D body) q.Exclude = new Godot.Collections.Array<Rid> { body.GetRid() };
         var hit = space.IntersectRay(q);
@@ -50,13 +82,19 @@ public partial class PyreShot : Node3D
         {
             GlobalPosition = (Vector3)hit["position"];
             Source?.DeliverFireball(this, hit["collider"].AsGodotObject() as Node, (Vector3)hit["normal"]);
-            QueueFree();
+            End();
             return;
         }
-        if (VisualOnly && hit.Count > 0) { QueueFree(); return; }
+        if (VisualOnly && hit.Count > 0) { End(); return; }
         GlobalPosition = to;
+        if (_body != null && Velocity.LengthSquared() > 0.01f)   // the shard points along its flight and spins
+        {
+            _roll += d * 14f;
+            var v = Velocity.Normalized();
+            _body.Basis = Basis.LookingAt(v, Mathf.Abs(v.Y) > 0.95f ? Vector3.Right : Vector3.Up).Rotated(v, _roll);
+        }
         _travel += step.Length();
-        if (_travel >= Range) QueueFree();
+        if (_travel >= Range) End();
     }
 }
 
