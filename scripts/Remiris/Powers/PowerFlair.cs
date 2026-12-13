@@ -268,7 +268,7 @@ public static partial class PowerFlair
         Transparency = BaseMaterial3D.TransparencyEnum.Alpha, BlendMode = add ? BaseMaterial3D.BlendModeEnum.Add : BaseMaterial3D.BlendModeEnum.Mix,
     };
 
-    static GpuParticles3D Emitter(Color c, int amount, float life, float size, bool add, bool oneShot, bool local)
+    internal static GpuParticles3D Emitter(Color c, int amount, float life, float size, bool add, bool oneShot, bool local)
     {
         var ramp = new Gradient();
         ramp.SetColor(0, new Color(c, 0f));

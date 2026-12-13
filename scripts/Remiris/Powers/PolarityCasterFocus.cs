@@ -842,7 +842,7 @@ public partial class PolarityCaster
         var beamFrom = CircleCenter(h.Hand);
         LastCastFrom = beamFrom;
         ShowStreak(beamFrom, c.End, beamCol);
-        PowerFlair.Beam(World, beamFrom, c.End, Polarity.Luminous, heavy);   // 12/13 flair: a clean shaft of light, not a jagged arc
+        PowerFlair.Beam(World, beamFrom, c.End, Polarity.Luminous, heavy, ElementWorld.ShadowSide(_owner));   // 12/13 flair: a clean shaft of light (Shadow: its dark twin)
         PolarityFx.Burst(World, beamFrom, Polarity.Luminous, false, heavy ? 1.05f : 0.65f);
         PolarityFx.Burst(World, c.End, Polarity.Luminous, false, heavy ? 1.7f : 1.05f);
         var beamFx = PolarityFx.Pulse(World, c.End, heavy ? 0.7f : 0.45f);

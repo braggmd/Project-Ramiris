@@ -494,7 +494,7 @@ public static class PowerLook
     }
 
     static GradientTexture2D _ring;
-    static GradientTexture2D RingTex()
+    internal static GradientTexture2D RingTex()
     {
         if (_ring != null) return _ring;
         var g = new Gradient();

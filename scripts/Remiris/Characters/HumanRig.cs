@@ -1102,7 +1102,8 @@ public partial class HumanRig : Node3D
             if (!(i == 0 ? l : r)) continue;
             var sg = _sigil[i];
             if (sg != null && IsInstanceValid(sg) && !sg.Fading && sg.Power == pol) sg.Release(GetTree()?.CurrentScene ?? GetParent());
-            else if (IsInsideTree()) Remiris.Field.PowerFlair.Release(GetTree()?.CurrentScene ?? GetParent(), Palm(i == 0), AimFacing(), pol, 0.6f);
+            else if (IsInsideTree()) Remiris.Field.PowerFlair.Release(GetTree()?.CurrentScene ?? GetParent(), Palm(i == 0), AimFacing(), pol, 0.6f,
+                pol == Polarity.Luminous && Remiris.World.ElementWorld.ShadowSide(this));
             _sigil[i] = null;
         }
         _relTime = CastPoses.For(pol).ReleaseTime;
@@ -1145,11 +1146,12 @@ public partial class HumanRig : Node3D
             _sigil[i] = null;
             return;
         }
-        if (sg != null && sg.Power != p) { sg.FadeOut(); sg = null; }
+        bool dark = p == Polarity.Luminous && Remiris.World.ElementWorld.ShadowSide(this);   // Shadow: Dawnlight's dark twin
+        if (sg != null && (sg.Power != p || sg.Dark != dark)) { sg.FadeOut(); sg = null; }
         if (sg == null)
         {
             if (!IsInsideTree()) return;
-            sg = Remiris.Field.HandSigil.Create(p);
+            sg = Remiris.Field.HandSigil.Create(p, dark);
             AddChild(sg);
             _sigil[i] = sg;
         }

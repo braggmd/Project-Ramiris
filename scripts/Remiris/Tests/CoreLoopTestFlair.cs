@@ -225,6 +225,85 @@ public partial class CoreLoopTest
             $"on={flairOn} {got} cracks={cracks}", "flair");
         Remiris.World.ElementWorld.Reset();
 
+        // ---- 11. round 3: embodying any power wraps the body in that power's aura: it opens with an overshoot (the
+        // peak), stays within 4 draws, and fades away when the embodiment ends
+        var em = P.Embodied;
+        float lvWas = EmbodiedRemiris.LevelOverride;
+        EmbodiedRemiris.LevelOverride = 0.4f;
+        bool allAuras = true; var auraLog = new List<string>();
+        foreach (var p in all)
+        {
+            em.Deactivate(); await Frames(2); P.Energy.DebugRefill();
+            bool on = em.TryActivate(P.Energy, p);
+            await Frames(12);
+            var a = em.Aura;
+            bool ok = on && a != null && a.Power == p && !a.Dark && a.Draws is >= 2 and <= 4 && a.Peak > 1.02f && a.GetParent() != null;
+            allAuras &= ok;
+            auraLog.Add($"{p}:{(ok ? "ok" : $"on={on} aura={a?.Power} draws={a?.Draws} peak={a?.Peak:0.00}")}");
+        }
+        var lastAura = em.Aura;
+        em.Deactivate(); await Frames(2);
+        bool auraFading = lastAura != null && IsInstanceValid(lastAura) && lastAura.Fading && em.Aura == null;
+        await Frames(45);
+        bool auraGone = lastAura == null || !IsInstanceValid(lastAura);
+        Check(allAuras && auraFading && auraGone,
+            "flair embodying a power wraps the body in that power's aura (embers and flame, ice diamonds, arcs, a water column, rings, orbiting stones, sunburst), opening with a peak and fading when it ends",
+            $"{string.Join(" ", auraLog)} auraFading={auraFading} auraGone={auraGone}", "flair");
+
+        // ---- 12. a stronger caster looks stronger: at Brim depth the same powers carry more and bigger parts than at Spill
+        var lo = BodyAura.Create(Polarity.Kinetic, 0.4f); var hi = BodyAura.Create(Polarity.Kinetic, 1f);
+        var vlo = BodyAura.Create(Polarity.Electrostatic, 0.4f); var vhi = BodyAura.Create(Polarity.Electrostatic, 1f);
+        var glo = BodyAura.Create(Polarity.Gravitational, 0.4f); var ghi = BodyAura.Create(Polarity.Gravitational, 1f);
+        var tlo = BodyAura.Create(Polarity.Resonant, 0.4f); var thi = BodyAura.Create(Polarity.Resonant, 1f);
+        var dlo = BodyAura.Create(Polarity.Luminous, 0.4f); var dhi = BodyAura.Create(Polarity.Luminous, 1f);
+        float Ray(BodyAura b) => b.GetNodeOrNull<MeshInstance3D>("Rays")?.Mesh is QuadMesh q ? q.Size.X : 0f;
+        bool deepFrost = hi.GetNodeOrNull("Frost") != null && lo.GetNodeOrNull("Frost") == null;
+        Check(hi.Diamonds > lo.Diamonds && vhi.Arcs > vlo.Arcs && ghi.Stones > glo.Stones && thi.Rings > tlo.Rings && Ray(dhi) > Ray(dlo) * 1.5f && deepFrost,
+            "flair a deeper power has a stronger aura: more ice diamonds and frosted ground, more arcs, more stones, more rings, longer sunburst rays",
+            $"diamonds {lo.Diamonds}->{hi.Diamonds} arcs {vlo.Arcs}->{vhi.Arcs} stones {glo.Stones}->{ghi.Stones} rings {tlo.Rings}->{thi.Rings} rays {Ray(dlo):0.0}->{Ray(dhi):0.0} deepFrost={deepFrost}", "flair");
+        foreach (var b in new[] { lo, hi, vlo, vhi, glo, ghi, tlo, thi, dlo, dhi }) b.Free();
+
+        // ---- 13. Shadow is Dawnlight's dark twin: after the sacrifice the Dawnlight aura is a pool of dark with winding
+        // bands and no light, and the hand circle is the dark one
+        Remiris.Core.StoryFlags.Set("power.shadow");
+        em.Deactivate(); await Frames(2); P.Energy.DebugRefill();
+        em.TryActivate(P.Energy, Polarity.Luminous);
+        await Frames(10);
+        var sa = em.Aura;
+        bool sLight = sa != null && sa.FindChildren("*", "OmniLight3D", true, false).Count == 0;
+        bool sParts = sa != null && sa.GetNodeOrNull("Pool") != null && sa.GetNodeOrNull("Bands") != null && sa.GetNodeOrNull("Rays") == null;
+        float embLight = P.GetNode<Node3D>("Visual").FindChildren("*", "OmniLight3D", false, false).OfType<OmniLight3D>().Sum(l => l.LightEnergy);
+        em.Deactivate(); await Frames(2);
+        c.AbortCast(); ReleaseAll(); P.Energy.DebugRefill();
+        c.Assign(Polarity.Luminous, Hand.Right, true); await Frames(3);
+        Input.ActionPress(InputActions.HandRight);
+        HandSigil ss = null;
+        for (int n = 0; n < 90 && (ss = rig.SigilRight) == null; n++) await Frame();
+        bool sDarkHand = ss != null && ss.Dark;
+        Input.ActionRelease(InputActions.HandRight); await Frames(20);
+        Remiris.Core.StoryFlags.Clear("power.shadow");
+        Check(sa != null && sa.Dark && sParts && sLight && embLight < 0.01f && sDarkHand,
+            "flair Shadow is Dawnlight's dark twin on the body: a pool of dark under the feet, dark bands winding round, no light given off, and a dark hand circle",
+            $"aura={sa != null} dark={sa?.Dark} parts={sParts} noLight={sLight} bodyLight={embLight:0.00} darkHand={sDarkHand}", "flair");
+
+        // ---- 14. not embodied, a power deepened to Flood spills a faint aura while charged hard; at Spill nothing shows
+        c.AbortCast(); ReleaseAll(); P.Energy.DebugRefill(); await Frames(10);
+        EmbodiedRemiris.LevelOverride = 0.4f;
+        c.Assign(Polarity.Thermal, Hand.Right, true); await Frames(3);
+        Input.ActionPress(InputActions.HandRight); await Frames(80);
+        bool spillQuiet = em.Aura == null;
+        c.AbortCast(); ReleaseAll(); await Frames(30);
+        EmbodiedRemiris.LevelOverride = 0.8f;
+        Input.ActionPress(InputActions.HandRight); await Frames(80);
+        var ov = em.Aura;
+        bool floodShows = ov != null && ov.Power == Polarity.Thermal && ov.Strength < 0.75f && ov.Strength > 0.1f;
+        c.AbortCast(); ReleaseAll(); await Frames(30);
+        bool overGone = em.Aura == null;
+        Check(spillQuiet && floodShows && overGone,
+            "flair a power deepened to Flood spills a faint aura of itself while charged hard, even unembodied; at Spill the body stays quiet",
+            $"spillQuiet={spillQuiet} flood={ov?.Power} strength={ov?.Strength:0.00} after={overGone}", "flair");
+        EmbodiedRemiris.LevelOverride = lvWas;
+
         c.AbortCast(); ReleaseAll();
         foreach (var kv in fociWere) Remiris.Systems.Foci.Equip(kv.Key, kv.Value);
         CombatAssists.PowerAim = aimWas;

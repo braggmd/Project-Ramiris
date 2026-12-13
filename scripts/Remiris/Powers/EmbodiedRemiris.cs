@@ -112,6 +112,67 @@ public partial class EmbodiedRemiris : Node
     float _trailT, _auraT;
     Vector3 _lastTrail;
 
+    // ---- 12/13 flair round 3: the body aura (PowerAura.cs)
+    /// <summary>The live body aura (embodied, or the faint overflow of a deep power held in a hand); null when none.</summary>
+    public BodyAura Aura => _aura != null && IsInstanceValid(_aura) && !_aura.Fading ? _aura : null;
+    /// <summary>Tests and screenshots: force the overflow look (0.4 Spill .. 1.0 Brim); below 0 reads the power's depth.</summary>
+    public static float LevelOverride = -1f;
+    BodyAura _aura;
+    bool _overflowOnly;
+
+    /// <summary>The power's overflow look by its EmbodimentSurge depth: Spill 0.4, Run 0.6, Flood 0.8, Brim 1.0.</summary>
+    public static float LevelOf(Polarity p)
+    {
+        if (LevelOverride >= 0f) return LevelOverride;
+        foreach (var kv in Remiris.Systems.EmbodimentSurge.PolarityOf)
+            if (string.Equals(kv.Value, p.ToString(), System.StringComparison.OrdinalIgnoreCase)) return Remiris.Systems.EmbodimentSurge.OverflowLook(kv.Key);
+        return 0.4f;
+    }
+
+    bool DarkFor(Polarity p) => p == Polarity.Luminous && _owner != null && ElementWorld.ShadowSide(_owner);
+
+    /// <summary>Opens (or re-targets) the body aura. peak = also play the release flash at the chest (the surge).</summary>
+    void ShowAura(Polarity p, float strength, bool peak, float oldFade = 0.5f)
+    {
+        if (_visual == null || !IsInstanceValid(_visual)) return;
+        bool dark = DarkFor(p);
+        float level = LevelOf(p);
+        if (_aura != null && IsInstanceValid(_aura) && !_aura.Fading && (_aura.Power != p || _aura.Dark != dark || !Mathf.IsEqualApprox(_aura.Level, level)))
+        { _aura.FadeOut(oldFade); _aura = null; }
+        if (_aura == null || !IsInstanceValid(_aura) || _aura.Fading)
+        {
+            _aura = BodyAura.Create(p, level, dark);
+            _visual.AddChild(_aura);
+            if (peak && _visual.IsInsideTree() && _owner?.GetParent() is { } world)
+                PowerFlair.Release(world, _visual.GlobalPosition + Vector3.Up * 1.15f, Vector3.Up, p, 0.5f + 0.5f * level, dark);
+        }
+        _aura.Strength = strength;
+    }
+
+    void HideAura(float fade = 0.5f)
+    {
+        if (_aura != null && IsInstanceValid(_aura)) _aura.FadeOut(fade);
+        _aura = null;
+    }
+
+    /// <summary>Not embodied: a power deepened to Flood or Brim spills a faint aura while it is charged in a hand
+    /// (a stronger caster looks stronger). Spill and Run show nothing until embodied.</summary>
+    public override void _Process(double delta)
+    {
+        if (Active || _owner is not Remiris.Player.PlayerController pc || pc.Caster == null) { _overflowOnly = false; return; }
+        float best = 0f; Polarity bp = Polarity.Kinetic;
+        foreach (var h in new[] { Hand.Left, Hand.Right })
+        {
+            if (!pc.Caster.IsChargingHand(h)) continue;
+            float cap = pc.Caster.ChargeCapOf(h);
+            float f = cap > 0f ? Mathf.Clamp(pc.Caster.ChargeSecondsOf(h) / cap, 0f, 1f) : 0f;
+            if (f > best) { best = f; bp = pc.Caster.CastPower(h); }
+        }
+        bool show = best >= Constants.AuraOverflowCharge && LevelOf(bp) >= Constants.AuraOverflowLevel;
+        if (show) { ShowAura(bp, Constants.AuraOverflowStrength * best, peak: false); _overflowOnly = true; }
+        else if (_overflowOnly) { HideAura(0.35f); _overflowOnly = false; }
+    }
+
     public void Setup(CharacterBody3D owner, Node3D visual)
     {
         _owner = owner; _visual = visual;
@@ -137,6 +198,9 @@ public partial class EmbodiedRemiris : Node
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
         };
         visual.AddChild(OldAuraShell);
+        // 12/13 flair round 3: the capsule shells stay in the tree (tests and the HUD read them) but render on no
+        // layer, as Visual/Body does under HumanRig: the body aura (PowerAura.cs) carries the look now
+        AuraShell.Layers = 0; OldAuraShell.Layers = 0;
         _light = PolarityFx.Light(Colors.White, 0f, 4.5f);
         _light.Position = new Vector3(0, 1.1f, 0);
         visual.AddChild(_light);
@@ -200,28 +264,18 @@ public partial class EmbodiedRemiris : Node
         if (AuraShell == null) return;
         bool on = Active;
         var c = PolarityVisuals.Color(Element);
+        bool dark = on && DarkFor(Element);
         AuraShell.Visible = on;
-        _shellMat.AlbedoColor = new Color(c, Element == Polarity.Luminous ? 0.32f : 0.22f);
-        _shellMat.Emission = c;
+        // 12/13 flair round 3: the shell is only a faint sheen now; the body aura carries the look
+        _shellMat.AlbedoColor = dark ? new Color(0.08f, 0.05f, 0.12f, 0.16f) : new Color(c, Element == Polarity.Luminous ? Constants.AuraShellAlphaLight : Constants.AuraShellAlpha);
+        _shellMat.Emission = dark ? new Color("#3A2E52") : c;
+        _shellMat.EmissionEnergyMultiplier = Constants.AuraShellGlow;
         _light.LightColor = c;
-        _light.LightEnergy = on ? (Element == Polarity.Luminous ? 4f : 2.2f) : 0f;
+        _light.OmniRange = Constants.AuraLightRange;
+        _light.LightEnergy = on && !dark ? (Element == Polarity.Luminous ? 2f : 1f) * Constants.AuraLight * (0.6f + 0.4f * LevelOf(Element)) : 0f;   // Shadow gives no light
         if (_motes != null) { _motes.QueueFree(); _motes = null; }
-        if (on)
-        {
-            // element-flavoured motes around the body (look sheet motion words)
-            var (grav, radial) = Element switch
-            {
-                Polarity.Thermal => (Vector3.Up * 2.5f, 0f),        // embers rise
-                Polarity.Kinetic => (Vector3.Down * 1.5f, 0f),      // frost falls
-                Polarity.Gravitational => (Vector3.Zero, -4f),      // drawn in
-                Polarity.Resonant => (Vector3.Up * 0.3f, 2f),       // drift out
-                _ => (Vector3.Zero, 0f),
-            };
-            _motes = PolarityFx.Particles(c, 48, 0.9f, 1.2f, grav, 0.7f, false, radial, 0.09f);
-            _motes.LocalCoords = true;
-            _motes.Position = new Vector3(0, 1.0f, 0);
-            _visual.AddChild(_motes);
-        }
+        if (on) { _overflowOnly = false; ShowAura(Element, 1f, peak: Aura == null || Aura.Power != Element, LiveTuning.EmbodiedSwapOverlap); }
+        else if (!_overflowOnly) HideAura();
         if (_body != null) _body.SetSurfaceOverrideMaterial(0, on && Is(Polarity.Luminous) ? _lightBodyMat : _bodyMat0);
         LookOld();
     }
@@ -239,6 +293,7 @@ public partial class EmbodiedRemiris : Node
         float k = Mathf.Clamp(OverlapRemaining / LiveTuning.EmbodiedSwapOverlap, 0f, 1f);
         _oldShellMat.AlbedoColor = new Color(oc, 0.24f * k + 0.04f);
         _oldShellMat.Emission = oc;
+        _oldShellMat.EmissionEnergyMultiplier = Constants.AuraShellGlow;
     }
 
     public override void _PhysicsProcess(double delta)
@@ -259,10 +314,11 @@ public partial class EmbodiedRemiris : Node
         if (Lingering)
         {
             var c = PolarityVisuals.Color(Element);
-            _shellMat.AlbedoColor = new Color(c, 0.22f * Mathf.Clamp(Remaining / LiveTuning.EmbodiedReleaseLinger, 0.1f, 1f));
-            _light.LightEnergy = 2.2f * Mathf.Clamp(Remaining / LiveTuning.EmbodiedReleaseLinger, 0f, 1f);
+            float lk = Mathf.Clamp(Remaining / LiveTuning.EmbodiedReleaseLinger, 0f, 1f);
+            _shellMat.AlbedoColor = new Color(_shellMat.AlbedoColor, Constants.AuraShellAlpha * Mathf.Max(lk, 0.1f));
+            _light.LightEnergy = DarkFor(Element) ? 0f : Constants.AuraLight * lk;
+            if (_aura != null && IsInstanceValid(_aura)) _aura.Strength = Mathf.Max(0.05f, lk);
         }
-        if (_motes != null && Element == Polarity.Luminous) _shellMat.EmissionEnergyMultiplier = 1.6f + 0.6f * Mathf.Sin(Time.GetTicksMsec() * 0.008f);
         if (Is(Polarity.Thermal) && _owner != null && _owner.IsInsideTree()) ThermalTick(d);
         if (Is(Polarity.Aqua) && _owner != null && _owner.IsInsideTree()) TideTick(d);
     }

@@ -670,6 +670,15 @@ public static class Constants
     public const float FlairSigilFade = 0.25f;       // PROTOTYPE s. A charge let go without a cast fades out this long, never pops.
     public const float FlairFlashLife = 0.38f;       // PROTOTYPE s. Peak on release: the circle blows out and fades over this.
     public const float FlairFlashLight = 1.8f;       // PROTOTYPE light energy of the release flash at full charge.
+    // 12/13 flair round 3: body auras (PowerAura.cs)
+    public const float AuraShellAlpha = 0.07f;          // PROTOTYPE the old capsule shell is only a faint sheen now
+    public const float AuraShellAlphaLight = 0.12f;     // PROTOTYPE Dawnlight's shell
+    public const float AuraShellGlow = 0.2f;            // PROTOTYPE shell emission (was 1.6: a glowing capsule)
+    public const float AuraLight = 0.9f;                // PROTOTYPE embodied body light (was 2.2, Dawnlight 4: it flooded the floor)
+    public const float AuraLightRange = 3f;             // PROTOTYPE metres (was 4.5)
+    public const float AuraOverflowLevel = 0.8f;        // PROTOTYPE not embodied: depth Flood (0.8) or Brim spills an aura while charging
+    public const float AuraOverflowCharge = 0.35f;      // PROTOTYPE from this fraction of a full charge
+    public const float AuraOverflowStrength = 0.5f;     // PROTOTYPE at a full charge, half an embodied aura
     public const float HandCircleTraceSeconds = 3f; // PROTOTYPE s. How long the hand star takes to draw once. The old single-hand ring pace. Not a fill and not a light/heavy gate.
     public const float AimedTeleportStart = 25f;    // PROTOTYPE m. Aimed-teleport range when a dual-heavy aim begins. Not a Flash Step distance.
     public const float AimedTeleportMax = 100f;     // PROTOTYPE m. Aimed-teleport cap. Not the beam range and not Flash Step.
