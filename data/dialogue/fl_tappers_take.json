@@ -1,6 +1,7 @@
 {
   // [DRAFT - Claude] Tappers job end. Where the take goes. Neutral except the last job.
   // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
+  // Caller pass (12/13, dialogue thread): this talk now plays from a talk spot (tools/gen_talk_spots.py).
   "id": "fl_tappers_take",
   "draft": true,
   "start": "open",
@@ -77,5 +78,8 @@
       "who": "Tapper",
       "line": "The robbed House falls a little further."
     }
+  ],
+  "need": [
+    "fl_tappers.door"
   ]
 }

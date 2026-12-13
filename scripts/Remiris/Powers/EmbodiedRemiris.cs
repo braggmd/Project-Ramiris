@@ -44,6 +44,9 @@ public partial class EmbodiedRemiris : Node
     public int Swaps { get; private set; }
     /// <summary>Fires when the buff ends, including the timer and an early deactivate. The player restores hand powers here.</summary>
     public event System.Action Ended;
+    /// <summary>Dialogue round 9 (12/13): an embodiment began, with the power's name as the player reads it (lower case,
+    /// "aqua", "draw", ...). AmbientLines answers it (emb_first_&lt;power&gt; once, a companion's first look).</summary>
+    public static event System.Action<string> Began;
     /// <summary>Release-slow: lingering after the button was let go (fading out).</summary>
     public bool Lingering { get; private set; }
 
@@ -224,6 +227,7 @@ public partial class EmbodiedRemiris : Node
         if (_owner != null) _lastTrail = _owner.GlobalPosition;
         ApplyLook();
         Remiris.Debugging.SessionLog.Embodiment("start", element.ToString());
+        Began?.Invoke(Elements.Table.TryGetValue(element, out var info) ? info.DisplayName.ToLowerInvariant() : element.ToString().ToLowerInvariant());
         return true;
     }
 

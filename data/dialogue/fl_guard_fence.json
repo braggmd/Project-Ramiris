@@ -1,6 +1,7 @@
 {
   // [DRAFT - Claude] Guard line, Test. The Syndicate fence. Major choice row 21.
   // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
+  // Caller pass (12/13, dialogue thread): this talk now plays from a talk spot (tools/gen_talk_spots.py).
   "id": "fl_guard_fence",
   "draft": true,
   "start": "open",
@@ -16,7 +17,8 @@
           "tone": "reason",
           "goto": "r1",
           "set": [
-            "fl_guard.fence_honest"
+            "fl_guard.fence_honest",
+            "quest.faction_guard.test"
           ],
           "standing": {
             "guard": 2
@@ -30,7 +32,8 @@
           "tone": "hard",
           "goto": "r2",
           "set": [
-            "fl_guard.fence_framed"
+            "fl_guard.fence_framed",
+            "quest.faction_guard.test"
           ],
           "standing": {
             "guard": 1

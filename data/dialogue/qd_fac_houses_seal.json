@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Act 3. The seal, after the yard duel.
+  // Caller pass (12/13, dialogue thread): this talk now plays from a talk spot (tools/gen_talk_spots.py).
   "id": "qd_fac_houses_seal",
   "draft": true,
   "start": "a",
@@ -20,14 +21,20 @@
           "goto": "c",
           "standing": {
             "court": 2
-          }
+          },
+          "set": [
+            "quest.faction_houses.test"
+          ]
         },
         {
           "text": "Take it, and ask what it costs.",
           "goto": "d",
           "standing": {
             "court": 1
-          }
+          },
+          "set": [
+            "quest.faction_houses.test"
+          ]
         }
       ]
     },

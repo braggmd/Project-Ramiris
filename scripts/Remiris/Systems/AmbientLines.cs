@@ -78,7 +78,7 @@ public static class AmbientLines
         return errs;
     }
 
-    public static readonly string[] Ons = { "deed", "track", "hurt", "arrive", "weather", "echo", "road", "spotted", "spared", "pulledup", "stone", "relic", "talk", "law", "street", "walk", "wait" };
+    public static readonly string[] Ons = { "deed", "track", "hurt", "arrive", "weather", "echo", "road", "spotted", "spared", "pulledup", "stone", "relic", "talk", "law", "street", "walk", "wait", "embody" };
 
     // ---------------------------------------------------------------- where the player is
     /// <summary>The place (sticky, PlaceWatch), district and region the lead player is in now.</summary>
@@ -302,7 +302,8 @@ public static class AmbientLines
             var d = Dialogue.Load(id, new List<string>());
             if (d != null && d.Nodes.Values.Any(n => n.Who.Contains("Katrina") || n.Line.Contains("Katrina"))) Fire("talk", "katrina");
         };
-        PassTime.Passed += how => Fire("wait", how);   // 12/13: a companion answers a wait or a night's sleep
+        PassTime.Passed += how => Fire("wait", how);
+        Remiris.Field.EmbodiedRemiris.Began += power => Fire("embody", power);   // 12/13: first embodiments, a companion's first look   // 12/13: a companion answers a wait or a night's sleep
         LawDriver.Said += (role, state) => Fire("law", role + "_" + state);
         LawDriver.LevelChanged += (was, now) => Fire("law", LevelPool(was, now));
         PlaceWatch.Arrived += p =>

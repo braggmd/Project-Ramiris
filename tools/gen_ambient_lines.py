@@ -126,6 +126,34 @@ STREET_ON = {
 STREET_NEED = {
     "lh_ka_clock": ["time:night"], "lh_ka_split_moon": ["time:night"], "lh_before_door": ["time:dusk|time:night"],
 }
+# dialogue round 9 (12/13): echoes (ec_) play as street lines where the deed is remembered; each file's own need picks the
+# run that did it. Embodiment moments (emb_) answer the "embody" moment: the first of each power once, and each
+# companion's first look while they travel with you.
+ECHO_AT = {
+    "ec_awakening_kept": "city", "ec_awakening_told": "city", "ec_choke3_gate_early": "citadel_spine",
+    "ec_handler_broken": "dustveil", "ec_handler_sister_taken": "dustveil", "ec_handler_talked_down": "dustveil",
+    "ec_house_tasted_brin": "city", "ec_house_tasted_pell": "city", "ec_house_tasted_rook": "city", "ec_house_tasted_tovik": "city",
+    "ec_hunt_kessel_escaped": "city", "ec_hunt_saur_family": "city", "ec_hunt_varn_orphan": "city",
+    "ec_job_bell_rung": "lumen_ring", "ec_job_played_tag": "lumen_ring", "ec_job_tam_raced": "lumen_ring",
+    "ec_origin_escaped_counted": "warrenrow", "ec_origin_escaped_marked": "warrenrow", "ec_origin_family": "city", "ec_origin_orphan": "warrenrow",
+    "ec_rf_hooded_child": "frostshatter_peaks", "ec_rhen_herd_credit": "endless_reach", "ec_rhen_herd_shared": "endless_reach",
+    "ec_rhen_herd_taken": "endless_reach",
+    "ec_road1_iron": "wild", "ec_road1_lantern": "wild", "ec_road2_iron": "wild", "ec_road2_lantern": "wild",
+    "ec_road3_iron": "wild", "ec_road3_lantern": "wild",
+    "ec_romance_kaelin_camp": "wild", "ec_romance_lirael_camp": "wild", "ec_romance_rhen_camp": "wild",
+    "ec_romance_saiya_camp": "wild", "ec_romance_wade_camp": "wild",
+    "ec_varn_mercy_left": "city", "ec_varn_mercy_public": "city", "ec_winter_crowd_shield": "city",
+    "ec_word_dropped": "lumen_ring", "ec_word_kept": "lumen_ring", "ec_word_sold": "lumen_ring",
+}
+for _p in ("kessel", "ondrak", "ruhl", "saur", "varn"):
+    for _k in ("dark", "iron", "lantern"):
+        ECHO_AT[f"ec_witness_{_p}_{_k}"] = "city"
+for _p in ("almoner", "chandler", "mender", "reader", "shepherd"):
+    for _k in ("iron", "lantern"):
+        ECHO_AT[f"ec_hunt_{_p}_{_k}"] = "city"
+EMBODY_FIRST = ("aqua", "dawnlight", "draw", "hoarfrost", "thrum", "volt")
+EMBODY_COMPANION = ("kaelin", "lirael", "rhen", "saiya", "wade")
+
 # the quests play these
 QUEST_OWNED = {"fh_board_first_paid", "fh_board_intro", "fh_saiya_book", "fh_saiya_join"}
 # the moon prison's room lines are the moon level's (MoonKit), not street lines
@@ -166,6 +194,15 @@ def main():
                 sys.exit(f"gen_ambient_lines: no place for {t}")
             rows.append(dict(talk=t, kind="street", on=on, key=key, who="", at=STREET_AT.get(t, ""), gap=0, order=0,
                              need=STREET_NEED.get(t, [])))
+    for t in sorted(ECHO_AT):
+        if t in ids:
+            rows.append(dict(talk=t, kind="street", on="street", key="", who="", at=ECHO_AT[t], gap=0, order=0, need=[]))
+    for pw in EMBODY_FIRST:
+        if f"emb_first_{pw}" in ids:
+            rows.append(dict(talk=f"emb_first_{pw}", kind="street", on="embody", key=pw, who="", at="", gap=0, order=0, need=[]))
+    for c in EMBODY_COMPANION:
+        if f"emb_comp_{c}" in ids:
+            rows.append(dict(talk=f"emb_comp_{c}", kind="bark", on="embody", key="", who=c, at="", gap=0, order=0, need=[]))
     out = {
         "_comment": "[DRAFT - Claude] systems lane 12/10: when each short line plays (Systems/AmbientLines). Made by tools/gen_ambient_lines.py; edit the script, not this file.",
         "schemaVersion": 1,

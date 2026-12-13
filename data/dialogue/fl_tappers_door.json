@@ -1,6 +1,7 @@
 {
   // [DRAFT - Claude] Tappers line opens with the first heist.
   // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
+  // Caller pass (12/13, dialogue thread): this talk now plays from a talk spot (tools/gen_talk_spots.py).
   "id": "fl_tappers_door",
   "draft": true,
   "start": "open",
@@ -40,5 +41,8 @@
       "who": "Tapper",
       "line": "There'll be another vault."
     }
+  ],
+  "need": [
+    "quest.sq_dust_lamps.finish"
   ]
 }

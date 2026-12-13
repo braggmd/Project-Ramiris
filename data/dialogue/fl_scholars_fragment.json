@@ -1,6 +1,7 @@
 {
   // [DRAFT - Claude] Scholars line, Turn. The seal fragment. Major choice row 23.
   // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
+  // Caller pass (12/13, dialogue thread): this talk now plays from a talk spot (tools/gen_talk_spots.py).
   "id": "fl_scholars_fragment",
   "draft": true,
   "start": "open",
@@ -16,7 +17,8 @@
           "tone": "hard",
           "goto": "r1",
           "set": [
-            "fl_scholars.fragment_burned"
+            "fl_scholars.fragment_burned",
+            "quest.faction_scholars.turn"
           ],
           "heart": "good",
           "major_choice": 23
@@ -27,7 +29,8 @@
           "tone": "reason",
           "goto": "r2",
           "set": [
-            "fl_scholars.fragment_kept"
+            "fl_scholars.fragment_kept",
+            "quest.faction_scholars.turn"
           ],
           "adult": true,
           "heart": "evil",

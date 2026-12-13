@@ -1,6 +1,7 @@
 {
   // [DRAFT - Claude] Windborne, Turn. The outskirts run. Major choice row 37.
   // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
+  // Caller pass (12/13, dialogue thread): this talk now plays from a talk spot (tools/gen_talk_spots.py).
   "id": "fl_windborne_run",
   "draft": true,
   "start": "open",
@@ -16,7 +17,8 @@
           "tone": "investigate",
           "goto": "r1",
           "set": [
-            "ws.fl_windborne.run=danger"
+            "ws.fl_windborne.run=danger",
+            "quest.faction_windborne.turn"
           ],
           "standing": {
             "nomads": 1
@@ -30,7 +32,8 @@
           "tone": "kind",
           "goto": "r2",
           "set": [
-            "ws.fl_windborne.run=camps"
+            "ws.fl_windborne.run=camps",
+            "quest.faction_windborne.turn"
           ],
           "standing": {
             "nomads": 1
@@ -43,7 +46,8 @@
           "tone": "kind",
           "goto": "r3",
           "set": [
-            "ws.fl_windborne.run=farms"
+            "ws.fl_windborne.run=farms",
+            "quest.faction_windborne.turn"
           ],
           "major_choice": 37
         },
@@ -53,7 +57,8 @@
           "tone": "hard",
           "goto": "r4",
           "set": [
-            "ws.fl_windborne.run=sold"
+            "ws.fl_windborne.run=sold",
+            "quest.faction_windborne.turn"
           ],
           "adult": true,
           "heart": "evil",

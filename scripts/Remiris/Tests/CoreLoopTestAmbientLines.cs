@@ -27,7 +27,7 @@ public partial class CoreLoopTest
         // ---- the table covers every silent line, with known triggers and places
         var errs = AmbientLines.Validate();
         var kinds = AmbientLines.Rows.GroupBy(r => r.Kind).ToDictionary(g => g.Key, g => g.Count());
-        Check(errs.Count == 0 && kinds.GetValueOrDefault("bark") == 52 && kinds.GetValueOrDefault("banter") == 16 && kinds.GetValueOrDefault("law") == 49 && kinds.GetValueOrDefault("street") >= 80,
+        Check(errs.Count == 0 && kinds.GetValueOrDefault("bark") == 57 && kinds.GetValueOrDefault("banter") == 16 && kinds.GetValueOrDefault("law") == 49 && kinds.GetValueOrDefault("street") >= 80,
             "ambient: every companion bark, walking banter, law bark and street line has a row saying when it plays (a known trigger, place and speaker)",
             $"errs=[{string.Join("; ", errs.Take(3))}] kinds={string.Join(",", kinds.Select(k => k.Key + "=" + k.Value))}", "ambient");
 
@@ -82,6 +82,7 @@ public partial class CoreLoopTest
         WorldState.Set("place", "w_lab_volt");
         now += AmbientLines.StreetGapSeconds + 1;
         string away = AmbientLines.Street();
+        Finish(); // an echo row may stand at a labyrinth (12/13)
         Check(street != null && street.StartsWith("fh_city_") && StoryFlags.Has("scene." + street) && heardEnd == street && (away == null || !away.StartsWith("fh_city_")),
             "ambient: a street line plays where its row says once its need holds, then counts as heard (scene flag, talk ended); out of the city it waits",
             $"street={street} heardEnd={heardEnd} away={away}", "ambient");

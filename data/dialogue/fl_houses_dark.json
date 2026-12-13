@@ -1,6 +1,7 @@
 {
   // [DRAFT - Claude] Houses line, Turn. The dark districts. Major choice row 27.
   // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
+  // Caller pass (12/13, dialogue thread): this talk now plays from a talk spot (tools/gen_talk_spots.py).
   "id": "fl_houses_dark",
   "draft": true,
   "start": "open",
@@ -16,7 +17,8 @@
           "tone": "kind",
           "goto": "r1",
           "set": [
-            "fl_houses.spent_on_poor"
+            "fl_houses.spent_on_poor",
+            "quest.faction_houses.turn"
           ],
           "heart": "good",
           "major_choice": 27
@@ -27,7 +29,8 @@
           "tone": "reason",
           "goto": "r2",
           "set": [
-            "fl_houses.kept_own"
+            "fl_houses.kept_own",
+            "quest.faction_houses.turn"
           ],
           "standing": {
             "court": 2

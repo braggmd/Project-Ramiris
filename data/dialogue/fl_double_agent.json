@@ -1,6 +1,7 @@
 {
   // [DRAFT - Claude] Double agent. Aldric and Rook in the same room.
   // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
+  // Caller pass (12/13, dialogue thread): this talk now plays from a talk spot (tools/gen_talk_spots.py).
   "id": "fl_double_agent",
   "draft": true,
   "start": "open",
@@ -66,5 +67,9 @@
       "who": "Aldric Sterling",
       "line": "Neither of them believes you. Both of them remember."
     }
+  ],
+  "need": [
+    "quest.faction_guard.oath",
+    "quest.faction_syndicates.oath"
   ]
 }

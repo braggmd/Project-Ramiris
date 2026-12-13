@@ -1,6 +1,7 @@
 {
   // [DRAFT - Claude] Grove Wardens, Turn. The Shards. Major choice row 36.
   // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
+  // Caller pass (12/13, dialogue thread): this talk now plays from a talk spot (tools/gen_talk_spots.py).
   "id": "fl_grove_shards",
   "draft": true,
   "start": "open",
@@ -22,7 +23,8 @@
           "tone": "kind",
           "goto": "r1",
           "set": [
-            "fl_grove.shards_city"
+            "fl_grove.shards_city",
+            "quest.faction_grove_wardens.turn"
           ],
           "heart": "good",
           "major_choice": 36
@@ -33,7 +35,8 @@
           "tone": "reason",
           "goto": "r2",
           "set": [
-            "fl_grove.shards_hidden"
+            "fl_grove.shards_hidden",
+            "quest.faction_grove_wardens.turn"
           ],
           "major_choice": 36
         },
@@ -43,7 +46,8 @@
           "tone": "hard",
           "goto": "r3",
           "set": [
-            "fl_grove.shards_sold"
+            "fl_grove.shards_sold",
+            "quest.faction_grove_wardens.turn"
           ],
           "adult": true,
           "heart": "evil",

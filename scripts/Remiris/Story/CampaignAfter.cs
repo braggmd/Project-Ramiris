@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
@@ -101,5 +102,24 @@ public partial class Campaign
     {
         if (WorldState.GetInt("ngplus.run") < 1 || StoryFlags.Has("scene.ng_wake")) return;
         await Scene(g, "ng_wake", "");
+        // dialogue round 9 (12/13): the rebirth lines that answer this wake (what this run feels like, what the last
+        // ending carried, how the world remembers it); each plays once, and only if its file exists
+        foreach (var id in RebirthWake()) { if (!Alive(g)) return; await Scene(g, id, ""); }
+    }
+
+    /// <summary>The rebirth talks after ng_wake, in order: the run's own wake line (rb_seventh_wake on run 7 once every
+    /// ending is seen), what the last ending carries (rb_unlock_*, or rb_unlock_all_seven), and its echo in the Ring.</summary>
+    public static List<string> RebirthWake()
+    {
+        int run = WorldState.GetInt("ngplus.run");
+        var list = new List<string>();
+        if (run < 1) return list;
+        bool allSeven = Remiris.Systems.EndingTracker.SeenCount >= 7;
+        list.Add(run >= 7 && allSeven ? "rb_seventh_wake" : $"rb_run_{System.Math.Min(run, 7)}");
+        string last = WorldState.Get("ngplus.last");
+        if (allSeven && !StoryFlags.Has("scene.rb_unlock_all_seven")) list.Add("rb_unlock_all_seven");
+        else if (last.Length > 0) list.Add(last == "the_unmaking" ? "rb_unlock_unmaking" : "rb_unlock_" + last);
+        if (last.Length > 0) list.Add("rb_echo_" + last);
+        return list;
     }
 }

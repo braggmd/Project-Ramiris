@@ -1,6 +1,7 @@
 {
   // [DRAFT - Claude] Sea groups, Test. One wreck, three groups. Major choice row 35.
   // Side quest pass (12/13, dialogue thread): replies carry a tone and a short wheel form.
+  // Caller pass (12/13, dialogue thread): this talk now plays from a talk spot (tools/gen_talk_spots.py).
   "id": "fl_sea_wreck",
   "draft": true,
   "start": "open",
@@ -16,7 +17,8 @@
           "tone": "kind",
           "goto": "r1",
           "set": [
-            "fl_sea.truce"
+            "fl_sea.truce",
+            "quest.faction_sea_groups.test"
           ],
           "standing": {
             "nomads": 1
@@ -30,7 +32,8 @@
           "tone": "reason",
           "goto": "r2",
           "set": [
-            "ws.fl_sea.sided=reefborn"
+            "ws.fl_sea.sided=reefborn",
+            "quest.faction_sea_groups.test"
           ],
           "major_choice": 35
         },
@@ -40,7 +43,8 @@
           "tone": "hard",
           "goto": "r3",
           "set": [
-            "fl_sea.sold_out"
+            "fl_sea.sold_out",
+            "quest.faction_sea_groups.test"
           ],
           "adult": true,
           "heart": "evil",

@@ -294,9 +294,33 @@ public partial class CoreLoopTest
         int doorSpots = spots.Count(e => e.Talk.StartsWith("fl_") && e.Quest.StartsWith("q_faction_"));
         bool doorStep = new[] { ("fl_guard_door", "faction_guard"), ("fl_houses_door", "faction_houses"), ("fl_scholars_door", "faction_scholars"), ("fl_syndicate_door", "faction_syndicates") }
             .All(x => Dialogue.Load(x.Item1, new List<string>()) is { } t && t.Nodes.Values.SelectMany(n => n.Options).Any(o => o.Set.Contains($"quest.{x.Item2}.door")));
-        bool side = doorSpots == 11 && doorStep && regOpts > 200 && regStyled == regOpts && regionSpots > 70 && givers.Count == 21 && givers.All(e => e.Quest == "q_" + e.Talk) && !kitAct3 && kitAct1 && c1First && !c2First && c2Next && !c1Next
+        bool side = doorSpots >= 11 && doorStep && regOpts > 200 && regStyled == regOpts && regionSpots > 70 && givers.Count == 21 && givers.All(e => e.Quest == "q_" + e.Talk) && !kitAct3 && kitAct1 && c1First && !c2First && c2Next && !c1Next
             && giverDeep == 21 && giverAlts == 21 && sqOpts > 100 && sqStyled == sqOpts;
         Check(side, "side quests (12/13): the 21 city side-quest givers stand in their districts only while their quest's chapter is on, a region quest's talks play in step order at its place, the faction doors stand with their faction and move its journal, every giver opens with a paragraph that reacts to the crowd, the writ or what you remember, and every side-quest, region, Festival finger, faction and gate reply has a tone",
             $"givers {givers.Count} act3={kitAct3} act1={kitAct1} crowns first {c1First}/{c2First} next {c2Next}/{c1Next} deep {giverDeep} alts {giverAlts} replies {sqStyled}/{sqOpts} region replies {regStyled}/{regOpts} region spots {regionSpots} faction doors {doorSpots} step={doorStep}", "talkbeats");
+
+        // the remaining callers (round 9, 12/13): Azure, Rabbit Folk and gate openers and the faction middle beats stand at talk
+        // spots; echoes are street lines; first embodiments answer the embody moment; the New Game+ wake plays its rebirth lines
+        var spotTalks = spots.Select(e => e.Talk).ToHashSet();
+        string[] mustSpot = { "qd_az_siren_open", "qd_az_sky_whale_open", "qd_az_reef_warden_open", "qd_az_behemoth_open", "qd_rf_sq_forgets_open",
+            "qd_rf_sq_hungry_open", "qd_rf_sq_left_open", "qd_rf_sq_snares_open", "qd_rf_sq_stores_open", "gate_vaults_door", "gate_reefborn_door",
+            "gate_windborne_door", "fl_guard_fence", "fl_houses_dark", "fl_scholars_fragment", "fl_sea_wreck", "fl_windborne_run", "fl_double_agent", "fl_tappers_door" };
+        var unspotted = mustSpot.Where(t => !spotTalks.Contains(t)).ToList();
+        var fence = spots.FirstOrDefault(e => e.Talk == "fl_guard_fence");
+        bool fenceStep = fence != null && fence.Step == "test" && Dialogue.Load("fl_guard_fence", new List<string>()) is { } ft
+            && ft.Nodes.Values.SelectMany(n => n.Options).All(o => o.Set.Contains("quest.faction_guard.test"));
+        AmbientLines.Load();
+        int echoRows = AmbientLines.Rows.Count(r => r.Talk.StartsWith("ec_") && r.Kind == "street");
+        bool embodyRow = AmbientLines.Rows.Any(r => r.Talk == "emb_first_aqua" && r.On == "embody" && r.Key == "aqua")
+            && AmbientLines.Rows.Any(r => r.Talk == "emb_comp_saiya" && r.On == "embody" && r.Who == "saiya");
+        int run0 = WorldState.GetInt("ngplus.run"); string last0 = WorldState.Get("ngplus.last"); bool allSevenHad = StoryFlags.Has("scene.rb_unlock_all_seven");
+        WorldState.Set("ngplus.run", 2); WorldState.Set("ngplus.last", "the_watch");
+        var wake = Campaign.RebirthWake();
+        WorldState.Set("ngplus.run", run0); WorldState.Set("ngplus.last", last0);
+        bool wakeOk = Remiris.Systems.EndingTracker.SeenCount >= 7 ? wake.Count >= 2 : wake.SequenceEqual(new[] { "rb_run_2", "rb_unlock_the_watch", "rb_echo_the_watch" });
+        bool wakeFiles = wake.All(t => Dialogue.Load(t, new List<string>()) != null);
+        bool rest = unspotted.Count == 0 && fenceStep && echoRows >= 60 && embodyRow && wakeOk && wakeFiles;
+        Check(rest, "remaining callers (12/13): the Azure, Rabbit Folk and gate openers and the faction middle beats stand at talk spots (a middle beat ends its quest step), echoes play as street lines where the deed is remembered, first embodiments and a companion's first look answer the embody moment, and the New Game+ wake plays the run's line, the last ending's unlock and its echo",
+            $"unspotted=[{string.Join(",", unspotted)}] fenceStep={fenceStep} echoes={echoRows} embody={embodyRow} wake=[{string.Join(",", wake)}] files={wakeFiles}", "talkbeats");
     }
 }
