@@ -1,10 +1,10 @@
 {
-  // [DRAFT - Claude] Journal entries for the chapter quests (12/13) and the Chapter 4 hunts, plus two Chapter 3 goal overrides. Same format as journal.json.
+  // [DRAFT - Claude] Journal entries for the chapter quests (12/13) and the Chapter 4 hunts, plus goal overrides for Chapters 3-5. Same format as journal.json.
 
  "schemaVersion": 1,
  "status": "DRAFT",
  "draft": true,
- "about": "Journal entries for the chapter quests added in the 12/13 direction rethink (Chapters 1 to 4). Same format as journal.json. Without these the HUD showed the quest files' designer notes. Chapter 3 pass (12/13): clearer goals for the Preview Chamber and the crane line override journal_act2.json (this file loads last).",
+ "about": "Journal entries for the chapter quests added in the 12/13 direction rethink (Chapters 1 to 4). Same format as journal.json. Without these the HUD showed the quest files' designer notes. Chapter 3-5 passes (12/13): clearer goals override journal_act2.json and journal_act3_5.json for quests whose goal named no place (this file loads last).",
  "source": "Ch1-2 vertical-slice pass 12/13 (story thread)",
  "quests": {
   "q_main_ch1_papers": {
@@ -212,6 +212,86 @@
    "goal": "Run the crane line to the Spine before Kessel's flock gets there. The pylons still hold charge.",
    "start": "The pylons along the crane line still hold charge. A runner told me to use theirs.",
    "done": "I'm still in one piece. The pylons are warm.",
+   "extra": []
+  },
+  "q_main_sc_3_11": {
+   "title": "The cells",
+   "goal": "Go up to the Crown Terraces and see to the Lattice's cells, one House at a time.",
+   "start": "The Houses, the Vein Court and the cadets all want something from me.",
+   "done": "Some of it I did right. Some of it I did quickly.",
+   "extra": []
+  },
+  "q_main_sc_3_13": {
+   "title": "The Vow",
+   "goal": "Climb to the bell on the Citadel Spine and choose what the city's bell rings for.",
+   "start": "The bell-keeper says the lever answers, and it answers for the whole city.",
+   "done": "I made the Vow. It's done, and the bell rang.",
+   "extra": [
+    {
+     "if": "ws.vow=shelter",
+     "text": "For the people: keep them safe, even if it costs time."
+    },
+    {
+     "if": "ws.vow=strike",
+     "text": "For time: find the priests before the clock runs out."
+    }
+   ]
+  },
+  "q_main_sc_4_06": {
+   "title": "The plaza door",
+   "goal": "Go to the plaza door and stand there when it opens from the other side.",
+   "start": "The plaza door was opened for the Equinox every year. Tonight it opens from the other side.",
+   "done": "The moon split along a white line. Wade stood where he stood.",
+   "extra": [
+    {
+     "if": "ws.wade_branch=good",
+     "text": "I gave Wade my hand and took him home."
+    },
+    {
+     "if": "ws.wade_branch=ugly",
+     "text": "I let him walk away."
+    },
+    {
+     "if": "ws.wade_branch=bad",
+     "text": "I finished the duel."
+    },
+    {
+     "if": "ws.wade_branch=killed",
+     "text": "He yielded. I killed him anyway."
+    }
+   ]
+  },
+  "q_main_sc_5_03": {
+   "title": "The accounts",
+   "goal": "Meet your companions on the Spine stair and hear the accounts read back.",
+   "start": "On the stair, four hands left a note: for after, whatever after is.",
+   "done": "They read it all back to me: who lived, what I learned, what I left.",
+   "extra": [
+    {
+     "if": "companion.saiya.oath",
+     "text": "Saiya read hers last. She held the pin the whole time."
+    }
+   ]
+  },
+  "q_main_sc_5_04": {
+   "title": "The final gate",
+   "goal": "Go through the smooth arch at the top of the Spine. Dame Vale holds the city behind you.",
+   "start": "A smooth arch nobody carved. It leads somewhere I haven't been.",
+   "done": "Three halls. A cold door, a scaffold, a long ramp, and handprints going up.",
+   "extra": []
+  },
+  "q_main_sc_5_02": {
+   "title": "The door",
+   "goal": "Climb the long ramp to the door and face Cassius Thorne.",
+   "start": "The door at the top of the long ramp is as tall as the sky.",
+   "done": "It's done at the door. I don't want to say how.",
+   "extra": []
+  },
+  "q_lab_draw": {
+   "title": "The Deep Warren",
+   "goal": "Find the burrow mouth in the Frostshatter Peaks. Ask the Warren one question, then listen.",
+   "start": "A burrow mouth in the Peaks. The Warrenkin carved the first words, low, where I'd see them if I knelt.",
+   "done": "The Warren listens. It heard what I asked, and what I didn't.",
    "extra": []
   }
  }

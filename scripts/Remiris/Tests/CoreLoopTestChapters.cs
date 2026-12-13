@@ -175,6 +175,15 @@ public partial class CoreLoopTest
             && QuestText.Goal("q_main_sc_2_13").Contains("crane line") && QuestText.Goal("q_main_sc_2_12").Contains("Preview Chamber");
         Check(ch3, "chapters: Chapter 3 pass: a fight under the Warrenrow digs before the Mender, the lab described by the narration, and plain goals for the Preview Chamber and the crane line",
             $"piece={Campaign.HasSetPiece("a2_mender_sickbed")} start={mender?.Start} goal13=\"{QuestText.Goal("q_main_sc_2_13")}\"", "chapters");
+        // Chapters 4-5 pass (12/13): no route quest is an empty beat (a talk, or an encounter the campaign can play), and goals name a place
+        var empty = new List<string>();
+        foreach (var r in new[] { Campaign.Act1Route, Campaign.Act2Route, Campaign.Act3Route, Campaign.Act4Route, Campaign.Act5Route })
+            foreach (var id in QuestData.LoadRoute(r, new List<string>())?.Quests ?? System.Array.Empty<string>())
+                if (QuestLog.All.TryGetValue(id, out var qd) && qd.Talk.Length == 0 && !id.StartsWith("q_lab_")
+                    && !Encounters.Ids().Select(Encounters.Get).Any(e => e != null && e.Quest == id && e.Win != "spar")) empty.Add(id);
+        bool goals45 = QuestText.Goal("q_main_sc_3_13").Contains("bell") && QuestText.Goal("q_main_sc_5_02").Contains("Cassius") && QuestText.Goal("q_main_sc_3_11").Contains("Crown Terraces");
+        Check(empty.Count == 0 && goals45, "chapters: Chapters 4-5 pass: every route quest has a talk or a fight to play (the vaults, the Lattice and the leader hunts play their encounters), and the late goals name where to go",
+            $"empty=[{string.Join(",", empty)}] goals={goals45}", "chapters");
         Check(missing.Count == 0 && devTitles.Count == 0 && pages && trail && shift,
             "chapters: Ch1-2 slice pass: every route quest has a journal entry, no quest title carries a dev id, the journal names Chapters 1 to 5 and keeps Cassius off the page until Chapter 3, the chandler's ledger points to the guardhouse cellar, and the warehouse night shift fights",
             $"missing=[{string.Join(",", missing.Take(6))}] dev=[{string.Join(",", devTitles)}] pages={pages} trail={trail} shift={shift} {string.Join("; ", _chErrs.Take(3))}", "chapters");

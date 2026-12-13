@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
+using Remiris.AI;
 using Remiris.Characters;
 using Remiris.Core;
 
@@ -106,5 +107,51 @@ public partial class Campaign
     {
         if (_waiter != null && IsInstanceValid(_waiter)) { Speakers.Remove(_waiter); _waiter.QueueFree(); }
         _waiter = null;
+    }
+}
+
+public partial class Campaign
+{
+    /// <summary>Chapters 4-5 pass (12/13): quests with no talk (the vaults, the Lattice, the leader hunts) were closed by
+    /// force, so the journal listed beats the player never played. They now play their encounters (data/encounters,
+    /// "quest" field) as campaign fights, after the journal's start line. Sparring drills ("spar") wait for their own
+    /// sparring foe and are left out.</summary>
+    public int QuestEncountersPlayed { get; private set; }
+
+    async Task<bool> PlayQuestEncounters(int g, string quest)
+    {
+        if (!QuestLog.All.TryGetValue(quest, out var q) || q.Talk.Length > 0) return false;   // talks own their fights (SetPieces)
+        var defs = Encounters.Ids().Select(Encounters.Get).Where(d => d != null).Where(d => d.Quest == quest && d.Win != "spar" && !Encounters.Over(d.Id)).OrderBy(d => d.Id).ToList();
+        if (defs.Count == 0) return false;
+        await WalkToPlace(g, quest, "");
+        if (!Alive(g)) return true;
+        if (QuestText.For(quest) is { Start.Length: > 0 } entry) Say(entry.Start);
+        foreach (var d in defs)
+        {
+            foreach (var wave in Encounters.Plan(d.Id))
+            {
+                var foes = wave.Foes;
+                await Fight(g, d.Title, () =>
+                {
+                    var at = _kid.GlobalPosition; var list = new List<EnemyAI>(); int k = 0, n = foes.Sum(f => f.Count);
+                    foreach (var f in foes)
+                        for (int i = 0; i < f.Count; i++, k++)
+                        {
+                            float a = k * Mathf.Tau / Mathf.Max(1, n);
+                            var e = Spawn(Remiris.Systems.BountyStage.DefFor(f.Kind), at + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * Remiris.Shared.Constants.QuestEncounterRing);
+                            if (f.Kind.StartsWith("thrall_hulk_")) e.SetMeta("hulk_hand", f.Kind["thrall_hulk_".Length..]);
+                            e.SetMeta("kind", f.Kind);
+                            list.Add(e);
+                        }
+                    return list.ToArray();
+                });
+                if (!Alive(g)) return true;
+            }
+            Encounters.Report(d.Id, "won");
+            QuestEncountersPlayed++;
+        }
+        string doneFlag = "quest." + quest[2..] + ".done";   // the quest's own "done" check is earned now, not forced
+        if (Remiris.Systems.QuestCampaign.NonTalkChecks().Contains(doneFlag)) StoryFlags.Set(doneFlag);
+        return true;
     }
 }

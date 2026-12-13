@@ -493,6 +493,11 @@ public partial class Campaign : Node3D
                 stuck = 0;
                 continue;
             }
+            if (!quest.StartsWith("q_lab_") && QuestLog.State(quest) == "active" && await PlayQuestEncounters(g, quest))
+            {   // 12/13: a quest with no talk plays its encounters before its last check is set
+                if (!Alive(g)) break;
+                Remiris.Systems.QuestCampaign.Poke();
+            }
             var open = Remiris.Systems.QuestCampaign.NonTalkChecks();
             if (open.Count == 0 && QuestLog.State(quest) != "active" && QuestLog.All.TryGetValue(quest, out var qd))
                 open = qd.Heard.Concat(qd.Start).Where(c => !QuestCheck.Holds(c)).ToList();
