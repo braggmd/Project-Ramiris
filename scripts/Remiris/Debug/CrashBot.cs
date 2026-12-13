@@ -63,6 +63,7 @@ public sealed partial class CrashBot
             if (a.StartsWith("--crash-bot-chapters=") && int.TryParse(a["--crash-bot-chapters=".Length..], out var n)) Active.ChapterLimit = n;
             if (a.StartsWith("--crash-bot-time=") && float.TryParse(a["--crash-bot-time=".Length..], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var s)) Active.TimeLimit = s;
         }
+        ReadMixArgs(Active);
         try { _logger = new CrashLogger(); OS.AddLogger(_logger); } catch (Exception e) { GD.Print("[crash-bot] no log hook: " + e.Message); }
         AppDomain.CurrentDomain.UnhandledException += (_, e) => Active?.Error("unhandled: " + e.ExceptionObject);
         GD.Print("[crash-bot] on");
@@ -110,6 +111,7 @@ public sealed partial class CrashBot
         var c = Campaign.Instance;
         var p = DevTools.FindPlayer(tree);
         if (c == null || !GodotObject.IsInstanceValid(c) || p == null || !GodotObject.IsInstanceValid(p)) { Doing = "waiting for the game"; return; }
+        if (StoryTick(tree, c, p, dt)) return;   // 12/13: saves, waits and reloads mixed in; stop at a story flag
         if (c.Finished || c.QuestRunDone) { Finish(tree, "story done"); return; }
 
         // a new place (scene, level, child or grown): settle, then list its people. Quests change often inside one place.
@@ -141,7 +143,7 @@ public sealed partial class CrashBot
         }
 
         if (_advancing) { Advance(c, dt); return; }
-        if (_targets.Count == 0 && _ti < 0) { ListTargets(tree, p); _ti = 0; _t = 0f; }
+        if (_targets.Count == 0 && _ti < 0) { if (!TakeSkipVisits()) ListTargets(tree, p); _ti = 0; _t = 0f; }
         if (_ti >= _targets.Count || _chapterT > Constants.CrashBotChapterSeconds)
         {
             Note($"  {_chapter}: visited {Math.Min(_ti, _targets.Count)}/{_targets.Count}; moving the story on");
@@ -154,6 +156,7 @@ public sealed partial class CrashBot
 
     void Advance(Campaign c, float dt)
     {
+        if (_holdStory) { Doing = "holding the story for the Remember save"; return; }   // 12/13: the run's end waits for Remember
         Doing = "moving the story on (" + c.Objective + ")";
         if ((_stepT += dt) < Constants.DevBotStepSeconds) return;
         _stepT = 0f; Steps++;
@@ -241,7 +244,7 @@ public sealed partial class CrashBot
             {
                 passed = Errors.Count == 0, seconds = RunSeconds, chapters = Chapters, visits = Visits, use = Talks, cards = Cards,
                 crouches = Crouches, prones = Prones, jumps = Jumps, rolls = Rolls, menus = Menus, steps = Steps,
-                errors = Errors, ignored = Ignored.Count, hitches = Hitches, lines = Lines,
+                errors = Errors, ignored = Ignored.Count, hitches = Hitches, lines = Lines, story = MixReport(),
             }, new JsonSerializerOptions { WriteIndented = true });
             try { System.IO.File.WriteAllText(ReportPath, json); } catch (Exception e) { GD.PrintErr("[crash-bot] report: " + e.Message); }
         }

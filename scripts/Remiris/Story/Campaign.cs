@@ -2293,10 +2293,12 @@ public partial class Campaign : Node3D
     }
 
     /// <summary>A named boss: more health, a look of its own, a health bar and two phases (barks, speed, reinforcements).</summary>
+    public const string StoryBossMeta = "story_boss";
     EnemyAI Boss(string def, Vector3 at, string name, float healthMult, string key)
     {
         BossDoor(key, name, at);   // 12/13: the safe save at the door, the first time this boss appears
         var e = Spawn(def, at);
+        e.SetMeta(StoryBossMeta, name);   // 12/13: bots and the run log know a story boss by its name
         e.TakesTurns = false;   // a boss never waits its turn
         var d = EnemyDefs.Get(def);
         e.AddChild(new Label3D

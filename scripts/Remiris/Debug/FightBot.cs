@@ -31,7 +31,14 @@ public sealed partial class FightBot
     /// <summary>The Keeper fell to the bot's own blows (KeeperDown alone is also true when a stuck fight was skipped).</summary>
     /// <summary>The regression bar: reached Pyre, won its room fights by hand, no fight skipped but a boss given up on
     /// (that loss is reported, not hidden), inside the time limit. Winning the Keeper is reported as keeper_fought.</summary>
-    public bool Passed => ReachedPyre && KeeperDown && Kills > 0 && !TimedOut && SkipsInFight == BossesGivenUp;
+    public bool Passed => UntilFlag.Length > 0 ? StoryFlags.Has(UntilFlag) && Kills > 0 && !TimedOut && SkipsInFight == BossesGivenUp
+                                                 && (DuelSaved.Length == 0 || DuelSaveSafe && DuelReplayed.Length > 0 && BossKills.Any(b => b.StartsWith(DuelSaved)))
+                                               : ReachedPyre && KeeperDown && Kills > 0 && !TimedOut && SkipsInFight == BossesGivenUp;
+    /// <summary>12/13: play New Game's own route (Chapters 1 and 2: the trial duel, the writ, the warehouse job) and stop
+    /// once this story flag is set, e.g. --fight-bot-until=quest.main_ch2_first_job.done.</summary>
+    public string UntilFlag = "";
+    /// <summary>Bosses (named set-piece foes) that fell to the bot's own blows, by name.</summary>
+    public readonly List<string> BossKills = new();
     public bool KeeperFought => KeeperDown && KillsByKind.ContainsKey("thrall_warden");
     public string ReportPath = "";
     public float TimeLimit = Constants.FightBotTimeLimit;
@@ -65,7 +72,8 @@ public sealed partial class FightBot
             else if (a == "--fight-bot" || a.StartsWith("--fight-bot="))
             {
                 Active = new FightBot { ReportPath = a.StartsWith("--fight-bot=") ? a["--fight-bot=".Length..] : "" };
-                if (Campaign.QuestRoute.Length == 0) Campaign.QuestRoute = "slice_v1";
+                foreach (var b in OS.GetCmdlineUserArgs()) if (b.StartsWith("--fight-bot-until=")) Active.UntilFlag = b["--fight-bot-until=".Length..];
+                if (Campaign.QuestRoute.Length == 0 && Active.UntilFlag.Length == 0) Campaign.QuestRoute = "slice_v1";
             }
     }
 
@@ -81,6 +89,14 @@ public sealed partial class FightBot
 
     /// <summary>A boss stays the fight wherever it stands (the bot walks off to a brazier and back).</summary>
     static bool Boss(EnemyAI e) => e.GetNodeOrNull("BossRunner") != null;
+
+    /// <summary>A named foe (a story boss carries its name over its head), else null.</summary>
+    static string Named(EnemyAI e) => e.HasMeta(Campaign.StoryBossMeta) ? e.GetMeta(Campaign.StoryBossMeta).AsString() : Boss(e) ? e.Name.ToString() : null;
+
+    /// <summary>12/13 (with --fight-bot-until): two seconds into the first named duel the bot saves, which must write the
+    /// moment before the fight, then loads that save; the duel must come round again and be won by hand.</summary>
+    public string DuelSaved = "", DuelReplayed = "";
+    public bool DuelSaveSafe;
 
     /// <summary>Foes that are on the player now.</summary>
     static List<EnemyAI> FoesOn(SceneTree tree, PlayerController p) => tree.GetNodesInGroup("enemy").OfType<EnemyAI>()
@@ -98,7 +114,8 @@ public sealed partial class FightBot
         if (c == null || !GodotObject.IsInstanceValid(c) || p == null) return;
         if (c.Level != null && GodotObject.IsInstanceValid(c.Level) && c.Level.Data?.Labyrinth == "pyre") ReachedPyre = true;
         if (StoryFlags.Has(KeeperFlag)) KeeperDown = true;
-        if (KeeperDown && !c.Fighting || c.Finished || c.QuestRunDone) { Finish(tree, "keeper down or route done"); return; }
+        if (UntilFlag.Length > 0) { if (StoryFlags.Has(UntilFlag) && !c.Fighting || c.Finished) { Finish(tree, "reached " + UntilFlag); return; } }
+        else if (KeeperDown && !c.Fighting || c.Finished || c.QuestRunDone) { Finish(tree, "keeper down or route done"); return; }
         if (RunSeconds >= TimeLimit) { TimedOut = true; Finish(tree, "time limit"); return; }
 
         // deaths and damage taken
@@ -123,6 +140,7 @@ public sealed partial class FightBot
             {
                 if (Active != this || Done || !_inFight || h?.GetParent() is not EnemyAI e || !_counted.Add(e.GetInstanceId())) return;
                 Kills++; var k = e.Def.Id; KillsByKind[k] = KillsByKind.GetValueOrDefault(k) + 1;
+                if (Named(e) is { } nm) { BossKills.Add($"{nm} ({k})"); Note($"  boss down by hand: {nm} ({k})"); }
             };
         }
 
@@ -148,6 +166,18 @@ public sealed partial class FightBot
             if (!foes.Any(Boss)) _deathsAtBoss = Deaths;
             if (!_inFight) { _inFight = true; Fights++; _fightT = 0f; Note($"fight {Fights}: {string.Join(", ", foes.GroupBy(f => f.Def.Id).Select(g => g.Count() + " " + g.Key))} ({c.Objective}) me at {p.GlobalPosition.Snapped(0.1f)}, first foe at {foes[0].GlobalPosition.Snapped(0.1f)}"); }
             _fightT += dt; FightSeconds += dt;
+            if (UntilFlag.Length > 0 && DuelSaved.Length == 0 && _fightT > 2f && !Remiris.Systems.QuestCampaign.Current.StartsWith("q_lab_") && foes.Select(Named).FirstOrDefault(n => n != null) is { } duel)
+            {   // save mid-duel, then load it: the save is the moment before the fight, and the duel comes round again
+                DuelSaved = duel;
+                string why = SaveSystem.SaveHere("slot3");
+                var sv = SaveSystem.Read("slot3");
+                DuelSaveSafe = why == "" && sv?.Kind == "safe" && SaveSystem.LastNote == SaveRules.SafeMoment;
+                Note($"  saved mid-duel with {duel}: kind={sv?.Kind} note='{SaveSystem.LastNote}' why='{why}' at {sv?.Checkpoint}; loading it");
+                ReleaseAll(); p.Lock?.Release("fight bot: reload"); _inFight = false;
+                SaveSystem.Load("slot3", tree);
+                return;
+            }
+            if (DuelSaved.Length > 0 && DuelReplayed.Length == 0 && foes.Select(Named).Contains(DuelSaved)) { DuelReplayed = DuelSaved; Note($"  {DuelSaved} came round again after the load"); }
             Pilot(p, foes, dt);
             return;
         }
@@ -190,7 +220,17 @@ public sealed partial class FightBot
         if (p.Health.IsDead || p.IsStone || p.Downed) { _skipT = 0f; return; }
         // a story fight with nobody in reach: wait it out (foes still on their way) before a skip, which is counted
         if (c.Fighting && (_fightIdleT += dt) < Constants.FightBotStuckSeconds * 2f) return;
-        if ((_skipT += dt) >= Constants.FightBotSkipEvery) { _skipT = 0f; _fightIdleT = 0f; Skips++; if (c.Fighting) SkipsInFight++; c.DebugComplete(); }
+        if ((_skipT += dt) >= Constants.FightBotSkipEvery)
+        {
+            _skipT = 0f; _fightIdleT = 0f; Skips++;
+            if (c.Fighting)
+            {   // a story fight whose foes never came in reach: say where they are
+                SkipsInFight++;
+                var standing = tree.GetNodesInGroup("enemy").OfType<EnemyAI>().Where(e => GodotObject.IsInstanceValid(e) && e.Health != null && !e.Health.IsDead).ToList();
+                Note($"  skipped a fight with nobody in reach ({c.Objective}) me at {p.GlobalPosition.Snapped(0.1f)}; standing: {string.Join(", ", standing.Take(6).Select(e => $"{e.Def.Id} at {e.GlobalPosition.Snapped(0.1f)} dormant={e.Dormant} visible={e.Visible} side={Factions.Of(e)}"))}");
+            }
+            c.DebugComplete();
+        }
     }
 
     /// <summary>One frame of fighting with the player's own buttons.</summary>
@@ -380,6 +420,7 @@ public sealed partial class FightBot
 
     public string Summary => $"fights={Fights} kills={Kills} deaths={Deaths} fightSeconds={FightSeconds:0} damageTaken={DamageTaken:0} presses={Presses} parries={Parries} dodges={Dodges} "
         + $"skips={Skips} skipsInFight={SkipsInFight} teleports={Teleports} unsticks={Unsticks} cards={Cards} restarts={Campaign.Instance?.Restarts ?? 0} firstDeath={StoryFlags.Has(Campaign.FlagFirstDeath)} pyre={ReachedPyre} keeperDown={KeeperDown} keeperFought={KeeperFought} passed={Passed} bossesGivenUp={BossesGivenUp} bossTells={BossTells} bossParries={BossParries} bossDodges={BossDodges} timedOut={TimedOut} runSeconds={RunSeconds:0} "
+        + $"bosses by hand: {string.Join(", ", BossKills)} until={UntilFlag} duel={DuelSaved} safe={DuelSaveSafe} replayed={DuelReplayed} "
         + $"kills by kind: {string.Join(", ", KillsByKind.Select(k => k.Value + " " + k.Key))}";
 
     void Finish(SceneTree tree, string why)
@@ -393,7 +434,7 @@ public sealed partial class FightBot
                 ["fights"] = Fights, ["kills"] = Kills, ["deaths"] = Deaths, ["fight_seconds"] = FightSeconds, ["damage_taken"] = DamageTaken,
                 ["presses"] = Presses, ["parries"] = Parries, ["dodges"] = Dodges, ["skips"] = Skips, ["skips_in_fight"] = SkipsInFight,
                 ["teleports"] = Teleports, ["unsticks"] = Unsticks, ["cards"] = Cards, ["reached_pyre"] = ReachedPyre, ["keeper_down"] = KeeperDown, ["restarts"] = Campaign.Instance?.Restarts ?? 0, ["first_death"] = StoryFlags.Has(Campaign.FlagFirstDeath), ["keeper_fought"] = KeeperFought, ["passed"] = Passed, ["bosses_given_up"] = BossesGivenUp, ["boss_tells"] = BossTells, ["boss_parries"] = BossParries, ["boss_dodges"] = BossDodges, ["timed_out"] = TimedOut,
-                ["run_seconds"] = RunSeconds, ["log"] = new Godot.Collections.Array(Lines.Select(l => (Variant)l).ToArray()),
+                ["run_seconds"] = RunSeconds, ["until"] = UntilFlag, ["duel_saved"] = DuelSaved, ["duel_save_safe"] = DuelSaveSafe, ["duel_replayed"] = DuelReplayed, ["boss_kills"] = new Godot.Collections.Array(BossKills.Select(l => (Variant)l).ToArray()), ["log"] = new Godot.Collections.Array(Lines.Select(l => (Variant)l).ToArray()),
             };
             using var f = Godot.FileAccess.Open(ReportPath, Godot.FileAccess.ModeFlags.Write);
             f?.StoreString(Json.Stringify(report, "  "));

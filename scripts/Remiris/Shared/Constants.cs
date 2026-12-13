@@ -970,6 +970,8 @@ public static class Constants
     public const float CrashBotChapterSeconds = 300f;  // PROTOTYPE s per chapter at most
     public const float CrashBotReach = 260f;           // PROTOTYPE m: people further than this from the start are not in the scene
     public const int CrashBotMaxTargets = 45;          // PROTOTYPE visits per chapter
+    public const float CrashBotReloadSeconds = 90f;    // PROTOTYPE s: a reload that hasn't resumed its quest by then is an error (12/13)
+    public const float CrashBotSoftLockSeconds = 90f;  // PROTOTYPE s of story steps on one quest before it counts as a soft-lock (12/13)
     public const float DevBotStepSeconds = 0.4f;        // PROTOTYPE [GUESS] s. How often --campaign-bot finishes the current objective.
     public const float TrialReachMargin = 0.85f;        // PROTOTYPE [GUESS]. A trial gap must fit inside this fraction of the modelled jump.
     public const float TrialMaxStepUp = 1.6f;           // PROTOTYPE [GUESS] m. Tallest rise between two trial platforms (apex ~2.3 m, mantle reach ~1.6 m).

@@ -137,6 +137,16 @@ public partial class CoreLoopTest
             Check(bm.Rebuilds > r3 && headPiece.Layers != 0 && bm.IsMerged(rig),
                 "body merge: a body colour made see-through (a fade-out) takes its pieces out of the merge so they fade", $"rebuilds={bm.Rebuilds - r3} headLayers={headPiece.Layers}", T);
 
+            // 12/13 (crash bot, reloads): a body taken out of the tree is not posed or polled until the sweep drops it
+            var count = new TransformErrorCount();
+            OS.AddLogger(count);
+            holder.RemoveChild(rig);
+            await Frames(6);
+            OS.RemoveLogger(count);
+            bool quiet = count.Errors == 0;
+            holder.AddChild(rig);
+            Check(quiet, "body merge: a body taken out of the tree (a scene reload) is skipped until the sweep drops it, with no out-of-tree transform errors",
+                $"errors={count.Errors}", T);
         }
         finally
         {
@@ -161,5 +171,15 @@ public partial class CoreLoopTest
         await Frames(8);
         GetViewport().GetTexture().GetImage().SavePng("user://bodymerge_" + (BodyMerge.Off ? "off" : "on") + ".png");
         rig.SetProcess(true);
+    }
+}
+
+/// <summary>Counts engine "not inside tree" transform errors while a test watches (12/13).</summary>
+public partial class TransformErrorCount : Logger
+{
+    public int Errors;
+    public override void _LogError(string function, string file, int line, string code, string rationale, bool editorNotify, int errorType, Godot.Collections.Array<ScriptBacktrace> scriptBacktraces)
+    {
+        if (function.Contains("global_transform") || code.Contains("is_inside_tree")) Errors++;
     }
 }

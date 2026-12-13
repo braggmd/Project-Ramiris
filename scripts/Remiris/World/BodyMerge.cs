@@ -186,6 +186,7 @@ public partial class BodyMerge : Node
         for (int i = 0; i < _list.Count; i++)
         {
             var b = _list[i];
+            if (!b.Root.IsInsideTree()) continue;   // 12/13: out of the tree (a scene reload) until the sweep drops it; nothing global to read
             b.Due -= delta;
             if ((!b.Built || b.Dirty) && b.Due <= 0 && !rebuiltThisFrame)
             {   // a frame builds bodies for up to about a millisecond (a fight's spawn wave settles over a few frames)
