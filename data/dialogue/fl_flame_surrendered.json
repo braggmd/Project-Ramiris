@@ -1,50 +1,65 @@
 {
   // [DRAFT - Claude] Veiled Flame, Test. The surrendered cultist. Major choice row 26.
+  // 12/13 story lane: the Flame's Test and oath move into Chapter 4 'The Open Board' as main quests (q_main_ch4_flame_errand, q_main_ch4_flame_test, q_main_ch4_oath); paragraph cards, lines DRAFT, node ids kept for route picks. The Test, part two; a cellar opener added before 'open'.
   "id": "fl_flame_surrendered",
   "draft": true,
-  "start": "open",
+  "start": "cellar",
   "nodes": [
     {
       "id": "open",
       "who": "Veiled knight",
-      "line": "He's surrendered. He knows nothing. The Flame doesn't keep prisoners.",
+      "line": "He surrendered at the bell plaza and gave up everything he had, which was nothing. The Flame doesn't keep prisoners. This is the Test, candidate. You decide what we are.",
       "options": [
         {
-          "text": "Then the Flame learns to.",
+          "text": "Then the Flame learns to keep them. Cut his ropes.",
           "goto": "r1",
           "set": [
-            "fl_flame.refused"
+            "fl_flame.refused",
+            "quest.faction_veiled_flame.test",
+            "veiled_flame.test_on"
           ],
           "heart": "good",
-          "major_choice": 26
+          "major_choice": 26,
+          "tone": "kind",
+          "short": "Learn to keep prisoners"
         },
         {
-          "text": "Then I'll do it.",
+          "text": "Then I'll do it. Quickly.",
           "goto": "r2",
           "set": [
-            "fl_flame.killed"
+            "fl_flame.killed",
+            "quest.faction_veiled_flame.test",
+            "veiled_flame.test_on"
           ],
           "adult": true,
           "heart": "evil",
-          "major_choice": 26
+          "major_choice": 26,
+          "tone": "hard",
+          "short": "I'll do it"
         }
       ]
     },
     {
       "id": "r1",
       "who": "Narration",
-      "line": "She looks at you for a long time. Then she cuts his ropes."
+      "line": "She looks at you for a long time. Then she cuts his ropes herself, and he runs for the stair without looking back."
     },
     {
       "id": "r2",
       "who": "Veiled knight",
-      "line": "It's quick.",
+      "line": "It's quick. Do it like you mean it, or don't do it.",
       "next": "r2_n2"
     },
     {
       "id": "r2_n2",
       "who": "Narration",
       "line": "She watches the whole time, and nods once."
+    },
+    {
+      "id": "cellar",
+      "who": "Narration",
+      "line": "Under the Old Castle there is a cellar with one lamp. A cultist in a torn robe kneels on the flags with his hands tied, and a Veiled knight stands over him with her hood up and her plates dark.",
+      "next": "open"
     }
   ]
 }

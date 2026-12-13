@@ -1,0 +1,90 @@
+{
+  // 12/13 story lane, Chapter 3 'Pressure' opens (chapter map card 12/13; lines DRAFT). Nell sets the winter work: the caravans, the horn buyers. Remember: knows.volt_way.
+  "id": "ch3_orders",
+  "draft": true,
+  "start": "room",
+  "nodes": [
+    {
+      "id": "room",
+      "who": "Narration",
+      "line": "Snow on the press-room skylight. Quartermaster Nell Ambry has pinned a map over your cot, with three pins in the Endless Reach and one in the Veinworks.",
+      "next": "nell"
+    },
+    {
+      "id": "nell",
+      "who": "Quartermaster Nell Ambry",
+      "line": "Winter's shut the roads, and the Cult means to keep them shut. Caravans go missing in the Reach and the trophy markets fill up with horns. Dame Vale wants to know who's buying. She also wants you somewhere the Houses can't find you for a while, and the Reach is very big.",
+      "options": [
+        {
+          "text": "Then I'll ride with the caravans and keep them moving. People are going hungry.",
+          "goto": "caravans",
+          "tone": "kind",
+          "short": "Keep the caravans moving",
+          "set": [
+            "ch3.orders.caravans"
+          ]
+        },
+        {
+          "text": "Who's buying the horns? Give me a name and I'll follow the coin.",
+          "goto": "coin",
+          "tone": "investigate",
+          "short": "Who's buying?",
+          "set": [
+            "ch3.orders.coin"
+          ]
+        },
+        {
+          "text": "I'm done hiding from the Houses. Let them come and find me.",
+          "goto": "houses",
+          "tone": "hard",
+          "short": "Let the Houses find me",
+          "set": [
+            "ch3.orders.houses"
+          ]
+        },
+        {
+          "text": "I know where Stormheart opens. If the Cult is using the Reach, it starts there.",
+          "goto": "ahead",
+          "tone": "investigate",
+          "short": "I know where Stormheart opens",
+          "set": [
+            "ch3.orders.ahead",
+            "labyrinth.volt.known"
+          ],
+          "need": [
+            "knows.volt_way"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "caravans",
+      "who": "Quartermaster Nell Ambry",
+      "line": "Good. The Clans run the last ones that still get through. Find their rider, the one they call Windmane, and you'll find the caravans.",
+      "next": "close"
+    },
+    {
+      "id": "coin",
+      "who": "Quartermaster Nell Ambry",
+      "line": "A noble fence in the Gallery quarter takes the horns. Lean on him gently. The Houses will notice a grey cloak in their galleries before they notice a dead caravan.",
+      "next": "close"
+    },
+    {
+      "id": "houses",
+      "who": "Quartermaster Nell Ambry",
+      "line": "They will. Let them find you somewhere that suits you. Just keep them out of my press room.",
+      "next": "close"
+    },
+    {
+      "id": "ahead",
+      "who": "Quartermaster Nell Ambry",
+      "line": "Do you. Then you're ahead of the map, and I won't ask how. Take the north road before the snow closes it.",
+      "next": "close"
+    },
+    {
+      "id": "close",
+      "who": "Narration",
+      "line": "The writ goes in your coat, the cloak over it. Out in the Reach a plain grey cloak looks like weather, and that is the point of it."
+    }
+  ]
+}

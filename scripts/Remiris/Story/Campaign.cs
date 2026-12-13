@@ -1644,6 +1644,11 @@ public partial class Campaign : Node3D
     {
         ["ch1_writ"] = "Dame Ysra Vale",
         ["ch2_after_cascade"] = "Dame Ysra Vale",
+        ["ch3_after_spine"] = "Dame Ysra Vale",
+        ["ch4_flame_errand"] = "Dame Ysra Vale",
+        ["fl_flame_surrendered"] = "Veiled knight",
+        ["ch4_flame_verdict"] = "Dame Ysra Vale",
+        ["vf_oath"] = "Dame Ysra Vale",
     };
 
     /// <summary>A still body for <paramref name="who"/> a few steps in front of the player, facing them, in the cast look.</summary>

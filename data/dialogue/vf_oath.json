@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Oath: sworn in the Old Castle in Act 4, only after the Test. Sets quest.faction_veiled_flame.oath and veiled_flame.sworn.
+  // 12/13 story lane: the Flame's Test and oath move into Chapter 4 'The Open Board' as main quests (q_main_ch4_flame_errand, q_main_ch4_flame_test, q_main_ch4_oath); paragraph cards, lines DRAFT, node ids kept for route picks. The Oath; kneeling also sets flame.armor.yours (the player's own Flame armor, look not wired yet).
   "id": "vf_oath",
   "draft": true,
   "start": "a",
@@ -7,40 +8,92 @@
     {
       "id": "a",
       "who": "Narration",
-      "line": "The great hall of the Old Castle at midnight, every shutter closed. A dozen knights in grey stand round the walls. Nobody has lit the fire.",
+      "line": "The great hall of the Old Castle at midnight, every shutter closed. A dozen knights stand round the walls with their cloaks thrown back, and the seams of their armor make the only light. Nobody has lit the fire.",
       "next": "b"
     },
     {
       "id": "b",
       "who": "Dame Ysra Vale",
-      "line": "The Flame was the King's own. He hasn't come down in years. We swear to the city now, which is harder, because the city never says thank you. Kneel, if you're staying. Walk out the back door, if you're not. Nobody here will think less of you. Orren might.",
+      "line": "The Flame was the King's own. He hasn't come down in years, so we swear to the city now, which is harder, because the city never says thank you. You carried a candidate's writ further than most. Kneel, if you're staying. Walk out the back door, if you're leaving. Nobody here will think less of you. Orren might.",
       "options": [
         {
-          "text": "Kneel.",
+          "text": "Kneel on the cold stone. The city doesn't have to thank me.",
           "goto": "kneel",
           "set": [
             "quest.faction_veiled_flame.oath",
-            "veiled_flame.sworn"
+            "veiled_flame.sworn",
+            "flame.armor.yours"
+          ],
+          "standing": {
+            "guard": 1
+          },
+          "tone": "kind",
+          "short": "Kneel"
+        },
+        {
+          "text": "Walk out. I'll keep this city safe without a vow.",
+          "goto": "walk",
+          "tone": "reason",
+          "short": "Walk out"
+        },
+        {
+          "text": "Kneel, and tell Orren he can stop watching me now.",
+          "goto": "kneel",
+          "tone": "hard",
+          "short": "Kneel, and tell Orren",
+          "set": [
+            "quest.faction_veiled_flame.oath",
+            "veiled_flame.sworn",
+            "flame.armor.yours"
           ],
           "standing": {
             "guard": 1
           }
         },
         {
-          "text": "Walk out.",
-          "goto": "walk"
+          "text": "Before I kneel, tell me what the Flame owes the people it guards.",
+          "goto": "owe",
+          "tone": "investigate",
+          "short": "What does the Flame owe?"
         }
       ]
     },
     {
       "id": "kneel",
       "who": "Narration",
-      "line": "Nobody touches your shoulders with a sword. Each knight comes past and lays one hand flat on your back for a moment before going. Orren comes last, and leaves his hand there a heartbeat longer."
+      "line": "Nobody touches your shoulders with a sword. Each knight comes past and lays one hand flat on your back for a moment before going. Orren comes last, and leaves his hand there a heartbeat longer. When you stand, Nell Ambry is holding a bundle of grey wool and pewter plate, made to your measure."
     },
     {
       "id": "walk",
       "who": "Dame Ysra Vale",
       "line": "Then the door forgets you, as I promised. Mind the step."
+    },
+    {
+      "id": "owe",
+      "who": "Dame Ysra Vale",
+      "line": "Everything, and they'll never know it. That's the whole of the oath. The rest is armor and bad hours.",
+      "options": [
+        {
+          "text": "Then I'll kneel.",
+          "goto": "kneel",
+          "tone": "kind",
+          "short": "Kneel",
+          "set": [
+            "quest.faction_veiled_flame.oath",
+            "veiled_flame.sworn",
+            "flame.armor.yours"
+          ],
+          "standing": {
+            "guard": 1
+          }
+        },
+        {
+          "text": "Then I'll walk out, and owe it to them my own way.",
+          "goto": "walk",
+          "tone": "reason",
+          "short": "Walk out"
+        }
+      ]
     }
   ],
   "need": [

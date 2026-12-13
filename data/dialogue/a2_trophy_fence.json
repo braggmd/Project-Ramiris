@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] The trophy fence. The Beasts are puppets, and their horns sell.
+  // 12/13 story lane: Chapter 3 'Pressure' as paragraph cards with tone-tagged replies (lines DRAFT; node ids kept for route picks). Remember: knows.shepherd_trail lets you name the hill first.
   "id": "a2_trophy_fence",
   "draft": true,
   "start": "fence",
@@ -7,27 +8,31 @@
     {
       "id": "fence",
       "who": "Noble fence",
-      "line": "Horns sell. Nobody asks what they were attached to.",
+      "line": "The fence keeps his stall behind a curtain in a noble's gallery, between the portraits. Horns sell, he says, and nobody asks what they were attached to. Three caravans haven't come in since the snow, and his tables have never been so full.",
       "options": [
         {
-          "text": "Where do the horns come from? I'll pay.",
+          "text": "Where do the horns come from? I'll pay for a straight answer.",
           "goto": "pay",
           "set": [
             "cult.shepherd_trace",
             "shepherd.clue_paid"
-          ]
+          ],
+          "tone": "reason",
+          "short": "I'll pay for an answer"
         },
         {
-          "text": "Tell me where, or the Guard hears your name.",
+          "text": "Tell me where, or the Guard hears your name before supper.",
           "goto": "threat",
           "set": [
             "cult.shepherd_trace",
             "shepherd.clue_threat"
           ],
-          "road": "iron"
+          "road": "iron",
+          "tone": "hard",
+          "short": "Tell me, or the Guard hears"
         },
         {
-          "text": "The Syndicate owes me one. Call it yours.",
+          "text": "The Syndicate owes me one. Call it yours, and tell me where.",
           "goto": "favor",
           "need": [
             "household.rook"
@@ -39,24 +44,40 @@
           "standing": {
             "undercroft": 1
           },
-          "road": "lantern"
+          "road": "lantern",
+          "tone": "reason",
+          "short": "Call in the Syndicate's favour"
+        },
+        {
+          "text": "I know how the Shepherd moves his flock. Those horns came off a cold hill beyond the Veinworks, didn't they?",
+          "goto": "threat",
+          "tone": "investigate",
+          "short": "I know the Shepherd's trail",
+          "set": [
+            "cult.shepherd_trace",
+            "shepherd.clue_paid",
+            "ch3.fence.ahead"
+          ],
+          "need": [
+            "knows.shepherd_trail"
+          ]
         }
       ]
     },
     {
       "id": "pay",
       "who": "Narration",
-      "line": "He names a hill beyond the Veinworks and pockets the coin."
+      "line": "He names a hill beyond the Veinworks and pockets the coin without counting it. The horns, he says, come in on the same carts that used to bring the grain."
     },
     {
       "id": "threat",
       "who": "Narration",
-      "line": "He goes pale and names a hill beyond the Veinworks."
+      "line": "He goes pale under his powder and names a hill beyond the Veinworks. He's still naming it, a little louder, when you leave."
     },
     {
       "id": "favor",
       "who": "Noble fence",
-      "line": "A favour from below. Fine. Beyond the Veinworks, the hill with the cold door."
+      "line": "A favour from below. Fine. Beyond the Veinworks, the hill with the cold door. Tell your friends in the Undercroft we're square."
     }
   ]
 }

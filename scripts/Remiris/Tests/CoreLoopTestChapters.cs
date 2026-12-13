@@ -63,6 +63,27 @@ public partial class CoreLoopTest
         var dp = Remiris.Systems.DistrictPrice.Validate();
         Check(dp.Count == 0, "chapters: no-fail rule (12/13): a district lost to Overtime can be won back once (Chapter 5 retake talk or a finished city work there)",
             string.Join("; ", dp), "chapters");
+        // Chapter 3 (12/13): the winter writ opens it, the labyrinth arc runs through the Preview Chamber, Vale on the Spine wall ends it;
+        // Chapter 4: the Flame's errand, Test and oath are main quests in the act3 route, before the Vow
+        var act2 = QuestData.LoadRoute(Campaign.Act2Route, new List<string>());
+        var q2 = (act2?.Quests ?? System.Array.Empty<string>()).ToList();
+        int J(string id) => q2.IndexOf(id);
+        bool ch3Order = J("q_main_sc_2_02") < J("q_main_ch3_orders") && J("q_main_ch3_orders") < J("q_lab_volt") && J("q_lab_thrum") < J("q_main_sc_2_12") && J("q_main_sc_2_12") < J("q_main_sc_2_06");
+        var act3 = QuestData.LoadRoute(Campaign.Act3Route, new List<string>());
+        var q3 = (act3?.Quests ?? System.Array.Empty<string>()).ToList();
+        int K(string id) => q3.IndexOf(id);
+        bool ch4Order = K("q_main_sc_3_09") < K("q_main_ch4_flame_errand") && K("q_main_sc_3_12") < K("q_main_ch4_flame_test") && K("q_main_ch4_flame_test") < K("q_main_ch4_oath") && K("q_main_ch4_oath") < K("q_main_sc_3_13") && K("q_main_ch4_flame_errand") >= 0;
+        string[] ch3Ids = { "ch3_orders", "ch3_after_spine", "a2_winter_brin", "a2_winter_pell", "a2_winter_rook", "a2_winter_tovik", "a2_open_map_warden", "a2_trophy_fence", "a2_rhen_meet", "a2_rhen_test", "a2_handler", "a2_listening_well", "a2_mender_sickbed", "a2_who_you_house", "a2_katrina_rumor", "a2_choke3_moment",
+            "ch4_flame_errand", "vf_tithe_book", "fl_flame_surrendered", "ch4_flame_verdict", "vf_oath" };
+        var ch3Scripts = ch3Ids.Select(t => (t, d: Dialogue.Load(t, new List<string>()))).ToList();
+        bool ch3Talks = ch3Scripts.All(x => x.d != null && LoadErrs(x.t) == 0);
+        bool toned = ch3Scripts.Where(x => x.d != null).SelectMany(x => x.d.Nodes.Values).SelectMany(n => n.Options).All(o => o.Tone != "");
+        bool knows = new[] { "a2_open_map_warden", "a2_trophy_fence", "a2_handler", "ch3_orders", "ch4_flame_errand" }
+            .All(t => Dialogue.Load(t, new List<string>())?.Nodes.Values.SelectMany(n => n.Options).Any(o => o.Need.Any(x => x.StartsWith("knows."))) == true);
+        var verdict = Dialogue.Load("ch4_flame_verdict", new List<string>());
+        bool passes = verdict != null && verdict.Nodes["book"].Options.All(o => o.Set.Contains("veiled_flame.test_passed"));
+        Check(ch3Order && ch4Order && ch3Talks && toned && knows && passes, "chapters: Chapter 3 runs in arc order as paragraph cards with tone-tagged replies and Remember (knows.*) options; the Flame's errand, Test and oath sit in Chapter 4 before the Vow",
+            $"ch3={ch3Order} ch4={ch4Order} talks={ch3Talks} toned={toned} knows={knows} passes={passes} {string.Join("; ", _chErrs.Take(3))}", "chapters");
         // the Veiled Flame armor (12/13 lane C): Vale wears it on the rigged body, with its lit seams on their own surface
         var holder = new Node3D(); AddChild(holder);
         var plain = HumanRig.MakeNpc(holder, 1.76f, HumanRig.FlameLook(null, 0));

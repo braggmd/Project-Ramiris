@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] The open map. First sight of calcification.
+  // 12/13 story lane: Chapter 3 'Pressure' as paragraph cards with tone-tagged replies (lines DRAFT; node ids kept for route picks). Remember: knows.volt_way skips the search for Stormheart.
   "id": "a2_open_map_warden",
   "draft": true,
   "start": "statue",
@@ -7,27 +8,44 @@
     {
       "id": "statue",
       "who": "Road warden",
-      "line": "See that one in the grass? Walked out last spring. In the city he'd have woken by morning.",
+      "line": "See that one in the grass, past the marker stone? Walked out last spring with a bow and a good coat. In the city he'd have woken by morning. Out here the stone just stays stone, and the Reach grows round it.",
       "options": [
         {
-          "text": "Who was it?",
-          "goto": "who"
+          "text": "Who was he? Somebody must still come out for him.",
+          "goto": "who",
+          "tone": "investigate",
+          "short": "Who was he?"
         },
         {
-          "text": "Then I'll be careful.",
-          "goto": "care"
+          "text": "Then I'll be careful out there. I've got people waiting on me.",
+          "goto": "care",
+          "tone": "reason",
+          "short": "I'll be careful"
+        },
+        {
+          "text": "I already know where Stormheart opens. Point me past the stones and I'll go straight there.",
+          "goto": "care",
+          "tone": "investigate",
+          "short": "I know where Stormheart opens",
+          "set": [
+            "labyrinth.volt.known",
+            "ch3.map.ahead"
+          ],
+          "need": [
+            "knows.volt_way"
+          ]
         }
       ]
     },
     {
       "id": "who",
       "who": "Road warden",
-      "line": "Tanner's boy. His mother comes out every week and sits with it. Out here, nobody wakes up."
+      "line": "Tanner's boy. His mother comes out every week and sits with it, winter or no. Out here nobody wakes up. Remember that the first time you think the Reach is only grass."
     },
     {
       "id": "care",
       "who": "Road warden",
-      "line": "Careful's for the city. Out there, be quick."
+      "line": "Careful's for the city. Out there you'll want quick. Beasts don't wait for you to finish thinking, and the snow hides the stones until you trip on one."
     }
   ]
 }

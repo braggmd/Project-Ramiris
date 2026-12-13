@@ -1,0 +1,94 @@
+{
+  // 12/13 story lane: the Flame's Test and oath move into Chapter 4 'The Open Board' as main quests (q_main_ch4_flame_errand, q_main_ch4_flame_test, q_main_ch4_oath); paragraph cards, lines DRAFT, node ids kept for route picks. The Test, part one (Door + Errand). Remember: knows.almoner_ledger.
+  "id": "ch4_flame_errand",
+  "draft": true,
+  "start": "hall",
+  "nodes": [
+    {
+      "id": "hall",
+      "who": "Narration",
+      "line": "The Old Castle sits behind its own outer wall with half its windows dark. A knight in grey lets you in by the side door without asking your name. Dame Ysra Vale is in the map room with Orren Mask, who doesn't look up from the pins.",
+      "next": "vale"
+    },
+    {
+      "id": "vale",
+      "who": "Dame Ysra Vale",
+      "line": "The Test comes in two parts, and the first is an errand the Flame can't run from inside. Ysolde Varn, the Almoner, feeds half of Warrenrow from her soup hall. She keeps a book of every bowl she has ever poured. Beside some of the names there is a small sheaf drawn in brown ink. Bring me that book.",
+      "options": [
+        {
+          "text": "Why can't the Flame take it itself?",
+          "goto": "why",
+          "tone": "investigate",
+          "short": "Why not take it yourselves?",
+          "set": [
+            "quest.faction_veiled_flame.door",
+            "veiled_flame.invited"
+          ]
+        },
+        {
+          "text": "The families in that book only came for soup. I won't hand them to anyone.",
+          "goto": "soup",
+          "tone": "kind",
+          "short": "Spare the soup families",
+          "set": [
+            "quest.faction_veiled_flame.door",
+            "veiled_flame.invited"
+          ]
+        },
+        {
+          "text": "I'll bring it. What happens to her after is your business.",
+          "goto": "bring",
+          "tone": "hard",
+          "short": "I'll bring it",
+          "set": [
+            "quest.faction_veiled_flame.door",
+            "veiled_flame.invited"
+          ]
+        },
+        {
+          "text": "I know that book. She writes down who was fed and who was taken.",
+          "goto": "ahead",
+          "tone": "investigate",
+          "short": "I know the ledger",
+          "set": [
+            "quest.faction_veiled_flame.door",
+            "veiled_flame.invited",
+            "ch4.errand.ahead"
+          ],
+          "need": [
+            "knows.almoner_ledger"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "who": "Dame Ysra Vale",
+      "line": "Because the moment a knight walks into a soup hall, every family in it is on a list by nightfall. Hers or ours. You're a stranger in a grey cloak with an empty bowl. Nobody writes down strangers.",
+      "next": "close"
+    },
+    {
+      "id": "soup",
+      "who": "Dame Ysra Vale",
+      "line": "Then read it before you bring it, and decide which pages are ours. That's part of the Test too.",
+      "next": "close"
+    },
+    {
+      "id": "bring",
+      "who": "Dame Ysra Vale",
+      "line": "It is my business. Remember that you said so, when it's done.",
+      "next": "close"
+    },
+    {
+      "id": "ahead",
+      "who": "Orren Mask",
+      "line": "Then you know more than I do, and I've watched her hall for a year. The ovens are at the back. Go when the bread goes out.",
+      "next": "close"
+    },
+    {
+      "id": "close",
+      "who": "Narration",
+      "line": "Orren moves one pin from the Veinworks to Warrenrow. Vale turns the lamp down, which seems to be how the Flame says goodbye."
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Handler in Idealism, Moment 2. Major choice row 5.
+  // 12/13 story lane: Chapter 3 'Pressure' as paragraph cards with tone-tagged replies (lines DRAFT; node ids kept for route picks). Remember: knows.closed_eye talks him down without the slow part.
   "id": "a2_handler",
   "draft": true,
   "start": "talk",
@@ -7,10 +8,10 @@
     {
       "id": "talk",
       "who": "Cult handler",
-      "line": "She fed my sister when the Guard didn't. You'd have joined too.",
+      "line": "She fed my sister when the Guard didn't. Bread every morning, and nobody asked for papers. You'd have joined too. Everyone in this row would, if the soup ran out at the right time.",
       "options": [
         {
-          "text": "Tell me what drew you in.",
+          "text": "Tell me what drew you in. I'll listen to all of it.",
           "goto": "listen",
           "set": [
             "road.gift2.lantern",
@@ -18,7 +19,9 @@
           ],
           "heart": "good",
           "road": "lantern",
-          "major_choice": 5
+          "major_choice": 5,
+          "tone": "kind",
+          "short": "Tell me what drew you in"
         },
         {
           "text": "Drag him out and break him where people can watch.",
@@ -28,7 +31,9 @@
             "handler.broken"
           ],
           "road": "iron",
-          "major_choice": 5
+          "major_choice": 5,
+          "tone": "hard",
+          "short": "Break him in public"
         },
         {
           "text": "Break him, then give his sister to the Guard as leverage.",
@@ -39,6 +44,25 @@
           ],
           "adult": true,
           "heart": "evil",
+          "major_choice": 5,
+          "tone": "hard",
+          "short": "Use his sister"
+        },
+        {
+          "text": "Your coin has a closed eye stamped on it. I've seen the warehouse it comes from. Start there.",
+          "goto": "listen",
+          "tone": "investigate",
+          "short": "I know the closed-eye coin",
+          "set": [
+            "road.gift2.lantern",
+            "handler.talked_down",
+            "ch3.handler.ahead"
+          ],
+          "need": [
+            "knows.closed_eye"
+          ],
+          "heart": "good",
+          "road": "lantern",
           "major_choice": 5
         }
       ]
@@ -46,12 +70,12 @@
     {
       "id": "listen",
       "who": "Narration",
-      "line": "Bread. Then names. Then a stamp, a little sheaf. Ysolde Varn's. He cries a bit, and then he tells you everything."
+      "line": "Bread first. Then names. Then a stamp, a little sheaf in brown ink. Ysolde Varn's. He cries a bit, and then he tells you everything. He goes slowly, like a man setting down something heavy."
     },
     {
       "id": "public",
       "who": "Narration",
-      "line": "He gives up the bread-stamp's owner in front of the whole cell row. Ysolde Varn."
+      "line": "You drag him out onto the cell row and break him where everyone can see. He gives up the bread-stamp's owner in front of all of them. Ysolde Varn."
     },
     {
       "id": "leverage",

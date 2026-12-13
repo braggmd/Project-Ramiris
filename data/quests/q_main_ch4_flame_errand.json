@@ -1,0 +1,43 @@
+// [DRAFT - Claude] 12/13 story lane: the Flame's Test moves into Chapter 4 'The Open Board' (rethink plan; lines DRAFT). Part one: Door and Errand.
+{
+  "id": "q_main_ch4_flame_errand",
+  "draft": true,
+  "kind": "main",
+  "title": "The Flame's errand",
+  "acts": [
+    "3"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "ch4_flame_errand",
+    "vf_tithe_book"
+  ],
+  "steps": [
+    {
+      "id": "door",
+      "goal": "Go to the Old Castle by the side door, after dark.",
+      "done": [
+        "scene:ch4_flame_errand"
+      ]
+    },
+    {
+      "id": "errand",
+      "goal": "Lift the Almoner's book from behind the ovens of her Warrenrow soup hall.",
+      "done": [
+        "scene:vf_tithe_book"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.main_ch4_flame_errand.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  },
+  "where": "w_old_castle"
+}

@@ -1,0 +1,43 @@
+// [DRAFT - Claude] 12/13 story lane: the Flame's Test, part two (Chapter 4; lines DRAFT). The cellar, then Vale's verdict.
+{
+  "id": "q_main_ch4_flame_test",
+  "draft": true,
+  "kind": "main",
+  "title": "The Flame's Test",
+  "acts": [
+    "3"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "fl_flame_surrendered",
+    "ch4_flame_verdict"
+  ],
+  "steps": [
+    {
+      "id": "test",
+      "goal": "The Flame wants a surrendered cultist dead. Decide.",
+      "done": [
+        "scene:fl_flame_surrendered"
+      ]
+    },
+    {
+      "id": "verdict",
+      "goal": "Bring the book and your answer to Dame Vale.",
+      "done": [
+        "scene:ch4_flame_verdict"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.main_ch4_flame_test.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  },
+  "where": "w_old_castle"
+}

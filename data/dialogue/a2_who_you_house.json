@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Who You House. A ransom note for a parent. Major choice row 6.
+  // 12/13 story lane: Chapter 3 'Pressure' as paragraph cards with tone-tagged replies (lines DRAFT; node ids kept for route picks).
   "id": "a2_who_you_house",
   "draft": true,
   "start": "note",
@@ -7,10 +8,10 @@
     {
       "id": "note",
       "who": "Ransom note",
-      "line": "Your parent for the Shepherd's map. Tonight, at the cold door.",
+      "line": "The note is pinned to the house door with a fish-hook. Your parent for the Shepherd's map. Tonight, at the cold door. Come alone, and come without the grey cloak.",
       "options": [
         {
-          "text": "Pay what they ask and bring them home.",
+          "text": "Pay what they ask and bring them home. A map isn't worth a life.",
           "goto": "paid",
           "set": [
             "house.ransom_paid",
@@ -18,10 +19,12 @@
           ],
           "heart": "good",
           "road": "lantern",
-          "major_choice": 6
+          "major_choice": 6,
+          "tone": "kind",
+          "short": "Pay and bring them home"
         },
         {
-          "text": "Refuse the deal. Go and get them.",
+          "text": "Refuse the deal. Go to the cold door and get them back.",
           "goto": "rescue",
           "set": [
             "house.rescued",
@@ -29,16 +32,20 @@
           ],
           "heart": "good",
           "road": "iron",
-          "major_choice": 6
+          "major_choice": 6,
+          "tone": "hard",
+          "short": "Go and get them"
         },
         {
-          "text": "Offer the Cult a better lead instead.",
+          "text": "Offer the Cult a better lead instead of the map.",
           "goto": "deal",
           "set": [
             "house.traded_lead",
             "household.parent_saved"
           ],
-          "major_choice": 6
+          "major_choice": 6,
+          "tone": "reason",
+          "short": "Offer a better lead"
         },
         {
           "text": "Offer them another family's hiding place.",
@@ -49,29 +56,31 @@
           ],
           "adult": true,
           "heart": "evil",
-          "major_choice": 6
+          "major_choice": 6,
+          "tone": "hard",
+          "short": "Give up another family"
         }
       ]
     },
     {
       "id": "paid",
       "who": "Narration",
-      "line": "The map changes hands. By midnight the parent is home, shaking and alive."
+      "line": "The map changes hands in the snow. By midnight your parent is home, shaking and alive, and the kettle's on."
     },
     {
       "id": "rescue",
       "who": "Narration",
-      "line": "The cold door is guarded. You go in anyway."
+      "line": "The cold door is guarded by two thralls and a man with a lamp. You go in anyway."
     },
     {
       "id": "deal",
       "who": "Narration",
-      "line": "The Cult takes the lead. Somewhere a cell will be raided by morning. The parent comes home."
+      "line": "The Cult takes the lead and doesn't thank you for it. Somewhere a cell will be raided by morning. Your parent comes home."
     },
     {
       "id": "traded",
       "who": "Narration",
-      "line": "The parent comes home. Two streets over, a door is kicked in before dawn."
+      "line": "Your parent comes home. Two streets over, a door is kicked in before dawn, and nobody in this house sleeps through it."
     }
   ]
 }

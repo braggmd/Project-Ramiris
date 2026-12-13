@@ -1,0 +1,35 @@
+// [DRAFT - Claude] 12/13 story lane: the Flame's oath (Chapter 4, after the Test; lines DRAFT). The candidate's writ becomes membership.
+{
+  "id": "q_main_ch4_oath",
+  "draft": true,
+  "kind": "main",
+  "title": "The oath",
+  "acts": [
+    "3"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "vf_oath"
+  ],
+  "steps": [
+    {
+      "id": "oath",
+      "goal": "Midnight in the great hall. Kneel, or walk out.",
+      "done": [
+        "scene:vf_oath"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.main_ch4_oath.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  },
+  "where": "w_old_castle"
+}

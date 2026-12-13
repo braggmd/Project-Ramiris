@@ -10,7 +10,8 @@
   "heard": [],
   "start": [],
   "talk": [
-    "a2_choke3_moment"
+    "a2_choke3_moment",
+    "ch3_after_spine"
   ],
   "steps": [
     {
@@ -18,6 +19,13 @@
       "goal": "Radomir Kessel walks behind a Beast assault. Moment 3: hold the line or counter-charge.",
       "done": [
         "scene:a2_choke3_moment"
+      ]
+    },
+    {
+      "id": "after",
+      "goal": "Climb the Spine wall. Someone is counting the carts.",
+      "done": [
+        "scene:ch3_after_spine"
       ]
     }
   ],

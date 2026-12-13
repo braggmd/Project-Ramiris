@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Act 3. Behind the ovens: the Tithe Book. Every bowl of soup, and every name written beside it.
+  // 12/13 story lane: the Flame's Test and oath move into Chapter 4 'The Open Board' as main quests (q_main_ch4_flame_errand, q_main_ch4_flame_test, q_main_ch4_oath); paragraph cards, lines DRAFT, node ids kept for route picks. The Errand; every ending sets quest.faction_veiled_flame.errand.
   "id": "vf_tithe_book",
   "draft": true,
   "start": "a",
@@ -7,74 +8,91 @@
     {
       "id": "a",
       "who": "Narration",
-      "line": "The book is heavy and warm from the ovens. Each page is a street.",
+      "line": "Behind the ovens in Ysolde Varn's soup hall, the book sits on a shelf between the flour sacks, heavy and warm. Each page is a street.",
       "next": "a_s2"
     },
     {
       "id": "a_s2",
       "who": "Narration",
-      "line": "Each line is a family, a bowl, and a small sheaf drawn beside some of the names.",
+      "line": "Each line is a family and a bowl. Beside some of the names someone has drawn a small sheaf in brown ink. It is drawn with care, the way you'd mark a favour owed.",
       "options": [
         {
-          "text": "Take the whole book to the Flame.",
-          "goto": "whole",
-          "set": [
-            "veiled_flame.book=whole"
-          ]
-        },
-        {
-          "text": "Tear out the families who only came for soup. Take the rest.",
-          "goto": "torn",
-          "set": [
-            "veiled_flame.book=torn"
-          ],
-          "heart": "good"
-        },
-        {
-          "text": "Read it first.",
-          "goto": "read"
-        }
-      ]
-    },
-    {
-      "id": "read",
-      "who": "Narration",
-      "line": "The sheaf names are the ones she has asked for more than bread:",
-      "next": "read_s2"
-    },
-    {
-      "id": "read_s2",
-      "who": "Narration",
-      "line": "a key, a door left open, a son. The rest only ate.",
-      "options": [
-        {
-          "text": "Take the whole book to the Flame.",
+          "text": "Take the whole book to the Flame. They can sort it out.",
           "goto": "whole",
           "set": [
             "veiled_flame.book=whole",
-            "veiled_flame.book_read"
-          ]
+            "quest.faction_veiled_flame.errand"
+          ],
+          "tone": "reason",
+          "short": "Take the whole book"
         },
         {
           "text": "Tear out the families who only came for soup. Take the rest.",
           "goto": "torn",
           "set": [
             "veiled_flame.book=torn",
-            "veiled_flame.book_read"
+            "quest.faction_veiled_flame.errand"
           ],
-          "heart": "good"
+          "heart": "good",
+          "tone": "kind",
+          "short": "Tear out the soup families"
+        },
+        {
+          "text": "Read it first. I want to know what the sheaf means.",
+          "goto": "read",
+          "tone": "investigate",
+          "short": "Read it first",
+          "set": [
+            "quest.faction_veiled_flame.errand"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "read",
+      "who": "Narration",
+      "line": "The sheaf names are the ones she has asked for more than bread.",
+      "next": "read_s2"
+    },
+    {
+      "id": "read_s2",
+      "who": "Narration",
+      "line": "A key. A door left open. A son. The rest only ate.",
+      "options": [
+        {
+          "text": "Take the whole book to the Flame.",
+          "goto": "whole",
+          "set": [
+            "veiled_flame.book=whole",
+            "veiled_flame.book_read",
+            "quest.faction_veiled_flame.errand"
+          ],
+          "tone": "reason",
+          "short": "Take the whole book"
+        },
+        {
+          "text": "Tear out the families who only came for soup. Take the rest.",
+          "goto": "torn",
+          "set": [
+            "veiled_flame.book=torn",
+            "veiled_flame.book_read",
+            "quest.faction_veiled_flame.errand"
+          ],
+          "heart": "good",
+          "tone": "kind",
+          "short": "Tear out the soup families"
         }
       ]
     },
     {
       "id": "whole",
       "who": "Narration",
-      "line": "You close it. Somewhere above, an oven door clangs, and a woman laughs at something a child said."
+      "line": "You close the book. Somewhere above, an oven door clangs, and a woman laughs at something a child said."
     },
     {
       "id": "torn",
       "who": "Narration",
-      "line": "The torn pages go into the oven fire. Nobody will come for those families. Not the Flame, and not her."
+      "line": "The torn pages go into the oven fire. Nobody will come for those families now. The Flame won't, and she won't either."
     }
   ]
 }

@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Rhen's test, herd rights. Major choice row 10.
+  // 12/13 story lane: Chapter 3 'Pressure' as paragraph cards with tone-tagged replies (lines DRAFT; node ids kept for route picks).
   "id": "a2_rhen_test",
   "draft": true,
   "start": "ask",
@@ -7,10 +8,10 @@
     {
       "id": "ask",
       "who": "Rhen Windmane",
-      "line": "The city wants our grass. Say it plainly. What do we get?",
+      "line": "The city wants our grass for its winter herds. Say it plainly, city cloak. What do the Clans get, and don't tell me a letter.",
       "options": [
         {
-          "text": "Share the herd rights with the Clans.",
+          "text": "Share the herd rights with the Clans. It's their grass as much as ours.",
           "goto": "share",
           "set": [
             "rhen.herd_shared"
@@ -20,10 +21,12 @@
           },
           "heart": "good",
           "road": "lantern",
-          "major_choice": 10
+          "major_choice": 10,
+          "tone": "kind",
+          "short": "Share the herd rights"
         },
         {
-          "text": "The city takes them and pays the Clans in credit.",
+          "text": "The city takes them and pays the Clans in credit. That's fair by the rules we have.",
           "goto": "credit",
           "set": [
             "rhen.herd_credit"
@@ -32,10 +35,12 @@
             "court": 1
           },
           "road": "iron",
-          "major_choice": 10
+          "major_choice": 10,
+          "tone": "reason",
+          "short": "Pay in credit"
         },
         {
-          "text": "The city takes them. The Clans get nothing.",
+          "text": "The city takes them. The Clans get nothing, and they'll live with it.",
           "goto": "nothing",
           "set": [
             "rhen.herd_taken"
@@ -46,30 +51,32 @@
           },
           "adult": true,
           "heart": "evil",
-          "major_choice": 10
+          "major_choice": 10,
+          "tone": "hard",
+          "short": "The Clans get nothing"
         }
       ]
     },
     {
       "id": "share",
       "who": "Narration",
-      "line": "He laughs out loud and slaps your shoulder.",
+      "line": "He laughs out loud and slaps your shoulder hard enough to stagger you.",
       "next": "share_p2"
     },
     {
       "id": "share_p2",
       "who": "Rhen Windmane",
-      "line": "The Clans will sing about this, badly."
+      "line": "The Clans will sing about this, badly. You'll hate the song. Come to the fire anyway."
     },
     {
       "id": "credit",
       "who": "Rhen Windmane",
-      "line": "Credit. Fair, by city rules. Fine."
+      "line": "Credit. Fair, by city rules. My grandmother would spit, but she's not the one feeding forty horses through the snow. Fine."
     },
     {
       "id": "nothing",
       "who": "Narration",
-      "line": "He looks at you for a long moment, then at the sky. The Reach remembers that kind of thing."
+      "line": "He looks at you for a long moment, then at the sky. He doesn't argue. The Reach remembers that kind of thing, and so does Rhen."
     }
   ]
 }

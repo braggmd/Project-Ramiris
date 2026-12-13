@@ -1,0 +1,102 @@
+{
+  // 12/13 story lane, Chapter 3 'Pressure' ends (lines DRAFT). Vale on the Spine wall in her armor: the Test is next (Chapter 4).
+  "id": "ch3_after_spine",
+  "draft": true,
+  "start": "wall",
+  "nodes": [
+    {
+      "id": "wall",
+      "who": "Narration",
+      "line": "The Spine gate stands scorched to the hinges. On the wall above it, a knight in grey plate is counting the carts that made it through. When she turns it is Dame Ysra Vale, her cloak thrown back, the seams of her armor lit faintly teal in the cold.",
+      "next": "vale"
+    },
+    {
+      "id": "vale",
+      "who": "Dame Ysra Vale",
+      "line": "Kessel called them his flock, and he meant it. That is what makes him dangerous. You held a gate tonight that the Guard would have shut an hour early, and the Flame noticed. There is a Test for candidates. I won't tell you what it is, because then it stops being one. When the bell plaza opens, come to the Old Castle.",
+      "options": [
+        {
+          "text": "I didn't hold it for the Flame. There were families on that road.",
+          "goto": "kind",
+          "tone": "kind",
+          "short": "There were families on the road",
+          "set": [
+            "ch3.after.kind"
+          ]
+        },
+        {
+          "text": "Tell me the Test now. I don't walk into things blind.",
+          "goto": "hard",
+          "tone": "hard",
+          "short": "Tell me the Test",
+          "set": [
+            "ch3.after.hard"
+          ]
+        },
+        {
+          "text": "Your armor. Does every one of you wear that under the cloak?",
+          "goto": "armor",
+          "tone": "investigate",
+          "short": "Your armor?",
+          "set": [
+            "ch3.after.armor"
+          ]
+        },
+        {
+          "text": "If the Houses are hunting a grey cloak, the Old Castle is the first place they'll watch.",
+          "goto": "plan",
+          "tone": "reason",
+          "short": "The Castle is watched",
+          "set": [
+            "ch3.after.plan"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kind",
+      "who": "Dame Ysra Vale",
+      "line": "I know. That's why the Flame noticed. We have enough people who hold gates for us.",
+      "next": "close"
+    },
+    {
+      "id": "hard",
+      "who": "Dame Ysra Vale",
+      "line": "Everyone walks into it blind. The ones who pass are the ones who keep walking.",
+      "next": "close"
+    },
+    {
+      "id": "armor",
+      "who": "Dame Ysra Vale",
+      "line": "Each of us has our own, made to fit and made to vanish under wool. It lets a body carry what Ramiri asks of it without breaking. You'll have yours when you stop being a candidate.",
+      "next": "close"
+    },
+    {
+      "id": "plan",
+      "who": "Dame Ysra Vale",
+      "line": "It is watched. Come by the side door in the outer wall, after dark, and come as nobody. You're good at that.",
+      "next": "close"
+    },
+    {
+      "id": "close",
+      "who": "Narration",
+      "line": "She pulls the cloak back over the plates, and the light goes out of her. On the wall she is one more grey shape in the snow.",
+      "options": [
+        {
+          "text": "Go down to the road.",
+          "goto": "end",
+          "tone": "reason",
+          "short": "Go down",
+          "set": [
+            "flame.ch3.done"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "who": "Narration",
+      "line": "Behind you the gate winch groans shut. In the city below, the first bells of the morning are ringing."
+    }
+  ]
+}

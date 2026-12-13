@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] Rhen Windmane joins. He pulls the player out of the storm's skirt.
+  // 12/13 story lane: Chapter 3 'Pressure' as paragraph cards with tone-tagged replies (lines DRAFT; node ids kept for route picks).
   "id": "a2_rhen_meet",
   "draft": true,
   "start": "pull",
@@ -7,37 +8,41 @@
     {
       "id": "pull",
       "who": "Rhen Windmane",
-      "line": "That's the White Wall. Don't. Nobody who walks into it walks out.",
+      "line": "That's the White Wall. Don't. Nobody who walks into it walks out, and I'm tired of telling the snow where people went. You've a city cloak on, so I'll say it slowly.",
       "options": [
         {
-          "text": "What's past it?",
-          "goto": "past"
+          "text": "What's past the Wall? Somebody must have looked.",
+          "goto": "past",
+          "tone": "investigate",
+          "short": "What's past it?"
         },
         {
-          "text": "Who are you?",
-          "goto": "who"
+          "text": "Who are you, and why do you care where I walk?",
+          "goto": "who",
+          "tone": "investigate",
+          "short": "Who are you?"
         }
       ]
     },
     {
       "id": "past",
       "who": "Rhen Windmane",
-      "line": "My Clan says riders went out before it closed. They never came back. Ruins, maybe.",
+      "line": "My Clan says riders went out before it closed. They never came back. Ruins, maybe. Or something older that likes being left alone.",
       "next": "join"
     },
     {
       "id": "who",
       "who": "Rhen Windmane",
-      "line": "Rhen. Windborne. The last of a line that used to be long.",
+      "line": "Rhen. Windborne. The last of a line that used to be long. The Clans lost the low grass this autumn, and the city didn't send so much as a letter.",
       "next": "join"
     },
     {
       "id": "join",
       "who": "Rhen Windmane",
-      "line": "You need the way into Stormheart. I need the city to see the Clans. Ride with me.",
+      "line": "You need the way into Stormheart. I need the city to see the Clans as more than horse thieves at the gate. Ride with me, and we both get what we came for.",
       "options": [
         {
-          "text": "Ride.",
+          "text": "I'll ride. The Clans should be seen, and I need the way in.",
           "goto": "yes",
           "set": [
             "companion.rhen.met",
@@ -46,26 +51,30 @@
           ],
           "standing": {
             "nomads": 1
-          }
+          },
+          "tone": "kind",
+          "short": "Ride with Rhen"
         },
         {
-          "text": "Another time.",
+          "text": "Another time. I'm not ready to owe anyone out here.",
           "goto": "later",
           "set": [
             "companion.rhen.met"
-          ]
+          ],
+          "tone": "reason",
+          "short": "Another time"
         }
       ]
     },
     {
       "id": "yes",
       "who": "Rhen Windmane",
-      "line": "Good. Ride faster."
+      "line": "Good. Ride faster than you talk, and we'll get on."
     },
     {
       "id": "later",
       "who": "Rhen Windmane",
-      "line": "The Reach is big. I'll find you."
+      "line": "The Reach is big. I'll find you, and you'll be glad of it."
     }
   ]
 }

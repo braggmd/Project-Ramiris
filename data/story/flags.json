@@ -4544,7 +4544,10 @@
   {
    "name": "labyrinth.volt.known",
    "type": "flag",
-   "set_by": [],
+   "set_by": [
+    "ch3_orders",
+    "a2_open_map_warden"
+   ],
    "read_by": [
     "q_lab_volt"
    ],
@@ -5490,7 +5493,9 @@
   {
    "name": "quest.faction_veiled_flame.door",
    "type": "flag",
-   "set_by": [],
+   "set_by": [
+    "ch4_flame_errand"
+   ],
    "read_by": [
     "q_faction_veiled_flame"
    ],
@@ -5501,7 +5506,9 @@
   {
    "name": "quest.faction_veiled_flame.errand",
    "type": "flag",
-   "set_by": [],
+   "set_by": [
+    "vf_tithe_book"
+   ],
    "read_by": [
     "q_faction_veiled_flame"
    ],
@@ -5512,7 +5519,9 @@
   {
    "name": "quest.faction_veiled_flame.oath",
    "type": "flag",
-   "set_by": [],
+   "set_by": [
+    "vf_oath"
+   ],
    "read_by": [
     "q_faction_veiled_flame"
    ],
@@ -5523,7 +5532,9 @@
   {
    "name": "quest.faction_veiled_flame.test",
    "type": "flag",
-   "set_by": [],
+   "set_by": [
+    "fl_flame_surrendered"
+   ],
    "read_by": [
     "q_faction_veiled_flame"
    ],
@@ -9134,7 +9145,8 @@
    "name": "veiled_flame.book_read",
    "type": "flag",
    "set_by": [
-    "story thread d2f9913"
+    "story thread d2f9913",
+    "vf_tithe_book"
    ],
    "read_by": [],
    "from": [
@@ -9145,7 +9157,8 @@
    "name": "veiled_flame.invited",
    "type": "flag",
    "set_by": [
-    "a3_old_castle_invite"
+    "a3_old_castle_invite",
+    "ch4_flame_errand"
    ],
    "read_by": [
     "ep_crown_council",
@@ -9159,7 +9172,8 @@
    "name": "veiled_flame.test_on",
    "type": "flag",
    "set_by": [
-    "story thread d2f9913"
+    "story thread d2f9913",
+    "fl_flame_surrendered"
    ],
    "read_by": [],
    "from": [
@@ -9170,7 +9184,8 @@
    "name": "veiled_flame.test_passed",
    "type": "flag",
    "set_by": [
-    "story thread d2f9913"
+    "story thread d2f9913",
+    "ch4_flame_verdict"
    ],
    "read_by": [],
    "from": [
@@ -12179,6 +12194,215 @@
    "type": "flag",
    "set_by": [
     "ch2_after_cascade"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ch3.orders.caravans",
+   "type": "flag",
+   "set_by": [
+    "ch3_orders"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ch3.orders.coin",
+   "type": "flag",
+   "set_by": [
+    "ch3_orders"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ch3.orders.houses",
+   "type": "flag",
+   "set_by": [
+    "ch3_orders"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ch3.orders.ahead",
+   "type": "flag",
+   "set_by": [
+    "ch3_orders"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ch3.after.kind",
+   "type": "flag",
+   "set_by": [
+    "ch3_after_spine"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ch3.after.hard",
+   "type": "flag",
+   "set_by": [
+    "ch3_after_spine"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ch3.after.armor",
+   "type": "flag",
+   "set_by": [
+    "ch3_after_spine"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ch3.after.plan",
+   "type": "flag",
+   "set_by": [
+    "ch3_after_spine"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "flame.ch3.done",
+   "type": "flag",
+   "set_by": [
+    "ch3_after_spine"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ch4.errand.ahead",
+   "type": "flag",
+   "set_by": [
+    "ch4_flame_errand"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "veiled_flame.sworn",
+   "type": "flag",
+   "set_by": [
+    "vf_oath"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "flame.armor.yours",
+   "type": "flag",
+   "set_by": [
+    "vf_oath"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ch3.map.ahead",
+   "type": "flag",
+   "set_by": [
+    "a2_open_map_warden"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ch3.fence.ahead",
+   "type": "flag",
+   "set_by": [
+    "a2_trophy_fence"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "ch3.handler.ahead",
+   "type": "flag",
+   "set_by": [
+    "a2_handler"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.main_ch3_orders.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_ch3_orders"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.main_ch4_flame_errand.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_ch4_flame_errand"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.main_ch4_flame_test.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_ch4_flame_test"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "quest.main_ch4_oath.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_ch4_oath"
    ],
    "read_by": [],
    "from": [

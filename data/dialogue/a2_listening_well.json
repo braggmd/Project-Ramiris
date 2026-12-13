@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] The Listening Well. Open, Closed or Still Hidden. Major choice row 8.
+  // 12/13 story lane: Chapter 3 'Pressure' as paragraph cards with tone-tagged replies (lines DRAFT; node ids kept for route picks).
   "id": "a2_listening_well",
   "draft": true,
   "start": "opening",
@@ -7,53 +8,59 @@
     {
       "id": "opening",
       "who": "Elder Irena Havel",
-      "line": "You owe one of ours a breath.",
+      "line": "Elder Irena Havel waits at the bottom of the well shaft with a lamp and no guards. You owe one of ours a breath. We keep that kind of count down here, and we keep it a long time.",
       "options": [
         {
-          "text": "I remember the hood.",
+          "text": "I remember the hood. I followed her out.",
           "goto": "followed",
           "need": [
             "rf.prologue_followed"
-          ]
+          ],
+          "tone": "kind",
+          "short": "I remember the hood"
         },
         {
-          "text": "Which one?",
+          "text": "Which one of yours? Tell me and I'll pay it.",
           "goto": "which",
           "need": [
             "!rf.prologue_followed"
-          ]
+          ],
+          "tone": "investigate",
+          "short": "Which one?"
         }
       ]
     },
     {
       "id": "followed",
       "who": "Elder Irena Havel",
-      "line": "You followed her. She noticed. She's grown now.",
+      "line": "You followed her out of the crawl-gap. She noticed, and she's never forgotten it. She's grown now, and she's the one who told us your name.",
       "next": "pay"
     },
     {
       "id": "which",
       "who": "Elder Irena Havel",
-      "line": "The one who held your sleeve in the crawl-gap. She was seven.",
+      "line": "The one who held your sleeve in the crawl-gap, the night the grates lifted. She was seven. She's grown now, and she's the one who told us your name.",
       "next": "pay"
     },
     {
       "id": "pay",
       "who": "Elder Irena Havel",
-      "line": "Now you know where we live. What will you give for the debt?",
+      "line": "Now you know where we live, which is more than the Guard has ever known. So I'll ask it plainly. What will you give for the debt?",
       "options": [
         {
-          "text": "Your secret stays with me.",
+          "text": "Your secret stays with me. Nobody hears about the Well from my mouth.",
           "goto": "open",
           "set": [
             "ws.rf.state=open"
           ],
           "heart": "good",
           "road": "lantern",
-          "major_choice": 8
+          "major_choice": 8,
+          "tone": "kind",
+          "short": "Your secret stays with me"
         },
         {
-          "text": "The Guard should know you're down here.",
+          "text": "The Guard should know you're down here. It's safer for everyone.",
           "goto": "closed",
           "set": [
             "ws.rf.state=closed"
@@ -62,53 +69,59 @@
             "guard": 1
           },
           "road": "iron",
-          "major_choice": 8
+          "major_choice": 8,
+          "tone": "hard",
+          "short": "Tell the Guard"
         },
         {
-          "text": "I'll leave it alone. Forget I came.",
+          "text": "I'll leave it alone. Forget I ever came down.",
           "goto": "hidden",
           "set": [
             "ws.rf.state=still_hidden"
           ],
-          "major_choice": 8
+          "major_choice": 8,
+          "tone": "reason",
+          "short": "Leave it alone"
         },
         {
-          "text": "There are buyers who'd pay for this map.",
+          "text": "There are buyers who'd pay well for a map of this place.",
           "goto": "sold",
           "set": [
             "ws.rf.state=sold"
           ],
           "adult": true,
           "heart": "evil",
-          "major_choice": 8
+          "major_choice": 8,
+          "tone": "hard",
+          "short": "Sell the map"
         }
       ]
     },
     {
       "id": "open",
       "who": "Elder Irena Havel",
-      "line": "Then the Well is open to you. Come down when you need to."
+      "line": "Then the Well is open to you. Come down when you need to. Bring bread if you have it, and leave the grey cloak at the top."
     },
     {
       "id": "closed",
       "who": "Narration",
-      "line": "She nods slowly.",
+      "line": "She nods slowly, as if she'd already heard the answer from someone else.",
       "next": "closed_p2"
     },
     {
       "id": "closed_p2",
       "who": "Elder Irena Havel",
-      "line": "We will move what we can before they come."
+      "line": "We will move what we can before they come. Not everything. We never manage everything."
     },
     {
       "id": "hidden",
       "who": "Elder Irena Havel",
-      "line": "Forgetting is harder than it sounds. Try."
+      "line": "Forgetting is harder than it sounds. Try. We'll know if you don't manage it."
     },
     {
       "id": "sold",
       "who": "Narration",
-      "line": "She doesn't argue. By morning the tunnel behind her is empty."
+      "line": "She doesn't argue. By morning the tunnel behind her is empty, and the lamp has been left burning for nobody."
     }
   ]
 }

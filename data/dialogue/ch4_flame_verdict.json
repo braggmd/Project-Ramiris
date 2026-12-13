@@ -1,0 +1,134 @@
+{
+  // 12/13 story lane: the Flame's Test and oath move into Chapter 4 'The Open Board' as main quests (q_main_ch4_flame_errand, q_main_ch4_flame_test, q_main_ch4_oath); paragraph cards, lines DRAFT, node ids kept for route picks. The Test's verdict: merges vf_test_passed, vf_test_killed, vf_test_refused and kf_vale_after_test into one talk.
+  "id": "ch4_flame_verdict",
+  "draft": true,
+  "start": "map",
+  "nodes": [
+    {
+      "id": "map",
+      "who": "Narration",
+      "line": "Dame Ysra Vale is waiting in the map room with the lamp turned low. Orren Mask stands at the window with his back to you.",
+      "next": "book"
+    },
+    {
+      "id": "book",
+      "who": "Dame Ysra Vale",
+      "line": "You came back. Most do, actually. It's coming back with the thing I asked for that's rare.",
+      "options": [
+        {
+          "text": "Hand her the book, every page of it.",
+          "goto": "whole",
+          "tone": "reason",
+          "short": "Hand her the book",
+          "set": [
+            "veiled_flame.test_passed"
+          ],
+          "need": [
+            "veiled_flame.book=whole"
+          ]
+        },
+        {
+          "text": "Hand her the book. Some pages are missing, and they're staying missing.",
+          "goto": "torn",
+          "tone": "kind",
+          "short": "Pages missing",
+          "set": [
+            "veiled_flame.test_passed"
+          ],
+          "need": [
+            "veiled_flame.book=torn"
+          ]
+        },
+        {
+          "text": "I couldn't bring the book. Ask me what I found instead.",
+          "goto": "cellar",
+          "tone": "reason",
+          "short": "No book",
+          "set": [
+            "veiled_flame.test_passed"
+          ],
+          "need": [
+            "!veiled_flame.book=whole",
+            "!veiled_flame.book=torn"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "whole",
+      "who": "Dame Ysra Vale",
+      "line": "Every page. Orren will be up all night with it, and he'll enjoy that more than he admits.",
+      "next": "cellar"
+    },
+    {
+      "id": "torn",
+      "who": "Dame Ysra Vale",
+      "line": "Pages missing. You read it, then. I'd have done the same at your age. Don't tell Orren. He'd want the soup families too, just to be sure.",
+      "next": "cellar"
+    },
+    {
+      "id": "cellar",
+      "who": "Dame Ysra Vale",
+      "line": "And the man in the cellar.",
+      "options": [
+        {
+          "text": "I cut him loose. He'll be in the Reach by morning.",
+          "goto": "refused",
+          "tone": "kind",
+          "short": "I let him go",
+          "need": [
+            "fl_flame.refused"
+          ]
+        },
+        {
+          "text": "It's done. You won't have to ask anyone else.",
+          "goto": "killed",
+          "tone": "hard",
+          "short": "It's done",
+          "need": [
+            "fl_flame.killed"
+          ]
+        },
+        {
+          "text": "I haven't been down there yet.",
+          "goto": "close",
+          "tone": "reason",
+          "short": "Not yet",
+          "need": [
+            "!fl_flame.refused",
+            "!fl_flame.killed"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "refused",
+      "who": "Dame Ysra Vale",
+      "line": "I heard. You told a knight of the Flame no to her face, over a man who'd have killed you a week ago. Good. Some of us would have done it. There used to be fewer of those.",
+      "next": "refused_orren"
+    },
+    {
+      "id": "refused_orren",
+      "who": "Orren Mask",
+      "line": "I'd have done it.",
+      "next": "close"
+    },
+    {
+      "id": "killed",
+      "who": "Dame Ysra Vale",
+      "line": "Then it's done. The Flame doesn't keep prisoners, and now neither do you.",
+      "next": "killed_orren"
+    },
+    {
+      "id": "killed_orren",
+      "who": "Narration",
+      "line": "Orren doesn't look round. He moves a pin on the map, and his hand stays on it a little longer than it needs to.",
+      "next": "close"
+    },
+    {
+      "id": "close",
+      "who": "Dame Ysra Vale",
+      "line": "You stood where most people run. The Flame doesn't thank anyone, so consider this the nearest thing. The right hand guards the King you can see. We guard the one you can't. There were five of us, and now there's one short. Come to the great hall at midnight."
+    }
+  ]
+}
