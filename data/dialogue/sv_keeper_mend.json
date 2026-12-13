@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "You cut the line at the second post.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "Before you've turned round he's already there, long copper fingers knotting it shut.",
+      "line": "You cut the line at the second post. Before you've turned round he's already there, long copper fingers knotting it shut.",
       "next": "n1"
     },
     {

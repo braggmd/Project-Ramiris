@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Wren",
-      "line": "He told you? All of it? ...He never gets past the bread when he tells me.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Wren",
-      "line": "Will you remember it? Somebody has to remember it right.",
+      "line": "He told you? All of it? ...He never gets past the bread when he tells me. Will you remember it? Somebody has to remember it right.",
       "options": [
         {
           "text": "Every word.",

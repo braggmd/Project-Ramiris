@@ -7,19 +7,7 @@
     {
       "id": "n0",
       "who": "The Celestial (chorus)",
-      "line": "Ah.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "The Celestial (chorus)",
-      "line": "You brought me an empty hand. Like him.",
-      "next": "n2"
-    },
-    {
-      "id": "n2",
-      "who": "The Celestial (chorus)",
-      "line": "How thoughtful."
+      "line": "Ah. You brought me an empty hand. Like him. How thoughtful."
     }
   ],
   "need": [

@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Radomir Kessel, the Shepherd",
-      "line": "You've worn a collar. I can see where it sat. I put better ones on mine.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Radomir Kessel, the Shepherd",
-      "line": "It's an old argument. You'll want to win it with a blade."
+      "line": "You've worn a collar. I can see where it sat. I put better ones on mine. It's an old argument. You'll want to win it with a blade."
     }
   ],
   "need": [

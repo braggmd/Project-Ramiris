@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "Silence ahead.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "You've gone the wrong way, and you know it because nothing is waiting for you.",
+      "line": "Silence ahead. You've gone the wrong way, and you know it because nothing is waiting for you.",
       "next": "n1"
     },
     {

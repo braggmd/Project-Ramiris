@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Grove stall-keeper",
-      "line": "The Windreed girl's walking with you now? She used to sit by the chimes all night.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Grove stall-keeper",
-      "line": "Bring her back sometimes. The chimes miss her."
+      "line": "The Windreed girl's walking with you now? She used to sit by the chimes all night. Bring her back sometimes. The chimes miss her."
     }
   ],
   "need": [

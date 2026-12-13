@@ -7,13 +7,7 @@
     {
       "id": "a",
       "who": "Sergeant Holm",
-      "line": "Lockdown's over, so the board's back. Rats and pumps, mostly.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Sergeant Holm",
-      "line": "Pays in marks. One new notice every dawn, more if the night was bad.",
+      "line": "Lockdown's over, so the board's back. Rats and pumps, mostly. Pays in marks. One new notice every dawn, more if the night was bad.",
       "options": [
         {
           "text": "I'll take the rats.",

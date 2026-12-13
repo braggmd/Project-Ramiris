@@ -7,13 +7,7 @@
     {
       "id": "a",
       "who": "Settler",
-      "line": "Glass dust on the windows again.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Settler",
-      "line": "Wipe it before it scratches."
+      "line": "Glass dust on the windows again. Wipe it before it scratches."
     }
   ]
 }

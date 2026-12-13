@@ -7,19 +7,7 @@
     {
       "id": "a",
       "who": "The guide",
-      "line": "You carried it. All the way down.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "The guide",
-      "line": "I carried the same lantern once, on the same road. I turned back halfway.",
-      "next": "b_s2"
-    },
-    {
-      "id": "b_s2",
-      "who": "The guide",
-      "line": "I've been standing in that door ever since, wondering what would have happened.",
+      "line": "You carried it. All the way down. I carried the same lantern once, on the same road. I turned back halfway. I've been standing in that door ever since, wondering what would have happened.",
       "options": [
         {
           "text": "I put it down too, for a while.",
@@ -62,13 +50,7 @@
     {
       "id": "end",
       "who": "Edda Lorn",
-      "line": "If you ever pass the cutting pond, ask for Edda. Edda Lorn.",
-      "next": "end_s2"
-    },
-    {
-      "id": "end_s2",
-      "who": "Edda Lorn",
-      "line": "I'll be the one who can't stop looking at the sky."
+      "line": "If you ever pass the cutting pond, ask for Edda. Edda Lorn. I'll be the one who can't stop looking at the sky."
     }
   ],
   "need": [

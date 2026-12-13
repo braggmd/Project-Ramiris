@@ -34,13 +34,7 @@
     {
       "id": "thaw",
       "who": "Narration",
-      "line": "Far above, ice cracks. A name echoes down the shaft, once: Edda Lorn.",
-      "next": "thaw_s2"
-    },
-    {
-      "id": "thaw_s2",
-      "who": "Narration",
-      "line": "Then footsteps, going out."
+      "line": "Far above, ice cracks. A name echoes down the shaft, once: Edda Lorn. Then footsteps, going out."
     },
     {
       "id": "walk",

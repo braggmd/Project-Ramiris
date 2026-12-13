@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "The mains die. In the dark she's quicker than you.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "Light your own way, or wait for the surge."
+      "line": "The mains die. In the dark she's quicker than you. Light your own way, or wait for the surge."
     }
   ]
 }

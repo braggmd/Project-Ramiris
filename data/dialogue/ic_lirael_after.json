@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Lirael",
-      "line": "When I go, if there's anything left to put somewhere, put it here.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Lirael",
-      "line": "Under the ironroot. I'll be no trouble."
+      "line": "When I go, if there's anything left to put somewhere, put it here. Under the ironroot. I'll be no trouble."
     }
   ],
   "need": [

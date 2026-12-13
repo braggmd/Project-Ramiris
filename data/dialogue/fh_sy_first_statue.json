@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Saiya",
-      "line": "His mother buys bread from me on the way out here. I sell it to her at cost.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Saiya",
-      "line": "Don't tell anyone. It's bad for business."
+      "line": "His mother buys bread from me on the way out here. I sell it to her at cost. Don't tell anyone. It's bad for business."
     }
   ],
   "need": [

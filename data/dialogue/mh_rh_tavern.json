@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Rhen Windmane",
-      "line": "They sang a Clan song in there. Wrong words, wrong tune.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Rhen Windmane",
-      "line": "I tipped them anyway. They meant well."
+      "line": "They sang a Clan song in there. Wrong words, wrong tune. I tipped them anyway. They meant well."
     }
   ],
   "need": [

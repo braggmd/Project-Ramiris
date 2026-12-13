@@ -25,24 +25,12 @@
     {
       "id": "give",
       "who": "Narration",
-      "line": "It takes from you all at once. Your legs go weak and your breath short.",
-      "next": "give_s2"
-    },
-    {
-      "id": "give_s2",
-      "who": "Narration",
-      "line": "You walk on anyway, slower."
+      "line": "It takes from you all at once. Your legs go weak and your breath short. You walk on anyway, slower."
     },
     {
       "id": "keep",
       "who": "Narration",
-      "line": "You turn from it.",
-      "next": "keep_s2"
-    },
-    {
-      "id": "keep_s2",
-      "who": "Narration",
-      "line": "The way round is a long climb through thorns, and you feel every one."
+      "line": "You turn from it. The way round is a long climb through thorns, and you feel every one."
     }
   ]
 }

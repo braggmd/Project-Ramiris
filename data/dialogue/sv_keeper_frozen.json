@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "You freeze the puddle under you.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "His next strike skates off the ice and spits into the dark.",
+      "line": "You freeze the puddle under you. His next strike skates off the ice and spits into the dark.",
       "next": "n1"
     },
     {

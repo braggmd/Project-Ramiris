@@ -7,13 +7,7 @@
     {
       "id": "a",
       "who": "Woodward Hesk",
-      "line": "You touched it, didn't you. I can hear it on you.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Woodward Hesk",
-      "line": "Was it worth it? What was in there?",
+      "line": "You touched it, didn't you. I can hear it on you. Was it worth it? What was in there?",
       "options": [
         {
           "text": "It gave back everything I gave it.",
@@ -58,13 +52,7 @@
     {
       "id": "end",
       "who": "Woodward Hesk",
-      "line": "The Almoner's people came asking about this tree last year. I sent them off.",
-      "next": "end_s2"
-    },
-    {
-      "id": "end_s2",
-      "who": "Woodward Hesk",
-      "line": "Thought you'd want to know."
+      "line": "The Almoner's people came asking about this tree last year. I sent them off. Thought you'd want to know."
     }
   ],
   "need": [

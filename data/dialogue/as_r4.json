@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "The channel ahead is black from wall to wall. It doesn't flow.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "It sits, and now and then it moves on its own.",
+      "line": "The channel ahead is black from wall to wall. It doesn't flow. It sits, and now and then it moves on its own.",
       "next": "n1"
     },
     {

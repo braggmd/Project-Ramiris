@@ -7,25 +7,13 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "Past the last moving tree the green stops.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "Grey roots, grey leaves, grey ground, spreading slowly in every direction.",
+      "line": "Past the last moving tree the green stops. Grey roots, grey leaves, grey ground, spreading slowly in every direction.",
       "next": "n1"
     },
     {
       "id": "n1",
       "who": "Ash",
-      "line": "It was a stride further back yesterday. I marked it.",
-      "next": "n1_s2"
-    },
-    {
-      "id": "n1_s2",
-      "who": "Ash",
-      "line": "Every day I mark it, and every day it's a stride further."
+      "line": "It was a stride further back yesterday. I marked it. Every day I mark it, and every day it's a stride further."
     }
   ],
   "need": [

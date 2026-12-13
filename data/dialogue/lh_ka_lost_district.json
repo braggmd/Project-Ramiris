@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Kaelin Windreed",
-      "line": "No voices here. Not even old ones.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Kaelin Windreed",
-      "line": "That's never happened before."
+      "line": "No voices here. Not even old ones. That's never happened before."
     }
   ],
   "need": [

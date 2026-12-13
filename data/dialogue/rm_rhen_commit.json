@@ -13,13 +13,7 @@
     {
       "id": "ask",
       "who": "Rhen Windmane",
-      "line": "My line ends with me. I'd made my peace with that. I'm unmaking it now, a little.",
-      "next": "pick"
-    },
-    {
-      "id": "pick",
-      "who": "Rhen Windmane",
-      "line": "Well? Don't leave me sitting out in the wind.",
+      "line": "My line ends with me. I'd made my peace with that. I'm unmaking it now, a little. Well? Don't leave me sitting out in the wind.",
       "options": [
         {
           "text": "Then don't make peace with it.",

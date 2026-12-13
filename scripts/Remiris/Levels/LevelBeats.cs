@@ -57,7 +57,7 @@ public partial class LevelBeats : Node
         for (int n = 0; n < 40 && s.Current != null && !s.Done; n++)
         {
             string who = s.Who == "Narration" ? "" : (n == 0 && speakerAs != "" ? speakerAs : s.Who) + ": ";
-            _lines.Enqueue(who + s.Line);
+            foreach (var piece in Dialogue.Sentences(s.Line)) _lines.Enqueue(who + piece);   // 12/13: paragraphs post in pieces
             s.Choose(0);
         }
         if (_t <= 0f) _t = 0.01f;

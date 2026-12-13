@@ -7,25 +7,7 @@
     {
       "id": "a",
       "who": "Tessaly Moor",
-      "line": "Don't. Please.",
-      "next": "a_s2"
-    },
-    {
-      "id": "a_s2",
-      "who": "Tessaly Moor",
-      "line": "If they find me here they'll take my place, and my mother sold her loom for it.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Tessaly Moor",
-      "line": "A man pays me a mark a page. He's very polite.",
-      "next": "b_s2"
-    },
-    {
-      "id": "b_s2",
-      "who": "Tessaly Moor",
-      "line": "He says the pages want to be read by someone who'll finish them.",
+      "line": "Don't. Please. If they find me here they'll take my place, and my mother sold her loom for it. A man pays me a mark a page. He's very polite. He says the pages want to be read by someone who'll finish them.",
       "options": [
         {
           "text": "Who is he?",
@@ -43,13 +25,7 @@
     {
       "id": "c",
       "who": "Tessaly Moor",
-      "line": "He reads with his lips moving. He has ink on every fingertip. That's all I know.",
-      "next": "d0"
-    },
-    {
-      "id": "d0",
-      "who": "Tessaly Moor",
-      "line": "Are you going to tell?",
+      "line": "He reads with his lips moving. He has ink on every fingertip. That's all I know. Are you going to tell?",
       "options": [
         {
           "text": "Give me the copies.",
@@ -63,13 +39,7 @@
     {
       "id": "d",
       "who": "Tessaly Moor",
-      "line": "Here. All of them.",
-      "next": "d_s2"
-    },
-    {
-      "id": "d_s2",
-      "who": "Tessaly Moor",
-      "line": "He meets me at the Inkward foot on the first bell, every third night."
+      "line": "Here. All of them. He meets me at the Inkward foot on the first bell, every third night."
     }
   ]
 }

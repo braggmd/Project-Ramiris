@@ -7,13 +7,7 @@
     {
       "id": "smell",
       "who": "Narration",
-      "line": "She doesn't come close. She doesn't need to.",
-      "next": "smell_s2"
-    },
-    {
-      "id": "smell_s2",
-      "who": "Narration",
-      "line": "Behind her, every Listener in the run has gone still.",
+      "line": "She doesn't come close. She doesn't need to. Behind her, every Listener in the run has gone still.",
       "next": "no"
     },
     {

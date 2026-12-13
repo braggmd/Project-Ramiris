@@ -41,13 +41,7 @@
     {
       "id": "helped",
       "who": "Narration",
-      "line": "They stare at you as if you've done something nobody does.",
-      "next": "helped_s2"
-    },
-    {
-      "id": "helped_s2",
-      "who": "Narration",
-      "line": "Then they run, holding one arm. People at the windows saw."
+      "line": "They stare at you as if you've done something nobody does. Then they run, holding one arm. People at the windows saw."
     },
     {
       "id": "left",
@@ -57,13 +51,7 @@
     {
       "id": "took",
       "who": "Narration",
-      "line": "Under the rags in the satchel is a bread-stamp with a little sheaf cut into it.",
-      "next": "took_s2"
-    },
-    {
-      "id": "took_s2",
-      "who": "Narration",
-      "line": "When you look up, the runner is gone."
+      "line": "Under the rags in the satchel is a bread-stamp with a little sheaf cut into it. When you look up, the runner is gone."
     }
   ]
 }

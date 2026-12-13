@@ -49,30 +49,12 @@
     {
       "id": "whole",
       "who": "Narration",
-      "line": "The memory plays to its end.",
-      "next": "whole_n2"
-    },
-    {
-      "id": "whole_n2",
-      "who": "Narration",
-      "line": "She cries.",
-      "next": "whole_n3"
-    },
-    {
-      "id": "whole_n3",
-      "who": "Narration",
-      "line": "You don't ask, and she doesn't say."
+      "line": "The memory plays to its end. She cries. You don't ask, and she doesn't say."
     },
     {
       "id": "cut",
       "who": "Narration",
-      "line": "The chiming stops.",
-      "next": "cut_n2"
-    },
-    {
-      "id": "cut_n2",
-      "who": "Narration",
-      "line": "She nods.",
+      "line": "The chiming stops. She nods.",
       "next": "cut_n3"
     },
     {
@@ -83,13 +65,7 @@
     {
       "id": "sold",
       "who": "Narration",
-      "line": "She hears the coins before she sees them.",
-      "next": "sold_s2"
-    },
-    {
-      "id": "sold_s2",
-      "who": "Narration",
-      "line": "She covers every shard on her wrist and doesn't look at you again that day."
+      "line": "She hears the coins before she sees them. She covers every shard on her wrist and doesn't look at you again that day."
     }
   ]
 }

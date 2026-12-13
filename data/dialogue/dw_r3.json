@@ -7,13 +7,7 @@
     {
       "id": "a",
       "who": "Narration",
-      "line": "A fork in the tunnel.",
-      "next": "a_s2"
-    },
-    {
-      "id": "a_s2",
-      "who": "Narration",
-      "line": "Between the two ways, a small Listener in a patched coat is mending a net by touch.",
+      "line": "A fork in the tunnel. Between the two ways, a small Listener in a patched coat is mending a net by touch.",
       "options": [
         {
           "text": "Which way?",
@@ -31,13 +25,7 @@
     {
       "id": "asked",
       "who": "Listener guide",
-      "line": "Right. Always right, down here. The left one is for people who already know.",
-      "next": "thanks"
-    },
-    {
-      "id": "thanks",
-      "who": "Listener guide",
-      "line": "I'll be further on. You'll hear me before you see me."
+      "line": "Right. Always right, down here. The left one is for people who already know. I'll be further on. You'll hear me before you see me."
     },
     {
       "id": "past",

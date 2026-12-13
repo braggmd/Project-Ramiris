@@ -7,25 +7,13 @@
     {
       "id": "set",
       "who": "Narration",
-      "line": "There is one tree on the island, bent crooked by the wind off the sea.",
-      "next": "set_s2"
-    },
-    {
-      "id": "set_s2",
-      "who": "Narration",
-      "line": "She's found it, of course.",
+      "line": "There is one tree on the island, bent crooked by the wind off the sea. She's found it, of course.",
       "next": "talk"
     },
     {
       "id": "talk",
       "who": "Lirael Mossvein",
-      "line": "It's been growing here alone since before the castle stood.",
-      "next": "talk_s2"
-    },
-    {
-      "id": "talk_s2",
-      "who": "Lirael Mossvein",
-      "line": "I thought it deserved some company.",
+      "line": "It's been growing here alone since before the castle stood. I thought it deserved some company.",
       "options": [
         {
           "text": "Stay with it tonight.",

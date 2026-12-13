@@ -7,25 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "Rain sideways, and the grass flat under it.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "Somewhere ahead, a small shape runs in circles, and every few strides it sparks.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Narration",
-      "line": "Somebody has driven iron posts into the plain in a ring round her.",
-      "next": "n1_s2"
-    },
-    {
-      "id": "n1_s2",
-      "who": "Narration",
-      "line": "Every strike finds a post, and every post finds whoever is standing near it."
+      "line": "Rain sideways, and the grass flat under it. Somewhere ahead, a small shape runs in circles, and every few strides it sparks. Somebody has driven iron posts into the plain in a ring round her. Every strike finds a post, and every post finds whoever is standing near it."
     }
   ],
   "need": [

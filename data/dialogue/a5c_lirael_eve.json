@@ -10,13 +10,7 @@
     {
       "id": "start",
       "who": "Lirael Mossvein",
-      "line": "I brought seed from the grove. I don't know why. Nothing grows where we're going.",
-      "next": "ask"
-    },
-    {
-      "id": "ask",
-      "who": "Lirael Mossvein",
-      "line": "Hold some? If one of us doesn't come back, the other plants it.",
+      "line": "I brought seed from the grove. I don't know why. Nothing grows where we're going. Hold some? If one of us doesn't come back, the other plants it.",
       "options": [
         {
           "text": "Take the seed.",

@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "It doesn't stop at your hand. It goes all the way in,",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "and for a moment you can see the shape of every bone you have, lit from inside."
+      "line": "It doesn't stop at your hand. It goes all the way in,. and for a moment you can see the shape of every bone you have, lit from inside."
     }
   ],
   "need": [

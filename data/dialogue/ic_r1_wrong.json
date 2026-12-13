@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "Your note goes sour against its note.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "The tree rings again, patient and a little lower. Try that."
+      "line": "Your note goes sour against its note. The tree rings again, patient and a little lower. Try that."
     }
   ]
 }

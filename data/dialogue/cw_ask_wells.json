@@ -7,19 +7,7 @@
     {
       "id": "n0",
       "who": "Mother Senna, well-digger",
-      "line": "This pump has coughed up mud for a year. The Veinworks drink last and burn first.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Mother Senna, well-digger",
-      "line": "Wells and cisterns with buckets on the corners. It isn't grand. It's what keeps a street standing when a fire starts.",
-      "next": "n2"
-    },
-    {
-      "id": "n2",
-      "who": "Mother Senna, well-digger",
-      "line": "The Council Hall has a works ledger. Tell them Senna sent you. They'll pretend not to know me.",
+      "line": "This pump has coughed up mud for a year. The Veinworks drink last and burn first. Wells and cisterns with buckets on the corners. It isn't grand. It's what keeps a street standing when a fire starts. The Council Hall has a works ledger. Tell them Senna sent you. They'll pretend not to know me.",
       "options": [
         {
           "text": "I'll see what I can give.",

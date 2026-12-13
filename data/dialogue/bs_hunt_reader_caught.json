@@ -34,13 +34,7 @@
     {
       "id": "go",
       "who": "Narration",
-      "line": "He picks up his book and walks off reading.",
-      "next": "go_n2"
-    },
-    {
-      "id": "go_n2",
-      "who": "Narration",
-      "line": "He trips on the threshold and doesn't look up."
+      "line": "He picks up his book and walks off reading. He trips on the threshold and doesn't look up."
     }
   ]
 }

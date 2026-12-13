@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Barricade Guard",
-      "line": "Locked down. Nobody in, nobody out. That includes you.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Barricade Guard",
-      "line": "...Fine. You. Quickly."
+      "line": "Locked down. Nobody in, nobody out. That includes you. ...Fine. You. Quickly."
     }
   ],
   "need": [

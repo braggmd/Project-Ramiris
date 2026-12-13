@@ -7,19 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "The bell comes free, and the whole sea leans the other way.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "The current takes you toward the trench. Slowly at first. Then not slowly.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Narration",
-      "line": "The masts are still close. Get a hand on one."
+      "line": "The bell comes free, and the whole sea leans the other way. The current takes you toward the trench. Slowly at first. Then not slowly. The masts are still close. Get a hand on one."
     }
   ],
   "need": [

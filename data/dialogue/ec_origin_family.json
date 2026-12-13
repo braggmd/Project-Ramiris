@@ -7,19 +7,7 @@
     {
       "id": "n0",
       "who": "Shelter elder",
-      "line": "The lists go up at noon. Stand where you can read them.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Shelter elder",
-      "line": "You have the look of someone who said \"before the horn\" and meant it.",
-      "next": "n2"
-    },
-    {
-      "id": "n2",
-      "who": "Shelter elder",
-      "line": "Eat something first. Names read better on a full stomach."
+      "line": "The lists go up at noon. Stand where you can read them. You have the look of someone who said \"before the horn\" and meant it. Eat something first. Names read better on a full stomach."
     }
   ],
   "need": [

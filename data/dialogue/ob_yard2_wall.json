@@ -7,13 +7,7 @@
     {
       "id": "a",
       "who": "Sergeant Holm",
-      "line": "Last thing. That panel's rebuilt stone, and it's cracked. Hit it hard enough and it comes down. Hit it together and it comes down faster.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Sergeant Holm",
-      "line": "The old grey stone round the temple never breaks. Learn to tell them apart.",
+      "line": "Last thing. That panel's rebuilt stone, and it's cracked. Hit it hard enough and it comes down. Hit it together and it comes down faster. The old grey stone round the temple never breaks. Learn to tell them apart.",
       "options": [
         {
           "text": "Break the panel.",

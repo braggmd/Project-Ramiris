@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "{speaker}",
-      "line": "They say you kept the Reader's clauses, and read them.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "{speaker}",
-      "line": "Now that is a language I speak."
+      "line": "They say you kept the Reader's clauses, and read them. Now that is a language I speak."
     }
   ],
   "need": [

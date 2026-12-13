@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "Where the sun crosses the wall,",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "marks in the old stone glow for a moment and go dark again behind it."
+      "line": "Where the sun crosses the wall,. marks in the old stone glow for a moment and go dark again behind it."
     }
   ]
 }

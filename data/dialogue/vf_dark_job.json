@@ -7,31 +7,7 @@
     {
       "id": "n0",
       "who": "Orren Mask",
-      "line": "Courier comes over the Spine roofs at the second bell.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Orren Mask",
-      "line": "He carries the names of who's still lit in each district. We burn the bag.",
-      "next": "n0_s3"
-    },
-    {
-      "id": "n0_s3",
-      "who": "Orren Mask",
-      "line": "That's all.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Orren Mask",
-      "line": "Wet slates up there.",
-      "next": "n1_s2"
-    },
-    {
-      "id": "n1_s2",
-      "who": "Orren Mask",
-      "line": "If he has a friend with lightning, stand in the gutter and you'll be sorry."
+      "line": "Courier comes over the Spine roofs at the second bell. He carries the names of who's still lit in each district. We burn the bag. That's all. Wet slates up there. If he has a friend with lightning, stand in the gutter and you'll be sorry."
     }
   ],
   "need": [

@@ -7,13 +7,7 @@
     {
       "id": "a",
       "who": "King's Guard",
-      "line": "To the Citadel! Everyone west, up the hill to the Citadel stair!",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "King's Guard",
-      "line": "Small ones first! Go!"
+      "line": "To the Citadel! Everyone west, up the hill to the Citadel stair! Small ones first! Go!"
     }
   ]
 }

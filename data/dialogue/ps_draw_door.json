@@ -7,13 +7,7 @@
     {
       "id": "door",
       "who": "Narration",
-      "line": "Where the old King stood, there is a second door. It has your shape.",
-      "next": "door_s2"
-    },
-    {
-      "id": "door_s2",
-      "who": "Narration",
-      "line": "It makes no sound when you knock.",
+      "line": "Where the old King stood, there is a second door. It has your shape. It makes no sound when you knock.",
       "options": [
         {
           "text": "Open it.",

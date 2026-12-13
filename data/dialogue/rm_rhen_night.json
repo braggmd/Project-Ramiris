@@ -7,31 +7,13 @@
     {
       "id": "set",
       "who": "Narration",
-      "line": "He takes you up to the Sky Sentinel Grove",
-      "next": "set_s2"
-    },
-    {
-      "id": "set_s2",
-      "who": "Narration",
-      "line": "after dark and names the stars the Clans steer by.",
-      "next": "set_s3"
-    },
-    {
-      "id": "set_s3",
-      "who": "Narration",
-      "line": "About half of them he's making up.",
+      "line": "He takes you up to the Sky Sentinel Grove. after dark and names the stars the Clans steer by. About half of them he's making up.",
       "next": "talk"
     },
     {
       "id": "talk",
       "who": "Rhen Windmane",
-      "line": "That one's the Lame Mare. That one beside it is the Second Lame Mare.",
-      "next": "talk_s2"
-    },
-    {
-      "id": "talk_s2",
-      "who": "Rhen Windmane",
-      "line": "We had a lot of lame mares.",
+      "line": "That one's the Lame Mare. That one beside it is the Second Lame Mare. We had a lot of lame mares.",
       "options": [
         {
           "text": "You're making these up.",
@@ -50,13 +32,7 @@
     {
       "id": "a1",
       "who": "Rhen Windmane",
-      "line": "Every one. My father did the same to me.",
-      "next": "a1_s2"
-    },
-    {
-      "id": "a1_s2",
-      "who": "Rhen Windmane",
-      "line": "I knew, and I let him, and that was the whole point of it.",
+      "line": "Every one. My father did the same to me. I knew, and I let him, and that was the whole point of it.",
       "next": "hand"
     },
     {
@@ -68,25 +44,13 @@
     {
       "id": "hand",
       "who": "Narration",
-      "line": "He stops talking.",
-      "next": "hand_s2"
-    },
-    {
-      "id": "hand_s2",
-      "who": "Narration",
-      "line": "His hand finds the back of your neck, warm through the cold, and stays there.",
+      "line": "He stops talking. His hand finds the back of your neck, warm through the cold, and stays there.",
       "next": "ask"
     },
     {
       "id": "ask",
       "who": "Rhen Windmane",
-      "line": "I'll ask you plainly, because the Clans do.",
-      "next": "ask_s2"
-    },
-    {
-      "id": "ask_s2",
-      "who": "Rhen Windmane",
-      "line": "Do you want to stay up here with me tonight?",
+      "line": "I'll ask you plainly, because the Clans do. Do you want to stay up here with me tonight?",
       "options": [
         {
           "text": "Yes.",
@@ -104,49 +68,19 @@
     {
       "id": "yes",
       "who": "Narration",
-      "line": "He spreads his riding cloak on the grass.",
-      "next": "yes_s2"
-    },
-    {
-      "id": "yes_s2",
-      "who": "Narration",
-      "line": "Down the slope the horses turn their heads away together,",
-      "next": "yes_s3"
-    },
-    {
-      "id": "yes_s3",
-      "who": "Narration",
-      "line": "the way they do when they've been told to.",
+      "line": "He spreads his riding cloak on the grass. Down the slope the horses turn their heads away together,. the way they do when they've been told to.",
       "next": "fade"
     },
     {
       "id": "fade",
       "who": "Narration",
-      "line": "The wind comes up over the Grove and takes the rest.",
-      "next": "morning"
-    },
-    {
-      "id": "morning",
-      "who": "Narration",
-      "line": "Dawn. He's sitting up with the cloak round both of you,",
-      "next": "morning_s2"
-    },
-    {
-      "id": "morning_s2",
-      "who": "Narration",
-      "line": "and he looks like a man who didn't sleep and doesn't mind.",
+      "line": "The wind comes up over the Grove and takes the rest. Dawn. He's sitting up with the cloak round both of you,. and he looks like a man who didn't sleep and doesn't mind.",
       "next": "star"
     },
     {
       "id": "star",
       "who": "Rhen Windmane",
-      "line": "I made up one more. Low in the east, the bright one. It's you.",
-      "next": "star_s2"
-    },
-    {
-      "id": "star_s2",
-      "who": "Rhen Windmane",
-      "line": "It's the worst name I've ever given a star.",
+      "line": "I made up one more. Low in the east, the bright one. It's you. It's the worst name I've ever given a star.",
       "options": [
         {
           "text": "What's it called?",
@@ -166,24 +100,12 @@
     {
       "id": "m2",
       "who": "Rhen Windmane",
-      "line": "Good. A Clan man should have one secret.",
-      "next": "m2_s2"
-    },
-    {
-      "id": "m2_s2",
-      "who": "Rhen Windmane",
-      "line": "Mine's up there now, where everyone can see it."
+      "line": "Good. A Clan man should have one secret. Mine's up there now, where everyone can see it."
     },
     {
       "id": "later",
       "who": "Rhen Windmane",
-      "line": "Then we ride back. I'll ask again somewhere with a better view.",
-      "next": "later_s2"
-    },
-    {
-      "id": "later_s2",
-      "who": "Rhen Windmane",
-      "line": "There's always a better view."
+      "line": "Then we ride back. I'll ask again somewhere with a better view. There's always a better view."
     }
   ],
   "need": [

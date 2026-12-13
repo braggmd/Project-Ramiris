@@ -35,13 +35,7 @@
     {
       "id": "trade",
       "who": "Narration",
-      "line": "He writes it down with a neat hand, then looks up.",
-      "next": "trade_s2"
-    },
-    {
-      "id": "trade_s2",
-      "who": "Narration",
-      "line": "\"Thank you.\" He says the name back to you."
+      "line": "He writes it down with a neat hand, then looks up. \"Thank you.\" He says the name back to you."
     },
     {
       "id": "walk",

@@ -7,19 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "The scrap crew has the shrine half stripped.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "Old copper plates lie stacked by the door,",
-      "next": "n0_s3"
-    },
-    {
-      "id": "n0_s3",
-      "who": "Narration",
-      "line": "and somebody is levering up the floor with a crowbar.",
+      "line": "The scrap crew has the shrine half stripped. Old copper plates lie stacked by the door,. and somebody is levering up the floor with a crowbar.",
       "next": "n1"
     },
     {

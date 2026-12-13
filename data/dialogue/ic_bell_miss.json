@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "Your blow lands between rings and the iron shrugs it off.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "The ring that follows knocks you flat."
+      "line": "Your blow lands between rings and the iron shrugs it off. The ring that follows knocks you flat."
     }
   ]
 }

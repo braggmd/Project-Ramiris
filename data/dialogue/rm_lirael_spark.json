@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "She plants something at your feet in the camp while you're asleep.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "In the morning it's flowered.",
+      "line": "She plants something at your feet in the camp while you're asleep. In the morning it's flowered.",
       "next": "n1"
     },
     {

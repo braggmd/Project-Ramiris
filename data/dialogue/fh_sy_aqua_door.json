@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Saiya",
-      "line": "Water that remembers what you did to it.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Saiya",
-      "line": "Be gentle in there. It notices."
+      "line": "Water that remembers what you did to it. Be gentle in there. It notices."
     }
   ],
   "need": [

@@ -7,13 +7,7 @@
     {
       "id": "l1",
       "who": "Kaelin Windreed",
-      "line": "You carry yourself like someone who's lost a great deal and kept on walking.",
-      "next": "l1_s2"
-    },
-    {
-      "id": "l1_s2",
-      "who": "Kaelin Windreed",
-      "line": "I'd like to know how."
+      "line": "You carry yourself like someone who's lost a great deal and kept on walking. I'd like to know how."
     }
   ]
 }

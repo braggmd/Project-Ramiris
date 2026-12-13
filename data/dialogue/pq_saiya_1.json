@@ -7,19 +7,7 @@
     {
       "id": "n0",
       "who": "Saiya",
-      "line": "He's alive. The man who hummed. I mean his song is.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Saiya",
-      "line": "I heard it in the Daymarket, from a boy buying sugar like a person.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Saiya",
-      "line": "I want to look at him. That's all. I want to look at him while he knows who I am."
+      "line": "He's alive. The man who hummed. I mean his song is. I heard it in the Daymarket, from a boy buying sugar like a person. I want to look at him. That's all. I want to look at him while he knows who I am."
     }
   ]
 }

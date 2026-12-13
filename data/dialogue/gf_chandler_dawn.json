@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "A light like morning floods the room from nowhere. It's too even.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "It has no warmth in it at all."
+      "line": "A light like morning floods the room from nowhere. It's too even. It has no warmth in it at all."
     }
   ]
 }

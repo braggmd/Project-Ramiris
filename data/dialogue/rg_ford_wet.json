@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "The fire reaches the wet thatch and sulks there, smoking.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "The Redcaps on the ridge stop cheering.",
+      "line": "The fire reaches the wet thatch and sulks there, smoking. The Redcaps on the ridge stop cheering.",
       "next": "n1"
     },
     {

@@ -7,19 +7,7 @@
     {
       "id": "l1",
       "who": "Lamp-tender",
-      "line": "Steady hands.",
-      "next": "l1_s2"
-    },
-    {
-      "id": "l1_s2",
-      "who": "Lamp-tender",
-      "line": "Steadier than yesterday's, which is a funny thing to say about a child.",
-      "next": "l1_s3"
-    },
-    {
-      "id": "l1_s3",
-      "who": "Lamp-tender",
-      "line": "Who showed you?"
+      "line": "Steady hands. Steadier than yesterday's, which is a funny thing to say about a child. Who showed you?"
     }
   ]
 }

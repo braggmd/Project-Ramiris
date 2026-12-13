@@ -7,37 +7,13 @@
     {
       "id": "a",
       "who": "Narration",
-      "line": "Elder Thornwhisper is very old and very small,",
-      "next": "a_s2"
-    },
-    {
-      "id": "a_s2",
-      "who": "Narration",
-      "line": "and she sits in a chair grown from the floor of the canopy hall.",
+      "line": "Elder Thornwhisper is very old and very small,. and she sits in a chair grown from the floor of the canopy hall.",
       "next": "b"
     },
     {
       "id": "b",
       "who": "Elder Thornwhisper",
-      "line": "There's a village on the Reach side",
-      "next": "b_s2"
-    },
-    {
-      "id": "b_s2",
-      "who": "Elder Thornwhisper",
-      "line": "where the people are turning to stone a little at a time. Seed for their fields.",
-      "next": "b_s3"
-    },
-    {
-      "id": "b_s3",
-      "who": "Elder Thornwhisper",
-      "line": "Medicine for the stiffness. Our runners won't go near it.",
-      "next": "c"
-    },
-    {
-      "id": "c",
-      "who": "Elder Thornwhisper",
-      "line": "They're afraid it catches. It doesn't. Will you carry it?",
+      "line": "There's a village on the Reach side. where the people are turning to stone a little at a time. Seed for their fields. Medicine for the stiffness. Our runners won't go near it. They're afraid it catches. It doesn't. Will you carry it?",
       "options": [
         {
           "text": "I'll carry it.",
@@ -65,13 +41,7 @@
     {
       "id": "yes",
       "who": "Elder Thornwhisper",
-      "line": "Then you'll come back with something to tell me.",
-      "next": "yes_s2"
-    },
-    {
-      "id": "yes_s2",
-      "who": "Elder Thornwhisper",
-      "line": "I'm too old to walk there and too stubborn to stop wanting to know."
+      "line": "Then you'll come back with something to tell me. I'm too old to walk there and too stubborn to stop wanting to know."
     },
     {
       "id": "pay",

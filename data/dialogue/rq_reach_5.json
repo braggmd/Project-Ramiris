@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Rhen Windmane",
-      "line": "Something's in the grass by his feet. A censer.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Rhen Windmane",
-      "line": "He's been breathing that smoke for days.",
+      "line": "Something's in the grass by his feet. A censer. He's been breathing that smoke for days.",
       "next": "n1"
     },
     {

@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "{speaker}",
-      "line": "They say the lower Ring has power again.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "{speaker}",
-      "line": "Generous. It buys you nothing here."
+      "line": "They say the lower Ring has power again. Generous. It buys you nothing here."
     }
   ],
   "need": [

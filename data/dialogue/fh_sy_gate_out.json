@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Saiya",
-      "line": "Every time I leave I count the walls behind me. Two today.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Saiya",
-      "line": "Don't laugh. One day it'll be one."
+      "line": "Every time I leave I count the walls behind me. Two today. Don't laugh. One day it'll be one."
     }
   ],
   "need": [

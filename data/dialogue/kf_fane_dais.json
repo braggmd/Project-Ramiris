@@ -7,13 +7,7 @@
     {
       "id": "a",
       "who": "Nell Fane",
-      "line": "Step back from the rope. Please. I'm asking nicely because I've been told to.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Nell Fane",
-      "line": "Me? I'm nobody. A girl in a crowd. Enjoy the Festival."
+      "line": "Step back from the rope. Please. I'm asking nicely because I've been told to. Me? I'm nobody. A girl in a crowd. Enjoy the Festival."
     }
   ]
 }

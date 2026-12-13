@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Bell-keeper",
-      "line": "The bell's ringing by itself. Low, every hour. Nobody's touching the rope.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Bell-keeper",
-      "line": "I've kept this bell forty years. It never did that."
+      "line": "The bell's ringing by itself. Low, every hour. Nobody's touching the rope. I've kept this bell forty years. It never did that."
     }
   ],
   "need": [

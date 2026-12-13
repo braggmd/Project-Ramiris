@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Guard clerk",
-      "line": "The Cult's leaders are out in the open now. We've got names, at last.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Guard clerk",
-      "line": "Nobody wants the notices. I'll pin them up anyway."
+      "line": "The Cult's leaders are out in the open now. We've got names, at last. Nobody wants the notices. I'll pin them up anyway."
     }
   ],
   "need": [

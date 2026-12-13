@@ -7,19 +7,7 @@
     {
       "id": "n0",
       "who": "Rhen Windmane",
-      "line": "Saiya's humming. I've ridden with her a long while and she's never once hummed.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Rhen Windmane",
-      "line": "I've saddled your horse for you this morning. Clan custom.",
-      "next": "n1_s2"
-    },
-    {
-      "id": "n1_s2",
-      "who": "Rhen Windmane",
-      "line": "Don't ask me what it means. You know what it means."
+      "line": "Saiya's humming. I've ridden with her a long while and she's never once hummed. I've saddled your horse for you this morning. Clan custom. Don't ask me what it means. You know what it means."
     }
   ],
   "need": [

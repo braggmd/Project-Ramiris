@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "I used to be good at being alone. You've ruined it. Thank you, I think.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Narration",
-      "line": "Stop smiling. I'm trying to be solemn."
+      "line": "I used to be good at being alone. You've ruined it. Thank you, I think. Stop smiling. I'm trying to be solemn."
     }
   ],
   "need": [

@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Ice cutter",
-      "line": "The springs steam at noon. Ice on the far wall goes soft for an hour.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Ice cutter",
-      "line": "My grandfather swore there was a door behind it. He also swore at the weather, so."
+      "line": "The springs steam at noon. Ice on the far wall goes soft for an hour. My grandfather swore there was a door behind it. He also swore at the weather, so."
     }
   ]
 }

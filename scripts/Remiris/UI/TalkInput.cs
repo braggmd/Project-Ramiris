@@ -16,7 +16,7 @@ public static class TalkInput
     public static bool JustPressed(PlayerController p)
     {
         if (p != null && GodotObject.IsInstanceValid(p)) p.MarkTalkTarget();
-        if (TalkRing.FocusHeld(p)) return TalkRing.ReadPick(1) == TalkRing.Pick.Talk;
+        if (TalkRing.FocusHeld(p)) return TalkRing.ReadPick(TalkRing.MainCast) == TalkRing.Pick.Talk;   // every pick (tier 3 offers all four)
         return Input.IsActionJustPressed(InputActions.Use);
     }
 }

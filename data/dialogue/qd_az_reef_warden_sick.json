@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "The warden lifts its head out of the break. Black runs down its shell in streaks, and the water round it smells of a cellar.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Narration",
-      "line": "It sees you and bellows. The whole reef shudders."
+      "line": "The warden lifts its head out of the break. Black runs down its shell in streaks, and the water round it smells of a cellar. It sees you and bellows. The whole reef shudders."
     }
   ],
   "need": [

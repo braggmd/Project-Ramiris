@@ -7,19 +7,7 @@
     {
       "id": "l0",
       "who": "Narration",
-      "line": "A whole farm is out in the low field, sitting on blankets, looking up at the split moon.",
-      "next": "l1"
-    },
-    {
-      "id": "l1",
-      "who": "Narration",
-      "line": "Nobody is talking.",
-      "next": "ask"
-    },
-    {
-      "id": "ask",
-      "who": "Narration",
-      "line": "What do you do?",
+      "line": "A whole farm is out in the low field, sitting on blankets, looking up at the split moon. Nobody is talking. What do you do?",
       "options": [
         {
           "text": "Sit with them.",

@@ -7,13 +7,7 @@
     {
       "id": "set",
       "who": "Narration",
-      "line": "The island castle, the night before the tower.",
-      "next": "set_s2"
-    },
-    {
-      "id": "set_s2",
-      "who": "Narration",
-      "line": "She's found the one room with a door that locks.",
+      "line": "The island castle, the night before the tower. She's found the one room with a door that locks.",
       "next": "talk"
     },
     {

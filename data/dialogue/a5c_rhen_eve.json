@@ -10,19 +10,7 @@
     {
       "id": "start",
       "who": "Rhen Windmane",
-      "line": "On the Reach, the night before a long ride,",
-      "next": "start_s2"
-    },
-    {
-      "id": "start_s2",
-      "who": "Rhen Windmane",
-      "line": "you tell someone where to leave your saddle.",
-      "next": "ask"
-    },
-    {
-      "id": "ask",
-      "who": "Rhen Windmane",
-      "line": "Mine goes to my sister's boy. Where does yours go?",
+      "line": "On the Reach, the night before a long ride,. you tell someone where to leave your saddle. Mine goes to my sister's boy. Where does yours go?",
       "options": [
         {
           "text": "My family's door.",

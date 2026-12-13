@@ -16,8 +16,8 @@ public partial class CoreLoopTest
         var gateScript = Remiris.Story.Dialogue.Load("pro_lockdown_gate", errs);
         var gateWalk = new Remiris.Story.Dialogue.Session(gateScript);
         // 12/03: the gate lines (Oriid 11/18) play in the stair cutscene's shots 8 to 10; the gate card closes the night.
+        // 12/13 dialogue overhaul: the guard's two lines are one paragraph on one card now
         bool gateMid = !gateWalk.Done && gateWalk.Line.Contains("clean cloth");
-        gateWalk.Choose(0);
         bool gateLast = !gateWalk.Done && gateWalk.Current != null && gateWalk.Current.Next.Length == 0 && gateWalk.Line.Contains("city is shut");
         gateWalk.Choose(0);
         var stairCs = Remiris.Story.Cutscene.Load("cs_p_citadel_stair", errs);
@@ -27,7 +27,7 @@ public partial class CoreLoopTest
         var want = new Dictionary<string, (string who, string line)>
         {
             ["pro_run_crowd"] = ("Woman in the crowd", "Leave the cart! Leave it!"),
-            ["pro_run_east"] = ("King's Guard", "To the Citadel! Everyone west, up the hill to the Citadel stair!"),
+            ["pro_run_east"] = ("King's Guard", "To the Citadel! Everyone west, up the hill to the Citadel stair! Small ones first! Go!"),   // 12/13: one paragraph
             ["pro_lamp_row_lit"] = ("Guard on a balcony", "Into the dark, child! Get off the lit side!"),
             ["pro_grab_free"] = ("Voice at a window", "Go on! Don't stop now!"),
             ["pro_spare_wait"] = ("Cult runner", "Please. Before the others come back for the bags."),

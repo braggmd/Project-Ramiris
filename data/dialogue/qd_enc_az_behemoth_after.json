@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "The jaws close one last time and stay closed. The three lights dim, one after another, like lamps in a house going to bed.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Narration",
-      "line": "Above you, for the first time in a long time, the Graveyard is silent."
+      "line": "The jaws close one last time and stay closed. The three lights dim, one after another, like lamps in a house going to bed. Above you, for the first time in a long time, the Graveyard is silent."
     }
   ],
   "need": [

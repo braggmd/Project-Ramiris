@@ -19,13 +19,7 @@
     {
       "id": "f3",
       "who": "Brin Calder",
-      "line": "The night of the Festival I was on the Spine.",
-      "next": "f3_s2"
-    },
-    {
-      "id": "f3_s2",
-      "who": "Brin Calder",
-      "line": "I counted the ones who came up the stair. You were one."
+      "line": "The night of the Festival I was on the Spine. I counted the ones who came up the stair. You were one."
     }
   ]
 }

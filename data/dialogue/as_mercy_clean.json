@@ -7,19 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "The last basin runs clear. The last vein fades.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "She lets out a breath that ripples the whole lagoon, and sinks.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Narration",
-      "line": "Under the water, her eyes close."
+      "line": "The last basin runs clear. The last vein fades. She lets out a breath that ripples the whole lagoon, and sinks. Under the water, her eyes close."
     }
   ]
 }

@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "{speaker}",
-      "line": "They say the Shepherd's pens are a convoy asset now.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "{speaker}",
-      "line": "Practical. I can respect that."
+      "line": "They say the Shepherd's pens are a convoy asset now. Practical. I can respect that."
     }
   ],
   "need": [

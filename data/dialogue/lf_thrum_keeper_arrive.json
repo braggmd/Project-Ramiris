@@ -7,19 +7,7 @@
     {
       "id": "l1",
       "who": "Narration",
-      "line": "At the foot of the great tree, three bells hang low in the roots.",
-      "next": "l1_s2"
-    },
-    {
-      "id": "l1_s2",
-      "who": "Narration",
-      "line": "Under them stands a ringer as tall as three men, rope wound round his burned hands.",
-      "next": "l2"
-    },
-    {
-      "id": "l2",
-      "who": "Narration",
-      "line": "He stops when he sees you, and waits for you to ring something back."
+      "line": "At the foot of the great tree, three bells hang low in the roots. Under them stands a ringer as tall as three men, rope wound round his burned hands. He stops when he sees you, and waits for you to ring something back."
     }
   ]
 }

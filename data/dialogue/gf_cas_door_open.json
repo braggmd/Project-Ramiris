@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "He folds his coat on the step the way you'd leave it for a friend.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "Then the blade, long and plain and darker than the room.",
+      "line": "He folds his coat on the step the way you'd leave it for a friend. Then the blade, long and plain and darker than the room.",
       "next": "n1"
     },
     {

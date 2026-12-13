@@ -24,13 +24,7 @@
     {
       "id": "c",
       "who": "Lamplighter",
-      "line": "There. You've got a lighter's hand. Mine shook like that once. Then one day it didn't.",
-      "next": "d"
-    },
-    {
-      "id": "d",
-      "who": "Lamplighter",
-      "line": "When my father did this round, the whole halo was lit by one man before the bells finished.",
+      "line": "There. You've got a lighter's hand. Mine shook like that once. Then one day it didn't. When my father did this round, the whole halo was lit by one man before the bells finished.",
       "options": [
         {
           "text": "Then let's beat the bells.",

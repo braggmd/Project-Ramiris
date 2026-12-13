@@ -7,13 +7,7 @@
     {
       "id": "a",
       "who": "Sergeant Holm",
-      "line": "Look at the pair of you. Something's changed. Don't tell me, I can see it.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Sergeant Holm",
-      "line": "Old soldier's advice. When two of you hit the same thing at the same moment, with whatever you've got in your hands, it hits harder than both. Try it."
+      "line": "Look at the pair of you. Something's changed. Don't tell me, I can see it. Old soldier's advice. When two of you hit the same thing at the same moment, with whatever you've got in your hands, it hits harder than both. Try it."
     }
   ],
   "need": [

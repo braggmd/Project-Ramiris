@@ -13,13 +13,7 @@
     {
       "id": "b",
       "who": "Pillar keeper",
-      "line": "That's the dusk mark. The lights always follow it. Now you know when they'll change, wherever you are.",
-      "next": "c"
-    },
-    {
-      "id": "c",
-      "who": "Pillar keeper",
-      "line": "I'll find my glasses one day. Till then, the city has your eyes.",
+      "line": "That's the dusk mark. The lights always follow it. Now you know when they'll change, wherever you are. I'll find my glasses one day. Till then, the city has your eyes.",
       "options": [
         {
           "text": "I'll come back tomorrow.",

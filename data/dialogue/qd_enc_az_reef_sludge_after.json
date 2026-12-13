@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Odo",
-      "line": "The barrels are full of the same black. They've been feeding it to the reef a barrel a night.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Odo",
-      "line": "Help me roll the rest ashore. We'll burn them on the sand, far from the water."
+      "line": "The barrels are full of the same black. They've been feeding it to the reef a barrel a night. Help me roll the rest ashore. We'll burn them on the sand, far from the water."
     }
   ],
   "need": [

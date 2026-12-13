@@ -7,19 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "The last door closes behind you.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "In the middle of the hall, all your marks are glowing at once,",
-      "next": "n0_s3"
-    },
-    {
-      "id": "n0_s3",
-      "who": "Narration",
-      "line": "and none of them is louder than the others."
+      "line": "The last door closes behind you. In the middle of the hall, all your marks are glowing at once,. and none of them is louder than the others."
     }
   ]
 }

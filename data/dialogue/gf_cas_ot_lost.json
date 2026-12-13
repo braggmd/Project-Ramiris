@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "The house is still standing. It's very quiet.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "He gets up, brushes off his knee, and walks on toward the next light."
+      "line": "The house is still standing. It's very quiet. He gets up, brushes off his knee, and walks on toward the next light."
     }
   ]
 }

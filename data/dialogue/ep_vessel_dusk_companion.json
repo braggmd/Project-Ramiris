@@ -7,31 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "At dusk they stop whatever they're doing and turn to the window,",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "half a second before the light changes.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Narration",
-      "line": "They never say what it asks.",
-      "next": "n1_s2"
-    },
-    {
-      "id": "n1_s2",
-      "who": "Narration",
-      "line": "They answer it every evening, and the seam stays closed. You wave from the street.",
-      "next": "n1_s3"
-    },
-    {
-      "id": "n1_s3",
-      "who": "Narration",
-      "line": "They wave back without looking away."
+      "line": "At dusk they stop whatever they're doing and turn to the window,. half a second before the light changes. They never say what it asks. They answer it every evening, and the seam stays closed. You wave from the street. They wave back without looking away."
     }
   ],
   "need": [

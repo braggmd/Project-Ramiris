@@ -7,13 +7,7 @@
     {
       "id": "l1",
       "who": "Narration",
-      "line": "The false moon has a hairline crack in it, thin as a hair, pale as milk.",
-      "next": "l1_s2"
-    },
-    {
-      "id": "l1_s2",
-      "who": "Narration",
-      "line": "Nobody else is looking up."
+      "line": "The false moon has a hairline crack in it, thin as a hair, pale as milk. Nobody else is looking up."
     }
   ]
 }

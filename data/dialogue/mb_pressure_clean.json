@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "You burn the grey back off the stones and wash the last of it into the drain.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "A door opens down the street, slowly. Somebody looks out."
+      "line": "You burn the grey back off the stones and wash the last of it into the drain. A door opens down the street, slowly. Somebody looks out."
     }
   ]
 }

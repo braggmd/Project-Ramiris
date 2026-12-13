@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "When she stops, the threads let go of your coat all at once.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "The candles that are left stand straight up.",
+      "line": "When she stops, the threads let go of your coat all at once. The candles that are left stand straight up.",
       "next": "n1"
     },
     {

@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "You could burn it out.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "The branches round it are dry, and so is every roof in the village.",
+      "line": "You could burn it out. The branches round it are dry, and so is every roof in the village.",
       "next": "n1"
     },
     {

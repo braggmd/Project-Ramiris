@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "The fifth switch closes and stays closed.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "Somewhere ahead, a door you haven't seen yet unlocks."
+      "line": "The fifth switch closes and stays closed. Somewhere ahead, a door you haven't seen yet unlocks."
     }
   ]
 }

@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "You step into the pool and your foot finds no bottom. Then it does.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "Warm sand, and a green sky going on forever.",
+      "line": "You step into the pool and your foot finds no bottom. Then it does. Warm sand, and a green sky going on forever.",
       "next": "n1"
     },
     {

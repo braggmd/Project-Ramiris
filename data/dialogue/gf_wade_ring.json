@@ -7,19 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "You ring the blow into his gauntlet.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "The iron answers in a sour note, and his arm comes down a hand's width.",
-      "next": "n0_s3"
-    },
-    {
-      "id": "n0_s3",
-      "who": "Narration",
-      "line": "He looks at it."
+      "line": "You ring the blow into his gauntlet. The iron answers in a sour note, and his arm comes down a hand's width. He looks at it."
     }
   ],
   "need": [

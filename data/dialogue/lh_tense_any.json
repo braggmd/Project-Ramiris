@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Mother at a door",
-      "line": "In! In, both of you. The lamps are doing that thing again.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Mother at a door",
-      "line": "No, you can't watch."
+      "line": "In! In, both of you. The lamps are doing that thing again. No, you can't watch."
     }
   ],
   "need": [

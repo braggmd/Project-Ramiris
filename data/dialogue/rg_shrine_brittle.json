@@ -7,19 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "The core sits in a housing of old colony steel, bolted down tight.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "Frost creeps over the bolt heads and they go grey and thin.",
-      "next": "n0_s3"
-    },
-    {
-      "id": "n0_s3",
-      "who": "Narration",
-      "line": "One knock, and they're gone."
+      "line": "The core sits in a housing of old colony steel, bolted down tight. Frost creeps over the bolt heads and they go grey and thin. One knock, and they're gone."
     }
   ],
   "need": [

@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "A trench of hot ash steams across the room.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "On a ledge beyond it, a grey-robed adept is praying over a basin.",
+      "line": "A trench of hot ash steams across the room. On a ledge beyond it, a grey-robed adept is praying over a basin.",
       "next": "n1"
     },
     {

@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "Rain has pooled across the floor in wide flat sheets.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "Grey shapes stand ankle deep in it, waiting. On a dry dais, a robed adept.",
+      "line": "Rain has pooled across the floor in wide flat sheets. Grey shapes stand ankle deep in it, waiting. On a dry dais, a robed adept.",
       "next": "n1"
     },
     {

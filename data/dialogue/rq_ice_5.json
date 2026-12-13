@@ -65,13 +65,7 @@
     {
       "id": "sell",
       "who": "Narration",
-      "line": "He watches you load the sled.",
-      "next": "sell_n2"
-    },
-    {
-      "id": "sell_n2",
-      "who": "Narration",
-      "line": "He doesn't stop you. He doesn't offer tea again."
+      "line": "He watches you load the sled. He doesn't stop you. He doesn't offer tea again."
     }
   ]
 }

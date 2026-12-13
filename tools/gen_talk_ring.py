@@ -2,9 +2,10 @@
 """[DRAFT - Claude] v10 inbox rulings (12/09, RAM-14 / RAM-42): data for the talk ring (data/world/talk_ring.json).
 
 Oriid's three talk tiers (12/06, genre doc v3 "Talking to people: three tiers"):
-  tier 3, ordinary people (default): Greet, Antagonise
-  tier 2, secondary characters: + Ask (two or three questions from their talk file's opening options)
-  tier 1, primary cast and companions: + Talk (the full conversation)
+  tier 1, the crowd (default; one hive mind per city): Greet, Antagonise
+  tier 2, shopkeepers and secondary characters: + Ask (two or three questions from their talk file's opening options)
+  tier 3, main cast and companions: + Talk (the full conversation)
+Numbering is Oriid's (12/13); before that the file counted the other way.
 Tiers come from the people codex (companions and the main cast sheet = 1, every other named person = 2), the
 speakers of data/world/talk_spots.json (a row promotes a crowd person to 2) and the Ring folk who carry a talk file.
 Greet and Antagonise lines are short sets by kind of person. Run: python3 tools/gen_talk_ring.py
@@ -23,7 +24,7 @@ def load(rel):
     return json.loads(text)
 
 
-# The main cast sheet (art/cast, 12/02) plus every companion: tier 1. Ids are people_codex ids.
+# The main cast sheet (art/cast, 12/02) plus every companion: tier 3. Ids are people_codex ids.
 MAIN_CAST = ["saiya", "rhen", "kaelin", "lirael", "wade", "cassius", "aldric", "katrina", "irena"]
 
 # Ring folk with a talk file (Story/RingFolk.Talks): secondary people.
@@ -88,11 +89,11 @@ def main():
     spots = load("data/world/talk_spots.json")["spots"]
     tiers = {}
     for e in codex["entries"]:
-        tier = 1 if e["group"] == "companions" or e["id"] in MAIN_CAST else 2
+        tier = 3 if e["group"] == "companions" or e["id"] in MAIN_CAST else 2
         for name in [e["name"]] + (e.get("speakers") or []):
             if "(" in name:
                 continue
-            tiers[name] = min(tier, tiers.get(name, 3))
+            tiers[name] = max(tier, tiers.get(name, 1))
     for s in spots:
         who = s.get("who", "")
         if who and who != "Narration":
@@ -104,7 +105,7 @@ def main():
         "schemaVersion": 1,
         "status": "DRAFT",
         "draft": True,
-        "about": "The talk ring: hold the left trigger (right mouse) to focus on someone, then Greet, Antagonise, Ask or Talk by their tier. Anyone not listed is tier 3.",
+        "about": "The talk ring: hold the left trigger (right mouse) to focus on someone, then Greet, Antagonise, Ask or Talk by their tier. Tiers (Oriid 12/13): 1 the crowd, 2 mid, 3 main cast. Anyone not listed is tier 1.",
         "tiers": dict(sorted(tiers.items())),
         "kinds": KINDS,
         "lines": LINES,
@@ -120,8 +121,8 @@ def main():
     with open(os.path.join(ROOT, "data/world/talk_ring.json"), "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=1)
         f.write("\n")
-    counts = {t: sum(1 for v in tiers.values() if v == t) for t in (1, 2)}
-    print(f"talk_ring.json: {len(tiers)} named people, tier 1 {counts[1]}, tier 2 {counts[2]}")
+    counts = {t: sum(1 for v in tiers.values() if v == t) for t in (2, 3)}
+    print(f"talk_ring.json: {len(tiers)} named people, tier 3 {counts[3]}, tier 2 {counts[2]}")
 
 
 if __name__ == "__main__":

@@ -7,19 +7,7 @@
     {
       "id": "n0",
       "who": "Warrenkin elder",
-      "line": "You can go down. Nobody stops anyone.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Warrenkin elder",
-      "line": "But ask before you take a turn, and ask again after.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Warrenkin elder",
-      "line": "The ones who don't ask come up years later, or they don't."
+      "line": "You can go down. Nobody stops anyone. But ask before you take a turn, and ask again after. The ones who don't ask come up years later, or they don't."
     }
   ],
   "need": [

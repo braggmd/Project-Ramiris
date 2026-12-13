@@ -7,19 +7,7 @@
     {
       "id": "last",
       "who": "{speaker}",
-      "line": "That is six doors. There is one more, and it isn't in the city.",
-      "next": "last_s2"
-    },
-    {
-      "id": "last_s2",
-      "who": "{speaker}",
-      "line": "It's under the old tomb in the northwest.",
-      "next": "last_s3"
-    },
-    {
-      "id": "last_s3",
-      "who": "{speaker}",
-      "line": "Nobody has been in since the First King lay down.",
+      "line": "That is six doors. There is one more, and it isn't in the city. It's under the old tomb in the northwest. Nobody has been in since the First King lay down.",
       "options": [
         {
           "text": "I know.",

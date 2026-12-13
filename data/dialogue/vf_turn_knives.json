@@ -7,25 +7,13 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "The night after the crowning, a knock at the back door of the Old Castle.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "Fewer knights than there should be.",
+      "line": "The night after the crowning, a knock at the back door of the Old Castle. Fewer knights than there should be.",
       "next": "n1"
     },
     {
       "id": "n1",
       "who": "Dame Ysra Vale",
-      "line": "You told the temple keeper you'd keep our knives for your enemies. Some of us heard.",
-      "next": "n1_s2"
-    },
-    {
-      "id": "n1_s2",
-      "who": "Dame Ysra Vale",
-      "line": "Those ones have gone home.",
+      "line": "You told the temple keeper you'd keep our knives for your enemies. Some of us heard. Those ones have gone home.",
       "next": "n2"
     },
     {

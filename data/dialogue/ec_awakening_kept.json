@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Temple keeper",
-      "line": "A man came asking what the stone showed you. I said nothing happened.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Temple keeper",
-      "line": "The stone doesn't lie, though. It's still warm."
+      "line": "A man came asking what the stone showed you. I said nothing happened. The stone doesn't lie, though. It's still warm."
     }
   ],
   "need": [

@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "The crack closes like a mouth after a long day.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "The face looks at you a while longer, then the door swings in."
+      "line": "The crack closes like a mouth after a long day. The face looks at you a while longer, then the door swings in."
     }
   ]
 }

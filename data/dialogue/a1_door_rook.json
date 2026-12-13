@@ -35,13 +35,7 @@
     {
       "id": "taste",
       "who": "Rook Vane",
-      "line": "A day, then. What does it cost? You'll find out.",
-      "next": "taste_s2"
-    },
-    {
-      "id": "taste_s2",
-      "who": "Rook Vane",
-      "line": "It buys the stall that hid you, and a door below it."
+      "line": "A day, then. What does it cost? You'll find out. It buys the stall that hid you, and a door below it."
     },
     {
       "id": "commit",

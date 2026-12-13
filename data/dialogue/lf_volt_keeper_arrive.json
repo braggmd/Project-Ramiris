@@ -7,13 +7,7 @@
     {
       "id": "l1",
       "who": "Narration",
-      "line": "At the end of the pylon field, cables sag between six switches.",
-      "next": "l1_s2"
-    },
-    {
-      "id": "l1_s2",
-      "who": "Narration",
-      "line": "A figure in a lineman's harness hangs from the highest one with its back to you, mending.",
+      "line": "At the end of the pylon field, cables sag between six switches. A figure in a lineman's harness hangs from the highest one with its back to you, mending.",
       "next": "l2"
     },
     {

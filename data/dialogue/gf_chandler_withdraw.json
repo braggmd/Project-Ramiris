@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "She throws the main switch and the district goes dark.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "When it comes back, she's on the roof, running along the wires."
+      "line": "She throws the main switch and the district goes dark. When it comes back, she's on the roof, running along the wires."
     }
   ]
 }

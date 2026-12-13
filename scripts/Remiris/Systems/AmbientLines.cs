@@ -175,7 +175,7 @@ public static class AmbientLines
         int guard = 0;
         while (n != null && guard++ < 16)
         {
-            _lines.Enqueue((n.Who, Dialogue.Session.FillDefaults(n.Line)));
+            foreach (var piece in Dialogue.Sentences(Dialogue.Session.FillDefaults(n.Line))) _lines.Enqueue((n.Who, piece));   // 12/13: paragraphs float in pieces
             n = n.Next.Length > 0 && d.Nodes.TryGetValue(n.Next, out var nx) ? nx : null;
         }
         Current = r.Talk; _currentWho = r.Who;

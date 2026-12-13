@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "A stone shelter halfway along the ridge, door frozen into its frame.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "Inside, someone has been scratching the same note on the wall for hours.",
+      "line": "A stone shelter halfway along the ridge, door frozen into its frame. Inside, someone has been scratching the same note on the wall for hours.",
       "next": "n1"
     },
     {

@@ -7,19 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "The arch opens on the western hills.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "Dawn, and a long way below, the smoke of the cutters' stoves.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Narration",
-      "line": "Somewhere behind you, the ice settles. It sounds almost like someone breathing out."
+      "line": "The arch opens on the western hills. Dawn, and a long way below, the smoke of the cutters' stoves. Somewhere behind you, the ice settles. It sounds almost like someone breathing out."
     }
   ],
   "need": [

@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "{speaker}",
-      "line": "They say the Mender's creatures turn their heads when you call.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "{speaker}",
-      "line": "Now that is a language I speak."
+      "line": "They say the Mender's creatures turn their heads when you call. Now that is a language I speak."
     }
   ],
   "need": [

@@ -7,25 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "The trees shift when you look away.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "The bark letters on them point three different ways at once.",
-      "next": "n0_s3"
-    },
-    {
-      "id": "n0_s3",
-      "who": "Narration",
-      "line": "The moss on the stones all grows thickest on one side.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Narration",
-      "line": "Moss can't lie. It's too slow."
+      "line": "The trees shift when you look away. The bark letters on them point three different ways at once. The moss on the stones all grows thickest on one side. Moss can't lie. It's too slow."
     }
   ],
   "need": [

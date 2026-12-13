@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "The catwalks are iron from end to end.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "Everything up there is standing on the same piece of metal."
+      "line": "The catwalks are iron from end to end. Everything up there is standing on the same piece of metal."
     }
   ]
 }

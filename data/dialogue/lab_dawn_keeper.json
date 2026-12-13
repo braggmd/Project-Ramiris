@@ -7,25 +7,13 @@
     {
       "id": "a",
       "who": "Narration",
-      "line": "The tomb's light swings slowly round the hall like the hand of a clock.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Narration",
-      "line": "Where it doesn't reach, something with the First King's shape stands up out of his shadow.",
+      "line": "The tomb's light swings slowly round the hall like the hand of a clock. Where it doesn't reach, something with the First King's shape stands up out of his shadow.",
       "next": "c"
     },
     {
       "id": "c",
       "who": "The King's Shadow",
-      "line": "He wanted to end every one of them. Everyone who followed the man who woke it.",
-      "next": "d"
-    },
-    {
-      "id": "d",
-      "who": "The King's Shadow",
-      "line": "He never said so. He left that here, with me."
+      "line": "He wanted to end every one of them. Everyone who followed the man who woke it. He never said so. He left that here, with me."
     }
   ]
 }

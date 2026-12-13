@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "Your blade comes round bright and he flinches from it.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "Under the mantle, for a moment, he's only a tired man who hates the light."
+      "line": "Your blade comes round bright and he flinches from it. Under the mantle, for a moment, he's only a tired man who hates the light."
     }
   ],
   "need": [

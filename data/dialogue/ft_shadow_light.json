@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "The light comes round and finds you both.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "Your blow lands, and this time a colour goes out of his ward and stays out."
+      "line": "The light comes round and finds you both. Your blow lands, and this time a colour goes out of his ward and stays out."
     }
   ]
 }

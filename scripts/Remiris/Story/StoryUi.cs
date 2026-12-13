@@ -189,6 +189,9 @@ public partial class StoryUi : CanvasLayer
     static Button OptionButton(string text)
     {
         var b = new Button { Text = text, Alignment = HorizontalAlignment.Left, Flat = true, FocusMode = Control.FocusModeEnum.All };
+        // dialogue overhaul (12/13): a reply can be a whole paragraph of the player's own words, so it wraps
+        b.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        b.CustomMinimumSize = new Vector2(OptWidth, 0);
         b.AddThemeFontSizeOverride("font_size", 19);
         foreach (var st in new[] { "normal", "hover", "pressed", "focus", "disabled", "hover_pressed" }) b.AddThemeStyleboxOverride(st, new StyleBoxEmpty());
         b.AddThemeColorOverride("font_color", OptIdle);
@@ -199,6 +202,31 @@ public partial class StoryUi : CanvasLayer
         b.AddThemeConstantOverride("outline_size", 5);
         return b;
     }
+
+    /// <summary>Dialogue overhaul (Oriid 12/13): a beat's paragraphs as one card body. The title speaker's lines are in
+    /// quotes, narration is plain, and anyone else who speaks inside the beat is named in front of their paragraph.</summary>
+    public static string BeatText(System.Collections.Generic.IReadOnlyList<Dialogue.Session.Para> beat, string title)
+    {
+        var parts = new System.Collections.Generic.List<string>();
+        foreach (var p in beat)
+        {
+            bool told = p.Who.Length == 0 || p.Who == "Narration";
+            parts.Add(told ? p.Line : p.Who == title ? "\"" + p.Line + "\"" : $"{p.Who}: \"{p.Line}\"");
+        }
+        return string.Join("\n\n", parts);
+    }
+
+    /// <summary>A reply as the player reads it: their own words in full, with the tone the writer tagged in front
+    /// ("KIND · ..."). Untagged replies show no tag (the private Heart is never shown).</summary>
+    public static string ReplyText(Dialogue.Option o)
+    {
+        string word = o.Tone switch { "kind" => "KIND", "hard" => "HARD", "investigate" => "ASK", "reason" => "REASON", _ => "" };
+        string text = Dialogue.Session.FillDefaults(o.Text);
+        return word.Length > 0 ? $"{word} · {text}" : text;
+    }
+
+    /// <summary>A body longer than this never floats over a head: it reads in the lower third.</summary>
+    public const int FloatMaxChars = 240;
 
     public void Open(string title, string body, string[] options)
     {
@@ -227,7 +255,7 @@ public partial class StoryUi : CanvasLayer
         Focused = 0; Mark();
         if (_buttons.GetChildCount() > 0) Callable.From(() => { if (_buttons.GetChildCount() > 0 && _buttons.GetChild(0) is Button b0 && IsInstanceValid(b0)) b0.GrabFocus(); }).CallDeferred();
         _hint.Visible = choice;
-        Mode = AnchorInView(out _) ? Look.Float : Look.LowerThird;
+        Mode = AnchorInView(out _) && body.Length <= FloatMaxChars ? Look.Float : Look.LowerThird;
         Layout();
         _fadeT = 0f;
         _panel.Modulate = new Color(1, 1, 1, 0); _opts.Modulate = new Color(1, 1, 1, 0);
@@ -317,7 +345,9 @@ public partial class StoryUi : CanvasLayer
         {
             Mode = Look.LowerThird;
             _shade.Visible = _panel.Visible;
-            _body.CustomMinimumSize = new Vector2(LowerWidth, 0);
+            // 12/13: the body never runs under the reply column (at 1280 wide 940 px did)
+            float room = sz.X - Mathf.Max(32f, sz.X * 0.08f) - OptWidth - sz.X * 0.05f - 32f;
+            _body.CustomMinimumSize = new Vector2(Mathf.Clamp(room, 420f, LowerWidth), 0);
             _body.AddThemeFontSizeOverride("font_size", 22); _title.AddThemeFontSizeOverride("font_size", 20);
             _body.HorizontalAlignment = HorizontalAlignment.Left; _title.HorizontalAlignment = HorizontalAlignment.Left; _tag.HorizontalAlignment = HorizontalAlignment.Left;
             var size = _col.GetCombinedMinimumSize();

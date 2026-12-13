@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Board clerk",
-      "line": "Somebody finished the party out on the road. I took the notice down myself.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Board clerk",
-      "line": "Felt good. I might frame it."
+      "line": "Somebody finished the party out on the road. I took the notice down myself. Felt good. I might frame it."
     }
   ],
   "need": [

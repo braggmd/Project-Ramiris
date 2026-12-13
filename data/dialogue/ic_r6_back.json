@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "At the Keeper's door your gifts are waiting in the roots, set out neatly.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "Each one is a little more than you gave.",
+      "line": "At the Keeper's door your gifts are waiting in the roots, set out neatly. Each one is a little more than you gave.",
       "next": "n1"
     },
     {

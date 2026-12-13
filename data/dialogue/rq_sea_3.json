@@ -7,25 +7,7 @@
     {
       "id": "n0",
       "who": "Maren Shoal",
-      "line": "The uniform. That's the old fleet. That's the King's colours.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Maren Shoal",
-      "line": "My grandmother said the Legion were sailors who'd done something unforgivable.",
-      "next": "n1_s2"
-    },
-    {
-      "id": "n1_s2",
-      "who": "Maren Shoal",
-      "line": "She never said what.",
-      "next": "n2"
-    },
-    {
-      "id": "n2",
-      "who": "Maren Shoal",
-      "line": "He tied himself to the bell rope. So it would ring when he went down."
+      "line": "The uniform. That's the old fleet. That's the King's colours. My grandmother said the Legion were sailors who'd done something unforgivable. She never said what. He tied himself to the bell rope. So it would ring when he went down."
     }
   ]
 }

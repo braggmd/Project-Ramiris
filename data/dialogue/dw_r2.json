@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "The roof comes down to the height of a table. Then a stool.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "You go on your elbows, and your powers go quiet, as if they're ducking too.",
+      "line": "The roof comes down to the height of a table. Then a stool. You go on your elbows, and your powers go quiet, as if they're ducking too.",
       "next": "n1"
     },
     {

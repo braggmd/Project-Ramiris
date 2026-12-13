@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "The spark races along the root and dies at a break in the copper. Half a job.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "The switch doesn't move."
+      "line": "The spark races along the root and dies at a break in the copper. Half a job. The switch doesn't move."
     }
   ]
 }

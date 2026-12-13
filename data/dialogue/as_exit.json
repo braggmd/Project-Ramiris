@@ -7,25 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "The green sky dims to evening.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "Back at the gate, a thin black line runs out of the pool and away across the rocks,",
-      "next": "n0_s3"
-    },
-    {
-      "id": "n0_s3",
-      "who": "Narration",
-      "line": "east, toward the city.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Narration",
-      "line": "Somebody has been pouring this in. The trail goes all the way to Warrenrow."
+      "line": "The green sky dims to evening. Back at the gate, a thin black line runs out of the pool and away across the rocks,. east, toward the city. Somebody has been pouring this in. The trail goes all the way to Warrenrow."
     }
   ],
   "need": [

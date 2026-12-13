@@ -7,13 +7,7 @@
     {
       "id": "a",
       "who": "Bell-keeper",
-      "line": "Noon. Eleven rings, then one more, late. That's 'back stair, no patrol'.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Bell-keeper",
-      "line": "Somebody hears it and comes. I've never seen who. I never wanted to.",
+      "line": "Noon. Eleven rings, then one more, late. That's 'back stair, no patrol'. Somebody hears it and comes. I've never seen who. I never wanted to.",
       "options": [
         {
           "text": "Then I'll see for you.",

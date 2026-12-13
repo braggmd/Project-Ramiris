@@ -7,13 +7,7 @@
     {
       "id": "a",
       "who": "Rook Vane",
-      "line": "You grinned. I told you not to grin.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Rook Vane",
-      "line": "Fine. West, then. I know a man who sells maps that are mostly right."
+      "line": "You grinned. I told you not to grin. Fine. West, then. I know a man who sells maps that are mostly right."
     }
   ],
   "need": [

@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "Lightning finds the water and the water finds every one of them at once.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "Several shells go white together."
+      "line": "Lightning finds the water and the water finds every one of them at once. Several shells go white together."
     }
   ],
   "need": [

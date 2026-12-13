@@ -7,25 +7,7 @@
     {
       "id": "a",
       "who": "Narration",
-      "line": "The young man of light stops at the sealed store and lays a hand flat on its door.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Narration",
-      "line": "Behind it is pitch enough to light every room you've walked. He laughs, as if someone told him a good joke.",
-      "next": "c"
-    },
-    {
-      "id": "c",
-      "who": "Narration",
-      "line": "He leaves it shut and takes the long way, up the ledges, one careful hold at a time.",
-      "next": "d"
-    },
-    {
-      "id": "d",
-      "who": "Narration",
-      "line": "At the bridge he looks back and waits for you."
+      "line": "The young man of light stops at the sealed store and lays a hand flat on its door. Behind it is pitch enough to light every room you've walked. He laughs, as if someone told him a good joke. He leaves it shut and takes the long way, up the ledges, one careful hold at a time. At the bridge he looks back and waits for you."
     }
   ]
 }

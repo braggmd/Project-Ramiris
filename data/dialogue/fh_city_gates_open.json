@@ -7,19 +7,7 @@
     {
       "id": "n0",
       "who": "Porter",
-      "line": "Gates are open to the farms again. First time since the horn.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Porter",
-      "line": "My sister's walking in with a cart of turnips.",
-      "next": "n1_s2"
-    },
-    {
-      "id": "n1_s2",
-      "who": "Porter",
-      "line": "I've never been so glad to see turnips."
+      "line": "Gates are open to the farms again. First time since the horn. My sister's walking in with a cart of turnips. I've never been so glad to see turnips."
     }
   ],
   "need": [

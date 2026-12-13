@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "A canvas roll of tools on the bench, the handles worn pale by one pair of hands.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "Somebody spent years up here, mending."
+      "line": "A canvas roll of tools on the bench, the handles worn pale by one pair of hands. Somebody spent years up here, mending."
     }
   ],
   "need": [

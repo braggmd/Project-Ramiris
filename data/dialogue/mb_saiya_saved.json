@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "You reach the monastery ahead of the Cult.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "The old door is still on its hinges, and the room behind it is still whole.",
+      "line": "You reach the monastery ahead of the Cult. The old door is still on its hinges, and the room behind it is still whole.",
       "next": "n1"
     },
     {

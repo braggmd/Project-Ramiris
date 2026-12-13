@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "Grey creeps out from the core along the gutters, the way damp creeps up a wall.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "Where it touches a doorstep, the door doesn't open again.",
+      "line": "Grey creeps out from the core along the gutters, the way damp creeps up a wall. Where it touches a doorstep, the door doesn't open again.",
       "next": "n1"
     },
     {

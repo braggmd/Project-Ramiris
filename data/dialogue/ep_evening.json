@@ -99,13 +99,7 @@
     {
       "id": "kg",
       "who": "Narration",
-      "line": "She plays you a song she remembers without a Shard to hold it.",
-      "next": "kg_s2"
-    },
-    {
-      "id": "kg_s2",
-      "who": "Narration",
-      "line": "She misses a note and doesn't mind."
+      "line": "She plays you a song she remembers without a Shard to hold it. She misses a note and doesn't mind."
     },
     {
       "id": "l",

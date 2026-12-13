@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "You lift the light and every mark on the old walls wakes at once.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "They aren't decoration. They're a sentence, and it isn't finished."
+      "line": "You lift the light and every mark on the old walls wakes at once. They aren't decoration. They're a sentence, and it isn't finished."
     }
   ]
 }

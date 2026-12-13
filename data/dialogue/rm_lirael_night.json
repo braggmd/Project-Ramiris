@@ -7,31 +7,13 @@
     {
       "id": "set",
       "who": "Narration",
-      "line": "The canopy room, at the top of the oldest tree.",
-      "next": "set_s2"
-    },
-    {
-      "id": "set_s2",
-      "who": "Narration",
-      "line": "She shows you the rings in a cut branch,",
-      "next": "set_s3"
-    },
-    {
-      "id": "set_s3",
-      "who": "Narration",
-      "line": "one for every year, and sets your fingers on the outermost.",
+      "line": "The canopy room, at the top of the oldest tree. She shows you the rings in a cut branch,. one for every year, and sets your fingers on the outermost.",
       "next": "talk"
     },
     {
       "id": "talk",
       "who": "Lirael Mossvein",
-      "line": "This one's ours. It isn't finished.",
-      "next": "talk_s2"
-    },
-    {
-      "id": "talk_s2",
-      "who": "Lirael Mossvein",
-      "line": "Trees don't hurry, and I've decided I won't either.",
+      "line": "This one's ours. It isn't finished. Trees don't hurry, and I've decided I won't either.",
       "options": [
         {
           "text": "How long does a ring take?",
@@ -62,19 +44,7 @@
     {
       "id": "hand",
       "who": "Narration",
-      "line": "The leaves above close like a hand and the room goes green and dim.",
-      "next": "hand_s2"
-    },
-    {
-      "id": "hand_s2",
-      "who": "Narration",
-      "line": "She unpins her hair, and the moss on the walls glows a little brighter,",
-      "next": "hand_s3"
-    },
-    {
-      "id": "hand_s3",
-      "who": "Narration",
-      "line": "as if it were listening.",
+      "line": "The leaves above close like a hand and the room goes green and dim. She unpins her hair, and the moss on the walls glows a little brighter,. as if it were listening.",
       "next": "ask"
     },
     {
@@ -98,31 +68,13 @@
     {
       "id": "yes",
       "who": "Narration",
-      "line": "She reaches past you and draws the hanging vines shut across the doorway.",
-      "next": "yes_s2"
-    },
-    {
-      "id": "yes_s2",
-      "who": "Narration",
-      "line": "Far below, the river keeps on talking to itself.",
+      "line": "She reaches past you and draws the hanging vines shut across the doorway. Far below, the river keeps on talking to itself.",
       "next": "fade"
     },
     {
       "id": "fade",
       "who": "Narration",
-      "line": "The moss glows for a long while, and then it doesn't.",
-      "next": "morning"
-    },
-    {
-      "id": "morning",
-      "who": "Narration",
-      "line": "First light. There's a pressed leaf by your boot with two small dents in it,",
-      "next": "morning_s2"
-    },
-    {
-      "id": "morning_s2",
-      "who": "Narration",
-      "line": "where fingers held it hard.",
+      "line": "The moss glows for a long while, and then it doesn't. First light. There's a pressed leaf by your boot with two small dents in it,. where fingers held it hard.",
       "next": "leaf"
     },
     {

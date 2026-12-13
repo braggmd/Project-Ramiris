@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "You set the lantern on the ice. She looks at it.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "For a moment, she doesn't copy you at all."
+      "line": "You set the lantern on the ice. She looks at it. For a moment, she doesn't copy you at all."
     }
   ]
 }

@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Lamp-tender",
-      "line": "The Ring is dark. Every lamp.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Lamp-tender",
-      "line": "I'll light them again. Ask me when."
+      "line": "The Ring is dark. Every lamp. I'll light them again. Ask me when."
     }
   ],
   "need": [

@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "The next hall has no slit in the roof at all.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "Somewhere in the dark ahead, robes rustle. The Cult followed you all the way down.",
+      "line": "The next hall has no slit in the roof at all. Somewhere in the dark ahead, robes rustle. The Cult followed you all the way down.",
       "next": "n1"
     },
     {

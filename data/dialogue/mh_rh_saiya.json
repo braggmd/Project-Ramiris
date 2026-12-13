@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Rhen Windmane",
-      "line": "She sold me a bridle once. Too much money.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Rhen Windmane",
-      "line": "Best bridle I ever owned. Don't tell her."
+      "line": "She sold me a bridle once. Too much money. Best bridle I ever owned. Don't tell her."
     }
   ],
   "need": [

@@ -69,13 +69,7 @@
     {
       "id": "nothing",
       "who": "Narration",
-      "line": "He looks at you for a long moment, then at the sky.",
-      "next": "nothing_s2"
-    },
-    {
-      "id": "nothing_s2",
-      "who": "Narration",
-      "line": "The Reach remembers that kind of thing."
+      "line": "He looks at you for a long moment, then at the sky. The Reach remembers that kind of thing."
     }
   ]
 }

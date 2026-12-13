@@ -7,13 +7,7 @@
     {
       "id": "l1",
       "who": "Edda Lorn",
-      "line": "This again. He never crossed it. I never got the chance.",
-      "next": "l2"
-    },
-    {
-      "id": "l2",
-      "who": "Edda Lorn",
-      "line": "Left foot. Now. Don't hurry. Hurrying was always his trouble."
+      "line": "This again. He never crossed it. I never got the chance. Left foot. Now. Don't hurry. Hurrying was always his trouble."
     }
   ]
 }

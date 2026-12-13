@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Lirael",
-      "line": "Sit with me, if you like. It goes quicker with two.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Lirael",
-      "line": "It doesn't really, but it feels like it."
+      "line": "Sit with me, if you like. It goes quicker with two. It doesn't really, but it feels like it."
     }
   ],
   "need": [

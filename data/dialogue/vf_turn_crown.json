@@ -7,31 +7,13 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "The night after the crowning, someone knocks at the back door of the Old Castle.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "Three short knocks, then one long one.",
+      "line": "The night after the crowning, someone knocks at the back door of the Old Castle. Three short knocks, then one long one.",
       "next": "n1"
     },
     {
       "id": "n1",
       "who": "Dame Ysra Vale",
-      "line": "The Flame belonged to the King. Now that's you.",
-      "next": "n1_s2"
-    },
-    {
-      "id": "n1_s2",
-      "who": "Dame Ysra Vale",
-      "line": "We're yours, as long as you never ask us for the thing we wouldn't do.",
-      "next": "n2"
-    },
-    {
-      "id": "n2",
-      "who": "Dame Ysra Vale",
-      "line": "You know what it is. You were asked it once yourself."
+      "line": "The Flame belonged to the King. Now that's you. We're yours, as long as you never ask us for the thing we wouldn't do. You know what it is. You were asked it once yourself."
     }
   ],
   "need": [

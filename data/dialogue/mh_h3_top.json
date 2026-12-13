@@ -7,19 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "At the top there is a landing.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "Beyond it stands a sealed door with a ring set in it like a knocker.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Narration",
-      "line": "In front of the door, someone is waiting, the way he has waited for everything."
+      "line": "At the top there is a landing. Beyond it stands a sealed door with a ring set in it like a knocker. In front of the door, someone is waiting, the way he has waited for everything."
     }
   ]
 }

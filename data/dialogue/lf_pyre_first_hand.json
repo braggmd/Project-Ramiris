@@ -7,31 +7,7 @@
     {
       "id": "a",
       "who": "Narration",
-      "line": "The lamp on the landing is cold. You reach for it, and another hand gets there first.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Narration",
-      "line": "A man's hand, made of light. The hand from the stone, and it isn't shaking now.",
-      "next": "c"
-    },
-    {
-      "id": "c",
-      "who": "Narration",
-      "line": "It cups the wick until it catches, then opens toward you, and the flame jumps the gap into your palms.",
-      "next": "d"
-    },
-    {
-      "id": "d",
-      "who": "Narration",
-      "line": "It doesn't burn. It settles, as if it knows you.",
-      "next": "e"
-    },
-    {
-      "id": "e",
-      "who": "Narration",
-      "line": "The hand is gone. By the door, two sconces wait cold."
+      "line": "The lamp on the landing is cold. You reach for it, and another hand gets there first. A man's hand, made of light. The hand from the stone, and it isn't shaking now. It cups the wick until it catches, then opens toward you, and the flame jumps the gap into your palms. It doesn't burn. It settles, as if it knows you. The hand is gone. By the door, two sconces wait cold."
     }
   ]
 }

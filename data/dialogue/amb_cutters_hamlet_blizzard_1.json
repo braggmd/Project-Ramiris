@@ -7,13 +7,7 @@
     {
       "id": "a",
       "who": "Cutter",
-      "line": "Stove's out at the headman's.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Cutter",
-      "line": "Then he'll be at ours. Put the kettle on."
+      "line": "Stove's out at the headman's. Then he'll be at ours. Put the kettle on."
     }
   ]
 }

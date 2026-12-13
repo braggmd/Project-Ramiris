@@ -7,13 +7,7 @@
     {
       "id": "a",
       "who": "Narration",
-      "line": "The path splits. Left, a crack in the ice barely wide enough to turn sideways in.",
-      "next": "a_s2"
-    },
-    {
-      "id": "a_s2",
-      "who": "Narration",
-      "line": "Right, a long road winding down.",
+      "line": "The path splits. Left, a crack in the ice barely wide enough to turn sideways in. Right, a long road winding down.",
       "options": [
         {
           "text": "Take the short way.",
@@ -34,13 +28,7 @@
     {
       "id": "left",
       "who": "Narration",
-      "line": "There is a hook in the ice by the crack, worn smooth.",
-      "next": "left_s2"
-    },
-    {
-      "id": "left_s2",
-      "who": "Narration",
-      "line": "Somebody hung a lantern here once. Somebody always does.",
+      "line": "There is a hook in the ice by the crack, worn smooth. Somebody hung a lantern here once. Somebody always does.",
       "options": [
         {
           "text": "Hang the lantern and go through.",
@@ -74,13 +62,7 @@
     {
       "id": "hung",
       "who": "Narration",
-      "line": "The lantern swings on the hook.",
-      "next": "hung_s2"
-    },
-    {
-      "id": "hung_s2",
-      "who": "Narration",
-      "line": "Its light follows you for a while into the crack, and then it doesn't."
+      "line": "The lantern swings on the hook. Its light follows you for a while into the crack, and then it doesn't."
     },
     {
       "id": "free",

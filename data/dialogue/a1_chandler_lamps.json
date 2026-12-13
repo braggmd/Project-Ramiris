@@ -7,13 +7,7 @@
     {
       "id": "lamp",
       "who": "Mathilde Saur",
-      "line": "New lamps for the lower Ring. Cheaper tallow, longer wicks.",
-      "next": "lamp_s2"
-    },
-    {
-      "id": "lamp_s2",
-      "who": "Mathilde Saur",
-      "line": "After the Festival, nobody wants a dark street.",
+      "line": "New lamps for the lower Ring. Cheaper tallow, longer wicks. After the Festival, nobody wants a dark street.",
       "options": [
         {
           "text": "That flame is the wrong colour.",

@@ -7,19 +7,7 @@
     {
       "id": "n0",
       "who": "Hollis Dray",
-      "line": "Those are Clan brands. Every one. They'll have been missing a month at least.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Hollis Dray",
-      "line": "Open the pens. They'll find their own way home.",
-      "next": "n1_s2"
-    },
-    {
-      "id": "n1_s2",
-      "who": "Hollis Dray",
-      "line": "Beasts are better at that than people."
+      "line": "Those are Clan brands. Every one. They'll have been missing a month at least. Open the pens. They'll find their own way home. Beasts are better at that than people."
     }
   ]
 }

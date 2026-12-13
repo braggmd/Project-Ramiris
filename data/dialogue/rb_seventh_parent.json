@@ -7,13 +7,7 @@
     {
       "id": "l1",
       "who": "{speaker}",
-      "line": "A sword? ...That wooden thing. Put it down before you break something, love.",
-      "next": "l2"
-    },
-    {
-      "id": "l2",
-      "who": "{speaker}",
-      "line": "...On second thoughts, keep it. You hold it like it matters."
+      "line": "A sword? ...That wooden thing. Put it down before you break something, love. ...On second thoughts, keep it. You hold it like it matters."
     }
   ]
 }

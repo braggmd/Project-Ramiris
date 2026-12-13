@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Quarry foreman",
-      "line": "He's under there. I can hear him swearing, so he's alive.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Quarry foreman",
-      "line": "We've been digging since noon. Stone keeps sliding back.",
+      "line": "He's under there. I can hear him swearing, so he's alive. We've been digging since noon. Stone keeps sliding back.",
       "options": [
         {
           "text": "Stand back.",

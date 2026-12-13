@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "She hands you a Shard she's never played for anyone.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "It's a girl laughing in a grove. It's her.",
+      "line": "She hands you a Shard she's never played for anyone. It's a girl laughing in a grove. It's her.",
       "next": "n1"
     },
     {

@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "You pull, and the full hall sighs and sinks.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "Next door the water climbs the walls and lifts you to the ledge."
+      "line": "You pull, and the full hall sighs and sinks. Next door the water climbs the walls and lifts you to the ledge."
     }
   ]
 }

@@ -7,25 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "The oldest tree in the village is hung with charms and ribbons.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "When you ring, every charm answers in its own note,",
-      "next": "n0_s3"
-    },
-    {
-      "id": "n0_s3",
-      "who": "Narration",
-      "line": "except one, high in the branches.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Narration",
-      "line": "That one doesn't ring. It listens."
+      "line": "The oldest tree in the village is hung with charms and ribbons. When you ring, every charm answers in its own note,. except one, high in the branches. That one doesn't ring. It listens."
     }
   ],
   "need": [

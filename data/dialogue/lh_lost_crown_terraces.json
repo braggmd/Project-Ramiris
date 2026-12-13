@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Terrace gardener",
-      "line": "The Terraces are lost. Somebody shut the garden gate on the last ones out.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Terrace gardener",
-      "line": "I'd like to know who. I'd like to meet them."
+      "line": "The Terraces are lost. Somebody shut the garden gate on the last ones out. I'd like to know who. I'd like to meet them."
     }
   ],
   "need": [

@@ -7,19 +7,7 @@
     {
       "id": "n0",
       "who": "Road warden",
-      "line": "Some of the line broke and ran before the gate held. They're asking to come back.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Road warden",
-      "line": "They want to know if you'll forgive them.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Road warden",
-      "line": "I told them to ask you themselves."
+      "line": "Some of the line broke and ran before the gate held. They're asking to come back. They want to know if you'll forgive them. I told them to ask you themselves."
     }
   ],
   "need": [

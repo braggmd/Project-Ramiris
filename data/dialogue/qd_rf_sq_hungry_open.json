@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Drover",
-      "line": "Thieves. Hooded, quick as hares. They had my grain wagon off the road before I'd got my boots on.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Drover",
-      "line": "Then the howling started out that way. I'm not going after it. You look like you might.",
+      "line": "Thieves. Hooded, quick as hares. They had my grain wagon off the road before I'd got my boots on. Then the howling started out that way. I'm not going after it. You look like you might.",
       "options": [
         {
           "text": "I'll follow the grain.",

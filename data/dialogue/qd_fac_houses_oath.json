@@ -7,13 +7,7 @@
     {
       "id": "a",
       "who": "House steward",
-      "line": "The seal is ready. And a rival House says you've no right to it. They've named a champion.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "House steward",
-      "line": "It's an old custom. A yard, a crowd, two blades. Nobody dies, usually. Stand for us?",
+      "line": "The seal is ready. And a rival House says you've no right to it. They've named a champion. It's an old custom. A yard, a crowd, two blades. Nobody dies, usually. Stand for us?",
       "options": [
         {
           "text": "I'll stand.",

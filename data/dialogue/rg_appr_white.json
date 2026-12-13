@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "At dawn, a figure comes out of the trees after him.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "White stone, the shape of a boy a little older than Fen, walking stiffly.",
+      "line": "At dawn, a figure comes out of the trees after him. White stone, the shape of a boy a little older than Fen, walking stiffly.",
       "next": "n1"
     },
     {

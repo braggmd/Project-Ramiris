@@ -7,19 +7,7 @@
     {
       "id": "a",
       "who": "The First King",
-      "line": "It spilled. Good. A power that never spills is a power you're holding too tight.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "The First King",
-      "line": "Use it and it'll grow. Every step deeper costs more of you. That's the bargain.",
-      "next": "b_s2"
-    },
-    {
-      "id": "b_s2",
-      "who": "The First King",
-      "line": "It was mine as well."
+      "line": "It spilled. Good. A power that never spills is a power you're holding too tight. Use it and it'll grow. Every step deeper costs more of you. That's the bargain. It was mine as well."
     }
   ]
 }

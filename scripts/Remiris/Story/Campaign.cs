@@ -1417,7 +1417,7 @@ public partial class Campaign : Node3D
         if (AskOpen != null && _askWho == name)
         {   // the small Ask list beside them: the first three picks choose a question, Talk (A / 4) goes back to the ring
             Ui.Prompt = name + "   " + string.Join("   ", AskOpen.Select((q, i) => $"[{i + 1}] {q.Text}"));
-            var pick = Remiris.Systems.TalkRing.ReadPick(1);
+            var pick = Remiris.Systems.TalkRing.ReadPick(Remiris.Systems.TalkRing.MainCast);
             int qi = pick switch { Remiris.Systems.TalkRing.Pick.Greet => 0, Remiris.Systems.TalkRing.Pick.Antagonise => 1, Remiris.Systems.TalkRing.Pick.Ask => 2, _ => -1 };
             if (qi >= 0 && qi < AskOpen.Count) { Say(Remiris.Systems.TalkRing.Answer(_askTalk, AskOpen[qi])); AskOpen = null; }
             else if (pick == Remiris.Systems.TalkRing.Pick.Talk) AskOpen = null;
@@ -1454,8 +1454,8 @@ public partial class Campaign : Node3D
             var (who, body) = near.Value;
             p2.MarkTalkTarget();
             if (!Remiris.Systems.TalkRing.FocusHeld(p2)) { p2.Hud.SetRingPrompt(Remiris.Systems.TalkRing.HintFor(who.Name, false)); continue; }
-            p2.Hud.SetRingPrompt(Remiris.Systems.TalkRing.PromptFor(who.Name, 3));
-            switch (Remiris.Systems.TalkRing.ReadPick(3, p2.Seat))
+            p2.Hud.SetRingPrompt(Remiris.Systems.TalkRing.PromptFor(who.Name, Remiris.Systems.TalkRing.Crowd));
+            switch (Remiris.Systems.TalkRing.ReadPick(Remiris.Systems.TalkRing.Crowd, p2.Seat))
             {
                 case Remiris.Systems.TalkRing.Pick.Greet: Say(Remiris.Systems.TalkRing.Greet(who.Name, Remiris.Systems.TalkRing.KindOf(who.Role))); break;
                 case Remiris.Systems.TalkRing.Pick.Antagonise:
@@ -1500,13 +1500,17 @@ public partial class Campaign : Node3D
     {
         Talking = true;
         // plan job 8 (12/09): the main cast and companions talk on the wheel, framed in a two-shot
-        bool wheel = Remiris.Systems.TalkRing.TierOf(speaker) <= 1 && WheelOn;
+        bool wheel = Remiris.Systems.TalkRing.TierOf(speaker) >= Remiris.Systems.TalkRing.MainCast && WheelOn;
         var shot = wheel ? TwoShot(SpeakerBody(speaker)) : null;
         while (Alive(g) && !s.Done)
         {
+            // dialogue overhaul (Oriid 12/13): the whole beat on one card (up to three paragraphs), then back to the player
+            var beat = s.TakeBeat();
+            if (s.Done) break;
             var opts = s.Options;
             bool told = s.Who.Length == 0 || s.Who == "Narration";   // narration is not speech: no quote marks; the card shows the draft tag itself
-            string shownLine = told ? s.Line : "\"" + s.Line + "\"";
+            string shownLine = StoryUi.BeatText(beat, told ? "" : s.Who);
+            LastBeat = beat;
             var said = Enumerable.Range(0, opts.Count).Where(i => !(wheel && opts[i].Interrupt)).ToList();   // interrupts never sit on the list or wheel
             int pick = -1;
             if (wheel && !told && Remiris.Systems.TalkWheel.InterruptOf(opts) is { } intr)
@@ -1540,7 +1544,7 @@ public partial class Campaign : Node3D
             if (pick < 0)
             {
                 Ui.Anchor = told ? null : SpeakerBody(s.Who);   // style C over the speaker, else style B (lower third)
-                Ui.Open(told ? "" : s.Who, shownLine, said.Count == 0 ? new[] { "Continue" } : said.Select(i => opts[i].Text).ToArray());
+                Ui.Open(told ? "" : s.Who, shownLine, said.Count == 0 ? new[] { "Continue" } : said.Select(i => StoryUi.ReplyText(opts[i])).ToArray());
                 Lock(true);
                 bool held = TalkLocked(id);   // story lane 12/10: the first death's talk can't be clicked through on a first playthrough
                 float shownFor = 0f;
@@ -1563,6 +1567,8 @@ public partial class Campaign : Node3D
         ConversationsHeld++; LastConversationPath = string.Join(">", s.Path);
     }
 
+    /// <summary>Tests: the paragraphs of the card shown last.</summary>
+    public List<Dialogue.Session.Para> LastBeat { get; private set; } = new();
     /// <summary>Plan job 8: the main cast's wheel (off: everyone talks on the plain list, for tests of old talks).</summary>
     public static bool WheelOn = true;
     public int WheelPicks { get; private set; }

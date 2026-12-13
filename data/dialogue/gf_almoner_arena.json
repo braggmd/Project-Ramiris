@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "Long steaming tables, and a hundred people eating.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "She's at the far end with a ladle, smiling at each of them by name.",
+      "line": "Long steaming tables, and a hundred people eating. She's at the far end with a ladle, smiling at each of them by name.",
       "next": "n1"
     },
     {

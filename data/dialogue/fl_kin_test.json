@@ -7,25 +7,7 @@
     {
       "id": "a",
       "who": "Elder Thornwhisper",
-      "line": "The Wound on our east edge grows a stride a day. Healing it takes weeks.",
-      "next": "a_s2"
-    },
-    {
-      "id": "a_s2",
-      "who": "Elder Thornwhisper",
-      "line": "Fire takes an afternoon.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Elder Thornwhisper",
-      "line": "Some of my people still live in the grove beside it. They won't leave for me.",
-      "next": "b_s2"
-    },
-    {
-      "id": "b_s2",
-      "who": "Elder Thornwhisper",
-      "line": "They might leave for you.",
+      "line": "The Wound on our east edge grows a stride a day. Healing it takes weeks. Fire takes an afternoon. Some of my people still live in the grove beside it. They won't leave for me. They might leave for you.",
       "options": [
         {
           "text": "We heal it slowly.",
@@ -70,24 +52,12 @@
     {
       "id": "warn",
       "who": "Narration",
-      "line": "It takes a day to walk them out, tree by tree, arguing.",
-      "next": "warn_s2"
-    },
-    {
-      "id": "warn_s2",
-      "who": "Narration",
-      "line": "Then the Elder lets you light it, and watches until it's done."
+      "line": "It takes a day to walk them out, tree by tree, arguing. Then the Elder lets you light it, and watches until it's done."
     },
     {
       "id": "burn",
       "who": "Narration",
-      "line": "The grove goes up with the Wound. Some of them get out.",
-      "next": "burn_s2"
-    },
-    {
-      "id": "burn_s2",
-      "who": "Narration",
-      "line": "The Elder doesn't speak to you again, and none of the Kin will meet your eye."
+      "line": "The grove goes up with the Wound. Some of them get out. The Elder doesn't speak to you again, and none of the Kin will meet your eye."
     }
   ],
   "need": [

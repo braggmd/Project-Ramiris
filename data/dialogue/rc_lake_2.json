@@ -7,19 +7,7 @@
     {
       "id": "a",
       "who": "Tobin Holt",
-      "line": "There are hundreds of them. Asleep since before the city.",
-      "next": "a_s2"
-    },
-    {
-      "id": "a_s2",
-      "who": "Tobin Holt",
-      "line": "The Cult's been taking them for years, I think. Look at the gaps in the rows.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Tobin Holt",
-      "line": "We can't carry them. We can't wake them. What do we do?",
+      "line": "There are hundreds of them. Asleep since before the city. The Cult's been taking them for years, I think. Look at the gaps in the rows. We can't carry them. We can't wake them. What do we do?",
       "options": [
         {
           "text": "Seal the shaft. Nobody takes another one.",
@@ -49,24 +37,12 @@
     {
       "id": "seal",
       "who": "Tobin Holt",
-      "line": "Then we drop the ladder and let the lake close over it. They can sleep.",
-      "next": "seal_s2"
-    },
-    {
-      "id": "seal_s2",
-      "who": "Tobin Holt",
-      "line": "They've earned it."
+      "line": "Then we drop the ladder and let the lake close over it. They can sleep. They've earned it."
     },
     {
       "id": "sch",
       "who": "Tobin Holt",
-      "line": "The Scholars. All right.",
-      "next": "sch_s2"
-    },
-    {
-      "id": "sch_s2",
-      "who": "Tobin Holt",
-      "line": "They'll argue about it for a year, and nobody will take any while they argue."
+      "line": "The Scholars. All right. They'll argue about it for a year, and nobody will take any while they argue."
     },
     {
       "id": "sold",

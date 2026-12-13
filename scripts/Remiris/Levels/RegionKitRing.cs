@@ -4,7 +4,7 @@ using Remiris.Systems;
 
 namespace Remiris.Levels;
 
-/// <summary>Plan job 8 (12/09): the talk ring on the open world's crowds, for both seats. Townsfolk are tier 3 (Greet and
+/// <summary>Plan job 8 (12/09): the talk ring on the open world's crowds, for both seats. Townsfolk are tier 1, the crowd (Greet and
 /// Antagonise) unless talk_ring.json or a talk spot names them higher; their answer floats over them and the ring's line
 /// sits on that seat's own HUD. Antagonising runs the shove rule with this level's guards as witnesses. Each seat reads
 /// its own pad (CoopInput). Talks proper stay with the talk spots and the campaign.</summary>
@@ -50,7 +50,7 @@ public partial class RegionKit
             p.MarkTalkTarget();
             if (p.Seat == 0) Remiris.Story.CombatPrompts.Show(p, TalkRing.TeachCard);
             if (!TalkRing.FocusHeld(p)) { p.Hud.SetRingPrompt(TalkRing.HintFor(shown, false)); continue; }
-            const int tier = 3;   // crowds: Greet and Antagonise (Oriid 12/06: no Ask for ordinary people)
+            const int tier = TalkRing.Crowd;   // crowds: Greet and Antagonise (Oriid 12/06: no Ask for ordinary people; tier 1 since 12/13)
             p.Hud.SetRingPrompt(TalkRing.PromptFor(shown, tier));
             string line = "";
             switch (TalkRing.ReadPick(tier, p.Seat))

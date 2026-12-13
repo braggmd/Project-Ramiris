@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "The floor turns. You pull toward the new one and land standing,",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "while two hunters land on their heads."
+      "line": "The floor turns. You pull toward the new one and land standing,. while two hunters land on their heads."
     }
   ]
 }

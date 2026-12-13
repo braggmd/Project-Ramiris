@@ -7,31 +7,7 @@
     {
       "id": "stop",
       "who": "Narration",
-      "line": "It stops playing.",
-      "next": "green"
-    },
-    {
-      "id": "green",
-      "who": "Narration",
-      "line": "Through the glass the green goes dark from the edge in. Slowly at first.",
-      "next": "paper"
-    },
-    {
-      "id": "paper",
-      "who": "Narration",
-      "line": "The floor creases like paper. The window folds. The stair folds. You fold.",
-      "next": "last"
-    },
-    {
-      "id": "last",
-      "who": "Narration",
-      "line": "You are the last thing that remembers there was a world.",
-      "next": "last_s2"
-    },
-    {
-      "id": "last_s2",
-      "who": "Narration",
-      "line": "Then there's only the remembering."
+      "line": "It stops playing. Through the glass the green goes dark from the edge in. Slowly at first. The floor creases like paper. The window folds. The stair folds. You fold. You are the last thing that remembers there was a world. Then there's only the remembering."
     }
   ]
 }

@@ -50,13 +50,7 @@
     {
       "id": "end",
       "who": "Warrenkin elder",
-      "line": "The Charter's half of a promise. You've got both halves now.",
-      "next": "end_s2"
-    },
-    {
-      "id": "end_s2",
-      "who": "Warrenkin elder",
-      "line": "Mind what you do with it."
+      "line": "The Charter's half of a promise. You've got both halves now. Mind what you do with it."
     }
   ],
   "need": [

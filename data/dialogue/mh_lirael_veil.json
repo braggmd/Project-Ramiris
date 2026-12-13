@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Canopy warden",
-      "line": "Mossvein's gone with you. She never goes with anyone.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Canopy warden",
-      "line": "Keep her out of the rain. She says she likes it. She lies."
+      "line": "Mossvein's gone with you. She never goes with anyone. Keep her out of the rain. She says she likes it. She lies."
     }
   ],
   "need": [

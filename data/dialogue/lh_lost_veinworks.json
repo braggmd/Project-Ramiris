@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Veinworks foreman",
-      "line": "The pylons went cold one after another. Then the lights. Then the people.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Veinworks foreman",
-      "line": "I counted them out. I'll count them back in."
+      "line": "The pylons went cold one after another. Then the lights. Then the people. I counted them out. I'll count them back in."
     }
   ],
   "need": [

@@ -7,13 +7,7 @@
     {
       "id": "wound",
       "who": "Narration",
-      "line": "He says nothing. A gauntlet shoves your hand flat over the bite",
-      "next": "wound_s2"
-    },
-    {
-      "id": "wound_s2",
-      "who": "Narration",
-      "line": "and lets go the moment the bleeding slows.",
+      "line": "He says nothing. A gauntlet shoves your hand flat over the bite. and lets go the moment the bleeding slows.",
       "options": [
         {
           "text": "Who...",

@@ -7,19 +7,7 @@
     {
       "id": "n0",
       "who": "Saiya",
-      "line": "It's yours now. Properly. Both of the things I gave away ended up in good hands.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Saiya",
-      "line": "That's more than I hoped for.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Saiya",
-      "line": "Now let's go and break something very large."
+      "line": "It's yours now. Properly. Both of the things I gave away ended up in good hands. That's more than I hoped for. Now let's go and break something very large."
     }
   ],
   "need": [

@@ -7,19 +7,7 @@
     {
       "id": "n0",
       "who": "Bryn",
-      "line": "That's not a root. Roots don't go clank.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Bryn",
-      "line": "It comes all the way from the city.",
-      "next": "n1_s2"
-    },
-    {
-      "id": "n1_s2",
-      "who": "Bryn",
-      "line": "Somebody's been pouring their bad into our forest."
+      "line": "That's not a root. Roots don't go clank. It comes all the way from the city. Somebody's been pouring their bad into our forest."
     }
   ]
 }

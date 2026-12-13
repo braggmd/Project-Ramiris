@@ -55,13 +55,7 @@
     {
       "id": "report",
       "who": "Narration",
-      "line": "He nods.",
-      "next": "report_n2"
-    },
-    {
-      "id": "report_n2",
-      "who": "Narration",
-      "line": "He knew someone would. He starts saddling his beast to go and meet them."
+      "line": "He nods. He knew someone would. He starts saddling his beast to go and meet them."
     },
     {
       "id": "sell",

@@ -19,19 +19,7 @@
     {
       "id": "n0_n3",
       "who": "Kaelin Windreed",
-      "line": "He's told the horses twice.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Kaelin Windreed",
-      "line": "I've heard a great many memories of mornings like this one.",
-      "next": "n1_s2"
-    },
-    {
-      "id": "n1_s2",
-      "who": "Kaelin Windreed",
-      "line": "They all sound the way his voice sounds today."
+      "line": "He's told the horses twice. I've heard a great many memories of mornings like this one. They all sound the way his voice sounds today."
     }
   ],
   "need": [

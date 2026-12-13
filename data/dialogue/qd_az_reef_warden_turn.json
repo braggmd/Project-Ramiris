@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Odo",
-      "line": "The boats are going out at dawn. First time in a week. Mother Sela wants your name for the net hall wall.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Odo",
-      "line": "See more of those barrels anywhere on the coast? Tell us. We'll bring the rope.",
+      "line": "The boats are going out at dawn. First time in a week. Mother Sela wants your name for the net hall wall. See more of those barrels anywhere on the coast? Tell us. We'll bring the rope.",
       "options": [
         {
           "text": "Goodbye.",

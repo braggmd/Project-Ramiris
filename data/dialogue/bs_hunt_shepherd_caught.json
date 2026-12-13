@@ -40,13 +40,7 @@
     {
       "id": "go",
       "who": "Narration",
-      "line": "He looks at the pens a long time before he limps away.",
-      "next": "go_s2"
-    },
-    {
-      "id": "go_s2",
-      "who": "Narration",
-      "line": "You hear him counting under his breath."
+      "line": "He looks at the pens a long time before he limps away. You hear him counting under his breath."
     }
   ]
 }

@@ -7,25 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "An iron pipe juts out of the bank, coughing black into the river.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "Something inside it is humming.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Narration",
-      "line": "Freeze it and it stops.",
-      "next": "n1_s2"
-    },
-    {
-      "id": "n1_s2",
-      "who": "Narration",
-      "line": "A heartbeat later, something knocks on the inside of the ice."
+      "line": "An iron pipe juts out of the bank, coughing black into the river. Something inside it is humming. Freeze it and it stops. A heartbeat later, something knocks on the inside of the ice."
     }
   ],
   "need": [

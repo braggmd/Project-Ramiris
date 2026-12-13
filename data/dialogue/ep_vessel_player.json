@@ -7,19 +7,7 @@
     {
       "id": "a",
       "who": "{household}",
-      "line": "You keep reaching for a light that isn't there. Your hand knows before you do.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "{household}",
-      "line": "Your parent sets a lamp on the table and leaves the flint beside it.",
-      "next": "b_s2"
-    },
-    {
-      "id": "b_s2",
-      "who": "{household}",
-      "line": "It takes you three tries. It's the best lamp you've ever lit."
+      "line": "You keep reaching for a light that isn't there. Your hand knows before you do. Your parent sets a lamp on the table and leaves the flint beside it. It takes you three tries. It's the best lamp you've ever lit."
     }
   ]
 }

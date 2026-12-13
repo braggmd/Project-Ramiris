@@ -7,13 +7,7 @@
     {
       "id": "l1",
       "who": "Baltasar Ondrák, the Mender",
-      "line": "I have your chart. I have not written your chart.",
-      "next": "l1_s2"
-    },
-    {
-      "id": "l1_s2",
-      "who": "Baltasar Ondrák, the Mender",
-      "line": "The ink is still wet, and the hand is mine."
+      "line": "I have your chart. I have not written your chart. The ink is still wet, and the hand is mine."
     }
   ]
 }

@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "{speaker}",
-      "line": "They say the Reader's stolen pages went home to the archive, one shelf at a time.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "{speaker}",
-      "line": "Generous. It buys you nothing here."
+      "line": "They say the Reader's stolen pages went home to the archive, one shelf at a time. Generous. It buys you nothing here."
     }
   ],
   "need": [

@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "The wave stops in the air above you and turns to green glass. You walk under it.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "It doesn't drip on you once."
+      "line": "The wave stops in the air above you and turns to green glass. You walk under it. It doesn't drip on you once."
     }
   ]
 }

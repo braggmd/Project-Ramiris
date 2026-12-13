@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "The Unmaking.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Narration",
-      "line": "Nothing answered at the window. It stopped playing. Then it all began again."
+      "line": "The Unmaking. Nothing answered at the window. It stopped playing. Then it all began again."
     }
   ],
   "need": [

@@ -7,25 +7,13 @@
     {
       "id": "set",
       "who": "Narration",
-      "line": "Her tent, late. The Shards on her belt are murmuring the way they always do,",
-      "next": "set_s2"
-    },
-    {
-      "id": "set_s2",
-      "who": "Narration",
-      "line": "other people's memories leaking out like heat.",
+      "line": "Her tent, late. The Shards on her belt are murmuring the way they always do,. other people's memories leaking out like heat.",
       "next": "talk"
     },
     {
       "id": "talk",
       "who": "Kaelin Windreed",
-      "line": "They never stop. Every one of them is somebody's best night or somebody's worst.",
-      "next": "talk_s2"
-    },
-    {
-      "id": "talk_s2",
-      "who": "Kaelin Windreed",
-      "line": "I've lived through hundreds of both.",
+      "line": "They never stop. Every one of them is somebody's best night or somebody's worst. I've lived through hundreds of both.",
       "options": [
         {
           "text": "What about yours?",
@@ -56,43 +44,19 @@
     {
       "id": "a2b",
       "who": "Narration",
-      "line": "She unhooks them one at a time and lays each Shard face down.",
-      "next": "a2b_s2"
-    },
-    {
-      "id": "a2b_s2",
-      "who": "Narration",
-      "line": "The tent goes quieter with every one.",
+      "line": "She unhooks them one at a time and lays each Shard face down. The tent goes quieter with every one.",
       "next": "hand"
     },
     {
       "id": "hand",
       "who": "Narration",
-      "line": "When the last one is down she takes your hand and lays it flat over her heart.",
-      "next": "hand_s2"
-    },
-    {
-      "id": "hand_s2",
-      "who": "Narration",
-      "line": "It's going fast.",
+      "line": "When the last one is down she takes your hand and lays it flat over her heart. It's going fast.",
       "next": "ask"
     },
     {
       "id": "ask",
       "who": "Kaelin Windreed",
-      "line": "That's mine. That isn't a recording.",
-      "next": "ask_s2"
-    },
-    {
-      "id": "ask_s2",
-      "who": "Kaelin Windreed",
-      "line": "I want tonight to be the first memory nobody else can hear.",
-      "next": "ask_s3"
-    },
-    {
-      "id": "ask_s3",
-      "who": "Kaelin Windreed",
-      "line": "If you want that too, say so.",
+      "line": "That's mine. That isn't a recording. I want tonight to be the first memory nobody else can hear. If you want that too, say so.",
       "options": [
         {
           "text": "Yes.",
@@ -116,19 +80,7 @@
     {
       "id": "fade",
       "who": "Narration",
-      "line": "Outside, the fire burns down and nobody gets up to feed it.",
-      "next": "morning"
-    },
-    {
-      "id": "morning",
-      "who": "Narration",
-      "line": "Morning. Every Shard on her belt is out of order,",
-      "next": "morning_s2"
-    },
-    {
-      "id": "morning_s2",
-      "who": "Narration",
-      "line": "and she's looking at them as if they're someone else's mess.",
+      "line": "Outside, the fire burns down and nobody gets up to feed it. Morning. Every Shard on her belt is out of order,. and she's looking at them as if they're someone else's mess.",
       "next": "order"
     },
     {

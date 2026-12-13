@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Scholar Imre Toft",
-      "line": "The stacks hold every record the city ever kept. Behind a door. With a lock. And a fee.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Scholar Imre Toft",
-      "line": "Open the doors. Pay copyists to read aloud for those who never learned. That's all.",
+      "line": "The stacks hold every record the city ever kept. Behind a door. With a lock. And a fee. Open the doors. Pay copyists to read aloud for those who never learned. That's all.",
       "options": [
         {
           "text": "I'll see what I can give.",

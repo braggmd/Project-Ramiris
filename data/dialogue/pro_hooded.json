@@ -7,13 +7,7 @@
     {
       "id": "pull",
       "who": "Hooded child",
-      "line": "Still. They hear breathing.",
-      "next": "count"
-    },
-    {
-      "id": "count",
-      "who": "Hooded child",
-      "line": "Four. Five. Six. Now.",
+      "line": "Still. They hear breathing. Four. Five. Six. Now.",
       "options": [
         {
           "text": "Follow them a few steps.",
@@ -35,13 +29,7 @@
     {
       "id": "follow",
       "who": "Narration",
-      "line": "The hood turns once, and you see nothing under it but a cold gleam of eyes.",
-      "next": "follow_s2"
-    },
-    {
-      "id": "follow_s2",
-      "who": "Narration",
-      "line": "Then the gap is empty."
+      "line": "The hood turns once, and you see nothing under it but a cold gleam of eyes. Then the gap is empty."
     },
     {
       "id": "stay",

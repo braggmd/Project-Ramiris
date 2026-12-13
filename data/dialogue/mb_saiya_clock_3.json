@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Saiya",
-      "line": "Smoke on the road past the monastery last night.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Saiya",
-      "line": "Somebody's burning the hedges to see better."
+      "line": "Smoke on the road past the monastery last night. Somebody's burning the hedges to see better."
     }
   ],
   "need": [

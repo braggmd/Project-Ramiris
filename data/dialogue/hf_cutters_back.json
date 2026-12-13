@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Tally-man Orsk",
-      "line": "You came up. And you're colder. Suits you.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Tally-man Orsk",
-      "line": "Still got the fire in you as well? Then the stove, please."
+      "line": "You came up. And you're colder. Suits you. Still got the fire in you as well? Then the stove, please."
     }
   ],
   "need": [

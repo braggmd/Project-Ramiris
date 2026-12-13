@@ -7,19 +7,7 @@
     {
       "id": "a",
       "who": "Guard on the wall",
-      "line": "Up the stair! Anyone who can hear me, up the stair!",
-      "next": "a_s2"
-    },
-    {
-      "id": "a_s2",
-      "who": "Guard on the wall",
-      "line": "We close the gate when the horn sounds twice!",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Guard on the wall",
-      "line": "Run, child! Don't look at them. Look at me!"
+      "line": "Up the stair! Anyone who can hear me, up the stair! We close the gate when the horn sounds twice! Run, child! Don't look at them. Look at me!"
     }
   ]
 }

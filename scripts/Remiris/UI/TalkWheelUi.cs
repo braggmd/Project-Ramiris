@@ -44,9 +44,13 @@ public partial class TalkWheelUi : CanvasLayer
         shade.SetAnchorsPreset(Control.LayoutPreset.BottomWide); shade.OffsetTop = -330f; _root.AddChild(shade);
         var centre = _centre = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
         centre.SetAnchorsPreset(Control.LayoutPreset.CenterBottom); centre.OffsetTop = -170f; centre.OffsetBottom = -170f; _root.AddChild(centre);
-        _who = UiKit.Text("", 22, UiKit.Gold, true, HorizontalAlignment.Center); Place(_who, new Vector2(-400, -150), new Vector2(800, 30)); centre.AddChild(_who);
+        // dialogue overhaul (12/13): the speaker's whole beat (up to three paragraphs) sits above the wheel and grows upward
+        var head = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore, GrowVertical = Control.GrowDirection.Begin };
+        head.AddThemeConstantOverride("separation", 4);
+        head.Position = new Vector2(-380, -150); head.Size = new Vector2(760, 88); centre.AddChild(head);
+        _who = UiKit.Text("", 22, UiKit.Gold, true, HorizontalAlignment.Center); _who.CustomMinimumSize = new Vector2(760, 30); head.AddChild(_who);
         _line = UiKit.Text("", 20, UiKit.Ink, false, HorizontalAlignment.Center); _line.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        Place(_line, new Vector2(-330, -118), new Vector2(660, 56)); centre.AddChild(_line);
+        _line.CustomMinimumSize = new Vector2(760, 0); head.AddChild(_line);
         var hub = new Panel { MouseFilter = Control.MouseFilterEnum.Ignore }; Place(hub, new Vector2(-34, -34), new Vector2(68, 68));
         var hs = new StyleBoxFlat { BgColor = new Color(0.08f, 0.07f, 0.06f, 0.8f), BorderColor = UiKit.GoldDim }; hs.SetBorderWidthAll(2); hs.SetCornerRadiusAll(34);
         hub.AddThemeStyleboxOverride("panel", hs); centre.AddChild(hub);

@@ -139,7 +139,9 @@ public partial class EchoWalker : Node3D
         var id = script.Start;
         for (int guard = 0; guard < 32 && id is { Length: > 0 } && script.Nodes.TryGetValue(id, out var node); guard++)
         {
-            if (node.Line is { Length: > 0 }) _lines.Add(node.Who is { Length: > 0 } w && w != "Narration" ? $"{w}: {node.Line}" : node.Line);
+            if (node.Line is { Length: > 0 })   // 12/13: a paragraph plays as subtitle-sized pieces
+                foreach (var piece in Remiris.Story.Dialogue.Sentences(node.Line))
+                    _lines.Add(node.Who is { Length: > 0 } w && w != "Narration" ? $"{w}: {piece}" : piece);
             id = node.Next;
         }
         LinesShown = 0;

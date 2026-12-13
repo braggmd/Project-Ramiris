@@ -7,13 +7,7 @@
     {
       "id": "a",
       "who": "Student",
-      "line": "Field Grammar again. I dream in it now.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Student",
-      "line": "Dream me the answer to question nine."
+      "line": "Field Grammar again. I dream in it now. Dream me the answer to question nine."
     }
   ]
 }

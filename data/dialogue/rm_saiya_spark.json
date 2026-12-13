@@ -7,19 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "It's late. She's doing her books by lamplight",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "and getting the sums wrong on purpose so you'll correct them.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Narration",
-      "line": "She lets you. She doesn't look up.",
+      "line": "It's late. She's doing her books by lamplight. and getting the sums wrong on purpose so you'll correct them. She lets you. She doesn't look up.",
       "next": "n1_p2"
     },
     {
@@ -43,13 +31,7 @@
     {
       "id": "stay",
       "who": "Narration",
-      "line": "The fire burns down. She quotes you a price for the evening.",
-      "next": "stay_s2"
-    },
-    {
-      "id": "stay_s2",
-      "who": "Narration",
-      "line": "Then she laughs at herself and takes it back."
+      "line": "The fire burns down. She quotes you a price for the evening. Then she laughs at herself and takes it back."
     },
     {
       "id": "bye",

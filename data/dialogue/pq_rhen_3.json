@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Rhen Windmane",
-      "line": "Their names are cut into the tent pole. Nine. Hers is the first.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Rhen Windmane",
-      "line": "The Clans tell it as a song about riders who never came back.",
+      "line": "Their names are cut into the tent pole. Nine. Hers is the first. The Clans tell it as a song about riders who never came back.",
       "next": "n1_s2"
     },
     {
@@ -43,13 +37,7 @@
     {
       "id": "pole",
       "who": "Rhen Windmane",
-      "line": "The Khaness will hate it. She hates new verses. She'll sing it anyway.",
-      "next": "pole_s2"
-    },
-    {
-      "id": "pole_s2",
-      "who": "Rhen Windmane",
-      "line": "She'll cry and say it's the dust."
+      "line": "The Khaness will hate it. She hates new verses. She'll sing it anyway. She'll cry and say it's the dust."
     },
     {
       "id": "leave",

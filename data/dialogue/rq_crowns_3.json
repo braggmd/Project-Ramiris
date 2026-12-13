@@ -7,25 +7,7 @@
     {
       "id": "n0",
       "who": "Mattis Glen",
-      "line": "That's no shepherd's fire. Look at the smoke.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Mattis Glen",
-      "line": "It's the wrong colour, and it sinks instead of rising.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Mattis Glen",
-      "line": "Two of those things standing guard over a pot of smoke.",
-      "next": "n1_s2"
-    },
-    {
-      "id": "n1_s2",
-      "who": "Mattis Glen",
-      "line": "Somebody wants it lit very badly.",
+      "line": "That's no shepherd's fire. Look at the smoke. It's the wrong colour, and it sinks instead of rising. Two of those things standing guard over a pot of smoke. Somebody wants it lit very badly.",
       "options": [
         {
           "text": "Put it out.",
@@ -53,13 +35,7 @@
     {
       "id": "follow",
       "who": "Mattis Glen",
-      "line": "Following the resin. Fine. I'll bring the map.",
-      "next": "follow_s2"
-    },
-    {
-      "id": "follow_s2",
-      "who": "Mattis Glen",
-      "line": "The resin carts come from the quarry road."
+      "line": "Following the resin. Fine. I'll bring the map. The resin carts come from the quarry road."
     }
   ]
 }

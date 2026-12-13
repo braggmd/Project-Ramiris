@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "The dead roots catch and the fire runs along them.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "Living wood smokes and won't burn. The hollow behind them is black and warm."
+      "line": "The dead roots catch and the fire runs along them. Living wood smokes and won't burn. The hollow behind them is black and warm."
     }
   ],
   "need": [

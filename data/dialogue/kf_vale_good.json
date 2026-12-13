@@ -7,13 +7,7 @@
     {
       "id": "a",
       "who": "Dame Ysra Vale",
-      "line": "Back where they started. If the Flame's done its work, it can rest for once.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Dame Ysra Vale",
-      "line": "Don't tell anyone I said rest. They'll make me take some."
+      "line": "Back where they started. If the Flame's done its work, it can rest for once. Don't tell anyone I said rest. They'll make me take some."
     }
   ]
 }

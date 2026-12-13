@@ -19,13 +19,7 @@
     {
       "id": "n1",
       "who": "Saiya",
-      "line": "He was. That's the worst part.",
-      "next": "n1_s2"
-    },
-    {
-      "id": "n1_s2",
-      "who": "Saiya",
-      "line": "What do I do with a kind man who keeps children in tanks?",
+      "line": "He was. That's the worst part. What do I do with a kind man who keeps children in tanks?",
       "options": [
         {
           "text": "Tell him your name. Then leave.",
@@ -74,24 +68,12 @@
     {
       "id": "guard",
       "who": "Saiya",
-      "line": "He'll tell them everything. He's the sort.",
-      "next": "guard_s2"
-    },
-    {
-      "id": "guard_s2",
-      "who": "Saiya",
-      "line": "And I'll never have to wonder if I let him off. Thank you for being the hard one."
+      "line": "He'll tell them everything. He's the sort. And I'll never have to wonder if I let him off. Thank you for being the hard one."
     },
     {
       "id": "hers",
       "who": "Narration",
-      "line": "She sits down across from him and says nothing for an hour.",
-      "next": "hers_s2"
-    },
-    {
-      "id": "hers_s2",
-      "who": "Narration",
-      "line": "Then she buys him a cake and leaves.",
+      "line": "She sits down across from him and says nothing for an hour. Then she buys him a cake and leaves.",
       "next": "hers_p2"
     },
     {

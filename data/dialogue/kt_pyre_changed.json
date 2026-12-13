@@ -7,13 +7,7 @@
     {
       "id": "c",
       "who": "Narration",
-      "line": "Every lamp in the cellars is out.",
-      "next": "c_s2"
-    },
-    {
-      "id": "c_s2",
-      "who": "Narration",
-      "line": "The only light is what you carry, and it throws a longer shadow than it used to."
+      "line": "Every lamp in the cellars is out. The only light is what you carry, and it throws a longer shadow than it used to."
     }
   ]
 }

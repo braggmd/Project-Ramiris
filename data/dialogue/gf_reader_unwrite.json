@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "Where he points, the floor loses its pattern, then its weight.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "Don't stand on the blank bits."
+      "line": "Where he points, the floor loses its pattern, then its weight. Don't stand on the blank bits."
     }
   ]
 }

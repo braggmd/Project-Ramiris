@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "He stands up out of the dark at the soul rest and, for the first time, he laughs.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "No sound. You see it."
+      "line": "He stands up out of the dark at the soul rest and, for the first time, he laughs. No sound. You see it."
     }
   ]
 }

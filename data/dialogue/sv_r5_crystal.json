@@ -7,25 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "The crystal glows white, then whiter.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "It goes off like a bell made of glass, and its neighbours go with it.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Narration",
-      "line": "When the light clears,",
-      "next": "n1_s2"
-    },
-    {
-      "id": "n1_s2",
-      "who": "Narration",
-      "line": "the grille is gone and so is whatever was screaming behind it."
+      "line": "The crystal glows white, then whiter. It goes off like a bell made of glass, and its neighbours go with it. When the light clears,. the grille is gone and so is whatever was screaming behind it."
     }
   ]
 }

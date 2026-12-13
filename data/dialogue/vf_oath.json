@@ -7,37 +7,13 @@
     {
       "id": "a",
       "who": "Narration",
-      "line": "The great hall of the Old Castle at midnight, every shutter closed.",
-      "next": "a_s2"
-    },
-    {
-      "id": "a_s2",
-      "who": "Narration",
-      "line": "A dozen knights in grey stand round the walls. Nobody has lit the fire.",
+      "line": "The great hall of the Old Castle at midnight, every shutter closed. A dozen knights in grey stand round the walls. Nobody has lit the fire.",
       "next": "b"
     },
     {
       "id": "b",
       "who": "Dame Ysra Vale",
-      "line": "The Flame was the King's own. He hasn't come down in years.",
-      "next": "b_s2"
-    },
-    {
-      "id": "b_s2",
-      "who": "Dame Ysra Vale",
-      "line": "We swear to the city now, which is harder, because the city never says thank you.",
-      "next": "c"
-    },
-    {
-      "id": "c",
-      "who": "Dame Ysra Vale",
-      "line": "Kneel, if you're staying. Walk out the back door, if you're not.",
-      "next": "c_s2"
-    },
-    {
-      "id": "c_s2",
-      "who": "Dame Ysra Vale",
-      "line": "Nobody here will think less of you. Orren might.",
+      "line": "The Flame was the King's own. He hasn't come down in years. We swear to the city now, which is harder, because the city never says thank you. Kneel, if you're staying. Walk out the back door, if you're not. Nobody here will think less of you. Orren might.",
       "options": [
         {
           "text": "Kneel.",
@@ -59,19 +35,7 @@
     {
       "id": "kneel",
       "who": "Narration",
-      "line": "Nobody touches your shoulders with a sword. Each knight comes past",
-      "next": "kneel_s2"
-    },
-    {
-      "id": "kneel_s2",
-      "who": "Narration",
-      "line": "and lays one hand flat on your back for a moment before going.",
-      "next": "kneel_s3"
-    },
-    {
-      "id": "kneel_s3",
-      "who": "Narration",
-      "line": "Orren comes last, and leaves his hand there a heartbeat longer."
+      "line": "Nobody touches your shoulders with a sword. Each knight comes past. and lays one hand flat on your back for a moment before going. Orren comes last, and leaves his hand there a heartbeat longer."
     },
     {
       "id": "walk",

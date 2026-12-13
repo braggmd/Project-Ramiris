@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Saiya",
-      "line": "They've halved it. Everyone's mean after dark.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Saiya",
-      "line": "Sleep. Prices are kinder at dawn."
+      "line": "They've halved it. Everyone's mean after dark. Sleep. Prices are kinder at dawn."
     }
   ],
   "need": [

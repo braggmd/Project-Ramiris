@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "A cold hand on your chest, and you are six steps back.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "Behind you, something grinds into place."
+      "line": "A cold hand on your chest, and you are six steps back. Behind you, something grinds into place."
     }
   ]
 }

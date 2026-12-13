@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "The charge runs down the root and up the thrall standing on it.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "It drops where it stood and doesn't get up."
+      "line": "The charge runs down the root and up the thrall standing on it. It drops where it stood and doesn't get up."
     }
   ]
 }

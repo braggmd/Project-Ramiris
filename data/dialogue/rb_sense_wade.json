@@ -7,13 +7,7 @@
     {
       "id": "l1",
       "who": "Narration",
-      "line": "The armoured man stops with his hand on your wound, one breath too long.",
-      "next": "l1_s2"
-    },
-    {
-      "id": "l1_s2",
-      "who": "Narration",
-      "line": "He looks at your face the way you'd look at a name you've forgotten. Then he goes."
+      "line": "The armoured man stops with his hand on your wound, one breath too long. He looks at your face the way you'd look at a name you've forgotten. Then he goes."
     }
   ]
 }

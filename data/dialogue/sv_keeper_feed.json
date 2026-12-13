@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "Violet light runs along the cables into the slit in his face plate.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "The more posts are live, the brighter it burns."
+      "line": "Violet light runs along the cables into the slit in his face plate. The more posts are live, the brighter it burns."
     }
   ]
 }

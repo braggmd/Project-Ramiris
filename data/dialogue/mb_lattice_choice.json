@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Lattice clerk",
-      "line": "Last thing. The Vein Court asks everyone.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Lattice clerk",
-      "line": "Do you fight for yourself or for the line next to you?",
+      "line": "Last thing. The Vein Court asks everyone. Do you fight for yourself or for the line next to you?",
       "next": "n1"
     },
     {

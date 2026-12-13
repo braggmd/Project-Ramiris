@@ -7,13 +7,7 @@
     {
       "id": "l1",
       "who": "The Celestial (chorus)",
-      "line": "Still... moving.",
-      "next": "l2"
-    },
-    {
-      "id": "l2",
-      "who": "The Celestial (chorus)",
-      "line": "...Again."
+      "line": "Still... moving. ...Again."
     }
   ]
 }

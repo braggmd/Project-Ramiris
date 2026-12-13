@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "The song breaks off in the middle of a note. The light at the bottom goes out, then flickers, then lies still.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Narration",
-      "line": "The lure floats up through the wreck field, still faintly warm."
+      "line": "The song breaks off in the middle of a note. The light at the bottom goes out, then flickers, then lies still. The lure floats up through the wreck field, still faintly warm."
     }
   ],
   "need": [

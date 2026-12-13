@@ -7,13 +7,7 @@
     {
       "id": "a",
       "who": "The King's Shadow",
-      "line": "You've been waiting all your life. So did he. Look where it got him.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "The King's Shadow",
-      "line": "Patience is only surrender with better manners. Come and show me yours."
+      "line": "You've been waiting all your life. So did he. Look where it got him. Patience is only surrender with better manners. Come and show me yours."
     }
   ]
 }

@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Stranger",
-      "line": "You're the one. I don't know what you are, but you're the one.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Stranger",
-      "line": "Good luck. I don't think luck's the word. Good luck."
+      "line": "You're the one. I don't know what you are, but you're the one. Good luck. I don't think luck's the word. Good luck."
     }
   ],
   "need": [

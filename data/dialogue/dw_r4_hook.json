@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "A hunter on the far wall, out of reach.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "Then very suddenly in reach, and very surprised about it."
+      "line": "A hunter on the far wall, out of reach. Then very suddenly in reach, and very surprised about it."
     }
   ]
 }

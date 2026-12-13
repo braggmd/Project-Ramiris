@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Edda Lorn",
-      "line": "Rope's cut clean. Not frayed. Somebody wanted this bridge down.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Edda Lorn",
-      "line": "You did it in the dungeon. Short pieces, quick steps. Don't stop in the middle."
+      "line": "Rope's cut clean. Not frayed. Somebody wanted this bridge down. You did it in the dungeon. Short pieces, quick steps. Don't stop in the middle."
     }
   ]
 }

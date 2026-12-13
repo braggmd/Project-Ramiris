@@ -7,25 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "You're lying in the alley.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Narration",
-      "line": "The two men are here too. They won't be getting up.",
-      "next": "n2"
-    },
-    {
-      "id": "n2",
-      "who": "Narration",
-      "line": "Flakes of something dry and black fall from your sleeve when you sit up.",
-      "next": "n3"
-    },
-    {
-      "id": "n3",
-      "who": "Narration",
-      "line": "It's quiet. Behind you, the hiding room door still stands open."
+      "line": "You're lying in the alley. The two men are here too. They won't be getting up. Flakes of something dry and black fall from your sleeve when you sit up. It's quiet. Behind you, the hiding room door still stands open."
     }
   ]
 }

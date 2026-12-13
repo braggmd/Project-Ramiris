@@ -46,13 +46,7 @@
     {
       "id": "listen",
       "who": "Narration",
-      "line": "Bread. Then names. Then a stamp, a little sheaf. Ysolde Varn's.",
-      "next": "listen_s2"
-    },
-    {
-      "id": "listen_s2",
-      "who": "Narration",
-      "line": "He cries a bit, and then he tells you everything."
+      "line": "Bread. Then names. Then a stamp, a little sheaf. Ysolde Varn's. He cries a bit, and then he tells you everything."
     },
     {
       "id": "public",
@@ -62,13 +56,7 @@
     {
       "id": "leverage",
       "who": "Narration",
-      "line": "He names Varn.",
-      "next": "leverage_s2"
-    },
-    {
-      "id": "leverage_s2",
-      "who": "Narration",
-      "line": "The Guard take the girl anyway, and the handler stops talking for good."
+      "line": "He names Varn. The Guard take the girl anyway, and the handler stops talking for good."
     }
   ]
 }

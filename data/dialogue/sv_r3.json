@@ -7,13 +7,7 @@
     {
       "id": "a",
       "who": "Narration",
-      "line": "Five switches on a stone board, with a brass plate beside them,",
-      "next": "a_s2"
-    },
-    {
-      "id": "a_s2",
-      "who": "Narration",
-      "line": "scratched over in small careful writing.",
+      "line": "Five switches on a stone board, with a brass plate beside them,. scratched over in small careful writing.",
       "options": [
         {
           "text": "Read the plate first.",
@@ -31,19 +25,7 @@
     {
       "id": "read",
       "who": "Wall plaque",
-      "line": "THE MIDDLE FIRST, THEN THE FAR LEFT.",
-      "next": "read_s2"
-    },
-    {
-      "id": "read_s2",
-      "who": "Wall plaque",
-      "line": "THEN THE FOURTH AND THE SECOND, COUNTING FROM THE LEFT. THE FAR RIGHT LAST.",
-      "next": "read_s3"
-    },
-    {
-      "id": "read_s3",
-      "who": "Wall plaque",
-      "line": "CHECK EACH ONE TWICE.",
+      "line": "THE MIDDLE FIRST, THEN THE FAR LEFT. THEN THE FOURTH AND THE SECOND, COUNTING FROM THE LEFT. THE FAR RIGHT LAST. CHECK EACH ONE TWICE.",
       "next": "after"
     },
     {

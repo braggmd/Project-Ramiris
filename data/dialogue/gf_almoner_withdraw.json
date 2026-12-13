@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "She drops the ladle and goes through the kitchen door.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "Behind you, the crowd hasn't decided whose side it's on."
+      "line": "She drops the ladle and goes through the kitchen door. Behind you, the crowd hasn't decided whose side it's on."
     }
   ]
 }

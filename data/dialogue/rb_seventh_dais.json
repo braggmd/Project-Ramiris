@@ -7,13 +7,7 @@
     {
       "id": "a",
       "who": "Narration",
-      "line": "The crawl-gap is there, as always, dark and safe.",
-      "next": "a_s2"
-    },
-    {
-      "id": "a_s2",
-      "who": "Narration",
-      "line": "The Dais steps are there too, and nobody is watching them.",
+      "line": "The crawl-gap is there, as always, dark and safe. The Dais steps are there too, and nobody is watching them.",
       "options": [
         {
           "text": "Hide, as before.",
@@ -31,24 +25,12 @@
     {
       "id": "hide",
       "who": "Narration",
-      "line": "You hide. It's no less brave the seventh time.",
-      "next": "hide_s2"
-    },
-    {
-      "id": "hide_s2",
-      "who": "Narration",
-      "line": "Some lessons are only learned by doing them again."
+      "line": "You hide. It's no less brave the seventh time. Some lessons are only learned by doing them again."
     },
     {
       "id": "walk",
       "who": "Narration",
-      "line": "You climb into the lamplight with a toy sword and a face the size of a plate.",
-      "next": "walk_s2"
-    },
-    {
-      "id": "walk_s2",
-      "who": "Narration",
-      "line": "The grey figures turn. The crowd goes very quiet.",
+      "line": "You climb into the lamplight with a toy sword and a face the size of a plate. The grey figures turn. The crowd goes very quiet.",
       "next": "w2"
     },
     {

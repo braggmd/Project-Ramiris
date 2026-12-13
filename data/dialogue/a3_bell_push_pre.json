@@ -7,13 +7,7 @@
     {
       "id": "warn",
       "who": "Bell-keeper",
-      "line": "They came up the plaza stair while you were reading. I can hold the rope.",
-      "next": "warn_s2"
-    },
-    {
-      "id": "warn_s2",
-      "who": "Bell-keeper",
-      "line": "I can't hold the stair.",
+      "line": "They came up the plaza stair while you were reading. I can hold the rope. I can't hold the stair.",
       "options": [
         {
           "text": "Ring when I say. Not before.",

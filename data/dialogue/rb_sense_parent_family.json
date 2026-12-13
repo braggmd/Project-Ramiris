@@ -7,13 +7,7 @@
     {
       "id": "l1",
       "who": "{speaker}",
-      "line": "You look at me as if I might vanish. I'm not going anywhere, love.",
-      "next": "l1_s2"
-    },
-    {
-      "id": "l1_s2",
-      "who": "{speaker}",
-      "line": "Coat, and back before the horn."
+      "line": "You look at me as if I might vanish. I'm not going anywhere, love. Coat, and back before the horn."
     }
   ]
 }

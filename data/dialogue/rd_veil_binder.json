@@ -7,13 +7,7 @@
     {
       "id": "l0",
       "who": "Narration",
-      "line": "Ahead on the moss bridge, a Binder drags something that used to be a deer and is still walking.",
-      "next": "ask"
-    },
-    {
-      "id": "ask",
-      "who": "Narration",
-      "line": "What do you do?",
+      "line": "Ahead on the moss bridge, a Binder drags something that used to be a deer and is still walking. What do you do?",
       "options": [
         {
           "text": "Fight it on the bridge.",

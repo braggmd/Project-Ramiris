@@ -7,25 +7,7 @@
     {
       "id": "a",
       "who": "Petrus",
-      "line": "You'll take the round. Good. One thing. The fat letter on top is from the Kell boy.",
-      "next": "a_s2"
-    },
-    {
-      "id": "a_s2",
-      "who": "Petrus",
-      "line": "Ran from the Guard last spring.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Petrus",
-      "line": "There's a poster in the hut down there with a price on news of him.",
-      "next": "b_s2"
-    },
-    {
-      "id": "b_s2",
-      "who": "Petrus",
-      "line": "I never read the post. Forty winters. Your choice now.",
+      "line": "You'll take the round. Good. One thing. The fat letter on top is from the Kell boy. Ran from the Guard last spring. There's a poster in the hut down there with a price on news of him. I never read the post. Forty winters. Your choice now.",
       "options": [
         {
           "text": "Deliver it sealed.",

@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Saiya",
-      "line": "Boots on the stair. They know he talked to me. They'll shut him up the way they shut everyone up.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Saiya",
-      "line": "Keep him breathing. I haven't decided what I want from him yet."
+      "line": "Boots on the stair. They know he talked to me. They'll shut him up the way they shut everyone up. Keep him breathing. I haven't decided what I want from him yet."
     }
   ]
 }

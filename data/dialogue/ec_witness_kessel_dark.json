@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "{speaker}",
-      "line": "They say the Shepherd's pens went back to his buyers.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "{speaker}",
-      "line": "Now that is a language I speak."
+      "line": "They say the Shepherd's pens went back to his buyers. Now that is a language I speak."
     }
   ],
   "need": [

@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "The last of the flame hisses out a stride short of the charges.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "Smoke drifts up past the dome and the cat watches it go, offended.",
+      "line": "The last of the flame hisses out a stride short of the charges. Smoke drifts up past the dome and the cat watches it go, offended.",
       "next": "n1"
     },
     {

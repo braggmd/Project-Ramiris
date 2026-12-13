@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "The trees here move when you aren't looking at them.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "Every path you find has closed by the time you reach it.",
+      "line": "The trees here move when you aren't looking at them. Every path you find has closed by the time you reach it.",
       "next": "n1"
     },
     {

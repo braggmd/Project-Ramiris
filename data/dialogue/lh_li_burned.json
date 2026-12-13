@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Lirael Mossvein",
-      "line": "Ash is good soil. That's no comfort to anyone.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Lirael Mossvein",
-      "line": "Give it ten years. I'll come back and plant something."
+      "line": "Ash is good soil. That's no comfort to anyone. Give it ten years. I'll come back and plant something."
     }
   ],
   "need": [

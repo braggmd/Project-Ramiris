@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "The burrow goes down, then sideways,",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "then down in a direction that isn't down at all. Your stomach notices before you do.",
+      "line": "The burrow goes down, then sideways,. then down in a direction that isn't down at all. Your stomach notices before you do.",
       "next": "n1"
     },
     {

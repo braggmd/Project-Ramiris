@@ -7,43 +7,19 @@
     {
       "id": "a",
       "who": "Narration",
-      "line": "Under the canopy village, a hollow in the roots of the oldest tree,",
-      "next": "a_s2"
-    },
-    {
-      "id": "a_s2",
-      "who": "Narration",
-      "line": "and in it a slow green light that beats about once a season.",
+      "line": "Under the canopy village, a hollow in the roots of the oldest tree,. and in it a slow green light that beats about once a season.",
       "next": "b"
     },
     {
       "id": "b",
       "who": "Elder Thornwhisper",
-      "line": "The Verdant Heart. Your powers pull. You've noticed.",
-      "next": "b_s2"
-    },
-    {
-      "id": "b_s2",
-      "who": "Elder Thornwhisper",
-      "line": "Focusing was never meant to pull. It was meant to ask.",
+      "line": "The Verdant Heart. Your powers pull. You've noticed. Focusing was never meant to pull. It was meant to ask.",
       "next": "c"
     },
     {
       "id": "c",
       "who": "Narration",
-      "line": "She puts your hand on the root.",
-      "next": "c_s2"
-    },
-    {
-      "id": "c_s2",
-      "who": "Narration",
-      "line": "For a long moment the green light gives you nothing at all.",
-      "next": "c_s3"
-    },
-    {
-      "id": "c_s3",
-      "who": "Narration",
-      "line": "Then, because you waited, it gives you a little.",
+      "line": "She puts your hand on the root. For a long moment the green light gives you nothing at all. Then, because you waited, it gives you a little.",
       "next": "d"
     },
     {
@@ -70,13 +46,7 @@
     {
       "id": "yes",
       "who": "Elder Thornwhisper",
-      "line": "Then you're Kin, as far as the trees are concerned.",
-      "next": "yes_s2"
-    },
-    {
-      "id": "yes_s2",
-      "who": "Elder Thornwhisper",
-      "line": "They'll stop moving out of your way to spite you."
+      "line": "Then you're Kin, as far as the trees are concerned. They'll stop moving out of your way to spite you."
     },
     {
       "id": "no",

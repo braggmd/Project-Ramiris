@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "He takes the first watch without being asked, and the second. In the grey before dawn you wake to find his coat over you.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Narration",
-      "line": "He's standing at the edge of the light, sword point down in the earth, the way the old guards stood over the gates. He nods once when he sees you're awake.",
+      "line": "He takes the first watch without being asked, and the second. In the grey before dawn you wake to find his coat over you. He's standing at the edge of the light, sword point down in the earth, the way the old guards stood over the gates. He nods once when he sees you're awake.",
       "options": [
         {
           "text": "(Sit with him.)",

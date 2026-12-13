@@ -44,24 +44,12 @@
     {
       "id": "r0",
       "who": "Narration",
-      "line": "It takes an hour and three tries.",
-      "next": "r0_s2"
-    },
-    {
-      "id": "r0_s2",
-      "who": "Narration",
-      "line": "When the needle settles, the whole hillside goes quieter, somehow."
+      "line": "It takes an hour and three tries. When the needle settles, the whole hillside goes quieter, somehow."
     },
     {
       "id": "r1",
       "who": "Veinworks buyer",
-      "line": "Colony metal. You've no idea what this is worth.",
-      "next": "r1_s2"
-    },
-    {
-      "id": "r1_s2",
-      "who": "Veinworks buyer",
-      "line": "Neither do I, that's why I'm paying so much."
+      "line": "Colony metal. You've no idea what this is worth. Neither do I, that's why I'm paying so much."
     },
     {
       "id": "r2",

@@ -7,13 +7,7 @@
     {
       "id": "a",
       "who": "House steward",
-      "line": "The Windborne will ride for the Spine gate if somebody pays for the oats. The House will pay. Through you.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "House steward",
-      "line": "Take this note to the Clan quartermaster. Don't haggle. The House doesn't haggle, it remembers.",
+      "line": "The Windborne will ride for the Spine gate if somebody pays for the oats. The House will pay. Through you. Take this note to the Clan quartermaster. Don't haggle. The House doesn't haggle, it remembers.",
       "options": [
         {
           "text": "Deliver it as written.",

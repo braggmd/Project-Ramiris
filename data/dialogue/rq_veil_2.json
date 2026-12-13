@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Bryn",
-      "line": "That's our rope road. Somebody cut it on purpose. See the knife marks?",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Bryn",
-      "line": "Don't look down. That's what Gran says. I always look down."
+      "line": "That's our rope road. Somebody cut it on purpose. See the knife marks? Don't look down. That's what Gran says. I always look down."
     }
   ]
 }

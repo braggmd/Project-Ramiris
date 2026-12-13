@@ -42,8 +42,9 @@ public partial class CoreLoopTest
 
         // ---- RAM-14 / RAM-42: tiers, offers, Ask from the talk file, the shove rule, mood
         var ringErrs = TalkRing.Validate();
-        bool tiers = TalkRing.TierOf("Saiya") == 1 && TalkRing.TierOf("Aldric Sterling") == 1 && TalkRing.TierOf("Dace") == 2 && TalkRing.TierOf("Tam") == 3
-                     && TalkRing.TierOf("Scholar") == 2 && TalkRing.Offers(3).Length == 2 && TalkRing.Offers(2).Contains(TalkRing.Pick.Ask) && TalkRing.Offers(1).Contains(TalkRing.Pick.Talk);
+        // Oriid's numbering (12/13): 1 crowd, 2 mid, 3 main cast
+        bool tiers = TalkRing.TierOf("Saiya") == 3 && TalkRing.TierOf("Aldric Sterling") == 3 && TalkRing.TierOf("Dace") == 2 && TalkRing.TierOf("Tam") == 1
+                     && TalkRing.TierOf("Scholar") == 2 && TalkRing.Offers(1).Length == 2 && TalkRing.Offers(2).Contains(TalkRing.Pick.Ask) && TalkRing.Offers(3).Contains(TalkRing.Pick.Talk);
         var ask = TalkRing.AskOf("ring_dace");
         string answer = ask.Count > 0 ? TalkRing.Answer("ring_dace", ask[0]) : "";
         bool asks = ask.Count == 2 && !ask.Any(q => q.Text.StartsWith("Keep well")) && answer.StartsWith("Dace:");

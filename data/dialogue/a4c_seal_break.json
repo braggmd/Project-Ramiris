@@ -7,13 +7,7 @@
     {
       "id": "a",
       "who": "Cassius Thorne",
-      "line": "Same stone. You were smaller.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Cassius Thorne",
-      "line": "The ones you spared, I spend. That was always the arrangement. They knew it, mostly.",
+      "line": "Same stone. You were smaller. The ones you spared, I spend. That was always the arrangement. They knew it, mostly.",
       "next": "c"
     },
     {

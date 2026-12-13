@@ -7,19 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "The charge in you has gone quiet.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "Crouch, and you can lay it on something like a coat on a chair,",
-      "next": "n0_s3"
-    },
-    {
-      "id": "n0_s3",
-      "who": "Narration",
-      "line": "and leave it there for later."
+      "line": "The charge in you has gone quiet. Crouch, and you can lay it on something like a coat on a chair,. and leave it there for later."
     }
   ],
   "need": [

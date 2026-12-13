@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "He's teaching you a rider's knot",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "and won't let go of your hands when you've learned it.",
+      "line": "He's teaching you a rider's knot. and won't let go of your hands when you've learned it.",
       "next": "n1"
     },
     {

@@ -43,13 +43,7 @@
     {
       "id": "c",
       "who": "Narration",
-      "line": "The road home is the same road. It feels shorter.",
-      "next": "c_s2"
-    },
-    {
-      "id": "c_s2",
-      "who": "Narration",
-      "line": "West, in the Crowns, a ridge you never noticed has an observatory on it."
+      "line": "The road home is the same road. It feels shorter. West, in the Crowns, a ridge you never noticed has an observatory on it."
     }
   ],
   "need": [

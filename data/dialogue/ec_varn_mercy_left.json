@@ -7,19 +7,7 @@
     {
       "id": "n0",
       "who": "Ysolde Varn",
-      "line": "One of mine was left under a stall on the horn night. They got out on their own.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Ysolde Varn",
-      "line": "I only mention it because I like to know who walks past.",
-      "next": "n2"
-    },
-    {
-      "id": "n2",
-      "who": "Ysolde Varn",
-      "line": "No judgment. Eat."
+      "line": "One of mine was left under a stall on the horn night. They got out on their own. I only mention it because I like to know who walks past. No judgment. Eat."
     }
   ],
   "need": [

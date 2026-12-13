@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "It picks you up by the collar, looks at you for a while,",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "and sets you down six strides back. The socket behind you goes dark. It waits."
+      "line": "It picks you up by the collar, looks at you for a while,. and sets you down six strides back. The socket behind you goes dark. It waits."
     }
   ]
 }

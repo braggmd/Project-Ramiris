@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "The whole pool jumps, and you jump with it. Your teeth ache.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "The thralls in it are worse off than you."
+      "line": "The whole pool jumps, and you jump with it. Your teeth ache. The thralls in it are worse off than you."
     }
   ]
 }

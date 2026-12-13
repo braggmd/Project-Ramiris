@@ -7,13 +7,7 @@
     {
       "id": "start",
       "who": "Stable hand",
-      "line": "Clan beast came in at dawn. Saddle on, rider gone, the girth torn through.",
-      "next": "start_s2"
-    },
-    {
-      "id": "start_s2",
-      "who": "Stable hand",
-      "line": "Nobody here speaks its tongue.",
+      "line": "Clan beast came in at dawn. Saddle on, rider gone, the girth torn through. Nobody here speaks its tongue.",
       "options": [
         {
           "text": "I'll follow its trail back.",

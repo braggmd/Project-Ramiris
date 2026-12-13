@@ -7,13 +7,7 @@
     {
       "id": "a",
       "who": "Narration",
-      "line": "At the bottom of the well, an old Listener sits by a small fire.",
-      "next": "a_s2"
-    },
-    {
-      "id": "a_s2",
-      "who": "Narration",
-      "line": "The dark around you leans in slow as a held breath.",
+      "line": "At the bottom of the well, an old Listener sits by a small fire. The dark around you leans in slow as a held breath.",
       "next": "b"
     },
     {

@@ -7,13 +7,7 @@
     {
       "id": "a",
       "who": "Narration",
-      "line": "Lower-city children drop over the gate one by one. The gardener turns his back and prunes something very slowly.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Narration",
-      "line": "A girl tags you and runs. 'You're it!'",
+      "line": "Lower-city children drop over the gate one by one. The gardener turns his back and prunes something very slowly. A girl tags you and runs. 'You're it!'",
       "options": [
         {
           "text": "Chase her.",

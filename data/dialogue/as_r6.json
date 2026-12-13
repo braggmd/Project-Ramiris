@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "A gate in a sea wall, and beyond it a long causeway.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "Every few breaths, a wave comes over the wall and fills it to the brim.",
+      "line": "A gate in a sea wall, and beyond it a long causeway. Every few breaths, a wave comes over the wall and fills it to the brim.",
       "next": "n1"
     },
     {

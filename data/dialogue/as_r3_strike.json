@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "Stone chips. The crack goes deeper.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "The face closes its eyes and the door stays shut."
+      "line": "Stone chips. The crack goes deeper. The face closes its eyes and the door stays shut."
     }
   ]
 }

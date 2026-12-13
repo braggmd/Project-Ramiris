@@ -7,19 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "The last post goes dark.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "For the first time, the Linesman stands still with nothing to mend.",
-      "next": "n0_s3"
-    },
-    {
-      "id": "n0_s3",
-      "who": "Narration",
-      "line": "The slit in his face goes out.",
+      "line": "The last post goes dark. For the first time, the Linesman stands still with nothing to mend. The slit in his face goes out.",
       "next": "n1"
     },
     {

@@ -7,43 +7,13 @@
     {
       "id": "n0",
       "who": "A light",
-      "line": "Not yet.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "A light",
-      "line": "I saw every mark on that wall. I know what those men did to you, and what they meant to do.",
-      "next": "n2"
-    },
-    {
-      "id": "n2",
-      "who": "A light",
-      "line": "They're gone. What came through the alley took them, and it won't give them back.",
-      "next": "n3"
-    },
-    {
-      "id": "n3",
-      "who": "A light",
-      "line": "That was corruption. It eats whatever it holds, body and soul, until there is nothing left to mend.",
-      "next": "n4"
-    },
-    {
-      "id": "n4",
-      "who": "A light",
-      "line": "Tonight it came up through the grates to take this whole city. Those men were the least of what walks the streets.",
+      "line": "Not yet. I saw every mark on that wall. I know what those men did to you, and what they meant to do. They're gone. What came through the alley took them, and it won't give them back. That was corruption. It eats whatever it holds, body and soul, until there is nothing left to mend. Tonight it came up through the grates to take this whole city. Those men were the least of what walks the streets.",
       "next": "n5"
     },
     {
       "id": "n5",
       "who": "A light",
-      "line": "It touched you too. I won't let it keep you.",
-      "next": "n6"
-    },
-    {
-      "id": "n6",
-      "who": "A light",
-      "line": "Get up. I'm with you."
+      "line": "It touched you too. I won't let it keep you. Get up. I'm with you."
     }
   ]
 }

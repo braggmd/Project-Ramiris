@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "{speaker}",
-      "line": "They say the Reader's clauses are sealed in the Scholars' vault.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "{speaker}",
-      "line": "Practical. I can respect that."
+      "line": "They say the Reader's clauses are sealed in the Scholars' vault. Practical. I can respect that."
     }
   ],
   "need": [

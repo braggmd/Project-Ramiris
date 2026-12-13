@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "West gate Guard",
-      "line": "West road's clear as far as the cutting pond.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "West gate Guard",
-      "line": "Past that, ask the cutters. They know where the ice is safe and where it isn't."
+      "line": "West road's clear as far as the cutting pond. Past that, ask the cutters. They know where the ice is safe and where it isn't."
     }
   ],
   "need": [

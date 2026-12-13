@@ -19,13 +19,7 @@
     {
       "id": "f3",
       "who": "Esen Pell",
-      "line": "There's a ledger for the Festival dead.",
-      "next": "f3_s2"
-    },
-    {
-      "id": "f3_s2",
-      "who": "Esen Pell",
-      "line": "Your name was in it for a day before I crossed it out."
+      "line": "There's a ledger for the Festival dead. Your name was in it for a day before I crossed it out."
     }
   ]
 }

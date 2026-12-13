@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "Torches on the ridge at dusk. The Redcaps are back early.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "By the time you're out of the headwoman's door, the first roof is burning.",
+      "line": "Torches on the ridge at dusk. The Redcaps are back early. By the time you're out of the headwoman's door, the first roof is burning.",
       "next": "n1"
     },
     {

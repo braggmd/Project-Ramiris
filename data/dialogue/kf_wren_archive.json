@@ -7,25 +7,7 @@
     {
       "id": "a",
       "who": "Brother Wren",
-      "line": "The Dame says you passed. Then you may read what the First King wrote himself.",
-      "next": "a_s2"
-    },
-    {
-      "id": "a_s2",
-      "who": "Brother Wren",
-      "line": "The plaques were edited.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Brother Wren",
-      "line": "Page three of his grammar. He left it unfinished. Don't ask me why.",
-      "next": "b_s2"
-    },
-    {
-      "id": "b_s2",
-      "who": "Brother Wren",
-      "line": "I've asked for forty years.",
+      "line": "The Dame says you passed. Then you may read what the First King wrote himself. The plaques were edited. Page three of his grammar. He left it unfinished. Don't ask me why. I've asked for forty years.",
       "options": [
         {
           "text": "Take the page.",

@@ -18,13 +18,7 @@
     {
       "id": "h",
       "who": "Maren Holt",
-      "line": "Open this morning, every one. Whatever wanted them shut has stopped wanting it.",
-      "next": "h_s2"
-    },
-    {
-      "id": "h_s2",
-      "who": "Maren Holt",
-      "line": "We fish."
+      "line": "Open this morning, every one. Whatever wanted them shut has stopped wanting it. We fish."
     }
   ],
   "need": [

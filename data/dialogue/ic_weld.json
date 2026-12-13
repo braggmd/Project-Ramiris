@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "The note in your chest has gone low and steady.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "Crouch and hum it into something loose, and it stays where it is."
+      "line": "The note in your chest has gone low and steady. Crouch and hum it into something loose, and it stays where it is."
     }
   ],
   "need": [

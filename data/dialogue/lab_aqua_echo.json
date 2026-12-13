@@ -7,13 +7,7 @@
     {
       "id": "l1",
       "who": "Narration",
-      "line": "A King kneels in the shallows and heals a wounded rival, and they walk on together.",
-      "next": "l2"
-    },
-    {
-      "id": "l2",
-      "who": "Narration",
-      "line": "At the last door he looks back at a small hurt figure with long ears. He walks out.",
+      "line": "A King kneels in the shallows and heals a wounded rival, and they walk on together. At the last door he looks back at a small hurt figure with long ears. He walks out.",
       "next": "l3"
     },
     {

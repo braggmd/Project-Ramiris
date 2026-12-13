@@ -7,19 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "An ice bridge over the chasm, thin as a pane.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "Somebody has scratched small marks into it: ears and a paw. It holds, they say.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Narration",
-      "line": "It will hold. As long as you don't sing at it."
+      "line": "An ice bridge over the chasm, thin as a pane. Somebody has scratched small marks into it: ears and a paw. It holds, they say. It will hold. As long as you don't sing at it."
     }
   ],
   "need": [

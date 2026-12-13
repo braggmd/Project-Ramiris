@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Kaelin Windreed",
-      "line": "The Shards have all gone quiet at once.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Kaelin Windreed",
-      "line": "They're listening for something. So am I."
+      "line": "The Shards have all gone quiet at once. They're listening for something. So am I."
     }
   ],
   "need": [

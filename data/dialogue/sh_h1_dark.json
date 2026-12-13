@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "No lamps, and you brought no light. The breathing is all there is to walk by.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "It's closer than it was."
+      "line": "No lamps, and you brought no light. The breathing is all there is to walk by. It's closer than it was."
     }
   ],
   "need": [

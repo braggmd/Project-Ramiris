@@ -7,13 +7,7 @@
     {
       "id": "a",
       "who": "Narration",
-      "line": "A second door, carved with the marks of every power you hold.",
-      "next": "a_s2"
-    },
-    {
-      "id": "a_s2",
-      "who": "Narration",
-      "line": "Under them: SOMETHING YOU ARE.",
+      "line": "A second door, carved with the marks of every power you hold. Under them: SOMETHING YOU ARE.",
       "options": [
         {
           "text": "Give it.",
@@ -31,24 +25,12 @@
     {
       "id": "give",
       "who": "Narration",
-      "line": "You put a hand flat on it and let one of your powers go into the wood.",
-      "next": "give_s2"
-    },
-    {
-      "id": "give_s2",
-      "who": "Narration",
-      "line": "It goes quiet in you, like a fire banked for the night."
+      "line": "You put a hand flat on it and let one of your powers go into the wood. It goes quiet in you, like a fire banked for the night."
     },
     {
       "id": "keep",
       "who": "Narration",
-      "line": "You keep your hands to yourself.",
-      "next": "keep_s2"
-    },
-    {
-      "id": "keep_s2",
-      "who": "Narration",
-      "line": "A second side path opens up the trunk of a fallen tree, steep the whole way."
+      "line": "You keep your hands to yourself. A second side path opens up the trunk of a fallen tree, steep the whole way."
     }
   ]
 }

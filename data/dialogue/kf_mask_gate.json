@@ -7,13 +7,7 @@
     {
       "id": "a",
       "who": "Orren Mask",
-      "line": "Bare hand. Feels wrong. Feels mine.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Orren Mask",
-      "line": "Go up. I'll keep their eyes off your back. Whatever eyes they've got left."
+      "line": "Bare hand. Feels wrong. Feels mine. Go up. I'll keep their eyes off your back. Whatever eyes they've got left."
     }
   ]
 }

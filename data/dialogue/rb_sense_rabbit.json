@@ -7,13 +7,7 @@
     {
       "id": "l1",
       "who": "Rabbit Folk elder",
-      "line": "An old soul in a young coat. The old stories name you.",
-      "next": "l1_s2"
-    },
-    {
-      "id": "l1_s2",
-      "who": "Rabbit Folk elder",
-      "line": "Each telling ends differently."
+      "line": "An old soul in a young coat. The old stories name you. Each telling ends differently."
     }
   ]
 }

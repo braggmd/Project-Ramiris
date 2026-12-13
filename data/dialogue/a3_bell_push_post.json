@@ -7,13 +7,7 @@
     {
       "id": "held",
       "who": "Bell-keeper",
-      "line": "That was the last of them. My hands won't stop shaking.",
-      "next": "held_s2"
-    },
-    {
-      "id": "held_s2",
-      "who": "Bell-keeper",
-      "line": "Give me a moment, and then we ring it."
+      "line": "That was the last of them. My hands won't stop shaking. Give me a moment, and then we ring it."
     }
   ]
 }

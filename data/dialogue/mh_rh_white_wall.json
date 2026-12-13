@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Rhen Windmane",
-      "line": "There it is. The riders went out past that.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Rhen Windmane",
-      "line": "One day somebody comes back through it. I'd like to be there."
+      "line": "There it is. The riders went out past that. One day somebody comes back through it. I'd like to be there."
     }
   ],
   "need": [

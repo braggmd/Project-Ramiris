@@ -7,37 +7,13 @@
     {
       "id": "set",
       "who": "Narration",
-      "line": "The night before the hunt.",
-      "next": "set_s2"
-    },
-    {
-      "id": "set_s2",
-      "who": "Narration",
-      "line": "She's on the roof with her boots off and her knees drawn up,",
-      "next": "set_s3"
-    },
-    {
-      "id": "set_s3",
-      "who": "Narration",
-      "line": "and for once she isn't selling anything.",
+      "line": "The night before the hunt. She's on the roof with her boots off and her knees drawn up,. and for once she isn't selling anything.",
       "next": "talk"
     },
     {
       "id": "talk",
       "who": "Saiya",
-      "line": "Look at me. No stock, no pitch. I keep reaching for a price and there isn't one.",
-      "next": "made"
-    },
-    {
-      "id": "made",
-      "who": "Saiya",
-      "line": "I was made in a room with no windows. Did I ever tell you that?",
-      "next": "made_s2"
-    },
-    {
-      "id": "made_s2",
-      "who": "Saiya",
-      "line": "Everything I've had since, I picked.",
+      "line": "Look at me. No stock, no pitch. I keep reaching for a price and there isn't one. I was made in a room with no windows. Did I ever tell you that? Everything I've had since, I picked.",
       "options": [
         {
           "text": "And tonight?",
@@ -74,13 +50,7 @@
     {
       "id": "ask",
       "who": "Saiya",
-      "line": "Come inside with me. Say yes or say no, out loud.",
-      "next": "ask_s2"
-    },
-    {
-      "id": "ask_s2",
-      "who": "Saiya",
-      "line": "I've had enough things decided for me.",
+      "line": "Come inside with me. Say yes or say no, out loud. I've had enough things decided for me.",
       "options": [
         {
           "text": "Yes.",
@@ -98,43 +68,19 @@
     {
       "id": "yes",
       "who": "Narration",
-      "line": "She takes you down through the hatch.",
-      "next": "yes_s2"
-    },
-    {
-      "id": "yes_s2",
-      "who": "Narration",
-      "line": "The shutter comes down behind you, and on the street below the last lamp goes out.",
+      "line": "She takes you down through the hatch. The shutter comes down behind you, and on the street below the last lamp goes out.",
       "next": "fade"
     },
     {
       "id": "fade",
       "who": "Narration",
-      "line": "Somewhere a dog barks twice and gives up. The shutter stays down until morning.",
-      "next": "morning"
-    },
-    {
-      "id": "morning",
-      "who": "Narration",
-      "line": "Morning. She's up first, sitting cross-legged on the bed in your shirt,",
-      "next": "morning_s2"
-    },
-    {
-      "id": "morning_s2",
-      "who": "Narration",
-      "line": "with the ledger open on her knee.",
+      "line": "Somewhere a dog barks twice and gives up. The shutter stays down until morning. Morning. She's up first, sitting cross-legged on the bed in your shirt,. with the ledger open on her knee.",
       "next": "log"
     },
     {
       "id": "log",
       "who": "Saiya",
-      "line": "I'm logging it. Don't look.",
-      "next": "log_s2"
-    },
-    {
-      "id": "log_s2",
-      "who": "Saiya",
-      "line": "Your side of the ledger is blank, and I've decided I don't mind owing this one.",
+      "line": "I'm logging it. Don't look. Your side of the ledger is blank, and I've decided I don't mind owing this one.",
       "options": [
         {
           "text": "What did you write on your side?",
@@ -165,13 +111,7 @@
     {
       "id": "later",
       "who": "Saiya",
-      "line": "Good. I mean that. Ask me again when the fire's this low.",
-      "next": "later_s2"
-    },
-    {
-      "id": "later_s2",
-      "who": "Saiya",
-      "line": "I'll still be here, which is a new thing for me."
+      "line": "Good. I mean that. Ask me again when the fire's this low. I'll still be here, which is a new thing for me."
     }
   ],
   "need": [

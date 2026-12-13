@@ -7,19 +7,7 @@
     {
       "id": "n0",
       "who": "Saiya",
-      "line": "Wade slept.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Saiya",
-      "line": "Our Wade, who I've watched sit up every night with a sword across his knees.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Saiya",
-      "line": "Whatever you said to him, keep saying it."
+      "line": "Wade slept. Our Wade, who I've watched sit up every night with a sword across his knees. Whatever you said to him, keep saying it."
     }
   ],
   "need": [

@@ -7,19 +7,7 @@
     {
       "id": "a",
       "who": "Saiya",
-      "line": "The roads outside are open and the prices outside are better.",
-      "next": "a_s2"
-    },
-    {
-      "id": "a_s2",
-      "who": "Saiya",
-      "line": "I need someone to walk beside the cart.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Saiya",
-      "line": "You need someone who knows which farmer is lying. I'm cheap. Today.",
+      "line": "The roads outside are open and the prices outside are better. I need someone to walk beside the cart. You need someone who knows which farmer is lying. I'm cheap. Today.",
       "options": [
         {
           "text": "Come with me.",
@@ -45,13 +33,7 @@
     {
       "id": "catch",
       "who": "Saiya",
-      "line": "I stop at every market. I take a tenth of anything we sell.",
-      "next": "catch_s2"
-    },
-    {
-      "id": "catch_s2",
-      "who": "Saiya",
-      "line": "And I don't fight before breakfast.",
+      "line": "I stop at every market. I take a tenth of anything we sell. And I don't fight before breakfast.",
       "options": [
         {
           "text": "Deal.",

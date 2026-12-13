@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "In the ring by the door a priest you let go is kneeling.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "He touches the top of their head, almost kindly. They go to ash.",
+      "line": "In the ring by the door a priest you let go is kneeling. He touches the top of their head, almost kindly. They go to ash.",
       "next": "n1"
     },
     {

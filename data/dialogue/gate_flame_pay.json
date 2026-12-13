@@ -47,13 +47,7 @@
     {
       "id": "threat",
       "who": "Narration",
-      "line": "He goes pale.",
-      "next": "threat_n2"
-    },
-    {
-      "id": "threat_n2",
-      "who": "Narration",
-      "line": "He does it anyway."
+      "line": "He goes pale. He does it anyway."
     },
     {
       "id": "no",

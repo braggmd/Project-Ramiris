@@ -7,19 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "The straight road runs under a lip of snow as long as a street.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "It hangs over the road like a held breath.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Narration",
-      "line": "Somewhere behind you, a bird calls once, and a little snow trickles down."
+      "line": "The straight road runs under a lip of snow as long as a street. It hangs over the road like a held breath. Somewhere behind you, a bird calls once, and a little snow trickles down."
     }
   ]
 }

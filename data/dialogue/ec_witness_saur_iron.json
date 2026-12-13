@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "{speaker}",
-      "line": "They say every crystal line in the city answers to you.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "{speaker}",
-      "line": "Practical. I can respect that."
+      "line": "They say every crystal line in the city answers to you. Practical. I can respect that."
     }
   ],
   "need": [

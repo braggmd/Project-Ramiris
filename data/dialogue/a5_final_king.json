@@ -7,31 +7,7 @@
     {
       "id": "lit",
       "who": "Narration",
-      "line": "The seven sockets are already burning when you come through the door.",
-      "next": "lit_s2"
-    },
-    {
-      "id": "lit_s2",
-      "who": "Narration",
-      "line": "Each one in a colour you carried here from another life.",
-      "next": "it"
-    },
-    {
-      "id": "it",
-      "who": "Narration",
-      "line": "Behind the membrane, the thing that has waited since the First War goes very still.",
-      "next": "it_s2"
-    },
-    {
-      "id": "it_s2",
-      "who": "Narration",
-      "line": "It remembers you. All seven of you.",
-      "next": "go"
-    },
-    {
-      "id": "go",
-      "who": "Narration",
-      "line": "Nobody names the places this time."
+      "line": "The seven sockets are already burning when you come through the door. Each one in a colour you carried here from another life. Behind the membrane, the thing that has waited since the First War goes very still. It remembers you. All seven of you. Nobody names the places this time."
     }
   ]
 }

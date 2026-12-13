@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Lirael Mossvein",
-      "line": "It's growing like rot grows. Fast and stupid.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Lirael Mossvein",
-      "line": "Rot can be cut. Remember that."
+      "line": "It's growing like rot grows. Fast and stupid. Rot can be cut. Remember that."
     }
   ],
   "need": [

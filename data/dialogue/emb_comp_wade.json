@@ -7,13 +7,7 @@
     {
       "id": "a",
       "who": "Narration",
-      "line": "Wade looks at the light running off your arms, then at the dark ahead.",
-      "next": "a_s2"
-    },
-    {
-      "id": "a_s2",
-      "who": "Narration",
-      "line": "He shakes his head once: pretty is not enough."
+      "line": "Wade looks at the light running off your arms, then at the dark ahead. He shakes his head once: pretty is not enough."
     }
   ]
 }

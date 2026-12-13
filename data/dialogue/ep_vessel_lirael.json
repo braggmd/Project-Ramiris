@@ -7,13 +7,7 @@
     {
       "id": "a",
       "who": "Lirael Mossvein",
-      "line": "The Veil holds itself now. Thinner. It doesn't need me.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Lirael Mossvein",
-      "line": "I planted your seed by the door. It came up crooked. I like it better that way."
+      "line": "The Veil holds itself now. Thinner. It doesn't need me. I planted your seed by the door. It came up crooked. I like it better that way."
     }
   ]
 }

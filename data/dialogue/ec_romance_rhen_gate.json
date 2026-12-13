@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Rhen Windmane",
-      "line": "If we go through that gate, I'd rather go through it beside you than behind.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Rhen Windmane",
-      "line": "Beside, then. That's how I run."
+      "line": "If we go through that gate, I'd rather go through it beside you than behind. Beside, then. That's how I run."
     }
   ],
   "need": [

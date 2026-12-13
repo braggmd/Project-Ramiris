@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Lirael Mossvein",
-      "line": "Your boots are wrong. Your pace is wrong. You'll do.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Lirael Mossvein",
-      "line": "Walk where I walk. The moss bruises."
+      "line": "Your boots are wrong. Your pace is wrong. You'll do. Walk where I walk. The moss bruises."
     }
   ],
   "need": [

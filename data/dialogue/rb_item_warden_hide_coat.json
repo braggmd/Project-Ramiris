@@ -7,13 +7,7 @@
     {
       "id": "l1",
       "who": "Narration",
-      "line": "A heavy coat of something that used to be a fire.",
-      "next": "l1_s2"
-    },
-    {
-      "id": "l1_s2",
-      "who": "Narration",
-      "line": "It smells of smoke that has forgiven you."
+      "line": "A heavy coat of something that used to be a fire. It smells of smoke that has forgiven you."
     }
   ]
 }

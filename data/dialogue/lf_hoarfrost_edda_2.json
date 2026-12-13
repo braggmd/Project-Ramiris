@@ -7,19 +7,7 @@
     {
       "id": "a",
       "who": "Frozen guide",
-      "line": "Here. He asked me to bring the light the long way round. He said he'd wait at the bottom.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Frozen guide",
-      "line": "Halfway down I stopped believing him, and I climbed back up to the door to wait for him there.",
-      "next": "c"
-    },
-    {
-      "id": "c",
-      "who": "Frozen guide",
-      "line": "He never came back up. He was a King by then. Kings are always in a hurry."
+      "line": "Here. He asked me to bring the light the long way round. He said he'd wait at the bottom. Halfway down I stopped believing him, and I climbed back up to the door to wait for him there. He never came back up. He was a King by then. Kings are always in a hurry."
     }
   ]
 }

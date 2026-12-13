@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "You stand. She stops mid-word and looks up at you.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "She looks surprised more than anything.",
+      "line": "You stand. She stops mid-word and looks up at you. She looks surprised more than anything.",
       "next": "n1"
     },
     {

@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "He throws your own Flame arc back at you, the same angle,",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "the same little hitch at the end you never noticed you did.",
+      "line": "He throws your own Flame arc back at you, the same angle,. the same little hitch at the end you never noticed you did.",
       "next": "n1"
     },
     {

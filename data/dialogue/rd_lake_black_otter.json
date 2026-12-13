@@ -7,13 +7,7 @@
     {
       "id": "l0",
       "who": "Narration",
-      "line": "An otter on the jetty, black to the shoulders with sludge, trying to clean itself and making it worse.",
-      "next": "ask"
-    },
-    {
-      "id": "ask",
-      "who": "Narration",
-      "line": "What do you do?",
+      "line": "An otter on the jetty, black to the shoulders with sludge, trying to clean itself and making it worse. What do you do?",
       "options": [
         {
           "text": "Wash it in clean water.",

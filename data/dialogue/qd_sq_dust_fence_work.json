@@ -7,19 +7,7 @@
     {
       "id": "a",
       "who": "Narration",
-      "line": "He owed everyone. The last one he owed was a man in a brown cloak who paid in fresh coin, and walked him to the far cells.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Narration",
-      "line": "Past the cells, a yard of pens. People sit in them without a sound. Numbers are chalked on their foreheads.",
-      "next": "c"
-    },
-    {
-      "id": "c",
-      "who": "Narration",
-      "line": "One of them is the fence. He sees you and doesn't dare call out.",
+      "line": "He owed everyone. The last one he owed was a man in a brown cloak who paid in fresh coin, and walked him to the far cells. Past the cells, a yard of pens. People sit in them without a sound. Numbers are chalked on their foreheads. One of them is the fence. He sees you and doesn't dare call out.",
       "options": [
         {
           "text": "Open the pen.",

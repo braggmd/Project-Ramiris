@@ -13,19 +13,7 @@
     {
       "id": "winter",
       "who": "Elder Irena Havel",
-      "line": "Four stacks. That was the winter.",
-      "next": "cull"
-    },
-    {
-      "id": "cull",
-      "who": "Elder Irena Havel",
-      "line": "When the feed runs out, the old ones stop eating first. I will be first. Then we choose among the kits.",
-      "next": "smell"
-    },
-    {
-      "id": "smell",
-      "who": "Elder Irena Havel",
-      "line": "Remember the smell of it. We will.",
+      "line": "Four stacks. That was the winter. When the feed runs out, the old ones stop eating first. I will be first. Then we choose among the kits. Remember the smell of it. We will.",
       "options": [
         {
           "text": "I'll bring feed. All of it, before the snow.",

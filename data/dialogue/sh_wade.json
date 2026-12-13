@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "Wade looks at you for a long moment. Then he moves round to your other side,",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "where he can see your hands, and stays there."
+      "line": "Wade looks at you for a long moment. Then he moves round to your other side,. where he can see your hands, and stays there."
     }
   ],
   "need": [

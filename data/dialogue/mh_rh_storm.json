@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Rhen Windmane",
-      "line": "Off the high ground. Lightning likes the tall and the proud.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Rhen Windmane",
-      "line": "I'm both. Move."
+      "line": "Off the high ground. Lightning likes the tall and the proud. I'm both. Move."
     }
   ],
   "need": [

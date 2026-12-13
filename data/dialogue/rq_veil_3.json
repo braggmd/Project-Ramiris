@@ -7,19 +7,7 @@
     {
       "id": "n0",
       "who": "Elder Thornwhisper",
-      "line": "Bryn brought a stranger. Bryn brings home every stray.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Elder Thornwhisper",
-      "line": "Our people are coughing black. The spring tastes of iron and old smoke.",
-      "next": "n2"
-    },
-    {
-      "id": "n2",
-      "who": "Elder Thornwhisper",
-      "line": "Find where it's fouled. Then we'll talk about whether you're a stray."
+      "line": "Bryn brought a stranger. Bryn brings home every stray. Our people are coughing black. The spring tastes of iron and old smoke. Find where it's fouled. Then we'll talk about whether you're a stray."
     }
   ]
 }

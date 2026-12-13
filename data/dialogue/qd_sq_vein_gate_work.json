@@ -18,13 +18,7 @@
     {
       "id": "b",
       "who": "Narration",
-      "line": "The drum shudders. The pin goes in on the fourth blow. The winch turns, sweet as a mill.",
-      "next": "c"
-    },
-    {
-      "id": "c",
-      "who": "Narration",
-      "line": "Out past the gate, the night starts giggling.",
+      "line": "The drum shudders. The pin goes in on the fourth blow. The winch turns, sweet as a mill. Out past the gate, the night starts giggling.",
       "options": [
         {
           "text": "They're here.",

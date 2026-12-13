@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "You land on the wall. It's the floor now.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "Your hat, if you had one, is still falling somewhere."
+      "line": "You land on the wall. It's the floor now. Your hat, if you had one, is still falling somewhere."
     }
   ]
 }

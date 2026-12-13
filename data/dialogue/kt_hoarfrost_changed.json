@@ -7,13 +7,7 @@
     {
       "id": "c",
       "who": "Narration",
-      "line": "The ice has grown since you were last here.",
-      "next": "c_s2"
-    },
-    {
-      "id": "c_s2",
-      "who": "Narration",
-      "line": "The bridge hall is narrower, and the chasm is a hand wider."
+      "line": "The ice has grown since you were last here. The bridge hall is narrower, and the chasm is a hand wider."
     }
   ]
 }

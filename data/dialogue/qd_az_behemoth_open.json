@@ -7,19 +7,7 @@
     {
       "id": "n0",
       "who": "Hesper Coyle",
-      "line": "The lure won't stop. Every night it pulses at the same hour, and every night the deep pulses back.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Hesper Coyle",
-      "line": "The Stormcallers say there's one thing in the Graveyard that all the little lights belong to. They won't say its name.",
-      "next": "n2"
-    },
-    {
-      "id": "n2",
-      "who": "Hesper Coyle",
-      "line": "My buyer's withdrawn. My crew's quit. If you go down, count its bites. Everybody who came back says the same. Count.",
+      "line": "The lure won't stop. Every night it pulses at the same hour, and every night the deep pulses back. The Stormcallers say there's one thing in the Graveyard that all the little lights belong to. They won't say its name. My buyer's withdrawn. My crew's quit. If you go down, count its bites. Everybody who came back says the same. Count.",
       "options": [
         {
           "text": "I'll see to it.",

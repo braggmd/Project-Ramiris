@@ -7,19 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "Whatever I was before the Seal Break, I'm yours now.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "I want that said out loud once, before the gate.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Narration",
-      "line": "Right. Let's go."
+      "line": "Whatever I was before the Seal Break, I'm yours now. I want that said out loud once, before the gate. Right. Let's go."
     }
   ],
   "need": [

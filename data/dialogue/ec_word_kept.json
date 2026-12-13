@@ -7,19 +7,7 @@
     {
       "id": "n0",
       "who": "Ysolde Varn",
-      "line": "I'm told a child carried my medicine through the plaza at curfew",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Ysolde Varn",
-      "line": "and kept it from a buyer who offered ten times the price.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Ysolde Varn",
-      "line": "The Ring's cough is easier this week, and I know why."
+      "line": "I'm told a child carried my medicine through the plaza at curfew. and kept it from a buyer who offered ten times the price. The Ring's cough is easier this week, and I know why."
     }
   ],
   "need": [

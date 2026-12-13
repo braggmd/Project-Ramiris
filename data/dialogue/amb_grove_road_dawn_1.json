@@ -7,13 +7,7 @@
     {
       "id": "a",
       "who": "Warden",
-      "line": "Prints on the road. Inkward boots.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Warden",
-      "line": "Thieves. Or students. Same thing."
+      "line": "Prints on the road. Inkward boots. Thieves. Or students. Same thing."
     }
   ]
 }

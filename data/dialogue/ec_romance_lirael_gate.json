@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Lirael Mossvein",
-      "line": "If the gate takes me, the leaf is the only thing I'd want you to keep.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Lirael Mossvein",
-      "line": "So don't let it take me. Deal?"
+      "line": "If the gate takes me, the leaf is the only thing I'd want you to keep. So don't let it take me. Deal?"
     }
   ],
   "need": [

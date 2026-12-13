@@ -7,13 +7,7 @@
     {
       "id": "lamps",
       "who": "Narration",
-      "line": "Half the Ring is still dark. She's lighting them one street at a time.",
-      "next": "ask"
-    },
-    {
-      "id": "ask",
-      "who": "Narration",
-      "line": "She looks at your empty hands a long time, then holds out the taper.",
+      "line": "Half the Ring is still dark. She's lighting them one street at a time. She looks at your empty hands a long time, then holds out the taper.",
       "options": [
         {
           "text": "Take it.",

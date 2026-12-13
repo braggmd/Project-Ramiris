@@ -75,13 +75,7 @@
     {
       "id": "stamp",
       "who": "Narration",
-      "line": "Her eyes rest on the satchel strap one beat too long.",
-      "next": "stamp_s2"
-    },
-    {
-      "id": "stamp_s2",
-      "who": "Narration",
-      "line": "Then she hands you a second roll."
+      "line": "Her eyes rest on the satchel strap one beat too long. Then she hands you a second roll."
     },
     {
       "id": "roll",

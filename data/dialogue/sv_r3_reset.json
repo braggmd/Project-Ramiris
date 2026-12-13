@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "A crack like a whip. All five switches snap back to where they started.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "The board is very patient about it."
+      "line": "A crack like a whip. All five switches snap back to where they started. The board is very patient about it."
     }
   ]
 }

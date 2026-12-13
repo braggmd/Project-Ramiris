@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "The wrecks lie in a ring under the green water. Pale shapes drift between the masts, trailing rags.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Narration",
-      "line": "Far below, a small light swings back and forth. Then the singing starts."
+      "line": "The wrecks lie in a ring under the green water. Pale shapes drift between the masts, trailing rags. Far below, a small light swings back and forth. Then the singing starts."
     }
   ]
 }

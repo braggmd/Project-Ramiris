@@ -34,19 +34,7 @@
     {
       "id": "b",
       "who": "Dame Ysra Vale",
-      "line": "Pages missing. You read it, then.",
-      "next": "c"
-    },
-    {
-      "id": "c",
-      "who": "Dame Ysra Vale",
-      "line": "I'd have done the same at your age. Don't tell Orren.",
-      "next": "c_s2"
-    },
-    {
-      "id": "c_s2",
-      "who": "Dame Ysra Vale",
-      "line": "He'd want the soup families too, just to be sure.",
+      "line": "Pages missing. You read it, then. I'd have done the same at your age. Don't tell Orren. He'd want the soup families too, just to be sure.",
       "next": "d"
     },
     {

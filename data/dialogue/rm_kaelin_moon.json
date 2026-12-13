@@ -7,13 +7,7 @@
     {
       "id": "set",
       "who": "Narration",
-      "line": "She's taken every Shard off her belt and shut them in a box,",
-      "next": "set_s2"
-    },
-    {
-      "id": "set_s2",
-      "who": "Narration",
-      "line": "and she's sitting on the lid.",
+      "line": "She's taken every Shard off her belt and shut them in a box,. and she's sitting on the lid.",
       "next": "talk"
     },
     {

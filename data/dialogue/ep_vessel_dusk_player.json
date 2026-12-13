@@ -7,25 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "At dusk the white line in the sky comes to you through any window,",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "like a held breath.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Narration",
-      "line": "You answer it. That is the work now, and it is not heavy.",
-      "next": "n1_s2"
-    },
-    {
-      "id": "n1_s2",
-      "who": "Narration",
-      "line": "The seam stays quiet because someone is there."
+      "line": "At dusk the white line in the sky comes to you through any window,. like a held breath. You answer it. That is the work now, and it is not heavy. The seam stays quiet because someone is there."
     }
   ],
   "need": [

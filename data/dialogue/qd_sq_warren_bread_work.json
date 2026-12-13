@@ -43,13 +43,7 @@
     {
       "id": "d",
       "who": "Narration",
-      "line": "Every line is a name that owed. Every name has a mark beside it, a little sheaf. The doors bolt behind you.",
-      "next": "d2"
-    },
-    {
-      "id": "d2",
-      "who": "Narration",
-      "line": "Grey-aproned men come out of the kitchen, and they don't have bread."
+      "line": "Every line is a name that owed. Every name has a mark beside it, a little sheaf. The doors bolt behind you. Grey-aproned men come out of the kitchen, and they don't have bread."
     },
     {
       "id": "e",

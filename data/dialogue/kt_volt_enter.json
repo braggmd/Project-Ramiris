@@ -7,13 +7,7 @@
     {
       "id": "s1",
       "who": "Narration",
-      "line": "The circuit that feeds the seal's weakest point.",
-      "next": "s2"
-    },
-    {
-      "id": "s2",
-      "who": "Narration",
-      "line": "An old King tests the last switch a third time. It fails. He leaves it.",
+      "line": "The circuit that feeds the seal's weakest point. An old King tests the last switch a third time. It fails. He leaves it.",
       "next": "s3"
     },
     {

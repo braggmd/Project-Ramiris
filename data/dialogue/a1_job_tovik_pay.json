@@ -13,13 +13,7 @@
     {
       "id": "door_p2",
       "who": "Narration",
-      "line": "She takes him in, then comes back with a purse. Twelve marks.",
-      "next": "tovik"
-    },
-    {
-      "id": "tovik",
-      "who": "Narration",
-      "line": "Tovik whistles twice, which means yes, and once more, which you've never heard before.",
+      "line": "She takes him in, then comes back with a purse. Twelve marks. Tovik whistles twice, which means yes, and once more, which you've never heard before.",
       "options": [
         {
           "text": "What does that one mean?",

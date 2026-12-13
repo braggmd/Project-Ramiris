@@ -7,13 +7,7 @@
     {
       "id": "a",
       "who": "Marra Dunne",
-      "line": "My Piers swore there was a glass-eye pike in the Ring cistern. I swore there wasn't.",
-      "next": "a_s2"
-    },
-    {
-      "id": "a_s2",
-      "who": "Marra Dunne",
-      "line": "Forty years we argued, and then he went and died before either of us won.",
+      "line": "My Piers swore there was a glass-eye pike in the Ring cistern. I swore there wasn't. Forty years we argued, and then he went and died before either of us won.",
       "options": [
         {
           "text": "I'll fish the cistern for you.",
@@ -31,19 +25,7 @@
     {
       "id": "why",
       "who": "Marra Dunne",
-      "line": "Because if it's there, he was right, and I'd like to tell him so.",
-      "next": "why_s2"
-    },
-    {
-      "id": "why_s2",
-      "who": "Marra Dunne",
-      "line": "People should get told when they're right. Even late.",
-      "next": "b2"
-    },
-    {
-      "id": "b2",
-      "who": "Marra Dunne",
-      "line": "Well? Your rod's not going to cast itself.",
+      "line": "Because if it's there, he was right, and I'd like to tell him so. People should get told when they're right. Even late. Well? Your rod's not going to cast itself.",
       "options": [
         {
           "text": "I'll fish the cistern for you.",
@@ -61,13 +43,7 @@
     {
       "id": "b",
       "who": "Marra Dunne",
-      "line": "Night, he said. After rain.",
-      "next": "b_s2"
-    },
-    {
-      "id": "b_s2",
-      "who": "Marra Dunne",
-      "line": "With bread, because Piers never owned a worm in his life."
+      "line": "Night, he said. After rain. With bread, because Piers never owned a worm in his life."
     },
     {
       "id": "no",

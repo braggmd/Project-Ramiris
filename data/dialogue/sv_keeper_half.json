@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "Four posts dark, two still live. He walks to the nearest dark one without hurrying.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "He has all the time in the world."
+      "line": "Four posts dark, two still live. He walks to the nearest dark one without hurrying. He has all the time in the world."
     }
   ]
 }

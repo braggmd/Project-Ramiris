@@ -7,13 +7,7 @@
     {
       "id": "a",
       "who": "Kin healer Wren Ashfall",
-      "line": "Clear all the way to the bottom. You walked the trees for this.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Kin healer Wren Ashfall",
-      "line": "The Elder will want to see you. She doesn't want to see many people."
+      "line": "Clear all the way to the bottom. You walked the trees for this. The Elder will want to see you. She doesn't want to see many people."
     }
   ],
   "need": [

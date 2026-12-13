@@ -7,13 +7,7 @@
     {
       "id": "a",
       "who": "Lamplighter",
-      "line": "They roosted on my lamps. Shrieking things. You walked the whole round through them.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Lamplighter",
-      "line": "Half the lamps burn wrong now anyway. White and cold. That isn't fire.",
+      "line": "They roosted on my lamps. Shrieking things. You walked the whole round through them. Half the lamps burn wrong now anyway. White and cold. That isn't fire.",
       "options": [
         {
           "text": "Light them the old way, with a wick.",

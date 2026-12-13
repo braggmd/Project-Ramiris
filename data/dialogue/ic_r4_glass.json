@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "Every glass on his ledge goes at once.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "In the sudden dark you can hear him trying to find his feet."
+      "line": "Every glass on his ledge goes at once. In the sudden dark you can hear him trying to find his feet."
     }
   ]
 }

@@ -7,25 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "You're lying in the yard, under the names wall.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Narration",
-      "line": "The grates hang open. Nothing moves in the shelter. Nobody calls your name.",
-      "next": "n2"
-    },
-    {
-      "id": "n2",
-      "who": "Narration",
-      "line": "Flakes of something dry and black fall from your sleeve when you sit up.",
-      "next": "n3"
-    },
-    {
-      "id": "n3",
-      "who": "Narration",
-      "line": "It's quiet. You don't know how long you were down."
+      "line": "You're lying in the yard, under the names wall. The grates hang open. Nothing moves in the shelter. Nobody calls your name. Flakes of something dry and black fall from your sleeve when you sit up. It's quiet. You don't know how long you were down."
     }
   ]
 }

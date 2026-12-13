@@ -37,13 +37,7 @@
     {
       "id": "up",
       "who": "Narration",
-      "line": "Her small hands on the stone beside yours.",
-      "next": "up_s2"
-    },
-    {
-      "id": "up_s2",
-      "who": "Narration",
-      "line": "It comes up off the floor like it was waiting to be asked."
+      "line": "Her small hands on the stone beside yours. It comes up off the floor like it was waiting to be asked."
     }
   ]
 }

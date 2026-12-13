@@ -7,13 +7,7 @@
     {
       "id": "a",
       "who": "Gate guard",
-      "line": "You hear that out past the wall?",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Gate guard",
-      "line": "No. And neither do you."
+      "line": "You hear that out past the wall? No. And neither do you."
     }
   ]
 }

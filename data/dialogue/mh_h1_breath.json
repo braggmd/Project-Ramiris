@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "Somewhere in the stone, something is breathing. Slow and deep and very far down.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Narration",
-      "line": "When you stop, it stops. When you move, it starts again, a little after you."
+      "line": "Somewhere in the stone, something is breathing. Slow and deep and very far down. When you stop, it stops. When you move, it starts again, a little after you."
     }
   ]
 }

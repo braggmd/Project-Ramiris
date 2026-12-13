@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "A long hall of ice statues, all facing the middle.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "Their hands are out, as if they were about to pass something along.",
+      "line": "A long hall of ice statues, all facing the middle. Their hands are out, as if they were about to pass something along.",
       "next": "n1"
     },
     {

@@ -7,13 +7,7 @@
     {
       "id": "a",
       "who": "The First King",
-      "line": "One fire at a time. It's slower. It lasts.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "The First King",
-      "line": "Go home. Sleep. It'll still be in your hands in the morning."
+      "line": "One fire at a time. It's slower. It lasts. Go home. Sleep. It'll still be in your hands in the morning."
     }
   ]
 }

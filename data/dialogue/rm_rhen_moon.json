@@ -7,13 +7,7 @@
     {
       "id": "set",
       "who": "Narration",
-      "line": "Rhen has walked the horses down to the shore for the last time.",
-      "next": "set_s2"
-    },
-    {
-      "id": "set_s2",
-      "who": "Narration",
-      "line": "They can't climb where you're going.",
+      "line": "Rhen has walked the horses down to the shore for the last time. They can't climb where you're going.",
       "next": "talk"
     },
     {

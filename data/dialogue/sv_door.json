@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "Between two dead pylons the air goes thin and bright.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "Through it, grass under a black cloud that isn't moving.",
+      "line": "Between two dead pylons the air goes thin and bright. Through it, grass under a black cloud that isn't moving.",
       "next": "n1"
     },
     {

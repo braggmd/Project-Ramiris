@@ -7,19 +7,7 @@
     {
       "id": "n0",
       "who": "Lirael Mossvein",
-      "line": "His hand's so neat. He wrote 'patient' next to each tank. Patient.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Lirael Mossvein",
-      "line": "Here. The sludge takes root in the lungs.",
-      "next": "n1_s2"
-    },
-    {
-      "id": "n1_s2",
-      "who": "Lirael Mossvein",
-      "line": "If you can draw it out while I hold them still..."
+      "line": "His hand's so neat. He wrote 'patient' next to each tank. Patient. Here. The sludge takes root in the lungs. If you can draw it out while I hold them still..."
     }
   ]
 }

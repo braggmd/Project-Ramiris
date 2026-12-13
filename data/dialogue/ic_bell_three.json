@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "Three answers, three on the beat.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "The tree rings one last long note and leans toward you, wide open."
+      "line": "Three answers, three on the beat. The tree rings one last long note and leans toward you, wide open."
     }
   ]
 }

@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Rhen Windmane",
-      "line": "My Clan buried a camp like this when I was small.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Rhen Windmane",
-      "line": "You don't forget the smell. You stop saying so."
+      "line": "My Clan buried a camp like this when I was small. You don't forget the smell. You stop saying so."
     }
   ],
   "need": [

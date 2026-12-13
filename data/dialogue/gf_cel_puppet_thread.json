@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "Your heavy blow goes through a thread instead of the stone. It parts like hair.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "The puppet hangs crooked after that, one arm a little late."
+      "line": "Your heavy blow goes through a thread instead of the stone. It parts like hair. The puppet hangs crooked after that, one arm a little late."
     }
   ]
 }

@@ -7,19 +7,7 @@
     {
       "id": "a",
       "who": "Narration",
-      "line": "The two figures of light stop where the path splits.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Narration",
-      "line": "He says something you can't hear and points her down the long road. She takes the lantern and goes.",
-      "next": "c"
-    },
-    {
-      "id": "c",
-      "who": "Narration",
-      "line": "He turns sideways into the crack by himself and never looks back."
+      "line": "The two figures of light stop where the path splits. He says something you can't hear and points her down the long road. She takes the lantern and goes. He turns sideways into the crack by himself and never looks back."
     }
   ]
 }

@@ -16,13 +16,7 @@
     {
       "id": "say",
       "who": "Cassius Thorne",
-      "line": "You gave it up. I know the feeling. The first time, I thought I was saving everyone.",
-      "next": "mantle"
-    },
-    {
-      "id": "mantle",
-      "who": "Cassius Thorne",
-      "line": "It's looking at you now. It never stops, once it's started. Shall we begin?"
+      "line": "You gave it up. I know the feeling. The first time, I thought I was saving everyone. It's looking at you now. It never stops, once it's started. Shall we begin?"
     }
   ]
 }

@@ -7,19 +7,7 @@
     {
       "id": "a",
       "who": "Narration",
-      "line": "A village on the edge of the Reach where every door stands open.",
-      "next": "a_s2"
-    },
-    {
-      "id": "a_s2",
-      "who": "Narration",
-      "line": "The people move slowly.",
-      "next": "a_s3"
-    },
-    {
-      "id": "a_s3",
-      "who": "Narration",
-      "line": "White stone shows at their knuckles and the backs of their necks.",
+      "line": "A village on the edge of the Reach where every door stands open. The people move slowly. White stone shows at their knuckles and the backs of their necks.",
       "next": "b"
     },
     {

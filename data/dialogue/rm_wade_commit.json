@@ -7,19 +7,7 @@
     {
       "id": "set",
       "who": "Narration",
-      "line": "He hasn't said a word all night. He doesn't now.",
-      "next": "set_s2"
-    },
-    {
-      "id": "set_s2",
-      "who": "Narration",
-      "line": "He takes off one gauntlet and holds out his hand, palm up.",
-      "next": "pick"
-    },
-    {
-      "id": "pick",
-      "who": "Narration",
-      "line": "He waits.",
+      "line": "He hasn't said a word all night. He doesn't now. He takes off one gauntlet and holds out his hand, palm up. He waits.",
       "options": [
         {
           "text": "Take his hand.",
@@ -58,13 +46,7 @@
     {
       "id": "friend",
       "who": "Narration",
-      "line": "He nods once. Then he stays by the fire anyway,",
-      "next": "friend_s2"
-    },
-    {
-      "id": "friend_s2",
-      "who": "Narration",
-      "line": "which is how he says he's still yours, the other way."
+      "line": "He nods once. Then he stays by the fire anyway,. which is how he says he's still yours, the other way."
     }
   ]
 }

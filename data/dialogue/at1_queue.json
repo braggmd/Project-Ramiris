@@ -7,13 +7,7 @@
     {
       "id": "a",
       "who": "Narration",
-      "line": "A queue of youths winds round the temple porch.",
-      "next": "a_s2"
-    },
-    {
-      "id": "a_s2",
-      "who": "Narration",
-      "line": "Somebody up front puts a hand on the Stone. Nothing. They walk off shrugging.",
+      "line": "A queue of youths winds round the temple porch. Somebody up front puts a hand on the Stone. Nothing. They walk off shrugging.",
       "next": "b"
     },
     {

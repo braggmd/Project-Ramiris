@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "It drops into your hand. A little copy of an eye, in pale stone, warm as skin.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "It's looking at you."
+      "line": "It drops into your hand. A little copy of an eye, in pale stone, warm as skin. It's looking at you."
     }
   ],
   "need": [

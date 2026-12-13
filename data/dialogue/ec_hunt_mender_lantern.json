@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Baltasar Ondrák, the Mender",
-      "line": "You'd mend what you broke. It's all I ever wanted.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Baltasar Ondrák, the Mender",
-      "line": "Let me show you how far I took it."
+      "line": "You'd mend what you broke. It's all I ever wanted. Let me show you how far I took it."
     }
   ],
   "need": [

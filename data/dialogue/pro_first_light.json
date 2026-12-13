@@ -7,19 +7,7 @@
     {
       "id": "n0",
       "who": "A light",
-      "line": "Not yet.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "A light",
-      "line": "Hold on to me. It can't have you.",
-      "next": "n2"
-    },
-    {
-      "id": "n2",
-      "who": "A light",
-      "line": "Get up. I'm with you."
+      "line": "Not yet. Hold on to me. It can't have you. Get up. I'm with you."
     }
   ]
 }

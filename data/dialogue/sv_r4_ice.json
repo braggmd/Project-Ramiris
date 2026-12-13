@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "The pool goes white and hard. Lightning skates across the ice and dies at the edge.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "Dry feet at last."
+      "line": "The pool goes white and hard. Lightning skates across the ice and dies at the edge. Dry feet at last."
     }
   ]
 }

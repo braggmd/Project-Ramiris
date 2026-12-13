@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Warrenrow porter",
-      "line": "Somebody bricked up the old stair in the digs. Overnight.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Warrenrow porter",
-      "line": "Good bricks, too. Better than ours."
+      "line": "Somebody bricked up the old stair in the digs. Overnight. Good bricks, too. Better than ours."
     }
   ],
   "need": [

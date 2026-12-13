@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "She goes down slowly, the way a tide goes out. The black stays in her veins.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "The basins stay full."
+      "line": "She goes down slowly, the way a tide goes out. The black stays in her veins. The basins stay full."
     }
   ],
   "need": [

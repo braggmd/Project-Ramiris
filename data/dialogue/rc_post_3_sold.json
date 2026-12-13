@@ -7,25 +7,13 @@
     {
       "id": "a",
       "who": "Guard clerk",
-      "line": "Kell. Good. That's a name off the list.",
-      "next": "a_s2"
-    },
-    {
-      "id": "a_s2",
-      "who": "Guard clerk",
-      "line": "Here's your coin, and here's a receipt, and here's a pen to sign the receipt.",
+      "line": "Kell. Good. That's a name off the list. Here's your coin, and here's a receipt, and here's a pen to sign the receipt.",
       "next": "b"
     },
     {
       "id": "b",
       "who": "Narration",
-      "line": "Through the window you can see a woman coming up the lane with a basket,",
-      "next": "b_s2"
-    },
-    {
-      "id": "b_s2",
-      "who": "Narration",
-      "line": "looking at every face for one she knows."
+      "line": "Through the window you can see a woman coming up the lane with a basket,. looking at every face for one she knows."
     }
   ],
   "need": [

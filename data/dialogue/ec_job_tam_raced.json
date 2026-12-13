@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Tam",
-      "line": "There you are. Still carrying the sweets, with that head start of yours.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Tam",
-      "line": "I never did catch you, on the halo stair or since."
+      "line": "There you are. Still carrying the sweets, with that head start of yours. I never did catch you, on the halo stair or since."
     }
   ],
   "need": [

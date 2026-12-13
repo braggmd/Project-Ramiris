@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "The last colour goes out of him.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "He drops every power you lent him and lifts the long blade in both hands.",
+      "line": "The last colour goes out of him. He drops every power you lent him and lifts the long blade in both hands.",
       "next": "n1"
     },
     {

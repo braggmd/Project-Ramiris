@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Inkward Scholar",
-      "line": "A key that opens the others. We've waited forty years to say that sentence.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Inkward Scholar",
-      "line": "Please don't drop it."
+      "line": "A key that opens the others. We've waited forty years to say that sentence. Please don't drop it."
     }
   ],
   "need": [

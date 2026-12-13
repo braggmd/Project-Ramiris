@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Warrenrow porter",
-      "line": "The digs are quiet tonight. Quiet in a good way.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Warrenrow porter",
-      "line": "Somebody's been sweeping the steps down there. Not one of us."
+      "line": "The digs are quiet tonight. Quiet in a good way. Somebody's been sweeping the steps down there. Not one of us."
     }
   ],
   "need": [

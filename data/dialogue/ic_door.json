@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "Through the split in the trunk, a forest goes up and up,",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "and keeps going, until the far trees hang over your head like a roof.",
+      "line": "Through the split in the trunk, a forest goes up and up,. and keeps going, until the far trees hang over your head like a roof.",
       "next": "n1"
     },
     {

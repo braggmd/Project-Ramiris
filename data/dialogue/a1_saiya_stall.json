@@ -50,13 +50,7 @@
     {
       "id": "dear",
       "who": "Narration",
-      "line": "She takes the money without counting it.",
-      "next": "dear_n2"
-    },
-    {
-      "id": "dear_n2",
-      "who": "Narration",
-      "line": "The next morning it's on your doorstep, every coin."
+      "line": "She takes the money without counting it. The next morning it's on your doorstep, every coin."
     },
     {
       "id": "from",

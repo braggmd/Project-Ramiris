@@ -7,19 +7,7 @@
     {
       "id": "n0",
       "who": "Saiya",
-      "line": "I had this once. The thing in the sky.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Saiya",
-      "line": "I paid it to a door to get out of a room I wasn't meant to leave.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Saiya",
-      "line": "Don't look at me like that. It was a good trade. Go on, it's yours now."
+      "line": "I had this once. The thing in the sky. I paid it to a door to get out of a room I wasn't meant to leave. Don't look at me like that. It was a good trade. Go on, it's yours now."
     }
   ],
   "need": [

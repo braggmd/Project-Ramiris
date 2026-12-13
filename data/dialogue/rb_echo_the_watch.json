@@ -7,13 +7,7 @@
     {
       "id": "l1",
       "who": "Narration",
-      "line": "A white seam runs across the false moon like a stitch.",
-      "next": "l1_s2"
-    },
-    {
-      "id": "l1_s2",
-      "who": "Narration",
-      "line": "It wasn't there last time, and no one says a word about it."
+      "line": "A white seam runs across the false moon like a stitch. It wasn't there last time, and no one says a word about it."
     }
   ]
 }

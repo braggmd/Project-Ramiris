@@ -13,13 +13,7 @@
     {
       "id": "count",
       "who": "Tobin Havel",
-      "line": "That was a month of feed. We counted it twice. We count everything twice.",
-      "next": "smoke"
-    },
-    {
-      "id": "smoke",
-      "who": "Tobin Havel",
-      "line": "Smoke carries in the runs. Every Listener heard it go up.",
+      "line": "That was a month of feed. We counted it twice. We count everything twice. Smoke carries in the runs. Every Listener heard it go up.",
       "options": [
         {
           "text": "That fire was mine. I'll make it right.",

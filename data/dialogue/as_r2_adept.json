@@ -13,13 +13,7 @@
     {
       "id": "n1",
       "who": "Narration",
-      "line": "You throw the tide over his braziers. Thick white steam rolls across the ledge.",
-      "next": "n1_s2"
-    },
-    {
-      "id": "n1_s2",
-      "who": "Narration",
-      "line": "Neither of you can see a thing."
+      "line": "You throw the tide over his braziers. Thick white steam rolls across the ledge. Neither of you can see a thing."
     }
   ]
 }

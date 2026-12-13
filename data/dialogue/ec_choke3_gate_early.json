@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Road warden",
-      "line": "The gate shut with half the Ring's grain on the wrong side of it.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Road warden",
-      "line": "Folk remember who said close it. They don't always remember why."
+      "line": "The gate shut with half the Ring's grain on the wrong side of it. Folk remember who said close it. They don't always remember why."
     }
   ],
   "need": [

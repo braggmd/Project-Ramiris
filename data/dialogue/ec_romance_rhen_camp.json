@@ -7,19 +7,7 @@
     {
       "id": "n0",
       "who": "Rhen Windmane",
-      "line": "The herd's settled. So am I, more or less.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Rhen Windmane",
-      "line": "You're good for my pulse and bad for my sleep.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Rhen Windmane",
-      "line": "Don't let it go to your head."
+      "line": "The herd's settled. So am I, more or less. You're good for my pulse and bad for my sleep. Don't let it go to your head."
     }
   ],
   "need": [

@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "District warden",
-      "line": "They say you broke the handler in front of the cells, and nobody has seen him since.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "District warden",
-      "line": "The cells talk about it more than they'll say to you."
+      "line": "They say you broke the handler in front of the cells, and nobody has seen him since. The cells talk about it more than they'll say to you."
     }
   ],
   "need": [

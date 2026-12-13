@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "Two of the black figures step out of the steam",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "and take hold of a family between them. A ring of light closes round all of them.",
+      "line": "Two of the black figures step out of the steam. and take hold of a family between them. A ring of light closes round all of them.",
       "next": "n1"
     },
     {

@@ -7,25 +7,7 @@
     {
       "id": "n0",
       "who": "Saiya",
-      "line": "The other thing I gave away. It's in there, isn't it.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Saiya",
-      "line": "I can feel it, like a tooth that isn't there anymore.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Saiya",
-      "line": "Go and get it. I'll be right behind you. Don't make me watch you wait, though.",
-      "next": "n1_s2"
-    },
-    {
-      "id": "n1_s2",
-      "who": "Saiya",
-      "line": "I'm no good at it."
+      "line": "The other thing I gave away. It's in there, isn't it. I can feel it, like a tooth that isn't there anymore. Go and get it. I'll be right behind you. Don't make me watch you wait, though. I'm no good at it."
     }
   ],
   "need": [

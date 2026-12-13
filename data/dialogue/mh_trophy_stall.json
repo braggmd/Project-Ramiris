@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Trophy seller",
-      "line": "No more Beast horns. The buyer stopped coming.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Trophy seller",
-      "line": "Funny thing. The horns never rotted. Not one."
+      "line": "No more Beast horns. The buyer stopped coming. Funny thing. The horns never rotted. Not one."
     }
   ],
   "need": [

@@ -13,13 +13,7 @@
     {
       "id": "ask",
       "who": "Kaelin Windreed",
-      "line": "Every memory I've heard was someone else's. I'd like one of my own. With you in it.",
-      "next": "pick"
-    },
-    {
-      "id": "pick",
-      "who": "Kaelin Windreed",
-      "line": "Well? I'm listening for it.",
+      "line": "Every memory I've heard was someone else's. I'd like one of my own. With you in it. Well? I'm listening for it.",
       "options": [
         {
           "text": "Make one now.",

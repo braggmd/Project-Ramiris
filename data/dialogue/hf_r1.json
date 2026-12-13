@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "The floor stops. Far below, snow.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "On the far lip, frost has grown in the shape of a footprint.",
+      "line": "The floor stops. Far below, snow. On the far lip, frost has grown in the shape of a footprint.",
       "next": "n1"
     },
     {

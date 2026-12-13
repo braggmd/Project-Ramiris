@@ -7,13 +7,7 @@
     {
       "id": "a",
       "who": "Narration",
-      "line": "Three counting rooms, three sets of books. The Solari count in gold leaf. Veyra counts in ore. Thalor counts twice.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Narration",
-      "line": "The numbers don't lie, but one House's do. Its lamp credit is spent three times over, on lamps nobody has lit.",
+      "line": "Three counting rooms, three sets of books. The Solari count in gold leaf. Veyra counts in ore. Thalor counts twice. The numbers don't lie, but one House's do. Its lamp credit is spent three times over, on lamps nobody has lit.",
       "options": [
         {
           "text": "Take the proof to the steward.",

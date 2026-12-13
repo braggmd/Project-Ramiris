@@ -7,25 +7,7 @@
     {
       "id": "a",
       "who": "Kin healer Wren Ashfall",
-      "line": "The springs on this side have gone sour. Something in the water from the city.",
-      "next": "a_s2"
-    },
-    {
-      "id": "a_s2",
-      "who": "Kin healer Wren Ashfall",
-      "line": "My sick can't drink it.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Kin healer Wren Ashfall",
-      "line": "There's a clean one past the walking trees, if they let you through.",
-      "next": "b_s2"
-    },
-    {
-      "id": "b_s2",
-      "who": "Kin healer Wren Ashfall",
-      "line": "Will you fill this for me?",
+      "line": "The springs on this side have gone sour. Something in the water from the city. My sick can't drink it. There's a clean one past the walking trees, if they let you through. Will you fill this for me?",
       "options": [
         {
           "text": "I'll bring it.",

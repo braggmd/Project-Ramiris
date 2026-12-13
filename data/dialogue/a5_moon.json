@@ -7,13 +7,7 @@
     {
       "id": "window",
       "who": "Narration",
-      "line": "The far wall is glass, or something like it.",
-      "next": "window_s2"
-    },
-    {
-      "id": "window_s2",
-      "who": "Narration",
-      "line": "Through it hangs a world, black from edge to edge, except for one small green spot.",
+      "line": "The far wall is glass, or something like it. Through it hangs a world, black from edge to edge, except for one small green spot.",
       "next": "saiya"
     },
     {
@@ -31,19 +25,7 @@
     {
       "id": "stone",
       "who": "Saiya",
-      "line": "The white stone by the window is the First King's.",
-      "next": "stone_s2"
-    },
-    {
-      "id": "stone_s2",
-      "who": "Saiya",
-      "line": "He put his hands on it and never took them off.",
-      "next": "stair"
-    },
-    {
-      "id": "stair",
-      "who": "Saiya",
-      "line": "The stair in the middle has seven sockets. Nobody has ever lit them all.",
+      "line": "The white stone by the window is the First King's. He put his hands on it and never took them off. The stair in the middle has seven sockets. Nobody has ever lit them all.",
       "next": "iron"
     },
     {

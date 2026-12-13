@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Hesper Coyle",
-      "line": "The lure's gone dark. Just stopped, an hour ago. I knew what that meant.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Hesper Coyle",
-      "line": "The Stormcallers want to bless the Graveyard now. I told them they can bless it from the boat.",
+      "line": "The lure's gone dark. Just stopped, an hour ago. I knew what that meant. The Stormcallers want to bless the Graveyard now. I told them they can bless it from the boat.",
       "options": [
         {
           "text": "Goodbye.",

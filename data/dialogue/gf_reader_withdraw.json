@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "He writes a door into the nearest shelf and steps through it.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "The shelves start to move."
+      "line": "He writes a door into the nearest shelf and steps through it. The shelves start to move."
     }
   ]
 }

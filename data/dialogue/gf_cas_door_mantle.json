@@ -7,19 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "Behind him the black seam opens in the prison wall,",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "and something that isn't him rests its weight on his shoulders.",
-      "next": "n0_s3"
-    },
-    {
-      "id": "n0_s3",
-      "who": "Narration",
-      "line": "His eyes go scarlet all the way through.",
+      "line": "Behind him the black seam opens in the prison wall,. and something that isn't him rests its weight on his shoulders. His eyes go scarlet all the way through.",
       "next": "n1"
     },
     {

@@ -7,13 +7,7 @@
     {
       "id": "a",
       "who": "Narration",
-      "line": "Ear to the plaster. Something on the other side breathes, then goes very still.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Narration",
-      "line": "The second house: a small hole low in the wall, plugged with moss. The third: the same, and a long ear's shadow inside.",
+      "line": "Ear to the plaster. Something on the other side breathes, then goes very still. The second house: a small hole low in the wall, plugged with moss. The third: the same, and a long ear's shadow inside.",
       "options": [
         {
           "text": "Tap twice, gently.",

@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Hesper Coyle",
-      "line": "That's it? That's what took my divers? It's no bigger than a lantern.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Hesper Coyle",
-      "line": "...Funny thing. It keeps pulsing. Like it's still calling something. Something a lot bigger.",
+      "line": "That's it? That's what took my divers? It's no bigger than a lantern. ...Funny thing. It keeps pulsing. Like it's still calling something. Something a lot bigger.",
       "options": [
         {
           "text": "It's yours. You paid for it.",

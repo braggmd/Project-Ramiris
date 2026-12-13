@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "A candle slides away across the stone and goes out somewhere you can't see.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "Then another. The circle gets smaller.",
+      "line": "A candle slides away across the stone and goes out somewhere you can't see. Then another. The circle gets smaller.",
       "next": "n1"
     },
     {

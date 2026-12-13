@@ -7,25 +7,13 @@
     {
       "id": "see",
       "who": "Narration",
-      "line": "She's halfway through the first words of the rite",
-      "next": "see_s2"
-    },
-    {
-      "id": "see_s2",
-      "who": "Narration",
-      "line": "when the light goes out of the room.",
+      "line": "She's halfway through the first words of the rite. when the light goes out of the room.",
       "next": "pin"
     },
     {
       "id": "pin",
       "who": "Saiya",
-      "line": "I sold two of the seven to get out of a lab. I never sold that one. I never would.",
-      "next": "go"
-    },
-    {
-      "id": "go",
-      "who": "Saiya",
-      "line": "Don't follow me. I'm good at not being found. You taught me some of it."
+      "line": "I sold two of the seven to get out of a lab. I never sold that one. I never would. Don't follow me. I'm good at not being found. You taught me some of it."
     }
   ]
 }

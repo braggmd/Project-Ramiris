@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Inkward copyist",
-      "line": "They burned the reading rooms. I saved one shelf.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Inkward copyist",
-      "line": "The wrong shelf. It was all accounts."
+      "line": "They burned the reading rooms. I saved one shelf. The wrong shelf. It was all accounts."
     }
   ],
   "need": [

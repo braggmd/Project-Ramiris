@@ -10,25 +10,7 @@
     {
       "id": "l1",
       "who": "Narration",
-      "line": "She lies back in the water and closes her eyes.",
-      "next": "l1_s2"
-    },
-    {
-      "id": "l1_s2",
-      "who": "Narration",
-      "line": "The basins run clear, one after another, all the way down.",
-      "next": "l2"
-    },
-    {
-      "id": "l2",
-      "who": "Narration",
-      "line": "At the bottom of the deepest basin something with long ears is carved into the stone,",
-      "next": "l2_s2"
-    },
-    {
-      "id": "l2_s2",
-      "who": "Narration",
-      "line": "curled up, asleep."
+      "line": "She lies back in the water and closes her eyes. The basins run clear, one after another, all the way down. At the bottom of the deepest basin something with long ears is carved into the stone,. curled up, asleep."
     }
   ]
 }

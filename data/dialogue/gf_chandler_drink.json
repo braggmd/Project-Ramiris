@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "She opens her hand and every light in the room bends toward it, yours too.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "Close the mains before she's full."
+      "line": "She opens her hand and every light in the room bends toward it, yours too. Close the mains before she's full."
     }
   ]
 }

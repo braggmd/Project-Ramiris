@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "All three bells stop. The hollow goes so quiet you can hear your own heart.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "Don't swing. Not yet."
+      "line": "All three bells stop. The hollow goes so quiet you can hear your own heart. Don't swing. Not yet."
     }
   ]
 }

@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "He has a scrap of cloth with a woman's name stitched into the hem. He folds it and unfolds it.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Narration",
-      "line": "He holds it out to you for a moment, then takes it back before you can read the name, and puts it inside his coat over his heart.",
+      "line": "He has a scrap of cloth with a woman's name stitched into the hem. He folds it and unfolds it. He holds it out to you for a moment, then takes it back before you can read the name, and puts it inside his coat over his heart.",
       "options": [
         {
           "text": "(Sit with him.)",

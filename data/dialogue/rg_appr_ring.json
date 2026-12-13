@@ -7,25 +7,13 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "You ring back low, and the chimes fall silent all through the grove,",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "one branch after another, like a crowd hushing.",
+      "line": "You ring back low, and the chimes fall silent all through the grove,. one branch after another, like a crowd hushing.",
       "next": "n1"
     },
     {
       "id": "n1",
       "who": "Fen",
-      "line": "How did you do that? Lesson three only says don't answer.",
-      "next": "n1_s2"
-    },
-    {
-      "id": "n1_s2",
-      "who": "Fen",
-      "line": "It never says you can tell it to stop."
+      "line": "How did you do that? Lesson three only says don't answer. It never says you can tell it to stop."
     }
   ],
   "need": [

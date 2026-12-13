@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Rhen Windmane",
-      "line": "Those are raiders on the ridge. They count the doors first.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Rhen Windmane",
-      "line": "If we go now, they count us too."
+      "line": "Those are raiders on the ridge. They count the doors first. If we go now, they count us too."
     }
   ],
   "need": [

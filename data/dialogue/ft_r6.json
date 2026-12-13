@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "The light runs ahead of you down the last corridor and stops dead at a doorway,",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "as if somebody had told it to stay.",
+      "line": "The light runs ahead of you down the last corridor and stops dead at a doorway,. as if somebody had told it to stay.",
       "next": "n1"
     },
     {

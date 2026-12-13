@@ -7,13 +7,7 @@
     {
       "id": "a",
       "who": "Guard",
-      "line": "She held it alone. The lance went quiet just before she did.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Guard",
-      "line": "Take her name to the stair. Somebody has to, and you're the one standing here."
+      "line": "She held it alone. The lance went quiet just before she did. Take her name to the stair. Somebody has to, and you're the one standing here."
     }
   ]
 }

@@ -7,25 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "A hall built on every side at once. Loose stones hang in the air,",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "drifting toward whichever wall is the floor this minute.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Narration",
-      "line": "Boots behind you. The Shepherd's hunters have come down after you,",
-      "next": "n1_s2"
-    },
-    {
-      "id": "n1_s2",
-      "who": "Narration",
-      "line": "and a Warden with them, ringing as it walks."
+      "line": "A hall built on every side at once. Loose stones hang in the air,. drifting toward whichever wall is the floor this minute. Boots behind you. The Shepherd's hunters have come down after you,. and a Warden with them, ringing as it walks."
     }
   ]
 }

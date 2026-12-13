@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Saiya",
-      "line": "There's moss on your collar. Fresh moss. The canopy room kind.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Saiya",
-      "line": "Don't. I sell information for a living, and this one I'm keeping for free."
+      "line": "There's moss on your collar. Fresh moss. The canopy room kind. Don't. I sell information for a living, and this one I'm keeping for free."
     }
   ],
   "need": [

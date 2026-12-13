@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Lirael Mossvein",
-      "line": "The lamps are flickering. People are pretending not to notice.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Lirael Mossvein",
-      "line": "I hate pretending. Let's go fix something."
+      "line": "The lamps are flickering. People are pretending not to notice. I hate pretending. Let's go fix something."
     }
   ],
   "need": [

@@ -7,25 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "Dead koi on every bend, belly up and black at the gills.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "Further up, the river itself goes dark, like ink in a glass.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Narration",
-      "line": "Clean water pushes the black back where you put your hand in.",
-      "next": "n1_s2"
-    },
-    {
-      "id": "n1_s2",
-      "who": "Narration",
-      "line": "It doesn't stay clean for long."
+      "line": "Dead koi on every bend, belly up and black at the gills. Further up, the river itself goes dark, like ink in a glass. Clean water pushes the black back where you put your hand in. It doesn't stay clean for long."
     }
   ],
   "need": [

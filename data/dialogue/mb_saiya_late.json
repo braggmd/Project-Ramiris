@@ -7,19 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "Smoke, and a door off its hinges.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "The room behind it has been gone through by people who knew what they were looking for.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Narration",
-      "line": "Saiya stands in the doorway a long time. She doesn't go in."
+      "line": "Smoke, and a door off its hinges. The room behind it has been gone through by people who knew what they were looking for. Saiya stands in the doorway a long time. She doesn't go in."
     }
   ],
   "need": [

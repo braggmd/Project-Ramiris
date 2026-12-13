@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "His guard goes for the last time. He doesn't fall.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "He kneels the slow way old men kneel and puts the blade across his knees."
+      "line": "His guard goes for the last time. He doesn't fall. He kneels the slow way old men kneel and puts the blade across his knees."
     }
   ]
 }

@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Katrina",
-      "line": "They're saying a man in black plate stands at the Shepherd's side.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Katrina",
-      "line": "People say all sorts. ...Eat something."
+      "line": "They're saying a man in black plate stands at the Shepherd's side. People say all sorts. ...Eat something."
     }
   ],
   "need": [

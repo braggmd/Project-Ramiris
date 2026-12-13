@@ -46,6 +46,25 @@ public static class Dialogue
         public bool Ready => Need.All(QuestCheck.Holds);
     }
 
+    /// <summary>Dialogue overhaul (12/13): talks are stored as paragraphs for the card, but a subtitle or a floated line
+    /// still wants bite-sized pieces. Splits a paragraph at sentence ends into pieces of at most <paramref name="max"/>
+    /// characters (a single longer sentence stays whole).</summary>
+    public static List<string> Sentences(string line, int max = Remiris.Shared.Constants.SubtitleMaxChars)
+    {
+        var parts = new List<string>();
+        if (string.IsNullOrWhiteSpace(line)) return parts;
+        var bits = System.Text.RegularExpressions.Regex.Split(line.Trim(), @"(?<=[.!?…][""')\]]?)\s+(?=[""'(\[]?[A-Z0-9])");
+        string cur = "";
+        foreach (var b in bits)
+        {
+            if (cur.Length == 0) cur = b;
+            else if (cur.Length + 1 + b.Length <= max) cur += " " + b;
+            else { parts.Add(cur); cur = b; }
+        }
+        if (cur.Length > 0) parts.Add(cur);
+        return parts;
+    }
+
     /// <summary>Does talk <paramref name="id"/> exist, load clean, and have its file-level need met now?</summary>
     public static bool Playable(string id)
     {
@@ -205,6 +224,33 @@ public static class Dialogue
         }
         public string Who => Current == null ? "" : Fill(Current.Who);
         public string Line => Current == null ? "" : Fill(Current.Line);
+
+        /// <summary>One paragraph of a talk card: who says it and the filled line.</summary>
+        public readonly record struct Para(string Who, string Line);
+        /// <summary>Paragraphs a card shows at most (Oriid 12/13: one big paragraph, two or three at most, then back to the player).</summary>
+        public const int BeatMax = 3;
+        /// <summary>Dialogue overhaul (Oriid 12/13): the talk's next beat, all on one card. Takes the current line and walks
+        /// on through lines that offer no choice (any speaker), until a line with options, the talk's last line, or
+        /// <paramref name="max"/> paragraphs. Leaves <see cref="Current"/> on the beat's last line, so its options (or
+        /// "go on") are what the card offers; a same-speaker run reads as one paragraph.</summary>
+        public List<Para> TakeBeat(int max = BeatMax)
+        {
+            var list = new List<Para>();
+            while (Current != null)
+            {
+                string who = Who, line = Line;
+                if (list.Count > 0 && list[^1].Who == who) list[^1] = new Para(who, list[^1].Line + " " + line);
+                else if (list.Count >= max) break;
+                else list.Add(new Para(who, line));
+                if (Options.Count > 0 || Current.Next.Length == 0 || !Data.Nodes.ContainsKey(Current.Next)) break;
+                if (list.Count >= max && Data.Nodes[Current.Next].Who != Current.Who) break;
+                if (BeatStops != null && BeatStops(Current)) break;
+                Choose(0);
+            }
+            return list;
+        }
+        /// <summary>A line that must end its card (a scene beat hangs on it). Null: none.</summary>
+        public System.Func<Node_, bool> BeatStops;
 
         /// <summary>The options the player may pick now: needs met, and adult-only ones hidden unless the adult stage is set.</summary>
         public List<Option> Options => Current == null ? new() : Current.Options

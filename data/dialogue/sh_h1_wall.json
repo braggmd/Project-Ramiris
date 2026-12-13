@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "You hold the dark against the far wall. The stone doesn't remember being a door.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "It simply stops being there, as if it had been asked by someone it knew."
+      "line": "You hold the dark against the far wall. The stone doesn't remember being a door. It simply stops being there, as if it had been asked by someone it knew."
     }
   ],
   "need": [

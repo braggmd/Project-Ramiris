@@ -7,13 +7,7 @@
     {
       "id": "a",
       "who": "Narration",
-      "line": "A door of living wood with a hollow in it the size of two hands.",
-      "next": "a_s2"
-    },
-    {
-      "id": "a_s2",
-      "who": "Narration",
-      "line": "Words grow in the bark: SOMETHING YOU CARRY.",
+      "line": "A door of living wood with a hollow in it the size of two hands. Words grow in the bark: SOMETHING YOU CARRY.",
       "options": [
         {
           "text": "Give it.",
@@ -31,24 +25,12 @@
     {
       "id": "give",
       "who": "Narration",
-      "line": "You set it in the hollow.",
-      "next": "give_s2"
-    },
-    {
-      "id": "give_s2",
-      "who": "Narration",
-      "line": "The wood closes over it gently, the way a hand closes, and the door opens."
+      "line": "You set it in the hollow. The wood closes over it gently, the way a hand closes, and the door opens."
     },
     {
       "id": "keep",
       "who": "Narration",
-      "line": "You keep it.",
-      "next": "keep_s2"
-    },
-    {
-      "id": "keep_s2",
-      "who": "Narration",
-      "line": "The door stays shut, and a long slow side path opens through the brambles."
+      "line": "You keep it. The door stays shut, and a long slow side path opens through the brambles."
     }
   ]
 }

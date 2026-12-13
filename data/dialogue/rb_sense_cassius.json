@@ -7,13 +7,7 @@
     {
       "id": "a",
       "who": "Narration",
-      "line": "From the Dais Cassius's eyes pass over the crowd and stop,",
-      "next": "a_s2"
-    },
-    {
-      "id": "a_s2",
-      "who": "Narration",
-      "line": "for the length of a held breath, on the dark under the stage where you are."
+      "line": "From the Dais Cassius's eyes pass over the crowd and stop,. for the length of a held breath, on the dark under the stage where you are."
     },
     {
       "id": "b",

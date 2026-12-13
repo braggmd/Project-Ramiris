@@ -7,19 +7,7 @@
     {
       "id": "hall",
       "who": "Narration",
-      "line": "The knights stand when you come in. They always will now.",
-      "next": "moon"
-    },
-    {
-      "id": "moon",
-      "who": "Narration",
-      "line": "Through the high window, the second moon is black, a hole in the stars.",
-      "next": "moon_s2"
-    },
-    {
-      "id": "moon_s2",
-      "who": "Narration",
-      "line": "Nobody in the city says it out loud."
+      "line": "The knights stand when you come in. They always will now. Through the high window, the second moon is black, a hole in the stars. Nobody in the city says it out loud."
     }
   ]
 }

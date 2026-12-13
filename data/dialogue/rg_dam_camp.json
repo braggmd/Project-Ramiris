@@ -7,25 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "A gully full of tents and dry grass.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "A fire pit in the middle, and twenty grey robes sitting round it, still singing.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Narration",
-      "line": "One stray spark in here and the whole gully goes up.",
-      "next": "n1_s2"
-    },
-    {
-      "id": "n1_s2",
-      "who": "Narration",
-      "line": "You, the tents and everything in it."
+      "line": "A gully full of tents and dry grass. A fire pit in the middle, and twenty grey robes sitting round it, still singing. One stray spark in here and the whole gully goes up. You, the tents and everything in it."
     }
   ],
   "need": [

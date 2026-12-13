@@ -7,25 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "You're lying on the stones beside them.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Narration",
-      "line": "They haven't moved. Where they lie, the stones have gone black.",
-      "next": "n2"
-    },
-    {
-      "id": "n2",
-      "who": "Narration",
-      "line": "Flakes of something dry and black fall from your sleeve when you sit up.",
-      "next": "n3"
-    },
-    {
-      "id": "n3",
-      "who": "Narration",
-      "line": "The square is quiet. You don't know how long you were down."
+      "line": "You're lying on the stones beside them. They haven't moved. Where they lie, the stones have gone black. Flakes of something dry and black fall from your sleeve when you sit up. The square is quiet. You don't know how long you were down."
     }
   ]
 }

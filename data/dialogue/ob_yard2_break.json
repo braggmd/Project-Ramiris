@@ -7,13 +7,7 @@
     {
       "id": "a",
       "who": "Sergeant Holm",
-      "line": "See him rock? Clean hits wear his guard down, and a parry wears it most. Two of you wear it twice as fast.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Sergeant Holm",
-      "line": "One keeps him busy, the other gets round the side. When his guard goes, he reels."
+      "line": "See him rock? Clean hits wear his guard down, and a parry wears it most. Two of you wear it twice as fast. One keeps him busy, the other gets round the side. When his guard goes, he reels."
     }
   ],
   "need": [

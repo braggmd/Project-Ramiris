@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "You're kneeling beside them before you know you've moved. Their hands are cold, and going dark.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Narration",
-      "line": "Then the cold closes around your own wrist, and climbs."
+      "line": "You're kneeling beside them before you know you've moved. Their hands are cold, and going dark. Then the cold closes around your own wrist, and climbs."
     }
   ]
 }

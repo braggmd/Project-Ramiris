@@ -7,19 +7,7 @@
     {
       "id": "n0",
       "who": "Board clerk",
-      "line": "The stragglers from the burned farm are still out there.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Board clerk",
-      "line": "The Guard's paying for each.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Board clerk",
-      "line": "The rest of the party's in its camp. Nobody's paying for that. Yet."
+      "line": "The stragglers from the burned farm are still out there. The Guard's paying for each. The rest of the party's in its camp. Nobody's paying for that. Yet."
     }
   ],
   "need": [

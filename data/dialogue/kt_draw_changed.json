@@ -7,13 +7,7 @@
     {
       "id": "c",
       "who": "Narration",
-      "line": "The well is no deeper than it was.",
-      "next": "c_s2"
-    },
-    {
-      "id": "c_s2",
-      "who": "Narration",
-      "line": "It feels deeper, and your light reaches half as far."
+      "line": "The well is no deeper than it was. It feels deeper, and your light reaches half as far."
     }
   ]
 }

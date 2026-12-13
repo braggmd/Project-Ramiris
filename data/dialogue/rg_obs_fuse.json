@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "Someone down there lights it anyway.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "The flame races up the fuse and the gorse either side catches with it, crackling.",
+      "line": "Someone down there lights it anyway. The flame races up the fuse and the gorse either side catches with it, crackling.",
       "next": "n1"
     },
     {

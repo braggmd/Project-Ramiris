@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "All seven glow. Every one fits your hand.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "Somebody walked this ramp before you and left them for you to find."
+      "line": "All seven glow. Every one fits your hand. Somebody walked this ramp before you and left them for you to find."
     }
   ],
   "need": [

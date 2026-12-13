@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Rhen",
-      "line": "My people would have ridden at them already. Your people build walls.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Rhen",
-      "line": "Today I think yours are right."
+      "line": "My people would have ridden at them already. Your people build walls. Today I think yours are right."
     }
   ],
   "need": [

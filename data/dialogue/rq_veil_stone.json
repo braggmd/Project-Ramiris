@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Kin scout's brother",
-      "line": "She went white out past the edge. We can't leave her there with the moss.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Kin scout's brother",
-      "line": "She's heavy. She was always heavy, she ate like three. Will you carry her home?"
+      "line": "She went white out past the edge. We can't leave her there with the moss. She's heavy. She was always heavy, she ate like three. Will you carry her home?"
     }
   ]
 }

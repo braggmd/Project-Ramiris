@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Ysolde Varn, the Almoner",
-      "line": "I fed you when you came up that stair. You ate three rolls and said thank you twice.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Ysolde Varn, the Almoner",
-      "line": "I keep the count of everyone I've fed. It's the only count I trust."
+      "line": "I fed you when you came up that stair. You ate three rolls and said thank you twice. I keep the count of everyone I've fed. It's the only count I trust."
     }
   ],
   "need": [

@@ -7,13 +7,7 @@
     {
       "id": "l1",
       "who": "Lirael Mossvein",
-      "line": "I'll learn your shape, if you don't mind.",
-      "next": "l1_s2"
-    },
-    {
-      "id": "l1_s2",
-      "who": "Lirael Mossvein",
-      "line": "Everything about you is new except the way you stand."
+      "line": "I'll learn your shape, if you don't mind. Everything about you is new except the way you stand."
     }
   ]
 }

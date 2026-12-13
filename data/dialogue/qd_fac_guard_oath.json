@@ -7,13 +7,7 @@
     {
       "id": "a",
       "who": "Aldric Sterling",
-      "line": "The Muster Stair. Every Guard who ever served climbed it once to swear and once to be carried down.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Aldric Sterling",
-      "line": "You brought the caravan in. You brought the fence in. Take the knife. Cut your name into the roll.",
+      "line": "The Muster Stair. Every Guard who ever served climbed it once to swear and once to be carried down. You brought the caravan in. You brought the fence in. Take the knife. Cut your name into the roll.",
       "options": [
         {
           "text": "Cut it.",

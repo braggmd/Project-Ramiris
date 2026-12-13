@@ -7,13 +7,7 @@
     {
       "id": "a",
       "who": "Pylon-watcher Bree",
-      "line": "Listen. That one's humming. Forty years and it's humming.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Pylon-watcher Bree",
-      "line": "Did you finish it? Whatever was in there. Did you finish the job?",
+      "line": "Listen. That one's humming. Forty years and it's humming. Did you finish it? Whatever was in there. Did you finish the job?",
       "options": [
         {
           "text": "All of it.",

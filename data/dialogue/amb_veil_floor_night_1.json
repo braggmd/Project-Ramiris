@@ -7,13 +7,7 @@
     {
       "id": "a",
       "who": "Kin scout",
-      "line": "Hear that?",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Kin scout",
-      "line": "Nothing. The birds stopped."
+      "line": "Hear that? Nothing. The birds stopped."
     }
   ]
 }

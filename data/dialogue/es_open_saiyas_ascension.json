@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "Saiya's Ascension.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Narration",
-      "line": "She climbed with the First King's light. The second moon came apart behind her and never came back."
+      "line": "Saiya's Ascension. She climbed with the First King's light. The second moon came apart behind her and never came back."
     }
   ],
   "need": [

@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Rook Vane",
-      "line": "You chose another door. The chip's still in the drawer.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Rook Vane",
-      "line": "Don't make me regret keeping it."
+      "line": "You chose another door. The chip's still in the drawer. Don't make me regret keeping it."
     }
   ],
   "need": [

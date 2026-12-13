@@ -7,19 +7,7 @@
     {
       "id": "a",
       "who": "Tide-keeper Marro",
-      "line": "It went out. Sixty years and it went out, all the way down to the sand.",
-      "next": "a_s2"
-    },
-    {
-      "id": "a_s2",
-      "who": "Tide-keeper Marro",
-      "line": "Then it came back in clear.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Tide-keeper Marro",
-      "line": "What was down there?",
+      "line": "It went out. Sixty years and it went out, all the way down to the sand. Then it came back in clear. What was down there?",
       "options": [
         {
           "text": "Something sick. It's resting now.",

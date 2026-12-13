@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "The floor ends in a shaft that goes down further than the light.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "Frost veins run down the wall like a ladder somebody forgot to finish.",
+      "line": "The floor ends in a shaft that goes down further than the light. Frost veins run down the wall like a ladder somebody forgot to finish.",
       "next": "n1"
     },
     {

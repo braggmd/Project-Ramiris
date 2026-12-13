@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "She plays you one more Shard she must have made that week.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "It is the grove, and a second figure beside the girl. You know who it is."
+      "line": "She plays you one more Shard she must have made that week. It is the grove, and a second figure beside the girl. You know who it is."
     }
   ],
   "need": [

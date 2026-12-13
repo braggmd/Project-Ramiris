@@ -22,31 +22,7 @@
     {
       "id": "what",
       "who": "Kaelin Windreed",
-      "line": "He knew the seal wouldn't hold forever.",
-      "next": "what_s2"
-    },
-    {
-      "id": "what_s2",
-      "who": "Kaelin Windreed",
-      "line": "He knew someone would have to go further than he could.",
-      "next": "why"
-    },
-    {
-      "id": "why",
-      "who": "Kaelin Windreed",
-      "line": "He stopped writing",
-      "next": "why_s2"
-    },
-    {
-      "id": "why_s2",
-      "who": "Kaelin Windreed",
-      "line": "because I think every page he wrote said he was the last King anyone would need.",
-      "next": "why_s3"
-    },
-    {
-      "id": "why_s3",
-      "who": "Kaelin Windreed",
-      "line": "He couldn't make himself write anything else.",
+      "line": "He knew the seal wouldn't hold forever. He knew someone would have to go further than he could. He stopped writing. because I think every page he wrote said he was the last King anyone would need. He couldn't make himself write anything else.",
       "options": [
         {
           "text": "He was proud.",
@@ -65,13 +41,7 @@
     {
       "id": "proud",
       "who": "Kaelin Windreed",
-      "line": "He knew it, too. That's the Draw labyrinth.",
-      "next": "proud_s2"
-    },
-    {
-      "id": "proud_s2",
-      "who": "Kaelin Windreed",
-      "line": "He built himself a place where pride doesn't fit through the door."
+      "line": "He knew it, too. That's the Draw labyrinth. He built himself a place where pride doesn't fit through the door."
     },
     {
       "id": "afraid",

@@ -7,13 +7,7 @@
     {
       "id": "a",
       "who": "Sergeant Holm",
-      "line": "Swing. Swing again before the first one's done. And again. Both of you, and don't hit each other.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Sergeant Holm",
-      "line": "Three in a row, the last one heavy. That's a string. Stop halfway and it starts over. Watch each other's rhythm. Everyone has one."
+      "line": "Swing. Swing again before the first one's done. And again. Both of you, and don't hit each other. Three in a row, the last one heavy. That's a string. Stop halfway and it starts over. Watch each other's rhythm. Everyone has one."
     }
   ],
   "need": [

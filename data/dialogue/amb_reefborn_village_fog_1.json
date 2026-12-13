@@ -7,13 +7,7 @@
     {
       "id": "a",
       "who": "Fisher",
-      "line": "Can't see the end of the jetty.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Fisher",
-      "line": "Then don't walk to the end of the jetty."
+      "line": "Can't see the end of the jetty. Then don't walk to the end of the jetty."
     }
   ]
 }

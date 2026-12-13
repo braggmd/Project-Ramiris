@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Rhen Windmane",
-      "line": "Trees that ring. The Khaness would call that an omen.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Rhen Windmane",
-      "line": "The Khaness calls rain an omen."
+      "line": "Trees that ring. The Khaness would call that an omen. The Khaness calls rain an omen."
     }
   ],
   "need": [

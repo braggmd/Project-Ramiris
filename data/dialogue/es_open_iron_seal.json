@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "The Iron Seal.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Narration",
-      "line": "The second moon hangs black, a hole in the stars. The price was other people."
+      "line": "The Iron Seal. The second moon hangs black, a hole in the stars. The price was other people."
     }
   ],
   "need": [

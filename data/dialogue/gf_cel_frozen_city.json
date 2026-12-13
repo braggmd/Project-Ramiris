@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "Below you, the Ring is lit and nobody is moving. A woman mid-laugh.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "A child with one foot off the ground.",
+      "line": "Below you, the Ring is lit and nobody is moving. A woman mid-laugh. A child with one foot off the ground.",
       "next": "n1"
     },
     {

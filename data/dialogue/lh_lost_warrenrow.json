@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Warrenrow porter",
-      "line": "The digs are dark. Nobody's sweeping the steps now.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Warrenrow porter",
-      "line": "If you hear knocking down there, knock back. Twice."
+      "line": "The digs are dark. Nobody's sweeping the steps now. If you hear knocking down there, knock back. Twice."
     }
   ],
   "need": [

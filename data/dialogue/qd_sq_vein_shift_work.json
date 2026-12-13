@@ -7,13 +7,7 @@
     {
       "id": "a",
       "who": "Narration",
-      "line": "At the relief hall, the three names have a neat line through them. At the convoy yard, three sets of tools lie in a cart with a crook chalked on it.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Narration",
-      "line": "The convoy pulls out at dusk, toward the pens. Its drivers wear brown.",
+      "line": "At the relief hall, the three names have a neat line through them. At the convoy yard, three sets of tools lie in a cart with a crook chalked on it. The convoy pulls out at dusk, toward the pens. Its drivers wear brown.",
       "options": [
         {
           "text": "Stop the convoy.",

@@ -7,25 +7,7 @@
     {
       "id": "a",
       "who": "Narration",
-      "line": "Something stands in the alley mouth, very still, facing in.",
-      "next": "a_s2"
-    },
-    {
-      "id": "a_s2",
-      "who": "Narration",
-      "line": "It hasn't noticed you yet.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Narration",
-      "line": "Back along the lamp row, in a niche in the wall,",
-      "next": "b_s2"
-    },
-    {
-      "id": "b_s2",
-      "who": "Narration",
-      "line": "hangs a bell like the one at the stall."
+      "line": "Something stands in the alley mouth, very still, facing in. It hasn't noticed you yet. Back along the lamp row, in a niche in the wall,. hangs a bell like the one at the stall."
     }
   ]
 }

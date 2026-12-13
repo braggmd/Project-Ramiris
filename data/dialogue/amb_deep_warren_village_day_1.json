@@ -7,13 +7,7 @@
     {
       "id": "a",
       "who": "Listener",
-      "line": "Footsteps on the stair. Heavy. A human.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Listener",
-      "line": "Let them come. They walk like they're sorry."
+      "line": "Footsteps on the stair. Heavy. A human. Let them come. They walk like they're sorry."
     }
   ]
 }

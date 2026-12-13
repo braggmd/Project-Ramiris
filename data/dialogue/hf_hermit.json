@@ -7,19 +7,7 @@
     {
       "id": "n0",
       "who": "Hermit",
-      "line": "Going down the hole? Everyone who goes down comes up again. Mostly the same.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Hermit",
-      "line": "If somebody down there asks you to carry something, carry it. That's all I know.",
-      "next": "n1_s2"
-    },
-    {
-      "id": "n1_s2",
-      "who": "Hermit",
-      "line": "That's all I've ever known."
+      "line": "Going down the hole? Everyone who goes down comes up again. Mostly the same. If somebody down there asks you to carry something, carry it. That's all I know. That's all I've ever known."
     }
   ],
   "need": [

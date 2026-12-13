@@ -7,19 +7,7 @@
     {
       "id": "n0",
       "who": "Lirael Mossvein",
-      "line": "Kaelin's Shards are in a heap and she's left them there.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Lirael Mossvein",
-      "line": "In a forest, that would mean a storm had been through.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Lirael Mossvein",
-      "line": "I'll make tea. Strong tea. For both of you, I think."
+      "line": "Kaelin's Shards are in a heap and she's left them there. In a forest, that would mean a storm had been through. I'll make tea. Strong tea. For both of you, I think."
     }
   ],
   "need": [

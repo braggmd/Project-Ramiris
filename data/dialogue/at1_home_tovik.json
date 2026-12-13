@@ -7,13 +7,7 @@
     {
       "id": "a",
       "who": "Tovik Reed",
-      "line": "It knew you. I can tell.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Tovik Reed",
-      "line": "The Crowns are two days on foot. I'll pack you something that won't spoil."
+      "line": "It knew you. I can tell. The Crowns are two days on foot. I'll pack you something that won't spoil."
     }
   ],
   "need": [

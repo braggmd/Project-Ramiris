@@ -7,25 +7,7 @@
     {
       "id": "a",
       "who": "Ilka Rusk",
-      "line": "One bag, two days, over the top and down. Petrus has run it forty winters.",
-      "next": "a_s2"
-    },
-    {
-      "id": "a_s2",
-      "who": "Ilka Rusk",
-      "line": "He left three days ago.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Ilka Rusk",
-      "line": "A Skirler flock's moved into the cornices this year.",
-      "next": "b_s2"
-    },
-    {
-      "id": "b_s2",
-      "who": "Ilka Rusk",
-      "line": "They hunt anything that walks the ridge alone.",
+      "line": "One bag, two days, over the top and down. Petrus has run it forty winters. He left three days ago. A Skirler flock's moved into the cornices this year. They hunt anything that walks the ridge alone.",
       "options": [
         {
           "text": "I'll walk it.",
@@ -51,13 +33,7 @@
     {
       "id": "w",
       "who": "Ilka Rusk",
-      "line": "There's medicine in that bag for the far valley.",
-      "next": "w_s2"
-    },
-    {
-      "id": "w_s2",
-      "who": "Ilka Rusk",
-      "line": "Spring is a long time to have a cough."
+      "line": "There's medicine in that bag for the far valley. Spring is a long time to have a cough."
     }
   ]
 }

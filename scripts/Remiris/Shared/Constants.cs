@@ -916,7 +916,8 @@ public static class Constants
     public const float SubtitleSeconds = 4.5f;          // PROTOTYPE [GUESS]. How long a world line or boss bark stays up.
     public const float TalkFloatHeight = 2.25f;         // PROTOTYPE [GUESS]. Style C: metres above a speaker's feet where the line floats.
     public const float TalkFloatRange = 18f;            // PROTOTYPE [GUESS]. Style C: a speaker further than this talks in style B.
-    public const float TalkFadeSeconds = 0.18f;         // PROTOTYPE [GUESS]. A talk line fades in over this.
+    public const int SubtitleMaxChars = 140;            // PROTOTYPE [GUESS] (12/13): a paragraph shown as subtitles splits at sentence ends into pieces this long.
+    public const float TalkFadeSeconds = 0.06f;         // PROTOTYPE [GUESS]. A talk card fades in over this (12/13: near instant, the beat is on screen at once).
     public const float TalkReach = 2.6f;                // PROTOTYPE [GUESS]. E (or the talk ring, 12/09) starts a talk within this.
     // Campaign upgrades [DRAFT - Claude] (one pick per King's Trial crown and per 3 Field Grammar fragments; rank 3 max)
     // Cutscenes and dev tools (v9 M0)

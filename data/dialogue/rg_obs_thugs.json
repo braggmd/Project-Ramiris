@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "Three men with picks are waiting on the quarry ledge outside Dask's house.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "The ledge they're standing on is new stone, set badly and cracked right across.",
+      "line": "Three men with picks are waiting on the quarry ledge outside Dask's house. The ledge they're standing on is new stone, set badly and cracked right across.",
       "next": "n1"
     },
     {

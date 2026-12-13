@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "Five lights rise from the floor in a ring round you, white at the edges. Get out.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "Don't guard. Get out."
+      "line": "Five lights rise from the floor in a ring round you, white at the edges. Get out. Don't guard. Get out."
     }
   ]
 }

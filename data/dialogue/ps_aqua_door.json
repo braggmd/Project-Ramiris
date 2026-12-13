@@ -7,13 +7,7 @@
     {
       "id": "door",
       "who": "Narration",
-      "line": "Where the old King stood, there is a second door. It has your shape.",
-      "next": "door_s2"
-    },
-    {
-      "id": "door_s2",
-      "who": "Narration",
-      "line": "It is wet to the touch.",
+      "line": "Where the old King stood, there is a second door. It has your shape. It is wet to the touch.",
       "options": [
         {
           "text": "Open it.",

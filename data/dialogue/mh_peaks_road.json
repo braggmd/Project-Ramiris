@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Ice cutter",
-      "line": "The white pass? Nobody goes up the white pass.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Ice cutter",
-      "line": "Well. Daven does. Daven's mad."
+      "line": "The white pass? Nobody goes up the white pass. Well. Daven does. Daven's mad."
     }
   ],
   "need": [

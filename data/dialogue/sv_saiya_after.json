@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Saiya",
-      "line": "It looks better on you. I mean that. It always made my hands shake.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Saiya",
-      "line": "Don't tell anyone I said something nice."
+      "line": "It looks better on you. I mean that. It always made my hands shake. Don't tell anyone I said something nice."
     }
   ],
   "need": [

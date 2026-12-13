@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Rhen Windmane",
-      "line": "You took the herd for the Clans and left them the credit.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Rhen Windmane",
-      "line": "It's the most Windborne thing anyone's done in years."
+      "line": "You took the herd for the Clans and left them the credit. It's the most Windborne thing anyone's done in years."
     }
   ],
   "need": [

@@ -7,13 +7,7 @@
     {
       "id": "wake",
       "who": "Narration",
-      "line": "Lamps going up. Music. Somebody's frying dough. You've been here before.",
-      "next": "echo"
-    },
-    {
-      "id": "echo",
-      "who": "Narration",
-      "line": "Overhead, the second moon. {echo}"
+      "line": "Lamps going up. Music. Somebody's frying dough. You've been here before. Overhead, the second moon. {echo}"
     }
   ]
 }

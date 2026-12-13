@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "You give a little of it back.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "The pylon hums, the door in the ring grinds open, and the cloud above you mutters.",
+      "line": "You give a little of it back. The pylon hums, the door in the ring grinds open, and the cloud above you mutters.",
       "next": "n1"
     },
     {

@@ -7,13 +7,7 @@
     {
       "id": "a",
       "who": "Guard",
-      "line": "Causeway's backed up again. Three carts and a goat.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Guard",
-      "line": "Fine the goat."
+      "line": "Causeway's backed up again. Three carts and a goat. Fine the goat."
     }
   ]
 }

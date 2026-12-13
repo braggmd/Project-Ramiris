@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Spine gate Guard",
-      "line": "The gate held. I didn't think it would.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Spine gate Guard",
-      "line": "I'm going home to sleep for a day. Don't tell the sergeant."
+      "line": "The gate held. I didn't think it would. I'm going home to sleep for a day. Don't tell the sergeant."
     }
   ],
   "need": [

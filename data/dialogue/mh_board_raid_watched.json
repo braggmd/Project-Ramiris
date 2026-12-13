@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Board clerk",
-      "line": "Raiders are watching a settlement on this road. Somebody should post a notice.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Board clerk",
-      "line": "I just did. It's that one. Nobody's taken it."
+      "line": "Raiders are watching a settlement on this road. Somebody should post a notice. I just did. It's that one. Nobody's taken it."
     }
   ],
   "need": [

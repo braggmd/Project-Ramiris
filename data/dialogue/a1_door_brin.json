@@ -45,13 +45,7 @@
     {
       "id": "walk",
       "who": "Brin Calder",
-      "line": "Shelter's open till curfew. Don't be last in line.",
-      "next": "walk_s2"
-    },
-    {
-      "id": "walk_s2",
-      "who": "Brin Calder",
-      "line": "Last in line is where I'd find you."
+      "line": "Shelter's open till curfew. Don't be last in line. Last in line is where I'd find you."
     }
   ]
 }

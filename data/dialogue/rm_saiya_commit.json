@@ -7,25 +7,13 @@
     {
       "id": "set",
       "who": "Narration",
-      "line": "The fire's down to coals. She reaches for the pin and stops her hand,",
-      "next": "set_s2"
-    },
-    {
-      "id": "set_s2",
-      "who": "Narration",
-      "line": "which means she's about to say something true.",
+      "line": "The fire's down to coals. She reaches for the pin and stops her hand,. which means she's about to say something true.",
       "next": "ask"
     },
     {
       "id": "ask",
       "who": "Saiya",
-      "line": "I don't do this. I want that on record. I sell things, and this isn't for sale.",
-      "next": "pick"
-    },
-    {
-      "id": "pick",
-      "who": "Saiya",
-      "line": "Well? I'm not quoting you a price on this one.",
+      "line": "I don't do this. I want that on record. I sell things, and this isn't for sale. Well? I'm not quoting you a price on this one.",
       "options": [
         {
           "text": "Then don't sell it.",
@@ -59,13 +47,7 @@
     {
       "id": "later",
       "who": "Saiya",
-      "line": "Not yet. Fine. I'll ask again when the fire's this low.",
-      "next": "later_s2"
-    },
-    {
-      "id": "later_s2",
-      "who": "Saiya",
-      "line": "I'm patient when it's worth it."
+      "line": "Not yet. Fine. I'll ask again when the fire's this low. I'm patient when it's worth it."
     },
     {
       "id": "friend",

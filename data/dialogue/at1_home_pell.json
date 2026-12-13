@@ -7,13 +7,7 @@
     {
       "id": "a",
       "who": "Esen Pell",
-      "line": "You're early. Nothing happened, or everything did. Which?",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Esen Pell",
-      "line": "I'll write it down. Then I'll write it down again, more carefully."
+      "line": "You're early. Nothing happened, or everything did. Which? I'll write it down. Then I'll write it down again, more carefully."
     }
   ],
   "need": [

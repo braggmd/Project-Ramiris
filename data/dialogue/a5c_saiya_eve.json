@@ -10,19 +10,7 @@
     {
       "id": "start",
       "who": "Saiya",
-      "line": "I priced everything I owned tonight.",
-      "next": "start_s2"
-    },
-    {
-      "id": "start_s2",
-      "who": "Saiya",
-      "line": "It came to a cart and two old powers I don't have anymore.",
-      "next": "ask"
-    },
-    {
-      "id": "ask",
-      "who": "Saiya",
-      "line": "If you get to the top of whatever's up there,",
+      "line": "I priced everything I owned tonight. It came to a cart and two old powers I don't have anymore. If you get to the top of whatever's up there,",
       "next": "ask_s2"
     },
     {
@@ -62,13 +50,7 @@
     {
       "id": "no",
       "who": "Saiya",
-      "line": "That's a very bad price. You'd make an awful merchant.",
-      "next": "no2"
-    },
-    {
-      "id": "no2",
-      "who": "Saiya",
-      "line": "Thank you."
+      "line": "That's a very bad price. You'd make an awful merchant. Thank you."
     },
     {
       "id": "see",

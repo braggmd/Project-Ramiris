@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Mathilde Saur, the Chandler",
-      "line": "Someone left a lamp in a window for you, once. A latch, a lamp, a coin.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Mathilde Saur, the Chandler",
-      "line": "I know what a light left on is worth. I put a price on all of them."
+      "line": "Someone left a lamp in a window for you, once. A latch, a lamp, a coin. I know what a light left on is worth. I put a price on all of them."
     }
   ],
   "need": [

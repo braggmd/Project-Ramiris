@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "A single cable runs the length of the room, broken in a dozen places.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "Each gap is the width of a person standing still.",
+      "line": "A single cable runs the length of the room, broken in a dozen places. Each gap is the width of a person standing still.",
       "next": "n1"
     },
     {

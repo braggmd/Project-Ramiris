@@ -7,19 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "The stair was dark and the seal wasn't ready.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "Nothing you carried was a match for it.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Narration",
-      "line": "So it stopped playing."
+      "line": "The stair was dark and the seal wasn't ready. Nothing you carried was a match for it. So it stopped playing."
     }
   ],
   "need": [

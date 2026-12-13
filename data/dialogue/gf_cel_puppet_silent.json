@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "Your blade goes into stone and the stone gives. No cry. No breath.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "Somewhere far above, a thread goes a little tighter."
+      "line": "Your blade goes into stone and the stone gives. No cry. No breath. Somewhere far above, a thread goes a little tighter."
     }
   ]
 }

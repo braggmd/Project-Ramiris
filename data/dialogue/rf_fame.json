@@ -7,13 +7,7 @@
     {
       "id": "say",
       "who": "Listener",
-      "line": "The traders sing about you now. Badly. Somebody rhymed your name with 'gallows'.",
-      "next": "match"
-    },
-    {
-      "id": "match",
-      "who": "Listener",
-      "line": "{fame_match}"
+      "line": "The traders sing about you now. Badly. Somebody rhymed your name with 'gallows'. {fame_match}"
     }
   ]
 }

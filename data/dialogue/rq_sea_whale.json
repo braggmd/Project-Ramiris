@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Stormcaller",
-      "line": "We don't touch the sky-whales. Bad luck for a year.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Stormcaller",
-      "line": "But nobody said anything about you."
+      "line": "We don't touch the sky-whales. Bad luck for a year. But nobody said anything about you."
     }
   ]
 }

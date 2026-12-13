@@ -7,13 +7,7 @@
     {
       "id": "l1",
       "who": "Narration",
-      "line": "By the third time the festival has a taste, something warm and fried and doomed.",
-      "next": "l1_s2"
-    },
-    {
-      "id": "l1_s2",
-      "who": "Narration",
-      "line": "You breathe it in anyway."
+      "line": "By the third time the festival has a taste, something warm and fried and doomed. You breathe it in anyway."
     }
   ]
 }

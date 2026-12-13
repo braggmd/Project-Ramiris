@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Spine Guard",
-      "line": "The Spine's lost. We fell back to the gate.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Spine Guard",
-      "line": "The sergeant says we'll take it back. The sergeant says a lot."
+      "line": "The Spine's lost. We fell back to the gate. The sergeant says we'll take it back. The sergeant says a lot."
     }
   ],
   "need": [

@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "A door of old ice in the cliff, clear enough to see through.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "On the other side, someone is standing very still.",
+      "line": "A door of old ice in the cliff, clear enough to see through. On the other side, someone is standing very still.",
       "next": "n1"
     },
     {

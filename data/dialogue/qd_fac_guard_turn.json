@@ -7,13 +7,7 @@
     {
       "id": "a",
       "who": "Aldric Sterling",
-      "line": "The districts are going dark one by one. I can hold four. There are seven.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Aldric Sterling",
-      "line": "You'll take one. Pick it, and hold it till the bells say otherwise.",
+      "line": "The districts are going dark one by one. I can hold four. There are seven. You'll take one. Pick it, and hold it till the bells say otherwise.",
       "options": [
         {
           "text": "The lower city. Warrenrow.",

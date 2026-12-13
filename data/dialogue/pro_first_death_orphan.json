@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "Nobody makes the stair this time.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Narration",
-      "line": "The cold closes around your ankle, and climbs."
+      "line": "Nobody makes the stair this time. The cold closes around your ankle, and climbs."
     }
   ]
 }

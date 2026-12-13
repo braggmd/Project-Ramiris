@@ -7,19 +7,7 @@
     {
       "id": "set",
       "who": "Narration",
-      "line": "He's taken his armour off without being asked.",
-      "next": "set_s2"
-    },
-    {
-      "id": "set_s2",
-      "who": "Narration",
-      "line": "It's already on the stone in its neat pile.",
-      "next": "hand"
-    },
-    {
-      "id": "hand",
-      "who": "Narration",
-      "line": "He holds out his bare hand, palm up, the way he did the first time.",
+      "line": "He's taken his armour off without being asked. It's already on the stone in its neat pile. He holds out his bare hand, palm up, the way he did the first time.",
       "options": [
         {
           "text": "Take it.",
@@ -40,13 +28,7 @@
     {
       "id": "b",
       "who": "Narration",
-      "line": "He holds on too, hard enough that you can feel how afraid he is of tomorrow.",
-      "next": "b_s2"
-    },
-    {
-      "id": "b_s2",
-      "who": "Narration",
-      "line": "He will never tell you so.",
+      "line": "He holds on too, hard enough that you can feel how afraid he is of tomorrow. He will never tell you so.",
       "next": "end"
     },
     {

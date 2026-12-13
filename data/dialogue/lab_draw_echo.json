@@ -7,13 +7,7 @@
     {
       "id": "l1",
       "who": "Narration",
-      "line": "A tall man kneels in front of a hundred small figures with long ears.",
-      "next": "l2"
-    },
-    {
-      "id": "l2",
-      "who": "Narration",
-      "line": "He asks them something. None of them answer. Then one steps forward.",
+      "line": "A tall man kneels in front of a hundred small figures with long ears. He asks them something. None of them answer. Then one steps forward.",
       "next": "l3"
     },
     {

@@ -7,19 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "The cloud that never moved begins, very slowly, to move.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "Rain comes down warm and the grass lies flat for the first time.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Narration",
-      "line": "The gate is open behind you. Through it, the pylon ring and Bree waving both arms."
+      "line": "The cloud that never moved begins, very slowly, to move. Rain comes down warm and the grass lies flat for the first time. The gate is open behind you. Through it, the pylon ring and Bree waving both arms."
     }
   ],
   "need": [

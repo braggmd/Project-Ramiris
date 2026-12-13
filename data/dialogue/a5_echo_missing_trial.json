@@ -7,13 +7,7 @@
     {
       "id": "say",
       "who": "The First King",
-      "line": "You walked {labyrinth} once. You never went back for what it was hiding.",
-      "next": "end"
-    },
-    {
-      "id": "end",
-      "who": "The First King",
-      "line": "I didn't either. Don't climb on my mistakes."
+      "line": "You walked {labyrinth} once. You never went back for what it was hiding. I didn't either. Don't climb on my mistakes."
     }
   ]
 }

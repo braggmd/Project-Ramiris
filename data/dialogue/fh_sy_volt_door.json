@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Saiya",
-      "line": "I had this one once. I gave it away.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Saiya",
-      "line": "It's loud in there. Go in. I'll be loud behind you."
+      "line": "I had this one once. I gave it away. It's loud in there. Go in. I'll be loud behind you."
     }
   ],
   "need": [

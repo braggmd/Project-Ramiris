@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Shelter elder",
-      "line": "There's a woman who still says you pushed her into the Warden's line.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Shelter elder",
-      "line": "She also says she's alive.",
+      "line": "There's a woman who still says you pushed her into the Warden's line. She also says she's alive.",
       "next": "n1_n2"
     },
     {

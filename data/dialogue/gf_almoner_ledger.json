@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "While she talks, her clerk's satchel sits open on a bench.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "The ledger is in it, and your name is on the first page."
+      "line": "While she talks, her clerk's satchel sits open on a bench. The ledger is in it, and your name is on the first page."
     }
   ]
 }

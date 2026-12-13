@@ -7,19 +7,7 @@
     {
       "id": "a",
       "who": "Saiya",
-      "line": "You're back. Nobody comes back.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Saiya",
-      "line": "Here. Someone meant to write down everything in the world in this.",
-      "next": "b_s2"
-    },
-    {
-      "id": "b_s2",
-      "who": "Saiya",
-      "line": "They gave up at fish.",
+      "line": "You're back. Nobody comes back. Here. Someone meant to write down everything in the world in this. They gave up at fish.",
       "options": [
         {
           "text": "How much?",

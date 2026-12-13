@@ -7,13 +7,7 @@
     {
       "id": "a",
       "who": "Warden",
-      "line": "There. Did you hear the low one?",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Warden",
-      "line": "I hear all of them. That's the trouble."
+      "line": "There. Did you hear the low one? I hear all of them. That's the trouble."
     }
   ]
 }

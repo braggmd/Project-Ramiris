@@ -7,13 +7,7 @@
     {
       "id": "a",
       "who": "Narration",
-      "line": "The veil lies flat on the bridge where she stood.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Narration",
-      "line": "It weighs nothing, and it doesn't melt in your hand."
+      "line": "The veil lies flat on the bridge where she stood. It weighs nothing, and it doesn't melt in your hand."
     }
   ]
 }

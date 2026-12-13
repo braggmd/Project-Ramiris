@@ -7,13 +7,7 @@
     {
       "id": "a",
       "who": "Lamplighter",
-      "line": "Everything's dark but us. If the halo goes out, the centre goes with it.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Lamplighter",
-      "line": "One night. Tallow's short, wicks are shorter. Every lamp you keep alive, somebody down there can see by.",
+      "line": "Everything's dark but us. If the halo goes out, the centre goes with it. One night. Tallow's short, wicks are shorter. Every lamp you keep alive, somebody down there can see by.",
       "options": [
         {
           "text": "We'll keep it lit.",

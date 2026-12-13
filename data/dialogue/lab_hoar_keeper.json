@@ -7,19 +7,7 @@
     {
       "id": "a",
       "who": "Narration",
-      "line": "A bridge of ice runs out over a frozen lake.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Narration",
-      "line": "At its far end a woman in a veil stands very still, the way people stand at a door.",
-      "next": "c"
-    },
-    {
-      "id": "c",
-      "who": "Narration",
-      "line": "She's ice from the hem up. She has the guide's face, and she's looking past you, up the stair, for someone else."
+      "line": "A bridge of ice runs out over a frozen lake. At its far end a woman in a veil stands very still, the way people stand at a door. She's ice from the hem up. She has the guide's face, and she's looking past you, up the stair, for someone else."
     }
   ]
 }

@@ -7,19 +7,7 @@
     {
       "id": "a",
       "who": "Narration",
-      "line": "The young man of light comes through the smoke and stops at the blown ledge.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Narration",
-      "line": "He looks at the scorched stone a long time, like someone remembering a thing he hasn't done yet.",
-      "next": "c"
-    },
-    {
-      "id": "c",
-      "who": "Narration",
-      "line": "Then he climbs what's left of it, and at the bridge he waits for you."
+      "line": "The young man of light comes through the smoke and stops at the blown ledge. He looks at the scorched stone a long time, like someone remembering a thing he hasn't done yet. Then he climbs what's left of it, and at the bridge he waits for you."
     }
   ]
 }

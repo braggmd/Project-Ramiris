@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "{speaker}",
-      "line": "They say the city stays dim, and the savings are yours.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "{speaker}",
-      "line": "Now that is a language I speak."
+      "line": "They say the city stays dim, and the savings are yours. Now that is a language I speak."
     }
   ],
   "need": [

@@ -7,13 +7,7 @@
     {
       "id": "a",
       "who": "Stall keeper",
-      "line": "Three pebbles. Ring the bell and the sweet's yours.",
-      "next": "a_s2"
-    },
-    {
-      "id": "a_s2",
-      "who": "Stall keeper",
-      "line": "Miss and you've made an old woman very happy.",
+      "line": "Three pebbles. Ring the bell and the sweet's yours. Miss and you've made an old woman very happy.",
       "options": [
         {
           "text": "Throw.",
@@ -31,19 +25,7 @@
     {
       "id": "ring",
       "who": "Stall keeper",
-      "line": "Ha! Look, you've turned the Guard round. Everyone looks when a bell goes.",
-      "next": "ring_s2"
-    },
-    {
-      "id": "ring_s2",
-      "who": "Stall keeper",
-      "line": "Remember that.",
-      "next": "sweet"
-    },
-    {
-      "id": "sweet",
-      "who": "Stall keeper",
-      "line": "Here. Honey and salt. Don't tell your friends it was free."
+      "line": "Ha! Look, you've turned the Guard round. Everyone looks when a bell goes. Remember that. Here. Honey and salt. Don't tell your friends it was free."
     },
     {
       "id": "no",

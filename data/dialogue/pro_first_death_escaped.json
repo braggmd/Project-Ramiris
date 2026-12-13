@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "The screaming stops as fast as it started. None of it was yours.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Narration",
-      "line": "Black light pours over the two men, over the stones, over you. It's cold, and it climbs."
+      "line": "The screaming stops as fast as it started. None of it was yours. Black light pours over the two men, over the stones, over you. It's cold, and it climbs."
     }
   ]
 }

@@ -40,13 +40,7 @@
     {
       "id": "blade",
       "who": "Narration",
-      "line": "He doesn't flinch. Not in here.",
-      "next": "blade_s2"
-    },
-    {
-      "id": "blade_s2",
-      "who": "Narration",
-      "line": "He steps back into the tank and the black closes over him."
+      "line": "He doesn't flinch. Not in here. He steps back into the tank and the black closes over him."
     }
   ]
 }

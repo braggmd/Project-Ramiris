@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Charm seller",
-      "line": "Luck charms for the Stone! Two for one. One for the hand, one for the nerves.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Charm seller",
-      "line": "No? Smart. They don't work. They're very pretty, though."
+      "line": "Luck charms for the Stone! Two for one. One for the hand, one for the nerves. No? Smart. They don't work. They're very pretty, though."
     }
   ],
   "need": [

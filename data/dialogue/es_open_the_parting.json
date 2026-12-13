@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "The Parting.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Narration",
-      "line": "The seam held. Someone you love chose to hold it, and paid with the thing that made them strange."
+      "line": "The Parting. The seam held. Someone you love chose to hold it, and paid with the thing that made them strange."
     }
   ],
   "need": [

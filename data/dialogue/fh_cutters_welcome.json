@@ -7,19 +7,7 @@
     {
       "id": "a",
       "who": "Tally-man Orsk",
-      "line": "You're the fire one. Good. Our stove's out.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Tally-man Orsk",
-      "line": "Work's on the post if you want it. And don't cut near the caribou pass.",
-      "next": "b_s2"
-    },
-    {
-      "id": "b_s2",
-      "who": "Tally-man Orsk",
-      "line": "The ice there has voices in it.",
+      "line": "You're the fire one. Good. Our stove's out. Work's on the post if you want it. And don't cut near the caribou pass. The ice there has voices in it.",
       "options": [
         {
           "text": "Voices?",

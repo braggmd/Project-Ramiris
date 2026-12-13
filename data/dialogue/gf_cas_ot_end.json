@@ -13,13 +13,7 @@
     {
       "id": "n1",
       "who": "Narration",
-      "line": "He folds out of the world the way he did at the Festival,",
-      "next": "n1_s2"
-    },
-    {
-      "id": "n1_s2",
-      "who": "Narration",
-      "line": "and the road is dark both ways."
+      "line": "He folds out of the world the way he did at the Festival,. and the road is dark both ways."
     }
   ]
 }

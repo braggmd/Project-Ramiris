@@ -8,13 +8,7 @@
     {
       "id": "a",
       "who": "Narration",
-      "line": "Inside the gate, someone wraps your arm in a clean cloth.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Narration",
-      "line": "The bar drops behind you. The city is shut."
+      "line": "Inside the gate, someone wraps your arm in a clean cloth. The bar drops behind you. The city is shut."
     }
   ]
 }

@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "He plants his sword. The paving dents in a ring round his feet,",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "and everything loose slides toward him, you included."
+      "line": "He plants his sword. The paving dents in a ring round his feet,. and everything loose slides toward him, you included."
     }
   ]
 }

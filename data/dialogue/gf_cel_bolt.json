@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "You take hold of the lightning where it hangs and throw it.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "It goes into the thing like a needle into cloth.",
+      "line": "You take hold of the lightning where it hangs and throw it. It goes into the thing like a needle into cloth.",
       "next": "n1"
     },
     {

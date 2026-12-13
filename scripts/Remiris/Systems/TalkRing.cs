@@ -12,9 +12,11 @@ namespace Remiris.Systems;
 /// (12/06, genre doc v3). Hold the left trigger (right mouse) out of a fight with someone in reach to focus on them; the
 /// ring offers what their tier allows:
 /// <list type="bullet">
-/// <item>tier 3, ordinary people (anyone not listed): Y / 1 Greet, B / 2 Antagonise. One short line each way, no pause.</item>
-/// <item>tier 2, secondary characters: + X / 3 Ask, two or three questions from their talk file's opening options.</item>
-/// <item>tier 1, primary cast and companions: + A / 4 Talk, the full conversation.</item>
+/// <item>tier 1, the crowd (anyone not listed): Y / 1 Greet, B / 2 Antagonise. One short line each way, no pause. Each
+/// city's crowd is one hive mind: how the player treats any of them moves that city's crowd standing (Oriid 12/13).</item>
+/// <item>tier 2, shopkeepers and other mid-depth people: + X / 3 Ask, two or three questions from their talk file's opening options.</item>
+/// <item>tier 3, the main cast and companions: + A / 4 Talk, the full conversation.</item>
+/// Numbering is Oriid's (12/13): 1 = crowd, 2 = mid, 3 = main cast (before 12/13 the code counted the other way).
 /// </list>
 /// The ring replaces TalkInput's start: a quick E (pad X) still starts a talk as a shortcut, and R1 is block only again.
 /// Antagonise fires the shove rule (RAM-10): nothing the first time in a day; after that, with a Guard in sight, the
@@ -33,6 +35,19 @@ public static class TalkRing
     /// <summary>How close someone must stand to be focused (metres).</summary>
     public static float Reach = 3f;
 
+    /// <summary>Oriid's tier numbers (12/13).</summary>
+    public const int Crowd = 1, Mid = 2, MainCast = 3;
+    /// <summary>Each city's crowd is one hive mind (Oriid 12/13): world value talk.crowd.&lt;city&gt;, -100..100.</summary>
+    public const string CrowdKey = "talk.crowd.";
+    public const int CrowdGreet = 1, CrowdRude = -3;   // PROTOTYPE [GUESS]: a kind word moves the crowd a little, an insult more
+    /// <summary>The city the player stands in, for the crowd standing (region kits set it; the campaign is Lucendra).</summary>
+    public static string City = "lucendra";
+    public static int CrowdStanding(string city = null) => WorldState.GetInt(CrowdKey + (city ?? City));
+    static void MoveCrowd(string name, int by)
+    {
+        if (TierOf(name) != Crowd) return;
+        WorldState.Set(CrowdKey + City, Math.Clamp(CrowdStanding() + by, -100, 100));
+    }
     static readonly Dictionary<string, int> Tiers = new(StringComparer.OrdinalIgnoreCase);
     static readonly Dictionary<string, string> Kinds = new(StringComparer.OrdinalIgnoreCase);
     static readonly Dictionary<string, (string[] greet, string[] rude)> Lines = new();
@@ -68,18 +83,19 @@ public static class TalkRing
     static void Ensure() { if (!_loaded) foreach (var e in Load()) GD.PushWarning("[talk ring] " + e); }
 
     // ---------------------------------------------------------------- who gets what
-    /// <summary>1 primary, 2 secondary, 3 everyone else. A talk_spots.json speaker is at least 2.</summary>
+    /// <summary>3 main cast, 2 mid (shopkeepers, secondary people), 1 the crowd (everyone else). A talk_spots.json
+    /// speaker is at least 2.</summary>
     public static int TierOf(string name)
     {
         Ensure();
-        if (string.IsNullOrEmpty(name)) return 3;
+        if (string.IsNullOrEmpty(name)) return Crowd;
         if (Tiers.TryGetValue(name, out int t)) return t;
-        return TalkSpots.Entries().Any(e => e.Who == name) ? 2 : 3;
+        return TalkSpots.Entries().Any(e => e.Who == name) ? Mid : Crowd;
     }
     public static string KindOf(string roleOrJob) { Ensure(); return roleOrJob != null && Kinds.TryGetValue(roleOrJob, out var k) ? k : "default"; }
     /// <summary>What the ring offers a tier, in pick order.</summary>
-    public static Pick[] Offers(int tier) => tier <= 1 ? new[] { Pick.Greet, Pick.Antagonise, Pick.Ask, Pick.Talk }
-        : tier == 2 ? new[] { Pick.Greet, Pick.Antagonise, Pick.Ask } : new[] { Pick.Greet, Pick.Antagonise };
+    public static Pick[] Offers(int tier) => tier >= MainCast ? new[] { Pick.Greet, Pick.Antagonise, Pick.Ask, Pick.Talk }
+        : tier == Mid ? new[] { Pick.Greet, Pick.Antagonise, Pick.Ask } : new[] { Pick.Greet, Pick.Antagonise };
 
     static string ActionOf(Pick p) => p switch { Pick.Greet => GreetAction, Pick.Antagonise => AntagoniseAction, Pick.Ask => AskAction, Pick.Talk => TalkAction, _ => "" };
     static string Word(Pick p) => p switch { Pick.Greet => "Greet", Pick.Antagonise => "Antagonise", Pick.Ask => "Ask", Pick.Talk => "Talk", _ => "" };
@@ -109,7 +125,7 @@ public static class TalkRing
         var f = Remiris.Story.CombatPrompts.FamilyNow();
         return name + "   " + string.Join("   ", Offers(tier).Select(o => $"[{Remiris.Story.CombatPrompts.ChipText(Remiris.Platform.InputGlyphs.For(ActionOf(o), f))}] {Word(o)}"));
     }
-    /// <summary>The hint while not focused, near someone: hold to focus (and E still talks to a tier 1 or 2 talker).</summary>
+    /// <summary>The hint while not focused, near someone: hold to focus (and E still talks to a tier 2 or 3 talker).</summary>
     public static string HintFor(string name, bool canTalk)
     {
         var f = Remiris.Story.CombatPrompts.FamilyNow();
@@ -132,6 +148,7 @@ public static class TalkRing
     {
         var line = PickLine(SetOf(kind).greet, name, WorldState.GetInt(MoodKey + name) + 3);
         Mood(name, +1);
+        MoveCrowd(name, CrowdGreet);
         Remiris.Playtest.PlaytestLog.Ev("talk.greet", ("who", name));
         return $"{shown ?? name}: \"{line}\"";
     }
@@ -147,6 +164,7 @@ public static class TalkRing
         int n = WorldState.GetInt(RudeCountKey) + 1;
         WorldState.Set(RudeCountKey, n);
         int mood = Mood(name, -1);
+        MoveCrowd(name, CrowdRude);
         var line = PickLine(SetOf(kind).rude, name, -mood);
         var react = React.GetValueOrDefault(kind ?? "default") ?? React.GetValueOrDefault("default") ?? new[] { "walk_off" };
         string r = react.Length == 0 ? "walk_off" : react[Math.Min(react.Length - 1, mood <= -2 ? 1 : 0)];
@@ -172,7 +190,7 @@ public static class TalkRing
         return m;
     }
 
-    // ---------------------------------------------------------------- Ask (tier 2 and up)
+    // ---------------------------------------------------------------- Ask (tier 2 and 3)
     public sealed record Question(string Text, string Goto);
     /// <summary>The Ask list: the talk file's opening options, without the goodbye (an option that goes straight to the
     /// node the other answers end in), at most the data's max (3).</summary>
@@ -196,7 +214,7 @@ public static class TalkRing
         return list;
     }
     /// <summary>The answer to one Ask question: the line it leads to ("Who: line"). Sets nothing: Ask is a quick
-    /// question in passing; the full conversation (and its flags) is tier 1's Talk.</summary>
+    /// question in passing; the full conversation (and its flags) is tier 3's Talk.</summary>
     public static string Answer(string talkId, Question q)
     {
         var errs = new List<string>();
@@ -219,7 +237,7 @@ public static class TalkRing
         foreach (var k in Kinds.Values.Distinct()) if (!Lines.ContainsKey(k)) errs.Add($"talk ring: kind {k} has no lines");
         foreach (var (k, rs) in React) foreach (var r in rs) if (!ReactLines.ContainsKey(r)) errs.Add($"talk ring: {k} reacts with {r}, which has no line");
         foreach (var (name, talk) in RingFolk.Talks)
-            if (talk != RingFolk.SmithTalk && TierOf(name) == 2 && AskOf(talk).Count == 0) errs.Add($"talk ring: {name} is tier 2 but {talk} gives nothing to ask");
+            if (talk != RingFolk.SmithTalk && TierOf(name) == Mid && AskOf(talk).Count == 0) errs.Add($"talk ring: {name} is tier 2 but {talk} gives nothing to ask");
         if (!CombatPrompts.Has(TeachCard)) errs.Add($"talk ring: teach-once card {TeachCard} is missing from combat_onboarding.json");
         return errs;
     }

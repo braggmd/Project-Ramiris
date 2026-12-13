@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Lirael Mossvein",
-      "line": "This was done on purpose. Nothing grows like that by accident.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Lirael Mossvein",
-      "line": "Somebody should apologise to this water."
+      "line": "This was done on purpose. Nothing grows like that by accident. Somebody should apologise to this water."
     }
   ],
   "need": [

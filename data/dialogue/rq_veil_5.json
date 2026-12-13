@@ -7,19 +7,7 @@
     {
       "id": "n0",
       "who": "Elder Thornwhisper",
-      "line": "The grey has stopped spreading. It has stopped. It has not gone.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Elder Thornwhisper",
-      "line": "The forest will take a long while to believe it.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Elder Thornwhisper",
-      "line": "You're not a stray. Bryn was right. Bryn is always right, it's very tiring."
+      "line": "The grey has stopped spreading. It has stopped. It has not gone. The forest will take a long while to believe it. You're not a stray. Bryn was right. Bryn is always right, it's very tiring."
     }
   ]
 }

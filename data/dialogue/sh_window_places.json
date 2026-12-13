@@ -7,25 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "Five places in the great room.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "Two of them were made for light, and they stay dark as you pass,",
-      "next": "n0_s3"
-    },
-    {
-      "id": "n0_s3",
-      "who": "Narration",
-      "line": "like doors that won't open for a stranger.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Narration",
-      "line": "The other three are waiting for you. They've been waiting a long time."
+      "line": "Five places in the great room. Two of them were made for light, and they stay dark as you pass,. like doors that won't open for a stranger. The other three are waiting for you. They've been waiting a long time."
     }
   ],
   "need": [

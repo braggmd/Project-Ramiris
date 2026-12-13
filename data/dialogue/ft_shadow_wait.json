@@ -7,19 +7,7 @@
     {
       "id": "n0",
       "who": "The King's Shadow",
-      "line": "Waiting again. You've waited all your life.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "The King's Shadow",
-      "line": "For the bell, and then for somebody to tell you what you are.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "The King's Shadow",
-      "line": "I stopped waiting. Look how young I still am."
+      "line": "Waiting again. You've waited all your life. For the bell, and then for somebody to tell you what you are. I stopped waiting. Look how young I still am."
     }
   ]
 }

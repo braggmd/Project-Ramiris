@@ -7,13 +7,7 @@
     {
       "id": "l0",
       "who": "Narration",
-      "line": "The herd crosses the road, and keeps crossing. The ground hums.",
-      "next": "ask"
-    },
-    {
-      "id": "ask",
-      "who": "Narration",
-      "line": "What do you do?",
+      "line": "The herd crosses the road, and keeps crossing. The ground hums. What do you do?",
       "options": [
         {
           "text": "Wait for the last one.",

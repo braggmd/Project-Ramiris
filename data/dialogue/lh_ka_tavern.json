@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Kaelin Windreed",
-      "line": "Everyone in there was telling the same story wrong.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Kaelin Windreed",
-      "line": "I didn't correct them. I wanted to."
+      "line": "Everyone in there was telling the same story wrong. I didn't correct them. I wanted to."
     }
   ],
   "need": [

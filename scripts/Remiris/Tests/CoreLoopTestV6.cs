@@ -40,6 +40,7 @@ public partial class CoreLoopTest
         if (TagOn("devtools")) await DevToolsTests();
         if (TagOn("levels")) await MissingTalkTests();
         if (TagOn("talkui")) await TalkUiTests();
+        if (TagOn("talkbeats")) await TalkBeatTests();   // dialogue overhaul 12/13
         if (TagOn("smith")) await SmithTests();
         if (TagOn("smith")) await PickupTests();
         if (TagOn("smith")) GameTextV9Tests();

@@ -7,19 +7,7 @@
     {
       "id": "a",
       "who": "Saiya",
-      "line": "Stop a moment. That smell.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Saiya",
-      "line": "The tanks where I was made had this at the bottom.",
-      "next": "b_s2"
-    },
-    {
-      "id": "b_s2",
-      "who": "Saiya",
-      "line": "They drained it every morning, and every morning there was more.",
+      "line": "Stop a moment. That smell. The tanks where I was made had this at the bottom. They drained it every morning, and every morning there was more.",
       "options": [
         {
           "text": "Where was that?",
@@ -38,13 +26,7 @@
     {
       "id": "where",
       "who": "Saiya",
-      "line": "A long way south. Sand, and a door that only opened from outside.",
-      "next": "where_s2"
-    },
-    {
-      "id": "where_s2",
-      "who": "Saiya",
-      "line": "I opened it from inside. Once.",
+      "line": "A long way south. Sand, and a door that only opened from outside. I opened it from inside. Once.",
       "next": "end"
     },
     {
@@ -62,13 +44,7 @@
     {
       "id": "end",
       "who": "Saiya",
-      "line": "Somebody's still making it. That's what I can't stop thinking.",
-      "next": "end_s2"
-    },
-    {
-      "id": "end_s2",
-      "who": "Saiya",
-      "line": "Somebody is still making it."
+      "line": "Somebody's still making it. That's what I can't stop thinking. Somebody is still making it."
     }
   ],
   "need": [

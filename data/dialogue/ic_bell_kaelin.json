@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Kaelin",
-      "line": "Low one next. Then the two high ones together. Then wait.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Kaelin",
-      "line": "Now!"
+      "line": "Low one next. Then the two high ones together. Then wait. Now!"
     }
   ],
   "need": [

@@ -130,10 +130,11 @@ public partial class EddaScene : Node3D
     void ShowLine()
     {
         if (Talk.Done) { Now = State.Waiting; Lock(false); return; }
+        var beat = Talk.TakeBeat();   // dialogue overhaul (12/13): the beat on one card
         var opts = Talk.Options;
         var who = Talk.Who;   // story lane 12/10: she stays the frozen guide until she gives her name outside (hf_edda)
-        Card().Open(who, "\"" + Talk.Line + "\"" + (Talk.Data.Draft ? "\n\n[color=#b08a3a]" + StoryDraft.Tag + "[/color]" : ""),
-            opts.Count == 0 ? new[] { "Continue" } : opts.Select(o => o.Text).ToArray());
+        Card().Open(who == "Narration" ? "" : who, StoryUi.BeatText(beat, who) + (Talk.Data.Draft ? "\n\n[color=#b08a3a]" + StoryDraft.Tag + "[/color]" : ""),
+            opts.Count == 0 ? new[] { "Continue" } : opts.Select(StoryUi.ReplyText).ToArray());
     }
 
     /// <summary>The lantern is home and the Keeper is down: Edda thaws and walks out the way the player came.</summary>

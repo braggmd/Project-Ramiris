@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Odile Pask",
-      "line": "Your name's in the book. In ink. The Council will pretend it was their idea by Bellday.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Odile Pask",
-      "line": "Come and see it when it stands. People like to thank someone, and they never know who."
+      "line": "Your name's in the book. In ink. The Council will pretend it was their idea by Bellday. Come and see it when it stands. People like to thank someone, and they never know who."
     }
   ],
   "need": [

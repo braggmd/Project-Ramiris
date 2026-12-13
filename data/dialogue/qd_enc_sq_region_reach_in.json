@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "The trail ends where the caravan did. Pack Hunters are still picking at the wreck. They lift their heads and start to giggle.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Narration",
-      "line": "Beyond them, the herd bull stamps and bellows in a cloud of wrong smoke."
+      "line": "The trail ends where the caravan did. Pack Hunters are still picking at the wreck. They lift their heads and start to giggle. Beyond them, the herd bull stamps and bellows in a cloud of wrong smoke."
     }
   ]
 }

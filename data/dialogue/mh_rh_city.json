@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Rhen Windmane",
-      "line": "Walls. All this stone, and still they're scared of grass.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Rhen Windmane",
-      "line": "Don't tell them I said that. Tell them I said it louder."
+      "line": "Walls. All this stone, and still they're scared of grass. Don't tell them I said that. Tell them I said it louder."
     }
   ],
   "need": [

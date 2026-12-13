@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Wade Merrick (gesture card)",
-      "line": "Wade stands at Katrina's door with his helm under his arm. He doesn't knock.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Wade Merrick (gesture card)",
-      "line": "He looks at you. It's the first time you've seen him ask for anything."
+      "line": "Wade stands at Katrina's door with his helm under his arm. He doesn't knock. He looks at you. It's the first time you've seen him ask for anything."
     }
   ]
 }

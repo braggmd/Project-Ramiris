@@ -7,19 +7,7 @@
     {
       "id": "n0",
       "who": "Odile Pask",
-      "line": "Odile Pask, clerk of works. You've found the ledger. Most people walk straight past it.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Odile Pask",
-      "line": "Every lamp and well and wall in this city was paid for by someone. Lately that someone is nobody.",
-      "next": "n2"
-    },
-    {
-      "id": "n2",
-      "who": "Odile Pask",
-      "line": "Give what you like. I write it down, the crews start in the morning, and nobody is allowed to steal it. I check.",
+      "line": "Odile Pask, clerk of works. You've found the ledger. Most people walk straight past it. Every lamp and well and wall in this city was paid for by someone. Lately that someone is nobody. Give what you like. I write it down, the crews start in the morning, and nobody is allowed to steal it. I check.",
       "options": [
         {
           "text": "Who decides what gets built?",

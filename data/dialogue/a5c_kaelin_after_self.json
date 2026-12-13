@@ -7,13 +7,7 @@
     {
       "id": "a",
       "who": "Kaelin Windreed",
-      "line": "There was a new voice, and it was mine. I've never heard my own voice from outside.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Kaelin Windreed",
-      "line": "It said something kind to you. I'll learn to say it myself. Give me time."
+      "line": "There was a new voice, and it was mine. I've never heard my own voice from outside. It said something kind to you. I'll learn to say it myself. Give me time."
     }
   ]
 }

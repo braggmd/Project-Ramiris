@@ -37,13 +37,7 @@
     {
       "id": "r0",
       "who": "Ash",
-      "line": "...You'd stand in front of Elder Thornwhisper?",
-      "next": "r0_s2"
-    },
-    {
-      "id": "r0_s2",
-      "who": "Ash",
-      "line": "Nobody stands in front of Thornwhisper."
+      "line": "...You'd stand in front of Elder Thornwhisper? Nobody stands in front of Thornwhisper."
     },
     {
       "id": "r1",

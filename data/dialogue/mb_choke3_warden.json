@@ -7,19 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "In the middle of the tide, a Warden rings as it walks,",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "and every Beast within earshot moves to its beat.",
-      "next": "n0_s3"
-    },
-    {
-      "id": "n0_s3",
-      "who": "Narration",
-      "line": "Break that, and they stop being an army."
+      "line": "In the middle of the tide, a Warden rings as it walks,. and every Beast within earshot moves to its beat. Break that, and they stop being an army."
     }
   ]
 }

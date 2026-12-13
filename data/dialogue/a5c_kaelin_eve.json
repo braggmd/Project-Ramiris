@@ -10,13 +10,7 @@
     {
       "id": "start",
       "who": "Kaelin Windreed",
-      "line": "Since the tomb the shards have gone quiet. All of them at once.",
-      "next": "start_s2"
-    },
-    {
-      "id": "start_s2",
-      "who": "Kaelin Windreed",
-      "line": "I think they're listening for something.",
+      "line": "Since the tomb the shards have gone quiet. All of them at once. I think they're listening for something.",
       "next": "ask"
     },
     {

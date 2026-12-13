@@ -66,13 +66,7 @@
     {
       "id": "deal",
       "who": "Narration",
-      "line": "The Cult takes the lead. Somewhere a cell will be raided by morning.",
-      "next": "deal_s2"
-    },
-    {
-      "id": "deal_s2",
-      "who": "Narration",
-      "line": "The parent comes home."
+      "line": "The Cult takes the lead. Somewhere a cell will be raided by morning. The parent comes home."
     },
     {
       "id": "traded",

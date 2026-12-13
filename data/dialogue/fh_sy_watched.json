@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Saiya",
-      "line": "Riders on the ridge. You could get there first.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Saiya",
-      "line": "Or you could not. I'm only saying what I see."
+      "line": "Riders on the ridge. You could get there first. Or you could not. I'm only saying what I see."
     }
   ],
   "need": [

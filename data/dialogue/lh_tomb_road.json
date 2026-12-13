@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Old pilgrim",
-      "line": "Under the north-west temple? Nobody goes down there. It's a grave.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Old pilgrim",
-      "line": "Well. Graves are for visiting. Go on, then."
+      "line": "Under the north-west temple? Nobody goes down there. It's a grave. Well. Graves are for visiting. Go on, then."
     }
   ],
   "need": [

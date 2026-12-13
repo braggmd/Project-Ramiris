@@ -7,13 +7,7 @@
     {
       "id": "l1",
       "who": "Narration",
-      "line": "Painted to look like steel, with a name burned in the pommel.",
-      "next": "l1_s2"
-    },
-    {
-      "id": "l1_s2",
-      "who": "Narration",
-      "line": "It's the best weapon you have ever owned."
+      "line": "Painted to look like steel, with a name burned in the pommel. It's the best weapon you have ever owned."
     }
   ]
 }

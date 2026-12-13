@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "Freeze the trench and it holds for a breath. Long enough, if you're quick.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "Fire behind you, frost in front."
+      "line": "Freeze the trench and it holds for a breath. Long enough, if you're quick. Fire behind you, frost in front."
     }
   ]
 }

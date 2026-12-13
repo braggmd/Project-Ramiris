@@ -7,13 +7,7 @@
     {
       "id": "wait",
       "who": "Elder Irena Havel",
-      "line": "The deep rang when you opened it. It always does.",
-      "next": "wait_s2"
-    },
-    {
-      "id": "wait_s2",
-      "who": "Elder Irena Havel",
-      "line": "You walked our dark without asking.",
+      "line": "The deep rang when you opened it. It always does. You walked our dark without asking.",
       "next": "pell"
     },
     {
@@ -91,13 +85,7 @@
     {
       "id": "sentence",
       "who": "Elder Irena Havel",
-      "line": "Hold the old tunnels with us when the Cult comes. No pay, no thanks.",
-      "next": "sentence_s2"
-    },
-    {
-      "id": "sentence_s2",
-      "who": "Elder Irena Havel",
-      "line": "Then we'll talk about doors.",
+      "line": "Hold the old tunnels with us when the Cult comes. No pay, no thanks. Then we'll talk about doors.",
       "options": [
         {
           "text": "I'll hold them.",

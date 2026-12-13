@@ -7,19 +7,7 @@
     {
       "id": "n0",
       "who": "Aldric Sterling",
-      "line": "The handler's route will be gone by Voltday if somebody delivers it.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Aldric Sterling",
-      "line": "I'm told you deliver.",
-      "next": "n1"
-    },
-    {
-      "id": "n1",
-      "who": "Aldric Sterling",
-      "line": "Keep it quiet. The Guard will not have heard of it."
+      "line": "The handler's route will be gone by Voltday if somebody delivers it. I'm told you deliver. Keep it quiet. The Guard will not have heard of it."
     }
   ],
   "need": [

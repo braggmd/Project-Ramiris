@@ -13,13 +13,7 @@
     {
       "id": "n1",
       "who": "Narration",
-      "line": "Orren doesn't look up from the map.",
-      "next": "n1_s2"
-    },
-    {
-      "id": "n1_s2",
-      "who": "Narration",
-      "line": "He moves a pin, and his hand stays on it a little longer than it needs to."
+      "line": "Orren doesn't look up from the map. He moves a pin, and his hand stays on it a little longer than it needs to."
     }
   ],
   "need": [

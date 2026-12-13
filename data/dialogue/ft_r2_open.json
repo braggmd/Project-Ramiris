@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "The light goes all the way round you and comes back. You haven't moved.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "The door sighs open as if it had been holding its breath too."
+      "line": "The light goes all the way round you and comes back. You haven't moved. The door sighs open as if it had been holding its breath too."
     }
   ]
 }

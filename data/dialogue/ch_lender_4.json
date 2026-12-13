@@ -48,30 +48,12 @@
     {
       "id": "burn",
       "who": "Narration",
-      "line": "The whole arcade watches the paper go up.",
-      "next": "burn_s2"
-    },
-    {
-      "id": "burn_s2",
-      "who": "Narration",
-      "line": "Somebody starts clapping, and then nobody can stop.",
-      "next": "burn_s3"
-    },
-    {
-      "id": "burn_s3",
-      "who": "Narration",
-      "line": "The Guard will want a word with you. They can wait."
+      "line": "The whole arcade watches the paper go up. Somebody starts clapping, and then nobody can stop. The Guard will want a word with you. They can wait."
     },
     {
       "id": "council",
       "who": "Narration",
-      "line": "The hearing takes four months. Osric's clerk is dismissed. Osric isn't.",
-      "next": "council_s2"
-    },
-    {
-      "id": "council_s2",
-      "who": "Narration",
-      "line": "Half the stalls are still standing when it's done."
+      "line": "The hearing takes four months. Osric's clerk is dismissed. Osric isn't. Half the stalls are still standing when it's done."
     },
     {
       "id": "share",

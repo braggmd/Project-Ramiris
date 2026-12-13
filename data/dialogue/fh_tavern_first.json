@@ -7,19 +7,7 @@
     {
       "id": "a",
       "who": "Tavern keeper Brannoc",
-      "line": "You're the one with the fire and the frost.",
-      "next": "a_s2"
-    },
-    {
-      "id": "a_s2",
-      "who": "Tavern keeper Brannoc",
-      "line": "Sit down before somebody buys you a drink you don't want.",
-      "next": "b"
-    },
-    {
-      "id": "b",
-      "who": "Tavern keeper Brannoc",
-      "line": "Everyone's got something to tell you tonight. Most of it's wrong. Listen anyway."
+      "line": "You're the one with the fire and the frost. Sit down before somebody buys you a drink you don't want. Everyone's got something to tell you tonight. Most of it's wrong. Listen anyway."
     }
   ],
   "need": [

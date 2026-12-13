@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "The tomb is a low dome of grey stone half buried in the sand.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "The door is old grey stone too, and covered in marks you can't read.",
+      "line": "The tomb is a low dome of grey stone half buried in the sand. The door is old grey stone too, and covered in marks you can't read.",
       "next": "n1"
     },
     {
