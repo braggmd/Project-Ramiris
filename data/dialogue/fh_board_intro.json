@@ -1,5 +1,7 @@
 {
   // [DRAFT - Claude] The work board comes back after the lockdown. Sergeant Holm pins the first notice (hand-picked: wb_city_canal_rats).
+  // Main cast pass 12/13: Holm wants his strays fed and the Guard's rot found, without being the one who says it out loud.
+  // He remembers how ch1_saw went, notices the Flame writ and the crowd's mood, and reacts if the player remembers the closed-eye coin.
   "id": "fh_board_intro",
   "draft": true,
   "start": "a",
@@ -7,10 +9,38 @@
     {
       "id": "a",
       "who": "Sergeant Holm",
-      "line": "Lockdown's over, so the board's back. Rats and pumps, mostly. Pays in marks. One new notice every dawn, more if the night was bad.",
+      "line": "Lockdown's over, so the board's back up. Mostly rats and pumps, and a cellar or two that floods when the canal runs high. It pays in marks, and a mark buys bread. One new notice every dawn, more if the night was bad. I'd rather see a stray on this board than pull one out of the canal.",
+      "alts": [
+        {
+          "need": [
+            "flame.writ.taken"
+          ],
+          "line": "So it's true. Grey cloak, a candidate's writ, and the Flame's word on you. You'll have better work than rats soon enough, and less of it I'll be allowed to hear about. Until then the board's back up, and the rats don't care whose writ you carry. One notice every dawn."
+        },
+        {
+          "need": [
+            "ch1.saw.pushed"
+          ],
+          "line": "You. Still angry with me? Good. Be angry somewhere useful. Lockdown's over and the board's back up: mostly rats and pumps, paid in marks. One notice every dawn. Nobody on that board will ask you about coats, and I'd keep it that way."
+        },
+        {
+          "need": [
+            "ch1.saw.vow"
+          ],
+          "line": "You said you'd bring me more than a coat. Until you do, you eat. The board's back up now Lockdown's over. Mostly rats and pumps, paid in marks, one new notice every dawn. Do the work in daylight. It's harder to blame a stray for something folk watched them do."
+        },
+        {
+          "need": [
+            "crowd:hostile"
+          ],
+          "line": "Half the Ring would rather you went hungry, so I'll say this once where they can hear it: the board takes anyone who does the work. Rats and pumps, paid in marks. One notice every dawn. Anyone who tears your name off it answers to me."
+        }
+      ],
       "options": [
         {
-          "text": "I'll take the rats.",
+          "text": "I'll take the rats. Somebody has to, and I'd rather it was someone who needs the marks.",
+          "short": "I'll take the rats",
+          "tone": "kind",
           "goto": "take",
           "set": [
             "work.board.known",
@@ -18,7 +48,21 @@
           ]
         },
         {
-          "text": "Later.",
+          "text": "The Cult pays its people in coin stamped with a closed eye. If your night watch are spending coin like that, you'd see it roll across a tavern table before anyone.",
+          "short": "The closed-eye coin",
+          "tone": "investigate",
+          "goto": "eye",
+          "need": [
+            "knows.closed_eye"
+          ],
+          "set": [
+            "work.board.known"
+          ]
+        },
+        {
+          "text": "Later. I've got work of my own, and it doesn't pay in marks.",
+          "short": "Later",
+          "tone": "hard",
           "goto": "later",
           "set": [
             "work.board.known"
@@ -27,14 +71,39 @@
       ]
     },
     {
+      "id": "eye",
+      "who": "Sergeant Holm",
+      "line": "...Where did you hear that? No. Don't tell me where. I've seen one. It rolled off a table at the Lantern last week, and I watched which hand picked it up. I won't give you the name. Give me a week, and don't come near the Lantern until I say.",
+      "options": [
+        {
+          "text": "A week. Then I want the name.",
+          "short": "A week, then the name",
+          "tone": "hard",
+          "goto": "take",
+          "set": [
+            "work.first_taken"
+          ]
+        },
+        {
+          "text": "A week. Be careful, Sergeant. You drink with these men.",
+          "short": "Be careful",
+          "tone": "kind",
+          "goto": "take",
+          "set": [
+            "work.first_taken"
+          ]
+        }
+      ]
+    },
+    {
       "id": "take",
       "who": "Sergeant Holm",
-      "line": "Third arch on the canal steps. Bring a light. Bring two."
+      "line": "Third arch on the canal steps. Bring a light. Bring two. If you meet a rat bigger than a dog, come and get me, and don't be brave about it."
     },
     {
       "id": "later",
       "who": "Sergeant Holm",
-      "line": "It'll be here. The rats will too."
+      "line": "It'll be here. So will the rats. So will I, most dawns, if your own work ever stops paying."
     }
   ],
   "need": [

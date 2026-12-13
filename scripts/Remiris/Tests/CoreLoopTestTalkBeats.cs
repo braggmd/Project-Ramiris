@@ -145,5 +145,26 @@ public partial class CoreLoopTest
         Check(errs.Count == 0 && first && second && shown && replies && ends && card && merged && hive && bands && ch1 && regulars && companions,
             "talk beats (Oriid 12/13): a card shows the whole beat (up to three paragraphs, a speaker's run as one paragraph), replies are the player's own words with a tone tag, the data's same-speaker chains are merged, tiers are 1 crowd (one hive per city), 2 mid, 3 main cast; the crowd's band moves prices, greetings and street mutters; Chapter 1 has paragraph replies and a cut-in in each talk; named tier 2 regulars react to the crowd and to what you remember; companion replies are styled",
             $"errs=[{string.Join("; ", errs.Take(2))}] first={first} ({b1.Count}, at {s.Current?.Id}) second={second} shown={shown} replies={replies} ({reply}) ends={ends} card={card} chains={chains} ({firstChain}) hive={hive} ({before}/{greeted}/{after}) bands={bands} (price {pNeutral}/{pHostile}/{pLoved}, greet {gHostile} | {guardHostile}, bark {bark1}|{bark2}) ch1={ch1} ({interrupts} cut-ins, {longReplies}/{nReplies} replies) {ch1Errs} regulars={regulars} (hesper {hesPlain.Length}/{hesKnows.Length} ask {hesAsk}, marn {marnHostile.Length}, ansel {anselHostile.Length}) companions={compStyled}/{compOpts}", "talkbeats");
+
+        // main cast pass (12/13): Holm and Saiya remember how earlier talks went, see the Flame writ, and answer what you remember
+        string[] castFlags = { "flame.writ.taken", "ch1.saw.vow", "ch1.saw.pushed", "comp.saiya.overpaid", "comp.saiya.pressed", "knows.closed_eye", "knows.saiya_monastery", "ob.yard.skipped", "fest.thanked_wade" };
+        var castHad = castFlags.Where(StoryFlags.Has).ToList();
+        foreach (var f in castFlags) StoryFlags.Clear(f);
+        int Opts(string talk) { var t = Dialogue.Load(talk, new List<string>()); return t == null ? -1 : new Dialogue.Session(t).Options.Count; }
+        string holmPlain = Hello("fh_board_intro"), saiyaPlain = Hello("fh_saiya_join"), yardPlain = Hello("ob_yard_after");
+        int holmOpts = Opts("fh_board_intro"), saiyaOpts = Opts("fh_saiya_join");
+        StoryFlags.Set("ch1.saw.pushed"); string holmPushed = Hello("fh_board_intro");
+        StoryFlags.Set("flame.writ.taken"); string holmWrit = Hello("fh_board_intro"), yardWrit = Hello("ob_yard_after");
+        StoryFlags.Set("comp.saiya.overpaid"); StoryFlags.Set("knows.closed_eye"); StoryFlags.Set("knows.saiya_monastery");
+        string saiyaOver = Hello("fh_saiya_join");
+        int holmKnows = Opts("fh_board_intro"), saiyaKnows = Opts("fh_saiya_join");
+        foreach (var f in castFlags) StoryFlags.Clear(f);
+        foreach (var f in castHad) StoryFlags.Set(f);
+        var castErrs = new List<string>();
+        foreach (var t in new[] { "fh_board_intro", "fh_board_first_paid", "ob_yard_after", "pro_stair", "fh_saiya_join", "fh_saiya_book" }) Dialogue.Load(t, castErrs);
+        bool cast = castErrs.Count == 0 && holmPlain != holmPushed && holmPushed.Contains("angry") && holmWrit.Contains("writ") && yardWrit != yardPlain
+                    && saiyaOver.Contains("full price") && saiyaOver != saiyaPlain && holmKnows == holmOpts + 1 && saiyaKnows == saiyaOpts + 2;
+        Check(cast, "main cast (12/13): Holm's board talk follows how 'What I saw' went and the Flame writ, the yard line notices the writ, Saiya remembers the stall, and remembered facts open new replies with both",
+            $"errs=[{string.Join("; ", castErrs.Take(2))}] holm {holmPlain.Length}/{holmPushed.Length}/{holmWrit.Length} opts {holmOpts}->{holmKnows} yard {yardPlain.Length}/{yardWrit.Length} saiya {saiyaPlain.Length}/{saiyaOver.Length} opts {saiyaOpts}->{saiyaKnows}", "talkbeats");
     }
 }

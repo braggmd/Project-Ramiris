@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] FINAL DRAFT. The Citadel stair. Wade kills the Pack Hunter and holds the wound. Katrina's first line.
+  // Main cast pass 12/13: tone tags, and Katrina answers the thanks (she knows Wade).
   "id": "pro_stair",
   "draft": true,
   "start": "wound",
@@ -14,7 +15,9 @@
           "goto": "katrina",
           "set": [
             "fest.wade_seen"
-          ]
+          ],
+          "short": "Who...",
+          "tone": "investigate"
         },
         {
           "text": "Thank you.",
@@ -22,14 +25,17 @@
           "set": [
             "fest.wade_seen",
             "fest.thanked_wade"
-          ]
+          ],
+          "short": "Thank you",
+          "tone": "kind"
         },
         {
           "text": "Say nothing.",
           "goto": "katrina",
           "set": [
             "fest.wade_seen"
-          ]
+          ],
+          "short": "Say nothing"
         }
       ]
     },
@@ -48,7 +54,15 @@
     {
       "id": "steady",
       "who": "Katrina",
-      "line": "Eyes on me. On me. You're all right. Keep your hand where he put it, and climb."
+      "line": "Eyes on me. On me. You're all right. Keep your hand where he put it, and climb.",
+      "alts": [
+        {
+          "need": [
+            "fest.thanked_wade"
+          ],
+          "line": "He heard you. He won't turn round for it; he never does. Eyes on me now. On me. You're all right. Keep your hand where he put it, and climb, and I'll be one step behind you the whole way."
+        }
+      ]
     }
   ]
 }

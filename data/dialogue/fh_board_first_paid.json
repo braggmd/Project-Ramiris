@@ -1,5 +1,6 @@
 {
   // [DRAFT - Claude] The first notice paid. Plays once.
+  // Main cast pass 12/13: Holm's line follows the Flame writ and the crowd's mood.
   "id": "fh_board_first_paid",
   "draft": true,
   "start": "n0",
@@ -7,7 +8,21 @@
     {
       "id": "n0",
       "who": "Sergeant Holm",
-      "line": "That's one. Come back at dawn. There's always another."
+      "line": "That's one. Marks in your hand and nobody hurt. Come back at dawn. There's always another, and I'd rather see you here than hear about you somewhere else.",
+      "alts": [
+        {
+          "need": [
+            "flame.writ.taken"
+          ],
+          "line": "That's one. A Flame candidate clearing rats off the canal steps. Nobody at the Captain's table would believe me, so I won't tell them. Come back at dawn."
+        },
+        {
+          "need": [
+            "crowd:loved"
+          ],
+          "line": "That's one, and the Ring's started talking kindly about you. Don't let it go to your head. They talk kindly about bread too. Come back at dawn."
+        }
+      ]
     }
   ],
   "need": [

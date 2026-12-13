@@ -1,5 +1,6 @@
 {
-  // [DRAFT - Claude] Saiya's second stall visit: the Collector's book. It opens the book and its Leads tab. No new NPC.
+  // [DRAFT - Claude] Saiya gives the collector's book after the Second Cascade.
+  // Main cast pass 12/13: a gift she pretends is a sale; she remembers the stall and hears what the Ring says about you.
   "id": "fh_saiya_book",
   "draft": true,
   "start": "a",
@@ -7,17 +8,35 @@
     {
       "id": "a",
       "who": "Saiya",
-      "line": "You're back. Nobody comes back. Here. Someone meant to write down everything in the world in this. They gave up at fish.",
+      "line": "You're back. Nobody comes back; they buy once and they're gone. Here. Someone meant to write down everything in the world in this, every bird and every bridge. They gave up at fish. It's yours if you'll finish it.",
+      "alts": [
+        {
+          "need": [
+            "comp.saiya.overpaid"
+          ],
+          "line": "You came back. Most of them don't; they pay too much, feel stupid, and I never see them again. You paid full price and didn't blink, so you get this. Someone meant to write down everything in the world in it. They gave up at fish."
+        },
+        {
+          "need": [
+            "crowd:hostile"
+          ],
+          "line": "You came back, with half the Ring spitting your name. That's either brave or stupid, and I like both in a customer. Here. Someone meant to write down everything in the world in this. They gave up at fish."
+        }
+      ],
       "options": [
         {
-          "text": "How much?",
+          "text": "How much? And don't say nothing. Nothing from you always costs something later.",
+          "short": "How much?",
+          "tone": "investigate",
           "goto": "price",
           "set": [
             "item.collectors_book"
           ]
         },
         {
-          "text": "Why give it to me?",
+          "text": "Why me? You've a stall full of people who'd pay for it.",
+          "short": "Why give it to me?",
+          "tone": "kind",
           "goto": "why",
           "set": [
             "item.collectors_book"
@@ -28,12 +47,12 @@
     {
       "id": "price",
       "who": "Saiya",
-      "line": "For you, nothing. For anyone watching, a great deal. Put it away."
+      "line": "For you, nothing. For anyone watching, a great deal, so put it away before they see you holding it like a gift."
     },
     {
       "id": "why",
       "who": "Saiya",
-      "line": "You look like someone who goes places. Write them down. Somebody should."
+      "line": "You look like someone who goes places, and nobody else who stops at this stall ever does. Write them down. Somebody should, and I'd like it to be someone I've met."
     }
   ],
   "need": [
