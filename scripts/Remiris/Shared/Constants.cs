@@ -1710,4 +1710,15 @@ public static class Constants
     public const float LocoStrafeHipYaw = 1.05f;        // PROTOTYPE rad most the legs turn from the facing under lock
     public const float LocoStrafeBlend = 10f;           // PROTOTYPE 1/s how fast the legs turn
     public const float WallRunFootReach = 0.22f;        // PROTOTYPE rad thighs swing out toward the wall
+
+    // ---- 12/13 saves lane (Oriid's 12/13 notes and cards: save anywhere, Remember and Clean load, boss retreat)
+    public const float VesselOver = 0.25f;              // PROTOTYPE share: Remember carries power up to 25% over normal for that point (Oriid card 12/13)
+    public const int VesselMinOver = 2;                 // PROTOTYPE levels: the vessel always holds at least this many over normal
+    public const float EchoRate = 1f;                   // PROTOTYPE: Echo XP paid on top of each gain, as a share of the gain (1 = double XP until caught up)
+    public const int RetreatAfterDefeats = 2;           // PROTOTYPE: boss defeats before the restart offers Retreat
+    public const float RetreatStatueShare = 0.10f;      // PROTOTYPE: share of the XP toward the next level left in the statue on a Retreat
+    public const float RetreatBackRadius = 9f;          // PROTOTYPE m: walking this close to the boss's spot starts the fight again
+    public const float SafeSnapshotEvery = 4f;          // PROTOTYPE s: how often the world keeps an out-of-fight snapshot for a save made mid-fight
+    public const float ZoneSaveDelay = 1.5f;            // PROTOTYPE s: a new zone's autosave waits this long after the player arrives
+    public const float CityStandingDrift = 2f;          // PROTOTYPE points a dawn: City standing drifts back toward Neutral
 }

@@ -112,12 +112,12 @@ public partial class StoryJournal : CanvasLayer
         sb.Append("  Cassius Thorne, the Archon  -  " + (StoryFlags.Has(Campaign.FlagPriestDead + "cassius") ? "[color=#e07070]DOWN[/color]" : "waiting at the last door") + "\n");
         WorldState.Hook();
         if (Companion.JournalLine.Length > 0) sb.Append("\n[b]Companion[/b]  [color=#b08a3a]" + StoryDraft.Tag + "[/color]\n  " + Companion.JournalLine + "\n");
-        var stand = Standing.Lines().ToList();
-        if (stand.Count > 0) sb.Append("\n[b]Standing[/b]\n" + string.Join("\n", stand.Select(x => "  " + x)) + "\n");
+        // 12/13 (Oriid's card): the six hidden meters fold into three the player can feel
+        sb.Append("\n[b]Where you stand[/b]\n" + string.Join("\n", Remiris.Systems.Meters.Lines().Select(x => "  " + x)) + "\n");
         var recs = Records.All.ToList();
         if (recs.Count > 0)
         {
-            sb.Append("\n[b]What you did[/b]  (compass " + Standing.CompassWord() + ")\n");
+            sb.Append("\n[b]What you did[/b]\n");
             foreach (var r in recs) sb.Append("  " + Records.Line(r) + "\n");
         }
         sb.Append("\n[b]King's Trials[/b]  (" + Campaign.TrialsDone() + "/7)\n");

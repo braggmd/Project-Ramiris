@@ -153,6 +153,7 @@ public partial class Campaign : Node3D
         Journal = new StoryJournal { Owner = this };
         AddChild(Journal);
         if (_kid != null) { _kid.DeathOverride = OnKidDied; Remiris.Systems.Growth.Apply(_kid); }
+        Remiris.Systems.Knowledge.Hook(); Remiris.Systems.Vessel.Install(); Remiris.Systems.Meters.Hook();   // 12/13: the knowledge ledger, the Echo, City standing
     }
 
     bool OnKidDied()
@@ -162,7 +163,7 @@ public partial class Campaign : Node3D
         return true;
     }
 
-    public bool Fighting { get; private set; }
+    // Fighting lives in CampaignSaves.cs (12/13: turning it on keeps the safe snapshot)
     bool Alive(int g) => g == _gen && IsInstanceValid(this) && IsInsideTree();
 
     /// <summary>Tests and F2: finish the current objective as if the player did it.</summary>
@@ -424,13 +425,23 @@ public partial class Campaign : Node3D
                 Remiris.Systems.QuestCampaign.Poke();
                 continue;
             }
+            if (StoryFlags.All.Any(f => f.StartsWith(DueKey)))
+            {   // 12/13: a save made between a talk and its fight (the boss door) plays the fight first
+                TryPlacePending(quest);
+                await RunDueSetPieces(g);
+                if (!Alive(g)) break;
+                Remiris.Systems.QuestCampaign.Poke();
+                continue;
+            }
             if (quest.StartsWith("q_main_sc_p_") && FestivalLevel != null)
             {
+                TryPlacePending(quest);   // 12/13: a save made on the Festival course comes back on its spot
                 if (await AdvanceFestival(g)) continue;
             }
             else if (FestivalLevel != null) CloseFestival();
             await EnterSliceRooms(g, quest);
             if (!Alive(g)) break;
+            TryPlacePending(quest);   // 12/13: a save made in free play comes back on its spot
             var talks = Remiris.Systems.QuestCampaign.NextTalks().Where(Remiris.Systems.QuestCampaign.ForThisPlayer).ToList();
             if (talks.Count > 0)
             {
@@ -459,9 +470,11 @@ public partial class Campaign : Node3D
                 if (!StoryFlags.Has("scene." + pick) && SetPieces.TryGetValue(pick, out var piece) && piece.Before != null) await piece.Before(this, g);   // story lane 12/10: the chapter's fight around its talk
                 if (!Alive(g)) break;
                 bool firstTime = !StoryFlags.Has("scene." + pick);
+                bool due = firstTime && SetPieces.TryGetValue(pick, out var after) && after.After != null;
+                if (due) StoryFlags.Set(DueKey + pick);   // 12/13: until it is won, a save comes back to this fight
                 await Scene(g, pick, "");
                 if (!Alive(g)) break;
-                if (firstTime && SetPieces.TryGetValue(pick, out var after) && after.After != null) await after.After(this, g);
+                if (due) await RunDueSetPieces(g);
                 if (!Alive(g)) break;
                 QuestTalksPlayed++;
                 if (!StoryFlags.Has("scene." + pick)) { StoryFlags.Set("scene." + pick); QuestForced.Add($"{quest}: talk {pick} " + (Godot.FileAccess.FileExists("res://data/dialogue/" + pick + ".json") ? "is not for this run (its need is unmet)" : "has no file")); }
@@ -1719,7 +1732,7 @@ public partial class Campaign : Node3D
                 await Frame();
             }
             Fighting = false;
-            if (!_died) break;
+            if (!_died) { BossWon(); break; }
             await Retry(g, start);
         }
         ClearEnemies();
@@ -1864,6 +1877,7 @@ public partial class Campaign : Node3D
             }
             Fighting = false; WithdrawLeft = 0f;
             if (_died) { await Retry(g, start); continue; }
+            BossWon();
             break;
         }
         if (!StoryFlags.Has(FlagPriestSpared + id)) StoryFlags.Set(FlagPriestDead + id);
@@ -1994,6 +2008,7 @@ public partial class Campaign : Node3D
         Remiris.Story.DefeatRules.NewFight();
         Restarts++;
         _died = false;
+        await MaybeRetreat(g, at);   // 12/13: after enough boss defeats, Retreat to the door (Oriid's 12/13 notes)
     }
 
     /// <summary>The stone's few seconds (frames, so a headless run at fixed fps sees the same wait).</summary>
@@ -2152,6 +2167,7 @@ public partial class Campaign : Node3D
     /// <summary>A named boss: more health, a look of its own, a health bar and two phases (barks, speed, reinforcements).</summary>
     EnemyAI Boss(string def, Vector3 at, string name, float healthMult, string key)
     {
+        BossDoor(key, name, at);   // 12/13: the safe save at the door, the first time this boss appears
         var e = Spawn(def, at);
         e.TakesTurns = false;   // a boss never waits its turn
         var d = EnemyDefs.Get(def);
@@ -2306,6 +2322,7 @@ public partial class Campaign : Node3D
     public override void _Process(double delta)
     {
         if (Ui != null && IsInstanceValid(Ui)) BossTick();
+        ZoneTick((float)delta);   // 12/13: zones, their autosaves and play time
         // campaign enemies are an army on the hunt: they always know roughly where the player is (stealth is the Festival's)
         _huntT -= (float)delta;
         if (Fighting && _huntT <= 0f && _kid != null && IsInstanceValid(_kid))
@@ -2328,7 +2345,7 @@ public partial class Campaign : Node3D
 
     void Autosave()
     {
-        if (_kid == null || !IsInstanceValid(_kid)) return;
+        if (_kid == null || !IsInstanceValid(_kid) || Fighting) return;   // 12/13: never into a fight
         Remiris.Systems.SaveV2.BeforeWrite();   // systems thread: save format v2 stamps the version and registry
         if (SaveSystem.SaveCampaign(Chapter, _kid)) Remiris.UI.Toasts.Show(Remiris.UI.Toasts.Kind.Saving);
     }

@@ -36,12 +36,16 @@ public partial class WorldSaves : Node
     float _sinceAuto;
     ulong _lastWrite;
 
-    public override void _EnterTree() { Instance = this; SaveSystem.WorldCapture = Capture; SaveSystem.WorldRefusal = Why; StoryFlags.FlagSet += OnFlag; }
+    public override void _EnterTree()
+    {
+        Instance = this; SaveSystem.WorldCapture = Capture; SaveSystem.WorldRefusal = Why; SaveSystem.WorldSafe = SafeNow; StoryFlags.FlagSet += OnFlag;
+        Remiris.Systems.Knowledge.Hook(); Remiris.Systems.Vessel.Install(); Remiris.Systems.Meters.Hook();   // 12/13: the ledger, the Echo, City standing
+    }
     public override void _ExitTree()
     {
         StoryFlags.FlagSet -= OnFlag;
         if (Instance != this) return;
-        Instance = null; SaveSystem.WorldCapture = null; SaveSystem.WorldRefusal = null;
+        Instance = null; SaveSystem.WorldCapture = null; SaveSystem.WorldRefusal = null; SaveSystem.WorldSafe = null;
     }
 
     public override void _Process(double delta)
@@ -50,6 +54,32 @@ public partial class WorldSaves : Node
         PlayTime += (float)delta;
         _sinceAuto += (float)delta;
         if (_sinceAuto >= Constants.WorldAutosaveMinutes * 60f && !Player.InCombat && Why() == "") Checkpoint("timer");
+        SafeTick((float)delta);
+    }
+
+    // ---- 12/13 saves lane: never into a fight, and a new district is a checkpoint
+    SaveData _safe;
+    float _safeT, _zoneT;
+    string _zone = "";
+    public static int ZoneCheckpoints { get; private set; }
+    /// <summary>While the player is in a fight, the snapshot from just before it (a save then writes that); else null.</summary>
+    public SaveData SafeNow() => Player != null && IsInstanceValid(Player) && Player.InCombat ? _safe : null;
+    void SafeTick(float d)
+    {
+        if (Player.InCombat) return;
+        _safeT -= d;
+        if (_safeT <= 0f && Why() == "") { _safeT = Constants.SafeSnapshotEvery; _safe = Capture(SaveSystem.Checkpoint); if (_safe != null) _safe.Kind = "safe"; }
+        _zoneT -= d;
+        if (_zoneT > 0f) return;
+        _zoneT = 1f;
+        string z = LocationLine();
+        if (z == _zone) return;
+        bool first = _zone.Length > 0 && z.Length > 0 && Remiris.Story.WorldState.GetInt("zone.seen.world/" + z) == 0;
+        _zone = z;
+        if (!first) { if (z.Length > 0) Remiris.Story.WorldState.Set("zone.seen.world/" + z, 1); return; }
+        Remiris.Story.WorldState.Set("zone.seen.world/" + z, 1);   // a new district or region: a respawn point and a checkpoint
+        Player.SetReturnPoint(Player.GlobalPosition + Vector3.Up * 0.05f, Player.Rotation.Y);
+        if (Checkpoint("zone")) ZoneCheckpoints++;
     }
 
     /// <summary>A waystone lit (travel.*) or a rest taken (rest.*) writes the checkpoint.</summary>
@@ -68,7 +98,7 @@ public partial class WorldSaves : Node
         ulong now = Time.GetTicksMsec();
         if (why != "timer" && _lastWrite > 0 && now - _lastWrite < 5000) return false;   // entering the city lights its station too: one write
         _lastWrite = now;
-        if (!SaveSystem.AutoSaveWorld()) return false;
+        if (!SaveSystem.AutoSaveWorld(null, why == "timer" ? "auto" : why)) return false;
         Checkpoints++; LastWhy = why;
         Remiris.UI.Toasts.Show(Remiris.UI.Toasts.Kind.Saving);
         return true;
@@ -111,6 +141,9 @@ public partial class WorldSaves : Node
             SeedSource = PlaythroughSeed.Source,
             SlotRecords = Remiris.Coop.GuestSaves.RecordsForSave(),
             Character = CharacterJson(p),
+            Exact = true,   // 12/13: the world always puts the player back on the spot
+            KnowMark = Remiris.Systems.Knowledge.Mark,
+            Zone = Lvl.Data.Name,
         };
     }
 
@@ -205,6 +238,7 @@ public partial class WorldSaves : Node
     {
         Remiris.Systems.SaveV2.AfterRead(s);
         if (Enum.TryParse<Remiris.AI.Difficulty>(s.Difficulty, out var diff)) Remiris.AI.StealthTuning.Mode = diff;
+        Remiris.Systems.Rewind.Prepare();   // 12/13: Remember or Clean load reads the soul before the save goes in
         StoryFlags.Load(s.Flags);
         PlaythroughSeed.Restore(s.SeedHex, PlaythroughSeed.ParseMap(s.SeedResolved), (s.SeedOverrides ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries), s.SeedSource);
         PlayTime = s.PlayTime;

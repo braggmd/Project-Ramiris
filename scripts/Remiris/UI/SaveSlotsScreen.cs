@@ -22,6 +22,11 @@ public partial class SaveSlotsScreen : Control
     public const string SaveHint = "Cross / A save to slot  ·  Square / X / Del delete  ·  Circle / B / Esc back";
     public const string LoadHint = "Cross / A load  ·  Square / X / Del delete (slots 1-3)  ·  Circle / B / Esc back  ·  the checkpoint is written by auto save and is read only";
     public string Hint => _hint?.Text ?? "";
+    /// <summary>12/13: the Remember / Clean load choice (shown when the save's playthrough has unlocked Remember).</summary>
+    Control _choice;
+    public Button RememberButton, CleanButton;
+    public bool ChoiceOpen => _choice != null && _choice.Visible;
+    string _choiceSlot = "";
     /// <summary>v5.7: is the CHECKPOINT · AUTO row listed? (Load mode only.)</summary>
     public bool CheckpointRowShown => SlotButtons.Count > 0 && SlotButtons[0].Visible;
     /// <summary>Rows currently listed (visible), top to bottom.</summary>
@@ -48,6 +53,11 @@ public partial class SaveSlotsScreen : Control
         panel.AddChild(vb);
         _header = UiKit.Text("SAVE GAME", 40, UiKit.Gold, true, HorizontalAlignment.Center);
         vb.AddChild(_header);
+        // 12/13: seven rows now (three autosaves, the quick save, three slots); the list scrolls and follows focus
+        var scroll = new ScrollContainer { CustomMinimumSize = new Vector2(1120, 640), FollowFocus = true, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        var rows = new VBoxContainer(); rows.AddThemeConstantOverride("separation", 10);
+        scroll.AddChild(rows);
+        vb.AddChild(scroll);
         for (int i = 0; i < SaveSystem.Slots.Length; i++)
         {
             int k = i;
@@ -62,20 +72,66 @@ public partial class SaveSlotsScreen : Control
             var line = UiKit.Text("", 22, UiKit.Ink); line.Position = new Vector2(320, 56); line.MouseFilter = MouseFilterEnum.Ignore;
             var date = UiKit.Text("", 20, UiKit.Muted); date.Position = new Vector2(320, 98); date.MouseFilter = MouseFilterEnum.Ignore;
             b.AddChild(title); b.AddChild(line); b.AddChild(date);
-            vb.AddChild(b);
+            rows.AddChild(b);
             SlotButtons.Add(b); Thumbs.Add(thumb); _titles.Add(title); _lines.Add(line); _dates.Add(date);
         }
         _status = UiKit.Text("", 20, new Color(1f, 0.7f, 0.5f), false, HorizontalAlignment.Center);
         vb.AddChild(_status);
         _hint = UiKit.Text("", 17, UiKit.GoldDim, false, HorizontalAlignment.Center);
         vb.AddChild(_hint);
+        // 12/13 (Oriid's card): Remember keeps what you learned; Clean load is a broken branch
+        _choice = new Control { Visible = false, MouseFilter = MouseFilterEnum.Stop };
+        _choice.SetAnchorsPreset(LayoutPreset.FullRect);
+        var dim = new ColorRect { Color = new Color(0, 0, 0, 0.6f), MouseFilter = MouseFilterEnum.Ignore }; dim.SetAnchorsPreset(LayoutPreset.FullRect); _choice.AddChild(dim);
+        var cp = UiKit.Panel(new Vector2(1000, 360));
+        var cv = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.Center }; cv.AddThemeConstantOverride("separation", 14);
+        cp.AddChild(cv);
+        cv.AddChild(UiKit.Text("HOW DO YOU GO BACK?", 32, UiKit.Gold, true, HorizontalAlignment.Center));
+        var rl = UiKit.Text("Remember: wake at the save knowing all you learned since. Your power comes back as far as that body can hold.", 20, UiKit.Ink, false, HorizontalAlignment.Center);
+        rl.AutowrapMode = TextServer.AutowrapMode.WordSmart; rl.CustomMinimumSize = new Vector2(900, 0); cv.AddChild(rl);
+        var cl = UiKit.Text("Clean load: the save as it was. What happened since never did.", 20, UiKit.Muted, false, HorizontalAlignment.Center);
+        cl.AutowrapMode = TextServer.AutowrapMode.WordSmart; cl.CustomMinimumSize = new Vector2(900, 0); cv.AddChild(cl);
+        var hb = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center }; hb.AddThemeConstantOverride("separation", 18);
+        RememberButton = UiKit.MenuButton("REMEMBER", new Vector2(260, 64), 20); RememberButton.Pressed += () => LoadChosen(true);
+        CleanButton = UiKit.MenuButton("CLEAN LOAD", new Vector2(260, 64), 20); CleanButton.Pressed += () => LoadChosen(false);
+        hb.AddChild(RememberButton); hb.AddChild(CleanButton); cv.AddChild(hb);
+        _choice.AddChild(UiKit.Center(cp));
+        AddChild(_choice);
     }
+
+    /// <summary>12/13: the row's title.</summary>
+    public static string RowTitle(string slot) => slot switch
+    {
+        SaveSystem.Checkpoint => "AUTOSAVE · NEWEST    (read only)",
+        SaveSystem.Auto2 => "AUTOSAVE · EARLIER    (read only)",
+        SaveSystem.Auto3 => "AUTOSAVE · EARLIEST    (read only)",
+        SaveSystem.Quick => "QUICK SAVE",
+        _ => "SLOT " + slot.Replace("slot", ""),
+    };
+    /// <summary>12/13: a word on how an autosave was made ("" for none).</summary>
+    public static string KindWord(string kind) => kind switch
+    {
+        "door" => "before a boss", "zone" => "new area", "safe" => "before a fight", "rest" => "rested", "shrine" => "rested",
+        "waystone" => "waystone", "level" => "arrived", _ => "",
+    };
+
+    void LoadChosen(bool remember)
+    {
+        var slot = _choiceSlot;
+        _choice.Visible = false;
+        if (slot.Length == 0 || !SaveSystem.Exists(slot)) return;
+        Remiris.Audio.AudioHooks.Play("ui_confirm");
+        Visible = false;
+        Loaded?.Invoke();
+        SaveSystem.Load(slot, GetTree(), remember);
+    }
+    void CloseChoice() { _choice.Visible = false; int i = System.Array.IndexOf(SaveSystem.Slots, _choiceSlot); if (i >= 0) SlotButtons[i].GrabFocus(); }
 
     void StyleRow(int i, bool focus)
     {
         var slot = SaveSystem.Slots[i];
         bool exists = SaveSystem.Exists(slot);
-        string frame = focus ? "selected" : i == 0 ? "checkpoint" : exists ? "normal" : "empty";
+        string frame = focus ? "selected" : SaveSystem.IsAuto(slot) ? "checkpoint" : exists ? "normal" : "empty";
         var sb = UiKit.Box($"res://textures/ui/ui_saveslot_frame_{frame}_1160x200.png", 24);
         foreach (var st in new[] { "normal", "hover", "focus", "pressed", "disabled" }) SlotButtons[i].AddThemeStyleboxOverride(st, sb);
     }
@@ -87,11 +143,11 @@ public partial class SaveSlotsScreen : Control
         _status.Text = "";
         Keys.Bind(_hint, () => Current == Mode.Save
             ? $"{Keys.Accept}  save to slot    {Keys.West("Del")}  delete    {Keys.Back}  back"
-            : $"{Keys.Accept}  load    {Keys.West("Del")}  delete (slots 1-3)    {Keys.Back}  back    the checkpoint is written by auto save and is read only");   // UI rework 12/10: the device in use only
-        SlotButtons[0].Visible = m == Mode.Load;   // v5.7: no checkpoint row in SAVE GAME
+            : $"{Keys.Accept}  load    {Keys.West("Del")}  delete (quick save, slots 1-3)    {Keys.Back}  back    autosaves are read only");   // UI rework 12/10: the device in use only
+        _choice.Visible = false;
         Refresh();
         Visible = true;
-        int first = m == Mode.Save ? 1 : System.Array.FindIndex(SaveSystem.Slots, SaveSystem.Exists);
+        int first = m == Mode.Save ? System.Array.IndexOf(SaveSystem.Slots, SaveSystem.ManualSlots[0]) : System.Array.FindIndex(SaveSystem.Slots, SaveSystem.Exists);
         SlotButtons[Mathf.Max(0, first)].GrabFocus();
     }
     public void Close() { Visible = false; Back?.Invoke(); }
@@ -102,9 +158,12 @@ public partial class SaveSlotsScreen : Control
         {
             var slot = SaveSystem.Slots[i];
             var s = SaveSystem.Read(slot);
-            _titles[i].Text = i == 0 ? "CHECKPOINT · AUTO    (read only)" : $"SLOT {i}";
-            _lines[i].Text = s == null ? (i == 0 ? "No checkpoint yet" : "EMPTY SLOT")
-                : s.Location + (s.PurseMarks > 0 ? $"  ·  {s.PurseMarks:N0} marks" : "") + (s.CoopLine != "" ? "  ·  " + s.CoopLine : "");   // v9: purse and co-op
+            // 12/13: save mode lists the three slots; load mode lists the newest autosave always, and the earlier autosaves and the quick save when they exist
+            SlotButtons[i].Visible = Current == Mode.Save ? SaveSystem.IsManual(slot) : SaveSystem.IsManual(slot) || slot == SaveSystem.Checkpoint || s != null;
+            _titles[i].Text = RowTitle(slot);
+            string kind = s == null ? "" : KindWord(s.Kind);
+            _lines[i].Text = s == null ? (slot == SaveSystem.Checkpoint ? "No autosave yet" : "EMPTY SLOT")
+                : s.Location + (kind.Length > 0 ? $"  ·  {kind}" : "") + (s.PurseMarks > 0 ? $"  ·  {s.PurseMarks:N0} marks" : "") + (s.CoopLine != "" ? "  ·  " + s.CoopLine : "");   // v9: purse and co-op
             _dates[i].Text = s == null ? "" : $"{s.DateLine}  ·  {s.PlayLine}  ·  {s.Difficulty}";
             Thumbs[i].Texture = s == null ? null : SaveSystem.Thumb(slot);
             SlotButtons[i].Disabled = false;
@@ -118,17 +177,24 @@ public partial class SaveSlotsScreen : Control
         var slot = SaveSystem.Slots[i];
         if (Current == Mode.Save)
         {
-            if (i == 0) { _status.Text = "Pick slot 1-3"; return; }   // v5.7: the row isn't listed in Save mode; guard only
+            if (!SaveSystem.IsManual(slot)) { _status.Text = "Pick slot 1-3"; return; }   // v5.7: the row isn't listed in Save mode; guard only
             Toasts.Show(Toasts.Kind.Saving);
             var why = SaveSystem.SaveHere(slot, ThumbSource?.Invoke());   // v9 front end: the Prologue run, or the level you stand in
             if (why != "") { _status.Text = why; return; }
             Remiris.Audio.AudioHooks.Play("save_done");
-            _status.Text = $"Saved to slot {i}";
+            _status.Text = $"Saved to slot {slot.Replace("slot", "")}" + (SaveSystem.LastNote.Length > 0 ? $"  ·  {SaveSystem.LastNote}" : "");
             Refresh();
             SavedTo?.Invoke(slot);
             return;
         }
         if (!SaveSystem.Exists(slot)) { _status.Text = "Empty slot"; return; }
+        if (Remiris.Systems.Knowledge.RememberOpenFor(SaveSystem.Read(slot)))
+        {   // 12/13: Remember or Clean load (only once this playthrough has reached the end of Chapter 1)
+            _choiceSlot = slot;
+            _choice.Visible = true;
+            RememberButton.GrabFocus();
+            return;
+        }
         Remiris.Audio.AudioHooks.Play("ui_confirm");
         Visible = false;
         Loaded?.Invoke();
@@ -138,15 +204,23 @@ public partial class SaveSlotsScreen : Control
     public void DeleteFocused()
     {
         int i = SlotButtons.FindIndex(b => b.HasFocus());
-        if (i <= 0) { if (i == 0) _status.Text = "The checkpoint slot can't be deleted"; return; }
-        SaveSystem.Delete(SaveSystem.Slots[i]);
-        _status.Text = $"Slot {i} deleted";
+        if (i < 0) return;
+        var slot = SaveSystem.Slots[i];
+        if (SaveSystem.IsAuto(slot)) { _status.Text = "Autosaves can't be deleted"; return; }
+        SaveSystem.Delete(slot);
+        _status.Text = slot == SaveSystem.Quick ? "Quick save deleted" : $"Slot {slot.Replace("slot", "")} deleted";
         Refresh();
     }
 
     public override void _Input(InputEvent e)
     {
         if (!Visible) return;
+        if (ChoiceOpen)
+        {   // the Remember / Clean load card: back closes it, the buttons do the rest
+            bool cancel = e.IsActionPressed(InputActions.Pause) || e is InputEventJoypadButton cb && cb.Pressed && cb.ButtonIndex == PadMap.MenuBack;
+            if (cancel) { CloseChoice(); GetViewport().SetInputAsHandled(); }
+            return;
+        }
         bool back = e.IsActionPressed(InputActions.Pause) || e is InputEventJoypadButton jb && jb.Pressed && jb.ButtonIndex == PadMap.MenuBack;
         bool del = e is InputEventKey k && k.Pressed && !k.Echo && (k.PhysicalKeycode == Key.Delete || k.PhysicalKeycode == Key.X)
                    || e is InputEventJoypadButton j2 && j2.Pressed && j2.ButtonIndex == JoyButton.X;

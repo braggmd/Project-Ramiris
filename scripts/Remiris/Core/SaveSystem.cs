@@ -18,7 +18,8 @@ public static class SaveRules
     public static bool LockInCombat = false, LockInCutscene = false, LockWhenGrabbed = false;   // Oriid v5.6: all off
     public static readonly AiState[] CombatStates = { AiState.Chase, AiState.Windup, AiState.Strike, AiState.Recover, AiState.Circle, AiState.Approach };
     public const string NoRun = "Nothing to save here - start a New Game first", Cutscene = "Can't save during a cutscene",
-        Held = "Can't save while grabbed or stunned", Combat = "Can't save during combat or a chase", Ok = "";
+        Held = "Can't save while grabbed or stunned", Combat = "Can't save during combat or a chase", Ok = "",
+        SafeMoment = "Saved the moment before this fight";   // 12/13: a save asked for mid-fight
 
 }
 
@@ -46,6 +47,16 @@ public sealed class SaveData
     public string Character = "";
     /// <summary>Per-slot records. Null on a single-player save, so an old file still loads.</summary>
     public List<SlotRecord> SlotRecords;
+    /// <summary>12/13 saves lane: how the save was made (manual, quick, auto, zone, door, safe). Old files read "".</summary>
+    public string Kind = "";
+    /// <summary>12/13: true when the player's spot and facing are put back on load (a save made in free play). A chapter-start
+    /// autosave or an old file leaves it false and the chapter places the player as it always did.</summary>
+    public bool Exact;
+    /// <summary>12/13: where the playthrough's knowledge ledger stood when this was saved (<see cref="Remiris.Systems.Knowledge"/>).
+    /// A Clean load trims the ledger back to it; Remember keeps the ledger whole.</summary>
+    public long KnowMark;
+    /// <summary>12/13: the zone the save was made in (a level, district or room), for the slot line and the zone autosaves.</summary>
+    public string Zone = "";
 
     public Godot.Collections.Dictionary ToDict()
     {
@@ -76,6 +87,10 @@ public sealed class SaveData
             ["seed_source"] = SeedSource,
         };
         if (!string.IsNullOrEmpty(Character)) d["character"] = Character;
+        if (Kind.Length > 0) d["kind"] = Kind;
+        if (Exact) d["exact"] = true;
+        if (KnowMark > 0) d["know_mark"] = KnowMark;
+        if (Zone.Length > 0) d["zone"] = Zone;
         if (SlotRecords != null && SlotRecords.Count > 0)
         {
             var rows = new Godot.Collections.Array();
@@ -114,6 +129,10 @@ public sealed class SaveData
             SeedSource = S("seed_source"),
             Character = S("character"),
             Schema = d.ContainsKey("save_schema") ? d["save_schema"].AsInt32() : 0,
+            Kind = S("kind"),
+            Exact = d.ContainsKey("exact") && d["exact"].AsBool(),
+            KnowMark = d.ContainsKey("know_mark") ? d["know_mark"].AsInt64() : 0,
+            Zone = S("zone"),
         };
         if (d.ContainsKey("flags")) foreach (var f in d["flags"].AsGodotArray()) s.Flags.Add(f.AsString());
         if (d.ContainsKey("players"))
@@ -134,6 +153,8 @@ public sealed class SaveData
         }
         return s;
     }
+    /// <summary>12/13: the same save under another slot id (a snapshot written to the slot the player picked).</summary>
+    public SaveData CopyTo(string slot) { var c = FromDict(ToDict()); c.Slot = slot; return c; }
     /// <summary>v9 front end: the purse in this save (seat 1, from ws.money), and the co-op line when two played.</summary>
     public int PurseMarks => Flags.Select(f => f.StartsWith("ws.money=") && int.TryParse(f["ws.money=".Length..], out var m) ? m : -1).FirstOrDefault(m => m >= 0, 0);
     public string CoopLine => SlotRecords?.FirstOrDefault(r => r.Id == "p2") is { } p2 ? $"Two players  ·  seat 2: {p2.Marks:N0} marks" : "";
@@ -152,11 +173,18 @@ public sealed class SlotRecord
     public int Marks;
 }
 
-/// <summary>v5.6 save slots: 1 checkpoint (auto save, load only) + 3 manual slots, each with a thumbnail.</summary>
+/// <summary>v5.6 save slots: 1 checkpoint (auto save, load only) + 3 manual slots, each with a thumbnail.
+/// 12/13 saves lane (Oriid's 12/13 notes): the checkpoint is the newest of three rotating autosaves (auto2 and auto3 keep
+/// the two before it), and a quick save slot is written by one button. Manual slots are still SLOT 1-3.</summary>
 public static class SaveSystem
 {
-    public const string Checkpoint = "checkpoint";
-    public static readonly string[] Slots = { Checkpoint, "slot1", "slot2", "slot3" };
+    public const string Checkpoint = "checkpoint", Quick = "quick", Auto2 = "auto2", Auto3 = "auto3";
+    /// <summary>Every slot, in the order the Load screen lists them.</summary>
+    public static readonly string[] Slots = { Checkpoint, Auto2, Auto3, Quick, "slot1", "slot2", "slot3" };
+    public static readonly string[] ManualSlots = { "slot1", "slot2", "slot3" };
+    public static bool IsManual(string slot) => System.Array.IndexOf(ManualSlots, slot) >= 0;
+    /// <summary>Written by the game only (autosaves); the player can load them but not write or delete them.</summary>
+    public static bool IsAuto(string slot) => slot is Checkpoint or Auto2 or Auto3;
     public static string Dir = "user://saves";
     /// <summary>A load in flight: the plaza scene picks it up in PlazaBoot._Ready.</summary>
     public static SaveData Pending;
@@ -164,8 +192,11 @@ public static class SaveSystem
     public static bool DryRunLoad;
     public static int Saves { get; private set; }
     public static int AutoSaves { get; private set; }
+    public static int QuickSaves { get; private set; }
     public static int Refusals { get; private set; }
     public static string LastRefusal { get; private set; } = "";
+    /// <summary>12/13: a note on the last save that worked ("" when plain), e.g. a save asked for mid-fight wrote the safe moment.</summary>
+    public static string LastNote { get; private set; } = "";
     public static event Action<string> Saving, Saved;   // slot id
 
     public static string JsonPath(string slot) => $"{Dir}/{slot}.json";
@@ -207,7 +238,7 @@ public static class SaveSystem
     }
     public static void Delete(string slot)
     {
-        if (slot == Checkpoint) return;
+        if (IsAuto(slot)) return;
         foreach (var p in new[] { JsonPath(slot), ThumbPath(slot) }) if (FileAccess.FileExists(p)) DirAccess.RemoveAbsolute(ProjectSettings.GlobalizePath(p));
     }
     public static void DeleteAll() { foreach (var s in Slots) foreach (var p in new[] { JsonPath(s), ThumbPath(s) }) if (FileAccess.FileExists(p)) DirAccess.RemoveAbsolute(ProjectSettings.GlobalizePath(p)); }
@@ -234,35 +265,84 @@ public static class SaveSystem
         return InWorld ? WorldRefusal?.Invoke() ?? SaveRules.Ok : SaveRules.NoRun;
     }
 
-    /// <summary>Pause > Save Game, the one manual save path: the campaign chapter when one is running, else the level.</summary>
+    /// <summary>Pause > Save Game, the one manual save path: the campaign chapter when one is running, else the level.
+    /// 12/13 (Oriid: "save almost anywhere", never into the middle of a fight): a save asked for mid-fight writes the safe
+    /// moment just before the fight began (the campaign's or the world's snapshot), and <see cref="LastNote"/> says so.</summary>
     public static string SaveHere(string slot, Image thumb = null)
     {
+        LastNote = "";
+        if (!IsManual(slot) && slot != Quick) { Refusals++; return LastRefusal = "The checkpoint slot is written by auto save only"; }
         if (CampaignHere() is { } camp)
         {   // 12/09 phase 2: the campaign's chapters save by hand too (they only auto saved at each chapter's start)
-            if (slot == Checkpoint || !Slots.Contains(slot)) { Refusals++; return LastRefusal = "The checkpoint slot is written by auto save only"; }
             if (camp.Talking) { Refusals++; return LastRefusal = "Can't save in the middle of a conversation"; }
-            if (!SaveCampaign(camp.Chapter, camp.Kid, slot, thumb)) { Refusals++; return LastRefusal = SaveRules.NoRun; }
+            if (camp.Fighting && camp.SafeSnapshot is { } safe)
+            {
+                Write(safe.CopyTo(slot), thumb ?? camp.SafeThumb);
+                LastNote = SaveRules.SafeMoment;
+                return "";
+            }
+            var cs = BuildCampaign(camp.Chapter, camp.Kid, slot, slot == Quick ? "quick" : "manual", exact: true);
+            if (cs == null) { Refusals++; return LastRefusal = SaveRules.NoRun; }
+            Write(cs, thumb);
             return "";
         }
-        if (slot == Checkpoint || !Slots.Contains(slot)) { Refusals++; return LastRefusal = "The checkpoint slot is written by auto save only"; }
         if (!InWorld) { Refusals++; return LastRefusal = SaveRules.NoRun; }
         var why = WorldRefusal?.Invoke() ?? "";
         if (why != "") { Refusals++; return LastRefusal = why; }
+        if (WorldSafe?.Invoke() is { } ws)
+        {   // mid-fight in the world: the snapshot taken out of the fight
+            Write(ws.CopyTo(slot), thumb);
+            LastNote = SaveRules.SafeMoment;
+            return "";
+        }
         var s = WorldCapture(slot);
         if (s == null) { Refusals++; return LastRefusal = SaveRules.NoRun; }
+        s.Kind = slot == Quick ? "quick" : "manual";
         Write(s, thumb);
         return "";
     }
 
+    /// <summary>12/13: the world's out-of-fight snapshot while the player is in a fight (null when not fighting).</summary>
+    public static Func<SaveData> WorldSafe;
+
+    /// <summary>12/13 (Oriid: "quick save on one button"): the quick slot, by the same rules as Save Game. "" when written.</summary>
+    public static string QuickSave()
+    {
+        var why = SaveHere(Quick);
+        if (why == "") QuickSaves++;
+        return why;
+    }
+
     /// <summary>The world's checkpoint save (WorldSaves calls it; auto save off = nothing).</summary>
-    public static bool AutoSaveWorld(Image thumb = null)
+    public static bool AutoSaveWorld(Image thumb = null, string kind = "auto")
     {
         if (!GameOptions.AutoSave || !InWorld) return false;
-        var s = WorldCapture(Checkpoint);
+        var s = WorldSafe?.Invoke() ?? WorldCapture(Checkpoint);   // never into a fight
         if (s == null) return false;
-        Write(s, thumb);
-        AutoSaves++;
+        s = s.CopyTo(Checkpoint); s.Kind = kind;
+        WriteAuto(s, thumb);
         return true;
+    }
+
+    /// <summary>12/13: the rotating autosaves. The checkpoint moves down to auto2, auto2 to auto3, then the new one is written.</summary>
+    public static void WriteAuto(SaveData s, Image thumb = null)
+    {
+        Rotate();
+        Write(s.CopyTo(Checkpoint), thumb);
+        AutoSaves++;
+    }
+    static void Rotate()
+    {
+        string G(string p) => ProjectSettings.GlobalizePath(p);
+        void Move(string from, string to)
+        {
+            if (!Exists(from)) return;
+            foreach (var (f, t) in new[] { (JsonPath(from), JsonPath(to)), (ThumbPath(from), ThumbPath(to)) })
+                if (FileAccess.FileExists(f)) DirAccess.CopyAbsolute(G(f), G(t));
+            if (Read(to) is { } moved && moved.Slot != to) { moved.Slot = to; WriteSafely(JsonPath(to), Json.Stringify(moved.ToDict(), "  ")); }
+        }
+        Move(Auto2, Auto3);
+        Move(Checkpoint, Auto2);
     }
 
     /// <summary>systems 12/02: write to a .tmp file, keep the old file as .bak, then move the .tmp into place, so a crash or
@@ -285,6 +365,7 @@ public static class SaveSystem
 
     static void Write(SaveData s, Image thumb)
     {
+        if (s.KnowMark <= 0) s.KnowMark = Remiris.Systems.Knowledge.Mark;
         Saving?.Invoke(s.Slot);
         DirAccess.MakeDirRecursiveAbsolute(ProjectSettings.GlobalizePath(Dir));
         WriteSafely(JsonPath(s.Slot), Json.Stringify(s.ToDict(), "  "));
@@ -313,38 +394,66 @@ public static class SaveSystem
         return img;
     }
 
-    /// <summary>Campaign autosave at a chapter start (Phase "campaign", Checkpoint = the chapter id).</summary>
-    /// <summary>The campaign's save: the checkpoint at each chapter's start (auto save), or a slot by hand (12/09).</summary>
-    public static bool SaveCampaign(string chapter, Remiris.Player.PlayerController p, string slot = Checkpoint, Image thumb = null)
+    /// <summary>The campaign's save: the checkpoint at each chapter's start and each new zone (auto save), or a slot by hand.</summary>
+    public static bool SaveCampaign(string chapter, Remiris.Player.PlayerController p, string slot = Checkpoint, Image thumb = null, string kind = "", bool exact = false)
     {
         bool auto = slot == Checkpoint;
         if (auto && !GameOptions.AutoSave || p == null) return false;
-        Write(new SaveData
+        var s = BuildCampaign(chapter, p, slot, kind.Length > 0 ? kind : auto ? "auto" : "manual", exact);
+        if (s == null) return false;
+        if (auto) WriteAuto(s, thumb); else Write(s, thumb);
+        return true;
+    }
+
+    /// <summary>12/13: the campaign as a save, without writing it. Now carries the character sheet (Soul XP, skills, the pack
+    /// and the hands), the seed, play time and the ledger mark, so a load comes back as it was (it used to drop them).</summary>
+    public static SaveData BuildCampaign(string chapter, Remiris.Player.PlayerController p, string slot, string kind, bool exact)
+    {
+        if (p == null || !GodotObject.IsInstanceValid(p) || string.IsNullOrEmpty(chapter)) return null;
+        Remiris.Systems.SaveV2.BeforeWrite();
+        return new SaveData
         {
             Slot = slot,
             Version = GameTitle.Build,
             Phase = "campaign",
             Checkpoint = chapter,
-            Location = Remiris.Story.StoryChapters.Label(Remiris.Story.StoryChapters.OfAct(Remiris.Story.Campaign.ActOf(chapter))),   // 12/13: the chapter the player sees, not the internal id
+            Location = CampaignLocation(chapter),
             Difficulty = StealthTuning.Mode.ToString(),
             SavedUnix = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
+            PlayTime = Remiris.Levels.WorldSaves.PlayTime,
             X = p.GlobalPosition.X,
             Y = p.GlobalPosition.Y,
             Z = p.GlobalPosition.Z,
             Yaw = p.Rotation.Y,
             Flags = StoryFlags.All.Where(f => f != Remiris.Coop.CoopText.TwoFlag).ToList(),   // v9 co-op: "two players in" is never saved
             Schema = Remiris.Coop.SaveSchema.Current,
-        }, thumb);
-        if (auto) AutoSaves++;
-        return true;
+            SeedHex = PlaythroughSeed.Hex,
+            SeedSchema = PlaythroughSeed.Schema,
+            SeedResolved = PlaythroughSeed.ResolvedJson(),
+            SeedOverrides = string.Join(",", PlaythroughSeed.Overrides),
+            SeedSource = PlaythroughSeed.Source,
+            Character = Remiris.Levels.WorldSaves.CharacterJson(p),
+            Kind = kind,
+            Exact = exact,
+            KnowMark = Remiris.Systems.Knowledge.Mark,
+            Zone = Remiris.Story.Campaign.Instance?.Zone ?? "",
+        };
+    }
+    /// <summary>The slot line: the chapter the player sees (12/13), and the zone when there is one.</summary>
+    static string CampaignLocation(string chapter)
+    {
+        var label = Remiris.Story.StoryChapters.Label(Remiris.Story.StoryChapters.OfAct(Remiris.Story.Campaign.ActOf(chapter)));
+        var zone = Remiris.Story.Campaign.Instance?.ZoneName ?? "";
+        return zone.Length > 0 && label.Length > 0 ? $"{label}  ·  {zone}" : label;
     }
 
     /// <summary>Load a slot: the plaza scene is (re)loaded and the run resumes from the save.</summary>
-    public static bool Load(string slot, SceneTree tree)
+    public static bool Load(string slot, SceneTree tree, bool remember = false)
     {
         var s = Read(slot);
         if (s == null) return false;
         Pending = s;
+        Remiris.Systems.Rewind.Pending = remember ? Remiris.Systems.Rewind.Mode.Remember : Remiris.Systems.Rewind.Mode.Clean;   // 12/13: Remember or Clean load
         tree.Paused = false;
         if (DryRunLoad) return true;
         if (s.Phase == Remiris.Levels.WorldSaves.Phase)

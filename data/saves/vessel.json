@@ -1,0 +1,5 @@
+{
+  "_comment": "[DRAFT - Claude] 12/13 saves lane. The Soul Level a median run has at each act (midway; tools/gen_progression.py targets: L10 end of Act 1, L20 Act 2, L32 Act 3, L40 Act 4, L45 Act 5). A Remember load carries power up to this (or the save's own level, if higher) plus Constants.VesselOver (Oriid card 12/13: 25%). GUESS, tune with playtests.",
+  "schemaVersion": 1,
+  "normalByAct": { "prologue": 1, "1": 5, "2": 15, "3": 26, "4": 36, "5": 42, "epilogue": 45 }
+}

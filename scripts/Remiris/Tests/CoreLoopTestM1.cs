@@ -201,7 +201,7 @@ public partial class CoreLoopTest
         bool caught = bad.Count == 3;
         Standing.Add("guard", 99);
         bool capped = Standing.Of("guard") == Constants.StandingCap && Standing.Word(Standing.Of("guard")) == "trusted" && Standing.Compass() == 0
-            && StoryJournal.Build("1.1").Contains("The Ring Guard: trusted");
+            && StoryJournal.Build("1.1").Contains("City standing (Lucendra): " + Remiris.Systems.Meters.CityWord());   // 12/13: groups fold into City standing
         var goldOpts = new List<string>();
         int hmFiles = 0, markOpts = 0;
         foreach (var id in Dialogue.Ids().Where(id => id.StartsWith("hm_")))

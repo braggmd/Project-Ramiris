@@ -25,9 +25,12 @@ public static class SoulProgress
         ["prologue_path=citadel"] = 10f,
     };
 
+    /// <summary>12/13 saves lane: extra XP paid on top of a gain (the Echo after a Remember load; Systems/Vessel). Null = none.</summary>
+    public static System.Func<float, float> Boost;
+
     public static void NoteUse(float xp)
     {
-        if (xp > 0f) Xp += xp;
+        if (xp > 0f) Xp += xp + (Boost?.Invoke(xp) ?? 0f);
     }
 
     /// <summary>v9 co-op C3: XP the world paid out for a milestone or a quest (not skill use). A guest takes a share.</summary>
@@ -43,7 +46,7 @@ public static class SoulProgress
     public static float GrantQuest(string id, float xp)
     {
         if (xp <= 0f || _fromFlags.Contains(id) || Milestones.ContainsKey(id)) return 0f;
-        Xp += xp;
+        Xp += xp + (Boost?.Invoke(xp) ?? 0f);
         WorldPaid?.Invoke(id, xp);
         return xp;
     }

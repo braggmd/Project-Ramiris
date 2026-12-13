@@ -123,6 +123,12 @@ public static class StoryDraft
         ["slice.roofs_note"] = new("The Roll", "Run the message to the gate post. The street is packed. The runner child went up the Lamplighters' ladder."),
         ["quest.choose_origin"] = new("Equinox Morning", "Where do you wake on the morning of the Festival?"),
         ["quest.choose_door"] = new("The Overflow Shelter", "Four households have room for one more. Whose door do you knock on?"),
+        // 12/13 saves lane [DRAFT - Claude]: the two reloads and the boss retreat (Oriid's 12/13 notes and cards)
+        ["rewind.remember"] = new("Remember", "You wake with all of it still in you: the names, the doors, what people wanted. The body is younger than what it carries, and some of your strength waits in it to come back."),
+        ["rewind.clean"] = new("Clean Load", "That road never happened. What you learned on it went with it."),
+        ["boss.retreat"] = new("Stone Again", "{name} has put you in the stone twice now. Stand up and go again, or step back to the door and come back ready. Stepping back leaves a little of what you have learned in the stone you leave behind; bring {name} down and it comes back to you."),
+        ["boss.retreat_back"] = new("Step Back", "Walk back to {name} when you are ready."),
+        ["boss.statue_back"] = new("The Stone Gives Back", "What you left in the stone comes back to you."),
         ["quest.choose"] = new("Your Choice", "Which way does this go?"),
         ["quest.route_end"] = new("End of This Build", "The story so far ends here. More of the Ring is being built."),
         ["labyrinth.power"] = new("A Power Wakes", "The crown mark cools. Something that was shut in the stone is in your hands now."),

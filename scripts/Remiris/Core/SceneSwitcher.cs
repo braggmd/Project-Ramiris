@@ -100,7 +100,11 @@ public partial class SceneSwitcher : Node
 
     public override void _Process(double delta)
     {
-        if (Input.IsActionJustPressed(InputActions.AiDebugView)) Remiris.AI.AiDebugOverlay.Toggle();
+        if (Input.IsActionJustPressed(InputActions.AiDebugView))
+        {   // 12/13: F5 is quick save for a player; a --dev run (and the tests) keep it as the AI debug view
+            if (DevFlag.On) Remiris.AI.AiDebugOverlay.Toggle();
+            else Remiris.UI.PauseMenu.QuickSaveFromKey(GetTree());
+        }
         Remiris.Diagnostics.FlightRecorder.Tick(GetTree());
         DisplayPreview.Tick((float)delta);
         Remiris.Debugging.SessionLog.Tick((float)delta);

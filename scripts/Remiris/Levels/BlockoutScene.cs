@@ -135,6 +135,7 @@ public partial class BlockoutScene : Node3D
         if (_loading != null)
         {
             WorldSaves.ApplyCharacter(Player, _loading.Character);
+            if (Remiris.Systems.Rewind.Finish(_loading) is { Length: > 0 } rl) Player.Post(rl);   // 12/13: Remember or Clean load
             Player.TeleportTo(new Vector3(_loading.X, _loading.Y, _loading.Z) + Vector3.Up * 0.05f, _loading.Yaw);
             Player.Post($"Loaded {(_loading.Slot == SaveSystem.Checkpoint ? "the checkpoint" : _loading.Slot.Replace("slot", "slot "))} - {_loading.Location}");
             _loading = null;

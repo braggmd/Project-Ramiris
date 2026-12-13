@@ -197,10 +197,29 @@ public partial class PauseMenu : CanvasLayer
         LoadGame.Disabled = !SaveSystem.AnyExists;
         var last = SaveSystem.Read(SaveSystem.Checkpoint);
         string ago = last == null ? "no checkpoint yet" : $"last checkpoint {Mathf.Max(0, (int)((System.DateTimeOffset.UtcNow.ToUnixTimeSeconds() - last.SavedUnix) / 60))} min ago";
-        _foot.Text = Remiris.Levels.WorldSaves.Instance is { } wsv ? $"{wsv.LocationLine()}  ·  {ago}" : Remiris.Story.Campaign.Instance != null && IsInstanceValid(Remiris.Story.Campaign.Instance) ? $"The Lumen Ring  ·  {ago}" : Remiris.Core.DevFlag.On ? $"Core-loop test  ·  {ago}" : ago;   // v10: no test wording for a player
+        _foot.Text = (SaveGame.Disabled ? "" : $"{Keys.North("F5")}  quick save  ·  ") + (Remiris.Levels.WorldSaves.Instance is { } wsv ? $"{wsv.LocationLine()}  ·  {ago}" : Remiris.Story.Campaign.Instance != null && IsInstanceValid(Remiris.Story.Campaign.Instance) ? $"The Lumen Ring  ·  {ago}" : Remiris.Core.DevFlag.On ? $"Core-loop test  ·  {ago}" : ago);   // v10: no test wording for a player
     }
 
     void OpenSlots(SaveSlotsScreen.Mode m) => Slots.Open(m);
+
+    /// <summary>12/13 (Oriid: "quick save on one button"): F5 in play, or Triangle / Y on the PAUSED list.</summary>
+    public string QuickSaveHere()
+    {
+        var why = SaveSystem.QuickSave();
+        if (why == "") { Toasts.Show(Toasts.Kind.Saving); Remiris.Audio.AudioHooks.Play("save_done"); }
+        _saveWhy.Text = why == "" ? "Quick saved" + (SaveSystem.LastNote.Length > 0 ? $"  ·  {SaveSystem.LastNote}" : "") : why;
+        _saveWhy.Visible = true;
+        return why;
+    }
+    /// <summary>F5 from play (not in a --dev run, where F5 is the AI debug view).</summary>
+    public static string QuickSaveFromKey(SceneTree tree)
+    {
+        if (tree == null || tree.Paused || UiKit.AnyMenuOpen) return "menu";
+        var why = SaveSystem.QuickSave();
+        if (why == "") { Toasts.Show(Toasts.Kind.Saving); Remiris.Audio.AudioHooks.Play("save_done"); }
+        else if (Remiris.Coop.PlayableRoster.Seat1(tree) is { } p) p.Post(why);
+        return why;
+    }
 
     public void Close()
     {
@@ -236,6 +255,8 @@ public partial class PauseMenu : CanvasLayer
         if (!IsOpen && MapUi != null && e.IsActionPressed(InputActions.Map) && !e.IsEcho() && Remiris.Systems.WorldMap.PlayerAt?.Invoke() != null)
         { Open(); MapUi.Open(); GetViewport().SetInputAsHandled(); return; }   // M opens the map straight from play (on the world level)
         if (!IsOpen || Slots.Visible || (SkillsUi != null && SkillsUi.Visible) || (NotebookUi != null && NotebookUi.Visible) || (MapUi != null && MapUi.Visible) || (SettingsUi != null && SettingsUi.IsOpen)) return;
+        if (!_confirm.Visible && e is InputEventJoypadButton qb && qb.Pressed && qb.ButtonIndex == JoyButton.Y)
+        { QuickSaveHere(); GetViewport().SetInputAsHandled(); return; }   // 12/13: Triangle / Y on the PAUSED list is quick save
         bool back = e.IsActionPressed(InputActions.Pause) || e is InputEventJoypadButton jb && jb.Pressed && jb.ButtonIndex == PadMap.MenuBack;
         if (!back) return;
         if (_confirm.Visible) StayFromQuit();

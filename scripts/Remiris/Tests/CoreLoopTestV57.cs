@@ -159,7 +159,8 @@ public partial class CoreLoopTest
         pm.SaveGame.EmitSignal(BaseButton.SignalName.Pressed); await Frames(2);
         var sl = pm.Slots;
         bool saveRows = sl.Visible && sl.Current == SaveSlotsScreen.Mode.Save && sl.VisibleRows == 3 && !sl.CheckpointRowShown
-                        && sl.SlotButtons.Skip(1).All(b => b.Visible) && sl.SlotButtons[1].HasFocus() && !sl.Hint.ToLower().Contains("checkpoint");
+                        && SaveSystem.ManualSlots.All(m => sl.SlotButtons[System.Array.IndexOf(SaveSystem.Slots, m)].Visible)   // 12/13: seven rows, three listed in Save
+                        && sl.SlotButtons[System.Array.IndexOf(SaveSystem.Slots, SaveSystem.ManualSlots[0])].HasFocus() && !sl.Hint.ToLower().Contains("checkpoint");
         sl.Close(); await Frames(2);
         pm.LoadGame.EmitSignal(BaseButton.SignalName.Pressed); await Frames(2);
         bool loadRows = sl.Visible && sl.Current == SaveSlotsScreen.Mode.Load && sl.VisibleRows == 4 && sl.CheckpointRowShown && sl.Hint.Contains("read only");

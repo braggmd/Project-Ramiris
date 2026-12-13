@@ -87,13 +87,21 @@ public partial class PlazaBoot : Node3D
         if (s == null) return;
         Remiris.Systems.SaveV2.AfterRead(s);   // lifts an older save to v2 before its flags load
         if (System.Enum.TryParse<Difficulty>(s.Difficulty, out var diff)) StealthTuning.Mode = diff;
+        Remiris.Systems.Rewind.Prepare();   // 12/13: Remember or Clean load reads the soul before the save goes in
         StoryFlags.Load(s.Flags);
         Remiris.Shared.SaveFlags.EarlyPowers = s.EarlyPowers;
         PlaythroughSeed.Restore(s.SeedHex, PlaythroughSeed.ParseMap(s.SeedResolved), (s.SeedOverrides ?? "").Split(',', System.StringSplitOptions.RemoveEmptyEntries), s.SeedSource);
         var kid = FindKid();
         if (kid == null) return;
         string chapter = s.Phase == "campaign" && !string.IsNullOrEmpty(s.Checkpoint) ? s.Checkpoint : global::Remiris.UI.TitleScreen.NewGameChapter;
+        // 12/13 saves lane: the campaign save carries the character sheet now (Soul XP, skills, pack and hands), the play
+        // time, and for a save made in free play the spot to come back to
+        if (s.Character.Length > 0) Remiris.Levels.WorldSaves.ApplyCharacter(kid, s.Character);
+        if (s.PlayTime > 0f) Remiris.Levels.WorldSaves.PlayTime = s.PlayTime;
+        var line = Remiris.Systems.Rewind.Finish(s);
+        Remiris.Story.Campaign.PendingPlace = s.Exact && chapter.StartsWith("quest:") ? (new Vector3(s.X, s.Y, s.Z), s.Yaw, chapter) : null;
         Remiris.Story.Campaign.Begin(GetParent(), kid, chapter);
+        if (line.Length > 0) kid.Post(line);
         Loads++;
     }
 }
