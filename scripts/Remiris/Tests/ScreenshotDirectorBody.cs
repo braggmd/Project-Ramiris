@@ -96,6 +96,29 @@ public partial class ScreenshotDirector
         await Snap("3_poses_R_L", 7.6f, new Vector3(0f, 1.05f, 0f));
         Clear();
 
+        // 3b/3c. clip set 2 (12/13): impact, dodge, hits, stagger, sneak, the stone; then ledges and walls
+        var set2 = new (string clip, float u, string label)[]
+        {
+            ("HR_loco_land_hard", 0.16f, "hard landing"), ("HR_mv_dodge_F", 0.12f, "dodge fwd"), ("HR_mv_dodge_R", 0.12f, "dodge right"),
+            ("HR_hit_F", 0.08f, "hit front"), ("HR_hit_R", 0.08f, "hit right"), ("HR_hit_stagger", 0.2f, "stagger"),
+            ("HR_loco_crouch", 0f, "crouch"), ("HR_loco_crouch_walk", 0.25f, "sneak"), ("HR_ST_petrify", 0.25f, "stone flash"),
+        };
+        var set3 = new (string clip, float u, string label)[]
+        {
+            ("HR_tr_hang", 0f, "hang"), ("HR_tr_shimmy", 0.2f, "shimmy"), ("HR_tr_climb_up", 0.35f, "climb up 1"), ("HR_tr_climb_up", 0.7f, "climb up 2"),
+            ("HR_tr_climb", 0.2f, "wall climb"), ("HR_tr_mantle", 0.45f, "mantle"), ("HR_hit_B", 0.08f, "hit back"), ("HR_mv_dodge_B", 0.12f, "dodge back"), ("HR_hit_L", 0.08f, "hit left"),
+        };
+        foreach (var (sheet, set) in new[] { ("3b_poses_set2", set2), ("3c_poses_set2_climb", set3) })
+        {
+            for (int i = 0; i < set.Length; i++)
+            {
+                var r = Put(-6.4f + i * 1.6f, 215f, BodyShape.Sturdy, label: set[i].label);
+                r.PreviewClip = HumanRig.HasClip(set[i].clip) ? set[i].clip : null; r.PreviewU = set[i].u;
+            }
+            await Snap(sheet, 7.6f, new Vector3(0f, 1.05f, 0f));
+            Clear();
+        }
+
         // 5. the 12/13 silhouette sheet on the real model: colour and black shape, front; then three-quarter and back
         var ink = new StandardMaterial3D { AlbedoColor = new Color("#141414"), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
         var opts = new (BodyShape shape, string name)[] { (BodyShape.A, "A coat and ring"), (BodyShape.B, "B scout"), (BodyShape.C, "C half-cape runner") };

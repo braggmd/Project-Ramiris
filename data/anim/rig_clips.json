@@ -18957,6 +18957,1932 @@
     }
    ],
    "pass": "1213"
+  },
+  {
+   "name": "HR_loco_land_hard",
+   "unit": "time",
+   "loop": false,
+   "note": "12/13 clip set 2: a long fall: knees fold deep, right hand to the ground, head up, then rise",
+   "keys": [
+    {
+     "u": 0.0,
+     "v": {
+      "HipsX": 0.0,
+      "SpineX": -0.55,
+      "SpineY": 0.0,
+      "ChestX": 0.0,
+      "HeadX": 0.45,
+      "HeadY": 0.0,
+      "ShLX": 0.2,
+      "ShLZ": -0.55,
+      "ShRX": 0.9,
+      "ShRZ": 0.25,
+      "ElL": 0.5,
+      "ElR": 0.25,
+      "ThLX": 0.95,
+      "ThLZ": -0.12,
+      "ThRX": 0.7,
+      "ThRZ": 0.1,
+      "KnL": -1.75,
+      "KnR": -1.45,
+      "HipDrop": -0.34,
+      "SpineZ": 0.0
+     }
+    },
+    {
+     "u": 0.16,
+     "v": {
+      "HipsX": 0.0,
+      "SpineX": -0.62,
+      "SpineY": 0.0,
+      "ChestX": 0.0,
+      "HeadX": 0.5,
+      "HeadY": 0.0,
+      "ShLX": 0.25,
+      "ShLZ": -0.6,
+      "ShRX": 1.0,
+      "ShRZ": 0.25,
+      "ElL": 0.55,
+      "ElR": 0.2,
+      "ThLX": 1.05,
+      "ThLZ": -0.12,
+      "ThRX": 0.8,
+      "ThRZ": 0.1,
+      "KnL": -1.9,
+      "KnR": -1.6,
+      "HipDrop": -0.38,
+      "SpineZ": 0.0
+     }
+    },
+    {
+     "u": 0.45,
+     "v": {
+      "HipsX": 0.0,
+      "SpineX": -0.25,
+      "SpineY": 0.0,
+      "ChestX": 0.0,
+      "HeadX": 0.18,
+      "HeadY": 0.0,
+      "ShLX": 0.15,
+      "ShLZ": -0.25,
+      "ShRX": 0.35,
+      "ShRZ": 0.15,
+      "ElL": 0.35,
+      "ElR": 0.3,
+      "ThLX": 0.45,
+      "ThLZ": -0.02,
+      "ThRX": 0.35,
+      "ThRZ": 0.02,
+      "KnL": -0.85,
+      "KnR": -0.7,
+      "HipDrop": -0.12,
+      "SpineZ": 0.0
+     }
+    },
+    {
+     "u": 0.75,
+     "v": {
+      "HipsX": 0.0,
+      "SpineX": -0.01,
+      "SpineY": 0.0,
+      "ChestX": 0.0,
+      "HeadX": 0.02,
+      "HeadY": 0.0,
+      "ShLX": 0.05,
+      "ShLZ": -0.1,
+      "ShRX": 0.05,
+      "ShRZ": 0.1,
+      "ElL": 0.2,
+      "ElR": 0.18,
+      "ThLX": 0.02,
+      "ThLZ": -0.02,
+      "ThRX": -0.02,
+      "ThRZ": 0.02,
+      "KnL": -0.06,
+      "KnR": -0.06,
+      "HipDrop": -0.01,
+      "SpineZ": 0.0
+     }
+    }
+   ],
+   "pass": "1213b"
+  },
+  {
+   "name": "HR_mv_dodge_F",
+   "unit": "time",
+   "loop": false,
+   "note": "12/13 clip set 2: dodge forward, tucked over the lead shoulder",
+   "keys": [
+    {
+     "u": 0.0,
+     "v": {
+      "HipsX": 0.0,
+      "SpineX": -0.5,
+      "SpineY": 0.25,
+      "ChestX": 0.0,
+      "HeadX": 0.2,
+      "HeadY": 0.0,
+      "ShLX": 0.9,
+      "ShLZ": -0.2,
+      "ShRX": 1.1,
+      "ShRZ": 0.25,
+      "ElL": 1.2,
+      "ElR": 1.3,
+      "ThLX": 0.9,
+      "ThLZ": -0.02,
+      "ThRX": 0.2,
+      "ThRZ": 0.02,
+      "KnL": -1.4,
+      "KnR": -0.9,
+      "HipDrop": -0.2,
+      "SpineZ": 0.0
+     },
+     "root_rx": -0.2,
+     "root_y": 0.0
+    },
+    {
+     "u": 0.12,
+     "v": {
+      "HipsX": 0.0,
+      "SpineX": -0.8,
+      "SpineY": 0.35,
+      "ChestX": 0.0,
+      "HeadX": 0.15,
+      "HeadY": 0.0,
+      "ShLX": 1.2,
+      "ShLZ": -0.15,
+      "ShRX": 1.4,
+      "ShRZ": 0.2,
+      "ElL": 1.5,
+      "ElR": 1.5,
+      "ThLX": 1.35,
+      "ThLZ": -0.02,
+      "ThRX": 0.9,
+      "ThRZ": 0.02,
+      "KnL": -2.0,
+      "KnR": -1.7,
+      "HipDrop": -0.32,
+      "SpineZ": -0.15
+     },
+     "root_rx": -0.32,
+     "root_rz": -0.12,
+     "root_y": -0.06
+    },
+    {
+     "u": 0.22,
+     "v": {
+      "HipsX": 0.0,
+      "SpineX": -0.7,
+      "SpineY": 0.1,
+      "ChestX": 0.0,
+      "HeadX": 0.3,
+      "HeadY": 0.0,
+      "ShLX": 0.7,
+      "ShLZ": -0.35,
+      "ShRX": 0.9,
+      "ShRZ": 0.35,
+      "ElL": 1.2,
+      "ElR": 1.1,
+      "ThLX": 1.2,
+      "ThLZ": -0.02,
+      "ThRX": 0.6,
+      "ThRZ": 0.02,
+      "KnL": -1.9,
+      "KnR": -1.3,
+      "HipDrop": -0.32,
+      "SpineZ": 0.0
+     },
+     "root_rx": -0.3,
+     "root_y": -0.08
+    },
+    {
+     "u": 0.28,
+     "v": {
+      "HipsX": 0.0,
+      "SpineX": -0.35,
+      "SpineY": 0.0,
+      "ChestX": 0.0,
+      "HeadX": 0.2,
+      "HeadY": 0.0,
+      "ShLX": 0.45,
+      "ShLZ": -0.3,
+      "ShRX": 0.6,
+      "ShRZ": 0.3,
+      "ElL": 0.8,
+      "ElR": 0.8,
+      "ThLX": 0.7,
+      "ThLZ": -0.02,
+      "ThRX": 0.15,
+      "ThRZ": 0.02,
+      "KnL": -1.2,
+      "KnR": -0.6,
+      "HipDrop": -0.18,
+      "SpineZ": 0.0
+     },
+     "root_rx": 0.0,
+     "root_y": 0.0
+    }
+   ],
+   "pass": "1213b"
+  },
+  {
+   "name": "HR_mv_dodge_B",
+   "unit": "time",
+   "loop": false,
+   "note": "12/13 clip set 2: dodge back, a low hop with the guard up",
+   "keys": [
+    {
+     "u": 0.0,
+     "v": {
+      "HipsX": 0.0,
+      "SpineX": -0.25,
+      "SpineY": 0.0,
+      "ChestX": 0.0,
+      "HeadX": 0.2,
+      "HeadY": 0.0,
+      "ShLX": 1.0,
+      "ShLZ": -0.1,
+      "ShRX": 1.1,
+      "ShRZ": 0.1,
+      "ElL": 1.5,
+      "ElR": 1.5,
+      "ThLX": 0.5,
+      "ThLZ": -0.02,
+      "ThRX": 0.45,
+      "ThRZ": 0.02,
+      "KnL": -1.0,
+      "KnR": -0.9,
+      "HipDrop": -0.16,
+      "SpineZ": 0.0
+     }
+    },
+    {
+     "u": 0.12,
+     "v": {
+      "HipsX": 0.0,
+      "SpineX": -0.15,
+      "SpineY": 0.0,
+      "ChestX": 0.0,
+      "HeadX": 0.15,
+      "HeadY": 0.0,
+      "ShLX": 1.1,
+      "ShLZ": -0.3,
+      "ShRX": 1.2,
+      "ShRZ": 0.3,
+      "ElL": 1.6,
+      "ElR": 1.5,
+      "ThLX": 0.85,
+      "ThLZ": -0.02,
+      "ThRX": 0.2,
+      "ThRZ": 0.02,
+      "KnL": -1.3,
+      "KnR": -0.5,
+      "HipDrop": -0.06,
+      "SpineZ": 0.0
+     },
+     "root_rx": 0.12,
+     "root_y": 0.05
+    },
+    {
+     "u": 0.28,
+     "v": {
+      "HipsX": 0.0,
+      "SpineX": -0.3,
+      "SpineY": 0.0,
+      "ChestX": 0.0,
+      "HeadX": 0.2,
+      "HeadY": 0.0,
+      "ShLX": 0.9,
+      "ShLZ": -0.25,
+      "ShRX": 1.0,
+      "ShRZ": 0.25,
+      "ElL": 1.4,
+      "ElR": 1.4,
+      "ThLX": 0.55,
+      "ThLZ": -0.02,
+      "ThRX": -0.15,
+      "ThRZ": 0.02,
+      "KnL": -1.05,
+      "KnR": -0.6,
+      "HipDrop": -0.2,
+      "SpineZ": 0.0
+     },
+     "root_rx": 0.0,
+     "root_y": 0.0
+    }
+   ],
+   "pass": "1213b"
+  },
+  {
+   "name": "HR_mv_dodge_R",
+   "unit": "time",
+   "loop": false,
+   "note": "12/13 clip set 2: dodge right, a low slip off the line, lead leg reaching",
+   "keys": [
+    {
+     "u": 0.0,
+     "v": {
+      "HipsX": 0.0,
+      "SpineX": -0.3,
+      "SpineY": -0.15,
+      "ChestX": 0.0,
+      "HeadX": 0.15,
+      "HeadY": 0.0,
+      "ShLX": 0.8,
+      "ShLZ": -0.2,
+      "ShRX": 0.6,
+      "ShRZ": 0.55,
+      "ElL": 1.3,
+      "ElR": 0.9,
+      "ThLX": 0.35,
+      "ThLZ": -0.02,
+      "ThRX": 0.3,
+      "ThRZ": 0.35,
+      "KnL": -0.9,
+      "KnR": -0.6,
+      "HipDrop": -0.15,
+      "SpineZ": -0.15
+     }
+    },
+    {
+     "u": 0.12,
+     "v": {
+      "HipsX": 0.0,
+      "SpineX": -0.45,
+      "SpineY": -0.25,
+      "ChestX": 0.0,
+      "HeadX": 0.3,
+      "HeadY": 0.0,
+      "ShLX": 1.0,
+      "ShLZ": -0.15,
+      "ShRX": 0.4,
+      "ShRZ": 0.85,
+      "ElL": 1.5,
+      "ElR": 0.6,
+      "ThLX": 0.55,
+      "ThLZ": -0.25,
+      "ThRX": 0.25,
+      "ThRZ": 0.55,
+      "KnL": -1.3,
+      "KnR": -0.5,
+      "HipDrop": -0.3,
+      "SpineZ": -0.3
+     },
+     "root_rz": -0.3,
+     "root_y": -0.06
+    },
+    {
+     "u": 0.28,
+     "v": {
+      "HipsX": 0.0,
+      "SpineX": -0.3,
+      "SpineY": 0.0,
+      "ChestX": 0.0,
+      "HeadX": 0.2,
+      "HeadY": 0.0,
+      "ShLX": 0.7,
+      "ShLZ": -0.2,
+      "ShRX": 0.5,
+      "ShRZ": 0.4,
+      "ElL": 1.2,
+      "ElR": 0.8,
+      "ThLX": 0.4,
+      "ThLZ": -0.02,
+      "ThRX": 0.35,
+      "ThRZ": 0.2,
+      "KnL": -1.0,
+      "KnR": -0.9,
+      "HipDrop": -0.18,
+      "SpineZ": -0.1
+     },
+     "root_rz": 0.0,
+     "root_y": 0.0
+    }
+   ],
+   "pass": "1213b"
+  },
+  {
+   "name": "HR_mv_dodge_L",
+   "unit": "time",
+   "loop": false,
+   "note": "12/13 clip set 2: dodge left (mirror of the right slip)",
+   "keys": [
+    {
+     "u": 0.0,
+     "v": {
+      "HipsX": 0.0,
+      "SpineX": -0.3,
+      "SpineY": 0.15,
+      "ChestX": 0.0,
+      "HeadX": 0.15,
+      "HeadY": -0.0,
+      "ShLX": 0.6,
+      "ShLZ": -0.55,
+      "ShRX": 0.8,
+      "ShRZ": 0.2,
+      "ElL": 0.9,
+      "ElR": 1.3,
+      "ThLX": 0.3,
+      "ThLZ": -0.35,
+      "ThRX": 0.35,
+      "ThRZ": 0.02,
+      "KnL": -0.6,
+      "KnR": -0.9,
+      "HipDrop": -0.15,
+      "SpineZ": 0.15
+     }
+    },
+    {
+     "u": 0.12,
+     "v": {
+      "HipsX": 0.0,
+      "SpineX": -0.45,
+      "SpineY": 0.25,
+      "ChestX": 0.0,
+      "HeadX": 0.3,
+      "HeadY": -0.0,
+      "ShLX": 0.4,
+      "ShLZ": -0.85,
+      "ShRX": 1.0,
+      "ShRZ": 0.15,
+      "ElL": 0.6,
+      "ElR": 1.5,
+      "ThLX": 0.25,
+      "ThLZ": -0.55,
+      "ThRX": 0.55,
+      "ThRZ": 0.25,
+      "KnL": -0.5,
+      "KnR": -1.3,
+      "HipDrop": -0.3,
+      "SpineZ": 0.3
+     },
+     "root_rz": 0.3,
+     "root_y": -0.06
+    },
+    {
+     "u": 0.28,
+     "v": {
+      "HipsX": 0.0,
+      "SpineX": -0.3,
+      "SpineY": -0.0,
+      "ChestX": 0.0,
+      "HeadX": 0.2,
+      "HeadY": -0.0,
+      "ShLX": 0.5,
+      "ShLZ": -0.4,
+      "ShRX": 0.7,
+      "ShRZ": 0.2,
+      "ElL": 0.8,
+      "ElR": 1.2,
+      "ThLX": 0.35,
+      "ThLZ": -0.2,
+      "ThRX": 0.4,
+      "ThRZ": 0.02,
+      "KnL": -0.9,
+      "KnR": -1.0,
+      "HipDrop": -0.18,
+      "SpineZ": 0.1
+     },
+     "root_rz": -0.0,
+     "root_y": 0.0
+    }
+   ],
+   "pass": "1213b"
+  },
+  {
+   "name": "HR_hit_F",
+   "unit": "time",
+   "loop": false,
+   "note": "12/13 clip set 2: hit from the front: trunk snaps back, chin up, a half step back",
+   "keys": [
+    {
+     "u": 0.0,
+     "v": {
+      "SpineX": 0.05,
+      "SpineY": 0.0,
+      "ChestX": 0.0,
+      "HeadX": 0.05,
+      "HeadY": 0.0,
+      "ShLX": 0.3,
+      "ShLZ": -0.1,
+      "ShRX": 0.35,
+      "ShRZ": 0.1,
+      "ElL": 0.8,
+      "ElR": 0.8,
+      "SpineZ": 0.0,
+      "HipDrop": -0.03
+     }
+    },
+    {
+     "u": 0.08,
+     "v": {
+      "SpineX": 0.32,
+      "SpineY": 0.0,
+      "ChestX": 0.1,
+      "HeadX": 0.3,
+      "HeadY": 0.0,
+      "ShLX": 0.45,
+      "ShLZ": -0.4,
+      "ShRX": 0.5,
+      "ShRZ": 0.45,
+      "ElL": 1.0,
+      "ElR": 0.95,
+      "SpineZ": 0.0,
+      "HipDrop": -0.07
+     }
+    },
+    {
+     "u": 0.22,
+     "v": {
+      "SpineX": 0.12,
+      "SpineY": 0.0,
+      "ChestX": 0.0,
+      "HeadX": 0.05,
+      "HeadY": 0.0,
+      "ShLX": 0.4,
+      "ShLZ": -0.25,
+      "ShRX": 0.45,
+      "ShRZ": 0.3,
+      "ElL": 0.9,
+      "ElR": 0.9,
+      "SpineZ": 0.0,
+      "HipDrop": -0.05
+     }
+    },
+    {
+     "u": 0.4,
+     "v": {
+      "SpineX": -0.01,
+      "SpineY": 0.0,
+      "ChestX": 0.0,
+      "HeadX": 0.02,
+      "HeadY": 0.0,
+      "ShLX": 0.05,
+      "ShLZ": -0.1,
+      "ShRX": 0.05,
+      "ShRZ": 0.1,
+      "ElL": 0.2,
+      "ElR": 0.18,
+      "SpineZ": 0.0,
+      "HipDrop": -0.01
+     }
+    }
+   ],
+   "pass": "1213b"
+  },
+  {
+   "name": "HR_hit_B",
+   "unit": "time",
+   "loop": false,
+   "note": "12/13 clip set 2: hit from behind: pitched forward, shoulders hunch, head whips",
+   "keys": [
+    {
+     "u": 0.0,
+     "v": {
+      "SpineX": -0.1,
+      "SpineY": 0.0,
+      "ChestX": 0.0,
+      "HeadX": 0.0,
+      "HeadY": 0.0,
+      "ShLX": 0.05,
+      "ShLZ": -0.1,
+      "ShRX": 0.05,
+      "ShRZ": 0.1,
+      "ElL": 0.2,
+      "ElR": 0.18,
+      "SpineZ": 0.0,
+      "HipDrop": -0.03
+     }
+    },
+    {
+     "u": 0.08,
+     "v": {
+      "SpineX": -0.45,
+      "SpineY": 0.0,
+      "ChestX": -0.1,
+      "HeadX": 0.25,
+      "HeadY": 0.0,
+      "ShLX": -0.35,
+      "ShLZ": -0.3,
+      "ShRX": -0.3,
+      "ShRZ": 0.3,
+      "ElL": 0.5,
+      "ElR": 0.5,
+      "SpineZ": 0.0,
+      "HipDrop": -0.08
+     }
+    },
+    {
+     "u": 0.22,
+     "v": {
+      "SpineX": -0.2,
+      "SpineY": 0.0,
+      "ChestX": 0.0,
+      "HeadX": 0.1,
+      "HeadY": 0.0,
+      "ShLX": -0.1,
+      "ShLZ": -0.1,
+      "ShRX": -0.05,
+      "ShRZ": 0.1,
+      "ElL": 0.35,
+      "ElR": 0.35,
+      "SpineZ": 0.0,
+      "HipDrop": -0.05
+     }
+    },
+    {
+     "u": 0.4,
+     "v": {
+      "SpineX": -0.01,
+      "SpineY": 0.0,
+      "ChestX": 0.0,
+      "HeadX": 0.02,
+      "HeadY": 0.0,
+      "ShLX": 0.05,
+      "ShLZ": -0.1,
+      "ShRX": 0.05,
+      "ShRZ": 0.1,
+      "ElL": 0.2,
+      "ElR": 0.18,
+      "SpineZ": 0.0,
+      "HipDrop": -0.01
+     }
+    }
+   ],
+   "pass": "1213b"
+  },
+  {
+   "name": "HR_hit_R",
+   "unit": "time",
+   "loop": false,
+   "note": "12/13 clip set 2: hit from the right: folds left around the blow, right arm pulls in",
+   "keys": [
+    {
+     "u": 0.0,
+     "v": {
+      "SpineX": -0.01,
+      "SpineY": 0.1,
+      "ChestX": 0.0,
+      "HeadX": 0.02,
+      "HeadY": 0.0,
+      "ShLX": 0.05,
+      "ShLZ": -0.1,
+      "ShRX": 0.05,
+      "ShRZ": 0.1,
+      "ElL": 0.2,
+      "ElR": 0.18,
+      "SpineZ": 0.08,
+      "HipDrop": -0.03
+     }
+    },
+    {
+     "u": 0.08,
+     "v": {
+      "SpineX": -0.12,
+      "SpineY": 0.3,
+      "ChestX": 0.0,
+      "HeadX": 0.1,
+      "HeadY": -0.2,
+      "ShLX": 0.05,
+      "ShLZ": -0.55,
+      "ShRX": 0.55,
+      "ShRZ": -0.05,
+      "ElL": 0.5,
+      "ElR": 1.4,
+      "SpineZ": 0.3,
+      "HipDrop": -0.07
+     }
+    },
+    {
+     "u": 0.22,
+     "v": {
+      "SpineX": -0.05,
+      "SpineY": 0.12,
+      "ChestX": 0.0,
+      "HeadX": 0.02,
+      "HeadY": 0.0,
+      "ShLX": 0.05,
+      "ShLZ": -0.3,
+      "ShRX": 0.3,
+      "ShRZ": 0.1,
+      "ElL": 0.2,
+      "ElR": 0.9,
+      "SpineZ": 0.12,
+      "HipDrop": -0.04
+     }
+    },
+    {
+     "u": 0.4,
+     "v": {
+      "SpineX": -0.01,
+      "SpineY": 0.0,
+      "ChestX": 0.0,
+      "HeadX": 0.02,
+      "HeadY": 0.0,
+      "ShLX": 0.05,
+      "ShLZ": -0.1,
+      "ShRX": 0.05,
+      "ShRZ": 0.1,
+      "ElL": 0.2,
+      "ElR": 0.18,
+      "SpineZ": 0.0,
+      "HipDrop": -0.01
+     }
+    }
+   ],
+   "pass": "1213b"
+  },
+  {
+   "name": "HR_hit_L",
+   "unit": "time",
+   "loop": false,
+   "note": "12/13 clip set 2: hit from the left (mirror)",
+   "keys": [
+    {
+     "u": 0.0,
+     "v": {
+      "SpineX": -0.01,
+      "SpineY": -0.1,
+      "ChestX": 0.0,
+      "HeadX": 0.02,
+      "HeadY": -0.0,
+      "ShLX": 0.05,
+      "ShLZ": -0.1,
+      "ShRX": 0.05,
+      "ShRZ": 0.1,
+      "ElL": 0.18,
+      "ElR": 0.2,
+      "SpineZ": -0.08,
+      "HipDrop": -0.03
+     }
+    },
+    {
+     "u": 0.08,
+     "v": {
+      "SpineX": -0.12,
+      "SpineY": -0.3,
+      "ChestX": 0.0,
+      "HeadX": 0.1,
+      "HeadY": 0.2,
+      "ShLX": 0.55,
+      "ShLZ": 0.05,
+      "ShRX": 0.05,
+      "ShRZ": 0.55,
+      "ElL": 1.4,
+      "ElR": 0.5,
+      "SpineZ": -0.3,
+      "HipDrop": -0.07
+     }
+    },
+    {
+     "u": 0.22,
+     "v": {
+      "SpineX": -0.05,
+      "SpineY": -0.12,
+      "ChestX": 0.0,
+      "HeadX": 0.02,
+      "HeadY": -0.0,
+      "ShLX": 0.3,
+      "ShLZ": -0.1,
+      "ShRX": 0.05,
+      "ShRZ": 0.3,
+      "ElL": 0.9,
+      "ElR": 0.2,
+      "SpineZ": -0.12,
+      "HipDrop": -0.04
+     }
+    },
+    {
+     "u": 0.4,
+     "v": {
+      "SpineX": -0.01,
+      "SpineY": -0.0,
+      "ChestX": 0.0,
+      "HeadX": 0.02,
+      "HeadY": -0.0,
+      "ShLX": 0.05,
+      "ShLZ": -0.1,
+      "ShRX": 0.05,
+      "ShRZ": 0.1,
+      "ElL": 0.18,
+      "ElR": 0.2,
+      "SpineZ": -0.0,
+      "HipDrop": -0.01
+     }
+    }
+   ],
+   "pass": "1213b"
+  },
+  {
+   "name": "HR_hit_stagger",
+   "unit": "time",
+   "loop": true,
+   "note": "12/13 clip set 2: a heavy hit or stun: knees soft, trunk rocking, arms loose and low",
+   "keys": [
+    {
+     "u": 0.0,
+     "v": {
+      "HipsX": 0.0,
+      "SpineX": 0.15,
+      "SpineY": 0.0,
+      "ChestX": 0.0,
+      "HeadX": -0.25,
+      "HeadY": 0.0,
+      "ShLX": 0.2,
+      "ShLZ": -0.45,
+      "ShRX": 0.1,
+      "ShRZ": 0.4,
+      "ElL": 0.4,
+      "ElR": 0.5,
+      "ThLX": 0.3,
+      "ThLZ": -0.02,
+      "ThRX": 0.15,
+      "ThRZ": 0.02,
+      "KnL": -0.55,
+      "KnR": -0.4,
+      "HipDrop": -0.1,
+      "SpineZ": 0.12
+     }
+    },
+    {
+     "u": 0.4,
+     "v": {
+      "HipsX": 0.0,
+      "SpineX": 0.05,
+      "SpineY": 0.0,
+      "ChestX": 0.0,
+      "HeadX": -0.35,
+      "HeadY": 0.0,
+      "ShLX": 0.1,
+      "ShLZ": -0.4,
+      "ShRX": 0.25,
+      "ShRZ": 0.5,
+      "ElL": 0.5,
+      "ElR": 0.4,
+      "ThLX": 0.15,
+      "ThLZ": -0.02,
+      "ThRX": 0.35,
+      "ThRZ": 0.02,
+      "KnL": -0.4,
+      "KnR": -0.6,
+      "HipDrop": -0.12,
+      "SpineZ": -0.14
+     }
+    },
+    {
+     "u": 0.8,
+     "v": {
+      "HipsX": 0.0,
+      "SpineX": 0.15,
+      "SpineY": 0.0,
+      "ChestX": 0.0,
+      "HeadX": -0.25,
+      "HeadY": 0.0,
+      "ShLX": 0.2,
+      "ShLZ": -0.45,
+      "ShRX": 0.1,
+      "ShRZ": 0.4,
+      "ElL": 0.4,
+      "ElR": 0.5,
+      "ThLX": 0.3,
+      "ThLZ": -0.02,
+      "ThRX": 0.15,
+      "ThRZ": 0.02,
+      "KnL": -0.55,
+      "KnR": -0.4,
+      "HipDrop": -0.1,
+      "SpineZ": 0.12
+     }
+    }
+   ],
+   "pass": "1213b"
+  },
+  {
+   "name": "HR_loco_crouch",
+   "unit": "time",
+   "loop": true,
+   "note": "12/13 clip set 2: crouched still: weight on the balls of the feet, one knee lower, hands ready",
+   "keys": [
+    {
+     "u": 0.0,
+     "v": {
+      "HipsX": 0.0,
+      "SpineX": -0.5,
+      "SpineY": 0.0,
+      "ChestX": 0.0,
+      "HeadX": 0.4,
+      "HeadY": 0.0,
+      "ShLX": 0.55,
+      "ShLZ": -0.2,
+      "ShRX": 0.45,
+      "ShRZ": 0.2,
+      "ElL": 0.9,
+      "ElR": 0.8,
+      "ThLX": 1.15,
+      "ThLZ": -0.1,
+      "ThRX": 0.9,
+      "ThRZ": 0.12,
+      "KnL": -1.9,
+      "KnR": -1.65,
+      "HipDrop": -0.36,
+      "SpineZ": 0.0
+     }
+    },
+    {
+     "u": 1.6,
+     "v": {
+      "HipsX": 0.0,
+      "SpineX": -0.47,
+      "SpineY": 0.0,
+      "ChestX": 0.03,
+      "HeadX": 0.36,
+      "HeadY": 0.12,
+      "ShLX": 0.57,
+      "ShLZ": -0.2,
+      "ShRX": 0.47,
+      "ShRZ": 0.2,
+      "ElL": 0.9,
+      "ElR": 0.8,
+      "ThLX": 1.15,
+      "ThLZ": -0.1,
+      "ThRX": 0.9,
+      "ThRZ": 0.12,
+      "KnL": -1.9,
+      "KnR": -1.65,
+      "HipDrop": -0.37,
+      "SpineZ": 0.0
+     }
+    },
+    {
+     "u": 3.2,
+     "v": {
+      "HipsX": 0.0,
+      "SpineX": -0.5,
+      "SpineY": 0.0,
+      "ChestX": 0.0,
+      "HeadX": 0.4,
+      "HeadY": 0.0,
+      "ShLX": 0.55,
+      "ShLZ": -0.2,
+      "ShRX": 0.45,
+      "ShRZ": 0.2,
+      "ElL": 0.9,
+      "ElR": 0.8,
+      "ThLX": 1.15,
+      "ThLZ": -0.1,
+      "ThRX": 0.9,
+      "ThRZ": 0.12,
+      "KnL": -1.9,
+      "KnR": -1.65,
+      "HipDrop": -0.36,
+      "SpineZ": 0.0
+     }
+    }
+   ],
+   "pass": "1213b"
+  },
+  {
+   "name": "HR_loco_crouch_walk",
+   "unit": "cycle",
+   "loop": true,
+   "note": "12/13 clip set 2: sneaking: long low steps, hips level, arms close",
+   "keys": [
+    {
+     "u": 0.0,
+     "v": {
+      "HipsX": 0.0,
+      "SpineX": -0.52,
+      "SpineY": -0.0,
+      "ChestX": 0.0,
+      "HeadX": 0.4,
+      "HeadY": 0.0,
+      "ShLX": 0.5,
+      "ShLZ": -0.22,
+      "ShRX": 0.5,
+      "ShRZ": 0.22,
+      "ElL": 0.95,
+      "ElR": 0.95,
+      "ThLX": 1.05,
+      "ThLZ": -0.02,
+      "ThRX": 1.05,
+      "ThRZ": 0.02,
+      "KnL": -2.2,
+      "KnR": -1.75,
+      "HipDrop": -0.385,
+      "SpineZ": 0.0
+     }
+    },
+    {
+     "u": 0.125,
+     "v": {
+      "HipsX": 0.0,
+      "SpineX": -0.52,
+      "SpineY": -0.057,
+      "ChestX": 0.0,
+      "HeadX": 0.4,
+      "HeadY": 0.0,
+      "ShLX": 0.373,
+      "ShLZ": -0.22,
+      "ShRX": 0.627,
+      "ShRZ": 0.22,
+      "ElL": 0.95,
+      "ElR": 0.95,
+      "ThLX": 1.319,
+      "ThLZ": -0.02,
+      "ThRX": 0.781,
+      "ThRZ": 0.02,
+      "KnL": -2.068,
+      "KnR": -1.75,
+      "HipDrop": -0.378,
+      "SpineZ": 0.028
+     }
+    },
+    {
+     "u": 0.25,
+     "v": {
+      "HipsX": 0.0,
+      "SpineX": -0.52,
+      "SpineY": -0.08,
+      "ChestX": 0.0,
+      "HeadX": 0.4,
+      "HeadY": 0.0,
+      "ShLX": 0.32,
+      "ShLZ": -0.22,
+      "ShRX": 0.68,
+      "ShRZ": 0.22,
+      "ElL": 0.95,
+      "ElR": 0.95,
+      "ThLX": 1.43,
+      "ThLZ": -0.02,
+      "ThRX": 0.67,
+      "ThRZ": 0.02,
+      "KnL": -1.75,
+      "KnR": -1.75,
+      "HipDrop": -0.36,
+      "SpineZ": 0.04
+     }
+    },
+    {
+     "u": 0.375,
+     "v": {
+      "HipsX": 0.0,
+      "SpineX": -0.52,
+      "SpineY": -0.057,
+      "ChestX": 0.0,
+      "HeadX": 0.4,
+      "HeadY": 0.0,
+      "ShLX": 0.373,
+      "ShLZ": -0.22,
+      "ShRX": 0.627,
+      "ShRZ": 0.22,
+      "ElL": 0.95,
+      "ElR": 0.95,
+      "ThLX": 1.319,
+      "ThLZ": -0.02,
+      "ThRX": 0.781,
+      "ThRZ": 0.02,
+      "KnL": -1.75,
+      "KnR": -2.068,
+      "HipDrop": -0.378,
+      "SpineZ": 0.028
+     }
+    },
+    {
+     "u": 0.5,
+     "v": {
+      "HipsX": 0.0,
+      "SpineX": -0.52,
+      "SpineY": -0.0,
+      "ChestX": 0.0,
+      "HeadX": 0.4,
+      "HeadY": 0.0,
+      "ShLX": 0.5,
+      "ShLZ": -0.22,
+      "ShRX": 0.5,
+      "ShRZ": 0.22,
+      "ElL": 0.95,
+      "ElR": 0.95,
+      "ThLX": 1.05,
+      "ThLZ": -0.02,
+      "ThRX": 1.05,
+      "ThRZ": 0.02,
+      "KnL": -1.75,
+      "KnR": -2.2,
+      "HipDrop": -0.385,
+      "SpineZ": 0.0
+     }
+    },
+    {
+     "u": 0.625,
+     "v": {
+      "HipsX": 0.0,
+      "SpineX": -0.52,
+      "SpineY": 0.057,
+      "ChestX": 0.0,
+      "HeadX": 0.4,
+      "HeadY": 0.0,
+      "ShLX": 0.627,
+      "ShLZ": -0.22,
+      "ShRX": 0.373,
+      "ShRZ": 0.22,
+      "ElL": 0.95,
+      "ElR": 0.95,
+      "ThLX": 0.781,
+      "ThLZ": -0.02,
+      "ThRX": 1.319,
+      "ThRZ": 0.02,
+      "KnL": -1.75,
+      "KnR": -2.068,
+      "HipDrop": -0.378,
+      "SpineZ": -0.028
+     }
+    },
+    {
+     "u": 0.75,
+     "v": {
+      "HipsX": 0.0,
+      "SpineX": -0.52,
+      "SpineY": 0.08,
+      "ChestX": 0.0,
+      "HeadX": 0.4,
+      "HeadY": 0.0,
+      "ShLX": 0.68,
+      "ShLZ": -0.22,
+      "ShRX": 0.32,
+      "ShRZ": 0.22,
+      "ElL": 0.95,
+      "ElR": 0.95,
+      "ThLX": 0.67,
+      "ThLZ": -0.02,
+      "ThRX": 1.43,
+      "ThRZ": 0.02,
+      "KnL": -1.75,
+      "KnR": -1.75,
+      "HipDrop": -0.36,
+      "SpineZ": -0.04
+     }
+    },
+    {
+     "u": 0.875,
+     "v": {
+      "HipsX": 0.0,
+      "SpineX": -0.52,
+      "SpineY": 0.057,
+      "ChestX": 0.0,
+      "HeadX": 0.4,
+      "HeadY": 0.0,
+      "ShLX": 0.627,
+      "ShLZ": -0.22,
+      "ShRX": 0.373,
+      "ShRZ": 0.22,
+      "ElL": 0.95,
+      "ElR": 0.95,
+      "ThLX": 0.781,
+      "ThLZ": -0.02,
+      "ThRX": 1.319,
+      "ThRZ": 0.02,
+      "KnL": -2.068,
+      "KnR": -1.75,
+      "HipDrop": -0.378,
+      "SpineZ": -0.028
+     }
+    },
+    {
+     "u": 1.0,
+     "v": {
+      "HipsX": 0.0,
+      "SpineX": -0.52,
+      "SpineY": 0.0,
+      "ChestX": 0.0,
+      "HeadX": 0.4,
+      "HeadY": 0.0,
+      "ShLX": 0.5,
+      "ShLZ": -0.22,
+      "ShRX": 0.5,
+      "ShRZ": 0.22,
+      "ElL": 0.95,
+      "ElR": 0.95,
+      "ThLX": 1.05,
+      "ThLZ": -0.02,
+      "ThRX": 1.05,
+      "ThRZ": 0.02,
+      "KnL": -2.2,
+      "KnR": -1.75,
+      "HipDrop": -0.385,
+      "SpineZ": -0.0
+     }
+    }
+   ],
+   "pass": "1213b"
+  },
+  {
+   "name": "HR_loco_crawl",
+   "unit": "cycle",
+   "loop": true,
+   "note": "12/13 clip set 2: prone crawl: elbow and opposite knee pull together (joints only; the rig keeps the root)",
+   "keys": [
+    {
+     "u": 0.0,
+     "v": {
+      "ShLX": 2.6,
+      "ShRX": 2.6,
+      "ElL": 1.0,
+      "ElR": 1.0,
+      "ShLZ": -0.35,
+      "ShRZ": 0.35,
+      "ThLX": 0.2,
+      "ThRX": 0.2,
+      "KnL": -0.5,
+      "KnR": -0.5,
+      "ThLZ": -0.25,
+      "ThRZ": 0.25,
+      "SpineZ": 0.0,
+      "SpineY": 0.0
+     }
+    },
+    {
+     "u": 0.125,
+     "v": {
+      "ShLX": 2.918,
+      "ShRX": 2.282,
+      "ElL": 0.753,
+      "ElR": 1.247,
+      "ShLZ": -0.35,
+      "ShRZ": 0.35,
+      "ThLX": -0.118,
+      "ThRX": 0.518,
+      "KnL": -0.5,
+      "KnR": -0.995,
+      "ThLZ": -0.25,
+      "ThRZ": 0.25,
+      "SpineZ": 0.057,
+      "SpineY": 0.071
+     }
+    },
+    {
+     "u": 0.25,
+     "v": {
+      "ShLX": 3.05,
+      "ShRX": 2.15,
+      "ElL": 0.65,
+      "ElR": 1.35,
+      "ShLZ": -0.35,
+      "ShRZ": 0.35,
+      "ThLX": -0.25,
+      "ThRX": 0.65,
+      "KnL": -0.5,
+      "KnR": -1.2,
+      "ThLZ": -0.25,
+      "ThRZ": 0.25,
+      "SpineZ": 0.08,
+      "SpineY": 0.1
+     }
+    },
+    {
+     "u": 0.375,
+     "v": {
+      "ShLX": 2.918,
+      "ShRX": 2.282,
+      "ElL": 0.753,
+      "ElR": 1.247,
+      "ShLZ": -0.35,
+      "ShRZ": 0.35,
+      "ThLX": -0.118,
+      "ThRX": 0.518,
+      "KnL": -0.5,
+      "KnR": -0.995,
+      "ThLZ": -0.25,
+      "ThRZ": 0.25,
+      "SpineZ": 0.057,
+      "SpineY": 0.071
+     }
+    },
+    {
+     "u": 0.5,
+     "v": {
+      "ShLX": 2.6,
+      "ShRX": 2.6,
+      "ElL": 1.0,
+      "ElR": 1.0,
+      "ShLZ": -0.35,
+      "ShRZ": 0.35,
+      "ThLX": 0.2,
+      "ThRX": 0.2,
+      "KnL": -0.5,
+      "KnR": -0.5,
+      "ThLZ": -0.25,
+      "ThRZ": 0.25,
+      "SpineZ": 0.0,
+      "SpineY": 0.0
+     }
+    },
+    {
+     "u": 0.625,
+     "v": {
+      "ShLX": 2.282,
+      "ShRX": 2.918,
+      "ElL": 1.247,
+      "ElR": 0.753,
+      "ShLZ": -0.35,
+      "ShRZ": 0.35,
+      "ThLX": 0.518,
+      "ThRX": -0.118,
+      "KnL": -0.995,
+      "KnR": -0.5,
+      "ThLZ": -0.25,
+      "ThRZ": 0.25,
+      "SpineZ": -0.057,
+      "SpineY": -0.071
+     }
+    },
+    {
+     "u": 0.75,
+     "v": {
+      "ShLX": 2.15,
+      "ShRX": 3.05,
+      "ElL": 1.35,
+      "ElR": 0.65,
+      "ShLZ": -0.35,
+      "ShRZ": 0.35,
+      "ThLX": 0.65,
+      "ThRX": -0.25,
+      "KnL": -1.2,
+      "KnR": -0.5,
+      "ThLZ": -0.25,
+      "ThRZ": 0.25,
+      "SpineZ": -0.08,
+      "SpineY": -0.1
+     }
+    },
+    {
+     "u": 0.875,
+     "v": {
+      "ShLX": 2.282,
+      "ShRX": 2.918,
+      "ElL": 1.247,
+      "ElR": 0.753,
+      "ShLZ": -0.35,
+      "ShRZ": 0.35,
+      "ThLX": 0.518,
+      "ThRX": -0.118,
+      "KnL": -0.995,
+      "KnR": -0.5,
+      "ThLZ": -0.25,
+      "ThRZ": 0.25,
+      "SpineZ": -0.057,
+      "SpineY": -0.071
+     }
+    },
+    {
+     "u": 1.0,
+     "v": {
+      "ShLX": 2.6,
+      "ShRX": 2.6,
+      "ElL": 1.0,
+      "ElR": 1.0,
+      "ShLZ": -0.35,
+      "ShRZ": 0.35,
+      "ThLX": 0.2,
+      "ThRX": 0.2,
+      "KnL": -0.5,
+      "KnR": -0.5,
+      "ThLZ": -0.25,
+      "ThRZ": 0.25,
+      "SpineZ": -0.0,
+      "SpineY": -0.0
+     }
+    }
+   ],
+   "pass": "1213b"
+  },
+  {
+   "name": "HR_tr_hang",
+   "unit": "time",
+   "loop": true,
+   "note": "12/13 clip set 2: hanging from a lip: arms long, shoulders working, legs drifting",
+   "keys": [
+    {
+     "u": 0.0,
+     "v": {
+      "HipsX": 0.0,
+      "SpineX": 0.05,
+      "SpineY": 0.0,
+      "ChestX": 0.0,
+      "HeadX": 0.25,
+      "HeadY": 0.0,
+      "ShLX": 3.0,
+      "ShLZ": -0.18,
+      "ShRX": 3.0,
+      "ShRZ": 0.18,
+      "ElL": 0.2,
+      "ElR": 0.2,
+      "ThLX": 0.12,
+      "ThLZ": -0.02,
+      "ThRX": 0.05,
+      "ThRZ": 0.02,
+      "KnL": -0.3,
+      "KnR": -0.2,
+      "HipDrop": 0.0,
+      "SpineZ": 0.0
+     }
+    },
+    {
+     "u": 1.2,
+     "v": {
+      "HipsX": 0.0,
+      "SpineX": 0.05,
+      "SpineY": 0.0,
+      "ChestX": 0.0,
+      "HeadX": 0.25,
+      "HeadY": 0.0,
+      "ShLX": 3.0,
+      "ShLZ": -0.18,
+      "ShRX": 3.0,
+      "ShRZ": 0.18,
+      "ElL": 0.3,
+      "ElR": 0.26,
+      "ThLX": 0.18,
+      "ThLZ": -0.02,
+      "ThRX": 0.0,
+      "ThRZ": 0.02,
+      "KnL": -0.38,
+      "KnR": -0.25,
+      "HipDrop": 0.0,
+      "SpineZ": 0.03
+     }
+    },
+    {
+     "u": 2.4,
+     "v": {
+      "HipsX": 0.0,
+      "SpineX": 0.05,
+      "SpineY": 0.0,
+      "ChestX": 0.0,
+      "HeadX": 0.25,
+      "HeadY": 0.0,
+      "ShLX": 3.0,
+      "ShLZ": -0.18,
+      "ShRX": 3.0,
+      "ShRZ": 0.18,
+      "ElL": 0.2,
+      "ElR": 0.2,
+      "ThLX": 0.12,
+      "ThLZ": -0.02,
+      "ThRX": 0.05,
+      "ThRZ": 0.02,
+      "KnL": -0.3,
+      "KnR": -0.2,
+      "HipDrop": 0.0,
+      "SpineZ": 0.0
+     }
+    }
+   ],
+   "pass": "1213b"
+  },
+  {
+   "name": "HR_tr_shimmy",
+   "unit": "time",
+   "loop": true,
+   "note": "12/13 clip set 2: shimmy: hand over hand, hips swinging under",
+   "keys": [
+    {
+     "u": 0.0,
+     "v": {
+      "HipsX": 0.0,
+      "SpineX": 0.05,
+      "SpineY": 0.0,
+      "ChestX": 0.0,
+      "HeadX": 0.25,
+      "HeadY": 0.0,
+      "ShLX": 3.05,
+      "ShLZ": -0.4,
+      "ShRX": 3.0,
+      "ShRZ": 0.05,
+      "ElL": 0.15,
+      "ElR": 0.45,
+      "ThLX": 0.25,
+      "ThLZ": -0.15,
+      "ThRX": -0.05,
+      "ThRZ": 0.02,
+      "KnL": -0.3,
+      "KnR": -0.2,
+      "HipDrop": 0.0,
+      "SpineZ": 0.08
+     }
+    },
+    {
+     "u": 0.35,
+     "v": {
+      "HipsX": 0.0,
+      "SpineX": 0.05,
+      "SpineY": 0.0,
+      "ChestX": 0.0,
+      "HeadX": 0.25,
+      "HeadY": 0.0,
+      "ShLX": 3.0,
+      "ShLZ": -0.05,
+      "ShRX": 3.05,
+      "ShRZ": 0.4,
+      "ElL": 0.45,
+      "ElR": 0.15,
+      "ThLX": -0.05,
+      "ThLZ": -0.02,
+      "ThRX": 0.25,
+      "ThRZ": 0.15,
+      "KnL": -0.3,
+      "KnR": -0.2,
+      "HipDrop": 0.0,
+      "SpineZ": -0.08
+     }
+    },
+    {
+     "u": 0.7,
+     "v": {
+      "HipsX": 0.0,
+      "SpineX": 0.05,
+      "SpineY": 0.0,
+      "ChestX": 0.0,
+      "HeadX": 0.25,
+      "HeadY": 0.0,
+      "ShLX": 3.05,
+      "ShLZ": -0.4,
+      "ShRX": 3.0,
+      "ShRZ": 0.05,
+      "ElL": 0.15,
+      "ElR": 0.45,
+      "ThLX": 0.25,
+      "ThLZ": -0.15,
+      "ThRX": -0.05,
+      "ThRZ": 0.02,
+      "KnL": -0.3,
+      "KnR": -0.2,
+      "HipDrop": 0.0,
+      "SpineZ": 0.08
+     }
+    }
+   ],
+   "pass": "1213b"
+  },
+  {
+   "name": "HR_tr_climb_up",
+   "unit": "time",
+   "loop": false,
+   "note": "12/13 clip set 2: hang to standing on top (u 0..1 over Constants.ClimbUpSeconds): pull, elbows over, knee up, stand",
+   "keys": [
+    {
+     "u": 0.0,
+     "v": {
+      "HipsX": 0.0,
+      "SpineX": 0.05,
+      "SpineY": 0.0,
+      "ChestX": 0.0,
+      "HeadX": 0.25,
+      "HeadY": 0.0,
+      "ShLX": 2.6,
+      "ShLZ": -0.18,
+      "ShRX": 2.6,
+      "ShRZ": 0.18,
+      "ElL": 1.2,
+      "ElR": 1.2,
+      "ThLX": 0.3,
+      "ThLZ": -0.02,
+      "ThRX": 0.05,
+      "ThRZ": 0.02,
+      "KnL": -0.6,
+      "KnR": -0.2,
+      "HipDrop": 0.0,
+      "SpineZ": 0.0
+     }
+    },
+    {
+     "u": 0.35,
+     "v": {
+      "HipsX": 0.0,
+      "SpineX": -0.4,
+      "SpineY": 0.0,
+      "ChestX": 0.0,
+      "HeadX": 0.35,
+      "HeadY": 0.0,
+      "ShLX": 1.4,
+      "ShLZ": -0.45,
+      "ShRX": 1.4,
+      "ShRZ": 0.45,
+      "ElL": 2.0,
+      "ElR": 2.0,
+      "ThLX": 1.0,
+      "ThLZ": -0.02,
+      "ThRX": 0.1,
+      "ThRZ": 0.02,
+      "KnL": -1.8,
+      "KnR": -0.4,
+      "HipDrop": -0.01,
+      "SpineZ": 0.0
+     }
+    },
+    {
+     "u": 0.7,
+     "v": {
+      "HipsX": 0.0,
+      "SpineX": -0.45,
+      "SpineY": 0.0,
+      "ChestX": 0.0,
+      "HeadX": 0.3,
+      "HeadY": 0.0,
+      "ShLX": 0.6,
+      "ShLZ": -0.1,
+      "ShRX": 0.5,
+      "ShRZ": 0.1,
+      "ElL": 1.0,
+      "ElR": 1.0,
+      "ThLX": 1.3,
+      "ThLZ": -0.02,
+      "ThRX": 0.5,
+      "ThRZ": 0.02,
+      "KnL": -1.8,
+      "KnR": -1.2,
+      "HipDrop": -0.15,
+      "SpineZ": 0.0
+     }
+    },
+    {
+     "u": 1.0,
+     "v": {
+      "HipsX": 0.0,
+      "SpineX": -0.12,
+      "SpineY": 0.0,
+      "ChestX": 0.0,
+      "HeadX": 0.1,
+      "HeadY": 0.0,
+      "ShLX": 0.05,
+      "ShLZ": -0.1,
+      "ShRX": 0.05,
+      "ShRZ": 0.1,
+      "ElL": 0.2,
+      "ElR": 0.18,
+      "ThLX": 0.3,
+      "ThLZ": -0.02,
+      "ThRX": 0.1,
+      "ThRZ": 0.02,
+      "KnL": -0.5,
+      "KnR": -0.3,
+      "HipDrop": -0.06,
+      "SpineZ": 0.0
+     }
+    }
+   ],
+   "pass": "1213b"
+  },
+  {
+   "name": "HR_tr_climb",
+   "unit": "time",
+   "loop": true,
+   "note": "12/13 clip set 2: climbing a wall: opposite hand and foot reach together",
+   "keys": [
+    {
+     "u": 0.0,
+     "v": {
+      "HipsX": 0.0,
+      "SpineX": -0.1,
+      "SpineY": 0.0,
+      "ChestX": 0.0,
+      "HeadX": 0.35,
+      "HeadY": 0.0,
+      "ShLX": 2.9,
+      "ShLZ": -0.15,
+      "ShRX": 2.2,
+      "ShRZ": 0.3,
+      "ElL": 0.35,
+      "ElR": 1.2,
+      "ThLX": 0.3,
+      "ThLZ": -0.02,
+      "ThRX": 1.05,
+      "ThRZ": 0.02,
+      "KnL": -0.6,
+      "KnR": -1.6,
+      "HipDrop": -0.01,
+      "SpineZ": 0.05
+     }
+    },
+    {
+     "u": 0.45,
+     "v": {
+      "HipsX": 0.0,
+      "SpineX": -0.1,
+      "SpineY": 0.0,
+      "ChestX": 0.0,
+      "HeadX": 0.35,
+      "HeadY": 0.0,
+      "ShLX": 2.2,
+      "ShLZ": -0.3,
+      "ShRX": 2.9,
+      "ShRZ": 0.15,
+      "ElL": 1.2,
+      "ElR": 0.35,
+      "ThLX": 1.05,
+      "ThLZ": -0.02,
+      "ThRX": 0.3,
+      "ThRZ": 0.02,
+      "KnL": -1.6,
+      "KnR": -0.6,
+      "HipDrop": -0.01,
+      "SpineZ": -0.05
+     }
+    },
+    {
+     "u": 0.9,
+     "v": {
+      "HipsX": 0.0,
+      "SpineX": -0.1,
+      "SpineY": 0.0,
+      "ChestX": 0.0,
+      "HeadX": 0.35,
+      "HeadY": 0.0,
+      "ShLX": 2.9,
+      "ShLZ": -0.15,
+      "ShRX": 2.2,
+      "ShRZ": 0.3,
+      "ElL": 0.35,
+      "ElR": 1.2,
+      "ThLX": 0.3,
+      "ThLZ": -0.02,
+      "ThRX": 1.05,
+      "ThRZ": 0.02,
+      "KnL": -0.6,
+      "KnR": -1.6,
+      "HipDrop": -0.01,
+      "SpineZ": 0.05
+     }
+    }
+   ],
+   "pass": "1213b"
+  },
+  {
+   "name": "HR_tr_mantle",
+   "unit": "time",
+   "loop": false,
+   "note": "12/13 clip set 2: mantle (u 0..1): hands plant, body vaults over them, legs tuck through",
+   "keys": [
+    {
+     "u": 0.0,
+     "v": {
+      "HipsX": 0.0,
+      "SpineX": -0.2,
+      "SpineY": 0.0,
+      "ChestX": 0.0,
+      "HeadX": 0.3,
+      "HeadY": 0.0,
+      "ShLX": 2.4,
+      "ShLZ": -0.3,
+      "ShRX": 2.4,
+      "ShRZ": 0.3,
+      "ElL": 0.6,
+      "ElR": 0.6,
+      "ThLX": 0.4,
+      "ThLZ": -0.02,
+      "ThRX": 0.2,
+      "ThRZ": 0.02,
+      "KnL": -0.8,
+      "KnR": -0.5,
+      "HipDrop": -0.01,
+      "SpineZ": 0.0
+     }
+    },
+    {
+     "u": 0.45,
+     "v": {
+      "HipsX": 0.0,
+      "SpineX": -0.6,
+      "SpineY": 0.0,
+      "ChestX": 0.0,
+      "HeadX": 0.45,
+      "HeadY": 0.0,
+      "ShLX": 0.9,
+      "ShLZ": -0.5,
+      "ShRX": 0.9,
+      "ShRZ": 0.5,
+      "ElL": 0.3,
+      "ElR": 0.3,
+      "ThLX": 1.4,
+      "ThLZ": -0.02,
+      "ThRX": 1.2,
+      "ThRZ": 0.02,
+      "KnL": -2.0,
+      "KnR": -1.9,
+      "HipDrop": -0.1,
+      "SpineZ": 0.0
+     }
+    },
+    {
+     "u": 1.0,
+     "v": {
+      "HipsX": 0.0,
+      "SpineX": -0.25,
+      "SpineY": 0.0,
+      "ChestX": 0.0,
+      "HeadX": 0.15,
+      "HeadY": 0.0,
+      "ShLX": 0.35,
+      "ShLZ": -0.1,
+      "ShRX": 0.3,
+      "ShRZ": 0.1,
+      "ElL": 0.6,
+      "ElR": 0.6,
+      "ThLX": 0.6,
+      "ThLZ": -0.02,
+      "ThRX": 0.3,
+      "ThRZ": 0.02,
+      "KnL": -1.0,
+      "KnR": -0.6,
+      "HipDrop": -0.12,
+      "SpineZ": 0.0
+     }
+    }
+   ],
+   "pass": "1213b"
+  },
+  {
+   "name": "HR_ST_petrify",
+   "unit": "time",
+   "loop": false,
+   "note": "12/13 clip set 2: the white flash: thrown back, left forearm up against the light, right hand flung out; the stone keeps it",
+   "keys": [
+    {
+     "u": 0.0,
+     "v": {
+      "HipsX": 0.0,
+      "SpineX": 0.05,
+      "SpineY": 0.0,
+      "ChestX": 0.0,
+      "HeadX": 0.1,
+      "HeadY": 0.0,
+      "ShLX": 0.6,
+      "ShLZ": -0.1,
+      "ShRX": 0.2,
+      "ShRZ": 0.3,
+      "ElL": 1.0,
+      "ElR": 0.18,
+      "ThLX": 0.02,
+      "ThLZ": -0.02,
+      "ThRX": -0.02,
+      "ThRZ": 0.02,
+      "KnL": -0.06,
+      "KnR": -0.06,
+      "HipDrop": -0.01,
+      "SpineZ": 0.0
+     }
+    },
+    {
+     "u": 0.12,
+     "v": {
+      "HipsX": 0.0,
+      "SpineX": 0.3,
+      "SpineY": 0.2,
+      "ChestX": 0.12,
+      "HeadX": 0.45,
+      "HeadY": -0.35,
+      "ShLX": 2.1,
+      "ShLZ": 0.15,
+      "ShRX": -0.35,
+      "ShRZ": 0.75,
+      "ElL": 1.75,
+      "ElR": 0.35,
+      "ThLX": 0.3,
+      "ThLZ": -0.08,
+      "ThRX": -0.25,
+      "ThRZ": 0.1,
+      "KnL": -0.45,
+      "KnR": -0.2,
+      "HipDrop": -0.06,
+      "SpineZ": 0.0
+     }
+    },
+    {
+     "u": 0.25,
+     "v": {
+      "HipsX": 0.0,
+      "SpineX": 0.25,
+      "SpineY": 0.18,
+      "ChestX": 0.1,
+      "HeadX": 0.38,
+      "HeadY": -0.3,
+      "ShLX": 2.0,
+      "ShLZ": 0.12,
+      "ShRX": -0.3,
+      "ShRZ": 0.7,
+      "ElL": 1.7,
+      "ElR": 0.3,
+      "ThLX": 0.28,
+      "ThLZ": -0.08,
+      "ThRX": -0.22,
+      "ThRZ": 0.1,
+      "KnL": -0.42,
+      "KnR": -0.2,
+      "HipDrop": -0.06,
+      "SpineZ": 0.0
+     }
+    }
+   ],
+   "pass": "1213b"
   }
  ]
 }

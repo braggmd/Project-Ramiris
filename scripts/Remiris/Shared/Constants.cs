@@ -864,6 +864,10 @@ public static class Constants
     public const float SkinWristFollow = 14f;           // PROTOTYPE [GUESS] 1/s. How fast a lagging wrist catches its forearm (lower = more follow-through).
     public const float SkinTailStiffness = 90f;         // PROTOTYPE [GUESS] coat-tail spring stiffness (1/s^2).
     public const float SkinTailDamping = 11f;           // PROTOTYPE [GUESS] coat-tail spring damping (1/s).
+    public const float SkinHardLandSpeed = 13f;       // PROTOTYPE m/s fall speed at touchdown for the hard landing (a plain jump lands at ~9.7; ~4 m drop)
+    public const float SkinHardLandLen = 0.75f;       // PROTOTYPE s the hard landing holds the body
+    public const float SkinHitClipLen = 0.4f;         // PROTOTYPE s a light hit's flinch
+    public const float SkinHitWeight = 0.85f;         // PROTOTYPE 0-1 how much of the flinch shows at the blow (fades out)
     public const float HumanStrideWalk = 1.05f;         // PROTOTYPE [GUESS] m per step at walk speed.
     public const float HumanStrideSprint = 1.7f;        // PROTOTYPE [GUESS] m per step at full sprint.
     public const float HumanSwingWalk = 0.5f;           // PROTOTYPE [GUESS] rad thigh / arm swing at walk.

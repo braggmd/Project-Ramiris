@@ -29,6 +29,8 @@ public sealed class Traversal
     public int Catches, ClimbUps, Swings, RopeWalks, LetGos;
     /// <summary>The pose the body shows ("hang", "shimmy", "climb_up", "rope", "swing"), "" when not traversing.</summary>
     public string Pose { get; private set; } = "";
+    /// <summary>0..1 through the climb-up (pose clips).</summary>
+    public float ClimbT => _climbT;
     public float Shimmy { get; private set; }   // -1..1 along the ledge this frame (pose)
     public float SwingLean { get; private set; } // the swing's lean along the body's forward (pose)
 

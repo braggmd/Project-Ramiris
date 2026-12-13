@@ -641,6 +641,7 @@ public partial class HumanRig : Node3D
         if (!IsInstanceValid(_p)) return;
         _t += d; _dt = d;
         SyncShirt();
+        if (StoneFrame(d)) return;   // clip set 2: the flash pose, then the stone holds still
         Animate(d);
         if (PoseOverlay != null && PoseOverlay(this, d)) _overlaid = true; else _overlaid = false;   // v9 co-op emotes
         float k = 1f - Mathf.Exp(-Constants.HumanPoseBlend * d);
@@ -679,8 +680,8 @@ public partial class HumanRig : Node3D
     void JumpClips(float d, MoveState state)
     {
         bool air = state == MoveState.Airborne;
-        if (air) { _airT += d; _landT = -1f; }
-        else { if (_airT > 0.25f && state == MoveState.Grounded) _landT = 0f; _airT = 0f; }
+        if (air) { _airT += d; _landT = -1f; _fallV = Mathf.Max(_fallV, -(_p?.Velocity.Y ?? 0f)); }
+        else { if (_airT > 0.25f && state == MoveState.Grounded) StartLanding(_fallV); _airT = 0f; _fallV = 0f; }
         if (!UseClips) return;
         if (air)
         {
@@ -689,9 +690,10 @@ public partial class HumanRig : Node3D
             return;
         }
         if (_landT < 0f) return;
-        if (state != MoveState.Grounded || _landT >= LandClipLen) { _landT = -1f; return; }
-        float k = _landT / LandClipLen, w = 1f - k * k;   // full weight on impact, eased back into the gait
-        Blend("HR_loco_land", _landT, w * 0.6f, w);
+        if (state != MoveState.Grounded || _landT >= _landLen) { _landT = -1f; return; }
+        float k = _landT / _landLen, w = 1f - k * k;   // full weight on impact, eased back into the gait
+        bool hard = _landClip != "HR_loco_land";
+        Blend(_landClip, _landT, hard ? w : w * 0.6f, w);
         _landT += d;
     }
 
@@ -745,6 +747,7 @@ public partial class HumanRig : Node3D
             Set(Joint.ThLX, 0.15f - s * 0.3f * crawl); Set(Joint.ThRX, 0.15f + s * 0.3f * crawl);
             Set(Joint.KnL, -0.3f); Set(Joint.KnR, -0.3f);
             Set(Joint.ThLZ, -0.15f); Set(Joint.ThRZ, 0.15f);
+            CrawlClip(hs);   // clip set 2: elbow-and-knee crawl over the held pose
         }
         else if (state is MoveState.Mantle or MoveState.WallCatch || mv?.IsClimbing == true)
         {
@@ -755,6 +758,7 @@ public partial class HumanRig : Node3D
             Set(Joint.ThLX, 0.6f + cl * 0.5f); Set(Joint.ThRX, 0.6f - cl * 0.5f);
             Set(Joint.KnL, -1.2f); Set(Joint.KnR, -1.2f);
             Set(Joint.SpineX, -0.15f); Set(Joint.HeadX, 0.3f);
+            ClimbClips(d, state);   // clip set 2: opposite hand and foot; the mantle vault
         }
         else if (state == MoveState.Airborne)
         {
@@ -813,6 +817,7 @@ public partial class HumanRig : Node3D
                 Set(Joint.SpineX, -0.45f); Set(Joint.HeadX, 0.35f);
                 Set(Joint.ShLX, _target[Joint.ShLX] + 0.35f); Set(Joint.ShRX, _target[Joint.ShRX] + 0.35f);
                 Set(Joint.ElL, 0.7f); Set(Joint.ElR, 0.7f);
+                if (state == MoveState.Grounded) CrouchClips(hs);   // clip set 2: low balanced sneak
             }
             if (state == MoveState.WallRun) WallRunPose(mv, s, c, hs, walk);
             if (mv?.IsRunningUp == true || mv?.IsStickRunningUp == true) { Pose = "runup"; Set(Joint.SpineX, 0.25f); Set(Joint.ShLX, 1.6f + s * 0.4f); Set(Joint.ShRX, 1.6f - s * 0.4f); }
@@ -826,10 +831,13 @@ public partial class HumanRig : Node3D
         if (_dodgeT > 0f)
         {   // dodge: tuck low and lean into the roll
             Pose = "dodge";
-            Set(Joint.SpineX, -0.9f); Set(Joint.HeadX, 0.5f);
-            Set(Joint.ThLX, 1.3f); Set(Joint.ThRX, 1.1f); Set(Joint.KnL, -2.0f); Set(Joint.KnR, -1.9f);
-            Set(Joint.HipDrop, -0.35f);
-            Set(Joint.ShLX, 1.2f); Set(Joint.ShRX, 1.2f); Set(Joint.ElL, 1.6f); Set(Joint.ElR, 1.6f);
+            if (!DodgeClip(fwd, side))
+            {
+                Set(Joint.SpineX, -0.9f); Set(Joint.HeadX, 0.5f);
+                Set(Joint.ThLX, 1.3f); Set(Joint.ThRX, 1.1f); Set(Joint.KnL, -2.0f); Set(Joint.KnR, -1.9f);
+                Set(Joint.HipDrop, -0.35f);
+                Set(Joint.ShLX, 1.2f); Set(Joint.ShRX, 1.2f); Set(Joint.ElL, 1.6f); Set(Joint.ElR, 1.6f);
+            }
         }
 
         UpperBody();
@@ -841,11 +849,15 @@ public partial class HumanRig : Node3D
         if (_p.StaggerT > 0f || _p.StunT > 0f || _p.Grabbed)
         {
             Pose = _p.Grabbed ? "grabbed" : "stagger";
-            Set(Joint.SpineX, _target[Joint.SpineX] + 0.25f);
-            Set(Joint.HeadX, -0.3f);
-            Set(Joint.SpineZ, Mathf.Sin(_t * 5f) * 0.12f);
-            Set(Joint.ShLZ, -0.5f); Set(Joint.ShRZ, 0.5f);
+            if (_p.Grabbed || !UseClips || !Blend("HR_hit_stagger", _t))
+            {
+                Set(Joint.SpineX, _target[Joint.SpineX] + 0.25f);
+                Set(Joint.HeadX, -0.3f);
+                Set(Joint.SpineZ, Mathf.Sin(_t * 5f) * 0.12f);
+                Set(Joint.ShLZ, -0.5f); Set(Joint.ShRZ, 0.5f);
+            }
         }
+        else HitReact(d);   // clip set 2: a light hit's flinch
 
         // copy BodyCondition's posture / limp offsets off the hidden capsule
         if (_body != null && IsInstanceValid(_body) && !prone)
@@ -1232,11 +1244,17 @@ public partial class HumanRig : Node3D
 
     void Apply(float k)
     {
-        for (int i = 0; i < Joint.Count; i++) _a[i] = Mathf.Lerp(_a[i], _target[i], k);
         _rootRot = _rootRot.Lerp(_rootRotT, k);
         _rootPos = _rootPos.Lerp(_rootPosT, k);
         Rotation = _rootRot;
         Position = _rootPos;
+        ApplyJoints(k);
+    }
+
+    /// <summary>Joints only (the root left as it is: the stone's topple owns it).</summary>
+    void ApplyJoints(float k)
+    {
+        for (int i = 0; i < Joint.Count; i++) _a[i] = Mathf.Lerp(_a[i], _target[i], k);
         var hp = new Vector3(0f, _hipY + _a[Joint.HipDrop], 0f);
         Hips.Position = hp;
         if (_jIndex.TryGetValue(Hips, out var hi)) _jPos[hi] = hp;

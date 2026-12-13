@@ -41,6 +41,7 @@ public partial class PlayerController
         {
             case "hang" or "shimmy":
             {   // both arms straight up to the lip, legs hanging; a shimmy swaps the hands' reach
+                if (rig.PoseClip(t.Pose == "shimmy" ? "HR_tr_shimmy" : "HR_tr_hang", time)) { rig.SetPoseName(t.Pose); return true; }   // clip set 2
                 float sh = t.Pose == "shimmy" ? Mathf.Sin(time * 9f) * 0.25f : 0f;
                 S(HumanRig.Joint.ShLX, 3.0f + sh); S(HumanRig.Joint.ShRX, 3.0f - sh);
                 S(HumanRig.Joint.ShLZ, -0.15f); S(HumanRig.Joint.ShRZ, 0.15f);
@@ -52,6 +53,7 @@ public partial class PlayerController
                 return true;
             }
             case "climb_up":
+                if (rig.PoseClip("HR_tr_climb_up", Mathf.Clamp(t.ClimbT, 0f, 1f))) { rig.SetPoseName("climb_up"); return true; }   // clip set 2
                 S(HumanRig.Joint.ShLX, 1.6f); S(HumanRig.Joint.ShRX, 1.6f);
                 S(HumanRig.Joint.ElL, 1.2f); S(HumanRig.Joint.ElR, 1.2f);
                 S(HumanRig.Joint.ThLX, 1.3f); S(HumanRig.Joint.ThRX, 0.4f);

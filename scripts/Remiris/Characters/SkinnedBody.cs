@@ -180,6 +180,7 @@ public partial class SkinnedBody : Node3D
     {
         var r = _rig;
         if (r == null || !IsInstanceValid(r) || Skeleton == null || r.Hips == null) return;
+        if (r.Frozen) return;   // stone: the bones keep the last pose (no tail sway on a statue)
         var sk = Skeleton;
         for (int i = 0; i < _q.Length; i++) _q[i] = Quaternion.Identity;
 

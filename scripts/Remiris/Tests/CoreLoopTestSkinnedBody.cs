@@ -69,5 +69,58 @@ public partial class CoreLoopTest
         Check(rise && land, "human a jump plays the rise clip in the air and the land clip on touchdown (the fall clip when the drop is long)",
             $"rise={rise} fall={fall} land={land}", "human");
         await Frames(30);
+        await ClipSet2Tests(rig2);
+    }
+
+    /// <summary>Clip set 2 (12/13): hard landing, dodge by direction, hit reacts by side, sneak, and the stone's pose.</summary>
+    async Task ClipSet2Tests(HumanRig rig)
+    {
+        // a long drop lands hard
+        P.Movement.Teleport(Remiris.Debugging.TestRoom.SetupPad + Vector3.Up * 7f, 0f);
+        bool hard = false;
+        for (int i = 0; i < 150 && !hard; i++) { await Frame(); hard |= rig.LandClip == "HR_loco_land_hard" && rig.Clip == "HR_loco_land_hard"; }
+        Check(hard, "human a long drop lands on the hard landing clip (knees deep, a hand down)", $"land clip='{rig.LandClip}' clip='{rig.Clip}'", "human");
+        await Frames(50);
+
+        // dodge to the right plays the right slip
+        var right = rig.GlobalBasis.X.Normalized(); right.Y = 0f;
+        bool dodged = P.Movement.StartDodge(right.Normalized());
+        bool rSlip = false;
+        for (int i = 0; i < 12; i++) { await Frame(); rSlip |= rig.Clip == "HR_mv_dodge_R"; }
+        Check(dodged && rSlip, "human a dodge to the side plays that side's dodge clip", $"started={dodged} right slip={rSlip} clip='{rig.Clip}'", "human");
+        await Frames(30);
+
+        // a blow from the left plays the left flinch
+        var src = new Node3D { Name = "TestBlowSource" };
+        P.GetParent().AddChild(src);
+        src.GlobalPosition = P.GlobalPosition - rig.GlobalBasis.X.Normalized() * 2f;
+        float hp = P.Health.Current;
+        P.Health.Damage(1f, src);
+        await Frames(3);
+        string hit = rig.HitClip;
+        src.QueueFree();
+        P.Health.SetCurrent(hp);
+        Check(hit == "HR_hit_L", "human a blow from the left plays the left hit react", $"hit='{hit}'", "human");
+        await Frames(30);
+
+        // crouched still: the crouch clip
+        P.DebugCrouch(true); await Frames(15);
+        string crouchClip = rig.Clip;
+        P.DebugCrouch(false); await Frames(15);
+        Check(crouchClip == "HR_loco_crouch", "human crouching still plays the crouch clip", $"clip='{crouchClip}'", "human");
+
+        // the stone: the flash pose, then the rig stops and the statue tips over
+        Petrify.Stone(P, false, rig, P.Cam);
+        bool flash = false;
+        for (int i = 0; i < 10; i++) { await Frame(); flash |= rig.Clip == "HR_ST_petrify"; }
+        await Frames(70);
+        bool frozen = rig.Frozen;
+        float tipDeg = Mathf.RadToDeg(-rig.Rotation.X);
+        Petrify.Restore(P, rig);
+        await Frames(10);
+        Check(flash && frozen && tipDeg > Remiris.Shared.Constants.StoneTippedDegrees * 0.6f && !rig.Frozen,
+            "human turning to stone strikes the flash pose, holds it, and the statue tips over (flesh again moves)",
+            $"flash={flash} frozen={frozen} tipped={tipDeg:0}deg unfrozen={!rig.Frozen}", "human");
+        await Frames(20);
     }
 }
