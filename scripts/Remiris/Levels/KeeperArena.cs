@@ -349,9 +349,10 @@ public partial class KeeperArena : SiteKit
     void PullTick(float d)
     {
         var seat = Pieces.FirstOrDefault(p => p.Id == "k_seat");
-        if (!Sitting || Story == null || Story.Done || seat == null) { Slide = 0f; _sliding = false; return; }
+        if (!Sitting || Story == null || Story.Done || seat == null) { Slide = 0f; _sliding = false; DrawMotes(false, 0f, Vector3.Zero); return; }
         bool held = HeldOverride?.Invoke() ?? (UseHeld || HoldToggle);
         float speed = Constants.ListenerPull + Constants.ListenerPullPerChapter * Chapter;
+        DrawMotes(true, speed * (held ? 1f : 2.5f), seat.At);
         if (Chapter > _chapterSaid) { _chapterSaid = Chapter; Remiris.Story.EndgameLines.Listener("chapter_" + (Chapter + 1)); }
         if (held) Slide = Mathf.Max(0f, Slide - speed * 2f * d);
         else { if (!_sliding) { LetGoes++; if (LetGoes == 1) Remiris.Story.EndgameLines.Listener("pull_narr"); } Slide += speed * d; }
@@ -362,6 +363,35 @@ public partial class KeeperArena : SiteKit
             if (away.LengthSquared() > 0.001f) P.GlobalPosition = seat.At with { Y = P.GlobalPosition.Y } + away.Normalized() * Slide;
         }
         if (Slide >= Constants.ListenerSlideMax) { Say("The room draws you to the wall, and her voice goes on without you."); Leave(); Slide = 0f; }
+    }
+
+    // ---- 12/13 power flair round 6: the Listener's room visibly draws: motes in Draw's colour drift from the seat out
+    // to the walls, faster each chapter and faster still while the player lets go. One emitter, no light.
+    GpuParticles3D _motes;
+    public bool MotesDrifting => _motes != null && IsInstanceValid(_motes) && _motes.Emitting;
+    public float MotesSpeed { get; private set; }
+    void DrawMotes(bool on, float speed, Vector3 at)
+    {
+        if (!on) { if (_motes != null && IsInstanceValid(_motes)) _motes.Emitting = false; MotesSpeed = 0f; return; }
+        if (_motes == null || !IsInstanceValid(_motes))
+        {
+            _motes = Remiris.Field.PowerFlair.Emitter(Remiris.Field.PowerFlair.Tint(Polarity.Gravitational), 60, 3f, 0.05f, add: true, oneShot: false, local: false);
+            _motes.Name = "ListenerMotes";
+            var pm0 = (ParticleProcessMaterial)_motes.ProcessMaterial;
+            pm0.EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Ring; pm0.EmissionRingAxis = Vector3.Up;
+            pm0.EmissionRingRadius = 1.2f; pm0.EmissionRingInnerRadius = 0.3f; pm0.EmissionRingHeight = 1.6f;
+            pm0.Gravity = Vector3.Zero; pm0.InitialVelocityMax = 0.1f;
+            _motes.VisibilityAabb = new Aabb(new Vector3(-8, -1, -8), new Vector3(16, 5, 16));
+            AddChild(_motes);
+            _motes.GlobalPosition = at + Vector3.Up * 0.9f;
+        }
+        if (!_motes.Emitting) _motes.Emitting = true;
+        if (Mathf.Abs(MotesSpeed - speed) > 0.02f)
+        {
+            MotesSpeed = speed;
+            var pm = (ParticleProcessMaterial)_motes.ProcessMaterial;
+            pm.RadialAccelMin = 0.6f + speed * 6f; pm.RadialAccelMax = 1f + speed * 8f;   // out toward the walls
+        }
     }
 
     StoryUi Card()

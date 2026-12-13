@@ -506,10 +506,118 @@ public partial class CoreLoopTest
             await Frames(2);
         }
 
+        // ---- 22. round 6: every other Keeper, Cassius and the Celestial wear their power, and their moves read by kind
+        {
+            var looks = new List<string>();
+            var costs = new List<string>(); var overBudget = new List<string>();
+            bool deckWas6 = Remiris.Vfx.VfxDirector.Deck;
+            Remiris.Vfx.VfxDirector.Deck = true;   // the Deck budget: counts halve, no flair lights
+            bool everyOk = true;
+            foreach (var (id, move, want, power, darkTwin) in new (string, string, string, Polarity, bool)[]
+            {
+                ("keeper_linesman", "line_whip", "line_wind", Polarity.Electrostatic, false),
+                ("keeper_drowned_mercy", "undertow", "pull_wind", Polarity.Aqua, false),
+                ("keeper_bellwright", "toll", "ring_wind", Polarity.Resonant, false),
+                ("keeper_kings_shadow", "shadow_step", "flash", Polarity.Luminous, true),
+                ("trial_draw", "strung_lunge", "trail", Polarity.Gravitational, false),
+                ("archon_cassius", "seal_pull", "pull_wind", Polarity.Luminous, true),
+                ("celestial_puppet", "slap", "glint", Polarity.Luminous, false),
+                ("celestial_sky", "sky_tear", "line_wind", Polarity.Luminous, false),
+            })
+            {
+                var errs = new List<string>();
+                var d = BossData.Load(id, errs);
+                var body = EnemyAI.Spawn(_main, d.Body == "none" ? "thrall_warden" : d.Body, P.GlobalPosition + new Vector3(0f, 0.05f, 8f), Mathf.Pi);
+                if (d.Health > 0) { body.Health.MaxHealth = d.Health; body.Health.Heal(d.Health); }
+                await Frames(3);
+                body.Freeze_(true);
+                var mv = BossRunner.Attach(body, d, P, _ => true).Moves;
+                mv.Calm(999f);
+                await Frames(4);
+                var kf = body.GetChildren().OfType<KeeperFlair>().FirstOrDefault();
+                bool aura = kf?.Aura is { } au && au.Power == power && kf.Dark == darkTwin;
+                var seen = new HashSet<string>();
+                mv.DebugStart(move);
+                int peakDraws = 0, peakLights = 0;
+                for (int i = 0; i < 400 && (i < 3 || mv.Now != BossMoves.Step.Idle); i++)
+                {
+                    await Frame();
+                    if (kf != null && IsInstanceValid(kf)) seen.Add(kf.LastFx);
+                    var (dr, li) = FlairCost(body);
+                    peakDraws = System.Math.Max(peakDraws, dr); peakLights = System.Math.Max(peakLights, li);
+                }
+                costs.Add($"{id} {peakDraws}d/{peakLights}l");
+                if (peakDraws > 9) overBudget.Add(id);
+                bool ok = aura && seen.Contains(want);
+                everyOk &= ok;
+                looks.Add($"{id}:{(aura ? "aura" : "NO-AURA")}/{string.Join("+", seen.Where(x => x != ""))}");
+                body.QueueFree();
+                ElementWorld.Reset();
+                await Frames(3);
+            }
+            Check(everyOk,
+                "flair every Keeper, Cassius and the Celestial wear their power (the King's Shadow and Cassius its dark Shadow twin), and their big moves telegraph: pulls draw the world in, lines mark the floor, areas grow a ring, blows glint, rushes trail",
+                string.Join(" ", looks), "flair");
+            Remiris.Vfx.VfxDirector.Deck = deckWas6;
+            Check(overBudget.Count == 0,
+                "flair perf (Deck): a boss's aura plus its biggest tell stays within 9 draws on the body (no shadows, no flair lights on a Deck)",
+                string.Join(", ", costs), "flair");
+
+            // the moon climb: each step lit burns its power's flame; seven lit send light up the stair; a power given up goes out
+            int lit0 = StairFlair.Lit, col0 = StairFlair.Columns;
+            var foot = P.GlobalPosition + new Vector3(4f, 0f, 4f);
+            var pols = new[] { Polarity.Thermal, Polarity.Kinetic, Polarity.Electrostatic, Polarity.Aqua, Polarity.Resonant, Polarity.Gravitational, Polarity.Luminous };
+            for (int i = 0; i < 7; i++) StairFlair.StepLit(_main, foot + new Vector3(0f, i * 0.4f, i * 1f), pols[i], i == 6, foot + new Vector3(0f, 2.4f, 6f));
+            await Frames(3);
+            bool allBurn = pols.All(StairFlair.Burning);
+            StairFlair.GiveUp(_main, foot + new Vector3(0f, 2.4f, 6f), Polarity.Aqua);
+            bool out1 = !StairFlair.Burning(Polarity.Aqua) && StairFlair.Burning(Polarity.Thermal);
+            var column = _main.GetNodeOrNull("StairColumn");
+            Check(StairFlair.Lit == lit0 + 7 && StairFlair.Columns == col0 + 1 && allBurn && out1 && column != null,
+                "flair the moon climb: each step of the Stair of Seven flares and keeps its power's flame, the seventh sends a column of light up the stair, and a power given up at the top goes out",
+                $"lit+{StairFlair.Lit - lit0} columns+{StairFlair.Columns - col0} burning={allBurn} givenOut={out1} column={column != null}", "flair");
+            foreach (var n in _main.FindChildren("Stair*", "", false, false)) n.QueueFree();
+            await Frames(2);
+
+            // the Last Listener's room: motes drift out to the walls, faster when you let go
+            StoryFlags.ClearPrefix("labyrinth.draw"); StoryFlags.Clear("draw_listener_left_early");
+            var lv = Remiris.Levels.Blockout.Build(this, "draw", P.GlobalPosition + new Vector3(200f, 0f, 200f), null, spawnFoes: false);
+            await Frames(3);
+            var a = lv.Arena;
+            bool hold = true; a.HeldOverride = () => hold;
+            a.Sit(); a.Pick(0);
+            a.Step(0.5f);
+            bool drift = a.MotesDrifting; float slow = a.MotesSpeed;
+            hold = false; a.Step(0.3f);
+            float fast = a.MotesSpeed;
+            Check(drift && fast > slow,
+                "flair the Last Listener's room visibly draws: motes in Draw's colour drift from her seat out to the walls, faster when you let go",
+                $"drift={drift} held={slow:0.00} letGo={fast:0.00}", "flair");
+            StoryFlags.ClearPrefix("labyrinth.draw"); StoryFlags.Clear("draw_listener_left_early");
+            lv.QueueFree(); await Frames(2);
+        }
+
         c.AbortCast(); ReleaseAll();
         foreach (var kv in fociWere) Remiris.Systems.Foci.Equip(kv.Key, kv.Value);
         CombatAssists.PowerAim = aimWas;
         DebugSettings.UnlimitedPowers = unlimited;
+    }
+
+    /// <summary>Draws the flair on a boss adds (visible pass; flair casts no shadows): one per particle draw pass or mesh
+    /// surface under its KeeperFlair, BodyAura and trail, plus the release flashes it left in the world near it; and lights.</summary>
+    static (int draws, int lights) FlairCost(Node3D body)
+    {
+        int d = 0, l = 0;
+        var roots = body.GetChildren().Where(n => n is KeeperFlair or BodyAura || n.Name.ToString().StartsWith("Trail")).ToList();
+        foreach (var r in roots)
+            foreach (var n in r.FindChildren("*", "", true, false).Append(r))
+            {
+                if (n is GpuParticles3D g && g.Visible && g.Emitting) d += g.DrawPasses;
+                else if (n is MeshInstance3D m && m.Visible && m.Mesh != null) d += m.Mesh.GetSurfaceCount();
+                else if (n is MultiMeshInstance3D mm && mm.Visible) d += 1;
+                else if (n is Light3D li && li.Visible) l++;
+            }
+        return (d, l);
     }
 
     static FxPulse FindFx(Node root, string name)

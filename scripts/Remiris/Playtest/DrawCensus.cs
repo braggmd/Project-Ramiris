@@ -25,6 +25,7 @@ public partial class DrawCensus : Node
         _done = true;
         var only = PlaytestLog.Arg("--census-root=");
         GD.Print(Report(only != null ? GetTree().Root.FindChild(only, true, false) : GetTree().Root));
+        if (OS.GetCmdlineUserArgs().Contains("--flair-load")) { _ = FlairLoad(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--draw-bisect")) { _ = Bisect(); return; }
         if (Remiris.World.WorldBatcher.Last is { } wb && IsInstanceValid(wb)) GD.Print("[census] batch skipped/lost: " + string.Join(", ", wb.Skipped.OrderByDescending(kv => kv.Value).Take(20).Select(kv => $"{kv.Key} {kv.Value}")));
         if (OS.GetCmdlineUserArgs().Contains("--census-quit")) GetTree().Quit();

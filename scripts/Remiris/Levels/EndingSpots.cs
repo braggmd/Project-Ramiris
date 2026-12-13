@@ -127,6 +127,7 @@ public partial class EndingSpots : SiteKit
             if (socket != SocketsLit || Order[socket].pol != pol) return;
             SocketsLit++;
             Block($"StepLit_{socket + 1}", Sockets[socket], new Vector3(1f, 0.1f, 1f), Lit, false);
+            Remiris.Field.StairFlair.StepLit(this, Sockets[socket], pol, SocketsLit == Sockets.Count, Sockets[^1]);
             Say(SocketsLit == Sockets.Count ? "Seven steps lit. Climb." : $"The {Order[socket].power} step lights.");
             return;
         }
@@ -135,6 +136,7 @@ public partial class EndingSpots : SiteKit
         var power = Order.First(o => o.pol == pol).power;
         if (GivenUp.Contains(power)) return;
         GivenUp.Add(power);
+        Remiris.Field.StairFlair.GiveUp(this, Sockets[^1], pol);
         WorldState.Set($"ending.gave_up.{GivenUp.Count}", power);
         Say(GivenUp.Count == 1 ? $"You give {power} to the light." : $"And {power}. That is the cost.");
         if (GivenUp.Count == 2) Do("stair_of_seven");

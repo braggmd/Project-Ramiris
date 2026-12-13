@@ -43,14 +43,35 @@ public partial class KeeperFlair : Node3D
     float _stepT;
     int _reformsSeen;
 
-    public static bool Wants(BossData d) => d?.Id is "keeper_cinder_warden" or "keeper_rime_bride";
+    /// <summary>Round 6: every Keeper and its trial twin wears the power it guards; Cassius wears the Shadow (Dawnlight's
+    /// dark twin, his stolen Celestial mantle); the Celestial's three bodies wear the false moon's gold.
+    /// (power, dark). [GUESS] Cassius's and the Celestial's looks are Claude's minor call.</summary>
+    public static readonly System.Collections.Generic.Dictionary<string, (Polarity p, bool dark)> Looks = new()
+    {
+        ["keeper_cinder_warden"] = (Polarity.Thermal, false), ["trial_pyre"] = (Polarity.Thermal, false),
+        ["keeper_rime_bride"] = (Polarity.Kinetic, false), ["trial_hoarfrost"] = (Polarity.Kinetic, false),
+        ["keeper_linesman"] = (Polarity.Electrostatic, false), ["trial_volt"] = (Polarity.Electrostatic, false),
+        ["keeper_drowned_mercy"] = (Polarity.Aqua, false), ["trial_aqua"] = (Polarity.Aqua, false),
+        ["keeper_bellwright"] = (Polarity.Resonant, false), ["trial_thrum"] = (Polarity.Resonant, false),
+        ["trial_draw"] = (Polarity.Gravitational, false),
+        ["keeper_kings_shadow"] = (Polarity.Luminous, true), ["trial_dawnlight"] = (Polarity.Luminous, false),
+        ["archon_cassius"] = (Polarity.Luminous, true),
+        ["celestial_puppet"] = (Polarity.Luminous, false), ["celestial_sky"] = (Polarity.Luminous, false), ["celestial_land"] = (Polarity.Luminous, false),
+    };
+    public bool Dark { get; private set; }
+    public bool Celestial { get; private set; }
+
+    public static bool Wants(BossData d) => d?.Id != null && Looks.ContainsKey(d.Id);
 
     public static KeeperFlair Create(BossRunner r)
     {
-        var f = new KeeperFlair { Name = "KeeperFlair", Runner = r, Body = r.Body, Power = r.Data.Id == "keeper_rime_bride" ? Polarity.Kinetic : Polarity.Thermal };
+        var (p, dark) = Looks[r.Data.Id];
+        var f = new KeeperFlair { Name = "KeeperFlair", Runner = r, Body = r.Body, Power = p, Dark = dark, Celestial = r.Data.Id.StartsWith("celestial") };
         Built++;
         return f;
     }
+
+    Color Tone => Celestial ? new Color("#F2D27A") : PowerFlair.Tint(Power, Dark);
 
     public override void _Ready()
     {
@@ -60,7 +81,7 @@ public partial class KeeperFlair : Node3D
 
     BossMoves Moves => Runner?.Moves;
     int MaxStage => Mathf.Max(1, Runner.Data.MaxStage);
-    float LevelFor(int stage) => Mathf.Lerp(0.4f, 1f, Mathf.Clamp((float)stage / MaxStage, 0f, 1f));
+    float LevelFor(int stage) => Celestial ? 1f : Mathf.Lerp(0.4f, 1f, Mathf.Clamp((float)stage / MaxStage, 0f, 1f));
     Vector3 Chest => Body.GlobalPosition + Vector3.Up * 1.4f;
     Node World => Body.GetParent();
 
@@ -78,7 +99,7 @@ public partial class KeeperFlair : Node3D
             bool first = StageShown < 0;
             StageShown = stage;
             Aura?.FadeOut(0.4f);
-            Aura = BodyAura.Create(Power, LevelFor(stage));
+            Aura = BodyAura.Create(Power, LevelFor(stage), Dark);
             Body.AddChild(Aura);
             if (!first) Peak(1f);
         }
@@ -100,7 +121,7 @@ public partial class KeeperFlair : Node3D
     void Peak(float k)
     {
         if (World == null) return;
-        PowerFlair.Release(World, Chest, Vector3.Up, Power, k);
+        PowerFlair.Release(World, Chest, Vector3.Up, Power, k, Dark);
         LastFx = "peak"; MoveFx++;
     }
 
@@ -117,6 +138,7 @@ public partial class KeeperFlair : Node3D
                 case "drink_fire": StartDrink(); break;
                 case "frost_veil": StartRing(Moves.Current.Range); break;
                 case "ice_lance": StartLine(f, Moves.Current.Range); break;
+                default: WindupTell(id, Moves.Current.Kind ?? "", f); break;
             }
         }
         else if (now == BossMoves.Step.Active)
@@ -154,6 +176,7 @@ public partial class KeeperFlair : Node3D
                     PowerFlair.Release(World, Chest, f, Polarity.Kinetic, 0.6f);
                     LastFx = "double"; MoveFx++;
                     break;
+                default: ActiveTell(id, Moves.Current.Kind ?? "", f); break;
             }
         }
     }
@@ -173,11 +196,11 @@ public partial class KeeperFlair : Node3D
         if (_line != null) _lineMat.AlbedoColor = new Color(_lineMat.AlbedoColor, 0.6f * Mathf.Max(k, 0.15f));
     }
 
-    void StartDrink()
+    void StartDrink(float radius = -1f, string fx = "drink")
     {
         // fire runs from the burning ring along the ground into the Warden's body
-        float r = Constants.BossDrinkRadius;
-        _drink = PowerFlair.Emitter(new Color(1f, 0.55f, 0.18f, 1f), 120, 1.1f, 0.07f, add: true, oneShot: false, local: true);
+        float r = radius > 0f ? radius : Constants.BossDrinkRadius;
+        _drink = PowerFlair.Emitter(Power == Polarity.Thermal && !Celestial ? new Color(1f, 0.55f, 0.18f, 1f) : Tone, 120, 1.1f, 0.07f, add: true, oneShot: false, local: true);
         _drink.Name = "DrinkFire";
         var pm = (ParticleProcessMaterial)_drink.ProcessMaterial;
         pm.EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Ring; pm.EmissionRingAxis = Vector3.Up;
@@ -187,22 +210,22 @@ public partial class KeeperFlair : Node3D
         _drink.Position = Vector3.Up * 0.15f;
         _drink.VisibilityAabb = new Aabb(new Vector3(-r - 1, -1, -r - 1), new Vector3(2 * r + 2, 5, 2 * r + 2));
         AddChild(_drink);
-        LastFx = "drink"; MoveFx++;
+        LastFx = fx; MoveFx++;
     }
 
-    void StartRing(float range)
+    void StartRing(float range, string fx = "veil_wind")
     {
-        _ring = PowerLook.GroundRing(2f, new Color("#CDE6F5"), 0.5f, out _ringMat);
-        _ring.Name = "FrostRing"; _ring.Position = Vector3.Up * 0.05f;
+        _ring = PowerLook.GroundRing(2f, Power == Polarity.Kinetic ? new Color("#CDE6F5") : Tone, 0.5f, out _ringMat);
+        _ring.Name = fx == "veil_wind" ? "FrostRing" : "TellRing"; _ring.Position = Vector3.Up * 0.05f;
         AddChild(_ring);
-        LastFx = "veil_wind"; MoveFx++;
+        LastFx = fx; MoveFx++;
     }
 
-    void StartLine(Vector3 f, float range)
+    void StartLine(Vector3 f, float range, string fx = "lance_wind")
     {
         _lineMat = new StandardMaterial3D
         {
-            AlbedoColor = new Color("#D8ECF7", 0.2f), AlbedoTexture = PowerFlair.CrackTexture(), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+            AlbedoColor = new Color(Power == Polarity.Kinetic ? new Color("#D8ECF7") : Tone, 0.2f), AlbedoTexture = PowerFlair.CrackTexture(), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
             Transparency = BaseMaterial3D.TransparencyEnum.Alpha, BlendMode = BaseMaterial3D.BlendModeEnum.Add, CullMode = BaseMaterial3D.CullModeEnum.Disabled,
         };
         _line = new MeshInstance3D { Name = "LanceLine", Mesh = new PlaneMesh { Size = new Vector2(0.7f, range) }, MaterialOverride = _lineMat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, TopLevel = true };
@@ -210,7 +233,57 @@ public partial class KeeperFlair : Node3D
         var me = Body.GlobalPosition;
         _line.GlobalPosition = me + f * (range * 0.5f) + Vector3.Up * 0.04f;
         _line.GlobalBasis = Basis.LookingAt(f, Vector3.Up) * new Basis(Vector3.Right, Mathf.Pi);   // the plane's length along the lance
-        LastFx = "lance_wind"; MoveFx++;
+        LastFx = fx; MoveFx++;
+    }
+
+    // ---- round 6: every other move reads by its kind (a move's own id wins above)
+    static bool Is(string k, params string[] any) => any.Contains(k);
+    const string Areas = "area wave surge toll double_toll sore silence eclipse arena sin_storm seal hand_of_five stampede crown pattern well horizon_fold paper_ground terrain finale";
+
+    void WindupTell(string id, string kind, Vector3 f)
+    {
+        float range = Mathf.Max(1.5f, Moves.Current.Range);
+        if (Is(kind, "pull", "grab", "drink_fire", "pull_down") || Is(id, "undertow", "drown_hold", "pull_down", "seal_pull", "light_drink", "grasp"))
+            StartDrink(Mathf.Clamp(range, 3f, 9f), "pull_wind");                 // the world runs in toward it
+        else if (Is(kind, "ranged", "beam", "lance", "whip", "bolt", "sky_tear", "projectiles", "sin_orbs", "spray", "debt_chain"))
+            StartLine(f, Mathf.Clamp(range, 4f, 24f), "line_wind");              // its line marked on the floor
+        else if (Areas.Split(' ').Contains(kind) || Moves.Current.Unblockable)
+            StartRing(range, "ring_wind");                                         // its reach grows round its feet
+        else
+        {
+            // a blow: a glint where the weapon will come from (the same idea as the foes' telegraph)
+            if (World != null) PowerFlair.Release(World, Chest + f * 0.6f + Vector3.Up * 0.3f, f, Power, 0.3f, Dark);
+            LastFx = "glint"; MoveFx++;
+        }
+    }
+
+    void ActiveTell(string id, string kind, Vector3 f)
+    {
+        var me = Body.GlobalPosition;
+        if (Is(kind, "gap_close", "rush", "stampede", "charge") || Is(id, "thrust_step", "strung_lunge", "charge"))
+        {
+            _trail = PowerFlair.Trail(Power, 0.8f);
+            _trail.Position = Vector3.Up * 1.0f;
+            Body.AddChild(_trail);
+            LastFx = "trail"; MoveFx++;
+        }
+        else if (Is(kind, "teleport", "shadow_step", "mirror", "mirror_flight", "copy", "copy_cast", "buff", "heal", "summon", "mend", "crown") )
+        {
+            PowerFlair.Release(World, Chest, f, Power, 0.7f, Dark);
+            LastFx = "flash"; MoveFx++;
+        }
+        else if (_ring != null || Areas.Split(' ').Contains(kind))
+        {
+            PowerFlair.Release(World, me + Vector3.Up * 0.2f, Vector3.Up, Power, 1f, Dark);
+            if (Power == Polarity.Kinetic) PowerFlair.FrostCrack(World, me + Vector3.Up * 0.05f, 8);
+            else if (Power == Polarity.Thermal) PowerFlair.Catch(World, me + f * 1.5f);
+            LastFx = "burst"; MoveFx++;
+        }
+        else if (_line != null)
+        {
+            PowerFlair.Release(World, Chest + f * 0.8f, f, Power, 0.8f, Dark);
+            LastFx = "loose"; MoveFx++;
+        }
     }
 
     void StopMove()
