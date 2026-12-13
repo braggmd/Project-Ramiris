@@ -25,7 +25,7 @@ public partial class EnemyAI
     public float TellEdgeScaleNow => _feelEdge?.Scale.X ?? 0f;
     OmniLight3D _hurtFlash;
     float _hurtT;
-    bool _feelWired, _tellPlayed, _bossDriven;
+    bool _feelWired, _tellPlayed, _bossDriven, _flairWired;
     int _bossDrivenCheck;
     public int TellsShown { get; private set; }
     public int HurtFlashes { get; private set; }
@@ -36,6 +36,11 @@ public partial class EnemyAI
     public Color TellColourNow { get; private set; }
     public float TellRimScale => _feelRim?.Scale.X ?? 0f;
     public float TellRingScale => _feelRing?.Scale.X ?? 0f;
+    /// <summary>12/13 flair round 4: the tell now showing, for the body's telegraph flash (FoeFlair): on, how far it is
+    /// toward the hit (0..1), and whether it is perilous.</summary>
+    public bool TellOn { get; private set; }
+    public float TellK { get; private set; }
+    public bool TellPeril { get; private set; }
 
     void FeelTick(float d)
     {
@@ -46,6 +51,15 @@ public partial class EnemyAI
         if (!_bossDriven && --_bossDrivenCheck <= 0) { _bossDrivenCheck = 30; _bossDriven = GetNodeOrNull("BossRunner") != null; }
         bool bossDriven = _bossDriven && _frozenByDirector;   // mid boss move (between moves its own strikes still show)
         bool tell = State == AiState.Windup && !bossDriven || bossTell;   // v9 playtest 12/03: the Hulk shows its tell too (its hit is the worst one to miss)
+        TellOn = tell;
+        if (tell)
+        {
+            float tw = bossTell ? BossTellTotal : WindupTimeNow;
+            TellK = Mathf.Clamp((bossTell ? BossTellTotal - BossTellLeft : StateTime) / Mathf.Max(0.05f, tw), 0f, 1f);
+            TellPeril = CurrentPeril != Peril.None || bossTell && BossUnblockable;
+        }
+        else TellK = 0f;
+        if (!_flairWired) { _flairWired = true; if (Remiris.Field.FoeFlair.Wants(this)) CallDeferred(Node.MethodName.AddChild, Remiris.Field.FoeFlair.Create(this)); }
         if (_feelRing != null)
         {
             _feelRing.Visible = tell;

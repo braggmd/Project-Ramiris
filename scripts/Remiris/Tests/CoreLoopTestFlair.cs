@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
+using Remiris.AI;
 using Remiris.Characters;
 using Remiris.Core;
 using Remiris.Field;
@@ -303,6 +304,84 @@ public partial class CoreLoopTest
             "flair a power deepened to Flood spills a faint aura of itself while charged hard, even unembodied; at Spill the body stays quiet",
             $"spillQuiet={spillQuiet} flood={ov?.Power} strength={ov?.Strength:0.00} after={overGone}", "flair");
         EmbodiedRemiris.LevelOverride = lvWas;
+
+        // ---- 15. round 4: the Aqua bubble is a faint film of water (clear face-on, an edge side-on), not a blue ball in a cage
+        em.Deactivate(); await Frames(2); P.Energy.DebugRefill();
+        em.TryActivate(P.Energy, Polarity.Aqua);
+        await Frames(6);
+        var bub = AquaBubble.Live;
+        bool film = bub != null && bub.GetNodeOrNull<MeshInstance3D>("Film")?.MaterialOverride is ShaderMaterial;
+        float shellA = bub != null && bub.FindChildren("*", "MeshInstance3D", false, false).OfType<MeshInstance3D>()
+            .Select(m => m.MaterialOverride as StandardMaterial3D).Where(m => m != null).Select(m => m.AlbedoColor.A).DefaultIfEmpty(1f).Min() is float a0 ? a0 : 1f;
+        bool shellUp = bub != null && bub.ShellUp;
+        em.Deactivate(); await Frames(3);
+        Check(film && shellUp && shellA <= 0.2f,
+            "flair the Aqua embodiment bubble reads as a faint film of water over the droplet column, its shield still up",
+            $"film={film} shellUp={shellUp} faintest={shellA:0.00}", "flair");
+
+        // ---- 16. foes: the Cult's creatures drip sludge and seep embers; the Binder drips green ichor; people do not
+        FoeFlair.DebugAlwaysNear = true;
+        var fz = P.GlobalPosition + new Vector3(30f, 0.05f, 30f);
+        var thrall = EnemyAI.Spawn(_main, "thrall", fz, 0f);
+        var warden = EnemyAI.Spawn(_main, "thrall_warden", fz + new Vector3(3f, 0f, 0f), 0f);
+        var hulk = EnemyAI.Spawn(_main, "thrall_hulk", fz + new Vector3(6f, 0f, 0f), 0f);
+        var binder = EnemyAI.Spawn(_main, "binder", fz + new Vector3(9f, 0f, 0f), 0f);
+        var cultist = EnemyAI.Spawn(_main, "cultist", fz + new Vector3(12f, 0f, 0f), 0f);
+        await Frames(6);
+        FoeFlair F(EnemyAI e) => e.GetNodeOrNull<FoeFlair>("FoeFlair");
+        bool corrupt = F(thrall) is { } ft && ft.GetNodeOrNull("Drip") != null && ft.GetNodeOrNull("Embers") != null
+                       && F(warden) != null && F(hulk) != null && F(binder) is { Binder: true } fb && fb.GetNodeOrNull("Drip") != null && F(cultist) == null;
+        Check(corrupt,
+            "flair the Cult's creatures wear its corruption: sludge drips off thralls, Wardens and Hulks with embers seeping out; the Binder drips green ichor; cultists (people) wear none",
+            $"thrall={F(thrall) != null} warden={F(warden) != null} hulk={F(hulk) != null} binder={F(binder)?.Binder} cultist={F(cultist) != null}", "flair");
+
+        // ---- 17. the telegraph: embers build through the wind-up, a glint flares at the striking side just before the hit
+        int glints0 = FoeFlair.GlintsPlayed;
+        thrall.Target = P;
+        thrall.DebugForceWindup();
+        float earlyGlint = -1f, maxGlint = 0f, maxEmber = 0f, firstK = -1f;
+        for (int n = 0; n < 120; n++)
+        {
+            await Frame();
+            var fl = F(thrall);
+            if (fl == null) break;
+            if (thrall.TellOn && firstK < 0f) firstK = thrall.TellK;
+            if (thrall.TellOn && thrall.TellK < 0.4f) earlyGlint = Mathf.Max(earlyGlint, fl.Glint);
+            maxGlint = Mathf.Max(maxGlint, fl.Glint); maxEmber = Mathf.Max(maxEmber, fl.EmberRatio);
+            if (!thrall.TellOn && maxGlint > 0f) break;
+        }
+        Check(earlyGlint <= 0.01f && maxGlint > 0.8f && maxEmber > Remiris.Shared.Constants.FoeFlairEmberIdle + 0.2f && FoeFlair.GlintsPlayed > glints0,
+            "flair a foe's blow is telegraphed on its body too: embers build through the wind-up and a glint flares at the striking side just before the hit",
+            $"early={earlyGlint:0.00} max={maxGlint:0.00} embers={maxEmber:0.00} glints+{FoeFlair.GlintsPlayed - glints0}", "flair");
+
+        // ---- 18. powering up: a Warden's Rage and an unleashed Hulk burst, pour dark smoke and stand in a ring of embers
+        int fury0 = FoeFlair.FuriesPlayed;
+        warden.DebugRage();
+        hulk.SnapLeash();
+        await Frames(8);
+        bool wFury = F(warden) is { Fury: true } fw && fw.GetNodeOrNull("FurySmoke") != null && fw.GetNodeOrNull("FuryRing") != null;
+        bool hFury = F(hulk) is { Fury: true } fh && fh.GetNodeOrNull("FurySmoke") != null;
+        Check(wFury && hFury && FoeFlair.FuriesPlayed >= fury0 + 2,
+            "flair a Warden in its Rage and a Hulk off its chain power up visibly: a burst of embers, dark smoke pouring up, a ring of embers at their feet",
+            $"warden={wFury} hulk={hFury} furies+{FoeFlair.FuriesPlayed - fury0}", "flair");
+        foreach (var e in new[] { thrall, warden, hulk, binder, cultist }) if (IsInstanceValid(e)) e.QueueFree();
+        await Frames(2);
+
+        // ---- 19. budget: only the foes nearest the camera wear the flair
+        FoeFlair.DebugAlwaysNear = false;
+        var crowd = new List<EnemyAI>();
+        var cam0 = GetViewport().GetCamera3D();
+        var cz = (cam0?.GlobalPosition ?? P.GlobalPosition) + new Vector3(0f, 0f, 0f);
+        for (int i = 0; i < 12; i++) crowd.Add(EnemyAI.Spawn(_main, "thrall", new Vector3(cz.X + 4f + i * 1.2f, P.GlobalPosition.Y + 0.05f, cz.Z + 3f), 0f));
+        foreach (var e in crowd) e.SetDormant(false);
+        await Frames(40);
+        int shown = crowd.Count(e => F(e) is { Shown: true });
+        int worn = crowd.Count(e => F(e) != null);
+        foreach (var e in crowd) e.QueueFree();
+        Check(worn == 12 && shown <= Remiris.Shared.Constants.FoeFlairMax && shown >= Remiris.Shared.Constants.FoeFlairMax - 1,
+            "flair foe flair keeps to its budget: in a crowd of twelve only the eight nearest the camera wear it",
+            $"worn={worn} shown={shown}", "flair");
+        await Frames(2);
 
         c.AbortCast(); ReleaseAll();
         foreach (var kv in fociWere) Remiris.Systems.Foci.Equip(kv.Key, kv.Value);

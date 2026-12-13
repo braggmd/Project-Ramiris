@@ -675,7 +675,17 @@ public static class Constants
     public const float AuraShellAlphaLight = 0.12f;     // PROTOTYPE Dawnlight's shell
     public const float AuraShellGlow = 0.2f;            // PROTOTYPE shell emission (was 1.6: a glowing capsule)
     public const float AuraLight = 0.9f;                // PROTOTYPE embodied body light (was 2.2, Dawnlight 4: it flooded the floor)
-    public const float AuraLightRange = 3f;             // PROTOTYPE metres (was 4.5)
+    public const float AuraLightRange = 3f;
+    public const float AquaFilmAlpha = 0.025f;          // PROTOTYPE Aqua bubble: alpha face-on (was a 0.16 blue ball)
+    public const float AquaFilmEdge = 0.28f;             // PROTOTYPE extra alpha at the silhouette (fresnel)
+    public const float AquaFilmShellAlpha = 0.06f;
+    // 12/13 flair round 4: foe flair (Powers/FoeFlair.cs)
+    public const int FoeFlairMax = 8;                   // PROTOTYPE only the 8 foes nearest the camera wear the flair (draw budget)
+    public const float FoeFlairNear = 32f;              // PROTOTYPE metres from the camera
+    public const float FoeFlairEmberIdle = 0.45f;       // PROTOTYPE ember amount at rest (1 = in fury or at the end of a wind-up)
+    public const float FoeFlairGlintFrom = 0.6f;        // PROTOTYPE the glint starts at 60% of the wind-up and peaks at the hit
+    public const float FoeFlairGlintLight = 1.6f;       // PROTOTYPE light at a perilous glint's peak
+    public const float FoeFlairFuryLight = 1.2f;        // PROTOTYPE pulsing light round a raging Warden / unleashed Hulk      // PROTOTYPE the hex line shell (was 0.85, glowing)             // PROTOTYPE metres (was 4.5)
     public const float AuraOverflowLevel = 0.8f;        // PROTOTYPE not embodied: depth Flood (0.8) or Brim spills an aura while charging
     public const float AuraOverflowCharge = 0.35f;      // PROTOTYPE from this fraction of a full charge
     public const float AuraOverflowStrength = 0.5f;     // PROTOTYPE at a full charge, half an embodied aura

@@ -56,26 +56,20 @@ public partial class AquaBubble : Node3D
     public override void _Ready()
     {
         Durability = LiveTuning.Get("aqua.bubble_durability", Constants.AquaBubbleDurability);
-        var water = new StandardMaterial3D
-        {
-            AlbedoColor = new Color(PolarityVisuals.Color(Polarity.Aqua), 0.16f),
-            Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
-            EmissionEnabled = true,
-            Emission = PolarityVisuals.Color(Polarity.Aqua),
-            EmissionEnergyMultiplier = 0.35f,
-            Roughness = 0.05f,
-            ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
-        };
-        AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius = Radius, Height = Radius * 2f }, MaterialOverride = water });
+        // 12/13 flair round 4 (coordinator): the bubble reads as a faint film of water over the body aura's droplet
+        // column, not a blue ball in a wire cage. Clear in the middle, a thin bright edge where you see it side-on
+        // (fresnel), a slow ripple. The hex shell is a faint trace; the mechanic (durability, impact flare) is unchanged.
+        var water = new ShaderMaterial { Shader = FilmShader() };
+        water.SetShaderParameter("tint", PolarityVisuals.Color(Polarity.Aqua));
+        AddChild(new MeshInstance3D { Name = "Film", Mesh = new SphereMesh { Radius = Radius, Height = Radius * 2f, RadialSegments = 32, Rings = 16 }, MaterialOverride = water, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
         var shellMat = new StandardMaterial3D
         {
-            AlbedoColor = new Color(PolarityVisuals.Accent(Polarity.Aqua), 0.85f),
+            AlbedoColor = new Color(PolarityVisuals.Accent(Polarity.Aqua), Constants.AquaFilmShellAlpha),
             Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
             ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
-            EmissionEnabled = true,
-            Emission = PolarityVisuals.Accent(Polarity.Aqua),
+            VertexColorUseAsAlbedo = false,
         };
-        _shell = new MeshInstance3D { Mesh = HexLines(ShellRadius), MaterialOverride = shellMat };
+        _shell = new MeshInstance3D { Mesh = HexLines(ShellRadius), MaterialOverride = shellMat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
         AddChild(_shell);
         _flareMat = new StandardMaterial3D
         {
@@ -131,6 +125,23 @@ public partial class AquaBubble : Node3D
     {
         if (Live == this) Live = null;
     }
+
+    static Shader _film;
+    /// <summary>A thin water film: alpha rises only toward the silhouette (fresnel), with a slow surface ripple.</summary>
+    static Shader FilmShader() => _film ??= new Shader
+    {
+        Code = @"shader_type spatial;
+render_mode blend_mix, unshaded, cull_back, depth_draw_never, shadows_disabled;
+uniform vec4 tint : source_color = vec4(0.31, 0.53, 0.94, 1.0);
+uniform float edge = " + Constants.AquaFilmEdge.ToString(System.Globalization.CultureInfo.InvariantCulture) + @";
+uniform float base_alpha = " + Constants.AquaFilmAlpha.ToString(System.Globalization.CultureInfo.InvariantCulture) + @";
+void fragment() {
+    float f = pow(1.0 - clamp(abs(dot(NORMAL, VIEW)), 0.0, 1.0), 3.0);
+    float ripple = 0.5 + 0.5 * sin(UV.y * 40.0 + TIME * 1.6 + sin(UV.x * 25.0 + TIME) * 1.5);
+    ALBEDO = mix(tint.rgb, vec3(0.85, 0.93, 1.0), f * 0.6);
+    ALPHA = base_alpha + f * edge * (0.8 + 0.2 * ripple);
+}",
+    };
 
     static ArrayMesh HexLines(float radius)
     {

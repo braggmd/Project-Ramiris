@@ -160,6 +160,9 @@ public partial class EnemyAI
 
     void EndDuel() => _duelT = 0f;
 
+    /// <summary>Tests and screenshots: the Warden's Rage now.</summary>
+    public void DebugRage() { if (!Raging) Rage(); }
+
     void Rage()
     {
         Raging = true;
