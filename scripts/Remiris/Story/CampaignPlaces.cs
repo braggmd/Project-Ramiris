@@ -72,6 +72,7 @@ public partial class Campaign
     {
         if (Signs() == null || _kid == null || quest.StartsWith("q_lab_") || quest.StartsWith("q_main_sc_p_")) return;
         string where = PlaceOf(quest);
+        WorldHere();   // (the world's away state, fresh: this can run the frame a labyrinth set the player back down)
         // 12/16 world home: a talk in the Ring (or the city at large) comes to the player only in the plaza; out in the
         // world's streets (after a district's talk) the player walks back first (the Second Cascade began 240 m away)
         bool backToRing = RingWalkBack(where, _kid.GlobalPosition, Center);

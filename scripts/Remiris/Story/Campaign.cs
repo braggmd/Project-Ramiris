@@ -479,6 +479,12 @@ public partial class Campaign : Node3D
                 var either = Alternatives(pick);
                 if (!either.Any(t => StoryFlags.Has("scene." + t)) && LastTalkOf(quest, either))
                 {   // 12/16 audit: the quest's own encounter, in front of its last talk
+                    // world home: fought where the talk is (Dustveil's handler fight ran in the plaza before the walk there)
+                    if (WorldHere() && RouteEncounters(quest, "before").Any())
+                    {
+                        await WalkToPlace(g, quest, "");
+                        if (!Alive(g)) break;
+                    }
                     await PlayRouteEncounters(g, quest, "before");
                     if (!Alive(g)) break;
                 }

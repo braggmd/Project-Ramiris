@@ -97,6 +97,16 @@ public partial class Campaign
     public int TurnedBack { get; private set; }
     public string LastTurnedBack { get; private set; } = "";
 
+    /// <summary>Is the world round the plaza here now (open, and the player not up in a pocket place)? Read from the
+    /// player's height on the spot: the story goes on in the same frame a labyrinth sets the player back down, before the
+    /// next tick (two district fights after labyrinths ran in the plaza because the world still counted as away).</summary>
+    bool WorldHere()
+    {
+        if (!WorldHome.Open || _kid == null || !IsInstanceValid(_kid)) return false;
+        WorldHome.SetAway(_kid.GlobalPosition.Y > Constants.WorldAwayHeight);
+        return !WorldHome.Away;
+    }
+
     void WorldTick(float d)
     {
         if (!WorldHome.Open || _kid == null || !IsInstanceValid(_kid)) return;
