@@ -30,6 +30,8 @@ public partial class Campaign : Node3D
 
     public static Campaign Instance { get; private set; }
     public static string PendingChapter;
+    /// <summary>The New Game origin the title picked (family, orphan, escaped), set as WorldState "origin" when the campaign starts.</summary>
+    public static string PendingOrigin;
     /// <summary>--trial=N: open the Act 3 board and go straight into King's Trial N (0-6).</summary>
     public static int PendingTrial = -1;
     public string Chapter { get; private set; } = "";

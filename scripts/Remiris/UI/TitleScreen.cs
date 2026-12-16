@@ -14,6 +14,7 @@ public partial class TitleScreen : Control
     public DifficultyPicker Difficulty { get; private set; }
     /// <summary>v9 front end: New Game's second step (right- or left-handed).</summary>
     public HandednessPicker Handed { get; private set; }
+    public OriginPicker Origin { get; private set; }
     public SettingsMenu SettingsUi { get; private set; }
     public SaveSlotsScreen Slots { get; private set; }
     public Label Footer { get; private set; }
@@ -81,9 +82,13 @@ public partial class TitleScreen : Control
         Difficulty.Cancelled += () => NewGame.GrabFocus();
         AddChild(Difficulty);
         Handed = HandednessPicker.Make();
-        Handed.Chosen += _ => StartNewGame();
+        Handed.Chosen += _ => Origin.Open();   // Oriid's card 12/16: then where the player wakes
         Handed.Cancelled += () => Difficulty.Open();   // back goes one step back
         AddChild(Handed);
+        Origin = OriginPicker.Make();
+        Origin.Chosen += o => { Remiris.Story.Campaign.PendingOrigin = o; StartNewGame(); };
+        Origin.Cancelled += () => Handed.Open();
+        AddChild(Origin);
         Slots = SaveSlotsScreen.Make();
         Slots.Back += () => Load.GrabFocus();
         Slots.Loaded += () => { Started = true; LastRequest = "load"; };
@@ -153,6 +158,7 @@ public partial class TitleScreen : Control
     {
         Started = true; LastRequest = "new";
         StoryFlags.Clear();
+        if (Remiris.Story.Campaign.PendingOrigin is { Length: > 0 } origin) Remiris.Story.WorldState.Set("origin", origin);   // PlazaBoot sets it again after a rebirth's soul goes in
         // v10: New Game opens the campaign's Festival prologue (the Festival course), then Lockdown and Act 1
         Remiris.Story.Campaign.PendingChapter = NewGameChapter;
         if (DryRun) { Remiris.Story.Campaign.PendingChapter = null; return; }
@@ -170,7 +176,7 @@ public partial class TitleScreen : Control
 
     /// <summary>v9 front-end art: while a sub-screen (New Game's picks, the save ledger, settings) is up, the title's own
     /// words step back so they don't show through it; the live Ring keeps drifting behind.</summary>
-    public bool SubOpen => Difficulty.Visible || Handed.Visible || Slots.Visible || SettingsUi.IsOpen;
+    public bool SubOpen => Difficulty.Visible || Handed.Visible || Origin.Visible || Slots.Visible || SettingsUi.IsOpen;
 
     public override void _Process(double delta)
     {
@@ -180,7 +186,7 @@ public partial class TitleScreen : Control
 
     public override void _Input(InputEvent e)
     {
-        if (Difficulty.Visible || Handed.Visible || Slots.Visible || SettingsUi.IsOpen) return;
+        if (Difficulty.Visible || Handed.Visible || Origin.Visible || Slots.Visible || SettingsUi.IsOpen) return;
         if (e is InputEventKey k && k.Pressed && !k.Echo && k.PhysicalKeycode == Key.E && GetViewport().GuiGetFocusOwner() is Button b && !b.Disabled)
         { b.EmitSignal(BaseButton.SignalName.Pressed); GetViewport().SetInputAsHandled(); }
     }

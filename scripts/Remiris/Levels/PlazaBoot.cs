@@ -75,6 +75,7 @@ public partial class PlazaBoot : Node3D
     {
         var ch = Remiris.Story.Campaign.PendingChapter; Remiris.Story.Campaign.PendingChapter = null;
         if (Remiris.Story.Campaign.PendingRebirth is { } soul) { Remiris.Story.Campaign.PendingRebirth = null; Rebirth.Apply(soul); }   // 12/13: the echo's next life
+        if (Remiris.Story.Campaign.PendingOrigin is { Length: > 0 } origin) { Remiris.Story.Campaign.PendingOrigin = null; Remiris.Story.WorldState.Set("origin", origin); }   // the title's origin pick (12/16)
         var kid = FindKid(); if (kid != null && ch != null) Remiris.Story.Campaign.Begin(GetParent(), kid, ch);
     }
 

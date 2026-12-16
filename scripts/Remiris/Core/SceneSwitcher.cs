@@ -1,3 +1,4 @@
+using System.Linq;
 using Godot;
 
 namespace Remiris.Core;
@@ -66,6 +67,8 @@ public partial class SceneSwitcher : Node
             if (a == "--new-game")
             {   // dev: what NEW GAME does, straight from launch (pictures of the opening; scripts/dev/shot.sh)
                 Remiris.Story.Campaign.PendingChapter = Remiris.UI.TitleScreen.NewGameChapter;
+                // --origin=family|orphan|escaped: the title's third New Game step (12/16), so bots can play each opening
+                if (OS.GetCmdlineUserArgs().FirstOrDefault(o => o.StartsWith("--origin=")) is { } origin) Remiris.Story.Campaign.PendingOrigin = origin["--origin=".Length..];
                 CallDeferred(MethodName.Load, PlazaPath);
             }
             if (a == "--coop-yard") CallDeferred(MethodName.Load, CoopYardPath);   // v9 co-op prototype (OPTION)
