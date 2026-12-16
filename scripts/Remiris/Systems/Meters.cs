@@ -30,6 +30,8 @@ namespace Remiris.Systems;
 public static class Meters
 {
     public const string CityKey = "city.standing.";
+    /// <summary>The city the five households, the Records and the Guard belong to.</summary>
+    public const string Home = "lucendra";
     public const int Cap = 100;
     /// <summary>The city the player is in (Lucendra until the other cities exist).</summary>
     public static Func<string> CityNow = () => TalkRing.City;
@@ -61,10 +63,11 @@ public static class Meters
     public static int CityStanding(string city = null)
     {
         city ??= CityNow();
+        if (city != Home) return CityBase(city);   // 12/16: the groups, deeds and Guard below are all Lucendra's
         int groups = Standing.Groups.Sum(g => Standing.Of(g.Id)) * 6;     // each group's step is worth 6
         int compass = Math.Clamp(Standing.Compass(), -8, 8) * 4;          // public mercy against the blade
         int mercy = StoryFlags.Has(FestivalMercy.FlagPublic) ? 10 : 0;    // the Festival's spared man, seen by the crowd
-        int wanted = city == "lucendra" ? LawDriver.Wanted * 8 : 0;        // the Guard after you colours how people look
+        int wanted = LawDriver.Wanted * 8;                                  // the Guard after you colours how people look
         return Math.Clamp(CityBase(city) + groups + compass + mercy - wanted, -Cap, Cap);
     }
     public static string CityWord(int v) => BandWords.TryGetValue(TalkRing.BandAt(v), out var w) ? w : "Neutral";

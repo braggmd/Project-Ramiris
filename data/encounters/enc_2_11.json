@@ -36,7 +36,8 @@
   ],
   "captain": {
     "warden_id": "korrund",
-    "role": "duel"
+    "role": "duel",
+    "bested": true
   },
   "protect": "household_room"
 }

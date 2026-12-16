@@ -116,7 +116,7 @@ public partial class EncounterStage : Node
         var c = EnemyAI.Spawn(GetParent(), body, Ring(0f, Constants.EncounterSpawnRadius * 0.6f), 0f, null, "captain");
         c.WardenId = Def.CaptainWarden;
         if (Def.CaptainWarden is "ysgar" or "hessa" or "korrund") Duel = CaptainDuel.Attach(c, Def.CaptainWarden, CaptainDuel.IsLast(Def.Id, Def.CaptainWarden));
-        if (!CaptainDuel.IsLast(Def.Id, Def.CaptainWarden)) c.HoldForLastDuel();   // 12/16: an early meeting ends with the captain bested, not dead
+        if (Def.CaptainBested && !CaptainDuel.IsLast(Def.Id, Def.CaptainWarden)) c.HoldForLastDuel();   // 12/16: this early meeting ends with the captain bested, not dead
         c.SetMeta("kind", body); c.SetMeta("boss", "true");
         if (Def.CaptainWarden is "ysgar" or "hessa" or "korrund") c.SetMeta("captain", Def.CaptainWarden);   // quests thread Loot keys the captains' drops
         Captain = c; Engage(c);

@@ -39,6 +39,8 @@ public static class Encounters
         /// <summary>Flags the fight sets when it ends won or spared (12/04: the vaults set vault.&lt;id&gt;.cleared).</summary>
         public string[] Sets = System.Array.Empty<string>();
         public string CaptainWarden = "", CaptainRole = "", CaptainIf = "";
+        /// <summary>12/16 (audit job 17): a duel captain beaten here is bested, not killed, and walks off (captain "bested": true).</summary>
+        public bool CaptainBested;
         public bool Crowd, Counter, Repeat, Powers = true;
         public int Moment;
         public readonly List<Wave> Waves = new();
@@ -108,7 +110,7 @@ public static class Encounters
             d.Crowd = Bool(r, "crowd"); d.Counter = Bool(r, "counter"); d.Repeat = Bool(r, "repeat"); d.Powers = Bool(r, "powers", true);
             if (r.TryGetProperty("moment", out var m) && m.ValueKind == JsonValueKind.Number) d.Moment = m.GetInt32();
             if (r.TryGetProperty("captain", out var cap) && cap.ValueKind == JsonValueKind.Object)
-            { d.CaptainWarden = Str(cap, "warden_id"); d.CaptainRole = Str(cap, "role"); d.CaptainIf = Str(cap, "if"); }
+            { d.CaptainWarden = Str(cap, "warden_id"); d.CaptainRole = Str(cap, "role"); d.CaptainIf = Str(cap, "if"); d.CaptainBested = Bool(cap, "bested"); }
             d.Waves.AddRange(ReadWaves(r, $"encounter {id}", errors));
             if (r.TryGetProperty("variants", out var vs) && vs.ValueKind == JsonValueKind.Array)
                 foreach (var v in vs.EnumerateArray())

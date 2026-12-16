@@ -25,6 +25,7 @@
   ],
   "captain": {
     "warden_id": "ysgar",
-    "role": "duel"
+    "role": "duel",
+    "bested": true
   }
 }

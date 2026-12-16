@@ -204,6 +204,8 @@ public static class Wealth
             Install();
             StoryFlags.ClearPrefix("home."); StoryFlags.ClearPrefix(WorldState.ValuePrefix + "debt."); StoryFlags.ClearPrefix(WorldState.ValuePrefix + Purse.MoneyKey + "=");
             StoryFlags.ClearPrefix("purse.");
+            StoryFlags.ClearPrefix(WorldState.ValuePrefix + Meters.CityKey); StoryFlags.ClearPrefix(WorldState.ValuePrefix + "standing.");   // 12/16: a neutral City standing (it leans prices)
+            StoryFlags.ClearPrefix("record."); StoryFlags.ClearPrefix("promise."); StoryFlags.ClearPrefix(FestivalMercy.FlagPublic);
             RegionNow = () => "";
             InVerge = () => false;
             int city = Purse.BuyPrice(100) ?? 0;
