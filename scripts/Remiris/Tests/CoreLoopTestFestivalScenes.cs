@@ -68,14 +68,18 @@ public partial class CoreLoopTest
             $"mote={mote} prompt='{c.FolkPrompt}' told={told} moteGone={moteGone} greeted={greeted} ({c.LastFolkLine}) ring={ring} cleared={cleared}", tag);
 
         // ---- the speech is spoken by its stage: no card waits on a button while the camera runs on, and it ends with the stage
+        foreach (var pb in c.Beats.Where(b => Remiris.Levels.FestivalCourse.PlayBeats.Contains(b.Data.Id))) c.Step(c.W(pb.At.X, pb.At.Y, 0.1f), 0.05f, false);   // 12/16: the speech waits for the three play beats
+        for (int i = 0; i < 400 && c.StagePlaying != null; i++) c.StageStep(0.5f);   // the play beats' own stages end first
+        if (c.Talk.Running) c.Talk.Through();   // and the tag card is read
         c.Step(c.W(0f, 13f, 0.1f), 0.05f, false);
+        string stagedWhy = $"stage={c.StagePlaying?.Id} talk={c.StageTalkPlaying} cardTalk={c.Talk.Running} first='{c.LastStageLine}' gated={c.SpeechGated}";
         bool staged = c.StagePlaying?.Id == "speech" && c.StageTalkPlaying == "pro_speech" && !c.Talk.Running && c.LastStageLine.Contains("music stops");
         for (int i = 0; i < 200 && c.StagePlaying?.Id == "speech"; i++) c.StageStep(0.5f);
         bool spoke = c.StageTalkPlaying == "" && StoryFlags.Has("scene.pro_speech") && c.TalksStarted.Contains("pro_speech") && StoryFlags.Has("fest.heard_speech");
         while (c.StagePlaying != null) c.StageStep(0.5f);   // the Cascade follows
         Check(staged && spoke,
             "festscenes: the Dais speech is spoken line by line by its stage (no talk card left open) and ends with it (scene.pro_speech set)",
-            $"staged={staged} line='{c.LastStageLine}' spoke={spoke}", tag);
+            $"staged={staged} ({stagedWhy}) line='{c.LastStageLine}' spoke={spoke}", tag);
 
         // ---- ground under the whole course: between the streets is floor, a little under street level
         float? gap = FloorY(c.W(150f, 20f, 3f)), farEnd = FloorY(c.W(-55f, -90f, 3f));

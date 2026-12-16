@@ -113,8 +113,12 @@ public sealed partial class FightBot
     public bool DuelSaveSafe;
 
     /// <summary>Foes that are on the player now.</summary>
+    /// <summary>12/16: a story fight's own foes count wherever they stand (a fight begun 20 m from the player, after a
+    /// route fight had drawn the bot off, was skipped as "nobody in reach" with the Ring hub's packs standing nearer).</summary>
+    static bool StoryFoe(EnemyAI e) => Campaign.Instance is { } c && GodotObject.IsInstanceValid(c) && c.Fighting && c.Enemies.Contains(e);
+
     static List<EnemyAI> FoesOn(SceneTree tree, PlayerController p) => tree.GetNodesInGroup("enemy").OfType<EnemyAI>()
-        .Where(e => Alive(e) && Hostile(e) && (Boss(e) || e.GlobalPosition.DistanceTo(p.GlobalPosition) <= Constants.FightBotRange && Mathf.Abs(e.GlobalPosition.Y - p.GlobalPosition.Y) < 6f))
+        .Where(e => Alive(e) && Hostile(e) && (Boss(e) || StoryFoe(e) || e.GlobalPosition.DistanceTo(p.GlobalPosition) <= Constants.FightBotRange && Mathf.Abs(e.GlobalPosition.Y - p.GlobalPosition.Y) < 6f))
         .OrderBy(e => e.GlobalPosition.DistanceSquaredTo(p.GlobalPosition)).ToList();
 
     public void Tick(SceneTree tree, float dt)
