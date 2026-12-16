@@ -17,7 +17,7 @@ public static class CoopWorld
         return list;
     }
 
-    public static bool TwoIn(SceneTree tree) => PlayableRoster.Players(tree).Count >= 2;
+    public static bool TwoIn(SceneTree tree) => PlayableRoster.Count(tree) >= 2;
 
     /// <summary>Seat 2 (and later seats) holding Use. Seat 1's Use is read by the caller as before.</summary>
     public static bool OtherSeatUse(SceneTree tree) => PlayableRoster.Players(tree).Any(p => !p.IsSeat1 && p.CoopUseHeld);

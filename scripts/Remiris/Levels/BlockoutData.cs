@@ -87,7 +87,11 @@ public sealed class BlockoutData
     public (float length, float seconds)? Ice;
     public readonly List<string> Errors = new();
     public IEnumerable<Room> AllRooms => Keeper == null ? Rooms : Rooms.Append(Keeper);
-    public Room RoomById(string id) => AllRooms.FirstOrDefault(r => r.Id == id);
+    public Room RoomById(string id)
+    {   // a plain loop: asked every frame (Blockout.Track), the LINQ made garbage each time
+        foreach (var r in Rooms) if (r.Id == id) return r;
+        return Keeper != null && Keeper.Id == id ? Keeper : null;
+    }
 
     public static IEnumerable<string> Names()
     {

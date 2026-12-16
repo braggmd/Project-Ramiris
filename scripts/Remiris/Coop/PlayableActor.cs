@@ -49,13 +49,37 @@ public static class PlayableRoster
     // ---- C1: the lookups that used to take "the first node in the player group" ask here instead.
     /// <summary>Every real player controller in the tree, seat 1 first.</summary>
     public static System.Collections.Generic.List<Remiris.Player.PlayerController> Players(SceneTree tree)
+        => tree == null ? new List<Remiris.Player.PlayerController>() : new List<Remiris.Player.PlayerController>(Cached(tree));
+
+    /// <summary>The players, read-only and not copied: for a quick look each frame (don't keep it).</summary>
+    public static IReadOnlyList<Remiris.Player.PlayerController> View(SceneTree tree) => tree == null ? System.Array.Empty<Remiris.Player.PlayerController>() : Cached(tree);
+
+    /// <summary>How many real players are in the tree (no list made).</summary>
+    public static int Count(SceneTree tree) => tree == null ? 0 : Cached(tree).Count;
+
+    // 12/16 soak: every pickup and every level spot asked for the roster each frame, and each ask walked the group
+    // (a Godot array, StringNames, weak refs): 70% of an idle game's garbage and most of its GC stalls. The walk is now
+    // made once per frame (and again whenever the group's size changes) and callers get a copy.
+    static readonly List<Remiris.Player.PlayerController> _cache = new();
+    static ulong _cacheFrame = ulong.MaxValue, _cachePhys = ulong.MaxValue;
+    static int _cacheCount = -1;
+    static SceneTree _cacheTree;
+    static List<Remiris.Player.PlayerController> Cached(SceneTree tree)
     {
-        var list = new List<Remiris.Player.PlayerController>();
-        if (tree == null) return list;
-        foreach (var n in tree.GetNodesInGroup("player"))
-            if (n is Remiris.Player.PlayerController p && GodotObject.IsInstanceValid(p)) list.Add(p);
-        list.Sort((x, y) => x.Seat.CompareTo(y.Seat));
-        return list;
+        ulong f = Engine.GetProcessFrames(), ph = Engine.GetPhysicsFrames();
+        int count = tree.GetNodeCountInGroup(PlayerGroup);
+        bool fresh = f == _cacheFrame && ph == _cachePhys && count == _cacheCount && tree == _cacheTree && _cache.TrueForAll(GodotObject.IsInstanceValid);
+        if (fresh)
+        {   // a seat may be handed out in the same frame
+            for (int i = 1; i < _cache.Count; i++) if (_cache[i - 1].Seat > _cache[i].Seat) { _cache.Sort((x, y) => x.Seat.CompareTo(y.Seat)); break; }
+            return _cache;
+        }
+        _cache.Clear();
+        foreach (var n in tree.GetNodesInGroup(PlayerGroup))
+            if (n is Remiris.Player.PlayerController p && GodotObject.IsInstanceValid(p)) _cache.Add(p);
+        _cache.Sort((x, y) => x.Seat.CompareTo(y.Seat));
+        _cacheFrame = f; _cachePhys = ph; _cacheCount = count; _cacheTree = tree;
+        return _cache;
     }
 
     /// <summary>Seat 1, the story player: the Prologue child, the debug readouts, the session log. Null when none.</summary>

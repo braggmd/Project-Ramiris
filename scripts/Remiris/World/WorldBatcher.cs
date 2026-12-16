@@ -198,7 +198,10 @@ public partial class WorldBatcher : Node3D
             inChunk.Add(s);
             if (s.Band != Never) { var fk = FarKey(s); if (!_byFar.TryGetValue(fk, out var inFar)) _byFar[fk] = inFar = new(); inFar.Add(s); }
             g.Layers = 0; g.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;   // the merged copy draws it now
-            g.VisibilityChanged += () => { Why("lost: hidden " + DrawCensus_Stem(s.Node)); Lost(s); };
+            // 12/16: only the block itself (or a part of the level under the batcher) hidden counts. When the whole level is
+            // hidden (WorldHome.SetAway while the player is in a pocket place) the merged copies hide with it; counting
+            // that as lost un-merged the entire world on the first trip to the Festival or a labyrinth, for good.
+            g.VisibilityChanged += () => { if (s.Gone || !HiddenOnItsOwn(g)) return; Why("lost: hidden " + DrawCensus_Stem(s.Node)); Lost(s); };
             g.TreeExiting += () => { Why("lost: freed"); Lost(s); };
         }
         _ancestorWhy.Clear();
@@ -209,6 +212,8 @@ public partial class WorldBatcher : Node3D
     const int Never = -1;
     static int BandOf(float rangeEnd) => rangeEnd <= 0f ? 0 : rangeEnd <= NearRange ? Never : rangeEnd <= 1000f ? 1000 : rangeEnd <= 2000f ? 2000 : 3000;
     static Vector3I FarKey(Src s) => new(s.District.X, s.District.Y, s.Band);
+
+    bool HiddenOnItsOwn(GeometryInstance3D g) => !g.Visible || IsInsideTree() && IsVisibleInTree() && g.IsInsideTree() && !g.IsVisibleInTree();
 
     static string DrawCensus_Stem(Node n) => IsInstanceValid(n) ? Remiris.Playtest.DrawCensus.Stem(n) : "?";
 

@@ -35,8 +35,10 @@ public abstract partial class Pickup : Node3D
         if (Taken) return;
         T += (float)delta;
         Spin((float)delta);
-        foreach (var p in Remiris.Coop.PlayableRoster.Players(GetTree()))
+        var seats = Remiris.Coop.PlayableRoster.View(GetTree());
+        for (int i = 0; i < seats.Count; i++)
         {
+            var p = seats[i];
             if (p.Health.IsDead) continue;
             float dist = (p.GlobalPosition + Vector3.Up * 0.8f).DistanceTo(GlobalPosition);
             if (dist <= Reach) { Taken = true; Take(p); QueueFree(); return; }

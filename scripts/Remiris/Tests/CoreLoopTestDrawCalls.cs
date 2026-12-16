@@ -86,6 +86,13 @@ public partial class CoreLoopTest
                 toonRoot.QueueFree();
             }
 
+            // 12/16: the whole level hidden and shown again (the open world while the player is in a pocket place) keeps
+            // every block merged: the merged copies hide with the level
+            int src0 = b.Sources, reb0 = b.Rebuilds;
+            root.Visible = false; await Frames(3); root.Visible = true; await Frames(3);
+            Check(b.Sources == src0 && b.Rebuilds == reb0, "draw calls: hiding and showing the whole level keeps its blocks merged (no rebuild)",
+                $"sources {src0}->{b.Sources} rebuilds+{b.Rebuilds - reb0}", T);
+
             // a block that moves or hides draws itself again and the chunk is rebuilt without it
             int rebuilds = b.Rebuilds;
             boxes[5].Position += Vector3.Up * 2f;
