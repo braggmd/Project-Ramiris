@@ -23,6 +23,8 @@ public partial class Footsteps : Node
     int _plant = int.MinValue;
     /// <summary>Steps that fired on a foot plant of the rig (the rest came from the stride table).</summary>
     public int PlantSteps { get; private set; }
+    /// <summary>The last step's pitch offset for its foot alone (without the random variety), for tests.</summary>
+    public float LastFootBias { get; private set; }
     int _rigSteps; float _sinceRig = 9f;
     /// <summary>Which foot the last step was (true: left).</summary>
     public bool LastLeft { get; private set; }
@@ -124,7 +126,8 @@ public partial class Footsteps : Node
     {
         string id = SurfaceIdAt(P.GlobalPosition);
         Steps++; LastId = id; LastLeft = left;
-        LastPitch = 0.92f + (float)_rng.NextDouble() * 0.16f + (left ? Remiris.Shared.Constants.SoundFootLeftPitch : 0f);
+        LastFootBias = left ? Remiris.Shared.Constants.SoundFootLeftPitch : 0f;
+        LastPitch = 0.92f + (float)_rng.NextDouble() * 0.16f + LastFootBias;
         AudioHooks.Play(id, null, LastPitch, P.StealthHeld ? StealthDb : 0f);
     }
 }

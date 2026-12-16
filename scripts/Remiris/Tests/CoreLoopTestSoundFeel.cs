@@ -124,7 +124,7 @@ public partial class CoreLoopTest
                 if (fs.Steps != lastSteps)
                 {
                     lastSteps = fs.Steps;
-                    if (fs.LastLeft) { lefts++; lowL += fs.LastPitch; nL++; } else { lowR += fs.LastPitch; nR++; }
+                    if (fs.LastLeft) { lefts++; lowL += fs.LastFootBias; nL++; } else { lowR += fs.LastFootBias; nR++; }
                     if (lastLeft.HasValue && lastLeft.Value != fs.LastLeft) flips++;
                     lastLeft = fs.LastLeft;
                 }
