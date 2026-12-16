@@ -28,7 +28,7 @@ public partial class HoarfrostKit : Node3D
     PlayerController P => Level?.Player;
 
     public sealed class Lip { public StaticBody3D Body; public StatusHost Host; public BlockoutData.Room Room; public Vector3 At; public Vector3 Dir; public float LeftOfGap; public bool Warm; public int Depth; public bool Grown; }
-    public sealed class Bridge { public StaticBody3D Body; public float Left; public Lip Next; }
+    public sealed class Bridge { public StaticBody3D Body; public float Left; public Lip Next; public BlockoutData.Room Room; }
     public sealed class Vein { public StaticBody3D Body; public StatusHost Host; public CollisionShape3D Ledge; public MeshInstance3D Mesh; public float Left; }
     public sealed class Statue { public Node3D Body; public StatusHost Host; public float Speed, FrozenFor, Frozen; public Vector3 Home; }
 
@@ -199,7 +199,7 @@ public partial class HoarfrostKit : Node3D
             lip.Grown = true;
             float len = Mathf.Min(BridgeLength, lip.LeftOfGap);
             var body = Solid(this, $"IceBridge_{Bridges.Count}", lip.At + lip.Dir * (len * 0.5f) + Vector3.Down * 0.25f, new Vector3(2f, 0.5f, len), Ice, true, out _, out _);
-            var b = new Bridge { Body = body, Left = BridgeSeconds * (lip.Warm ? 0.5f : 1f) };
+            var b = new Bridge { Body = body, Left = BridgeSeconds * (lip.Warm ? 0.5f : 1f), Room = lip.Room };
             if (lip.LeftOfGap - len > 0.3f) b.Next = MakeLip(lip.Room, lip.At + lip.Dir * len, lip.LeftOfGap - len, lip.Warm, lip.Depth + 1);
             Bridges.Add(b);
         }

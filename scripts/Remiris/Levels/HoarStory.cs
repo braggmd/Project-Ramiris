@@ -6,8 +6,8 @@ namespace Remiris.Levels;
 
 /// <summary>The Ice Dungeon's room scripts (story thread, vault dbf88d2: scripts/hoarfrost, PLAY_WHEN.md) on the kit's and
 /// level's events, once each (LevelBeats). The hermit, the door, the Rime Bride's beats, the exit, Edda and the cutters
-/// are the campaign's. Beats for pieces the level does not report yet (the r3 adept's ward, a frost cast on the r3
-/// grille, a bridge melting in the trench) wait for those hooks. [DRAFT - Claude]</summary>
+/// are the campaign's. The first bridge over the r3 trench plays hf_r3_both (12/16). Beats for pieces the level does not
+/// report yet (the r3 adept's ward, a frost cast on the r3 grille) wait for those hooks. [DRAFT - Claude]</summary>
 public partial class HoarfrostKit
 {
     public LevelBeats Beats { get; private set; }
@@ -42,5 +42,7 @@ public partial class HoarfrostKit
         if (_wasHung && !hung && Carrying) Beats.Play("hf_r4_back");
         _wasHung = hung;
         if (Shoves > 0) Beats.Play("hf_r5_shove");
+        // 12/16: the first ice bridge over r3's warm trench (Fire and Ice: it holds for a breath)
+        if (Bridges.Exists(b => b.Room?.Id == "hoar_r3")) Beats.Play("hf_r3_both");
     }
 }

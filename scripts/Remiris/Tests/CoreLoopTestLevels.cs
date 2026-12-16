@@ -164,6 +164,19 @@ public partial class CoreLoopTest
             "levels (Hoarfrost kit): chilling a frost lip grows a 4 m ice bridge you can stand on that melts after 5 s; a long gap takes chained casts (half as long over the warm draft); a frost vein holds a ledge for 10 s; Pyre on the frozen door for 4 s opens it",
             $"bridge={bridged}/{melted} chain={chain}/{chained} vein={veinOff}/{veinOn}/{veinGone} door={melts} ({kit.DoorHeat:0.0}) veins={kit.Veins.Count} statues={kit.Statues.Count}", "levels");
 
+        {   // 12/16: the first bridge over r3's warm trench plays its room beat (hf_r3_both), once; r1 and r2 bridges do not
+            StoryFlags.Clear("scene.hf_r3_both");
+            bool before = !kit.Beats.Played.Contains("hf_r3_both");
+            var lip3 = kit.Lips.FirstOrDefault(l => l.Room.Id == "hoar_r3");
+            lip3?.Host.Apply(StatusIds.Chilled); kit.Step(0.1f); kit.Step(0.1f);   // the bridge grows in one step, the beat reads it on the next
+            bool after = kit.Beats.Played.Count(x => x == "hf_r3_both") == 1;
+            kit.Step(0.1f);
+            bool once = kit.Beats.Played.Count(x => x == "hf_r3_both") == 1;
+            kit.Step(5.1f);
+            Check(lip3 != null && before && after && once, "levels (Hoarfrost kit): the first ice bridge over the Fire and Ice trench plays its beat once (hf_r3_both, written but unplayed before 12/16)",
+                $"lip={lip3 != null} before={before} after={after} once={once} played=[{string.Join(",", kit.Beats.Played)}]", "levels");
+        }
+
         // ---- 5. statues and the lantern, with the real player
         if (P != null)
         {
