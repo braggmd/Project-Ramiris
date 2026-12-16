@@ -55,7 +55,7 @@ public partial class PlayerController
         if (_dodgesSeen >= 0 && (dodges != _dodgesSeen || Parries != _parriesSeen)) RiverOpenT = Constants.RiverWindow;
         _dodgesSeen = dodges; _parriesSeen = Parries;
         if (RiverOpenT > 0f) RiverOpenT = Mathf.Max(0f, RiverOpenT - d);
-        if (Combat.Phase == CombatPhase.Idle) Combat.AimDir = null;
+        if (Combat.Phase == CombatPhase.Idle) { Combat.AimDir = null; Combat.AimGap = -1f; }
 
         bool chord = JoyDown(JoyButton.RightShoulder) || JoyDown(JoyButton.LeftShoulder);
         bool y = JoyDown(JoyButton.Y);
@@ -103,10 +103,11 @@ public partial class PlayerController
                 if (score < bestScore) { bestScore = score; best = e; }
             }
         }
-        if (best == null) { Combat.AimDir = null; return; }
+        if (best == null) { Combat.AimDir = null; Combat.AimGap = -1f; return; }
         var dir = best.GlobalPosition - GlobalPosition; dir.Y = 0f;
-        if (dir.LengthSquared() < 0.01f) { Combat.AimDir = null; return; }
+        if (dir.LengthSquared() < 0.01f) { Combat.AimDir = null; Combat.AimGap = -1f; return; }
         Combat.AimDir = dir.Normalized();
+        Combat.AimGap = dir.Length() - ((best as Remiris.AI.EnemyAI)?.Def.Radius ?? 0.4f);   // fightfeel 12/16: the magnet step closes a small gap
         MagnetTurns++;
     }
 

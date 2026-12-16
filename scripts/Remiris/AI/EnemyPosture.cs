@@ -97,6 +97,7 @@ public partial class EnemyAI
         {   // fodder: no meter. A full-bar scripted blow still reels it; any landed blow knocks it out of a windup.
             if (amount >= PostureMax) { if (source is Remiris.Player.PlayerController) Remiris.Systems.Achievements.Note("guard_break"); BreakPosture(); return; }
             if (State == AiState.Windup && source != null) { Flinches++; React("flinch", LiveTuning.Get("combat.flinch_stagger", Constants.FlinchStagger)); }
+            else if (source != null) Reel();   // fightfeel 12/16: every landed blow stops fodder for a beat
             return;
         }
         float mult = Kind == ThrallKind.Warden && Stance == WardenStance.Defense ? 0.7f : 1f;   // a braced Warden soaks some

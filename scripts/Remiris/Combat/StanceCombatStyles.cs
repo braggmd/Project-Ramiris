@@ -143,6 +143,7 @@ public partial class StanceCombat
         _phaseLen = _swingTotal * StanceProfiles.WindupFraction;
         _lungeLeft = step.Lunge; _lungeRate = step.Lunge / Mathf.Max(0.05f, _swingTotal * StanceProfiles.ActiveFraction);
         LastLungeDistance = 0f;
+        BeginStepIn(step.Lunge);   // fightfeel 12/16: a strike steps in too
         if (step.Finisher) FinishersStarted++;
     }
 

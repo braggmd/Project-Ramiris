@@ -45,6 +45,7 @@ public partial class EnemyAI
     void FeelTick(float d)
     {
         if (!_feelWired) WireFeel();
+        ReelTick(d);
         bool bossTell = BossTellLeft > 0f && BossTellTotal > 0f;   // playtest r2: a boss's fight move shows on the body's ring too
         // playtest r3: a boss-driven body (its BossRunner drives BossTell*) can sit in a stale Windup state from
         // its own brain; only the boss move's tell shows then, so the ordinary "!" ring never covers the Cinder rush's crimson one

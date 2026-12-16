@@ -25,6 +25,7 @@ public partial class CombatFeedback : Node
         _p = p;
         AudioHooks.Attach(p.GetTree());
         Footsteps.AttachTo(p);   // sound pass 12/10: steps by surface
+        OffscreenTell.AttachTo(p);   // fightfeel 12/16: Settings > Off-screen tells now draws its edge marks
         p.Combat.OnSwing += () => AudioHooks.Play(SoundPass.SwingId(p.Combat.Weapon?.Class ?? WeaponClass.None), p.GlobalPosition);   // sound pass 12/10: a whoosh per weapon family
         p.Combat.OnHitDetail += OnMeleeHit;
         p.Caster.OnCast += OnCast;

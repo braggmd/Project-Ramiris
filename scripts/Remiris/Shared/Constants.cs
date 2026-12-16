@@ -1310,6 +1310,20 @@ public static class Constants
     public const float BossTauntSilence = 6f;            // PROTOTYPE s: ...when nobody has spoken for this long
     public const float BossSeesHealShare = 0.05f;        // PROTOTYPE: a heal this share of max health or more draws the boss's line
     public const int JuiceFinisherFrames = 5;            // PROTOTYPE frames: a finisher's contact stop
+    // ---- combat feel probe and fixes (12/16, tag fightfeel) [DRAFT - Claude]
+    public const float LightTapCredit = 0.12f;           // PROTOTYPE s: the most of a tap's hold that counts toward the wind-up (the swing starts from the press)
+    public const float SwingPressBuffer = 0.32f;         // PROTOTYPE s: a press during a swing's blade or early recovery waits this long for the next step
+    public const float FodderReelSeconds = 0.22f;        // PROTOTYPE s: a landed blow stops a fodder foe this long (elites hold until their guard breaks)
+    public const float MagnetStepMax = 1.0f;             // PROTOTYPE m: the most a swing steps in toward the foe the magnet picked
+    public const float MagnetStepSpeed = 8.0f;           // PROTOTYPE m/s of that step (through the wind-up and the blade)
+    public const float MagnetStepReachFrac = 0.85f;      // PROTOTYPE: the step ends with the foe this far into the blade's reach
+    public const float OffscreenTellAngle = 62f;         // PROTOTYPE deg off the view: past this a winding-up foe counts as out of view
+    public const float OffscreenTellRange = 9f;          // PROTOTYPE m: no edge mark for foes further than this
+    public const int FeelTapSlackFrames = 2;             // PROTOTYPE frames a tapped light may add on top of the wind-up (probe floor)
+    public const int FeelBufferFromFrame = 8;            // PROTOTYPE frame of a swing from which a second press must be kept (the blade's first hit frame)
+    public const float FeelReactionSeconds = 0.25f;      // PROTOTYPE s: a person's reaction to a tell (probe floor)
+    public const float FeelTellMargin = 0.05f;           // PROTOTYPE s on top of reaction + dodge start (probe floor)
+    public const int FeelWhiffMaxFrames = 36;            // PROTOTYPE frames: a missed starter-weapon swing frees the hands by here (probe floor)
     public const float JuiceArcSeconds = 0.09f;          // PROTOTYPE s: a Volt weave's arc flicker
     public const float JuiceFinisherFov = 6f;            // PROTOTYPE deg: a finisher's camera punch-in
     public const float JuiceFinisherFovSeconds = 0.4f;   // PROTOTYPE s
@@ -1643,7 +1657,7 @@ public static class Constants
     public const float WardShellGlow = 0.35f;         // PROTOTYPE edge brightening
     public const float BossBarkPixel = 0.0012f;       // PROTOTYPE playtest r5: a boss's bark bubble at a fixed screen size (about 30 px at 540p)
     // roster pass 12/04: tells are never shorter than these (before the Tell lead assist); hits are capped by the roster test
-    public const float FoeTellMin = 0.30f;            // PROTOTYPE s: an ordinary tell
+    public const float FoeTellMin = 0.34f;            // PROTOTYPE s: an ordinary tell (fightfeel 12/16: was 0.30, 17 ms over a 250 ms reaction plus the dodge start; now a 50 ms margin)
     public const float FoePerilTellMin = 0.50f;       // PROTOTYPE s: a perilous tell
 
     // ---- combat accessibility 12/04: power aim assist and simple controls ----

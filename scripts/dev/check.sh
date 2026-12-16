@@ -42,6 +42,7 @@ case "$mode" in
     grep -qE 'HumanRig|SkinnedBody|CoreLoopTestBodyFeel' <<<"$changed" && tags+=(bodyfeel human rigclips)   # 12/16 body feel: the jank meter
     grep -qE 'EnemyCaster|PlayerAfflictions' <<<"$changed" && tags+=(foecast)
     grep -qE 'Combat/'  <<<"$changed" && tags+=(combat)
+    grep -qE 'Combat/|Feedback/|EnemyAIFeel|EnemyAIFightFeel|EnemyPosture|EnemyMoves|PlayerControllerStyles|PlayerControllerV57' <<<"$changed" && tags+=(fightfeel)
     grep -qE 'UI/'      <<<"$changed" && tags+=(hud debug)
     grep -qE 'Core/Save' <<<"$changed" && tags+=(saves)
     ;;

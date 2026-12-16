@@ -64,6 +64,7 @@ public partial class CoreLoopTest
         if (TagOn("combat2")) await CombatDeepTests();   // v9 combat pass
         if (TagOn("overhaul")) await OverhaulTests();   // combat overhaul (Oriid playtest 12/10): styles, kit, body parts, lock-on, friendly fire
         if (TagOn("pass2")) await CombatPass2Tests();   // combat feel pass 2 (12/11): foe types and styles, strafe legs, momentum, dummy zones
+        if (TagOn("fightfeel")) await FightFeelTests();   // combat feel probe 12/16: press-to-blade, kept presses, dodge-outs, swing pull, tell lead, edge marks, fodder reel
         if (TagOn("elite")) await EliteFodderTests();   // v10 RAM-12: elites duel, fodder drops fast, Wardens never yield
         if (TagOn("campolish")) await CameraPolishTests();   // v10 polish: combat camera clipping, floating names
         if (TagOn("camsmooth")) await CameraSmoothTests();   // v10 camera feel 12/11: draw-frame smoothing, soft boom, eased lock-on, still on heal

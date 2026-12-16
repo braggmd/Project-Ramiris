@@ -239,6 +239,7 @@ public partial class PlayerController
         var local = move.LengthSquared() > 0.04f ? new Vector3(move.X, 0f, move.Y) : new Vector3(0f, 0f, 1f);   // no direction = backstep
         var world = GlobalBasis * local; world.Y = 0f;
         if (!Movement.StartDodge(world)) return false;
+        Combat.DropSwingForDodge();   // fightfeel 12/16: the slide never carries a live blade
         FeelTrace.Motion("dodge");
         IFrameT = LiveTuning.DodgeIFrames + Remiris.Core.CombatAssists.DodgeBonus; _dodgeCd = Constants.DodgeCooldown;
         if (IsCrouching) { _crouchLatched = false; _prone = false; }

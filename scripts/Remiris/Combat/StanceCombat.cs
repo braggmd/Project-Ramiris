@@ -108,16 +108,42 @@ public partial class StanceCombat : Node
     float _bufferT;
     bool InCancelWindow => Phase == CombatPhase.Recover && _phaseTime >= _phaseLen * (1f - StanceProfiles.RecoverCancelFraction);
 
+    /// <summary>fightfeel 12/16: presses kept from the blade or early recovery for the next step.</summary>
+    public int KeptPresses { get; private set; }
+    static float InputBufferNow => Remiris.Core.CombatAssists.Buffer(LiveTuning.Get("combat.input_buffer", Constants.CombatInputBuffer));
+    /// <summary>How far ahead of the cancel window a press is kept (scales with Settings > Input buffer).</summary>
+    static float PressKeep => LiveTuning.Get("combat.press_keep", Constants.SwingPressBuffer) * InputBufferNow / Constants.CombatInputBuffer;
+
+    /// <summary>fightfeel 12/16: a dodge ends the swing under way (the slide never carries a live blade). The string stays
+    /// open, so the next press after the slide continues it.</summary>
+    public bool DropSwingForDodge()
+    {
+        if (Phase == CombatPhase.Idle) return false;
+        if (Phase == CombatPhase.Active && _hitThisSwing.Count == 0) { Whiffs++; LastResult = "Whiff"; }
+        CurrentMaulSwing = MaulSwing.None; _bufferT = 0f; _maulBuffered = false; _pendingWeave = null; _lungeLeft = 0f; _stepInLeft = 0f;
+        Enter(CombatPhase.Idle, 0f);
+        _sinceSwingEnd = 0f;
+        DodgeDrops++;
+        return true;
+    }
+    public int DodgeDrops { get; private set; }
+
     public bool TryAttack()
     {
         if (Grip == Grip.Tight) return MaulLight();
         if (Phase == CombatPhase.Recover && SwitchLock <= 0f)
         {
             if (InCancelWindow) { RecoverCancels++; return StartLooseSwing(); }
-            // pressed a moment early: buffer it until the cancel window opens
+            // pressed early: keep it until the cancel window opens (fightfeel 12/16: from the blade's first frame on, was the last 0.15 s only)
             float untilWindow = _phaseLen * (1f - StanceProfiles.RecoverCancelFraction) - _phaseTime;
-            float buffer = Remiris.Core.CombatAssists.Buffer(LiveTuning.Get("combat.input_buffer", Constants.CombatInputBuffer));
-            if (untilWindow <= buffer) { _bufferT = buffer; return false; }
+            if (_repeatCall) { if (untilWindow <= InputBufferNow) { _bufferT = InputBufferNow; return false; } }   // a held trigger keeps its own beat
+            else if (untilWindow <= PressKeep) { _bufferT = untilWindow + InputBufferNow; KeptPresses++; return false; }
+        }
+        else if (Phase == CombatPhase.Active && SwitchLock <= 0f && CurrentMaulSwing == MaulSwing.None && !_repeatCall)
+        {   // fightfeel 12/16: a press while the blade is out is the next step, not a lost press
+            float recover = _recoverOverride >= 0f ? _recoverOverride : _swingTotal * StanceProfiles.RecoverFraction;
+            float untilWindow = (_phaseLen - _phaseTime) + HitStop.Left + recover * (1f - StanceProfiles.RecoverCancelFraction);
+            if (untilWindow <= PressKeep) { _bufferT = untilWindow + InputBufferNow; KeptPresses++; return false; }
         }
         if (Phase != CombatPhase.Idle || SwitchLock > 0f) return false;
         return StartLooseSwing();
@@ -176,7 +202,14 @@ public partial class StanceCombat : Node
         if (SwitchLock > 0f) SwitchLock = Mathf.Max(0f, SwitchLock - d);
         if (_sinceMaulStrike < 99f) _sinceMaulStrike += d;
         if (MaulCharging) { MaulCharge = Mathf.Min(1f, MaulCharge + d / LiveTuning.PolarityChargeTime); PoseWeapon(0f, false); return; }
-        if (LightCharging) { LightCharge = Mathf.Min(1f, LightCharge + d / LiveTuning.PolarityChargeTime); PoseWeapon(-0.3f * LightCharge, true); return; }
+        if (LightCharging)
+        {   // fightfeel 12/16: the press itself starts the wind-up (the blade draws back at once), so a tap's hold is not dead time
+            LightCharge = Mathf.Min(1f, LightCharge + d / LiveTuning.PolarityChargeTime); _lightHeldT += d;
+            float est = Profile.SwingDuration * SwingTimeMult * WeaponEfficiency.TimeMult(Efficiency) * StanceProfiles.WindupFraction;
+            float drawn = Mathf.SmoothStep(0f, 1f, Mathf.Clamp(Mathf.Min(_lightHeldT, TapCredit) / Mathf.Max(0.02f, est), 0f, 1f));
+            PoseWeapon(-Mathf.Max(0.3f * LightCharge, drawn), true);
+            return;
+        }
         if (_bufferT > 0f)
         {
             _bufferT -= d;
@@ -199,11 +232,13 @@ public partial class StanceCombat : Node
         switch (Phase)
         {
             case CombatPhase.Windup:
+                StepInTick(d);
                 PoseWeapon(-Mathf.SmoothStep(0f, 1f, t), true);   // v5.7: eased wind-up (was linear)
                 if (_phaseTime >= _phaseLen) { Enter(CombatPhase.Active, _activeOverride > 0f ? _activeOverride : _swingTotal * StanceProfiles.ActiveFraction); WeaveOnWorld(); }
                 break;
             case CombatPhase.Active:
                 PoseWeapon(-1f + 2f * t, true);
+                StepInTick(d);
                 LungeTick(d);
                 DoHitQuery();
                 if (_phaseTime >= _phaseLen)
@@ -455,12 +490,13 @@ public partial class StanceCombat : Node
         if (held && Remiris.Core.CombatAssists.RepeatOn)
         {   // 12/04 "Hold to continue a string" / simple controls: holding swings each beat, with no charge
             LightCharging = false; LightCharge = 0f; _lightWasHeld = false;
-            if (!TryAttack()) return false;
+            _repeatCall = true; bool swung = TryAttack(); _repeatCall = false;
+            if (!swung) return false;
             RepeatSwings++; return true;
         }
         if (held)
         {
-            if (!LightCharging && !MaulCharging && Phase == CombatPhase.Idle && SwitchLock <= 0f) { LightCharging = true; LightCharge = 0f; _lightWasHeld = true; }
+            if (!LightCharging && !MaulCharging && Phase == CombatPhase.Idle && SwitchLock <= 0f) { LightCharging = true; LightCharge = 0f; _lightWasHeld = true; _lightHeldT = 0f; }
             else if (!LightCharging) _lightWasHeld = true;
             return false;
         }
@@ -471,11 +507,23 @@ public partial class StanceCombat : Node
         LastLightCharge = c; LastLightMult = LightMultFor(c);
         if (LastLightMult > 1f) ChargedLights++;
         _pendingLightMult = LastLightMult;
+        float heldFor = _lightHeldT; _lightHeldT = 0f;
+        int swingsBefore = SwingsStarted;
         bool ok = TryAttack();
+        if (ok && SwingsStarted > swingsBefore && Phase == CombatPhase.Windup && heldFor > 0f)
+        {   // fightfeel 12/16: the swing started at the press: the time the trigger was down counts toward the wind-up
+            LastTapCredit = Mathf.Min(Mathf.Min(heldFor, TapCredit), Mathf.Max(0f, _phaseLen - 1f / 120f));
+            _phaseTime = LastTapCredit; TapCredits++;
+        }
         if (!ok && !_maulBuffered && _bufferT <= 0f) _pendingLightMult = 1f;
         return ok;
     }
-    bool _lightWasHeld;
+    bool _lightWasHeld, _repeatCall;
+    float _lightHeldT;
+    static float TapCredit => LiveTuning.Get("combat.tap_credit", Constants.LightTapCredit);
+    /// <summary>fightfeel 12/16: seconds of the last tap's hold that counted toward its wind-up, and how many swings got any.</summary>
+    public float LastTapCredit { get; private set; }
+    public int TapCredits { get; private set; }
     public int RepeatSwings { get; private set; }
     /// <summary>The swing under way is the last step of its string (simple controls weave here).</summary>
     public bool NextIsLast => Weapon != null && Grip == Grip.Loose && WeaponMovesets.For(Weapon).Length > 1 && (ComboStep + 1 >= WeaponMovesets.For(Weapon).Length - 1 || WeaponMovesets.Step(Weapon, ComboStep + 1).Finisher);
@@ -563,10 +611,41 @@ public partial class StanceCombat : Node
         }
         _lungeLeft = step.Lunge; _lungeRate = step.Lunge / Mathf.Max(0.05f, _swingTotal * StanceProfiles.ActiveFraction);
         LastLungeDistance = 0f;
+        BeginStepIn(step.Lunge);
         return true;
     }
 
     /// <summary>The string step's lunge: the body drives forward during the strike and stops at walls and foes.</summary>
+    // ---------- fightfeel 12/16: the magnet step ----------
+    /// <summary>Flat distance to the surface of the foe the attack magnet picked (set with AimDir; negative = none).</summary>
+    public float AimGap { get; set; } = -1f;
+    public float LastStepIn { get; private set; }
+    public int StepIns { get; private set; }
+    float _stepInLeft;
+    /// <summary>The magnet turned the swing onto a foe that is a little out of reach: the fighter steps in during the
+    /// wind-up so the blade arrives, at most MagnetStepMax. Nothing happens when the foe is already in reach, or further
+    /// than the magnet looks.</summary>
+    void BeginStepIn(float lunge)
+    {
+        _stepInLeft = 0f; LastStepIn = 0f;
+        if (AimDir == null || AimGap < 0f || AimGap > Constants.AttackMagnetRange) return;
+        float reach = _swingProfile.Reach * ReachNow * _reachExtra;
+        float need = AimGap - reach * Constants.MagnetStepReachFrac - lunge;
+        if (need < 0.05f) return;
+        _stepInLeft = Mathf.Min(need, LiveTuning.Get("combat.magnet_step", Constants.MagnetStepMax));
+        StepIns++;
+    }
+
+    void StepInTick(float d)
+    {
+        if (_stepInLeft <= 0f || _owner == null || !_owner.IsInsideTree() || HitStop.Left > 0f) return;
+        float step = Mathf.Min(_stepInLeft, Constants.MagnetStepSpeed * d);
+        _stepInLeft -= step;
+        var from = _owner.GlobalPosition;
+        using (var bump = _owner.MoveAndCollide(Fwd() * step)) if (bump != null) _stepInLeft = 0f;
+        LastStepIn += _owner.GlobalPosition.DistanceTo(from);
+    }
+
     void LungeTick(float d)
     {
         if (_lungeLeft <= 0f || _owner == null || !_owner.IsInsideTree()) return;

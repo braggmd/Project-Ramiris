@@ -21,7 +21,7 @@ namespace Remiris.Core;
 public static class CombatAssists
 {
     public const string Section = "combat_assists";
-    public static int TimingWindow, TellLead, InputBuffer = 1, ColourSet, TellSize, OffscreenTells = 1;
+    public static int TimingWindow, TellLead, InputBuffer = 1, ColourSet, TellSize, OffscreenTells = 2;   // fightfeel 12/16: All by default now that the marks draw (was Perilous only, with nothing drawn)
     public static bool SlowOnPerilous, TellRumble, RepeatString;
     /// <summary>Tell sounds volume, 0 to 1.5 (the enemy_tell and perilous warning tones only).</summary>
     public static float TellSounds = 1f;
@@ -99,7 +99,7 @@ public static class CombatAssists
 
     public static void ResetDefaults()
     {
-        TimingWindow = TellLead = ColourSet = TellSize = 0; InputBuffer = 1; OffscreenTells = 1;
+        TimingWindow = TellLead = ColourSet = TellSize = 0; InputBuffer = 1; OffscreenTells = 2;
         SlowOnPerilous = TellRumble = RepeatString = false;
         TellSounds = 1f; FightChatter = 0; CameraFollow = 0; PowerAim = 1; SimpleControls = false; Remiris.Field.FriendlyFire.On = true;
         Toggles["heavy_charge"] = false; Toggles["embodiment"] = true; Toggles["lock_on"] = true;
@@ -120,7 +120,7 @@ public static class CombatAssists
         int I(string k, int def, int max) => cfg.HasSectionKey(Section, k) ? Math.Clamp(cfg.GetValue(Section, k).AsInt32(), 0, max) : def;
         bool B(string k, bool def) => cfg.HasSectionKey(Section, k) ? cfg.GetValue(Section, k).AsBool() : def;
         TimingWindow = I("timing_window", 0, 2); TellLead = I("tell_lead", 0, 2); InputBuffer = I("input_buffer", 1, 2);
-        ColourSet = I("colour_set", 0, 3); TellSize = I("tell_size", 0, 2); OffscreenTells = I("offscreen_tells", 1, 2);
+        ColourSet = I("colour_set", 0, 3); TellSize = I("tell_size", 0, 2); OffscreenTells = I("offscreen_tells", 2, 2);
         SlowOnPerilous = B("slow_on_perilous", false); TellRumble = B("tell_rumble", false); RepeatString = B("repeat_string", false);
         TellSounds = cfg.HasSectionKey(Section, "tell_sounds") ? Math.Clamp((float)cfg.GetValue(Section, "tell_sounds").AsDouble(), 0f, 1.5f) : 1f;
         FightChatter = I("fight_chatter", 0, 2); CameraFollow = I("camera_follow", 0, 2);
