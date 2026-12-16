@@ -50,6 +50,7 @@ public partial class CombatFeedback : Node
         HitFx.Melee(World, point, dir, cls, heavy);
         _p.Cam.AddTrauma(FeedbackCatalog.MeleeTraumaFor(cls, dmg));
         AudioHooks.Play(AudioCatalog.HitId(cls), point);
+        SoundFeel.Struck(target, point);   // sound feel 12/16: plate rings, wood knocks, thrall hide slaps (flesh adds nothing)
         if (heavy) AudioHooks.Play("hit_heavy");
         bool fin = _p.Combat.LastHitWasFinisher;
         if (_p.Combat.CurrentWeave is Polarity wp)

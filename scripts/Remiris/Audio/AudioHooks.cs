@@ -31,10 +31,10 @@ public partial class AudioHooks : Node
         if (s == null || !IsInstanceValid(_inst) || !_inst.IsInsideTree() || _inst._music == null) return false;
         _inst._music.Bus = AudioServer.GetBusIndex("Music") >= 0 ? "Music" : "Master";
         _inst._music.Stream = s; _inst._music.VolumeDb = db; _inst._music.Play();
+        SoundFeel.StingStarted();   // sound feel 12/16: the layered score dips under it and comes back
         return true;
     }
     public static SceneTree Tree => IsInstanceValid(_inst) && _inst.IsInsideTree() ? _inst.GetTree() : null;
-    int _n2, _n3;
 
     public static void Attach(SceneTree tree)
     {
@@ -48,7 +48,7 @@ public partial class AudioHooks : Node
         Remiris.Core.GameOptions.EnsureBuses();
         for (int i = 0; i < 12; i++) { var a = new AudioStreamPlayer(); AddChild(a); _p2.Add(a); }   // sound pass 12/10: 12, footsteps share the pool
         _music = new AudioStreamPlayer { Name = "Sting" }; AddChild(_music);
-        for (int i = 0; i < 8; i++) { var a = new AudioStreamPlayer3D { UnitSize = 6f, MaxDistance = 60f }; AddChild(a); _p3.Add(a); }
+        for (int i = 0; i < 8; i++) { var a = new AudioStreamPlayer3D { UnitSize = Remiris.Shared.Constants.SoundFoeUnit, MaxDistance = Remiris.Shared.Constants.SoundFoeMax }; AddChild(a); _p3.Add(a); }
     }
 
     public static int Count(string id) => PlayCount.TryGetValue(id, out var n) ? n : 0;
@@ -64,32 +64,56 @@ public partial class AudioHooks : Node
 
     /// <summary>Tests: the volume (dB) of the last sound played.</summary>
     public static float LastVolumeDb { get; private set; }
+    /// <summary>Sound feel 12/16: the pitch the last sound went out at, and whether it took a 3D player.</summary>
+    public static float LastPitch { get; private set; } = 1f;
+    public static float LastJitterDb { get; private set; }
+    public static bool LastWas3D { get; private set; }
+    static readonly Dictionary<string, ulong> _lastFrame = new();
+    /// <summary>The process frame an id last played on (0: never).</summary>
+    public static ulong LastFrameOf(string id) => _lastFrame.TryGetValue(id, out var f) ? f : 0UL;
+    readonly SoundFeel.Voice[] _v2 = new SoundFeel.Voice[12], _v3 = new SoundFeel.Voice[8];
+    long _seq;
     public static void Play(string id, Vector3? at = null) => Play(id, at, 1f, 0f);
 
-    /// <summary>Sound pass 12/10: with a pitch (footstep variety) and a volume offset in dB (a stealthy step is softer).</summary>
+    /// <summary>Sound pass 12/10: with a pitch (footstep variety) and a volume offset in dB (a stealthy step is softer).
+    /// Sound feel 12/16: a repeated sound varies (SoundFeel.Vary), the same sound inside two frames is one sound, one
+    /// sound rings at most three times at once, and a new sound takes a free player before it cuts a ringing one.</summary>
     public static void Play(string id, Vector3? at, float pitch, float extraDb)
     {
         if (!AudioCatalog.Tones.TryGetValue(id, out var spec)) { Missing++; GD.PushWarning($"AudioHooks: no catalog entry '{id}'"); return; }
-        PlayCount[id] = Count(id) + 1; LastId = id; TotalPlays++; LastBus = BusFor(spec);
+        ulong frame = Engine.GetProcessFrames();
+        PlayCount[id] = Count(id) + 1; LastId = id; TotalPlays++; LastBus = BusFor(spec); _lastFrame[id] = frame;
         Played?.Invoke(id);
         PlayedAt?.Invoke(id, at);
+        var (vp, vdb) = SoundFeel.Vary(id);
+        pitch *= vp;
+        LastPitch = pitch; LastJitterDb = vdb;
         if (!IsInstanceValid(_inst) || !_inst.IsInsideTree()) return;
-        var stream = StreamAny(id);
-        float vol = spec.VolumeDb + extraDb;
+        float vol = spec.VolumeDb + extraDb + SoundFeel.Trim(id);
         if (System.Array.IndexOf(Remiris.Core.CombatAssists.TellSoundIds, id) >= 0)
         {   // Tell sounds (combat options): the warning tones have their own volume, apart from the rest of the effects
             if (Remiris.Core.CombatAssists.TellSounds <= 0.001f) return;
             vol += Mathf.LinearToDb(Remiris.Core.CombatAssists.TellSounds);
         }
-        LastVolumeDb = vol;
-        if (spec.Positional && at.HasValue)
+        LastVolumeDb = vol;   // the sound's level in the mix; this play's small variety offset rides on top
+        vol += vdb;
+        bool is3 = spec.Positional && at.HasValue;
+        LastWas3D = is3;
+        var voices = is3 ? _inst._v3 : _inst._v2;
+        for (int i = 0; i < voices.Length; i++) voices[i].Ringing = voices[i].Id != null && (is3 ? _inst._p3[i].Playing : _inst._p2[i].Playing);
+        int slot = SoundFeel.PickVoice(voices, id, frame);
+        if (slot < 0) { SoundFeel.CountDrop(); return; }
+        if (voices[slot].Ringing) SoundFeel.CountSteal();
+        voices[slot] = new SoundFeel.Voice { Id = id, Seq = ++_inst._seq, Frame = frame, Ringing = true };
+        var stream = StreamAny(id);
+        if (is3)
         {
-            var pl = _inst._p3[_inst._n3++ % _inst._p3.Count];
+            var pl = _inst._p3[slot];
             pl.Stream = stream; pl.VolumeDb = vol; pl.PitchScale = pitch; pl.Bus = BusFor(spec); pl.GlobalPosition = at.Value; pl.Play();
         }
         else
         {
-            var pl = _inst._p2[_inst._n2++ % _inst._p2.Count];
+            var pl = _inst._p2[slot];
             pl.Stream = stream; pl.VolumeDb = vol; pl.PitchScale = pitch; pl.Bus = BusFor(spec); pl.Play();
         }
     }

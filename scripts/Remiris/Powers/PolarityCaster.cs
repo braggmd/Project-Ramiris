@@ -949,6 +949,7 @@ public partial class PolarityCaster : Node
         LastAbility = $"combo:{a}>{b}";
         _castHand = (firer ?? first).Hand;
         LastComboName = reaction.Name;
+        Remiris.Audio.SoundFeel.Reaction(reaction.Name, c.End);   // sound feel 12/16: the reaction's accent over both casts
         _castLogged = false;
         LogCast((firer ?? first).Hand, charge, heavy, "DC");
         OnMessage?.Invoke($"SYNC: {reaction.Name}");   // v6: casting with both hands = "sync" (UI term)

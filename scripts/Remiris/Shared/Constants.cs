@@ -1089,6 +1089,22 @@ public static class Constants
     public const float SoundCityRadius = 600f;           // PROTOTYPE [GUESS] the city bed inside this (Lucendra r 550 plus the walls)
     public const float SoundOldCastleRadius = 300f;      // PROTOTYPE [GUESS] around the old castle town (-640, -190)
     public const float SoundEdgeX = 4300f, SoundEdgeZ = 3700f;   // PROTOTYPE [GUESS] past these the Rotting Edge
+    // sound feel pass (12/16): voices, variety, ducking, footsteps on the rig's foot plants
+    public const int SoundSameIdGapFrames = 2;           // PROTOTYPE [GUESS] the same sound again inside this many frames is one sound (no doubled-up copy)
+    public const int SoundMaxVoicesPerId = 3;            // PROTOTYPE [GUESS] copies of one sound that may ring at once; the next one takes the oldest copy's player
+    public const float SoundJitterPitch = 0.045f;        // PROTOTYPE [GUESS] +- pitch spread on repeated sounds (hits, swings, blocks, barks)
+    public const float SoundJitterDb = 1.2f;             // PROTOTYPE [GUESS] dB a repeated sound may drop below its level
+    public const float SoundJitterUi = 0.35f;            // PROTOTYPE [GUESS] share of the pitch spread a menu tick gets (menus stay in tune)
+    public const float SoundDuckAttackDb = 200f;         // PROTOTYPE [GUESS] dB/s the lower buses drop when a tell or a line starts (a few frames, no step)
+    public const float SoundDuckReleaseDb = 10f;         // PROTOTYPE [GUESS] dB/s they come back (under a second from a tell's -8)
+    public const float SoundTalkDuckMusicDb = -3f;       // PROTOTYPE [GUESS] the score under an open talk card (text only: room to read)
+    public const float SoundTalkDuckAmbienceDb = -2f;    // PROTOTYPE [GUESS] the bed under an open talk card
+    public const float SoundStingDipDb = -4f;            // PROTOTYPE [GUESS] the layered score under a stinger
+    public const float SoundStingDipIn = 24f, SoundStingDipOut = 5f;   // PROTOTYPE [GUESS] dB/s into and out of that dip
+    public const float SoundStingHold = 1.6f;            // PROTOTYPE [GUESS] s a stinger holds the dip
+    public const float SoundFootLeftPitch = -0.03f;      // PROTOTYPE [GUESS] the left foot lands a touch lower than the right
+    public const float SoundMenuFocusGap = 0.05f;        // PROTOTYPE [GUESS] s: one menu tick per focus move, however many pages hooked it
+    public const float SoundFoeUnit = 6f, SoundFoeMax = 60f;   // PROTOTYPE [GUESS] m: full level inside the unit size, silent past the max (3D one-shots)
     public const float MusicTensionBuild = 0.15f;        // AI director tension: above this a calm moment turns tense
     public const float MusicTensionFight = 0.4f;         // AI thread scale: Build < 0.4, Fight 0.4-0.75, Peak > 0.75
     public const float MusicTensionPeak = 0.75f;

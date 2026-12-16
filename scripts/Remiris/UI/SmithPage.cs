@@ -202,6 +202,7 @@ public partial class SmithPage : CanvasLayer
     {
         var why = Foci.Buy(id);
         LastSay = why == "" ? $"\"{Foci.Get(id)?.Name}. Hold your power through it and it'll come out another shape.\"" : why;
+        Remiris.Audio.SoundFeel.Shop("buy", why == "");   // sound feel 12/16
         Fill(); _say.Text = LastSay;
         return why == "";
     }
@@ -212,6 +213,7 @@ public partial class SmithPage : CanvasLayer
         bool ok = Growth.TryReforge(id, out var why, alt);
         string name = Remiris.Systems.Items.Get(id)?.Name ?? id;
         LastSay = ok ? $"\"{name}. {QualityName(Growth.Quality(id))} now. It'll take more than it could.\"" : why;
+        Remiris.Audio.SoundFeel.Shop("smith", ok);   // sound feel 12/16: three hammer strikes
         Fill(); _say.Text = LastSay;
         return ok;
     }

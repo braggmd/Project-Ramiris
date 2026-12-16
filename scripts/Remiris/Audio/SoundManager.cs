@@ -215,12 +215,17 @@ public partial class SoundManager : Node
     int _duckKey = -1;
     float _lpSet = -1f;
     static readonly string[] ClassOrder = { "tell", "danger", "line", "hits", "music", "ambience" };
+    const int TalkBit = 1 << 8;
+    readonly Dictionary<string, float> _duckNow = new();
+    /// <summary>Where a bus's duck stands now, dB (it eases toward <see cref="Ducks"/>).</summary>
+    public float DuckNow(string bus) => _duckNow.GetValueOrDefault(bus);
     /// <summary>A bit per mix class sounding now.</summary>
     static int ClassKey()
     {
         int k = 0;
         for (int i = 0; i < ClassOrder.Length; i++) if (_classUntil.TryGetValue(ClassOrder[i], out var u) && u > _now) k |= 1 << i;
         if (MusicLayers.Current != null && MusicLayers.Current.Step > 0) k |= 1 << 4;
+        if (SoundFeel.TalkOpen?.Invoke() == true) k |= TalkBit;
         return k;
     }
 
@@ -290,7 +295,24 @@ public partial class SoundManager : Node
         Lowpass = LowpassFor(s);
         // v9 perf pass: the mix only changes when the set of sounding classes does
         int key = ClassKey();
-        if (key != _duckKey) { _duckKey = key; Ducks = MusicRules.Mix(ActiveClasses()); foreach (var (bus, db) in Ducks) SetDuck(bus, db); }
+        if (key != _duckKey)
+        {
+            _duckKey = key; Ducks = MusicRules.Mix(ActiveClasses());
+            if ((key & TalkBit) != 0)
+            {   // sound feel 12/16: an open talk card (text only) pulls the score and the bed down a little
+                if (Ducks.ContainsKey("Music")) Ducks["Music"] = Mathf.Max(MusicRules.DuckFloor, Ducks["Music"] + Constants.SoundTalkDuckMusicDb);
+                if (Ducks.ContainsKey("Ambience")) Ducks["Ambience"] = Mathf.Max(MusicRules.DuckFloor, Ducks["Ambience"] + Constants.SoundTalkDuckAmbienceDb);
+            }
+        }
+        // sound feel 12/16: the buses move on a slope: down in a few frames, back in under a second (no step, no pumping)
+        foreach (var (bus, goal) in Ducks)
+        {
+            float cur = _duckNow.GetValueOrDefault(bus);
+            if (Mathf.IsEqualApprox(cur, goal)) continue;
+            cur = Mathf.MoveToward(cur, goal, (goal < cur ? Constants.SoundDuckAttackDb : Constants.SoundDuckReleaseDb) * d);
+            _duckNow[bus] = cur; SetDuck(bus, cur);
+        }
+        SoundFeel.Tick(d);
         if (Mathf.Abs(Lowpass - _lpSet) > 1f) { _lpSet = Lowpass; SetBusLowpass("Ambience", Lowpass); }
     }
 

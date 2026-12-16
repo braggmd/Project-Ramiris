@@ -166,7 +166,7 @@ public partial class MerchantPage : CanvasLayer
             LastSay = ok ? $"\"{Collectibles.GetRelic(id)?.Where}\" It's in your book now." : why;
         }
         else return false;
-        if (ok) Remiris.Audio.AudioHooks.Play("ui_confirm");
+        Remiris.Audio.SoundFeel.Shop(kind, ok);   // sound feel 12/16: coins for a buy, a softer drop for a sell, the refusal tone
         Fill();
         return ok;
     }

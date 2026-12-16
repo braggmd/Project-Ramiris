@@ -77,6 +77,7 @@ public static class Pickups
         if (h == null || !Items.Take(id)) return null;
         Remiris.Playtest.PlaytestLog.Ev("pickup.eat", ("item", id));
         StoryFlags.Set("achievement.forage");
+        Remiris.Audio.SoundFeel.Shop("eat", true);   // sound feel 12/16: the bite
         return h;
     }
 }

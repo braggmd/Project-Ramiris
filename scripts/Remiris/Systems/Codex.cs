@@ -73,7 +73,7 @@ public static class Codex
 
     static void Ensure() { if (!_loaded) Load(); }
 
-    public static bool Seen(string id) { Ensure(); if (!Foes.ContainsKey(id ?? "") || StoryFlags.Has(SeenPrefix + id)) return false; StoryFlags.Set(SeenPrefix + id); return true; }
+    public static bool Seen(string id) { Ensure(); if (!Foes.ContainsKey(id ?? "") || StoryFlags.Has(SeenPrefix + id)) return false; StoryFlags.Set(SeenPrefix + id); Remiris.Audio.SoundFeel.Shop("note", true); return true; }   // sound feel 12/16: a new Field Note chimes
     public static bool Known(string id)
     {
         Ensure();

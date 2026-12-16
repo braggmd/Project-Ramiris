@@ -7,7 +7,10 @@ namespace Remiris.Audio;
 /// shorter, a sprint's longer), a little pitch variety per step, softer while the stealth hold is held, and a landing
 /// thud after a real fall. The surface is the element grid's cell under the feet (grass, planks, stone, snow, ice,
 /// water, metal, mud...), wet stone splashes; with no cell it is the scene's usual ground (SceneSound.GroundFor).
-/// Stone bodies, the downed and the dead make no steps. Plays on the Effects bus, the quietest one-shot. PROTOTYPE.</summary>
+/// Stone bodies, the downed and the dead make no steps. Plays on the Effects bus, the quietest one-shot. PROTOTYPE.
+/// Sound feel 12/16: with a rig, a step sounds when a foot plants (the rig's gait phase: each leg reaches its forward
+/// swing once a cycle), so the ear and the eye agree at every speed; the stride table stays as the fall-back for a body
+/// with no rig. The left foot lands a touch lower than the right.</summary>
 public partial class Footsteps : Node
 {
     public const float StrideAdult = 1.6f, StrideChild = 1.1f, SprintStride = 1.25f, MinSpeed = 0.6f, LandAfter = 0.35f, StealthDb = -9f;
@@ -17,6 +20,17 @@ public partial class Footsteps : Node
     public string LastId { get; private set; } = "";
     float _dist, _air;
     bool _wasFloor = true;
+    int _plant = int.MinValue;
+    /// <summary>Steps that fired on a foot plant of the rig (the rest came from the stride table).</summary>
+    public int PlantSteps { get; private set; }
+    /// <summary>Which foot the last step was (true: left).</summary>
+    public bool LastLeft { get; private set; }
+    public float LastPitch { get; private set; } = 1f;
+
+    /// <summary>Which half of the gait cycle a phase is in: 0 from the left leg's forward swing (phase pi/2, where the
+    /// walk, run and sprint clips straighten the left knee: the left foot lands), 1 from the right leg's (3 pi/2). A change
+    /// between two frames is a foot on the ground.</summary>
+    public static int PlantIndex(float gaitPhase) => Mathf.FloorToInt(Mathf.PosMod(gaitPhase - Mathf.Pi * 0.5f, Mathf.Tau) / Mathf.Pi) & 1;
     readonly System.Random _rng = new(1210);
 
     public static Footsteps AttachTo(Remiris.Player.PlayerController p)
@@ -66,11 +80,33 @@ public partial class Footsteps : Node
         _air = 0f;
         var v = P.Velocity with { Y = 0f };
         float speed = v.Length();
+        var rig = P.Rig;
+        if (rig != null && IsInstanceValid(rig) && rig.IsInsideTree() && rig.Visible)
+        {   // the rig's feet: a step when the plant count moves (either way: a backpedal runs the cycle in reverse)
+            int plant = PlantIndex(rig.GaitPhase);
+            if (_plant == int.MinValue || speed < MinSpeed) { _plant = plant; _dist = 0f; return; }
+            _dist += speed * d;
+            if (plant != _plant) { _plant = plant; _dist = 0f; PlantSteps++; Step(plant == 0); return; }
+            // the rig is not stepping (paused, a held clip, off screen): keep time by the rig's own stride, with some slack
+            if (_dist < RigStride(speed) * 1.25f) return;
+            _dist = 0f;
+            Step(Steps % 2 == 0);
+            return;
+        }
         if (speed < MinSpeed) { _dist = Mathf.Min(_dist, StrideFor(speed) * 0.5f); return; }
         _dist += speed * d;
         if (_dist < StrideFor(speed)) return;
         _dist = 0f;
-        Step();
+        Step(Steps % 2 == 0);
+    }
+
+    /// <summary>The rig's own stride at a speed (the same numbers the legs use), metres per step.</summary>
+    public float RigStride(float speed)
+    {
+        float kid = P != null && P.ChildMode ? 0.7f : 1f;
+        float walk = Remiris.Shared.Constants.WalkSpeed * kid;
+        float sprintN = Mathf.Clamp((speed - walk) / Mathf.Max(0.1f, Remiris.Shared.Constants.SprintSpeed - walk), 0f, 1f);
+        return Mathf.Lerp(Remiris.Shared.Constants.HumanStrideWalk, Remiris.Shared.Constants.HumanStrideSprint, sprintN) * kid;
     }
 
     float StrideFor(float speed)
@@ -79,10 +115,11 @@ public partial class Footsteps : Node
         return speed > 6.5f ? s * SprintStride : s;
     }
 
-    void Step()
+    void Step(bool left)
     {
         string id = SurfaceIdAt(P.GlobalPosition);
-        Steps++; LastId = id;
-        AudioHooks.Play(id, null, 0.9f + (float)_rng.NextDouble() * 0.2f, P.StealthHeld ? StealthDb : 0f);
+        Steps++; LastId = id; LastLeft = left;
+        LastPitch = 0.92f + (float)_rng.NextDouble() * 0.16f + (left ? Remiris.Shared.Constants.SoundFootLeftPitch : 0f);
+        AudioHooks.Play(id, null, LastPitch, P.StealthHeld ? StealthDb : 0f);
     }
 }

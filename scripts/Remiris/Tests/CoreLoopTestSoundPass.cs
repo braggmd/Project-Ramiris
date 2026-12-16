@@ -106,8 +106,8 @@ public partial class CoreLoopTest
             Remiris.World.ElementAudio.Register(); Remiris.Coop.CoopSounds.Ensure();
             var files = DirAccess.GetFilesAt("res://audio/sfx").Where(f => f.EndsWith(".wav") || f.EndsWith(".ogg")).Select(f => f[..f.LastIndexOf('.')]).Distinct().ToList();
             // left for later on purpose: struck-material layers and cross reactions (no hook in the first two hours yet), shop sounds
-            bool Later(string id) => id.StartsWith("mat_") || id.StartsWith("rx_") || id is "ui_buy" or "ui_sell" or "ui_codex_new" or "smith_hammer" or "forage_eat"
-                || id is "st_oil" or "st_rattled" or "st_calcified" or "st_sludged";
+            // sound feel 12/16: struck materials, reaction accents and the shop are hooked now (SoundFeel); st_oil stays out (no oil in the world)
+            bool Later(string id) => id is "st_oil";
             var dead = files.Where(f => !AudioCatalog.Tones.ContainsKey(f) && !Later(f)).ToList();
             var weaves = Enum.GetValues<Polarity>().Select(SoundPass.WeaveId).ToList();
             bool weaveOk = weaves.Distinct().Count() == 7 && weaves.All(w => AudioCatalog.Tones.ContainsKey(w) && AudioHooks.HasFile(w)) && SoundPass.WeaveId(Polarity.Thermal) == "weave_pyre";

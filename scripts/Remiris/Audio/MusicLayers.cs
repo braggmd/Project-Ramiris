@@ -214,11 +214,11 @@ public partial class MusicLayers : Node
             float want = held || !_plays ? 0f : mix[s];
             Want[s] = want;
             Level[s] = Mathf.MoveToward(Level[s], want, d / (_cutT > 0f ? 0.05f : Constants.MusicStemFade));
-            a.VolumeDb = Level[s] <= 0.001f ? -80f : Mathf.LinearToDb(Level[s]) - 6f;
+            a.VolumeDb = Level[s] <= 0.001f ? -80f : Mathf.LinearToDb(Level[s]) - 6f + SoundFeel.StingDip;   // sound feel 12/16: the layers dip under a stinger
         }
         float dbl = Berserking && !held ? 1f : 0f;
         Level["percussion_x2"] = Mathf.MoveToward(Level.GetValueOrDefault("percussion_x2"), dbl, d / Constants.MusicStemFade);
-        _doubled.VolumeDb = Level["percussion_x2"] <= 0.001f ? -80f : Mathf.LinearToDb(Level["percussion_x2"]) - 8f;
+        _doubled.VolumeDb = Level["percussion_x2"] <= 0.001f ? -80f : Mathf.LinearToDb(Level["percussion_x2"]) - 8f + SoundFeel.StingDip;
     }
 
     bool _wasPressure;

@@ -46,6 +46,7 @@ case "$mode" in
     grep -qE 'UI/'      <<<"$changed" && tags+=(hud debug)
     grep -qE 'RemirisCamera|LockOn|HudArcs|RemirisHudSurvey|PlayerControllerLook' <<<"$changed" && tags+=(camhud camsmooth campolish)
     grep -qE 'Core/Save' <<<"$changed" && tags+=(saves)
+    grep -qE 'Audio/|audio/sfx|tools/audio|ElementAudio' <<<"$changed" && tags+=(soundrt soundpass soundfeel)
     ;;
   *) tags=("$@") ;;
 esac

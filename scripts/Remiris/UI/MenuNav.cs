@@ -257,7 +257,7 @@ public static class MenuNav
     /// <summary>Hooked to the root viewport by the SceneSwitcher autoload.</summary>
     public static void Track(Viewport vp)
     {
-        vp.GuiFocusChanged += c => { _last = c; KeepInTrap(c); };
+        vp.GuiFocusChanged += c => { _last = c; KeepInTrap(c); Remiris.Audio.SoundFeel.MenuFocus(c, MenuUp(vp.GetTree())); };   // sound feel 12/16: one tick per highlight move, every page
     }
 
     // ---- menus pass 2 (12/11): pages that sit on top of another page (skill tree, foci, collector over SKILLS) keep the
