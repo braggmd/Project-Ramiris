@@ -89,7 +89,7 @@ public partial class PolarityCaster
         if (!FriendlyFire.Hurts(host)) return 0f;
         var hp = host != null ? HealthComponent.FindOn(host.Body) : HealthComponent.FindOn(n);
         if (hp == null || hp.IsDead) return 0f;
-        float dmg = ScalePower(PyreImpactAmount(c.Charge)) * FriendlyFire.Scale(host);
+        float dmg = ScalePower(PyreImpactAmount(c.Charge)) * FriendlyFire.Scale(host) * Remiris.AI.EnemyAI.FodderPowerMult(n, _owner);   // audit 12/16: fodder bonus on powers
         hp.Damage(dmg, _owner);
         LastImpactDamage = dmg;
         return dmg;

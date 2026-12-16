@@ -160,6 +160,7 @@ public partial class StoryJournal : CanvasLayer
         if (e.IsActionPressed(Remiris.Core.InputActions.Journal) && !e.IsEcho() && Owner != null && !(Owner.Ui?.CardOpen ?? false))
         { Toggle(); GetViewport().SetInputAsHandled(); }
         else if (IsOpen && e is InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.Escape }) { Close(); GetViewport().SetInputAsHandled(); }
+        else if (IsOpen && e is InputEventJoypadButton { Pressed: true } jb && jb.ButtonIndex == Remiris.Core.PadMap.MenuBack) { Close(); GetViewport().SetInputAsHandled(); }   // audit 12/16: opened from the pause list, the pad's back closes it
         else if (IsOpen && e is InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.T })
         {   // quest structure (12/04): cycle the tracked quest and redraw
             Remiris.Systems.QuestTracker.Cycle();

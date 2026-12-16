@@ -731,8 +731,12 @@ public static class Constants
 
     // ---- Own-power slots (Nov 8). Radii are the stated Pyre / Draw measures.
     // No approved Pyre direct-hit number exists in git or the branch archive. These two are prototypes so the hit is separate from the 5/s burn.
-    public const float PyreImpactMin = 8f;          // PROTOTYPE. Not recovered approval. Not burn damage.
-    public const float PyreImpactMax = 16f;         // PROTOTYPE.
+    public const float FocusScatterDamage = 60f;    // PROTOTYPE audit 12/16: the whole fan at full charge
+    public const float FocusLanceDamage = 45f;      // PROTOTYPE audit 12/16
+    public const float FocusLobDamage = 50f;        // PROTOTYPE audit 12/16
+    public const float FocusMineDamage = 80f;       // PROTOTYPE audit 12/16: each mine
+    public const float PyreImpactMin = 20f;         // PROTOTYPE. Not burn damage. Audit 12/16: was 8; with the fodder bonus a plain cast now equals one cleaver swing (32 to 51).
+    public const float PyreImpactMax = 32f;         // PROTOTYPE. Audit 12/16: was 16.
     public const float DrawPullRadius = 7f;         // m. Dual-light pull. Nov 8.
     public const float DrawBlastRadius = 9f;        // m. Dual-light outward blast. Nov 8.
     public const float DrawLightObjectMass = 8f;    // kg. The yard light crate. Not a new mass ruling.

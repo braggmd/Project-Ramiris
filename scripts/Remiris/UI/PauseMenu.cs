@@ -18,6 +18,7 @@ public partial class PauseMenu : CanvasLayer
     /// <summary>Combat overhaul (12/10): the kit of two martial styles.</summary>
     public KitPage KitUi { get; private set; }
     public Button KitButton;
+    public Button JournalButton;
     /// <summary>12/13: Pause > WAIT (pass time).</summary>
     public WaitPage WaitUi { get; private set; }
     public Button WaitButton;
@@ -71,6 +72,7 @@ public partial class PauseMenu : CanvasLayer
         LoadGame = Add("LOAD", () => OpenSlots(SaveSlotsScreen.Mode.Load));
         SkillsButton = Add("SKILLS", () => SkillsUi?.Open());   // v6 skills / attributes page
         KitButton = Add("KIT", () => KitUi?.Open());   // combat overhaul (Oriid 12/10): two martial styles, Sekiro-like loadout
+        JournalButton = Add("JOURNAL", OpenJournal);   // audit 12/16: the quest list and the three meters were on the J key only
         NotebookButton = Add("NOTEBOOK", () => NotebookUi?.Open());   // v9: Field Grammar, Foe Codex, People
         MapButton = Add("MAP", () => MapUi?.Open());   // v9 world map thread 12/04: the drawn map and travel (M opens it)
         WaitButton = Add("WAIT", () => WaitUi?.Open(GetParent() as Remiris.Player.PlayerController));   // 12/13: pass time, only forward
@@ -174,6 +176,12 @@ public partial class PauseMenu : CanvasLayer
         Remiris.Systems.Coaching.Say("work_board");   // 12/09 coaching reader: the first work-order board
     }
 
+    public void OpenJournal()
+    {
+        Close();
+        Remiris.Story.Campaign.Instance?.Journal?.Open();
+    }
+
     public void OpenPack()
     {
         Close();
@@ -195,6 +203,7 @@ public partial class PauseMenu : CanvasLayer
     public void RefreshButtons()
     {
         var why = SaveSystem.WhyNotHere();   // 12/04: the open world saves too; 12/09: and the campaign's chapters
+        if (JournalButton != null) JournalButton.Visible = Remiris.Story.Campaign.Instance?.Journal != null;
         if (BoardButton != null) BoardButton.Visible = Remiris.Systems.Bounties.AtBoard?.Invoke() == true;
         if (WorksButton != null) WorksButton.Visible = Remiris.Systems.CityWorks.AtHall?.Invoke() == true;
         if (MerchantButton != null) MerchantButton.Visible = (Remiris.Systems.Merchants.Here?.Invoke() ?? "") != "";

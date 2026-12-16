@@ -381,7 +381,9 @@ public partial class Campaign : Node3D
         if (QuestSkipTo.Length > 0) { AutoSkipTo(g, QuestSkipTo); _kid.HelpVisible = false; }
         else if (QuestDemoPace > 0f) { AutoDemo(g); _kid.HelpVisible = false; }
         // the first hour (the slice and Act 1) keeps the goal line bare; from Act 2 on the vitals, stamina and boss bars show as they did in the chapters
-        bool bareHud = route is not (Act2Route or Act3Route or Act4Route or Act5Route or AfterRoute);
+        // audit 12/16: the bars come on at the Awakening (both Keeper fights had none); only the Prologue and the child's days stay bare
+        _bareRoute = route is not (Act2Route or Act3Route or Act4Route or Act5Route or AfterRoute);
+        bool bareHud = BareHud(_bareRoute, StoryFlags.Has("campaign.awakened") || StoryFlags.Has("aging.adult"));
         Remiris.UI.RemirisHud.HideStamina = bareHud;
         Remiris.UI.RemirisHud.HideVitals = bareHud;
         StripShadowNeedle();
@@ -785,10 +787,15 @@ public partial class Campaign : Node3D
         return new() { talk };
     }
 
+    bool _bareRoute;
+    /// <summary>Audit 12/16: the first route hides health, stamina and boss bars only until the Awakening.</summary>
+    public static bool BareHud(bool firstRoute, bool awakened) => firstRoute && !awakened;
+
     /// <summary>The body follows the story's age flags (the time skip and the Awakening set them in their talks).</summary>
     void SyncAge()
     {
         if (StoryFlags.Has("aging.adult") && !StoryFlags.Has("campaign.awakened")) StoryFlags.Set("campaign.awakened");   // the Awakening is behind
+        if (_bareRoute && Remiris.UI.RemirisHud.HideVitals && StoryFlags.Has("campaign.awakened")) { Remiris.UI.RemirisHud.HideVitals = false; Remiris.UI.RemirisHud.HideStamina = false; }   // audit 12/16: bars on from the Awakening
         if (StoryFlags.Has("aging.adult") && AgeStage.Current != Age.Adult) AgeStage.Set(Age.Adult);
         else if (StoryFlags.Has("aging.teen") && AgeStage.Current == Age.Child) AgeStage.Set(Age.Teen);
         bool child = AgeStage.Current == Age.Child;

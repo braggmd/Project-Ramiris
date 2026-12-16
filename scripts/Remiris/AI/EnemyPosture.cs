@@ -40,6 +40,9 @@ public partial class EnemyAI
     /// <summary>RAM-12: the grown player's weapon damage on this target: x FodderDamageMult on fodder, x1 on elites (a Warden
     /// x WardenGrownDamageMult),
     /// on anything that is not a foe, and for the child's Prologue.</summary>
+    /// <summary>Audit 12/16: powers and foci get the same fodder bonus as weapons (never the Warden's lighter-hit factor).</summary>
+    public static float FodderPowerMult(Node target, Node source) => Mathf.Max(1f, FodderDamageMult(target, source));
+
     public static float FodderDamageMult(Node target, Node source)
     {
         if (source is not Remiris.Player.PlayerController p || p.ChildMode) return 1f;

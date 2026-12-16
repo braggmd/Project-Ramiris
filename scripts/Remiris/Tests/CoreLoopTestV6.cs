@@ -94,6 +94,7 @@ public partial class CoreLoopTest
         if (TagOn("festart")) await FestivalArtTests();   // v10 art: the Festival start rooms, plaza stalls and gate room (art thread 12/04)
         if (TagOn("act2art")) await Act2ArtTests();   // v10 art: the Act 2 opening rooms (talk spots, obstacles) (art thread 12/04)
         if (TagOn("devflag")) await DevFlagTests();   // v10 clean-up: dev-only text stays out of a player's game
+        if (TagOn("audit1216")) await Audit1216Tests();   // design audit 12/16: journal on pause, bars from the Awakening, focus damage, fodder bonus on powers
         if (TagOn("recenter")) await RecenterTests();   // v10 recentering: one of each system (plan job 3)
         if (TagOn("saves13")) await Saves1213Tests();
         if (TagOn("stagefight")) await StageFightTests();

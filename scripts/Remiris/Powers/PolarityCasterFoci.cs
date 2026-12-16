@@ -27,6 +27,14 @@ public partial class PolarityCaster
     readonly List<FocusMine> _mines = new();
     public IReadOnlyList<FocusMine> Mines => _mines;
 
+    /// <summary>Audit 12/16: a focus's own damage at full charge by shape (scatter is the whole fan, mine is each mine); a
+    /// bare tap gives half. Before, every shape started from the plain fireball's 8 to 16.</summary>
+    public static float FocusShapeDamage(string shape, float potency)
+    {
+        float full = shape switch { "scatter" => Constants.FocusScatterDamage, "lance" => Constants.FocusLanceDamage, "lob" => Constants.FocusLobDamage, "mine" => Constants.FocusMineDamage, _ => Constants.FocusLanceDamage };
+        return full * Mathf.Lerp(0.5f, 1f, Mathf.Clamp(potency, 0f, 1f));
+    }
+
     /// <summary>Damage factor by power: the support powers hit softer through a focus (PROTOTYPE).</summary>
     public static float FocusPowerDamage(Polarity p) => p switch
     {
@@ -52,7 +60,7 @@ public partial class PolarityCaster
         CastsFired++;
         CastsByPolarity[power]++;
         FocusCasts++;
-        float dmg = ScalePower(PyreImpactAmount(potency)) * f.Damage * Foci.LevelMult(f.Id) * FocusPowerDamage(power);
+        float dmg = ScalePower(FocusShapeDamage(f.Shape, potency)) * f.Damage * Foci.LevelMult(f.Id) * FocusPowerDamage(power);   // audit 12/16: foci hit with their own numbers, not the plain cast's
         var muzzle = CircleCenter(h.Hand);
         LastCastFrom = muzzle;
         LastFocusShape = f.Shape;
@@ -121,7 +129,7 @@ public partial class PolarityCaster
         if (host != null && host.IsAlly) return false;
         var hp = host != null ? HealthComponent.FindOn(host.Body) : HealthComponent.FindOn(body);
         if (hp == null || hp.IsDead) return false;
-        hp.Damage(dmg, _owner);
+        hp.Damage(dmg * Remiris.AI.EnemyAI.FodderPowerMult(body, _owner), _owner);   // audit 12/16: fodder bonus on powers
         if (host != null) FocusMark(host, f.Polarity);
         return true;
     }
