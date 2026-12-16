@@ -115,7 +115,8 @@ public static class CombatPrompts
     {
         Ensure();
         if (p == null || Seen(id) || !_text.TryGetValue(id, out var line)) return false;
-        StoryFlags.Set("prompt." + id);
+        if (!KitTeaching.Allow(id)) return false;   // 12/16: staged teaching (stage ahead of the story, or a card just showed)
+        StoryFlags.Set("prompt." + id); KitTeaching.Shown(id);
         if (CoachingTwin.TryGetValue(id, out var coach)) Remiris.Systems.Coaching.Mark(coach);   // 12/09: the card taught the coaching verb too
         if (!Muted) p.GetNodeOrNull<CombatPromptWatch>("CombatPromptWatch")?.Display(line, Glyphs(p, InputsOf(id)));
         Shown++; LastId = id;
@@ -215,6 +216,11 @@ public partial class CombatPromptWatch : Node
         }
         if (_queue.Count > 0 && (_cardT <= 0f || Constants.PromptCardSeconds - _cardT >= Constants.PromptCardMinSeconds)) { var (l, g) = _queue.Dequeue(); Display(l, g); }
         if (_p == null || !IsInstanceValid(_p) || _p.ChildMode) return;
+        if (_p.Seat == 0)
+        {
+            KitTeaching.Clock += delta;
+            if (_cardT <= 0f && _queue.Count == 0 && Engine.GetProcessFrames() % 30 == 0) { var note = KitTeaching.StageNotice(); if (note.Length > 0 && !CombatPrompts.Muted) Display(note); }
+        }
         var c = _p.Combat;
         if (c == null) return;
         if (c.SwingsStarted > 0) CombatPrompts.Show(_p, "tp_string");

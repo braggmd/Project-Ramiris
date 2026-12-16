@@ -91,21 +91,34 @@ public static class MoveList
 
     static string Esc(string s) => (s ?? "").Replace("[", "[lb]");
 
-    /// <summary>The MOVES tab: (count line, bbcode body).</summary>
+    /// <summary>The MOVES tab: (count line, bbcode body). Inside a campaign (KitTeaching.On) a row is Taught, New
+    /// (its stage is open but its card has not come up in play yet: marked) or Later (named only, under "Comes later",
+    /// with when it opens). Rows behind their own gate (other powers, weapon families, Tandem arts) stay unnamed.</summary>
     public static (string count, string body) Page(PlayerController p = null)
     {
         Ensure();
         p ??= (Engine.GetMainLoop() as SceneTree)?.GetFirstNodeInGroup("player") as PlayerController;
         var sb = new System.Text.StringBuilder();
-        int shown = 0;
+        int shown = 0, fresh = 0, gated = 0;
+        var later = new SortedDictionary<int, List<string>>();
         foreach (var s in Sections)
         {
-            var rows = Rows.Where(r => r.Section == s.Id && Open(r, p)).ToList();
+            var open = Rows.Where(r => r.Section == s.Id && Open(r, p)).ToList();
+            gated += Rows.Count(r => r.Section == s.Id) - open.Count;
+            foreach (var r in open.Where(r => KitTeaching.StateOf(r.Id) == KitTeaching.RowState.Later))
+            {
+                int st = KitTeaching.RowStage(r.Id);
+                if (!later.TryGetValue(st, out var l)) later[st] = l = new List<string>();
+                l.Add(r.Name);
+            }
+            var rows = open.Where(r => KitTeaching.StateOf(r.Id) != KitTeaching.RowState.Later).ToList();
             if (rows.Count == 0) continue;
             sb.Append("[b][color=#c9a24a]").Append(Esc(s.Title)).Append("[/color][/b]\n");
             foreach (var r in rows)
             {
                 shown++;
+                bool isNew = KitTeaching.StateOf(r.Id) == KitTeaching.RowState.New;
+                if (isNew) { fresh++; sb.Append("[color=#e8c56a]NEW[/color] "); }
                 sb.Append("[b]").Append(Esc(r.Name)).Append("[/b]  ");
                 foreach (var g in CombatPrompts.Glyphs(p, r.Inputs))
                     sb.Append(g == "+" ? "+ " : $"[bgcolor=#f5ead0][color=#141210] {Esc(CombatPrompts.ChipText(g))} [/color][/bgcolor] ");
@@ -113,6 +126,18 @@ public static class MoveList
             }
             sb.Append('\n');
         }
-        return ($"{shown} of {Rows.Count} moves", sb.ToString());
+        if (later.Count > 0 || (KitTeaching.On && gated > 0))
+        {
+            sb.Append("[b][color=#8a8474]Comes later[/color][/b]\n");
+            foreach (var (st, names) in later)
+                sb.Append("[color=#8a8474]").Append(Esc(KitTeaching.StageNames[st])).Append(" (").Append(Esc(KitTeaching.StageWhen[st])).Append("): ")
+                  .Append(Esc(string.Join(", ", names))).Append("[/color]\n");
+            if (KitTeaching.On && gated > 0)
+                sb.Append("[color=#8a8474]And ").Append(gated).Append(" more that come with other powers, other weapons and a partner.[/color]\n");
+        }
+        string count = KitTeaching.On
+            ? $"{shown} of {Rows.Count} moves" + (fresh > 0 ? $", {fresh} new" : "") + $"  ·  {KitTeaching.StageNames[KitTeaching.Stage]}"
+            : $"{shown} of {Rows.Count} moves";
+        return (count, sb.ToString());
     }
 }

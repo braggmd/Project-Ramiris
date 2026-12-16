@@ -1471,6 +1471,8 @@ public static class Constants
     // v9 combat onboarding (Story/CombatPrompts.cs, Story/CampaignYard.cs)
     public const float PromptCardSeconds = 6f;         // story thread: prompt cards fade after 6 s
     public const float PromptCardMinSeconds = 3f;      // PROTOTYPE [GUESS]: a card stays at least this long before the next one replaces it
+    public const float KitCardGapSeconds = 20f;        // PROTOTYPE: staged teaching, play seconds between two new prompt cards (campaign only)
+    public const int KitStageSeenToAdvance = 5;        // PROTOTYPE: stage 3 cards seen that open stage 4 without the first trial
     public const float YardCallRange = 6f;             // PROTOTYPE [GUESS]: m from Holm at which he calls out
     public const float YardLessonSeconds = 60f;        // PROTOTYPE [GUESS]: a lesson moves on after this long, done or not
     public const float YardKnightDamageMult = 0.35f;   // PROTOTYPE [GUESS]: practice blades hit soft
