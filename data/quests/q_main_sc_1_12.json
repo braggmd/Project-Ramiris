@@ -23,11 +23,7 @@
       "id": "scene",
       "goal": "The grates are lifting again. Stand with your household.",
       "done": [
-        "scene:a1_choke2_brin",
-        "scene:a1_choke2_pell",
-        "scene:a1_choke2_rook",
-        "scene:a1_choke2_tovik",
-        "scene:a1_choke2_none",
+        "scene:a1_choke2_brin|scene:a1_choke2_pell|scene:a1_choke2_rook|scene:a1_choke2_tovik|scene:a1_choke2_none",
         "scene:a1_choke2_moment"
       ]
     },

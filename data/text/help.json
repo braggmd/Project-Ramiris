@@ -238,7 +238,7 @@
     {
      "heading": "Debt",
      "text": [
-      "A lender will front you marks. The interest is weekly, and it adds up. Gambling at a tavern uses marks, the same ones, with a cap on every table."
+      "A lender will front you marks. The interest is weekly, and it adds up."
      ]
     }
    ]
@@ -795,12 +795,6 @@
    "line": "Tell me where you want me. I'm not a mind reader."
   },
   {
-   "id": "cook",
-   "verb": "Cooking",
-   "speaker": "thought",
-   "line": "Raw fish. A fire. Somebody's done this before."
-  },
-  {
    "id": "craft",
    "verb": "Mending gear",
    "speaker": "thought",
@@ -832,7 +826,7 @@
   },
   {
    "id": "virtue_first",
-   "verb": "The first virtue shift",
+   "verb": "The first Heart shift",
    "speaker": "thought",
    "line": "That felt like it mattered."
   }

@@ -359,14 +359,6 @@
    "text": "Crystal holds a charge and gives it back. A crystal shrine heals and restores, and clears a little of what the day left on you. A recharge is cheap. Shrines are quiet places, and the city likes them that way."
   },
   {
-   "id": "cx_gambling",
-   "kind": "codex",
-   "title": "Cards and dice",
-   "found": "Act 2, a tavern",
-   "teaches": "Play for marks",
-   "text": "Sevens and Bones are played for marks, with a cap on every table. Winning pays marks and nothing else. There is no way to buy a win, and no real money anywhere in the game."
-  },
-  {
    "id": "cx_weather",
    "kind": "codex",
    "title": "Weather",

@@ -17,7 +17,8 @@
             "wade.thread_told"
           ],
           "set": [
-            "ws.wade_branch=good"
+            "ws.wade_branch=good",
+            "companion.wade.recruited"
           ],
           "heart": "good",
           "major_choice": 31,

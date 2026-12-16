@@ -36,6 +36,7 @@ public partial class RegionKit
 
     void BuildTraders()
     {
+        if (!Remiris.Systems.Wealth.CargoTrade) return;   // 12/16: cargo runs shelved (Wealth.CargoTrade)
         var data = ReadJson("res://data/world/traders.json");
         if (data.Count == 0) return;
         if (data.TryGetValue("yards", out var yards))

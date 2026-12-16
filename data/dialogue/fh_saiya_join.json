@@ -32,6 +32,7 @@
           "goto": "yes",
           "set": [
             "companion.saiya.joined",
+            "companion.saiya.recruited",
             "comp.saiya.state=party"
           ]
         },
@@ -82,6 +83,7 @@
           "goto": "yes",
           "set": [
             "companion.saiya.joined",
+            "companion.saiya.recruited",
             "comp.saiya.state=party"
           ]
         },
@@ -108,6 +110,7 @@
           "goto": "yes",
           "set": [
             "companion.saiya.joined",
+            "companion.saiya.recruited",
             "comp.saiya.state=party"
           ]
         },
@@ -139,6 +142,7 @@
           "goto": "yes",
           "set": [
             "companion.saiya.joined",
+            "companion.saiya.recruited",
             "comp.saiya.state=party"
           ]
         },

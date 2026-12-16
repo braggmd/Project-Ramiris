@@ -142,7 +142,10 @@ public static class QuestCampaign
     /// lives with Brin). Talks with no household or origin in the name are for everyone.</summary>
     public static bool ForThisPlayer(string talk)
     {
-        string house = Households.FirstOrDefault(h => StoryFlags.Has("household." + h)) ?? "";
+        string house = Households.FirstOrDefault(h => StoryFlags.Has("household." + h)) ?? (StoryFlags.Has("household.none") ? "none" : "");
+        // 12/16 audit: the shelter elder's Act 1 talks (a1_*_none) are for a player with no household, and a household's
+        // talks are not for that player; a step can then list the five as alternatives
+        if (talk.StartsWith("a1_") && talk.EndsWith("_none") && house.Length > 0 && house != "none") return false;
         string origin = WorldState.Get("origin");
         var parts = talk.Split('_');   // household names sit after the place word: a1_door_pell, a1_job_pell_pay (kf_rook_dais is the King's finger)
         for (int i = 2; i < parts.Length; i++) if (Households.Contains(parts[i]) && house.Length > 0 && parts[i] != house) return false;

@@ -35,6 +35,32 @@ public partial class CoreLoopTest
 
         // hunts: each priest's lines come from its encounter without the boss; the step order is "reached", not "equal"
         if (!QuestLog.Loaded || QuestLog.All.Count == 0) QuestLog.Load(new List<string>());
+
+        // design audit 12/16 data fixes: household talks are alternatives (one plays per run, so the step can finish);
+        // Saiya and Wade set their recruit flag where they join; main quests pay marks; cargo runs shelved; the family
+        // origin's parents are carried off, not killed on screen (they are ransomed alive in Chapter 3)
+        bool alt(string q, string first) => QuestLog.All.TryGetValue(q, out var qd) && qd.Steps[0].Done.Any(c => c.StartsWith("scene:" + first) && c.Split('|').Length >= 4);
+        bool households = alt("q_main_sc_1_12", "a1_choke2_brin") && alt("q_main_sc_1_09", "a1_named_brin") && alt("q_main_sc_2_01", "a2_winter_brin");
+        var savedH = StoryFlags.All.ToList();
+        bool pick;
+        try
+        {
+            StoryFlags.ClearPrefix("household."); StoryFlags.Set("household.pell");
+            pick = Remiris.Systems.QuestCampaign.ForThisPlayer("a1_choke2_pell") && !Remiris.Systems.QuestCampaign.ForThisPlayer("a1_choke2_none") && !Remiris.Systems.QuestCampaign.ForThisPlayer("a1_choke2_brin");
+            StoryFlags.ClearPrefix("household."); StoryFlags.Set("household.none");
+            pick &= Remiris.Systems.QuestCampaign.ForThisPlayer("a1_choke2_none") && !Remiris.Systems.QuestCampaign.ForThisPlayer("a1_choke2_pell") && Remiris.Systems.QuestCampaign.ForThisPlayer("ic_r6_none");
+        }
+        finally { StoryFlags.Load(savedH); }
+        bool Sets(string talk, string flag) => Dialogue.Load(talk, new List<string>()) is { } d && d.Nodes.Values.SelectMany(n => n.Options).Any(o => o.Set.Contains(flag));
+        bool recruits = Sets("fh_saiya_join", "companion.saiya.recruited") && Sets("a4_wade_door", "companion.wade.recruited");
+        string rewards = Godot.FileAccess.GetFileAsString("res://data/economy/quest_rewards.json");
+        bool marks = rewards.Contains("\"main\": \"M\"");
+        string cs = Godot.FileAccess.GetFileAsString("res://data/cutscenes/cs_p_first_family.json");
+        var death = Dialogue.Load("pro_first_death_family", new List<string>());
+        bool carried = !cs.Contains("\"dark\"") && cs.Contains("reaching for them") && death != null && !death.Nodes.Values.Any(n => n.Line.Contains("cold, and going dark"));
+        Check(households && pick && recruits && marks && !Remiris.Systems.Wealth.CargoTrade && carried,
+            "chapters 12/16 audit: household talks are alternatives (the shelter elder's are for no household), Saiya and Wade are recruited where they join, main quests pay marks, cargo runs are shelved, the family's parents are carried off",
+            $"households={households} pick={pick} recruits={recruits} marks={marks} cargo={Remiris.Systems.Wealth.CargoTrade} carried={carried}", "chapters");
         var priests = new[] { "kessel", "varn", "ondrak", "saur", "ruhl" };
         var lines = priests.ToDictionary(p => p, Campaign.HuntLines);
         bool linesOk = lines.Values.All(w => w.Count > 0 && w.All(f => f.Count > 0 && f.All(x => !x.Boss) && f.Sum(x => x.Count) <= Remiris.Shared.Constants.HuntLinesCap));

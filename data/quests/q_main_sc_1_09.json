@@ -21,11 +21,7 @@
       "id": "scene",
       "goal": "Someone you trust knows where the ice door is.",
       "done": [
-        "scene:a1_named_brin",
-        "scene:a1_named_pell",
-        "scene:a1_named_rook",
-        "scene:a1_named_tovik",
-        "scene:a1_named_none"
+        "scene:a1_named_brin|scene:a1_named_pell|scene:a1_named_rook|scene:a1_named_tovik|scene:a1_named_none"
       ]
     }
   ],

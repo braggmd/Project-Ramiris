@@ -20,10 +20,7 @@
       "id": "scene",
       "goal": "Winter closes two cell gates",
       "done": [
-        "scene:a2_winter_brin",
-        "scene:a2_winter_pell",
-        "scene:a2_winter_rook",
-        "scene:a2_winter_tovik"
+        "scene:a2_winter_brin|scene:a2_winter_pell|scene:a2_winter_rook|scene:a2_winter_tovik"
       ]
     }
   ],

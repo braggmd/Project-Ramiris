@@ -18,6 +18,10 @@ namespace Remiris.Systems;
 /// </list></summary>
 public static class Wealth
 {
+    /// <summary>12/16 design audit: cargo runs printed money (cloth bought at 102 sold for 184 in the Verge, no cap, 28
+    /// trips to 100,000), the same kind of trade sim as the shelved property market. Shelved: no yard keeper or Verge
+    /// trader stands in the world while this is off. Tests of the trade code switch it on for themselves.</summary>
+    public static bool CargoTrade = false;
     public const string Path = "res://data/economy/prices.json";
     public record Tier_(string Id, int From, string Flag);
     public record Cart(string Id, int Price, int Carries);

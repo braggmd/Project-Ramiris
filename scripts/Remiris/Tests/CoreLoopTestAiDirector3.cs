@@ -161,6 +161,7 @@ public partial class CoreLoopTest
     async Task AiDirectorTradeTests()
     {
         WorldStimuli.Reset();
+        Remiris.Systems.Wealth.CargoTrade = true;   // 12/16: cargo runs are shelved in play; this checks the trade code itself
         Remiris.Art.LivingBodies.Immediate = true;   // these checks need townsfolk bodies on the first life step (0013 makes them over a few steps in play)
         var lv = Blockout.Build(this, "world", new Vector3(-64000f, 0f, -64000f), null, spawnFoes: false);
         await Frames(3);
@@ -221,6 +222,7 @@ public partial class CoreLoopTest
         string why = $"poses={poses} ({calm}/{scared} animal {animalCalm}/{animalRun}) traders={k.Traders.Count} yard={yard?.Id}@{yard?.Place} verge={verge.Count} tables={tables} opens={opens} rows={rows} supply={supplyShown} refused={refused} " +
                      (verge.Count > 0 ? string.Join(",", RegionKit.Goods.Select(g => g + ":" + RegionKit.SupplyAt(verge[0], g))) : "");
         lv.QueueFree(); await Frames(2);
+        Remiris.Systems.Wealth.CargoTrade = false;
         Remiris.Art.LivingBodies.Immediate = false;
         WorldStimuli.Reset();
         Check(tables && yardOk && vergeOk && opens && rows && supplyShown && refused && poses,

@@ -1,5 +1,5 @@
 {
-  // [DRAFT - Claude, story lane 12/10] The wake, family: in the square where they fell, beside the parents. No memory of the stone; time has passed. Spoiler rule: the light has no name, and nothing says the child came back or will.
+  // [DRAFT - Claude, story lane 12/10] The wake, family: in the square where they fell; the parents were carried off (12/16 audit). No memory of the stone; time has passed. Spoiler rule: the light has no name, and nothing says the child came back or will.
   "id": "pro_first_wake_family",
   "draft": true,
   "start": "n0",
@@ -7,7 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "You're lying on the stones beside them. They haven't moved. Where they lie, the stones have gone black. Flakes of something dry and black fall from your sleeve when you sit up. The square is quiet. You don't know how long you were down."
+      "line": "You're lying on the stones where they fell. They're gone. Two drag marks run through the soot toward the lower stairs, and where you lie the stones have gone black. Flakes of something dry and black fall from your sleeve when you sit up. The square is quiet. You don't know how long you were down."
     }
   ]
 }

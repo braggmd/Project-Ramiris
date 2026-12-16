@@ -198,14 +198,6 @@
    "nudge": null,
    "where": "Act 2"
   },
-  "cook": {
-   "verb": "Cooking",
-   "when": "The first hearth with raw food in the pack",
-   "speaker": "thought",
-   "line": "Raw fish. A fire. Somebody's done this before.",
-   "nudge": null,
-   "where": "Act 1"
-  },
   "craft": {
    "verb": "Mending gear",
    "when": "The first workbench with a broken blade",
@@ -247,8 +239,8 @@
    "where": "Act 2"
   },
   "virtue_first": {
-   "verb": "The first virtue shift",
-   "when": "The first time a virtue meter moves",
+   "verb": "The first Heart shift",
+   "when": "The first time a choice moves your Heart",
    "speaker": "thought",
    "line": "That felt like it mattered.",
    "nudge": null,

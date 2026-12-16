@@ -7,7 +7,7 @@
   "xp": { "S": 5, "M": 12, "L": 30 },
   // a quest file's "marks": "S" | "M" | "L" reads work_orders.json payByAct small / medium / large for the act the quest ends in;
   // a number pays that many. Kinds listed here pay their size in marks even when the file names none.
-  "marksByKindDefault": { "district": "S", "faction": "M", "companion": "", "priest_hunt": "L", "street_event": "S", "work_order": "M", "skill": "", "labyrinth": "", "main": "" },
+  "marksByKindDefault": { "district": "S", "faction": "M", "companion": "", "priest_hunt": "L", "street_event": "S", "work_order": "M", "skill": "", "labyrinth": "", "main": "M" },
   // a fight in the quest (any fight: step) adds this share on top of the marks, so fight quests pay better than errands
   "fightBonus": 0.25,
   // quest marks shrink late, when work orders already pay well (progression thread 12/04, tools/gen_progression.py keeps the bank small)
