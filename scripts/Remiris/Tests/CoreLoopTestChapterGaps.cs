@@ -103,5 +103,32 @@ public partial class CoreLoopTest
         Check(vb.Count == 0 && duels,
             "chapters 12/16 Villains on screen: a Cassius scene in Chapters 1-4 and a captain duel in Chapters 2 and 3 (design audit job 17)",
             $"beats={(vb.Count == 0 ? "ok" : string.Join("; ", vb))} duels={duels}", "chapters");
+
+        // 12/16 PENDING_FIXES: the Kept Word's steps close on scenes at talk spots; the cards achievement reads a kept
+        // activity; Rhen's route door is Aqua (he joins after Stormheart)
+        var kw = new List<string>();
+        if (!QuestLog.Loaded) QuestLog.Load(new List<string>());
+        var rfq = QuestLog.All.GetValueOrDefault("q_region_rf");
+        var spots = Remiris.Systems.TalkSpots.Entries();
+        foreach (var st in rfq?.Steps ?? new List<QuestData.Step>())
+        {
+            var scenes = st.Done.SelectMany(c => c.Split('|')).Where(c => c.StartsWith("scene:")).Select(c => c[6..]).ToList();
+            if (scenes.Count == 0) { kw.Add(st.Id + ": no scene"); continue; }
+            foreach (var t in scenes.Where(t => t.StartsWith("rf_kw_")))
+            {
+                var e = new List<string>();
+                if (Dialogue.Load(t, e) == null || e.Count > 0) kw.Add($"{t}: {(e.Count > 0 ? e[0] : "no file")}");
+                if (!spots.Any(x => x.Talk == t && x.Quest == "q_region_rf" && x.Step == st.Id)) kw.Add($"{t}: no spot at step {st.Id}");
+            }
+        }
+        string ach = Godot.FileAccess.GetFileAsString("res://data/platform/achievements.json");
+        bool cards = ach.Contains("\"achievement.rooftop_par\"") && !ach.Contains("achievement.tavern_win");
+        StoryFlags.Set("labyrinth.aqua.known"); StoryFlags.Set("companion.rhen.recruited");
+        bool rhenAqua = Dialogue.Playable("as_door_rhen") && Campaign.LabStory["aqua"].In.Contains("as_door_rhen") && Campaign.LabStory["volt"].In.Contains("a2_volt_rhen_door");
+        StoryFlags.Clear("labyrinth.aqua.known"); StoryFlags.Clear("companion.rhen.recruited");
+        bool rhenOff = !Dialogue.Playable("a2_volt_rhen_door");
+        Check(rfq != null && kw.Count == 0 && cards && rhenAqua && rhenOff,
+            "chapters 12/16 The Kept Word's eight open steps close on drafted scenes at talk spots; the cards achievement reads a rooftop run under par; Rhen's route door is the Azure Shallows",
+            $"rf={(rfq == null ? "missing" : kw.Count == 0 ? "ok" : string.Join("; ", kw))} cards={cards} rhenAqua={rhenAqua} rhenVoltOff={rhenOff}", "chapters");
     }
 }

@@ -1,0 +1,50 @@
+{
+  // [DRAFT - Claude, OPTION 12/16] The Kept Word (q_region_rf): step s10, the Listeners hear the prison gate open (Chapter 5) and send word. Plays at its talk spot while its step is current (tools/gen_talk_spots.py RF_KEPT_WORD).
+  "id": "rf_kw_gate_word",
+  "draft": true,
+  "start": "word",
+  "nodes": [
+    {
+      "id": "word",
+      "who": "Narration",
+      "line": "A Warrenkin runner finds you before the Guard's bells start. She is out of breath and her hood is down, ears flat with fear.",
+      "next": "runner"
+    },
+    {
+      "id": "runner",
+      "who": "Listener",
+      "line": "The Listeners heard it an hour ago, deep under the stone: the gate up there, opening. It sounded like a door in a house where everyone is asleep. Irena says to tell you first, and the King second, if at all.",
+      "options": [
+        {
+          "text": "Tell the King anyway. The city needs the warning more than it needs our secrets.",
+          "goto": "king",
+          "tone": "reason",
+          "short": "Tell the King",
+          "set": [
+            "rf.kw.gate_word",
+            "rf.kw.gate_told_king"
+          ]
+        },
+        {
+          "text": "Thank Irena for me. Go home and close the deep runs behind you.",
+          "goto": "home",
+          "tone": "kind",
+          "short": "Go home safe",
+          "set": [
+            "rf.kw.gate_word"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "king",
+      "who": "Listener",
+      "line": "Then tell him it was you who heard it. They'll believe that sooner."
+    },
+    {
+      "id": "home",
+      "who": "Listener",
+      "line": "We'll close them. We'll still be listening."
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  // [DRAFT - Claude] At the gate with Rhen.
+  // [DRAFT - Claude] At the gate with Rhen. 12/16: plays only when Rhen joined before Stormheart (off the main route; as_door_rhen is his route door).
   "id": "sv_door_rhen",
   "draft": true,
   "start": "n0",
@@ -12,6 +12,6 @@
   ],
   "need": [
     "labyrinth.volt.known",
-    "comp.rhen.state=party"
+    "comp.rhen.state=party|companion.rhen.recruited"
   ]
 }

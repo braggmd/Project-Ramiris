@@ -177,6 +177,35 @@ public partial class CoreLoopTest
                 $"lip={lip3 != null} before={before} after={after} once={once} played=[{string.Join(",", kit.Beats.Played)}]", "levels");
         }
 
+        {   // 12/16: r3's grille goes brittle under frost (hf_r3_gate) and breaks at a touch; Hoarfrost breaking the adept's ward plays hf_r3_ward
+            StoryFlags.Clear("scene.hf_r3_gate"); StoryFlags.Clear("scene.hf_r3_ward");
+            bool grille = kit.Grille != null && !kit.GrilleBrittle;
+            var gAt = kit.Grille?.GlobalPosition ?? Vector3.Zero;
+            kit.DebugChillGrille(); kit.Step(0.1f); kit.Step(0.1f);
+            bool brittle = kit.GrilleBrittle && kit.Beats.Played.Contains("hf_r3_gate") && !kit.GrilleBroken;
+            var pWas = P.GlobalPosition; var carrierWas = kit.LanternCarrier;
+            kit.LanternCarrier = P;   // the kit reads the level's player; this level was built without one
+            P.GlobalPosition = gAt + new Vector3(0f, 0f, -0.8f); kit.Step(0.1f);
+            bool broken = kit.GrilleBroken && kit.Grille == null;
+            P.GlobalPosition = pWas; kit.LanternCarrier = carrierWas;
+            bool wardBeat = false;
+            if (Elements.TryParse("Aqua", out var aqua))
+            {
+                var r3Adept = EnemyAI.Spawn(hoar, Blockout.BodyDef("cult_adept"), gAt + new Vector3(0f, 0f, 3f), 0f, null, "test:r3_adept");
+                r3Adept.Freeze_(true);
+                var ward = Remiris.AI.EnemyWard.Attach(r3Adept, aqua, 2);
+                if (!hoar.FoesByRoom.ContainsKey("hoar_r3")) hoar.FoesByRoom["hoar_r3"] = new();
+                hoar.FoesByRoom["hoar_r3"].Add(r3Adept);
+                kit.Step(0.1f);
+                bool notYet = !kit.Beats.Played.Contains("hf_r3_ward");
+                ward.Break("test frost", Polarity.Kinetic); kit.Step(0.1f);
+                wardBeat = notYet && kit.Beats.Played.Contains("hf_r3_ward");
+                hoar.FoesByRoom["hoar_r3"].Remove(r3Adept); r3Adept.QueueFree();
+            }
+            Check(grille && brittle && broken && wardBeat, "levels (Hoarfrost kit) 12/16: frost turns r3's rusted grille brittle (hf_r3_gate) and a touch breaks it; Hoarfrost breaking the adept's Aqua ward plays hf_r3_ward",
+                $"grille={grille} brittle={brittle} broken={broken} ward={wardBeat}", "levels");
+        }
+
         // ---- 5. statues and the lantern, with the real player
         if (P != null)
         {

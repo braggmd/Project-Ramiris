@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] 12/16: at the Azure Shallows gate with Rhen. The route recruits Rhen after Stormheart, so his Stormheart door lines (sv_door_rhen, a2_volt_rhen_door) only play when he joined earlier; Aqua is his first labyrinth door on the route.
+  "id": "as_door_rhen",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Rhen Windmane",
+      "line": "My grandmother brought the herd down this coast one dry summer. This pool was here then too, and it never went down. Low tide or drought, it stayed full. She wouldn't water a horse from it. Let's find out why."
+    }
+  ],
+  "need": [
+    "labyrinth.aqua.known",
+    "comp.rhen.state=party|companion.rhen.recruited"
+  ]
+}

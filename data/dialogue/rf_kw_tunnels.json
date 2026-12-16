@@ -1,0 +1,50 @@
+{
+  // [DRAFT - Claude, OPTION 12/16] The Kept Word (q_region_rf): step s9, holding the old tunnels when the Cult comes (rf_reckoning asks it). A drafted scene; the fight itself is not built. Plays at its talk spot while its step is current (tools/gen_talk_spots.py RF_KEPT_WORD).
+  "id": "rf_kw_tunnels",
+  "draft": true,
+  "start": "hold",
+  "nodes": [
+    {
+      "id": "hold",
+      "who": "Narration",
+      "line": "The old tunnels under the Warren are full of the sound of digging from the wrong side. Grey robes are coming through the collapsed run, and Irena has sent everyone who can hold a spear.",
+      "next": "irena"
+    },
+    {
+      "id": "irena",
+      "who": "Elder Irena Havel",
+      "line": "You asked about doors. This is the only answer we have. They want the deep runs for the same reason we do: nobody up top knows they're here. Hold the bend with Tobin until the roof comes down behind them.",
+      "options": [
+        {
+          "text": "I'll hold the bend. Get the children out first.",
+          "goto": "bend",
+          "tone": "kind",
+          "short": "Hold the bend",
+          "set": [
+            "rf.kw.tunnels_held"
+          ]
+        },
+        {
+          "text": "Bring the roof down now, before they reach the bend.",
+          "goto": "roof",
+          "tone": "hard",
+          "short": "Bring it down now",
+          "set": [
+            "rf.kw.tunnels_held",
+            "rf.kw.tunnels_early"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bend",
+      "who": "Narration",
+      "line": "It takes the rest of the night. When the roof finally comes down, the dust settles on the Warren's side only."
+    },
+    {
+      "id": "roof",
+      "who": "Narration",
+      "line": "The roof comes down with two of the Warren's diggers still behind it. Irena watches the dust settle and doesn't speak to you for a long time."
+    }
+  ]
+}

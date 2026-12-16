@@ -1,5 +1,5 @@
 {
-  // [DRAFT - Claude] Stormheart's door. Rhen offers the way.
+  // [DRAFT - Claude] Stormheart's door. Rhen offers the way. 12/16: played by Campaign.LabStory (volt) only when Rhen joined before Stormheart.
   "id": "a2_volt_rhen_door",
   "draft": true,
   "start": "door",
@@ -44,5 +44,8 @@
       "who": "Rhen Windmane",
       "line": "Your funeral. I'll wait with the horses."
     }
+  ],
+  "need": [
+    "comp.rhen.state=party|companion.rhen.recruited"
   ]
 }

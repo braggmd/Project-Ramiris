@@ -1,0 +1,49 @@
+{
+  // [DRAFT - Claude, OPTION 12/16] The Kept Word (q_region_rf): step s4, the way down to the Aurora Warren. Plays at its talk spot while its step is current (tools/gen_talk_spots.py RF_KEPT_WORD).
+  "id": "rf_kw_way_down",
+  "draft": true,
+  "start": "falls",
+  "nodes": [
+    {
+      "id": "falls",
+      "who": "Narration",
+      "line": "Behind the frozen falls the rock is scored with small handholds, each one worn smooth. A Listener in a white hood is waiting on the ledge as if the two of you had agreed the hour.",
+      "next": "guide"
+    },
+    {
+      "id": "guide",
+      "who": "Listener guide",
+      "line": "Irena said you'd come by the falls and not by the road. The Aurora Warren is under your feet. The way down is three hundred steps, and the first hundred are the only easy ones. Keep a hand on the wall.",
+      "options": [
+        {
+          "text": "Lead on. I'll keep my hand on the wall and my mouth shut.",
+          "goto": "lead",
+          "tone": "kind",
+          "short": "Lead on",
+          "set": [
+            "rf.kw.way_down"
+          ]
+        },
+        {
+          "text": "Why the falls? The road would be quicker.",
+          "goto": "why",
+          "tone": "investigate",
+          "short": "Why not the road?",
+          "set": [
+            "rf.kw.way_down"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lead",
+      "who": "Listener guide",
+      "line": "Good. The walls talk down here, if you're quiet enough to hear them."
+    },
+    {
+      "id": "why",
+      "who": "Listener guide",
+      "line": "The road has eyes on it. The falls have only noise, and noise is a friend to people like us."
+    }
+  ]
+}

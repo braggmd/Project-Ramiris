@@ -191,6 +191,7 @@ public partial class RooftopRun : Node3D
         bool record = best == 0 || ms < best;
         if (record) WorldState.Set(key, ms);
         Runner.Post($"{Data.Name}: {Clock:0.0} s{(record ? "  NEW BEST" : $"  (best {best / 1000f:0.0} s)")}{(Clock <= Data.Par ? "  under par!" : "")}");
+        if (Clock <= Data.Par) Remiris.Systems.Achievements.RooftopPar(Data.Id);   // 12/16: ci_cards "Under Par"
         if (Data.Reward != "" && Remiris.Systems.Foci.Give(Data.Reward, Runner.Post)) RewardGiven = true;   // the first finish wins the run's focus
         Paint();
         Finished?.Invoke(Clock);

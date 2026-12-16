@@ -1029,11 +1029,11 @@ public partial class CoreLoopTest
 
     async Task SilentContentTests()
     {
-        // ---- 12/04 v10: the written-but-silent content plays: 177 quest talks (73 + the 12/13 rite pages and district retake, + round 8: 21 city side-quest givers, 81 region quest talks and 11 faction door and Kin talks) at speaker spots, the city works people, 27 road meetings
+        // ---- 12/04 v10: the written-but-silent content plays (12/16: + 7 Kept Word scenes in 3 groups): 177 quest talks (73 + the 12/13 rite pages and district retake, + round 8: 21 city side-quest givers, 81 region quest talks and 11 faction door and Kin talks) at speaker spots, the city works people, 27 road meetings
         var flags0 = StoryFlags.All.ToList(); var hour0 = TalkSpots.Hour;
         var errs = TalkSpots.Validate();
         var all = TalkSpots.Entries();
-        bool data = all.Count == 222 && all.Select(e => e.Group).Distinct().Count() == 80 && all.All(e => Dialogue.Playable(e.Talk) || Dialogue.Load(e.Talk, new List<string>()) != null);
+        bool data = all.Count == 229 && all.Select(e => e.Group).Distinct().Count() == 83 && all.All(e => Dialogue.Playable(e.Talk) || Dialogue.Load(e.Talk, new List<string>()) != null);
         // a talk is ready once its own need holds, at its time of day, until played
         var work = all.First(e => e.Talk == "qd_sq_lumen_hours_work"); var turn = all.First(e => e.Talk == "qd_sq_lumen_hours_turn");
         StoryFlags.Clear("sq.lumen_hours.on"); StoryFlags.Clear("scene." + work.Talk);
@@ -1057,7 +1057,7 @@ public partial class CoreLoopTest
         string playedId = "", worksTalk = "", next0 = "";
         try
         {
-            placed = k.TalkGroups.Count == 80 && k.WorksPeople.Count == 9 && CityWorks.WalkUp && k.TalkGroups.ContainsKey(work.Group);
+            placed = k.TalkGroups.Count == 83 && k.WorksPeople.Count == 9 && CityWorks.WalkUp && k.TalkGroups.ContainsKey(work.Group);
             var spot = k.TalkGroups[work.Group];
             var far = k.TalkGroups.First(g => g.Key.StartsWith("fac_guard")).Value;
             k.Feet = spot.At + new Vector3(30f, 0f, 0f); await Frames(40);

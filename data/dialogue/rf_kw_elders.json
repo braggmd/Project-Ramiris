@@ -1,0 +1,49 @@
+{
+  // [DRAFT - Claude, OPTION 12/16] The Kept Word (q_region_rf): step s11, after the end: the elders on what changed. ep_charter (the Best ending) also closes this step. Plays at its talk spot while its step is current (tools/gen_talk_spots.py RF_KEPT_WORD).
+  "id": "rf_kw_elders",
+  "draft": true,
+  "start": "circle",
+  "nodes": [
+    {
+      "id": "circle",
+      "who": "Narration",
+      "line": "The elders sit in a ring under the blue light of the Warren, and for the first time nobody stands guard at the door.",
+      "next": "irena"
+    },
+    {
+      "id": "irena",
+      "who": "Elder Irena Havel",
+      "line": "The city is different now. Some of us want to walk up the stairs in daylight. Some of us want to dig deeper and forget there was ever a door. We kept your word all this time. Tell us what you think it was worth.",
+      "options": [
+        {
+          "text": "Walk up in daylight. Whoever doesn't like it can say so to me.",
+          "goto": "up",
+          "tone": "hard",
+          "short": "Walk up in daylight",
+          "set": [
+            "rf.kw.elders_up"
+          ]
+        },
+        {
+          "text": "It was worth everything. Do whatever keeps your children safe, up or down.",
+          "goto": "safe",
+          "tone": "kind",
+          "short": "Keep them safe",
+          "set": [
+            "rf.kw.elders_safe"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "up",
+      "who": "Elder Irena Havel",
+      "line": "Brave words from someone with short ears. We'll try it on a market day. If it goes badly, you're the one we come looking for."
+    },
+    {
+      "id": "safe",
+      "who": "Elder Irena Havel",
+      "line": "Then we'll argue about it for a year, which is how we keep anything safe. Come and sit. You're part of the argument now."
+    }
+  ]
+}

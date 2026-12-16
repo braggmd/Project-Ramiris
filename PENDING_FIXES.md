@@ -16,13 +16,16 @@ files, quests or systems.
 - The crystal magazine may cap casts outside debug (audit blocker 4, needs a play check).
 - The finale needs a dev switch for the moon; priests, Cassius and Wade fight as renamed cultists or a Hulk (blocker 5).
 - Thralls and Pack Hunters deal 0 damage outside the campaign spawner; main-quest fights ignore their encounter files.
-- Rabbit Folk chain (q_region_rf): steps s2, s4-s6, s8-s11 wait on quests nothing sets (quest.rq_rf_N.done).
 - Labyrinth Echoes: a headless skip passes them by force; in play the player must walk them before the Keeper's hall.
-- Hoarfrost r3: hf_r3_gate and hf_r3_ward wait for a grille object and an adept ward hook.
-- Achievement ci_cards ("Win a night at the tavern tables") names a shelved side game.
-- Rhen recruits after Stormheart in the route; his door talks (sv_door_rhen, a2_volt_rhen_door) need him in the party first.
 
 ## Done 12/16 (for the record)
+- The Kept Word (q_region_rf): seven drafted OPTION scenes (rf_kw_*) and dw_elder / ep_charter close the eight open steps,
+  at talk spots per step (tools/gen_talk_spots.py RF_KEPT_WORD). The tunnels fight (s9) is a scene, not a built fight yet.
+- Hoarfrost r3: frost makes the rusted grille brittle (hf_r3_gate, a touch breaks it); Hoarfrost breaking the adept's
+  Aqua ward plays hf_r3_ward.
+- Achievement ci_cards is now "Under Par" (a rooftop run under par); id and store slot kept, the icon still shows cards.
+- Rhen's route door is the Azure Shallows (as_door_rhen); his Stormheart door lines play only if he joined earlier.
+- Design audit job 13: one City standing per city. Job 17: a Cassius scene in Chapters 1-4, captain duels in Chapters 2-3.
 - Labyrinth rumours set in play (volt, aqua, thrum, dawnlight); the tomb's Echo sets its step.
 - Priest hunts walk their steps on the Open Board, with the priests' pre-fight lines.
 - Household talks are alternatives (q_main_sc_1_09, 1_12, 2_01); Saiya and Wade recruit flags; main quests pay marks;

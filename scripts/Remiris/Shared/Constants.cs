@@ -1080,7 +1080,8 @@ public static class Constants
     public const float FightFoeFallBelow = 4f;            // PROTOTYPE 12/16: a story-fight foe this far under the fight's floor is set back in the middle
     public const int RouteEncountersPerQuest = 1;         // PROTOTYPE 12/16: a talk quest plays this many of its own encounters
     public const float QuestEncounterRing = 10f;          // PROTOTYPE [GUESS] 12/13: a talk-less quest's encounter foes stand this far round the player           // PROTOTYPE [GUESS] 12/13: how close the player walks to that waiting speaker
-    public const float HuntTrailInset = 22f;             // PROTOTYPE [GUESS] 12/16: a priest hunt's trail marker stands this far inside its district gate sign
+    public const float HuntTrailInset = 22f;
+    public const float HoarGrilleBreakReach = 1.4f;     // PROTOTYPE [GUESS] 12/16: m from the brittle r3 grille at which a shoulder or blow breaks it             // PROTOTYPE [GUESS] 12/16: a priest hunt's trail marker stands this far inside its district gate sign
     public const int HuntLinesCap = 5;                   // PROTOTYPE [GUESS] 12/16: at most this many foes per wave in a hunt's first face (the priest's lines)
     public const float QuestCampaignStartHour = 10f;     // PROTOTYPE [GUESS] the Festival morning
     public const float FirstSurgeHealthFraction = 0.3f;  // PROTOTYPE (story thread: the first Embodiment comes under 30% health)

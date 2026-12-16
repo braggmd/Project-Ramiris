@@ -1468,8 +1468,8 @@ public partial class Campaign : Node3D
     public static readonly Dictionary<string, (string[] In, string[] PreFight, string[] Out)> LabStory = new()
     {
         ["hoarfrost"] = (new[] { "hf_hermit", "hf_door" }, new string[0], new[] { "hf_exit", "hf_edda", "hf_cutters_back" }),
-        ["volt"] = (new[] { "sv_watcher", "sv_door", "sv_door_rhen", "sv_door_saiya" }, new string[0], new[] { "sv_load", "sv_exit", "sv_saiya_after", "sv_bree" }),
-        ["aqua"] = (new[] { "as_keeper_marro", "as_door", "as_door_saiya" }, new[] { "a2_aqua_mercy_saiya", "as_mercy_saiya" }, new[] { "as_mercy_fought", "as_exit", "as_saiya_after", "as_marro" }),
+        ["volt"] = (new[] { "sv_watcher", "sv_door", "sv_door_rhen", "a2_volt_rhen_door", "sv_door_saiya" }, new string[0], new[] { "sv_load", "sv_exit", "sv_saiya_after", "sv_bree" }),
+        ["aqua"] = (new[] { "as_keeper_marro", "as_door", "as_door_rhen", "as_door_saiya" }, new[] { "a2_aqua_mercy_saiya", "as_mercy_saiya" }, new[] { "as_mercy_fought", "as_exit", "as_saiya_after", "as_marro" }),
         ["thrum"] = (new[] { "ic_woodward", "ic_door", "ic_door_lirael" }, new[] { "ic_bell_lirael" }, new[] { "ic_weld", "ic_exit", "ic_lirael_after", "ic_hesk" }),
         ["draw"] = (new[] { "dw_mouth", "dw_door" }, new string[0], new[] { "dw_exit", "dw_elder" }),
         ["dawnlight"] = (new[] { "ft_floor", "ft_door", "ft_door_saiya" }, new string[0], new[] { "lab_dawn_end", "a5c_kaelin_tomb", "ft_shroud", "ft_exit", "ft_saiya_after" }),

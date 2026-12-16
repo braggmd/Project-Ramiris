@@ -1,0 +1,43 @@
+{
+  // [DRAFT - Claude, OPTION 12/16] The Kept Word (q_region_rf): step s2, small slips in the city. Canon: the Rabbit Folk hide in the city (12/09 secret-race ruling); this only lets the player notice. Plays at its talk spot while its step is current (tools/gen_talk_spots.py RF_KEPT_WORD).
+  "id": "rf_kw_slips",
+  "draft": true,
+  "start": "slip",
+  "nodes": [
+    {
+      "id": "slip",
+      "who": "Narration",
+      "line": "A bread runner in a hood two sizes too big cuts through the Warrenrow crowd. The hood catches on a cart rail, and for half a breath you see an ear, long and grey-furred, flatten itself back under the cloth. The runner ducks into a doorway that has three ways out where a house needs one.",
+      "options": [
+        {
+          "text": "Look away, and step into the street so the cart driver looks at you instead.",
+          "goto": "kept",
+          "tone": "kind",
+          "short": "Cover for them",
+          "set": [
+            "rf.kw.slips_covered"
+          ]
+        },
+        {
+          "text": "Count the doorways. Wherever the third one comes out, someone wanted it hidden.",
+          "goto": "count",
+          "tone": "investigate",
+          "short": "Count the doors",
+          "set": [
+            "rf.kw.slips_counted"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kept",
+      "who": "Narration",
+      "line": "The driver swears at you and not at the doorway. When the cart has gone, a small cold coin sits on the rail where the hood caught. Nobody comes back for it."
+    },
+    {
+      "id": "count",
+      "who": "Narration",
+      "line": "The third door opens onto a drain grate with fresh scuff marks round the bars. Somewhere below, a voice counts to six in a whisper you've heard before."
+    }
+  ]
+}

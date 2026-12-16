@@ -976,13 +976,13 @@
    "id": "ci_cards",
    "api": "ACH_CI_CARDS",
    "group": "The City",
-   "name": "House Always Loses",
-   "desc": "Win a night at the tavern tables.",
+   "name": "Under Par",
+   "desc": "Finish a rooftop run under its par time.",
    "hidden": false,
-   "when": "first tavern game won (side activities)",
+   "when": "first rooftop run under par (12/16: was the tavern tables, a shelved side game; id and store slot kept)",
    "rule": {
     "any": [
-     "achievement.tavern_win"
+     "achievement.rooftop_par"
     ]
    },
    "icon": "achievements/ci_cards.jpg",

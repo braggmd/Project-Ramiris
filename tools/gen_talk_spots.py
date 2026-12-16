@@ -143,6 +143,15 @@ REGION_AT = {
 }
 
 
+# 12/16 (OPTION): the Kept Word (q_region_rf) steps that waited on unwritten rq_rf_* quests close on drafted scenes, each
+# at its own place. Only these talks get spots; its other talks play on the story route.
+RF_KEPT_WORD = {
+    "rf_kw_slips": "warrenrow", "rf_kw_way_down": "w_warren_falls", "rf_kw_dark": "w_warren_falls",
+    "rf_kw_blizzard": "w_warren_falls", "rf_kw_tunnels": "w_warren_falls", "rf_kw_gate_word": "lumen_ring",
+    "rf_kw_elders": "w_warren_falls",
+}
+
+
 def _load(p):
     import re
     return json.loads(re.sub(r"^\s*//.*$", "", open(p, encoding="utf-8").read(), flags=re.M))
@@ -163,12 +172,23 @@ def region_talks():
                     d = _load(os.path.join(ROOT, "data/dialogue", talk + ".json"))
                     who = next((n["who"] for n in d["nodes"] if n.get("who") not in (None, "Narration")), "Narration")
                     out.append((talk, who, qid, st["id"], at))
+    q = _load(os.path.join(ROOT, "data/quests", "q_region_rf.json"))
+    for st in q["steps"]:
+        for c in st["done"]:
+            for side in c.split("|"):
+                talk = side.strip()[6:] if side.strip().startswith("scene:") else ""
+                if talk in RF_KEPT_WORD:
+                    d = _load(os.path.join(ROOT, "data/dialogue", talk + ".json"))
+                    who = next((n["who"] for n in d["nodes"] if n.get("who") not in (None, "Narration")), "Narration")
+                    out.append((talk, who, "q_region_rf", st["id"], RF_KEPT_WORD[talk]))
     return out
 
 
 def group(talk):
     if talk in FACTION_TALKS:
         return FACTION_TALKS[talk][0]
+    if talk in RF_KEPT_WORD:   # one speaker per place: the Kept Word's scenes are spread over three places
+        return "q_region_rf_" + RF_KEPT_WORD[talk]
     if talk in _REGION:
         return _REGION[talk][0]
     """The quest or faction a talk belongs to: its talks share one speaker spot."""

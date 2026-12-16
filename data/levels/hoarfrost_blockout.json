@@ -386,7 +386,8 @@
      ],
      "surface": "water",
      "note": "Meltwater under the adept's ledge. Freeze it while he stands in it and he is held 6 s"
-    }
+    },
+    { "id": "r3_grille", "kind": "grille_brittle", "pos": [6, 0, 16], "note": "12/16: an optional rusted grille to the adept's ledge. Frost makes it brittle (hf_r3_gate); walk into it or strike it and it shatters" }
    ],
    "foes": [
     {

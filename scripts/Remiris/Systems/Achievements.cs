@@ -14,7 +14,8 @@ namespace Remiris.Systems;
 ///   edge band left alive    edge.storm.survived
 ///   ward break (answered)   achievement.ward_answered (first time a ward breaks to the power that answers it)
 ///   finisher                achievement.finisher
-///   tavern game won         achievement.tavern_win
+///   tavern game won         achievement.tavern_win (tables shelved; no achievement reads it since 12/16)
+///   rooftop run under par   achievement.rooftop_par (ci_cards, 12/16)
 ///   co-op partner revive    achievement.coop_revive
 ///   second seat joins       achievement.coop_join
 ///   labyrinth/Keeper, two seats   achievement.coop_labyrinth / achievement.coop_keeper
@@ -65,6 +66,7 @@ public static class Achievements
 
     public static void Finisher(string kind = "") => Note("finisher", kind);
     public static void TavernWin(string game) => Note("tavern_win", game);
+    public static void RooftopPar(string run) => Note("rooftop_par", run);
     public static void CoopRevive() => Note("coop_revive");
     public static void CoopJoin() => Note("coop_join");
     public static void CoopTether() => Note("coop_tether");

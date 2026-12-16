@@ -439,9 +439,9 @@
   {
    "id": "ci_cards",
    "group": "The City",
-   "name": "House Always Loses",
-   "desc": "Win a night at the tavern tables.",
-   "when": "first tavern game won (side activities)",
+   "name": "Under Par",
+   "desc": "Finish a rooftop run under its par time.",
+   "when": "first rooftop run under par (12/16: was the tavern tables, a shelved side game; id and store slot kept)",
    "hidden": false
   },
   {

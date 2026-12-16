@@ -1,0 +1,50 @@
+{
+  // [DRAFT - Claude, OPTION 12/16] The Kept Word (q_region_rf): step s5, the dark under the Warren. Plays at its talk spot while its step is current (tools/gen_talk_spots.py RF_KEPT_WORD).
+  "id": "rf_kw_dark",
+  "draft": true,
+  "start": "dark",
+  "nodes": [
+    {
+      "id": "dark",
+      "who": "Narration",
+      "line": "The steps end in a dark so thick that your lamp only lights your own hand. Somewhere ahead, water drips in a slow count. The Listener's voice comes from further on than you expected.",
+      "next": "count"
+    },
+    {
+      "id": "count",
+      "who": "Listener guide",
+      "line": "Put the lamp out. Down here a light is a shout. Walk on the drips: four, then a step, then four. If the count changes, stop and wait for it to come back.",
+      "options": [
+        {
+          "text": "Put the lamp out and walk the count.",
+          "goto": "walk",
+          "tone": "kind",
+          "short": "Walk the count",
+          "set": [
+            "rf.kw.dark_crossed"
+          ]
+        },
+        {
+          "text": "Keep the lamp lit but shuttered. If something's down here I want to see it first.",
+          "goto": "shutter",
+          "tone": "hard",
+          "short": "Keep a light",
+          "set": [
+            "rf.kw.dark_crossed",
+            "rf.kw.dark_lamp"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "walk",
+      "who": "Narration",
+      "line": "For a long time there is only the count. Then the floor tilts up, the air smells of snow, and a cold blue light seeps through the roof."
+    },
+    {
+      "id": "shutter",
+      "who": "Narration",
+      "line": "Twice the count changes. Twice you stop with the shutter shaking in your hand. On the far side the Listener looks at the lamp and says nothing at all."
+    }
+  ]
+}

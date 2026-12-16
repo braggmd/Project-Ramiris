@@ -71,6 +71,16 @@ public partial class HoarfrostKit : Node3D
 
     static readonly StandardMaterial3D Ice = new() { AlbedoColor = new Color(0.78f, 0.9f, 1f, 0.8f), Transparency = BaseMaterial3D.TransparencyEnum.Alpha, Roughness = 0.1f };
     static readonly StandardMaterial3D Frost = new() { AlbedoColor = new Color(0.85f, 0.95f, 1f, 0.5f), Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
+    static readonly StandardMaterial3D Rust = new() { AlbedoColor = new Color("#6A3E26"), Roughness = 0.9f, Metallic = 0.4f };
+    static readonly StandardMaterial3D Brittle = new() { AlbedoColor = new Color("#9AA6AE"), Roughness = 1f };
+    /// <summary>12/16: r3's rusted grille (null when the level has none), brittle once frost has touched it, gone once broken.</summary>
+    public StaticBody3D Grille { get; private set; }
+    public bool GrilleBrittle { get; private set; }
+    public bool GrilleBroken { get; private set; }
+    StatusHost _grilleHost;
+    MeshInstance3D _grilleMesh;
+    /// <summary>Tests: frost on the grille, as a cast would leave it.</summary>
+    public void DebugChillGrille() => _grilleHost?.Apply(StatusIds.Chilled);
     static readonly StandardMaterial3D Brass = new() { AlbedoColor = new Color("#C9A24A"), EmissionEnabled = true, Emission = new Color("#FFB24A"), EmissionEnergyMultiplier = 0.8f };
 
     public static HoarfrostKit Attach(Blockout b)
@@ -105,6 +115,13 @@ public partial class HoarfrostKit : Node3D
                     case "gap":
                         MakeLip(r, Blockout.Local(r, o.Pos + new Vector3(0, 0, -0.2f)), o.Num("width", 3f) + 0.4f, warm, 0);
                         break;
+                    case "grille_brittle":
+                        {   // 12/16: r3's optional grille to the adept's ledge (hf_r3_gate): frost makes it brittle, a touch shatters it
+                            Grille = Solid(this, $"Grille_{o.Id}", Blockout.Local(r, o.Pos) + Vector3.Up * 1.25f, new Vector3(2.4f, 2.5f, 0.2f), Rust, true, out _grilleMesh, out _);
+                            _grilleHost = new StatusHost { Name = "StatusHost", Material = MaterialKind.Metal };
+                            Grille.AddChild(_grilleHost);
+                            break;
+                        }
                     case "hazard_warm":
                         {
                             float wdt = o.Num("width", 3f);
@@ -190,6 +207,7 @@ public partial class HoarfrostKit : Node3D
     public void Step(float d)
     {
         StoryTick();
+        GrilleTick();
         // ice bridges
         foreach (var lip in Lips.ToList())
         {
@@ -376,5 +394,16 @@ public partial class HoarfrostKit : Node3D
             StoryFlags.Set("hoar_lantern_delivered");
         }
         return true;
+    }
+
+    void GrilleTick()
+    {
+        if (Grille == null || GrilleBroken || !IsInstanceValid(Grille)) return;
+        if (!GrilleBrittle && Cold(_grilleHost)) { GrilleBrittle = true; if (_grilleMesh != null) _grilleMesh.MaterialOverride = Brittle; }
+        if (GrilleBrittle && Holder is { } who && IsInstanceValid(who) && who.GlobalPosition.DistanceTo(Grille.GlobalPosition) < Remiris.Shared.Constants.HoarGrilleBreakReach)
+        {   // a shoulder or a blow: grey iron goes like old bread
+            GrilleBroken = true;
+            Grille.QueueFree(); Grille = null;
+        }
     }
 }
