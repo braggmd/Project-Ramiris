@@ -308,6 +308,11 @@ public partial class Campaign : Node3D
     static readonly Dictionary<string, (System.Func<Campaign, int, Task> Before, System.Func<Campaign, int, Task> After)> SetPieces = new()
     {
         ["a1_choke2_moment"] = ((c, g) => c.CascadeHold(g), (c, g) => c.CascadeWarden(g)),
+        // 12/16 design audit: the first fight the player wins sits in the teen job, before whichever household pays
+        ["a1_job_brin_pay"] = ((c, g) => c.TeenJobFight(g), null),
+        ["a1_job_pell_pay"] = ((c, g) => c.TeenJobFight(g), null),
+        ["a1_job_rook_pay"] = ((c, g) => c.TeenJobFight(g), null),
+        ["a1_job_tovik_pay"] = ((c, g) => c.TeenJobFight(g), null),
         ["ch2_job_inside"] = (null, (c, g) => c.NightShift(g)),
         ["a2_mender_sickbed"] = ((c, g) => c.DigsFight(g), null),   // 12/13 Chapter 3 pacing pass: six talk quests in a row had no fight   // 12/13 Ch1-2 slice pass: Chapter 2 opened on four talks in a row with no fight
         ["ch1_writ"] = ((c, g) => c.TrialDuel(g), null),   // 12/13 Chapter 1 trial: one duel before the man in the Guard coat is cornered
@@ -871,6 +876,37 @@ public partial class Campaign : Node3D
         {
             Boss("handler", Ring(0.5f, 10f), "The paymaster", Constants.CampaignTrialDuelHealthMult, "paymaster"),
         });
+    }
+
+    public const string TeenFightDone = "ch1.teen_fight.done";
+    public EnemyAI TeenFootpad { get; private set; }
+    /// <summary>Design audit 12/16 [DRAFT - Claude]: the teen job ends on the first fight the player can win. A footpad
+    /// steps out for the job's pay as the player comes to collect it: one ordinary foe, the household's practice cleaver.
+    /// Like every defeat in the city he turns to stone and is back on his feet in a day. Runs once per save.</summary>
+    async Task TeenJobFight(int g)
+    {
+        if (!Alive(g) || StoryFlags.Has(TeenFightDone) || _kid == null || !IsInstanceValid(_kid)) return;
+        StoryFlags.Set(TeenFightDone);
+        if (_kid.Combat != null && _kid.Combat.Weapon == null)
+        {   // a run that skipped the years still gets the household's cleaver
+            var blade = Remiris.Items.ItemDatabase.Create(Remiris.Items.ItemDatabase.StreetCleaver);
+            if (_kid.Inventory.TryAdd(blade)) { _kid.Inventory.EquipTo(blade, Remiris.Inventory.EquipSlot.LeftHand); _kid.Combat.ApplyWeapon(blade.Def); }
+        }
+        var fwd = -_kid.GlobalBasis.Z; fwd.Y = 0f;
+        fwd = fwd.LengthSquared() > 0.01f ? fwd.Normalized() : Vector3.Forward;
+        var at = _kid.GlobalPosition;
+        await Fight(g, "A footpad wants the job's pay: put him down", () =>
+        {
+            var e = TeenFootpad = Spawn("cultist", Clear(at + fwd * Constants.TeenFightDistance));
+            e.AddChild(new Label3D
+            {
+                Text = "Footpad", Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 36, PixelSize = 0.004f, OutlineSize = 8,
+                Position = new Vector3(0, 2.2f, 0), Modulate = new Color(0.95f, 0.9f, 0.8f),
+            });
+            return new[] { e };
+        });
+        StoryFlags.Set("ch1.teen_fight.won");
+        GD.Print($"[teen-fight] won at {Time.GetTicksMsec() / 1000f:0.0}s room={_sliceKit?.Name}");
     }
 
     /// <summary>Ch1-2 slice pass (12/13): the Cult's night shift at House Veyra's warehouse, when the player came in by the coal

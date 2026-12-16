@@ -731,6 +731,7 @@ public static class Constants
 
     // ---- Own-power slots (Nov 8). Radii are the stated Pyre / Draw measures.
     // No approved Pyre direct-hit number exists in git or the branch archive. These two are prototypes so the hit is separate from the 5/s burn.
+    public const float TeenFightDistance = 6f;      // PROTOTYPE [GUESS] audit 12/16: the teen job's footpad steps out this far ahead
     public const float FocusScatterDamage = 60f;    // PROTOTYPE audit 12/16: the whole fan at full charge
     public const float FocusLanceDamage = 45f;      // PROTOTYPE audit 12/16
     public const float FocusLobDamage = 50f;        // PROTOTYPE audit 12/16

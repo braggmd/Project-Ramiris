@@ -38,6 +38,10 @@ public partial class CoreLoopTest
         foe.QueueFree();
         await Frames(2);
 
+        bool teen = new[] { "a1_job_brin_pay", "a1_job_pell_pay", "a1_job_rook_pay", "a1_job_tovik_pay" }.All(Campaign.HasSetPiece);
+        Check(teen, "Audit: every household's teen job has the footpad fight before its pay talk (the first fight the player wins)",
+            $"set pieces on all four pay talks={teen}", T);
+
         // ---- the Festival stair: the blade and the Pack Hunter are a fight before the bite scene
         var keep = new System.Collections.Generic.List<string>();
         foreach (var fl in new[] { "fest.escape.done" }) if (StoryFlags.Has(fl)) keep.Add(fl);
