@@ -267,6 +267,9 @@ public partial class SkinnedBody : Node3D
     float _tailL, _tailR, _tailVL, _tailVR, _fingersL = 0.35f, _fingersR = 0.35f;
     Vector3 _lastPos; bool _hasLast;
     /// <summary>For tests: the last frame's foot sole tilt from flat (radians, left/right) and the planted weights.</summary>
+    /// <summary>Hip to knee and knee to ankle of the built skeleton (m), for the rig's planted-leg solve.</summary>
+    public float ThighLength => _off[BLowerLegL].Length();
+    public float ShinLength => _off[BFootL].Length();
     public float SoleTiltL { get; private set; }
     public float SoleTiltR { get; private set; }
     public float PlantL { get; private set; }

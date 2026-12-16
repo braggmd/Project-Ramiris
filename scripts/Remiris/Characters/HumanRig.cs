@@ -785,6 +785,8 @@ public partial class HumanRig : Node3D
     bool _overlaid;
     public bool Overlaid => _overlaid;
     public float Target(int joint) => _target[joint];
+    /// <summary>The joint's drawn angle this frame (after easing), for the body feel meter.</summary>
+    public float Actual(int joint) => _a[joint];
     public void SetTarget(int joint, float v) => _target[joint] = v;
     public void SetRoot(Vector3 pos, Vector3 rot) { _rootPosT = pos; _rootRotT = rot; }
     public void SetPoseName(string name) => Pose = name;
@@ -811,7 +813,8 @@ public partial class HumanRig : Node3D
         if (state != MoveState.Grounded || _landT >= _landLen) { _landT = -1f; return; }
         float k = _landT / _landLen, w = 1f - k * k;   // full weight on impact, eased back into the gait
         bool hard = _landClip != "HR_loco_land";
-        Blend(_landClip, _landT, hard ? w : w * 0.6f, w);
+        // body feel 12/16: landing at a run the legs keep running (the squat slid along the ground); the upper body takes the landing
+        Blend(_landClip, _landT, hard ? w : w * 0.6f, w * (1f - Constants.GaitLandRunLegs * _runN));
         _landT += d;
     }
 
@@ -845,10 +848,15 @@ public partial class HumanRig : Node3D
         Head.Scale = Vector3.One * (_p.ChildMode ? Constants.HumanChildHeadScale : 1f);
 
         // gait phase: advances with ground distance; backwards walking plays the cycle in reverse
-        float stride = Mathf.Lerp(Constants.HumanStrideWalk, Constants.HumanStrideSprint, sprintN) * (_p.ChildMode ? 0.7f : 1f);
+        // body feel 12/16: standing-up gaits take their stride from a step rate (GaitShape); crouch, crawl and walls keep the old one
+        bool upright = state == MoveState.Grounded && !crouch && !prone;
+        float stride = upright ? GaitShape(hs, fwd, side, walk, sprintN, _p.ChildMode)
+            : Mathf.Lerp(Constants.HumanStrideWalk, Constants.HumanStrideSprint, sprintN) * (_p.ChildMode ? 0.7f : 1f);
+        if (!upright) _duty = 0.5f;
         float dir = Mathf.Abs(fwd) >= Mathf.Abs(side) * 0.7f && fwd < -0.1f ? -1f : 1f;
         if (state is MoveState.Grounded or MoveState.WallRun or MoveState.WallStick)
             GaitPhase = Mathf.PosMod(GaitPhase + dir * hs * d / stride * Mathf.Pi, Mathf.Tau);
+        LegClocks();
         float s = Mathf.Sin(GaitPhase), c = Mathf.Cos(GaitPhase);
 
         if (mv?.IsDodging == true) _dodgeT += d; else _dodgeT = 0f;
@@ -1390,7 +1398,10 @@ public partial class HumanRig : Node3D
     /// <summary>Joints only (the root left as it is: the stone's topple owns it).</summary>
     void ApplyJoints(float k)
     {
-        for (int i = 0; i < Joint.Count; i++) _a[i] = Mathf.Lerp(_a[i], _target[i], k);
+        // body feel 12/16: in a steady gait the legs follow their clip closely (one slow ease for every joint shrank and
+        // delayed fast strides); the upper body and every change of state keep the soft ease
+        float kLeg = _p != null && _dt > 0f && k < 1f ? 1f - Mathf.Exp(-Mathf.Lerp(Constants.HumanPoseBlend, Constants.GaitLegBlend, _gaitSteady) * _dt) : k;
+        for (int i = 0; i < Joint.Count; i++) _a[i] = Mathf.Lerp(_a[i], _target[i], i >= Joint.ThLX && i <= Joint.HipDrop ? kLeg : k);
         var hp = new Vector3(0f, _hipY + _a[Joint.HipDrop], 0f);
         Hips.Position = hp;
         if (_jIndex.TryGetValue(Hips, out var hi)) _jPos[hi] = hp;

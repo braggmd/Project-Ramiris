@@ -72,6 +72,7 @@ public partial class CoreLoopTest
         if (TagOn("fightbot")) await FightBotFixTests();   // v10 fight bot: the game bugs it found
         if (TagOn("stone")) await StoneTests();   // v10 job 5: stone on defeat, quick restart, companion pull-up, first death
         if (TagOn("rigclips")) await RigClipTests();   // v9 art thread: left- and right-hand rig clips, smoother locomotion
+        if (TagOn("bodyfeel")) await BodyFeelTests();   // 12/16 body feel: the jank meter (foot slide, joint snaps, squat depth) and its fixes
         if (TagOn("foemoves")) await FoeMoveTests();   // v9 combat round 2
         if (TagOn("cinder")) await CinderTests();   // v9 combat round 2: the Cinder Warden
         if (TagOn("yard")) await YardTests();   // v9 combat onboarding: Holm's yard and prompt cards

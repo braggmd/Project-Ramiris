@@ -39,6 +39,7 @@ case "$mode" in
     grep -qE 'AI/'      <<<"$changed" && tags+=(ai)
     grep -qE 'PowerSync|CastPoses|EnemyAIPowers|HumanRig' <<<"$changed" && tags+=(powersync)
     grep -qE 'PowerFlair|PowerAura|FoeFlair|AquaBubble|EnemyAIFeel|EmbodiedRemiris|PyreCasts|PowerLook|HumanRig|WeatherFlair|KeeperFlair|StairFlair|KeeperArena|EndingSpots|VfxDirector|SkyDriver' <<<"$changed" && tags+=(flair powers1210)
+    grep -qE 'HumanRig|SkinnedBody|CoreLoopTestBodyFeel' <<<"$changed" && tags+=(bodyfeel human rigclips)   # 12/16 body feel: the jank meter
     grep -qE 'EnemyCaster|PlayerAfflictions' <<<"$changed" && tags+=(foecast)
     grep -qE 'Combat/'  <<<"$changed" && tags+=(combat)
     grep -qE 'UI/'      <<<"$changed" && tags+=(hud debug)

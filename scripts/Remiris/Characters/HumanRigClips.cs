@@ -233,6 +233,174 @@ public partial class HumanRig
 
     // ---- locomotion ----
     float _yawPrev = float.NaN, _yawRate;
+    readonly float[] _s2 = new float[Joint.Count];
+    static readonly Dictionary<string, float> _swing = new();
+
+    /// <summary>A cycle clip's thigh swing (rad): the most its left thigh reaches forward.</summary>
+    static float SwingOf(string name)
+    {
+        if (_swing.TryGetValue(name, out float a)) return a;
+        a = 0f;
+        if (Clips.TryGetValue(name, out var c)) foreach (var v in c.V) if (!float.IsNaN(v[Joint.ThLX])) a = Mathf.Max(a, v[Joint.ThLX]);
+        return _swing[name] = a;
+    }
+
+    // Body feel (12/16): how the walk / run / sprint / back cycles are read.
+    // The clips key the left thigh as A*sin(2*pi*u) with the knee folded over u 0.25..0.75, so played with u rising the
+    // foot was LIFTED while it travelled back and DOWN while it swung forward: every step ran backwards (the meter read
+    // the planted foot moving forward at 1.4 to 1.9 times the body's speed). The cycle is now read the other way, and each
+    // leg on its own clock:
+    //   stance  the first Duty of the leg's cycle: straight leg from +A to -A, timed so the foot moves back over the
+    //           ground at an even speed (it stays where it was put down)
+    //   swing   the rest: the folded leg comes forward
+    // A Duty under one half leaves both feet off the ground between steps (a run's flight), which is what lets a long
+    // stride keep a believable step rate at this game's speeds.
+    float _legCL, _legCR, _duty = 0.5f;
+    /// <summary>Share of a leg's cycle spent on the ground this frame (0.5 = a walk, less = a run with flight).</summary>
+    public float GaitDuty => _duty;
+    /// <summary>Metres per step the gait is timed for this frame.</summary>
+    public float GaitStride { get; private set; } = Constants.HumanStrideWalk;
+    /// <summary>Foot plants counted since the rig was built, and which foot the last one was (for step sounds and tests).</summary>
+    public int Steps { get; private set; }
+    public bool LastStepLeft { get; private set; }
+
+    /// <summary>Clip time for one leg at <paramref name="c"/> of its cycle (0 = touch-down); swing = the clip's thigh
+    /// reach. The stance covers the thigh arc the foot can really hold the ground over (GaitStanceArc); the rest of the
+    /// clip's reach forward and trail behind happens in the air.</summary>
+    static float LegU(float c, float duty, float swing)
+    {
+        if (swing < 0.03f) return c < duty ? 1.25f - 0.5f * c / duty : 0.75f - 0.5f * (c - duty) / (1f - duty);
+        float arc = Mathf.Min(swing, Constants.GaitStanceArc);
+        float delta = Mathf.Asin(arc / swing) / Mathf.Tau;
+        if (c < duty)
+        {
+            float th = Mathf.Asin(Mathf.Sin(arc) * (1f - 2f * c / duty));
+            return 1f + Mathf.Asin(Mathf.Clamp(th / swing, -1f, 1f)) / Mathf.Tau;
+        }
+        return 1f - delta - (1f - 2f * delta) * (c - duty) / (1f - duty);
+    }
+
+    static bool LeftLeg(int i) => i is Joint.ThLX or Joint.ThLZ or Joint.KnL;
+    static bool RightLeg(int i) => i is Joint.ThRX or Joint.ThRZ or Joint.KnR;
+
+    /// <summary>Blend a forward / back cycle clip with each leg on its own clock (see above); the body keeps even time.</summary>
+    bool BlendGait(string name, float upper, float legs)
+    {
+        if (!Clips.TryGetValue(name, out var c)) return false;
+        float a = SwingOf(name);
+        Sample(c, 1f + _duty * 0.5f - _legCL, _s0);
+        Sample(c, LegU(_legCL, _duty, a), _s1);
+        Sample(c, LegU(_legCR, _duty, a) - 0.5f, _s2);
+        for (int i = 0; i < Joint.Count; i++)
+        {
+            float v = LeftLeg(i) ? _s1[i] : RightLeg(i) ? _s2[i] : _s0[i];
+            if (float.IsNaN(v)) continue;
+            float w = System.Array.IndexOf(LegChannels, i) >= 0 ? legs : upper;
+            if (w <= 0f) continue;
+            _target[i] = w >= 1f ? v : Mathf.Lerp(_target[i], v, w);
+        }
+        Clip = name;
+        return true;
+    }
+
+    /// <summary>The blend weights the cycle clips get at this speed (the same numbers LocoClips uses).</summary>
+    static void GaitWeights(float hs, float walk, float sprintN, out float toWalk, out float toRun)
+    {
+        toWalk = Mathf.Clamp((hs - 0.15f) / 0.5f, 0f, 1f);
+        toRun = Mathf.Clamp((hs / Mathf.Max(0.1f, walk) - 0.5f) / 0.45f, 0f, 1f);
+    }
+
+    /// <summary>Stride and duty for this speed: the step rate rises gently with speed (GaitCadence*), the stride is what
+    /// that leaves, and the stance lasts just as long as the planted foot can stay put (its reach over the stride).</summary>
+    float GaitShape(float hs, float fwd, float side, float walk, float sprintN, bool child)
+    {
+        bool back = fwd < -0.1f && Mathf.Abs(fwd) >= Mathf.Abs(side) * 0.7f;
+        GaitWeights(hs, walk, sprintN, out float toWalk, out float toRun);
+        float swing = back ? SwingOf("HR_loco_back") * toWalk
+            : Mathf.Lerp(Mathf.Lerp(SwingOf("HR_loco_walk") * toWalk, SwingOf("HR_loco_run"), toRun), SwingOf("HR_loco_sprint"), sprintN > 0.05f ? sprintN : 0f);
+        float leg = Mathf.Max(0.3f, LegLength);
+        float reach = 2f * leg * Mathf.Sin(Mathf.Min(swing, Constants.GaitStanceArc)) * Constants.GaitReachScale;   // ground the planted foot covers in one stance
+        float cadence = Constants.GaitCadenceBase + Constants.GaitCadencePerSpeed * hs;   // steps per second
+        float stride = Mathf.Max(hs, 0.5f) / cadence * (child ? 0.7f : 1f);
+        if (!UseClips || Clips.Count == 0 || swing < 0.02f) { _duty = 0.5f; return GaitStride = Mathf.Max(stride, 0.3f); }
+        stride = Mathf.Max(stride, reach);
+        _duty = Mathf.Clamp(reach / (2f * stride), Constants.GaitDutyMin, 0.5f);
+        return GaitStride = stride;
+    }
+
+    /// <summary>Each leg's place in its own cycle from the gait phase (mid-stance stays where it always was), and the
+    /// step count.</summary>
+    void LegClocks()
+    {
+        float cl = Mathf.PosMod((GaitPhase - Mathf.Pi) / Mathf.Tau + _duty * 0.5f, 1f);
+        float cr = Mathf.PosMod(cl + 0.5f, 1f);
+        // a plant: the leg's clock wraps (forward) or crosses back under zero (backing up)
+        if (Mathf.Abs(cl - _legCL) > 0.5f) { Steps++; LastStepLeft = true; }
+        if (Mathf.Abs(cr - _legCR) > 0.5f) { Steps++; LastStepLeft = false; }
+        _legCL = cl; _legCR = cr;
+    }
+
+    /// <summary>The legs of a forward or backward gait, solved from where the feet should be (body feel 12/16).
+    /// Planted: the ankle runs straight back under the hip at the body's own speed (the stride over the stance), so the
+    /// foot stays on the spot it came down on. In the air: it lifts, trails, folds and comes forward to the next
+    /// touch-down, higher and longer the faster the pace. The hips sink a little through each step and rise through the
+    /// flight between steps. Thigh and knee come from the two-bone solve, so a foot neither slides, floats nor dips
+    /// under the floor. <paramref name="w"/> fades it in from standing (the clips keep the hip sway, the arms and spine).</summary>
+    void GaitLegs(float w, float hs)
+    {
+        StanceSolved = false;
+        if (w <= 0f || KneeL == null) return;
+        float lt = ThighLength, ls = ShinLength, len = lt + ls;
+        if (lt < 0.1f || ls < 0.1f) return;
+        float top = len * Constants.GaitLegStraight;
+        float half = Mathf.Min(_duty * GaitStride, top * 0.6f);          // half the ground the planted foot covers
+        // the foot lands a little ahead of the hip and leaves well behind it, the heel peeling up before the toe goes
+        float ahead = half * (1f - Constants.GaitStanceShift), heel = Constants.GaitHeelLift * Mathf.Clamp(half / 0.3f, 0f, 1f);
+        float h0 = Mathf.Sqrt(top * top - ahead * ahead);                 // hip height at touch-down (leg nearly straight)
+        float pace = Mathf.Clamp((hs - 1f) / Mathf.Max(1f, Constants.SprintSpeed - 1f), 0f, 1f);
+        float lift = Mathf.Lerp(Constants.GaitLiftWalk, Constants.GaitLiftSprint, pace * pace), trail = Mathf.Lerp(0.02f, Constants.GaitTrailSprint, pace);
+        // the hips: one height for both legs (at most one is planted)
+        float h = h0 + FlightArc() * Constants.GaitFlightRise * (1f - 2f * _duty);
+        float cs = _legCL < _duty ? _legCL : _legCR < _duty ? _legCR : -1f;
+        if (cs >= 0f) h = h0 - Constants.GaitStanceDip * Mathf.Sin(Mathf.Pi * cs / _duty) * Mathf.Clamp(half / 0.3f, 0f, 1f);
+        foreach (var (c, th, kn) in new[] { (_legCL, Joint.ThLX, Joint.KnL), (_legCR, Joint.ThRX, Joint.KnR) })
+        {
+            float z, y;
+            if (c < _duty)
+            {
+                float tau = c / _duty, off = Mathf.Clamp((tau - 0.55f) / 0.45f, 0f, 1f);
+                z = ahead - 2f * half * tau; y = heel * off * off; StanceSolved = true;
+            }
+            else
+            {
+                float t = (c - _duty) / (1f - _duty), e = t * t * (3f - 2f * t);
+                z = (ahead - 2f * half) + 2f * half * e - trail * Mathf.Sin(Mathf.Pi * t) * (1f - t) * 2f;
+                y = heel * (1f - t) * (1f - t) + lift * Mathf.Sin(Mathf.Pi * Mathf.Pow(t, 0.7f));
+            }
+            float up = h - y;
+            float dist = Mathf.Clamp(Mathf.Sqrt(z * z + up * up), Mathf.Abs(lt - ls) + 0.08f, len * 0.999f);
+            float knee = Mathf.Acos(Mathf.Clamp((lt * lt + ls * ls - dist * dist) / (2f * lt * ls), -1f, 1f));
+            float lead = Mathf.Acos(Mathf.Clamp((lt * lt + dist * dist - ls * ls) / (2f * lt * dist), -1f, 1f));
+            _target[th] = Mathf.Lerp(_target[th], Mathf.Atan2(z, up) + lead, w);
+            _target[kn] = Mathf.Lerp(_target[kn], -(Mathf.Pi - knee), w);
+        }
+        _target[Joint.HipDrop] = Mathf.Lerp(_target[Joint.HipDrop], h - len, w);
+    }
+    float ThighLength => Skinned?.ThighLength ?? KneeL?.Position.Length() ?? 0.42f;
+    float ShinLength => Skinned?.ShinLength ?? Mathf.Max(0.1f, _shinTip - 0.06f);
+    /// <summary>Hip to ankle with the leg straight (m).</summary>
+    public float LegLength => ThighLength + ShinLength;
+    /// <summary>A planted leg came from the solve this frame (tests).</summary>
+    public bool StanceSolved { get; private set; }
+
+    /// <summary>How far through the flight between two steps the body is (0 when a foot is down).</summary>
+    float FlightArc()
+    {
+        if (_duty >= 0.495f) return 0f;
+        float h = Mathf.PosMod(_legCL, 0.5f);   // both legs share the half cycle
+        if (h < _duty) return 0f;
+        return Mathf.Sin(Mathf.Pi * (h - _duty) / (0.5f - _duty));
+    }
 
     /// <summary>Full-body locomotion from the clips (grounded, standing up). True when it posed the rig.</summary>
     bool LocoClips(float d, float hs, float fwd, float side, float walk, float sprintN)
@@ -253,22 +421,24 @@ public partial class HumanRig
         }
         // speed: idle -> walk (to half the run speed) -> run -> sprint
         float sn = hs / Mathf.Max(0.1f, walk);
-        float toWalk = Mathf.Clamp((hs - 0.15f) / 0.5f, 0f, 1f);
-        string gait = sprintN > 0.05f ? "HR_loco_sprint" : "HR_loco_run";
-        if (stance && sn < 0.85f) { Blend("HR_loco_idle", _t); Blend($"HR_{sideTag}_stance_walk", u, 1f, toWalk); return true; }
+        GaitWeights(hs, walk, sprintN, out float toWalk, out float toRun);
+        // the guarded shuffle only fits a creep: past that the legs take real steps under the guard (it slid at any pace)
+        float shuffle = stance && sn < 0.85f ? 1f - Mathf.Clamp((hs - Constants.GaitShuffleMax) / 0.8f, 0f, 1f) : 0f;
+        if (shuffle >= 1f) { Blend("HR_loco_idle", _t); Blend($"HR_{sideTag}_stance_walk", u, 1f, toWalk); return true; }
         Blend("HR_loco_idle", _t);
         bool back = fwd < -0.1f && Mathf.Abs(fwd) >= Mathf.Abs(side) * 0.7f;
         bool strafe = !back && Mathf.Abs(side) > Mathf.Abs(fwd) * 1.2f;
-        if (back) Blend("HR_loco_back", u, toWalk, toWalk);
+        if (back) BlendGait("HR_loco_back", toWalk, toWalk);
         else if (strafe) Blend(side > 0f ? "HR_loco_strafe_R" : "HR_loco_strafe_L", u, toWalk, toWalk);
         else
         {
-            Blend("HR_loco_walk", u, toWalk, toWalk);
-            float toRun = Mathf.Clamp((sn - 0.5f) / 0.45f, 0f, 1f);
-            if (toRun > 0f) Blend("HR_loco_run", u, toRun, toRun);
-            if (sprintN > 0.05f) Blend("HR_loco_sprint", u, sprintN, sprintN);
+            BlendGait("HR_loco_walk", toWalk, toWalk);
+            if (toRun > 0f) BlendGait("HR_loco_run", toRun, toRun);
+            if (sprintN > 0.05f) BlendGait("HR_loco_sprint", sprintN, sprintN);
             Clip = sprintN > 0.5f ? "HR_loco_sprint" : toRun > 0.5f ? "HR_loco_run" : "HR_loco_walk";
         }
+        if (!strafe) GaitLegs(toWalk * (1f - shuffle), hs); else StanceSolved = false;
+        if (shuffle > 0f) Blend($"HR_{sideTag}_stance_walk", u, shuffle, shuffle * toWalk);
         if (stance) Blend($"HR_{sideTag}_stance", _t, 0.6f, 0f);   // weapon held ready while moving
         return true;
     }

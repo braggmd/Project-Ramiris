@@ -14,7 +14,7 @@ namespace Remiris.Characters;
 /// Numbers PROTOTYPE in Constants (Loco* block).</summary>
 public partial class HumanRig
 {
-    float _hsPrev = float.NaN, _accel;
+    float _hsPrev = float.NaN, _accel, _gaitSteady;
     /// <summary>The legs' turn away from the model's facing this frame (radians, + = to the left); 0 when not strafing.</summary>
     public float StrafeLegYaw { get; private set; }
     public float Bank { get; private set; }
@@ -24,7 +24,10 @@ public partial class HumanRig
     /// fwd/side so the clips play a forward cycle along the legs' own heading.</summary>
     float LockStrafeYaw(float fwd, float side, float hs, MoveState state, bool crouch)
     {
-        if (_p?.Lock == null || !_p.Lock.Locked || _p.LockRunning || state != MoveState.Grounded || crouch || hs < Constants.LocoStrafeMinSpeed) return 0f;
+        // body feel 12/16: the same under follow look with no lock (the model faces the camera's way in a fight, so a
+        // sideways or backward stick slid a forward-facing body exactly as it did under lock)
+        bool held = _p?.Lock != null && (_p.Lock.Locked || _p.FollowLook);
+        if (!held || _p.LockRunning || state != MoveState.Grounded || crouch || hs < Constants.LocoStrafeMinSpeed) return 0f;
         if (_p.Combat != null && _p.Combat.Phase != CombatPhase.Idle) return 0f;   // a swing owns the body
         float a = Mathf.Atan2(-side, fwd);   // + = travel to the model's left
         if (Mathf.Abs(a) > Mathf.DegToRad(110f)) a = Mathf.Wrap(a - Mathf.Pi, -Mathf.Pi, Mathf.Pi);   // backpedal: legs face back-ish, the back clip plays
@@ -60,7 +63,10 @@ public partial class HumanRig
         Set(Joint.SpineZ, _target[Joint.SpineZ] - Bank * 0.4f);        // the chest rights itself a little
         // sprint: shoulders against hips, a touch of bounce
         Set(Joint.SpineY, _target[Joint.SpineY] - s * Constants.LocoSprintTwist * sprintN);
-        _rootPosT.Y += Mathf.Abs(Mathf.Cos(GaitPhase)) * Constants.LocoBounce * runN * (0.5f + 0.5f * sprintN);
+        // body feel 12/16: with the planted leg solved the hips carry the step's dip and the flight's rise themselves
+        if (!StanceSolved) _rootPosT.Y += Mathf.Abs(Mathf.Cos(GaitPhase)) * Constants.LocoBounce * runN * (0.5f + 0.5f * sprintN);
+        // the legs track their clip closely once the gait is steady (HumanRig.ApplyJoints)
+        _gaitSteady = Mathf.MoveToward(_gaitSteady, hs > 0.6f && Mathf.Abs(_accel) < Constants.LocoAccelRef ? 1f : 0f, d / Constants.GaitSteadyTime);
     }
 
     /// <summary>Wall run on top of its pose: the outer foot reaches toward the wall, the stride is quicker and lighter,

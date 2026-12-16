@@ -1749,6 +1749,24 @@ public static class Constants
     public const float LocoStrafeMinSpeed = 0.35f;      // PROTOTYPE m/s before the legs turn under lock
     public const float LocoStrafeHipYaw = 1.05f;        // PROTOTYPE rad most the legs turn from the facing under lock
     public const float LocoStrafeBlend = 10f;           // PROTOTYPE 1/s how fast the legs turn
+    // body feel 12/16 (the jank meter): step rate, flight and leg tracking for the standing gaits
+    public const float GaitCadenceBase = 1.9f;          // PROTOTYPE steps per second at a crawl
+    public const float GaitCadencePerSpeed = 0.27f;     // PROTOTYPE extra steps per second for each m/s (about 2.7 at a jog, 4.1 at the run, 4.8 at a sprint)
+    public const float GaitDutyMin = 0.16f;             // PROTOTYPE least share of a leg's cycle on the ground (a sprinter's)
+    public const float GaitReachScale = 1f;             // PROTOTYPE [GUESS] planted-foot reach against the plain leg sum (tuned on the meter)
+    public const float GaitFlightRise = 0.09f;          // PROTOTYPE m the body rises in a full flight (scaled by how much flight there is)
+    public const float GaitLegBlend = 80f;              // PROTOTYPE 1/s leg ease in a steady gait (HumanPoseBlend elsewhere)
+    public const float GaitSteadyTime = 0.25f;          // PROTOTYPE s to count a gait as steady
+    public const float GaitLiftWalk = 0.07f;            // PROTOTYPE m the swinging foot lifts at a slow walk
+    public const float GaitLiftSprint = 0.4f;           // PROTOTYPE m it lifts at a full sprint (the heel comes up under the body)
+    public const float GaitTrailSprint = 0.2f;          // PROTOTYPE m the foot trails behind after toe-off at a full sprint
+    public const float GaitStanceArc = 0.5f;            // PROTOTYPE rad of thigh arc the planted foot holds the ground over (a sprint's reach beyond it is in the air)
+    public const float GaitLegStraight = 0.985f;        // PROTOTYPE how straight the leg is at touch-down and toe-off (1 = locked)
+    public const float GaitStanceDip = 0.015f;         // PROTOTYPE m the hips sink through the middle of a step
+    public const float GaitStanceShift = 0.3f;          // PROTOTYPE how far the planted stretch sits behind the hip (0 = centred under it)
+    public const float GaitHeelLift = 0.11f;            // PROTOTYPE m the heel peels up before toe-off on a full stride
+    public const float GaitLandRunLegs = 0.85f;         // PROTOTYPE share of the landing squat the legs skip at a full run
+    public const float GaitShuffleMax = 0.9f;           // PROTOTYPE m/s the guarded shuffle carries; faster, the legs step
     public const float WallRunFootReach = 0.22f;        // PROTOTYPE rad thighs swing out toward the wall
 
     // ---- 12/13 saves lane (Oriid's 12/13 notes and cards: save anywhere, Remember and Clean load, boss retreat)
