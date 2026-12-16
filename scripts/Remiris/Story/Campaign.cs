@@ -193,10 +193,12 @@ public partial class Campaign : Node3D
             if (route.Length == 0) break;
             Chapter = chapter;
             if (!resume) StoryFlags.Set(FlagChapter + chapter);
+            bool oldFlame = resume && OldFlameSave(firstQuest);
             resume = false;
             await QuestRun(g, route, firstQuest);
             if (!Alive(g)) return;
             chapter = ActHandBack[route];
+            if (oldFlame) { chapter = "quest:" + FlameBackTo; resume = true; }   // an old save: back to the Vow, where the oath used to sit
             from = System.Array.IndexOf(Order, chapter);
         }
         for (int i = from; i >= 0 && i < Order.Length; i++)
@@ -1583,9 +1585,20 @@ public partial class Campaign : Node3D
     public static void CatchUpFlame(string chapter)
     {
         int at = System.Array.IndexOf(Order, chapter);
+        // a save inside a later act's quests (an old save from before 12/16 that had not reached the Test yet) counts as past Chapter 2
+        if (chapter.StartsWith("quest:") && ActRouteOf(chapter[6..]) != Act1Route) at = System.Array.IndexOf(Order, "2.1");
         if (at < System.Array.IndexOf(Order, "2.1") || StoryFlags.Has("quest.main_ch4_oath.done") || StoryFlags.Has("scene.vf_oath")) return;
         foreach (var f in FlameSwornFlags) StoryFlags.Set(f);
     }
+    /// <summary>The Flame quests that moved from late Chapter 4 (Act 3) to the end of Chapter 2 on 12/16.</summary>
+    public static readonly string[] FlameQuests = { "q_main_ch4_flame_errand", "q_main_ch4_flame_test", "q_main_ch4_oath" };
+    /// <summary>Where an old save goes after it finishes the Test and oath: the quest that followed the oath on the old route.</summary>
+    public const string FlameBackTo = "q_main_sc_3_13";
+    /// <summary>A save made before 12/16 inside the Flame quests while they sat late in Chapter 4: it plays them where it
+    /// stands (they now sit on the Chapter 2 route), then goes back to the Vow instead of replaying Chapters 3 and 4.
+    /// Told apart from a new save by Chapter 4's opening quest being done.</summary>
+    public static bool OldFlameSave(string quest)
+        => System.Array.IndexOf(FlameQuests, quest) >= 0 && QuestLog.State("q_main_sc_3_01") == "done" && QuestLog.State(FlameBackTo) != "done";
     public static readonly string[] FlameSwornFlags =
     {
         "flame.writ.offered", "flame.writ.taken", "veiled_flame.invited", "veiled_flame.test_on", "fl_flame.refused", "veiled_flame.test_passed",

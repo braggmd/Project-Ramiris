@@ -11,9 +11,11 @@ is in `docs/history/README_v6_to_v9_history.md`. Old held-branch notes are in `d
 - **Before:** the Festival course (single player), the attack, the first death by origin, the years.
 - **Chapter 1, Nobody:** the Awakening at the temple, the Guard's distrust, the paymaster duel, the Lamp Cellars
   (Pyre) and the Flame's candidate writ. The dream after the writ opens Remember (keep-knowledge reload).
-- **Chapter 2, The Writ:** the Flame's house, the first writ job, the Ice Dungeon (Hoarfrost), the Second Cascade.
-- **Chapter 3, Pressure:** the Reach, Stormheart (Volt), the Azure Shallows (Aqua), Ironroot Cathedral (Thrum), Choke 3.
-- **Chapter 4, The Open Board:** the priest hunts in the player's order, the Deep Warren (Draw), the Flame's Test and oath.
+- **Chapter 2, Sworn:** the Flame's house, the first writ job, the Ice Dungeon (Hoarfrost), the Second Cascade
+  (Ysgar dies there), then the Flame's Test and oath.
+- **Chapter 3, Pressure:** the Reach, Stormheart (Volt), the Azure Shallows (Aqua), Ironroot Cathedral (Thrum), Choke 3,
+  Korrund's duel to the death. The player wears the Flame's plates from here on.
+- **Chapter 4, The Open Board:** the priest hunts in the player's order, the Deep Warren (Draw).
 - **Chapter 5, The Break:** the seal, Wade, the accounts, the First King's tomb (Dawnlight), Cassius, the ending.
 - **After:** the morning after, writ jobs, the echo on the temple steps and New Game+.
 

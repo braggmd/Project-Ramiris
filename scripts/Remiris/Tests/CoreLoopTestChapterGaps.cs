@@ -143,13 +143,29 @@ public partial class CoreLoopTest
         StoryFlags.Clear(); StoryFlags.Set("scene.vf_oath");
         Campaign.CatchUpFlame("4");
         bool walkedKept = !StoryFlags.Has("veiled_flame.sworn");
+        // old saves (before 12/16): one inside Chapter 4's quests that never reached the Test starts sworn; one inside the
+        // Flame quests plays them, then goes back to the Vow (told apart by Chapter 4's opening quest being done)
+        StoryFlags.Clear();
+        Campaign.CatchUpFlame("quest:q_hunt_mender");
+        bool oldBoardSworn = StoryFlags.Has("veiled_flame.sworn");
+        StoryFlags.Clear();
+        Campaign.CatchUpFlame("quest:q_main_sc_1_12");
+        bool ch2Unsworn = !StoryFlags.Has("veiled_flame.sworn");
+        if (!QuestLog.Loaded) QuestLog.Load(new List<string>());
+        string s301 = QuestLog.State("q_main_sc_3_01");
+        bool newSave = !Campaign.OldFlameSave("q_main_ch4_flame_test") || s301 == "done";
+        int forcedAt = QuestLog.Forced.Count;
+        QuestLog.ForceDone("q_main_sc_3_01");
+        if (QuestLog.Forced.Count > forcedAt) QuestLog.Forced.RemoveRange(forcedAt, QuestLog.Forced.Count - forcedAt);
+        bool oldSave = Campaign.OldFlameSave("q_main_ch4_flame_test") && !Campaign.OldFlameSave("q_main_sc_1_12");
         StoryFlags.Load(keepF);
         var oathQ = QuestLog.All.GetValueOrDefault("q_main_ch4_oath");
         string spine = Godot.FileAccess.GetFileAsString("res://data/dialogue/ch3_after_spine.json"), cellar = Godot.FileAccess.GetFileAsString("res://data/dialogue/fl_flame_surrendered.json");
         string cascadeTalk = Godot.FileAccess.GetFileAsString("res://data/dialogue/ch2_after_cascade.json");
         bool flameLines = !spine.Contains("There is a Test for candidates") && !cellar.Contains("bell plaza") && cascadeTalk.Contains("There is a Test for candidates");
-        Check(earlyNone && jumpSworn && walkedKept && oathQ != null && oathQ.Acts.SequenceEqual(new[] { "1" }) && flameLines,
-            "chapters 12/16 The Flame's Test and oath end Chapter 2 and the plates are worn from Chapter 3 (Oriid's card): a jump past Chapter 2 starts sworn, a save's own oath choice stands, later talks no longer promise the Test",
-            $"early={earlyNone} jump={jumpSworn} walked={walkedKept} acts={(oathQ == null ? "none" : string.Join(",", oathQ.Acts))} lines={flameLines}", "chapters");
+        bool title = StoryChapters.Title("2") == "Sworn";
+        Check(earlyNone && jumpSworn && walkedKept && oathQ != null && oathQ.Acts.SequenceEqual(new[] { "1" }) && flameLines && oldBoardSworn && ch2Unsworn && newSave && oldSave && title,
+            "chapters 12/16 The Flame's Test and oath end Chapter 2 ('Sworn') and the plates are worn from Chapter 3 (Oriid's card): a jump past Chapter 2 starts sworn, a save's own oath choice stands, an old save past the Test's old place starts sworn and one inside the Flame quests goes back to the Vow after the oath, later talks no longer promise the Test",
+            $"early={earlyNone} jump={jumpSworn} walked={walkedKept} acts={(oathQ == null ? "none" : string.Join(",", oathQ.Acts))} lines={flameLines} oldBoard={oldBoardSworn} ch2={ch2Unsworn} newSave={newSave} oldSave={oldSave} title={title}", "chapters");
     }
 }
