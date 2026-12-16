@@ -94,7 +94,7 @@ public sealed class PadWalk
             if (_target.Length > 0) { _beatAt[_target] = _beatT; Note($"reached {_target} in {_beatT:0.0} s (at {_t:0} s)"); }
             _target = next; _beatT = 0f; _bestD = 1e9f; _stuckT = 0f;
         }
-        if (next.Length == 0) { Axis(JoyAxis.LeftX, 0f); Axis(JoyAxis.LeftY, 0f); return; }
+        if (next.Length == 0) { Steer(p, course.W(237f, -75f, 2f), 1f); return; }   // every beat met: up the stair to the gate room
         _beatT += dt;
         var b = course.Beats.First(x => x.Data.Id == next);
         var at = course.W(b.At.X, b.At.Y, 0.1f);

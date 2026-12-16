@@ -168,6 +168,9 @@ public partial class FestivalCourse
         Talked?.Invoke(id);
         if (id == "pro_ring_lamp" && StoryFlags.Has("fest.lit_wick")) LightWick();
         if (id == "pro_lockdown_gate") FinishRun();
+        // pad play 12/16: a lost stair fight ends the Prologue in its own scene (the child wakes in the Citadel next morning,
+        // Oriid 12/16), so there is no gate room to climb to: the night is over
+        if (id == "pro_stair" && StoryFlags.Has(StairLostFlag)) FinishRun();
     }
 
     void LightWick()

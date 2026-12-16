@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
@@ -63,6 +64,10 @@ public partial class CoreLoopTest
         }
         bot.ReleaseAll(); Input.ActionRelease(InputActions.HandLeft);
         Remiris.Debugging.FightBot.Skill = skillWas;
+        // the stair scene ends: a loss closes the night there (no gate room after waking in the Citadel), a win climbs on
+        bool doneBefore = c.Done;
+        c.TalkEnded("pro_stair");
+        if (c.StairFightEnd != "") StairDoneAfterScene[how + ngRun] = (doneBefore, c.Done, c.StairFightEnd);
         var r = (c.StairFightEnd, t, c.StairBites, c.StairHits, P.Health.Current / Mathf.Max(1f, P.Health.MaxHealth), pack != null && IsInstanceValid(pack) ? pack.Health.Current / Mathf.Max(1f, foeMax) : 0f);
         GD.Print($"[stair-probe] {how} skill={skill:0.0} ng={ngRun}: end={r.Item1} {r.Item2:0.0}s bites={r.Item3} hits={r.Item4} childHp={r.Item5:0.00} foeHp={r.Item6:0.00} childMax={P.Health.MaxHealth} foeMax={foeMax}");
         lv.QueueFree();
@@ -70,6 +75,8 @@ public partial class CoreLoopTest
         Remiris.Systems.NgPlus.RunNow = ngWas;
         return r;
     }
+
+    readonly Dictionary<string, (bool before, bool after, string end)> StairDoneAfterScene = new();
 
     async Task StairFightTests()
     {
@@ -95,5 +102,10 @@ public partial class CoreLoopTest
         Check(ng.end == "won",
             "Stair fight: on a later New Game Plus run the same careless child wins (a strong carried body)",
             $"end={ng.end} {ng.secs:0.0}s bites={ng.bites} hits={ng.hits} child hp={ng.hp:0.00} edge x{1f + Mathf.Min(FestivalTuningLevels.StairNgPlusMaxEdge, FestivalTuningLevels.StairNgPlusPerRun * 2):0.0}", T);
+        var lost = StairDoneAfterScene.GetValueOrDefault("careless0");
+        var won = StairDoneAfterScene.GetValueOrDefault("skilled0");
+        Check(lost.end == "hurt" && !lost.before && lost.after && won.end == "won" && !won.after,
+            "Stair fight: a lost fight's scene ends the Festival (the child wakes in the Citadel); a won fight still climbs to the gate",
+            $"lost {lost.end} done {lost.before}->{lost.after}; won {won.end} done {won.after}", T);
     }
 }
