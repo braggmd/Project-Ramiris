@@ -23,6 +23,7 @@ public partial class Footsteps : Node
     int _plant = int.MinValue;
     /// <summary>Steps that fired on a foot plant of the rig (the rest came from the stride table).</summary>
     public int PlantSteps { get; private set; }
+    int _rigSteps; float _sinceRig = 9f;
     /// <summary>Which foot the last step was (true: left).</summary>
     public bool LastLeft { get; private set; }
     public float LastPitch { get; private set; } = 1f;
@@ -84,11 +85,15 @@ public partial class Footsteps : Node
         if (rig != null && IsInstanceValid(rig) && rig.IsInsideTree() && rig.Visible)
         {   // the rig's feet: a step when the plant count moves (either way: a backpedal runs the cycle in reverse)
             int plant = PlantIndex(rig.GaitPhase);
-            if (_plant == int.MinValue || speed < MinSpeed) { _plant = plant; _dist = 0f; return; }
-            _dist += speed * d;
+            if (_plant == int.MinValue || speed < MinSpeed) { _plant = plant; _rigSteps = rig.Steps; _dist = 0f; return; }
+            _dist += speed * d; _sinceRig += d;
+            // upright gaits: the rig counts its own plants (body feel 12/16: per-leg clocks, HumanRig.Steps)
+            if (rig.Steps != _rigSteps) { _rigSteps = rig.Steps; _plant = plant; _sinceRig = 0f; _dist = 0f; PlantSteps++; Step(rig.LastStepLeft); return; }
+            if (_sinceRig < 0.6f) { _plant = plant; return; }
+            // crouch, crawl and walls keep the old cycle: a step when the gait phase passes a contact
             if (plant != _plant) { _plant = plant; _dist = 0f; PlantSteps++; Step(plant == 0); return; }
             // the rig is not stepping (paused, a held clip, off screen): keep time by the rig's own stride, with some slack
-            if (_dist < RigStride(speed) * 1.25f) return;
+            if (_dist < Mathf.Max(RigStride(speed), rig.GaitStride) * 1.25f) return;
             _dist = 0f;
             Step(Steps % 2 == 0);
             return;

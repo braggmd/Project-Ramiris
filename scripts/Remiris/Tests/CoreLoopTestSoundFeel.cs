@@ -109,18 +109,18 @@ public partial class CoreLoopTest
             await Place(new Vector3(-40f, 0.05f, 60f), 0f, 20);
             var rig = P.Rig;
             int s0 = fs.Steps, p0 = fs.PlantSteps, seen = 0, lefts = 0, flips = 0, lastSteps = fs.Steps;
-            int plantWas = rig != null ? Footsteps.PlantIndex(rig.GaitPhase) : 0;
+            int plantWas = rig != null ? rig.Steps : 0;
             bool? lastLeft = null; var from = P.GlobalPosition;
             float lowL = 0f, lowR = 0f; int nL = 0, nR = 0;
             Input.ActionPress(InputActions.MoveForward);
             await Frames(20);   // up to speed
-            s0 = fs.Steps; p0 = fs.PlantSteps; lastSteps = fs.Steps; from = P.GlobalPosition; plantWas = rig != null ? Footsteps.PlantIndex(rig.GaitPhase) : 0;
+            s0 = fs.Steps; p0 = fs.PlantSteps; lastSteps = fs.Steps; from = P.GlobalPosition; plantWas = rig != null ? rig.Steps : 0;
             float speedSum = 0f; int speedN = 0;
             for (int i = 0; i < 150; i++)
             {
                 await Frame();
                 speedSum += (P.Velocity with { Y = 0f }).Length(); speedN++;
-                if (rig != null) { int pi = Footsteps.PlantIndex(rig.GaitPhase); if (pi != plantWas) { seen++; plantWas = pi; } }
+                if (rig != null) { int pi = rig.Steps; if (pi != plantWas) { seen += pi - plantWas; plantWas = pi; } }
                 if (fs.Steps != lastSteps)
                 {
                     lastSteps = fs.Steps;
@@ -132,7 +132,7 @@ public partial class CoreLoopTest
             Input.ActionRelease(InputActions.MoveForward);
             float walkedM = Flat(P.GlobalPosition - from).Length(), speed = speedSum / Math.Max(1, speedN);
             int steps = fs.Steps - s0, onPlant = fs.PlantSteps - p0;
-            float perStep = steps > 0 ? walkedM / steps : 0f, rigStride = fs.RigStride(speed);
+            float perStep = steps > 0 ? walkedM / steps : 0f, rigStride = rig != null ? rig.GaitStride : fs.RigStride(speed);
             await Frames(30);
             int stillFrom = fs.Steps; await Frames(40); int still = fs.Steps - stillFrom;
             Check(rig != null && steps >= 4 && onPlant == steps && Math.Abs(steps - seen) <= 1 && flips == steps - 1 && Mathf.Abs(perStep - rigStride) < rigStride * 0.25f && still == 0
