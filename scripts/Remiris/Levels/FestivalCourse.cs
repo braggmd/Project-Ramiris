@@ -731,25 +731,43 @@ public partial class FestivalCourse : Node3D
     /// <summary>Tests: run the fight without a player on the course.</summary>
     public bool StairFightForce;
     public bool StairFighting { get; private set; }
-    /// <summary>The child's blows that landed on the stair's Pack Hunter, and how the fight ended ("hits", "hurt", "time", "foe", "left").</summary>
+    /// <summary>The child's blows that landed on the stair's Pack Hunter, and how the fight ended: "won" (the child
+    /// killed it) or a loss: "hurt" (the child is down), "left" (ran from it), "time" (a stuck fight), "gone" (the foe
+    /// was removed without dying).</summary>
     public int StairHits { get; private set; }
     public string StairFightEnd { get; private set; } = "";
+    public bool StairWon => StairFightEnd == "won";
     float _stairT, _stairFoeHp;
+    System.Func<float, Node, bool> _stairGuardWas;
+    bool _stairGuarded;
 
+    /// <summary>Oriid 12/16: the stair fight is the Prologue's Elden Ring first fight. The child can win it with skill
+    /// (or a strong New Game Plus body) and meets Wade; losing is the expected road: the bite turns the child to stone
+    /// and the game picks up the next morning at the Citadel. The child cannot die here: a killing blow is a loss.</summary>
     void BeginStairFight()
     {
         StairFighting = true; _stairT = 0f; StairHits = 0; _stairFoeHp = _stairPack.Health.Current;
+        StoryFlags.Clear(StairWonFlag); StoryFlags.Clear(StairLostFlag);
+        if (P?.Health != null)
+        {
+            _stairGuardWas = P.Health.LethalGuard; _stairGuarded = true;
+            P.Health.LethalGuard = (_, _) => StairFighting;   // a killing blow leaves 1 health and ends the fight as a loss
+        }
         Raise("course.fest.citadel_stair.fight");
     }
 
-    /// <summary>The fight runs until the child lands a few blows, is badly hurt, or too long passes; then the bite and Wade.
-    /// The Pack Hunter is still Wade's to kill: the scene starts before it can fall.</summary>
+    /// <summary>`--stair-win`: the bots take the win road (they lose by default: the child never fights in a bot run).</summary>
+    public static bool BotWinsStair = OS.GetCmdlineUserArgs().Contains("--stair-win");
+    public const string StairWonFlag = "fest.stair.won", StairLostFlag = "fest.stair.lost";
+
     void StepStairFight(float d)
     {
         if (!StairFighting) return;
         _stairT += d;
-        bool foeGone = _stairPack == null || !IsInstanceValid(_stairPack) || _stairPack.Health == null || _stairPack.Health.IsDead;
-        if (!foeGone)
+        if (BotWinsStair && _stairT > 1f && _stairPack?.Health is { IsDead: false } h) h.Damage(h.MaxHealth * 2f, P);   // bots: told to take the win road
+        bool gone = _stairPack == null || !IsInstanceValid(_stairPack) || _stairPack.Health == null;
+        bool killed = !gone && _stairPack.Health.IsDead;
+        if (!gone && !killed)
         {
             float hp = _stairPack.Health.Current;
             if (hp < _stairFoeHp - 0.01f) StairHits++;
@@ -757,11 +775,24 @@ public partial class FestivalCourse : Node3D
         }
         float mine = P?.Health != null ? P.Health.Current / Mathf.Max(1f, P.Health.MaxHealth) : 1f;
         bool left = P != null && IsInstanceValid(P) && Frame(P.GlobalPosition).DistanceTo(Spots["citadel_stair"].at) > Spots["citadel_stair"].radius + FestivalTuningLevels.StairFightLeash;
-        string end = foeGone ? "foe" : left ? "left" : StairHits >= FestivalTuningLevels.StairFightHits ? "hits"
-            : mine <= FestivalTuningLevels.StairFightHurt ? "hurt" : _stairT >= FestivalTuningLevels.StairFightSeconds ? "time"
-            : _stairPack.Health.Current <= _stairPack.Health.MaxHealth * 0.15f ? "hits" : "";
+        string end = killed ? "won" : gone ? "gone" : mine <= FestivalTuningLevels.StairFightHurt || (P?.Health?.Current ?? 2f) <= 1.01f ? "hurt"
+            : left ? "left" : _stairT >= FestivalTuningLevels.StairFightSeconds ? "time" : "";
         if (end == "") return;
+        EndStairFight(end);
+    }
+
+    /// <summary>Ends the fight with an outcome ("won" or a loss) and plays the stair scene for it. Tests and the bots'
+    /// --stair-win use this too.</summary>
+    public void EndStairFight(string end)
+    {
+        if (!StairFighting) return;
         StairFighting = false; StairFightEnd = end;
+        if (_stairGuarded && P?.Health != null) P.Health.LethalGuard = _stairGuardWas;
+        _stairGuarded = false;
+        StoryFlags.Set(end == "won" ? StairWonFlag : StairLostFlag);
+        Raise(end == "won" ? "course.fest.citadel_stair.won" : "course.fest.citadel_stair.lost");
+        GD.Print($"[stair-fight] {end} after {_stairT:0.0}s, {StairHits} blows landed");
+        if (end != "won" && _stairPack != null && IsInstanceValid(_stairPack)) _stairPack.SetPhysicsProcess(false);   // the scene takes it from here
         StairBite();
     }
 
@@ -792,10 +823,9 @@ public partial class FestivalCourse : Node3D
 /// <summary>Festival course numbers. From festival_blockout.json where it gives them; the rest PROTOTYPE [GUESS].</summary>
 public static class FestivalTuningLevels
 {
-    public const int StairFightHits = 3;          // PROTOTYPE [GUESS] audit 12/16: blows the child lands on the stair's Pack Hunter before Wade steps in
-    public const float StairFightHurt = 0.4f;     // PROTOTYPE [GUESS]: or the child's health falls to this share
-    public const float StairFightLeash = 5f;      // PROTOTYPE [GUESS]: or the child runs this far past the stair foot's ring
-    public const float StairFightSeconds = 20f;   // PROTOTYPE [GUESS]: or this long passes
+    public const float StairFightHurt = 0.15f;    // PROTOTYPE [GUESS] Oriid 12/16: the child loses the stair fight at this share of health (no death here)
+    public const float StairFightLeash = 5f;      // PROTOTYPE [GUESS]: running this far past the stair foot's ring is a loss too
+    public const float StairFightSeconds = 150f;  // PROTOTYPE [GUESS]: a fight still going after this long ends as a loss (stuck AI guard, not a timer the player feels)
     public const float MovePromptSeconds = 5f;   // origin_family: ShowOnce after 5 s of no stick input
     public const float LiftSeconds = 2f;         // the_spare: lift (hold, 2 s)
     public const float FriendSpeed = 4.5f;       // PROTOTYPE [GUESS]. The friend runs to the halo stair.

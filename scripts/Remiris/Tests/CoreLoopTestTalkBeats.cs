@@ -202,7 +202,7 @@ public partial class CoreLoopTest
             var t = Dialogue.Load(id, new List<string>());
             if (t == null) { firstErrs.Add(id + " does not load"); continue; }
             firstTalks++;
-            var seen = new HashSet<string>(); var todo = new Stack<string>(); todo.Push(t.Start);
+            var seen = new HashSet<string>(); var todo = new Stack<string>(); todo.Push(t.Start); foreach (var (_, st) in t.StartAlts) todo.Push(st);
             foreach (var n in t.Nodes.Keys.Where(k => codeEntered.Contains(id + ":" + k))) todo.Push(n);
             while (todo.Count > 0)
             {

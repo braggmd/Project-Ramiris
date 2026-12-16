@@ -4,7 +4,14 @@
   // 12/13 Before pass (story lane): every reply carries a tone tag; key beats are paragraph cards (Wonder-and-play opening, a nobody with nothing left by the end of the Festival). Lines DRAFT.
   "id": "pro_stair",
   "draft": true,
+  // OPTION (Oriid 12/16): the stair fight has two outcomes. Won (fest.stair.won): the child kills the Pack Hunter, sees
+  // a little more of the night, and meets Wade. Lost (fest.stair.lost): the bite, stone, the night without you, and the
+  // morning in the Citadel with Katrina, who keeps the secret. No flag (tests, a skipped fight): the old scene.
   "start": "wound",
+  "start_alts": [
+    { "need": ["fest.stair.won"], "start": "won" },
+    { "need": ["fest.stair.lost"], "start": "lost" }
+  ],
   "nodes": [
     {
       "id": "wound",
@@ -85,6 +92,71 @@
           "line": "The morning after the Festival, nobody has come looking for you. Two hundred and twelve steps took you out of that room, and the room and whoever kept you in it are somewhere behind the smoke. You have the clothes you ran in, a shelter chip with no number, and nothing else. The Guard has started asking every child on the lower Ring who they belong to, and you don't have an answer they'd like."
         }
       ]
+    },
+    {
+      "id": "won",
+      "who": "Narration",
+      "line": "It goes down on the step below you and doesn't get up. Your arm is torn where it caught you once, and the short blade won't stop shaking in your hand. Below the stair the lower Ring is burning, and from up here you can see what the crowd can't: the Guard's lamps going out street by street toward the gate, and behind the beasts, people in grey, walking. Not running. Walking, like they know where everyone will be.",
+      "next": "won_wade"
+    },
+    {
+      "id": "won_wade",
+      "who": "Narration",
+      "line": "Heavy boots on the stair. A big man in a scorched coat stops over the dead thing, looks at it a long moment, then at you. He doesn't ask whose blade that is.",
+      "next": "wound"
+    },
+    {
+      "id": "lost",
+      "who": "Narration",
+      "line": "Its weight takes you off your feet. Teeth close on your arm, and the cold that comes after isn't pain. It climbs. Your fingers go white and stop answering, then the arm, then the bells sound far away, as if someone has shut a door on them.",
+      "next": "lost_night"
+    },
+    {
+      "id": "lost_night",
+      "who": "Narration",
+      "line": "The night goes on without you. The fire takes the lower Ring a street at a time. The bells ring until they stop. On the Citadel stair a small white statue lies on its side among the dead, one arm still raised, and nobody comes for it until the fires are out.",
+      "next": "lost_wake"
+    },
+    {
+      "id": "lost_wake",
+      "who": "Narration",
+      "line": "You wake on a cot in a long stone room. Morning light on the floor, white dust in the blanket like flour. Your arm is whole. It shouldn't be.",
+      "next": "lost_katrina"
+    },
+    {
+      "id": "lost_katrina",
+      "who": "Katrina",
+      "line": "Easy. Easy, you're back. You went to stone on the stair last night. It happens inside the walls, when it's bad, and a day later you come back. You came back early. I'm sorry. I was three steps behind you, and three steps wasn't enough.",
+      "options": [
+        {
+          "text": "Who brought me up here?",
+          "goto": "lost_secret",
+          "tone": "investigate",
+          "short": "Who brought me?"
+        },
+        {
+          "text": "It's not your fault.",
+          "goto": "lost_secret",
+          "tone": "kind",
+          "short": "Not your fault",
+          "set": [
+            "fest.forgave_katrina"
+          ]
+        },
+        {
+          "text": "Say nothing.",
+          "goto": "lost_secret",
+          "tone": "reason",
+          "short": "Say nothing"
+        }
+      ]
+    },
+    {
+      "id": "lost_secret",
+      "who": "Katrina",
+      "line": "The Guard carried the stone up at first light. That's all anyone needs to know, and it's all you'll tell them. Rest. They'll want your name downstairs, and you'll want an answer ready.",
+      "next": "after"
     }
+
   ]
 }

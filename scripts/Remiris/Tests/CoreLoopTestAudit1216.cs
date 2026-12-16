@@ -42,11 +42,12 @@ public partial class CoreLoopTest
         Check(teen, "Audit: every household's teen job has the footpad fight before its pay talk (the first fight the player wins)",
             $"set pieces on all four pay talks={teen}", T);
 
-        // ---- the Festival stair: the blade and the Pack Hunter are a fight before the bite scene
+        // ---- the Festival stair (Oriid 12/16): the child fights the Pack Hunter and can win (Wade, more of the night) or
+        // lose (stone, the night, the morning in the Citadel)
         var keep = new System.Collections.Generic.List<string>();
         foreach (var fl in new[] { "fest.escape.done" }) if (StoryFlags.Has(fl)) keep.Add(fl);
         var origin = new Vector3(4000f, 0f, 4000f);
-        async Task<(string end, bool fought, int hits)> Run(string how)
+        async Task<(string end, bool fought, int hits, bool won, bool lost)> Run(string how)
         {
             StoryFlags.ClearPrefix("fest."); StoryFlags.ClearPrefix("course.fest.");
             var lv = Remiris.Levels.Blockout.Build(this, "festival", origin, null, spawnFoes: true);
@@ -56,24 +57,43 @@ public partial class CoreLoopTest
             bool foughtFirst = c.StairFighting && c.Events.Contains("course.fest.citadel_stair.fight") && !c.Events.Contains("course.fest.citadel_stair.bitten");
             var pack = c.StairPack;
             var foot = Remiris.Levels.FestivalCourse.Spots["citadel_stair"].at;
-            for (int i = 0; i < 40 && c.StairFighting; i++)
+            for (int i = 0; i < 60 && c.StairFighting; i++)
             {
-                if (how == "hits" && pack?.Health != null) pack.Health.Damage(1f, null);
-                c.Step(c.W(foot.X, foot.Y, 0.1f), how == "time" ? 1f : 0.05f, false);
+                if (how == "won" && pack?.Health != null && !pack.Health.IsDead) pack.Health.Damage(pack.Health.MaxHealth * 0.3f, null);
+                c.Step(c.W(foot.X, foot.Y, 0.1f), how == "time" ? 5f : 0.05f, false);
             }
             int hits = c.StairHits;
             string end = c.Events.Contains("course.fest.citadel_stair.bitten") ? c.StairFightEnd : "none";
+            bool won = StoryFlags.Has(Remiris.Levels.FestivalCourse.StairWonFlag), lost = StoryFlags.Has(Remiris.Levels.FestivalCourse.StairLostFlag);
             lv.QueueFree();
-            return (end, foughtFirst, hits);
+            return (end, foughtFirst, hits, won, lost);
         }
-        var (byHits, fought1, hits1) = await Run("hits");
+        var errs = new System.Collections.Generic.List<string>();
+        var stair = Dialogue.Load("pro_stair", errs);
+        System.Collections.Generic.List<string> Walk()
+        {   // the lines a talk plays from where it opens now (first option each time)
+            var lines = new System.Collections.Generic.List<string>();
+            var seen = new System.Collections.Generic.HashSet<string>();
+            for (string id = stair.StartNow; id.Length > 0 && seen.Add(id) && stair.Nodes.TryGetValue(id, out var n);)
+            { lines.Add(n.Who + ": " + n.Line); id = n.Next.Length > 0 ? n.Next : n.Options.FirstOrDefault()?.Goto ?? ""; }
+            return lines;
+        }
+        var (endW, foughtW, hitsW, wonW, lostW) = await Run("won");
+        var winLines = Walk();
         await Frames(2);
-        var (byTime, fought2, hits2) = await Run("time");
+        var (endL, foughtL, hitsL, wonL, lostL) = await Run("time");
+        var loseLines = Walk();
         await Frames(2);
         StoryFlags.ClearPrefix("fest."); StoryFlags.ClearPrefix("course.fest.");
+        var oldLines = Walk();
         foreach (var fl in keep) StoryFlags.Set(fl);
-        Check(fought1 && byHits == "hits" && hits1 == Remiris.Levels.FestivalTuningLevels.StairFightHits && fought2 && byTime == "time" && hits2 == 0,
-            "Audit: at the Citadel stair the child fights the Pack Hunter first; the bite and Wade come after three landed blows (or after 20 s), so Wade still makes the kill",
-            $"hits run: fought={fought1} end={byHits} hits={hits1}; time run: fought={fought2} end={byTime} hits={hits2}", T);
+        bool winHasWade = winLines.Any(l => l.Contains("gauntlet")) && winLines.Any(l => l.Contains("walking")) && winLines[0].Contains("doesn't get up");
+        bool loseNoWade = !loseLines.Any(l => l.Contains("gauntlet") || l.Contains("Wade")) && loseLines.Any(l => l.StartsWith("Katrina") && l.Contains("sorry")) && loseLines.Any(l => l.Contains("stone room")) && loseLines.Last().Contains("morning after");
+        Check(errs.Count == 0 && foughtW && endW == "won" && wonW && !lostW && hitsW >= 1 && winHasWade,
+            "Stair fight (Oriid 12/16): the child can beat the Pack Hunter; the win shows more of the night and then Wade's moment",
+            $"end={endW} fought={foughtW} hits={hitsW} flags won={wonW} lost={lostW} errs={string.Join(";", errs)} opens='{(winLines.Count > 0 ? winLines[0][..System.Math.Min(60, winLines[0].Length)] : "")}'", T);
+        Check(foughtL && endL == "time" && lostL && !wonL && loseNoWade && oldLines.Count > 0 && oldLines[0].Contains("gauntlet"),
+            "Stair fight (Oriid 12/16): losing is not death: the bite, stone, the night without you, then the Citadel at morning with Katrina (no Wade); the old scene stays for a skipped fight",
+            $"end={endL} fought={foughtL} lost={lostL} won={wonL} loseNoWade={loseNoWade} lines={loseLines.Count} oldStart='{(oldLines.Count > 0 ? oldLines[0][..System.Math.Min(50, oldLines[0].Length)] : "")}'", T);
     }
 }

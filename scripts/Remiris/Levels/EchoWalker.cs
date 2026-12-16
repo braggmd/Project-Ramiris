@@ -136,7 +136,7 @@ public partial class EchoWalker : Node3D
         if (script == null) return;
         // story lane 12/10: every line of the talk, one at a time on the subtitle bar while he walks and waits
         _lines.Clear(); _lineT = 0f;
-        var id = script.Start;
+        var id = script.StartNow;
         for (int guard = 0; guard < 32 && id is { Length: > 0 } && script.Nodes.TryGetValue(id, out var node); guard++)
         {
             if (node.Line is { Length: > 0 })   // 12/13: a paragraph plays as subtitle-sized pieces

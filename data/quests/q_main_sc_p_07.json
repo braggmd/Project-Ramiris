@@ -15,14 +15,13 @@
   "steps": [
     {
       "id": "scene",
-      "goal": "A Pack Hunter bites the child. Wade kills it, presses the hand over the wound, and leaves.",
+      "goal": "A Pack Hunter blocks the stair. Beat it and a stranger stops for you; fall to it and wake in the Citadel.",
       "done": [
         "scene:pro_stair"
       ]
     }
   ],
   "done_sets": [
-    "fest.wade_seen",
     "quest.main_sc_p_07.done"
   ],
   "reward": {

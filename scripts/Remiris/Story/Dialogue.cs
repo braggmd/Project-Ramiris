@@ -57,6 +57,11 @@ public static class Dialogue
         public string Id = "", Start = "";
         public bool Draft = true;
         public readonly Dictionary<string, Node_> Nodes = new();
+        /// <summary>12/16: other ways in. The first start alt whose needs all hold is the node the talk opens on (the
+        /// Festival stair opens on the win or the loss). Each need is a QuestCheck.</summary>
+        public readonly List<(List<string> Need, string Start)> StartAlts = new();
+        /// <summary>The node the talk opens on now.</summary>
+        public string StartNow { get { foreach (var (need, st) in StartAlts) if (need.All(AltHolds)) return st; return Start; } }
         /// <summary>File-level checks (story thread, 12/03): all must hold for the talk to play. Each is a QuestCheck
         /// (flag, !flag, a|b, ws.key=value).</summary>
         public readonly List<string> Need = new();
@@ -152,6 +157,14 @@ public static class Dialogue
                         if (QuestCheck.Problem(check) is string why) errors.Add($"{id}: need \"{check}\": {why}");
                         else s.Need.Add(check);
                     }
+            if (r.TryGetProperty("start_alts", out var sa) && sa.ValueKind == JsonValueKind.Array)
+                foreach (var a in sa.EnumerateArray())
+                {
+                    var need = new List<string>();
+                    if (a.TryGetProperty("need", out var an) && an.ValueKind == JsonValueKind.Array)
+                        foreach (var c in an.EnumerateArray()) if (c.ValueKind == JsonValueKind.String) need.Add(c.GetString());
+                    s.StartAlts.Add((need, Str(a, "start")));
+                }
             if (!r.TryGetProperty("nodes", out var nodes) || nodes.ValueKind != JsonValueKind.Array || nodes.GetArrayLength() == 0)
             { errors.Add($"{id}: needs a non-empty \"nodes\" list"); return s; }
             foreach (var n in nodes.EnumerateArray())
@@ -213,6 +226,7 @@ public static class Dialogue
                 s.Nodes[x.Id] = x;
             }
             if (!s.Nodes.ContainsKey(s.Start)) errors.Add($"{id}: \"start\" is \"{s.Start}\", which is not a node");
+            foreach (var (_, st) in s.StartAlts) if (!s.Nodes.ContainsKey(st)) errors.Add($"{id}: a start alt opens on \"{st}\", which is not a node");
             foreach (var n in s.Nodes.Values)
             {
                 if (n.Next.Length > 0 && !s.Nodes.ContainsKey(n.Next)) errors.Add($"{id}: node \"{n.Id}\" goes to \"{n.Next}\", which is not a node");
@@ -236,7 +250,7 @@ public static class Dialogue
         public Session(Script data, Dictionary<string, string> vars = null)
         {
             Data = data; _vars = vars ?? new();
-            Current = data != null && data.Nodes.TryGetValue(data.Start, out var n) ? n : null;
+            Current = data != null && data.Nodes.TryGetValue(data.StartNow, out var n) ? n : null;
             if (Current != null) { Path.Add(Current.Id); Remiris.Systems.Codex.Met(Who); }
             Remiris.Diagnostics.FlightRecorder.Note("talk", "start " + (data?.Id ?? "?") + (Current != null ? " (" + Current.Who + ")" : " (no start line)"));
         }

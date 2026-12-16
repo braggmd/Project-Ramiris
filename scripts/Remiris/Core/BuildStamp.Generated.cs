@@ -3,5 +3,5 @@ namespace Remiris.Core;
 /// <summary>Written by tools/write_build_stamp.sh before each compile. Fallback when git is absent.</summary>
 static class BuildStampGenerated
 {
-    public const string Sha = "bdb90bb";
+    public const string Sha = "ac713fc";
 }

@@ -2727,11 +2727,47 @@
    ]
   },
   {
+   "name": "fest.stair.lost",
+   "type": "flag",
+   "set_by": [
+    "Levels/FestivalCourse.cs (EndStairFight)"
+   ],
+   "read_by": [
+    "data/dialogue/pro_stair.json"
+   ],
+   "from": [
+    "stair fight 12/16 (Oriid)"
+   ]
+  },
+  {
+   "name": "fest.stair.won",
+   "type": "flag",
+   "set_by": [
+    "Levels/FestivalCourse.cs (EndStairFight)"
+   ],
+   "read_by": [
+    "data/dialogue/pro_stair.json"
+   ],
+   "from": [
+    "stair fight 12/16 (Oriid)"
+   ]
+  },
+  {
+   "name": "fest.forgave_katrina",
+   "type": "flag",
+   "set_by": [
+    "pro_stair"
+   ],
+   "read_by": [],
+   "from": [
+    "stair fight 12/16 (Oriid)"
+   ]
+  },
+  {
    "name": "fest.wade_seen",
    "type": "flag",
    "set_by": [
-    "pro_stair",
-    "q_main_sc_p_07"
+    "pro_stair"
    ],
    "read_by": [
     "data/dialogue/pro_stair.json"
