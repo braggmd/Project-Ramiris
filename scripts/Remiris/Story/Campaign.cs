@@ -1114,22 +1114,39 @@ public partial class Campaign : Node3D
     {
         await Card(g, "4.objective");
         var a = GoTo("citadel_gate", Mathf.Pi);
-        await Fight(g, "The Seal Clock: break Wade Merrick's line", () =>
+        // 12/16 bot tuning: the line came all at once (twelve bodies with Wade, a Warden, two beasts and a Binder) and beat the
+        // fight bot three times in every run. It now breaks in three parts, each won before the next: the line, its heavy
+        // rear, then Wade himself. A defeat starts the part again, not the whole line.
+        const string seal = "The Seal Clock: break Wade Merrick's line";
+        await Fight(g, seal, () =>
         {
-            var list = new List<EnemyAI> { Boss("thrall_hulk", a.W(new Vector3(0f, 0.05f, 18f)), "Wade Merrick", Constants.CampaignMerrickHealthMult, "merrick") };
+            var list = new List<EnemyAI>();
             for (int i = 0; i < 3; i++) list.Add(Spawn("cultist", a.W(new Vector3(-8f + i * 8f, 0.05f, 10f))));
-            for (int i = 0; i < 2; i++) list.Add(Spawn("beast", a.W(new Vector3(-6f + i * 12f, 0.05f, 22f))));
             for (int i = 0; i < 4; i++) list.Add(Spawn("skirler", a.W(new Vector3(-6f + i * 4f, 0.05f, 14f))));
             list.Add(Spawn("binder", a.W(new Vector3(0f, 0.05f, 12f))));
+            return list.ToArray();
+        });
+        if (!Alive(g)) return;
+        await Fight(g, seal, () =>
+        {
+            var list = new List<EnemyAI>();
+            for (int i = 0; i < 2; i++) list.Add(Spawn("beast", a.W(new Vector3(-6f + i * 12f, 0.05f, 22f))));
             if (EnemyWard.Enabled)
-            {   // tier 2: Wade's own ward, and a Warden (an Act 1 boss) back as one of the line
-                if (EnemyWard.Answerable(Polarity.Gravitational, Labyrinths.Holds) is Polarity wadeWard) EnemyWard.Attach(list[0], wadeWard, 2);
+            {   // tier 2: a Warden (an Act 1 boss) back as one of the line
                 var oldBoss = Spawn("thrall_warden", a.W(new Vector3(6f, 0.05f, 12f)));
                 if (EnemyWard.Answerable(Polarity.Kinetic, Labyrinths.Holds) is Polarity wardenWard) EnemyWard.Attach(oldBoss, wardenWard, 2);
                 list.Add(oldBoss);
             }
             return list.ToArray();
         });
+        if (!Alive(g)) return;
+        await Fight(g, seal, () =>
+        {
+            var wade = Boss("thrall_hulk", a.W(new Vector3(0f, 0.05f, 18f)), "Wade Merrick", Constants.CampaignMerrickHealthMult, "merrick");
+            if (EnemyWard.Enabled && EnemyWard.Answerable(Polarity.Gravitational, Labyrinths.Holds) is Polarity wadeWard) EnemyWard.Attach(wade, wadeWard, 2);   // tier 2: Wade's own ward
+            return new[] { wade };
+        });
+        if (!Alive(g)) return;
         StoryFlags.Set("campaign.merrick.down");
         await Card(g, "4.done");
     }

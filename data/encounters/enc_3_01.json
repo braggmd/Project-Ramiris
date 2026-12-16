@@ -1,4 +1,5 @@
 // [DRAFT - Claude] from vault Claude/story/Acts3_4_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
+// 12/16 bot tuning (edited here by hand): the two Wardens come one at a time and each later wave waits for a clear field (the fight bot lost three times with both Wardens, the Paviser and the Hulk up together).
 {
   "id": "enc_3_01",
   "draft": true,
@@ -13,28 +14,22 @@
   "waves": [
     {
       "foes": [
-        {
-          "kind": "thrall_pack",
-          "count": 6
-        },
-        {
-          "kind": "thrall_warden",
-          "count": 2
-        }
+        { "kind": "thrall_pack", "count": 4 },
+        { "kind": "thrall_warden", "count": 1 }
       ]
     },
     {
+      "when": "field_clear",
       "foes": [
-        {
-          "kind": "paviser",
-          "count": 1,
-          "boss": true
-        },
-        {
-          "kind": "thrall_hulk_shield",
-          "count": 1,
-          "boss": true
-        }
+        { "kind": "thrall_pack", "count": 2 },
+        { "kind": "thrall_warden", "count": 1 }
+      ]
+    },
+    {
+      "when": "field_clear",
+      "foes": [
+        { "kind": "paviser", "count": 1, "boss": true },
+        { "kind": "thrall_hulk_shield", "count": 1, "boss": true }
       ]
     }
   ]

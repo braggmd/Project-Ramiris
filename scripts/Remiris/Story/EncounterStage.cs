@@ -139,6 +139,8 @@ public partial class EncounterStage : Node
     IEnumerable<EnemyAI> Live(IEnumerable<EnemyAI> list) => list.Where(e => e != null && IsInstanceValid(e) && !e.Health.IsDead);
 
     /// <summary>Spawns the next waves that are due. A wave with a cue waits for it; herald_alive rides the Heralds' horns.</summary>
+    /// <summary>A wave's "when": it comes once every foe on the field is down.</summary>
+    public const string FieldClear = "field_clear";
     void SpawnNext(bool force = false)
     {
         for (int i = 0; i < _pending.Count; i++)
@@ -155,8 +157,15 @@ public partial class EncounterStage : Node
                 _pending[i] = (w, true);
                 continue;
             }
-            if (w.When.Length > 0 && Encounters.IsCue(w.When) && !_cues.Contains(w.When)) continue;
             int live = Live(Spawned).Count(e => e.Rank != WardenRank.Herald || e.WaveCaller == null);
+            if (w.When == FieldClear)
+            {   // 12/16 bot tuning: an elite wave that waits for an empty field (elites duel; the thinning rule stacked them)
+                if (!force && live > 0) return;
+                SpawnWave(w, null);
+                _pending[i] = (w, true);
+                return;
+            }
+            if (w.When.Length > 0 && Encounters.IsCue(w.When) && !_cues.Contains(w.When)) continue;
             if (!force && live > Constants.EncounterNextWaveAt) return;
             SpawnWave(w, null);
             _pending[i] = (w, true);

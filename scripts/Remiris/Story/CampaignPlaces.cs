@@ -196,7 +196,12 @@ public partial class Campaign
             }
             Fighting = false;
             bool won = Alive(g) && !_died && (skipped || IsInstanceValid(stage) && stage.Outcome != "lost");
-            if (IsInstanceValid(stage)) stage.QueueFree();
+            if (IsInstanceValid(stage))
+            {   // a wave that came in on the fight's last tick is the campaign's to clear too (it stayed for the retry)
+                foreach (var e in stage.Spawned.Append(stage.Captain))
+                    if (e != null && IsInstanceValid(e) && !Enemies.Contains(e)) Enemies.Add(e);
+                stage.QueueFree();
+            }
             Stage = null;
             if (won) { StagedFights++; LastStagedFight = d.Id; BossWon(); break; }
             if (!Alive(g)) break;

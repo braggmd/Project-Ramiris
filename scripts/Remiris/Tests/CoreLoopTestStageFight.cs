@@ -43,7 +43,7 @@ public partial class CoreLoopTest
         var root = GetTree().CurrentScene;
         Campaign c = null;
         var seen = new HashSet<string>(); var waveBodies = new List<string>();
-        string stagedId = ""; bool staged = false, paviser = false, before = false, over = false, vaults = false, onStageVault = false;
+        string stagedId = ""; bool staged = false, stacked = false, paviser = false, before = false, over = false, vaults = false, onStageVault = false;
         int routePlayed = 0;
         try
         {
@@ -61,6 +61,8 @@ public partial class CoreLoopTest
                     {
                         staged = true;
                         foreach (var e in st.Spawned.Where(IsInstanceValid)) { if (seen.Add(e.Name)) waveBodies.Add(e.Def.Id); }
+                        var up = st.Spawned.Where(e => IsInstanceValid(e) && !e.Health.IsDead).ToList();
+                        stacked |= up.Count(e => e.Kind == EnemyAI.ThrallKind.Warden) > 1;   // the Wardens and the Paviser come one at a time (field_clear)
                         paviser |= st.Spawned.Any(e => IsInstanceValid(e) && e.Def.Id == "thrall_paviser" && c.Enemies.Contains(e));
                         // the first wave falls by hand so the second comes in on the stage's own rule; then the fight is skipped
                         if (!paviser && ++held % 30 == 0) foreach (var e in st.Spawned.Where(e => IsInstanceValid(e) && !e.Health.IsDead)) e.Health.Damage(1e6f);
@@ -86,9 +88,9 @@ public partial class CoreLoopTest
         P.CutsceneLock = lock0; DebugSettings.GodmodePreset = god0;
         P.Health.Heal(P.Health.MaxHealth);
         bool bodies = waveBodies.Count(b => b == "thrall_pack") == 6 && waveBodies.Count(b => b == "thrall_warden") == 2 && waveBodies.Contains("thrall_hulk_shield");
-        Check(staged && stagedId == "enc_3_01" && before && bodies && paviser && over && routePlayed >= 1,
-            "route encounters: a talk quest plays its own encounter in front of its last talk, on the encounter stage with the file's bodies (the Paviser as a Paviser, the second wave on the stage's rule), and the win is recorded",
-            $"first staged='{stagedId}' before={before} bodies=[{string.Join(",", waveBodies.GroupBy(b => b).Select(x => x.Key + "x" + x.Count()))}] paviser={paviser} over={over} routePlayed={routePlayed}", tag);
+        Check(staged && stagedId == "enc_3_01" && before && bodies && paviser && !stacked && over && routePlayed >= 1,
+            "route encounters: a talk quest plays its own encounter in front of its last talk, on the encounter stage with the file's bodies (the Paviser as a Paviser; its Wardens come one at a time, each elite wave on a clear field), and the win is recorded",
+            $"first staged='{stagedId}' before={before} bodies=[{string.Join(",", waveBodies.GroupBy(b => b).Select(x => x.Key + "x" + x.Count()))}] paviser={paviser} stacked={stacked} over={over} routePlayed={routePlayed}", tag);
         Check(vaults && onStageVault,
             "main-quest fights: a quest with no talk (the vaults) plays its encounters on the encounter stage too",
             $"vaults={vaults} onStage={onStageVault}", tag);
