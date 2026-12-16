@@ -193,18 +193,30 @@ public partial class CoreLoopTest
         int c0 = Meters.CityStanding();
         Standing.Add("guard", 2);
         int c1 = Meters.CityStanding();
-        Meters.MoveCity(40);
+        Meters.MoveCity(10);   // 22 with the guard's 12: the warm band (talk_ring.json crowd.bands, 12/16)
         string warm = Meters.CityWord();
         Meters.Drift();
         int drifted = Meters.CityBase();
         float lean = Meters.PriceLean();
         var lines = Meters.Lines().ToList();
-        bool meters = c0 == 0 && c1 == 12 && warm == "Warm" && drifted == 40 - (int)Remiris.Shared.Constants.CityStandingDrift && lean < 1f
+        bool meters = c0 == 0 && c1 == 12 && warm == "Warm" && drifted == 10 - (int)Remiris.Shared.Constants.CityStandingDrift && lean < 1f
                       && lines.Count == 3 && lines[0].StartsWith("City standing") && lines[1].StartsWith("Bonds") && lines[2].StartsWith("Heart");
         Meters.MoveCity(-200);
         bool hostile = Meters.CityWord() == "Hostile" && Meters.PriceLean() > 1f;
+        // 12/16 (audit job 13): one city number. The crowd reads it, greeting moves it, prices lean once, old saves fold in
+        StoryFlags.Clear();
+        WorldState.Set(Meters.OldCrowdKey + "lucendra", -40);   // a save from before 12/16
+        int folded = Meters.CityBase("lucendra");
+        bool oldGone = WorldState.Get(Meters.OldCrowdKey + "lucendra", null) == null;
+        string band = TalkRing.CrowdBand();
+        int shop = Purse.BuyPrice(100) ?? 0;
+        TalkRing.Greet("Tam", "labourer");
+        int greeted = Meters.CityBase("lucendra");
+        hostile = hostile && folded == -40 && oldGone && band == "hostile" && Meters.CityWord() == "Hostile"
+                  && shop > 100 && greeted == -40 + TalkRing.CrowdGreet;
+        StoryFlags.Clear();
         Check(meters && hostile, "saves 12/13 the six hidden meters fold into three the player can feel (City standing, Bonds, Heart); City standing drifts to Neutral and leans prices",
-            $"meters={meters} (c0={c0} c1={c1} warm={warm} drift={drifted} lean={lean} lines={string.Join(" | ", lines)}) hostile={hostile}", "saves13");
+            $"meters={meters} (c0={c0} c1={c1} warm={warm} drift={drifted} lean={lean} lines={string.Join(" | ", lines)}) hostile+one store={hostile} (folded={folded} gone={oldGone} band={band} shop={shop} greeted={greeted})", "saves13");
 
         // ---- pass time: waits and sleep move the city clock forward only; none in a fight; shops shut at night
         StoryFlags.Clear();

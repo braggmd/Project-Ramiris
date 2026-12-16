@@ -22,17 +22,40 @@ namespace Remiris.Systems;
 /// </list>
 /// The old values stay where they are as inputs, so every ending, gate and talk that reads them reads the same thing.
 /// The journal shows only these three.
+/// 12/16 (design audit job 13): the talk ring's crowd standing (talk.crowd.&lt;city&gt;, made the same day) was a second
+/// city number that also moved prices. It is gone: greeting or insulting a crowd person moves this base, the crowd's band
+/// (talk_ring.json crowd.bands) is read from CityStanding, and prices lean once, in Purse.BuyPrice. Old saves fold their
+/// crowd value into the base the first time the city is read.
 /// </summary>
 public static class Meters
 {
     public const string CityKey = "city.standing.";
     public const int Cap = 100;
     /// <summary>The city the player is in (Lucendra until the other cities exist).</summary>
-    public static Func<string> CityNow = () => "lucendra";
-    public static readonly (int At, string Word)[] CityWords = { (-60, "Hostile"), (-20, "Wary"), (20, "Neutral"), (60, "Warm"), (int.MaxValue, "Beloved") };
+    public static Func<string> CityNow = () => TalkRing.City;
+    /// <summary>The word for each crowd band (the bands' numbers live in talk_ring.json crowd.bands).</summary>
+    public static readonly Dictionary<string, string> BandWords = new()
+    {
+        ["loved"] = "Beloved", ["warm"] = "Warm", ["neutral"] = "Neutral", ["wary"] = "Wary", ["hostile"] = "Hostile",
+    };
+    /// <summary>Before 12/16 the crowd kept its own number under this key; old saves fold it into the base.</summary>
+    public const string OldCrowdKey = "talk.crowd.";
 
     // ------------------------------------------------------------------ City standing
-    public static int CityBase(string city = null) => WorldState.GetInt(CityKey + (city ?? CityNow()));
+    public static int CityBase(string city = null)
+    {
+        city ??= CityNow();
+        FoldOldCrowd(city);
+        return WorldState.GetInt(CityKey + city);
+    }
+
+    static void FoldOldCrowd(string city)
+    {
+        if (WorldState.Get(OldCrowdKey + city, null) == null) return;
+        int old = WorldState.GetInt(OldCrowdKey + city);
+        StoryFlags.ClearPrefix(WorldState.ValuePrefix + OldCrowdKey + city + "=");
+        if (old != 0) WorldState.Set(CityKey + city, Math.Clamp(WorldState.GetInt(CityKey + city) + old, -Cap, Cap));
+    }
 
     /// <summary>The whole number, -100 to +100: the city's own base plus what the old meters say.</summary>
     public static int CityStanding(string city = null)
@@ -44,15 +67,16 @@ public static class Meters
         int wanted = city == "lucendra" ? LawDriver.Wanted * 8 : 0;        // the Guard after you colours how people look
         return Math.Clamp(CityBase(city) + groups + compass + mercy - wanted, -Cap, Cap);
     }
-    public static string CityWord(int v) => CityWords.First(w => v < w.At).Word;
+    public static string CityWord(int v) => BandWords.TryGetValue(TalkRing.BandAt(v), out var w) ? w : "Neutral";
     public static string CityWord() => CityWord(CityStanding());
 
     /// <summary>A public act moved the city (a crime seen, a deed done in the open, the writ used to bully someone).</summary>
     public static int MoveCity(int by, string city = null)
     {
         city ??= CityNow();
-        if (by == 0) return CityBase(city);
-        int v = Math.Clamp(CityBase(city) + by, -Cap, Cap);
+        int was = CityBase(city);
+        if (by == 0) return was;
+        int v = Math.Clamp(was + by, -Cap, Cap);
         WorldState.Set(CityKey + city, v);
         return v;
     }
@@ -68,8 +92,9 @@ public static class Meters
         }
     }
 
-    /// <summary>Prices lean with the city: a little cheaper for the Beloved, dearer for the Hostile.</summary>
-    public static float PriceLean() => CityWord() switch { "Beloved" => 0.9f, "Warm" => 0.95f, "Wary" => 1.08f, "Hostile" => 1.15f, _ => 1f };
+    /// <summary>Prices lean with the city: a little cheaper for the Beloved, dearer for the Hostile. Purse.BuyPrice applies
+    /// it (once); this is the same number for screens and tests.</summary>
+    public static float PriceLean() => TalkRing.CrowdPriceMult();
 
     static bool _hooked;
     public static void Hook()

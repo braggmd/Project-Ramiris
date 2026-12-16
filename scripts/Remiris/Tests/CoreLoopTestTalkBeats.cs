@@ -73,7 +73,7 @@ public partial class CoreLoopTest
         bool merged = chains < 100;   // ~1,900 before the converter; what is left is kept on purpose (code or a route names the node)   // the converter keeps ids code or routes name; short plain ids left over would mean it never ran
 
         // tiers, Oriid's numbering, and the crowd as one hive per city
-        StoryFlags.ClearPrefix(WorldState.ValuePrefix + "talk.");
+        StoryFlags.ClearPrefix(WorldState.ValuePrefix + "talk."); StoryFlags.ClearPrefix(WorldState.ValuePrefix + Meters.CityKey);   // 12/16: the crowd is the City standing
         string city = TalkRing.City;
         TalkRing.City = "lucendra";
         int before = TalkRing.CrowdStanding();
@@ -86,7 +86,7 @@ public partial class CoreLoopTest
                     && greeted == before + TalkRing.CrowdGreet && after == greeted + TalkRing.CrowdRude && TalkRing.CrowdStanding() == after
                     && TalkRing.CrowdStanding("verdant") == 0;
         // the crowd's standing shows (12/13 round 2): shop prices, how folk and guards greet you, what passers-by mutter
-        StoryFlags.ClearPrefix(WorldState.ValuePrefix + "talk.");
+        StoryFlags.ClearPrefix(WorldState.ValuePrefix + "talk."); StoryFlags.ClearPrefix(WorldState.ValuePrefix + Meters.CityKey);   // 12/16: the crowd is the City standing
         int pNeutral = Purse.BuyPrice(100) ?? 0;
         string gNeutral = TalkRing.Greet("Tam", "labourer");
         TalkRing.ResetCrowdBark();
@@ -103,7 +103,7 @@ public partial class CoreLoopTest
         bool bands = barkNeutral == "" && shopsHostile && gHostile != gNeutral && guardHostile.StartsWith("Gate guard: ") && bark1.StartsWith("Tam: \"") && bark2 == ""
                      && TalkRing.CrowdBand() == "loved" && pLoved < pNeutral && gLoved != gHostile && TalkRing.CrowdLine("greet", "Saiya").Length > 0;
         TalkRing.City = city;
-        StoryFlags.ClearPrefix(WorldState.ValuePrefix + "talk.");
+        StoryFlags.ClearPrefix(WorldState.ValuePrefix + "talk."); StoryFlags.ClearPrefix(WorldState.ValuePrefix + Meters.CityKey);   // 12/16: the crowd is the City standing
         TalkRing.ResetCrowdBark();
 
         // Chapter 1 shows the new style: paragraph replies, a short form for the wheel, and a cut-in in each talk
@@ -120,7 +120,7 @@ public partial class CoreLoopTest
         bool ch1 = ch1Errs == "" && interrupts == 3 && longReplies == nReplies && nReplies > 0 && replyChars / nReplies >= 80;   // a reply is a paragraph now
 
         // tier 2 regulars (12/13 round 3): named Ring folk say their line by the crowd's mood and by what the player remembers
-        StoryFlags.ClearPrefix(WorldState.ValuePrefix + "talk."); StoryFlags.Clear("knows.wrong_lamps"); StoryFlags.Clear("knows.guard_coat");
+        StoryFlags.ClearPrefix(WorldState.ValuePrefix + "talk."); StoryFlags.ClearPrefix(WorldState.ValuePrefix + Meters.CityKey);   // 12/16: the crowd is the City standing StoryFlags.Clear("knows.wrong_lamps"); StoryFlags.Clear("knows.guard_coat");
         string Hello(string talk) { var e = new List<string>(); var t = Dialogue.Load(talk, e); return t == null || e.Count > 0 ? "ERR " + string.Join(",", e.Take(1)) : new Dialogue.Session(t).Line; }
         string hesPlain = Hello("ring_hesper"), marnPlain = Hello("ring_marn");
         WorldState.Set(TalkRing.CrowdKey + "lucendra", -40);
@@ -128,7 +128,7 @@ public partial class CoreLoopTest
         StoryFlags.Set("knows.wrong_lamps");
         string hesKnows = Hello("ring_hesper");
         int hesAsk = TalkRing.AskOf("ring_hesper").Count;
-        StoryFlags.Clear("knows.wrong_lamps"); StoryFlags.ClearPrefix(WorldState.ValuePrefix + "talk.");
+        StoryFlags.Clear("knows.wrong_lamps"); StoryFlags.ClearPrefix(WorldState.ValuePrefix + "talk."); StoryFlags.ClearPrefix(WorldState.ValuePrefix + Meters.CityKey);   // 12/16: the crowd is the City standing
         bool regulars = !hesPlain.StartsWith("ERR") && hesPlain != hesKnows && hesKnows.Contains("new lamps") && marnPlain != marnHostile && marnHostile.Contains("watching")
                         && anselHostile.Contains("dearer") && hesAsk == 2 && TalkRing.TierOf("Hesper") == TalkRing.Mid && TalkRing.TierOf("Widow Ansel") == TalkRing.Mid
                         && Remiris.Story.RingFolk.Talks.ContainsKey("Hesper") && Remiris.Story.RingFolk.Talks.ContainsKey("Widow Ansel");

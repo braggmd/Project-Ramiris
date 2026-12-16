@@ -142,7 +142,7 @@ public static class Merchants
     {
         var d = Of(district); var it = Items.Get(item);
         if (d == null || it == null) return 0;
-        return Purse.BuyPrice(Math.Max(1, (int)MathF.Round(it.Price * d.Lean * Meters.PriceLean()))) ?? 0;   // 12/13: City standing leans prices
+        return Purse.BuyPrice(Math.Max(1, (int)MathF.Round(it.Price * d.Lean))) ?? 0;   // City standing leans prices inside BuyPrice (12/16: it leaned twice)
     }
 
     /// <summary>Buy one. "" on success, else why not.</summary>

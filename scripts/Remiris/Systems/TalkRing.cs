@@ -37,8 +37,9 @@ public static class TalkRing
 
     /// <summary>Oriid's tier numbers (12/13).</summary>
     public const int Crowd = 1, Mid = 2, MainCast = 3;
-    /// <summary>Each city's crowd is one hive mind (Oriid 12/13): world value talk.crowd.&lt;city&gt;, -100..100.</summary>
-    public const string CrowdKey = "talk.crowd.";
+    /// <summary>Each city's crowd is one hive mind (Oriid 12/13). Since 12/16 its number is the city's City standing
+    /// (Meters.CityKey + city); this is that key.</summary>
+    public const string CrowdKey = Meters.CityKey;
     /// <summary>How far one greeting / one insult moves the crowd (talk_ring.json crowd.greet / crowd.rude).</summary>
     public static int CrowdGreet { get { Ensure(); return _crowdGreet; } }
     public static int CrowdRude { get { Ensure(); return _crowdRude; } }
@@ -46,11 +47,12 @@ public static class TalkRing
     static float _crowdBarkGap = 25f;
     /// <summary>The city the player stands in, for the crowd standing (region kits set it; the campaign is Lucendra).</summary>
     public static string City = "lucendra";
-    public static int CrowdStanding(string city = null) => WorldState.GetInt(CrowdKey + (city ?? City));
+    /// <summary>The crowd reads the city's whole City standing (its base plus groups, compass and the law).</summary>
+    public static int CrowdStanding(string city = null) => Meters.CityStanding(city ?? City);
     static void MoveCrowd(string name, int by)
     {
         if (TierOf(name) != Crowd) return;
-        WorldState.Set(CrowdKey + City, Math.Clamp(CrowdStanding() + by, -100, 100));
+        Meters.MoveCity(by, City);
     }
 
     public sealed record Band(string Id, int At, float Price);
@@ -59,8 +61,12 @@ public static class TalkRing
     /// <summary>The crowd's band in a city: loved, warm, neutral, wary or hostile (talk_ring.json crowd.bands).</summary>
     public static string CrowdBand(string city = null)
     {
+        return BandAt(CrowdStanding(city));
+    }
+    /// <summary>The band a City standing number falls in.</summary>
+    public static string BandAt(int v)
+    {
         Ensure();
-        int v = CrowdStanding(city);
         foreach (var b in Bands) if (v >= b.At) return b.Id;
         return "neutral";
     }
