@@ -62,6 +62,12 @@ public partial class CoreLoopTest
                      && StoryFlags.Has(Campaign.FlagEnding + c.Ending) && !P.ChildMode && c.Withdrawals == 1;
         Check(flags, "campaign sets the story flags along the way and grows the kid up in Act 1",
             $"housed={housed} awakened={StoryFlags.Has("campaign.awakened")} kessel={StoryFlags.Has(Campaign.FlagPriestDead + "kessel")} cassius={StoryFlags.Has(Campaign.FlagPriestDead + "cassius")} merrick={StoryFlags.Has("campaign.merrick.down")} ending={c.Ending} withdrawals={c.Withdrawals} priests down={Campaign.PriestsDown()} trials={Campaign.TrialsDone()} grammar={Campaign.GrammarPct()}% child={P.ChildMode}", "campaign");
+        {   // 12/16: the board's hunt walked its own steps before the stand (the withdrawing priest above), and spoke first
+            bool trail = c.HuntTrailsWalked >= 1 && c.HuntFirstFaces >= 1 && Campaign.HuntReached("kessel", "stand")
+                && QuestLog.All.TryGetValue("q_hunt_shepherd", out var hq) && hq.Steps.Take(4).All(st => QuestLog.StepDone(hq, st)) && StoryFlags.Has("scene.bs_hunt_shepherd_pre");
+            Check(trail, "campaign a priest hunt on the Open Board walks its lead, trail, first face and stand (journal steps marked in play) and the priest speaks before the fight",
+                $"walked={c.HuntTrailsWalked} faces={c.HuntFirstFaces} step={WorldState.Get(Campaign.HuntStepKey("kessel"))} pre={StoryFlags.Has("scene.bs_hunt_shepherd_pre")}", "campaign");
+        }
         Check(c.StoryScenesPlayed >= 8 && StoryFlags.Has("scene.a1_awaken") && StoryFlags.Has("scene.a1_choke2_moment") && StoryFlags.Has("scene.a2_choke3_moment") && Dialogue.Ids().Count() >= 60,
             "campaign plays the story thread's written scenes at their beats in Acts 1 and 2 (time skip, Awakening, after Pyre, the Second Cascade, the Ice Dungeon, the Assault)",
             $"scenes played={c.StoryScenesPlayed} last={c.LastStoryScene} files={Dialogue.Ids().Count()} household={Campaign.HouseholdKey()}", "campaign");

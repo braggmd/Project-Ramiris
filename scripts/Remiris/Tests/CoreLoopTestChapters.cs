@@ -16,6 +16,7 @@ public partial class CoreLoopTest
 
     void ChapterTests()
     {
+        ChapterGapTests1216();
         var errs = StoryChapters.Validate();
         Check(errs.Count == 0, "chapters: every act maps to a chapter; Act 1 splits into Before, Chapter 1 (Awakening to the writ) and Chapter 2; old Acts 4 and 5 are Chapter 5",
             string.Join("; ", errs.Take(3)), "chapters");

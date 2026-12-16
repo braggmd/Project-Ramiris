@@ -1047,6 +1047,8 @@ public static class Constants
     public const float QuestPlaceGateInset = 6f;         // PROTOTYPE [GUESS] 12/13: a talk in another district waits this far inside its plaza gate sign
     public const float QuestPlaceReach = 2.6f;
     public const float QuestEncounterRing = 10f;          // PROTOTYPE [GUESS] 12/13: a talk-less quest's encounter foes stand this far round the player           // PROTOTYPE [GUESS] 12/13: how close the player walks to that waiting speaker
+    public const float HuntTrailInset = 22f;             // PROTOTYPE [GUESS] 12/16: a priest hunt's trail marker stands this far inside its district gate sign
+    public const int HuntLinesCap = 5;                   // PROTOTYPE [GUESS] 12/16: at most this many foes per wave in a hunt's first face (the priest's lines)
     public const float QuestCampaignStartHour = 10f;     // PROTOTYPE [GUESS] the Festival morning
     public const float FirstSurgeHealthFraction = 0.3f;  // PROTOTYPE (story thread: the first Embodiment comes under 30% health)
     public const float BossMoveMinRange = 2f;            // PROTOTYPE [GUESS] a fight-block move reaches at least this far

@@ -1014,6 +1014,7 @@ public partial class Campaign : Node3D
                 case "hunt":
                     var (id, sign) = hunts[hit.idx];
                     await Card(g, "3.priest." + id);
+                    if (!await HuntTrail(g, id, sign)) break;   // 12/16: the hunt's seed, trail and first face before the stand
                     string where = id switch { "varn" => "cistern", "ruhl" => "cistern", "ondrak" => "crane_yard", "kessel" => "crane_yard", _ => "" };
                     var back = _kid.GlobalPosition;
                     if (where == "") await PriestFight(g, id, GatePoint(sign, 4f), allowSpare: true);
