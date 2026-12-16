@@ -238,7 +238,14 @@ public partial class KeeperArena : SiteKit
         {
             int k = i;
             var at = Ring3(i, n, LevelTuning.BellRing, o?.Pos.Y ?? 6f);
-            _bells.Add(Block($"Bell_{i + 1}", at, new Vector3(1.2f, 1.4f, 1.2f), Copper, true));   // v10 (12/10): solid, so a Thrum cast aimed at a bell ends on it (it flew past to its full range and never answered)
+            var bell = Block($"Bell_{i + 1}", at, new Vector3(1.2f, 1.4f, 1.2f), Copper, false);
+            _bells.Add(bell);
+            // 12/16: the bell's catch is its own still body; the CSG box only leans for show. A CSG box that
+            // leaned and swung back rebuilt its collision, so Thrum casts went through a ringing bell.
+            var catcher = new StaticBody3D { Name = $"Bell_{i + 1}_Catch" };
+            catcher.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = bell.Size } });
+            AddChild(catcher);
+            catcher.GlobalPosition = bell.GlobalPosition;   // v10 (12/10): solid, so a Thrum cast aimed at a bell ends on it (it flew past to its full range and never answered)
             Add($"tk_bell_{i + 1}", "bell", at, 3f, (pol, _) => { if (pol == Polarity.Resonant) Answer(k); });
         }
     }

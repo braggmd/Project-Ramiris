@@ -84,7 +84,7 @@
         "windup": 0.83,
         "active": 0.2,
         "recover": 0.8,
-        "damage": 8,
+        "damage": 12,
         "range": 6,
         "tell": {
           "sight": "a root lifts its bell",
@@ -92,8 +92,8 @@
         },
         "defend": "dodge on the off-beat",
         "fromStage": 0,
-        "does": "A ring of sound on every third beat",
-        "cooldown": 2.49
+        "does": "A ring of sound on every second beat",
+        "cooldown": 1.66
       },
       {
         "id": "double_toll",
@@ -102,7 +102,7 @@
         "windup": 0.83,
         "active": 0.6,
         "recover": 0.8,
-        "damage": 10,
+        "damage": 16,
         "range": 9,
         "tell": {
           "sight": "two roots lift",
@@ -120,7 +120,7 @@
         "windup": 1.66,
         "active": 1.0,
         "recover": 1.0,
-        "damage": 12,
+        "damage": 18,
         "range": 24,
         "tell": {
           "sight": "every leaf turns silver",

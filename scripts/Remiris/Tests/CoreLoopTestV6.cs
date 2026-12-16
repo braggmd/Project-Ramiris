@@ -93,6 +93,8 @@ public partial class CoreLoopTest
         if (TagOn("recorder")) await RecorderTests();   // stability lane 12/11: run log, crash report, MARK, lamp-row batching
         if (TagOn("festart")) await FestivalArtTests();   // v10 art: the Festival start rooms, plaza stalls and gate room (art thread 12/04)
         if (TagOn("act2art")) await Act2ArtTests();   // v10 art: the Act 2 opening rooms (talk spots, obstacles) (art thread 12/04)
+        if (TagOn("originpick")) await OriginPickTests();
+        if (TagOn("bellcatch")) await BellCatchTests();   // 12/16 playtest bots: a bell catches a Thrum cast while it leans and rings
         if (TagOn("speechgate")) await SpeechGateTests();
         if (TagOn("devflag")) await DevFlagTests();   // v10 clean-up: dev-only text stays out of a player's game
         if (TagOn("audit1216")) await Audit1216Tests();   // design audit 12/16: journal on pause, bars from the Awakening, focus damage, fodder bonus on powers

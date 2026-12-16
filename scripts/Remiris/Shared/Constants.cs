@@ -1348,6 +1348,12 @@ public static class Constants
     public const int FightBotKeeperTries = 5;          // PROTOTYPE: keeper mode gives each Keeper this many attempts
     public const float FightBotCastRange = 12f;       // PROTOTYPE: m the fight bot casts from at most (inside the power's own range)
     public const float FightBotBellStand = 5f;        // PROTOTYPE: m the fight bot stands off the Bellwright between rings (inside his 6 m toll, so he tolls; it dodges the toll)
+    public const int FightBotHighAimFrames = 30;      // PROTOTYPE 12/16: at most this many frames the bot holds a cast at a high mark while the reticle settles on it
+    public const float BellAimUp = 0.7f;   // PROTOTYPE 12/16: fight bot aims this high above a bell's spot (the box is 1.4 m tall)
+    public const int FightBotAimTillCastFrames = 24;   // PROTOTYPE 12/16: frames the bot keeps its aim after a bell cast's release until the cast leaves (DualWindow 0.25 s = 15)
+    public const float FightBotWaveJumpLead = 0.12f;   // PROTOTYPE 12/16: s before a ground wave reaches its feet that the fight bot jumps
+    public const float FightBotReticleSlack = 0.4f;   // PROTOTYPE 12/16: m from the mark the camera line may pass for the bot to let go
+    public const float FightBotBellOffDeg = 45f;      // PROTOTYPE 12/16: the bot stands this far round from the next bell (3.6 m from it: casts from 3-6 m ring it)
     public const float FightBotCastGap = 0.6f;        // PROTOTYPE: s between the fight bot's casts
     public const float FightBotKeeperAttemptSeconds = 360f;   // PROTOTYPE s: an attempt longer than this counts as lost            // PROTOTYPE: the bot gives a boss this many defeats, then records the loss and skips it
     public const float BlockoutFoeWallMargin = 1.2f;   // PROTOTYPE m: a level foe the file puts past a box room's walls is kept this far inside
@@ -1506,7 +1512,6 @@ public static class Constants
     public const float BellTollGap = 0.83f;        // boss data: a double toll rings again one beat (0.83 s) later
     public const float BellDoubleTollRange = 9f;   // boss data: double toll reaches 9 m
     public const float BellSilenceSeconds = 4f;    // boss data: silence hides tells 4 s
-    public const float BellMissedShare = 0.1f;     // PROTOTYPE 12/16 bot tuning: a missed bell rings at the player for this share of a toll (was 0.5: two thirds of what killed even the expert bot, and it cannot be dodged)
     public const float BellStaggerSeconds = 1f;    // boss data: a bell answered on the beat stuns him 1 s
     public const float BellFinisherSeconds = 4f;   // boss data: every pattern answered opens a 4 s stagger
     public const float ShadowStepBehind = 1.6f;    // PROTOTYPE [GUESS]: m behind the player he appears

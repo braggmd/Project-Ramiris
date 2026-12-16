@@ -285,6 +285,34 @@ public sealed partial class FightBot
             p.Velocity = Vector3.Zero;
             Note($"  unstuck beside {near.Def.Id} (gap was {gap:0.0} m, child={p.ChildMode}, locked={p.Lock?.Locked} drop={p.Lock?.LastDrop}, inCombat={p.InCombat}, hits={hits}, L={p.Inventory?.Equipped(Remiris.Inventory.EquipSlot.LeftHand)?.Def.Id} R={p.Inventory?.Equipped(Remiris.Inventory.EquipSlot.RightHand)?.Def.Id} weapon={p.Combat?.WeaponName} phase={p.Combat?.Phase} presses={Presses} swings={p.Combat?.SwingsStarted} dy={near.GlobalPosition.Y - p.GlobalPosition.Y:0.0} foeState={near.State} yawGap={Mathf.RadToDeg(Mathf.Wrap(Mathf.Atan2(-(near.GlobalPosition - p.GlobalPosition).X, -(near.GlobalPosition - p.GlobalPosition).Z) - p.GlobalRotation.Y, -Mathf.Pi, Mathf.Pi)):0} last={p.Combat?.LastResult})");
         }
+        // 12/16: a double toll rings twice ("dodge twice, on each bell"): the second dodge, a beat after the first
+        if (_secondDodgeT > 0f && (_secondDodgeT -= dt) <= 0f && _dodgeFrames <= 0)
+        {
+            if (_rng.Randf() <= Skill)
+            {
+                Hold(InputActions.MoveForward, false); Hold(InputActions.HandLeft, false);
+                _dodgeDir = InputActions.MoveBack;
+                Hold(_dodgeDir, true); Hold(InputActions.Dodge, true); _dodgeFrames = 6; Dodges++; BossDodges++;
+                return;
+            }
+            Missed++;
+        }
+        // 12/16: a ground wave ("jump on the downbeat"): jump as the wave's edge reaches the feet, not at the end of the
+        // windup (the wave rolls out at BossWaveSpeed, so a far player jumped too early and landed into it)
+        if (_dodgeFrames <= 0 && foes.FirstOrDefault(Boss) is { } wb && wb.GetNodeOrNull<BossRunner>("BossRunner")?.Moves is { } wm)
+        {
+            if (wm.WaveRadius < 0f) _waveJumped = false;
+            else if (!_waveJumped)
+            {
+                float waveGap = (p.GlobalPosition with { Y = 0f }).DistanceTo(wb.GlobalPosition with { Y = 0f }) - wm.WaveRadius;
+                if (waveGap <= Constants.BossWaveSpeed * Constants.FightBotWaveJumpLead + 0.5f && p.IsOnFloor())
+                {
+                    _waveJumped = true;
+                    if (_rng.Randf() <= Skill) { Hold(InputActions.Jump, true); _dodgeDir = InputActions.Jump; _dodgeFrames = 4; Dodges++; BossDodges++; return; }
+                    Missed++;
+                }
+            }
+        }
         // a boss's tell (BossMoves): its file says how to meet each move (Defend), so read it as a player reads the tell
         if (_dodgeFrames <= 0 && BossTell(p, foes, out var bossMove, out float bossLeft))
         {
@@ -299,6 +327,8 @@ public sealed partial class FightBot
                 {
                     _dodgeDir = bossMove.side ? InputActions.MoveLeft : InputActions.MoveBack;
                     Hold(_dodgeDir, true); Hold(InputActions.Dodge, true); _dodgeFrames = 6; Dodges++; BossDodges++;
+                    if (foes.FirstOrDefault(Boss)?.GetNodeOrNull<BossRunner>("BossRunner")?.Moves?.Current?.Kind == "double_toll")
+                        _secondDodgeT = bossLeft + Constants.BellTollGap - Constants.FightBotDodgeLead;
                 }
                 else { Hold(InputActions.Context, true); Parries++; BossParries++; }
                 return;
@@ -380,7 +410,7 @@ public sealed partial class FightBot
         if (mv == null || mv.Now != BossMoves.Step.Windup || mv.Current == null) { _bossInWindup = false; return false; }
         if (!_bossInWindup) { _bossInWindup = true; _bossAnswered = false; BossTells++; }   // a new windup
         var m = mv.Current;
-        if (_bossAnswered || m.Damage <= 0f) return false;
+        if (_bossAnswered || m.Damage <= 0f || m.Kind == "wave") return false;   // a wave is met as it arrives (above)
         float reach = (m.Kind is "rush" or "gap_close" or "stampede" ? m.Range + 2f : m.Range + 1.5f) + e.Def.Radius;
         if (e.GlobalPosition.DistanceTo(p.GlobalPosition) > reach) return false;
         // the file's own advice: parry when it says so (and the move can be parried), jump a sweep it says to jump, and
@@ -394,6 +424,8 @@ public sealed partial class FightBot
         return true;
     }
     bool _bossInWindup;
+    float _secondDodgeT;
+    bool _waveJumped;
 
 
     static void FaceTo(PlayerController p, Vector3 at)

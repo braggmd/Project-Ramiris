@@ -87,6 +87,7 @@ public sealed partial class FightBot
         if (p.Health.IsDead || p.IsStone)
         {   // a defeat: the restart puts the player back; the fight resets with a fresh Keeper
             ReleaseAll();
+            if (_boss != null) Note($"keeper {_keeper}: attempt {_attempt} down after {_attemptT:0} s; Keeper at {_boss.Health.Current:0}/{_boss.Health.MaxHealth:0}{BellNote()}");
             if (_boss != null) { ClearBoss(); if (_attempt >= Constants.FightBotKeeperTries) { Row(false, "out of tries"); _keeper = ""; } else _setupT = 0.5f; }
             return;
         }
@@ -98,6 +99,14 @@ public sealed partial class FightBot
         }
         _inFight = true;
         Pilot(p, new List<EnemyAI> { _boss }, dt);
+    }
+
+    string BellNote()
+    {
+        var f = Arena != null && GodotObject.IsInstanceValid(Arena) ? Arena.GetNodeOrNull<Remiris.Levels.BellFight>("BellFight") : null;
+        var mv = _boss != null && GodotObject.IsInstanceValid(_boss) ? _boss.GetNodeOrNull<BossRunner>("BossRunner")?.Moves : null;
+        string waves = mv == null ? "" : $", waves hit {mv.WaveHits} jumped {mv.WaveJumped}";
+        return f == null ? waves : $"; bells answered {f.Stuns}, missed {f.Misses}, patterns run {f.Opens}{waves}";
     }
 
     bool _keeperInit;
@@ -142,6 +151,8 @@ public sealed partial class FightBot
         p.RespawnAt(_home + Vector3.Up * 0.1f, 0f);
         p.SetReturnPoint(_home + Vector3.Up * 0.1f, 0f);
         p.Health.SetCurrent(p.Health.MaxHealth);
+        Campaign.EnsureRamiriCrystal(p);   // 12/16: as past the Awakening in the story (the old magazines stopped the bot's casts for good after fifteen)
+        p.Energy?.Restore(p.Energy.MaxEnergy);
         _boss = EnemyAI.Spawn(tree.CurrentScene, data.Body, spot, 0f);
         _boss.TakesTurns = false;
         var runner = BossRunner.Attach(_boss, data, p, pol => PowersHeld.Contains(pol));

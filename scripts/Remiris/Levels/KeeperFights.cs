@@ -89,10 +89,6 @@ public partial class BellFight : Node
     public int Stuns { get; private set; }
     public int Opens { get; private set; }
     public int Misses { get; private set; }
-    /// <summary>Missed bells that stung the player, and those that did not (one sting a run of bells, inside the toll's reach).</summary>
-    public int Stings { get; private set; }
-    public int Spared { get; private set; }
-    bool _stung;
 
     public static BellFight Attach(KeeperArena arena, BossRunner runner)
     {
@@ -100,7 +96,7 @@ public partial class BellFight : Node
         arena.AddChild(f);
         if (runner?.Moves is { } mv)
         {
-            mv.TollHook = bells => { f._stung = false; int n = f.Arena.Pieces.Count(p => p.Kind == "bell"); if (n > 0) f.Arena.StartPattern(bells.Select(b => b % n)); };
+            mv.TollHook = bells => { int n = f.Arena.Pieces.Count(p => p.Kind == "bell"); if (n > 0) f.Arena.StartPattern(bells.Select(b => b % n)); };
             mv.HeldByArena = () => f._held > 0f;
         }
         arena.Stagger += f.OnStagger;
@@ -155,11 +151,7 @@ public partial class BellFight : Node
         Remiris.Story.EndgameLines.Keeper("thrum", "beat_missed", Runner?.Body);
         var p = Arena.Level?.Player ?? GetTree()?.GetFirstNodeInGroup("player") as Remiris.Player.PlayerController;
         if (p == null || !IsInstanceValid(p) || p.Invulnerable) return;
-        // 12/16 bot tuning: every unanswered bell stung (about thirty a try, none of it dodgeable: three quarters of what
-        // killed even the expert bot). A missed run of bells now stings once, and only inside the toll's own reach.
-        if (_stung || Runner.Body.GlobalPosition.DistanceTo(p.GlobalPosition) > (Runner.Data.Moves.FirstOrDefault(m => m.Kind == "toll")?.Range ?? 6f)) { Spared++; return; }
-        _stung = true; Stings++;
-        var dmg = (Runner.Data.Moves.FirstOrDefault(m => m.Kind == "toll")?.Damage ?? 12f) * Constants.BellMissedShare * Remiris.Systems.DifficultyRows.FoeDamageMult(!p.ChildMode);
+        var dmg = (Runner.Data.Moves.FirstOrDefault(m => m.Kind == "toll")?.Damage ?? 12f) * 0.5f * Remiris.Systems.DifficultyRows.FoeDamageMult(!p.ChildMode);
         p.TakeHit(dmg, Vector3.Zero, Runner.Body);
     }
 }
