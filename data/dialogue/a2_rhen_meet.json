@@ -41,6 +41,14 @@
       "id": "join",
       "who": "Rhen Windmane",
       "line": "You need the way into Stormheart. I need the city to see the Clans as more than horse thieves at the gate. Ride with me, and we both get what we came for.",
+      "alts": [
+        {
+          "need": [
+            "labyrinth.volt.cleared"
+          ],
+          "line": "You've been into Stormheart and walked back out, which is more than my grandmother's rider managed. I need the city to see the Clans as more than horse thieves at the gate. Ride with me, and I'll show you the parts of the Reach that don't hum."
+        }
+      ],
       "options": [
         {
           "text": "I'll ride. The Clans should be seen, and I need the way in.",

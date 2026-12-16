@@ -14,13 +14,19 @@
           "text": "Who was he? Somebody must still come out for him.",
           "goto": "who",
           "tone": "investigate",
-          "short": "Who was he?"
+          "short": "Who was he?",
+          "set": [
+            "labyrinth.volt.known"
+          ]
         },
         {
           "text": "Then I'll be careful out there. I've got people waiting on me.",
           "goto": "care",
           "tone": "reason",
-          "short": "I'll be careful"
+          "short": "I'll be careful",
+          "set": [
+            "labyrinth.volt.known"
+          ]
         },
         {
           "text": "I already know where Stormheart opens. Point me past the stones and I'll go straight there.",
@@ -40,12 +46,12 @@
     {
       "id": "who",
       "who": "Road warden",
-      "line": "Tanner's boy. His mother comes out every week and sits with it, winter or no. Out here nobody wakes up. Remember that the first time you think the Reach is only grass."
+      "line": "Tanner's boy. His mother comes out every week and sits with it, winter or no. Out here nobody wakes up. Remember that the first time you think the Reach is only grass. And if you're the one the city sent after the thing that hums, it's under Thunder's Crown, in a ring of dead pylons. We call it Stormheart. The hair on your arms will find it before you do."
     },
     {
       "id": "care",
       "who": "Road warden",
-      "line": "Careful's for the city. Out there you'll want quick. Beasts don't wait for you to finish thinking, and the snow hides the stones until you trip on one."
+      "line": "Careful's for the city. Out there you'll want quick. Beasts don't wait for you to finish thinking, and the snow hides the stones until you trip on one. Stormheart's under Thunder's Crown, inside the ring of dead pylons. Go there first if you're going at all. The storm that never moves sits right over it."
     }
   ]
 }

@@ -21,7 +21,8 @@
           "text": "What was it, before you started on it?",
           "goto": "what",
           "set": [
-            "cult.mender_lab"
+            "cult.mender_lab",
+            "labyrinth.thrum.known"
           ],
           "tone": "investigate",
           "short": "What was it?"
@@ -30,7 +31,8 @@
           "text": "Draw a weapon and step between him and the cot.",
           "goto": "blade",
           "set": [
-            "cult.mender_lab"
+            "cult.mender_lab",
+            "labyrinth.thrum.known"
           ],
           "road": "iron",
           "tone": "hard",
@@ -47,12 +49,12 @@
     {
       "id": "what_p2",
       "who": "Narration",
-      "line": "He hums a note you feel in your teeth, steps backward into the tank, and is gone."
+      "line": "He hums a note you feel in your teeth, steps backward into the tank, and is gone. The note keeps ringing after him. Pinned over the cot is a chart in a careful hand: a split tree in the Verdant Veil, marked Ironroot, with one word under it. Rings."
     },
     {
       "id": "blade",
       "who": "Narration",
-      "line": "He doesn't flinch. Not in here, where everything is his. He steps back into the tank and the black closes over him without a ripple."
+      "line": "He doesn't flinch. Not in here, where everything is his. He steps back into the tank and the black closes over him without a ripple. Pinned over the cot is a chart in a careful hand: a split tree in the Verdant Veil, marked Ironroot. Under it he has written that the tree still rings."
     }
   ]
 }

@@ -1124,6 +1124,7 @@ public partial class Campaign : Node3D
     async Task<int> TombOpens(int g)
     {
         StoryFlags.Set(Labyrinths.Prefix + "tomb_open");
+        StoryFlags.Set(Labyrinths.Prefix + "dawnlight.known");   // 12/16: the accounts' card is how the player hears of the tomb (q_lab_dawnlight's heard check)
         // story thread, 12/02/2026: Dawnlight opens the moon gate, so the tomb is on the road to the end (Draw stays optional)
         int tomb = System.Array.FindIndex(Labyrinths.All, d => d.How == Labyrinths.Found.FirstKingsTomb);
         if (tomb >= 0 && !StoryFlags.Has(FlagTrial + tomb)) await Card(g, "5.tomb");

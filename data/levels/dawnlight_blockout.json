@@ -175,7 +175,8 @@
    "foes": [],
    "minutes": 3,
    "echo": {
-    "beat": "the First King in his last days, holding the light out in his open hand without looking up"
+    "beat": "the First King in his last days, holding the light out in his open hand without looking up",
+    "sets": "labyrinth.dawnlight.echo"
    }
   },
   {

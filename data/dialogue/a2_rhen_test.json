@@ -14,7 +14,8 @@
           "text": "Share the herd rights with the Clans. It's their grass as much as ours.",
           "goto": "share",
           "set": [
-            "rhen.herd_shared"
+            "rhen.herd_shared",
+            "labyrinth.aqua.known"
           ],
           "standing": {
             "nomads": 2
@@ -29,7 +30,8 @@
           "text": "The city takes them and pays the Clans in credit. That's fair by the rules we have.",
           "goto": "credit",
           "set": [
-            "rhen.herd_credit"
+            "rhen.herd_credit",
+            "labyrinth.aqua.known"
           ],
           "standing": {
             "court": 1
@@ -43,7 +45,8 @@
           "text": "The city takes them. The Clans get nothing, and they'll live with it.",
           "goto": "nothing",
           "set": [
-            "rhen.herd_taken"
+            "rhen.herd_taken",
+            "labyrinth.aqua.known"
           ],
           "standing": {
             "court": 1,
@@ -66,17 +69,17 @@
     {
       "id": "share_p2",
       "who": "Rhen Windmane",
-      "line": "The Clans will sing about this, badly. You'll hate the song. Come to the fire anyway."
+      "line": "The Clans will sing about this, badly. You'll hate the song. Come to the fire anyway. And since you collect strange doors, there's a tide pool on the Azure coast that never drains. Old Marro sweeps the shells off it, and lately they come up black."
     },
     {
       "id": "credit",
       "who": "Rhen Windmane",
-      "line": "Credit. Fair, by city rules. My grandmother would spit, but she's not the one feeding forty horses through the snow. Fine."
+      "line": "Credit. Fair, by city rules. My grandmother would spit, but she's not the one feeding forty horses through the snow. Fine. One more thing for your map. On the Azure coast there's a tide pool that never drains, and its shells come up black now. Get there before the Cult does."
     },
     {
       "id": "nothing",
       "who": "Narration",
-      "line": "He looks at you for a long moment, then at the sky. He doesn't argue. The Reach remembers that kind of thing, and so does Rhen."
+      "line": "He looks at you for a long moment, then at the sky. He doesn't argue. The Reach remembers that kind of thing, and so does Rhen. When he finally speaks it's to the horses. The tide pool on the Azure coast is going black, he tells them, and someone should look before the Cult drinks it dry."
     }
   ]
 }
