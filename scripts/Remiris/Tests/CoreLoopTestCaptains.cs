@@ -84,15 +84,15 @@ public partial class CoreLoopTest
 
         // ---- Ysgar's last duel with a clean record: he names the player, and falling gives his cloth (worthy)
         StoryFlags.ClearPrefix("warden.ysgar");
-        bool lastTable = CaptainDuel.IsLast("enc_4_06", "ysgar") && CaptainDuel.IsLast("enc_4_04", "hessa") && !CaptainDuel.IsLast("enc_2_06", "ysgar");
+        bool lastTable = CaptainDuel.IsLast("enc_1_12", "ysgar") && CaptainDuel.IsLast("enc_2_11", "korrund") && CaptainDuel.IsLast("enc_4_04", "hessa") && !CaptainDuel.IsLast("enc_4_06", "ysgar");   // Oriid 12/16: Ysgar and Korrund die in their first duels
         var y2 = CaptainDuel.Spawn(_main, "ysgar", P.GlobalPosition + fwd * 5f, P, last: true, talk: 0f);
         await Frames(3);
         y2.Body.Freeze_(true); y2.Body.Target = P; y2.Step(1f / 60f);
         string open = y2.OpenLine;
         y2.Body.Health.Damage(y2.Body.Health.Current + 10f, P);
         await Frames(2);
-        bool worthy = StoryFlags.Has("warden.ysgar.worthy") && y2.LastLine.StartsWith("Wear it") && open.StartsWith("I give you your name");
-        Check(lastTable && worthy, "captains Ysgar's last duel on a clean record: he names the player, and falls giving his cloth (warden.ysgar.worthy)",
+        bool worthy = StoryFlags.Has("warden.ysgar.worthy") && y2.LastLine.StartsWith("Wear it") && open.StartsWith("Look at me when you do it");   // a first meeting that is also the last opens with the meeting line
+        Check(lastTable && worthy, "captains Ysgar's only duel (his last, at the Second Cascade) on a clean record: he opens with the meeting line and falls giving his cloth (warden.ysgar.worthy)",
             $"table={lastTable} open={open} line={y2.LastLine} worthy={StoryFlags.Has("warden.ysgar.worthy")}", "captains");
         StoryFlags.ClearPrefix("warden.");
         P.Health.SetCurrent(P.Health.MaxHealth);

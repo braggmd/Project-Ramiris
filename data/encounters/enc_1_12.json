@@ -1,6 +1,6 @@
 // [DRAFT - Claude] 12/16 design audit job 17 (villains on screen): Chapter 2's captain duel. The Warden who leads the
-// Second Cascade's last push is Ysgar, the First Fang, met for the first time. He challenges, duels, and if beaten calls his
-// pack off and walks away (EnemyAI.HoldForLastDuel); his last duel stays enc_4_06. Played by Campaign.CascadeWarden.
+// Second Cascade's last push is Ysgar, the First Fang, met for the first time. Oriid 12/16 (captain card, option B): Wardens never flee,
+// so this is his only and last duel, to the death (CaptainDuel.LastDuels). Played by Campaign.CascadeWarden.
 {
   "id": "enc_1_12",
   "draft": true,
@@ -12,7 +12,7 @@
   "goal": "A Warden walks out of the smoke and names you. Meet him.",
   "win": "boss_down",
   "teaches": "An honour duel: strike second, read the crook's wind-up, step inside it.",
-  "ends_on": "Ysgar bested. He calls the pack off.",
+  "ends_on": "Ysgar falls standing.",
   "waves": [
     {
       "foes": [
@@ -25,7 +25,6 @@
   ],
   "captain": {
     "warden_id": "ysgar",
-    "role": "duel",
-    "bested": true
+    "role": "duel"
   }
 }

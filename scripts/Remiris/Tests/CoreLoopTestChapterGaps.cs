@@ -80,7 +80,7 @@ public partial class CoreLoopTest
             $"lines={string.Join(",", lines.Select(kv => kv.Key + ":" + kv.Value.Count))} steps={stepsOk} reach={reach} key={key}", "chapters");
 
         // 12/16 audit job 17: villains on screen. A Cassius scene in each of Chapters 1-4, after a quest on that chapter's
-        // route; Ysgar duels at the Second Cascade (Chapter 2), Korrund in Who You House (Chapter 3), neither to the death
+        // route; Ysgar duels at the Second Cascade (Chapter 2), Korrund in Who You House (Chapter 3), both to the death (Oriid 12/16)
         var vb = new List<string>();
         var routeOf = new Dictionary<string, string>();
         foreach (var r in new[] { "act1", "act2", "act3" })
@@ -97,8 +97,8 @@ public partial class CoreLoopTest
         }
         var cascade = Encounters.Get(Campaign.CascadeCaptainFight);
         var house = Encounters.Get("enc_2_11");
-        bool duels = cascade != null && cascade.CaptainWarden == "ysgar" && cascade.CaptainRole == "duel" && !CaptainDuel.IsLast(cascade.Id, "ysgar")
-                     && house != null && house.CaptainWarden == "korrund" && house.CaptainRole == "duel" && !CaptainDuel.IsLast(house.Id, "korrund")
+        bool duels = cascade != null && cascade.CaptainWarden == "ysgar" && cascade.CaptainRole == "duel" && CaptainDuel.IsLast(cascade.Id, "ysgar")
+                     && house != null && house.CaptainWarden == "korrund" && house.CaptainRole == "duel" && CaptainDuel.IsLast(house.Id, "korrund")
                      && Remiris.Characters.HumanRig.CastLook(Campaign.CassiusName) != null;
         Check(vb.Count == 0 && duels,
             "chapters 12/16 Villains on screen: a Cassius scene in Chapters 1-4 and a captain duel in Chapters 2 and 3 (design audit job 17)",

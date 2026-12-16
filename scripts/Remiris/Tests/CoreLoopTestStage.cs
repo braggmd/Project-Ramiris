@@ -127,27 +127,36 @@ public partial class CoreLoopTest
             $"cap={cap} outcome={st.Outcome}", "stage");
         await Done();
 
-        // ---- 12/16 audit job 17: an early captain duel (not its last) ends with the captain bested, alive, walking off
+        // ---- 12/16: Ysgar's only duel (Second Cascade) is his last (Oriid: Wardens never flee); the "bested" switch still
+        // lets an encounter end with a captain walking off; a dead captain is at no later fight
         StoryFlags.ClearPrefix("warden.ysgar.");
         Encounters.Reset();
         st = EncounterStage.Begin(_main, "enc_1_12", home + new Vector3(0f, 0f, -4f), P);
         await Frames(3); Hold();
         var ys = st.Captain;
-        bool ysOn = ys != null && ys.WardenId == "ysgar" && !ys.LastDuel;
+        bool ysLast = ys != null && ys.WardenId == "ysgar" && ys.LastDuel;
         ys?.Health.Damage(99999f, P);
         for (int i = 0; i < 10 && !st.Ended; i++) await Frame();
-        bool bested = ys != null && IsInstanceValid(ys) && ys.Bested && !ys.Health.IsDead && StoryFlags.Has("warden.ysgar.bested") && !StoryFlags.Has("warden.ysgar.dead");
-        bool wonDuel = st.Outcome == "won";
+        bool died = StoryFlags.Has("warden.ysgar.dead") && st.Outcome == "won";
         await Done();
-        // a captain met again keeps its last duel to the death, and a dead captain is at no later fight
-        var last = Encounters.Get("enc_4_06");
-        bool lastPresent = last != null && Encounters.CaptainPresent(last);
-        StoryFlags.Set("warden.ysgar.dead");
-        bool deadGone = last != null && !Encounters.CaptainPresent(last);
-        StoryFlags.ClearPrefix("warden.ysgar.");
-        Check(ysOn && bested && wonDuel && lastPresent && deadGone && CaptainDuel.IsLast("enc_4_06", "ysgar"),
-            "stage 12/16 An early captain duel (Ysgar at the Second Cascade) ends with him bested and walking off alive; his last duel stays; a dead captain is at no later fight",
-            $"on={ysOn} bested={bested} outcome={st?.Outcome ?? "freed"} won={wonDuel} lastPresent={lastPresent} deadGone={deadGone}", "stage");
+        var later = new[] { "enc_2_06", "enc_4_06" }.Select(Encounters.Get).ToList();
+        bool goneLater = later.All(d => d != null && !Encounters.CaptainPresent(d)) && CaptainDuel.IsLast("enc_2_11", "korrund");
+        StoryFlags.ClearPrefix("warden.test_best.");
+        var bd = Synth("enc_test_bested", """
+            { "id": "enc_test_bested", "title": "t", "act": "2", "win": "boss_down", "waves": [ { "foes": [ { "kind": "thrall_pack", "count": 1 } ] } ],
+              "captain": { "warden_id": "test_best", "role": "duel", "bested": true } }
+            """);
+        st = EncounterStage.Begin(_main, bd, home + new Vector3(0f, 0f, -4f), P);
+        await Frames(3); Hold();
+        var tb = st.Captain;
+        tb?.Health.Damage(99999f, P);
+        for (int i = 0; i < 10 && !st.Ended; i++) await Frame();
+        bool bestedWorks = tb != null && IsInstanceValid(tb) && tb.Bested && !tb.Health.IsDead && st.Outcome == "won";
+        await Done();
+        StoryFlags.ClearPrefix("warden.ysgar."); StoryFlags.ClearPrefix("warden.test_best.");
+        Check(ysLast && died && goneLater && bestedWorks,
+            "stage 12/16 Ysgar's duel at the Second Cascade is his last, to the death, and later fights no longer field him; Korrund's in Who You House likewise; an encounter marked bested still ends with its captain walking off",
+            $"last={ysLast} died={died} goneLater={goneLater} bested={bestedWorks}", "stage");
         Encounters.Reset();
 
         // ---- NG+ wards (quests thread's Encounters.Remix marks foes Ward n): 1 = one fixed shell, more = an adapting ward

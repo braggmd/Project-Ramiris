@@ -27,7 +27,7 @@ public partial class CaptainDuel : Node
     public static string BodyFor(string id) => id switch { "hessa" => "thrall_herald", "korrund" => "thrall_paviser", _ => "thrall_warden" };
     public static string NameOf(string id) => id switch { "ysgar" => "Ysgar, the First Fang", "hessa" => "Hessa, the Widow", "korrund" => "Korrund, the Wall", _ => id };
     /// <summary>Each captain's last duel (Warden_rivals_v1): to the death.</summary>
-    public static readonly Dictionary<string, string> LastDuels = new() { ["enc_4_06"] = "ysgar", ["enc_4_04"] = "hessa", ["enc_4_02_mountains"] = "korrund" };
+    public static readonly Dictionary<string, string> LastDuels = new() { ["enc_1_12"] = "ysgar", ["enc_4_04"] = "hessa", ["enc_2_11"] = "korrund" };   // Oriid 12/16 (option B): Wardens never flee, so Ysgar's and Korrund's first duels are their last
     public static bool IsLast(string encounter, string id) => LastDuels.TryGetValue(encounter ?? "", out var c) && c == id;
 
     // ---- art hooks (captain art patch 0001), wired at boot

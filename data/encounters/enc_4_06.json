@@ -1,4 +1,4 @@
-// [DRAFT - Claude] from vault Claude/story/Acts3_4_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
+// [DRAFT - Claude] 12/16: Ysgar died at the Second Cascade (Oriid, option B); an unnamed Warden leads the host here. from vault Claude/story/Acts3_4_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
 {
   "id": "enc_4_06",
   "draft": true,
@@ -10,7 +10,7 @@
   "goal": "Hold the plaza line.",
   "win": "boss_down",
   "teaches": "Everything.",
-  "ends_on": "Ysgar's last duel, then Wade.",
+  "ends_on": "The host's Warden falls, then Wade.",
   "waves": [
     {
       "foes": [
@@ -39,14 +39,15 @@
           "count": 2
         },
         {
+          "kind": "thrall_warden",
+          "count": 1,
+          "boss": true
+        },
+        {
           "kind": "binder",
           "count": 3
         }
       ]
     }
-  ],
-  "captain": {
-    "warden_id": "ysgar",
-    "role": "duel"
-  }
+  ]
 }

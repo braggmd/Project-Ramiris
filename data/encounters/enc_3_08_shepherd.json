@@ -1,4 +1,4 @@
-// [DRAFT - Claude] from vault Claude/story/Acts3_4_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
+// [DRAFT - Claude] 12/16: Korrund died in Who You House (Oriid, option B); the pens' own Warden leads. from vault Claude/story/Acts3_4_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
 {
   "id": "enc_3_08_shepherd",
   "draft": true,
@@ -29,14 +29,10 @@
           "kind": "thrall_warden",
           "count": 1,
           "boss": true,
-          "note": "Korrund unless his duel came early"
+          "note": "the pens' own Warden"
         }
       ]
     }
   ],
-  "priest": "shepherd",
-  "captain": {
-    "warden_id": "korrund",
-    "role": "duel"
-  }
+  "priest": "shepherd"
 }

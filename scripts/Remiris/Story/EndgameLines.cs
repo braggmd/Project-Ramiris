@@ -94,8 +94,8 @@ public static class EndgameLines
         JsonElement e;
         if (ev == "open")
         {
-            if (!c.TryGetProperty("open", out var o) || !o.TryGetProperty(last ? "last" : "meet", out e)) return false;
-            return Speak("captain:" + id, "open", ByRecord(e, record ?? Record(id), firstMeeting && !last), over);
+            if (!c.TryGetProperty("open", out var o) || !o.TryGetProperty(last && !firstMeeting ? "last" : "meet", out e)) return false;   // 12/16: a first meeting that is also the last opens with the meeting line
+            return Speak("captain:" + id, "open", ByRecord(e, record ?? Record(id), firstMeeting), over);
         }
         if (!c.TryGetProperty(ev, out e)) return false;
         var lines = ByRecord(e, record ?? Record(id));

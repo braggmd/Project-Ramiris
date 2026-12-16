@@ -1,4 +1,4 @@
-// [DRAFT - Claude] from vault Claude/story/Act2_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
+// [DRAFT - Claude] 12/16: Ysgar died at the Second Cascade (Oriid, option B), so he no longer watches here. from vault Claude/story/Act2_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
 {
   "id": "enc_2_06",
   "draft": true,
@@ -10,7 +10,7 @@
   "goal": "Win the fight: The raided road.",
   "win": "boss_down",
   "teaches": "Read the left hand. A Herald's horn brings the next wave.",
-  "ends_on": "The open-hand Hulk. Ysgar calls the pack off.",
+  "ends_on": "The open-hand Hulk falls and the pack breaks.",
   "waves": [
     {
       "foes": [
@@ -44,9 +44,5 @@
       ],
       "when": "field_clear"
     }
-  ],
-  "captain": {
-    "warden_id": "ysgar",
-    "role": "watch"
-  }
+  ]
 }

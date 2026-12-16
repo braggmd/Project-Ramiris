@@ -1,4 +1,4 @@
-// [DRAFT - Claude] from vault Claude/story/Acts3_4_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
+// [DRAFT - Claude] 12/16: Korrund died in Who You House (Oriid, option B), so he no longer holds this gate. from vault Claude/story/Acts3_4_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
 {
   "id": "enc_4_02_mountains",
   "draft": true,
@@ -26,10 +26,5 @@
       ]
     }
   ],
-  "counter": true,
-  "captain": {
-    "warden_id": "korrund",
-    "role": "duel",
-    "if": "!warden.korrund.killed"
-  }
+  "counter": true
 }

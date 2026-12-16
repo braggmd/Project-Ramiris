@@ -177,7 +177,7 @@
      "mat": "timber",
      "supportedBy": "a2_gatehouse_post_w,a2_gatehouse_post_e",
      "enc": "enc_2_11",
-     "note": "The gatehouse loft where Korrund watches. It falls on whatever is under it when both posts go."
+     "note": "The gatehouse loft (Korrund duels below it since 12/16). It falls on whatever is under it when both posts go."
     },
     {
      "id": "a2_gatehouse_thatch",
@@ -429,7 +429,7 @@
      ],
      "mat": "timber",
      "enc": "enc_2_06",
-     "note": "A raided caravan wagon on the road where Ysgar watches. It burns and breaks."
+     "note": "A raided caravan wagon on the road (Ysgar died at the Second Cascade, 12/16). It burns and breaks."
     },
     {
      "id": "a2_caravan_crystals",
