@@ -67,6 +67,7 @@ public partial class CoreLoopTest
         if (TagOn("fightfeel")) await FightFeelTests();   // combat feel probe 12/16: press-to-blade, kept presses, dodge-outs, swing pull, tell lead, edge marks, fodder reel
         if (TagOn("elite")) await EliteFodderTests();   // v10 RAM-12: elites duel, fodder drops fast, Wardens never yield
         if (TagOn("campolish")) await CameraPolishTests();   // v10 polish: combat camera clipping, floating names
+        if (TagOn("camhud")) await CamHudTests();   // camera and HUD lane 12/16: tight-spot camera probe, lock framing and retarget, wordless lock mark, hurt and threat arcs
         if (TagOn("camsmooth")) await CameraSmoothTests();   // v10 camera feel 12/11: draw-frame smoothing, soft boom, eased lock-on, still on heal
         if (TagOn("crashhunt")) await CrashHuntTests();   // crash hunt 12/11: crash bot findings (scenery merge, model reads, covered builds)
         if (TagOn("fightsample")) await FightSampleTests();   // v10 polish: fodder vs elite time-to-kill sample

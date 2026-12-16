@@ -32,25 +32,93 @@ public partial class LockOn : Node3D
 
     CharacterBody3D _owner;
     System.Func<Camera3D> _camera;
-    Label3D _marker;
+    Sprite3D _marker;
+    float _markT;
+    Vector3 _lastTargetAt;
+    bool _lastTargetFoe;
     float _losLost;
 
     public void Setup(CharacterBody3D owner, System.Func<Camera3D> camera)
     {
         _owner = owner; _camera = camera;
         TopLevel = true;
-        _marker = new Label3D
+        // camera and HUD lane (12/16; look brief: "UI simple, diegetic", wordless play HUD): the "[ LOCK ]" word is now a
+        // small gold mark at the foe's centre, the same size on screen at any distance: a thin ring with four inward ticks.
+        _marker = new Sprite3D
         {
-            Text = "[ LOCK ]",
-            FontSize = 40,
-            OutlineSize = 10,
+            Name = "LockMark",
+            Texture = MarkTexture(),
             Modulate = PolarityVisuals.SealGold,
             Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
             NoDepthTest = true,
+            FixedSize = true,
+            Shaded = false,
+            PixelSize = Constants.LockMarkPixels / 720f / MarkTex * 2f * Mathf.Tan(Mathf.DegToRad(36f)),   // LockMarkPixels tall at 720p and the default view
+            RenderPriority = 4,
             Visible = false,
         };
         AddChild(_marker);
     }
+
+    const int MarkTex = 96;
+    static ImageTexture _markTexture;
+    /// <summary>The lock mark's picture: a thin ring with four ticks pointing in (drawn once, white; tinted by Modulate).</summary>
+    public static ImageTexture MarkTexture()
+    {
+        if (_markTexture != null) return _markTexture;
+        var img = Image.CreateEmpty(MarkTex, MarkTex, false, Image.Format.Rgba8);
+        float c = (MarkTex - 1) * 0.5f, r = MarkTex * 0.40f;
+        for (int y = 0; y < MarkTex; y++)
+            for (int x = 0; x < MarkTex; x++)
+            {
+                float dx = x - c, dy = y - c, d = Mathf.Sqrt(dx * dx + dy * dy);
+                float ring = Mathf.Clamp(1.6f - Mathf.Abs(d - r), 0f, 1f);
+                // ticks: on the four diagonals the ring opens, on the four axes a short bar reaches in
+                float ax = Mathf.Min(Mathf.Abs(dx), Mathf.Abs(dy));
+                float tick = d > r * 0.55f && d < r ? Mathf.Clamp(2.2f - ax, 0f, 1f) : 0f;
+                float diag = Mathf.Abs(Mathf.Abs(dx) - Mathf.Abs(dy));
+                if (diag < MarkTex * 0.09f) ring = 0f;
+                float a = Mathf.Max(ring, tick);
+                img.SetPixel(x, y, new Color(1f, 1f, 1f, a));
+            }
+        return _markTexture = ImageTexture.CreateFromImage(img);
+    }
+    /// <summary>Tests and the HUD probe: the mark is a picture (no words) and where it is drawn.</summary>
+    public bool MarkShown => _marker != null && _marker.Visible;
+    public bool MarkWordless => _marker is Sprite3D { Texture: not null };
+    public Vector3 MarkAt => _marker?.GlobalPosition ?? Vector3.Zero;
+
+    /// <summary>The locked foe fell: the nearest other living foe in the fight (within LockRetargetRange of the fighter,
+    /// LockRetargetCone of the view, in sight), closest to where the fallen one stood. Null = let go.</summary>
+    Node3D NextAfterFall()
+    {
+        var cam = _camera(); if (cam == null) return null;
+        var eye = cam.GlobalPosition; var fwd = -cam.GlobalBasis.Z;
+        float cone = Mathf.DegToRad(Constants.LockRetargetCone);
+        Node3D best = null; float bestD = float.MaxValue;
+        foreach (var t in Candidates())
+        {
+            if (!t.IsInGroup("enemy")) continue;
+            var ap = AimPoint(t);
+            if (_owner.GlobalPosition.DistanceTo(t.GlobalPosition) > Constants.LockRetargetRange) continue;
+            if (fwd.AngleTo(ap - eye) > cone || !HasLineOfSight(eye, t)) continue;
+            float d = t.GlobalPosition.DistanceTo(_lastTargetAt);
+            if (d < bestD) { bestD = d; best = t; }
+        }
+        return best;
+    }
+
+    /// <summary>Let go because the target fell; a foe's fall hands the lock on (Settings can turn this off later).</summary>
+    void TargetDown()
+    {
+        Release("target down");
+        if (!_lastTargetFoe || MagneticOnly || PreferAllies || !AutoRetarget) return;
+        var next = NextAfterFall();
+        if (next == null) return;
+        Targets.Add(next); Locks++; Retargets++; _losLost = 0f; _markT = 0f;
+    }
+    /// <summary>Off = the old rule (a fallen target always lets the lock go).</summary>
+    public static bool AutoRetarget = true;
 
     public static Vector3 AimPoint(Node3D t)
     {
@@ -115,7 +183,7 @@ public partial class LockOn : Node3D
     {
         Targets.Clear();
         foreach (var t in Ranked().Take(MaxTargets)) Targets.Add(t);
-        if (Locked) { Locks++; _losLost = 0f; }
+        if (Locked) { Locks++; _losLost = 0f; _markT = 0f; }
         return Locked;
     }
 
@@ -128,6 +196,7 @@ public partial class LockOn : Node3D
         return true;
     }
 
+    public int Retargets { get; private set; }
     public int Switches { get; private set; }
     /// <summary>v6 (Oriid t75u): shift the lock to the nearest other target on screen in a direction (right stick flick
     /// or a hard mouse move). Picks the candidate whose screen offset from the current target is within 60 deg of the
@@ -163,10 +232,11 @@ public partial class LockOn : Node3D
             var t = Target;
             var eye = _camera().GlobalPosition;
             bool magnetic = Magnetic.Find(t) != null;
-            if (!IsInstanceValid(t) || !t.IsInsideTree()) Release("target down");
+            if (IsInstanceValid(t) && t.IsInsideTree()) { _lastTargetAt = t.GlobalPosition; _lastTargetFoe = t.IsInGroup("enemy"); }
+            if (!IsInstanceValid(t) || !t.IsInsideTree()) TargetDown();
             else if (MagneticOnly && !magnetic) Release("not magnetic");
             else if (!MagneticOnly && magnetic && HealthComponent.FindOn(t) == null) Release("not a body");
-            else if (!magnetic && HealthComponent.FindOn(t) is not { IsDead: false }) Release("target down");
+            else if (!magnetic && HealthComponent.FindOn(t) is not { IsDead: false }) TargetDown();
             else if (eye.DistanceTo(AimPoint(t)) > LiveTuning.LockRange * 1.25f) Release("out of range");
             else if (Detection.InMist(t.GlobalPosition + Vector3.Up) && eye.DistanceTo(AimPoint(t)) > LiveTuning.MistSeeThrough) Release("lost in mist");
             else
@@ -176,6 +246,16 @@ public partial class LockOn : Node3D
             }
         }
         _marker.Visible = Locked;
-        if (Locked) _marker.GlobalPosition = AimPoint(Target) + Vector3.Up * 1.2f;
+        if (Locked)
+        {
+            // the mark sits on the foe's centre (where casts and the view aim), closing in from a little wide when it takes hold
+            _markT = Mathf.Min(1f, _markT + d * 6f);
+            _marker.GlobalPosition = AimPoint(Target);
+            float open = Remiris.Core.GameOptions.ReduceFlashes ? 1f : 1f + (1f - _markT) * (1f - _markT) * 0.8f;
+            _marker.Scale = Vector3.One * open;
+            var m = PolarityVisuals.SealGold; m.A = 0.55f + 0.4f * _markT;
+            _marker.Modulate = m;
+        }
+        else _markT = 0f;
     }
 }

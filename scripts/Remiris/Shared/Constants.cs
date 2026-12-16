@@ -60,6 +60,31 @@ public static class Constants
     public const float CameraAirFollow = 24f;          // PROTOTYPE 1/s: in the air (jumps stay readable)
     public const float CameraStepLagMax = 0.35f;       // PROTOTYPE m: the view never trails the body by more than this
     public const float CameraBoomEaseOut = 5f;         // PROTOTYPE 1/s: the boom eases back out after a wall (in is instant)
+    // camera and HUD lane (12/16): close-wall body fade, lock framing, retarget, hurt and threat arcs (CoreLoopTestCamHud)
+    public const float CameraBodyFadeNear = 0.7f;      // PROTOTYPE m: boom shorter than this = the fighter's own body is fully thinned out
+    public const float CameraBodyFadeFar = 1.5f;       // PROTOTYPE m: boom longer than this = the body is solid
+    public const float CameraBodyFadeMax = 0.75f;      // PROTOTYPE 0..1: how see-through the body gets with the camera at its back
+    public const float CameraBodyFadeRate = 10f;       // PROTOTYPE 1/s
+    public const float LockPitchDown = 0.5f;           // PROTOTYPE rad: the locked view never looks further down than this (a small foe at the feet)
+    public const float LockPitchUp = 0.45f;            // PROTOTYPE rad: nor further up (a tall foe at arm's length)
+    public const float LockFrameNear = 3.2f;           // PROTOTYPE m: a locked foe closer than this moves the boom wider so the fighter isn't drawn over it
+    public const float LockFrameShoulder = 0.35f;      // PROTOTYPE m: the boom moves this much wider with the locked foe at touching distance
+    public const float CameraPathGain = 0.6f;          // PROTOTYPE m: the line straight behind must reach this much further than the shoulder line before the boom slides in
+    public const float CameraShoulderMargin = 0.08f;   // PROTOTYPE m: the shoulder offset stays this far clear of a side wall
+    public const float CameraLintelAhead = 0.35f;      // PROTOTYPE s: how far ahead along the fighter's run the boom looks for a lintel
+    public const float CameraPathHold = 0.5f;          // PROTOTYPE s: it stays in behind the fighter this long after the shoulder line clears (no flip-flop)
+    public const float CameraPathIn = 12f;             // PROTOTYPE 1/s
+    public const float CameraPathOut = 2.5f;           // PROTOTYPE 1/s
+    public const float LockRetargetRange = 14f;        // PROTOTYPE m: a fallen target hands the lock to the nearest foe within this
+    public const float LockRetargetCone = 100f;        // PROTOTYPE deg from the view centre
+    public const float CamHudStairJolt = 0.6f;         // PROTOTYPE x: on a ramp, a jump or a landing the view's sharpest vertical kick stays under this share of the body's own (test line)
+    public const float HudReticleCalmAlpha = 0.2f;     // PROTOTYPE: the aim mark in calm (1 in a fight, on a charge, or with a hand held)
+    public const int CamHudDoorFrames = 6;             // PROTOTYPE frames: the longest the camera may sit inside 1.2 m of the fighter going through a doorway (test line)
+    public const float HurtArcSeconds = 1.1f;          // PROTOTYPE s: the hurt-direction arc's life
+    public const float HurtArcMinDamage = 1f;          // PROTOTYPE hp: smaller chip damage draws no arc
+    public const float ThreatArcRange = 9f;            // PROTOTYPE m: a wind-up further off draws no off-screen arc
+    public const float ThreatArcAlpha = 0.55f;         // PROTOTYPE: the threat arc is quieter than the hurt arc
+    public const float LockMarkPixels = 26f;           // PROTOTYPE px at 720p: the wordless lock mark's size
     public const float LockEase = 9f;                  // PROTOTYPE 1/s: lock-on turn eases toward the target (capped by LockTurnRate)
     public const float CameraSpeedFov = 5f;            // PROTOTYPE deg: the view widens this much at full sprint (eased)
     public const float CameraSpeedFovRate = 3f;        // PROTOTYPE 1/s

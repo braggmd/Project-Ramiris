@@ -1223,7 +1223,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         // hard stop, which read as a snap at 60 steps a second
         float ease = 1f - Mathf.Exp(-Constants.LockEase * magnet * d);
         RotateY(Mathf.Clamp(dy * ease, -step, step));
-        float pitch = Mathf.Asin(Mathf.Clamp(dir.Y, -1f, 1f));
+        float pitch = LockPitch(Mathf.Asin(Mathf.Clamp(dir.Y, -1f, 1f)));   // camera lane 12/16: kept inside a level band
         Cam.AddPitch(Mathf.Clamp((pitch - Cam.Pitch) * ease, -step, step));
     }
 

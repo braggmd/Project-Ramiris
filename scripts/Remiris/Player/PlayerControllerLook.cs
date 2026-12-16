@@ -20,4 +20,8 @@ public partial class PlayerController
         _lookShaped = _lookShaped.Lerp(want, 1f - Mathf.Exp(-Constants.LookRamp * d));
         return _lookShaped;
     }
+
+    /// <summary>Camera lane (12/16): the pitch the lock asks for, kept in a level band. A small foe at the fighter's feet
+    /// no longer tips the view at the ground, and a tall one at arm's length no longer tips it at the sky.</summary>
+    public static float LockPitch(float want) => Mathf.Clamp(want, -Constants.LockPitchDown, Constants.LockPitchUp);
 }

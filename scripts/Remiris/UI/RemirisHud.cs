@@ -37,6 +37,10 @@ public partial class RemirisHud : CanvasLayer
     public HotkeyRadial Hotkeys { get; private set; }
     public InventoryPanel Inventory { get; private set; }
     public OverloadVignette Vignette { get; private set; }
+    public HudArcs Arcs { get; private set; }
+    float _crossA = 1f;
+    /// <summary>How solid the aim mark in the middle of the view is (1 = full; faint in calm).</summary>
+    public float ReticleAlpha => _crosshair?.Modulate.A ?? 1f;
     public string PolarityLine => _stance?.Text ?? "";
     public string StanceLine => _stance?.Text ?? "";
     public string HandsLine => $"{_handLabels[0]?.Text}\n{_handLabels[1]?.Text}";
@@ -268,6 +272,9 @@ public partial class RemirisHud : CanvasLayer
         // ---- overload telegraph: screen-edge vignette ----
         Vignette = new OverloadVignette();
         root.AddChild(Vignette);
+        Arcs = new HudArcs();   // camera and HUD lane 12/16: wordless hurt-direction and off-screen threat arcs
+        root.AddChild(Arcs);
+        Arcs.Bind(_p);
 
         // ---- Luminous careless-flare price: the caster's own sight dims ----
         _frostFog = new ColorRect { Color = new Color(0.82f, 0.92f, 1f, 0f), MouseFilter = Control.MouseFilterEnum.Ignore };
@@ -518,7 +525,13 @@ public partial class RemirisHud : CanvasLayer
         UpdateFestivalUi((float)GetProcessDeltaTime());
         _help.Visible = _p.HelpVisible && !(_p.TuningOpen || _p.DebugMenuOpen || _p.InventoryOpen || _p.SettingsOpen) && !Remiris.Story.StoryUi.AnyOpen; if (_help.Visible) _help.Text = Help;   // v5.7: per device. Hidden under the F2 / F3 / F4 / inventory panels.
         var aimHand = c.IsChargingHand(Hand.Right) ? Hand.Right : Hand.Left;
-        _crosshair.Modulate = c.IsCharging ? PolarityVisuals.Color(c.CastPower(aimHand)) : Colors.White;
+        var cross = c.IsCharging ? PolarityVisuals.Color(c.CastPower(aimHand)) : Colors.White;
+        // camera and HUD lane 12/16 (quiet rule): in calm the aim mark steps back to a faint dot of itself; a fight, a charge
+        // or either hand held brings it straight back
+        bool aimBusy = !GroundedNow || _calm <= CalmFade || Input.IsActionPressed(InputActions.HandLeft) || Input.IsActionPressed(InputActions.HandRight);
+        _crossA = Mathf.MoveToward(_crossA, aimBusy ? 1f : Constants.HudReticleCalmAlpha, (aimBusy ? 8f : 1.2f) * (float)delta);
+        cross.A = _crossA;
+        _crosshair.Modulate = cross;
     }
 
     // ---------------------------------------------------------------- v5.3 Festival run: hit pips, text cards, hit flash

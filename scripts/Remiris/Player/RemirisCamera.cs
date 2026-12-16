@@ -51,6 +51,7 @@ public partial class RemirisCamera : Node3D
     {
         if (Camera == null) return;
         RenderSmooth((float)delta);
+        TickBodyFade((float)delta);
         if (_punchT > 0f) _punchT = Mathf.Max(0f, _punchT - (float)delta);
         Camera.Fov = Remiris.Core.GameOptions.Fov - FovPunch + SpeedFov((float)delta);   // v5.6 Settings > Camera > Field of view (default 72); feel polish: a finisher's punch-in
         if (Remiris.Combat.HitStop.Left > 0f) return;
@@ -103,10 +104,13 @@ public partial class RemirisCamera : Node3D
         float wantB = (ChildView ? Remiris.AI.StealthTuning.ChildCamBoom : Constants.CameraBoomLength) + pb * Remiris.AI.StealthTuning.ChasePullBackBoom;
         if (pb > 0f) k = Mathf.Max(k, 1f - Mathf.Exp(-14f * d));   // the pull-back reads fast
         var wantArm = ChildView ? _adultArm * new Vector3(0.8f, 0.6f, 1f) : _adultArm;
-        wantArm.X *= ShoulderRoom;   // v10 polish: a wall at the shoulder pulls the boom in over the head
+        wantArm.Y *= 1f - PathLow;   // 12/16: under a lintel or a low ceiling the boom drops to head height
+        wantArm.X = wantArm.X * ShoulderRoom * PathRoom + LockSide * ShoulderRoom * PathRoom;   // v10 polish: a wall at the shoulder pulls the boom in over the head; 12/16: so does a blocked shoulder line (a door jamb), and a locked foe at arm's length moves it a little wider
         _baseH = Mathf.Lerp(_baseH, wantH, k);
         Arm.SpringLength = Mathf.Lerp(Arm.SpringLength, wantB, k);
-        Arm.Position = Arm.Position.Lerp(wantArm, k);
+        float kIn = Mathf.Max(k, 1f - Mathf.Exp(-Constants.CameraPathIn * 1.5f * d));   // 12/16: moving in (toward the head) is quick, so the boom's sphere is clear of a jamb or a lintel before it gets there
+        var ap = Arm.Position;
+        Arm.Position = new Vector3(Mathf.Lerp(ap.X, wantArm.X, Mathf.Abs(wantArm.X) < Mathf.Abs(ap.X) ? kIn : k), Mathf.Lerp(ap.Y, wantArm.Y, wantArm.Y < ap.Y ? kIn : k), Mathf.Lerp(ap.Z, wantArm.Z, k));
         float speed = _owner is CharacterBody3D body ? new Vector3(body.Velocity.X, 0f, body.Velocity.Z).Length() : 0f;
         _bob = Remiris.Core.GameOptions.HeadBob && speed > 0.4f ? Mathf.Sin(Time.GetTicksMsec() / 1000f * 8f) * 0.03f : 0f;
         Position = new Vector3(0f, _baseH + _bob, 0f) + _renderLocal;
@@ -120,7 +124,7 @@ public partial class RemirisCamera : Node3D
     public float ShoulderRoom { get; private set; } = 1f;
     /// <summary>Bodies the boom looks through: foes, companions, the other player.</summary>
     public int BodiesIgnored { get; private set; }
-    float _excludeT;
+    float _excludeT, _roomRaw = 1f;
     public override void _PhysicsProcess(double delta)
     {
         if (Arm == null || _owner == null || !IsInsideTree()) return;
@@ -136,10 +140,12 @@ public partial class RemirisCamera : Node3D
         float room = 1f;
         if (hit.Count > 0)
         {
-            float d = from.DistanceTo((Vector3)hit["position"]) - Constants.CameraProbeRadius;
+            float d = from.DistanceTo((Vector3)hit["position"]) - Constants.CameraProbeRadius - (TightSpots ? Constants.CameraShoulderMargin : 0f);   // 12/16: a hair clear of the wall, or the boom's sphere starts touching it and the boom collapses (a 1.8 m corridor put the camera on the fighter's head)
             room = Mathf.Clamp(d / Mathf.Max(0.01f, _adultArm.X), 0f, 1f);
         }
+        _roomRaw = room;
         ShoulderRoom = room < ShoulderRoom ? room : Mathf.Lerp(ShoulderRoom, room, 1f - Mathf.Exp(-6f * (float)delta));   // in at once, out softly
+        ProbePath(space, (float)delta);
     }
     Godot.Collections.Array<Rid> _excluded = new();
     /// <summary>Foes, companions and the other player don't count as walls for the boom (a foe walking between no longer

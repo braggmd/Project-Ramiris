@@ -44,6 +44,7 @@ case "$mode" in
     grep -qE 'Combat/'  <<<"$changed" && tags+=(combat)
     grep -qE 'Combat/|Feedback/|EnemyAIFeel|EnemyAIFightFeel|EnemyPosture|EnemyMoves|PlayerControllerStyles|PlayerControllerV57' <<<"$changed" && tags+=(fightfeel)
     grep -qE 'UI/'      <<<"$changed" && tags+=(hud debug)
+    grep -qE 'RemirisCamera|LockOn|HudArcs|RemirisHudSurvey|PlayerControllerLook' <<<"$changed" && tags+=(camhud camsmooth campolish)
     grep -qE 'Core/Save' <<<"$changed" && tags+=(saves)
     ;;
   *) tags=("$@") ;;
