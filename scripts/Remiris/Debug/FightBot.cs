@@ -26,6 +26,9 @@ public sealed partial class FightBot
 
     // ---- the report
     public int Fights, Kills, Deaths, Presses, Parries, Dodges, Skips, SkipsInFight, Teleports, Cards;
+    /// <summary>Pacing meter (12/16): words on the cards the bot has clicked through (title and body), for a reading-time estimate.</summary>
+    public int CardWords;
+    public const float ReadWordsPerMinute = 200f;   // PROTOTYPE [GUESS]: an unhurried reader
     public float FightSeconds, DamageTaken, RunSeconds;
     public bool Done, ReachedPyre, KeeperDown, TimedOut;
     /// <summary>The Keeper fell to the bot's own blows (KeeperDown alone is also true when a stuck fight was skipped).</summary>
@@ -162,7 +165,7 @@ public sealed partial class FightBot
         if (c.Ui != null && c.Ui.CardOpen)
         {
             ReleaseAll();
-            if ((_cardT += dt) >= 0.3f) { _cardT = 0f; c.Ui.Choice = 0; Cards++; }
+            if ((_cardT += dt) >= 0.3f) { _cardT = 0f; CardWords += (c.Ui.CardTitle + " " + c.Ui.CardBody).Split(new[] { ' ', '\n', '\t' }, System.StringSplitOptions.RemoveEmptyEntries).Length; c.Ui.Choice = 0; Cards++; }
             return;
         }
         _cardT = 0f;
@@ -188,7 +191,7 @@ public sealed partial class FightBot
         {
             _fightIdleT = 0f;
             if (!foes.Any(Boss)) _deathsAtBoss = Deaths;
-            if (!_inFight) { _inFight = true; Fights++; _fightT = 0f; Note($"fight {Fights}: {string.Join(", ", foes.GroupBy(f => f.Def.Id).Select(g => g.Count() + " " + g.Key))} ({c.Objective}) me at {p.GlobalPosition.Snapped(0.1f)}, first foe at {foes[0].GlobalPosition.Snapped(0.1f)}"); }
+            if (!_inFight) { _inFight = true; Fights++; _fightT = 0f; Note($"pace before fight {Fights}: cards={Cards} words={CardWords} reading about {CardWords / ReadWordsPerMinute:0.0} min (cards only; walking and staged scenes not counted)"); Note($"fight {Fights}: {string.Join(", ", foes.GroupBy(f => f.Def.Id).Select(g => g.Count() + " " + g.Key))} ({c.Objective}) me at {p.GlobalPosition.Snapped(0.1f)}, first foe at {foes[0].GlobalPosition.Snapped(0.1f)}"); }
             _fightT += dt; FightSeconds += dt;
             if (UntilFlag.Length > 0 && DuelSaved.Length == 0 && _fightT > 2f && !Remiris.Systems.QuestCampaign.Current.StartsWith("q_lab_") && foes.Select(Named).FirstOrDefault(n => n != null) is { } duel)
             {   // save mid-duel, then load it: the save is the moment before the fight, and the duel comes round again
