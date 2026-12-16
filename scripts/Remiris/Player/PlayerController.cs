@@ -89,7 +89,16 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
     /// <summary>v5.3: held by a Thrall (the director runs the escape prompt and pins the body).</summary>
     public bool Grabbed;
     /// <summary>v5.4: input locked while the director's cutscene plays.</summary>
-    public bool CutsceneLock;
+    /// <summary>The body takes no move or action input. Plain writes set the story's own lock; a cutscene or a stage
+    /// beat takes a named hold instead (<see cref="HoldStill"/>), so one ending can't undo or re-arm another's lock
+    /// (pad play 12/16: a stage that saved "locked" during the first death put the lock back on after it, and the child
+    /// stood frozen for the rest of the Festival).</summary>
+    public bool CutsceneLock { get => _lockPlain || HeldStill; set => _lockPlain = value; }
+    bool HeldStill => _holds.Count > 0 && (_holds.RemoveWhere(o => o is GodotObject n && !IsInstanceValid(n)) >= 0 && _holds.Count > 0);   // a freed holder lets go
+    bool _lockPlain;
+    readonly HashSet<object> _holds = new();
+    /// <summary>A named hold on the body (true) or its release (false).</summary>
+    public void HoldStill(object who, bool on) { if (on) _holds.Add(who); else _holds.Remove(who); }
     /// <summary>Story start is Claude's default pack: cleaver, kinetic crystal, echo vials, festival skewers, and the test-kit extras.</summary>
     public void ApplyStartLoadout() => Inventory.LoadDefault();
     public void Stun(float seconds) => StunT = Mathf.Max(StunT, seconds);

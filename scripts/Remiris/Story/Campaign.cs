@@ -465,7 +465,7 @@ public partial class Campaign : Node3D
             if (quest.StartsWith("q_main_sc_p_") && FestivalLevel != null)
             {
                 TryPlacePending(quest);   // 12/13: a save made on the Festival course comes back on its spot
-                if (await AdvanceFestival(g)) continue;
+                if (await AdvanceFestival(g)) { guard--; continue; }   // pad play 12/16: a frame of the player walking the course is not a stuck loop (4000 frames threw a person out at about 67 s)
             }
             else if (FestivalLevel != null) CloseFestival();
             await EnterSliceRooms(g, quest);
@@ -555,7 +555,7 @@ public partial class Campaign : Node3D
             if (open.Count > 0)
             {
                 // A person following the Pyre Echo sets labyrinth.pyre.echo by reaching him. A headless skip still forces it, and says so.
-                if (open.All(c => c.Contains("labyrinth.pyre.echo")) && !_skip) { await Frame(); continue; }
+                if (open.All(c => c.Contains("labyrinth.pyre.echo")) && !_skip) { await Frame(); guard--; continue; }   // waiting on the player, not stuck
                 foreach (var c in open)
                 {
                     if (!_skip && c.Contains("labyrinth.pyre.echo")) continue;

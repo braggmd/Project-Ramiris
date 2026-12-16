@@ -627,6 +627,9 @@ public partial class FestivalCourse : Node3D
     }
 
     /// <summary>One step with the player at this world point (tests drive it directly).</summary>
+    /// <summary>12/16 pad play-through: the first move prompt names only the device in hand.</summary>
+    public static string MovePrompt => Remiris.UI.Keys.Pad ? "Move: left stick.  Look: right stick." : "Move: WASD.  Look: mouse.";
+
     public void Step(Vector3 feet, float d, bool use)
     {
         var f = Frame(feet);
@@ -656,7 +659,7 @@ public partial class FestivalCourse : Node3D
             }
         }
         // origin: the move picture after 5 s without moving
-        if (!_moved) { if (feet.DistanceTo(_lastFeet) > 0.3f) _moved = true; else { _idleT += d; if (_idleT >= FestivalTuningLevels.MovePromptSeconds && !MovePromptShown) { MovePromptShown = true; P?.Post("Move: left stick / WASD.  Look: right stick / mouse."); } } }
+        if (!_moved) { if (feet.DistanceTo(_lastFeet) > 0.3f) _moved = true; else { _idleT += d; if (_idleT >= FestivalTuningLevels.MovePromptSeconds && !MovePromptShown) { MovePromptShown = true; P?.Post(MovePrompt); } } }
         // the friend runs to the halo stair once the race is called
         if (_friendT >= 0f && _friend != null && !TalkOpen)
         {   // festival scenes lane 12/11: a talk or a stage beat on screen holds him where he is
@@ -795,6 +798,8 @@ public partial class FestivalCourse : Node3D
 
     public const string StairWonFlag = "fest.stair.won", StairLostFlag = "fest.stair.lost";
 
+    /// <summary>--stair-trace: half-second lines on the stair beast (distance, freeze, talk, state).</summary>
+    public static bool StairTrace => System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--stair-trace") >= 0;
     void StepStairFight(float d)
     {
         if (!StairFighting) return;
@@ -808,6 +813,8 @@ public partial class FestivalCourse : Node3D
             if (hp < _stairFoeHp - 0.01f) StairHits++;
             _stairFoeHp = hp;
         }
+        if (StairTrace && (int)(_stairT * 2f) != (int)((_stairT - d) * 2f) && !gone)
+            GD.Print($"[stair-trace] t={_stairT:0.0} dist={(P != null ? P.GlobalPosition.DistanceTo(_stairPack.GlobalPosition) : -1f):0.0} frozen={FoesFrozen} talk={TalkOpen} spots={string.Join(",", OpenSpots)} state={_stairPack.State} me={(P != null ? P.GlobalPosition : Vector3.Zero):0.0} it={_stairPack.GlobalPosition:0.0} sees={_stairPack.Sense.Sees} waits={_stairPack.TokenWaits}");
         float mine = P?.Health != null ? P.Health.Current / Mathf.Max(1f, P.Health.MaxHealth) : 1f;
         // ran from it: away from the stair foot AND from the beast (chasing it about the stair is still the fight)
         bool left = P != null && IsInstanceValid(P) && Frame(P.GlobalPosition).DistanceTo(Spots["citadel_stair"].at) > Spots["citadel_stair"].radius + FestivalTuningLevels.StairFightLeash

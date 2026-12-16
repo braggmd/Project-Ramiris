@@ -59,7 +59,6 @@ public partial class FestivalCourse
 
     float _stageT;
     Camera3D _stagePrev;
-    bool _stageLockWas;
     Vector3 _stageFeet;
 
     static Vector3 V(float x, float z, float y) => new(x, y, z);
@@ -297,7 +296,7 @@ public partial class FestivalCourse
         if (P != null && IsInstanceValid(P))
         {
             _stageFeet = P.GlobalPosition;
-            if (st.LockPlayer) { _stageLockWas = P.CutsceneLock; P.CutsceneLock = true; }
+            if (st.LockPlayer) P.HoldStill(this, true);
         }
         foreach (var a in st.Actors) a.Value.Visible = a.Key is not ("cassius_dais" or "cassius");
         foreach (var a in st.Actors.Values) a.Rotation = Vector3.Zero;
@@ -353,7 +352,7 @@ public partial class FestivalCourse
         var st = StagePlaying;
         if (st == null) return;
         StagePlaying = null; StageShotIndex = -1;
-        if (st.LockPlayer && P != null && IsInstanceValid(P)) P.CutsceneLock = _stageLockWas;
+        if (st.LockPlayer && P != null && IsInstanceValid(P)) P.HoldStill(this, false);
         if (_stagePrev != null && IsInstanceValid(_stagePrev) && _stagePrev.IsInsideTree()) _stagePrev.MakeCurrent();
         else if (StageCam != null && IsInstanceValid(StageCam)) StageCam.ClearCurrent(true);
         _stagePrev = null;

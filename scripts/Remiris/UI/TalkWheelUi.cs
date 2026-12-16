@@ -106,6 +106,15 @@ public partial class TalkWheelUi : CanvasLayer
     }
     public void Close() { if (_root != null) _root.Visible = false; }
 
+    /// <summary>12/16 pad play-through: the south button says the highlighted spoke. Before, it relied on the spoke
+    /// Button taking ui_accept through GUI focus, and a pad-only walk through the Festival left the wheel unanswered.</summary>
+    public override void _Input(InputEvent e)
+    {
+        if (!IsOpen || Choice >= 0) return;
+        if (e is InputEventJoypadButton { Pressed: true } j && j.ButtonIndex == Remiris.Core.PadMap.MenuConfirm && Focused >= 0)
+        { Choice = Focused; GetViewport().SetInputAsHandled(); }
+    }
+
     void FocusSlot(TalkWheel.Slot s)
     {
         var sp = Shown.FirstOrDefault(x => x.Slot == s);

@@ -100,6 +100,7 @@ public partial class CoreLoopTest
         if (TagOn("audit1216")) await Audit1216Tests();   // design audit 12/16: journal on pause, bars from the Awakening, focus damage, fodder bonus on powers
         if (TagOn("kitteach")) await KitTeachTests();   // 12/16: the full kit taught in stages (card stages, gap between cards, MOVES page taught/new/later)
         if (TagOn("stairfight")) await StairFightTests();   // 12/16 Oriid: the Prologue stair fight won by skill (or NG+) and lost by a careless child
+        if (TagOn("padplay")) await PadPlayTests();   // 12/16 pad play-through: talk wheel on the south button, pad-only move prompt
         if (TagOn("recenter")) await RecenterTests();   // v10 recentering: one of each system (plan job 3)
         if (TagOn("saves13")) await Saves1213Tests();
         if (TagOn("stagefight")) await StageFightTests();

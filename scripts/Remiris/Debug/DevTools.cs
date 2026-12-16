@@ -60,6 +60,7 @@ public static class DevTools
     {
         Remiris.Levels.PyreKit.Register();
         FightBot.Boot();   // v10: --fight-bot plays the quest route's fights
+        PadWalk.Boot();   // 12/16: --pad-walk plays New Game's Festival with a controller only
         CrashBot.Boot();   // v10 crash hunt (12/11): --crash-bot handles every person roughly through New Game
         SaveBot.Boot();   // 12/13 saves lane: --save-bot runs every save and load path through real reloads
         foreach (var a in OS.GetCmdlineUserArgs())
@@ -153,6 +154,7 @@ public static class DevTools
         }
         if (Bot) BotTick(dt);
         FightBot.Active?.Tick(tree, dt);
+        PadWalk.Active?.Tick(tree, dt);
         CrashBot.Active?.Tick(tree, dt);
         SaveBot.Active?.Tick(tree, dt);
         if (OverlayOn || _overlay != null) OverlayTick(tree);
