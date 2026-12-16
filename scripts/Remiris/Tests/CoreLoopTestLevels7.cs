@@ -1695,7 +1695,7 @@ public partial class CoreLoopTest
         c.TalkEnded("pro_lockdown_gate");
         bool gate = gateQueued && c.Done;
         var order = FestivalCourse.EventIds.Where(c.Events.Contains).ToList();
-        bool events = FestivalCourse.EventIds.Length == 32 && c.Events.Where(e => e.StartsWith("course.fest.") && !e.EndsWith("assist_off")).All(FestivalCourse.EventIds.Contains) && order.Count >= 16;
+        bool events = FestivalCourse.EventIds.Length == 33 && c.Events.Where(e => e.StartsWith("course.fest.") && !e.EndsWith("assist_off")).All(FestivalCourse.EventIds.Contains) && order.Count >= 16;
         lv.QueueFree(); await Frames(2);
         // the slice's shelter has the landing spot the run ends on
         var sl = Blockout.Build(this, "slice_spaces", origin, null, spawnFoes: false);

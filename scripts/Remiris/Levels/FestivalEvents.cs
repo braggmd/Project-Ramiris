@@ -30,7 +30,7 @@ public partial class FestivalCourse
         "course.fest.hooded_alley.pull", "course.fest.dais_stone.near", "course.fest.lamp_row.enter", "course.fest.lamp_row.lit",
         "course.fest.bell_alley.enter", "course.fest.bell_alley.lured", "course.fest.grab_corner.grab", "course.fest.grab_corner.free",
         "course.fest.spare.enter", "course.fest.spare.wait", "course.fest.spare.lift", "course.fest.spare.take", "course.fest.spare.walk",
-        "course.fest.spine_street.enter", "course.fest.citadel_stair.bitten", "course.fest.lockdown_gate.enter",
+        "course.fest.spine_street.enter", "course.fest.citadel_stair.fight", "course.fest.citadel_stair.bitten", "course.fest.lockdown_gate.enter",
     };
 
     public event Action<string, string, string> CourseEvent;   // event, talk, mode (card | stage | cutscene | bark | flag)
@@ -194,6 +194,7 @@ public partial class FestivalCourse
     void StepEvents(Vector3 feet, Vector2 f, float d, bool usePressed)
     {
         Talk?.Tick();
+        StepStairFight(d);
         bool attacked = Reached(AttackBeat);
         // the fallen Guard's short blade at the stair foot: Use takes it into the pack (the same blade GuardCorpse gives on the plaza)
         if (usePressed && !BladeTaken && Pieces.TryGetValue("corpse_blade", out var cb) && IsInstanceValid(cb) && cb.Visible

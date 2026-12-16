@@ -551,7 +551,7 @@ public partial class FestivalCourse : Node3D
         Foe("thrall", "spine_a", 150f, -38f, 0f, new(145f, -35f), new(165f, -46f));
         Foe("thrall", "spine_b", 200f, -63f, 0f, new(195f, -60f), new(212f, -70f));
         // the stair: one Pack Hunter
-        Foe("thrall_pack", "stair_pack", 223f, -72f, -90f);
+        _stairPack = Foe("thrall_pack", "stair_pack", 223f, -72f, -90f);
     }
 
     /// <summary>Lit (1) inside a visible lamp's pool or on the plaza, 0 on a dark street.</summary>
@@ -693,8 +693,61 @@ public partial class FestivalCourse : Node3D
                 Grabbed = true; ScriptedGrab?.Invoke("grab_corner"); Raise("course.fest.grab_corner.grab"); Remiris.Systems.Coaching.Say("grab");
                 if (_cornerThrall != null && IsInstanceValid(_cornerThrall)) _cornerThrall.GlobalPosition = W(96.5f, -28.6f, 0.05f);
                 break;
-            case "citadel_stair": Remiris.Systems.Coaching.Say("parry"); CutsceneCue?.Invoke("cs_p_citadel_stair"); if (Raise("course.fest.citadel_stair.bitten", "", "cutscene")) PlayTalk("pro_stair"); break;
+            case "citadel_stair":
+                Remiris.Systems.Coaching.Say("parry");
+                // audit 12/16: the blade and the Pack Hunter are a fight the child plays first; the bite and Wade follow it (StepStairFight)
+                if (StairFightOn && _stairPack != null && IsInstanceValid(_stairPack) && _stairPack.Health is { IsDead: false } && (P != null || StairFightForce)) BeginStairFight();
+                else StairBite();
+                break;
         }
+    }
+
+    // ------------------------------------------------------------------ the stair fight (audit 12/16)
+    EnemyAI _stairPack;
+    public EnemyAI StairPack => _stairPack;
+    /// <summary>Off: reaching the stair foot plays the bite at once, as before (tests and skips).</summary>
+    public bool StairFightOn = true;
+    /// <summary>Tests: run the fight without a player on the course.</summary>
+    public bool StairFightForce;
+    public bool StairFighting { get; private set; }
+    /// <summary>The child's blows that landed on the stair's Pack Hunter, and how the fight ended ("hits", "hurt", "time", "foe", "left").</summary>
+    public int StairHits { get; private set; }
+    public string StairFightEnd { get; private set; } = "";
+    float _stairT, _stairFoeHp;
+
+    void BeginStairFight()
+    {
+        StairFighting = true; _stairT = 0f; StairHits = 0; _stairFoeHp = _stairPack.Health.Current;
+        Raise("course.fest.citadel_stair.fight");
+    }
+
+    /// <summary>The fight runs until the child lands a few blows, is badly hurt, or too long passes; then the bite and Wade.
+    /// The Pack Hunter is still Wade's to kill: the scene starts before it can fall.</summary>
+    void StepStairFight(float d)
+    {
+        if (!StairFighting) return;
+        _stairT += d;
+        bool foeGone = _stairPack == null || !IsInstanceValid(_stairPack) || _stairPack.Health == null || _stairPack.Health.IsDead;
+        if (!foeGone)
+        {
+            float hp = _stairPack.Health.Current;
+            if (hp < _stairFoeHp - 0.01f) StairHits++;
+            _stairFoeHp = hp;
+        }
+        float mine = P?.Health != null ? P.Health.Current / Mathf.Max(1f, P.Health.MaxHealth) : 1f;
+        bool left = P != null && IsInstanceValid(P) && Frame(P.GlobalPosition).DistanceTo(Spots["citadel_stair"].at) > Spots["citadel_stair"].radius + FestivalTuningLevels.StairFightLeash;
+        string end = foeGone ? "foe" : left ? "left" : StairHits >= FestivalTuningLevels.StairFightHits ? "hits"
+            : mine <= FestivalTuningLevels.StairFightHurt ? "hurt" : _stairT >= FestivalTuningLevels.StairFightSeconds ? "time"
+            : _stairPack.Health.Current <= _stairPack.Health.MaxHealth * 0.15f ? "hits" : "";
+        if (end == "") return;
+        StairFighting = false; StairFightEnd = end;
+        StairBite();
+    }
+
+    void StairBite()
+    {
+        CutsceneCue?.Invoke("cs_p_citadel_stair");
+        if (Raise("course.fest.citadel_stair.bitten", "", "cutscene")) PlayTalk("pro_stair");
     }
 
     public void Choose(string choice)
@@ -718,6 +771,10 @@ public partial class FestivalCourse : Node3D
 /// <summary>Festival course numbers. From festival_blockout.json where it gives them; the rest PROTOTYPE [GUESS].</summary>
 public static class FestivalTuningLevels
 {
+    public const int StairFightHits = 3;          // PROTOTYPE [GUESS] audit 12/16: blows the child lands on the stair's Pack Hunter before Wade steps in
+    public const float StairFightHurt = 0.4f;     // PROTOTYPE [GUESS]: or the child's health falls to this share
+    public const float StairFightLeash = 5f;      // PROTOTYPE [GUESS]: or the child runs this far past the stair foot's ring
+    public const float StairFightSeconds = 20f;   // PROTOTYPE [GUESS]: or this long passes
     public const float MovePromptSeconds = 5f;   // origin_family: ShowOnce after 5 s of no stick input
     public const float LiftSeconds = 2f;         // the_spare: lift (hold, 2 s)
     public const float FriendSpeed = 4.5f;       // PROTOTYPE [GUESS]. The friend runs to the halo stair.

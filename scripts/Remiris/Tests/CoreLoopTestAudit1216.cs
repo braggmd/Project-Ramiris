@@ -1,3 +1,5 @@
+using System.Linq;
+using Remiris.Core;
 using System.Threading.Tasks;
 using Godot;
 using Remiris.Field;
@@ -35,5 +37,39 @@ public partial class CoreLoopTest
             $"fodder x{onFodder:0.00} other x{onWall:0.00} cast {castLow:0.0}-{castHigh:0.0} swing {swingLow}-{swingHigh} child={childWas}", T);
         foe.QueueFree();
         await Frames(2);
+
+        // ---- the Festival stair: the blade and the Pack Hunter are a fight before the bite scene
+        var keep = new System.Collections.Generic.List<string>();
+        foreach (var fl in new[] { "fest.escape.done" }) if (StoryFlags.Has(fl)) keep.Add(fl);
+        var origin = new Vector3(4000f, 0f, 4000f);
+        async Task<(string end, bool fought, int hits)> Run(string how)
+        {
+            StoryFlags.ClearPrefix("fest."); StoryFlags.ClearPrefix("course.fest.");
+            var lv = Remiris.Levels.Blockout.Build(this, "festival", origin, null, spawnFoes: true);
+            await Frames(4);
+            var c = lv.Course; c.StairFightForce = true;
+            foreach (var b in c.Beats) { if (b.Data.Id == "lockdown_gate") break; c.Step(c.W(b.At.X, b.At.Y, 0.1f), 0.05f, false); }
+            bool foughtFirst = c.StairFighting && c.Events.Contains("course.fest.citadel_stair.fight") && !c.Events.Contains("course.fest.citadel_stair.bitten");
+            var pack = c.StairPack;
+            var foot = Remiris.Levels.FestivalCourse.Spots["citadel_stair"].at;
+            for (int i = 0; i < 40 && c.StairFighting; i++)
+            {
+                if (how == "hits" && pack?.Health != null) pack.Health.Damage(1f, null);
+                c.Step(c.W(foot.X, foot.Y, 0.1f), how == "time" ? 1f : 0.05f, false);
+            }
+            int hits = c.StairHits;
+            string end = c.Events.Contains("course.fest.citadel_stair.bitten") ? c.StairFightEnd : "none";
+            lv.QueueFree();
+            return (end, foughtFirst, hits);
+        }
+        var (byHits, fought1, hits1) = await Run("hits");
+        await Frames(2);
+        var (byTime, fought2, hits2) = await Run("time");
+        await Frames(2);
+        StoryFlags.ClearPrefix("fest."); StoryFlags.ClearPrefix("course.fest.");
+        foreach (var fl in keep) StoryFlags.Set(fl);
+        Check(fought1 && byHits == "hits" && hits1 == Remiris.Levels.FestivalTuningLevels.StairFightHits && fought2 && byTime == "time" && hits2 == 0,
+            "Audit: at the Citadel stair the child fights the Pack Hunter first; the bite and Wade come after three landed blows (or after 20 s), so Wade still makes the kill",
+            $"hits run: fought={fought1} end={byHits} hits={hits1}; time run: fought={fought2} end={byTime} hits={hits2}", T);
     }
 }
