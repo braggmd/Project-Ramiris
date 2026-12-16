@@ -17,6 +17,7 @@ public partial class OffscreenTell : Control
     public static float LastBearingDeg { get; private set; }
     public int MarksNow => _marks.Count;
 
+    static readonly bool Demo = System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--offscreen-tell-demo") >= 0;
     PlayerController _p;
     readonly List<(float bearing, float k, bool peril)> _marks = new();
     readonly HashSet<ulong> _seen = new();
@@ -59,6 +60,10 @@ public partial class OffscreenTell : Control
                 if (_marks.Count < 3) _marks.Add((bearing, e.TellK, e.TellPeril));
             }
         }
+        if (Demo && _marks.Count == 0)
+        {   // dev look: -- --offscreen-tell-demo draws one of each without a fight
+            _marks.Add((95f, 0.3f, false)); _marks.Add((180f, 0.9f, true)); _marks.Add((-130f, 0.6f, false));
+        }
         _seen.IntersectWith(_now);
         if (had || _marks.Count > 0) QueueRedraw();
     }
@@ -75,12 +80,12 @@ public partial class OffscreenTell : Control
             // on an ellipse just inside the frame
             var at = mid + new Vector2(dir.X * (mid.X - 54f * scale), dir.Y * (mid.Y - 54f * scale));
             var col = peril ? CombatAssists.Perilous : CombatAssists.Ordinary;
-            float len = (peril ? 30f : 22f) * scale, half = (peril ? 20f : 14f) * scale;
+            float len = (peril ? 30f : 25f) * scale, half = (peril ? 20f : 16f) * scale;
             var tip = at + dir * len; var side = new Vector2(-dir.Y, dir.X) * half;
             var baseMid = at - dir * (len * 0.2f);
             var dark = new Color(0f, 0f, 0f, 0.55f);
             DrawColoredPolygon(new[] { tip + dir * 4f * scale, baseMid + side * 1.25f, baseMid - side * 1.25f }, dark);
-            DrawColoredPolygon(new[] { tip, baseMid + side, baseMid - side }, new Color(col.R, col.G, col.B, 0.45f + 0.5f * k));
+            DrawColoredPolygon(new[] { tip, baseMid + side, baseMid - side }, new Color(col.R, col.G, col.B, 0.6f + 0.4f * k));
             if (peril) DrawPolyline(new[] { tip, baseMid + side, baseMid - side, tip }, Colors.White, 2f * scale, true);
         }
     }
