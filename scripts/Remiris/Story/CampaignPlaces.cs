@@ -73,7 +73,11 @@ public partial class Campaign
         string where = PlaceOf(quest);
         if (!PlaceGates.TryGetValue(where, out var gate)) { _atPlace = where; return; }
         if (_atPlace == where) return;
-        var at = Clear(GatePoint(gate.Sign, Remiris.Shared.Constants.QuestPlaceGateInset));
+        // 12/16 world home: with the world round the plaza the talk is met in the district itself (its edge facing the Ring)
+        var spot = WorldSpot(where);
+        if (spot != null) OpenPlace(Remiris.Levels.RegionKit.DistrictRing.Any(d => d.id == where) ? where : Land);
+        var at = spot ?? Clear(GatePoint(gate.Sign, Remiris.Shared.Constants.QuestPlaceGateInset));
+        if (spot != null) gate = (gate.Sign, PlaceName(where) is var n && Remiris.Levels.RegionKit.DistrictRing.Any(d => d.id == where) ? n : gate.Name.Split(',')[0]);
         _atPlace = where;
         if (Flat(at - _kid.GlobalPosition) < 4f) return;
         string who = TalkBodies.GetValueOrDefault(talk) ?? FirstSpeaker(talk);

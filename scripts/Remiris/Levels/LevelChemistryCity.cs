@@ -77,7 +77,7 @@ public partial class LevelChemistry
         // fountains: four round the Lumen pillar, one before the Council Hall
         var spots = new List<Vector3>();
         if (k.CityDistricts.TryGetValue("lumen_ring", out var lumen))
-            for (int i = 0; i < 4; i++) { float a = Mathf.Pi * 0.25f + i * Mathf.Pi * 0.5f; spots.Add(lumen + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * 30f); }
+            for (int i = 0; i < 4; i++) { float a = Mathf.Pi * 0.25f + i * Mathf.Pi * 0.5f; spots.Add(lumen + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * (k.Heart ? Remiris.Shared.Constants.WorldHeartClear + 12f : 30f)); }   // world home: out on the Ring's streets, past the plaza's terraces
         if (k.CityDistricts.TryGetValue("civic_heart", out var civic)) spots.Add(civic + new Vector3(0, 0, 40f));
         foreach (var f in spots)
         {

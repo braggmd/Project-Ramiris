@@ -39,6 +39,9 @@ public partial class WorldBatcher : Node3D
     }
 
     readonly List<Src> _srcs = new();
+    // 12/16 (world home): sources by chunk and by far key, so a chunk's build reads its own sources, not all 15,000
+    readonly Dictionary<Vector2I, List<Src>> _byChunk = new();
+    readonly Dictionary<Vector3I, List<Src>> _byFar = new();
     readonly Dictionary<Vector2I, MeshInstance3D> _near = new();
     readonly Dictionary<Vector3I, MeshInstance3D> _far = new();
     readonly HashSet<Vector2I> _dirtyNear = new();
@@ -56,6 +59,9 @@ public partial class WorldBatcher : Node3D
     public int NearMeshes => _near.Count;
     public int FarMeshes => _far.Count;
     public int Rebuilds { get; private set; }
+    /// <summary>The first merge's time (collect and build), and the vertices written by every build so far.</summary>
+    public int FirstBuildMs { get; private set; }
+    public long Vertices { get; private set; }
     public static WorldBatcher Last { get; private set; }
 
     /// <summary>Batch a level's static scenery. Call once its builders are done; it waits two frames for CSG to bake.</summary>
@@ -97,10 +103,13 @@ public partial class WorldBatcher : Node3D
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         if (!IsInsideTree()) return;
+        var sw = System.Diagnostics.Stopwatch.StartNew();
         Collect();
+        long collectMs = sw.ElapsedMilliseconds;
         foreach (var s in _srcs) { _dirtyNear.Add(s.Chunk); if (s.Band != Never) _dirtyFar.Add(FarKey(s)); }
         Flush();
-        if (OS.GetCmdlineUserArgs().Contains("--batch-debug")) GD.Print($"[batch] {Sources} sources -> {NearMeshes} near chunks, {FarMeshes} far districts; skipped: " + string.Join(", ", Skipped.OrderByDescending(kv => kv.Value).Take(12).Select(kv => $"{kv.Key} {kv.Value}")));
+        FirstBuildMs = (int)sw.ElapsedMilliseconds;
+        if (OS.GetCmdlineUserArgs().Contains("--batch-debug")) GD.Print($"[batch] {Sources} sources -> {NearMeshes} near chunks, {FarMeshes} far districts in {FirstBuildMs} ms (collect {collectMs} ms, {Vertices} vertices); skipped: " + string.Join(", ", Skipped.OrderByDescending(kv => kv.Value).Take(12).Select(kv => $"{kv.Key} {kv.Value}")));
     }
 
     // ------------------------------------------------------------------ what is static
@@ -119,11 +128,26 @@ public partial class WorldBatcher : Node3D
             if (LightPart(n.Name)) { Why("light part"); return false; }   // 12/11: a lamp that goes out re-merged its whole 128 m chunk (0.1-0.5 s each)
         for (Node n = g.GetParent(); n != null && n != _root; n = n.GetParent())
         {
-            if (Moving(n) || n.IsInGroup("no_batch") || n.IsInGroup("player") || n.IsInGroup("enemy")) { Why("moving:" + n.GetClass()); return false; }
-            if (Animated(n)) { Why("animated model"); return false; }   // 12/11 crash bot: a posed figure (glb Root/Hips/...) moved its limbs and re-merged its chunk every frame (0.5-2 s stalls)
-            if (n.GetScript().VariantType != Variant.Type.Nil && !Container(n)) { Why("script:" + n.GetType().Name); return false; }   // a scripted object (door, foe, pickup) owns its looks
+            string why = AncestorBlock(n);
+            if (why.Length > 0) { Why(why); return false; }
         }
         return true;
+    }
+
+    /// <summary>Why an ancestor keeps its children out of the merge ("" = it doesn't), worked out once per node per collect.
+    /// 12/16 (world home): Animated() lists a node's children, and the region kit holds about 10,000, so asking it again for
+    /// each of its 15,000 sources made the open world's first merge take 7 s.</summary>
+    readonly Dictionary<ulong, string> _ancestorWhy = new();
+    string AncestorBlock(Node n)
+    {
+        ulong id = n.GetInstanceId();
+        if (_ancestorWhy.TryGetValue(id, out var why)) return why;
+        why = Moving(n) || n.IsInGroup("no_batch") || n.IsInGroup("player") || n.IsInGroup("enemy") ? "moving:" + n.GetClass()
+            : Animated(n) ? "animated model"   // 12/11 crash bot: a posed figure (glb Root/Hips/...) moved its limbs and re-merged its chunk every frame (0.5-2 s stalls)
+            : n.GetScript().VariantType != Variant.Type.Nil && !Container(n) ? "script:" + n.GetType().Name   // a scripted object (door, foe, pickup) owns its looks
+            : "";
+        _ancestorWhy[id] = why;
+        return why;
     }
 
     /// <summary>Why sources were left out (dev: printed with --batch-debug).</summary>
@@ -157,6 +181,7 @@ public partial class WorldBatcher : Node3D
 
     void Collect()
     {
+        _ancestorWhy.Clear();
         foreach (var n in _root.FindChildren("*", "GeometryInstance3D", true, false))
         {
             if (n is not GeometryInstance3D g || IsAncestorOf(g) || !Static(g)) continue;
@@ -169,10 +194,14 @@ public partial class WorldBatcher : Node3D
                 Chunk = Cell(aabb.GetCenter(), ChunkSize), District = Cell(aabb.GetCenter(), DistrictSize), Band = BandOf(g.VisibilityRangeEnd),
             };
             _srcs.Add(s);
+            if (!_byChunk.TryGetValue(s.Chunk, out var inChunk)) _byChunk[s.Chunk] = inChunk = new();
+            inChunk.Add(s);
+            if (s.Band != Never) { var fk = FarKey(s); if (!_byFar.TryGetValue(fk, out var inFar)) _byFar[fk] = inFar = new(); inFar.Add(s); }
             g.Layers = 0; g.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;   // the merged copy draws it now
             g.VisibilityChanged += () => { Why("lost: hidden " + DrawCensus_Stem(s.Node)); Lost(s); };
             g.TreeExiting += () => { Why("lost: freed"); Lost(s); };
         }
+        _ancestorWhy.Clear();
     }
 
     /// <summary>The kit fades each block out at size x 25 m (180-3000). Blocks that fade before the near range never get a
@@ -311,6 +340,7 @@ void fragment() {
         foreach (var c in _dirtyNear) Build(new Vector3I(c.X, c.Y, 0), false);
         foreach (var d in _dirtyFar) Build(d, true);
         _dirtyNear.Clear(); _dirtyFar.Clear();
+        Acc.Cache.Clear();
     }
 
     void Build(Vector3I cell, bool far)
@@ -323,9 +353,10 @@ void fragment() {
         Rebuilds++;
         List<BodyMerge.ToonPalette> pals = null;
         var palOv = new HashSet<BodyMerge.ToonPalette>();   // v10 perf: palettes of burnable pieces (they carry the tint pass)
-        var groups = new Dictionary<string, (SurfaceTool st, Material mat, bool tint)>();
+        var groups = new Dictionary<string, (Acc st, Material mat, bool tint)>();
         Tints tints = null;
-        foreach (var s in _srcs)
+        var bucket = far ? _byFar.GetValueOrDefault(cell) : _byChunk.GetValueOrDefault(c2);
+        foreach (var s in (IEnumerable<Src>)bucket ?? Array.Empty<Src>())
         {
             if (s.Gone || !IsInstanceValid(s.Node)) continue;
             if (far ? s.Band == Never || FarKey(s) != cell || s.Size < FarMinSize : s.Chunk != c2) continue;   // HLOD: small pieces vanish in the distance
@@ -364,11 +395,10 @@ void fragment() {
                     if (!groups.TryGetValue(key, out var g))
                     {
                         if (ov > 0 && pal < 0) { mat = (Material)mat.Duplicate(); mat.NextPass = tints.Pass; }
-                        g = (new SurfaceTool(), mat, tint);
-                        g.st.Begin(Mesh.PrimitiveType.Triangles);
+                        g = (new Acc(), mat, tint);
                         groups[key] = g;
                     }
-                    Append(g.st, mesh, i, xf, tint ? colour : (Color?)null, pal >= 0 ? pal : 0, pal >= 0, ov);
+                    Vertices += g.st.Append(mesh, i, xf, tint ? colour : (Color?)null, pal >= 0 ? pal : 0, pal >= 0, ov);
                 }
             }
         }
@@ -377,7 +407,6 @@ void fragment() {
         var am = new ArrayMesh();
         foreach (var g in groups.Values)
         {
-            g.st.Index();
             g.st.Commit(am);
             am.SurfaceSetMaterial(am.GetSurfaceCount() - 1, g.mat);
         }
@@ -393,10 +422,78 @@ void fragment() {
         if (tints != null) { tints.Finish(); _tints[c2] = tints; }
     }
 
+    /// <summary>12/16 (world home): one merged surface built in plain arrays. The SurfaceTool took one engine call per
+    /// vertex attribute and then re-indexed the lot: the open world's 7.5 million vertices took 6 s. The source surfaces'
+    /// own indices are kept (offset), and a channel only some sources carry is filled with a neutral value for the rest.</summary>
+    sealed class Acc
+    {
+        readonly List<Vector3> _v = new(), _n = new();
+        readonly List<Vector2> _uv = new(), _uv2 = new();
+        readonly List<Color> _c = new();
+        readonly List<int> _i = new();
+        bool _hasN, _hasUv, _hasUv2, _hasC;
+
+        /// <summary>A surface's arrays, read from the engine once per flush (kit pieces share their meshes).</summary>
+        public sealed record Surf(Vector3[] V, Vector3[] N, Vector2[] Uv, Color[] C, int[] I);
+        public static readonly Dictionary<(ulong, int), Surf> Cache = new();
+        static Surf Read(Mesh mesh, int surface)
+        {
+            var key = (mesh.GetInstanceId(), surface);
+            if (Cache.TryGetValue(key, out var s)) return s;
+            var a = mesh.SurfaceGetArrays(surface);
+            s = new Surf(a[(int)Mesh.ArrayType.Vertex].AsVector3Array(),
+                a[(int)Mesh.ArrayType.Normal].VariantType == Variant.Type.Nil ? null : a[(int)Mesh.ArrayType.Normal].AsVector3Array(),
+                a[(int)Mesh.ArrayType.TexUV].VariantType == Variant.Type.Nil ? null : a[(int)Mesh.ArrayType.TexUV].AsVector2Array(),
+                a[(int)Mesh.ArrayType.Color].VariantType == Variant.Type.Nil ? null : a[(int)Mesh.ArrayType.Color].AsColorArray(),
+                a[(int)Mesh.ArrayType.Index].VariantType == Variant.Type.Nil ? null : a[(int)Mesh.ArrayType.Index].AsInt32Array());
+            Cache[key] = s;
+            return s;
+        }
+
+        public int Append(Mesh mesh, int surface, Transform3D xf, Color? colour, int slot, bool slotAlways, int tintSlot)
+        {
+            var (v, nrm, uv, col, idx) = Read(mesh, surface);
+            var basis = xf.Basis.Inverse().Transposed();
+            bool hasN = nrm != null && nrm.Length >= v.Length, hasUv = uv != null && uv.Length >= v.Length, hasC = colour != null || col != null && col.Length >= v.Length;
+            bool hasUv2 = slot > 0 || slotAlways || tintSlot > 0;
+            int at = _v.Count;
+            if (hasN && !_hasN) { for (int k = _n.Count; k < at; k++) _n.Add(Vector3.Up); _hasN = true; }
+            if (hasUv && !_hasUv) { for (int k = _uv.Count; k < at; k++) _uv.Add(Vector2.Zero); _hasUv = true; }
+            if (hasC && !_hasC) { for (int k = _c.Count; k < at; k++) _c.Add(Colors.White); _hasC = true; }
+            if (hasUv2 && !_hasUv2) { for (int k = _uv2.Count; k < at; k++) _uv2.Add(Vector2.Zero); _hasUv2 = true; }
+            var slots = new Vector2(slot, tintSlot);
+            for (int i = 0; i < v.Length; i++)
+            {
+                _v.Add(xf * v[i]);
+                if (_hasN) _n.Add(hasN ? (basis * nrm[i]).Normalized() : Vector3.Up);
+                if (_hasUv) _uv.Add(hasUv ? uv[i] : Vector2.Zero);
+                if (_hasC) _c.Add(colour is Color c ? (col != null && i < col.Length ? col[i] * c : c) : col != null && i < col.Length ? col[i] : Colors.White);
+                if (_hasUv2) _uv2.Add(hasUv2 ? slots : Vector2.Zero);
+            }
+            int count = idx?.Length ?? v.Length;
+            if (idx != null) foreach (int i in idx) _i.Add(at + i);
+            else for (int k = 0; k < v.Length; k++) _i.Add(at + k);
+            return count;
+        }
+
+        public void Commit(ArrayMesh am)
+        {
+            var arrays = new Godot.Collections.Array();
+            arrays.Resize((int)Mesh.ArrayType.Max);
+            arrays[(int)Mesh.ArrayType.Vertex] = _v.ToArray();
+            if (_hasN) arrays[(int)Mesh.ArrayType.Normal] = _n.ToArray();
+            if (_hasUv) arrays[(int)Mesh.ArrayType.TexUV] = _uv.ToArray();
+            if (_hasUv2) arrays[(int)Mesh.ArrayType.TexUV2] = _uv2.ToArray();
+            if (_hasC) arrays[(int)Mesh.ArrayType.Color] = _c.ToArray();
+            arrays[(int)Mesh.ArrayType.Index] = _i.ToArray();
+            am.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+        }
+    }
+
     /// <summary>Copies one surface into the tool, moved to world space; a shared tint material gets the colour per vertex.</summary>
     static readonly StandardMaterial3D NoMaterial = new();
 
-    internal static void Append(SurfaceTool st, Mesh mesh, int surface, Transform3D xf, Color? colour, int slot = 0, bool slotAlways = false, int tintSlot = 0)
+    internal static int Append(SurfaceTool st, Mesh mesh, int surface, Transform3D xf, Color? colour, int slot = 0, bool slotAlways = false, int tintSlot = 0)
     {
         var a = mesh.SurfaceGetArrays(surface);
         var v = a[(int)Mesh.ArrayType.Vertex].AsVector3Array();
@@ -416,6 +513,7 @@ void fragment() {
             if (slot > 0 || slotAlways || tintSlot > 0) st.SetUV2(new Vector2(slot, tintSlot));
             st.AddVertex(xf * v[i]);
         }
+        return count;
     }
 
     /// <summary>Plain colour StandardMaterial3Ds (no textures, opaque) with the same settings share one material that

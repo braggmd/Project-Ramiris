@@ -7,10 +7,14 @@ files, quests or systems.
 
 ## Waiting on Oriid's cards (do not build on these)
 - When the player joins the Flame (end of Chapter 1, 2 or 4); the Test and oath sit in Chapter 4 until then.
-- True ending cost, fight kit size, one world level, co-op shape.
+- True ending cost, fight kit size, co-op shape.
 
 ## Open, no card needed
-- New Game never reaches the open world level; story talks play in the plaza diorama (audit blocker 1).
+- Open world (audit blocker 1, first pass 12/16): the world level now stands round the plaza from Campaign.Begin
+  (Levels/WorldHome.cs, Story/CampaignWorld.cs; `--no-world` = plaza only). Still open: the city between the Ring and
+  the districts is thin (grass between district discs); the Citadel hill has no way up; world talk spots and the
+  campaign's talks can both run; the world's beasts may wander into a plaza fight; story fights out in a district are
+  centred on the player among houses (spawn ring not checked against them).
 - No winnable fight for about 51 minutes; slice rooms hold no foes (audit blocker 2).
 - Powers and foci do chip damage; the fodder bonus covers weapons only (audit blocker 3).
 - The crystal magazine may cap casts outside debug (audit blocker 4, needs a play check).

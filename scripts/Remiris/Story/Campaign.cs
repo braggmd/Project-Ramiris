@@ -7,6 +7,7 @@ using Remiris.Characters;
 using Remiris.Core;
 using Remiris.Player;
 using Remiris.Shared;
+using Remiris.Levels;
 
 namespace Remiris.Story;
 
@@ -63,6 +64,7 @@ public partial class Campaign : Node3D
         // player in the story pressed attack at the Pyre's first foes and got "Weapons sheathed". The Controls tab still toggles it.
         Remiris.Player.StanceMode.ArmCombat();
         root.AddChild(c);
+        c.BuildWorldHome();   // 12/16: the open world stands round the plaza (Story/CampaignWorld.cs)
         c.RunFrom(ChapterId(chapter));
         return c;
     }
@@ -607,7 +609,7 @@ public partial class Campaign : Node3D
     void OpenFestival(int g, bool toShelter = true)
     {
         if (!Alive(g) || FestivalLevel != null) return;
-        FestivalLevel = Remiris.Levels.Blockout.Build(_root, "festival", Center + new Vector3(0f, 60f, -6000f), _kid, false);
+        FestivalLevel = Remiris.Levels.Blockout.Build(_root, "festival", Center + WorldHome.Lift + new Vector3(0f, 60f, -6000f), _kid, false);
         var course = FestivalLevel?.Course;
         if (course == null) { CloseFestival(); return; }
         string origin = WorldState.Get("origin");
@@ -677,7 +679,7 @@ public partial class Campaign : Node3D
     void OpenShelterFromCourse()
     {
         if (SliceLevel != null) return;
-        SliceLevel = Remiris.Levels.Blockout.Build(_root, "slice_spaces", Center + new Vector3(0f, 60f, -3000f), _kid, false);
+        SliceLevel = Remiris.Levels.Blockout.Build(_root, "slice_spaces", Center + WorldHome.Lift + new Vector3(0f, 60f, -3000f), _kid, false);
         _sliceKit = SliceLevel.Kit as Remiris.Levels.SliceKit;
         if (_sliceKit != null) { _sliceKit.ToPyre += () => _toPyre = true; _sliceKit.Rested += () => { TakeRest("shelter_shrine"); Autosave(); }; }   // story lane 12/09: the shrine rests and saves (12/16: and sets a rest flag)
         if (SliceLevel.SpawnAt("shelter_cots", out var at, out var yaw)) _kid.RespawnAt(at, yaw);
@@ -697,7 +699,7 @@ public partial class Campaign : Node3D
         _sliceHome = _kid.GlobalPosition;
         await CoverForBuild(g, "rooms");
         if (!Alive(g) || SliceLevel != null) { Remiris.UI.LoadVeil.LiftWhenSettled("rooms"); return; }
-        SliceLevel = Remiris.Levels.Blockout.Build(_root, "slice_spaces", Center + new Vector3(0f, 60f, -3000f), _kid, false);
+        SliceLevel = Remiris.Levels.Blockout.Build(_root, "slice_spaces", Center + WorldHome.Lift + new Vector3(0f, 60f, -3000f), _kid, false);
         await Frame(); await Frame();
         Remiris.UI.LoadVeil.LiftWhenSettled("rooms");
         if (!Alive(g) || !IsInstanceValid(SliceLevel)) return;
@@ -1415,7 +1417,7 @@ public partial class Campaign : Node3D
         var home = _kid.GlobalPosition;
         await CoverForBuild(g, "labyrinth " + lab.Id);
         if (!Alive(g)) { Remiris.UI.LoadVeil.LiftWhenSettled("labyrinth"); return; }
-        var level = Remiris.Levels.Blockout.Build(_root, lab.Id, Center + new Vector3(0f, 60f, 3000f + 800f * i), _kid);
+        var level = Remiris.Levels.Blockout.Build(_root, lab.Id, Center + WorldHome.Lift + new Vector3(0f, 60f, 3000f + 800f * i), _kid);
         Level = level;
         level.RoomEntered += _ => RoomsWalked++;
         await Frame(); await Frame();
@@ -2676,6 +2678,7 @@ public partial class Campaign : Node3D
     {
         if (Ui != null && IsInstanceValid(Ui)) BossTick();
         ZoneTick((float)delta);   // 12/13: zones, their autosaves and play time
+        WorldTick((float)delta);   // 12/16: the world put away under pocket places; closed districts turn the player back
         // campaign enemies are an army on the hunt: they always know roughly where the player is (stealth is the Festival's)
         _huntT -= (float)delta;
         if (Fighting && _huntT <= 0f && _kid != null && IsInstanceValid(_kid))

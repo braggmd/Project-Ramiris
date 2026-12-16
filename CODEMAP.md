@@ -26,6 +26,7 @@ Rewritten 12/16 from the tree as it is. The v6-era map is in `docs/history/CODEM
 | Labyrinth kits and their room beats | Levels/PyreKit, HoarfrostKit + HoarStory, VoltStory, AquaThrumStory, DrawKit + DrawStory, DawnKit + DawnStory, EchoWalker (the King's echoes), LevelBeats |
 | Keeper and boss fights | Levels/KeeperArena, KeeperFightKit, LinesmanFight, ShadowFight, Story/BossMoves*.cs, data/bosses/ |
 | The open world level (districts, shops, board, bounties, rooftop runs; dev switch `--level=world`) | Levels/RegionKit*.cs, Levels/RooftopRun.cs |
+| The open world round the campaign's plaza (districts open in story order, pocket places lifted, `--no-world`) | Levels/WorldHome.cs, Story/CampaignWorld.cs |
 
 ## Play
 | What | Where |

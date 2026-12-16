@@ -227,6 +227,12 @@ public static class StoryDraft
     /// <summary>[DRAFT - Claude] Hint ladder step 3, the journal sketch: a line the journal shows as a child's drawing.</summary>
     public const string HintSketch = "A scrawl in the margin: an arrow, and under it \"{goal}\".";
 
+    // [DRAFT - Claude] 12/16 world home (Story/CampaignWorld.cs): the city's districts open one at a time as the story reaches them.
+    public const string WorldClosed = "The watch has {place} shut. Your business there hasn't started yet.";
+    public const string WorldClosedLand = "The gate watch turns you back. Nobody of yours walks out past the wall yet.";
+    public const string WorldOpened = "{place} is open to you now.";
+    public const string WorldLandName = "The land past the wall";
+
     /// <summary>Boss barks at phase 2 and phase 3 (shown as a subtitle over the fight). DRAFT.</summary>
     public static readonly Dictionary<string, (string, string)> Barks = new()
     {

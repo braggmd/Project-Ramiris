@@ -227,6 +227,7 @@ public partial class CoreLoopTest
         if (TagOn("ftread")) await FirstTwoHoursReadTests();   // boss card reader, pacing targets, music left off
         if (TagOn("finale")) await FinaleTests();   // design audit 12/16 job 9: story bosses on their files, the moon places, the Celestial, one ending rule
         if (TagOn("ringhub")) await RingHubTests();   // design audit 12/16 job 8: the Chapter 1 hub on the Lumen Ring
+        if (TagOn("worldhome")) await WorldHomeTests();   // design audit 12/16 blocker 1: the story in the open world, districts opening in story order
         FeatureFlags.OverloadSeal = true; Remiris.Skills.Skills.Reset(); SaveFlags.Reset(); Ground.Reset(); WeatherHooks.Reset();
     }
 

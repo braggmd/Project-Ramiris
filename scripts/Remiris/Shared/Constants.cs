@@ -1311,6 +1311,25 @@ public static class Constants
     public const float ReturnPointGroundDepth = 40f;   // PROTOTYPE m: a respawn point with no ground this far below it is dead (its place was taken down); the last floor stood on is used instead
     public const float SafeFloorSampleSeconds = 0.5f;   // PROTOTYPE s: how often the floor under the player is noted as a place to come back to
     public const float FallBackToFloorBeyond = 40f;     // PROTOTYPE m: a fall out of the world this far (flat) from the return point comes back to the floor stood on a moment before instead
+    // ---- 12/16 world home (design audit blocker 1): the world level stands round the Lumen Ring plaza (Levels/WorldHome.cs)
+    public const float WorldHeartDrop = 0.2f;           // PROTOTYPE m: the world's ground sits this far under the plaza floor (its paving and ground wash draw 0.17 to 0.2 m over its ground)
+    public const float WorldHeartRampSink = 0.1f;       // PROTOTYPE m: an exit road's outer end goes this far under the street
+    public const float WorldHeartClear = 80f;           // PROTOTYPE m: nothing of the city's own stands nearer the plaza's centre than this (terraces to 57, exit roads to 73)
+    public const float WorldHeartLaneHalf = 9f;         // PROTOTYPE m: half the width kept clear along each road out of the plaza
+    public const float WorldHeartLaneLength = 140f;     // PROTOTYPE m: how far out from the centre a road's lane is kept clear
+    public const float WorldHeartShrineBearing = 120f;  // PROTOTYPE deg (atan2(z, x)): where the Lumen shrine stands, between the Veinworks road (90) and the Dustveil road (150)
+    public const float WorldPocketLift = 1500f;         // PROTOTYPE m: labyrinths, arenas and trial courses stand this high over the map while the world is open
+    public const float WorldAwayHeight = 700f;          // PROTOTYPE m: above this the player is in a pocket place and the world is put away
+    public const float WorldRingRadius = 132f;          // PROTOTYPE m: the Lumen Ring's own ground, from the plaza's centre
+    public const float WorldDistrictRadius = 105f;      // PROTOTYPE m: a closed district turns the player back this far from its centre
+    public const float WorldWallTurnBack = 30f;         // PROTOTYPE m: until the land is open the player is turned back this far inside the city wall
+    public const float WorldTurnBackStep = 6f;          // PROTOTYPE m: how far back inside a turned-back player is set
+    public const float WorldStreetHalf = 10f;           // PROTOTYPE m: half the width of a high street from the Ring to an outer district (houses stand past it)
+    public const float WorldStreetHouseStep = 16f;      // PROTOTYPE m: one house every this many metres down each side of a high street
+    public const float WorldStreetMinDistrict = 300f;   // PROTOTYPE m: districts at least this far out get a high street from the Ring
+    public const float WorldStreetDistrictKeep = 85f;   // PROTOTYPE m: a high street stops this far short of its district's centre (its own houses start there)
+    public const float WorldCitadelHillFoot = 103f;     // PROTOTYPE m: Citadel Spine talks are met this far from the hill's centre (its cliff is 95 m out), on the Ring's side
+    public const float WorldStorySpotIn = 14f;          // PROTOTYPE m: a district's story spot stands this far inside its edge, on the side facing the Ring
     public const float PlazaEdgeHeight = 40f;           // PROTOTYPE m: height of the unseen walls round the Lumen Ring plaza's rim and its six exit roads
     public const float CompanionPullUpReach = 14f;     // PROTOTYPE m: the companion must be this close to catch a killing blow
     public const float CompanionPullUpSeconds = 1.4f;  // PROTOTYPE s: on the ground before the companion's hand

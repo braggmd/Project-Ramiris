@@ -106,13 +106,14 @@ public partial class LevelChemistry : Node
         // v9 weather (12/04): the open world is on the map, so weather follows the climate zones; the clock and
         // the weather run here (Weather.WorldOn; the test runners turn it off so older checks keep clear skies)
         Remiris.World.Climate.MapNode = Level;
-        if (Remiris.World.Weather.WorldOn && !Remiris.World.Weather.Active && Level.Player != null)
+        // 12/16 world home: round the campaign's plaza the campaign owns the sky, the clock and the sound (it ticks its own)
+        if (!k.Heart && Remiris.World.Weather.WorldOn && !Remiris.World.Weather.Active && Level.Player != null)
         {
             Remiris.World.Weather.Active = true;
             Remiris.World.Weather.Lead = Level.Player;
             Remiris.World.SkyDriver.Attach(Level, Level.Player, drive: true).OwnsWeather = true;
         }
-        Remiris.Audio.SoundManager.AttachWorld(Level, Level.Player);   // v9 audio runtime: region beds, weather beds, layered score
+        if (!k.Heart) Remiris.Audio.SoundManager.AttachWorld(Level, Level.Player);   // v9 audio runtime: region beds, weather beds, layered score
         // grass fields: the kit draws them as "Grass_<id>" flat blocks; the beach is sand
         foreach (var g in k.FindChildren("Grass_*", "", true, false).OfType<Node3D>())
         {

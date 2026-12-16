@@ -355,7 +355,7 @@ public static class ProxyCity
     /// <summary>12/10 mood D: a district's paved ground (a thin disc over the climate wash at 0.17, under the roads, canal
     /// water and bridge decks) and a ring of crystal street lamps round its centre, every other one lit (warm, no shadow),
     /// kept off its houses and landmark (circles). Look only: no collision. Returns pieces placed.</summary>
-    public static int Streets(Node3D parent, string district, Vector3 at, float paveR, int order, IReadOnlyList<(Vector3 at, float r)> blocked)
+    public static int Streets(Node3D parent, string district, Vector3 at, float paveR, int order, IReadOnlyList<(Vector3 at, float r)> blocked, float lampR = 40f)
     {
         if (parent == null || !ProxyArt.On) return 0;
         string kind = StoneDistricts.Contains(district) ? "stone" : TimberDistricts.Contains(district) ? "timber" : "iron";
@@ -369,7 +369,7 @@ public static class ProxyCity
         disc.Position = Vector3.Up * (0.172f + order * 0.0015f);
         int n = 1;
         if (!ProxyArt.Has("pieces/LU_lamp_post.glb")) return n;
-        const int Lamps = 10; const float R = 40f;
+        const int Lamps = 10; float R = lampR;
         for (int i = 0; i < Lamps; i++)
         {
             float a = (i + 0.5f) * Mathf.Tau / Lamps;

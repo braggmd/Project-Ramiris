@@ -210,6 +210,11 @@ public partial class RegionKit
                 if (Places.ContainsKey(key)) continue;
                 int h = Hash(key);
                 float a = h % 360 * Mathf.Pi / 180f, d = rad * (0.3f + h % 61 / 100f);
+                if (Heart && place == "lumen_ring")
+                {   // world home: the Ring's bakery, stall, tavern and homes stand on its streets, outside the plaza's terraces and off its roads
+                    d = Mathf.Lerp(Constants.WorldHeartClear + 4f, rad - 6f, Mathf.Clamp((d - rad * 0.3f) / (rad * 0.6f), 0f, 1f));
+                    for (int turn = 0; turn < 24 && WorldHome.HeartBlocked(new Vector3(Mathf.Cos(a) * d, 0f, Mathf.Sin(a) * d), 3f); turn++) a += Mathf.DegToRad(7f);
+                }
                 Places[key] = centre + Level.GlobalBasis * new Vector3(Mathf.Cos(a) * d, 0, Mathf.Sin(a) * d);
             }
         for (int i = 0; i < count; i++)

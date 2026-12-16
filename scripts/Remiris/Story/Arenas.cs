@@ -45,7 +45,7 @@ public partial class Arena : Node3D
         if (root.GetNodeOrNull<Arena>(name) is { } a) return a;
         a = new Arena { Name = name, Kind = kind };
         root.AddChild(a);
-        a.GlobalPosition = Origins.TryGetValue(kind, out var o) ? o : new Vector3(600f, 0f, 880f);
+        a.GlobalPosition = (Origins.TryGetValue(kind, out var o) ? o : new Vector3(600f, 0f, 880f)) + Remiris.Levels.WorldHome.Lift;   // 12/16: above the map while the world stands
         a.Build();
         return a;
     }
@@ -226,7 +226,7 @@ public partial class Arena : Node3D
         if (root.GetNodeOrNull<Arena>(name) is { } a) return a;
         a = new Arena { Name = name, Kind = "trial" };
         root.AddChild(a);
-        a.GlobalPosition = Origins["trials"] + new Vector3(i * 90f, 0f, 0f);
+        a.GlobalPosition = Origins["trials"] + Remiris.Levels.WorldHome.Lift + new Vector3(i * 90f, 0f, 0f);
         a.BuildTrial(i);
         return a;
     }

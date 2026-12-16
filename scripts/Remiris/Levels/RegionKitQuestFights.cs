@@ -14,6 +14,8 @@ public partial class RegionKit
     {
         foreach (var f in Remiris.Systems.QuestFights.Now())
         {
+            // world home (12/16): round the campaign's plaza the campaign plays its own labyrinths and priest hunts
+            if (Heart && Remiris.Story.QuestLog.All.TryGetValue(f.Quest, out var q) && q.Kind is "labyrinth" or "priest_hunt") continue;
             float dist = new Vector2(f.X - local.X, f.Z - local.Z).Length();
             if (_questFightSeen.Add(f.Encounter)) _questFightArmed.Add(f.Encounter);   // a step that just came due is live at once
             if (dist > Remiris.Systems.Bounties.StageFar) { _questFightArmed.Add(f.Encounter); continue; }

@@ -5,6 +5,7 @@ using System.Text.Json;
 using Godot;
 using Remiris.Story;
 using Remiris.Core;
+using Remiris.Shared;
 
 namespace Remiris.Levels;
 
@@ -65,8 +66,13 @@ public partial class RegionKit : SliceKit
 
     Vector3 W(float x, float z, float y = 0f) => Level.ToGlobal(new Vector3(x, y, z));
 
+    /// <summary>12/16 world home: this world stands round the Lumen Ring plaza (WorldHome). The plaza's footprint and
+    /// its exit lanes are kept clear of the city's own pieces, and the world's own centre marks are left out.</summary>
+    public bool Heart { get; private set; }
+
     protected override void Build()
     {
+        Heart = WorldHome.BuildingHeart;
         base.Build();
         foreach (var r in Level.Data.Rooms)
             foreach (var o in r.Objects)
@@ -572,6 +578,8 @@ public partial class RegionKit : SliceKit
     public Vector3 CityCentre { get; private set; }
     public float CityRadius { get; private set; }
     public readonly Dictionary<string, Vector3> CityDistricts = new();
+    /// <summary>World home: city pieces left out because they stood on the plaza or across one of its roads (tests).</summary>
+    public int HeartCleared { get; private set; }
 
     void BuildCity(Vector2 centre, float radius)
     {
@@ -595,7 +603,7 @@ public partial class RegionKit : SliceKit
         {
             float a = Mathf.DegToRad(ang);
             var at = c + Level.GlobalBasis * new Vector3(Mathf.Cos(a) * r, 0, -Mathf.Sin(a) * r);
-            if (id == "lumen_ring")
+            if (id == "lumen_ring" && !Heart)   // round the plaza the Ring's own dais and lamps are the centre
             {
                 Block("LumenPillar", at + Vector3.Up * 40f, new Vector3(6f, 80f, 6f), Mat("#E8D9A8", 1.2f), true);
                 var l = new OmniLight3D { Name = "LumenLight", OmniRange = 300f, LightEnergy = 3f, LightColor = new Color("#FFF1E0") };
@@ -620,14 +628,66 @@ public partial class RegionKit : SliceKit
                 float ha = rng.RandfRange(0, Mathf.Tau), hr = rng.RandfRange(id == "lumen_ring" ? 60f : 15f, id == "lumen_ring" ? 120f : 90f);
                 var hs = new Vector3(rng.RandfRange(10f, 24f), rng.RandfRange(8f, id == "citadel_spine" ? 40f : 18f), rng.RandfRange(10f, 24f));
                 // the landmark's ground stays clear (the random draws above still happen, so the other houses don't move)
+                if (Heart && id == "lumen_ring") hr = Mathf.Lerp(Constants.WorldHeartClear + 14f, 124f, (hr - 60f) / 60f);   // the Ring's houses stand back from the plaza's terraces
                 var hp = at + new Vector3(Mathf.Cos(ha) * hr, 0f, Mathf.Sin(ha) * hr);   // feet on the street (Block lifts by half the height; it used to be lifted twice and float)
+                if (Heart && WorldHome.HeartBlocked(hp - c, new Vector2(hs.X, hs.Z).Length() * 0.5f)) { HeartCleared++; continue; }   // not on the plaza, not across a road out of it
                 if (markR > 0f && (hp with { Y = 0f }).DistanceTo(mark with { Y = 0f }) < markR + new Vector2(hs.X, hs.Z).Length() * 0.5f + 3f) continue;
                 var house = Block($"CityHouse_{id}_{i}", hp, hs, i % 3 == 0 ? RoofMat : HouseMat, true);
                 Remiris.Art.ProxyCity.House(house, id, i, new[] { (at, 34f), (mark, markR + 3f) });   // v9 art swap (DRAFT): the district's walls and roofs
                 blocked.Add((hp, new Vector2(hs.X, hs.Z).Length() * 0.5f * 1.6f));   // the house and room for a wing
             }
-            Remiris.Art.ProxyCity.Streets(this, id, at, id == "lumen_ring" ? 110f : id == "citadel_spine" ? 60f : 85f, Array.IndexOf(DistrictRing, DistrictRing.First(d => d.id == id)), blocked);
+            float lampR = 40f;
+            if (Heart && id == "lumen_ring")
+            {   // the Ring's street lamps stand out past the terraces, and none in a road
+                lampR = Constants.WorldHeartClear + 10f;
+                foreach (var (_, dir) in WorldHome.Lanes) blocked.Add((c + dir * lampR, Constants.WorldHeartLaneHalf));
+            }
+            Remiris.Art.ProxyCity.Streets(this, id, at, id == "lumen_ring" ? 110f : id == "citadel_spine" ? 60f : 85f, Array.IndexOf(DistrictRing, DistrictRing.First(d => d.id == id)), blocked, lampR);
             Sign(name, at + Vector3.Up * 50f, 1.4f);
+        }
+        if (Heart) HeartStreets(c);
+    }
+
+    /// <summary>World home: houses flanking the plaza's roads out (pieces built) and the high streets to the outer districts (tests).</summary>
+    public int HeartStreetHouses { get; private set; }
+
+    /// <summary>World home (12/16): the story now walks from the plaza to the districts, and between the Ring and an outer
+    /// district there was only open grass. A paved high street runs from the Ring's edge to each district 300 m out,
+    /// with a row of houses down each side (the district's own look), set back from the paving, never on the plaza, a road
+    /// out of it, or a district's own ground. The Citadel's road ends at its gatehouse and the city's middle is close
+    /// enough to need none.</summary>
+    void HeartStreets(Vector3 c)
+    {
+        var pave = Mat("#8E8578");
+        foreach (var (id, _, ang, r) in DistrictRing)
+        {
+            if (r < Constants.WorldStreetMinDistrict || id == "citadel_spine") continue;
+            float a = Mathf.DegToRad(ang);
+            var dir = Level.GlobalBasis * new Vector3(Mathf.Cos(a), 0f, -Mathf.Sin(a));
+            var side = dir.Cross(Vector3.Up).Normalized();
+            float t0 = Constants.WorldRingRadius - 20f, t1 = r - Constants.WorldStreetDistrictKeep;
+            if (t1 <= t0 + 10f) continue;
+            float yaw = Mathf.Atan2(dir.X, dir.Z);
+            var road = Block($"HighStreet_{id}", c + dir * ((t0 + t1) * 0.5f) + Vector3.Up * 0.19f, new Vector3(Constants.WorldStreetHalf * 2f - 2f, 0.04f, t1 - t0), pave, false);
+            road.GlobalRotation = new Vector3(0f, yaw, 0f);
+            road.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;   // drawn just over the city's ground wash (no collision: no lip to trip on)
+            var rng = new RandomNumberGenerator { Seed = (ulong)(id.Length * 7919 + (int)ang * 31 + 5) };
+            int i = 0;
+            foreach (float sgn in new[] { -1f, 1f })
+                for (float t = t0 + 8f; t < t1; t += Constants.WorldStreetHouseStep)
+                {
+                    var hs = new Vector3(rng.RandfRange(11f, 17f), rng.RandfRange(7f, 14f), rng.RandfRange(10f, 15f));
+                    float set = Constants.WorldStreetHalf + rng.RandfRange(1f, 4f) + hs.Z * 0.5f;
+                    var hp = c + dir * (t + rng.RandfRange(-2f, 2f)) + side * sgn * set;
+                    float hr = new Vector2(hs.X, hs.Z).Length() * 0.5f;
+                    if (WorldHome.HeartBlocked(hp - c, hr)) continue;
+                    if (DistrictRing.Any(d => d.id != "lumen_ring" && CityDistricts.TryGetValue(d.id, out var dc) && (dc with { Y = hp.Y }).DistanceTo(hp) < (d.id == "citadel_spine" ? 100f : 92f) + hr)) continue;
+                    if ((hp with { Y = c.Y }).DistanceTo(c) > CityRadius - 20f - hr) continue;
+                    var house = Block($"StreetHouse_{id}_{i++}", hp, hs, i % 3 == 0 ? RoofMat : HouseMat, true);
+                    house.GlobalRotation = new Vector3(0f, yaw, 0f);
+                    Remiris.Art.ProxyCity.House(house, id, 40 + i);
+                    HeartStreetHouses++;
+                }
         }
     }
 
@@ -641,6 +701,11 @@ public partial class RegionKit : SliceKit
         var dirOut = away.Length() > 1f ? away.Normalized() : Level.GlobalBasis * Vector3.Back;
         float r = new Vector2(l.size.X, l.size.Z).Length() * 0.5f;
         var at = id == "citadel_spine" ? centre - dirOut * (95f + l.size.Z) + Vector3.Down * 40f : centre + dirOut * (32f + r);
+        if (Heart && id == "lumen_ring")
+        {   // the Lumen shrine stands in the Ring's south-west block, between the Veinworks road and the Dustveil road, facing the plaza
+            dirOut = new Vector3(Mathf.Cos(Mathf.DegToRad(Constants.WorldHeartShrineBearing)), 0f, Mathf.Sin(Mathf.DegToRad(Constants.WorldHeartShrineBearing)));
+            at = centre + dirOut * (Constants.WorldHeartClear + r + 6f);
+        }
         var b = Block("Landmark_" + id, at, l.size, HouseMat, true);
         b.GlobalRotation = new Vector3(0f, Mathf.Atan2(-dirOut.X, -dirOut.Z), 0f);   // front (+Z) to the district centre
         if (l.open != Vector3.Zero)
