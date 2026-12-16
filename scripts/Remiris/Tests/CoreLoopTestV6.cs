@@ -93,6 +93,10 @@ public partial class CoreLoopTest
         if (TagOn("devflag")) await DevFlagTests();   // v10 clean-up: dev-only text stays out of a player's game
         if (TagOn("recenter")) await RecenterTests();   // v10 recentering: one of each system (plan job 3)
         if (TagOn("saves13")) await Saves1213Tests();
+        if (TagOn("ramiricrystal")) await RamiriCrystalTests();
+        if (TagOn("returnpoint")) await ReturnPointTests();   // 12/16 playtest bots: a return point never outlives its level; a respawn over nothing lands on the last floor
+        if (TagOn("foespots")) await FoeSpotTests();   // 12/16 playtest bots: no labyrinth foe spawns inside a wall or a kit block, or over nothing
+        if (TagOn("plazaedge")) await PlazaEdgeTests();   // 12/16 playtest bots: the plaza's rim and exit roads are closed (no walking off the world)
         if (TagOn("padpass") || TagFilter != null && TagOn("menus")) await PadPass1213Tests();   // 12/13 controller-only pass: WAIT, Remember / Clean card, talk cards   // 12/13 saves lane: save anywhere, Remember / Clean load, boss retreat, three meters
         if (TagFilter != null && TagOn("livebrain")) { if (TagOn("aigym")) { await V41AiGym(); await V75AiLive(); } await V75AiMenu(); await V75LiveBrain(); }   // v10: the F2 AI menu then the live brain, in full-suite order
         if (TagOn("chapters")) ChapterTests();   // direction rethink 12/13: chapters over the act ids (Oriid card)

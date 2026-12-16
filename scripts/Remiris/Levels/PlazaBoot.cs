@@ -66,6 +66,7 @@ public partial class PlazaBoot : Node3D
         if (!IsInsideTree()) return;
         LightSystem.Build(GetParent());
         FestivalDressing.Build(GetParent());
+        PlazaEdge.Build(GetParent());   // 12/16: unseen walls at the rim and the exit roads' ends (no more walking off the world)
     }
 
     PlayerController FindKid() => Remiris.Coop.PlayableRoster.Seat1(GetTree()) ?? GetParent().GetNodeOrNull<PlayerController>("Player");

@@ -73,6 +73,7 @@ public partial class Blockout : Node3D
         // (the slice's spaces) looks up its kit by the file's name
         Remiris.Art.ProxyLevel.Dress(b._geo, string.IsNullOrEmpty(data.Labyrinth) ? name : data.Labyrinth, box => box.Material == b._wall ? "wall" : box.Material == b._floor ? "floor" : box.Material == b._pit ? "pit" : null);   // before entering the tree, so the kit and anything else in _Ready see the whole level
         b.Position = root is Node3D r3 && r3.IsInsideTree() ? r3.GlobalTransform.AffineInverse() * origin : origin;   // kits read world points in _Ready
+        if (player != null && IsInstanceValid(player)) { b._returnBefore = player.ReturnPoint; b._returnYawBefore = player.ReturnYaw; b._haveReturnBefore = true; }   // given back when the level goes (_ExitTree)
         root.AddChild(b);
         b.GlobalPosition = origin;
         return b;
@@ -237,7 +238,34 @@ public partial class Blockout : Node3D
         return best;
     }
     public override void _EnterTree() { if (Data != null && Data.Labyrinth != "" && !_labyrinths.Contains(this)) _labyrinths.Add(this); }
-    public override void _ExitTree() => _labyrinths.Remove(this);
+    public override void _ExitTree()
+    {
+        _labyrinths.Remove(this);
+        // 12/16: the level is going, and its room entries with it. If the player's return point is still inside this level
+        // (a room entry, or a zone's first-visit point), hand back the one they had when the level was built. Else the next
+        // fall, or a defeat outside a fight, woke them in nothing and the fall line caught them again, for good.
+        if (_haveReturnBefore && Player != null && IsInstanceValid(Player) && HoldsReturnPoint())
+        { Player.SetReturnPoint(_returnBefore, _returnYawBefore); ReturnPointsHandedBack++; }
+        _haveReturnBefore = false;
+    }
+    bool _haveReturnBefore, _setReturn; Vector3 _returnSet, _returnBefore; float _returnYawBefore;
+    /// <summary>Tests: times a level leaving the tree gave the player their earlier return point back.</summary>
+    public static int ReturnPointsHandedBack { get; private set; }
+    /// <summary>The player's return point is one of this level's: the last room entry it set, or a point inside a room.</summary>
+    public bool HoldsReturnPoint()
+    {
+        if (Player == null || !IsInstanceValid(Player)) return false;
+        var rp = Player.ReturnPoint;
+        if (_setReturn && rp.DistanceSquaredTo(_returnSet) < 0.01f) return true;
+        var local = (IsInsideTree() ? GlobalTransform : Transform).AffineInverse() * rp;
+        return RoomAt(local) != "" || RoomAt(local + Vector3.Up * 0.5f) != "";
+    }
+    void SetPlayerReturn(Vector3 feet, float yaw)
+    {
+        if (Player == null || !IsInstanceValid(Player)) return;
+        _setReturn = true; _returnSet = feet;
+        Player.SetReturnPoint(feet, yaw);
+    }
 
     public override void _Ready()
     {
@@ -809,8 +837,7 @@ public partial class Blockout : Node3D
             CurrentRoom = room;
             // The checkpoint is the room just entered (World Frame III item 29). A death outside a campaign Fight
             // uses this point. Pits still call Respawn(), which lands on the same entry.
-            if (Player != null && IsInstanceValid(Player))
-                Player.SetReturnPoint(Entry(room), GlobalRotation.Y + Mathf.Pi);
+            SetPlayerReturn(Entry(room), GlobalRotation.Y + Mathf.Pi);
             if (Entered.Add(room))
             {
                 // reaching the Keeper's room finishes the walk (labyrinth.<power>.walk, the quest's first step)

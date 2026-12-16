@@ -42,6 +42,9 @@ public sealed partial class FightBot
     public bool StoryDone;
     /// <summary>Story fights the bot gave up on (with --fight-bot-until): the places a player at this level hits a wall.</summary>
     public readonly List<string> Walls = new();
+    /// <summary>12/16: times the fall line caught the player, with the goal at the time and where they last stood.</summary>
+    public readonly List<string> Falls = new();
+    int _fellSeen;
     string _deathObj = "";
     int _deathsAtObj;
     /// <summary>Bosses (named set-piece foes) that fell to the bot's own blows, by name.</summary>
@@ -127,6 +130,8 @@ public sealed partial class FightBot
         else if (KeeperDown && !c.Fighting || c.Finished || c.QuestRunDone) { Finish(tree, "keeper down or route done"); return; }
         if (RunSeconds >= TimeLimit) { TimedOut = true; Finish(tree, "time limit"); return; }
 
+        // falls out of the world (a hole in a floor, a spot placed over nothing): say where from
+        if (p.FellOut != _fellSeen) { _fellSeen = p.FellOut; Falls.Add($"{c.Objective}: last stood at {p.LastFellFrom.Snapped(0.1f)}"); Note($"  FELL out of the world ({c.Objective}); last stood at {p.LastFellFrom.Snapped(0.1f)}, now at {p.GlobalPosition.Snapped(0.1f)}"); }
         // deaths and damage taken
         bool dead = p.Health.IsDead;
         if (_hooked != p.Health) { _hooked = p.Health; p.Health.OnDamaged += (amt, src) => { var k = $"{(src as EnemyAI)?.Def.Id ?? src?.Name ?? "none"}/{p.Health.LastKind}"; _hurtBy[k] = _hurtBy.GetValueOrDefault(k) + amt; }; }
@@ -453,7 +458,7 @@ public sealed partial class FightBot
                 ["fights"] = Fights, ["kills"] = Kills, ["deaths"] = Deaths, ["fight_seconds"] = FightSeconds, ["damage_taken"] = DamageTaken,
                 ["presses"] = Presses, ["parries"] = Parries, ["dodges"] = Dodges, ["skips"] = Skips, ["skips_in_fight"] = SkipsInFight,
                 ["teleports"] = Teleports, ["unsticks"] = Unsticks, ["cards"] = Cards, ["reached_pyre"] = ReachedPyre, ["keeper_down"] = KeeperDown, ["restarts"] = Campaign.Instance?.Restarts ?? 0, ["first_death"] = StoryFlags.Has(Campaign.FlagFirstDeath), ["keeper_fought"] = KeeperFought, ["passed"] = Passed, ["bosses_given_up"] = BossesGivenUp, ["boss_tells"] = BossTells, ["boss_parries"] = BossParries, ["boss_dodges"] = BossDodges, ["timed_out"] = TimedOut,
-                ["run_seconds"] = RunSeconds, ["until"] = UntilFlag, ["story_done"] = StoryDone, ["walls"] = new Godot.Collections.Array(Walls.Select(l => (Variant)l).ToArray()), ["ending"] = Campaign.Instance?.Ending ?? "", ["duel_saved"] = DuelSaved, ["duel_save_safe"] = DuelSaveSafe, ["duel_replayed"] = DuelReplayed, ["boss_kills"] = new Godot.Collections.Array(BossKills.Select(l => (Variant)l).ToArray()), ["log"] = new Godot.Collections.Array(Lines.Select(l => (Variant)l).ToArray()),
+                ["run_seconds"] = RunSeconds, ["until"] = UntilFlag, ["story_done"] = StoryDone, ["walls"] = new Godot.Collections.Array(Walls.Select(l => (Variant)l).ToArray()), ["falls"] = new Godot.Collections.Array(Falls.Select(l => (Variant)l).ToArray()), ["ending"] = Campaign.Instance?.Ending ?? "", ["duel_saved"] = DuelSaved, ["duel_save_safe"] = DuelSaveSafe, ["duel_replayed"] = DuelReplayed, ["boss_kills"] = new Godot.Collections.Array(BossKills.Select(l => (Variant)l).ToArray()), ["log"] = new Godot.Collections.Array(Lines.Select(l => (Variant)l).ToArray()),
             };
             using var f = Godot.FileAccess.Open(ReportPath, Godot.FileAccess.ModeFlags.Write);
             f?.StoreString(Json.Stringify(report, "  "));

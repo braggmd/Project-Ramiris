@@ -1249,6 +1249,10 @@ public static class Constants
     public const float StoneTippedDegrees = 80f;       // PROTOTYPE deg: how far a standing statue tips as it falls
     public const float StoneTipSeconds = 0.55f;        // PROTOTYPE s
     public const float DefeatRestartSeconds = 3f;      // PROTOTYPE s: stone to waking at the nearby point (Oriid card 12/06: about 3 s)
+    public const float ReturnPointGroundDepth = 40f;   // PROTOTYPE m: a respawn point with no ground this far below it is dead (its place was taken down); the last floor stood on is used instead
+    public const float SafeFloorSampleSeconds = 0.5f;   // PROTOTYPE s: how often the floor under the player is noted as a place to come back to
+    public const float FallBackToFloorBeyond = 40f;     // PROTOTYPE m: a fall out of the world this far (flat) from the return point comes back to the floor stood on a moment before instead
+    public const float PlazaEdgeHeight = 40f;           // PROTOTYPE m: height of the unseen walls round the Lumen Ring plaza's rim and its six exit roads
     public const float CompanionPullUpReach = 14f;     // PROTOTYPE m: the companion must be this close to catch a killing blow
     public const float CompanionPullUpSeconds = 1.4f;  // PROTOTYPE s: on the ground before the companion's hand
     public const float CompanionPullUpShare = 0.35f;

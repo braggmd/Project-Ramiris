@@ -297,7 +297,7 @@ public partial class SkinnedBody : Node3D
 
         // torso and head: the neck takes 40 % of the head's turn
         _q[BHips] = Q(r.Hips); _q[BSpine] = Q(r.Spine); _q[BChest] = Q(r.Chest);
-        var head = (_neckJoint != null ? Q(_neckJoint) : Quaternion.Identity) * Q(r.Head);
+        var head = Unit((_neckJoint != null ? Q(_neckJoint) : Quaternion.Identity) * Q(r.Head));
         _q[BNeck] = Quaternion.Identity.Slerp(head, 0.4f);
         _q[BHead] = _q[BNeck].Inverse() * head;
 
@@ -345,8 +345,8 @@ public partial class SkinnedBody : Node3D
     Quaternion Wrist(int forearm, ref Quaternion lag, float k, Node3D handJoint)
     {
         var fq = RigRot(forearm);
-        lag = lag.Slerp(fq, k).Normalized();
-        var rel = fq.Inverse() * lag;
+        lag = Unit(Unit(lag).Slerp(fq, k));
+        var rel = Unit(fq.Inverse() * lag);
         float ang = rel.GetAngle();
         float max = 0.55f;
         if (ang > max) rel = Quaternion.Identity.Slerp(rel, max / ang);
@@ -359,7 +359,15 @@ public partial class SkinnedBody : Node3D
     {
         var q = Quaternion.Identity;
         for (int i = bone; i >= 0; i = Parent[i]) q = _q[i] * q;
-        return q;
+        return Unit(q);   // a chain of products drifts off unit length, and Slerp throws on a quaternion that is not normalized
+    }
+
+    /// <summary>The quaternion at unit length (identity when it has collapsed), safe to hand to Slerp.</summary>
+    public static Quaternion Unit(Quaternion q)
+    {
+        float l = q.LengthSquared();
+        if (!(l > 1e-8f) || float.IsInfinity(l)) return Quaternion.Identity;
+        return q.IsNormalized() ? q : q.Normalized();
     }
 
     Vector3 RigPos(int bone)
@@ -383,7 +391,7 @@ public partial class SkinnedBody : Node3D
         float plant = Mathf.Clamp(1f - (ankle.Y - 0.08f) / 0.14f, 0f, 1f);
         var flat = shin.Inverse();   // local rotation that turns the foot back to the rig's level
         var hang = shin.Inverse() * Rx(-0.32f);   // in the air: toes a little down from level, not dragged by the shin
-        var fq = hang.Slerp(flat, plant);
+        var fq = Unit(Unit(hang).Slerp(Unit(flat), plant));
         float ang = fq.GetAngle();
         if (ang > 0.9f) fq = Quaternion.Identity.Slerp(fq, 0.9f / ang);
         _q[ft] = fq;

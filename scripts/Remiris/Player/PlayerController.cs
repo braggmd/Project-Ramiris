@@ -998,7 +998,33 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         }
 
         FacingTick(d);   // v9 feel: the model's own facing (free look / follow look)
-        if (GlobalPosition.Y < -30f && !DebugSettings.Noclip) Respawn();
+        if (IsOnFloor() && !DebugSettings.Noclip && GlobalPosition.Y >= -30f)
+        {
+            _lastFloorPos = GlobalPosition + Vector3.Up * 0.05f; _lastFloorYaw = Rotation.Y; _haveFloor = true;
+            if ((_safeFloorT -= d) <= 0f)
+            {   // a spot from a moment ago (not the lip the body is about to step off): where a fall far from the return point comes back to
+                _safeFloorT = Constants.SafeFloorSampleSeconds;
+                _safeFloorOld = _safeFloorNew.HasValue ? _safeFloorNew : (_lastFloorPos, _lastFloorYaw);
+                _safeFloorNew = (_lastFloorPos, _lastFloorYaw);
+            }
+        }
+        if (GlobalPosition.Y < -30f && !DebugSettings.Noclip)
+        {   // 12/16: say where the body left the ground (the run log, for a hole in a floor) before putting it back
+            FellOut++;
+            LastFellFrom = _haveFloor ? _lastFloorPos : GlobalPosition;
+            Remiris.Diagnostics.FlightRecorder.Note("player", $"fell out of the world at {GlobalPosition.Snapped(0.1f)}; last floor stood on {LastFellFrom.Snapped(0.1f)}; return point {_spawnPos.Snapped(0.1f)}", flush: true);
+            // a fall a long way from the return point (off an arena 600 m from the plaza, say) comes back to where the body
+            // stood a moment before, so the fight it fell out of can still be finished; a fall near it uses the return point
+            if (_safeFloorOld is { } safe && Flat(safe.At - _spawnPos) > Constants.FallBackToFloorBeyond && GroundUnder(safe.At))
+            {
+                FallsBackToFloor++;
+                var keep = (_spawnPos, _spawnYaw);
+                _spawnPos = safe.At; _spawnYaw = safe.Yaw;
+                Respawn();
+                (_spawnPos, _spawnYaw) = keep;
+            }
+            else Respawn();
+        }
     }
 
     public Vector3 MotionPosition => GlobalPosition;
@@ -1331,6 +1357,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         _handSuppressed[1] = Input.IsActionPressed(A(InputActions.HandRight));
         Health.Revive();
         UnStone();
+        RescueReturnPoint();
         Movement.Teleport(_spawnPos, _spawnYaw, cause: "respawn");
         Cam.SetPitch(0f);
         Lock?.Release("respawn");
@@ -1346,6 +1373,42 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
 
     /// <summary>Where a fall or a test-room recovery puts the body. Does not touch powers or debug cheats.</summary>
     public void SetReturnPoint(Vector3 feet, float yaw) { _spawnPos = feet; _spawnYaw = yaw; }
+    /// <summary>Where the next respawn puts the body.</summary>
+    public Vector3 ReturnPoint => _spawnPos;
+    public float ReturnYaw => _spawnYaw;
+    /// <summary>Times a respawn found no ground under the return point and used the last floor stood on instead.</summary>
+    public int ReturnPointRescues { get; private set; }
+    Vector3 _lastFloorPos; float _lastFloorYaw; bool _haveFloor;
+    (Vector3 At, float Yaw)? _safeFloorNew, _safeFloorOld; float _safeFloorT;
+    static float Flat(Vector3 v) => new Vector2(v.X, v.Z).Length();
+    /// <summary>Times a fall came back to the floor stood on a moment before it (the return point was far away).</summary>
+    public int FallsBackToFloor { get; private set; }
+    /// <summary>Times the fall line (30 m under the world's zero) caught the body, and where it last stood before the last one.</summary>
+    public int FellOut { get; private set; }
+    public Vector3 LastFellFrom { get; private set; }
+
+    /// <summary>12/16 playtest bots: a return point can outlive its place (a labyrinth's room entry after the labyrinth is
+    /// taken down). A respawn there dropped the body into nothing, the fall line respawned it again, and so on for good.
+    /// So before a respawn: no ground under the return point, and ground under the last floor stood on -> go there.</summary>
+    void RescueReturnPoint()
+    {
+        if (!_haveFloor || !IsInsideTree() || GetWorld3D() == null) return;
+        if (GroundUnder(_spawnPos) || !GroundUnder(_lastFloorPos)) return;
+        Remiris.Diagnostics.FlightRecorder.Note("player", $"return point {_spawnPos.Snapped(0.1f)} has no ground under it; using the last floor stood on {_lastFloorPos.Snapped(0.1f)}", flush: true);
+        _spawnPos = _lastFloorPos; _spawnYaw = _lastFloorYaw;
+        ReturnPointRescues++;
+    }
+
+    /// <summary>Something to stand on within Constants.ReturnPointGroundDepth below this point.</summary>
+    public bool GroundUnder(Vector3 feet)
+    {
+        var space = GetWorld3D()?.DirectSpaceState;
+        if (space == null) return true;
+        using var q = PhysicsRayQueryParameters3D.Create(feet + Vector3.Up * 1.0f, feet + Vector3.Down * Constants.ReturnPointGroundDepth);
+        q.Exclude = new Godot.Collections.Array<Rid> { GetRid() };
+        q.CollisionMask = CollisionMask != 0 ? CollisionMask : _mask;
+        return space.IntersectRay(q).Count > 0;
+    }
 
     /// <summary>v5.2 Prologue restart: revive, full health, put down at a checkpoint.</summary>
     public void RespawnAt(Vector3 feet, float yaw)

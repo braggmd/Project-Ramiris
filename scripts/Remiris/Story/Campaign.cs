@@ -783,6 +783,25 @@ public partial class Campaign : Node3D
         else if (StoryFlags.Has("aging.teen") && AgeStage.Current == Age.Child) AgeStage.Set(Age.Teen);
         bool child = AgeStage.Current == Age.Child;
         if (_kid != null && IsInstanceValid(_kid) && _kid.ChildMode != child) SetChild(child);
+        if (StoryFlags.Has("campaign.awakened")) EnsureRamiriCrystal(_kid);
+    }
+
+    public static int RamiriCrystalsGiven;
+    /// <summary>12/16 audit B4: past the Awakening the player's powers draw on the Ramiri pool alone. Without a Ramiri crystal
+    /// in the crystal slot the old element magazines (30 a power, four spares, nothing in the story refills them) refused
+    /// every cast once they ran dry. The Awakening seats the crystal; a chapter jump, an old save or NG+ gets it here too.</summary>
+    public static bool EnsureRamiriCrystal(PlayerController p)
+    {
+        if (p == null || !IsInstanceValid(p) || p.Inventory == null || p.Energy == null) return false;
+        var inv = p.Inventory;
+        if (inv.EquippedMagazine?.Def != null && inv.EquippedMagazine.Def.Ramiris) return false;
+        float part = p.Energy.MaxEnergy > 0f ? p.Energy.Energy / p.Energy.MaxEnergy : 1f;
+        var held = inv.Items.Select(x => x.Item).FirstOrDefault(i => i?.Def != null && i.Def.Ramiris);
+        if (held != null) { if (!inv.EquipTo(held, Remiris.Inventory.EquipSlot.Magazine)) return false; }
+        else inv.ForceEquip(Remiris.Items.ItemDatabase.Create(Remiris.Items.ItemDatabase.RamirisMax), Remiris.Inventory.EquipSlot.Magazine);
+        p.Energy.Restore(part * p.Energy.MaxEnergy);   // the same share of the deeper pool
+        RamiriCrystalsGiven++;
+        return true;
     }
 
     async Task Play(string ch, int g)
@@ -1309,7 +1328,7 @@ public partial class Campaign : Node3D
         Objective = $"{StoryDraft.Trials[i]}: find the flame, then the way through";
         while (Alive(g) && IsInstanceValid(level))
         {
-            if (_skip) { _skip = false; granted = true; _kid.GlobalPosition = keeperAt + new Vector3(0f, 0.5f, 10f); _kid.Velocity = Vector3.Zero; }
+            if (_skip) { _skip = false; granted = true; _kid.GlobalPosition = keeperAt + level.GlobalBasis * new Vector3(0f, 0.5f, -10f); _kid.Velocity = Vector3.Zero; }   // 12/16: on the entry side, as a walk in arrives (the far side is outside the Rime Bride's round hall: the skip dropped the player down the shaft's outside)
             if (!StoryFlags.Has(FlagTrial + i) && (granted || StoryFlags.Has("power." + lab.Id)))
             {   // the power is taken inside the labyrinth
                 StoryFlags.Set(FlagTrial + i);
@@ -1326,6 +1345,7 @@ public partial class Campaign : Node3D
         if (Alive(g)) await LabWayOut(g, i);   // story lane 12/10: the way out, after the Keeper's last words
         if (!Alive(g)) return;
         _kid.GlobalPosition = home; _kid.Velocity = Vector3.Zero;
+        _kid.SetReturnPoint(home + Vector3.Up * 0.05f, _kid.Rotation.Y);   // 12/16: not the Keeper hall's entry, which is about to go
         if (IsInstanceValid(level)) level.QueueFree();
         Level = null;
     }
@@ -2218,7 +2238,11 @@ public partial class Campaign : Node3D
     public Arena GoTo(string kind, float yaw = 0f)
     {
         var a = Arena.Get(_root, kind);
-        if (_kid != null && IsInstanceValid(_kid)) _kid.RespawnAt(a.W(a.Spawn) + Vector3.Up * 0.05f, yaw);
+        if (_kid != null && IsInstanceValid(_kid))
+        {
+            _kid.RespawnAt(a.W(a.Spawn) + Vector3.Up * 0.05f, yaw);
+            _kid.SetReturnPoint(a.W(a.Spawn) + Vector3.Up * 0.05f, yaw);   // 12/16: a fall off this arena (the Ramiri core is a platform over the dark) wakes here, not back in the plaza with the fight still on
+        }
         Location = Arena.Title(kind);
         _kid?.Post(Location);
         return a;
@@ -2232,7 +2256,7 @@ public partial class Campaign : Node3D
 
     public string Location { get; private set; } = "Lumen Ring";
 
-    void Place(Vector3 feet) { if (_kid != null && IsInstanceValid(_kid)) _kid.RespawnAt(feet + Vector3.Up * 0.05f, 0f); }
+    void Place(Vector3 feet) { if (_kid != null && IsInstanceValid(_kid)) { _kid.RespawnAt(feet + Vector3.Up * 0.05f, 0f); _kid.SetReturnPoint(feet + Vector3.Up * 0.05f, 0f); } }
 
     void SetChild(bool on)
     {
