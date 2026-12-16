@@ -169,11 +169,18 @@ public partial class Campaign
         var centre = k.CityCentre with { Y = 0f };
         float groundY = k.CityCentre.Y;
         Vector3 hub, toward; float dist;
-        if (k.CityDistricts.TryGetValue(where, out var c) && where != "lumen_ring")
+        if (where == "citadel_spine" && k.CitadelRoadIn != Vector3.Zero)
+        {   // the Citadel's talks are met up its road, on the hilltop past the landing (the gate and the Spine stand up there)
+            groundY = k.CitadelRoadTop.Y;
+            hub = k.CitadelRoadTop with { Y = 0f };
+            toward = k.CitadelRoadIn;
+            dist = Constants.WorldCitadelRoadHalf * 2f + 10f + Constants.WorldStorySpotIn;
+        }
+        else if (k.CityDistricts.TryGetValue(where, out var c) && where != "lumen_ring")
         {
             hub = c with { Y = 0f };
             toward = (centre - hub).Normalized();
-            // the Citadel stands on its hill (a cliff all round): its talks are met at the hill's foot, by the gatehouse
+            // the Citadel stands on its hill (a cliff all round): without its road its talks are met at the hill's foot
             dist = where == "citadel_spine" ? Constants.WorldCitadelHillFoot : Constants.WorldDistrictRadius - Constants.WorldStorySpotIn;
             dist = Mathf.Min(dist, hub.DistanceTo(centre) - Constants.WorldHeartClear - 2f * Constants.WorldStorySpotIn);   // the city's middle stands close: not back at the plaza
             if (k.HeartStreetPaths.TryGetValue(where, out var street) && street.Count > 1)
@@ -195,7 +202,7 @@ public partial class Campaign
         {
             float turn = Mathf.DegToRad(4f) * ((i + 1) / 2) * (i % 2 == 1 ? 1f : -1f);
             var flat = hub + toward.Rotated(Vector3.Up, turn) * dist;
-            var feet = GroundAt(space, skip, flat with { Y = groundY + 3f }, 10f);
+            var feet = GroundAt(space, skip, flat with { Y = groundY + 3f }, 10f);   // (turned round the road's top, up on the Citadel's hill)
             if (Mathf.Abs(feet.Y - groundY) < 1f && !Blocked(space, skip, feet, 1.2f)) return feet;
         }
         return GroundAt(space, skip, (hub + toward * dist) with { Y = groundY + 3f }, 10f);

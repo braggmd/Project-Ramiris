@@ -742,6 +742,8 @@ public partial class RegionKit : SliceKit
     /// <summary>World home: the Citadel road's foot and top (where it meets the hill's rim), or zero (tests).</summary>
     public Vector3 CitadelRoadFoot { get; private set; }
     public Vector3 CitadelRoadTop { get; private set; }
+    /// <summary>Flat direction from the road's top onto the hilltop (zero without the road).</summary>
+    public Vector3 CitadelRoadIn { get; private set; }
 
     /// <summary>World home (12/16): the Citadel's hill is a 40 m cliff all round, and the story walks there. A road climbs
     /// its flank on the Ring's side: a straight ramp laid along the cliff (touching it at the top), railed on both sides,
@@ -777,7 +779,7 @@ public partial class RegionKit : SliceKit
         var landing = new CsgBox3D { Name = "CitadelRoadLanding", Size = new Vector3(half * 2f, 1f, half * 2f + 10f), Material = pave, UseCollision = true };
         AddChild(landing);
         landing.GlobalTransform = new Transform3D(Basis.LookingAt(-radial, Vector3.Up), h + radial * (hillR + half - (half + 5f)) + Vector3.Up * (rise - 0.5f + 0.03f));
-        CitadelRoadFoot = foot; CitadelRoadTop = tp + Vector3.Up * rise;
+        CitadelRoadFoot = foot; CitadelRoadTop = tp + Vector3.Up * rise; CitadelRoadIn = -radial;
         HeartStreetPaths["citadel_road"] = new List<Vector3> { foot, tp };
     }
 

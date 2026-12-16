@@ -76,6 +76,7 @@ public partial class Campaign
         // 12/16 world home: with the world round the plaza the talk is met in the district itself (its edge facing the Ring)
         var spot = WorldSpot(where);
         if (spot != null) OpenPlace(Remiris.Levels.RegionKit.DistrictRing.Any(d => d.id == where) ? where : Land);
+        if (spot is { } sp0) GD.Print($"[world-home] {quest} met in {where} at {(sp0 - Center).Snapped(0.1f)} from the plaza");
         var at = spot ?? Clear(GatePoint(gate.Sign, Remiris.Shared.Constants.QuestPlaceGateInset));
         if (spot != null) gate = (gate.Sign, PlaceName(where) is var n && Remiris.Levels.RegionKit.DistrictRing.Any(d => d.id == where) ? n : gate.Name.Split(',')[0]);
         _atPlace = where;

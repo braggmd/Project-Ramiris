@@ -238,12 +238,14 @@ public partial class CoreLoopTest
             var s0 = Campaign.WorldSpot(d);
             if (s0 is not { } sp) { spots.Add(d + ":none"); spotsOk = false; continue; }
             float fromRing = WorldFlat(sp - c);
-            bool ok = Mathf.Abs(sp.Y - c.Y) < 1f && !WorldBodyAt(world, sp + Vector3.Up * 1.5f, 1.1f)
+            float wantY = d == "citadel_spine" ? k.CitadelRoadTop.Y : c.Y;   // the Citadel's up its road, on the hilltop
+            bool ok = Mathf.Abs(sp.Y - wantY) < 1f && !WorldBodyAt(world, sp + Vector3.Up * 1.5f, 1.1f)
+                && (d == "citadel_spine" ? WorldFlat(sp - k.CityDistricts[d]) < Shared.Constants.WorldCitadelHillRadius - 5f : true)
                 && (d == "endless_reach" ? fromRing > k.CityRadius - 60f && fromRing < k.CityRadius : WorldFlat(sp - k.CityDistricts[d]) < Shared.Constants.WorldDistrictRadius + 1f && fromRing > Shared.Constants.WorldHeartClear);
             spotsOk &= ok;
             spots.Add($"{d}:{(ok ? "ok" : "BAD")}@{fromRing:0}/{sp.Y - c.Y:0.0}");
         }
-        Check(spotsOk, "worldhome a story talk set in a district is met in that district (its street, on the side facing the Ring, clear of houses; the Citadel's at its hill's foot), and one out in the land at the wall toward it",
+        Check(spotsOk, "worldhome a story talk set in a district is met in that district (its street, on the side facing the Ring, clear of houses; the Citadel's up its road on the hilltop), and one out in the land at the wall toward it",
             string.Join(" ", spots), "worldhome");
 
         // ---- a story fight out in the streets moves its centre onto open ground (the spawn ring not through a house)
