@@ -41,6 +41,8 @@ public partial class FestivalCourse
     public bool TalkOpen => (Talk != null && Talk.Running) || _spotOpen.Count > 0 || StagePlaying != null
                             || (Campaign.Instance is { } c && IsInstanceValid(c) && c.Talking);
     readonly HashSet<string> _spotOpen = new();
+    /// <summary>Talk spots waiting on the campaign (tests with no campaign end them by hand).</summary>
+    public IReadOnlyCollection<string> OpenSpots => _spotOpen;
 
     // state the tests read
     public string FolkNear { get; private set; } = "";

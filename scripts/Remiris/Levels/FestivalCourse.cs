@@ -753,11 +753,39 @@ public partial class FestivalCourse : Node3D
             _stairGuardWas = P.Health.LethalGuard; _stairGuarded = true;
             P.Health.LethalGuard = (_, _) => StairFighting;   // a killing blow leaves 1 health and ends the fight as a loss
         }
+        // a course thrall's blow on the child does nothing by itself (stealth: being caught is the cost); here it bites
+        _stairPack.OnAttackLanded += StairBlow;
+        // a duel, not fodder: a break bar instead of a reel on every blow, so a child can't swing it to death; the
+        // child's blows land light (it is a grown beast), harder for a strong New Game Plus body
+        _stairPostureWas = _stairPack.PostureOverride; _stairPack.PostureOverride = true;
+        _stairPack.PoiseOverride = float.MaxValue; _stairPack.PostureTakenMult = FestivalTuningLevels.StairPostureTaken;
+        _stairPack.BladeProof = true; _stairPack.Sense.ForceSight = true; _stairPack.SetMeta(LiveBrain.FreeMeta, true);   // a plain cut doesn't stagger it: the opening comes from a parry (its counter cuts deep)
+        _stairPack.Health.HitCap = _stairPack.Health.MaxHealth * FestivalTuningLevels.StairCounterShare * StairNgPlusEdge;
+        _stairSourceWas = _stairPack.Health.SourceMultiplier;
+        _stairPack.Health.SourceMultiplier = src => (src == P ? FestivalTuningLevels.StairChildBlowMult * StairNgPlusEdge : 1f) * (_stairSourceWas?.Invoke(src) ?? 1f);
         Raise("course.fest.citadel_stair.fight");
     }
 
     /// <summary>`--stair-win`: the bots take the win road (they lose by default: the child never fights in a bot run).</summary>
     public static bool BotWinsStair = OS.GetCmdlineUserArgs().Contains("--stair-win");
+    /// <summary>A strong New Game Plus body: the child's blows on the stair's Pack Hunter land harder and its bites
+    /// less, per run past the first (Oriid 12/16: "beat it early by skill, or with a strong New Game Plus character").</summary>
+    public static float StairNgPlusEdge => 1f + Mathf.Min(FestivalTuningLevels.StairNgPlusMaxEdge, FestivalTuningLevels.StairNgPlusPerRun * Mathf.Max(0, Remiris.Systems.NgPlus.RunNow()));
+    /// <summary>Blows the Pack Hunter landed on the child in this fight.</summary>
+    public int StairBites { get; private set; }
+
+    void StairBlow(EnemyAI e, ThrallAttack kind)
+    {
+        if (!StairFighting || P == null || !IsInstanceValid(P)) return;
+        StairBites++;
+        var to = P.GlobalPosition - e.GlobalPosition; to.Y = 0f;
+        float dmg = FestivalTuningLevels.StairBiteDamage * Remiris.Systems.DifficultyRows.FoeDamageMult(false) / StairNgPlusEdge;
+        P.TakeHit(dmg, (to.LengthSquared() > 0.01f ? to.Normalized() : Vector3.Forward) * 4f + Vector3.Up * 1.5f, e);
+    }
+
+    bool? _stairPostureWas;
+    System.Func<Node, float> _stairSourceWas;
+
     public const string StairWonFlag = "fest.stair.won", StairLostFlag = "fest.stair.lost";
 
     void StepStairFight(float d)
@@ -774,7 +802,9 @@ public partial class FestivalCourse : Node3D
             _stairFoeHp = hp;
         }
         float mine = P?.Health != null ? P.Health.Current / Mathf.Max(1f, P.Health.MaxHealth) : 1f;
-        bool left = P != null && IsInstanceValid(P) && Frame(P.GlobalPosition).DistanceTo(Spots["citadel_stair"].at) > Spots["citadel_stair"].radius + FestivalTuningLevels.StairFightLeash;
+        // ran from it: away from the stair foot AND from the beast (chasing it about the stair is still the fight)
+        bool left = P != null && IsInstanceValid(P) && Frame(P.GlobalPosition).DistanceTo(Spots["citadel_stair"].at) > Spots["citadel_stair"].radius + FestivalTuningLevels.StairFightLeash
+            && (gone || killed || P.GlobalPosition.DistanceTo(_stairPack.GlobalPosition) > FestivalTuningLevels.StairFightLeash * 2.5f);
         string end = killed ? "won" : gone ? "gone" : mine <= FestivalTuningLevels.StairFightHurt || (P?.Health?.Current ?? 2f) <= 1.01f ? "hurt"
             : left ? "left" : _stairT >= FestivalTuningLevels.StairFightSeconds ? "time" : "";
         if (end == "") return;
@@ -789,6 +819,13 @@ public partial class FestivalCourse : Node3D
         StairFighting = false; StairFightEnd = end;
         if (_stairGuarded && P?.Health != null) P.Health.LethalGuard = _stairGuardWas;
         _stairGuarded = false;
+        if (_stairPack != null && IsInstanceValid(_stairPack))
+        {
+            _stairPack.OnAttackLanded -= StairBlow;
+            _stairPack.PostureOverride = _stairPostureWas; _stairPack.PoiseOverride = null; _stairPack.PostureTakenMult = 1f; _stairPack.BladeProof = false; _stairPack.Sense.ForceSight = false; _stairPack.RemoveMeta(LiveBrain.FreeMeta);
+            if (_stairPack.Health != null) _stairPack.Health.HitCap = 0f;
+            if (_stairPack.Health != null) _stairPack.Health.SourceMultiplier = _stairSourceWas;
+        }
         StoryFlags.Set(end == "won" ? StairWonFlag : StairLostFlag);
         Raise(end == "won" ? "course.fest.citadel_stair.won" : "course.fest.citadel_stair.lost");
         GD.Print($"[stair-fight] {end} after {_stairT:0.0}s, {StairHits} blows landed");
@@ -823,6 +860,12 @@ public partial class FestivalCourse : Node3D
 /// <summary>Festival course numbers. From festival_blockout.json where it gives them; the rest PROTOTYPE [GUESS].</summary>
 public static class FestivalTuningLevels
 {
+    public const float StairBiteDamage = 20f;     // PROTOTYPE [GUESS] Oriid 12/16: one Pack Hunter blow on the child in the stair fight (before the mode)
+    public const float StairChildBlowMult = 0.2f; // PROTOTYPE [GUESS]: the child's blade on the stair's Pack Hunter (a 140-health grown beast fell in 2-3 child swings)
+    public const float StairPostureTaken = 0.4f;  // PROTOTYPE [GUESS]: break bar a child's blow fills on it (parries fill the rest)
+    public const float StairCounterShare = 0.2f;  // PROTOTYPE [GUESS]: a parry's counter takes at most this share (it killed a Pack Hunter outright): about five clean parries win
+    public const float StairNgPlusPerRun = 0.6f;  // PROTOTYPE [GUESS]: each New Game Plus run: the child's blows x(1+this), its bites /(1+this)
+    public const float StairNgPlusMaxEdge = 1.5f; // PROTOTYPE [GUESS]: cap on that edge (x2.5)
     public const float StairFightHurt = 0.15f;    // PROTOTYPE [GUESS] Oriid 12/16: the child loses the stair fight at this share of health (no death here)
     public const float StairFightLeash = 5f;      // PROTOTYPE [GUESS]: running this far past the stair foot's ring is a loss too
     public const float StairFightSeconds = 150f;  // PROTOTYPE [GUESS]: a fight still going after this long ends as a loss (stuck AI guard, not a timer the player feels)

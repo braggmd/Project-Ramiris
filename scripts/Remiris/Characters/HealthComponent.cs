@@ -24,6 +24,8 @@ public partial class HealthComponent : Node
     public Func<float> IncomingMultiplier;
     /// <summary>Per-source multiplier (a Hulk's armoured front and soft back).</summary>
     public Func<Node, float> SourceMultiplier;
+    /// <summary>12/16: the most one blow can take (0 = no cap).</summary>
+    public float HitCap;
     /// <summary>v7.5. Per-type multiplier. Missing types are 1. Zero is immune.</summary>
     public readonly System.Collections.Generic.Dictionary<DamageKind, float> Resistance = new();
     public float ResistanceOf(DamageKind kind) => Resistance.TryGetValue(kind, out var v) ? v : 1f;
@@ -71,6 +73,7 @@ public partial class HealthComponent : Node
         if (resist <= 0f) { DamageIgnored++; return 0f; }
         float mult = (IncomingMultiplier?.Invoke() ?? 1f) * resist * (SourceMultiplier?.Invoke(source) ?? 1f);
         float applied = Mathf.Min(Current, amount * mult);
+        if (HitCap > 0f) applied = Mathf.Min(applied, HitCap);   // 12/16: no single blow takes more than this (the stair's counter)
         // v10 job 5: a lethal hit a guard catches leaves the body downed at 1, not dead (the companion pull-up)
         if (Current - applied <= 0f && (LethalGuard?.Invoke(applied, source) ?? false)) { applied = Mathf.Max(0f, Current - 1f); LethalCaught++; }
         Current -= applied;

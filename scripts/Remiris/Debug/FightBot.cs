@@ -269,6 +269,9 @@ public sealed partial class FightBot
     }
 
     /// <summary>One frame of fighting with the player's own buttons.</summary>
+    /// <summary>Tests: fight one foe with the bot's hands (the Festival stair fight's skilled and careless players).</summary>
+    public void PilotFor(PlayerController p, EnemyAI foe, float dt) => Pilot(p, new List<EnemyAI> { foe }, dt);
+
     void Pilot(PlayerController p, List<EnemyAI> foes, float dt)
     {
         CastRelease();

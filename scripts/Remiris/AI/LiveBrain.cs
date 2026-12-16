@@ -191,9 +191,11 @@ public static class LiveBrain
         Paint(b);
     }
 
+    public const string FreeMeta = "brain_free";
     public static bool TryOwn(Node body, float dt)
     {
         if (body == null || !GodotObject.IsInstanceValid(body)) return false;
+        if (body.HasMeta(FreeMeta)) return false;   // 12/16: a staged duel runs on the foe's own brain (the Festival stair's Pack Hunter, no Warden to lose)
         OpenFrame();
         _watch.Restart();
         var b = Bind(body);

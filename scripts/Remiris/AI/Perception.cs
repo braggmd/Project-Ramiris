@@ -33,6 +33,8 @@ public sealed class Perception
 {
     public float Awareness;
     public bool Sees, Hears;
+    /// <summary>12/16: a scripted duel: an unhidden target inside sight range is always seen (no dark, cone or wall).</summary>
+    public bool ForceSight;
     PhysicsRayQueryParameters3D _ray;
     Node3D _rayFor;
     public Vector3 LastKnown;
@@ -91,6 +93,7 @@ public sealed class Perception
         var at = t.SensePoint;
         var to = at - eye;
         dist = to.Length();
+        if (ForceSight && !t.Hidden && dist <= def.SightRange) { Blocked = ""; LastRangeMult = 1f; return true; }   // 12/16: a staged duel (the Festival stair) never loses its foe to the dark
         // v5.6 light & shadow: a kid outside every lit area (or in a shadow pool) is seen from half as far
         LastRangeMult = (StealthTuning.DarknessAffectsSight && LightLevelAt(t.Body.GlobalPosition) < 0.5f ? StealthTuning.DarknessSightRangeMult : 1f) * t.Visibility * Remiris.World.Weather.SightMultAt(t.Body.GlobalPosition);   // v9 weather: weather and night outdoors
         if (WorldSight != null) LastRangeMult *= WorldSight(self, t.Body.GlobalPosition, t.Body.GetNodeOrNull<Remiris.World.StatusHost>(HostPath));   // v9 living world r7 (StealthWorld)

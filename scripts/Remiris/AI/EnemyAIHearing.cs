@@ -224,11 +224,14 @@ public partial class EnemyAI
         if (BlockFlashT <= 0f && _blockFlash != null) _blockFlash.Visible = false;
     }
 
+    /// <summary>12/16: a plain blade cut neither staggers nor shoves this body (a parry and its counter still do).</summary>
+    public bool BladeProof;
     /// <summary>v5.5: hit by the kid's short blade - a short stagger and a shove back (not called for Hulks).</summary>
     public void BladeStruck(Vector3 push, float stagger)
     {
         if (State == AiState.Dead) return;
         BladeStruckCount++;
+        if (BladeProof) { LastReaction = "blade"; return; }   // 12/16: the stair's Pack Hunter shrugs off a child's plain cut
         React("blade", stagger);
         LinearVelocity = new Vector3(push.X, 1f, push.Z);
     }

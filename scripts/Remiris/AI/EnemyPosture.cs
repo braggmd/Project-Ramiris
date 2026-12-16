@@ -57,13 +57,17 @@ public partial class EnemyAI
     public float PostureMax => Mathf.Clamp(PostureHealthBase * 0.3f, HasPosture ? Constants.ElitePostureMin : 40f, 400f) * (HeavyBody ? 1.5f : 1f);   // v10 polish: an elite's bar takes more than one string
 
     /// <summary>The hit size it takes to flinch this foe out of a windup (its poise). Hulks and boss-size foes: never.</summary>
-    public float Poise => HeavyBody ? float.MaxValue : Kind switch
+    /// <summary>12/16: a scripted fight can set this body's poise (the Festival stair's Pack Hunter: a child's blade never
+    /// knocks it out of a bite, only a parry or a dodge answers one) and how much break bar a blow fills.</summary>
+    public float? PoiseOverride;
+    public float PostureTakenMult = 1f;
+    public float Poise => PoiseOverride ?? (HeavyBody ? float.MaxValue : Kind switch
     {
         ThrallKind.PackHunter => 4f,
         ThrallKind.Warden => Constants.WardenPoise,
         ThrallKind.Basic => 8f,
         _ => 9f,
-    };
+    });
 
     /// <summary>A weapon hit's posture damage. Called by StanceCombat for every landed hit.</summary>
     public static void TakePosture(Node target, float amount, Node3D source, bool finisher, Vector3 push)
@@ -104,7 +108,7 @@ public partial class EnemyAI
             return;
         }
         float mult = Kind == ThrallKind.Warden && Stance == WardenStance.Defense ? 0.7f : 1f;   // a braced Warden soaks some
-        mult *= BrutePostureMult(source);
+        mult *= BrutePostureMult(source) * PostureTakenMult;
         mult *= RankPostureMult(source);   // a Paviser's pavise keeps its break bar from the front   // a Hulk's armoured front shrugs it off; its back and a winded Hulk take more
         if (source is Remiris.Player.PlayerController) mult *= Remiris.Systems.DifficultyRows.PostureDealtMult;   // 12/04: Easier breaks guards sooner
         Posture = Mathf.Min(PostureMax, Posture + amount * mult);
