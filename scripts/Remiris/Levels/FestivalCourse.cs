@@ -231,7 +231,7 @@ public partial class FestivalCourse : Node3D
     }
     EnemyAI Foe(string def, string tag, float x, float z, float faceDeg, params Vector2[] loop)
     {
-        if (!SpawnFoes) return null;
+        if (!SpawnFoes && tag != "stair_pack") return null;   // 12/16: the stair's beast comes even when the course's foes are off
         var feet = W(x, z, 0.05f);
         var e = EnemyAI.Spawn(this, def, feet, Mathf.DegToRad(Mirror * faceDeg) + GlobalRotation.Y, loop.Length > 0 ? loop.Select(p => W(p.X, p.Y, 0.05f)) : null, "festival:" + tag);
         Foes.Add(e);
@@ -535,6 +535,7 @@ public partial class FestivalCourse : Node3D
         Live = this;
         if (GetNodeOrNull<WorldEnvironment>("WorldEnvironment") == null) FestivalTuningLevels.AttachNight(this);
         if (SpawnFoes) CallDeferred(MethodName.SpawnAll);
+        else if (StairFightOn && IsInstanceValid(P)) CallDeferred(MethodName.SpawnStair);   // 12/16: New Game builds the course without its stealth foes; the stair fight still needs its beast
         if (IsInstanceValid(P)) P.SetChildMode(true);
         WorldNoise.Emitted += OnNoise;
         Dialogue.Ended += OnDialogueEnded;
@@ -566,7 +567,13 @@ public partial class FestivalCourse : Node3D
         Foe("handler", "spine_handler", 170f, -48f, 0f, new(160f, -40f), new(185f, -55f));
         Foe("thrall", "spine_a", 150f, -38f, 0f, new(145f, -35f), new(165f, -46f));
         Foe("thrall", "spine_b", 200f, -63f, 0f, new(195f, -60f), new(212f, -70f));
-        // the stair: one Pack Hunter
+        SpawnStair();
+    }
+
+    /// <summary>The stair: one Pack Hunter (the Prologue's first fight). Spawned even when the course's other foes are off.</summary>
+    void SpawnStair()
+    {
+        if (_stairPack != null && IsInstanceValid(_stairPack)) return;
         _stairPack = Foe("thrall_pack", "stair_pack", 223f, -72f, -90f);
     }
 
