@@ -6,7 +6,8 @@
   // (whisper shards, King's scraps, sentence pages). A region's full set pays one extra fruit on the skill tree.
   "fodderGlints": [1, 3],
   "regions": [
-    { "id": "lower_city", "name": "The lower city and its cellars" }
+    { "id": "lower_city", "name": "The lower city and its cellars" },
+    { "id": "lumen_ring", "name": "The Lumen Ring" }
   ],
   "relics": [
     {
@@ -23,6 +24,22 @@
       "id": "rl_pyre_shard", "region": "lower_city", "kind": "whisper_shard", "name": "A whisper shard",
       "where": "Pyre cellars: the top of the climbing shaft, on the last ledge.",
       "text": "A splinter of crystal that hums when held to the ear. Under the hum, very faint, a voice counting doors."
+    },
+    // design audit 12/16, job 8: the Ring hub's three finds [DRAFT - Claude]
+    {
+      "id": "rl_ring_terrace_west", "region": "lumen_ring", "kind": "sentence_page", "name": "A lamp-tender's tally",
+      "where": "Lumen Ring: the north-west terrace tops (up the mantle steps by the Crown gate).",
+      "text": "A tally of the Ring's crystal lamps, every one marked lit. The last mark is scratched out and written again, smaller: one dark, east side, nobody asked why."
+    },
+    {
+      "id": "rl_ring_terrace_east", "region": "lumen_ring", "kind": "whisper_shard", "name": "A whisper shard",
+      "where": "Lumen Ring: the north-east terrace tops (up the mantle steps by the guild rooms).",
+      "text": "Held to the ear it hums with a crowd's noise, some festival long gone. Under it someone keeps saying a name, too softly to catch."
+    },
+    {
+      "id": "rl_ring_roof_end", "region": "lumen_ring", "kind": "king_scrap", "name": "A King's scrap",
+      "where": "Lumen Ring: the last roof of the Warrenrow roofs run, past the east terrace.",
+      "text": "A strip of old surveyor's vellum: the Ring measured out in strides. In the margin, in another hand: the strides were a child's."
     }
   ]
 }

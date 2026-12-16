@@ -455,6 +455,7 @@ public partial class Campaign : Node3D
             else if (FestivalLevel != null) CloseFestival();
             await EnterSliceRooms(g, quest);
             if (!Alive(g)) break;
+            if (HubDue(route)) OpenRingHub();   // design audit 12/16: back from Pyre on the plaza, the Ring is a hub
             TryPlacePending(quest);   // 12/13: a save made in free play comes back on its spot
             var talks = Remiris.Systems.QuestCampaign.NextTalks().Where(Remiris.Systems.QuestCampaign.ForThisPlayer).ToList();
             if (talks.Count > 0)
@@ -666,7 +667,7 @@ public partial class Campaign : Node3D
         if (SliceLevel != null) return;
         SliceLevel = Remiris.Levels.Blockout.Build(_root, "slice_spaces", Center + new Vector3(0f, 60f, -3000f), _kid, false);
         _sliceKit = SliceLevel.Kit as Remiris.Levels.SliceKit;
-        if (_sliceKit != null) { _sliceKit.ToPyre += () => _toPyre = true; _sliceKit.Rested += Autosave; }   // story lane 12/09: the shrine rests and saves
+        if (_sliceKit != null) { _sliceKit.ToPyre += () => _toPyre = true; _sliceKit.Rested += () => { TakeRest("shelter_shrine"); Autosave(); }; }   // story lane 12/09: the shrine rests and saves (12/16: and sets a rest flag)
         if (SliceLevel.SpawnAt("shelter_cots", out var at, out var yaw)) _kid.RespawnAt(at, yaw);
     }
 
@@ -689,7 +690,7 @@ public partial class Campaign : Node3D
         Remiris.UI.LoadVeil.LiftWhenSettled("rooms");
         if (!Alive(g) || !IsInstanceValid(SliceLevel)) return;
         _sliceKit = SliceLevel.Kit as Remiris.Levels.SliceKit;
-        if (_sliceKit != null) { _sliceKit.ToPyre += () => _toPyre = true; _sliceKit.Rested += Autosave; }   // story lane 12/09: the shrine rests and saves
+        if (_sliceKit != null) { _sliceKit.ToPyre += () => _toPyre = true; _sliceKit.Rested += () => { TakeRest("shelter_shrine"); Autosave(); }; }   // story lane 12/09: the shrine rests and saves (12/16: and sets a rest flag)
         var first = SliceLevel.Data.Rooms.FirstOrDefault();
         if (first != null) _kid.RespawnAt(SliceLevel.Entry(first.Id), Mathf.Pi);   // face into the room
     }
@@ -1153,8 +1154,11 @@ public partial class Campaign : Node3D
         if (!Alive(g)) return;
         await Fight(g, seal, () =>
         {
-            var wade = Boss("thrall_hulk", a.W(new Vector3(0f, 0.05f, 18f)), "Wade Merrick", Constants.CampaignMerrickHealthMult, "merrick");
-            if (EnemyWard.Enabled && EnemyWard.Answerable(Polarity.Gravitational, Labyrinths.Holds) is Polarity wadeWard) EnemyWard.Attach(wade, wadeWard, 2);   // tier 2: Wade's own ward
+            // design audit 12/16 (job 9): Wade fights on his own file (army_wade: longsword kit, tier 2 Draw ward) when it loads
+            var wadeData = FinaleData("merrick");
+            var wade = wadeData != null ? FinaleBoss(wadeData, "merrick", "Wade Merrick", a.W(new Vector3(0f, 0.05f, 18f)), out _)
+                : Boss("thrall_hulk", a.W(new Vector3(0f, 0.05f, 18f)), "Wade Merrick", Constants.CampaignMerrickHealthMult, "merrick");
+            if (wadeData == null && EnemyWard.Enabled && EnemyWard.Answerable(Polarity.Gravitational, Labyrinths.Holds) is Polarity wadeWard) EnemyWard.Attach(wade, wadeWard, 2);   // tier 2: Wade's own ward (his file carries its own)
             return new[] { wade };
         });
         if (!Alive(g)) return;
@@ -1169,10 +1173,10 @@ public partial class Campaign : Node3D
         SetChild(false);
         Companion.SpawnBeside(_root, _kid);
         await Card(g, "5.intro");
-        // what the last scenes read: an evil run is more than half of the tagged choices; the best ending needs all seven labyrinths
-        if (Heart.Tagged > 0 && Heart.Evil * 2 > Heart.Tagged) StoryFlags.Set("heart.evil_run");
+        // what the last scenes read (design audit 12/16: one ending rule, Story/EndingRule.cs): the evil run is Oriid's gate,
+        // and Best needs all seven trials, Field Grammar 100 and the labyrinths' own steps
+        EndingRule.Stamp(TrialsDone(), GrammarPct(), Labyrinths.BestReady);
         if (WorldState.GetInt("seal_break.priests_alive", -1) < 0) WorldState.Set("seal_break.priests_alive", PriestCount - PriestsDown());
-        if (EndingFor(PriestsDown(), TrialsDone(), GrammarPct()) == "best" && Labyrinths.BestReady) StoryFlags.Set("ending.best_ready");
     }
 
     /// <summary>The tomb opens after the accounts; its card shows while the tomb is not yet walked. Returns its labyrinth index.</summary>
@@ -1203,8 +1207,9 @@ public partial class Campaign : Node3D
     }
 
     /// <summary>OPTION (story thread, from Oriid's 12/02/2026 ruling: no ending menu): after Cassius the player walks to one of
-    /// the five places and acts there. Off by default until the moon prison is built; --ending-places turns it on.</summary>
-    public static bool EndingsAtPlaces;
+    /// the five places and acts there, while the Celestial's tier 1 plays around them. On by default since the design audit
+    /// (12/16, job 9: the finale was dev-switch only); --no-ending-places goes back to the tally card.</summary>
+    public static bool EndingsAtPlaces = true;
     public string DebugEndingPlace = "", DebugEndingGroup = "";
     public int EndingRefusals { get; private set; }
     async Task MoonPlaces(int g)
@@ -1217,6 +1222,7 @@ public partial class Campaign : Node3D
         await Scene(g, Remiris.Systems.Virtues.SevenSeen() && StoryFlags.Has("ending.best_ready") ? "a5_final_king" : "a5_moon", "Companion");
         ClearMarkers();
         var home = _kid.GlobalPosition;
+        BeginCelestial(home + _kid.GlobalBasis * new Vector3(0f, 0f, -4f));   // design audit 12/16: the puppet plays while the places are walked
         var spots = new List<(EndingPlaces.Place place, Vector3 at)>();
         for (int i = 0; i < EndingPlaces.All.Count; i++)
         {
@@ -1236,7 +1242,11 @@ public partial class Campaign : Node3D
             (EndingPlaces.Place place, Vector3 at)? near = null;
             foreach (var s in spots) if (Flat(s.at - _kid.GlobalPosition) <= 2.5f) near = s;
             if (DebugEndingPlace.Length > 0) { near = spots.FirstOrDefault(s => s.place.Id == DebugEndingPlace); }
-            else if (_skip) { _skip = false; near = spots.FirstOrDefault(s => EndingPlaces.Answers(s.place) && s.place.Groups.Length == 0); DebugEndingPlace = near?.place?.Id ?? ""; }
+            else if (_skip)
+            {
+                _skip = false; near = spots.FirstOrDefault(s => EndingPlaces.Answers(s.place) && s.place.Groups.Length == 0); DebugEndingPlace = near?.place?.Id ?? "";
+                if (near?.place == null && !anyAnswers) { EndingRun.Unmaking("window"); break; }   // a skip with nothing answering: no two-minute wait
+            }
             Ui.Prompt = near?.place != null ? $"E: {near.Value.place.Id.Replace('_', ' ')}" : "";
             if (near?.place != null && (Input.IsActionJustPressed(InputActions.Use) || DebugEndingPlace.Length > 0))
             {
@@ -1246,6 +1256,7 @@ public partial class Campaign : Node3D
                 if (got == null)
                 {
                     EndingRefusals++;
+                    Celestial?.StepTaken();   // each try at a place that will not answer: one more of the puppet's games
                     if (EndingPlaces.RefusalIsTalk(place)) await Converse(g, place.Refusal, "");
                     else Ui.Subtitle(EndingPlaces.LastRefusal);
                 }
@@ -1255,13 +1266,15 @@ public partial class Campaign : Node3D
         }
         Ui.Prompt = "";
         ClearMarkers();
+        if (Alive(g)) await FinishCelestial(g, home);   // the committed ending's route: sealed, the Unmaking, or tiers 2 and 3
     }
 
     async Task EndingCards(int g)
     {
         if (EndingsAtPlaces) await MoonPlaces(g);
         if (!Alive(g)) return;
-        Ending = EndingPlaces.Chosen.Length > 0 ? EndingPlaces.Chosen : EndingFor(PriestsDown(), TrialsDone(), GrammarPct());
+        Ending = EndingPlaces.Chosen.Length > 0 ? EndingPlaces.Chosen
+            : EndingRule.Word(PriestCount - PriestsDown(), StoryFlags.Has(EndingRule.FlagBestReady), GrammarPct(), EndingRule.EvilRun);
         StoryFlags.Set(FlagEnding + Ending);
         // no place used (the matrix fallback): name the cycle ending from the matrix, so the Epilogue files still read it
         if (EndingRun.Cycle.Length == 0)
@@ -1292,18 +1305,11 @@ public partial class Campaign : Node3D
     public static System.Action<string> PlayEndingCutscene;
     public static float UnmakingWait = 120f;
 
-    /// <summary>The LOCKED ending matrix (canon §9, offload §2.4). Cassius always falls at the Act 5 door.
-    /// Best: Trials 100% and Grammar 100%. Good: Cult destroyed and (Trials 80%+ or Grammar 60%+). Temp: 1-3 leaders alive and
-    /// the same bars. Bad: anything else.</summary>
+    /// <summary>The ending word from a tally (the journal's forecast and tests). Design audit 12/16: no longer its own matrix;
+    /// it asks the one ending rule (Story/EndingRule.cs) with Best read as seven trials and Field Grammar 100. Cassius always
+    /// falls at the Act 5 door.</summary>
     public static string EndingFor(int leadersDown, int trials, int grammarPct)
-    {
-        bool bars = trials * 100 >= 80 * 7 || grammarPct >= 60;
-        int alive = PriestCount - leadersDown;
-        if (trials >= 7 && grammarPct >= 100) return "best";
-        if (alive == 0 && bars) return "good";
-        if (alive is >= 1 and <= 3 && bars) return "temp";
-        return "bad";
-    }
+        => EndingRule.Word(PriestCount - leadersDown, trials >= 7 && grammarPct >= 100, grammarPct, EndingRule.EvilRun);
 
     /// <summary>Cassius plus five priests. PriestCount is 5: Cassius is not counted. He falls at the Act 5 door.</summary>
     public static int PriestCount => StoryDraft.Priests.Count(p => p.Id != "cassius");
@@ -2053,10 +2059,16 @@ public partial class Campaign : Node3D
         WithdrawLeft = 0f;
         var p = StoryDraft.Priests.First(x => x.Id == id);
         var start = _kid.GlobalPosition;
+        // design audit 12/16 (job 9): the priest or Cassius fights on their own boss file (hunt_*, archon_cassius) through the
+        // boss driver; the old renamed cultist stays only as the fallback when the file will not load
+        var data = FinaleData(id);
+        float withdrawAt = data != null && data.WithdrawAt > 0f ? data.WithdrawAt : Constants.PriestWithdrawAt;
         while (Alive(g))
         {
             ClearEnemies();
-            var boss = Boss("cultist", at, p.Name, id == "cassius" ? Constants.CampaignCassiusHealthMult : Constants.CampaignPriestHealthMult, id);
+            BossRunner runner = null;
+            var boss = data != null ? FinaleBoss(data, id, p.Name, at, out runner)
+                : Boss("cultist", at, p.Name, id == "cassius" ? Constants.CampaignCassiusHealthMult : Constants.CampaignPriestHealthMult, id);
             for (int i = 0; i < (id == "cassius" ? 3 : 2); i++)
             {
                 var escort = Spawn(i == 2 ? "beast" : id == "ondrak" && i == 1 ? "binder" : "cultist", at + new Vector3(i * 3f - 1.5f, 0f, 2.5f));
@@ -2064,7 +2076,7 @@ public partial class Campaign : Node3D
                 {
                     EnemyCaster.Attach(escort, ep.First, Constants.FoeAdeptStrength).Cooldown = Constants.FoeCastCooldown;   // one adept echoes the priest
                     // Oriid's tiers: the adept is tier 2 (one fixed ward), the priest is tier 3 (the ward turns against how you fight)
-                    if (EnemyWard.Enabled && EnemyWard.Answerable(ep.First, Labyrinths.Holds) is Polarity wardPower) { EnemyWard.Attach(escort, wardPower, 2); EnemyWard.Attach(boss, wardPower, 3); }
+                    if (EnemyWard.Enabled && EnemyWard.Answerable(ep.First, Labyrinths.Holds) is Polarity wardPower) { EnemyWard.Attach(escort, wardPower, 2); if (runner?.Ward == null) EnemyWard.Attach(boss, wardPower, 3); }
                 }
             }
             if (id == "ondrak") for (int i = 0; i < 3; i++) Spawn("skirler", at + new Vector3(i * 2.5f - 2.5f, 0f, 6f));   // the Mender fields his own lines
@@ -2079,12 +2091,12 @@ public partial class Campaign : Node3D
                     if (allowSpare && DebugSpareNext && !spareOffered)
                     {   // tests: hurt the priest into withdrawing, then let them go
                         DebugSpareNext = false; DebugLetGo = true;
-                        boss.Health.Damage(Mathf.Max(0f, boss.Health.Current - boss.Health.MaxHealth * Constants.PriestWithdrawAt * 0.8f));
+                        boss.Health.SetCurrent(Mathf.Min(boss.Health.Current, boss.Health.MaxHealth * withdrawAt * 0.8f));   // set, not hit: a boss file's wards and resists would soak the test's blow
                     }
                     else { boss.Health.Damage(1e6f); break; }
                 }
                 if (WithdrawLeft <= 0f) Objective = $"{p.Name}, {p.Post}";
-                if (allowSpare && !spareOffered && boss.Health.Current <= boss.Health.MaxHealth * Constants.PriestWithdrawAt)
+                if (allowSpare && !spareOffered && boss.Health.Current <= boss.Health.MaxHealth * withdrawAt)
                 {   // v9 M1 (Oriid 12/02): no spare prompt. A hurt priest breaks off and withdraws; the choice is the pursuit.
                     spareOffered = true; Withdrawals++;
                     FightBeat(HuntOf(id), "withdraw");
@@ -2095,6 +2107,7 @@ public partial class Campaign : Node3D
                 if (WithdrawLeft > 0f)
                 {
                     WithdrawLeft -= (float)GetProcessDeltaTime();
+                    boss.Health.GodMode = false;   // the file's own withdraw shields the priest; the story's pursuit lets you run them down
                     var m = Morale.Of(boss); m.Fleeing = true; m.BrokenLeft = Mathf.Max(m.BrokenLeft, 1f);
                     Objective = $"{p.Name} is withdrawing. Run them down, or let them go ({Mathf.CeilToInt(WithdrawLeft)})";
                     if (WithdrawLeft <= 0f || DebugLetGo)
@@ -2371,10 +2384,9 @@ public partial class Campaign : Node3D
     public int CultistBarks { get; private set; }
     public string LastCultistBark { get; private set; } = "";
 
-    EnemyAI Spawn(string def, Vector3 at)
+    /// <summary>A thrall's blows land on the player (their damage lives here, not on the foe). Shared by story fights and the hub.</summary>
+    void HookThrallHits(EnemyAI e, string def)
     {
-        var e = EnemyAI.Spawn(_root, def, at.Y > 0.5f ? at : Clear(at), 0f, tag: "campaign");
-        Enemies.Add(e);
         e.TakesTurns = !EnemyDefs.Get(def).IsThrall;   // thralls already share the attack token
         if (EnemyDefs.Get(def).IsThrall)
             e.OnAttackLanded += (en, _) =>
@@ -2385,6 +2397,13 @@ public partial class Campaign : Node3D
                             * Remiris.Systems.DifficultyRows.FoeDamageMult(!_kid.ChildMode);   // 12/04 balance sim: thrall blows follow the mode and NG+ like every other foe
                 _kid.TakeHit(dmg, to.Normalized() * 6f + Vector3.Up * 2f, en);
             };
+    }
+
+    EnemyAI Spawn(string def, Vector3 at)
+    {
+        var e = EnemyAI.Spawn(_root, def, at.Y > 0.5f ? at : Clear(at), 0f, tag: "campaign");
+        Enemies.Add(e);
+        HookThrallHits(e, def);
         if (_kid != null) Callable.From(() => { if (IsInstanceValid(e) && IsInstanceValid(_kid)) e.DebugGoTo(_kid.GlobalPosition); }).CallDeferred();
         if (def == "cultist" && ++_cultistsSpawned % 2 == 1)
         {   // v9 M1: every other cultist says why they are here, once, when first hurt. Idealists; none of them yield.

@@ -102,6 +102,8 @@ public partial class CoreLoopTest
             await Frames(3);
             var e = ((MoonKit)mp.Kit).Endings;
             bool five = e != null && e.Spots.Count == 5 && e.Sockets.Count == 7;
+            var fgWas = Remiris.Systems.Virtues.GrammarPct;
+            Remiris.Systems.Virtues.GrammarPct = () => 70;   // design audit 12/16: a good run reaches Field Grammar 60 (the one ending rule)
             // a good run: the stair refuses (not ready), the seal stone answers
             e.Hit(Polarity.Thermal, e.Sockets[0]);
             bool stairDark = e.RefusalShown == "stair_of_seven" && e.SocketsLit == 0;
@@ -111,6 +113,7 @@ public partial class CoreLoopTest
             bool letGo = e.SealHeld == 0f && e.Committed == "";
             for (int i = 0; i < 13 && e.Committed == ""; i++) e.Step(1f, true);
             bool sealed_ = e.Committed == "seal_stone" && StoryFlags.Has("ending.chosen") && EndingPlaces.Chosen != "";
+            Remiris.Systems.Virtues.GrammarPct = fgWas;
             mp.QueueFree(); await Frames(2);
 
             // a dark run: the seal refuses, the seam pushes the armed out, the third step commits

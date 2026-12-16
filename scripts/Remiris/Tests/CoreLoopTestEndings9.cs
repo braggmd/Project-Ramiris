@@ -15,6 +15,8 @@ public partial class CoreLoopTest
     async Task Endings9Tests()
     {
         var keep = StoryFlags.All.ToList();
+        var fgWas = Remiris.Systems.Virtues.GrammarPct;
+        Remiris.Systems.Virtues.GrammarPct = () => 70;   // design audit 12/16: the seal endings answer by the one ending rule (Field Grammar 60)
         var errs = new List<string>();
         if (!EndingPlaces.Loaded) EndingPlaces.Load(errs);
         var bad = new List<string>();
@@ -67,6 +69,7 @@ public partial class CoreLoopTest
 
         StoryFlags.Load(keep); EndingPlaces.Reset();
         await Frames(1);
+        Remiris.Systems.Virtues.GrammarPct = fgWas;
         Check(bad.Count == 0 && saiyaHidden && why && fk && errs.Count == 0,
             "endings9: all nine endings commit through the game's own code, name their cycle ending, and every file their Epilogue plays exists and has its need met (the Unmaking's cause reaches the next wake)",
             $"bad={bad.Count} {string.Join(" | ", bad.Take(8))} saiyaHidden={saiyaHidden} why={why} ({carry.LastEnding}/{carry.UnmakingCause}) fk={fk} got={string.Join(",", got.Select(kv => kv.Key + "=" + kv.Value))} errs={string.Join(";", errs)}", "endings9");

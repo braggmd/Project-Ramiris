@@ -223,6 +223,8 @@ public partial class CoreLoopTest
         if (TagOn("aiperf")) await AiPerfTests();   // v9 AI r9: the AI's frame cost, stuck foes, navigation, night crowds
         if (TagOn("ftdata")) await FirstTwoHoursDataTests();   // first-two-hours data: bread stamp, bell feed, how-to pages
         if (TagOn("ftread")) await FirstTwoHoursReadTests();   // boss card reader, pacing targets, music left off
+        if (TagOn("finale")) await FinaleTests();   // design audit 12/16 job 9: story bosses on their files, the moon places, the Celestial, one ending rule
+        if (TagOn("ringhub")) await RingHubTests();   // design audit 12/16 job 8: the Chapter 1 hub on the Lumen Ring
         FeatureFlags.OverloadSeal = true; Remiris.Skills.Skills.Reset(); SaveFlags.Reset(); Ground.Reset(); WeatherHooks.Reset();
     }
 

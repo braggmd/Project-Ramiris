@@ -49,7 +49,8 @@ public static class EndingPlaces
     }
 
     public static Place Of(string id) => All.FirstOrDefault(p => p.Id == id);
-    public static bool Answers(Place p) => p != null && p.Answers.All(QuestCheck.Holds);
+    /// <summary>Its own needs hold and one of its endings is open by the one ending rule (design audit 12/16, EndingRule).</summary>
+    public static bool Answers(Place p) => p != null && p.Answers.All(QuestCheck.Holds) && EndingRule.PlaceOpen(p.Ending);
     public static string Chosen => WorldState.Get("ending");
 
     /// <summary>The refusal as one line: a dialogue id is left for the caller to play, anything else is the line itself.</summary>

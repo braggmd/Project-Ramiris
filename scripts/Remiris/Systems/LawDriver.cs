@@ -34,6 +34,9 @@ public static class LawDriver
     public static readonly Dictionary<string, float> StandingMult = new() { ["honoured"] = 0.5f, ["trusted"] = 0.75f, ["neutral"] = 1f, ["wary"] = 1.25f, ["hostile"] = 1.5f };
     public static float BribeShare = 0.5f, BribeRefuse = 0.33f;
     public static int BountyBase = 300, BountyPerKill = 100, BountyMax = 2000, Level5AfterMinutes = 180, FastTravelBlockedFrom = 2;
+    /// <summary>Design audit 12/16: the highest wanted level a report can raise (the Ring hub's mild law sets 2).</summary>
+    public const int NoCap = 5;
+    public static int CapLevel = NoCap;
     static bool _loaded;
 
     public static event Action<int, int> LevelChanged;   // (old, new)
@@ -173,7 +176,7 @@ public static class LawDriver
         if (c.DistrictBonus > 0) WorldState.Set($"law.district.{district}", day + c.BonusDays);
         SetHeat(Heat + h);
         _unseen = 0f;
-        if (Wanted < 5) SetLevel(LevelFor(Heat)?.N ?? 0);
+        if (Wanted < 5) SetLevel(Math.Min(CapLevel, LevelFor(Heat)?.N ?? 0));
         if (c.SendsHunters && Wanted >= 4) AddBounty(BountyPerKill);
         return Wanted;
     }
@@ -193,7 +196,7 @@ public static class LawDriver
         var row = LevelFor(Heat);
         if (row != null && _unseen < row.LoseSeconds) return;
         SetHeat(Heat - DecayPerSecond * dt);
-        SetLevel(LevelFor(Heat)?.N ?? 0);
+        SetLevel(Math.Min(CapLevel, LevelFor(Heat)?.N ?? 0));
     }
 
     /// <summary>In-game time passing at level 4: three hours of Manhunt turn into a Bounty (level 5).</summary>

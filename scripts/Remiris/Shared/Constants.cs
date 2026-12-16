@@ -1263,6 +1263,10 @@ public static class Constants
     public const float CultFightWaitMin = 0.5f;        // PROTOTYPE [GUESS]. A foe refused a turn circles this long before asking again.
     public const float CultFightWaitMax = 1.1f;        // PROTOTYPE [GUESS].
     public const float PriestWithdrawAt = 0.25f;       // PROTOTYPE [GUESS]: health share at which a priest breaks off
+    // design audit 12/16, job 8: the Chapter 1 hub on the Lumen Ring (Levels/RingHub.cs)
+    public const int RingHubLawCap = 2;                // PROTOTYPE: the hub's mild law; the wanted level stops here (--law lifts it)
+    public const float RingHubShrineReach = 2.2f;      // PROTOTYPE m: how close to the shrine the rest prompt shows
+    public const float RingHubPackPopIn = 22f;         // PROTOTYPE m: a pack steps out only when the player is farther than this
     public const float StuckHintVoiceAfter = 20f;      // PROTOTYPE [GUESS]: seconds stuck before a voice names the goal
     public const float StuckHintSketchAfter = 25f;     // PROTOTYPE [GUESS]: seconds after the voice before the journal sketch
     public const float PriestWithdrawWindow = 12f;     // PROTOTYPE [GUESS]: seconds to run a withdrawing priest down

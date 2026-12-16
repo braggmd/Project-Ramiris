@@ -14,6 +14,8 @@ public partial class CoreLoopTest
 {
     async Task SlidesTests()
     {
+        var fgWas = Remiris.Systems.Virtues.GrammarPct;
+        Remiris.Systems.Virtues.GrammarPct = () => 70;   // design audit 12/16: the seal endings answer by the one ending rule (Field Grammar 60)
         var keep = StoryFlags.All.ToList();
         var errs = new List<string>();
         if (!EndingPlaces.Loaded) EndingPlaces.Load(errs);
@@ -63,6 +65,7 @@ public partial class CoreLoopTest
 
         StoryFlags.Load(keep); EndingPlaces.Reset();
         await Frames(1);
+        Remiris.Systems.Virtues.GrammarPct = fgWas;
         Check(bad.Count == 0 && files >= 100 && damn == 2 && errs.Count == 0,
             "slides: every ending slide loads clean, and each ending shows the first slide per group whose need holds (companion fates, the Wardens' record, the ruler), after its Epilogue",
             $"files={files} bad={bad.Count} {string.Join(" | ", bad.Take(8))} damn={damn} asc={string.Join(",", shown.GetValueOrDefault("ascension") ?? new())} errs={string.Join(";", errs)}", "slides");

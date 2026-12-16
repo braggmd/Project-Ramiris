@@ -149,6 +149,11 @@ public static class StoryDraft
         // ---------------------------------------------------------------- Act 5: The Celestial Door
         ["5.intro"] = new("The Celestial Door", "Cassius waits at the core with his scarred neck bared to the sky. \"You came to ask it a question. It doesn't hear questions.\""),
         ["5.objective"] = new("The Celestial Door", "Bring down Cassius Thorne at the core."),
+        // [DRAFT - Claude] design audit 12/16, job 9: the goal line while the Celestial's last two tiers are fought
+        // [DRAFT - Claude] design audit 12/16, job 8: the Ring hub's shrine
+        ["hub.shrine_rest"] = new("The Ring Shrine", "You sit with your back to the crystal until the ache goes out of you."),
+        ["5.celestial_sky"] = new("The Stopped Sky", "Outside time, in the stopped sky. Keep it busy until it drags you both down."),
+        ["5.celestial_land"] = new("The Endless Reach", "It has come down with you. Hold until neither of you can win."),
 
         // ---------------------------------------------------------------- Endings (matrix is canon; the words are DRAFT)
         ["end.best"] = new("Ascension", "You climb into the light the old King left. The Celestial looks at a human who can read its grammar and, for the first time in a thousand years, it has to answer. The Dome brightens over Lucendra."),

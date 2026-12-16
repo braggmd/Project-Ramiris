@@ -256,7 +256,7 @@ public static class Virtues
     /// requirements (a sworn companion, a lamp, a group of strong-willed people) stay with the place.</summary>
     public static bool EndingOpen(string endingId)
     {
-        bool evil = EvilRun;
+        bool evil = EvilRun || StoryFlags.Has(FlagEvilRun);   // design audit 12/16: the gate, or Act 5's stamp of it (EndingRule)
         bool best = StoryFlags.Has(FlagBestReady);
         // A Shadow wielder (Dawnlight sacrificed at the Open Hand, once the Seventh Lamp) gets the evil places only
         // [Oriid via card - 16:51 - 12/02/2026]. The sacrifice needs an evil run, so this mostly guards a run that later swung back.

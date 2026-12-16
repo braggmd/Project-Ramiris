@@ -79,6 +79,7 @@ public static class DevTools
             if (a == "--law") Law.Enabled = true;
             if (a == "--toon") Toon = true;
             if (a == "--ending-places") Campaign.EndingsAtPlaces = true;
+            if (a == "--no-ending-places") Campaign.EndingsAtPlaces = false;   // design audit 12/16: places are on by default
             if (a == "--labyrinth-rooms") Campaign.LabyrinthRooms = true;
             if (a.StartsWith("--quest-skip-to=")) Campaign.QuestSkipTo = a["--quest-skip-to=".Length..];
             if (a == "--quest-campaign") Campaign.QuestRoute = "slice_v1";

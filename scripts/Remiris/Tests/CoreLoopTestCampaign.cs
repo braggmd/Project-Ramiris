@@ -14,12 +14,14 @@ public partial class CoreLoopTest
     {
         ReleaseAll();
         var home = P.GlobalPosition;
-        // the LOCKED ending matrix
-        // five priests since the Vestal was cut: Temp is 1 to 3 alive, Bad is 4 or more alive
+        // design audit 12/16: the one ending rule (Story/EndingRule.cs). Best: seven trials and Field Grammar 100. The seal:
+        // Field Grammar 60 on a run that is not evil, good with every priest down, temp while one lives. Else bad.
+        StoryFlags.Clear("heart.evil_run");
         bool matrix = Campaign.EndingFor(5, 7, 100) == "best" && Campaign.EndingFor(2, 7, 100) == "best"
-                      && Campaign.EndingFor(5, 6, 0) == "good" && Campaign.EndingFor(5, 0, 60) == "good" && Campaign.EndingFor(5, 5, 50) == "bad"
-                      && Campaign.EndingFor(4, 6, 0) == "temp" && Campaign.EndingFor(2, 6, 0) == "temp" && Campaign.EndingFor(1, 6, 0) == "bad"
-                      && Campaign.EndingFor(5, 0, 0) == "bad";
+                      && Campaign.EndingFor(5, 6, 60) == "good" && Campaign.EndingFor(5, 0, 60) == "good" && Campaign.EndingFor(5, 5, 50) == "bad"
+                      && Campaign.EndingFor(4, 6, 60) == "temp" && Campaign.EndingFor(1, 6, 70) == "temp" && Campaign.EndingFor(5, 7, 0) == "bad"
+                      && Campaign.EndingFor(5, 0, 0) == "bad"
+                      && Remiris.Story.EndingRule.Word(0, false, 80, evil: true) == "bad";
         bool drafts = StoryDraft.Keys.Count() > 40 && StoryDraft.Priests.Length == 6 && StoryDraft.Priests.Count(p => p.Canon) == 1
                       && StoryDraft.Priests[0].Name == "Cassius Thorne" && StoryDraft.Trials.Length == 7
                       && !StoryDraft.Keys.Select(k => StoryDraft.Get(k).Body).Any(b => b.Contains("combo", System.StringComparison.OrdinalIgnoreCase));
@@ -107,7 +109,7 @@ public partial class CoreLoopTest
         if (boss != null)
         {
             await Frames(3);
-            boss.Enemy.Health.Damage(boss.Enemy.Health.MaxHealth * 0.5f);
+            boss.Enemy.Health.SetCurrent(boss.Enemy.Health.MaxHealth * 0.5f);   // set, not hit: Cassius now fights on his boss file, whose wards and resists soak a raw blow
             await Frames(3);
             bossOk = bossOk && boss.Phase == 1 && boss.Enemy.BossSpeed > 1f && c2.Ui.BossShown && c2.Ui.SubtitleText.Contains("listening");
         }

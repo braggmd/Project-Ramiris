@@ -145,6 +145,18 @@ public partial class CelestialFight : Node
 
     /// <summary>Tests: start tier 2 or 3 directly.</summary>
     public void DebugTier(int t) { if (t == 2) Tier2(); else if (t == 3) { Now = Phase.Tier2; Tier3(); } }
+
+    /// <summary>Tests and F2 (design audit 12/16, the campaign's finale): end the fight the way its route ends.</summary>
+    public void DebugFinish()
+    {
+        if (Now == Phase.Done) return;
+        switch (Route(Ending()))
+        {
+            case "best" or "damnation": Now = Phase.Tier3; Stalemate(); break;
+            case "unmaking": End("unmaking"); break;
+            default: Beat("gf_cel_puppet_still"); End("sealed"); break;
+        }
+    }
 }
 
 /// <summary>[DRAFT - Claude, combat 12/04] Tier 1's games (celestial.json tiers[0].games): the puppet plays one sin at a

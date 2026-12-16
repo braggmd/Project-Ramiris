@@ -204,7 +204,7 @@ public static class QuestCampaign
     /// Awakening at the top step (Field Grammar is not modelled by the bot, so it counts as full).</summary>
     static void EndOfRouteRules()
     {
-        if (Heart.Tagged > 0 && Heart.Evil * 2 > Heart.Tagged) StoryFlags.Set(Virtues.FlagEvilRun);
+        Virtues.StampEvilRun();   // design audit 12/16: the one ending rule's evil run (Story/EndingRule.cs)
         if (ReadEndingPlace() == "stair_of_seven") Ascension.TryFull(100);
     }
 
