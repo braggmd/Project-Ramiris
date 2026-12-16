@@ -136,8 +136,9 @@ public partial class CoreLoopTest
             var lv = Remiris.Levels.Blockout.Build(this, "thrum", new Vector3(620f, 0f, 620f), null, spawnFoes: false);
             await Frames(3);
             var bell = lv.Arena?.FindChild("Bell_1", true, false) as CsgBox3D;
-            Check(bell != null && bell.UseCollision, "fightbot the Bellwright's bells are solid, so a Thrum cast aimed at a bell ends on it and can answer it",
-                $"bell={bell != null} collides={bell?.UseCollision}", "fightbot");
+            var bellCatch = lv.Arena?.FindChild("Bell_1_Catch", true, false) as StaticBody3D;   // 12/16: a still catch body; the box only leans
+            Check(bell != null && bellCatch != null, "fightbot the Bellwright's bells are solid, so a Thrum cast aimed at a bell ends on it and can answer it",
+                $"bell={bell != null} catch={bellCatch != null}", "fightbot");
             lv.QueueFree(); await Frames(3);
         }
         await Frames(2);
