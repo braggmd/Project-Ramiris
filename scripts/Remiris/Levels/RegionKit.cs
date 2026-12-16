@@ -718,13 +718,67 @@ public partial class RegionKit : SliceKit
             }
             HeartStreetPaths[id] = path;
         }
+        CitadelRoad(c);
         // the districts' own houses that stand across a high street (the Ring's outer row, Parkside's by the bend) make way
-        foreach (var b in GetChildren().OfType<CsgBox3D>().Where(b => b.Name.ToString().StartsWith("CityHouse_")).ToList())
+        foreach (var b in GetChildren().OfType<CsgBox3D>().Where(b => b.Name.ToString().StartsWith("CityHouse_") || b.Name.ToString().StartsWith("StreetHouse_")).ToList())
         {
             float hr = new Vector2(b.Size.X, b.Size.Z).Length() * 0.5f;
-            if (!HeartStreetPaths.Values.Any(path => path.Zip(path.Skip(1)).Any(l => SegmentDistance(b.GlobalPosition with { Y = c.Y }, l.First, l.Second) < Constants.WorldStreetHalf + hr + 2f))) continue;
+            var paths = b.Name.ToString().StartsWith("StreetHouse_") ? HeartStreetPaths.Where(kv => kv.Key == "citadel_road").Select(kv => kv.Value) : HeartStreetPaths.Values;   // street houses already keep off their own streets
+            if (!paths.Any(path => path.Zip(path.Skip(1)).Any(l => SegmentDistance(b.GlobalPosition with { Y = c.Y }, l.First, l.Second) < Constants.WorldStreetHalf + hr + 2f))) continue;
+            if (b.Name.ToString().StartsWith("StreetHouse_")) HeartStreetHouses--;
             b.Name = b.Name + "_Cleared"; b.QueueFree(); HeartCleared++;
         }
+        // and the street lamps standing in one (the Ring's lamp row stood in the Citadel road's mouth)
+        foreach (var lamp in GetChildren().OfType<Node3D>().Where(n => n.Name.ToString().StartsWith("Streets_")).SelectMany(r => r.GetChildren().OfType<Node3D>()).Where(n => n.Name != "Paving").ToList())
+            foreach (var (pid, path) in HeartStreetPaths)
+            {
+                float keep = (pid == "citadel_road" ? Constants.WorldCitadelRoadHalf + 2f : Constants.WorldStreetHalf);
+                if (!path.Zip(path.Skip(1)).Any(l => SegmentDistance(lamp.GlobalPosition with { Y = c.Y }, l.First, l.Second) < keep)) continue;
+                lamp.Name = lamp.Name + "_Cleared"; lamp.QueueFree(); HeartCleared++;
+                break;
+            }
+    }
+
+    /// <summary>World home: the Citadel road's foot and top (where it meets the hill's rim), or zero (tests).</summary>
+    public Vector3 CitadelRoadFoot { get; private set; }
+    public Vector3 CitadelRoadTop { get; private set; }
+
+    /// <summary>World home (12/16): the Citadel's hill is a 40 m cliff all round, and the story walks there. A road climbs
+    /// its flank on the Ring's side: a straight ramp laid along the cliff (touching it at the top), railed on both sides,
+    /// starting out in the street to the side of the gatehouse and ending on a landing that runs onto the hilltop. Houses
+    /// standing on its line make way (they join the street paths, so the clearing below takes them too).</summary>
+    void CitadelRoad(Vector3 c)
+    {
+        if (!CityDistricts.TryGetValue("citadel_spine", out var top)) return;
+        float hillR = Constants.WorldCitadelHillRadius, rise = top.Y - c.Y;
+        var h = top with { Y = c.Y };
+        var toCity = ((c - h) with { Y = 0f }).Normalized();
+        // the ramp touches the hill's rim at T, a bearing turned away from the city side; it climbs toward T from the city side
+        var radial = toCity.Rotated(Vector3.Up, -Mathf.DegToRad(Constants.WorldCitadelRoadTurn));   // the Dustveil side: the Warrenrow street bends round the other
+        var tangent = radial.Cross(Vector3.Up).Normalized();
+        if (tangent.Dot(toCity) > 0f) tangent = -tangent;   // uphill runs away from the city side, so the foot is toward it
+        float half = Constants.WorldCitadelRoadHalf, run = rise / Mathf.Tan(Mathf.DegToRad(Constants.WorldCitadelRoadSlope));
+        var tp = h + radial * (hillR + half);                 // the top end's centre, just off the rim
+        var foot = tp - tangent * run;                        // out in the street
+        var upAlong = ((tp + Vector3.Up * rise) - foot).Normalized();
+        var basis = Basis.LookingAt(-upAlong, Vector3.Up);    // local +Z runs uphill
+        float len = (tp + Vector3.Up * rise - foot).Length();
+        var pave = Mat("#7C7468");
+        var ramp = new CsgBox3D { Name = "CitadelRoad", Size = new Vector3(half * 2f, 1f, len + 2f), Material = pave, UseCollision = true };
+        AddChild(ramp);
+        ramp.GlobalTransform = new Transform3D(basis, (foot + tp + Vector3.Up * rise) * 0.5f - upAlong * 1f - basis.Y * 0.5f + Vector3.Down * 0.02f);   // the spare length goes under the street, none past the top
+        foreach (float sgn in new[] { -1f, 1f })
+        {
+            var rail = new CsgBox3D { Name = sgn < 0 ? "CitadelRoadRailL" : "CitadelRoadRailR", Size = new Vector3(0.5f, 1.1f, len), Material = Mat("#6A6258"), UseCollision = true };
+            AddChild(rail);
+            rail.GlobalTransform = new Transform3D(basis, (foot + tp + Vector3.Up * rise) * 0.5f + basis.X * sgn * (half - 0.25f) + basis.Y * 0.55f);
+        }
+        // the landing: from the ramp's top onto the hilltop, a hand's breadth over it
+        var landing = new CsgBox3D { Name = "CitadelRoadLanding", Size = new Vector3(half * 2f, 1f, half * 2f + 10f), Material = pave, UseCollision = true };
+        AddChild(landing);
+        landing.GlobalTransform = new Transform3D(Basis.LookingAt(-radial, Vector3.Up), h + radial * (hillR + half - (half + 5f)) + Vector3.Up * (rise - 0.5f + 0.03f));
+        CitadelRoadFoot = foot; CitadelRoadTop = tp + Vector3.Up * rise;
+        HeartStreetPaths["citadel_road"] = new List<Vector3> { foot, tp };
     }
 
     /// <summary>World home: each high street's path (Ring end, any bend, district end), by district (tests).</summary>

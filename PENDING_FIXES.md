@@ -12,9 +12,9 @@ files, quests or systems.
 ## Open, no card needed
 - Open world (audit blocker 1, first pass 12/16): the world level now stands round the plaza from Campaign.Begin
   (Levels/WorldHome.cs, Story/CampaignWorld.cs; `--no-world` = plaza only). Still open: the city between the Ring and
-  the districts is thin (grass between district discs); the Citadel hill has no way up; world talk spots and the
-  campaign's talks can both run; the world's beasts may wander into a plaza fight; story fights out in a district are
-  centred on the player among houses (spawn ring not checked against them).
+  the districts is thin outside the five high streets; the world's beasts may wander into a plaza fight; world doors to
+  labyrinths only print their name round the plaza. Done 12/16: high streets, street fight centres, talks held while
+  the campaign talks, a ramped road up the Citadel's hill (RegionKit.CitadelRoad, Dustveil side).
 - No winnable fight for about 51 minutes; slice rooms hold no foes (audit blocker 2).
 - Powers and foci do chip damage; the fodder bonus covers weapons only (audit blocker 3).
 - The crystal magazine may cap casts outside debug (audit blocker 4, needs a play check).

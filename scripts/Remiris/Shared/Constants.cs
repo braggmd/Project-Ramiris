@@ -1326,6 +1326,9 @@ public static class Constants
     public const float WorldTurnBackStep = 6f;          // PROTOTYPE m: how far back inside a turned-back player is set
     public const float WorldStreetHalf = 10f;           // PROTOTYPE m: half the width of a high street from the Ring to an outer district (houses stand past it)
     public const float WorldCitadelHillRadius = 95f;    // m: the Citadel hill's cylinder (RegionKit builds it this size)
+    public const float WorldCitadelRoadSlope = 18f;     // PROTOTYPE deg: the road up the Citadel's hill (the player walks up to 45)
+    public const float WorldCitadelRoadHalf = 4f;       // PROTOTYPE m: half its width, rails inside
+    public const float WorldCitadelRoadTurn = 70f;      // PROTOTYPE deg: where it meets the rim, turned from the hill's city side
     public const float WorldStreetHillBend = 36f;       // PROTOTYPE deg: a high street that would run into the Citadel hill bends round it this far off the hill's bearing
     public const float WorldStreetHouseStep = 16f;      // PROTOTYPE m: one house every this many metres down each side of a high street
     public const float WorldStreetMinDistrict = 300f;   // PROTOTYPE m: districts at least this far out get a high street from the Ring

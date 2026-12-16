@@ -107,6 +107,7 @@ public partial class CoreLoopTest
         var streetBlocked = new List<string>(); int streets = 0;
         foreach (var (id, path) in k.HeartStreetPaths)
         {
+            if (id == "citadel_road") continue;   // it climbs: checked on its own below
             streets++;
             for (int seg = 0; seg + 1 < path.Count; seg++)
             {
@@ -127,6 +128,36 @@ public partial class CoreLoopTest
         Check(streets == 5 && k.HeartStreetHouses >= 40 && streetBlocked.Count == 0,
             "worldhome a high street runs from the Ring to each outer district with houses down both sides, and nothing stands in the way itself",
             $"streets={streets} houses={k.HeartStreetHouses} blocked={streetBlocked.Count} ({string.Join(",", streetBlocked.Take(4))})", "worldhome");
+
+        // ---- a road climbs the Citadel's hill: walkable slope, a clear way up its middle, onto the hilltop
+        var roadFoot = k.CitadelRoadFoot; var roadTop = k.CitadelRoadTop;
+        var roadBad = new List<string>(); float slope = 0f;
+        if (roadTop != Vector3.Zero)
+        {
+            var flatRun = (roadTop - roadFoot) with { Y = 0f };
+            slope = Mathf.RadToDeg(Mathf.Atan2(roadTop.Y - roadFoot.Y, flatRun.Length()));
+            for (float f = 0.05f; f <= 1.001f; f += 0.05f)
+            {
+                var expect = roadFoot.Lerp(roadTop, f);
+                var q = PhysicsRayQueryParameters3D.Create(expect + Vector3.Up * 3f, expect + Vector3.Down * 3f);
+                q.Exclude = new Godot.Collections.Array<Rid> { P.GetRid() };
+                var hit = _main.GetWorld3D().DirectSpaceState.IntersectRay(q);
+                if (hit.Count == 0 || Mathf.Abs(((Vector3)hit["position"]).Y - expect.Y) > 0.4f) { roadBad.Add($"surface@{f:0.00}"); continue; }
+                if (WorldBodyNameAt(world, (Vector3)hit["position"] + Vector3.Up * 1.4f, 0.9f) is { } hn) roadBad.Add($"{f:0.00}:{hn}");
+            }
+            // past the top, the hilltop at the same height
+            var c2top = k.CityDistricts["citadel_spine"];
+            var onTop = roadTop + ((c2top - roadTop) with { Y = 0f }).Normalized() * 14f;
+            var qt = PhysicsRayQueryParameters3D.Create(onTop + Vector3.Up * 3f, onTop + Vector3.Down * 3f);
+            qt.Exclude = new Godot.Collections.Array<Rid> { P.GetRid() };
+            var ht = _main.GetWorld3D().DirectSpaceState.IntersectRay(qt);
+            if (ht.Count == 0 || Mathf.Abs(((Vector3)ht["position"]).Y - roadTop.Y) > 0.4f) roadBad.Add("no hilltop past the top");
+            foreach (var lamp in world.FindChildren("Streets_*", "", true, false).SelectMany(r => r.GetChildren().OfType<Node3D>()))
+                if (!lamp.Name.ToString().EndsWith("_Cleared") && lamp.Name != "Paving" && WorldFlat(lamp.GlobalPosition - roadFoot) < Shared.Constants.WorldCitadelRoadHalf + 2f) roadBad.Add("lamp in the road's mouth: " + lamp.Name);
+        }
+        Check(roadTop != Vector3.Zero && slope > 10f && slope < 30f && roadBad.Count == 0 && Mathf.Abs(roadTop.Y - k.CityDistricts["citadel_spine"].Y) < 0.1f,
+            "worldhome a railed road climbs the Citadel's hill from the street to its top at a walkable slope, its way clear, onto the hilltop",
+            $"slope={slope:0.0} foot={roadFoot - k.CityCentre} top={roadTop - k.CityCentre} bad={roadBad.Count} ({string.Join(",", roadBad.Take(5))})", "worldhome");
 
         // ---- the plaza opened: the roads run down to the street, the rim walls are gone, the signs name the real districts
         var level = plaza.GetNode("Level");
