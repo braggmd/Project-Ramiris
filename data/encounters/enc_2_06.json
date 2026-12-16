@@ -41,7 +41,8 @@
           "boss": true,
           "chained_to": "herald"
         }
-      ]
+      ],
+      "when": "field_clear"
     }
   ],
   "captain": {

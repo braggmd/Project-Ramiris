@@ -156,7 +156,7 @@ public partial class EncounterStage : Node
                 if (herald == null) { if (!Live(Spawned).Any(e => e.Rank == WardenRank.Herald) && WavesSpawned > 0) _pending[i] = (w, true); continue; }
                 var wave = w;
                 herald.WavesLeft = 1;
-                herald.WaveCaller = (h, n) => SpawnWave(wave, h.GlobalPosition);
+                herald.WaveCaller = (h, n) => IsInstanceValid(this) && IsInsideTree() ? SpawnWave(wave, h.GlobalPosition) : new List<EnemyAI>();   // 12/16 route run: a Herald outliving its stage (a skipped or won fight) blew its horn into a freed stage
                 _pending[i] = (w, true);
                 continue;
             }

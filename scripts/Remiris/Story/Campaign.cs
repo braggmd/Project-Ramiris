@@ -786,6 +786,9 @@ public partial class Campaign : Node3D
             {   // story lane 12/10: only the sides this run can play (the edge talks are for the absolutes); none: the first, listed as not for this run
                 var ok = sides.Where(Remiris.Systems.QuestCampaign.ForThisPlayer).ToList();
                 var play = ok.Where(Dialogue.Playable).ToList();
+                // 12/16 route run: a household's own talk (a2_winter_brin ...) once the door is chosen; no card of raw talk ids
+                if (HouseholdKey() is var hk && hk != "none" && play.FirstOrDefault(t => t.EndsWith("_" + hk)) is string mine
+                    && play.All(t => HouseholdKeys.Any(k => t.EndsWith("_" + k)))) return new() { mine };
                 return play.Count > 0 ? play : ok.Take(1).ToList();
             }
         }
@@ -1938,6 +1941,7 @@ public partial class Campaign : Node3D
     public string LastStoryScene { get; private set; } = "";
     static HashSet<string> _dialogueIds;
     /// <summary>brin, pell, rook, or none (the nomad path counts as none for the home scenes).</summary>
+    static readonly string[] HouseholdKeys = { "brin", "pell", "rook", "tovik" };
     public static string HouseholdKey() => Household() switch { "household.brin" => "brin", "household.pell" => "pell", "household.rook" => "rook", "household.tovik" => "tovik", _ => "none" };
     static string HouseholdParent() => HouseholdKey() switch { "brin" => "Brin Calder", "pell" => "Esen Pell", "rook" => "Rook Vane", "tovik" => "Tovik Reed", _ => "Shelter elder" };
     /// <summary>Plays a story thread conversation if its file exists (data/dialogue, [DRAFT - Claude]); once per run.</summary>

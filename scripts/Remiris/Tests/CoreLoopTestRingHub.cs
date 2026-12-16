@@ -62,6 +62,21 @@ public partial class CoreLoopTest
         Check(out1 && beaten && back && dawn, "ringhub two Cult packs step out on the Ring in the evening; a beaten pack stays gone that night and comes back the next; at dawn the rest slink off",
             $"out={out1} beaten={beaten} back={back} dawn={dawn} live={string.Join(",", hub.Packs.Select(p => p.Live.Count))}", "ringhub");
 
+        // a story fight or talk sends the packs off, and they wait a while after it (12/16 route run: hub thralls joined the raided road)
+        night = true; evening = 3; hub.Tick(0.016f);
+        bool outAgain = hub.Packs.All(p => p.Live.Count == 3);
+        bool busy = true; hub.Busy = () => busy;
+        hub.Tick(0.016f); await Frames(2);
+        bool gone = hub.Packs.All(p => p.Live.Count(IsInstanceValid) == 0);
+        busy = false; hub.Tick(1f);
+        bool waits = hub.Packs.All(p => p.Live.Count == 0);
+        hub.Tick(Remiris.Shared.Constants.RingHubPackCalmSeconds);
+        hub.Tick(0.016f);
+        bool after = hub.Packs.All(p => p.Live.Count == 3);
+        foreach (var pk in hub.Packs) foreach (var e in pk.Live) if (IsInstanceValid(e)) e.QueueFree();
+        Check(outAgain && gone && waits && after, "ringhub the packs leave while the story fights or talks, and wait before they step out again",
+            $"out={outAgain} gone={gone} waits={waits} after={after}", "ringhub");
+
         // the law, mild: the wanted level stops at 2 while the hub's cap holds
         LawDriver.Load();
         LawDriver.CapLevel = Remiris.Shared.Constants.RingHubLawCap;

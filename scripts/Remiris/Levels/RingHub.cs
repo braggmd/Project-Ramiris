@@ -51,6 +51,7 @@ public partial class RingHub : Node3D
         public int Beaten;
     }
     public readonly List<Pack> Packs = new();
+    float _calm;
 
     // ---- plaza space: terraces at radius 51.5 are 6 m tall; the east run of them (angles -18..18 deg) has no climb
     public static readonly Vector3 RunStart = new(54.6f, 2f, 0f);      // the outer edge of the east terrace, 4 m below its top
@@ -177,9 +178,18 @@ public partial class RingHub : Node3D
         DebugUse = false;
         // the packs: out from the evening, gone at dawn, back the next evening once beaten
         int evening = Evening();
+        // 12/16 route run: a pack must never wander into a story fight or a talk (the fight bot met hub thralls in the
+        // raided road). While the story is busy the packs step back over the walls, and they wait a while after it.
+        _calm = busy ? Constants.RingHubPackCalmSeconds : Mathf.Max(0f, _calm - d);
         foreach (var pk in Packs)
         {
             pk.Live.RemoveAll(e => !IsInstanceValid(e));
+            if (busy && pk.Live.Count > 0 && pk.Live.Any(e => !e.Health.IsDead))
+            {
+                foreach (var e in pk.Live) if (IsInstanceValid(e)) e.QueueFree();
+                pk.Live.Clear();
+                continue;
+            }
             if (pk.Live.Count > 0 && pk.Live.All(e => e.Health.IsDead))
             {
                 pk.Beaten = evening; Remiris.Story.WorldState.Set(BeatenKey(pk.Id), evening);
@@ -191,7 +201,7 @@ public partial class RingHub : Node3D
                 foreach (var e in pk.Live) if (IsInstanceValid(e) && !e.Health.IsDead && Flat(e.GlobalPosition - P.GlobalPosition) > 20f) e.QueueFree();
                 continue;
             }
-            if (pk.Live.Count == 0 && pk.Beaten != evening && !busy && Flat(GlobalPosition + pk.At - P.GlobalPosition) > Constants.RingHubPackPopIn) StepOut(pk);
+            if (pk.Live.Count == 0 && pk.Beaten != evening && !busy && _calm <= 0f && Flat(GlobalPosition + pk.At - P.GlobalPosition) > Constants.RingHubPackPopIn) StepOut(pk);
         }
     }
 

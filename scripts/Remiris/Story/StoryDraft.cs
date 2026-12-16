@@ -321,7 +321,14 @@ public static class StoryDraft
         ["a1_door_rook"] = "Rook Vane's door",
         ["a1_door_tovik"] = "Tovik's door",
     };
-    public static string TalkChoiceName(string talk) => TalkChoiceNames.TryGetValue(talk, out var n) ? n : talk.Replace('_', ' ');
+    /// <summary>A talk's name on a choice card; a household's talk names the house (never a raw talk id on screen).</summary>
+    public static string TalkChoiceName(string talk)
+    {
+        if (TalkChoiceNames.TryGetValue(talk, out var n)) return n;
+        foreach (var (k, who) in new[] { ("brin", "Brin Calder"), ("pell", "Esen Pell"), ("rook", "Rook Vane"), ("tovik", "Tovik Reed") })
+            if (talk.EndsWith("_" + k)) return $"At {who}'s";
+        return talk.Replace('_', ' ');
+    }
 
     public static Card Get(string key)
     {

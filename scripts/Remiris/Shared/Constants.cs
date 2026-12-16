@@ -1275,6 +1275,7 @@ public static class Constants
     public const int RingHubLawCap = 2;                // PROTOTYPE: the hub's mild law; the wanted level stops here (--law lifts it)
     public const float RingHubShrineReach = 2.2f;      // PROTOTYPE m: how close to the shrine the rest prompt shows
     public const float RingHubPackPopIn = 22f;         // PROTOTYPE m: a pack steps out only when the player is farther than this
+    public const float RingHubPackCalmSeconds = 30f;   // PROTOTYPE: after a story fight or talk, the hub packs wait this long before stepping out again
     public const float StuckHintVoiceAfter = 20f;      // PROTOTYPE [GUESS]: seconds stuck before a voice names the goal
     public const float StuckHintSketchAfter = 25f;     // PROTOTYPE [GUESS]: seconds after the voice before the journal sketch
     public const float PriestWithdrawWindow = 12f;     // PROTOTYPE [GUESS]: seconds to run a withdrawing priest down
