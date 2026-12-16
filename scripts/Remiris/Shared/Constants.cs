@@ -1046,6 +1046,10 @@ public static class Constants
     public const float QuestDemoIdleFactor = 1.5f;  // PROTOTYPE [GUESS] capture pacing: a walk or fight is passed after this many card-times
     public const float QuestPlaceGateInset = 6f;         // PROTOTYPE [GUESS] 12/13: a talk in another district waits this far inside its plaza gate sign
     public const float QuestPlaceReach = 2.6f;
+    public const float PlazaFightRadius = 38f;            // PROTOTYPE 12/16: a story fight in the plaza is centred no further out than this (floor radius 57, spawn ring 11)
+    public const float PlazaFightZone = 90f;              // PROTOTYPE 12/16: nearer the plaza's middle than this, a fight counts as a plaza fight
+    public const float FightFoeFallBelow = 4f;            // PROTOTYPE 12/16: a story-fight foe this far under the fight's floor is set back in the middle
+    public const int RouteEncountersPerQuest = 1;         // PROTOTYPE 12/16: a talk quest plays this many of its own encounters
     public const float QuestEncounterRing = 10f;          // PROTOTYPE [GUESS] 12/13: a talk-less quest's encounter foes stand this far round the player           // PROTOTYPE [GUESS] 12/13: how close the player walks to that waiting speaker
     public const float HuntTrailInset = 22f;             // PROTOTYPE [GUESS] 12/16: a priest hunt's trail marker stands this far inside its district gate sign
     public const int HuntLinesCap = 5;                   // PROTOTYPE [GUESS] 12/16: at most this many foes per wave in a hunt's first face (the priest's lines)

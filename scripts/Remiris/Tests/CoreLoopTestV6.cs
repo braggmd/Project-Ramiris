@@ -93,6 +93,7 @@ public partial class CoreLoopTest
         if (TagOn("devflag")) await DevFlagTests();   // v10 clean-up: dev-only text stays out of a player's game
         if (TagOn("recenter")) await RecenterTests();   // v10 recentering: one of each system (plan job 3)
         if (TagOn("saves13")) await Saves1213Tests();
+        if (TagOn("stagefight")) await StageFightTests();
         if (TagOn("ramiricrystal")) await RamiriCrystalTests();
         if (TagOn("returnpoint")) await ReturnPointTests();   // 12/16 playtest bots: a return point never outlives its level; a respawn over nothing lands on the last floor
         if (TagOn("foespots")) await FoeSpotTests();   // 12/16 playtest bots: no labyrinth foe spawns inside a wall or a kit block, or over nothing

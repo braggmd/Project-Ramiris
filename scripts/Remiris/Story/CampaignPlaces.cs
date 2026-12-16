@@ -128,25 +128,8 @@ public partial class Campaign
         if (QuestText.For(quest) is { Start.Length: > 0 } entry) Say(entry.Start);
         foreach (var d in defs)
         {
-            foreach (var wave in Encounters.Plan(d.Id))
-            {
-                var foes = wave.Foes;
-                await Fight(g, d.Title, () =>
-                {
-                    var at = _kid.GlobalPosition; var list = new List<EnemyAI>(); int k = 0, n = foes.Sum(f => f.Count);
-                    foreach (var f in foes)
-                        for (int i = 0; i < f.Count; i++, k++)
-                        {
-                            float a = k * Mathf.Tau / Mathf.Max(1, n);
-                            var e = Spawn(Remiris.Systems.BountyStage.DefFor(f.Kind), at + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * Remiris.Shared.Constants.QuestEncounterRing);
-                            if (f.Kind.StartsWith("thrall_hulk_")) e.SetMeta("hulk_hand", f.Kind["thrall_hulk_".Length..]);
-                            e.SetMeta("kind", f.Kind);
-                            list.Add(e);
-                        }
-                    return list.ToArray();
-                });
-                if (!Alive(g)) return true;
-            }
+            await StageFight(g, d);   // 12/16: the encounter's own bodies, waves, wards and win rule (was a ring of stand-ins)
+            if (!Alive(g)) return true;
             Encounters.Report(d.Id, "won");
             QuestEncountersPlayed++;
         }
@@ -154,4 +137,106 @@ public partial class Campaign
         if (Remiris.Systems.QuestCampaign.NonTalkChecks().Contains(doneFlag)) StoryFlags.Set(doneFlag);
         return true;
     }
+
+    // ------------------------------------------------------------------ 12/16 audit: story fights on the encounter stage
+    public int StagedFights { get; private set; }
+    public int FoesRescued { get; private set; }
+    public string LastStagedFight { get; private set; } = "";
+    /// <summary>Tests: the stage of the story fight being played.</summary>
+    public EncounterStage Stage { get; private set; }
+
+    /// <summary>Where a story fight is centred. In the plaza the spawn ring must fit on the floor: the fight bot met a vault
+    /// fight started out on an exit road, with its Warden spawned past the road's end.</summary>
+    Vector3 FightCentre(Vector3 at)
+    {
+        if (Signs() == null) return at;
+        var flat = new Vector3(at.X - Center.X, 0f, at.Z - Center.Z);
+        if (flat.Length() > Remiris.Shared.Constants.PlazaFightZone) return at;   // an arena or a level of its own
+        if (flat.Length() > Remiris.Shared.Constants.PlazaFightRadius) flat = flat.Normalized() * Remiris.Shared.Constants.PlazaFightRadius;
+        return new Vector3(Center.X + flat.X, at.Y, Center.Z + flat.Z);
+    }
+
+    /// <summary>A foe that dropped off the fight's floor comes back to the middle (a fight never waits on a body nobody can reach).</summary>
+    void RescueFallen(Vector3 centre)
+    {
+        foreach (var e in Enemies)
+            if (IsInstanceValid(e) && !e.Health.IsDead && e.GlobalPosition.Y < centre.Y - Remiris.Shared.Constants.FightFoeFallBelow)
+            { e.GlobalPosition = Clear(centre) + Vector3.Up * 0.3f; e.LinearVelocity = Vector3.Zero; FoesRescued++; }
+    }
+
+    /// <summary>Play one encounter file as a story fight: EncounterStage spawns its bodies (Heralds, Pavisers, bosses, wards,
+    /// waves on cue) and rules the win; the campaign keeps its own defeat, retry, skip and save rules round it.</summary>
+    async Task StageFight(int g, Encounters.Def d)
+    {
+        FightObjective = d.Title;
+        var start = _kid.GlobalPosition;
+        var centre = FightCentre(start);
+        while (Alive(g))
+        {
+            Objective = d.Title;
+            ClearEnemies();
+            var stage = Stage = EncounterStage.Begin(_root, d, centre, _kid);
+            stage.Quiet = true;   // the campaign reports the win itself; a defeat here is a retry, not a lost encounter
+            Fighting = true; _died = false;
+            bool skipped = false;
+            while (Alive(g) && !_died && IsInstanceValid(stage) && !stage.Ended)
+            {
+                foreach (var e in stage.Spawned.Append(stage.Captain))
+                    if (e != null && IsInstanceValid(e) && !Enemies.Contains(e)) { Enemies.Add(e); e.TakesTurns = !e.Def.IsThrall && !e.HasMeta("boss"); }
+                if (_skip)
+                {
+                    _skip = false; skipped = true;
+                    foreach (var e in Enemies.Where(IsInstanceValid)) e.Health.Damage(1e6f);
+                    break;
+                }
+                RescueFallen(centre);
+                int left = Enemies.Count(e => IsInstanceValid(e) && !e.Health.IsDead);
+                Objective = d.Win == "survive" ? $"{d.Title}: hold out" : $"{d.Title} ({left} left)";
+                await Frame();
+            }
+            Fighting = false;
+            bool won = Alive(g) && !_died && (skipped || IsInstanceValid(stage) && stage.Outcome != "lost");
+            if (IsInstanceValid(stage)) stage.QueueFree();
+            Stage = null;
+            if (won) { StagedFights++; LastStagedFight = d.Id; BossWon(); break; }
+            if (!Alive(g)) break;
+            await Retry(g, start);
+        }
+        ClearEnemies();
+    }
+
+    /// <summary>Off in tests that count a route's fights by hand.</summary>
+    public static bool RouteEncountersOn = true;
+    public int RouteEncountersPlayed { get; private set; }
+
+    /// <summary>12/16 audit: 42 of the 47 encounters written for route quests never played, because a quest with a talk was
+    /// left to its talk. A talk quest now plays its own encounter where its file says ("before" its last talk or "after"
+    /// it), unless one of its talks already has a hand-built fight (SetPieces), it is a labyrinth, or the Open Board serves
+    /// it. Where a quest lists several (the four District Price gates), one plays.</summary>
+    List<Encounters.Def> RouteEncounters(string quest, string order)
+    {
+        var none = new List<Encounters.Def>();
+        if (!RouteEncountersOn || quest.StartsWith("q_lab_") || BoardQuests.Contains(quest)) return none;
+        if (!QuestLog.All.TryGetValue(quest, out var q) || q.Talk.Length == 0 || q.Talk.Any(HasSetPiece)) return none;
+        var all = Encounters.Ids().Select(Encounters.Get).Where(d => d != null && d.Quest == quest && d.Win != "spar").OrderBy(d => d.Id).ToList();
+        if (all.Count(d => Encounters.Over(d.Id)) >= Remiris.Shared.Constants.RouteEncountersPerQuest) return none;
+        return all.Where(d => !Encounters.Over(d.Id) && (order == "" || d.Order == order)).Take(Remiris.Shared.Constants.RouteEncountersPerQuest).ToList();
+    }
+
+    async Task PlayRouteEncounters(int g, string quest, string order)
+    {
+        foreach (var d in RouteEncounters(quest, order))
+        {
+            if (d.Goal.Length > 0) Say(d.Goal);
+            await StageFight(g, d);
+            if (!Alive(g)) return;
+            Encounters.Report(d.Id, "won");
+            RouteEncountersPlayed++;
+        }
+    }
+
+    /// <summary>Is this the quest's last talk still to play (its "before" fight goes in front of it)?</summary>
+    bool LastTalkOf(string quest, List<string> either)
+        => QuestLog.All.TryGetValue(quest, out var q)
+           && q.Talk.Where(t => !either.Contains(t)).All(t => StoryFlags.Has("scene." + t) || !Remiris.Systems.QuestCampaign.ForThisPlayer(t));
 }

@@ -282,6 +282,9 @@ public sealed record EnemyDef(
     /// <summary>RAM-12 (12/09, genre lock 12/05): elites duel, ordinary foes are beat-down fodder. True = this body has a
     /// posture bar (Wardens and their ranks, Hulks, anything big); false = fodder (no bar, no break, drops in a few hits).</summary>
     public bool Posture => EnemyDefs.PostureIds.Contains(Id) || MaxHealth >= Remiris.Shared.Constants.PostureHealthFloor;
+    /// <summary>12/16: what this thrall body's lunge or slam does to a grown player, wherever it was spawned (0 for bodies
+    /// that are not thralls: they use AttackDamage).</summary>
+    public float ThrallHit => !IsThrall ? 0f : Id.StartsWith("thrall_hulk") ? Remiris.Shared.Constants.CampaignHulkHit : Remiris.Shared.Constants.CampaignThrallHit;
 }
 
 public static class EnemyDefs

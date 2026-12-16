@@ -459,11 +459,17 @@ public partial class Campaign : Node3D
             {
                 string pick = talks[0];
                 var either = Alternatives(pick);
+                if (!either.Any(t => StoryFlags.Has("scene." + t)) && LastTalkOf(quest, either))
+                {   // 12/16 audit: the quest's own encounter, in front of its last talk
+                    await PlayRouteEncounters(g, quest, "before");
+                    if (!Alive(g)) break;
+                }
                 if (await WalkToTalk(g, either))
                 {   // the talk has a place in the slice rooms: the player walked there and the room played it
                     if (!Alive(g)) break;
                     QuestTalksPlayed++; QuestTalksWalked++;
                     Remiris.Systems.QuestCampaign.Poke();
+                    if (Remiris.Systems.QuestCampaign.Current != quest) { await PlayRouteEncounters(g, quest, ""); if (!Alive(g)) break; }
                     stuck = 0;
                     continue;
                 }
@@ -497,6 +503,7 @@ public partial class Campaign : Node3D
                 QuestTalksPlayed++;
                 if (!StoryFlags.Has("scene." + pick)) { StoryFlags.Set("scene." + pick); QuestForced.Add($"{quest}: talk {pick} " + (Godot.FileAccess.FileExists("res://data/dialogue/" + pick + ".json") ? "is not for this run (its need is unmet)" : "has no file")); }
                 Remiris.Systems.QuestCampaign.Poke();
+                if (Remiris.Systems.QuestCampaign.Current != quest) { await PlayRouteEncounters(g, quest, ""); if (!Alive(g)) break; }   // 12/16: its "after" fight (and a "before" one its talks never reached)
                 stuck = 0;
                 continue;
             }
@@ -1893,6 +1900,7 @@ public partial class Campaign : Node3D
             {
                 if (_skip) { _skip = false; foreach (var e in Enemies.Where(IsInstanceValid)) e.Health.Damage(1e6f); break; }
                 Objective = $"{objective} ({Enemies.Count(e => IsInstanceValid(e) && !e.Health.IsDead)} left)";
+                RescueFallen(start);
                 await Frame();
             }
             Fighting = false;
@@ -2313,7 +2321,7 @@ public partial class Campaign : Node3D
             {
                 if (_kid == null || !IsInstanceValid(_kid)) return;
                 var to = _kid.GlobalPosition - en.GlobalPosition; to.Y = 0f;
-                float dmg = (en.Kind == EnemyAI.ThrallKind.Hulk ? Constants.CampaignHulkHit : Constants.CampaignThrallHit)
+                float dmg = en.Def.ThrallHit
                             * Remiris.Systems.DifficultyRows.FoeDamageMult(!_kid.ChildMode);   // 12/04 balance sim: thrall blows follow the mode and NG+ like every other foe
                 _kid.TakeHit(dmg, to.Normalized() * 6f + Vector3.Up * 2f, en);
             };
