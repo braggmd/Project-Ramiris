@@ -51,7 +51,6 @@ public static class SystemsData
         errs.AddRange(TalkRing.Validate());     // 12/09 v10 rulings: the talk ring tiers, lines and inputs (RAM-14, RAM-42)
         errs.AddRange(Coaching.Validate());     // 12/09 v10 rulings: the coaching reader (RAM-41)
         errs.AddRange(WorldCodex.Validate());
-        errs.AddRange(FightDriver.Validate());
         errs.AddRange(RaidCycle.Validate());
         errs.AddRange(EcologySpawner.Validate());
         errs.AddRange(Achievements.Validate());

@@ -10,7 +10,7 @@ namespace Remiris.Levels;
 /// <summary>v9 world chemistry (12/03): the ground and props of the big boss arenas, so every fight has
 /// environmental play on top of the combat thread's moves (vault Claude/story/Big_fight_scripts_v1_OPTION.md, boss data
 /// in data/bosses/). One node per fight: <see cref="Build"/> paints the arena round a centre and makes its breakables;
-/// <see cref="Bind"/> listens to the fight's <see cref="Remiris.Systems.FightDriver"/> (phase changes and moves); the
+/// the live boss driver (BossMoves.UseArena) sets its stage and passes its moves (<see cref="SetStage"/>, <see cref="OnMove"/>); the
 /// queries (<see cref="LitAt"/>, <see cref="SealBlocked"/>, <see cref="Anchored"/> ...) answer for any position, so the
 /// fight asks them for every seat (co-op player 2 the same as player 1). Notes (<see cref="Noted"/>) tell the fight what
 /// the world did ("regrow_lost", "row_gap", "flock_scatter" ...); damage and staggers stay the fight's.
@@ -392,13 +392,6 @@ public partial class BossArenaChemistry : Node3D
     }
 
     // ------------------------------------------------------------------ the fight
-    /// <summary>Follow a fight: its phase changes and moves change the arena.</summary>
-    public void Bind(Remiris.Systems.FightDriver d)
-    {
-        d.PhaseChanged += ph => SetStage(ph.Stage);
-        d.MoveActive += m => OnMove(m.Id);
-    }
-
     public void SetStage(int s)
     {
         if (s == Stage) return;
