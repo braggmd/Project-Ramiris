@@ -95,7 +95,10 @@ public static class Labyrinths
     /// <summary>A King's Trial course was finished: its labyrinth is cleared.</summary>
     public static void ClearTrial(int trial) { if (trial >= 0 && trial < All.Length) Clear(All[trial].Id); }
 
-    public static bool Holds(Polarity p) => !Gating || Cleared(Of(p).Id);
+    /// <summary>12/16: a power is held once its labyrinth is cleared, or once its source inside the labyrinth gave it
+    /// (power.thrum at the singing tree, power.volt at the pylon...). Before, the source's flag was never read, so the
+    /// Keeper's own puzzle (the Bellwright's bells, answered with Thrum) asked for a power the story still held sealed.</summary>
+    public static bool Holds(Polarity p) => !Gating || Cleared(Of(p).Id) || StoryFlags.Has("power." + Of(p).Id);
 
     /// <summary>Does the player know where this one is? The two story ones always; three more after the second is
     /// cleared; the Rabbit Folk's only once they trust the player; the tomb only once the story opens it.</summary>

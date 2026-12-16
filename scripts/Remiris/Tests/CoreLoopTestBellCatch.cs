@@ -49,5 +49,27 @@ public partial class CoreLoopTest
         Check(bells.Count == 3 && leanOk && ringOk && stillOk, "Thrum Keeper: a cast stops on a bell while it leans and while it rings",
             $"{bells.Count} bells; {rep}still={stillOk}", tag);
         thrum.QueueFree(); await Frames(2);
+
+        // ---- in the story Thrum is sealed until its labyrinth gives it: the singing tree takes a hum with the hands, and
+        // the tree's gift (power.thrum) holds Thrum from there on, so the Bellwright's bells can be answered
+        var flags = Remiris.Core.StoryFlags.All.ToList(); bool gating = Remiris.Story.Labyrinths.Gating;
+        Remiris.Core.StoryFlags.ClearPrefix("power.thrum"); Remiris.Core.StoryFlags.ClearPrefix("labyrinth.thrum");
+        Remiris.Story.Labyrinths.Gating = true;
+        bool sealedBefore = !Remiris.Story.Labyrinths.Holds(Polarity.Resonant);
+        var t = Blockout.Build(this, "thrum", origin + new Vector3(300f, 0f, 0f), null, spawnFoes: false);
+        await Frames(3);
+        var tk = (ThrumKit)t.Kit;
+        var r = t.Data.AllRooms.First(x => x.Objects.Any(o => o.Id == "t1_tree"));
+        tk.Feet = t.World(r, r.Objects.First(o => o.Id == "t1_tree").Pos) + Vector3.Back;
+        ThrumKit.HeldOverride = false; for (int i = 0; i < 40; i++) tk.Step(0.1f);
+        bool idleNo = !tk.Answered;
+        ThrumKit.HeldOverride = true; for (int i = 0; i < 25; i++) tk.Step(0.1f);
+        ThrumKit.HeldOverride = null;
+        bool answered = tk.Answered && Remiris.Core.StoryFlags.Has("power.thrum");
+        bool heldAfter = Remiris.Story.Labyrinths.Holds(Polarity.Resonant);
+        Remiris.Story.Labyrinths.Gating = gating; Remiris.Core.StoryFlags.Load(flags);
+        t.QueueFree(); await Frames(2);
+        Check(sealedBefore && idleNo && answered && heldAfter, "Story Thrum: the singing tree answers a hum with the hands while Thrum is sealed, and its gift holds Thrum for the Bellwright",
+            $"sealed={sealedBefore} idle={idleNo} answered={answered} held={heldAfter}", tag);
     }
 }

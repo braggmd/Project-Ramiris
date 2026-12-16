@@ -133,9 +133,39 @@ public sealed partial class FightBot
         Steer(p, bellAt + (flat.LengthSquared() > 0.01f ? flat.Normalized() : Vector3.Back) * Constants.FightBotBellStand, 0.5f, dt, swing: false);
     }
 
+    /// <summary>12/16: in the story the bot meets the Keepers in their labyrinths, not a built hall: it uses the powers the player
+    /// really holds and finds the boss's own arena (the Bellwright's bells), so it answers bells there as in the keeper run.</summary>
+    void StoryKeeper(PlayerController p, EnemyAI boss)
+    {
+        // the bot is carried through a labyrinth to its Keeper, past the source a player walks through (the singing tree,
+        // the pylon): take that source's gift, as the walk would have given it
+        if (boss.HasMeta("boss") && Remiris.Story.Labyrinths.Gating && Arena != null && GodotObject.IsInstanceValid(Arena)
+            && Remiris.Story.Labyrinths.All.FirstOrDefault(d => d.Id == Arena.Which) is { } lab && !Remiris.Core.StoryFlags.Has("power." + lab.Id))
+        {
+            Remiris.Core.StoryFlags.Set("power." + lab.Id);
+            Note($"  took the {lab.Id} source's gift on the way to its Keeper (the bot skips the walk)");
+        }
+        if (p.Caster != null)
+        {
+            var held = p.Caster.Unlocked.Where(Remiris.Story.Labyrinths.Holds).ToList();   // the story's sealed powers refuse to cast
+            if (!PowersHeld.SetEquals(held)) { PowersHeld.Clear(); foreach (var pol in held) PowersHeld.Add(pol); }
+        }
+        if (Arena != null && GodotObject.IsInstanceValid(Arena) && _arenaFor == boss) return;
+        _arenaFor = boss; Arena = null;
+        for (Node n = boss.GetParent(); n != null; n = n.GetParent())
+            if (n is Remiris.Levels.Blockout b && b.Arena != null) { Arena = b.Arena; break; }
+        if (Arena == null)   // the story may spawn its boss outside the level: the nearest Keeper arena (once per boss)
+            Arena = boss.GetTree().Root.FindChildren("*", "", true, false).OfType<KeeperArena>()
+                .Where(a => a.Pieces.Any(x => x.At.DistanceTo(boss.GlobalPosition) < Constants.FightBotArenaFind))
+                .OrderBy(a => a.Pieces.Min(x => x.At.DistanceTo(boss.GlobalPosition))).FirstOrDefault();
+        if (Trace) Note($"  story Keeper {boss.Def.Id}: arena {(Arena == null ? "none" : Arena.Which)}, powers {string.Join("/", PowersHeld)}");
+    }
+    EnemyAI _arenaFor;
+
     /// <summary>One frame of power play. True when it used the frame (moving to cast, or casting).</summary>
     bool PowerTick(PlayerController p, EnemyAI boss, float dt)
     {
+        if (KeeperQueue == null && boss != null) { StoryKeeper(p, boss); StoryKeeper(p, boss); }   // twice: the arena first found, then its source
         if (PowersHeld.Count == 0 || boss == null) return false;
         var runner = boss.GetNodeOrNull<BossRunner>("BossRunner");
         _bossAt = boss.GlobalPosition;

@@ -120,8 +120,14 @@ public abstract partial class SiteKit : Node3D
         Tick(d);
     }
 
-    protected bool Near(Vector3 world, float reach) => NearOne(PlayerAt, world, reach)
-        || Feet == null && IsInsideTree() && Remiris.Coop.CoopWorld.TwoIn(GetTree()) && Remiris.Coop.CoopWorld.Seats(GetTree()).Any(s => !s.IsSeat1 && NearOne(s.GlobalPosition, world, reach));
+    protected bool Near(Vector3 world, float reach)
+    {   // 12/16 soak: a plain loop (the lambda's captured state was made on every call, hundreds a frame)
+        if (NearOne(PlayerAt, world, reach)) return true;
+        if (Feet != null || !IsInsideTree() || !Remiris.Coop.CoopWorld.TwoIn(GetTree())) return false;
+        foreach (var s in Remiris.Coop.PlayableRoster.View(GetTree()))
+            if (!s.IsSeat1 && NearOne(s.GlobalPosition, world, reach)) return true;
+        return false;
+    }
     static bool NearOne(Vector3 at, Vector3 world, float reach) => (at with { Y = 0 }).DistanceTo(world with { Y = 0 }) <= reach && Mathf.Abs(at.Y - world.Y) < 3f;
 
     // v9 co-op: player 2's casts hit the puzzle pieces too (seat 1's caster is hooked in _Ready)
@@ -590,6 +596,9 @@ public partial class AquaKit : SiteKit
 public partial class ThrumKit : SiteKit
 {
     public float Hum { get; private set; }
+    /// <summary>A cast button held (tests set HeldOverride).</summary>
+    public static bool? HeldOverride;
+    static bool HandsHeld() => HeldOverride ?? (Input.IsActionPressed(Remiris.Core.InputActions.HandRight) || Input.IsActionPressed(Remiris.Core.InputActions.HandLeft));
     public bool Answered { get; private set; }
     public int Rotation { get; private set; }
     public float Shown { get; private set; }
@@ -695,11 +704,15 @@ public partial class ThrumKit : SiteKit
     {
         StoryTick();
         // the tree: touch rings it; humming back (held Thrum) answers it
+        // 12/16: in the story Thrum is still sealed here (the tree is where it comes from), so a refused cast could never
+        // hum: holding either hand's cast at the tree hums the note back with the hands alone
+        bool handHum = !Answered && !Remiris.Story.Labyrinths.Holds(Polarity.Resonant) && Near(ObjAt("t1_tree"), 3f) && HandsHeld();
+        if (handHum) Hum += d;
         if (!Answered && Near(ObjAt("t1_tree"), 3f) && Hum >= LevelTuning.HumSeconds)
         {
             Answered = true; StoryFlags.Set("power.thrum"); Level.SetState("t1_tree.answered"); Say("You hum the note back. Thrum is in your hands, and the trees lean apart.");
         }
-        else if (!Answered && Hum > 0f && !Holding(Polarity.Resonant)) Hum = 0f;   // a hum broken off starts again
+        else if (!Answered && Hum > 0f && !handHum && !Holding(Polarity.Resonant)) Hum = 0f;   // a hum broken off starts again
         if (_trees.Count > 0)
         {
             _shift += d;

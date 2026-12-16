@@ -1357,6 +1357,7 @@ public static class Constants
     public const float BellAimUp = 0.7f;   // PROTOTYPE 12/16: fight bot aims this high above a bell's spot (the box is 1.4 m tall)
     public const int FightBotAimTillCastFrames = 24;   // PROTOTYPE 12/16: frames the bot keeps its aim after a bell cast's release until the cast leaves (DualWindow 0.25 s = 15)
     public const float FightBotWaveJumpLead = 0.12f;   // PROTOTYPE 12/16: s before a ground wave reaches its feet that the fight bot jumps
+    public const float FightBotArenaFind = 40f;   // PROTOTYPE 12/16: m from a story Keeper to a Keeper arena's piece (a bell) for the fight bot to take that arena as his
     public const float FightBotReticleSlack = 0.4f;   // PROTOTYPE 12/16: m from the mark the camera line may pass for the bot to let go
     public const float FightBotBellOffDeg = 45f;      // PROTOTYPE 12/16: the bot stands this far round from the next bell (3.6 m from it: casts from 3-6 m ring it)
     public const float FightBotCastGap = 0.6f;        // PROTOTYPE: s between the fight bot's casts
