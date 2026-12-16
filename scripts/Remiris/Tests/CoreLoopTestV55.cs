@@ -346,9 +346,10 @@ public partial class CoreLoopTest
             && Remiris.Core.InputBindings.Table.Any(t => t.Display.Contains("Knight's sword"));
         Check(swordName, "v5.5.1 N1. Canon naming: the found weapon is the \"knight's sword\" in the item name, prompts, bindings and README (never 'King's Guard Short Blade' / 'corpse blade')",
             $"item='{swordItem.Name}'");
+        string history = readme + FileAccess.GetFileAsString("res://docs/history/README_v6_to_v9_history.md");   // 12/16: the version notes moved out of README
         string winTitle = GetWindow().Title;
         bool working = GameTitle.Name == "Dawn of Romance" && winTitle.Contains(GameTitle.Name) && P.Hud.TitleText.Contains(GameTitle.Name.ToUpperInvariant());
-        Check(noVessel && working && P.Hud.TitleText.Contains(GameTitle.Build) && winTitle.Contains(GameTitle.Build) && readme.Contains("v5.7") && readme.Contains("v5.7_Demo_Notes"),
+        Check(noVessel && working && P.Hud.TitleText.Contains(GameTitle.Build) && winTitle.Contains(GameTitle.Build) && history.Contains("v5.7") && history.Contains("v5.7_Demo_Notes"),
             "v5.5 V1 (v5.7). Version v5.7 everywhere (HUD, window, README); player-facing working title 'Dawn of Romance' (one constant, GameTitle) in the window and HUD; nothing is called Vessel",
             $"window='{winTitle}' hud='{P.Hud.TitleText}'");
         GameSettings.ResetDefaults();
