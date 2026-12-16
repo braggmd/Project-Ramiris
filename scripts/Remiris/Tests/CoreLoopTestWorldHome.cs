@@ -136,22 +136,27 @@ public partial class CoreLoopTest
         {
             var flatRun = (roadTop - roadFoot) with { Y = 0f };
             slope = Mathf.RadToDeg(Mathf.Atan2(roadTop.Y - roadFoot.Y, flatRun.Length()));
-            for (float f = 0.05f; f <= 1.001f; f += 0.05f)
+            // walk it a metre at a time as a player would: up the ramp's middle, on past its top end onto the landing, then
+            // in onto the hilltop; no step over half a metre, nothing at chest height
+            var along = flatRun.Normalized();
+            var walk = new List<Vector3>();
+            for (float d = 0f; d < flatRun.Length(); d += 1f) walk.Add(roadFoot + along * d);
+            var landEnd = roadTop + k.CitadelRoadOnward * Shared.Constants.WorldCitadelRoadHalf;
+            for (float d = 0f; d <= Shared.Constants.WorldCitadelRoadHalf; d += 1f) walk.Add(roadTop + k.CitadelRoadOnward * d);
+            for (float d = 1f; d <= 20f; d += 1f) walk.Add(landEnd + k.CitadelRoadIn * d);
+            float lastY = roadFoot.Y; int wi = 0;
+            foreach (var w in walk)
             {
-                var expect = roadFoot.Lerp(roadTop, f);
-                var q = PhysicsRayQueryParameters3D.Create(expect + Vector3.Up * 3f, expect + Vector3.Down * 3f);
+                var q = PhysicsRayQueryParameters3D.Create(w with { Y = lastY + 2.5f }, w with { Y = lastY - 2.5f });
                 q.Exclude = new Godot.Collections.Array<Rid> { P.GetRid() };
                 var hit = _main.GetWorld3D().DirectSpaceState.IntersectRay(q);
-                if (hit.Count == 0 || Mathf.Abs(((Vector3)hit["position"]).Y - expect.Y) > 0.4f) { roadBad.Add($"surface@{f:0.00}"); continue; }
-                if (WorldBodyNameAt(world, (Vector3)hit["position"] + Vector3.Up * 1.4f, 0.9f) is { } hn) roadBad.Add($"{f:0.00}:{hn}");
+                if (hit.Count == 0) { roadBad.Add($"no floor@{wi}"); break; }
+                float y = ((Vector3)hit["position"]).Y;
+                if (Mathf.Abs(y - lastY) > 0.5f) roadBad.Add($"step {y - lastY:0.00}@{wi}");
+                if (WorldBodyNameAt(world, (Vector3)hit["position"] + Vector3.Up * 1.1f, 0.35f) is { } hn) roadBad.Add($"{wi}:{hn}");
+                lastY = y; wi++;
             }
-            // past the top, the hilltop at the same height
-            var c2top = k.CityDistricts["citadel_spine"];
-            var onTop = roadTop + ((c2top - roadTop) with { Y = 0f }).Normalized() * 14f;
-            var qt = PhysicsRayQueryParameters3D.Create(onTop + Vector3.Up * 3f, onTop + Vector3.Down * 3f);
-            qt.Exclude = new Godot.Collections.Array<Rid> { P.GetRid() };
-            var ht = _main.GetWorld3D().DirectSpaceState.IntersectRay(qt);
-            if (ht.Count == 0 || Mathf.Abs(((Vector3)ht["position"]).Y - roadTop.Y) > 0.4f) roadBad.Add("no hilltop past the top");
+            if (Mathf.Abs(lastY - roadTop.Y) > 0.4f) roadBad.Add($"ends at {lastY:0.0}, not on the hilltop");
             foreach (var lamp in world.FindChildren("Streets_*", "", true, false).SelectMany(r => r.GetChildren().OfType<Node3D>()))
                 if (!lamp.Name.ToString().EndsWith("_Cleared") && lamp.Name != "Paving" && WorldFlat(lamp.GlobalPosition - roadFoot) < Shared.Constants.WorldCitadelRoadHalf + 2f) roadBad.Add("lamp in the road's mouth: " + lamp.Name);
         }
@@ -233,7 +238,7 @@ public partial class CoreLoopTest
 
         // ---- story talks set in a district are met in the district: on its street at the edge facing the Ring, clear of houses
         var spots = new List<string>(); bool spotsOk = true;
-        foreach (var d in new[] { "warrenrow", "citadel_spine", "inkward", "veinworks", "dustveil", "crown_terraces", "civic_heart", "parkside", "endless_reach" })
+        foreach (var d in new[] { "warrenrow", "citadel_spine", "inkward", "veinworks", "dustveil", "crown_terraces", "civic_heart", "parkside", "endless_reach", "w_old_castle", "gr_kaelin" })
         {
             var s0 = Campaign.WorldSpot(d);
             if (s0 is not { } sp) { spots.Add(d + ":none"); spotsOk = false; continue; }
@@ -241,12 +246,27 @@ public partial class CoreLoopTest
             float wantY = d == "citadel_spine" ? k.CitadelRoadTop.Y : c.Y;   // the Citadel's up its road, on the hilltop
             bool ok = Mathf.Abs(sp.Y - wantY) < 1f && !WorldBodyAt(world, sp + Vector3.Up * 1.5f, 1.1f)
                 && (d == "citadel_spine" ? WorldFlat(sp - k.CityDistricts[d]) < Shared.Constants.WorldCitadelHillRadius - 5f : true)
-                && (d == "endless_reach" ? fromRing > k.CityRadius - 60f && fromRing < k.CityRadius : WorldFlat(sp - k.CityDistricts[d]) < Shared.Constants.WorldDistrictRadius + 1f && fromRing > Shared.Constants.WorldHeartClear);
+                && (d is "endless_reach" or "w_old_castle" or "gr_kaelin" ? fromRing > k.CityRadius - 60f && fromRing < k.CityRadius : WorldFlat(sp - k.CityDistricts[d]) < Shared.Constants.WorldDistrictRadius + 1f && fromRing > Shared.Constants.WorldHeartClear);
+            if (d == "w_old_castle")
+            {   // met at the wall on the Old Castle's side (the map puts it west of the city)
+                var castle = k.Level.ToGlobal(new Vector3(-800f, 0f, -100f));
+                ok &= ((sp - c) with { Y = 0f }).Normalized().Dot(((castle - c) with { Y = 0f }).Normalized()) > 0.95f;
+            }
             spotsOk &= ok;
             spots.Add($"{d}:{(ok ? "ok" : "BAD")}@{fromRing:0}/{sp.Y - c.Y:0.0}");
         }
         Check(spotsOk, "worldhome a story talk set in a district is met in that district (its street, on the side facing the Ring, clear of houses; the Citadel's up its road on the hilltop), and one out in the land at the wall toward it",
             string.Join(" ", spots), "worldhome");
+
+        // ---- a talk in the Ring (or the city at large) walks the player back to the plaza from out in the world's streets
+        {
+            var mid = c; var vein = Campaign.WorldSpot("veinworks") ?? c;
+            bool walkBack = Campaign.RingWalkBack("lumen_ring", vein, mid) && Campaign.RingWalkBack("lucendra", vein, mid)
+                && !Campaign.RingWalkBack("lumen_ring", mid + new Vector3(20f, 0f, 0f), mid) && !Campaign.RingWalkBack("veinworks", vein, mid)
+                && !Campaign.RingWalkBack("inkward", mid, mid);
+            Check(walkBack, "worldhome a talk set in the Lumen Ring or the city at large walks the player back to the plaza when they are out in the world's streets (not when already in the plaza; districts keep their own spots)",
+                $"back={walkBack} vein={WorldFlat(vein - mid):0} m", "worldhome");
+        }
 
         // ---- a story fight out in the streets moves its centre onto open ground (the spawn ring not through a house)
         var houseNode = world.FindChild("StreetHouse_veinworks_*", true, false) as Node3D;

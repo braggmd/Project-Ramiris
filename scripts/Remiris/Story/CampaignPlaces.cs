@@ -5,6 +5,7 @@ using Godot;
 using Remiris.AI;
 using Remiris.Characters;
 using Remiris.Core;
+using Remiris.Levels;
 
 namespace Remiris.Story;
 
@@ -71,14 +72,28 @@ public partial class Campaign
     {
         if (Signs() == null || _kid == null || quest.StartsWith("q_lab_") || quest.StartsWith("q_main_sc_p_")) return;
         string where = PlaceOf(quest);
-        if (!PlaceGates.TryGetValue(where, out var gate)) { _atPlace = where; return; }
-        if (_atPlace == where) return;
-        // 12/16 world home: with the world round the plaza the talk is met in the district itself (its edge facing the Ring)
-        var spot = WorldSpot(where);
-        if (spot != null) OpenPlace(Remiris.Levels.RegionKit.DistrictRing.Any(d => d.id == where) ? where : Land);
-        if (spot is { } sp0) GD.Print($"[world-home] {quest} met in {where} at {(sp0 - Center).Snapped(0.1f)} from the plaza");
-        var at = spot ?? Clear(GatePoint(gate.Sign, Remiris.Shared.Constants.QuestPlaceGateInset));
-        if (spot != null) gate = (gate.Sign, PlaceName(where) is var n && Remiris.Levels.RegionKit.DistrictRing.Any(d => d.id == where) ? n : gate.Name.Split(',')[0]);
+        // 12/16 world home: a talk in the Ring (or the city at large) comes to the player only in the plaza; out in the
+        // world's streets (after a district's talk) the player walks back first (the Second Cascade began 240 m away)
+        bool backToRing = RingWalkBack(where, _kid.GlobalPosition, Center);
+        if (!PlaceGates.TryGetValue(where, out var gate) && !backToRing) { _atPlace = where; return; }
+        if (_atPlace == where && !backToRing) return;
+        Vector3 at;
+        if (backToRing)
+        {
+            var home = Flat(_kid.GlobalPosition - Center) > 0.1f ? ((_kid.GlobalPosition - Center) with { Y = 0f }).Normalized() : Vector3.Forward;
+            at = Clear(Center + home * Remiris.Shared.Constants.WorldRingSpotIn);
+            gate = ("", PlaceName("lumen_ring"));
+            GD.Print($"[world-home] {quest} met back in the Lumen Ring (the player was {Flat(_kid.GlobalPosition - Center):0} m out)");
+        }
+        else
+        {
+            // 12/16 world home: with the world round the plaza the talk is met in the district itself (its edge facing the Ring)
+            var spot = WorldSpot(where);
+            if (spot != null) OpenPlace(Remiris.Levels.RegionKit.DistrictRing.Any(d => d.id == where) ? where : Land);
+            if (spot is { } sp0) GD.Print($"[world-home] {quest} met in {where} at {(sp0 - Center).Snapped(0.1f)} from the plaza");
+            at = spot ?? Clear(GatePoint(gate.Sign, Remiris.Shared.Constants.QuestPlaceGateInset));
+            if (spot != null) gate = (gate.Sign, PlaceName(where) is var n && Remiris.Levels.RegionKit.DistrictRing.Any(d => d.id == where) ? n : gate.Name.Split(',')[0]);
+        }
         _atPlace = where;
         if (Flat(at - _kid.GlobalPosition) < 4f) return;
         string who = TalkBodies.GetValueOrDefault(talk) ?? FirstSpeaker(talk);
@@ -107,6 +122,12 @@ public partial class Campaign
         ClearMarkers();
         PlacesWalked++; LastPlaceWalked = where;
     }
+
+    /// <summary>World home: does a talk set in <paramref name="where"/> first walk the player back into the plaza? Only a
+    /// place with no gate of its own (the Ring, the city at large), with the world open, the player far out in it.</summary>
+    public static bool RingWalkBack(string where, Vector3 player, Vector3 plaza)
+        => !PlaceGates.ContainsKey(where) && WorldHome.Kit != null && !WorldHome.Away
+           && ((player - plaza) with { Y = 0f }).Length() > Remiris.Shared.Constants.WorldRingWalkBack;
 
     void FreeWaiter()
     {

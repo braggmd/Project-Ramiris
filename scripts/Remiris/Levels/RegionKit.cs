@@ -744,6 +744,8 @@ public partial class RegionKit : SliceKit
     public Vector3 CitadelRoadTop { get; private set; }
     /// <summary>Flat direction from the road's top onto the hilltop (zero without the road).</summary>
     public Vector3 CitadelRoadIn { get; private set; }
+    /// <summary>Flat uphill direction of the road (its top end runs on onto the landing that way).</summary>
+    public Vector3 CitadelRoadOnward { get; private set; }
 
     /// <summary>World home (12/16): the Citadel's hill is a 40 m cliff all round, and the story walks there. A road climbs
     /// its flank on the Ring's side: a straight ramp laid along the cliff (touching it at the top), railed on both sides,
@@ -775,11 +777,21 @@ public partial class RegionKit : SliceKit
             AddChild(rail);
             rail.GlobalTransform = new Transform3D(basis, (foot + tp + Vector3.Up * rise) * 0.5f + basis.X * sgn * (half - 0.25f) + basis.Y * 0.55f);
         }
-        // the landing: from the ramp's top onto the hilltop, a hand's breadth over it
-        var landing = new CsgBox3D { Name = "CitadelRoadLanding", Size = new Vector3(half * 2f, 1f, half * 2f + 10f), Material = pave, UseCollision = true };
+        // the landing: just past the ramp's top end (not over it: that left a knee-high step), running in onto the hilltop,
+        // a hand's breadth over it; its part out past the rim gets a rail on its two open sides
+        float landOut = hillR + half * 2f, landIn = hillR - half - 10f;   // across the ramp's whole width, then 14 m in
+        var landing = new CsgBox3D { Name = "CitadelRoadLanding", Size = new Vector3(half * 2f, 1f, landOut - landIn), Material = pave, UseCollision = true };
         AddChild(landing);
-        landing.GlobalTransform = new Transform3D(Basis.LookingAt(-radial, Vector3.Up), h + radial * (hillR + half - (half + 5f)) + Vector3.Up * (rise - 0.5f + 0.03f));
-        CitadelRoadFoot = foot; CitadelRoadTop = tp + Vector3.Up * rise; CitadelRoadIn = -radial;
+        var landAt = h + radial * ((landOut + landIn) * 0.5f) + tangent * half;
+        landing.GlobalTransform = new Transform3D(Basis.LookingAt(-radial, Vector3.Up), landAt + Vector3.Up * (rise - 0.5f + 0.03f));
+        var railMat = Mat("#6A6258");
+        var outer = new CsgBox3D { Name = "CitadelRoadLandingRailOut", Size = new Vector3(half * 2f, 1.1f, 0.5f), Material = railMat, UseCollision = true };
+        AddChild(outer);
+        outer.GlobalTransform = new Transform3D(Basis.LookingAt(-radial, Vector3.Up), h + radial * (hillR + half * 2f - 0.25f) + tangent * half + Vector3.Up * (rise + 0.58f));
+        var far = new CsgBox3D { Name = "CitadelRoadLandingRailFar", Size = new Vector3(0.5f, 1.1f, half * 2f), Material = railMat, UseCollision = true };
+        AddChild(far);
+        far.GlobalTransform = new Transform3D(Basis.LookingAt(-radial, Vector3.Up), h + radial * (hillR + half) + tangent * (half * 2f - 0.25f) + Vector3.Up * (rise + 0.58f));
+        CitadelRoadFoot = foot; CitadelRoadTop = tp + Vector3.Up * rise; CitadelRoadIn = -radial; CitadelRoadOnward = tangent;
         HeartStreetPaths["citadel_road"] = new List<Vector3> { foot, tp };
     }
 

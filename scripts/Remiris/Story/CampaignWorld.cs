@@ -190,9 +190,9 @@ public partial class Campaign
                 dist = Mathf.Max(0f, end.DistanceTo(hub) - Constants.WorldStorySpotIn * 0.5f);
             }
         }
-        else if (k.RegionAreas.TryGetValue(where, out var area) && k.CityRadius > 0f)
+        else if (LandAt(k, where) is { } land && k.CityRadius > 0f)
         {
-            var at = k.Level.ToGlobal(new Vector3(area.at.X, 0f, area.at.Y)) with { Y = 0f };
+            var at = k.Level.ToGlobal(new Vector3(land.X, 0f, land.Y)) with { Y = 0f };
             hub = centre; toward = (at - centre).Normalized();
             dist = k.CityRadius - Constants.WorldWallTurnBack - Constants.WorldStorySpotIn;
         }
@@ -206,6 +206,16 @@ public partial class Campaign
             if (Mathf.Abs(feet.Y - groundY) < 1f && !Blocked(space, skip, feet, 1.2f)) return feet;
         }
         return GroundAt(space, skip, (hub + toward * dist) with { Y = groundY + 3f }, 10f);
+    }
+
+    /// <summary>Where a place out in the land lies (level frame x, z): the world's own region areas, else the map's place
+    /// or region of that id (the Old Castle and the Flame's errands were met back at a plaza gate). Null if unknown.</summary>
+    static Vector2? LandAt(RegionKit k, string where)
+    {
+        if (k.RegionAreas.TryGetValue(where, out var area)) return area.at;
+        var r = Remiris.Systems.WorldMap.RegionById(where);   // (loads the map)
+        if (Remiris.Systems.WorldMap.Places.FirstOrDefault(p => p.Id == where) is { } pl) return new Vector2(pl.X, pl.Z);
+        return r != null && !r.OffMap && where != "lucendra" ? new Vector2(r.X, r.Z) : null;
     }
 
     /// <summary>A story fight out in the city's streets: the nearest centre (within <see cref="Constants.WorldFightSearch"/> m)
