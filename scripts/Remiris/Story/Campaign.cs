@@ -179,6 +179,7 @@ public partial class Campaign : Node3D
         Labyrinths.Gating = true;   // in the campaign a power arrives with its labyrinth
         if (WardsInCampaign) { EnemyWard.Enabled = true; EnemyWard.Holds = Labyrinths.Holds; EnemyWard.Favoured = () => Affinity.Leaning() is Polarity lean && Affinity.Points(lean) > 0 ? lean : null; }
         CatchUpLabyrinths(chapter);
+        CatchUpFlame(chapter);
         int g = ++_gen;
         await Frame();
         LiftVeilSoon(g);   // festival scenes lane 12/11: the loading cover lifts once the start is built and drawn
@@ -432,6 +433,7 @@ public partial class Campaign : Node3D
             SyncAge();
             TitleChapter();
             _questsThisRun.Add(quest);
+            if (StoryFlags.Has("scene.vf_oath") && StoryFlags.Has("flame.armor.yours") && !StoryFlags.Has("flame.armor.worn")) WearFlameAfterOath();   // however the oath played
             if (await VillainBeat(g)) { if (!Alive(g)) break; continue; }   // 12/16 audit job 17: Cassius once a chapter
             if (board && BoardQuests.Contains(quest) && !boardRun)
             {   // the Open Board serves its quests in the player's order until the bell; what is left then is failed, not forced
@@ -506,6 +508,7 @@ public partial class Campaign : Node3D
                 await Scene(g, pick, "");
                 if (stand != null && IsInstanceValid(stand)) { Speakers.Remove(stand); stand.QueueFree(); }
                 FreeWaiter();
+                if (pick == "vf_oath") WearFlameAfterOath();   // Oriid 12/16: the plates from the end of Chapter 2 on
                 if (pick == "ch5_flame_muster" && StoryFlags.Has("flame.armor.worn")) _kid?.Rig?.WearFlame();   // 12/13: the sworn player puts on their own Flame suit
                 if (!Alive(g)) break;
                 if (due) await RunDueSetPieces(g);
@@ -1572,6 +1575,29 @@ public partial class Campaign : Node3D
         int at = System.Array.IndexOf(Order, chapter);
         if (at > System.Array.IndexOf(Order, "1.2")) { StoryFlags.Set(FlagTrial + 0); Labyrinths.ClearTrial(0); }
         if (at > System.Array.IndexOf(Order, "2.1")) { StoryFlags.Set(FlagTrial + 1); Labyrinths.ClearTrial(1); }
+    }
+
+    /// <summary>Oriid 12/16 (Flame card, option A): the Test and oath end Chapter 2 and the plates are worn from Chapter 3.
+    /// A chapter jump past Chapter 2 (2.1 on) starts sworn, in the plates, on the Test's mercy road, unless the save already
+    /// made the choice (sworn or walked out of the hall).</summary>
+    public static void CatchUpFlame(string chapter)
+    {
+        int at = System.Array.IndexOf(Order, chapter);
+        if (at < System.Array.IndexOf(Order, "2.1") || StoryFlags.Has("quest.main_ch4_oath.done") || StoryFlags.Has("scene.vf_oath")) return;
+        foreach (var f in FlameSwornFlags) StoryFlags.Set(f);
+    }
+    public static readonly string[] FlameSwornFlags =
+    {
+        "flame.writ.offered", "flame.writ.taken", "veiled_flame.invited", "veiled_flame.test_on", "fl_flame.refused", "veiled_flame.test_passed",
+        "quest.faction_veiled_flame.oath", "veiled_flame.sworn", "flame.armor.yours", "flame.armor.worn",
+    };
+
+    /// <summary>After the oath: a player who knelt puts the plates on (worn from Chapter 3 on, under the cloak).</summary>
+    void WearFlameAfterOath()
+    {
+        if (!StoryFlags.Has("flame.armor.yours")) return;
+        StoryFlags.Set("flame.armor.worn");
+        _kid?.Rig?.WearFlame();
     }
 
     public static void MigratePriestFlags()

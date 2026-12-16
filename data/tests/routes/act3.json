@@ -7,7 +7,7 @@
 
  "id": "route_act3",
  "draft": true,
- "about": "Act 3 (the Open Board): sc_3_01 to sc_3_12 in order, then the board (Draw and the priest hunts in free order) until the bell, then sc_3_13, the Vow.",
+ "about": "Act 3 (the Open Board; the Flame Test and oath moved to the end of Chapter 2 on 12/16): sc_3_01 to sc_3_12 in order, then the board (Draw and the priest hunts in free order) until the bell, then sc_3_13, the Vow.",
  "choices": {},
  "quests": [
   "q_main_sc_3_01",
@@ -16,18 +16,15 @@
   "q_main_sc_3_04",
   "q_main_sc_3_05",
   "q_main_sc_3_09",
-  "q_main_ch4_flame_errand",
   "q_main_sc_3_10",
   "q_main_sc_3_11",
   "q_main_sc_3_12",
-  "q_main_ch4_flame_test",
   "q_lab_draw",
   "q_hunt_shepherd",
   "q_hunt_almoner",
   "q_hunt_mender",
   "q_hunt_reader",
   "q_hunt_chandler",
-  "q_main_ch4_oath",
   "q_main_sc_3_13"
  ],
  "ending_act": {

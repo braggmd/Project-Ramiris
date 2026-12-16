@@ -1,11 +1,11 @@
-// [DRAFT - Claude] 12/13 story lane: the Flame's Test moves into Chapter 4 'The Open Board' (rethink plan; lines DRAFT). Part one: Door and Errand.
+// [DRAFT - Claude] Oriid 12/16 (Flame card, option A): now the END OF CHAPTER 2, after the Second Cascade; the id keeps its old ch4 name for saves. 12/13 story lane: the Flame's Test moves into Chapter 4 'The Open Board' (rethink plan; lines DRAFT). Part one: Door and Errand.
 {
   "id": "q_main_ch4_flame_errand",
   "draft": true,
   "kind": "main",
   "title": "The Flame's errand",
   "acts": [
-    "3"
+    "1"
   ],
   "heard": [],
   "start": [],

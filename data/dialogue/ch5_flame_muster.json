@@ -1,5 +1,5 @@
 {
-  // 12/13 story lane, Chapter 5 'The Break' opens (lines DRAFT): the Veiled Flame go out in the open; the sworn player wears their own plate (flame.armor.worn).
+  // 12/13 story lane, Chapter 5 'The Break' opens (lines DRAFT): the Veiled Flame go out in the open; the sworn player, in their plate since Chapter 3 (Oriid 12/16), throws off the cloak.
   "id": "ch5_flame_muster",
   "draft": true,
   "start": "yard",
@@ -16,10 +16,10 @@
       "line": "The Rabbit Folk say something under the city has started singing, and the Flame is done hiding from it. Every district will need someone it trusts on the street tonight. The Flame goes out in the open, and the city finally sees what it's been paying for.",
       "options": [
         {
-          "text": "My plates are by the door. I'll wear them where people can see.",
+          "text": "I've worn my plates under the cloak all winter. Tonight the cloak stays here.",
           "goto": "sworn",
           "tone": "kind",
-          "short": "Wear the armor",
+          "short": "Cloak off",
           "set": [
             "flame.armor.worn"
           ],

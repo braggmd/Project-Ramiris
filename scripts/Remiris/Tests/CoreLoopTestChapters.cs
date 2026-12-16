@@ -65,7 +65,7 @@ public partial class CoreLoopTest
         Check(dp.Count == 0, "chapters: no-fail rule (12/13): a district lost to Overtime can be won back once (Chapter 5 retake talk or a finished city work there)",
             string.Join("; ", dp), "chapters");
         // Chapter 3 (12/13): the winter writ opens it, the labyrinth arc runs through the Preview Chamber, Vale on the Spine wall ends it;
-        // Chapter 4: the Flame's errand, Test and oath are main quests in the act3 route, before the Vow
+        // Oriid 12/16: the Flame's errand, Test and oath end Chapter 2 (act1 route)
         var act2 = QuestData.LoadRoute(Campaign.Act2Route, new List<string>());
         var q2 = (act2?.Quests ?? System.Array.Empty<string>()).ToList();
         int J(string id) => q2.IndexOf(id);
@@ -74,7 +74,12 @@ public partial class CoreLoopTest
         var act3 = QuestData.LoadRoute(Campaign.Act3Route, new List<string>());
         var q3 = (act3?.Quests ?? System.Array.Empty<string>()).ToList();
         int K(string id) => q3.IndexOf(id);
-        bool ch4Order = K("q_main_sc_3_09") < K("q_main_ch4_flame_errand") && K("q_main_sc_3_12") < K("q_main_ch4_flame_test") && K("q_main_ch4_flame_test") < K("q_main_ch4_oath") && K("q_main_ch4_oath") < K("q_main_sc_3_13") && K("q_main_ch4_flame_errand") >= 0;
+        // Oriid 12/16 (Flame card, option A): the errand, Test and oath end Chapter 2 (act1 route, after the Second Cascade), none in act3
+        var act1r = (QuestData.LoadRoute(Campaign.Act1Route, new List<string>())?.Quests ?? System.Array.Empty<string>()).ToList();
+        int I1(string id) => act1r.IndexOf(id);
+        bool ch4Order = I1("q_main_sc_1_12") >= 0 && I1("q_main_sc_1_12") < I1("q_main_ch4_flame_errand") && I1("q_main_ch4_flame_errand") < I1("q_main_ch4_flame_test")
+            && I1("q_main_ch4_flame_test") < I1("q_main_ch4_oath") && I1("q_main_ch4_oath") == act1r.Count - 1
+            && K("q_main_ch4_flame_errand") < 0 && K("q_main_ch4_flame_test") < 0 && K("q_main_ch4_oath") < 0 && K("q_main_sc_3_13") >= 0;
         string[] ch3Ids = { "ch3_orders", "ch3_after_spine", "a2_winter_brin", "a2_winter_pell", "a2_winter_rook", "a2_winter_tovik", "a2_open_map_warden", "a2_trophy_fence", "a2_rhen_meet", "a2_rhen_test", "a2_handler", "a2_listening_well", "a2_mender_sickbed", "a2_who_you_house", "a2_katrina_rumor", "a2_choke3_moment",
             "ch4_flame_errand", "vf_tithe_book", "fl_flame_surrendered", "ch4_flame_verdict", "vf_oath" };
         var ch3Scripts = ch3Ids.Select(t => (t, d: Dialogue.Load(t, new List<string>()))).ToList();
@@ -84,8 +89,8 @@ public partial class CoreLoopTest
             .All(t => Dialogue.Load(t, new List<string>())?.Nodes.Values.SelectMany(n => n.Options).Any(o => o.Need.Any(x => x.StartsWith("knows."))) == true);
         var verdict = Dialogue.Load("ch4_flame_verdict", new List<string>());
         bool passes = verdict != null && verdict.Nodes["book"].Options.All(o => o.Set.Contains("veiled_flame.test_passed"));
-        Check(ch3Order && ch4Order && ch3Talks && toned && knows && passes, "chapters: Chapter 3 runs in arc order as paragraph cards with tone-tagged replies and Remember (knows.*) options; the Flame's errand, Test and oath sit in Chapter 4 before the Vow",
-            $"ch3={ch3Order} ch4={ch4Order} talks={ch3Talks} toned={toned} knows={knows} passes={passes} {string.Join("; ", _chErrs.Take(3))}", "chapters");
+        Check(ch3Order && ch4Order && ch3Talks && toned && knows && passes, "chapters: Chapter 3 runs in arc order as paragraph cards with tone-tagged replies and Remember (knows.*) options; the Flame's errand, Test and oath end Chapter 2 (Oriid 12/16)",
+            $"ch3={ch3Order} flameEndsCh2={ch4Order} talks={ch3Talks} toned={toned} knows={knows} passes={passes} {string.Join("; ", _chErrs.Take(3))}", "chapters");
         // Chapters 4 and 5 (12/13): every main talk with replies is a paragraph card with tone-tagged replies; Remember options where they fit;
         // the Flame musters in the open at Chapter 5's start
         string[] lateIds = { "a3_warren_key", "a3_scout_groves", "a3_kaelin_meet", "a3_kaelin_test", "a3_scout_veil", "a3_lirael_meet", "a3_lirael_test", "a3_saiya_clock", "a3_first_king_scrap",

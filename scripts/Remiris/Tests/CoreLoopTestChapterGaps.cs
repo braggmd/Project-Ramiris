@@ -130,5 +130,26 @@ public partial class CoreLoopTest
         Check(rfq != null && kw.Count == 0 && cards && rhenAqua && rhenOff,
             "chapters 12/16 The Kept Word's eight open steps close on drafted scenes at talk spots; the cards achievement reads a rooftop run under par; Rhen's route door is the Azure Shallows",
             $"rf={(rfq == null ? "missing" : kw.Count == 0 ? "ok" : string.Join("; ", kw))} cards={cards} rhenAqua={rhenAqua} rhenVoltOff={rhenOff}", "chapters");
+
+        // Oriid 12/16 (Flame card, option A): Test and oath end Chapter 2, plates from Chapter 3. A jump into Chapter 3 or
+        // later starts sworn and plated; a save that already took the oath keeps its own choice; later talks no longer
+        // promise a Test to come
+        var keepF = StoryFlags.All.ToList();
+        StoryFlags.Clear();
+        Campaign.CatchUpFlame("1.3");
+        bool earlyNone = !StoryFlags.Has("veiled_flame.sworn");
+        Campaign.CatchUpFlame("2.1");
+        bool jumpSworn = StoryFlags.Has("veiled_flame.sworn") && StoryFlags.Has("flame.armor.worn") && Remiris.Characters.HumanRig.PlayerSuit() != null;
+        StoryFlags.Clear(); StoryFlags.Set("scene.vf_oath");
+        Campaign.CatchUpFlame("4");
+        bool walkedKept = !StoryFlags.Has("veiled_flame.sworn");
+        StoryFlags.Load(keepF);
+        var oathQ = QuestLog.All.GetValueOrDefault("q_main_ch4_oath");
+        string spine = Godot.FileAccess.GetFileAsString("res://data/dialogue/ch3_after_spine.json"), cellar = Godot.FileAccess.GetFileAsString("res://data/dialogue/fl_flame_surrendered.json");
+        string cascadeTalk = Godot.FileAccess.GetFileAsString("res://data/dialogue/ch2_after_cascade.json");
+        bool flameLines = !spine.Contains("There is a Test for candidates") && !cellar.Contains("bell plaza") && cascadeTalk.Contains("There is a Test for candidates");
+        Check(earlyNone && jumpSworn && walkedKept && oathQ != null && oathQ.Acts.SequenceEqual(new[] { "1" }) && flameLines,
+            "chapters 12/16 The Flame's Test and oath end Chapter 2 and the plates are worn from Chapter 3 (Oriid's card): a jump past Chapter 2 starts sworn, a save's own oath choice stands, later talks no longer promise the Test",
+            $"early={earlyNone} jump={jumpSworn} walked={walkedKept} acts={(oathQ == null ? "none" : string.Join(",", oathQ.Acts))} lines={flameLines}", "chapters");
     }
 }

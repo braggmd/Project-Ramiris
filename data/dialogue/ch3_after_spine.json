@@ -1,5 +1,5 @@
 {
-  // 12/13 story lane, Chapter 3 'Pressure' ends (lines DRAFT). Vale on the Spine wall in her armor: the Test is next (Chapter 4).
+  // 12/13 story lane, Chapter 3 'Pressure' ends (lines DRAFT). Vale on the Spine wall in her armor. Oriid 12/16: the Test and oath end Chapter 2, so the player is sworn (or walked out) by now; the Open Board is next.
   "id": "ch3_after_spine",
   "draft": true,
   "start": "wall",
@@ -13,7 +13,7 @@
     {
       "id": "vale",
       "who": "Dame Ysra Vale",
-      "line": "Kessel called them his flock, and he meant it. That is what makes him dangerous. You held a gate tonight that the Guard would have shut an hour early, and the Flame noticed. There is a Test for candidates. I won't tell you what it is, because then it stops being one. When the bell plaza opens, come to the Old Castle.",
+      "line": "Kessel called them his flock, and he meant it. That is what makes him dangerous. You held a gate tonight that the Guard would have shut an hour early, and the Flame noticed. When the bell plaza opens, the whole city's board opens with it, and every one of us goes to work. Kessel will be on it. So will the rest of his kind.",
       "options": [
         {
           "text": "I didn't hold it for the Flame. There were families on that road.",
@@ -25,17 +25,20 @@
           ]
         },
         {
-          "text": "Tell me the Test now. I don't walk into things blind.",
+          "text": "Then put me on the board first. I didn't come this far to sit on a wall.",
           "goto": "hard",
           "tone": "hard",
-          "short": "Tell me the Test",
+          "short": "Put me on first",
           "set": [
             "ch3.after.hard"
           ]
         },
         {
-          "text": "Your armor. Does every one of you wear that under the cloak?",
+          "text": "The plates held tonight. Does every one of you wear them under the cloak?",
           "goto": "armor",
+          "need": [
+            "veiled_flame.sworn"
+          ],
           "tone": "investigate",
           "short": "Your armor?",
           "set": [
@@ -62,13 +65,13 @@
     {
       "id": "hard",
       "who": "Dame Ysra Vale",
-      "line": "Everyone walks into it blind. The ones who pass are the ones who keep walking.",
+      "line": "You'll be on it. Everyone will. The trick is still being on it when the bell stops.",
       "next": "close"
     },
     {
       "id": "armor",
       "who": "Dame Ysra Vale",
-      "line": "Each of us has our own, made to fit and made to vanish under wool. It lets a body carry what Ramiri asks of it without breaking. You'll have yours when you stop being a candidate.",
+      "line": "Each of us has our own, made to fit and made to vanish under wool. It lets a body carry what Ramiri asks of it without breaking. Yours held tonight. Look after it, and it will look after you.",
       "next": "close"
     },
     {
