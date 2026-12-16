@@ -1025,15 +1025,23 @@ public partial class Campaign : Node3D
             for (int i = 0; i < StoryDraft.Trials.Length; i++)
                 if (!StoryFlags.Has(FlagTrial + i) && Labyrinths.Known(Labyrinths.All[i])) spots.Add((Marker(TrialStart(i), new Color("#F2C94C"), StoryDraft.Trials[i]), "trial", i));
             for (int i = 0; i < GrammarFragments; i++)
-                if (!StoryFlags.Has(FlagGrammar + i)) spots.Add((Marker(GrammarPoint(i), new Color("#7FB8FF"), "", 0.35f), "grammar", i));
+                if (!StoryFlags.Has(FlagGrammar + i)) spots.Add((Marker(GrammarPoint(i), new Color("#7FB8FF"), "Field Grammar", 0.35f), "grammar", i));
             spots.Add((Marker(bell, new Color("#FFFFFF"), "Citadel bell"), "bell", 0));
             string board = $"The Open Board: priests {PriestsDown()}/{PriestCount} · trials {TrialsDone()}/7 · Field Grammar {GrammarPct()}%";
+            if (GrammarPct() < Constants.EndingGrammarNeed) board += "\n" + GrammarWords("3.grammar_goal");   // 12/16: where and how, and why it matters
             Objective = board;
             // free roam until the player walks into something
             (Node3D m, string kind, int idx) hit = default;
             while (Alive(g) && hit.m == null)
             {
-                if (_skip) { _skip = false; hit = DebugSpareNext && spots.Any(x => x.kind == "hunt") ? spots.First(x => x.kind == "hunt") : spots.Last(); break; }
+                if (_skip)
+                {   // bots and tests: the asked-for hunt, else Field Grammar up to the seal's need (12/16: bot runs reach a good ending), else the bell
+                    _skip = false;
+                    hit = DebugSpareNext && spots.Any(x => x.kind == "hunt") ? spots.First(x => x.kind == "hunt")
+                        : GrammarPct() < Constants.EndingGrammarNeed && spots.Any(x => x.kind == "grammar") ? spots.First(x => x.kind == "grammar")
+                        : spots.Last();
+                    break;
+                }
                 foreach (var s in spots)
                 {
                     float r = s.kind == "grammar" ? 1.6f : 2.4f;
@@ -1120,6 +1128,7 @@ public partial class Campaign : Node3D
                     }
                     break;
                 case "bell":
+                    if (GrammarPct() < Constants.EndingGrammarNeed) Ui.Subtitle(GrammarWords("3.grammar_short"));   // 12/16: the cost said before the bell, not found at the moon
                     int pick = await Card(g, "3.lever", "Ring it (start Chapter 5)", "Not yet");
                     if (pick == 0) { ClearMarkers(); return; }
                     break;
@@ -2380,6 +2389,7 @@ public partial class Campaign : Node3D
         return Enumerable.Range(1, 5).Select(k => Clear(Ring(a0 + dir * k * 0.42f, 20f + (k % 2 == 0 ? 8f : -6f)))).ToArray();
     }
 
+    static string GrammarWords(string key) => StoryDraft.Get(key).Body.Replace("{need}", Constants.EndingGrammarNeed.ToString()).Replace("{pct}", GrammarPct().ToString());
     Vector3 GrammarPoint(int i) => Clear(Ring(i * 2.39996f + 0.7f, 10f + (i * 7 % 23)));
 
     /// <summary>Nudge a ground point out of fountains, crates and posts: a 0.7 m sphere at chest height must hit nothing.</summary>

@@ -138,6 +138,8 @@ public static class StoryDraft
         ["3.trial_done"] = new("King's Trial", "A crown mark burns into the stone behind you. One more seal on the old King's record."),
         ["3.trial_fail"] = new("King's Trial", "The light dies. The door stays shut until you try again."),
         ["3.grammar"] = new("Field Grammar", "The fragment unfolds into a line of rules you can almost read. Your Ramiri sits steadier for it."),
+        ["3.grammar_goal"] = new("Field Grammar", "Blue sparks on the plaza are Field Grammar: walk into them. The seal at the moon needs {need}% (you have {pct}%)."),   // [DRAFT - Claude] 12/16
+        ["3.grammar_short"] = new("Field Grammar", "Field Grammar is {pct}%. Under {need}%, the seal at the moon will not answer you, and the window stays open. The blue sparks on the plaza are still there."),   // [DRAFT - Claude] 12/16
         ["3.lever"] = new("The Citadel Bell", "Ringing the bell tells the city you are ready. The Cult will hear it too. What you left undone will be harder to reach. It is never gone."),
 
         // ---------------------------------------------------------------- Act 4: The Seal Clock

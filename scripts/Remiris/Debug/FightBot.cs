@@ -87,6 +87,7 @@ public sealed partial class FightBot
                 Active = new FightBot { ReportPath = a.StartsWith("--fight-bot=") ? a["--fight-bot=".Length..] : "" };
                 Campaign.ReadBotWants();
                 foreach (var b in OS.GetCmdlineUserArgs()) if (b.StartsWith("--fight-bot-until=")) Active.UntilFlag = b["--fight-bot-until=".Length..];
+                foreach (var b in OS.GetCmdlineUserArgs()) if (b.StartsWith("--fight-bot-seconds=") && float.TryParse(b["--fight-bot-seconds=".Length..], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var lim)) Active.TimeLimit = lim;   // 12/16: a whole New Game runs past the default limit
                 if (Campaign.QuestRoute.Length == 0 && Active.UntilFlag.Length == 0) Campaign.QuestRoute = "slice_v1";
             }
     }
@@ -117,8 +118,11 @@ public sealed partial class FightBot
     /// route fight had drawn the bot off, was skipped as "nobody in reach" with the Ring hub's packs standing nearer).</summary>
     static bool StoryFoe(EnemyAI e) => Campaign.Instance is { } c && GodotObject.IsInstanceValid(c) && c.Fighting && c.Enemies.Contains(e);
 
+    /// <summary>12/16: the Celestial's tier-1 puppet cannot be beaten; its games run while the ending places are walked, so the
+    /// bot walks on (a skip commits the first place that answers) instead of swinging at it forever.</summary>
+    static bool PuppetGame(EnemyAI e) => Campaign.Instance?.Celestial is { } cf && GodotObject.IsInstanceValid(cf) && cf.Now == Remiris.Story.CelestialFight.Phase.Tier1 && cf.Body == e;
     static List<EnemyAI> FoesOn(SceneTree tree, PlayerController p) => tree.GetNodesInGroup("enemy").OfType<EnemyAI>()
-        .Where(e => Alive(e) && Hostile(e) && (Boss(e) || StoryFoe(e) || e.GlobalPosition.DistanceTo(p.GlobalPosition) <= Constants.FightBotRange && Mathf.Abs(e.GlobalPosition.Y - p.GlobalPosition.Y) < 6f))
+        .Where(e => Alive(e) && Hostile(e) && !PuppetGame(e) && (Boss(e) || StoryFoe(e) || e.GlobalPosition.DistanceTo(p.GlobalPosition) <= Constants.FightBotRange && Mathf.Abs(e.GlobalPosition.Y - p.GlobalPosition.Y) < 6f))
         .OrderBy(e => e.GlobalPosition.DistanceSquaredTo(p.GlobalPosition)).ToList();
 
     public void Tick(SceneTree tree, float dt)

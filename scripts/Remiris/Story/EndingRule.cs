@@ -56,7 +56,7 @@ public static class EndingRule
     {
         if (evil) return "bad";
         if (bestReady) return "best";
-        if (grammarPct >= 60) return leadersAlive <= 0 ? "good" : "temp";
+        if (grammarPct >= Remiris.Shared.Constants.EndingGrammarNeed) return leadersAlive <= 0 ? "good" : "temp";
         return "bad";
     }
 }

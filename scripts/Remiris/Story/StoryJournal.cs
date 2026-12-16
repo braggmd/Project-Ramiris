@@ -149,7 +149,8 @@ public partial class StoryJournal : CanvasLayer
         for (int i = 0; i < StoryDraft.Trials.Length; i++)
             sb.Append($"  {(StoryFlags.Has(Campaign.FlagTrial + i) ? "[color=#f2c94c]crown[/color]" : "sealed")}  {StoryDraft.Trials[i]}\n");
         sb.Append("\n[b]Labyrinths[/b]  (" + Labyrinths.ClearedCount + "/7)  [color=#b08a3a]" + StoryDraft.Tag + "[/color]\n" + string.Join("\n", Labyrinths.Lines().Select(x => "  " + x)) + "\n");
-        sb.Append($"\n[b]Field Grammar[/b]  {Campaign.GrammarPct()}%\n");
+        sb.Append($"\n[b]Field Grammar[/b]  {Campaign.GrammarPct()}%  (the seal at the moon needs {Remiris.Shared.Constants.EndingGrammarNeed}%)\n");
+        if (Campaign.GrammarPct() < Remiris.Shared.Constants.EndingGrammarNeed) sb.Append("  Blue sparks on the Ring plaza during the Open Board. Walk into them.\n");   // 12/16 [DRAFT - Claude]
         var aff = Affinity.Lines().ToList();
         if (aff.Count > 0) sb.Append("\n[b]Affinity[/b]  (grows as you cast and land sync strikes)\n" + string.Join("\n", aff.Select(a => "  " + a)) + "\n");
         return sb.ToString();

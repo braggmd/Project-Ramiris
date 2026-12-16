@@ -266,13 +266,13 @@ public static class Virtues
         {
             case "ascension": return best && !evil;
             case "saiyas_ascension": return best && !evil && StoryFlags.Has("companion.saiya.oath") && StoryFlags.Has("saiya.mastered");
-            case "the_watch": return !best && !evil && fg >= 60;
-            case "the_parting": return !best && !evil && fg >= 60 && StoryFlags.All.Any(f => f.StartsWith("companion.") && f.EndsWith(".oath"));
+            case "the_watch": return !best && !evil && fg >= Remiris.Shared.Constants.EndingGrammarNeed;
+            case "the_parting": return !best && !evil && fg >= Remiris.Shared.Constants.EndingGrammarNeed && StoryFlags.All.Any(f => f.StartsWith("companion.") && f.EndsWith(".oath"));
             case "redemption":
             case "iron_seal":
             case "damnation": return evil;
             case "the_final_king": return best && !evil && SevenSeen();
-            case "the_unmaking": return !best && !evil && fg < 60;
+            case "the_unmaking": return !best && !evil && fg < Remiris.Shared.Constants.EndingGrammarNeed;
             default: GD.PushWarning($"[virtue] unknown ending {endingId}"); return false;
         }
     }

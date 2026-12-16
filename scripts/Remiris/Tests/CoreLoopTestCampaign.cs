@@ -55,7 +55,7 @@ public partial class CoreLoopTest
         // story lane 12/10: the acts run from quest files, so the walk passes through quests; each chapter's start is still flagged in order
         var seenChapters = seen.Where(Campaign.Order.Contains).ToList();
         bool walked = c.Finished && Campaign.Order.All(ch => StoryFlags.Has(Campaign.FlagChapter + ch)) && seenChapters.SequenceEqual(Campaign.Order.Where(seenChapters.Contains))
-            && seen.Any(x => x.StartsWith("quest:")) && seen[^1] == "end";
+            && seen.Any(x => x.StartsWith("quest:")) && seen.Contains("end") && seen.SkipWhile(x => x != "end").Skip(1).All(x => x.StartsWith("quest:q_after_"));   // 12/16: a good ending goes on into the After
         Check(walked, "campaign runs the Festival prologue, Lockdown Day 1, Acts 1-5 and the ending in order (each objective skipped)",
             $"finished={c.Finished} unflagged={string.Join(",", Campaign.Order.Where(ch => !StoryFlags.Has(Campaign.FlagChapter + ch)))} chapters={string.Join(",", seen)}", "campaign");
         bool housed = QuestLog.State("q_main_sc_1_01") == "done";   // Lockdown's doors were knocked on (a skipped walk may keep no household)

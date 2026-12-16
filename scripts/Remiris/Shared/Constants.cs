@@ -1276,6 +1276,7 @@ public static class Constants
     public const float RingHubShrineReach = 2.2f;      // PROTOTYPE m: how close to the shrine the rest prompt shows
     public const float RingHubPackPopIn = 22f;         // PROTOTYPE m: a pack steps out only when the player is farther than this
     public const float RingHubPackCalmSeconds = 30f;   // PROTOTYPE: after a story fight or talk, the hub packs wait this long before stepping out again
+    public const int EndingGrammarNeed = 60;   // ending_cycle.json: the seal endings (the Watch, the Parting) need this Field Grammar %; under it, the Unmaking (one ending rule, 12/16)
     public const float StuckHintVoiceAfter = 20f;      // PROTOTYPE [GUESS]: seconds stuck before a voice names the goal
     public const float StuckHintSketchAfter = 25f;     // PROTOTYPE [GUESS]: seconds after the voice before the journal sketch
     public const float PriestWithdrawWindow = 12f;     // PROTOTYPE [GUESS]: seconds to run a withdrawing priest down
