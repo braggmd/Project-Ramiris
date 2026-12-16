@@ -120,6 +120,22 @@ public partial class FestivalCourse : Node3D
     bool _moved, _useWas, _rowStarted, _pullThrallOut, _seenFeet;
     /// <summary>The beat that starts the attack (the speech cutscene in the crawl gap): escape beats wait for it.</summary>
     public const string AttackBeat = "crawl_gap";
+    /// <summary>12/16 audit job 10: the play beats the speech waits for (the lamp tender, the stall tag, the bell game).</summary>
+    public static readonly string[] PlayBeats = { "lamp_tender", "stall_tag", "bell_game" };
+    /// <summary>Off for a course built to test the escape alone.</summary>
+    public static bool SpeechGate = true;
+    public int PlayBeatsReached => Beats.Count(b => b.Reached && PlayBeats.Contains(b.Data.Id));
+    /// <summary>The crawl gap does not start the speech yet. Never true when the course lacks the play beats, so nothing can strand.</summary>
+    public bool SpeechGated => SpeechGate && !Attacked && PlayBeatsReached < Mathf.Min(Remiris.Shared.Constants.FestivalSpeechPlayBeats, Beats.Count(b => PlayBeats.Contains(b.Data.Id)));
+    public int GateHints { get; private set; }
+    float _gateHintT;
+    void GateHint(float d)
+    {
+        if ((_gateHintT -= d) > 0f) return;
+        _gateHintT = Remiris.Shared.Constants.FestivalGateHintEvery;
+        GateHints++;
+        P?.Post($"Nothing is happening on the dais yet. See the Festival first: the lamp tender, the stalls, the bell post ({PlayBeatsReached}/{Remiris.Shared.Constants.FestivalSpeechPlayBeats}).");
+    }
     Vector3 _lastFeet;
     Func<Vector3, float> _oldLight;
 
@@ -618,6 +634,11 @@ public partial class FestivalCourse : Node3D
         {
             var b = Beats[i];
             if (attack >= 0 && i > attack && !attacked) continue;
+            if (i == attack && !b.Reached && SpeechGated)
+            {   // 12/16 audit job 10: the speech waits for the Festival's three play beats (the calm could be skipped in three minutes)
+                if (f.DistanceTo(b.At) <= b.Radius) GateHint(d);
+                continue;
+            }
             if (!b.Reached && f.DistanceTo(b.At) <= b.Radius)
             {
                 b.Reached = true;

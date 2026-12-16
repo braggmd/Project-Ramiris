@@ -1076,6 +1076,8 @@ public static class Constants
     public const float QuestDemoIdleFactor = 1.5f;  // PROTOTYPE [GUESS] capture pacing: a walk or fight is passed after this many card-times
     public const float QuestPlaceGateInset = 6f;         // PROTOTYPE [GUESS] 12/13: a talk in another district waits this far inside its plaza gate sign
     public const float QuestPlaceReach = 2.6f;
+    public const int FestivalSpeechPlayBeats = 3;         // PROTOTYPE 12/16 audit job 10: Festival play beats reached before the crawl gap starts the speech
+    public const float FestivalGateHintEvery = 8f;        // PROTOTYPE 12/16: s between hints while the player waits in the crawl gap too early
     public const float PlazaFightRadius = 38f;            // PROTOTYPE 12/16: a story fight in the plaza is centred no further out than this (floor radius 57, spawn ring 11)
     public const float PlazaFightZone = 90f;              // PROTOTYPE 12/16: nearer the plaza's middle than this, a fight counts as a plaza fight
     public const float FightFoeFallBelow = 4f;            // PROTOTYPE 12/16: a story-fight foe this far under the fight's floor is set back in the middle
@@ -1476,6 +1478,7 @@ public static class Constants
     public const float BellTollGap = 0.83f;        // boss data: a double toll rings again one beat (0.83 s) later
     public const float BellDoubleTollRange = 9f;   // boss data: double toll reaches 9 m
     public const float BellSilenceSeconds = 4f;    // boss data: silence hides tells 4 s
+    public const float BellMissedShare = 0.1f;     // PROTOTYPE 12/16 bot tuning: a missed bell rings at the player for this share of a toll (was 0.5: two thirds of what killed even the expert bot, and it cannot be dodged)
     public const float BellStaggerSeconds = 1f;    // boss data: a bell answered on the beat stuns him 1 s
     public const float BellFinisherSeconds = 4f;   // boss data: every pattern answered opens a 4 s stagger
     public const float ShadowStepBehind = 1.6f;    // PROTOTYPE [GUESS]: m behind the player he appears
