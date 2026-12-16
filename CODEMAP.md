@@ -1,25 +1,53 @@
-# CODEMAP.md (all paths below are under scripts/Remiris/)
-| Area | Files |
+# CODEMAP (paths under scripts/Remiris/ unless they start with data/ or tools/)
+
+Rewritten 12/16 from the tree as it is. The v6-era map is in `docs/history/CODEMAP_v6.md`.
+
+## Story and quests
+| What | Where |
 |---|---|
-| Player, input | Player/PlayerController*.cs, Core/InputActions.cs, Core/PadMap.cs (all pad bindings), Core/InputBindings.cs, Player/LockOn.cs |
-| Melee | Combat/StanceCombat.cs, Combat/WeaponEfficiency.cs |
-| Powers | Powers/ is the one Powers folder (v10): Powers/PolarityCaster.cs, Powers/PolarityFx.cs (Volt white core), Powers/PolarityCasterAqua.cs, Powers/AquaField.cs, Powers/RemirisEnergy.cs; world element chemistry in Powers/Elements/ |
-| Ground and mud | Powers/DirtPatch.cs (Ground speed factors), World/StatusHost.cs |
-| Skills and attributes | Player/Skills.cs, Player/SoulProgress.cs, Powers/ComboGlyphs.cs (combo / reaction glyphs), Player/PlayerControllerSkills.cs, UI/SkillsPage.cs |
-| Stealth and AI | AI/EnemyAI.cs, AI/HideSpot.cs, Powers/Detection.cs |
-| Prologue and cult hooks | AI/PrologueDirector*.cs (OriginGoals), Core/SaveSystem.cs (EarlyPowers) |
-| HUD | UI/RemirisHud.cs, UI/RemirisHudV6.cs (reaction glyph popup), UI/PolarityPicker.cs (v6.1 option-A wheel, textures/v61/wheel) |
-| Palette | Shared/PolarityVisuals.cs (the one colour table: HUD + VFX) |
-| Art | textures/v61/wheel, textures/v61/combos (420 px); art_source/v61/combos (840 px source, not imported) |
-| Debug | Debug/Dbg.cs, Debug/DebugRoom.cs, Debug/ScenarioRunner.cs, UI/DebugMenu.cs (F2), debug/scenarios/*.json |
-| Campaign and story | Story/Campaign.cs (chapters, objectives, StoryUi), Story/StoryDraft.cs (all draft words + overrides), Story/LockdownDay1.cs, Story/Arenas.cs (arenas, trial courses), Story/StoryJournal.cs, Story/Upgrades.cs |
-| Cutscenes | Story/Cutscene.cs (player + file checker), data/cutscenes/*.json, docs/dev/CUTSCENES.md |
-| Dev tools | Debug/DevTools.cs (--shot, --dump-state, --campaign-bot, story overlay), Story/StoryLint.cs, Story/TrialReach.cs, scripts/dev/check.sh, shot.sh, state.sh |
-| Powers pass (v9, OPTION) | Characters/CastPoses.cs (per-power charge and release poses, used by HumanRig), AI/EnemyAIPowers.cs (foe reactions to dazzled, revealed, charged, detuned), Powers/PowerSync.cs (sync strikes: weapon hit on a marked foe, energy refund, Thrum rattle), Tests/CoreLoopTestPowerSync.cs (tag powersync), screenshots scene with --powers |
-| Tests | Tests/CoreLoopTest*.cs (Check plus tags; v6.1 in CoreLoopTestV61.cs), Tests/ScreenshotDirector*.cs |
+| The campaign driver (New Game to the ending; quest run, set pieces, labyrinths, Open Board, priest fights) | Story/Campaign.cs, split into CampaignPlaces (talks wait at district gates; talk-less quests play their encounters), CampaignHunts (priest hunt steps), CampaignFirstDeath, CampaignYears, CampaignYard, CampaignSaves, CampaignAfter |
+| Quest files, quest log and checks (`scene:`, `ws.key=value`, `a|b` alternatives) | data/quests/*.json, Story/QuestLog.cs (QuestData, QuestLog, QuestCheck), Systems/QuestCampaign.cs (route driver, ForThisPlayer), routes data/tests/routes/*.json |
+| Chapters over the internal act ids | Story/StoryChapters.cs, data/text/journal_chapters.json |
+| Talks | data/dialogue/*.json, Story/Dialogue.cs (load, lint, alts, beats), Story/StoryLint.cs, tools/merge_dialogue_chains.py |
+| Talks with no story trigger | data/world/talk_spots.json (tools/gen_talk_spots.py), Systems/TalkSpots.cs, Levels/RegionKitTalkSpots.cs |
+| Ambient lines (barks, banter, street lines) | Systems/AmbientLines.cs, data/world/ambient_lines.json |
+| Cutscenes | Story/Cutscene.cs, data/cutscenes/*.json, docs/dev/CUTSCENES.md |
+| Draft story strings | Story/StoryDraft.cs, data/story/ |
+| Knowledge ledger and Remember | Story/KnowledgeLedger.cs, data/story/knowledge.json, Systems/Rewind.cs |
+| Saves | Core/SaveSystem.cs, Systems/SaveV2.cs, Systems/SoulSave.cs (New Game+), Story/CampaignSaves.cs |
 
-| Live tuning | Tuning/Tuning.cs (LiveTuning), Tuning/TuningPanel.cs (F2/F3), Tuning/LiveTuningPowers.cs, `tuning/tuning_defaults.json`. v6.2.7: **Save** → `user://tuning_user.json`; **Export changes** → `Documents/Remiris/tuning_exports/tuning_<version>_<YYYY-MM-DD_HHMM>.json` (suffix `_2`… if needed; never overwrite). Dev bake: `LiveTuning.BakeExportToDefaults(path)` merges an export into `tuning/tuning_defaults.json` (not in shipped UI; see README). |
+## Levels
+| What | Where |
+|---|---|
+| Block-out loader (every level, room events, doors) | Levels/Blockout.cs, Levels/BlockoutData.cs, data/levels/*_blockout.json |
+| The plaza the campaign runs in | scenes/lumen_ring_plaza.tscn, Levels/PlazaBoot.cs |
+| Festival course | Levels/Festival*.cs |
+| Slice rooms (Chapter 1-2) | Levels/SliceKit*.cs |
+| Labyrinth kits and their room beats | Levels/PyreKit, HoarfrostKit + HoarStory, VoltStory, AquaThrumStory, DrawKit + DrawStory, DawnKit + DawnStory, EchoWalker (the King's echoes), LevelBeats |
+| Keeper and boss fights | Levels/KeeperArena, KeeperFightKit, LinesmanFight, ShadowFight, Story/BossMoves*.cs, data/bosses/ |
+| The open world level (districts, shops, board, bounties, rooftop runs; dev switch `--level=world`) | Levels/RegionKit*.cs, Levels/RooftopRun.cs |
 
-- v6.2.1: `Movement/ParkourMovement.cs` WallStick (stick / run-up / slide); `Core/SceneSwitcher.cs` TestGroundsPath + GoTestGrounds (title + pause TEST GROUNDS); tests `Tests/CoreLoopTestV62.cs` (dual release, light/heavy, held-power syncs) and `Tests/CoreLoopTestV62m.cs` (wall stick, Test Grounds).
+## Play
+| What | Where |
+|---|---|
+| Player, input, pad | Player/PlayerController*.cs, Core/InputActions.cs, Core/PadMap.cs (all pad bindings), UI/Keys.cs (button names on screen) |
+| Melee | Combat/ (StanceCombat, martial styles, damage types) |
+| Powers and foci | Powers/ (PolarityCaster*, PowerFlair, PowerAura), Systems/Foci.cs |
+| Foes and AI | AI/ (EnemyAI, Morale, EnemyWard, AI director), Story/Encounters.cs + data/encounters/ |
+| Progression | Systems/Growth.cs, Systems/FruitTree.cs, Player/SoulProgress.cs, data/progression/ (tools/gen_progression.py) |
+| Money | Systems/Purse.cs, Systems/Wealth.cs (cargo runs shelved: Wealth.CargoTrade), Systems/QuestRewards.cs + data/economy/quest_rewards.json |
+| Meters (City standing, Bonds, Heart) | Systems/Meters.cs, Systems/HeartBands.cs |
+| Co-op | Coop/ |
 
-- v6.2.1 Muster Yard: `Debug/MusterYard.cs` (Framer v2.1 districts) called from `Debug/DebugRoom.cs`; Test Grounds still `SceneSwitcher.TestGroundsPath`.
+## UI
+HUD UI/RemirisHud*.cs; pause and pages UI/PauseMenu.cs, PackPage, MapPage, SkillsPage, FruitTreePage, FociPage, KitPage;
+talk cards and the talk wheel UI/TalkWheelUi.cs; settings UI/SettingsMenu.cs; menu focus UI/MenuNav.cs; loading cover UI/LoadVeil.cs.
+
+## Dev and tests
+| What | Where |
+|---|---|
+| The suite | Tests/CoreLoopTest*.cs (Check + tag), tests/core_loop_test.tscn, scripts/dev/test.sh, scripts/dev/check.sh |
+| Bots | Debug/CrashBot.cs + CrashBotStory.cs (`--crash-bot`), Debug/FightBot.cs (`--fight-bot`), Debug/DevTools.cs (`--campaign-bot`, `--dump-state`, `--shot`) |
+| Dev-only text and menus | Core/DevFlag.cs (`--dev`), UI/DebugMenu.cs (F2), Tuning/ (F3, `// PROTOTYPE` numbers in Shared/Constants.cs) |
+| Run logs and crash files | Diagnostics/, logs/run_*.log next to the game |
+| Data checks | `godot --headless --path . -- --validate-data`, tools/audit_quest_flow*.py, tools/check_first_hours_dialogue.py |
