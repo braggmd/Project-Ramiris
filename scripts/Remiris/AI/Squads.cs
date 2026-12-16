@@ -337,7 +337,8 @@ public static class Squads
             foreach (var a in Remiris.Coop.PlayableRoster.All)
                 if (a?.Body != null && GodotObject.IsInstanceValid(a.Body)) nearest = Mathf.Min(nearest, Flat(a.Body.GlobalPosition - e.GlobalPosition).Length());
             if (e.Target?.Body != null && GodotObject.IsInstanceValid(e.Target.Body)) nearest = Mathf.Min(nearest, Flat(e.Target.Body.GlobalPosition - e.GlobalPosition).Length());
-            if (nearest >= Constants.AiFleeDespawn)
+            // 12/16: no player measured (an empty roster and no target body) is not "got clear"; it used to despawn at once
+            if (nearest < 999f && nearest >= Constants.AiFleeDespawn)
             {
                 Escaped++;
                 _routed.Remove(e); _feral.Remove(e);
