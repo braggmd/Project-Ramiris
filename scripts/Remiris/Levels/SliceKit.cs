@@ -278,7 +278,7 @@ public partial class SliceKit : ActKit
         foreach (var s in Spots.Where(s => s.When == "night" && s.Open == null)) s.Body.Visible = IsNight() && !s.Done;
         ShowSpeakers(d);
         if (ArtDressed > 0 && (_twinT -= d) <= 0f) { _twinT = 0.5f; ShowTwins(); }
-        if (Talk.Running) return;
+        if (Talk.Running || HoldTalks) return;
         foreach (var s in Spots)
             if (Near(s.At, LevelTuning.TalkReach) && Ready(s) && TalkOf(s) is { Length: > 0 } talk) { Talk.Start(talk, s.Speaker); _spot = s; return; }
         if (CotsAt != Vector3.Zero && Near(CotsAt, 7f)) Remiris.Systems.Coaching.Say("save_bed");   // 12/09 coaching reader: the first bed
@@ -295,6 +295,8 @@ public partial class SliceKit : ActKit
         }
     }
     Spot _spot;
+    /// <summary>Talk spots wait (12/16 world home: while the campaign round the plaza is in a talk or a fight).</summary>
+    protected virtual bool HoldTalks => false;
 
     /// <summary>Sleep on a cot until morning.</summary>
     public void Sleep()

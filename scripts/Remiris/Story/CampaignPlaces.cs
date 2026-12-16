@@ -155,7 +155,7 @@ public partial class Campaign
     {
         if (Signs() == null) return at;
         var flat = new Vector3(at.X - Center.X, 0f, at.Z - Center.Z);
-        if (flat.Length() > Remiris.Shared.Constants.PlazaFightZone) return at;   // an arena or a level of its own
+        if (flat.Length() > Remiris.Shared.Constants.PlazaFightZone) return WorldFightCentre(at);   // an arena or a level of its own, or out in the city's streets
         if (flat.Length() > Remiris.Shared.Constants.PlazaFightRadius) flat = flat.Normalized() * Remiris.Shared.Constants.PlazaFightRadius;
         return new Vector3(Center.X + flat.X, at.Y, Center.Z + flat.Z);
     }

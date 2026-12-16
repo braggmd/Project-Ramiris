@@ -1325,9 +1325,14 @@ public static class Constants
     public const float WorldWallTurnBack = 30f;         // PROTOTYPE m: until the land is open the player is turned back this far inside the city wall
     public const float WorldTurnBackStep = 6f;          // PROTOTYPE m: how far back inside a turned-back player is set
     public const float WorldStreetHalf = 10f;           // PROTOTYPE m: half the width of a high street from the Ring to an outer district (houses stand past it)
+    public const float WorldCitadelHillRadius = 95f;    // m: the Citadel hill's cylinder (RegionKit builds it this size)
+    public const float WorldStreetHillBend = 36f;       // PROTOTYPE deg: a high street that would run into the Citadel hill bends round it this far off the hill's bearing
     public const float WorldStreetHouseStep = 16f;      // PROTOTYPE m: one house every this many metres down each side of a high street
     public const float WorldStreetMinDistrict = 300f;   // PROTOTYPE m: districts at least this far out get a high street from the Ring
     public const float WorldStreetDistrictKeep = 85f;   // PROTOTYPE m: a high street stops this far short of its district's centre (its own houses start there)
+    public const float WorldRoofProbe = 40f;            // PROTOTYPE m: a street spot is open only if nothing stands over it up to this height
+    public const float WorldFightRing = 11f;            // PROTOTYPE m: a story fight in the streets needs open ground this far round its centre (the spawn ring)
+    public const float WorldFightSearch = 40f;          // PROTOTYPE m: how far from the player a street fight's centre may move to find open ground
     public const float WorldCitadelHillFoot = 103f;     // PROTOTYPE m: Citadel Spine talks are met this far from the hill's centre (its cliff is 95 m out), on the Ring's side
     public const float WorldStorySpotIn = 14f;          // PROTOTYPE m: a district's story spot stands this far inside its edge, on the side facing the Ring
     public const float PlazaEdgeHeight = 40f;           // PROTOTYPE m: height of the unseen walls round the Lumen Ring plaza's rim and its six exit roads

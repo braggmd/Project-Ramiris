@@ -507,7 +507,7 @@ public partial class RegionKit : SliceKit
         if (storm != ChimeStorm) { ChimeStorm = storm; if (storm) Say("The trees start to ring. A Chime Storm: every voice in the grove sounds like someone you lost."); }
         if (_lifeOn && real) TickLife(d, me);
         if (real) { foreach (var (_, (light, flag)) in Keepers) light.Visible = !StoryFlags.Has(flag); TickPlace(d, me); }
-        if (!real || Talk.Running) return;
+        if (!real || Talk.Running || HoldTalks) return;
         if (UsePressed && UseLife()) return;
         foreach (var dr in Doors)
             if (_doorCooldown <= 0f && Near(dr.At, dr.Reach)) { _doorCooldown = 3f; if (!DoorAllowed(dr)) return; Say(dr.Name + "."); GoingThrough(dr); ToLevel?.Invoke(dr.Level); return; }
@@ -611,7 +611,7 @@ public partial class RegionKit : SliceKit
             }
             if (id == "citadel_spine")
             {   // canon 12/03: the Citadel is a castle on a raised hill, west of the plaza and a bit north
-                var hill = new CsgCylinder3D { Name = "CitadelHill", Radius = 95f, Height = 40f, Sides = 28, Material = Mat("#5F6A4E"), UseCollision = true };
+                var hill = new CsgCylinder3D { Name = "CitadelHill", Radius = Constants.WorldCitadelHillRadius, Height = 40f, Sides = 28, Material = Mat("#5F6A4E"), UseCollision = true };
                 AddChild(hill); hill.GlobalPosition = at + Vector3.Up * 20f;
                 var keep = Block("CitadelKeep", at + Vector3.Up * 70f, new Vector3(30f, 60f, 26f), Mat("#B0A796"), true);
                 // v9 art swap: the proxy castle on the hilltop; the keep block keeps its collision
@@ -648,6 +648,9 @@ public partial class RegionKit : SliceKit
         if (Heart) HeartStreets(c);
     }
 
+    /// <summary>World home: the city's own talk spots and street people wait while the campaign is in a talk or a fight.</summary>
+    protected override bool HoldTalks => Heart && Remiris.Story.Campaign.Instance is { } c && IsInstanceValid(c) && (c.Talking || c.Fighting);
+
     /// <summary>World home: houses flanking the plaza's roads out (pieces built) and the high streets to the outer districts (tests).</summary>
     public int HeartStreetHouses { get; private set; }
 
@@ -659,36 +662,79 @@ public partial class RegionKit : SliceKit
     void HeartStreets(Vector3 c)
     {
         var pave = Mat("#8E8578");
+        var hill = CityDistricts.TryGetValue("citadel_spine", out var hc) ? hc with { Y = c.Y } : (Vector3?)null;
         foreach (var (id, _, ang, r) in DistrictRing)
         {
             if (r < Constants.WorldStreetMinDistrict || id == "citadel_spine") continue;
             float a = Mathf.DegToRad(ang);
             var dir = Level.GlobalBasis * new Vector3(Mathf.Cos(a), 0f, -Mathf.Sin(a));
-            var side = dir.Cross(Vector3.Up).Normalized();
-            float t0 = Constants.WorldRingRadius - 20f, t1 = r - Constants.WorldStreetDistrictKeep;
-            if (t1 <= t0 + 10f) continue;
-            float yaw = Mathf.Atan2(dir.X, dir.Z);
-            var road = Block($"HighStreet_{id}", c + dir * ((t0 + t1) * 0.5f) + Vector3.Up * 0.19f, new Vector3(Constants.WorldStreetHalf * 2f - 2f, 0.04f, t1 - t0), pave, false);
-            road.GlobalRotation = new Vector3(0f, yaw, 0f);
-            road.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;   // drawn just over the city's ground wash (no collision: no lip to trip on)
+            var from = c + dir * (Constants.WorldRingRadius - 20f);
+            var to = c + dir * (r - Constants.WorldStreetDistrictKeep);
+            // the Citadel's hill is a cliff all round: a street that would run into it bends round its city side
+            var path = new List<Vector3> { from, to };
+            if (hill is { } h && SegmentDistance(h, from, to) < Constants.WorldCitadelHillRadius + Constants.WorldStreetHalf + 6f)
+            {
+                var hr0 = (h - c).Length();
+                float hillAng = Mathf.Atan2(-(h - c).Z, (h - c).X);
+                float bend = Mathf.DegToRad(Constants.WorldStreetHillBend) * (Mathf.Wrap(a - hillAng, -Mathf.Pi, Mathf.Pi) < 0f ? -1f : 1f);
+                var w = c + Level.GlobalBasis * new Vector3(Mathf.Cos(hillAng + bend), 0f, -Mathf.Sin(hillAng + bend)) * hr0;
+                var dw = (w - c).Normalized();
+                // and comes into the district from the bend's side (its Ring side is under the hill's flank)
+                var dc = c + dir * r;
+                to = dc + ((w - dc) with { Y = 0f }).Normalized() * Constants.WorldStreetDistrictKeep;
+                path = new List<Vector3> { c + dw * (Constants.WorldRingRadius - 20f), w, to };
+            }
             var rng = new RandomNumberGenerator { Seed = (ulong)(id.Length * 7919 + (int)ang * 31 + 5) };
             int i = 0;
-            foreach (float sgn in new[] { -1f, 1f })
-                for (float t = t0 + 8f; t < t1; t += Constants.WorldStreetHouseStep)
-                {
-                    var hs = new Vector3(rng.RandfRange(11f, 17f), rng.RandfRange(7f, 14f), rng.RandfRange(10f, 15f));
-                    float set = Constants.WorldStreetHalf + rng.RandfRange(1f, 4f) + hs.Z * 0.5f;
-                    var hp = c + dir * (t + rng.RandfRange(-2f, 2f)) + side * sgn * set;
-                    float hr = new Vector2(hs.X, hs.Z).Length() * 0.5f;
-                    if (WorldHome.HeartBlocked(hp - c, hr)) continue;
-                    if (DistrictRing.Any(d => d.id != "lumen_ring" && CityDistricts.TryGetValue(d.id, out var dc) && (dc with { Y = hp.Y }).DistanceTo(hp) < (d.id == "citadel_spine" ? 100f : 92f) + hr)) continue;
-                    if ((hp with { Y = c.Y }).DistanceTo(c) > CityRadius - 20f - hr) continue;
-                    var house = Block($"StreetHouse_{id}_{i++}", hp, hs, i % 3 == 0 ? RoofMat : HouseMat, true);
-                    house.GlobalRotation = new Vector3(0f, yaw, 0f);
-                    Remiris.Art.ProxyCity.House(house, id, 40 + i);
-                    HeartStreetHouses++;
-                }
+            for (int seg = 0; seg + 1 < path.Count; seg++)
+            {
+                var p0 = path[seg]; var p1 = path[seg + 1];
+                var along = (p1 - p0) with { Y = 0f }; float len = along.Length();
+                if (len < 10f) continue;
+                var sd = along / len;
+                var side = sd.Cross(Vector3.Up).Normalized();
+                float yaw = Mathf.Atan2(sd.X, sd.Z);
+                var road = Block($"HighStreet_{id}" + (seg > 0 ? "_" + seg : ""), (p0 + p1) * 0.5f + Vector3.Up * 0.19f, new Vector3(Constants.WorldStreetHalf * 2f - 2f, 0.04f, len + (seg > 0 ? Constants.WorldStreetHalf : 0f)), pave, false);
+                road.GlobalRotation = new Vector3(0f, yaw, 0f);
+                road.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;   // drawn just over the city's ground wash (no collision: no lip to trip on)
+                foreach (float sgn in new[] { -1f, 1f })
+                    for (float t = 8f; t < len; t += Constants.WorldStreetHouseStep)
+                    {
+                        var hs = new Vector3(rng.RandfRange(11f, 17f), rng.RandfRange(7f, 14f), rng.RandfRange(10f, 15f));
+                        float set = Constants.WorldStreetHalf + rng.RandfRange(3f, 6f) + hs.X * 0.5f;   // turned to the street: its X runs across it (and a wing may stick out)
+                        var hp = p0 + sd * (t + rng.RandfRange(-2f, 2f)) + side * sgn * set;
+                        float hr = new Vector2(hs.X, hs.Z).Length() * 0.5f;
+                        if (WorldHome.HeartBlocked(hp - c, hr)) continue;
+                        if (DistrictRing.Any(d => d.id != "lumen_ring" && CityDistricts.TryGetValue(d.id, out var dc) && (dc with { Y = hp.Y }).DistanceTo(hp) < (d.id == "citadel_spine" ? Constants.WorldCitadelHillRadius + 5f : 92f) + hr)) continue;
+                        if ((hp with { Y = c.Y }).DistanceTo(c) > CityRadius - 20f - hr) continue;
+                        // never across any high street (a bend's houses could stand in the other leg)
+                        if (path.Zip(path.Skip(1)).Any(l => SegmentDistance(hp with { Y = c.Y }, l.First, l.Second) < Constants.WorldStreetHalf + hr * 0.6f)) continue;
+                        var house = Block($"StreetHouse_{id}_{i++}", hp, hs, i % 3 == 0 ? RoofMat : HouseMat, true);
+                        house.GlobalRotation = new Vector3(0f, yaw, 0f);
+                        var onRoad = p0 + sd * (hp - p0).Dot(sd);   // its wing (if it grows one) keeps off the street
+                        Remiris.Art.ProxyCity.House(house, id, 40 + i, new[] { (onRoad, Constants.WorldStreetHalf + 1f), (onRoad + sd * 10f, Constants.WorldStreetHalf + 1f), (onRoad - sd * 10f, Constants.WorldStreetHalf + 1f) });
+                        HeartStreetHouses++;
+                    }
+            }
+            HeartStreetPaths[id] = path;
         }
+        // the districts' own houses that stand across a high street (the Ring's outer row, Parkside's by the bend) make way
+        foreach (var b in GetChildren().OfType<CsgBox3D>().Where(b => b.Name.ToString().StartsWith("CityHouse_")).ToList())
+        {
+            float hr = new Vector2(b.Size.X, b.Size.Z).Length() * 0.5f;
+            if (!HeartStreetPaths.Values.Any(path => path.Zip(path.Skip(1)).Any(l => SegmentDistance(b.GlobalPosition with { Y = c.Y }, l.First, l.Second) < Constants.WorldStreetHalf + hr + 2f))) continue;
+            b.Name = b.Name + "_Cleared"; b.QueueFree(); HeartCleared++;
+        }
+    }
+
+    /// <summary>World home: each high street's path (Ring end, any bend, district end), by district (tests).</summary>
+    public readonly Dictionary<string, List<Vector3>> HeartStreetPaths = new();
+
+    static float SegmentDistance(Vector3 p, Vector3 a, Vector3 b)
+    {
+        var ab = (b - a) with { Y = 0f }; var ap = (p - a) with { Y = 0f };
+        float t = ab.LengthSquared() > 0.001f ? Mathf.Clamp(ap.Dot(ab) / ab.LengthSquared(), 0f, 1f) : 0f;
+        return (ap - ab * t).Length();
     }
 
     /// <summary>12/10 grounded look: the district's signature building (ProxyCity.Landmarks), out from the district centre

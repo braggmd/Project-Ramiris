@@ -41,7 +41,16 @@ public partial class CoreLoopTest
     }
 
     /// <summary>Is any body of the world level (not the plaza's) inside a sphere?</summary>
-    bool WorldBodyAt(Blockout world, Vector3 at, float r) => WorldBodyNameAt(world, at, r) != null;
+    bool WorldBodyAt(Blockout world, Vector3 at, float r) => WorldBodyNameAt(world, at, r) != null || WorldRoofOver(world, at);
+    /// <summary>A point inside a house touches none of its walls (CSG collision is a shell): anything of the world overhead?</summary>
+    bool WorldRoofOver(Blockout world, Vector3 at) => WorldRoofName(world, at) != null;
+    string WorldRoofName(Blockout world, Vector3 at)
+    {
+        var q = PhysicsRayQueryParameters3D.Create(at + Vector3.Up * 40f, at);
+        q.Exclude = new Godot.Collections.Array<Rid> { P.GetRid() };
+        var hit = _main.GetWorld3D().DirectSpaceState.IntersectRay(q);
+        return hit.Count > 0 && hit["collider"].AsGodotObject() is Node n && world.IsAncestorOf(n) ? n.Name + "<" + n.GetParent()?.Name + $"@{((Vector3)hit["position"]).Y - at.Y:0.0}" : null;
+    }
     string WorldBodyNameAt(Blockout world, Vector3 at, float r)
     {
         var space = _main.GetWorld3D().DirectSpaceState;
@@ -88,6 +97,7 @@ public partial class CoreLoopTest
             {
                 var p = at + dir * r + Vector3.Up * 1.6f;
                 if (WorldBodyNameAt(world, p, 0.9f) is { } hitName) blocked.Add($"{name}@{r}:{hitName}");
+                else if (WorldRoofOver(world, p)) blocked.Add($"{name}@{r}:under a roof");
             }
         Check(centred && blocked.Count == 0 && k.Heart && k.HeartCleared > 0 && WorldHome.Lanes.Count == 7,
             "worldhome the open world stands round the Lumen Ring plaza: its city centred on the plaza just under the floor, nothing of the city on the plaza or across its six roads and the roof run's lane",
@@ -95,13 +105,24 @@ public partial class CoreLoopTest
 
         // ---- high streets from the Ring to the outer districts: houses down both sides, the way itself clear
         var streetBlocked = new List<string>(); int streets = 0;
-        foreach (var (id, _, ang, r) in RegionKit.DistrictRing)
+        foreach (var (id, path) in k.HeartStreetPaths)
         {
-            if (world.FindChild($"HighStreet_{id}", true, false) is not Node3D road) continue;
             streets++;
-            var dir = ((road.GlobalPosition - k.CityCentre) with { Y = 0f }).Normalized();
-            for (float t = Shared.Constants.WorldRingRadius - 20f; t < r - Shared.Constants.WorldStreetDistrictKeep; t += 8f)
-                if (WorldBodyNameAt(world, k.CityCentre + dir * t + Vector3.Up * 1.6f, 0.9f) is { } hn) streetBlocked.Add($"{id}@{t:0}:{hn}");
+            for (int seg = 0; seg + 1 < path.Count; seg++)
+            {
+                var p0 = path[seg] with { Y = k.CityCentre.Y }; var p1 = path[seg + 1] with { Y = k.CityCentre.Y };
+                var sd = (p1 - p0).Normalized(); float len = (p1 - p0).Length();
+                for (float t = 0f; t < len; t += 8f)
+                {
+                    var sp = p0 + sd * t + Vector3.Up * 1.6f;
+                    foreach (float off in new[] { 0f, -(Shared.Constants.WorldStreetHalf - 1.5f), Shared.Constants.WorldStreetHalf - 1.5f })
+                    {
+                        var q = sp + sd.Cross(Vector3.Up).Normalized() * off;
+                        if (WorldBodyNameAt(world, q, 0.9f) is { } hn) streetBlocked.Add($"{id}.{seg}@{t:0}/{off:0}:{hn}");
+                        else if (WorldRoofName(world, q) is { } rn) streetBlocked.Add($"{id}.{seg}@{t:0}/{off:0}:under {rn}");
+                    }
+                }
+            }
         }
         Check(streets == 5 && k.HeartStreetHouses >= 40 && streetBlocked.Count == 0,
             "worldhome a high street runs from the Ring to each outer district with houses down both sides, and nothing stands in the way itself",
@@ -193,6 +214,23 @@ public partial class CoreLoopTest
         }
         Check(spotsOk, "worldhome a story talk set in a district is met in that district (its street, on the side facing the Ring, clear of houses; the Citadel's at its hill's foot), and one out in the land at the wall toward it",
             string.Join(" ", spots), "worldhome");
+
+        // ---- a story fight out in the streets moves its centre onto open ground (the spawn ring not through a house)
+        var houseNode = world.FindChild("StreetHouse_veinworks_*", true, false) as Node3D;
+        bool fightOk = false; string fightDetail = "no house";
+        if (houseNode != null)
+        {
+            var inHouse = houseNode.GlobalPosition with { Y = c.Y };   // the fight starts with the player inside a house's footprint
+            var fc = Campaign.WorldFightCentre(inHouse);
+            int hits = 0;
+            for (int i = 0; i < 8; i++) { float a = i * Mathf.Tau / 8f; if (WorldBodyAt(world, fc + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * Shared.Constants.WorldFightRing + Vector3.Up * 1.2f, 0.9f)) hits++; }
+            float moved = WorldFlat(fc - inHouse);
+            fightOk = moved > 1f && moved <= Shared.Constants.WorldFightSearch + 0.1f && hits == 0 && !WorldBodyAt(world, fc + Vector3.Up * 1.2f, 0.9f);
+            fightDetail = $"moved={moved:0.0} ringHits={hits}";
+        }
+        bool plazaSame = Campaign.WorldFightCentre(at + new Vector3(0f, 0f, 3000f)) == at + new Vector3(0f, 0f, 3000f);
+        Check(fightOk && plazaSame, "worldhome a story fight out in the city's streets is centred on open ground near the player, its spawn ring clear of houses; outside the city the point stays",
+            $"{fightDetail} outsideSame={plazaSame}", "worldhome");
 
         // ---- the world goes: the plaza is a closed diorama again
         var swClose = System.Diagnostics.Stopwatch.StartNew();

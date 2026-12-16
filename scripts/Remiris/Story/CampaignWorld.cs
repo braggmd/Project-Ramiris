@@ -157,8 +157,8 @@ public partial class Campaign
     }
 
     // ------------------------------------------------------------------ story talks at the real place
-    /// <summary>Where a quest talk set in <paramref name="where"/> is met in the world: the district's edge facing the Ring
-    /// (on its ground), or the city wall toward a place out in the land. Null without the world, or for a place it does
+    /// <summary>Where a quest talk set in <paramref name="where"/> is met in the world: where its high street comes into the
+    /// district, else its edge facing the Ring (on its ground), or the city wall toward a place out in the land. Null without the world, or for a place it does
     /// not know.</summary>
     public static Vector3? WorldSpot(string where)
     {
@@ -176,6 +176,12 @@ public partial class Campaign
             // the Citadel stands on its hill (a cliff all round): its talks are met at the hill's foot, by the gatehouse
             dist = where == "citadel_spine" ? Constants.WorldCitadelHillFoot : Constants.WorldDistrictRadius - Constants.WorldStorySpotIn;
             dist = Mathf.Min(dist, hub.DistanceTo(centre) - Constants.WorldHeartClear - 2f * Constants.WorldStorySpotIn);   // the city's middle stands close: not back at the plaza
+            if (k.HeartStreetPaths.TryGetValue(where, out var street) && street.Count > 1)
+            {   // a district with a high street: met where the street comes in (the Warrenrow street bends round the Citadel's hill)
+                var end = street[^1] with { Y = 0f };
+                toward = (end - hub).Normalized();
+                dist = Mathf.Max(0f, end.DistanceTo(hub) - Constants.WorldStorySpotIn * 0.5f);
+            }
         }
         else if (k.RegionAreas.TryGetValue(where, out var area) && k.CityRadius > 0f)
         {
@@ -195,12 +201,46 @@ public partial class Campaign
         return GroundAt(space, skip, (hub + toward * dist) with { Y = groundY + 3f }, 10f);
     }
 
+    /// <summary>A story fight out in the city's streets: the nearest centre (within <see cref="Constants.WorldFightSearch"/> m)
+    /// whose spawn ring stands in the open, not through a house wall. Anywhere else (arenas, labyrinths, no world) the point
+    /// itself.</summary>
+    public static Vector3 WorldFightCentre(Vector3 at)
+    {
+        var k = WorldHome.Kit;
+        if (k == null || WorldHome.Away || (at with { Y = 0f }).DistanceTo(k.CityCentre with { Y = 0f }) > k.CityRadius) return at;
+        var space = k.GetWorld3D()?.DirectSpaceState;
+        var skip = k.Level.Player is { } pl && IsInstanceValid(pl) ? new Godot.Collections.Array<Rid> { pl.GetRid() } : new Godot.Collections.Array<Rid>();
+        bool RingClear(Vector3 c)
+        {
+            if (Blocked(space, skip, c, 0.9f)) return false;
+            for (int i = 0; i < 8; i++)
+            {
+                float a = i * Mathf.Tau / 8f;
+                if (Blocked(space, skip, c + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * Constants.WorldFightRing, 0.9f)) return false;
+            }
+            return true;
+        }
+        if (RingClear(at)) return at;
+        for (float r = 4f; r <= Constants.WorldFightSearch; r += 4f)
+            for (int i = 0; i < 12; i++)
+            {
+                float a = i * Mathf.Tau / 12f;
+                var c = GroundAt(space, skip, at + new Vector3(Mathf.Cos(a) * r, 3f, Mathf.Sin(a) * r), 10f);
+                if (Mathf.Abs(c.Y - at.Y) < 1.5f && RingClear(c)) return c;
+            }
+        return at;
+    }
+
     static bool Blocked(PhysicsDirectSpaceState3D space, Godot.Collections.Array<Rid> skip, Vector3 feet, float r)
     {
         if (space == null) return false;
         using var q = new PhysicsShapeQueryParameters3D { Shape = new SphereShape3D { Radius = r }, Transform = new Transform3D(Basis.Identity, feet + Vector3.Up * (r + 0.3f)), CollideWithAreas = false };
         q.Exclude = skip;
-        return space.IntersectShape(q, 1).Count > 0;
+        if (space.IntersectShape(q, 1).Count > 0) return true;
+        // a sphere wholly inside a house's walls touches none of them (CSG collision is a shell): look for a roof overhead
+        var up = PhysicsRayQueryParameters3D.Create(feet + Vector3.Up * Constants.WorldRoofProbe, feet + Vector3.Up * 0.5f);
+        up.Exclude = skip;
+        return space.IntersectRay(up).Count > 0;
     }
 
     /// <summary>The top of the first floor under a point, within <paramref name="depth"/>.</summary>
