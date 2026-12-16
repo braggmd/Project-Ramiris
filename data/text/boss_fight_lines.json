@@ -627,7 +627,7 @@
       "He plants himself in the Hulk's path and grins."
      ],
      "withdraw": [
-      "He kicks a pen gate shut on a giggling Pack Hunter."
+      "He kicks a pen gate shut on a snapping Pack Hunter."
      ],
      "killed": [
       "He lifts the bar off the last pen and steps back."
@@ -1508,7 +1508,7 @@
    "companions": {
     "saiya": {
      "start": [
-      "That's him? He looks like somebody's grandfather."
+      "That's him? He looks younger than I am."
      ],
      "phase": [
       "The next farm! He's at the next farm! Run!"
@@ -1570,7 +1570,7 @@
       "He sprints for the next farm without a word."
      ],
      "withdraw": [
-      "He stares at the empty air where the old man stood."
+      "He stares at the empty air where the Archon stood."
      ],
      "killed": [
       "He kneels by the folded coat for a long time."

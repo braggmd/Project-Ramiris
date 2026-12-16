@@ -207,7 +207,7 @@
    "title": "Companions",
    "found": "Act 2, the first companion who joins",
    "teaches": "The party",
-   "text": "One companion walks with you at a time. A second place opens in Act 4. A companion joins after you have heard them out and passed their test. They leave if they are asked to stay and are not.",
+   "text": "One companion walks with you at a time. A second place opens in Chapter 5. A companion joins after you have heard them out and passed their test. They leave if they are asked to stay and are not.",
    "need": [
     "companion.saiya.recruited|companion.rhen.recruited|companion.kaelin.recruited|companion.lirael.recruited"
    ]

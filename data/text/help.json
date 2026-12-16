@@ -155,7 +155,7 @@
     {
      "heading": "Joining",
      "text": [
-      "A companion joins after you have heard them out and passed their test. One walks with you at a time. A second place opens in Act 4."
+      "A companion joins after you have heard them out and passed their test. One walks with you at a time. A second place opens in Chapter 5."
      ]
     },
     {
@@ -288,13 +288,13 @@
     {
      "heading": "Falling",
      "text": [
-      "If you fall, you return to the last place you rested with your experience. Falling costs no marks. There is no game over."
+      "If you fall, you turn to white stone and stand up again close by. Nothing is lost. There is no game over."
      ]
     },
     {
      "heading": "Outside the city",
      "text": [
-      "Beyond the walls, the dead turn to white stone. Out there, be quick."
+      "The dead turn to white stone. Inside the walls they wake within a day. Beyond them the stone stays stone. Out there, be quick."
      ]
     }
    ]
@@ -460,7 +460,7 @@
     {
      "heading": "Funding",
      "text": [
-      "From Act 2 the Council Hall keeps a ledger of the city's works. Give any amount toward a work's next stage.",
+      "From Chapter 3 the Council Hall keeps a ledger of the city's works. Give any amount toward a work's next stage.",
       "Once a stage is paid, the builders take a few days. Then it stands, with a plaque."
      ]
     },

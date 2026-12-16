@@ -11,7 +11,7 @@
       "line": "Crates stacked to the rafters, every one stamped with the hammer, with a small closed eye burned into the wood beneath it.",
       "options": [
         {
-          "text": "Go in through the coal door while the carts are loading.",
+          "text": "Go in through the pitch door while the carts are loading.",
           "goto": "by_night",
           "need": [
             "ch2.job.night"
@@ -20,7 +20,7 @@
             "ch2.job.done"
           ],
           "tone": "investigate",
-          "short": "The coal door"
+          "short": "The pitch door"
         },
         {
           "text": "Hand the steward the sealed order and watch his face.",

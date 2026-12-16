@@ -15,7 +15,7 @@
     "If it's bent, I'll straighten it. If it's broken, I'll tell you so."
    ],
    "greet_trusted": [
-    "There you are. I kept the good coal back for you."
+    "There you are. I kept the good crystal back for you."
    ],
    "greet_wanted": [
     "The Guard came asking. I said I hadn't seen you. Be quick."
@@ -72,7 +72,7 @@
     "Done. {item}, {grade}.",
     "{item}. Feel that? That's {grade}."
    ],
-   "no_marks": "Coin first. The coal doesn't buy itself.",
+   "no_marks": "Coin first. The forge doesn't feed itself.",
    "no_materials": "Bring me {missing}. Then we talk.",
    "top_grade": "Nothing left to give it. That's {grade}.",
    "cap": "{quality} stock. It'll take +{cap} and crack at the next.",

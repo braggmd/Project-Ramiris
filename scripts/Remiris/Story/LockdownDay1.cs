@@ -36,7 +36,7 @@ public partial class LockdownDay1 : Node3D
 
     public static readonly Parent[] Parents =
     {
-        new("brin", "Watch-Sergeant Brin Calder", "the Calder household", "Sign_Citadel", "fest.brin", "household.brin", DayPhase.Afternoon,
+        new("brin", "Guard-Sergeant Brin Calder", "the Calder household", "Sign_Citadel", "fest.brin", "household.brin", DayPhase.Afternoon,
             new()
             {
                 [DayPhase.Morning] = "Brin Calder is still on the wreck of the Dais, counting the boards that held. She hands you a cup of water and says nothing about last night.",

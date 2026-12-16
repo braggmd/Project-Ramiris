@@ -119,7 +119,7 @@ public partial class SkillsPage : Control
         foreach (var d in Remiris.Skills.Skills.Defs) _grid.AddChild(MakeCard(d));
         // v6.1: combos & reactions row (Framer's combo glyph sample v1, placeholders; WB-G5 open)
         var combos = new HBoxContainer { Name = "Combos" }; combos.AddThemeConstantOverride("separation", 14); v.AddChild(combos);
-        combos.AddChild(UiKit.Text("COMBOS & REACTIONS", 18, UiKit.Gold, true));
+        combos.AddChild(UiKit.Text("SYNCS & REACTIONS", 18, UiKit.Gold, true));
         foreach (var cd in Remiris.Skills.ComboGlyphs.Defs)
         {
             var box = new HBoxContainer { Name = "Combo_" + cd.Id }; box.AddThemeConstantOverride("separation", 6);

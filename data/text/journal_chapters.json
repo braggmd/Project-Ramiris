@@ -96,7 +96,7 @@
    "extra": [
     {
      "if": "ch2.job.night",
-     "text": "I went in by the coal door while the carts loaded. The night shift met me with hooks."
+     "text": "I went in by the pitch door while the carts loaded. The night shift met me with hooks."
     },
     {
      "if": "ch2.job.seal",

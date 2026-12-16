@@ -18,7 +18,7 @@ public sealed record FestStop(string Id, string Name, string Look, Vector3 At, f
 public static class FestivalTuning
 {
     // ---- crowd looks (Framer's crowd sheet: 1 stallholder, 2 sweets-cart vendor, 3 father + son, 4 mother, 5 girl, 6 boy,
-    // 7 house clerk, 8 Dustveil runner, 9 chime-seller, 10 Watch-Sergeant Brin Calder, 11 festival lamplighter)
+    // 7 house clerk, 8 Dustveil runner, 9 chime-seller, 10 Guard-Sergeant Brin Calder, 11 festival lamplighter)
     public static readonly Dictionary<string, NpcLook> Looks = new()
     {
         ["stallholder"] = new("stallholder", "Lumen Ring stallholder", 1.62f, "#D9C9A8", "#6B4A33", "#B23A2E", "#C9A27A", "scarf", Skirt: true, Prop: "basket"),
@@ -31,23 +31,23 @@ public static class FestivalTuning
         ["clerk"] = new("clerk", "House clerk", 1.76f, "#2E2E33", "#4A4A55", "#C9A44A", "", "none", Prop: "ledger"),
         ["runner"] = new("runner", "Dustveil runner", 1.6f, "#6B5640", "#4A3E34", "#3C3A36", "#4D4236", "flatcap", Prop: "satchel"),
         ["chimes"] = new("chimes", "Chime-seller", 1.74f, "#4F5A4E", "#4A4038", "#B8A36A", "#6A6052", "knit", Prop: "chimes"),
-        ["brin"] = new("brin", "Watch-Sergeant Brin Calder", 1.82f, "#1F2B4A", "#1F2B4A", "#C9A44A", "#1A2236", "peaked", Prop: "baton"),
+        ["brin"] = new("brin", "Guard-Sergeant Brin Calder", 1.82f, "#1F2B4A", "#1F2B4A", "#C9A44A", "#1A2236", "peaked", Prop: "baton"),
         ["lamplighter"] = new("lamplighter", "Festival lamplighter", 1.75f, "#5A4636", "#3E342A", "#E6B860", "#4A3E32", "flatcap", Prop: "pole"),
     };
 
     // ---- the four walk-up chats (each sets a fest.* flag). Lines are placeholder writing for the alpha.
     public static readonly FestStop[] Stops =
     {
-        new("brin", "Watch-Sergeant Brin Calder", "brin", new Vector3(3f, 0f, 12.2f), Mathf.Pi * 0.95f, "fest.brin", "THE DAIS",
+        new("brin", "Guard-Sergeant Brin Calder", "brin", new Vector3(3f, 0f, 12.2f), Mathf.Pi * 0.95f, "fest.brin", "THE DAIS",
             new[] { "BRIN CALDER: Easy there, little one. Lost your folks in all this?",
                     "BRIN CALDER: The rite starts at the dais any moment now - best view's right up front.",
-                    "BRIN CALDER: Stay where the lamps are bright and the Watch can see you. Go on." }),
+                    "BRIN CALDER: Stay where the lamps are bright and the Guard can see you. Go on." }),
         new("pell", "Pell's House clerk", "clerk", new Vector3(15.5f, 0f, 23.5f), Mathf.Pi * 0.75f, "fest.pell", "PELL'S HOUSE - FESTIVAL LEDGER",
             new[] { "PELL CLERK: Name? ...No, children don't sign the festival ledger. House rules.",
                     "PELL CLERK: Pell's House underwrites every lantern on this ring tonight. Every single one.",
                     "PELL CLERK: Run along - and mind the conduit glass. It is not for stepping on." }),
         new("rook", "Rook's runner", "runner", new Vector3(-23.5f, 0f, -6.5f), Mathf.Pi * 0.35f, "fest.rook", "",
-            new[] { "ROOK RUNNER: Oi - you're not Watch, are you? Good.",
+            new[] { "ROOK RUNNER: Oi - you're not Guard, are you? Good.",
                     "ROOK RUNNER: Rook's crew runs messages up from the Dustveil tonight. Quick feet, quiet mouths.",
                     "ROOK RUNNER: If it ever goes bad up here, the low ways are faster than the stairs. Remember that." }),
         new("tovik", "Tovik's chime-seller", "chimes", new Vector3(7.5f, 0f, -16.5f), -Mathf.Pi * 0.2f, "fest.tovik", "CHIMES - TOVIK & SONS",

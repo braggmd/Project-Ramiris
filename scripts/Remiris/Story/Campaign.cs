@@ -1050,7 +1050,7 @@ public partial class Campaign : Node3D
                     }
                     break;
                 case "bell":
-                    int pick = await Card(g, "3.lever", "Ring it (start Act 4)", "Not yet");
+                    int pick = await Card(g, "3.lever", "Ring it (start Chapter 5)", "Not yet");
                     if (pick == 0) { ClearMarkers(); return; }
                     break;
             }

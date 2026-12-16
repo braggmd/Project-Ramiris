@@ -93,7 +93,7 @@
     "wood": "Wood. Burns, never carries shock.",
     "crystal": "Crystal. Holds a charge, and can be overcharged.",
     "cloth": "Cloth and leather. Light and quiet. Catches fire.",
-    "oilcloth": "Thalor oilcloth. Sheds rain, burns fast.",
+    "oilcloth": "Thalor waxcloth. Sheds rain, burns fast.",
     "bone": "Bone. Carries nothing. Shatters when frozen."
    },
    "weight": "Weight {n}",
