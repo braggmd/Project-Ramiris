@@ -1,4 +1,4 @@
-// [DRAFT - Claude] from vault Claude/story/Act2_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
+// [DRAFT - Claude] 12/16 design audit job 17: Korrund duels here (Chapter 3's captain duel; was watch). From vault Claude/story/Act2_fight_pass_v1_OPTION.md. Counts are GUESSES. Built by gen_encounters.py; edit there.
 {
   "id": "enc_2_11",
   "draft": true,
@@ -10,7 +10,7 @@
   "goal": "Win the fight: Who You House.",
   "win": "all_down",
   "teaches": "Patience: bait the swing and hit the open side.",
-  "ends_on": "Both shield Hulks fall. Korrund walks out.",
+  "ends_on": "Korrund steps in to duel. Beat him and he calls his Hulks off and walks out.",
   "waves": [
     {
       "foes": [
@@ -36,8 +36,7 @@
   ],
   "captain": {
     "warden_id": "korrund",
-    "role": "watch",
-    "duel_if_reached": true
+    "role": "duel"
   },
   "protect": "household_room"
 }

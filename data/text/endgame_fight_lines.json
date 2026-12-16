@@ -137,6 +137,7 @@
     "struck_first": "Not yet. A wolf stands until it can't."
    },
    "spare": "Stay down. You've earned the rest.",
+   "bested": "Enough. The duel is yours. The pack comes home with me, and next time we go to the end.",
    "fall": {
     "clean": "Wear it. Tell your King a wolf fell standing.",
     "spared": "Tell your King a wolf fell standing.",
@@ -173,6 +174,7 @@
     "struck_first": "There it is. The flinch."
    },
    "spare": "Live. Watch them go.",
+   "bested": "Keep this one. I'll come back for the rest, with more horns.",
    "fall": {
     "clean": "Your kind is soft. You were... less soft.",
     "spared": "As I said. Your kind.",
@@ -213,6 +215,7 @@
     "struck_first": "Cracked. Still standing."
    },
    "spare": "Stay down. One mercy. Next time, the wall wins.",
+   "bested": "Cracked the wall. Once. Count it, little human. I will.",
    "fall": {
     "clean": "Something... got through. Good. Something should.",
     "spared": "Something... got through.",

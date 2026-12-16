@@ -108,12 +108,15 @@ public partial class EncounterStage : Node
 
     /// <summary>The captain's duel kit (CaptainDuel), when the captain is one of the three.</summary>
     public CaptainDuel Duel { get; private set; }
+    bool _sparedBefore;
     void SpawnCaptain()
     {
+        _sparedBefore = StoryFlags.Has($"warden.{Def.CaptainWarden}.spared_player");
         var body = CaptainDuel.BodyFor(Def.CaptainWarden);   // combat 12/04: Hessa a Herald, Korrund a Paviser
         var c = EnemyAI.Spawn(GetParent(), body, Ring(0f, Constants.EncounterSpawnRadius * 0.6f), 0f, null, "captain");
         c.WardenId = Def.CaptainWarden;
         if (Def.CaptainWarden is "ysgar" or "hessa" or "korrund") Duel = CaptainDuel.Attach(c, Def.CaptainWarden, CaptainDuel.IsLast(Def.Id, Def.CaptainWarden));
+        if (!CaptainDuel.IsLast(Def.Id, Def.CaptainWarden)) c.HoldForLastDuel();   // 12/16: an early meeting ends with the captain bested, not dead
         c.SetMeta("kind", body); c.SetMeta("boss", "true");
         if (Def.CaptainWarden is "ysgar" or "hessa" or "korrund") c.SetMeta("captain", Def.CaptainWarden);   // quests thread Loot keys the captains' drops
         Captain = c; Engage(c);
@@ -257,7 +260,8 @@ public partial class EncounterStage : Node
         _t += d;
         SpawnNext();
         if (_p.Health.IsDead) { End("lost"); return; }
-        if (Captain != null && !string.IsNullOrEmpty(Def.CaptainWarden) && StoryFlags.Has($"warden.{Def.CaptainWarden}.spared_player")) { End("spared"); return; }
+        if (Captain != null && !_sparedBefore && !string.IsNullOrEmpty(Def.CaptainWarden) && StoryFlags.Has($"warden.{Def.CaptainWarden}.spared_player")) { End("spared"); return; }   // 12/16: only a spare in this fight (a captain met again has spent its mercy)
+        if (Captain != null && IsInstanceValid(Captain) && Captain.Bested) { End("won"); return; }   // 12/16: the honour duel is won; it calls the pack off
         bool wavesLeft = _pending.Any(p => !p.done) || Live(Spawned).Any(e => e.WaveCaller != null && e.WavesLeft != 0);
         bool allDown = !wavesLeft && !Live(Spawned).Any();
         switch (Def.Win)

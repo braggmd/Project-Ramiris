@@ -1,0 +1,50 @@
+{
+  // [DRAFT - Claude] 12/16 design audit job 17. Chapter 2, after the first job at House Veyra's warehouse: Cassius in the loft over the empty crates, the writ in the player's coat. Played by Campaign.VillainBeats.
+  "id": "cas_ch2_crates",
+  "draft": true,
+  "start": "lamp",
+  "nodes": [
+    {
+      "id": "lamp",
+      "who": "Narration",
+      "line": "The warehouse is empty now. On the last crate someone has left a lantern burning and a coin standing on its edge. Up in the loft a coat moves, unhurried.",
+      "next": "loft"
+    },
+    {
+      "id": "loft",
+      "who": "Cassius Thorne",
+      "line": "House Veyra pays well and asks nothing. I'd hoped you'd be the same kind of worker. Instead they've given you a writ. Paper, and a direction to walk in, and the direction is me.",
+      "options": [
+        {
+          "text": "Then tell me what went out in those crates, and save us both the walk.",
+          "goto": "what",
+          "tone": "reason",
+          "short": "What was in the crates?"
+        },
+        {
+          "text": "Come down from there.",
+          "goto": "down",
+          "tone": "hard",
+          "short": "Come down"
+        }
+      ]
+    },
+    {
+      "id": "what",
+      "who": "Cassius Thorne",
+      "line": "Things the city will want back when the grates lift again. You'll see them then, from the wrong side.",
+      "next": "out"
+    },
+    {
+      "id": "down",
+      "who": "Cassius Thorne",
+      "line": "I've been down. It's crowded down there, and it's getting more crowded every night. I'll see you when the grates lift.",
+      "next": "out"
+    },
+    {
+      "id": "out",
+      "who": "Narration",
+      "line": "The lantern gutters and goes out. When you light it again the loft is empty, and the coin is gone from the crate."
+    }
+  ]
+}

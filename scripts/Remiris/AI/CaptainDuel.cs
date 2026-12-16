@@ -102,7 +102,7 @@ public partial class CaptainDuel : Node
         if (fallback != null) { Say(fallback); return true; }
         return false;
     }
-    bool _firstMeet;
+    bool _firstMeet, _bestedSaid;
     int _orders, _clockSaid;
     void Anim(string what) { Played.Add(what); if (Body != null && IsInstanceValid(Body)) Play?.Invoke(Body, what); }
 
@@ -113,6 +113,7 @@ public partial class CaptainDuel : Node
         if (_dead || Body == null || !IsInstanceValid(Body) || Body.Health.IsDead) return;
         if (!_opened && Body.Target != null) Open();
         if (Body.Spares > _spares) { _spares = Body.Spares; Anim("spare"); Line("spare", key: true); }
+        if (Body.Bested && !_bestedSaid) { _bestedSaid = true; Anim("spare"); Line("bested", key: true); }   // 12/16: an early duel won
         if (!_lastStand && Body.Health.Current < Body.Health.MaxHealth * 0.25f) { _lastStand = true; Anim("last_stand"); Line("last_stand", key: true); }
         switch (Id)
         {

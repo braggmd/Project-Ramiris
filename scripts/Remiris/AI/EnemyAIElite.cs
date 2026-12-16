@@ -51,6 +51,24 @@ public partial class EnemyAI
     float _talkT, _leaveT;
     bool _deathHooked;
 
+    /// <summary>12/16 (design audit job 17: a captain duel in Chapters 2 and 3). A captain met before its last duel is a
+    /// recurring rival, so a blow that would kill it in an early meeting is caught: the player has won the honour duel, and it
+    /// says so, calls its pack off and walks away with it (as after its one mercy). It does not kneel or run; its last duel
+    /// (LastDuel) stays to the death. Set by EncounterStage for duel captains.</summary>
+    public bool Bested { get; private set; }
+    public void HoldForLastDuel()
+    {
+        Health.LethalGuard = (_, _) =>
+        {
+            if (LastDuel || Bested || Health.IsDead) return false;
+            Bested = true; Leaving = true; _leaveT = Constants.WardenLeaveSeconds; EndDuel();
+            Flag("bested"); Flag("dueled");
+            foreach (var e in Pack()) { if (e.HasToken) AttackToken.Release(e); }
+            return true;
+        };
+        Health.Invulnerable = () => Bested;
+    }
+
     void Flag(string what) { if (!string.IsNullOrEmpty(WardenId)) Remiris.Core.StoryFlags.Set($"warden.{WardenId}.{what}"); }
     bool HasFlag(string what) => !string.IsNullOrEmpty(WardenId) && Remiris.Core.StoryFlags.Has($"warden.{WardenId}.{what}");
 

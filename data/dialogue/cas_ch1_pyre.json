@@ -1,0 +1,50 @@
+{
+  // [DRAFT - Claude] 12/16 design audit job 17 (villains on screen, one Cassius scene a chapter). Chapter 1, after the Pyre trial: Cassius waits on the road out, the first time he speaks to the player. Played by Campaign.VillainBeats.
+  "id": "cas_ch1_pyre",
+  "draft": true,
+  "start": "road",
+  "nodes": [
+    {
+      "id": "road",
+      "who": "Narration",
+      "line": "Out past the Pyre's mouth a man sits on a milestone with his silver hair tied back, as if he's waiting for a cart. His grey coat is too good for the road. He watches you come down the slope the way a buyer watches a horse.",
+      "next": "look"
+    },
+    {
+      "id": "look",
+      "who": "Cassius Thorne",
+      "line": "The fire let you out. It doesn't, usually. Years ago I stood on a balcony over the Festival, and I remember every face that looked up at me that night. I don't remember yours. I should.",
+      "options": [
+        {
+          "text": "You're the one who spoke from that balcony, the night the grates opened. Stay where you are.",
+          "goto": "hard",
+          "tone": "hard",
+          "short": "Stay where you are"
+        },
+        {
+          "text": "Who are you, to sit out here as if you own the road?",
+          "goto": "who",
+          "tone": "investigate",
+          "short": "Who are you?"
+        }
+      ]
+    },
+    {
+      "id": "hard",
+      "who": "Cassius Thorne",
+      "line": "Brave. The Guard would hang you beside me for standing this close, and they'd sleep better for it. Go on, then. Call them.",
+      "next": "gone"
+    },
+    {
+      "id": "who",
+      "who": "Cassius Thorne",
+      "line": "Nobody, the same as you. That's the joke of this city: it only ever looks up at the balconies, and the people who matter walk underneath.",
+      "next": "gone"
+    },
+    {
+      "id": "gone",
+      "who": "Narration",
+      "line": "A cart rattles past between you. When it has gone by, so has he. The milestone is still warm."
+    }
+  ]
+}

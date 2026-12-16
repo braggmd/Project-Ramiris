@@ -1,0 +1,50 @@
+{
+  // [DRAFT - Claude] 12/16 design audit job 17. Chapter 3, after Who You House: Cassius across the lane from the player's people, three old places opened. Canon: no beast works with humans, so he denies sending Korrund. Played by Campaign.VillainBeats.
+  "id": "cas_ch3_lane",
+  "draft": true,
+  "start": "lane",
+  "nodes": [
+    {
+      "id": "lane",
+      "who": "Narration",
+      "line": "Across the lane from your people's door, a man in grey is wiping his hands on a folded cloth. Nobody else on the street looks at him twice.",
+      "next": "talk"
+    },
+    {
+      "id": "talk",
+      "who": "Cassius Thorne",
+      "line": "Korrund came on his own. The Wardens take no orders from me or anyone, whatever the Guard tells you. I came to see the door he couldn't break. You keep going into the old places. Each one gives you something, and each one is a door I can't open with my own hands.",
+      "options": [
+        {
+          "text": "Why do you need those doors open?",
+          "goto": "why",
+          "tone": "investigate",
+          "short": "Why the doors?"
+        },
+        {
+          "text": "Stay away from my people.",
+          "goto": "away",
+          "tone": "kind",
+          "short": "Stay away from them"
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "who": "Cassius Thorne",
+      "line": "Because something on the other side is owed an answer, and I'm tired of being the only one who hears it ask.",
+      "next": "go"
+    },
+    {
+      "id": "away",
+      "who": "Cassius Thorne",
+      "line": "I'm across the street. That's as far as I've come, and as far as I need to. Your door held. Be glad of it.",
+      "next": "go"
+    },
+    {
+      "id": "go",
+      "who": "Narration",
+      "line": "He folds the cloth and walks off toward the Spine end of the lane. By the time you reach the corner, the crowd has closed over him."
+    }
+  ]
+}

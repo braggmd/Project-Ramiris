@@ -424,6 +424,8 @@ public partial class Campaign : Node3D
             Objective = Remiris.Systems.QuestTracker.Objective(quest);   // the player's tracked quest, else this one
             SyncAge();
             TitleChapter();
+            _questsThisRun.Add(quest);
+            if (await VillainBeat(g)) { if (!Alive(g)) break; continue; }   // 12/16 audit job 17: Cassius once a chapter
             if (board && BoardQuests.Contains(quest) && !boardRun)
             {   // the Open Board serves its quests in the player's order until the bell; what is left then is failed, not forced
                 boardRun = true;
@@ -835,14 +837,23 @@ public partial class Campaign : Node3D
         if (!Alive(g)) return;
         ClearEnemies();
     }
+    /// <summary>12/16 design audit job 17: the Cascade's Warden is Ysgar, the First Fang, met here (enc_1_12: talk, honour
+    /// duel, bested not killed). A run where he is already dead or the file is missing keeps the old nameless Warden.</summary>
     async Task CascadeWarden(int g)
     {
-        await Fight(g, "The Second Cascade: bring down the Warden", () => new[]
+        if (Encounters.Get(CascadeCaptainFight) is { } d && Encounters.CaptainPresent(d) && !Encounters.Over(d.Id))
         {
-            Boss("thrall_warden", Ring(0.5f, 14f), "Warden", 1f, "warden"), Spawn("thrall_pack", Ring(0.9f, 16f)), Spawn("thrall_pack", Ring(0.1f, 16f)),
-        });
+            await StageFight(g, d);
+            if (Alive(g)) Encounters.Report(d.Id, "won");
+        }
+        else
+            await Fight(g, "The Second Cascade: bring down the Warden", () => new[]
+            {
+                Boss("thrall_warden", Ring(0.5f, 14f), "Warden", 1f, "warden"), Spawn("thrall_pack", Ring(0.9f, 16f)), Spawn("thrall_pack", Ring(0.1f, 16f)),
+            });
         await Card(g, "1.3.done");
     }
+    public const string CascadeCaptainFight = "enc_1_12";
 
     /// <summary>12/13 Chapter 1 trial (Oriid's chapter map card): one duel that shows the player can fight. The Cult paymaster
     /// who hands the Guardsman his coin stands between the player and the cellar; the writ talk follows (ch1_writ).</summary>
@@ -1774,6 +1785,38 @@ public partial class Campaign : Node3D
         if (SmithUi == null || !IsInstanceValid(SmithUi)) { SmithUi = new Remiris.UI.SmithPage { Name = "SmithPage" }; AddChild(SmithUi); await Frame(); }
         SmithUi.Open(_kid);
         while (Alive(g) && SmithUi.IsOpen) { if (_skip) { _skip = false; SmithUi.Close(); } await Frame(); }
+    }
+
+    /// <summary>12/16 design audit job 17 (villains are absent: Cassius had no lines from the Festival to the last hour). One
+    /// Cassius scene a chapter, played once the quest named here is done in this run, with him standing in front of the
+    /// player. Chapter 5 already has his own scenes (the seal, the shadow gate, the hall).</summary>
+    public static readonly (string After, string Talk)[] VillainBeats =
+    {
+        ("q_lab_pyre", "cas_ch1_pyre"),              // Chapter 1: on the road out of the Pyre
+        ("q_main_ch2_first_job", "cas_ch2_crates"),  // Chapter 2: the loft over House Veyra's empty crates
+        ("q_main_sc_2_11", "cas_ch3_lane"),          // Chapter 3: across the lane from the player's people
+        ("q_main_sc_3_05", "a4c_rooftop"),           // Chapter 4: the roof (the villain pass's scene, never played before)
+    };
+    public const string CassiusName = "Cassius Thorne";
+    readonly HashSet<string> _questsThisRun = new();
+    public int VillainBeatsPlayed { get; private set; }
+
+    /// <summary>Plays the first villain beat that is due: its quest was played in this run (a chapter jump does not replay
+    /// the chapters it skipped) and is done, and the scene has not played.</summary>
+    async Task<bool> VillainBeat(int g)
+    {
+        foreach (var (after, talk) in VillainBeats)
+        {
+            if (StoryFlags.Has("scene." + talk) || !_questsThisRun.Contains(after) || QuestLog.State(after) != "done") continue;
+            if (!Godot.FileAccess.FileExists("res://data/dialogue/" + talk + ".json")) continue;
+            var stand = Stand(CassiusName);
+            await Scene(g, talk, "");
+            if (stand != null && IsInstanceValid(stand)) { Speakers.Remove(stand); stand.QueueFree(); }
+            if (!StoryFlags.Has("scene." + talk)) StoryFlags.Set("scene." + talk);
+            VillainBeatsPlayed++;
+            return true;
+        }
+        return false;
     }
 
     /// <summary>12/13 lane C: talks whose speaker stands in front of the player in their cast look while the cards play

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using Remiris.AI;
 using Remiris.Core;
 using Remiris.Story;
 
@@ -77,5 +78,30 @@ public partial class CoreLoopTest
         Check(linesOk && stepsOk && reach,
             "chapters 12/16: a priest hunt on the Open Board walks its own steps (seed, a trail marker, the priest's lines, the stand) so the journal follows it and nothing is set by force",
             $"lines={string.Join(",", lines.Select(kv => kv.Key + ":" + kv.Value.Count))} steps={stepsOk} reach={reach} key={key}", "chapters");
+
+        // 12/16 audit job 17: villains on screen. A Cassius scene in each of Chapters 1-4, after a quest on that chapter's
+        // route; Ysgar duels at the Second Cascade (Chapter 2), Korrund in Who You House (Chapter 3), neither to the death
+        var vb = new List<string>();
+        var routeOf = new Dictionary<string, string>();
+        foreach (var r in new[] { "act1", "act2", "act3" })
+            foreach (var q in QuestData.LoadRoute(r, new List<string>(), null)?.Quests ?? System.Array.Empty<string>()) routeOf.TryAdd(q, r);
+        string[] want = { "act1", "act1", "act2", "act3" };
+        for (int k = 0; k < Campaign.VillainBeats.Length; k++)
+        {
+            var (after, talk) = Campaign.VillainBeats[k];
+            var e = new List<string>();
+            var d = Dialogue.Load(talk, e);
+            if (d == null || e.Count > 0) vb.Add($"{talk}: {(d == null ? "no file" : e[0])}");
+            else if (!d.Nodes.Values.Any(n => n.Who == Campaign.CassiusName)) vb.Add($"{talk}: Cassius never speaks");
+            if (routeOf.GetValueOrDefault(after) != want[k]) vb.Add($"{after}: on {routeOf.GetValueOrDefault(after) ?? "no route"}, wanted {want[k]}");
+        }
+        var cascade = Encounters.Get(Campaign.CascadeCaptainFight);
+        var house = Encounters.Get("enc_2_11");
+        bool duels = cascade != null && cascade.CaptainWarden == "ysgar" && cascade.CaptainRole == "duel" && !CaptainDuel.IsLast(cascade.Id, "ysgar")
+                     && house != null && house.CaptainWarden == "korrund" && house.CaptainRole == "duel" && !CaptainDuel.IsLast(house.Id, "korrund")
+                     && Remiris.Characters.HumanRig.CastLook(Campaign.CassiusName) != null;
+        Check(vb.Count == 0 && duels,
+            "chapters 12/16 Villains on screen: a Cassius scene in Chapters 1-4 and a captain duel in Chapters 2 and 3 (design audit job 17)",
+            $"beats={(vb.Count == 0 ? "ok" : string.Join("; ", vb))} duels={duels}", "chapters");
     }
 }

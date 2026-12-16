@@ -127,6 +127,29 @@ public partial class CoreLoopTest
             $"cap={cap} outcome={st.Outcome}", "stage");
         await Done();
 
+        // ---- 12/16 audit job 17: an early captain duel (not its last) ends with the captain bested, alive, walking off
+        StoryFlags.ClearPrefix("warden.ysgar.");
+        Encounters.Reset();
+        st = EncounterStage.Begin(_main, "enc_1_12", home + new Vector3(0f, 0f, -4f), P);
+        await Frames(3); Hold();
+        var ys = st.Captain;
+        bool ysOn = ys != null && ys.WardenId == "ysgar" && !ys.LastDuel;
+        ys?.Health.Damage(99999f, P);
+        for (int i = 0; i < 10 && !st.Ended; i++) await Frame();
+        bool bested = ys != null && IsInstanceValid(ys) && ys.Bested && !ys.Health.IsDead && StoryFlags.Has("warden.ysgar.bested") && !StoryFlags.Has("warden.ysgar.dead");
+        bool wonDuel = st.Outcome == "won";
+        await Done();
+        // a captain met again keeps its last duel to the death, and a dead captain is at no later fight
+        var last = Encounters.Get("enc_4_06");
+        bool lastPresent = last != null && Encounters.CaptainPresent(last);
+        StoryFlags.Set("warden.ysgar.dead");
+        bool deadGone = last != null && !Encounters.CaptainPresent(last);
+        StoryFlags.ClearPrefix("warden.ysgar.");
+        Check(ysOn && bested && wonDuel && lastPresent && deadGone && CaptainDuel.IsLast("enc_4_06", "ysgar"),
+            "stage 12/16 An early captain duel (Ysgar at the Second Cascade) ends with him bested and walking off alive; his last duel stays; a dead captain is at no later fight",
+            $"on={ysOn} bested={bested} outcome={st?.Outcome ?? "freed"} won={wonDuel} lastPresent={lastPresent} deadGone={deadGone}", "stage");
+        Encounters.Reset();
+
         // ---- NG+ wards (quests thread's Encounters.Remix marks foes Ward n): 1 = one fixed shell, more = an adapting ward
         var wd = new Encounters.Def { Id = "enc_test_ward", Title = "t", Act = "2", Win = "all_down" };
         wd.Waves.Add(new Encounters.Wave(new List<Encounters.Foe> {

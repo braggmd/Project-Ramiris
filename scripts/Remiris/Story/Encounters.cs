@@ -189,7 +189,9 @@ public static class Encounters
     public static bool IsCue(string when) => !(when.Contains(':') || when.Contains('.') || when.Contains('=') || when.StartsWith('!'));
 
     /// <summary>Whether the captain is on the field for this run (a captain with "if" sits out when it fails, e.g. Korrund dead).</summary>
-    public static bool CaptainPresent(Def d) => d.CaptainWarden.Length > 0 && (d.CaptainIf.Length == 0 || QuestCheck.Holds(d.CaptainIf));
+    /// <summary>A captain who died (warden.&lt;id&gt;.dead) is not at any later fight (12/16).</summary>
+    public static bool CaptainPresent(Def d) => d.CaptainWarden.Length > 0 && !StoryFlags.Has($"warden.{d.CaptainWarden}.dead")
+                                                && (d.CaptainIf.Length == 0 || QuestCheck.Holds(d.CaptainIf));
 
     /// <summary>The stage code calls this once a fight ends. "won", "lost" or "spared" (a Warden captain beat the player
     /// and let them live: the fight is behind them, as the rivals doc says). A loss keeps the encounter open for a retry;
