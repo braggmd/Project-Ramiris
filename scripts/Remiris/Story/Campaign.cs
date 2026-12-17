@@ -632,11 +632,15 @@ public partial class Campaign : Node3D
     public static readonly string[] FestivalStoryTalks = { "pro_origin_", "pro_speech", "pro_cascade", "pro_hooded", "pro_stair" };
     public static bool FestivalStoryTalk(string id) => FestivalStoryTalks.Any(t => t.EndsWith("_") ? id.StartsWith(t) : id == t);
     public const string FestivalDroppedPrefix = "fest.dropped.";
+    /// <summary>Festival talks that hold a choice the story keeps (the spare: the first major choice): never dropped.</summary>
+    public static readonly HashSet<string> FestivalChoiceTalks = new() { "pro_spare" };
+    /// <summary>Talks the last lost stair fight dropped (tests count them with the talks played).</summary>
+    public static int FestivalTalksDropped { get; private set; }
 
     /// <summary>Oriid 12/17 (card: drop optional talks): a lost stair fight ends the night, and the child wakes in the
     /// Citadel. Festival talks not met by then (ring stalls, dais knights, the bell game, and a night card whose stage
     /// already played, like the Cascade's or a family door never opened) are dropped rather than played afterwards where
-    /// the player stands, out of order. The story beats after the night (the wake, first light, the first death) are
+    /// the player stands, out of order. The spare's choice still plays (it is the first major choice). The story beats after the night (the wake, first light, the first death) are
     /// later quests and still play. Each dropped talk is closed (scene.ID, so quests that read it go on) and recorded
     /// (fest.dropped.ID). Origin alternatives are left alone. Returns the talks dropped.</summary>
     public static List<string> DropOptionalFestivalTalks()
@@ -652,10 +656,11 @@ public partial class Campaign : Node3D
                         var id = alt[6..];
                         if (id.StartsWith("pro_origin_") && st.Done.Any(c => c.Split('|').Any(a => a.StartsWith("scene:pro_origin_") && a != alt && StoryFlags.Has("scene." + a[6..])))) continue;   // another origin's opening played
                         if (id.StartsWith("pro_origin_") && id != "pro_origin_" + WorldState.Get("origin") && WorldState.Get("origin") != "") continue;   // not this player's origin
-                        if (id == "pro_stair" || StoryFlags.Has("scene." + id)) continue;
+                        if (id == "pro_stair" || FestivalChoiceTalks.Contains(id) || StoryFlags.Has("scene." + id)) continue;
                         StoryFlags.Set("scene." + id); StoryFlags.Set(FestivalDroppedPrefix + id);
                         dropped.Add(id);
                     }
+        FestivalTalksDropped = dropped.Count;
         if (dropped.Count > 0) { QuestLog.Refresh(); Remiris.Systems.QuestCampaign.Poke(); }
         return dropped;
     }

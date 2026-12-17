@@ -247,7 +247,7 @@ public partial class CoreLoopTest
             $"gating={route?.Gating} wards={route?.Wards} blank={blank.Gating}/{blank.Wards}", "campaign");
         bool inOrder = route != null && c4.QuestOrder.Count > 0 && c4.QuestOrder[0] == route.Quests[0] && c4.QuestOrder[^1] == route.Quests[^1]
             && c4.QuestOrder.SequenceEqual(route.Quests.Where(c4.QuestOrder.Contains));
-        bool talked = c4.QuestTalksPlayed >= 20 && c4.StoryScenesPlayed >= 10 && c4.QuestChoicesOffered >= 1 && c4.QuestTalksWalked >= 4 && c4.QuestSpotsMarked >= 3 && c4.SliceLevel == null;
+        bool talked = c4.QuestTalksPlayed + Campaign.FestivalTalksDropped >= 20 && c4.StoryScenesPlayed >= 10 && c4.QuestChoicesOffered >= 1 && c4.QuestTalksWalked >= 4 && c4.QuestSpotsMarked >= 3 && c4.SliceLevel == null;
         bool pyreWon = Labyrinths.Cleared("pyre") && StoryFlags.Has("labyrinth.pyre.cleared") && StoryFlags.Has("power.pyre") && StoryFlags.Has("labyrinth.pyre.walk")
             && StoryFlags.Has("labyrinth.pyre.keeper") && c4.KeepersFought == 1;
         bool grown = AgeStage.Current == Age.Adult && !P.ChildMode;
@@ -263,7 +263,7 @@ public partial class CoreLoopTest
             $"gone={needleGone}", "campaign");
         Check(c4.QuestRunDone && childAtStart && ownWords && inOrder && talked && pyreWon && grown && honest,
             "campaign (option) run from quest files: the goal line is the player's own journal goal with no stamina row and no power named before one is held; the slice route plays its quests in order from origin night to Pyre cleared; each step's talks play as scenes, Act 1 is walked in the slice rooms where its speakers stand and left by the oven door, the player chooses where a step gives a choice, the child grows to teen and adult from the story's own flags, the Pyre quest runs its rooms and Keeper, and anything set by force is listed",
-            $"done={c4.QuestRunDone} child={childAtStart} ownWords={ownWords} ({ownWhy}) order={inOrder} ({c4.QuestOrder.Count} quests, last {c4.QuestOrder.LastOrDefault()}) talks={c4.QuestTalksPlayed} (walked {c4.QuestTalksWalked}, marked {c4.QuestSpotsMarked}) choices={c4.QuestChoicesOffered} pyre={pyreWon} grown={grown} forced=[{string.Join("; ", c4.QuestForced)}]", "campaign");
+            $"done={c4.QuestRunDone} child={childAtStart} ownWords={ownWords} ({ownWhy}) order={inOrder} ({c4.QuestOrder.Count} quests, last {c4.QuestOrder.LastOrDefault()}) talks={c4.QuestTalksPlayed}+{Campaign.FestivalTalksDropped} dropped (walked {c4.QuestTalksWalked}, marked {c4.QuestSpotsMarked}) choices={c4.QuestChoicesOffered} pyre={pyreWon} grown={grown} forced=[{string.Join("; ", c4.QuestForced)}]", "campaign");
         string road = Remiris.Systems.HeartBands.Picked("major.01");
         bool fed = road == "good" && Remiris.Systems.Items.Has("linen_wrap") && Remiris.Systems.Items.Has("thermal_shard_chip")
             && StoryFeeds.Paid.Contains("spare_help") && StoryFeeds.Paid.Contains("pyre_shard") && !StoryFeeds.Paid.Contains("satchel")
