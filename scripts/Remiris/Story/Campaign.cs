@@ -624,7 +624,40 @@ public partial class Campaign : Node3D
         _kid.RespawnAt(course.StartFor(origin), course.YawFor(origin));
         course.TalkSpot += id => { if (!_festTalks.Contains(id)) _festTalks.Enqueue(id); };
         WireFirstDeath(course);   // v10 job 5: the first death, by origin
-        course.Completed += () => { CloseFestival(); if (toShelter) OpenShelterVeiled(g); };
+        course.Completed += () => { if (StoryFlags.Has(Remiris.Levels.FestivalCourse.StairLostFlag)) DropOptionalFestivalTalks(); CloseFestival(); if (toShelter) OpenShelterVeiled(g); };
+    }
+
+    /// <summary>The Festival's story beats (the origin night, the speech, the Cascade, the hooded child) play on the course
+    /// itself as stages; their talk cards only close their quests. Read by tests and the drop below.</summary>
+    public static readonly string[] FestivalStoryTalks = { "pro_origin_", "pro_speech", "pro_cascade", "pro_hooded", "pro_stair" };
+    public static bool FestivalStoryTalk(string id) => FestivalStoryTalks.Any(t => t.EndsWith("_") ? id.StartsWith(t) : id == t);
+    public const string FestivalDroppedPrefix = "fest.dropped.";
+
+    /// <summary>Oriid 12/17 (card: drop optional talks): a lost stair fight ends the night, and the child wakes in the
+    /// Citadel. Festival talks not met by then (ring stalls, dais knights, the bell game, and a night card whose stage
+    /// already played, like the Cascade's or a family door never opened) are dropped rather than played afterwards where
+    /// the player stands, out of order. The story beats after the night (the wake, first light, the first death) are
+    /// later quests and still play. Each dropped talk is closed (scene.ID, so quests that read it go on) and recorded
+    /// (fest.dropped.ID). Origin alternatives are left alone. Returns the talks dropped.</summary>
+    public static List<string> DropOptionalFestivalTalks()
+    {
+        var dropped = new List<string>();
+        if (!QuestLog.All.Keys.Any(k => k.StartsWith("q_main_sc_p_"))) QuestLog.Load(new List<string>());
+        foreach (var q in QuestLog.All.Values.Where(q => q.Id.StartsWith("q_main_sc_p_")))
+            foreach (var st in q.Steps)
+                foreach (var check in st.Done)
+                    foreach (var alt in check.Split('|'))
+                    {
+                        if (!alt.StartsWith("scene:")) continue;
+                        var id = alt[6..];
+                        if (id.StartsWith("pro_origin_") && st.Done.Any(c => c.Split('|').Any(a => a.StartsWith("scene:pro_origin_") && a != alt && StoryFlags.Has("scene." + a[6..])))) continue;   // another origin's opening played
+                        if (id.StartsWith("pro_origin_") && id != "pro_origin_" + WorldState.Get("origin") && WorldState.Get("origin") != "") continue;   // not this player's origin
+                        if (id == "pro_stair" || StoryFlags.Has("scene." + id)) continue;
+                        StoryFlags.Set("scene." + id); StoryFlags.Set(FestivalDroppedPrefix + id);
+                        dropped.Add(id);
+                    }
+        if (dropped.Count > 0) { QuestLog.Refresh(); Remiris.Systems.QuestCampaign.Poke(); }
+        return dropped;
     }
 
     /// <summary>One beat of the Festival course. A raised talk plays as a scene, which sets scene.* without a force entry.
